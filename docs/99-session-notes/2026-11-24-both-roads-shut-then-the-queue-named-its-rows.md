@@ -620,3 +620,83 @@ quotes correctly. I have the implementation and its proof; it is an hour's work
 to restore if the answer is repair-and-ship. Until then the honest reading is
 that the stall on those 29 is a WRITER capability problem, not a budget or
 retry-shape problem, and no amount of DR-1704-style re-offering will clear them.
+
+## 13. The second break: 45 lessons were readable and unsearchable (2026-11-30)
+
+Shard 1 was the process-language cluster DR-1706 closed. Shard 4 was a
+**separate, independent** break from the same squash, and it is the more
+interesting one.
+
+`learn-discover.test.js:261` failed on a single id: `ll347`, which DR-1700 had
+placed on the Relationships shelf, would not resolve. I established quickly
+that `ll347` was byte-identical on my branch and `origin/main` and that I had
+changed nothing under `learn-presentation/`, so the break was main's.
+
+**Then I got the cause wrong.** I read it as a missing record in
+`presentation-records.json` — 976 records, neither `ll346` nor `ll347` among
+them — and inspected a sibling record to see what minting one would require:
+`originalTitleAtApproval`, `displayTitle`, `thumbHeadline`,
+`promoDescription`, and a `visual.prompt` describing a person. I concluded that
+minting one would fabricate an approval that never happened and author
+reader-facing copy unilaterally, the same class as the `pv-diop` finding, and
+that the honest fix was to take `ll347` off the shelf until it had a record.
+
+That conclusion was sound about `presentation-records.json`. It was about the
+wrong file. The test builds its index with `prepareIndex(INDEX)` where `INDEX`
+is **`learn-discover-index.json`** — a DERIVED artifact whose own header reads
+"Never hand-edit; run the script." Nothing needed minting and nothing needed
+removing from the shelf. I had spent the effort to avoid fabricating, which was
+right, on a premise I had not checked, which was not.
+
+**What the regeneration measured.** The index stood at **995 lessons, highest
+`ll342`**. Re-derived from the same mounted catalog it came to **1040 lessons,
+51 courses, 13 departments**. So **45 lessons were mounted, rendered and
+readable in Learn, and absent from discovery search** — `ll346` through `ll349`
+among them. A reader searching for what those lessons teach would have been
+told the catalog had nothing.
+
+**Why nothing caught it, which is the real finding.** The generator has a
+`--check` mode that compares the index byte-for-byte against the live catalog
+and exits 1 on drift. A grep over `.github/workflows/` for it returns nothing:
+it ran in **no job, ever**. And the suite's own floor was
+`INDEX.counts.lessons >= 995` — a lower bound, which cannot fail while lessons
+go missing. It is the shape DR-0076 §3 names: a check that cannot fail is not a
+check.
+
+Worse, and better: the design had already seen this. `learn-discover.test.js:31-33`
+says the suite protects against LOSS and allows GROWTH on purpose — a lesson
+added since "is welcome (the author keeps writing) and is reported by the
+`--check` script". That tolerance is a correct judgment; a half-written lesson
+should not red the suite. But the report it delegated to was installed nowhere.
+The design named its own gate and the gate was never built. That is a SHOULD/ARE
+finding in the DR-0219 sense: documented intent, absent implementation.
+
+So the fix was not to override the design's tolerance. It was to install what the
+design already specified: one step in the guards job, beside
+`one-teaching-one-lesson-guard`, the existing `vite-node` precedent. Proven both
+ways before it shipped — exit 0 on the re-derived index, exit **1** on the stale
+index main actually carries, naming the command to run. The floor moved to the
+measured 1040/51/13, and the workflow line ceiling to the measured 23768 with
+its reason, because the ceiling sat exactly at the current content and any
+addition at all required raising it.
+
+**Two smaller things found on the way, neither hidden.**
+
+`whenMounted: true` on the `ll346` step in `relationship-tracks.js` is **set and
+never read**: a grep finds the flag at its definition and in a comment, and
+nowhere else. The track resolves each step with `at.get(s.id)` and then
+`.filter(Boolean)`, so an unmounted id is silently dropped whether the flag is
+there or not. The flag documents a behavior it does not implement. It is not
+harmful — the drop is the intended behavior — and now that `ll346` is indexed the
+step appears on its own, which is what the comment promised. Left as written;
+`re-review: 2026-12-07` to decide whether the flag is removed or made real.
+
+Nothing guards the track ids at all — `grep -rn 'relationship-tracks'
+src/__tests__/*.js` is empty. That is tolerable precisely BECAUSE the tracks
+degrade gracefully, which the shelf does not. The asymmetry is deliberate and now
+written down rather than discovered twice.
+
+**Measured, not claimed:** 66 cases green across all three readers of the index
+(learn-discover 45, render 17, situations 4). The 45 newly-indexed lessons were
+NOT reviewed one by one for search quality; the automated floors — every one of
+sixty realistic searches answers, mean at least 8 of 10 — pass. `re-review: 2026-12-07`.
