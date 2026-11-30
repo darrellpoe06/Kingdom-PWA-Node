@@ -29,10 +29,12 @@ import LessonNav from './LessonNav.jsx';
 import useChromeTop from './useChromeTop.js';
 import { shippedSrcSet } from '../../lib/institute-studio.js';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
+import { titleClosingFor } from '../../lib/lesson-title-answers.js';
 import { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights, saveHighlights } from './lesson-reading.js';
 
 export { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights };
 import LessonFigures from '../LessonFigures.jsx';
+import LessonVideo from '../LessonVideo.jsx'; // the lesson's recording, the same player as the classic page
 import StudyQuiz from './StudyQuiz.jsx';
 import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
 import './lesson-experience.css';
@@ -124,6 +126,7 @@ export function LessonConversation({ lesson, level: levelProp }) {
   if (young) {
     return (
       <section className="le-conversation" aria-label="Stories" data-read-skip="" data-young="true">
+        <LessonVideo lesson={lesson} />
         <LessonFigures module={lesson} />
         <h2 className="le-conversation-title">Stories</h2>
         <p className="le-conversation-sub">The stories this lesson teaches. Posts from others are for grown-ups.</p>
@@ -133,6 +136,7 @@ export function LessonConversation({ lesson, level: levelProp }) {
   }
   return (
     <section className="le-conversation" aria-label="Stories and perspectives" data-read-skip="">
+      <LessonVideo lesson={lesson} />
       <LessonFigures module={lesson} />
       {openFullPage && (
         <button type="button" className={`le-fullpage ${RING}`} onClick={openFullPage}>
@@ -201,7 +205,8 @@ export function textFor(lesson, level) {
 
 /** The whole reading every mode shows and speaks: the teaching at this level, then the lesson's stories. */
 export function readingTextFor(lesson, level) {
-  return [textFor(lesson, level), storiesTextFor(lesson)].filter(Boolean).join('\n\n');
+  // The title's answer lands LAST, after the stories (DR-1687): the reader finishes full.
+  return [textFor(lesson, level), storiesTextFor(lesson), titleClosingFor(lesson, level)].filter(Boolean).join('\n\n');
 }
 
 // The lesson's OWN structural leads ("FIRST, THE MASTER WHO WENT AWAY.",
