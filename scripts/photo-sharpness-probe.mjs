@@ -227,6 +227,44 @@ async function measure(page) {
   });
 }
 
+// The banner is Darrell's family (DR-1711): every person stays in it. Its full WIDTH must be drawn (cover may crop only top
+// and bottom) and the photo must end before the title begins, so nobody is cut off at a side or hidden under the words.
+// Added 2026-11-30 after a phone framing cut his oldest daughter at the left and faded him at the right.
+async function wholeBanner(page, dev) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const m = await page.evaluate(() => {
+    const img = document.querySelector('.ld-hero-photo .ld-ph');
+    const box = document.querySelector('.ld-hero-photo');
+    const title = document.querySelector('.ld-hero-copy .ld-h1');
+    if (!img || !box || !title || !img.naturalWidth) return null;
+    const r = img.getBoundingClientRect();
+    const cs = getComputedStyle(img);
+    const k =
+      cs.objectFit === 'contain'
+        ? Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight)
+        : Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight);
+    const drawnW = img.naturalWidth * k;
+    const px = parseFloat(cs.objectPosition.split(' ')[0]) / 100;
+    const drawnLeft = r.left + (r.width - drawnW) * (Number.isFinite(px) ? px : 0.5);
+    const t = [...title.querySelectorAll('span')].map((x) => x.getBoundingClientRect().left);
+    return {
+      cropped: drawnW - r.width,
+      drawnRight: drawnLeft + Math.min(drawnW, r.width),
+      drawnLeft,
+      boxLeft: r.left,
+      titleLeft: Math.min(...t, title.getBoundingClientRect().left),
+    };
+  });
+  if (!m) return fail(`banner @${dev.name}: the banner photo or title was not found`);
+  if (m.cropped > 1) fail(`banner @${dev.name}: ${Math.round(m.cropped)}px of the family photo's width is cropped off (someone is cut out)`);
+  if (m.drawnLeft < m.boxLeft - 1) fail(`banner @${dev.name}: the photo starts ${Math.round(m.boxLeft - m.drawnLeft)}px outside its box`);
+  if (m.drawnRight > m.titleLeft + 2) fail(`banner @${dev.name}: the photo runs ${Math.round(m.drawnRight - m.titleLeft)}px under the title`);
+  if (REPORT)
+    console.log(
+      `banner @${dev.name}: whole width drawn (crop ${Math.max(0, Math.round(m.cropped))}px), photo ends ${Math.round(m.titleLeft - m.drawnRight)}px before the title`
+    );
+}
+
 // The -w640 sibling must be the same picture as its full file.
 async function siblingsMatch(page) {
   if (SELFTEST || !existsSync(PHOTO_DIR)) return;
@@ -323,6 +361,9 @@ try {
           console.log(`known ${line}  (source-limited: largest file the house has; ledger re-review ${known.reReview})`);
         } else fail(`${line}${known ? `  above its recorded ceiling ${known.max}x` : '  not in scripts/photo-sharpness-known.json'}`);
       }
+      // PROBE_BREAK_CSS (proven to catch, DR-0076 §3): a stylesheet injected before the banner check, e.g. the framing that cut people off.
+      if (process.env.PROBE_BREAK_CSS) await page.addStyleTag({ content: readFileSync(process.env.PROBE_BREAK_CSS, 'utf8') });
+      if (s.discover) await wholeBanner(page, dev);
       if (s.discover && dev.name === 'desktop') await siblingsMatch(page);
       await ctx.close();
     }

@@ -278,20 +278,28 @@
 @media (prefers-reduced-motion: reduce) { .ld-rail, .ld-tiles, .ld-series { scroll-behavior: auto; scroll-snap-type: none; } }
 @media (forced-colors: active) { .ld-tile, .ld-ser, .ld-card-pic, .ld-course, .ld-word, .ld-cont, .ld-find { border: 2px solid CanvasText; } }
 
-/* The banner is Darrell's own family (his pick, 2026-11-30, DR-1711). Five people side by side need more
-   clear width than the mockup's huddled four, so the photo widens, its fade moves right and the red light starts further
-   right, keeping every face out from under the title. */
+/* The banner is Darrell's own family (his pick, 2026-11-30, DR-1711). Nobody may be cut off or faded: on a phone and a
+   tablet the photo box takes the photo's own shape (height of the banner x 1080/856), so the whole picture shows uncropped,
+   never wider than the room left of the title (contain keeps it whole if it is capped). It sits above the red light and the
+   arc, and only its last few pixels feather into the red. On a laptop the box is far wider than the photo's shape, so cover
+   crops only top and bottom, never a person. Asserted by scripts/photo-sharpness-probe.mjs (the whole width is drawn). */
+.ld-hero-photo { z-index: 2; -webkit-mask-image: linear-gradient(90deg, #000 96%, transparent 100%); mask-image: linear-gradient(90deg, #000 96%, transparent 100%); }
 @media (max-width: 759px) {
-  .ld-hero-photo { width: 58%; -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent 100%); mask-image: linear-gradient(90deg, #000 90%, transparent 100%); }
-  .ld-hero-photo .ld-ph { object-position: 50% 30%; }
-  .ld-hero::before { background: radial-gradient(60% 130% at 122% 46%, #c60300 0%, #a60101 30%, #830201 50%, #4a0100 72%, rgba(7, 1, 0, 0) 92%); }
+  /* bottom-aligned so the family sits on the banner's floor; if the box is capped, the spare room is above them and the
+     top edge feathers into the dark, so there is no hard strip */
+  .ld-hero-photo { top: auto; bottom: 0; width: 57%; height: auto; aspect-ratio: 1080 / 856; max-height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%); mask-composite: intersect; }
+  .ld-hero-photo .ld-ph { object-fit: contain; object-position: 0% 100%; }
+  /* the open Bible sits under the tagline at every phone and tablet width, never over it */
+  .ld-hero-copy { padding-bottom: 62px; }
+  .ld-stat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ld-hero-copy { width: 43%; padding-left: 0; padding-right: 8px; }
   .ld-h1-a { font-size: clamp(1.2rem, 6vw, 3rem); }
   .ld-h1-b { font-size: clamp(1.3rem, 6.6vw, 3rem); }
   .ld-tag { font-size: clamp(.66rem, 2.7vw, 1rem); }
 }
 @media (min-width: 760px) {
-  .ld-hero-photo { width: 54%; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%); mask-image: linear-gradient(90deg, #000 88%, transparent 100%); }
+  .ld-hero-photo { width: 54%; }
   .ld-hero-photo .ld-ph { object-position: 50% 32%; }
-  .ld-hero::before { background: radial-gradient(60% 130% at 118% 46%, #c60300 0%, #a60101 30%, #830201 50%, #4a0100 72%, rgba(7, 1, 0, 0) 92%); }
+  /* the open Bible moves to the lower right corner, clear of the title */
+  .ld-hero-bible { top: auto; bottom: 6px; right: 10px; width: 150px; }
 }
