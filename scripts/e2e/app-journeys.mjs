@@ -138,6 +138,9 @@ export function parseArgs(argv) {
 }
 
 // The walks. Each is (page, t) => Promise<void>; t carries the helpers.
+// A Living Lesson with no presentation record (no cover picture) yet; if it gains one, pick another.
+export const NO_COVER_LESSON = 'll345-the-mirror-your-relationship-with-everything-you-touch';
+
 const JOURNEY_DEFS = {
   // DR-1664: every member (and a signed-out visitor, as here) opens Learn in the new look, so a
   // shared lesson link lands on THAT lesson's cover (title, Read, Listen); the classic lesson
@@ -168,6 +171,44 @@ const JOURNEY_DEFS = {
     // Read opens the lesson as a page (.le-book-title); Watch puts its title on the stage (.le-title).
     const title = await t.textOf(page, '.le-root .le-book-title, .le-root .le-title', 20000);
     if (!title) throw new Error('tapping a lesson did not open it: no lesson title in the Lesson Experience');
+  },
+  // Darrell 2026-11-30, on L345 The Mirror, a lesson with no cover picture yet: "Will not move... why would
+  // it not work nor play nor allow any buttons to work?" The empty cover stand-in covered the whole lesson,
+  // and learn-by-taps never saw it because it opens a lesson WITH a cover. This walk opens one without,
+  // taps Read Aloud and Study the way a thumb does, and reads to the END of the lesson.
+  async 'lesson-without-cover-by-taps'(page, t) {
+    await t.open(page, `?view=church&sub=learn&course=living-lessons&lesson=${NO_COVER_LESSON}`);
+    const read = page.locator('.ls-cover button:has-text("Read")').first();
+    if (await read.count()) await t.tap(page, '.ls-cover button:has-text("Read")', 'Read on the lesson cover');
+    const adult = page.locator('[data-testid="lesson-level-control"] button:has-text("Adult")').first();
+    if (await adult.count()) await t.tap(page, '[data-testid="lesson-level-control"] button:has-text("Adult")', 'the Adult age');
+    const start = page.locator('.le-start button:has-text("Start"), .le-start button:has-text("Read")').first();
+    if (await start.count()) await t.tap(page, '.le-start button:has-text("Start"), .le-start button:has-text("Read")', 'Start reading');
+    const aloud = page.locator('button.le-aloud-cta').first();
+    await aloud.waitFor({ timeout: 15000 }).catch(() => {
+      throw new Error('the lesson opened without its Read Aloud button');
+    });
+    // What a thumb on Read Aloud would actually touch.
+    const hit = await aloud.evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return e && (e === b || b.contains(e)) ? '' : e ? `${e.tagName.toLowerCase()}.${String(e.className).split(' ').slice(0, 2).join('.')}` : 'nothing';
+    });
+    if (hit) throw new Error(`a tap on Read Aloud lands on ${hit}, not the button`);
+    await t.tap(page, 'button.le-aloud-cta', 'Read Aloud');
+    await t.tap(page, 'button[role="tab"]:has-text("Read")', 'the Read tab');
+    // To the end of the lesson, by scrolling as a reader does: the last paragraph must come on screen.
+    const last = page.locator('.le-root p').last();
+    if (!(await last.count())) throw new Error('the lesson shows no paragraphs');
+    for (let i = 0; i < 80; i += 1) {
+      const seen = await last.evaluate((p) => p.getBoundingClientRect().top < window.innerHeight);
+      if (seen) break;
+      await page.mouse.wheel(0, 900);
+      await page.waitForTimeout(120);
+    }
+    if (!(await last.evaluate((p) => p.getBoundingClientRect().top < window.innerHeight))) throw new Error('scrolling never reached the end of the lesson');
+    await t.tap(page, 'button[role="tab"]:has-text("Study")', 'the Study tab');
+    if ((await page.locator('button[role="tab"]:has-text("Study")').first().getAttribute('aria-selected')) !== 'true') throw new Error('the Study tab did not open');
   },
   // Darrell 2026-11-25, from the live build: "Buttons don't go anywhere for anything on this
   // screen." The Institute's buttons switched a section that sat below the fold, so a tap looked
@@ -308,7 +349,7 @@ const JOURNEY_DEFS = {
   },
 };
 export const JOURNEY_IDS = Object.freeze(Object.keys(JOURNEY_DEFS));
-export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
+export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
 export const SIGNED_IN_JOURNEYS = Object.freeze(['office-assistant-answers']);
 /** Which journeys a planted fault must fail. Pure. */
 export function expectedToFail(breakKind) {
@@ -385,7 +426,7 @@ if (isMain) {
     process.exit(1);
   }, BUDGET_MS);
 
-  const QUIET = new Date('2026-09-29T10:00:00-05:00').getTime();
+    const QUIET = new Date('2026-09-29T10:00:00-05:00').getTime();
   const BOUNDARY = /hit an error|something went wrong on this screen/i;
   const t = {
     link: args.breakKind === 'link' ? LESSON_LINK.replace(/lesson=[^&]+/, 'lesson=no-such-lesson-planted') : LESSON_LINK,
