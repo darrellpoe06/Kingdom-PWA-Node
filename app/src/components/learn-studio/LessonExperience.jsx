@@ -29,16 +29,19 @@ import LessonNav from './LessonNav.jsx';
 import useChromeTop from './useChromeTop.js';
 import { shippedSrcSet } from '../../lib/institute-studio.js';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
+import { titleClosingFor } from '../../lib/lesson-title-answers.js';
 import { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights, saveHighlights } from './lesson-reading.js';
 
 export { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights };
 import LessonFigures from '../LessonFigures.jsx';
+import LessonVideo from '../LessonVideo.jsx'; // the lesson's recording, the same player as the classic page
 import StudyQuiz from './StudyQuiz.jsx';
 import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
 import './lesson-experience.css';
 import { useLanding } from './landing-guard.js';
 import { ensureLearnTheme } from '../../lib/learn-theme.js';
 import { sectionLeadOf, withSectionBreaks } from './lesson-sections.js';
+import { KeyPoints, ScriptureList } from './LessonStudyLists.jsx';
 import { placeParagraph, recordReadPlace } from './lesson-place.js';
 import ReadSections, { readSections } from './ReadSections.jsx';
 import AskAri from './AskAri.jsx';
@@ -131,6 +134,7 @@ export function LessonConversation({ lesson, level: levelProp }) {
   if (young) {
     return (
       <section className="le-conversation" aria-label="Stories" data-read-skip="" data-young="true">
+        <LessonVideo lesson={lesson} />
         <LessonFigures module={lesson} />
         <h2 className="le-conversation-title">Stories</h2>
         <p className="le-conversation-sub">The stories this lesson teaches. Posts from others are for grown-ups.</p>
@@ -140,6 +144,7 @@ export function LessonConversation({ lesson, level: levelProp }) {
   }
   return (
     <section className="le-conversation" aria-label="Stories and perspectives" data-read-skip="">
+      <LessonVideo lesson={lesson} />
       <LessonFigures module={lesson} />
       {openFullPage && (
         <button type="button" className={`le-fullpage ${RING}`} onClick={openFullPage}>
@@ -208,7 +213,9 @@ export function textFor(lesson, level) {
 
 /** The whole reading every mode shows and speaks: the teaching at this level, then the lesson's stories. */
 export function readingTextFor(lesson, level) {
-  return [withSectionBreaks(textFor(lesson, level)), storiesTextFor(lesson)].filter(Boolean).join('\n\n');
+  // The title's answer lands LAST, after the stories (DR-1687): the reader finishes full. The teaching
+  // carries its section plan's headings (DR-1677).
+  return [withSectionBreaks(textFor(lesson, level)), storiesTextFor(lesson), titleClosingFor(lesson, level)].filter(Boolean).join('\n\n');
 }
 
 function CoverImage({ image, alt, className, animated = false }) {
@@ -222,11 +229,6 @@ function CoverImage({ image, alt, className, animated = false }) {
       <img className={`${className}${animated ? ' le-kenburns' : ''}`} src={at(image.src)} alt={alt || ''} loading="eager" decoding="async" />
     </picture>
   );
-}
-
-function themeLines(theme) {
-  if (!theme) return [];
-  return (theme.match(/\b(?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN): [^.]*(?:\([^)]*\)[^.]*)*\./g) || [theme]).map((s) => s.trim());
 }
 
 /** Reads from `fromIdx` to the end of `segments`, by reloading the remainder
@@ -953,50 +955,6 @@ export default function LessonExperience({
         </ExperienceToolsContext.Provider>
       </LevelContext.Provider>
     </FullPageContext.Provider>
-  );
-}
-
-function KeyPoints({ lesson }) {
-  return (
-    <div className="le-points">
-      {lesson.bigIdea && <p className="le-points-big">{lesson.bigIdea}</p>}
-      {Array.isArray(lesson.benefits) && (
-        <ul className="le-points-list">
-          {lesson.benefits.map((b, i) => (
-            <li key={i}>{b}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
-
-function ScriptureList({ lesson, verses }) {
-  const theme = themeLines(lesson.anchor?.theme);
-  return (
-    <div className="le-scrips">
-      {lesson.anchor?.ref && (
-        <p className="le-scrips-anchor">
-          Anchor: <strong>{lesson.anchor.ref}</strong>
-        </p>
-      )}
-      {theme.length > 0 && (
-        <ol className="le-anchor">
-          {theme.map((t, i) => (
-            <li key={i}>{t}</li>
-          ))}
-        </ol>
-      )}
-      {verses.length > 0 && (
-        <ul className="le-verse-list">
-          {verses.map((v, i) => (
-            <li key={i} className="le-verse">
-              {v}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
 

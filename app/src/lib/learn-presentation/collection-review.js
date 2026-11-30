@@ -36,6 +36,10 @@ export const RELATIONSHIP_REVIEWED_OUT = Object.freeze({
   'ea-gh-abide-fruit': 'abiding in Jesus (John 15:5, 7), the vine and the branches, not a relationship between people',
   'wk5-ai-that-serves':
     'an AI course lesson on using the tool to serve others; it mentions elders and grandparents, but teaches the tool, not the relationship',
+  'll345-the-mirror-your-relationship-with-everything-you-touch':
+    'our relationship with learning, moods, change and work: self-stewardship, not a relationship between people',
+  'pv-price-color-in-the-bible': 'Prophetic Voices: the Bible’s own record of color (Cush, Egypt, the wife of Moses), history, not relationship',
+  'pv-price-testing-the-note': 'Prophetic Voices: a study Bible’s note tested against the text, method, not relationship',
   'ea-gh-confess-cleanse': 'forgiveness from Yahweh (1 John 1:9), not between people',
   'ea-gh-friendship-world-enmity': 'friendship with the world system, not with people',
   'rto7-covenant-over-contract': 'a business course: covenant with customers and documents',
