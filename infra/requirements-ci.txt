@@ -4,7 +4,7 @@
 # from here; Dependabot (pip, directory /infra) bumps it weekly; the guards leg
 # runs pip-audit over it without installing anything. The NAS services pin
 # their own in infra/*/Dockerfile. Versions: the newest on PyPI, 2026-11-05.
-yt-dlp==2026.10.26
+yt-dlp==2026.11.23
 youtube-transcript-api==1.2.5
 psycopg2-binary==2.9.13
 faster-whisper==1.2.1
