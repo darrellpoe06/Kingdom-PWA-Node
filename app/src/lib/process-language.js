@@ -42,6 +42,12 @@ export const TEACHING_RE = new RegExp(
     String.raw`could not read the (very )?Bible|many could not read`,
     String.raw`could not read the much more important`,
     String.raw`did not read (it out loud|the whole verse)`,
+    // A THIRD PARTY who did not read it is the SUBJECT, not our errand
+    // (DR-1706). ll346 teaches why a verse gets twisted -- "WE CAN GET IT
+    // WRONG TOO. Some people did not read the verse. Some read it too fast."
+    // That is the lesson, and the first-person shapes this gate is for
+    // ("we could not read its text", "nobody here read") are untouched.
+    String.raw`Some (people|readers|of us) (did not|do not|never) read (the|that|it)\b`,
     String.raw`you have not read (it|the chapter)`,
     String.raw`Thessalonica|Berea`,
     String.raw`they were not fetched, they were generated`,
@@ -59,11 +65,26 @@ export const TEACHING_RE = new RegExp(
 
 const split = (t) => String(t).split(/(?<=[.!?])\s+/);
 
+/** The lesson's own string fields this gate reads. Exported so the test can
+ *  assert what is in it, and what is deliberately NOT (see readerFields). */
+export const FIELDS_SCANNED = ['lesson', 'bigIdea', 'inApp'];
+
 /** Reader-facing text fields of a lesson, by name. */
 export function readerFields(lesson) {
   const out = {};
   if (!lesson) return out;
-  for (const k of ['honestNote', 'lesson', 'bigIdea', 'inApp']) if (typeof lesson[k] === 'string') out[k] = lesson[k];
+  // honestNote is NOT here (DR-1706, measured 2026-11-30). It is the lesson's
+  // integrity record -- what is verified, what is only the publisher's word,
+  // what is contested and who contests it -- and NOTHING renders it: the one
+  // `honestNote` on a surface (YahwehByCentury.jsx:337) belongs to a THREAD in
+  // yahweh-by-century.js, not to a lesson. Scanning it made this gate demand
+  // that 16 prophetic-voices lessons stop recording true limits of their
+  // sourcing, which would make the record claim more certainty than it has --
+  // the DR-0076 failure this gate was never meant to cause. The exemption is
+  // self-policing: `no surface renders a lesson's honestNote` in
+  // lessons-carry-no-process-language.test.js fails the day one does, and the
+  // field goes straight back into this list.
+  for (const k of FIELDS_SCANNED) if (typeof lesson[k] === 'string') out[k] = lesson[k];
   for (const [k, v] of Object.entries(lesson.levels || {})) if (typeof v === 'string') out[`levels.${k}`] = v;
   (lesson.benefits || []).forEach((b, i) => {
     if (typeof b === 'string') out[`benefits.${i}`] = b;

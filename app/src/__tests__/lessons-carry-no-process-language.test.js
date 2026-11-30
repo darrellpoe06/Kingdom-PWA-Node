@@ -22,10 +22,11 @@
 // =============================================================================
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { buildEternalProcessingCourses } from '../lib/eternal-algorithms-course.js';
-import { processLanguage, PROCESS_RE, TEACHING_RE } from '../lib/process-language.js';
+import { processLanguage, PROCESS_RE, TEACHING_RE, FIELDS_SCANNED } from '../lib/process-language.js';
 
 const DEBT = JSON.parse(readFileSync(join(process.cwd(), 'src/lib/process-language-debt.json'), 'utf8'));
 const CEILING = DEBT.ceiling;
@@ -49,6 +50,23 @@ describe('lessons carry no research-process language in reader-facing fields', (
   it('no lesson outside the dated debt list carries process language', () => {
     const fresh = [...dirty].filter(([id]) => !listed.has(id)).map(([id, h]) => ({ id, first: h[0] }));
     expect(fresh).toEqual([]);
+  });
+
+  it('no surface renders a lesson honestNote, which is why the gate may skip it (DR-1706)', () => {
+    // The exemption in process-language.js rests on exactly one fact: a
+    // lesson's integrity record reaches no reader. The day a surface shows it,
+    // this fails and honestNote goes back into the scanned field list.
+    // Every surface directory, plus the root .jsx entry points.
+    const found = execFileSync('bash', ['-c', "grep -rl --include='*.jsx' --include='*.js' honestNote components modules *.jsx 2>/dev/null | sort"], {
+      cwd: join(process.cwd(), 'src'),
+      encoding: 'utf8',
+    })
+      .split('\n')
+      .filter(Boolean);
+    // YahwehByCentury renders a THREAD's honestNote (yahweh-by-century.js), not
+    // a lesson's. Any other surface is a new render site.
+    expect(found).toEqual(['components/YahwehByCentury.jsx']);
+    expect(FIELDS_SCANNED).not.toContain('honestNote');
   });
 
   it('the debt list only shrinks: a cleaned lesson comes off it, and it never passes its ceiling', () => {
