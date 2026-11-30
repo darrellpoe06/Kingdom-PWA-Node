@@ -231,6 +231,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* A lesson with no cover yet shows nothing here, and nothing here may ever take a tap (2026-11-30:
+     on ll345 this box spread over the whole lesson and every button and scroll went dead). */
+  pointer-events: none;
 }
 @keyframes le-kenburns {
   0% {
@@ -528,6 +531,8 @@
 }
 .le-read-hero {
   margin: 0 -22px 14px;
+  /* The positioned box the cover (or its empty stand-in) is measured against, so it never escapes it. */
+  position: relative;
 }
 .le-read-hero-img {
   width: 100%;
