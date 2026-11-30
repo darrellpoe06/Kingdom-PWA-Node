@@ -14,6 +14,7 @@
 **Declared by:** Darrell, 2026-11-30: *"Our research lanes should always produce a lesson if and when checked... do we?!!!!!!"*
 **Grounds:** DR-1202 and DR-1635 (research is always done, and a link is all it takes), DR-0168 (the harvest-to-lesson Way), DR-0076 (measure, and a gate is proven to catch), DR-0075 (a non-improvement carries a why and a re-review date), DR-0236 (build what can be built now), DR-0219 (SHOULD, ARE, GAPS, CLOSE)
 **Pairs with:** DR-1707 (L351, the lesson this ledger's first gap became)
+**Session note:** `docs/99-session-notes/2026-11-30-the-ledger-of-what-was-studied.md`
 
 ## SHOULD → ARE → GAPS → CLOSE (DR-0219)
 
@@ -25,21 +26,7 @@
 - 45 of the 49 notes are cited by nothing in `app/src`. Most are infrastructure, vendor and network research that correctly has no lesson, and nothing told the two kinds apart.
 - No gate read research against lessons.
 
-**GAPS found by classifying all 53.** 42 are not lesson-bound (infrastructure 13, vendor 9, product 7, business 6, network 4, process 3; each with its one-line why). 11 are lesson-bound:
-
-| artifact | state |
-| --- | --- |
-| Lee Jenkins, God's wealth plan (2026-06-02) | **no lesson → closed: L351** (DR-1707) |
-| Priestley growth (2026-07-10) | lesson: `econ8-test-build-multiply` |
-| legacy provisions law and history (2026-09-03) | lesson: `legacy1` to `legacy8` |
-| Prophetic Voices research leads (2026-11-26) | lesson: `pv-price`, `pv-darby`, `pv-diop`, `pv-obenga`, `pv-williams` |
-| `sources/denis-noble-misled-about-biology` | lesson: `wi-biology-walked-back-and-the-word-on-the-worlds` |
-| `sources/darby-sermons` | **hold**: PR #2958, Darrell's two answers; `re-review: 2026-12-07` |
-| leaders' lessons inventory (2026-11-26) | **hold**: 81 of 92 ABOUT-only or PARTIAL, queued; work in progress #2938; `re-review: 2026-12-07` |
-| Jamie Winship, part C of the 2026-06-03 review | **hold**: teachable, no lesson yet; one lesson per PR (DR-1468), next in the queue; `re-review: 2026-12-07` |
-| the Freedom Yeshua recording (2026-10-07) | not-a-lesson: another speaker's claims, by its own review |
-| `sources/tvtyme-options-aqgxzvsjwwg` | not-a-lesson: a self-hosting vendor pitch (DR-1172) |
-| `sources/build-your-real-estate-development-team-6gvmsb3plmy` | not-a-lesson: it became the Team card surface (DR-1175, DR-1204) |
+**GAPS.** All 53 are classified in the ledger; the table of the 11 lesson-bound, state by state, is in `docs/99-session-notes/2026-11-30-the-ledger-of-what-was-studied.md`. 42 are not lesson-bound (infrastructure 13, vendor 9, product 7, business 6, network 4, process 3). Of the 11 lesson-bound: one had no lesson and is closed as L351 (DR-1707); 4 already had lessons; 3 are dated holds (Darby on PR #2958, the leaders inventory, Winship); 3 are not-a-lesson.
 
 ## Decision
 
