@@ -343,7 +343,14 @@
       "to": 23768,
       "dr": "DR-1707",
       "reason": "ci.yml (+3): the derived Learn search index had drifted 45 lessons behind the mounted catalog (995 of 1040), so those lessons were readable but absent from discovery search, and the shelf assertion for ll347 was the only thing that noticed. The generator's --check drift mode already existed and ran in NO job: learn-discover.test.js deliberately allows a newly written lesson to be missing and delegates the drift report to that --check, which was installed nowhere. One guards step plus a two-line pointer to the record. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-11-30",
+      "from": 23768,
+      "to": 23777,
+      "dr": "DR-1708",
+      "reason": "ci.yml (+9): the sweep DR-1707 implied. Ten scripts implement a --check drift mode and eight ran in no job; six guard a checked-in derived artifact and are wired here, each measured clock-free and deterministic first (so none becomes a time bomb that reds main on a later date) and each proven to catch a semantic perturbation of its own artifact. The other two are not gaps: live-definition-witness needs a live database and stays in db-migrate.yml, and fill-verses --check takes explicit file arguments, its class already guarded repo-wide by unfilled-verse-token-guard. Six steps plus a three-line note that the RUNNER is load-bearing: these guard their entrypoint on argv[1], so under vite-node the check silently never runs. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 23768
+  "totalLines": 23777
 }

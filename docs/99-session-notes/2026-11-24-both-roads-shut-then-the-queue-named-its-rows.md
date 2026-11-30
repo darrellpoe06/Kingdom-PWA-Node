@@ -700,3 +700,78 @@ written down rather than discovered twice.
 (learn-discover 45, render 17, situations 4). The 45 newly-indexed lessons were
 NOT reviewed one by one for search quality; the automated floors — every one of
 sixty realistic searches answers, mean at least 8 of 10 — pass. `re-review: 2026-12-07`.
+
+## 14. The sweep, and two of my own measurements that lied (2026-11-30)
+
+DR-1707 was one ungated `--check`. The question it begs is whether there are
+others, so I swept: **ten** scripts in `scripts/` implement a `--check` mode,
+and **eight ran in no job.**
+
+**My first sweep was wrong, and it took a second look to see it.** It printed
+nine ungated, listing `derive-lesson-dates` among them — but ci.yml:119 runs
+`npm run lesson-dates:check`, which is exactly that script. The cause was mine:
+the inline node snippet that resolved npm indirection did
+`require('./package.json')`, which threw, and I had sent its stderr to
+`/dev/null`. So the snippet failed on **every** iteration and printed nothing,
+and I read nine empty results as nine findings. A silenced error does not
+report "no data"; it reports whatever the reader wants to see. I rewrote it as
+a real script file and the count came back 8 of 10, with
+`derive-lesson-dates` correctly GATED via its npm script.
+
+**The second lie was in the proof, and it is the more interesting one.** Having
+measured that six of the eight guard a checked-in derived artifact, I set out to
+prove each would catch drift before wiring it — DR-0076 §3, no gate ships
+unproven. My first attempt perturbed each artifact with a trailing newline, and
+three of four passed: correct behaviour, as it happens, since those compare
+parsed JSON and a trailing newline is semantically nil. So I perturbed
+semantically instead — dropped an array item, deleted a key — and **the same
+three still passed.** Three live gates looked dead.
+
+They were not. I had run them under `npx vite-node`, and each guards its
+entrypoint with `process.argv[1].endsWith('<script>.mjs')`. Under vite-node,
+`argv[1]` is the vite-node binary, so the guard is false, the whole check block
+never executes, and the script exits 0 **no matter what**. Under plain `node`
+all three caught the deletion immediately.
+
+That is the finding worth keeping, and it is worth more than the six gates:
+**a `--check` wired with the wrong runner is a step that can never fail.** It
+would have sat in the guards job looking like protection, green on every run,
+for exactly the reason DR-0076 §3 says a gate that always passes is a lie — and
+I would have installed it myself, in the same session I wrote a record about
+gates that were never installed. Proving-to-catch is what caught it. Nothing
+else would have.
+
+**What shipped.** Six wired, each with the runner it needs: plain `node` for
+`derive-job-registry`, `generate-charter`, `kids-landed-manifest`,
+`who-he-is-generate` and `lesson-title-answers-audit`; `vite-node` for
+`course-band-baseline-write`. Before wiring, each was measured **clock-free**
+(no `new Date`, `Date.now` or `toISOString`) with a write-mode run that changed
+nothing — because a generator that embeds "today" would pass the day it is
+wired and red `main` the next, a time bomb dressed as a gate. Each was then
+proven to catch a semantic perturbation of its own artifact, restored, and the
+tree confirmed clean. All seven wired checks were finally run with the exact
+invocation CI uses.
+
+**What did NOT get wired, and why — including a deferral of mine that did not
+survive being read.** `live-definition-witness` needs a live database and
+already sits in `db-migrate.yml`; it is not ungated, it is elsewhere on purpose.
+For `fill-verses` I first wrote a dated pass — "it reads the verse corpus and
+gets read before it gets gated, `re-review: 2026-12-07`" — which sounds careful
+and was simply me parking something I could settle in two minutes. So I read it:
+its `--check` takes explicit **file arguments** and exits 2 with a usage line
+when given none, so it was never a repo-wide drift check at all. And its class —
+no `{{kjv:}}` or `{{write:}}` token reaching a reader — is already guarded
+repo-wide by `unfilled-verse-token-guard` (DR-1468), wired at ci.yml:149 and
+passing. There was nothing to defer and nothing to re-review, so the date came
+back out of the record, the INDEX row, and the budget's reason. A `re-review:`
+date is for something genuinely parked; spent on something I had not yet looked
+at, it is just a promise to think later.
+
+**One judgment I checked rather than assumed.** `course-band-baseline-write`
+writes a file with "baseline" in its name, and a baseline is normally a
+deliberate frozen snapshot — gating it to always match a live computation would
+defeat its purpose, which is the same error class as the `pv-diop` finding that
+caught me earlier today. So I read its header before wiring it: "regenerate the
+course-band numbers from the real catalog, never by hand (DR-0692)... the
+baseline is rebuilt from a fresh scan." It is derived, not frozen. Gating it is
+what it asks for.
