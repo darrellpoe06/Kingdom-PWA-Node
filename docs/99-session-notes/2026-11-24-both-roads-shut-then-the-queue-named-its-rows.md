@@ -491,3 +491,62 @@ are watch-worthy and not yet explained: **10 of 40** rows now read
 `rate-limited after 7` (1 of 33 on 2026-11-26 at 12:10), and **six of the
 seven** new arrivals are among them — a capacity failure mode, not a quality
 one, growing while the quality faults stood still.
+
+---
+
+## 11. Why nothing had shipped either: main was red (2026-11-30)
+
+A detail I had read past: `main`'s tip was still `dc75040408b` from 2026-11-26.
+Not "nothing was merged" — **nothing could be.** Three checks were failing on
+main itself (`app — lint + vitest`, `vitest shard 1/4`, `shard 4/4`), so every
+branch that merged main inherited them, mine included. Four days.
+
+One squashed commit had introduced BOTH the DR-1689 process-language gate —
+debt list at exactly its own ceiling, 118/118 — AND 18 lessons the gate
+refuses. The baseline was snapshotted before the last lessons in the same PR
+landed, so the gate shipped red against its own course.
+
+### The split decided the fix, and it was not the obvious one
+
+The reflex was "clean 18 lessons." Measuring first changed the answer:
+
+- **2 hits were real reader-facing defects** — `lesson`, `inApp`, `levels.*`
+  sentences handing the reader our errand ("We could not read its text, so we
+  will not put words in his mouth"). Cleaned; the teaching is unchanged and the
+  provenance still lives in `honestNote`.
+- **16 were `honestNote` ONLY.** And `lesson.honestNote` is rendered nowhere:
+  the one `honestNote` on a surface (`YahwehByCentury.jsx:337`) is a THREAD's,
+  from `yahweh-by-century.js`. The gate's own comment called the field
+  "reader-facing." It was not.
+
+Every one of those 16 states something TRUE: a lending-only book, a date held
+at Wikipedia's reliability, a gloss that is the author's and not a lexicon's.
+The only way to pass the regex was to claim more certainty than the record has
+— the DR-0076 failure the gate exists to prevent, caused by the gate.
+
+So the gate stopped scanning a field no reader sees, and the exemption was made
+self-policing rather than trusted: a case asserts nothing renders a lesson's
+`honestNote`, and it is proven to fail BOTH ways — add a surface that renders
+it, or put the field back in the scanned set. I checked that on my own
+exemption precisely because it was the convenient answer.
+
+`pv-darby` then came off the debt list (118 → 117, ceiling with it): the
+ratchet working, not loosening.
+
+### The other gate was simply right
+
+`lesson-title-answers` refused `pv-price` because its entry put a sentence **in
+quotation marks in Frederick K.C. Price's mouth** — "Slavery could never have
+existed without the consent of the Church" — that the sourced lesson never
+quotes. The lesson carries that charge as its own paraphrase ("could not have
+stood") and quotes him differently: *"That is the reason slavery could exist —
+because the Church gave its approval for slave owners to practice slavery and
+call themselves Christians."* The entry also cited James 2:1 where the lesson
+holds James 2:9. Words attributed to a real, named man: the gate caught a real
+defect, and the entry was corrected to what the record holds.
+
+### What I did NOT do
+
+I did not re-verify the sourcing behind any of the 16 notes, and I did not
+rewrite them. Whether a lesson's integrity record should read differently is
+Darrell's call. `re-review: 2026-12-07`.
