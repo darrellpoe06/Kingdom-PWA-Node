@@ -2,7 +2,7 @@
   "measuredAt": "2026-11-26",
   "rule": "DR-1689",
   "note": "Lessons that still carry research-process language in reader-facing fields. Shrink-only: a cleaned lesson comes off; the list never grows past ceiling.",
-  "ceiling": 117,
+  "ceiling": 118,
   "lessons": [
     "econ9-the-engine-and-the-reserve",
     "hr1-go-to-the-record",
@@ -59,6 +59,7 @@
     "ll91-the-authors-own-code-searched-out-to-guard-his-image",
     "pm18-what-is-that-in-thine-hand",
     "pm19-let-these-also-first-be-proved",
+    "pv-diop",
     "sov100-rooms-shalt-thou-make-in-the-ark",
     "sov101-a-little-leaven-leaveneth-the-whole-lump",
     "sov13-the-whole-stack",

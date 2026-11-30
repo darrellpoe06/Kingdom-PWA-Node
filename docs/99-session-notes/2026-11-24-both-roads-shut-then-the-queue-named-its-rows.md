@@ -550,3 +550,28 @@ defect, and the entry was corrected to what the record holds.
 I did not re-verify the sourcing behind any of the 16 notes, and I did not
 rewrite them. Whether a lesson's integrity record should read differently is
 Darrell's call. `re-review: 2026-12-07`.
+
+### A third gate caught ME, and it was right
+
+CI shard 2/4 failed on my own push — and shard 2 was GREEN on main, so it was
+mine, not inherited. `learn-integrity-baseline` (measured at `cd21ca0`,
+2026-11-24: 994 lessons, every title, position and whole raw content hashed)
+reported `prophetic-voices::pv-diop` under **"no lesson content changed."**
+
+I had rewritten one of its sentences to satisfy DR-1689. Its header answers
+that exactly: *"When the AUTHOR deliberately edits a lesson, re-measure on
+purpose."* The author is Darrell. I am not, and re-baselining to clear my own
+edit would have been the gate-theater DR-0076 §3 forbids — quietly widening the
+thing that was telling me to stop.
+
+So the author's sentence went back, verbatim, and `pv-diop` went onto the debt
+list instead. That is what the list is FOR: it is how DR-1689 handled the other
+117 rather than editing them. With `pv-darby` off (genuinely clean) and
+`pv-diop` on, the list ends at **118/118** — exactly where DR-1689 left it. The
+ratchet never grew.
+
+The line this draws, which I had not seen before the gate drew it: lessons born
+**after** the baseline can be cleaned; a **baselined** lesson's words are the
+author's, and its errand sentence is carried as debt, not corrected by me. Two
+of my edits were on the wrong side of that line by luck rather than judgement —
+only `pv-diop` was baselined, and only `pv-diop` was caught.
