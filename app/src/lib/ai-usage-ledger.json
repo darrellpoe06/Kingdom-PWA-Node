@@ -4576,6 +4576,24 @@
       "notes": "Root cause traced to the onFallback hand-off speaking an unmatched-gender phone voice and a speak-time URI miss setting no voice. New suite 13 cases, 9 fail on origin/main. My voice blocked: tower studio unarmed (arm run 36796584904) and CI tailnet key invalid (run 43310501087)."
     },
     {
+      "id": "learn-one-lesson-screen-and-film-vision",
+      "date": "2026-11-30",
+      "task": "Learn reviewed whole: PR #2930 merged with main; the evaluation and Share at the end of the lesson; one voice at a time; titles and initials no longer cut a sentence; the picture pinned during Read Aloud; one who-is-reading choice for the list; search as a grid; phone overflow closed; the discovery index regenerated and checked. The film and series vision recorded as spoken",
+      "drs": [
+        "DR-1707",
+        "DR-1708"
+      ],
+      "prs": [
+        2975
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.2,
+      "estimateWithoutAiHours": 30,
+      "notes": "Wall clock is this session from first tool call to the push. The model is left unrecorded: this session does not write a model name into the repository."
+    },
+    {
       "id": "dr-1588-kids-zone-reads-the-weeks-lesson",
       "date": "2026-11-19",
       "task": "A Kids Zone test that pinned one week's lesson turned main red when two lessons landed; the test now reads the lesson the catalog picks",
