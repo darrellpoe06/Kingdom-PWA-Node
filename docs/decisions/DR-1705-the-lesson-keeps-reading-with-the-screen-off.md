@@ -25,7 +25,6 @@ Full trace, sources and output: [session note](../99-session-notes/2026-11-26-th
 
 ## Decision
 
-
 1. **The System voice in the lesson player is real audio.** When this device
    holds the family key and the NAS voice is not resting, each sentence is a
    clip: first from this device's clip cache (no road needed), else
@@ -53,6 +52,9 @@ Full trace, sources and output: [session note](../99-session-notes/2026-11-26-th
 - `the-lesson-keeps-reading-with-the-screen-off.test.jsx`, 15 cases. Eight
   fail on main's code (proven to catch). The neighbouring suites pass.
 - Real Chromium: sentences 2 to 5 played after the page was hidden (emulated).
-- **Not claimed:** not yet heard on Darrell's Fold. iOS standalone background
-  audio varies by version. Signed-out readers have no key and use the phone's
-  voice. `re-review: 2026-12-10`: confirm on the Fold; decide a signed-out road.
+
+## Honest limits
+
+Not yet heard on Darrell's Fold; iOS background audio varies by version.
+Signed-out readers have no key, so the phone's voice stops with the screen.
+`re-review: 2026-12-10`: confirm on the Fold; decide a signed-out road.
