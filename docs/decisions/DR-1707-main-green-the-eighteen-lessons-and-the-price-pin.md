@@ -28,7 +28,7 @@ Main and every open PR can merge again. Readers of these 18 lessons meet the sub
 
 ## Verification
 
-On this branch: `lesson-title-answers.test.js`, `learn-discover.test.js` and `lessons-carry-no-process-language.test.js` green; `prophetic-voices.test.js` green (the Diop and Obenga honestNotes still name what is contested); full app vitest suite, lint, `format-guard`, `record-length-guard` run before push; CI on the PR head; on merge, the deploy run on main's head (DR-0107).
+On this branch: `lesson-title-answers.test.js`, `learn-discover.test.js` and `lessons-carry-no-process-language.test.js` green; `prophetic-voices.test.js` green (the Diop and Obenga honestNotes still name what is contested); Learn integrity baseline spliced for exactly pv-diop, pv-obenga, pv-williams (the edited lessons it pins); full app vitest suite, lint, `format-guard`, `record-length-guard` run before push; CI on the PR head; on merge, the deploy run on main's head (DR-0107).
 
 - PRs #2947 and #2938 edit the same lessons and are conflicted; they are untouched here and will need a rebase onto this text.
 - Several Munroe honestNotes still carry OCR / Google Books provenance the matcher does not flag; that is DR-1689's batch work, not this repair.
