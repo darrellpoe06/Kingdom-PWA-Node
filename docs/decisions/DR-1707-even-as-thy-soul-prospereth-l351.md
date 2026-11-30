@@ -16,7 +16,7 @@ His word above the link, rendered for meaning (DR-0331): the Black Church is mea
 
 ## Decision
 
-`ll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the`, ORDER 351, ADDED 2026-11-30, seven movements, Word first, built only from the review's verified content:
+`ll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the`, ORDER 351, ADDED 2026-11-30, eight movements, Word first, built only from the review's verified content:
 
 1. **The soul comes first** (3 John 1:2; Joshua 1:8; Matthew 6:33). Pastor Jenkins' building from the inside out is the same order.
 2. **Yahweh owns it and gives the power** (Psalms 24:1; Haggai 2:8; Deuteronomy 8:18).
@@ -25,6 +25,7 @@ His word above the link, rendered for meaning (DR-0331): the Black Church is mea
 5. **Debt is a master** (Proverbs 22:7; Romans 13:8; Proverbs 21:5).
 6. **The bright line**: stewardship, not the prosperity message and not poverty as holiness, both of which Pastor Jenkins rejects (1 Timothy 6:10; Luke 12:15; 2 Corinthians 9:8).
 7. **An inheritance restored** (Proverbs 13:22; Acts 4:34): the Free African Society, Philadelphia, 1787, Richard Allen and Absalom Jones, and the AME Church that grew from it. Stated plainly as established history (DR-0100), without the figures the review flagged for checking. The teaching is free, never sold back (the review's 6d).
+8. **The household at the table** (Proverbs 27:23; Luke 14:28; Proverbs 6:6-8; Proverbs 21:20; Philippians 4:11-12): the monthly sitting, saving for the lean season, contentment.
 
 The review's open tithing question is not taken up: no position is taught beyond Proverbs 3:9. All five places close with TALK ABOUT IT TOGETHER, THIS WEEK and a prayer. Two invented parables: four jars on a kitchen shelf (light), and a susu circle in Kumasi that carries one seller's debt (solemn). Ten questions.
 
@@ -33,11 +34,11 @@ The review's open tithing question is not taken up: no position is taught beyond
 | what | measured |
 | --- | --- |
 | the source | the 2026-06-02 research review, read in full; no transcript of the episode exists in the house |
-| verses | 101 quoted spans, every one filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 verse faults |
-| length | adult prose 961 words |
-| band shares | child 0.59, youth 0.65, teen 0.61, senior 0.64 (first build: child 0.42, youth 0.49, teen 0.50, senior 0.54; each gained taught sections) |
-| reading ladder | child 1.2, youth 2.9, teen 4.4, senior 6.2 |
-| band overlap | worst pair 0.04 (ceiling 0.5) |
+| verses | 119 quoted spans, every one filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 verse faults |
+| length | adult lesson 1,697 words with its quotations (DR-1353 band 1,500 to 3,500), 1,195 of prose |
+| band shares | child 0.57, youth 0.62, teen 0.64, senior 0.63 (first build: child 0.42, youth 0.49, teen 0.50, senior 0.54; then CI's reader-length gate found the adult lesson at 1,365 words, under its floor, so an eighth movement and a matching section in each band were taught) |
+| reading ladder | child 1.1, youth 3.0, teen 4.5, senior 6.2 |
+| band overlap | worst pair 0.03 (ceiling 0.5) |
 | UNCHECKED | the episode unwatched; Jenkins' frameworks and the history taken from the review, not re-read (`re-review: 2026-12-14`) |
 
 ## Verification
