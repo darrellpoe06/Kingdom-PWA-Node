@@ -5,15 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  LEDGER_PATH,
-  NOTES_DIR,
-  SOURCES_DIR,
-  RESEARCH_NOTE_PATTERN,
-  ledgerFaults,
-  ledgerCounts,
-  researchArtifacts,
-} from '../lib/research-to-lesson.js';
+import { LEDGER_PATH, NOTES_DIR, SOURCES_DIR, RESEARCH_NOTE_PATTERN, ledgerFaults, ledgerCounts, researchArtifacts } from '../lib/research-to-lesson.js';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -61,7 +53,9 @@ describe('research-to-lesson ledger (DR-1708)', () => {
 
   it('the Lee Jenkins research is closed by L351, and Darby and the leaders inventory are dated holds', () => {
     const rows = Object.fromEntries(realLedger().rows.map((r) => [r.path, r]));
-    expect(rows[`${NOTES_DIR}/2026-06-02-research-review-youtube-Cm_FQXuT76Y.md`].lessons).toEqual(['ll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the']);
+    expect(rows[`${NOTES_DIR}/2026-06-02-research-review-youtube-Cm_FQXuT76Y.md`].lessons).toEqual([
+      'll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the',
+    ]);
     expect(rows[`${SOURCES_DIR}/darby-sermons`]).toMatchObject({ state: 'hold', link: expect.stringContaining('/pull/2958') });
     expect(rows[`${NOTES_DIR}/2026-11-26-leaders-lessons-inventory.md`].state).toBe('hold');
     expect(rows[`${NOTES_DIR}/2026-10-07-research-review-the-freedom-yeshua-recording-claim-by-claim.md`].state).toBe('not-a-lesson');
@@ -124,7 +118,9 @@ describe('research-to-lesson ledger (DR-1708)', () => {
 
   it('CATCHES a stale row and a doubled row', () => {
     const rows = [...good(), { path: `${NOTES_DIR}/2025-01-01-research-gone.md`, lessonBound: false, kind: 'vendor', why: 'A note that was deleted.' }];
-    expect(ledgerFaults(world(rows))).toEqual([`${NOTES_DIR}/2025-01-01-research-gone.md: no such research artifact (stale row, or a name that is not research)`]);
+    expect(ledgerFaults(world(rows))).toEqual([
+      `${NOTES_DIR}/2025-01-01-research-gone.md: no such research artifact (stale row, or a name that is not research)`,
+    ]);
     expect(ledgerFaults(world([...good(), good()[1]]))).toEqual([`${NOTE}: two rows`]);
   });
 });
