@@ -45,5 +45,5 @@ if (faults.length) {
 console.log(
   `research-to-lesson-guard: OK — ${n.rows} artifacts (${n.sources} sources/, ${n.notes} notes); ` +
     `${n.lessonBound} lesson-bound: ${n.lesson} lesson, ${n.hold} hold, ${n.notALesson} not-a-lesson; ` +
-    `${n.notLessonBound} not lesson-bound; checked against ${catalogIds.size} catalog lessons on ${today}.`
+    `${n.notLessonBound} not lesson-bound; builder queue ${n.queuedBuilt} of ${n.queued} built; checked against ${catalogIds.size} catalog lessons on ${today}.`
 );

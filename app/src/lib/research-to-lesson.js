@@ -97,6 +97,45 @@ export function ledgerFaults({ ledger, sourceDirs = [], notes = [], catalogIds =
   }
 
   for (const a of artifacts) if (!seen.has(a.path)) faults.push(`${a.path}: a research artifact with no row in the ledger`);
+  faults.push(...queueFaults({ queue: ledger.builderQueue, catalogIds, today }));
+  return faults;
+}
+
+/**
+ * The builder queue: lessons the research lane filed that the NAS builder has
+ * not finished, read from the NAS's own rows (DR-1360). Same end states.
+ */
+export function queueFaults({ queue, catalogIds = new Set(), today }) {
+  if (queue == null) return [];
+  if (!Array.isArray(queue.rows)) return ['builderQueue has no rows array'];
+  const faults = [];
+  const seen = new Set();
+  for (const q of queue.rows) {
+    const id = q && q.row;
+    if (!id) {
+      faults.push('builderQueue: a row with no row id');
+      continue;
+    }
+    const at = `builderQueue ${id.slice(0, 8)}`;
+    if (seen.has(id)) faults.push(`${at}: two rows`);
+    seen.add(id);
+    if (!STATES.includes(q.state)) {
+      faults.push(`${at}: ends in exactly one state (${STATES.join(', ')}), not ${q.state}`);
+      continue;
+    }
+    if (q.state === 'lesson') {
+      const ids = Array.isArray(q.lessons) ? q.lessons : [];
+      if (!ids.length) faults.push(`${at}: state lesson names no lesson ids`);
+      for (const l of ids) if (!catalogIds.has(l)) faults.push(`${at}: lesson ${l} does not resolve in the catalog`);
+    }
+    if (q.state === 'hold') {
+      if (!said(q.reason)) faults.push(`${at}: a hold needs its reason`);
+      if (!DATE.test(String(q.reReview))) faults.push(`${at}: a hold needs a reReview date (YYYY-MM-DD)`);
+      else if (q.reReview < today)
+        faults.push(`${at}: the hold is past its re-review date (${q.reReview}); re-read the census, then close it or re-date it with a why`);
+    }
+    if (q.state === 'not-a-lesson' && !said(q.reason)) faults.push(`${at}: not-a-lesson needs its reason`);
+  }
   return faults;
 }
 
@@ -114,5 +153,7 @@ export function ledgerCounts(ledger) {
     lesson: by('lesson'),
     hold: by('hold'),
     notALesson: by('not-a-lesson'),
+    queued: ((ledger && ledger.builderQueue && ledger.builderQueue.rows) || []).length,
+    queuedBuilt: ((ledger && ledger.builderQueue && ledger.builderQueue.rows) || []).filter((q) => q.state === 'lesson').length,
   };
 }

@@ -20,6 +20,7 @@
 **SHOULD.** DR-1202 and DR-1635: research is always done, and teachable research becomes a Word-first lesson. DR-0168 names the road from harvest to lesson.
 
 **ARE, measured on main at dc75040, 2026-11-30.**
+- **The headline: the research lane's own lessons are 0 built.** DR-1635 measured 8 research-filed lessons on 2026-11-24, all stalled at the NAS lesson builder. Re-measured today from the NAS's own rows (census `inbox-lessons-waiting.yml` run 46527083561, 22:26 UTC): 40 lesson rows wait, every one build-failed; 15 came by the research road, the original 8 among them, and **0 of the 15 became a lesson** (gates 24, transient 7, crashed 5, rate-limited 3, other 1 across all 40). The builder is the bottleneck, not the research.
 - 49 tracked notes in `docs/99-session-notes/` whose name says research, lead or inventory (the brief counted 48; the same pattern finds 49 on this tree), and 4 directories under `sources/`.
 - 45 of the 49 notes are cited by nothing in `app/src`. Most are infrastructure, vendor and network research that correctly has no lesson, and nothing told the two kinds apart.
 - No gate read research against lessons.
@@ -48,14 +49,14 @@
 
 ## The open item: the NAS builder does not finish researched lessons
 
-`2026-11-24-research-is-always-done.md`, gap 4, still open: 8 research-filed lessons failed in the builder (crashed 3, gates 3, rate-limited 1, transient 1). The next read is the builder's own log on the NAS, and the runner witnesses cannot reach the NAS: every `research-health.yml` run has died at the tailnet join since about 2026-11-19 (*invalid key: API key does not exist*).
+Those 15 rows are in the ledger's `builderQueue`, each a `hold` with `re-review: 2026-12-03`: *the builder is being fixed in its own session* (session_01Y64aULmJmBU7zAH7Q5uQSJ). This session does not touch the builder. As each lands, its row flips to `lesson` with an id the guard resolves in the catalog; a hold left past its date fails the build.
 
-**Held, dated.** The one step that restores it is a fresh `TS_AUTHKEY` repository secret, a value only Darrell can mint (Tailscale admin console, Settings, Keys, generate an auth key). With it, the witnesses reach the NAS again, the builder's log can be read, and its eight rows can be rebuilt. `re-review: 2026-12-07`.
+**How the builder's state is read.** From the database, never over a tailnet: the NAS initiates every road and writes its own witness and its own failures into `agent_inbox` (DR-1360), and the census reads those rows over the public road (SELECT only). No key, no tunnel and no hand is needed to see it. (A first draft of this record named a fresh Tailscale key as the step; that was wrong, corrected the same day, and DR-1360 is why.)
 
 ## Verification
 
-- `research-to-lesson-guard.test.js`, 11 cases: the real ledger against the real listings and the live catalog; the measured counts; the Lee Jenkins, Darby, inventory and Freedom Yeshua rows; and each planted defect named (missing row, unresolved id, past hold, hold with no reason or date, no state, not-a-lesson with no reason, `sources/` not lesson-bound, no why, stale row, doubled row).
-- The real guard on the real tree, proven to catch: with the tvtyme row removed, the Lee Jenkins id changed to `ll999-not-built` and the Darby hold back-dated to 2026-11-01, it exited 1 naming all three; restored, it exited 0: *53 artifacts (4 sources/, 49 notes); 11 lesson-bound: 5 lesson, 3 hold, 3 not-a-lesson; 42 not lesson-bound; checked against 877 catalog lessons.*
+- `research-to-lesson-guard.test.js`, 13 cases: the real ledger against the real listings and the live catalog; the measured counts; the Lee Jenkins, Darby, inventory and Freedom Yeshua rows; and each planted defect named (missing row, unresolved id, past hold, hold with no reason or date, no state, not-a-lesson with no reason, `sources/` not lesson-bound, no why, stale row, doubled row), and the builder queue (the 2026-11-24 eight are in it; a past hold, an unresolved built id and a doubled row are each named).
+- The real guard on the real tree, proven to catch: with the tvtyme row removed, the Lee Jenkins id changed to `ll999-not-built` and the Darby hold back-dated to 2026-11-01, it exited 1 naming all three; restored, it exited 0: *53 artifacts (4 sources/, 49 notes); 11 lesson-bound: 5 lesson, 3 hold, 3 not-a-lesson; 42 not lesson-bound; builder queue 0 of 15 built; checked against 877 catalog lessons.*
 - `verify-covers-ci-guards.test.js` passes: the guard is in CI and in `verify:gates`, both directions.
 
 `re-review: 2026-12-07`

@@ -5,7 +5,16 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { LEDGER_PATH, NOTES_DIR, SOURCES_DIR, RESEARCH_NOTE_PATTERN, ledgerFaults, ledgerCounts, researchArtifacts } from '../lib/research-to-lesson.js';
+import {
+  LEDGER_PATH,
+  NOTES_DIR,
+  SOURCES_DIR,
+  RESEARCH_NOTE_PATTERN,
+  ledgerFaults,
+  ledgerCounts,
+  queueFaults,
+  researchArtifacts,
+} from '../lib/research-to-lesson.js';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -122,5 +131,29 @@ describe('research-to-lesson ledger (DR-1708)', () => {
       `${NOTES_DIR}/2025-01-01-research-gone.md: no such research artifact (stale row, or a name that is not research)`,
     ]);
     expect(ledgerFaults(world([...good(), good()[1]]))).toEqual([`${NOTE}: two rows`]);
+  });
+
+  it('the builder queue holds the research-filed lessons the builder has not finished, measured from the NAS rows', () => {
+    const q = realLedger().builderQueue;
+    expect(q.rows.length).toBeGreaterThanOrEqual(8);
+    for (const id of ['65241324', '29d2c703', '7a79db92', '825019ca', '2e7ef925', 'f60ed2a5', 'c671009b', '84f74456']) {
+      expect(
+        q.rows.some((r) => r.row.startsWith(id)),
+        `the 2026-11-24 row ${id} is in the queue`
+      ).toBe(true);
+    }
+    expect(JSON.stringify(realLedger())).not.toMatch(/TS_AUTHKEY|tailscale/i);
+  });
+
+  it('CATCHES a builder-queue hold past its date, a built row whose id does not resolve, and a doubled row', () => {
+    const hold = { row: 'aaaaaaaa-1', state: 'hold', reason: 'The builder is being fixed in its own session.', reReview: '2026-11-29' };
+    expect(queueFaults({ queue: { rows: [hold] }, catalogIds: IDS, today: TODAY })[0]).toMatch(/builderQueue aaaaaaaa: the hold is past its re-review date/);
+    const built = { row: 'bbbbbbbb-2', state: 'lesson', lessons: ['ll999-never-built'] };
+    expect(queueFaults({ queue: { rows: [built] }, catalogIds: IDS, today: TODAY })).toEqual([
+      'builderQueue bbbbbbbb: lesson ll999-never-built does not resolve in the catalog',
+    ]);
+    const ok = { row: 'cccccccc-3', state: 'lesson', lessons: ['ll1-real'] };
+    expect(queueFaults({ queue: { rows: [ok, ok] }, catalogIds: IDS, today: TODAY })).toEqual(['builderQueue cccccccc: two rows']);
+    expect(ledgerFaults(world(good(), { ledger: { rows: good(), builderQueue: { rows: [hold] } } }))).toHaveLength(1);
   });
 });
