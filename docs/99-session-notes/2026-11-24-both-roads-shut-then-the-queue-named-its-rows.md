@@ -575,3 +575,48 @@ The line this draws, which I had not seen before the gate drew it: lessons born
 author's, and its errand sentence is carried as debt, not corrected by me. Two
 of my edits were on the wrong side of that line by luck rather than judgement —
 only `pv-diop` was baselined, and only `pv-diop` was caught.
+
+---
+
+## 12. I built the verse repair, and the build itself refused it (2026-11-30)
+
+`not-the-verse` is on 29 of the 40 waiting teachings — the largest single cause
+of the stall — so I built the deterministic repair rather than naming it as
+future work. The mechanism was sound and the facts were checked first:
+
+- The prompt ALREADY carries every verse verbatim from this repository's KJV
+  with "quote from these exactly" (`lesson_writer.py:376`). So this is not a
+  prompt defect, and a budget raise cannot fix a writer that cannot copy.
+- `check_span` (`lesson_gates.py:325`) already resolves the true verse text and
+  knows exactly which quoted words are not in it.
+- `mend_unreferenced_quotes` is the established precedent: a deterministic pass
+  before any gate, which mends only what it can prove.
+
+So I wrote `mend_verse_quotes` as its sibling: a span carrying its OWN reference
+whose words are not that verse gets the corpus text for the reference the writer
+itself asserted. Nothing guessed; strictly LESS Scripture authored. Four cases,
+including the one that mattered — a legitimate shorter excerpt, and an
+ellipsis-joined one, must never be lengthened — and both passed.
+
+**Then the existing suite refused it, and was right.**
+`test_PROVEN_TO_CATCH_a_verse_drift_fails_the_build_and_nothing_is_pushed`
+asserts that a drifted verse makes the build FAIL, pushes nothing, and writes a
+`build-reason:` naming `Psalms 121:4`. My pass made that build succeed and
+publish. Three more behavioural cases moved with it.
+
+That is not a stale test. It is a decision about the Word: **when the writer
+misquotes Scripture, the draft is refused — it is not silently corrected and
+shipped.** My repair does not make the writer able to quote; it makes
+misquotation invisible, inside teachings, which is the DR-0076 "looks right and
+is wrong" class in the one place it matters most.
+
+So it is reverted — the mender, both call sites, the tests. 144 green. Nothing
+was weakened to make room for it, and no test was touched to get green.
+
+**What this leaves, stated plainly:** the 29 rows are blocked by a bright line
+that is Darrell's and not mine — whether a referenced span that drifts may be
+repaired from the corpus and shipped, or must keep failing until the writer
+quotes correctly. I have the implementation and its proof; it is an hour's work
+to restore if the answer is repair-and-ship. Until then the honest reading is
+that the stall on those 29 is a WRITER capability problem, not a budget or
+retry-shape problem, and no amount of DR-1704-style re-offering will clear them.
