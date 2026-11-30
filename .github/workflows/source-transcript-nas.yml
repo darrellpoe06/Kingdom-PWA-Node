@@ -87,7 +87,18 @@ jobs:
         env:
           VID: ${{ inputs.video_id }}
           SLUG: ${{ inputs.slug }}
+          MORE: ${{ inputs.more_video_ids }}
         run: |
+          # The batch (DR-1353, wired DR-1712): every id is validated the same way,
+          # and a run carries at most 10 (the budget brake against the ~180/day
+          # residential ceiling the trickle also spends).
+          n=1
+          for m in $MORE; do
+            case "$m" in *[!A-Za-z0-9_-]*) echo "Refusing more_video_ids entry '$m' — ids only."; exit 1 ;; esac
+            [ ${#m} -eq 11 ] || { echo "Refusing more_video_ids entry '$m' — a YouTube id is 11 characters."; exit 1; }
+            n=$((n + 1))
+          done
+          [ "$n" -le 10 ] || { echo "Refusing $n ids — at most 10 per run (budget brake)."; exit 1; }
           # Both values become shell words and a path, so they are validated
           # rather than trusted. A YouTube id is 11 chars of [A-Za-z0-9_-].
           case "$VID" in
@@ -136,6 +147,7 @@ jobs:
           NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
           VID: ${{ inputs.video_id }}
           SLUG: ${{ inputs.slug }}
+          MORE: ${{ inputs.more_video_ids }}
         run: |
           set -o pipefail
           printf '%s\n' "$NAS_SSH_KEY" > /tmp/nas_key
@@ -178,8 +190,17 @@ jobs:
 
           # --max 1 is the budget brake; --out is a run-scoped path so a one-off
           # request can never overwrite the trickle's own transcripts.json.
-          echo "--- running youtube-captions.py on the NAS for $VID ---"
-          $SSH "cd '$REPO/infra/nas-sme-pipeline' && PYTHONPATH='$VENDOR:$USER_SITE' python3 youtube-captions.py --ids '$VID' --max 1 --refetch --out '$REMOTE_OUT'" 2>&1 | tee /tmp/fetch.log || true
+          # The fetcher that runs is THIS COMMIT's (DR-1712): copied to a temp file on
+          # the NAS and run from the pipeline folder, so a fix to it works on its first
+          # dispatch instead of waiting for the NAS mirror to sync main. Removed after.
+          IDS="$VID"
+          for m in $MORE; do IDS="$IDS,$m"; done
+          N=$(printf '%s' "$IDS" | tr ',' '\n' | grep -c .)
+          REMOTE_PY="/tmp/source-transcript-fetcher-$GITHUB_RUN_ID.py"
+          $SSH "cat > '$REMOTE_PY'" < infra/nas-sme-pipeline/youtube-captions.py
+          echo "--- running youtube-captions.py (this commit) on the NAS for $IDS ---"
+          $SSH "cd '$REPO/infra/nas-sme-pipeline' && PYTHONPATH='$VENDOR:$USER_SITE' python3 '$REMOTE_PY' --ids '$IDS' --max $N --refetch --out '$REMOTE_OUT'" 2>&1 | tee /tmp/fetch.log || true
+          $SSH "rm -f '$REMOTE_PY'" || true
 
           if ! $SSH "test -s '$REMOTE_OUT'"; then
             echo 'NO TRANSCRIPT WRITTEN ON THE NAS.'
@@ -202,8 +223,16 @@ jobs:
         env:
           OUT: ${{ steps.fetch.outputs.out }}
           VID: ${{ inputs.video_id }}
+          MORE: ${{ inputs.more_video_ids }}
         run: |
           node scripts/captions-json-to-text.mjs "$OUT/captions.json" "$VID" > "$OUT/transcript.txt"
+          # Each batch id gets its own readable file beside the first (DR-1712). A
+          # batch id the NAS could not caption is reported, not fatal: the first id's
+          # transcript is still the run's proof, and the JSON keeps every answer.
+          for m in $MORE; do
+            node scripts/captions-json-to-text.mjs "$OUT/captions.json" "$m" > "$OUT/transcript-$m.txt" \
+              || { echo "::warning::no transcript for $m (see captions.json for what the NAS answered)"; rm -f "$OUT/transcript-$m.txt"; }
+          done
           echo "--- first 40 lines ---"
           head -40 "$OUT/transcript.txt"
           wc -c "$OUT/transcript.txt"
