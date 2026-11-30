@@ -318,6 +318,9 @@ jobs:
       # This one needs vite-node, not node, because it imports the course
       # modules. Its runner differs; its obligation does not.
       - run: npx vite-node ../scripts/one-teaching-one-lesson-guard.mjs
+      # The suite lets a new lesson be missing from the derived search index and
+      # delegates the drift report HERE, to nothing until now (DR-1707).
+      - run: npx vite-node ../scripts/derive-learn-discover-index.mjs --check
 
   # The Vitest suite, split into disjoint shards that run at the same time.
   # fail-fast is OFF so a red shard still lets the others finish and report

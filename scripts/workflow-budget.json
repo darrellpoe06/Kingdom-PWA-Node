@@ -336,7 +336,14 @@
       "to": 23765,
       "dr": "DR-0076",
       "reason": "learn-presentation-prepare.yml (+3): the stale-ledger incident (run 45625192907 restored a 20-lesson pilot ledger over the library's 176 paid pictures, then saved it as the newest cache). An artifact_id input and its ARTIFACT_ID env for the free only=ledger-restore mode (superset-only, lib/ledger-restore.mjs), and one folded line that runs ledger-check after every cache restore so a stale ledger stops before any spend. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-11-30",
+      "from": 23765,
+      "to": 23768,
+      "dr": "DR-1707",
+      "reason": "ci.yml (+3): the derived Learn search index had drifted 45 lessons behind the mounted catalog (995 of 1040), so those lessons were readable but absent from discovery search, and the shelf assertion for ll347 was the only thing that noticed. The generator's --check drift mode already existed and ran in NO job: learn-discover.test.js deliberately allows a newly written lesson to be missing and delegates the drift report to that --check, which was installed nowhere. One guards step plus a two-line pointer to the record. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 23765
+  "totalLines": 23768
 }
