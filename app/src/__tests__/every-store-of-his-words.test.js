@@ -69,7 +69,10 @@ import { planAbbreviationFixes, proseName } from '../../../scripts/fix-quote-abb
 // part files the Eternal Algorithms teaching map was split into on 2026-11-26
 // (file-budget-guard, DR-1339): the single file they replace sat under lib/*.js
 // at a pin of zero, and the parts keep exactly that coverage.
-const LOADERS = import.meta.glob(['../lib/*.js', '../lib/living-lessons/ll*.js', '../lib/eternal-algorithms-teaching/part-*.js']);
+// The Prophetic Voices sequences live one file per voice (lib/prophetic-voices/,
+// 2026-11-26: each teacher's own message, lesson by lesson), so they are stores
+// at the default pin of zero as well.
+const LOADERS = import.meta.glob(['../lib/*.js', '../lib/living-lessons/ll*.js', '../lib/eternal-algorithms-teaching/part-*.js', '../lib/prophetic-voices/*.js']);
 const key = (rel) => `../lib/${rel.replace('app/src/lib/', '')}`;
 const load = (rel) => LOADERS[key(rel)]();
 
@@ -84,8 +87,11 @@ async function scanOf(rel) {
 // Measured 2026-10-20 after the shouts were restored (fix-quote-shout.mjs, 50
 // sites) and every abbreviation beside a quotation was written out (26 by
 // fix-quote-abbreviation.mjs, 9 settled by reading the quotation).
+// infrastructure-class.js reached ZERO on 2026-11-26 (inf6, inf9, inf10 rewritten as
+// full lessons with every quote filled from the KJV) and leaves this list.
+// broadcast-class.js reached ZERO on 2026-11-26 (bc4, bc8, bc9 rewritten as full
+// lessons with every quote filled from the KJV) and leaves this list.
 const PINNED = {
-  'broadcast-class.js': 4,
   'business-research-course.js': 1,
   'buying-terms-course.js': 4,
   'datasystems-course.js': 1,
@@ -100,14 +106,13 @@ const PINNED = {
   // The ONE catalog whose whole debt is the open capital question DR-1031
   // declined to decide: our capital on a word sitting mid-verse.
   'historical-research-course.js': 36,
-  'infrastructure-class.js': 3,
   'legacy-provisions-course.js': 1,
   // THE FIELD-SCOPE FINDING, in one number. Its own gate reports ZERO over
   // 43,054 field-scoped spans and is not wrong; these 8 sit in the 3,500 spans
   // a value walk reaches and a field list does not.
   'living-lessons-class.js': 8,
   'made-in-time-course.js': 120,
-  'prophetic-voices.js': 5,
+  'prophetic-voices.js': 3,
   'scripture-teaching.js': 2,
   // The largest single store outside the courses, and it was never read.
   'scriptures.js': 41,

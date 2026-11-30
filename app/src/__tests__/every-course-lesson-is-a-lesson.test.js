@@ -42,25 +42,6 @@ const words = (t) =>
 
 // The recorded debt (2026-11-26). Shrink-only.
 const SHORT_DEBT = [
-  'broadcast/bc1-the-whole-chain',
-  'broadcast/bc2-camera-and-image',
-  'broadcast/bc3-light',
-  'broadcast/bc4-obs-switching',
-  'broadcast/bc5-cpu-gpu-cuda',
-  'broadcast/bc6-bandwidth-network',
-  'broadcast/bc7-llms-for-broadcast',
-  'broadcast/bc8-pov-sops',
-  'broadcast/bc9-excellence-as-worship',
-  'infrastructure/inf1-what-is-sovereign',
-  'infrastructure/inf2-the-nas',
-  'infrastructure/inf3-storage-raid',
-  'infrastructure/inf4-network-gateway',
-  'infrastructure/inf5-remote-access',
-  'infrastructure/inf6-local-ai',
-  'infrastructure/inf7-gpu-vram-farm',
-  'infrastructure/inf8-church-stack',
-  'infrastructure/inf9-keeping-it-alive',
-  'infrastructure/inf10-build-right-raise-builders',
   'sovereign-ai/sov1-generator-in-the-garage',
   'sovereign-ai/sov2-what-a-model-costs-to-run',
   'sovereign-ai/sov3-model-tier-landscape',
@@ -139,10 +120,6 @@ const SHORT_DEBT = [
   'kingdom-economics/econ2-ownership-vs-consumption',
   'kingdom-economics/econ3-circulation',
   'kingdom-economics/econ4-group-economics',
-  'prophetic-voices/pv-price',
-  'prophetic-voices/pv-diop',
-  'prophetic-voices/pv-obenga',
-  'prophetic-voices/pv-williams',
   'prophetic-voices/pv-inventions',
 ];
 

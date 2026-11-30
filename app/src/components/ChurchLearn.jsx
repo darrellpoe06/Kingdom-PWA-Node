@@ -42,7 +42,7 @@
 // the SAME 16px baseline (text-[10px] -> text-[0.625rem]): pixel-identical at Normal,
 // but scaling to ~1.5x at Largest. New reading text here uses rem, never px.
 import React, { useState, useRef, useMemo, useCallback } from 'react';
-import { LEARN_LANDING_AREA, useLearnLanding, takeLearnAreaHint } from '../lib/learn-landing.js';
+import { LEARN_LANDING_AREA, useLearnLanding, takeLearnAreaHint, DEEP_LINK_AREAS } from '../lib/learn-landing.js';
 import {
   CLASS_META, PROPOSED_COHORT_START, SESSION_FLOW,
   buildSchedule, progressSummary, exportCurriculumMarkdown, formatClassDate,
@@ -102,7 +102,7 @@ import { coursePresentable, lessonPresentable } from '../lib/presentable.js';
 const AGEBAND_TO_PRESENT_AGE = { child: 'child', youth: 'teen', teen: 'teen', adult: 'adult', senior: 'adult' };
 const AGEBAND_TO_LEVEL_KEY = { child: 'child', youth: 'teen', teen: 'teen', adult: null, senior: 'senior' };
 import SectionTabs from './SectionTabs.jsx';
-import { catalogMeta } from '../lib/learn-catalog.js';
+import { catalogMeta } from '../lib/learn-catalog.js'; import { withTitleAnswers } from '../lib/lesson-title-answers.js'; // DR-1687: every lesson answers its title, first and last
 import { courseCrossListingsFor, resolveCourseCrossListed, courseCrossListedCount } from '../lib/learn-crosslist.js';
 // THE CODE IN THE WORD (DR-0729): the verses a lesson quotes that say what a
 // command is for, shown on the lesson card (lib/word-codes.js).
@@ -1525,6 +1525,7 @@ function TutorPanel({ module, onLaunch, tutorCourseMeta = null, handsOnLabel = '
                 is a task, and a task set mid-reading takes the reader out of it. It
                 moves to the 'send' stage, after the reading is done. */}
             <LessonStories lesson={module} stories={seg.audience.stories} askForYours={false} />
+            {seg.audience.titleClosing && <p className="mt-4 text-[0.9375rem] leading-relaxed">{seg.audience.titleClosing}</p> /* the title's answer, after the stories (DR-1687) */}
             {/* The chart the reading talks about (DR-1296), AFTER the stories and
                 folded closed (DR-1372): "a drop-down... like a story we add at the end". */}
             <LessonFigures module={module} />
@@ -2566,7 +2567,7 @@ function CourseView({
     const integrity = fileQuizAttempt({ courseKey: course.key, lessonId: id, result: r, recordQuiz });
     if (r && r.passed) finishRead(id);
     return integrity; };
-  if (focusModule && experienceId === focusModule.id && isExperienceLesson(focusModule, course)) return <LessonExperienceDoor key={`${focusModule.id}:${ageBand}:${levelOverride || ''}`} lesson={focusModule} course={course} onExit={() => setExperienceId(null)} onOpen={(k, id) => { openLesson(id); setExperienceId(id); }} onFullPage={() => setExperienceId(null)} initialLevel={versionRead(focusModule, ageBand, levelOverride) || 'adult'} lessonTools={experienceTools({ module: focusModule, course, signedIn, ageBand, levelOverride, learnLevel, setAgeBand, setLearnLevel, LevelControl: LessonLevelControl, versionCount: lessonVersionCount(focusModule), savePlace, awake, touchDevice, quizSaved: quizState[focusModule.id] || null, quizSaves: !!recordQuiz, onRecordQuiz: (id, r) => { const back = recordQuizWithIntegrity(id, r); if (onEngagement) onEngagement(r.passed ? 'quiz-passed' : 'quiz-failed', id); return back; } })} />;
+  if (focusModule && experienceId === focusModule.id && isExperienceLesson(focusModule, course)) return <LessonExperienceDoor key={`${focusModule.id}:${ageBand}:${levelOverride || ''}`} lesson={focusModule} course={course} onExit={() => setExperienceId(null)} onOpen={(k, id) => { openLesson(id); setExperienceId(id); }} onFullPage={() => setExperienceId(null)} onPresent={() => { recordUse(focusModule.id); setPresentAutoStart(true); setPresentLesson(focusModule); }} initialLevel={versionRead(focusModule, ageBand, levelOverride) || 'adult'} lessonTools={experienceTools({ module: focusModule, course, signedIn, ageBand, levelOverride, learnLevel, setAgeBand, setLearnLevel, LevelControl: LessonLevelControl, versionCount: lessonVersionCount(focusModule), savePlace, awake, touchDevice, quizSaved: quizState[focusModule.id] || null, quizSaves: !!recordQuiz, onRecordQuiz: (id, r) => { const back = recordQuizWithIntegrity(id, r); if (onEngagement) onEngagement(r.passed ? 'quiz-passed' : 'quiz-failed', id); return back; } })} />;
   if (teaching) {
     return <Presenter presentable={coursePresentable(course)} initialAge={AGEBAND_TO_PRESENT_AGE[ageBand] || 'teen'} onClose={() => setTeaching(false)} />;
   }
@@ -4385,7 +4386,7 @@ function ChurchLearn({
   // using subtabs not long scrolling". One area on screen at a time; Lessons is
   // the one that scrolls. Navigation only: every block keeps its place, gated
   // by its area.
-  const [learnArea, setLearnAreaState] = useState(() => takeLearnAreaHint() || LEARN_LANDING_AREA); // opens on Latest (DR-1606), or on the area a link asked for once
+  const [learnArea, setLearnAreaState] = useState(() => takeLearnAreaHint(DEEP_LINK_AREAS) || LEARN_LANDING_AREA); // opens on Latest (DR-1606), or on the area a link asked for once
   const findFocusPending = React.useRef(false);
   const setLearnArea = (id) => { setLearnAreaState(id); };
   React.useEffect(() => {
@@ -4521,7 +4522,7 @@ function ChurchLearn({
   // THE VERSES INSIDE THE LESSON (2026-10-21, lib/lesson-word-quotes.js): a
   // lesson that names its Scripture opens with it, quoted from the in-app KJV.
   // And the stories a lesson was missing join it (lib/lesson-side-stories.js).
-  const courses = withSideStories(withWordQuotes(withLessonDates(useCurriculumOverlay([aiCourse, ...(broadcastCourse ? [broadcastCourse] : []), ...builtExtras, ...eternalCourses]))));
+  const courses = withSideStories(withWordQuotes(withTitleAnswers(withLessonDates(useCurriculumOverlay([aiCourse, ...(broadcastCourse ? [broadcastCourse] : []), ...builtExtras, ...eternalCourses])))));
   const chosenCourse = activeKey != null ? courses.find((c) => c.key === activeKey) : null;
   const courseChosen = !!chosenCourse;
   // THE DEFAULT COURSE IS LIVING LESSONS (Darrell 2026-09-11: "let the default
