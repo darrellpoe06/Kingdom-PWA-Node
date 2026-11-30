@@ -4,7 +4,7 @@
 **Status:** Accepted
 **Tier:** A (the NAS lesson builder's own code, plus one data migration that appends a tag to eight named rows; the gates are unchanged)
 **Type:** fix
-**Area:** `infra/nas-lesson-builder/lesson_gates.py` (the editor pass), `infra/nas-lesson-builder/lesson_builder.py` (clone lock, git's own error line, machine failures, backoff, the requeue door), `infra/nas-loops/lesson-queue-census.py` (the door mirrored), `infra/supabase/migrations-auto/0346-the-eight-researched-teachings-are-offered-again.sql`, both test suites
+**Area:** `infra/nas-lesson-builder/lesson_gates.py` (the editor pass), `infra/nas-lesson-builder/lesson_builder.py` (clone lock, git's own error line, machine failures, backoff, the requeue door, the trace tag, the fall-through), `infra/nas-lesson-builder/lesson_writer.py` (the sovereign fallback writer), `infra/nas-loops/lesson-queue-census.py` (the door mirrored), `infra/supabase/migrations-auto/0346-the-eight-researched-teachings-are-offered-again.sql`, both test suites
 **Sent in by:** Darrell, 2026-11-30: "Fix the builder so all 8 become lessons!!!!"
 **Narrative:** `docs/99-session-notes/2026-11-30-the-builder-finishes-the-researched-lessons.md`
 **Pairs with:** DR-1635 (research is always done; its open item 4), DR-1641 (the unreferenced-quote mend), DR-1670/DR-1672 (which shape of "God"), DR-1676 (MAX_ATTEMPTS 5), DR-1696 (the retry repairs), DR-1202/DR-1232 (a rate limit is a wait), DR-0210 (Yahweh in our voice, never in a quote), DR-0076, DR-0248
@@ -52,11 +52,13 @@ The whole queue is 40 rows. `not-the-verse`, `span-without-reference` and `gener
    - Backfill does not run the editor, because it measures the raw writer against a published lesson.
 2. **The shared clone takes a lock** (`clone_lock`, an exclusive flock). Fetch, worktree add and remove, and push run one build at a time. `fetch --quiet` and `said_of()` keep git's own error line in the reason.
 3. **The machine is not the teaching.** A git RuntimeError, an expired sign-in or a busy clone is classed `transient` and waited out, like a rate limit. The wait doubles from 30 minutes up to a day. `RATE_LIMIT_RETRIES` goes from 2 to 8, so the machine budget is 13 tries. `MAX_ATTEMPTS` stays 5 for the teaching. Budget plus lock is unchanged (DR-0248).
-4. **The requeue door.** `build:requeued@<time>` is the lane's retry door. `failed_attempts()` and `rate_limited()` count only what comes after the newest one, and the census mirrors this. History is never deleted. Migration 0346 opens the door once for the eight named rows. It skips any row already captured or held by a build, and it is idempotent. The 0243 trigger rings the builder on the tag change.
+4. **Sovereign ways** (Darrell, 2026-11-30: "Sovereign ways!!!!!!"). The house's own Ollama is added as a fallback writer (`sovereign-ollama`). It waits out the first round and writes only when no vendor writer returned a draft: a lapsed sign-in, a limit, or nothing reachable. Its draft meets every gate exactly as any other, and `build-writer:` records which writer built each lesson. Its model is read from the house's own LLM door (`infra/nas-llm/llm_server.py`, `LLM_MODEL`) or from NAS env, never named in builder code. `LESSON_SOVEREIGN_FALLBACK=0` switches it off.
+5. **The row says where it crashed.** On any crash the builder writes `build-trace:<Type> at <file>:<line> in <function> (attempt n)` into the row itself. It carries names only, never message text. The NAS reports itself, and no road has to reach in (DR-1360).
+6. **The requeue door.** `build:requeued@<time>` is the lane's retry door. `failed_attempts()` and `rate_limited()` count only what comes after the newest one, and the census mirrors this. History is never deleted. Migration 0346 opens the door once for the eight named rows. It skips any row already captured or held by a build, and it is idempotent. The 0243 trigger rings the builder on the tag change.
 
 ## Verification
 
-- `test_lesson_builder`: 159 tests pass (140 before), including 20 new cases in `TheEditorFinishesTheDraft`, `TheMachineIsNotTheTeaching` and `TheRequeueDoor`. Each editor case shows the gate refusing the raw draft and passing the edited one.
+- `test_lesson_builder`: 164 tests pass (140 before), including 25 new cases in `TheEditorFinishesTheDraft`, `TheMachineIsNotTheTeaching`, `TheRequeueDoor`, `SovereignWays` and `TheRowSaysWhereItCrashed`. Each editor case shows the gate refusing the raw draft and passing the edited one.
 - `test_lesson_queue_census`: the new requeue case passes. One older case fails on this sandbox's Python 3.13, on clean `main` as well; CI's interpreter is older (not this change).
 - Proven to catch (2026-11-30), by putting each old behaviour back:
 
@@ -70,6 +72,9 @@ The whole queue is 40 rows. `not-the-verse`, `span-without-reference` and `gener
   | restore any verse | 4 |
   | voice edited inside quotes | 12 |
   | guess an ambiguous verse | 1 |
+  | no fall-through | 1 |
+  | the house writer writing every time | 1 |
+  | no trace tag | 1 |
 
 - Two older proofs used a one-word verse drift, which the editor now repairs. They now use words that are not the verse at all, and the verse gate still refuses those. A new case proves the one-word drift ships with the editor and fails without it.
 - Syntax checked for Python 3.8 (the NAS's Python, DR-0306).

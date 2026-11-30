@@ -269,6 +269,18 @@ def last_failed_at(tags):
     return best
 
 
+def trace_tag(exc, attempt):
+    """`build-trace:<Type> at <file>:<line> in <function> (attempt n)` -- the
+    innermost frame in THIS directory's code (DR-1710). Names only: a file, a
+    line, a function, a type. Never the exception's message."""
+    import traceback
+    here = os.path.dirname(os.path.abspath(__file__))
+    frames = traceback.extract_tb(exc.__traceback__) if exc.__traceback__ else []
+    ours = [f for f in frames if os.path.dirname(os.path.abspath(f.filename)) == here] or frames
+    where = "{}:{} in {}".format(os.path.basename(ours[-1].filename), ours[-1].lineno, ours[-1].name) if ours else "unknown"
+    return "build-trace:{} at {} (attempt {})".format(type(exc).__name__, where, attempt)
+
+
 def reason_tag(text):
     """The row's own why, as a tag. 200 characters, so a reader's list stays
     readable -- and the ONE signal eligibility() reads back from it is kept
@@ -1167,7 +1179,25 @@ class Build:
         except BuildFailed as e:
             return self.fail(e)
         except Exception as e:  # noqa: BLE001 -- every crash is a stated failure on the row
+            # THE ROW SAYS WHERE IT CRASHED (DR-1710). The 11-12 crashes could
+            # be read only as "RuntimeError" from outside; the trace was in the
+            # box's journal, which no road reaches without a hand. Now the
+            # builder writes the trace head into the row it failed, as a tag:
+            # the exception, the innermost frame of OUR code, the attempt. No
+            # message text rides here (build-reason carries that, cut to 200),
+            # so no draft or teaching words can leak through it.
+            for rid in self.ids:
+                try:
+                    self.db.add_tags(rid, [trace_tag(e, failed_attempts(self._tags(rid)) + 1)])
+                except Exception:  # noqa: BLE001 -- the trace is a courtesy; the failure below is the record
+                    pass
             return self.fail("{}: {}".format(type(e).__name__, e))
+
+    def _tags(self, rid):
+        for r in self.group:
+            if r.get("id") == rid:
+                return r.get("tags") or []
+        return []
 
     def _run(self):
         self.stage("grouped", ["build-group:" + self.build_id])
@@ -1194,10 +1224,19 @@ class Build:
         prompt = writer.build_prompt(teaching, self.group, self.owners, verses,
                                      feedback=feedback, previous_draft=prior)
         sha = writer.sha256_text(prompt)
-        run_writers, mode_note = writer.select_writers(self.writers, self.mode, self.selected)
+        first = [w for w in self.writers if not getattr(w, "fallback", False)]
+        spare = [w for w in self.writers if getattr(w, "fallback", False)]
+        run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
         self.report["mode"] = mode_note
         self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
         results, tried = writer.fan_out(run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        if first and spare and not any(r.get("ok") for r in results):
+            # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
+            # sign-in, a limit, nothing reachable), so the house's own writer
+            # writes. The same prompt, and every gate below unchanged.
+            more, more_tried = writer.fan_out(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+            results, tried = list(results) + list(more), list(tried) + list(more_tried)
+            self.report["fell_through_to"] = [w.name for w in spare]
         self.report["writers_tried"] = tried
         if not results:
             raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))

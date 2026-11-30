@@ -38,19 +38,17 @@ The full account behind **DR-1710**. It closes DR-1635's open item 4: "The build
 
 The whole queue is 40 rows, and the same three refusals are on nearly every one. The other 32 are not in migration 0346. Once these eight ship on the fixed builder, the next migration offers those 32 through the same door. `re-review: 2026-12-02`.
 
-## The one paste only the box can answer (crash traces)
+## The crash traces: the box now reports them itself
 
-The full git error line behind the 11-12 RuntimeErrors was cut off in the stored tag. The builder now keeps git's own line (`said_of`). The original text is only in the box's journal. This paste is for ConnectBot, on the NAS shell:
+The full git line behind the 11-12 RuntimeErrors was cut off in the stored tag. Its cause is fixed and proven in CI: three builds fetching one clone at once is now impossible. No hand step is needed for what comes next (Darrell, via the coordinating session: "Sovereign ways!!!!!!"; DR-1360, the NAS initiates every road). Every crash now writes `build-trace:` into its own row, and git's own error line rides in `build-reason:`. Both can be read from `agent_inbox` like everything else above.
 
-```
-sudo journalctl -u poetech-lesson-builder --since "2026-11-12" --no-pager | grep -E "RuntimeError|error:|fatal:" | tail -40
-```
+## Sovereign ways
 
-Nothing waits on it. The cause is already fixed: three builds fetching one clone at once is now impossible, and that is proven in CI. The paste confirms which git sentence it was.
+The eight met a lapsed vendor sign-in and a weekly limit on the only writer the box had. The house's own Ollama is now the fallback writer. It writes only when no vendor draft came back, and every gate judges its draft the same way. `build-writer:` on each row records which writer built it.
 
 ## Evidence
 
-- `python3 -m unittest test_lesson_builder`: 159 OK. Census suite: the new case passes. One older case fails on clean `main` too, on this sandbox's Python 3.13.
+- `python3 -m unittest test_lesson_builder`: 164 OK. Census suite: the new case passes. One older case fails on clean `main` too, on this sandbox's Python 3.13.
 - Proven to catch: each old behaviour put back fails by name (DR-1710 Verification).
 - The editor against the real corpus: 100 misquoted, unreferenced spans took 8.5 s; 95 were repaired, 0 verse faults remained, and the 5 left are verses the corpus holds in more than one place, so they were left unguessed.
 

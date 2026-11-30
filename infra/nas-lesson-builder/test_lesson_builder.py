@@ -2659,5 +2659,81 @@ class TheRequeueDoor(unittest.TestCase):
         self.assertNotRegex(sql, r"(?i)\bDELETE\b|tags\s*-\s", "history is never removed")
 
 
+class LapsedWriter(ScriptedWriter):
+    """A vendor writer whose sign-in lapsed: reachable, but every send fails
+    with the sentence measured on row 7a79db92."""
+
+    def transmit(self, wire, timeout):
+        self.received.append(wire)
+        raise RuntimeError("cli error (success): Failed to authenticate: OAuth session expired and could not be refreshed")
+
+
+def sovereign(reply):
+    w = ScriptedWriter("sovereign-ollama", reply, family="ollama")
+    w.fallback = True
+    return w
+
+
+class SovereignWays(unittest.TestCase):
+    """DR-1710, Darrell 2026-11-30: "Sovereign ways!!!!!!" A lapsed vendor
+    sign-in never stalls the house's lessons; the house's own model writes, and
+    every gate judges its draft exactly as any other."""
+
+    def test_PROVEN_TO_CATCH_a_lapsed_vendor_falls_through_to_the_house_writer(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        git = FakeGit()
+        house = sovereign(make_lesson())
+        _, rep = build(db, git, [LapsedWriter("cli-local", make_lesson(), primary=True), house], mode="primary")
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(rep["writer"], "sovereign-ollama", "which writer built it is recorded")
+        self.assertIn("build-writer:sovereign-ollama", db.rows["r1"]["tags"])
+        self.assertEqual(rep["fell_through_to"], ["sovereign-ollama"])
+        self.assertEqual(len(house.received), 1)
+
+    def test_PROVEN_TO_CATCH_the_house_writer_waits_while_the_vendor_writes(self):
+        # never a second version, so a normal build never becomes a review
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        house = sovereign(make_lesson())
+        _, rep = build(db, FakeGit(), [ScriptedWriter("cli-local", make_lesson(), primary=True), house],
+                       mode="all-at-once")
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(house.received, [])
+        self.assertNotIn("fell_through_to", rep)
+
+    def test_PROVEN_TO_CATCH_the_house_draft_meets_every_gate_like_any_other(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        git = FakeGit()
+        _, rep = build(db, git, [LapsedWriter("cli-local", make_lesson(), primary=True),
+                                 sovereign(make_lesson(drift="unfixable"))], mode="primary")
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertEqual(git.pushed, [])
+
+    def test_the_house_writer_is_configured_from_the_house_not_from_this_code(self):
+        none = {"LESSON_WRITERS_FILE": "/nonexistent"}
+        last = lw.load_writer_configs(env=none)[-1]
+        self.assertEqual((last["name"], last["kind"], last["fallback"]), ("sovereign-ollama", "ollama", True))
+        self.assertEqual(last["model"], lw.house_llm_default(), "the house LLM door's own default")
+        self.assertTrue(last["model"])
+        self.assertEqual(lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_MODEL="m1"))[-1]["model"], "m1")
+        off = lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_FALLBACK="0"))
+        self.assertFalse(any(c.get("fallback") for c in off))
+        ws, _ = lw.writers_from_configs(lw.load_writer_configs(env=none), env=none)
+        self.assertFalse([w for w in ws if w.fallback and w.primary], "a fallback is never the primary")
+
+
+class TheRowSaysWhereItCrashed(unittest.TestCase):
+    def test_PROVEN_TO_CATCH_a_crash_writes_its_trace_head_into_the_row_and_never_its_words(self):
+        class CrashingGit(FakeGit):
+            def fetch(self):
+                raise RuntimeError("git -C repo exit 1: Darrell said private words")
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, CrashingGit(), [ScriptedWriter("claude", make_lesson(), primary=True)], mode="primary")
+        self.assertEqual(rep["outcome"], "failed")
+        trace = [t for t in db.rows["r1"]["tags"] if t.startswith("build-trace:")]
+        self.assertEqual(len(trace), 1)
+        self.assertRegex(trace[0], r"^build-trace:RuntimeError at test_lesson_builder\.py:\d+ in fetch \(attempt 1\)$")
+        self.assertNotIn("private", trace[0], "the trace carries names only, never the message")
+
+
 if __name__ == "__main__":
     unittest.main()

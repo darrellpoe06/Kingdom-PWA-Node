@@ -627,6 +627,9 @@ class Writer:
         self.run, self.which, self.opener = run, which, opener
         self.name = self.cfg.get("name") or self.kind
         self.primary = bool(self.cfg.get("primary"))
+        # A FALLBACK writer waits out the first round and writes only when no
+        # other writer returned a draft (DR-1710: sovereign ways).
+        self.fallback = bool(self.cfg.get("fallback"))
         # model_label is for the comparison view; it comes from NAS config only.
         self.label = self.cfg.get("label") or self.cfg.get("model") or self.kind
         self.family = self.cfg.get("family") or self.default_family()
@@ -888,7 +891,8 @@ class Ollama(Writer):
         except Exception as e:  # noqa: BLE001
             return False, "ollama at {} did not answer: {}".format(self._url(), e)
         names = [m.get("name") for m in tags.get("models", [])]
-        if self.cfg["model"] not in names:
+        # Ollama lists an untagged pull as <name>:latest.
+        if self.cfg["model"] not in names and self.cfg["model"] + ":latest" not in names:
             return False, "ollama at {} does not hold the configured model".format(self._url())
         return True, "ollama at {}".format(self._url())
 
@@ -1157,11 +1161,56 @@ def load_kind(kind, extra_paths=None):
     return cls if isinstance(cls, type) and issubclass(cls, Writer) else None
 
 
+# SOVEREIGN WAYS (DR-1710). Darrell 2026-11-30: "Sovereign ways!!!!!!" A vendor
+# sign-in lapsing must never stall the house's lessons -- measured: the eight
+# researched teachings met "OAuth session expired" and a weekly 429 on the one
+# writer the box had (cli-local), and nothing else wrote. The house already runs
+# its own model: Ollama on the NAS (infra/nas-agent/agent_consumer.py:45-46,
+# the same defaults read here). It is added as a FALLBACK writer: it waits out
+# the first round and writes only when no other writer returned a draft, so it
+# never turns a normal build into a two-version review. Its draft meets every
+# gate exactly as any other; one that fails is refused like any other.
+# Configured away by setting LESSON_SOVEREIGN_FALLBACK=0, or by naming a
+# fallback writer of your own in lesson-writers.json.
+SOVEREIGN_FALLBACK_NAME = "sovereign-ollama"
+
+
+HOUSE_LLM = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "nas-llm", "llm_server.py")
+
+
+def house_llm_default(path=HOUSE_LLM):
+    """The model the house's own LLM door serves by default (infra/nas-llm,
+    DR-0218), read from that file -- ONE source of truth, and no model named in
+    this builder's code (models live in NAS config: Writers test). '' if absent."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = re.search(r'DEFAULT_MODEL\s*=\s*os\.environ\.get\(\s*"LLM_MODEL"\s*,\s*"([^"]+)"', f.read())
+        return m.group(1) if m else ""
+    except OSError:
+        return ""
+
+
+def sovereign_fallback(env):
+    model = (env.get("LESSON_SOVEREIGN_MODEL") or env.get("OLLAMA_MODEL") or env.get("LLM_MODEL")
+             or house_llm_default())
+    return {"name": SOVEREIGN_FALLBACK_NAME, "kind": "ollama", "fallback": True,
+            "url": env.get("OLLAMA_URL", "http://127.0.0.1:11434"), "model": model}
+
+
+def _with_fallback(configs, env):
+    if str(env.get("LESSON_SOVEREIGN_FALLBACK", "1")).strip() in ("0", "false", "no", "off"):
+        return configs
+    if any(c.get("fallback") for c in configs):
+        return configs
+    return configs + [sovereign_fallback(env)]
+
+
 def load_writer_configs(env=None, path=None):
     """The writer list from NAS config. lesson-writers.json is a JSON list (or
-    {"writers": [...]}) of {name, kind, primary?, enabled?, ...adapter keys}.
+    {"writers": [...]}) of {name, kind, primary?, fallback?, enabled?, ...adapter keys}.
     Absent file: the kinds in LESSON_WRITERS (default cli-local, cli-ssh, api),
-    with cli-local primary."""
+    with cli-local primary. Either way the house's own model is appended as the
+    fallback writer unless one is named or it is switched off (DR-1710)."""
     env = env if env is not None else os.environ
     path = path or env.get("LESSON_WRITERS_FILE", WRITERS_FILE)
     try:
@@ -1169,11 +1218,11 @@ def load_writer_configs(env=None, path=None):
             doc = json.load(f)
         items = doc.get("writers") if isinstance(doc, dict) else doc
         if isinstance(items, list) and items:
-            return [dict(x) for x in items if isinstance(x, dict) and x.get("enabled", True)]
+            return _with_fallback([dict(x) for x in items if isinstance(x, dict) and x.get("enabled", True)], env)
     except (OSError, ValueError):
         pass
     kinds = [k.strip() for k in env.get("LESSON_WRITERS", DEFAULT_WRITERS).split(",") if k.strip()]
-    return [{"name": k, "kind": k, "primary": i == 0} for i, k in enumerate(kinds)]
+    return _with_fallback([{"name": k, "kind": k, "primary": i == 0} for i, k in enumerate(kinds)], env)
 
 
 def writers_from_configs(configs, env=None, extra_paths=None, **deps):
@@ -1188,7 +1237,8 @@ def writers_from_configs(configs, env=None, extra_paths=None, **deps):
             continue
         out.append(cls(c, env=env, **deps))
     if out and not any(w.primary for w in out):
-        out[0].primary = True
+        firsts = [w for w in out if not w.fallback] or out
+        firsts[0].primary = True
     return out, problems
 
 
