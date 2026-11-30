@@ -17,7 +17,8 @@ import { recordUse } from '../../lib/ux-signals.js';
 import { listPlaces, placeInProgress } from '../../lib/learn-resume.js';
 import { studioWitness } from '../../lib/lesson-progress.js';
 import LearnStudio from './LearnStudio.jsx';
-import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons } from '../../lib/learn-presentation/presentation.js';
+import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons, shelfForDepartment } from '../../lib/learn-presentation/presentation.js';
+import { courseDepartment } from '../../lib/learn-organize.js';
 
 export { isLearnStudioOn };
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
@@ -94,7 +95,17 @@ export default function LearnStudioPreview({
   const [experienceMode, setExperienceMode] = useState('watch');
   const [experienceLevel, setExperienceLevel] = useState('adult');
   const catalog = useMemo(() => allLessons(courses), [courses]);
-  const activeRecord = active ? index.get(active.lesson.id) || null : null;
+  // A lesson still waiting for its own picture opens on the house's STANDARD picture for its subject
+  // (the department's approved topic cover, as its card already shows), never an empty box (2026-11-30:
+  // "we should have one of our standard images for thumbs until we get the rest from Christina").
+  const ownRecord = active ? index.get(active.lesson.id) || null : null;
+  const activeRecord = useMemo(() => {
+    if (!active) return null;
+    if (ownRecord && ownRecord.image && ownRecord.image.src) return ownRecord;
+    const shelf = shelfForDepartment(courseDepartment(active.course || {})) || 'discover';
+    const std = (topics[shelf] || topics.discover || {}).image || null;
+    return std ? { ...(ownRecord || {}), image: std, imageAlt: '', standardCover: true } : ownRecord;
+  }, [active, ownRecord, topics]);
   const activeCourseKey = active ? courseKeyOf(active.course) : null;
   // THE PLACES, FRESH WHEN A LESSON CLOSES (DR-1684). The parent's places are
   // read once and refreshed only on a finish, so a lesson read halfway in the
