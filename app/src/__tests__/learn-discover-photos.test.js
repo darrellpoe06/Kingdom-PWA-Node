@@ -13,6 +13,7 @@ import {
   PHOTO_DIR,
   SLOT_FULL_WIDTH,
   STAND_INS,
+  ORIGINALS,
   newPhotoSrc,
 } from '../lib/learn-discover-photos.js';
 
@@ -66,8 +67,12 @@ describe('the photography package', () => {
 
   it('stands in only with approved lesson covers, byte for byte (no new art, no upscaling)', () => {
     for (const s of SLOTS) {
+      if (ORIGINALS[s]) {
+        expect(existsSync(join(__dirname, '../../public', ORIGINALS[s])), ORIGINALS[s]).toBe(true);
+        continue;
+      }
       const src = STAND_INS[s];
-      expect(src, `${s} has no recorded stand-in`).toBeTruthy();
+      expect(src, `${s} has no recorded stand-in or original`).toBeTruthy();
       expect(existsSync(join(thumbs, src, 'w1280.webp')), src).toBe(true);
       if (s === WORD_PHOTO) continue; // a crop of that cover, recorded in the folder README
       const same = (a, b) => readFileSync(a).equals(readFileSync(b));
