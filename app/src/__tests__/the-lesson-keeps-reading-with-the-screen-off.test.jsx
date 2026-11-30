@@ -132,7 +132,10 @@ describe('the System voice in the lesson player is real audio', () => {
   it('with no key, the phone reads at once and says it stops when the screen turns off', () => {
     const base = vi.fn(() => ({ marker: true }));
     const notes = [];
-    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', base, hasKey: () => false, audioRoad: () => false })({ onState() {}, onNote: (l) => notes.push(l) });
+    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', base, hasKey: () => false, audioRoad: () => false })({
+      onState() {},
+      onNote: (l) => notes.push(l),
+    });
     expect(n).toEqual({ marker: true });
     expect(notes[notes.length - 1]).toMatch(/stops when the screen turns off/);
     expect(deviceVoiceNote('voice-lite-401')).toMatch(/signed in/);

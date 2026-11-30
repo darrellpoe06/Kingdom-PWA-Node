@@ -34,7 +34,7 @@ export function paragraphStep(segPara, firstSeg, idx, dir) {
   // Back from inside a paragraph returns to its start; from its first sentence, to the one before.
   const start = firstSeg[here] ?? 0;
   if (idx > start) return start;
-  return here > 0 ? firstSeg[here - 1] ?? 0 : 0;
+  return here > 0 ? (firstSeg[here - 1] ?? 0) : 0;
 }
 
 /**

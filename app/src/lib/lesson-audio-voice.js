@@ -36,8 +36,14 @@ function withTimeout(promise, ms, fallback) {
   return new Promise((resolve) => {
     const timer = setTimeout(() => resolve(fallback), ms);
     Promise.resolve(promise).then(
-      (v) => { clearTimeout(timer); resolve(v); },
-      () => { clearTimeout(timer); resolve(fallback); },
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      }
     );
   });
 }
@@ -46,13 +52,22 @@ function withTimeout(promise, ms, fallback) {
  * fetchClip(text, index, pace) -> Promise<{url}|{error}> in the NAS System
  * voice. Every dependency is injectable so a test drives it with no network.
  */
-export function liteClipFor(voice = 'male', {
-  synth = synthesizeLite,
-  cache = () => { try { return deviceClipCache(); } catch { return null; } },
-  markMiss = markLiteVoiceMiss,
-  makeUrl = (blob) => URL.createObjectURL(blob),
-  cacheMs = CACHE_LOOKUP_MS,
-} = {}) {
+export function liteClipFor(
+  voice = 'male',
+  {
+    synth = synthesizeLite,
+    cache = () => {
+      try {
+        return deviceClipCache();
+      } catch {
+        return null;
+      }
+    },
+    markMiss = markLiteVoiceMiss,
+    makeUrl = (blob) => URL.createObjectURL(blob),
+    cacheMs = CACHE_LOOKUP_MS,
+  } = {}
+) {
   return async (text, index, pace) => {
     const spoken = forVoice(text);
     if (!spoken.trim()) return { error: 'empty-text' };
@@ -62,17 +77,29 @@ export function liteClipFor(voice = 'male', {
     if (store && typeof store.get === 'function') {
       const blob = await withTimeout(store.get(key), cacheMs, null);
       if (blob && blob.size) {
-        try { return { url: makeUrl(blob), saved: true }; } catch { /* fall to the road */ }
+        try {
+          return { url: makeUrl(blob), saved: true };
+        } catch {
+          /* fall to the road */
+        }
       }
     }
     const got = await synth({ text: spoken, voice, speed, timeoutMs: index === 0 ? LITE_FIRST_TIMEOUT_MS : LITE_TIMEOUT_MS });
     if (!got || !got.url) {
       const error = (got && got.error) || 'voice-lite-empty';
-      try { markMiss(error); } catch { /* remembering a miss is never fatal */ }
+      try {
+        markMiss(error);
+      } catch {
+        /* remembering a miss is never fatal */
+      }
       return { error };
     }
     if (got.blob && store && typeof store.put === 'function') {
-      try { Promise.resolve(store.put(key, got.blob)).catch(() => {}); } catch { /* a full device still plays */ }
+      try {
+        Promise.resolve(store.put(key, got.blob)).catch(() => {});
+      } catch {
+        /* a full device still plays */
+      }
     }
     return { url: got.url };
   };
@@ -80,8 +107,6 @@ export function liteClipFor(voice = 'male', {
 
 /** The one line the player shows when the System voice had to fall to the phone's own voice. */
 export function deviceVoiceNote(reason = '') {
-  const why = /401|403/.test(String(reason))
-    ? 'The church’s reading voice needs this device signed in.'
-    : 'The church’s reading voice did not answer.';
+  const why = /401|403/.test(String(reason)) ? 'The church’s reading voice needs this device signed in.' : 'The church’s reading voice did not answer.';
   return `${why} The phone’s own voice reads from here, and it stops when the screen turns off.`;
 }
