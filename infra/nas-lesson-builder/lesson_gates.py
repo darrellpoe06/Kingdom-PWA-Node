@@ -550,27 +550,31 @@ def voice_text(text, notes):
     return "".join(out)
 
 
-# --- process mechanics are not the lesson (Darrell 2026-11-30, DR-1710) -------
+# --- our pipeline is not the lesson (Darrell 2026-11-30, DR-1710) ------------
 #
-# Standing direction, relayed by the coordinating session: "no timestamps, page
-# numbers, recording ids or process mechanics ('transcribed', 'fetched',
-# 'research shows the link said') in reader-facing text, and no filler. Just
-# the teaching at full quality. Source detail stays in the row's metadata and
-# the gates, not in the lesson." (AI and business courses, where the process IS
-# the subject, are excepted; this builder writes Living Lessons only.) The CI
-# gate lessons-carry-no-process-language (DR-1689) already refuses the
-# research-errand shapes; these are OUR pipeline's own words, which that gate
-# was never taught. Each pattern names our machinery, not a subject a lesson
-# could teach -- the scribes who transcribed the law are not caught, because
-# "transcribed" alone is not on the list.
-PIPELINE = (
+# Standing direction, relayed by the coordinating session and refined twice the
+# same evening: the rule is about OUR PIPELINE only (how the link was fetched,
+# transcribed or researched), never about the people in a lesson -- all
+# background on the speakers stays. "A short source mention or a one-sentence
+# note in a lesson is fine. Only multi-paragraph process passages and timestamp
+# clutter go." Technology, AI and business courses are exempt; this builder
+# writes Living Lessons only.
+#
+# So two classes, read sentence by sentence outside quotations:
+#   MENTION -- our pipeline's own words. ONE such sentence per field is the
+#              short note he allows; a second is a process passage.
+#   CLUTTER -- clock times and record ids. Never in a lesson.
+# Each pattern names our machinery, not a subject a lesson could teach: "the
+# scribes transcribed the law" and "Mark 2:17" are not caught.
+MENTION = (
     re.compile(r"\bWhisper\b"),
     re.compile(r"\bon our own machines?\b", re.I),
     re.compile(r"\btranscri(?:bed|ption|pt)\b[^.!?]{0,80}\b(?:machines?|recording|audio|voice note|automatically)\b", re.I),
     re.compile(r"\bresearch (?:pass|lane|road|step|errand)\b", re.I),
     re.compile(r"\b(?:was|were|been) fetched\b|\bfetched (?:verbatim|from)\b", re.I),
     re.compile(r"\bthe link (?:said|says|showed|shows)\b", re.I),
-    re.compile(r"\bthe recording (?:does not|doesn't|did not|didn't) (?:show|say)\b", re.I),
+)
+CLUTTER = (
     re.compile(r"\b(?:recording|clip|file|row)[ -]?(?:id|#)\b", re.I),
     re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"),
     re.compile(r"\b\d{1,2}:\d{2}:\d{2}\b"),
@@ -578,48 +582,71 @@ PIPELINE = (
     # case-sensitive so "Mark 2:17" (the book) is never read as "the mark".
     re.compile(r"(?:\b[Aa]t|\b[Tt]imestamp|\b[Mm]inute|\[)\s*\d{1,2}:\d{2}\b"),
     re.compile(r"\b(?:at|around) (?:the )?(?:minute|min\.?) \d+", re.I),
-    re.compile(r"\b(?:page|pages|pp?\.)\s*\d+", re.I),
 )
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
+# A timestamp in brackets or parentheses is clutter the editor can lift out
+# without touching a word of the sentence: "[14:22]", "(00:12:34)".
+BRACKETED_TIME = re.compile(r"\s*[\[(]\s*\d{1,2}:\d{2}(?::\d{2})?\s*[\])]")
 
 
-def pipeline_words(text):
-    """The first pipeline pattern a text carries, outside quotations, or ''."""
+def _first(patterns, text):
     ours = our_voice(text)
-    for rx in PIPELINE:
+    for rx in patterns:
         m = rx.search(ours)
         if m:
             return m.group(0)
     return ""
 
 
+def mention_words(text):
+    return _first(MENTION, text)
+
+
+def clutter_words(text):
+    return _first(CLUTTER, text)
+
+
 def process_gate(module):
+    """Per reader field: no clutter at all, and at most ONE sentence that
+    mentions our pipeline (the short note Darrell allows)."""
     problems = []
     for where, text in quoted_texts(module):
-        hit = pipeline_words(text)
+        hit = clutter_words(text)
         if hit:
-            problems.append('{}: names our process ("{}"); the lesson carries the teaching only, '
-                            "and where it came from stays in the record".format(where, hit[:40]))
+            problems.append('{}: carries a timestamp or record id ("{}"); leave it out'.format(where, hit[:40]))
+        notes = [s for s in SENTENCE.split(str(text)) if mention_words(s)]
+        if len(notes) > 1:
+            problems.append('{}: {} sentences about how this was fetched, transcribed or researched ("{}"); '
+                            "one short note is enough, the teaching is the lesson".format(
+                                where, len(notes), mention_words(notes[1])[:40]))
     return {"passed": not problems, "problems": problems[:40], "problem_count": len(problems)}
 
 
-# The writer's metadata keys: never reader-facing, never cut.
+# The writer's metadata keys: never reader-facing, never edited.
 METADATA_KEYS = ("slug", "dr_summary", "verdict", "placement", "further_lessons", "ref")
 
 
 def cut_process_sentences(obj, notes):
-    """The editor's fourth pass: a sentence that only tells our process is cut,
-    as an editor would cut it. A sentence holding any quotation is left whole
-    (the gate then names it to the writer), so nothing quoted is ever lost."""
+    """The editor's fourth pass. In each reader field it keeps the FIRST
+    sentence about our pipeline (the short note) and cuts the rest, as an
+    editor trims a process passage; it lifts out a bracketed timestamp. A
+    sentence holding a quotation is never cut (the gate names it instead), and
+    nothing about the people in the lesson is touched."""
     def text(t):
-        parts = SENTENCE.split(str(t))
-        keep = []
+        t = str(t)
+        lifted = BRACKETED_TIME.sub("", t)
+        if lifted != t:
+            notes.append({"kind": "timestamp-lifted"})
+        parts = SENTENCE.split(lifted)
+        keep, seen = [], False
         for sent in parts:
-            if pipeline_words(sent) and not QUOTED.search(sent):
-                notes.append({"kind": "process-cut", "words": pipeline_words(sent)[:40]})
-                continue
+            if mention_words(sent):
+                if seen and not QUOTED.search(sent):
+                    notes.append({"kind": "process-cut", "words": mention_words(sent)[:40]})
+                    continue
+                seen = True
             keep.append(sent)
-        return " ".join(keep) if len(keep) != len(parts) else str(t)
+        return " ".join(keep) if len(keep) != len(parts) else lifted
 
     def walk(x, key=None):
         if key in METADATA_KEYS:

@@ -136,16 +136,16 @@ TALK ABOUT IT TOGETHER (every lesson sends the reader to someone)
   youth and teen bands tell the young reader to ask a parent and tell a
   friend; the senior band tells the elder to ask the children.
 
-WHERE IT CAME FROM STAYS IN THE RECORD, NOT THE LESSON (DR-1710; Darrell
-2026-11-30: "no timestamps, page numbers, recording ids or process mechanics...
-and no filler. Just the teaching at full quality.")
-- The builder records where the lesson came from (the rows, the recording, the
-  research) in its decision record and the row's metadata. In every reader
-  field (lesson, bands, bigIdea, inApp, benefits, quiz, talking points) write
-  ONLY the teaching: no timestamps or clock times, no page numbers, no
-  recording, file or row ids, and no process mechanics -- never "transcribed",
-  "Whisper", "fetched", "the research pass", "the link said", "the recording
-  shows". No filler. Name no one except as the ROW RULES below allow.
+PROVENANCE: ONE SHORT NOTE, THEN THE TEACHING (DR-1710; Darrell 2026-11-30:
+"a short source mention or a one-sentence note in a lesson is fine. Only
+multi-paragraph process passages and timestamp clutter go.")
+- Say where the lesson came from in ONE short sentence at most (for example,
+  that Darrell spoke it, or the article it answers), in the lesson body and in
+  inApp. Never a passage about OUR PIPELINE -- how the link was fetched,
+  transcribed or researched; the builder's record holds that. Never a
+  timestamp, clock time, or recording, file or row id. No filler.
+- This is about our pipeline ONLY: keep all the background on the speakers
+  and the people in the lesson. Name no one except as the ROW RULES allow.
 
 A NEWSLETTER OR FORWARDED EMAIL (DR-1361; Darrell 2026-11-06: "be more rigorous
 with our analysis of what is being requested for lessons... sometimes there's
@@ -163,9 +163,9 @@ lights because it is brighter")
   the highest level and the best light, which exposes the other lights because
   it is brighter: quote Isaiah 8:20 and 1 Thessalonians 5:21 verbatim there.
 - NAME the public voices the email carries (its author, the people it reports,
-  the outlets), with what they said, and state what the public record shows
-  about it, never how it was checked (DR-1353: credit where credit is due,
-  names stay in, say what they said). Members stay under the ROW RULES.
+  the outlets), with what they said, and say what the research pass could and
+  could not corroborate (DR-1353: credit where credit is due, names stay in,
+  say what they said and check it). Members stay under the ROW RULES.
 - SHOW the reading, do not merely do it: lesson_intro carries a short part
   headed exactly THE READING UNDER THE LIGHT that names the items, the
   discussion, the advertising read, and the Word's verdict on each. The rigor
@@ -191,12 +191,13 @@ WHO SPOKE (a recording can hold more than one voice)
   Quotations stay exactly as they are.
 - Without that header ("Speakers: not marked"), who spoke is read only from the
   words themselves and the sender's own account; where they do not show who
-  spoke, put the words on no one: teach them without a speaker. Never guess.
+  spoke, SAY SO ("the recording does not show who said this"). Never guess.
 - SPOKEN FIGURES AND CLAIMS ABOUT THE WORLD (DR-0100): never write them off as
-  "not verified" or "not checked". Give each figure as the speaker gave it,
-  attributed to the speaker, and state established fact plainly, never hedged.
-  The research that follows this build checks the figures and writes the
-  sourced ones in; it is never mentioned in the lesson (DR-1710).
+  "not verified" or "not checked". You have no web here; the research pass on
+  the lane that follows this build checks them against the public record and
+  writes the sourced figures in. So name each figure the speaker gave and say
+  "checked in the research pass that follows" in its place, once, in the
+  provenance; established fact is then stated plainly, never hedged.
 - A member (an S voice) is named ONLY when the ROW RULES say this is a church
   session the church posts publicly, and only by the name the header shows the
   teacher calling them. Even then leave out health and sick lists, giving
@@ -361,9 +362,9 @@ def row_rules(rows, owner_ids):
                          "family trouble or a confidence.")
         if "voice-transcript" in tags:
             rung = next((t[len("whisper:"):] for t in tags if str(t).startswith("whisper:")), "")
-            lines.append("- It was SPOKEN (transcribed on our own machines"
-                         + (", rung {}".format(rung) if rung else "") + "); the builder records that, so the "
-                         "lesson never mentions it (DR-1710).")
+            lines.append("- It was SPOKEN and transcribed on our own machines"
+                         + (" (rung {})".format(rung) if rung else "") + "; one short note in the "
+                         "provenance may say it was spoken, never the transcription mechanics (DR-1710).")
     return "\n".join(sorted(set(lines)))
 
 

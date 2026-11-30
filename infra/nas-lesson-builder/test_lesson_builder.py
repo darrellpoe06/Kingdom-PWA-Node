@@ -2741,44 +2741,54 @@ class TheRowSaysWhereItCrashed(unittest.TestCase):
 
 
 class JustTheTeaching(unittest.TestCase):
-    """Darrell 2026-11-30 (DR-1710): no timestamps, page numbers, recording ids
-    or process mechanics in reader-facing text, no filler -- the source detail
-    stays in the record. The standard asks for none, the editor cuts it, the
-    builder's own gate refuses it, and the repo's DR-1689 gate runs here too."""
+    """Darrell 2026-11-30 (DR-1710), refined the same evening: the rule is
+    about OUR PIPELINE only; a short source mention or one-sentence note is
+    fine; multi-paragraph process passages and timestamp clutter go; all the
+    background on the speakers and people stays."""
 
-    def test_PROVEN_TO_CATCH_the_gate_names_our_process_and_spares_the_teaching(self):
-        bad = ["Darrell spoke this and Whisper wrote it.", "At 12:04 he turns to the Psalm.",
-               "It was transcribed on our own machines.", "The research pass found the figure.",
-               "The quotation was fetched verbatim.", "On page 212 he writes this.",
-               "Recording id 7a79db92 holds it.", "[14:22] the teacher pauses."]
-        for s in bad:
-            self.assertFalse(gates.process_gate({"lesson": s})["passed"], s)
-        good = ["The scribes transcribed the law by hand.", "Mark 2:17 is the physician's word.",
-                'He reads "' + v("John", 3, 16) + '" (John 3:16) aloud.', "Turn the page of your life to Him."]
-        for s in good:
-            self.assertTrue(gates.process_gate({"lesson": s})["passed"], s)
+    def test_PROVEN_TO_CATCH_one_note_passes_a_process_passage_and_clutter_do_not(self):
+        note = "Darrell spoke this teaching, and Whisper wrote it on our own machines. Yahweh keeps Israel."
+        self.assertTrue(gates.process_gate({"lesson": note})["passed"], "one short note is fine")
+        passage = note + " The research pass then fetched the article. The link said more."
+        r = gates.process_gate({"lesson": passage})
+        self.assertFalse(r["passed"])
+        self.assertIn("one short note is enough", r["problems"][0])
+        for clutter in ("At 12:04 he turns to the Psalm.", "[14:22] the teacher pauses.",
+                        "Recording id 7a79db92 holds it.", "He spoke for 01:02:33 without notes."):
+            self.assertFalse(gates.process_gate({"lesson": clutter})["passed"], clutter)
+        for teaching in ("The scribes transcribed the law by hand.", "Mark 2:17 is the physician's word.",
+                         'He reads "' + v("John", 3, 16) + '" (John 3:16) aloud.',
+                         "Bishop Gwin pastored in Detroit for forty years and was raised by a sharecropper.",
+                         "On page 212 of his book he names the cost."):
+            self.assertTrue(gates.process_gate({"lesson": teaching})["passed"], teaching)
 
-    def test_PROVEN_TO_CATCH_the_editor_cuts_a_process_sentence_and_nothing_else(self):
-        draft = {"lesson_intro": "Yahweh keeps Israel. Whisper wrote this on our own machines. He never sleeps.",
-                 "slug": "page-12-whisper", "dr_summary": "Transcribed by Whisper at 12:04."}
+    def test_PROVEN_TO_CATCH_the_editor_keeps_the_note_and_cuts_the_passage(self):
+        draft = {"lesson_intro": ("Darrell spoke this, and Whisper wrote it down. Yahweh keeps Israel. "
+                                  "The research pass fetched the article. He never sleeps [14:22]."),
+                 "slug": "whisper-14-22", "dr_summary": "Transcribed by Whisper; the research pass fetched it."}
         out, notes = gates.edit_draft(draft, CORPUS)
-        self.assertEqual(out["lesson_intro"], "Yahweh keeps Israel. He never sleeps.")
-        self.assertEqual(out["slug"], draft["slug"], "metadata is the record, never cut")
+        self.assertEqual(out["lesson_intro"],
+                         "Darrell spoke this, and Whisper wrote it down. Yahweh keeps Israel. He never sleeps.")
+        self.assertEqual(out["slug"], draft["slug"], "metadata is the record, never edited")
         self.assertEqual(out["dr_summary"], draft["dr_summary"])
-        self.assertTrue(any(n["kind"] == "process-cut" for n in notes))
+        kinds = [n["kind"] for n in notes]
+        self.assertIn("process-cut", kinds)
+        self.assertIn("timestamp-lifted", kinds)
+        self.assertTrue(gates.process_gate({"lesson": out["lesson_intro"]})["passed"])
         # a sentence holding a quotation is never cut; the gate names it instead
-        keep = 'At 12:04 he reads "' + v("John", 11, 35) + '" (John 11:35).'
+        keep = ('Whisper wrote this. The research pass fetched "' + v("John", 11, 35) + '" (John 11:35).')
         self.assertEqual(gates.edit_draft({"lesson": keep}, CORPUS)[0]["lesson"], keep)
         self.assertFalse(gates.process_gate({"lesson": keep})["passed"])
 
-    def test_PROVEN_TO_CATCH_the_standard_no_longer_asks_for_process_mechanics(self):
+    def test_PROVEN_TO_CATCH_the_standard_allows_one_note_and_keeps_the_people(self):
         rows = [row("r1", TEACHING, ["lesson", "voice-transcript", "whisper:large"])]
         prompt = lw.build_prompt(TEACHING, rows, lb.OWNER_IDS, [])
-        for asked in ("say so in the provenance", "checked in the research pass that follows",
-                      "the recording does not show who said this", "in the lesson body and in inApp"):
-            self.assertNotIn(asked, prompt)
-        self.assertIn("no timestamps or clock times", prompt)
-        self.assertIn("never mentions it", prompt)
+        self.assertIn("ONE short sentence at most", prompt)
+        self.assertIn("keep all the background on the speakers", prompt)
+        self.assertIn("Never a\n  timestamp", prompt)
+        self.assertNotIn("Say what was not\n  verified", prompt)
+        self.assertNotIn("say so in the provenance", prompt)
+        self.assertIn("never the transcription mechanics", prompt)
 
     @unittest.skipIf(shutil.which("node") is None, "node not on this machine")
     def test_PROVEN_TO_CATCH_the_repo_process_language_gate_runs_in_the_builder(self):
