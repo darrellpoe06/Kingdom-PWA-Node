@@ -10,24 +10,26 @@
 
 ## Context
 
-`main` had been red for four days, its tip unmoved since 2026-11-26, so every
-branch that merged it inherited the failure. One squashed commit
-(`dc75040408b`) introduced BOTH the DR-1689 gate, its debt list at exactly its
-own 118 ceiling, AND 18 lessons it refuses: the baseline was snapshotted before
-the last lessons landed.
+`main` had been red four days, tip unmoved, so every branch that merged it
+inherited the failure. One squash (`dc75040408b`) shipped BOTH the DR-1689 gate,
+debt list at its own 118 ceiling, AND 18 lessons it refuses.
 
 ## What was measured
 
-Of the 18, the hits split cleanly: **2 in reader-facing copy**, **16 in
-`honestNote` only** — the integrity record, rendered **nowhere** (the single
-`honestNote` on a surface, `YahwehByCentury.jsx:337`, belongs to a THREAD in
-`yahweh-by-century.js`; the gate's comment called it "reader-facing", falsely).
+Of the 18: **2 in reader-facing copy**, **16 in `honestNote` only** — the
+integrity record, rendered **nowhere** (the one `honestNote` on a surface,
+`YahwehByCentury.jsx:337`, is a THREAD's; the gate called it "reader-facing",
+falsely). Each of the 16 states a TRUE limit, and could pass the regex only by
+claiming more certainty than the record has — the DR-0076 failure it prevents.
 
-Every one of those 16 states a TRUE limit. To pass the regex they must claim
-more certainty than the record has — the DR-0076 failure the gate prevents.
+The title-answers gate caught a real defect and was right: the `pv-price` entry
+quoted words in Frederick K.C. Price's mouth the lesson never quotes.
 
-The title-answers gate caught a real defect and was right: the `pv-price`
-entry quoted words in Frederick K.C. Price's mouth the lesson never quotes.
+## Impact
+
+The lane unfreezes: `main` can go green, so branches stop inheriting a failure
+that was never theirs. The reader stops being handed our errand while the
+record still says what it could not confirm — read as mutually exclusive.
 
 ## Decision
 
@@ -36,10 +38,9 @@ entry quoted words in Frederick K.C. Price's mouth the lesson never quotes.
 2. **Errand sentences are cleaned in lessons born AFTER the integrity baseline;**
    the provenance stays in `honestNote`.
 3. **A BASELINED lesson's text is the author's, and carries its hit as debt.**
-   `pv-diop` is in `learn-integrity-baseline.json`; I rewrote a sentence of it
-   and that gate caught me. Re-measuring is for when the AUTHOR edits, so the
-   sentence was restored and the lesson listed — which is what the debt list is
-   FOR, and how DR-1689 handled the other 117 instead of rewriting them.
+   `pv-diop` is in `learn-integrity-baseline.json`; I rewrote a sentence and
+   that gate caught me. Re-measuring is for when the AUTHOR edits, so the
+   sentence was restored and the lesson listed — what the debt list is FOR.
 4. **A third party who did not read it is the subject, not our errand:** ll346's
    "Some people did not read the verse" is the lesson, and is exempt.
 5. **The `pv-price` entry quotes only what the lesson holds**, citing James 2:9
@@ -53,8 +54,7 @@ entry quoted words in Frederick K.C. Price's mouth the lesson never quotes.
   matching line, and the `honestNote` exemption proven to catch BOTH ways: a new
   surface rendering one fails it, and putting the field back fails it.
 - **A gate caught ME, and it was right:** `learn-integrity-baseline` refused my
-  edit to `pv-diop`. The author's words are not mine to clean up for another
-  gate; decision 3 is that correction, not a workaround.
-- **Not claimed:** the sourcing behind the 16 notes was not re-verified; the
-  point is that those limits stand as written. Whether they should read
-  differently is Darrell's call, not a gate's. `re-review: 2026-12-07`.
+  edit to `pv-diop`; the author's words are not mine to clean up for another
+  gate. Decision 3 is that correction, not a workaround.
+- **Not claimed:** the sourcing behind the 16 notes was not re-verified. They
+  stand as written; `re-review: 2026-12-07` is when that is re-read.
