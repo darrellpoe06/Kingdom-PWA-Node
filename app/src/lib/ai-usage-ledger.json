@@ -3437,6 +3437,21 @@
       "notes": "Two ticks reported build-failed 3 with no way to tell a retry from a stall; the tailnet was shut both times"
     },
     {
+      "id": "the-house-says-how-far-along-its-voice-is",
+      "date": "2026-11-30",
+      "task": "Corrected DR-1685's false premise (no tailnet key is needed; its seen:false came from the hosted mirror); the NAS heartbeat now carries the voice clone's install step, the public receipt passes it field by field (0346), and the reader's My voice line names the step; proved the #2941 deploy",
+      "drs": [
+        "DR-1709"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "dr-1636-store-price-wraps",
       "date": "2026-11-24",
       "task": "The Store's PoeTech+ course cards: a long price wraps below the title instead of squeezing it",
