@@ -775,3 +775,114 @@ caught me earlier today. So I read its header before wiring it: "regenerate the
 course-band numbers from the real catalog, never by hand (DR-0692)... the
 baseline is rebuilt from a fresh scan." It is derived, not frozen. Gating it is
 what it asks for.
+
+## 15. The baseline made durable, and a correction to what I said blocks it (2026-11-30)
+
+Two problems with my own evidence. The 40 waiting row ids existed only in a
+session scratchpad that routine cleanup can clear, while the DR-1704
+verification that depends on them may fall to a later session — evidence that
+can evaporate is not evidence (DR-0076 §1). And when I counted the causes
+properly, the thing I had been calling the blocker was not the blocker.
+
+**The durable baseline, measured 2026-11-30, 40 rows.** Ids and stall state
+only — no bodies, no `created_by`, per the standing rule.
+
+```
+09ade921-9e22-42f3-a65e-a6566df4ecdf  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+185275e1-0aad-4315-b7ed-38c091117a61  failed after 5  because: generic-God-not-Yahweh+not-the-verse+shouted+span-without-reference
+1e9235c0-4b30-42df-945b-1607c58b975c  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+1f3fa4ad-2da5-460b-b4fa-a6cd1e290ccf  failed after 5  because: generic-God-not-Yahweh
+29d2c703-6692-44aa-88d2-c347bea1ae3c  failed after 7  because: capitalises-the-adversary+generic-God-not-Yahweh+not-the-verse+span-without-reference
+2e7ef925-2f1c-4029-9b2f-fcd11d4a215e  failed after 5  because: not-the-verse
+3b8d106b-4d83-4633-9e62-a93335faee8f  failed after 5  because: generic-God-not-Yahweh
+3baaa5cc-e4c0-4024-8afb-ddb14d34a40c  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+41ef8fcc-6a54-48a3-b42c-4d292b2d0849  rate-limited after 7  because: not-the-verse+span-without-reference
+41f6dcbf-06da-4b89-a74c-fcb7fbc035ee  rate-limited after 7  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+5e144a14-f509-4f10-9b35-1640e627dc19  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+60d5ad86-de17-4942-a2ac-65bb693e547d  rate-limited after 7  -
+62f378a8-d081-4277-89a3-45e48f49cc30  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+63e3d25d-5799-426b-9f72-5109bf7395fd  rate-limited after 7  -
+65241324-4953-4336-a2cf-df3d9965add1  rate-limited after 7  because: span-without-reference
+6b429c46-2b95-43f7-8024-80cb88577589  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+733c6093-cf65-440a-8811-2f04096ba661  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+7a79db92-f370-4a7a-830b-24e77caa4ace  failed after 7  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+81889981-29ae-42ab-b807-90693a94bc38  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+825019ca-969e-4f55-87a0-21bbcd15da2c  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+82b63cfc-3fcc-4469-8744-a2649b86abe3  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+84f74456-d0eb-4fc8-ac58-b4d70ef3ba33  rate-limited after 7  -
+944fd7fb-c42c-4851-b8e4-c1f3fcc477ab  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+a057d823-91f7-412c-b860-abd5fbe21e6f  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+a981daa4-0eea-4f4e-913c-6ee065ee7e81  rate-limited after 7  -
+ad648f0d-3299-4d92-b650-02142f98645a  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+af39569d-e9d4-4252-b701-d9e046c876fb  rate-limited after 7  -
+b103e4e2-bb25-4f0b-89ba-070f28d37859  rate-limited after 7  -
+c0a1a608-1d54-42ad-a206-ef8108fbfd58  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+c671009b-04ee-4482-b5ef-921cb7f50d67  failed after 5  because: not-the-verse+span-without-reference
+dcc8d24c-802d-4f1a-9be7-ac38cebab40a  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+e440bef2-3dd9-4aff-b458-9cffc4b25d0b  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+e8b52d33-75d3-4b46-87a3-6d2eb50df14c  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+ebe00018-64ff-4882-9a80-49f1dec50dc0  failed after 5  because: capitalises-the-adversary+generic-God-not-Yahweh+not-the-verse+span-without-reference
+ed450231-2b78-49b1-8e6e-2daaeb677b84  rate-limited after 7  -
+ee6bbb9e-4f31-4404-957b-7113603136a6  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+f1d4e8b6-a938-47db-a7ae-9fc990684ba7  failed after 5  because: generic-God-not-Yahweh+not-the-verse
+f3ea2eb5-78c2-4502-a59e-ca343a98de87  failed after 5  because: generic-God-not-Yahweh+God-possessive+not-the-verse+span-without-reference
+f60ed2a5-1175-4b09-85ed-915fefdba044  failed after 5  because: generic-God-not-Yahweh+not-the-verse+span-without-reference
+fca46f41-8a9c-4a2b-8e60-c74b93847e81  failed after 5  -
+```
+
+By attempt state: **28** "failed after 5", **10** "rate-limited after 7", **2**
+"failed after 7". Eight carry no `because:` at all — they were rate-limited and
+never reached the gates.
+
+**The named faults, counted across the 40:**
+
+| fault | rows |
+| --- | --- |
+| `not-the-verse` | 29 |
+| `generic-God-not-Yahweh` | 28 |
+| `span-without-reference` | 20 |
+| `capitalises-the-adversary` | 2 |
+| `shouted` | 1 |
+
+**The correction.** I had reported that 29 of 40 rows "sit behind" the verse
+bright line — whether a referenced span that drifts may be repaired from the
+corpus. The count is right and the inference was wrong. **Exactly ONE row's
+sole fault is `not-the-verse`.** The other 28 carry at least one more named
+fault that the verse question does not touch. So answering that bright line
+"repair and ship" would clear **one** row today, not twenty-nine. I had
+weighted a question of Darrell's as the top blocker when the arithmetic says it
+is nearly the last one.
+
+**What the top blocker actually is, and why it is not a bright line.**
+`generic-God-not-Yahweh` is in **28 of 40** — our authored voice saying the
+generic "God" where DR-0210 binds us to Yahweh's covenant name. Nothing about
+it is undecided. And it is not a mender's job either: CLAUDE.md forbids a blind
+God-to-Yahweh sweep outright, because it would corrupt quoted Scripture, and
+DR-0210 says the point is "clarity of identity, not a mechanical find-replace."
+
+So I checked the three things that could explain it, rather than assuming:
+
+1. **Is the writer told?** Yes, explicitly, with worked counter-examples —
+   `lesson_writer.py:109-117`: 'Say "Yahweh", never the generic "God", when
+   naming the Father in our own voice... These are NOT -- "God's people" (say
+   "Yahweh's people"), "God the Father"'.
+2. **Does the gate's complaint reach it?** Yes. `build_prompt(...)` takes
+   `feedback` and `previous_draft`, and `previous_failures()` feeds the gates'
+   own named spans forward (DR-1552). The writer gets told exactly what failed
+   and is handed its draft to repair.
+3. **Would more attempts help?** Measured, and no. The `MAX_ATTEMPTS` comment
+   records DR-1641's raise from 2 to 4: it "extended the queue by one cycle
+   without clearing it." DR-1676's 4 to 5 was for a gate change, not for more
+   tries, and DR-1704 removed the need to raise it again.
+
+Instructed, informed, retried, and still non-compliant. That is a **writer
+capability** finding, not a budget, retry, gate or doctrine finding — and it
+means the lever is the writer itself. `lesson_writer.py:13` notes the writers
+are a LIST in NAS config (`/volume1/PoeTech/secrets/`), so trying a stronger
+one is a configuration change on the NAS — which is exactly what the missing
+`TS_AUTHKEY` blocks.
+
+**So the honest ordering of what is in the way**, which is not the ordering I
+gave before: (1) a writer that will obey DR-0210, reachable only with NAS
+access; (2) `span-without-reference` on 20 rows; (3) the verse bright line,
+worth one row today. `re-review: 2026-12-07`.
