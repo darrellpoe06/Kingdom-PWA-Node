@@ -278,7 +278,7 @@
 @media (prefers-reduced-motion: reduce) { .ld-rail, .ld-tiles, .ld-series { scroll-behavior: auto; scroll-snap-type: none; } }
 @media (forced-colors: active) { .ld-tile, .ld-ser, .ld-card-pic, .ld-course, .ld-word, .ld-cont, .ld-find { border: 2px solid CanvasText; } }
 
-/* Option A (Darrell 2026-11-30, preview only): his own family's photo in the banner. Five people side by side need more
+/* The banner is Darrell's own family (his pick, 2026-11-30, DR-1711). Five people side by side need more
    clear width than the mockup's huddled four, so the photo widens, its fade moves right and the red light starts further
    right, keeping every face out from under the title. */
 @media (max-width: 759px) {
