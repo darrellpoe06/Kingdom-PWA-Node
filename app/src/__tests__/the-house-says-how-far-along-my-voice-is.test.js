@@ -49,7 +49,15 @@ describe('the receipt is read plainly', () => {
     expect(rpc).toHaveBeenCalledWith('nas_heartbeat_receipt');
     expect(lastCloneState().step).toBe('torch');
     expect(await fetchCloneState({ supabase: { rpc: async () => ({ data: null, error: { message: 'x' } }) } })).toBeNull();
-    expect(await fetchCloneState({ supabase: { rpc: async () => { throw new Error('offline'); } } })).toBeNull();
+    expect(
+      await fetchCloneState({
+        supabase: {
+          rpc: async () => {
+            throw new Error('offline');
+          },
+        },
+      })
+    ).toBeNull();
     expect(await fetchCloneState({})).toBeNull();
   });
 });
@@ -63,7 +71,9 @@ describe('one plain sentence', () => {
   });
 
   it('ready says whether it keeps ahead of the reader, from the measured speed', () => {
-    expect(cloneStateLine(cloneStateOf({ at: RECEIPT.at, voice_clone: { step: 'ready', of: 6, rtf: 0.8 } }), { now: NOW })).toMatch(/keeps ahead of the reader \(0.8 s/);
+    expect(cloneStateLine(cloneStateOf({ at: RECEIPT.at, voice_clone: { step: 'ready', of: 6, rtf: 0.8 } }), { now: NOW })).toMatch(
+      /keeps ahead of the reader \(0.8 s/
+    );
     expect(cloneStateLine(cloneStateOf({ at: RECEIPT.at, voice_clone: { step: 'ready', of: 6, rtf: 2.1 } }), { now: NOW })).toMatch(/slower than reading pace/);
     expect(cloneStateLine(cloneStateOf({ at: RECEIPT.at, voice_clone: { step: 'ready', of: 6 } }), { now: NOW })).toMatch(/not measured yet/);
   });
