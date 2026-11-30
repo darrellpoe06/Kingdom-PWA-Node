@@ -20,6 +20,10 @@ On a built dist (Playwright, the stub build CI uses):
 - Tablet, 800px: neither was on the strip; the strip holds ~35 tabs.
 - Laptop, 1400px: Learn was a sidebar quick link; the Institute was not.
 
+## Impact
+
+A reader reaches Learn and the TLC Theological Institute in one tap on the phone's bottom bar, the tablet's tab strip and the laptop's sidebar. Each door opens the Church section on its own tab, and shows only where Church is already in the reader's list, so no one is given a door to a room they cannot enter. The older tabs navigate exactly as before. The `learn-by-taps` journey now taps a visible Learn button, because the new tablet door shares the word and is hidden at some widths.
+
 ## Decision
 
 1. The Institute is a quick link beside Learn (Soul group), gated exactly
