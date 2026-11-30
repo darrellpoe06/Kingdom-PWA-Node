@@ -96,7 +96,21 @@ The eight met a lapsed vendor sign-in and a weekly limit on the only writer the 
 ## Evidence
 
 - `python3 -m unittest test_lesson_builder`: 164 OK. Census suite: the new case passes. One older case fails on clean `main` too, on this sandbox's Python 3.13.
-- Proven to catch: each old behaviour put back fails by name (DR-1710 Verification).
+- Proven to catch (2026-11-30), by putting each old behaviour back:
+
+  | old behaviour put back | failing cases |
+  |---|---|
+  | no clone lock | 1 |
+  | no editor in the build | 1 |
+  | requeue ignored | 2 |
+  | the old transient pattern | 2 |
+  | a flat cooldown | 2 |
+  | restore any verse | 4 |
+  | voice edited inside quotes | 12 |
+  | guess an ambiguous verse | 1 |
+  | no fall-through | 1 |
+  | the house writer writing every time | 1 |
+  | no trace tag | 1 |
 - The editor against the real corpus: 100 misquoted, unreferenced spans took 8.5 s; 95 were repaired, 0 verse faults remained, and the 5 left are verses the corpus holds in more than one place, so they were left unguessed.
 
 ## After

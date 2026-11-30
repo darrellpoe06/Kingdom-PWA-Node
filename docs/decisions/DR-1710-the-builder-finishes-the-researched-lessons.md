@@ -15,26 +15,10 @@ From 2026-11-12 on, the research lane filed eight teachings as lesson rows. All 
 
 ## What was measured
 
-The house's own census, read over the public road (`inbox-lessons-waiting.yml` run 46527083561, 2026-11-30, about 22:40Z). The tailnet road still fails with "invalid key: API key does not exist".
+The house's own census over the public road (`inbox-lessons-waiting.yml` run 46527083561, 2026-11-30 ~22:40Z) and the hosted mirror's tags (read-only SELECT); the per-row tables are in the session note. 40 lesson rows wait, all build-failed: 15 by the research road (the eight among them), 25 by other roads. Nearly every one is refused on `not-the-verse`, `span-without-reference` and `generic-God-not-Yahweh`. On the eight:
 
-| row | class | what refused it | attempts |
-|---|---|---|---|
-| 65241324 | transient | quotation (span-without-reference) | rate-limited after 7 |
-| 29d2c703 | crashed | quotation+verse+voice (also a capitalised adversary name); RuntimeError | failed after 7 |
-| 7a79db92 | crashed | quotation+verse+voice; RuntimeError | failed after 7 |
-| 825019ca | crashed | quotation+verse+voice; RuntimeError | failed after 5 |
-| 2e7ef925 | gates | verse (not-the-verse) | failed after 5 |
-| f60ed2a5 | gates | quotation+verse+voice (generic-God-not-Yahweh) | failed after 5 |
-| c671009b | gates | quotation+verse | failed after 5 |
-| 84f74456 | rate-limited | weekly limit, "resets Nov 23" | rate-limited after 7 |
-
-The hosted mirror's tags (read-only SELECT) show the rest of the causes:
-
-- The RuntimeError on 29d2c703 and 7a79db92 came from `git -C .../repo exit 1` inside the fetch. Three builds were claimed within seven seconds and shared one clone. The stored reason held only the fetch's `[new branch]` list, so git's own error line was cut off.
-- 7a79db92's next try met "OAuth session expired". 65241324 met the CLI's sign-in refresh race.
-- 84f74456 spent all seven tries at a flat 30-minute cooldown, inside the same week the limit held.
-
-The whole queue is 40 rows. `not-the-verse`, `span-without-reference` and `generic-God-not-Yahweh` are on nearly every one of them.
+- **Crashes:** the RuntimeError on 29d2c703 and 7a79db92 was `git -C .../repo exit 1` in a fetch. Three builds shared one clone within seven seconds, and git's own error line was cut off in the stored reason.
+- **Machine failures:** "OAuth session expired", the sign-in refresh race, and a weekly 429 that spent all seven tries at a flat 30-minute cooldown.
 
 ## Impact
 
@@ -58,25 +42,8 @@ The whole queue is 40 rows. `not-the-verse`, `span-without-reference` and `gener
 
 ## Verification
 
-- `test_lesson_builder`: 164 tests pass (140 before), including 25 new cases in `TheEditorFinishesTheDraft`, `TheMachineIsNotTheTeaching`, `TheRequeueDoor`, `SovereignWays` and `TheRowSaysWhereItCrashed`. Each editor case shows the gate refusing the raw draft and passing the edited one.
-- `test_lesson_queue_census`: the new requeue case passes. One older case fails on this sandbox's Python 3.13, on clean `main` as well; CI's interpreter is older (not this change).
-- Proven to catch (2026-11-30), by putting each old behaviour back:
+- `test_lesson_builder`: 164 pass (140 before). There are 25 new cases; each editor case shows the gate refusing the raw draft and passing the edited one. The census requeue case passes.
+- Proven to catch: each of the 11 old behaviours, put back, fails by name. The table is in the session note.
+- Two older proofs now use words that are not the verse at all, which the gate still refuses; a one-word drift ships with the editor and fails without it. Syntax checked for Python 3.8 (DR-0306).
 
-  | old behaviour put back | failing cases |
-  |---|---|
-  | no clone lock | 1 |
-  | no editor in the build | 1 |
-  | requeue ignored | 2 |
-  | the old transient pattern | 2 |
-  | a flat cooldown | 2 |
-  | restore any verse | 4 |
-  | voice edited inside quotes | 12 |
-  | guess an ambiguous verse | 1 |
-  | no fall-through | 1 |
-  | the house writer writing every time | 1 |
-  | no trace tag | 1 |
-
-- Two older proofs used a one-word verse drift, which the editor now repairs. They now use words that are not the verse at all, and the verse gate still refuses those. A new case proves the one-word drift ships with the editor and fails without it.
-- Syntax checked for Python 3.8 (the NAS's Python, DR-0306).
-
-**Live proof:** each of the 40 rows (the eight first) reaches `lesson-published` with a `lesson-id:`, or names why it did not. Read it on the census after the merge syncs to the box. `re-review: 2026-12-02`.
+**Live proof:** each of the 40 rows reaches `lesson-published` with a `lesson-id:`, or names why not, read on the census after the box syncs. `re-review: 2026-12-02`.
