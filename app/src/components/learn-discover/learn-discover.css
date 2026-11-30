@@ -277,3 +277,21 @@
 }
 @media (prefers-reduced-motion: reduce) { .ld-rail, .ld-tiles, .ld-series { scroll-behavior: auto; scroll-snap-type: none; } }
 @media (forced-colors: active) { .ld-tile, .ld-ser, .ld-card-pic, .ld-course, .ld-word, .ld-cont, .ld-find { border: 2px solid CanvasText; } }
+
+/* Option A (Darrell 2026-11-30, preview only): his own family's photo in the banner. Five people side by side need more
+   clear width than the mockup's huddled four, so the photo widens, its fade moves right and the red light starts further
+   right, keeping every face out from under the title. */
+@media (max-width: 759px) {
+  .ld-hero-photo { width: 58%; -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent 100%); mask-image: linear-gradient(90deg, #000 90%, transparent 100%); }
+  .ld-hero-photo .ld-ph { object-position: 50% 30%; }
+  .ld-hero::before { background: radial-gradient(60% 130% at 122% 46%, #c60300 0%, #a60101 30%, #830201 50%, #4a0100 72%, rgba(7, 1, 0, 0) 92%); }
+  .ld-hero-copy { width: 43%; padding-left: 0; padding-right: 8px; }
+  .ld-h1-a { font-size: clamp(1.2rem, 6vw, 3rem); }
+  .ld-h1-b { font-size: clamp(1.3rem, 6.6vw, 3rem); }
+  .ld-tag { font-size: clamp(.66rem, 2.7vw, 1rem); }
+}
+@media (min-width: 760px) {
+  .ld-hero-photo { width: 54%; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%); mask-image: linear-gradient(90deg, #000 88%, transparent 100%); }
+  .ld-hero-photo .ld-ph { object-position: 50% 32%; }
+  .ld-hero::before { background: radial-gradient(60% 130% at 118% 46%, #c60300 0%, #a60101 30%, #830201 50%, #4a0100 72%, rgba(7, 1, 0, 0) 92%); }
+}

@@ -73,11 +73,16 @@ export const WORD_PHOTO = 'todays-word';
 export const BIBLE_PHOTO = WORD_PHOTO;
 
 /** The width of each slot's full file, as shipped (the srcset descriptor). A larger original dropped in is still sharp. */
-export const SLOT_FULL_WIDTH = Object.freeze({ default: 1280, [WORD_PHOTO]: 704 });
+export const SLOT_FULL_WIDTH = Object.freeze({ default: 1280, [WORD_PHOTO]: 704, [BANNER_PHOTO]: 1080 });
+
+/** slot -> a real photograph the house already holds, used as it is (not a stand-in). */
+export const ORIGINALS = Object.freeze({
+  // Darrell 2026-11-30: "Use my family as a foundation." His family's own photo (the Heritage story's family-today.jpg).
+  'welcome-banner': 'games/heritage/family-today.jpg',
+});
 
 /** slot -> the approved lesson cover (public/learn-thumbs/<path>/w1280.webp) standing in until the original arrives. */
 export const STAND_INS = Object.freeze({
-  'welcome-banner': 'who-he-is/whohe14-for-ever',
   'todays-word': 'living-lessons/ll188-the-acceptable-year-and-the-whole-counsel',
   'topic-bible-study-scripture': 'living-lessons/ll188-the-acceptable-year-and-the-whole-counsel',
   'topic-business-entrepreneurship': 'topics/business',
