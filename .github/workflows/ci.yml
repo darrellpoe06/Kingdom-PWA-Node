@@ -318,6 +318,12 @@ jobs:
       # This one needs vite-node, not node, because it imports the course
       # modules. Its runner differs; its obligation does not.
       - run: npx vite-node ../scripts/one-teaching-one-lesson-guard.mjs
+      # Research-to-lesson (DR-1708): every research artifact (a sources/
+      # directory, or a research / leads / inventory note) has a ledger row;
+      # every lesson row's id resolves in the live catalog; no hold is past its
+      # re-review date. vite-node for the same reason as the line above.
+      # Proven-to-catch in research-to-lesson-guard.test.js.
+      - run: npx vite-node ../scripts/research-to-lesson-guard.mjs
 
   # The Vitest suite, split into disjoint shards that run at the same time.
   # fail-fast is OFF so a red shard still lets the others finish and report
