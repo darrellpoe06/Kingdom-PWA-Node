@@ -2719,6 +2719,21 @@
       "notes": "Gmail thread 1a17ed862dc396be, one line over the forward: Lesson and research and implementation of the research. Seam measured against pm14/pm12/pm15. Deuteronomy 25:13-14 is the anchor: two weights, one in the bag and one in the house. Carries the house's own Love Corner failure as a first-party witness rather than the vendor's survey. Five findings, all caught by gates: the sweep fired on prose in quotes; the course reserves double quotes for Scripture; an ellipsis inside a quotation; a decision record recited at the reader; no industry term named. Teen band moved by hand in both directions, overshooting twice."
     },
     {
+      "id": "builder-code-re-offers-its-rows",
+      "date": "2026-11-30",
+      "task": "DR-1696's repair retry was live and had been offered not one row: all 40 waiting teachings had spent their budget under the previous builder code. The code is now recorded with the claim, and a row refused by older code earns one more attempt",
+      "drs": [
+        "DR-1704"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.9,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch 5 ways; the no-code revert exposed a hole in this change's own first test. No live proof yet: re-review 2026-12-03."
+    },
+    {
       "id": "dr-1427-the-word-months-fill",
       "date": "2026-11-11",
       "task": "The Word's month list fills from the channel the day a service posts; the NAS carries the archive itself every 6h (content-sync rider) after the runner lane failed on an expired tailnet key",

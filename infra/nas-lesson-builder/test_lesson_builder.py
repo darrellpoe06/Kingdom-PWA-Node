@@ -156,11 +156,13 @@ class FakeDb:
     def pending(self):
         return [dict(r, tags=list(r["tags"])) for r in self.rows.values() if "lesson" in r["tags"] and "lesson-captured" not in r["tags"]]
 
-    def claim(self, rid, ts):
+    def claim(self, rid, ts, code=None):
         t = self.rows[rid]["tags"]
         if "lesson-building" in t or "lesson-captured" in t:
             return False
         t += ["lesson-building", lb.stage_tag("claimed", ts)]
+        if code:                                   # mirrors Db.claim (DR-1704)
+            t.append(lb.code_tag(code, ts))
         return True
 
     def add_tags(self, rid, tags):
@@ -258,6 +260,13 @@ class FakeGit:
 
 
 OWNER = lb.OWNER_IDS[0]
+
+
+def epoch(iso):
+    """An ISO-8601 Z time as epoch seconds -- the same parse last_failed_at
+    uses, so a cooldown case is written in the clock the tags are written in."""
+    return datetime.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").replace(
+        tzinfo=datetime.timezone.utc).timestamp()
 
 
 def row(rid, body, tags=("lesson",), who=OWNER, at="2026-09-29T05:00:00"):
@@ -1399,6 +1408,98 @@ class Stages(unittest.TestCase):
         # and then stop. One attempt, not a loop.
         self.assertTrue(lb.eligibility(row("r", TEACHING, four, OWNER), now=10 ** 10)[0])
         self.assertFalse(lb.eligibility(row("r", TEACHING, five, OWNER), now=10 ** 10)[0])
+
+    def test_a_row_the_old_builder_refused_is_offered_to_the_new_one_once(self):
+        """DR-1704. A spent budget measures code that no longer runs. The grant
+        is ONE attempt and the claim spends it, so there is no counter and no
+        path that re-fires."""
+        reason = "build-reason:no version passed every gate (1 written): verse gate"
+        spent = ["lesson"] + ["build:failed@2026-11-26T0%d:00:00Z" % h for h in (1, 2, 3, 4, 5)] + [reason]
+        NEW, OLD = "669717a1745b525a", "c206ae7a97ccd4d0"
+        # exhausted, and the current code has never been offered it -> one more
+        self.assertTrue(lb.eligibility(row("r", TEACHING, spent, OWNER), now=10 ** 10, code=NEW)[0])
+        # PROVEN TO CATCH a grant that re-fires: once the claim records today's
+        # code the row is done. Revert `offered_code(tags) != code` to a plain
+        # truthiness test and this is the case that fails.
+        used = spent + [lb.code_tag(NEW, "2026-11-30T21:00:00Z")]
+        self.assertEqual(lb.eligibility(row("r", TEACHING, used, OWNER), now=10 ** 10, code=NEW),
+                         (False, "failed 5 times: left for the hourly Routine"))
+        # an offer from the PREVIOUS code is not today's offer
+        self.assertTrue(lb.eligibility(row("r", TEACHING, spent + [lb.code_tag(OLD, "2026-11-26T15:00:00Z")],
+                                           OWNER), now=10 ** 10, code=NEW)[0])
+        # PROVEN TO CATCH reading list order instead of the newest offer: the
+        # old code is appended LAST but stamped EARLIER, so it must not win.
+        out_of_order = spent + [lb.code_tag(NEW, "2026-11-30T21:00:00Z"),
+                                lb.code_tag(OLD, "2026-11-26T15:00:00Z")]
+        self.assertEqual(lb.offered_code(out_of_order), NEW)
+        self.assertFalse(lb.eligibility(row("r", TEACHING, out_of_order, OWNER), now=10 ** 10, code=NEW)[0])
+        # PROVEN TO CATCH a grant that fires with no code. An unreadable
+        # .code.sha must change nothing (DR-0076 s8, absent is not a yes), and
+        # the case that distinguishes it is a row that HAS been offered before:
+        # without the fail-closed guard, `"c206..." != None` is true and every
+        # such row is re-granted on EVERY sweep -- a loop, not a grant.
+        self.assertEqual(lb.eligibility(row("r", TEACHING, spent + [lb.code_tag(OLD, "2026-11-26T15:00:00Z")],
+                                            OWNER), now=10 ** 10, code=None),
+                         (False, "failed 5 times: left for the hourly Routine"))
+        self.assertEqual(lb.eligibility(row("r", TEACHING, spent, OWNER), now=10 ** 10, code=None),
+                         (False, "failed 5 times: left for the hourly Routine"))
+        # and a row inside its budget is unaffected either way
+        four = ["lesson"] + ["build:failed@2026-11-26T0%d:00:00Z" % h for h in (1, 2, 3, 4)] + [reason]
+        self.assertTrue(lb.eligibility(row("r", TEACHING, four, OWNER), now=10 ** 10, code=None)[0])
+
+    def test_a_rate_limited_row_gets_the_same_one_grant_and_still_waits_out(self):
+        """The grant reaches the rate-limited budget too (max + RATE_LIMIT_RETRIES
+        = 7, which 10 of the 40 rows measured 2026-11-30 had spent) -- and the
+        cooldown spacing is untouched, so a code change never bursts past it."""
+        reason = "build-reason:rate-limited: cli-local exit 1: HTTP 429 Too Many Requests"
+        spent = ["lesson"] + ["build:failed@2026-11-30T%02d:00:00Z" % h for h in range(1, 8)] + [reason]
+        self.assertTrue(lb.rate_limited(spent))
+        self.assertEqual(lb.failed_attempts(spent), lb.MAX_ATTEMPTS + lb.RATE_LIMIT_RETRIES)
+        late = epoch("2026-12-01T00:00:00Z")
+        self.assertEqual(lb.eligibility(row("r", TEACHING, spent, OWNER), now=late),
+                         (False, "rate-limited 7 times: left for the hourly Routine"))
+        self.assertTrue(lb.eligibility(row("r", TEACHING, spent, OWNER), now=late, code="669717a1745b525a")[0])
+        # PROVEN TO CATCH a grant that skips the cooldown: offered again inside
+        # the 30-minute window it still waits, code change or not.
+        soon = epoch("2026-11-30T07:10:00Z")
+        ok, why = lb.eligibility(row("r", TEACHING, spent, OWNER), now=soon, code="669717a1745b525a")
+        self.assertFalse(ok)
+        self.assertIn("waiting out the model's limit", why)
+
+    def test_the_offer_is_recorded_with_the_claim_not_on_the_way_out(self):
+        """The safety of the grant: a build that crashes, times out or loses its
+        process has still SPENT its attempt. Recording the code on failure
+        instead would re-fire the grant forever on exactly those builds."""
+        import inspect
+        src = inspect.getsource(lb.Db.claim)
+        self.assertIn("code_tag(code, ts)", src)
+        self.assertIn("RETURNING id::text", src)      # still the one atomic statement
+        self.assertNotIn("add_tags", src)
+        db = FakeDb([row("r1", TEACHING)])
+        self.assertTrue(db.claim("r1", "2026-11-30T21:00:00Z", "669717a1745b525a"))
+        self.assertEqual(lb.offered_code(db.rows["r1"]["tags"]), "669717a1745b525a")
+        # the sweep reads .code.sha FRESH, never caches it at start-up:
+        # install.sh restarts the service and stamps the file after it.
+        sweep = inspect.getsource(lb.Service.consider)
+        self.assertIn("build_code(self.data_dir)", sweep)
+
+    def test_the_builder_code_is_the_one_the_census_reports(self):
+        """Same file, so a row's record and the receipt name the same build by
+        construction -- and anything unreadable or malformed answers None."""
+        d = tempfile.mkdtemp()
+        self.assertIsNone(lb.build_code(d))                       # no file yet
+        for bad in ("", "  ", "not-hex-at-all", "ABCDEF0123456789", "123"):
+            with open(os.path.join(d, ".code.sha"), "w", encoding="utf-8") as fh:
+                fh.write(bad)
+            self.assertIsNone(lb.build_code(d), bad)
+        with open(os.path.join(d, ".code.sha"), "w", encoding="utf-8") as fh:
+            fh.write("669717a1745b525a\n")
+        self.assertEqual(lb.build_code(d), "669717a1745b525a")
+        # the census reads the same filename out of the builder's home
+        census = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(lb.__file__))),
+                              "nas-loops", "lesson-queue-census.py")
+        with open(census, encoding="utf-8") as fh:
+            self.assertIn('".code.sha"', fh.read())
 
     def test_a_withdrawn_row_is_nobody_s_to_build_and_never_waits(self):
         """DR-1142: its person took it back from the lesson door. The reason is

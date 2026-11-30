@@ -105,13 +105,13 @@ WRITER_MAX_SECONDS = int(os.environ.get("LESSON_WRITER_MAX_SECONDS", "1500"))
 # "rate-limited after 6", so not one would ever be offered to the new gate: the
 # premise of the earlier measurement is gone, and it has to be re-taken.
 #
-# ONE attempt, not several, and the precise mechanism is deliberately NOT built
-# here: a row's failure tags are `build:failed@<ts>` and `build-reason:<text>`
-# and carry NO builder code, so "the gate changed, so try once more" cannot
-# reach a row that failed under the old code. Recording the code on each failure
-# would make that bounded retry possible for the NEXT gate change instead of a
-# blanket raise -- the recurring friction this is the second instance of
-# (DR-0075). `re-review: 2026-12-03`.
+# This raise was ONE attempt, not several, and it was the last one needed: the
+# precise mechanism it deferred -- recording the builder's code on the row, so
+# "the gate changed, so try once more" can reach the rows the old code refused
+# -- is BUILT, see build_code()/offered_code() and the grant in eligibility()
+# (DR-1704, 2026-11-30). The next gate change needs no number raised here; it
+# re-offers its own rows. Closes the DR-0075 friction this was the second
+# instance of, and the `re-review: 2026-12-03` it carried.
 MAX_ATTEMPTS = int(os.environ.get("LESSON_BUILD_MAX_ATTEMPTS", "5"))
 PARALLEL = int(os.environ.get("LESSON_BUILD_PARALLEL", "3"))
 SIMILAR = float(os.environ.get("LESSON_SIMILAR", "0.5"))
@@ -205,6 +205,48 @@ def last_failed_at(tags):
     return best
 
 
+# WHICH BUILDER REFUSED IT (DR-1704, measured 2026-11-30). The friction the
+# MAX_ATTEMPTS note above names twice, now built: a row's failure tags carried
+# no builder code, so "the gate changed, so try once more" could not reach a
+# row refused by the old code, and a blanket budget raise was the only lever.
+# Measured cost of not having it: DR-1696 shipped the repair retry and the NAS
+# took it (code 669717a1745b525a), but all 40 waiting rows had already spent
+# their budget under the PREVIOUS code, so the repair path was offered NOT ONE
+# row -- live, correct, and completely unmeasured.
+def build_code(data_dir=DATA):
+    """The code the RUNNING builder was installed as: the 16 hex characters
+    install.sh stamps into .code.sha, which is also what the census reports --
+    so a row's record and the receipt name the same build by construction.
+    Unreadable or malformed answers None, and None grants nothing (DR-0076 s8:
+    absent is not a yes)."""
+    try:
+        with open(os.path.join(data_dir, ".code.sha"), encoding="utf-8") as fh:
+            code = fh.read().strip()
+    except OSError:
+        return None
+    return code if re.fullmatch(r"[0-9a-f]{6,64}", code or "") else None
+
+
+def code_tag(code, ts):
+    return "build-code@{}:{}".format(ts, code)
+
+
+def offered_code(tags):
+    """The builder code this row was most recently OFFERED to, or None.
+
+    Written WITH the claim -- atomically, once per attempt -- and never on the
+    way out. That is the whole safety of the grant in eligibility(): a build
+    that crashes, times out, or loses its process still recorded the offer, so
+    it has spent the grant and cannot re-fire it. Recording on failure instead
+    would loop forever on any build that failed without writing tags."""
+    best_at, best_code = None, None
+    for t in tags or []:
+        m = re.match(r"^build-code@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ):([0-9a-f]{6,64})$", str(t))
+        if m and (best_at is None or m.group(1) > best_at):   # ISO-8601 Z sorts lexically
+            best_at, best_code = m.group(1), m.group(2)
+    return best_code
+
+
 def reason_tag(text):
     """The row's own why, as a tag. 200 characters, so a reader's list stays
     readable -- and the ONE signal eligibility() reads back from it is kept
@@ -226,7 +268,7 @@ def reason_tag(text):
 # pure: which rows are ours to build (the hourly Routine's rules, as code)
 # =============================================================================
 
-def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
+def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None, code=None):
     """(ok, why). Mirrors the in-app Routine's rules (DR-0608/0610/0611/0635)."""
     tags = row.get("tags") or []
     if "lesson" not in tags:
@@ -258,14 +300,21 @@ def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
     if "build:deferred@" in " ".join(str(t) for t in tags) or any(str(t).startswith("build:deferred@") for t in tags):
         return False, "deferred to the hourly Routine"
     fails = failed_attempts(tags)
+    # THE GATE CHANGED UNDER THE ROW (DR-1704). A spent budget is a measurement
+    # of code that no longer runs, so a row refused by an older builder has
+    # never met the current one: it earns ONE more attempt, and exactly one.
+    # The claim records today's code, so using the grant is what spends it --
+    # no counter to keep, and no path that re-fires. An unreadable code grants
+    # nothing, so the brakes stand where they always did.
+    renewed = bool(code) and fails > 0 and offered_code(tags) != code
     if fails and rate_limited(tags):
-        if fails >= max_attempts + RATE_LIMIT_RETRIES:
+        if fails >= max_attempts + RATE_LIMIT_RETRIES and not renewed:
             return False, "rate-limited {} times: left for the hourly Routine".format(fails)
         last = last_failed_at(tags)
         wait = (last + RATE_LIMIT_COOLDOWN_SECONDS - (time.time() if now is None else now)) if last else 0
         if wait > 0:
             return False, "rate-limited: waiting out the model's limit, offered again in {} min".format(int(wait // 60) + 1)
-    elif fails >= max_attempts:
+    elif fails >= max_attempts and not renewed:
         return False, "failed {} times: left for the hourly Routine".format(fails)
     if "lesson-declined" in tags:
         return False, "declined by the Governor"
@@ -296,7 +345,7 @@ def similarity(a, b):
     return len(sa & sb) / float(min(len(sa), len(sb)))
 
 
-def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR):
+def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR, code=None):
     """The seed row plus every other eligible pending row carrying the SAME
     teaching (a Whisper transcript and a typed copy; the same text sent twice).
     Sorted oldest first."""
@@ -304,7 +353,7 @@ def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR):
     for r in pending:
         if r.get("id") == seed.get("id"):
             continue
-        ok, _ = eligibility(r, owners)
+        ok, _ = eligibility(r, owners, code=code)
         if ok and similarity(seed.get("body", ""), r.get("body", "")) >= threshold:
             group.append(r)
     return sorted(group, key=lambda r: str(r.get("created_at") or ""))
@@ -1724,12 +1773,18 @@ class Db:
             "FROM public.lesson_inbox_stale_sweep(CAST(:f AS int), CAST(:r AS int))", f=first_hours, r=repeat_hours)
         return [{"id": r[0], "created_by": r[1], "waited_hours": r[2], "alarm_no": r[3]} for r in rows]
 
-    def claim(self, rid, ts):
-        """Atomic: the row is ours only if no one holds it and it is not captured."""
+    def claim(self, rid, ts, code=None):
+        """Atomic: the row is ours only if no one holds it and it is not captured.
+
+        The builder's code rides in the SAME statement (DR-1704) so the offer
+        is recorded exactly when the attempt is taken -- see offered_code()."""
+        add = ["lesson-building", stage_tag("claimed", ts)]
+        if code:
+            add.append(code_tag(code, ts))
         rows = self.con.run(
             "UPDATE public.agent_inbox SET tags = tags || CAST(:add AS jsonb) WHERE id = CAST(:id AS uuid) "
             "AND NOT (tags ?| array['lesson-building','lesson-captured']) RETURNING id::text",
-            add=json.dumps(["lesson-building", stage_tag("claimed", ts)]), id=rid)
+            add=json.dumps(add), id=rid)
         return bool(rows)
 
     def insert_lesson_row(self, instance_id, created_by, body, tags, source):
@@ -2635,17 +2690,21 @@ class Service:
             if kind not in ("sweep", "row") or not ready:
                 return started
             pending = self.db.pending()
+            # Read fresh each sweep, never cached at start-up: install.sh
+            # restarts the service and stamps .code.sha after it, so a value
+            # read at init can be the code we just replaced (DR-1704).
+            code = build_code(self.data_dir)
             seeds = [r for r in pending if (ident is None or r["id"] == ident)]
             for seed in seeds:
-                if not eligibility(seed)[0]:
+                if not eligibility(seed, code=code)[0]:
                     continue
                 with self.lock:
                     if seed["id"] in self.active:
                         continue
-                    group = [r for r in group_teaching(seed, pending) if r["id"] not in self.active]
+                    group = [r for r in group_teaching(seed, pending, code=code) if r["id"] not in self.active]
                     held = [r for r in group if acquire_row_lock(self.data_dir, r["id"])]
                     ts = self.now()
-                    claimed = [r for r in held if self.db.claim(r["id"], ts)]
+                    claimed = [r for r in held if self.db.claim(r["id"], ts, code)]
                     for r in held:
                         if r not in claimed:
                             release_row_lock(self.data_dir, r["id"])

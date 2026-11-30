@@ -421,3 +421,73 @@ grep -aE '^[0-9T:.Z-]+ +[0-9a-f]{8}-' <log> | sed -E 's/^[^ ]+ +//' \
 ```
 
 `comm -23 old new` is what actually cleared; `comm -13 old new` is what arrived.
+
+---
+
+## 10. Four days later: the fix was live and had nothing to work on (2026-11-30)
+
+The session restarted repeatedly across 2026-11-27..30 and `main`'s tip never
+moved off 2026-11-26. So the first job was to establish state, not to report it.
+
+**What the receipt said** (run 46513433600, 21:07Z): **40 rows waiting**, and
+`code: 669717a1745b525a`. That hash is the live proof DR-1696 asked for — it is
+exactly what `sha256(lesson_builder.py + lesson_writer.py + lesson_gates.py)`
+computes on `origin/main` after `6794136da67`. The NAS took the repair retry.
+
+**And it cleared nothing.** By row-id diff against the 12:10Z 2026-11-26
+baseline: **zero cleared**, seven arrived (`5e144a14`, `60d5ad86`, `63e3d25d`,
+`a981daa4`, `af39569d`, `b103e4e2`, `ed450231`). 33 → 40.
+
+The temptation was to write "repair does not converge." The rows say otherwise:
+
+```
+24 build-failed/gates      || failed after 5
+ 7 build-failed/transient  || rate-limited after 7
+ 3 build-failed/rate-limited || rate-limited after 7
+ 3 build-failed/crashed    || failed after 5
+ 2 build-failed/crashed    || failed after 7
+ 1 build-failed/other      || failed after 5
+```
+
+Every row is at its ceiling, and `building now: 0`. Nothing was being built, so
+**the repair path had been offered not one row.** DR-1676's budget raise (4→5)
+re-offered the queue on 2026-11-26 at 15:04; those attempts burned the fifth
+under code `c206ae7a97ccd4d0`; DR-1696 merged *after* that. A better retry
+arrived at a queue with no retries left. Live, correct, and unmeasured.
+
+That is the friction `lesson_builder.py:108` had already named twice and
+deferred to `re-review: 2026-12-03` — a row's failure tags carry no builder
+code, so "the gate changed, try once more" cannot reach the rows the old code
+refused. It stopped being a dated deferral the moment it became the live
+blocker, so it is built: **DR-1704**.
+
+### The design decision that matters
+
+Recording the code **on failure** is the obvious shape and it is wrong. A build
+that crashes, times out, or loses its process writes no failure tag — so the
+grant would still see "never offered to today's code" and re-fire, every sweep,
+forever. That is not a bounded grant; it is a loop with a model call in it.
+
+Recording it **with the claim** — in the same atomic UPDATE that takes the row
+— makes taking the grant what spends it. No counter to keep, and the three
+brakes stay exactly where they were (per-build budget, per-row lock,
+stop-paths). Proven in `test_the_offer_is_recorded_with_the_claim_not_on_the_way_out`.
+
+### My own test had a hole, and a revert found it
+
+Five reverts were run. The one that proves the fail-closed guard (`bool(code)`)
+came back **0 failures** — the test could not catch it. The case had been
+written on a row with no code tag, where `offered_code(tags) != code` is
+`None != None`, already false. The dangerous case is the opposite: a row that
+HAS been offered, with `.code.sha` unreadable, where `"c206..." != None` is
+true and every such row is re-granted on every sweep. Rewritten on that case,
+the revert fails as it must. A gate that always passes is itself a lie
+(DR-0076 §3) — including when it is my own.
+
+### Still not claimed
+
+Whether the 40 clear is the next receipt's measurement. Two things in the data
+are watch-worthy and not yet explained: **10 of 40** rows now read
+`rate-limited after 7` (1 of 33 on 2026-11-26 at 12:10), and **six of the
+seven** new arrivals are among them — a capacity failure mode, not a quality
+one, growing while the quality faults stood still.
