@@ -2645,13 +2645,18 @@ class TheRequeueDoor(unittest.TestCase):
     def test_requeued_is_a_stage_the_vocabulary_knows(self):
         self.assertEqual(lb.stage_tag("requeued", "2026-11-30T23:00:00Z"), self.DOOR[0])
 
-    def test_the_migration_offers_exactly_the_eight_and_never_a_captured_or_held_row(self):
-        path = os.path.join(REPO, "infra/supabase/migrations-auto/0346-the-eight-researched-teachings-are-offered-again.sql")
+    def test_the_migration_offers_the_forty_waiting_rows_and_never_a_captured_or_held_row(self):
+        path = os.path.join(REPO, "infra/supabase/migrations-auto/0346-every-waiting-teaching-is-offered-again.sql")
         with open(path, encoding="utf-8") as f:
             sql = f.read()
         ids = re.findall(r"'([0-9a-f-]{36})'::uuid", sql)
-        self.assertEqual([i[:8] for i in ids], ["65241324", "29d2c703", "7a79db92", "825019ca",
-                                                "2e7ef925", "f60ed2a5", "c671009b", "84f74456"])
+        # The forty the census counted waiting on 2026-11-30 (run 46527083561),
+        # the eight the research lane filed first among them; 15 marked research.
+        self.assertEqual(len(ids), 40)
+        self.assertEqual(len(set(ids)), 40, "no row twice")
+        self.assertEqual([i[:8] for i in ids[:8]], ["65241324", "29d2c703", "7a79db92", "825019ca",
+                                                    "2e7ef925", "f60ed2a5", "c671009b", "84f74456"])
+        self.assertEqual(len(re.findall(r"::uuid,? -- research", sql)), 15)
         self.assertIn('"build:requeued@2026-11-30T23:00:00Z"', sql)
         self.assertIn("""NOT tags @> '["lesson-captured"]'::jsonb""", sql)
         self.assertIn("""NOT tags @> '["lesson-building"]'::jsonb""", sql)

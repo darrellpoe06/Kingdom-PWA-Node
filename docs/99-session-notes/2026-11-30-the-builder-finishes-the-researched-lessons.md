@@ -36,7 +36,54 @@ The full account behind **DR-1710**. It closes DR-1635's open item 4: "The build
 | c671009b | gates | quotation+verse | failed after 5 |
 | 84f74456 | rate-limited | weekly limit | rate-limited after 7 |
 
-The whole queue is 40 rows, and the same three refusals are on nearly every one. The other 32 are not in migration 0346. Once these eight ship on the fixed builder, the next migration offers those 32 through the same door. `re-review: 2026-12-02`.
+The whole queue is 40 rows, and the same three refusals are on nearly every one. **Migration 0346 offers all 40**, widened before merge at Darrell's word through the coordinating session: 15 came by the research road and 25 by other roads.
+
+### Before, all 40 (same census run)
+
+| row | filed (UTC) | road | shape |
+|---|---|---|---|
+| 65241324 | 2026-11-12 12:17 | research | build-failed/transient |
+| 29d2c703 | 2026-11-12 12:17 | research | build-failed/crashed |
+| 7a79db92 | 2026-11-12 12:17 | research | build-failed/crashed |
+| 825019ca | 2026-11-12 12:32 | research | build-failed/crashed |
+| 2e7ef925 | 2026-11-12 12:32 | research | build-failed/gates |
+| f60ed2a5 | 2026-11-17 03:02 | research | build-failed/gates |
+| c671009b | 2026-11-17 03:32 | research | build-failed/gates |
+| 84f74456 | 2026-11-19 21:02 | research | build-failed/rate-limited |
+| 41ef8fcc | 2026-11-24 15:02 | research | build-failed/transient |
+| 41f6dcbf | 2026-11-24 15:17 | research | build-failed/transient |
+| e8b52d33 | 2026-11-24 20:02 | other | build-failed/gates |
+| 944fd7fb | 2026-11-24 20:02 | other | build-failed/gates |
+| 6b429c46 | 2026-11-24 20:02 | other | build-failed/gates |
+| ad648f0d | 2026-11-24 20:02 | other | build-failed/gates |
+| c0a1a608 | 2026-11-24 20:17 | other | build-failed/gates |
+| 3baaa5cc | 2026-11-24 20:17 | other | build-failed/gates |
+| 82b63cfc | 2026-11-24 20:17 | other | build-failed/gates |
+| e440bef2 | 2026-11-24 20:17 | other | build-failed/gates |
+| f1d4e8b6 | 2026-11-24 20:32 | other | build-failed/gates |
+| 733c6093 | 2026-11-24 20:32 | other | build-failed/gates |
+| f3ea2eb5 | 2026-11-24 20:32 | other | build-failed/gates |
+| 62f378a8 | 2026-11-24 20:32 | other | build-failed/gates |
+| 09ade921 | 2026-11-24 20:47 | other | build-failed/gates |
+| 3b8d106b | 2026-11-24 20:47 | other | build-failed/gates |
+| 185275e1 | 2026-11-24 20:47 | other | build-failed/gates |
+| 1e9235c0 | 2026-11-24 20:47 | other | build-failed/gates |
+| 81889981 | 2026-11-24 21:02 | other | build-failed/crashed |
+| dcc8d24c | 2026-11-24 21:02 | other | build-failed/gates |
+| ee6bbb9e | 2026-11-24 21:02 | other | build-failed/gates |
+| a057d823 | 2026-11-24 21:02 | other | build-failed/crashed |
+| 1f3fa4ad | 2026-11-24 21:17 | other | build-failed/gates |
+| ebe00018 | 2026-11-24 21:17 | other | build-failed/gates |
+| fca46f41 | 2026-11-24 21:17 | other | build-failed/other |
+| 5e144a14 | 2026-11-26 14:47 | other | build-failed/gates |
+| a981daa4 | 2026-11-27 06:03 | other | build-failed/transient |
+| b103e4e2 | 2026-11-27 22:02 | research | build-failed/transient |
+| af39569d | 2026-11-29 23:32 | research | build-failed/transient |
+| 63e3d25d | 2026-11-29 23:32 | research | build-failed/transient |
+| 60d5ad86 | 2026-11-30 06:17 | research | build-failed/rate-limited |
+| ed450231 | 2026-11-30 13:32 | research | build-failed/rate-limited |
+
+`re-review: 2026-12-02`.
 
 ## The crash traces: the box now reports them itself
 
