@@ -58,7 +58,12 @@ def make_lesson(drift=False, title="The Keeper Never Sleeps — the Watch, the S
     """A writer's draft built from real KJV text (so the gates pass unless we
     break it on purpose)."""
     keeper = q("Psalms", 121, 4)
-    if drift:
+    if drift == "unfixable":
+        # Words that are not this verse at all, under its reference: no editor
+        # may overwrite them with the verse (DR-1710 RESTORE_MIN_RUN), so the
+        # verse gate must still refuse them.
+        keeper = '"The watchman on the wall never closes his eyes at night" (Psalms 121:4)'
+    elif drift:
         keeper = keeper.replace("slumber", "rest")
     scale = q("Proverbs", 20, 10)
     prove = q("1 Thessalonians", 5, 21)
@@ -1144,16 +1149,23 @@ class Stages(unittest.TestCase):
         ok, why = lb.eligibility(row("r", TEACHING, two, OWNER), now=at("01:30"))
         self.assertFalse(ok)
         self.assertIn("waiting out the model's limit", why)
-        self.assertEqual(lb.eligibility(row("r", TEACHING, two, OWNER), now=at("02:00")), (True, "eligible"),
+        # DR-1710: the wait DOUBLES -- 30 min after the first, 1 h after the
+        # second -- so at 02:00 (35 min after the second) it still waits.
+        ok, why = lb.eligibility(row("r", TEACHING, two, OWNER), now=at("02:00"))
+        self.assertFalse(ok)
+        self.assertIn("waiting out the model's limit", why)
+        self.assertEqual(lb.eligibility(row("r", TEACHING, two, OWNER), now=at("02:30")), (True, "eligible"),
                          "after the cooldown it is offered again, though two attempts are spent")
-        # The bound is MAX_ATTEMPTS + RATE_LIMIT_RETRIES, so 7 since DR-1676
-        # raised MAX_ATTEMPTS to 5. The literal is kept deliberately: a case
-        # that read the constants could not catch them being raised to a loop.
-        spent = two + [f"build:failed@2026-10-22T0{h}:00:00Z" for h in (2, 3, 4, 5, 6)]
-        ok, why = lb.eligibility(row("r", TEACHING, spent, OWNER), now=at("09:00"))
+        # The bound is MAX_ATTEMPTS + RATE_LIMIT_RETRIES, so 13 since DR-1710
+        # (a weekly limit outlived, measured on row 84f74456). The literal is
+        # kept deliberately: a case that read the constants could not catch
+        # them being raised to a loop.
+        spent = two + ["build:failed@2026-10-2{}T0{}:00:00Z".format(3 + h // 9, h % 9) for h in range(11)]
+        self.assertEqual(lb.failed_attempts(spent), 13)
+        ok, why = lb.eligibility(row("r", TEACHING, spent, OWNER), now=at("09:00") + 30 * 86400)
         self.assertFalse(ok, "PROVEN TO CATCH: the retries are bounded, never a loop")
-        self.assertIn("rate-limited 7 times", why)
-        self.assertEqual(lb.MAX_ATTEMPTS + lb.RATE_LIMIT_RETRIES, 7)
+        self.assertIn("rate-limited 13 times", why)
+        self.assertEqual(lb.MAX_ATTEMPTS + lb.RATE_LIMIT_RETRIES, 13)
 
     def test_the_rate_limit_signal_survives_the_200_character_cut(self):
         """DR-1232, measured 2026-10-27 on fifteen rows (lesson_versions.error, read
@@ -1610,7 +1622,7 @@ class Road(unittest.TestCase):
     def test_PROVEN_TO_CATCH_a_verse_drift_fails_the_build_and_nothing_is_pushed(self):
         db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
         git = FakeGit()
-        _, rep = build(db, git, [ScriptedWriter("claude", make_lesson(drift=True), primary=True)], mode="primary")
+        _, rep = build(db, git, [ScriptedWriter("claude", make_lesson(drift="unfixable"), primary=True)], mode="primary")
         self.assertEqual(rep["outcome"], "failed")
         self.assertEqual(git.pushed, [])
         self.assertNotIn("lesson-captured", db.rows["r1"]["tags"])
@@ -1663,7 +1675,7 @@ class Retry(unittest.TestCase):
         """A failing first attempt, then a second, sharing one versions store."""
         db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
         data = tempfile.mkdtemp()
-        w1 = ScriptedWriter("claude", make_lesson(drift=True), primary=True)
+        w1 = ScriptedWriter("claude", make_lesson(drift="unfixable"), primary=True)
         b1 = lb.Build(list(db.rows.values()), db, FakeGit(), [w1], CORPUS, data_dir=data, today="2026-09-29", mode="primary")
         self.assertEqual(b1.run()["outcome"], "failed")
         db.rows["r1"]["tags"].append("lesson-building")
@@ -2397,8 +2409,6 @@ class BishopGwinMessageTest(unittest.TestCase):
             lb.register_bg_session("no list here", "ll999-test", "2026-11-04", "x", "DR-0001")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TheQuotationGateNamesTheSpan(unittest.TestCase):
@@ -2463,3 +2473,191 @@ class TheQuotationGateNamesTheSpan(unittest.TestCase):
         # naming this kind and reads `other` again.
         r = gates.quotation_gate(self.bands('a "bare" one and nothing else.'))
         self.assertIn("quoted spans,", r["problems"][0])
+
+
+# =============================================================================
+# DR-1710: the builder finishes researched lessons -- an editor before the gates,
+# the shared clone locked, the machine's failures waited out, the requeue door
+# =============================================================================
+
+def _gates(text):
+    mod = {"lesson": text}
+    return (gates.verse_gate(mod, CORPUS)["faults"], gates.quotation_gate(mod)["problems"],
+            gates.voice_gate(mod)["problems"])
+
+
+class TheEditorFinishesTheDraft(unittest.TestCase):
+    """Each fix is proven against the gate it answers: the gate refuses the raw
+    draft, and passes the edited one. The gates themselves are untouched."""
+
+    def edit(self, text, cited=()):
+        out, notes = gates.edit_draft({"lesson": text}, CORPUS, cited=cited)
+        return out["lesson"], notes
+
+    def test_PROVEN_TO_CATCH_a_Scripture_span_without_a_reference_gets_its_reference(self):
+        raw = 'Jesus wept as "For God so loved the world" rang true.'
+        self.assertTrue(_gates(raw)[1], "the quotation gate refuses the raw draft")
+        out, notes = self.edit(raw, cited=["John 3:16"])
+        self.assertIn('"For God so loved the world" (John 3:16)', out)
+        self.assertEqual(_gates(out), ([], [], []))
+        self.assertEqual(notes[0]["kind"], "referenced")
+
+    def test_a_misquoted_unreferenced_verse_becomes_the_verse_and_its_reference(self):
+        raw = 'We read "the LORD is my shepherd and I shall not want" today.'
+        out, _ = self.edit(raw)
+        self.assertIn('"' + v("Psalms", 23, 1) + '" (Psalms 23:1)', out)
+        self.assertEqual(_gates(out), ([], [], []))
+
+    def test_PROVEN_TO_CATCH_an_ambiguous_span_is_never_given_a_reference(self):
+        # in many verses, and the teaching cites none of them: no guess.
+        raw = 'And "the LORD spake unto Moses, saying" again.'
+        out, notes = self.edit(raw)
+        self.assertEqual(out, raw)
+        self.assertEqual(notes, [])
+        # and a span that is no verse at all is left for DR-1641's mend
+        raw2 = 'She said "we will build this together" and meant it.'
+        self.assertEqual(self.edit(raw2)[0], raw2)
+
+    def test_PROVEN_TO_CATCH_not_the_verse_is_replaced_by_the_verse_verbatim(self):
+        raw = 'Read "In the beginning God created heaven and the earth" (Genesis 1:1).'
+        self.assertEqual(_gates(raw)[0][0]["kind"], "not-the-verse")
+        out, notes = self.edit(raw)
+        self.assertIn('"' + v("Genesis", 1, 1) + '" (Genesis 1:1)', out)
+        self.assertEqual(_gates(out)[0], [])
+        self.assertEqual(notes, [{"kind": "restored", "ref": "Genesis 1:1"}])
+
+    def test_PROVEN_TO_CATCH_words_that_are_not_the_cited_verse_are_never_overwritten(self):
+        raw = '"The watchman on the wall never closes his eyes at night" (Psalms 121:4)'
+        out, _ = self.edit(raw)
+        self.assertEqual(out, raw)
+        self.assertEqual(_gates(out)[0][0]["kind"], "not-the-verse", "the gate still refuses it")
+
+    def test_a_long_range_is_narrowed_to_the_verse_being_quoted(self):
+        raw = '"Thy word is a lamp to my feet and a light to my path" (Psalms 119:1-176).'
+        self.assertTrue(_gates(raw)[0])
+        out, _ = self.edit(raw)
+        # verse 105 is the one being quoted; the 176-verse range is not pasted.
+        self.assertEqual(out, '"' + v("Psalms", 119, 105) + '" (Psalms 119:105).')
+        self.assertEqual(_gates(out)[0], [])
+
+    def test_PROVEN_TO_CATCH_our_voice_says_Yahweh_and_a_quote_is_never_touched(self):
+        verse = q("John", 3, 16)
+        raw = "Our God keeps His word. God's mercy holds. God the Father sends. " + verse
+        self.assertTrue(_gates(raw)[2], "the voice gate refuses the raw draft")
+        out, _ = self.edit(raw)
+        self.assertTrue(out.startswith("Yahweh keeps His word. Yahweh's mercy holds. The Father sends. "))
+        self.assertTrue(out.endswith(verse), "the KJV's own 'God' is byte-for-byte untouched (DR-0210)")
+        self.assertEqual(_gates(out), ([], [], []))
+
+    def test_PROVEN_TO_CATCH_what_the_rule_allows_or_only_a_writer_can_reword_is_left(self):
+        raw = "the God of Abraham keeps; the living God speaks"
+        out, _ = self.edit(raw)
+        self.assertEqual(out, raw)
+        self.assertEqual(len(_gates(out)[2]), 1, "only the living-God phrase is named to the writer")
+
+    def test_the_adversary_is_never_capitalised_in_our_voice(self):
+        out, _ = self.edit("Satan lies and the Devil accuses.")
+        self.assertEqual(out, "satan lies and the devil accuses.")
+        self.assertEqual(_gates(out)[2], [])
+
+    def test_PROVEN_TO_CATCH_a_one_word_drift_now_ships_and_says_it_was_edited(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        git = FakeGit()
+        _, rep = build(db, git, [ScriptedWriter("claude", make_lesson(drift=True), primary=True)], mode="primary")
+        self.assertEqual(rep["outcome"], "published")
+        self.assertTrue(git.pushed)
+        # and without the editor the same draft fails -- the editor is the fix
+        real = gates.edit_draft
+        try:
+            gates.edit_draft = lambda obj, corpus, cited=(): (obj, [])
+            db2 = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+            _, rep2 = build(db2, FakeGit(), [ScriptedWriter("claude", make_lesson(drift=True), primary=True)], mode="primary")
+        finally:
+            gates.edit_draft = real
+        self.assertEqual(rep2["outcome"], "failed")
+
+
+class TheMachineIsNotTheTeaching(unittest.TestCase):
+    REAL_GIT = ("build-reason:RuntimeError: git -C /volume1/PoeTech/lesson-builder/repo exit 1: [new branch] "
+                "probe/bank9-sources -> origin/probe/bank9-sources * [new branch] probe/fed-scf-witness -> "
+                "origin/probe/fed-scf-witness * ")
+    REAL_AUTH = ("build-reason:no version passed every gate (1 written): cli-local cli-local exit 1: cli error "
+                 "(success): Failed to authenticate: OAuth session expired and could not be refreshed")
+
+    def test_PROVEN_TO_CATCH_the_real_crash_and_sign_in_tags_are_the_machines(self):
+        for tag in (self.REAL_GIT, self.REAL_AUTH):
+            self.assertTrue(lb.rate_limited(["lesson", "build:failed@2026-11-12T12:17:35Z", tag]), tag)
+            self.assertTrue(lb.reason_tag(tag[len("build-reason:"):]).startswith("build-reason:transient: "))
+        gate = "build-reason:no version passed every gate (1 written): claude verse failed (not-the-verse Psalms 1:1)"
+        self.assertFalse(lb.rate_limited(["lesson", gate]), "a gate refusal is still the teaching's")
+
+    def test_git_says_its_own_error_line_not_the_fetch_list(self):
+        out = ("From github.com:x/y\n * [new branch] probe/a -> origin/probe/a\n * [new branch] probe/b -> origin/probe/b\n"
+               "error: cannot lock ref 'refs/remotes/origin/probe/a': is at 1 but expected 2\n")
+        self.assertEqual(lb.said_of(out), "error: cannot lock ref 'refs/remotes/origin/probe/a': is at 1 but expected 2")
+        self.assertEqual(lb.said_of("just a tail"), "just a tail")
+
+    def test_PROVEN_TO_CATCH_the_shared_clone_has_one_holder_at_a_time(self):
+        d = tempfile.mkdtemp()
+        with lb.clone_lock(d):
+            t = [0.0]
+            second = lb.clone_lock(d, seconds=3, sleep=lambda s: t.__setitem__(0, t[0] + s), clock=lambda: t[0])
+            with self.assertRaises(RuntimeError) as cm:
+                second.__enter__()
+            self.assertIn("the builder's clone is busy", str(cm.exception))
+            self.assertTrue(lb.rate_limited(["lesson", lb.reason_tag(cm.exception)]), "and it is the machine's")
+        with lb.clone_lock(d, seconds=0):
+            pass  # released: the next holder gets it at once
+
+    def test_PROVEN_TO_CATCH_every_shared_clone_operation_takes_the_lock(self):
+        import inspect
+        for name in ("fetch", "worktree_add", "worktree_remove", "push"):
+            self.assertIn("clone_lock(self.data_dir)", inspect.getsource(getattr(lb.Git, name)), name)
+
+    def test_a_weekly_limit_is_outlived_with_backoff_not_spent_in_an_afternoon(self):
+        self.assertEqual([lb.cooldown_seconds(n) // 60 for n in (1, 2, 3, 4)], [30, 60, 120, 240])
+        self.assertEqual(lb.cooldown_seconds(12), 86400, "capped at a day")
+        span = sum(lb.cooldown_seconds(n) for n in range(1, lb.MAX_ATTEMPTS + lb.RATE_LIMIT_RETRIES))
+        self.assertGreater(span, 7 * 86400 - 12 * 3600, "the budget spans about a week")
+        self.assertLess(span, 9 * 86400, "and is still a bound")
+
+
+class TheRequeueDoor(unittest.TestCase):
+    SEVEN = ["lesson"] + ["build:failed@2026-11-12T12:{:02d}:00Z".format(m) for m in range(7)] + [
+        "build-reason:no version passed every gate (1 written): claude verse failed (not-the-verse Psalms 1:1)"]
+    DOOR = ["build:requeued@2026-11-30T23:00:00Z", "build-requeue:DR-1710"]
+
+    def test_PROVEN_TO_CATCH_an_exhausted_row_is_offered_again_only_through_the_door(self):
+        self.assertFalse(lb.eligibility(row("r", TEACHING, self.SEVEN, OWNER), now=10 ** 10)[0])
+        tags = self.SEVEN + self.DOOR
+        self.assertEqual(lb.failed_attempts(tags), 0)
+        limited = ["lesson", "build:failed@2026-11-19T21:02:49Z", "build-reason:rate-limited: HTTP 429"] + self.DOOR
+        self.assertTrue(lb.rate_limited(limited[:3]))
+        self.assertFalse(lb.rate_limited(limited), "the reasons before the door do not follow the row through it")
+        self.assertEqual(lb.eligibility(row("r", TEACHING, tags, OWNER), now=10 ** 10), (True, "eligible"))
+
+    def test_PROVEN_TO_CATCH_the_door_buys_the_budget_once_not_a_loop(self):
+        after = self.SEVEN + self.DOOR + ["build:failed@2026-12-01T0{}:00:00Z".format(h) for h in range(5)]
+        self.assertEqual(lb.failed_attempts(after), 5)
+        self.assertEqual(lb.eligibility(row("r", TEACHING, after, OWNER), now=10 ** 10),
+                         (False, "failed 5 times: left for the hourly Routine"))
+
+    def test_requeued_is_a_stage_the_vocabulary_knows(self):
+        self.assertEqual(lb.stage_tag("requeued", "2026-11-30T23:00:00Z"), self.DOOR[0])
+
+    def test_the_migration_offers_exactly_the_eight_and_never_a_captured_or_held_row(self):
+        path = os.path.join(REPO, "infra/supabase/migrations-auto/0346-the-eight-researched-teachings-are-offered-again.sql")
+        with open(path, encoding="utf-8") as f:
+            sql = f.read()
+        ids = re.findall(r"'([0-9a-f-]{36})'::uuid", sql)
+        self.assertEqual([i[:8] for i in ids], ["65241324", "29d2c703", "7a79db92", "825019ca",
+                                                "2e7ef925", "f60ed2a5", "c671009b", "84f74456"])
+        self.assertIn('"build:requeued@2026-11-30T23:00:00Z"', sql)
+        self.assertIn("""NOT tags @> '["lesson-captured"]'::jsonb""", sql)
+        self.assertIn("""NOT tags @> '["lesson-building"]'::jsonb""", sql)
+        self.assertIn("""NOT tags @> '["build:requeued@2026-11-30T23:00:00Z"]'::jsonb""", sql, "idempotent")
+        self.assertNotRegex(sql, r"(?i)\bDELETE\b|tags\s*-\s", "history is never removed")
+
+
+if __name__ == "__main__":
+    unittest.main()

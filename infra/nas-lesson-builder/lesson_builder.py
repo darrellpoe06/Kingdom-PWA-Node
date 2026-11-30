@@ -28,7 +28,8 @@ in-app "Your lessons" screen (DR-0668) reads:
   published
   -- and on the other roads: failed, released, deferred, duplicate,
      skipped-test, awaiting-review (more than one version: Darrell decides in
-     the app), decided (his decision row was read)
+     the app), decided (his decision row was read), requeued (the house's
+     retry door, DR-1710: only failures after it are counted)
 
 plus: lesson-building (held while a build owns the row), build-group:<id>,
 build-writer:<name>, build-prompt:<sha256 first 16>, build-lesson:L<n>,
@@ -134,7 +135,8 @@ DUP_SOURCES_PREFIX = ("app/src/lib/", "docs/decisions/")
 
 STAGES = ("claimed", "grouped", "verses-fetched", "writing", "written", "gated", "selected", "numbered",
           "files-written", "test-generated", "reconciled", "tested", "committed", "pushed", "previewed", "published")
-OTHER_STAGES = ("failed", "released", "deferred", "duplicate", "skipped-test", "awaiting-review", "decided")
+OTHER_STAGES = ("failed", "released", "deferred", "duplicate", "skipped-test", "awaiting-review", "decided",
+                "requeued")
 # The mid-build stages that ring the bell (every finish rings too) -- DR-0725.
 BELL_MILESTONE_STAGES = ("gated",)
 
@@ -162,8 +164,44 @@ def stage_times(tags):
     return out
 
 
+def _epoch(ts):
+    return datetime.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+
+
+# THE LANE'S RETRY DOOR (DR-1710). A row is offered again, with a fresh
+# attempt budget, when the HOUSE says so: a migration (or the app, through the
+# same tag) appends `build:requeued@<time>`, and only the failures AFTER it are
+# counted. Never a delete of history -- every earlier build:failed@ and its
+# build-reason: stay on the row, auditable. Darrell 2026-11-30: "Fix the
+# builder so all 8 become lessons!!!!" -- eight research teachings were left
+# at "failed after 5/7" by causes this file has since been taught to fix, and
+# nothing could offer them to the fixed builder. The budget is unchanged: a
+# requeue buys MAX_ATTEMPTS (or the machine budget) once, and only a new
+# requeue -- a new record -- buys it again.
+_REQUEUED = re.compile(r"^build:requeued@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$")
+
+
+def requeued_at(tags):
+    """(epoch, index) of the newest requeue tag, or (None, -1)."""
+    best, idx = None, -1
+    for i, t in enumerate(tags or []):
+        m = _REQUEUED.match(str(t))
+        if m:
+            at = _epoch(m.group(1))
+            if best is None or at >= best:
+                best, idx = at, i
+    return best, idx
+
+
 def failed_attempts(tags):
-    return sum(1 for t in tags or [] if str(t).startswith("build:failed@"))
+    """The failures that count: every build:failed@ AFTER the newest requeue."""
+    since, _ = requeued_at(tags)
+    n = 0
+    for t in tags or []:
+        m = re.match(r"^build:failed@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$", str(t))
+        if m and (since is None or _epoch(m.group(1)) > since):
+            n += 1
+    return n
 
 
 # A RATE LIMIT IS A WAIT, NOT A FAILED LESSON (DR-1202, measured 2026-10-22).
@@ -176,22 +214,48 @@ def failed_attempts(tags):
 # new timer), and earns RATE_LIMIT_RETRIES more tries beyond MAX_ATTEMPTS --
 # bounded and spaced, so the AI-class brakes stay whole: the per-build budget,
 # the per-row lock and the stop-paths are unchanged.
+#
+# BACKOFF, NOT A COUNTDOWN (DR-1710, measured 2026-11-30). Row 84f74456 met
+# "You've hit your weekly limit - resets Nov 23" on 11-19, and a flat 30-minute
+# cooldown spent all seven of its tries inside the same week the limit held --
+# it was "rate-limited after 7" before the limit ever lifted. The wait now
+# doubles each time (30 min, 1 h, 2 h ... capped at a day), and the machine
+# budget is 13 tries, which spans about seven days: a weekly limit is outlived,
+# and the count is still a bound, never a loop (DR-0248: budget + lock).
 RATE_LIMIT_COOLDOWN_SECONDS = int(os.environ.get("LESSON_RATE_LIMIT_COOLDOWN_SECONDS", "1800"))
-RATE_LIMIT_RETRIES = int(os.environ.get("LESSON_RATE_LIMIT_RETRIES", "2"))
+RATE_LIMIT_COOLDOWN_MAX_SECONDS = int(os.environ.get("LESSON_RATE_LIMIT_COOLDOWN_MAX_SECONDS", "86400"))
+RATE_LIMIT_RETRIES = int(os.environ.get("LESSON_RATE_LIMIT_RETRIES", "8"))
 _RATE_LIMITED = re.compile(r'api_error_status\\?"?\s*:\s*429|\bHTTP 429\b|\b429 Too Many|rate[ _-]?limit|overloaded', re.I)
 # A PASSING MOMENT, NOT A FAILED LESSON (DR-1232, measured 2026-10-27): six
 # builds started at once and the CLI's sign-in refresh raced -- "Failed to
 # refresh OAuth token: another Claude Code process is refreshing it or exited
 # mid-refresh". The writer now takes one call at a time (lesson_writer.py), and
 # a row that met this is waited out like a rate limit, never blamed for it.
-_TRANSIENT = re.compile(r"Failed to refresh OAuth token|another Claude Code process is refreshing|\btransient:", re.I)
+#
+# THE MACHINE'S OWN STATE IS NEVER THE TEACHING'S FAILURE (DR-1710, measured
+# 2026-11-30 on the eight research rows): two crashed in the builder's git
+# fetch ("RuntimeError: git -C .../repo exit 1") while three builds shared one
+# clone, and one met "OAuth session expired and could not be refreshed". Both
+# were counted as failed LESSONS. They are the box's, so they are waited out
+# like a rate limit, and the row keeps its attempts for its words.
+_TRANSIENT = re.compile(r"Failed to refresh OAuth token|another Claude Code process is refreshing|\btransient:"
+                        r"|OAuth session expired|Failed to authenticate|RuntimeError: git -C |the builder's clone is busy",
+                        re.I)
 
 
 def rate_limited(tags):
     """Did this row's builds fail on a limit or a passing moment (a rate limit,
-    a sign-in refresh race) the next try can pass? Waited out, never blamed."""
+    a sign-in refresh race, the box's own clone or sign-in) the next try can
+    pass? Waited out, never blamed. Only the reasons written AFTER the newest
+    requeue count (tags are appended in order), so a requeued row starts clean."""
+    _, after = requeued_at(tags)
     return any(str(t).startswith("build-reason:") and (_RATE_LIMITED.search(str(t)) or _TRANSIENT.search(str(t)))
-               for t in tags or [])
+               for t in list(tags or [])[after + 1:])
+
+
+def cooldown_seconds(fails):
+    """The wait after the n-th machine-side failure: doubling, capped at a day."""
+    return min(RATE_LIMIT_COOLDOWN_SECONDS * (2 ** max(0, fails - 1)), RATE_LIMIT_COOLDOWN_MAX_SECONDS)
 
 
 def last_failed_at(tags):
@@ -262,7 +326,7 @@ def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
         if fails >= max_attempts + RATE_LIMIT_RETRIES:
             return False, "rate-limited {} times: left for the hourly Routine".format(fails)
         last = last_failed_at(tags)
-        wait = (last + RATE_LIMIT_COOLDOWN_SECONDS - (time.time() if now is None else now)) if last else 0
+        wait = (last + cooldown_seconds(fails) - (time.time() if now is None else now)) if last else 0
         if wait > 0:
             return False, "rate-limited: waiting out the model's limit, offered again in {} min".format(int(wait // 60) + 1)
     elif fails >= max_attempts:
@@ -1148,6 +1212,13 @@ class Build:
                 try:
                     obj = gates.canonical_apostrophes(writer.extract_json(r["text"]))
                     obj, mended = gates.mend_unreferenced_quotes(obj, self.corpus)
+                    # Then the editor (DR-1710): a Scripture span gets its
+                    # reference, a misquote becomes the verse, our voice says
+                    # Yahweh. AFTER the mend, so words it took out of quotes
+                    # are our voice too. The gates below are unchanged.
+                    obj, edited = gates.edit_draft(obj, self.corpus, cited=[ref for ref, _ in verses])
+                    if edited:
+                        v["edited"] = edited[:80]
                     if mended:
                         v["mended_quotes"] = mended[:40]
                 except ValueError as e:
@@ -1382,12 +1453,73 @@ class Build:
 # the real I/O
 # =============================================================================
 
+# The lines that SAY what went wrong. Measured 2026-11-30 on rows 29d2c703 and
+# 7a79db92: their stored reason was "git -C .../repo exit 1: [new branch]
+# probe/bank9-sources -> origin/probe/bank9-sources * [new branch] ..." -- the
+# fetch's progress list filled the 400-character tail and the 200-character
+# tag, and git's own error line was cut off both times. So the failure could
+# not be read off the row, and its fix could not be chosen from it.
+SAID = re.compile(r"^\s*(?:error|fatal|remote: error|warning: (?:unable|could not))\b.*", re.I | re.M)
+
+
+def said_of(out):
+    """git's own error lines when it gave any, else the tail (DR-1710)."""
+    lines = [m.group(0).strip() for m in SAID.finditer(out or "")]
+    return (" | ".join(lines) if lines else (out or ""))[-400:]
+
+
 def _run(argv, cwd=None, env=None, timeout=600, input_bytes=None):
     r = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=timeout, input=input_bytes)
     if r.returncode != 0:
-        raise RuntimeError("{} exit {}: {}".format(" ".join(argv[:3]), r.returncode,
-                                                   ((r.stdout or b"") + (r.stderr or b""))[-400:].decode("utf-8", "replace")))
+        out = ((r.stdout or b"") + (r.stderr or b"")).decode("utf-8", "replace")
+        raise RuntimeError("{} exit {}: {}".format(" ".join(argv[:3]), r.returncode, said_of(out)))
     return r.stdout.decode("utf-8", "replace")
+
+
+# ONE BUILD AT A TIME IN THE SHARED CLONE (DR-1710). PARALLEL builds (3) each
+# run `git fetch` into the SAME clone at DATA/repo. Measured 2026-11-12
+# 12:17:13-12:17:38: rows 65241324, 29d2c703 and 7a79db92 were claimed within
+# seven seconds, and two of them died in that fetch -- a ref lock held by the
+# sibling's fetch, which heal_refs() then "healed" by deleting a LIVE lock out
+# from under it, so the retry collided too. The cure is the cause: the clone's
+# shared operations (fetch, worktree add/remove, push) take an exclusive file
+# lock, so two builds never write the clone's refs at once. Bounded: a build
+# that cannot get the clone in CLONE_LOCK_SECONDS fails as the machine's
+# (transient), never the teaching's.
+CLONE_LOCK_SECONDS = int(os.environ.get("LESSON_CLONE_LOCK_SECONDS", "900"))
+
+
+class clone_lock:
+    def __init__(self, data_dir, seconds=None, sleep=time.sleep, clock=time.time):
+        self.path = os.path.join(data_dir, "clone.lock")
+        self.seconds = CLONE_LOCK_SECONDS if seconds is None else seconds
+        self.sleep, self.clock, self.fd = sleep, clock, None
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o644)
+        deadline = self.clock() + self.seconds
+        while True:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return self
+            except OSError as e:
+                if e.errno not in (errno.EAGAIN, errno.EACCES, errno.EWOULDBLOCK):
+                    raise
+            if self.clock() >= deadline:
+                os.close(self.fd)
+                self.fd = None
+                raise RuntimeError("the builder's clone is busy: another build held it {} s".format(self.seconds))
+            self.sleep(1)
+
+    def __exit__(self, *exc):
+        if self.fd is not None:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_UN)
+            finally:
+                os.close(self.fd)
+                self.fd = None
+        return False
 
 
 # What git says when a ref in the builder's own clone cannot be moved; the
@@ -1482,9 +1614,13 @@ class Git:
         return removed
 
     def fetch(self):
+        with clone_lock(self.data_dir):
+            self._fetch()
+
+    def _fetch(self):
         self.ensure()
         try:
-            self.g("fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
+            self.g("fetch", "--quiet", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
         except RuntimeError as e:
             if not STUCK_REF.search(str(e)):
                 raise
@@ -1497,7 +1633,7 @@ class Git:
             # builder's own state; it prunes, drops stale locks, repacks, and
             # fetches once more. Only a second failure is a failure.
             self.heal_refs()
-            self.g("fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
+            self.g("fetch", "--quiet", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
 
     def heal_refs(self):
         """Clear what stops a fetch from updating refs/remotes/origin: stale
@@ -1565,14 +1701,16 @@ class Git:
     def worktree_add(self, branch, build_id):
         os.makedirs(self.wt_dir, exist_ok=True)
         path = os.path.join(self.wt_dir, build_id)
-        self.g("worktree", "add", "-B", branch, path, "refs/remotes/origin/main", timeout=600)
+        with clone_lock(self.data_dir):
+            self.g("worktree", "add", "-B", branch, path, "refs/remotes/origin/main", timeout=600)
         nm = os.path.join(self.clone, "app", "node_modules")
         if os.path.isdir(nm) and not os.path.exists(os.path.join(path, "app", "node_modules")):
             os.symlink(nm, os.path.join(path, "app", "node_modules"))
         return path
 
     def worktree_remove(self, path):
-        self.g("worktree", "remove", "--force", path, timeout=300)
+        with clone_lock(self.data_dir):
+            self.g("worktree", "remove", "--force", path, timeout=300)
 
     def read(self, wt, rel):
         with open(os.path.join(wt, rel), encoding="utf-8") as f:
@@ -1597,7 +1735,8 @@ class Git:
                 f.write('#!/bin/sh\ncase "$1" in Username*) echo x-access-token ;; *) cat "{}" ;; esac\n'.format(self.token_file))
             os.chmod(askpass, 0o700)
         env = dict(os.environ, GIT_ASKPASS=askpass, GIT_TERMINAL_PROMPT="0")
-        self.g("push", "-u", "origin", "{0}:refs/heads/{0}".format(branch), cwd=wt, env=env, timeout=600)
+        with clone_lock(self.data_dir):
+            self.g("push", "-u", "origin", "{0}:refs/heads/{0}".format(branch), cwd=wt, env=env, timeout=600)
 
 
 def local_tests(wt, ll):
@@ -2857,7 +2996,8 @@ def child(spec, env=None):
     db = Db(spec["db"])
     hosted = Hosted(spec["hosted"]["url"], spec["hosted"]["key"]) if spec.get("hosted") else None
     git = Git(data)
-    git.ensure()
+    with clone_lock(data):  # its config writes too (DR-1710)
+        git.ensure()
     corpus = gates.Corpus(git.clone)
     band = lambda m: gates.node_band_gates(m, repo=git.clone)  # noqa: E731
     if spec["mode"] == "decide":

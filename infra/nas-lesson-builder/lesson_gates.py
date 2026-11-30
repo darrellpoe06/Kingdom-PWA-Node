@@ -72,6 +72,27 @@ class Corpus:
         self._files = None
         self._books = {}
         self._all = None
+        self._verses = None
+
+    def verses(self):
+        """Every verse as (book name, chapter, verse, verbatim text, its words),
+        built once -- the table the editor looks a misquote up in (DR-1710).
+        Empty, never raising, when the corpus cannot be read."""
+        if self._verses is None:
+            out = []
+            try:
+                with open(os.path.join(self.dir, "index.json"), encoding="utf-8") as fh:
+                    books = json.load(fh)
+                for b in books:
+                    with open(os.path.join(self.dir, b["file"] + ".json"), encoding="utf-8") as fh:
+                        doc = json.load(fh)
+                    for ci, chap in enumerate(doc.get("chapters") or []):
+                        for vi, text in enumerate(chap):
+                            out.append((b["name"], ci + 1, vi + 1, norm(text), " ".join(span_words(text))))
+            except (OSError, ValueError, TypeError, KeyError):
+                out = []
+            self._verses = out
+        return self._verses
 
     def files(self):
         if self._files is None:
@@ -314,6 +335,239 @@ def mend_unreferenced_quotes(obj, corpus):
         return x
 
     return walk(obj), mended
+
+
+# --- the editor: what a human editor does before the gates (DR-1710) ----------
+#
+# Darrell 2026-11-30: "Fix the builder so all 8 become lessons!!!!" The research
+# lane filed eight teachings from 2026-11-12 on and every one stalled here. The
+# gates were right each time; nothing between the writer and the gates did what
+# an editor does with a draft that is close. These passes do it, deterministically,
+# and only where the answer is in the corpus itself. A gate is never loosened:
+# each pass makes the DRAFT true, and the same gates then judge it.
+#
+#   1. A Scripture span with no reference gets its reference, looked up in the
+#      KJV on disk -- and the verse's own words when the writer's differ.
+#   2. A referenced span that is not the verse is replaced by the verse,
+#      fetched verbatim at that reference.
+#   3. The generic "God" in OUR voice becomes "Yahweh" (DR-0210). Never inside
+#      a quotation: our_voice() strips every quoted span, and so does this.
+#
+# Every ambiguity answers "leave it", as DR-1641 set: a span that matches two
+# verses equally is not given either, a span that is only a faint echo is not
+# given one, and a construct the rule allows ("the God of Abraham") or one an
+# editor would have to re-word ("the living God") is left for the writer, who
+# hears it named on the retry (previous_failures).
+
+WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
+# The fewest words of a run shared with a verse that names that verse. Measured
+# on the corpus by DR-1641's echoes_scripture: a misquoted verse keeps a run of
+# 5 to 7 of its words, a speaker's own sentence 2 or 3.
+LOCATE_MIN_RUN = 5
+# A referenced span that keeps fewer of the cited verse's words than this was
+# not quoting that verse at all; it is never overwritten with it.
+RESTORE_MIN_RUN = 3
+# A cited RANGE longer than this is not pasted whole; the one verse in it the
+# writer was quoting stands in for it, with the reference narrowed to match.
+RANGE_MAX_CHARS = 700
+
+
+def span_words(s):
+    return WORD.findall(_fold(s))
+
+
+def longest_run(a, b):
+    """The longest run of consecutive words two word lists share."""
+    best, prev = 0, [0] * (len(b) + 1)
+    for x in a:
+        cur = [0] * (len(b) + 1)
+        for j, y in enumerate(b):
+            if x == y:
+                cur[j + 1] = prev[j] + 1
+                best = max(best, cur[j + 1])
+        prev = cur
+    return best
+
+
+def _ref_of(v):
+    return "{} {}:{}".format(v[0], v[1], v[2])
+
+
+def locate_verse(corpus, span, cited=()):
+    """(verse, exact) for the ONE verse this span was quoting, or (None, why).
+
+    Exact first: every verse whose words contain the span's words in order. A
+    misquote second: the verse sharing the longest run of words, when that run
+    is at least LOCATE_MIN_RUN and covers half the span. More than one verse at
+    the top is ambiguous; a verse the teaching itself cites breaks the tie, and
+    nothing else does -- a reference is never guessed (DR-0076 section 8)."""
+    w = span_words(span)
+    if not w:
+        return None, "no words"
+    table = corpus.verses()
+    if not table:
+        return None, "no corpus"
+    joined = " " + " ".join(w) + " "
+    exact = [v for v in table if joined in " " + v[4] + " "]
+    if exact:
+        pool, is_exact = exact, True
+    else:
+        if len(w) < LOCATE_MIN_RUN:
+            return None, "too short to place"
+        grams = {" ".join(w[i:i + LOCATE_MIN_RUN]) for i in range(len(w) - LOCATE_MIN_RUN + 1)}
+        cand = [v for v in table if any(g in v[4] for g in grams)]
+        scored = [(longest_run(w, v[4].split()), v) for v in cand]
+        top = max([s for s, _ in scored] or [0])
+        if top < LOCATE_MIN_RUN or top * 2 < len(w):
+            return None, "no verse holds enough of it"
+        pool, is_exact = [v for s, v in scored if s == top], False
+    if len(pool) == 1:
+        return pool[0], is_exact
+    cited_set = {re.sub(r"\s+", "", c) for c in cited}
+    mine = [v for v in pool if re.sub(r"\s+", "", _ref_of(v)) in cited_set]
+    if len(mine) == 1:
+        return mine[0], is_exact
+    return None, "{} verses hold it equally".format(len(pool))
+
+
+def _quote(text, ref):
+    return '"{}" ({})'.format(text, ref)
+
+
+def reference_text_spans(text, corpus, cited, notes):
+    """One string: every unreferenced quoted span that IS Scripture gets the
+    reference the corpus gives it -- and, when the writer's words differ from
+    the verse's, the verse's own words."""
+    text = str(text)
+    out, last = [], 0
+    for m in QUOTED.finditer(text):
+        if m.start() < last or SPAN_WITH_REFERENCE.match(text, m.start()):
+            continue
+        span = m.group(1)
+        if not corpus.echoes_scripture(span):
+            continue  # not the Word: mend_unreferenced_quotes takes its quotes off
+        verse, exact = locate_verse(corpus, span, cited)
+        if verse is None:
+            continue  # ambiguous or faint: left for the gate to name to the writer
+        keep = norm(span).strip(" ,;:")
+        words_ok = exact and keep and keep in verse[3]
+        body = span if words_ok else verse[3]
+        out.append(text[last:m.start()])
+        out.append(_quote(body, _ref_of(verse)))
+        notes.append({"kind": "referenced" if words_ok else "referenced-and-restored", "ref": _ref_of(verse)})
+        last = m.end()
+    if not out:
+        return text
+    out.append(text[last:])
+    return "".join(out)
+
+
+def restore_text_verses(text, corpus, notes):
+    """One string: every referenced span the verse gate would refuse as
+    not-the-verse (or shouted) becomes the verse at that reference, verbatim."""
+    text = str(text)
+
+    def fix(m):
+        quoted, book, chap, verses = m.group(1), m.group(2).strip(), m.group(3), m.group(4).strip()
+        f = check_span(corpus, quoted, book, chap, verses)
+        if not f or f["kind"] not in ("not-the-verse", "shouted"):
+            return m.group(0)
+        verse = corpus.verse_text(book, chap, verses)
+        w = span_words(quoted)
+        ref_verses = re.sub(r"\s+", "", verses)
+        if len(verse) > RANGE_MAX_CHARS and re.search(r"[-,]", ref_verses):
+            # A long range: the one verse in it the writer was quoting.
+            best = None
+            for part in ref_verses.split(","):
+                a, _, b = part.partition("-")
+                for n in range(int(a), int(b or a) + 1):
+                    t = corpus.verse_text(book, chap, str(n))
+                    if t is None:
+                        continue
+                    r = longest_run(w, span_words(t))
+                    if best is None or r > best[0]:
+                        best = (r, n, t)
+            if best is None or best[0] < RESTORE_MIN_RUN:
+                return m.group(0)
+            ref_verses, verse = str(best[1]), best[2]
+        elif longest_run(w, span_words(verse)) < RESTORE_MIN_RUN:
+            return m.group(0)  # not quoting this verse at all: never overwritten with it
+        ref = "{} {}:{}".format(book, chap, ref_verses)
+        notes.append({"kind": "restored", "ref": ref})
+        return _quote(verse, ref)
+
+    return SPAN_WITH_REFERENCE.sub(fix, text)
+
+
+# "our God" -> "Yahweh"; "the living God" is left (an editor re-words that).
+_POSSESSIVE = r"(?:(?<![A-Za-z])(?:[Oo]ur|[Mm]y|[Yy]our|[Hh]is|[Hh]er|[Tt]heir)\s+)?"
+_GOD_TITLE = re.compile(r"\bGod\s+the\s+(Father|Son|Holy Spirit|Holy Ghost|Spirit|Word)\b")
+_GOD_POSS = re.compile(_POSSESSIVE + r"\bGod(['’])s\b")
+_GOD_BARE = re.compile(_POSSESSIVE + r"\bGod\b(?![-'’])(?!\s+of\s+[A-Z])")
+# A word before a bare "God" that makes it a phrase only a writer can re-word.
+_GOD_KEEP_AFTER = re.compile(r"(?:\b(?:the|a|an|one|no|any|true|living|almighty|mighty|holy|great|faithful|"
+                             r"only|same|every|such|this|that|whose|which|what)\s+)$", re.I)
+_SENTENCE_START = re.compile(r"(?:^|[.!?:]\s+|\n\s*|[(\[]\s*)$")
+
+
+def _voice_segment(seg, notes):
+    def title(m):
+        notes.append({"kind": "voice", "from": "God the " + m.group(1)})
+        start = _SENTENCE_START.search(seg[:m.start()]) is not None
+        return ("The " if start else "the ") + m.group(1)
+    seg = _GOD_TITLE.sub(title, seg)
+
+    def poss(m):
+        notes.append({"kind": "voice", "from": "God's"})
+        return "Yahweh" + m.group(1) + "s"
+    seg = _GOD_POSS.sub(poss, seg)
+
+    def bare(m):
+        if _GOD_KEEP_AFTER.search(seg[:m.start()]):
+            return m.group(0)
+        notes.append({"kind": "voice", "from": "God"})
+        return "Yahweh"
+    seg = _GOD_BARE.sub(bare, seg)
+
+    # The adversary's names are never capitalised in our voice (CLAUDE.md,
+    # Typographic Theology) -- the same words voice_gate refuses.
+    def low(m):
+        notes.append({"kind": "voice", "from": m.group(1)})
+        return m.group(1).lower()
+    return ADVERSARY_CAPITALISED.sub(low, seg)
+
+
+def voice_text(text, notes):
+    """One string: our voice only. Every quoted span -- Scripture or not -- is
+    passed through byte for byte (the DR-0210 bright line)."""
+    text = str(text)
+    out, last = [], 0
+    for m in QUOTED.finditer(text):
+        out.append(_voice_segment(text[last:m.start()], notes))
+        out.append(m.group(0))
+        last = m.end()
+    out.append(_voice_segment(text[last:], notes))
+    return "".join(out)
+
+
+def edit_draft(obj, corpus, cited=()):
+    """(obj, notes) -- the editor's three passes, before any gate (DR-1710).
+    `cited` is the references the teaching itself names (cited_references)."""
+    notes = []
+
+    def walk(x, fn):
+        if isinstance(x, str):
+            return fn(x)
+        if isinstance(x, list):
+            return [walk(i, fn) for i in x]
+        if isinstance(x, dict):
+            return {k: walk(v, fn) for k, v in x.items()}
+        return x
+
+    obj = walk(obj, lambda s: reference_text_spans(s, corpus, cited, notes))
+    obj = walk(obj, lambda s: restore_text_verses(s, corpus, notes))
+    obj = walk(obj, lambda s: voice_text(s, notes))
+    return obj, notes
 
 
 # --- gate 1: the verse ----------------------------------------------------------
