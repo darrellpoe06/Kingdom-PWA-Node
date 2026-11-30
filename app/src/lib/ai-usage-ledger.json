@@ -348,6 +348,21 @@
       "notes": "7b58a63 push to this push."
     },
     {
+      "id": "shallow-clone-heals-itself",
+      "date": "2026-11-30",
+      "task": "derive-lesson-dates --check refused four sessions in seven days on a shallow cloud checkout, each answered by the same hand-run git fetch --unshallow; the gate now deepens its own clone",
+      "drs": [
+        "DR-1705"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "5 cases on a real depth-1 clone, proven to catch look-and-print. Proven live: refetched this repo to 1 commit and the gate healed to 3276 and passed."
+    },
+    {
       "id": "d10-format-ratchet",
       "date": "2026-11-05",
       "task": "Prettier and ruff as a ratchet on files added since main; 28 of this session's files formatted",

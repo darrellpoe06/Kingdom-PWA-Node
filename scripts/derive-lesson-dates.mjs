@@ -22,6 +22,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createScanner, buildDatesFile } from './lesson-dates-core.mjs';
+import { unshallow } from './git-unshallow.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'app/src/lib/lesson-dates.json');
@@ -80,8 +81,11 @@ async function scanHistory() {
 }
 
 async function main() {
-  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
-    console.error('derive-lesson-dates: this clone is shallow, so first commits cannot be seen. Fetch full history (git fetch --unshallow) and re-run.');
+  // A shallow clone is a condition to FIX, not a message to print (DR-1705):
+  // this refused four sessions on 2026-11-24..30, each answered by the same
+  // hand-run `git fetch --unshallow`. scripts/git-unshallow.mjs does it once.
+  if (!unshallow(ROOT)) {
+    console.error('derive-lesson-dates: this clone is shallow and `git fetch --unshallow origin` did not complete, so first commits cannot be seen. Fetch full history and re-run.');
     process.exit(2);
   }
   const t0 = Date.now();
