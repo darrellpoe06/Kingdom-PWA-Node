@@ -111,6 +111,10 @@ The eight met a lapsed vendor sign-in and a weekly limit on the only writer the 
   | no fall-through | 1 |
   | the house writer writing every time | 1 |
   | no trace tag | 1 |
+  | the process gate left out of the verdict | 1 |
+  | no process-sentence cut | 1 |
+  | the old standard line ("say so in the provenance") | 1 |
+  | the repo's processLanguage left out of the verdict | 1 |
 - The editor against the real corpus: 100 misquoted, unreferenced spans took 8.5 s; 95 were repaired, 0 verse faults remained, and the 5 left are verses the corpus holds in more than one place, so they were left unguessed.
 
 ## After

@@ -550,6 +550,91 @@ def voice_text(text, notes):
     return "".join(out)
 
 
+# --- process mechanics are not the lesson (Darrell 2026-11-30, DR-1710) -------
+#
+# Standing direction, relayed by the coordinating session: "no timestamps, page
+# numbers, recording ids or process mechanics ('transcribed', 'fetched',
+# 'research shows the link said') in reader-facing text, and no filler. Just
+# the teaching at full quality. Source detail stays in the row's metadata and
+# the gates, not in the lesson." (AI and business courses, where the process IS
+# the subject, are excepted; this builder writes Living Lessons only.) The CI
+# gate lessons-carry-no-process-language (DR-1689) already refuses the
+# research-errand shapes; these are OUR pipeline's own words, which that gate
+# was never taught. Each pattern names our machinery, not a subject a lesson
+# could teach -- the scribes who transcribed the law are not caught, because
+# "transcribed" alone is not on the list.
+PIPELINE = (
+    re.compile(r"\bWhisper\b"),
+    re.compile(r"\bon our own machines?\b", re.I),
+    re.compile(r"\btranscri(?:bed|ption|pt)\b[^.!?]{0,80}\b(?:machines?|recording|audio|voice note|automatically)\b", re.I),
+    re.compile(r"\bresearch (?:pass|lane|road|step|errand)\b", re.I),
+    re.compile(r"\b(?:was|were|been) fetched\b|\bfetched (?:verbatim|from)\b", re.I),
+    re.compile(r"\bthe link (?:said|says|showed|shows)\b", re.I),
+    re.compile(r"\bthe recording (?:does not|doesn't|did not|didn't) (?:show|say)\b", re.I),
+    re.compile(r"\b(?:recording|clip|file|row)[ -]?(?:id|#)\b", re.I),
+    re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"),
+    re.compile(r"\b\d{1,2}:\d{2}:\d{2}\b"),
+    # a clock time, never a verse: "at 12:04", "timestamp 3:10", "[14:22]" --
+    # case-sensitive so "Mark 2:17" (the book) is never read as "the mark".
+    re.compile(r"(?:\b[Aa]t|\b[Tt]imestamp|\b[Mm]inute|\[)\s*\d{1,2}:\d{2}\b"),
+    re.compile(r"\b(?:at|around) (?:the )?(?:minute|min\.?) \d+", re.I),
+    re.compile(r"\b(?:page|pages|pp?\.)\s*\d+", re.I),
+)
+SENTENCE = re.compile(r"(?<=[.!?])\s+")
+
+
+def pipeline_words(text):
+    """The first pipeline pattern a text carries, outside quotations, or ''."""
+    ours = our_voice(text)
+    for rx in PIPELINE:
+        m = rx.search(ours)
+        if m:
+            return m.group(0)
+    return ""
+
+
+def process_gate(module):
+    problems = []
+    for where, text in quoted_texts(module):
+        hit = pipeline_words(text)
+        if hit:
+            problems.append('{}: names our process ("{}"); the lesson carries the teaching only, '
+                            "and where it came from stays in the record".format(where, hit[:40]))
+    return {"passed": not problems, "problems": problems[:40], "problem_count": len(problems)}
+
+
+# The writer's metadata keys: never reader-facing, never cut.
+METADATA_KEYS = ("slug", "dr_summary", "verdict", "placement", "further_lessons", "ref")
+
+
+def cut_process_sentences(obj, notes):
+    """The editor's fourth pass: a sentence that only tells our process is cut,
+    as an editor would cut it. A sentence holding any quotation is left whole
+    (the gate then names it to the writer), so nothing quoted is ever lost."""
+    def text(t):
+        parts = SENTENCE.split(str(t))
+        keep = []
+        for sent in parts:
+            if pipeline_words(sent) and not QUOTED.search(sent):
+                notes.append({"kind": "process-cut", "words": pipeline_words(sent)[:40]})
+                continue
+            keep.append(sent)
+        return " ".join(keep) if len(keep) != len(parts) else str(t)
+
+    def walk(x, key=None):
+        if key in METADATA_KEYS:
+            return x
+        if isinstance(x, str):
+            return text(x)
+        if isinstance(x, list):
+            return [walk(i) for i in x]
+        if isinstance(x, dict):
+            return {k: walk(v, k) for k, v in x.items()}
+        return x
+
+    return walk(obj)
+
+
 def edit_draft(obj, corpus, cited=()):
     """(obj, notes) -- the editor's three passes, before any gate (DR-1710).
     `cited` is the references the teaching itself names (cited_references)."""
@@ -567,6 +652,7 @@ def edit_draft(obj, corpus, cited=()):
     obj = walk(obj, lambda s: reference_text_spans(s, corpus, cited, notes))
     obj = walk(obj, lambda s: restore_text_verses(s, corpus, notes))
     obj = walk(obj, lambda s: voice_text(s, notes))
+    obj = cut_process_sentences(obj, notes)
     return obj, notes
 
 
@@ -905,6 +991,7 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     res["depth"] = {"passed": not depth, "problems": depth}
     res["quotation"] = quotation_gate(module)
     res["voice"] = voice_gate(module)
+    res["process"] = process_gate(module)
     talk_ok, talk_missing = talk_together_gate(module)
     res["talk_together"] = {"passed": talk_ok, "missing": talk_missing}
     bg = band_gates(module) if band_gates else {"skipped": "not run"}
@@ -914,7 +1001,7 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     # Both verse scans must pass when both ran: ours, and the repo's own.
     res["verse_passed"] = bool(res["verse"]["passed"] and ((not ran) or (bg.get("verse") or {}).get("passed")))
     res["passed"] = bool(res["structure"]["passed"] and res["verse_passed"] and res["quotation"]["passed"]
-                         and res["voice"]["passed"] and res["depth"]["passed"] and res["talk_together"]["passed"] and repo_ok)
+                         and res["voice"]["passed"] and res["process"]["passed"] and res["depth"]["passed"] and res["talk_together"]["passed"] and repo_ok)
     return res
 
 

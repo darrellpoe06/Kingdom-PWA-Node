@@ -897,9 +897,12 @@ def failure_lines(gate_results, limit=30):
             out.append('({}) was quoted as "{}" but the verse reads: {}'.format(f.get("ref"), f.get("quoted"), f.get("verse")))
         else:
             out.append("({}) {}".format(f.get("ref"), f.get("kind")))
-    for k in ("quotation", "voice", "depth", "structure"):
+    for k in ("quotation", "voice", "process", "depth", "structure"):
         out.extend((g.get(k) or {}).get("problems") or [])
     rg = g.get("repo_gates") or {}
+    if (rg.get("processLanguage") or {}).get("passed") is False:
+        out.append("these sentences tell the reader our research errand instead of the subject; state what the "
+                   "record shows, or leave the point out: " + "; ".join(rg["processLanguage"].get("sentences") or []))
     if (rg.get("fullLevels") or {}).get("passed") is False:
         out.append("these bands are too short against the full lesson (own words, quotations removed): "
                    + ", ".join(rg["fullLevels"].get("short") or []))
@@ -1410,7 +1413,7 @@ class Build:
     @staticmethod
     def _gate_summary(g):
         bits = []
-        for k in ("structure", "verse", "quotation", "voice", "depth"):
+        for k in ("structure", "verse", "quotation", "voice", "process", "depth"):
             x = g.get(k) or {}
             if x and not x.get("passed"):
                 faults = x.get("faults") or x.get("problems") or []

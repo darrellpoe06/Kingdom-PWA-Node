@@ -76,7 +76,7 @@ def make_lesson(drift=False, title="The Keeper Never Sleeps — the Watch, the S
         "verdict": "lesson", "placement": "living-lessons", "title": title,
         "slug": "the-keeper-never-sleeps-the-watch-the-scale-and-the-proof",
         "bigIdea": "THE KEEPER NEVER SLEEPS. Darrell spoke this lesson. " + keeper,
-        "inApp": "Spoken by Darrell and transcribed by Whisper on our own machines. Read Psalm 121 this week.",
+        "inApp": "Yahweh keeps watch while we sleep. Read Psalm 121 this week.",
         "anchor": {"ref": "Psalms 121:4; Proverbs 20:10; 1 Thessalonians 5:21", "theme": "Yahweh keeps, weighs and proves."},
         "benefits": ["Rest in the Keeper."] * 6,
         "levels": {"child": band("Child.", "Jesus loves you."), "youth": band("Youth.", "Trust Him."),
@@ -84,7 +84,7 @@ def make_lesson(drift=False, title="The Keeper Never Sleeps — the Watch, the S
         "quiz": {"questions": [{"q": "Who never sleeps?", "options": ["Yahweh", "A guard"], "answer": 0,
                                 "explain": keeper}] * 4},
         "facilitator": {"talkingPoints": ["Read " + keeper, "Weigh " + scale, "Prove " + prove, "Love " + love]},
-        "lesson_intro": "THE KEEPER NEVER SLEEPS. Darrell spoke this teaching, and Whisper wrote it on our own machines.",
+        "lesson_intro": "THE KEEPER NEVER SLEEPS. Darrell spoke this teaching to the family.",
         "movements": [{"title": "The Keeper", "text": "Yahweh keeps: " + keeper},
                       {"title": "The scale", "text": "One weight: " + scale},
                       {"title": "The proof", "text": "Test it: " + prove}],
@@ -2738,6 +2738,72 @@ class TheRowSaysWhereItCrashed(unittest.TestCase):
         self.assertEqual(len(trace), 1)
         self.assertRegex(trace[0], r"^build-trace:RuntimeError at test_lesson_builder\.py:\d+ in fetch \(attempt 1\)$")
         self.assertNotIn("private", trace[0], "the trace carries names only, never the message")
+
+
+class JustTheTeaching(unittest.TestCase):
+    """Darrell 2026-11-30 (DR-1710): no timestamps, page numbers, recording ids
+    or process mechanics in reader-facing text, no filler -- the source detail
+    stays in the record. The standard asks for none, the editor cuts it, the
+    builder's own gate refuses it, and the repo's DR-1689 gate runs here too."""
+
+    def test_PROVEN_TO_CATCH_the_gate_names_our_process_and_spares_the_teaching(self):
+        bad = ["Darrell spoke this and Whisper wrote it.", "At 12:04 he turns to the Psalm.",
+               "It was transcribed on our own machines.", "The research pass found the figure.",
+               "The quotation was fetched verbatim.", "On page 212 he writes this.",
+               "Recording id 7a79db92 holds it.", "[14:22] the teacher pauses."]
+        for s in bad:
+            self.assertFalse(gates.process_gate({"lesson": s})["passed"], s)
+        good = ["The scribes transcribed the law by hand.", "Mark 2:17 is the physician's word.",
+                'He reads "' + v("John", 3, 16) + '" (John 3:16) aloud.', "Turn the page of your life to Him."]
+        for s in good:
+            self.assertTrue(gates.process_gate({"lesson": s})["passed"], s)
+
+    def test_PROVEN_TO_CATCH_the_editor_cuts_a_process_sentence_and_nothing_else(self):
+        draft = {"lesson_intro": "Yahweh keeps Israel. Whisper wrote this on our own machines. He never sleeps.",
+                 "slug": "page-12-whisper", "dr_summary": "Transcribed by Whisper at 12:04."}
+        out, notes = gates.edit_draft(draft, CORPUS)
+        self.assertEqual(out["lesson_intro"], "Yahweh keeps Israel. He never sleeps.")
+        self.assertEqual(out["slug"], draft["slug"], "metadata is the record, never cut")
+        self.assertEqual(out["dr_summary"], draft["dr_summary"])
+        self.assertTrue(any(n["kind"] == "process-cut" for n in notes))
+        # a sentence holding a quotation is never cut; the gate names it instead
+        keep = 'At 12:04 he reads "' + v("John", 11, 35) + '" (John 11:35).'
+        self.assertEqual(gates.edit_draft({"lesson": keep}, CORPUS)[0]["lesson"], keep)
+        self.assertFalse(gates.process_gate({"lesson": keep})["passed"])
+
+    def test_PROVEN_TO_CATCH_the_standard_no_longer_asks_for_process_mechanics(self):
+        rows = [row("r1", TEACHING, ["lesson", "voice-transcript", "whisper:large"])]
+        prompt = lw.build_prompt(TEACHING, rows, lb.OWNER_IDS, [])
+        for asked in ("say so in the provenance", "checked in the research pass that follows",
+                      "the recording does not show who said this", "in the lesson body and in inApp"):
+            self.assertNotIn(asked, prompt)
+        self.assertIn("no timestamps or clock times", prompt)
+        self.assertIn("never mentions it", prompt)
+
+    @unittest.skipIf(shutil.which("node") is None, "node not on this machine")
+    def test_PROVEN_TO_CATCH_the_repo_process_language_gate_runs_in_the_builder(self):
+        # L205, a real published lesson that passes every repo gate, so the
+        # verdict can move on processLanguage alone.
+        script = ("import('{}/app/src/lib/living-lessons-class.js').then(m => process.stdout.write("
+                  "JSON.stringify(m.LIVING_LESSONS_MODULES.find(x => x.id.startsWith('ll205-')))))").format(REPO)
+        module = json.loads(subprocess.run(["node", "--import", "./scripts/register-json-imports.mjs", "-e", script],
+                                           cwd=REPO, capture_output=True, check=True).stdout)
+        clean = gates.node_band_gates(module, repo=REPO)
+        self.assertTrue(clean["passed"], clean)
+        self.assertTrue(clean["processLanguage"]["passed"])
+        module["bigIdea"] += " The video could not be fetched from the cloud, so we did not read the full article."
+        dirty = gates.node_band_gates(module, repo=REPO)
+        self.assertFalse(dirty["processLanguage"]["passed"])
+        self.assertFalse(dirty["passed"], "the errand alone turns the verdict")
+
+    def test_PROVEN_TO_CATCH_a_process_word_fails_the_whole_version(self):
+        clean = make_lesson()
+        module = lb.lesson_module(clean, 1)
+        self.assertTrue(gates.gate_version(clean, module, CORPUS, lw.schema_problems)["passed"])
+        module["inApp"] += " Whisper wrote it at 12:04."
+        g = gates.gate_version(clean, module, CORPUS, lw.schema_problems)
+        self.assertFalse(g["process"]["passed"])
+        self.assertFalse(g["passed"])
 
 
 if __name__ == "__main__":
