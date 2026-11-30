@@ -87,9 +87,18 @@ if (!existsSync(join(DIST, 'index.html'))) {
 }
 
 const MIME = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
-  '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.avif': 'image/avif',
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.avif': 'image/avif',
 };
 const PHOTO_DIR = join(DIST, 'learn-discover', 'photos');
 // The selftest re-creates the 2026-11-26 defect: every slot answers with a 311px-wide picture.
@@ -114,7 +123,11 @@ const server = createServer((req, res) => {
   }
   const file = normalize(join(DIST, path));
   if (!file.startsWith(normalize(DIST)) || !existsSync(file)) {
-    if (extname(path) && extname(path) !== '.html') { res.writeHead(404); res.end(); return; }
+    if (extname(path) && extname(path) !== '.html') {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'text/html' });
     res.end(readFileSync(join(DIST, 'index.html')));
     return;
@@ -127,7 +140,11 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 let browser;
 const launch = process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : { channel: 'chrome' };
-try { browser = await chromium.launch(launch); } catch { browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); }
+try {
+  browser = await chromium.launch(launch);
+} catch {
+  browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+}
 
 // Source-limited pictures outside the Learning Zone: drawn larger than the largest file the house ships (every lesson
 // cover is 1280 wide), so no srcset can help. Each carries a why and a re-review date (DR-0075) and may never grow.
@@ -135,7 +152,10 @@ const KNOWN_PATH = fileURLToPath(new URL('./photo-sharpness-known.json', import.
 const KNOWN = existsSync(KNOWN_PATH) ? JSON.parse(readFileSync(KNOWN_PATH, 'utf8')).entries || {} : {};
 const knownSeen = new Set();
 let failures = 0;
-const fail = (msg) => { failures += 1; console.error(`PHOTO FAIL  ${msg}`); };
+const fail = (msg) => {
+  failures += 1;
+  console.error(`PHOTO FAIL  ${msg}`);
+};
 const coverage = [];
 
 // In the page: scroll the whole document (and every horizontal row) so lazy pictures load, then wait for them.
@@ -143,10 +163,16 @@ async function loadEverything(page) {
   await page.evaluate(async () => {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const H = () => document.documentElement.scrollHeight;
-    for (let y = 0; y < H(); y += Math.round(window.innerHeight * 0.8)) { window.scrollTo(0, y); await sleep(120); }
+    for (let y = 0; y < H(); y += Math.round(window.innerHeight * 0.8)) {
+      window.scrollTo(0, y);
+      await sleep(120);
+    }
     for (const el of document.querySelectorAll('*')) {
       if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) {
-        for (let x = 0; x < el.scrollWidth; x += Math.max(200, el.clientWidth * 0.8)) { el.scrollLeft = x; await sleep(60); }
+        for (let x = 0; x < el.scrollWidth; x += Math.max(200, el.clientWidth * 0.8)) {
+          el.scrollLeft = x;
+          await sleep(60);
+        }
         el.scrollLeft = 0;
       }
     }
@@ -161,12 +187,16 @@ async function measure(page) {
   return page.evaluate(async () => {
     const trueSize = new Map();
     const sizeOf = (url) => {
-      if (!trueSize.has(url)) trueSize.set(url, new Promise((resolve) => {
-        const im = new Image();
-        im.onload = () => resolve([im.naturalWidth, im.naturalHeight]);
-        im.onerror = () => resolve([0, 0]);
-        im.src = url;
-      }));
+      if (!trueSize.has(url))
+        trueSize.set(
+          url,
+          new Promise((resolve) => {
+            const im = new Image();
+            im.onload = () => resolve([im.naturalWidth, im.naturalHeight]);
+            im.onerror = () => resolve([0, 0]);
+            im.src = url;
+          })
+        );
       return trueSize.get(url);
     };
     const out = [];
@@ -183,9 +213,13 @@ async function measure(page) {
       const pic = img.parentElement && img.parentElement.tagName === 'PICTURE' ? img.parentElement : null;
       const src = pic && [...pic.querySelectorAll('source')].find((x) => !x.type || x.type === 'image/webp');
       const set = (src && src.getAttribute('srcset')) || img.getAttribute('srcset') || '';
-      const candidates = set.split(',').map((c) => c.trim().split(/\s+/)).filter((c) => c[0]).map(([u, d]) => ({ url: new URL(u, location.href).href, w: d && d.endsWith('w') ? Number(d.slice(0, -1)) : 0 }));
+      const candidates = set
+        .split(',')
+        .map((c) => c.trim().split(/\s+/))
+        .filter((c) => c[0])
+        .map(([u, d]) => ({ url: new URL(u, location.href).href, w: d && d.endsWith('w') ? Number(d.slice(0, -1)) : 0 }));
       const holder = (pic || img).parentElement;
-      const role = `${(img.classList[0] || 'img')}<${(holder && holder.classList[0]) || holder.tagName.toLowerCase()}`;
+      const role = `${img.classList[0] || 'img'}<${(holder && holder.classList[0]) || holder.tagName.toLowerCase()}`;
       for (const c of candidates) [c.trueW] = await sizeOf(c.url);
       out.push({ url, boxW: r.width, boxH: r.height, fileW: fw, fileH: fh, fit: cs.objectFit, role, candidates, srcset: candidates.length > 0 });
     }
@@ -196,31 +230,59 @@ async function measure(page) {
 // The -w640 sibling must be the same picture as its full file.
 async function siblingsMatch(page) {
   if (SELFTEST || !existsSync(PHOTO_DIR)) return;
-  const slots = readdirSync(PHOTO_DIR).filter((f) => f.endsWith('.webp') && !f.endsWith('-w640.webp')).map((f) => f.slice(0, -5));
+  const slots = readdirSync(PHOTO_DIR)
+    .filter((f) => f.endsWith('.webp') && !f.endsWith('-w640.webp'))
+    .map((f) => f.slice(0, -5));
   const missing = slots.filter((s) => !existsSync(join(PHOTO_DIR, `${s}-w640.webp`)));
   for (const s of missing) fail(`sibling  learn-discover/photos/${s}-w640.webp is missing (make it: cwebp -q 86 -resize 640 0 ${s}.webp -o ${s}-w640.webp)`);
   const pairs = slots.filter((s) => !missing.includes(s));
-  const diffs = await page.evaluate(async ({ pairs, base }) => {
-    const load = (u) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
-    const grey = (img) => {
-      const c = document.createElement('canvas'); c.width = 24; c.height = 14;
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0, 24, 14);
-      const d = x.getImageData(0, 0, 24, 14).data; const g = [];
-      for (let k = 0; k < d.length; k += 4) g.push(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]);
-      return g;
-    };
-    const out = {};
-    for (const s of pairs) {
-      const [a, b] = await Promise.all([load(`${base}${s}.webp`), load(`${base}${s}-w640.webp`)]);
-      if (!a || !b) { out[s] = { err: true }; continue; }
-      const ga = grey(a), gb = grey(b);
-      out[s] = { diff: ga.reduce((t, v, k) => t + Math.abs(v - gb[k]), 0) / ga.length, ratioA: a.naturalWidth / a.naturalHeight, ratioB: b.naturalWidth / b.naturalHeight, wB: b.naturalWidth, wA: a.naturalWidth };
-    }
-    return out;
-  }, { pairs, base: `${origin}${BASE}/learn-discover/photos/` });
+  const diffs = await page.evaluate(
+    async ({ pairs, base }) => {
+      const load = (u) =>
+        new Promise((res) => {
+          const i = new Image();
+          i.onload = () => res(i);
+          i.onerror = () => res(null);
+          i.src = u;
+        });
+      const grey = (img) => {
+        const c = document.createElement('canvas');
+        c.width = 24;
+        c.height = 14;
+        const x = c.getContext('2d');
+        x.drawImage(img, 0, 0, 24, 14);
+        const d = x.getImageData(0, 0, 24, 14).data;
+        const g = [];
+        for (let k = 0; k < d.length; k += 4) g.push(0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]);
+        return g;
+      };
+      const out = {};
+      for (const s of pairs) {
+        const [a, b] = await Promise.all([load(`${base}${s}.webp`), load(`${base}${s}-w640.webp`)]);
+        if (!a || !b) {
+          out[s] = { err: true };
+          continue;
+        }
+        const ga = grey(a),
+          gb = grey(b);
+        out[s] = {
+          diff: ga.reduce((t, v, k) => t + Math.abs(v - gb[k]), 0) / ga.length,
+          ratioA: a.naturalWidth / a.naturalHeight,
+          ratioB: b.naturalWidth / b.naturalHeight,
+          wB: b.naturalWidth,
+          wA: a.naturalWidth,
+        };
+      }
+      return out;
+    },
+    { pairs, base: `${origin}${BASE}/learn-discover/photos/` }
+  );
   for (const [s, d] of Object.entries(diffs)) {
     if (d.err) fail(`sibling  ${s}: a file did not decode`);
-    else if (d.diff > 12 || Math.abs(d.ratioA - d.ratioB) > 0.02) fail(`sibling  ${s}-w640.webp is not the same picture as ${s}.webp (grey diff ${d.diff.toFixed(1)}, aspect ${d.ratioA.toFixed(3)} vs ${d.ratioB.toFixed(3)}); regenerate it from the full file`);
+    else if (d.diff > 12 || Math.abs(d.ratioA - d.ratioB) > 0.02)
+      fail(
+        `sibling  ${s}-w640.webp is not the same picture as ${s}.webp (grey diff ${d.diff.toFixed(1)}, aspect ${d.ratioA.toFixed(3)} vs ${d.ratioB.toFixed(3)}); regenerate it from the full file`
+      );
     else if (d.wB > d.wA) fail(`sibling  ${s}-w640.webp (${d.wB}px) is wider than ${s}.webp (${d.wA}px)`);
   }
   if (REPORT) console.log(`siblings checked: ${Object.keys(diffs).length}`);
@@ -228,7 +290,8 @@ async function siblingsMatch(page) {
 
 try {
   for (const dev of DEVICES) {
-    for (const s of SURFACES.filter((x) => !SELFTEST || x.discover)) { // the selftest plants its fault in the Learning Zone only
+    for (const s of SURFACES.filter((x) => !SELFTEST || x.discover)) {
+      // the selftest plants its fault in the Learning Zone only
       const ctx = await browser.newContext({ viewport: { width: dev.width, height: dev.height }, deviceScaleFactor: dev.dpr });
       const page = await ctx.newPage();
       await page.goto(`${origin}${BASE}/?${s.query}`, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT_MS });
@@ -245,14 +308,20 @@ try {
         const line = `${key}  ${file}  box ${Math.round(p.boxW)}x${Math.round(p.boxH)} css  file ${p.fileW}x${p.fileH}  upscale ${up.toFixed(2)}x${p.srcset ? '' : '  (no srcset)'}`;
         // A srcset that claims more pixels than its file holds makes the browser trust a blurry file.
         const chosen = p.candidates.find((c) => c.url === p.url);
-        if (chosen && chosen.w && chosen.trueW && chosen.trueW < chosen.w * 0.98) fail(`${line}  srcset says ${chosen.w}w but the file is ${chosen.trueW}px wide`);
-        if (up <= MAX_UPSCALE) { if (REPORT) console.log(`ok    ${line}`); continue; }
+        if (chosen && chosen.w && chosen.trueW && chosen.trueW < chosen.w * 0.98)
+          fail(`${line}  srcset says ${chosen.w}w but the file is ${chosen.trueW}px wide`);
+        if (up <= MAX_UPSCALE) {
+          if (REPORT) console.log(`ok    ${line}`);
+          continue;
+        }
         const larger = p.candidates.filter((c) => c.trueW > p.fileW);
         const known = KNOWN[key];
         if (larger.length) fail(`${line}  SIZES MISTAKE: ${larger.map((c) => `${c.trueW}px`).join(', ')} was offered and not chosen; fix the sizes attribute`);
         else if (s.discover) fail(`${line}  the Learning Zone has no stand-in for blur: give this slot a larger file`);
-        else if (known && up <= known.max + 0.01) { knownSeen.add(key); console.log(`known ${line}  (source-limited: largest file the house has; ledger re-review ${known.reReview})`); }
-        else fail(`${line}${known ? `  above its recorded ceiling ${known.max}x` : '  not in scripts/photo-sharpness-known.json'}`);
+        else if (known && up <= known.max + 0.01) {
+          knownSeen.add(key);
+          console.log(`known ${line}  (source-limited: largest file the house has; ledger re-review ${known.reReview})`);
+        } else fail(`${line}${known ? `  above its recorded ceiling ${known.max}x` : '  not in scripts/photo-sharpness-known.json'}`);
       }
       if (s.discover && dev.name === 'desktop') await siblingsMatch(page);
       await ctx.close();
@@ -263,7 +332,9 @@ try {
   server.close();
 }
 
-for (const k of Object.keys(KNOWN)) if (!knownSeen.has(k) && !SELFTEST) console.log(`ledger: ${k} was not seen upscaled this run; if it is sharp now, delete its entry from photo-sharpness-known.json`);
+for (const k of Object.keys(KNOWN))
+  if (!knownSeen.has(k) && !SELFTEST)
+    console.log(`ledger: ${k} was not seen upscaled this run; if it is sharp now, delete its entry from photo-sharpness-known.json`);
 console.log(`coverage: ${coverage.map(([s, d, n]) => `${s}@${d}=${n}`).join('  ')}`);
 if (SELFTEST) {
   if (failures === 0) {
