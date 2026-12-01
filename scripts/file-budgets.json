@@ -65,6 +65,13 @@
       "why": "ll288 (DR-1371) adds the 288th Living Lesson, the third send of the evening read under the newsletter Way. Same reason as the ll283 to ll287 raises: the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review (2026-11-19). Raised to the measured size, not above it."
     },
     {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 16861,
+      "to": 17044,
+      "date": "2026-12-01",
+      "why": "sov106 (When the gates were shut, DR-1762) adds one lesson to this file after sov102 (DR-1739) landed: a forwarded A.I. newsletter's skill of the day, how to prove an app that claims to be local really is, built only on what weeks 30 and 92 and ll338 did not teach. The course lives in one catalog file by its own design; splitting it is a separate decision."
+    },
+    {
       "file": "app/src/components/ChurchLearn.jsx",
       "from": 5884,
       "to": 5905,
@@ -529,7 +536,7 @@
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 16861,
+    "app/src/lib/sovereign-ai-class.js": 17044,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6037,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
