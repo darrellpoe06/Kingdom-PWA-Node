@@ -219,7 +219,7 @@ describe('the tiers held apart in every reader place', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, p).toContain(REVIEW);
-      expect(t, `${p} says what is not verified`).toMatch(/not verified/i);
+      expect(t, `${p} says what is still open`).toMatch(/still open|open question/i);
       expect(t, `${p} marks the newsletter as reported`).toMatch(/reported|told (to )?us/i);
     }
   });
@@ -302,9 +302,9 @@ describe('the four bands, measured on this tree', () => {
   });
 
   it('the measurements are what the record says they are', () => {
-    // MEASURED 2026-12-01 by scripts/sov102-fill.mjs: adult 2,255 prose words;
-    // child 0.513 / youth 0.616 / teen 0.617 / senior 0.688; grades 1.72 <
-    // 3.93 < 4.29 < 7.94. Pinned with tolerance.
+    // MEASURED 2026-12-01 by scripts/sov102-fill.mjs: adult 2,270 prose words;
+    // child 0.510 / youth 0.614 / teen 0.613 / senior 0.683; grades 1.72 <
+    // 3.93 < 4.29 < 7.98. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(2000);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);

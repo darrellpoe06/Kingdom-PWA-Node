@@ -19,7 +19,7 @@ The forward's lead story: an A.I. company reported that its A.I. exposed a criti
 | 0 `.php`/`.phtml` files and no `composer.json`/`.lock` under app/src, app/functions, app/public, infra, scripts, supabase; 15 compose files, no image named for PHP or a common PHP app | MEASURED | read from the repo; pinned by the week's test |
 | Whether a third-party image, the NAS's own management pages or the network gear runs PHP; the project's advisories | NOT VERIFIED | the sandbox cannot see them; `re-review: 2026-12-15` |
 
-Bands written by hand (DR-1306). First dry run: child 0.46, youth 0.52, teen 0.53 of the adult prose (floors 0.5 / 0.6 / 0.6); each short band gained a taught paragraph (memory as a desk by a window; reading a scary headline; how keepers read a security headline in order). Naming spm11 grew the adult text and dropped youth to 0.592, so youth gained a paragraph on changing your own password. Landed: adult 2,255 prose words; shares 0.513 / 0.616 / 0.617 / 0.688; FK 1.72 < 3.93 < 4.29 < 7.94; worst overlap 0.102. 18 anchor references, every one generator-filled from the corpus.
+Bands written by hand (DR-1306). First dry run: child 0.46, youth 0.52, teen 0.53 of the adult prose (floors 0.5 / 0.6 / 0.6); each short band gained a taught paragraph (memory as a desk by a window; reading a scary headline; how keepers read a security headline in order). Naming spm11 grew the adult text and dropped youth to 0.592, so youth gained a paragraph on changing your own password. Landed: adult 2,270 prose words; shares 0.510 / 0.614 / 0.613 / 0.683; FK 1.72 < 3.93 < 4.29 < 7.98; worst overlap 0.102. 18 anchor references, every one generator-filled from the corpus.
 
 ## Impact
 
