@@ -33,7 +33,8 @@ Word first on Exodus 36:13 (many curtains, one tabernacle) and Numbers 32:1 (a p
 1. sov102 lands as week 102. The course-band baseline goes from allFour 374 to 375 (total 540, adultOnly 0). The `sovereign-ai-class.js` ceiling goes from 16677 to 16862, measured with `wc -l` on the spliced file.
 2. **FIXED, not only taught.** The stale `components/Practice.jsx` allowance is deleted from `SHELL_IMPORT_BASELINE`, and the gate gains invariant 4: `staleBaselineEntries` fails on any allowance whose file no longer imports the shell (DR-1025's expiring-evidence class). PROVEN-TO-CATCH: re-adding the entry turned `module-boundary-guard` red; reverted. The two real edges get a dated re-review instead of the lapsed 2026-08-01 one. `re-review: 2027-01-15`.
 3. FOUND, NOT CHANGED. `funnel-proxy.js` gives the NAS fetch no explicit timeout of its own. Adding one touches every NAS road, including 6 MB media chunks, so it is a transport change, not a lesson's; measure the platform's effective wait from a runner first. `re-review: 2027-01-15`.
-4. FOUND, NOT CHANGED. DR-0078's rule that features import no other feature's internals has no gate. `re-review: 2027-01-15`: classify the feature-to-feature imports (shared primitives or reaching), then gate what is reaching.
+4. **FIXED, found by this record's own row.** This row made INDEX 745 rows, and at that size `placementIndex` (`scripts/ai-usage-ledger.mjs`) put 29 of 200 consecutive decision numbers in neighboring slots: the FNV slot's modulus lined up with the hash. `DR-N` ids now place by Fibonacci hashing on N, so N and N+1 never neighbor at any size; ledger ids keep FNV. Gated across every table size to 3,000 rows, and PROVEN-TO-CATCH: the old hash fails that sweep.
+5. FOUND, NOT CHANGED. DR-0078's rule that features import no other feature's internals has no gate. `re-review: 2027-01-15`: classify the feature-to-feature imports (shared primitives or reaching), then gate what is reaching.
 
 ## Verification
 

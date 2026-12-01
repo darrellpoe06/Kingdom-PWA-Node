@@ -143,4 +143,28 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
     expect(adjacent).toBeLessThanOrEqual(2);
   });
+
+  // DR-1738: the check above holds only at today's table size. At 745 rows the
+  // old FNV slot put 29 of 200 consecutive pairs side by side, so the guarantee
+  // must hold at every size the table will grow through, not the one it has now.
+  it('consecutive decision numbers are never adjacent, at every table size up to 3000 rows', () => {
+    const bad = [];
+    for (let n = TAIL_GUARD + 8; n <= 3000; n++) {
+      for (let k = 1602; k < 1802; k++) {
+        if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) bad.push(`${n}:${k}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('PROVEN TO CATCH: the string hash alone fails that sweep (745 rows among them)', () => {
+    const fnv = (id, n) => {
+      let h = 0x811c9dc5;
+      for (const ch of id) h = Math.imul(h ^ ch.codePointAt(0), 0x01000193) >>> 0;
+      return h % (n - TAIL_GUARD + 1);
+    };
+    let adjacent = 0;
+    for (let k = 1602; k < 1802; k++) if (Math.abs(fnv(`DR-${k}`, 745) - fnv(`DR-${k + 1}`, 745)) <= 1) adjacent++;
+    expect(adjacent).toBeGreaterThan(2);
+  });
 });
