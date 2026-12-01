@@ -2702,6 +2702,21 @@
       "notes": "rendered in three themes; contrast gate"
     },
     {
+      "id": "word-leads-learn-tapped-lesson-opens",
+      "date": "2026-12-01",
+      "task": "The Word leads Learn's course grid with one tap to show all; a tapped lesson card opens that lesson (new look answers the open request first, waits for the catalog); 76/76 cards and 1,040 index lessons verified; CI tap journey proven to catch",
+      "drs": [
+        "DR-1731"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "shell-dock-home-order-2026-11-13",
       "date": "2026-11-13",
       "task": "Phase C of the Love Corner shell redesign: the seven-tab church bar measured at 360 and 390 px, the home publishing its open section so Watch and Events light, the homepage in the picture's order with the Customize strip, the pair and the trio, Giving Book's locked surface",
