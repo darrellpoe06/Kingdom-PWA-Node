@@ -2565,6 +2565,21 @@
       "notes": "Darrell: use it for potential properties we are looking to purchase; other users will want it"
     },
     {
+      "id": "the-census-counts-what-is-held",
+      "date": "2026-12-01",
+      "task": "The lesson-queue census could not see the 27 claimed-and-abandoned rows at all -- a third of everything unpublished, absent from the only eye a keyless session has, for ten days",
+      "drs": [
+        "DR-1750"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Held rows asked separately so the waiting definition stays pinned to lesson-inbox-waiting.sql; abandoned vs running by 0347's own 90-minute window and the same held-since fallback. Absent, never zero. Proven to catch: removing the held key raises KeyError."
+    },
+    {
       "id": "sov101-a-little-leaven-leaveneth-the-whole-lump",
       "date": "2026-11-23",
       "task": "Sovereign A.I. week 101 from one word over a forwarded security notice (thread 1a208f5960ac285d): Word first on 1 Corinthians 5:6 and Exodus 12:19, a little leaven through the whole lump and the whole house searched; a flaw in a shared Java runtime hiding in applications, container images and appliances; find every copy, exposed services first, patch, restart and rebuild, a dated mitigation while the patch waits, and the watchman who passes the warning on; four hand-written bands, every verse generator-filled from the KJV; the house measured from infra/ and the build workflows.",
