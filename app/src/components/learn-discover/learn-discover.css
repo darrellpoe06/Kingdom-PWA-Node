@@ -282,7 +282,7 @@
 @media (prefers-reduced-motion: reduce) { .ld-rail, .ld-tiles, .ld-series { scroll-behavior: auto; scroll-snap-type: none; } }
 @media (forced-colors: active) { .ld-tile, .ld-ser, .ld-card-pic, .ld-course, .ld-word, .ld-cont, .ld-find { border: 2px solid CanvasText; } }
 
-/* The banner is Darrell's own family (his pick, 2026-11-30, DR-1711). Nobody may be cut off or faded: on a phone and a
+/* The banner family (DR-1711, DR-1747: a three-generation family cut from an approved cover, 908 x 720). Nobody may be cut off or faded: on a phone and a
    tablet the photo box takes the photo's own shape (height of the banner x 1080/856), so the whole picture shows uncropped,
    never wider than the room left of the title (contain keeps it whole if it is capped). It sits above the red light and the
    arc, and only its last few pixels feather into the red. On a laptop the box is far wider than the photo's shape, so cover
@@ -291,7 +291,7 @@
 @media (max-width: 759px) {
   /* bottom-aligned so the family sits on the banner's floor; if the box is capped, the spare room is above them and the
      top edge feathers into the dark, so there is no hard strip */
-  .ld-hero-photo { top: auto; bottom: 0; width: 57%; height: auto; aspect-ratio: 1080 / 856; max-height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%); mask-composite: intersect; }
+  .ld-hero-photo { top: auto; bottom: 0; width: 57%; height: auto; aspect-ratio: 908 / 720; max-height: 100%; -webkit-mask-image: linear-gradient(90deg, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 96%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 16%); mask-composite: intersect; }
   .ld-hero-photo .ld-ph { object-fit: contain; object-position: 0% 100%; }
   /* the open Bible sits under the tagline at every phone and tablet width, never over it */
   .ld-hero-copy { padding-bottom: 62px; }
