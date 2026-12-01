@@ -3409,6 +3409,21 @@
       "notes": "Root cause of the resurrected draft measured from the code: content_sync.py re-inserts every hosted row sovereign lacks, so a delete on sovereign was undone within six hours."
     },
     {
+      "id": "sov104-he-stood-between-the-dead-and-the-living",
+      "date": "2026-12-01",
+      "task": "Sovereign A.I. week 104 from a forwarded system design newsletter on circuit breakers and failure containment; the reading voice's own rest-after-a-miss measured and its uncounted rests named",
+      "drs": [
+        "DR-1742"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a187e4e35ab686b. Proven to catch: a planted proxy timeout and a removed 503 exemption each turned a house pin red."
+    },
+    {
       "id": "l334-this-i-recall-to-my-mind",
       "date": "2026-11-19",
       "task": "L334 This I Recall to My Mind, from further summaries of one conversation, on time, memory and a hard past, all four age bands, shared gate",
