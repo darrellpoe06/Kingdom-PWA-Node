@@ -96,8 +96,20 @@ export function canonicalFault(raw, parsed = null) {
  * Deterministic, so the same id always lands in the same slot.
  */
 export const TAIL_GUARD = 40;
+/**
+ * A decision row (`DR-NNNN`) is placed by its NUMBER on a golden-ratio stride
+ * (a Weyl sequence), not by the string hash: consecutive numbers, which is what
+ * concurrent sessions reserve, then land about 0.38 or 0.62 of the table apart at
+ * EVERY table length. The FNV-1a hash below put consecutive DR ids next to each
+ * other at some lengths (measured 2026-12-01: 29 of the next 200 adjacent at 745
+ * live rows, 128 of 200 at 325), which is the collision this placement exists to
+ * prevent. Ledger ids are free text and keep the hash.
+ */
+const GOLDEN = 0.6180339887498949;
 export function placementIndex(id, length, guard = TAIL_GUARD) {
   if (length <= guard) return length;
+  const dr = /^DR-(\d+)$/.exec(String(id));
+  if (dr) return Math.floor(((Number(dr[1]) * GOLDEN) % 1) * (length - guard + 1));
   let h = 0x811c9dc5; // FNV-1a, 32-bit
   for (const ch of String(id)) {
     h ^= ch.codePointAt(0);

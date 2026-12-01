@@ -143,4 +143,30 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
     expect(adjacent).toBeLessThanOrEqual(2);
   });
+
+  it('consecutive decision numbers never land adjacent, at ANY table length (2026-12-01)', () => {
+    // The string hash went degenerate at 745 live rows (29 of 200 adjacent) the
+    // day one branch added one row; a pass at today's length proved nothing about tomorrow's.
+    const bad = [];
+    for (let n = TAIL_GUARD + 6; n <= 3000; n++) {
+      for (let k = 1602; k < 2602; k++) {
+        if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) {
+          bad.push(`${n}:DR-${k}`);
+          break;
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('PROVEN TO CATCH: the FNV-1a string hash alone fails the same sweep', () => {
+    const fnv = (id, n) => {
+      let h = 0x811c9dc5;
+      for (const ch of id) h = Math.imul(h ^ ch.codePointAt(0), 0x01000193) >>> 0;
+      return h % (n - TAIL_GUARD + 1);
+    };
+    let adjacent = 0;
+    for (let k = 1602; k < 1802; k++) if (Math.abs(fnv(`DR-${k}`, 745) - fnv(`DR-${k + 1}`, 745)) <= 1) adjacent++;
+    expect(adjacent).toBeGreaterThan(2);
+  });
 });
