@@ -25,23 +25,26 @@ const MISMATCH = 'ChVyZWRpcmVjdF91cmlfbWlzbWF0Y2gSEFNvbWUgZGVzY3JpcHRpb24';
 let bin;
 function stubCurl(headers) {
   // A curl that prints the given response headers and nothing else.
-  const body = headers == null
-    ? '#!/bin/sh\nexit 6\n'
-    : `#!/bin/sh\ncat <<'EOF'\n${headers}\nEOF\n`;
+  const body = headers == null ? '#!/bin/sh\nexit 6\n' : `#!/bin/sh\ncat <<'EOF'\n${headers}\nEOF\n`;
   writeFileSync(join(bin, 'curl'), body);
   chmodSync(join(bin, 'curl'), 0o755);
 }
 function check(args = [CID, CB]) {
   const r = spawnSync('/bin/sh', [CHECK, ...args], {
-    encoding: 'utf8', env: { PATH: `${bin}:/usr/bin:/bin` },
+    encoding: 'utf8',
+    env: { PATH: `${bin}:/usr/bin:/bin` },
   });
   return { out: r.stdout.trim(), status: r.status };
 }
 
-beforeAll(() => { bin = mkdtempSync(join(tmpdir(), 'gdoor-')); });
-afterAll(() => { rmSync(bin, { recursive: true, force: true }); });
+beforeAll(() => {
+  bin = mkdtempSync(join(tmpdir(), 'gdoor-'));
+});
+afterAll(() => {
+  rmSync(bin, { recursive: true, force: true });
+});
 
-describe('google_redirect_check.sh reads Google\'s own answer', () => {
+describe("google_redirect_check.sh reads Google's own answer", () => {
   it('ok when Google sends the browser on to sign-in', () => {
     stubCurl('HTTP/2 302\nlocation: https://accounts.google.com/v3/signin/identifier?continue=x');
     expect(check()).toEqual({ out: 'ok', status: 0 });
@@ -82,7 +85,9 @@ describe('enable_google_oauth.sh refuses before it writes', () => {
     copyFileSync(CHECK, join(dir, 'infra/google_redirect_check.sh'));
     stubCurl(headers);
     const r = spawnSync('/bin/sh', [join(dir, 'infra/enable_google_oauth.sh'), CID], {
-      encoding: 'utf8', input: 'GOCSPX-not-a-real-secret\n', env: { PATH: `${bin}:/usr/bin:/bin` },
+      encoding: 'utf8',
+      input: 'GOCSPX-not-a-real-secret\n',
+      env: { PATH: `${bin}:/usr/bin:/bin` },
     });
     const after = readFileSync(envFile, 'utf8');
     rmSync(dir, { recursive: true, force: true });
