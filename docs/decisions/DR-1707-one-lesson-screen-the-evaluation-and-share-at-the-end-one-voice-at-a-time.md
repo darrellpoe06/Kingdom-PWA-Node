@@ -9,6 +9,10 @@
 **Narrative:** `docs/99-session-notes/2026-11-30-learn-comprehensive-review.md`
 **Pairs with:** DR-1674, DR-1677, DR-1680 (PR #2930, carried in by this change), DR-1685, DR-0698, DR-0718, DR-0076, DR-0239
 
+## Context
+
+Darrell asked for one quality lesson system with every feature, readable on every screen, with readers that do not conflict. The upgrade toward that had stopped mid-way.
+
 ## What was measured
 
 - The upgrade that stopped mid-way is PR #2930 ("Learn, whole", 77 files): open since 2026-11-26, conflicting with main, red.
@@ -30,6 +34,11 @@
 6. **The list chooses who is reading once**, kept on the device ("Ask me" opens the cover as before); Play sits on the lesson's own row.
 7. **Search results are a grid.** The phone overflow is closed.
 8. **The index is checked against the catalog** (`learn-discover-index-is-fresh.test.js`).
+
+## Impact
+
+- No schema, storage or automation changes. The spoken catalog goes from 47,403 pieces to 47,167 (false sentence ends joined), so the pinned voice sample was regenerated.
+- A lesson with tools handed in no longer shows the button to the classic page; the classic page stays reachable from "the old look".
 
 ## Verification
 

@@ -9,7 +9,9 @@
 **Narrative:** `docs/99-session-notes/2026-11-30-learn-comprehensive-review.md` (section "The film vision")
 **Pairs with:** DR-0579 (the left tower is the AI worker), DR-0012 (live work outranks AI jobs on the right tower), DR-0855 (stories are curated, never auto-published), DR-0076, the three-brakes rule (CLAUDE.md)
 
-## What he asked for
+## Context
+
+What he asked for:
 
 1. Every lesson story kept where Darrell, BG and Christina can reach it, as source for scripts, series and characters.
 2. A Samson film, in two cuts: a church cut for families and children, and a cut for the world.
@@ -19,7 +21,7 @@
 6. Shown in the PoeTech and Love Corner apps and on the church video wall.
 7. First example: "Bragging Rights" (a parable from a lesson) as a 4K short, made on the two church towers.
 
-## What is true today (measured in the repository)
+## What was measured
 
 - Stories live inside each lesson (`stories[]`), labelled parable or testimony. The Story Library takes a member's story to a steward. There is no one place that lists every lesson story for a writer.
 - The towers are two RTX 4070 cards, 12 GB each (`infra/device-availability/pipeline-nodes.json`). The left is the AI worker; the right feeds the wall and is often off. Still pictures are designed for the left tower (`infra/learn-imagegen/`). No video model is recorded as installed on either.
@@ -27,5 +29,13 @@
 ## Decision
 
 Nothing is decided here but the record. The first buildable steps, in order: (a) a Story Catalog surface over every lesson's `stories[]`, for the three named people; (b) one measured shot on the left tower, so the 4K estimate is a number and not a guess; (c) the script for "Bragging Rights", for his approval.
+
+## Impact
+
+None on the running app: no code, schema or automation changes. When built, the work is Tier C: tower time, public release, and likeness and voice consent.
+
+## Verification
+
+The two facts under "What was measured" were read from the files named, on 2026-11-30. The 4K timing in the session note is an estimate from general knowledge, not a measurement on these towers.
 
 `re-review: 2026-12-07`

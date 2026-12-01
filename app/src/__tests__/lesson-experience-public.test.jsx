@@ -186,13 +186,18 @@ describe('in classic Learn, for everyone: the new look with every lesson feature
     expect(hint.className).toContain('ts-chrome-region');
   });
 
-  it('the full classic page is one tap away, and a lesson still waiting for its cover has no new-look button', () => {
+  it('Share, the downloads and the evaluation are at the end of the lesson itself, and a lesson still waiting for its cover has no new-look button', () => {
     openLive();
     start();
     tab('Read');
-    click(button(/open the full lesson page/));
-    expect(container.querySelector('.le-root')).toBeNull();
-    expect(document.getElementById(`learn-lesson-${ID}`)).toBeTruthy();
+    // DR-1707: Share and the downloads are IN the lesson screen, at the lesson's end, so the button
+    // that left for the classic page is gone wherever the classic tools are handed in.
+    expect(button(/open the full lesson page/)).toBeFalsy();
+    const end = container.querySelector('[data-testid="le-end"]');
+    expect(end).toBeTruthy();
+    expect([...end.querySelectorAll('button')].some((b) => /^Share/.test(b.textContent.trim()))).toBe(true);
+    expect(end.querySelector('[data-testid="lesson-experience-downloads"]')).toBeTruthy();
+    expect(end.querySelector('[data-testid="le-end-quiz"]')).toBeTruthy();
     act(() => root.unmount());
     root = createRoot(container);
     const c = inventory.find((x) => x.key === LL);
