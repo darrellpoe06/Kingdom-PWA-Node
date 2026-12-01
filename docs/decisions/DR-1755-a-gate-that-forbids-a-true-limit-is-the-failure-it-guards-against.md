@@ -1,4 +1,4 @@
-# DR-1706: a gate that forbids a true limit is the failure it guards against
+# DR-1755: a gate that forbids a true limit is the failure it guards against
 
 **Date:** 2026-11-30
 **Status:** Accepted

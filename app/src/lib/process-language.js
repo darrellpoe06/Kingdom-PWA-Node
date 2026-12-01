@@ -42,7 +42,7 @@ export const TEACHING_RE = new RegExp(
     String.raw`could not read the (very )?Bible|many could not read`,
     String.raw`could not read the much more important`,
     String.raw`did not read (it out loud|the whole verse)`,
-    // A THIRD PARTY who did not read it is the SUBJECT, not our errand (DR-1706);
+    // A THIRD PARTY who did not read it is the SUBJECT, not our errand (DR-1755);
     // main's narrower shape is kept on merge, because a wide exemption lets real
     // errand language through -- the one thing this gate exists to stop.
     String.raw`\b(some|many|those) people did not read the verse`,
@@ -71,7 +71,7 @@ export const FIELDS_SCANNED = ['lesson', 'bigIdea', 'inApp'];
 export function readerFields(lesson) {
   const out = {};
   if (!lesson) return out;
-  // honestNote is NOT here (DR-1706, measured 2026-11-30). It is the lesson's
+  // honestNote is NOT here (DR-1755, measured 2026-11-30). It is the lesson's
   // integrity record -- what is verified, what is only the publisher's word,
   // what is contested and who contests it -- and NOTHING renders it: the one
   // `honestNote` on a surface (YahwehByCentury.jsx:337) belongs to a THREAD in

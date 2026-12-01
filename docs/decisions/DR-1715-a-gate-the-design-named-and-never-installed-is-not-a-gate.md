@@ -11,7 +11,7 @@
 ## Context
 
 `main` had been red four days. Shard 1 was the process-language cluster
-(DR-1706); shard 4 was a second, independent break from the same squash:
+(DR-1755); shard 4 was a second, independent break from the same squash:
 `ll347` would not resolve on the Relationships shelf. I first read the cause as
 a missing `presentation-records.json` record — a wrong premise. The test reads
 `learn-discover-index.json`, DERIVED, "Never hand-edit; run the script."

@@ -52,7 +52,7 @@ describe('lessons carry no research-process language in reader-facing fields', (
     expect(fresh).toEqual([]);
   });
 
-  it('no surface renders a lesson honestNote, which is why the gate may skip it (DR-1706)', () => {
+  it('no surface renders a lesson honestNote, which is why the gate may skip it (DR-1755)', () => {
     // The exemption in process-language.js rests on exactly one fact: a
     // lesson's integrity record reaches no reader. The day a surface shows it,
     // this fails and honestNote goes back into the scanned field list.

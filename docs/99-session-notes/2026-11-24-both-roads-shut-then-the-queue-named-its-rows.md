@@ -623,7 +623,7 @@ retry-shape problem, and no amount of DR-1740-style re-offering will clear them.
 
 ## 13. The second break: 45 lessons were readable and unsearchable (2026-11-30)
 
-Shard 1 was the process-language cluster DR-1706 closed. Shard 4 was a
+Shard 1 was the process-language cluster DR-1755 closed. Shard 4 was a
 **separate, independent** break from the same squash, and it is the more
 interesting one.
 
