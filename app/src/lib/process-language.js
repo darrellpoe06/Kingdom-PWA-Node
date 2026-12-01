@@ -42,6 +42,8 @@ export const TEACHING_RE = new RegExp(
     String.raw`could not read the (very )?Bible|many could not read`,
     String.raw`could not read the much more important`,
     String.raw`did not read (it out loud|the whole verse)`,
+    // people who misquote Scripture without reading it (ll346), never our errand
+    String.raw`\b(some|many|those) people did not read the verse`,
     String.raw`you have not read (it|the chapter)`,
     String.raw`Thessalonica|Berea`,
     String.raw`they were not fetched, they were generated`,
