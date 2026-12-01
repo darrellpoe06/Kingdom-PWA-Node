@@ -4517,6 +4517,21 @@
       "notes": "Gmail thread 1a182d6bb1fd6fa6, forwarded 2026-10-28T14:07Z, built 2026-11-13; sixteen days kept on the record. 62 anchor references, every verse filled from app/public/bible/kjv by scripts/sov79-fill.mjs and none typed. Four primary hosts refused the proxy (403 CONNECT), named in every reader place with re-review 2026-11-27."
     },
     {
+      "id": "recording-witness-no-ffmpeg",
+      "date": "2026-12-01",
+      "task": "The recording witness's first runs failed for want of ffmpeg; faster-whisper decodes through PyAV itself, pinned to a version it works with",
+      "drs": [
+        "DR-1774"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "Root cause from both run logs; PyAV 19 fails and 15.1.0 works, measured with no ffmpeg on PATH."
+    },
+    {
       "id": "bg-words-reach-the-builders",
       "date": "2026-11-18",
       "task": "Bishop Gwin's transcripts mirrored from the NAS to the hosted project so a session can build his lessons without the tailnet",
