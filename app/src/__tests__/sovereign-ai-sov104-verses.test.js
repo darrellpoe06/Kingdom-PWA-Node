@@ -233,9 +233,9 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
     expect(MODULE.lesson).toMatch(/service level indicators/);
   });
 
-  it('boundaries are pointed to once, never re-taught: week one hundred two named, monolith words absent', () => {
+  it('boundaries are pointed to once, never re-taught: week one hundred three named, monolith words absent', () => {
     for (const p of TEACHING_PLACES) {
-      expect(place(MODULE, p), p).toMatch(/week one hundred two|Another lesson taught how the parts of a computer are kept apart/i);
+      expect(place(MODULE, p), p).toMatch(/week one hundred three|Another lesson taught how the parts of a computer are kept apart/i);
       expect(place(MODULE, p), p).not.toMatch(/monolith|microservice/i);
     }
   });

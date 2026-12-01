@@ -5,6 +5,7 @@
 // voice fully cited (DR-0076), the record is HELD not endorsed wholesale (the
 // Test governs), honest uncertainty is labeled, and the study is registered.
 import { describe, it, expect } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
 import {
   PV_META, PV_MODULES, PV_SESSION_MINUTES,
   PV_CONFIRMED_COHORT, PV_PROPOSED_COHORT_START,
@@ -70,9 +71,18 @@ describe('citation integrity (DR-0076) + honest uncertainty', () => {
     // and the study receives voices with discernment, not blanket acceptance
     expect(`${darby.bigIdea} ${darby.lesson} ${darby.inApp}`.toLowerCase()).toMatch(/discernment|the test|does not endorse|weigh/);
   });
-  it('Price carries his sourced thesis (consent of the Church)', () => {
+  it('Price carries his thesis in his own verified words, not the unsourced paraphrase', () => {
     const price = PV_MODULES.find((m) => m.id === 'pv-price');
-    expect(`${price.bigIdea} ${price.lesson}`.toLowerCase()).toMatch(/consent of the church/);
+    const text = `${price.bigIdea} ${price.lesson}`;
+    // Race, Religion & Racism Vol. 1 (archive.org racereligionraci00fred), checked against the book's text.
+    expect(text).toMatch(/"That is the reason slavery could exist — because the Church gave its approval for slave owners to practice slavery and call themselves Christians\."/);
+    // "Slavery could never have existed without the consent of the Church" and "sided with evil rather than the Word"
+    // are not in his book text: they may not be quoted or reported as his words (a labelled summary may say "consent").
+    // Read the SOURCE files, not only the live lesson: the opener's first draft is overridden on the page, and that
+    // dead text is where the unverified line was copied from into other courses.
+    const files = ['../lib/prophetic-voices.js', ...readdirSync(new URL('../lib/prophetic-voices/', import.meta.url)).map((f) => `../lib/prophetic-voices/${f}`)];
+    for (const f of files) expect(readFileSync(new URL(f, import.meta.url), 'utf8'), f).not.toMatch(/Slavery could never have existed|sided with evil/i);
+    expect(price.sources.some((s) => /racereligionraci00fred/.test(s.url) && /gave its approval/.test(s.claim))).toBe(true);
     expect(pvSources().some((s) => s.moduleId === 'pv-price' && /Race, Religion|Price/i.test(`${s.title} ${s.publisher}`))).toBe(true);
   });
   it('the scientists carry honest-uncertainty notes on their contested specifics (DR-0076)', () => {
