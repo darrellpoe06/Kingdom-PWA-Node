@@ -1,4 +1,4 @@
-# DR-1707: L351 — Even as Thy Soul Prospereth: Yahweh's Wealth Plan for the Family
+# DR-1728: L351 — Even as Thy Soul Prospereth: Yahweh's Wealth Plan for the Family
 
 **Date:** 2026-11-30
 **Status:** Accepted

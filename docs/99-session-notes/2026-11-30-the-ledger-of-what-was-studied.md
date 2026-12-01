@@ -10,7 +10,7 @@ Classifying all 53: 42 are not lesson-bound (infrastructure 13, vendor 9, produc
 
 | artifact | state |
 | --- | --- |
-| Lee Jenkins, God's wealth plan (2026-06-02) | **no lesson → closed: L351** (DR-1707) |
+| Lee Jenkins, God's wealth plan (2026-06-02) | **no lesson → closed: L351** (DR-1728) |
 | Priestley growth (2026-07-10) | lesson: `econ8-test-build-multiply` |
 | legacy provisions law and history (2026-09-03) | lesson: `legacy1` to `legacy8` |
 | Prophetic Voices research leads (2026-11-26) | lesson: `pv-price`, `pv-darby`, `pv-diop`, `pv-obenga`, `pv-williams` |

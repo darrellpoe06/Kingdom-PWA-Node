@@ -1,4 +1,4 @@
-// L351 — Even as Thy Soul Prospereth: Yahweh's Wealth Plan for the Family (DR-1707). Darrell sent the link on
+// L351 — Even as Thy Soul Prospereth: Yahweh's Wealth Plan for the Family (DR-1728). Darrell sent the link on
 // 2026-06-02 (Pastor Lee Jenkins on Earn Your Leisure, youtu.be/Cm_FQXuT76Y) with his word above it, rendered for
 // meaning (DR-0331): the Black Church is meant to transform the world and prosper as our souls prosper, and PoeTech is
 // to teach the household to be good with money. The research is docs/99-session-notes/2026-06-02-research-review-youtube-Cm_FQXuT76Y.md;

@@ -13,7 +13,7 @@
 
 **Declared by:** Darrell, 2026-11-30: *"Our research lanes should always produce a lesson if and when checked... do we?!!!!!!"*
 **Grounds:** DR-1202 and DR-1635 (research is always done, and a link is all it takes), DR-0168 (the harvest-to-lesson Way), DR-0076 (measure, and a gate is proven to catch), DR-0075 (a non-improvement carries a why and a re-review date), DR-0236 (build what can be built now), DR-0219 (SHOULD, ARE, GAPS, CLOSE)
-**Pairs with:** DR-1707 (L351, the lesson this ledger's first gap became)
+**Pairs with:** DR-1728 (L351, the lesson this ledger's first gap became)
 **Session note:** `docs/99-session-notes/2026-11-30-the-ledger-of-what-was-studied.md`
 
 ## Context
@@ -28,7 +28,7 @@
 - 45 of the 49 notes are cited by nothing in `app/src`. Most are infrastructure, vendor and network research that correctly has no lesson, and nothing told the two kinds apart.
 - No gate read research against lessons.
 
-**GAPS.** All 53 are classified in the ledger; the table of the 11 lesson-bound, state by state, is in `docs/99-session-notes/2026-11-30-the-ledger-of-what-was-studied.md`. 42 are not lesson-bound (infrastructure 13, vendor 9, product 7, business 6, network 4, process 3). Of the 11 lesson-bound: one had no lesson and is closed as L351 (DR-1707); 4 already had lessons; 3 are dated holds (Darby on PR #2958, the leaders inventory, Winship); 3 are not-a-lesson.
+**GAPS.** All 53 are classified in the ledger; the table of the 11 lesson-bound, state by state, is in `docs/99-session-notes/2026-11-30-the-ledger-of-what-was-studied.md`. 42 are not lesson-bound (infrastructure 13, vendor 9, product 7, business 6, network 4, process 3). Of the 11 lesson-bound: one had no lesson and is closed as L351 (DR-1728); 4 already had lessons; 3 are dated holds (Darby on PR #2958, the leaders inventory, Winship); 3 are not-a-lesson.
 
 ## Impact
 
