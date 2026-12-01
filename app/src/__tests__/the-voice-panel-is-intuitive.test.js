@@ -236,7 +236,8 @@ describe('a road problem is the house’s, not the reader’s — no message, a 
     expect(MYVOICE).toMatch(/standInWhy === 'studio-offline'\s*\?\s*' · stand-in voice, the studio is offline'/);
     expect(MYVOICE).toMatch(/' · stand-in voice until the studio is armed'/);
     expect(MYVOICE).toMatch(/not your voice/);
-    expect(TTS).toMatch(/const statusLabel = \(isReading \? \(isPaused \? 'Paused' : 'Reading…'\) : 'Ready'\) \+ standInNote;/);
+    // DR-1753: a lesson playing in its own player reads "Reading this lesson in its player", never "Ready".
+    expect(TTS).toMatch(/const statusLabel = \(isReading \? \(isPaused \? 'Paused' : 'Reading…'\) : lessonStatusWord\(target\) \|\| 'Ready'\) \+ standInNote;/);
   });
 
   it('the studio marks itself down on a road problem instead of messaging', () => {

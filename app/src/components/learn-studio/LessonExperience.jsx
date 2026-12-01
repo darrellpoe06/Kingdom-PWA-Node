@@ -42,6 +42,7 @@ import { Icon, CoverImage, saved, KeyPoints, ScriptureList, MoreLessons } from '
 export { Icon };
 import LessonEnd from './LessonEnd.jsx';
 import { takeFloor, leaveFloor } from '../../lib/voice-floor.js';
+import { setReadTarget, clearReadTarget } from '../../lib/read-target.js';
 import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
 import './lesson-experience.css';
 import { useLanding } from './landing-guard.js';
@@ -536,6 +537,36 @@ export default function LessonExperience({
   const shownIdx = resumedFrom > 0 && status === 'idle' ? resumedFrom : idx;
   const pct = segments.length ? Math.round((shownIdx / segments.length) * 100) : 0;
   const isPlaying = status === 'playing';
+  // THE PAGE'S READ ALOUD READS THIS LESSON IN THIS PLAYER (DR-1753). Darrell 2026-12-01, the panel
+  // open over a playing lesson: "Read this lesson?!!!!! nothing here." This screen registered nothing,
+  // so the panel offered only "Read this page" and said Ready while the player spoke.
+  const playRef = useRef(play);
+  playRef.current = play;
+  // The panel's remote (DR-1753): the same pause and paragraph steps the lock screen uses (DR-1705).
+  const remoteRef = useRef(null);
+  remoteRef.current = {
+    pause,
+    next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)),
+    prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)),
+    top: () => startOver(),
+  };
+  useEffect(() => {
+    const owner = `lesson-experience:${lesson.id}`;
+    setReadTarget(owner, {
+      label: 'this lesson',
+      title,
+      open: () => playRef.current(),
+      playing: isPlaying,
+      status,
+      stop: () => engineRef.current && engineRef.current.stop(),
+      pause: () => remoteRef.current.pause(),
+      resume: () => playRef.current(),
+      nextParagraph: () => remoteRef.current.next(),
+      prevParagraph: () => remoteRef.current.prev(),
+      top: () => remoteRef.current.top(),
+    });
+    return () => clearReadTarget(owner);
+  }, [lesson.id, title, isPlaying, status]);
 
   // Heard: each sentence the voice reaches (and the whole, at the end).
   const lastStatus = useRef(status);
