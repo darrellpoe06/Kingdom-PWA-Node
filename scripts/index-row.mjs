@@ -10,7 +10,7 @@
 // "405 Pull Request has merge conflicts" (#2815, and its control #2813).
 //
 // So the row is PLACED, the way DR-1536 places a usage-ledger entry: at a slot
-// read from its own DR id (FNV-1a, deterministic), inside the live table and
+// read from its own DR id (golden-ratio on its number, DR-1744), inside the live table and
 // never among its last TAIL_GUARD rows. Two branches adding at once land in
 // different places and GitHub merges both cleanly. Row order carries no
 // meaning here; every reader finds a row by its id.

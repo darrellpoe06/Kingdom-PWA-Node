@@ -24,7 +24,9 @@ ORDER 366, ADDED 2026-12-01. Word first, five movements on Joshua 22: two goods 
 
 ## Impact
 
-The Living Lessons catalog gains L366. No shared line, schema or route changes. `UNCHECKED` names the unread article and the re-review date.
+The Living Lessons catalog gains L366. `UNCHECKED` names the unread article and the re-review date.
+
+**One shared fix, found by this PR's own row.** `two-decisions-merge-without-a-conflict.test.js` went red at 745 INDEX rows (main at 744 passes): raw FNV-1a put 29 of 200 consecutive DR ids in adjacent slots there, and 128 at other sizes (25 bad sizes in 600-2000), the very collision DR-1602 placement exists to prevent. `placementIndex` (`scripts/ai-usage-ledger.mjs`) now places a DR id by its number on the golden-ratio sequence: consecutive numbers are never adjacent at any table of 45 rows or more (measured 41-6000). Other ids keep FNV-1a, now with a murmur3 finalizer. Gate unchanged.
 
 ## Verification
 

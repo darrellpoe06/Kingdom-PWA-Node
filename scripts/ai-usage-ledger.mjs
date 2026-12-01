@@ -75,7 +75,11 @@ export function missingLines(recordNumbers, ledgeredDrs) {
 export function canonicalFault(raw, parsed = null) {
   let ledger = parsed;
   if (ledger === null) {
-    try { ledger = JSON.parse(raw); } catch { return null; } // a parse error is its own finding
+    try {
+      ledger = JSON.parse(raw);
+    } catch {
+      return null;
+    } // a parse error is its own finding
   }
   const canonical = `${JSON.stringify(ledger, null, 2)}\n`;
   if (raw === canonical) return null;
@@ -98,12 +102,30 @@ export function canonicalFault(raw, parsed = null) {
 export const TAIL_GUARD = 40;
 export function placementIndex(id, length, guard = TAIL_GUARD) {
   if (length <= guard) return length;
-  let h = 0x811c9dc5; // FNV-1a, 32-bit
+  const slots = length - guard + 1;
+  // A decision id (DR-NNNN) is placed by its number on the golden-ratio
+  // sequence (DR-1744): consecutive numbers land about 0.38 or 0.62 of the
+  // table apart, so two records claimed one after the other are never in
+  // adjacent slots, at any table size. Raw FNV-1a put them side by side for
+  // many sizes (measured 2026-12-01: 25 sizes in 600-2000; at 745 rows, 29 of
+  // 200 consecutive ids adjacent, at 786 rows, 128), which is the collision
+  // this placement exists to prevent.
+  const dr = /^DR-(\d+)$/.exec(String(id));
+  if (dr) {
+    const frac = (Number(dr[1]) * 0.6180339887498949) % 1;
+    return Math.min(slots - 1, Math.floor(frac * slots));
+  }
+  let h = 0x811c9dc5; // FNV-1a, 32-bit, then murmur3 fmix32 to avalanche
   for (const ch of String(id)) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  return h % (length - guard + 1);
+  h = (h ^ (h >>> 16)) >>> 0;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
+  return h % slots;
 }
 
 /**
@@ -116,7 +138,9 @@ export function tailEntryFindings(ledger, guard = TAIL_GUARD) {
   const entries = ledger.entries || [];
   return entries.slice(Math.max(0, entries.length - guard)).flatMap((e) => {
     const n = Math.max(0, ...(e.drs || []).map((d) => Number(String(d).replace(/^DR-/, '')) || 0));
-    return n >= PLACED_FROM_DR ? [`${e.id}: appended in the last ${guard} entries, where sibling PRs collide; delete it and re-add it with --add (DR-1602)`] : [];
+    return n >= PLACED_FROM_DR
+      ? [`${e.id}: appended in the last ${guard} entries, where sibling PRs collide; delete it and re-add it with --add (DR-1602)`]
+      : [];
   });
 }
 
