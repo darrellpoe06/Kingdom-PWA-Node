@@ -12,8 +12,8 @@
 
 Three times on 2026-12-01 I pushed and CI found a test I could have run here: the
 DR-1748 UI flip, a lesson's claim about `lesson_writer.py` (sov91), and a record
-missing a heading (decision-chain). Each time I ran `verify:gates` plus a
-hand-picked few, reasoning the full suite "is slow" — a cost I never measured.
+missing a heading (decision-chain). Each time I ran `verify:gates` plus a few
+by hand, reasoning the full suite "is slow" — a cost I never measured.
 
 ## What was measured
 
@@ -34,9 +34,10 @@ night's data-shaped failures were in it.
 ## Impact
 
 `npm run tests:touching` names the tests a change can break; `verify:touching`
-runs lint, the gates and exactly those. No gate and nothing in CI changes. On
-this wide branch 71 changed files select 516 of 2189; a one-file change selects
-under a twentieth, asserted.
+runs lint, the gates and exactly those. No gate and nothing in CI changes.
+MEASURED per shape, of 2189: a library file **3**, `lesson_writer.py` **3**, a new
+record **55** (its readers), `ChurchLearn.jsx` **114**; this whole wide branch of
+71 files selects 516 — the freak case, not the daily one.
 
 ## Decision
 
@@ -55,6 +56,5 @@ under a twentieth, asserted.
   three live shapes caught, and with `COLLECTIONS` emptied the records' readers
   go invisible.
 - Honest limit: text matching, so a path assembled from parts no segment rule
-  covers is still missed, and it cannot know runtime behaviour — a floor under the
-  hand-picked subset, never a substitute for the suite. `re-review: 2026-12-15`,
-  counting the pushes CI caught that it did not.
+  covers is missed, and runtime behaviour is invisible — a floor under the
+  hand-picked subset, never the suite. `re-review: 2026-12-15`.
