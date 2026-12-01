@@ -26,7 +26,7 @@ ORDER 366, ADDED 2026-12-01. Word first, five movements on Joshua 22: two goods 
 
 The Living Lessons catalog gains L366. `UNCHECKED` names the unread article and the re-review date.
 
-This PR's own row (INDEX at 745) exposed adjacent placement slots for consecutive DR ids; main fixed it the same day as DR-1757, which this branch takes as is.
+This PR's own row (INDEX at 745) exposed adjacent placement slots for consecutive DR ids; main fixed it the same day as DR-1757, which this branch takes as is, and re-pins DR-1739's stale raw-FNV case to DR-1757's mixed hash (red on main at ba67baf8d).
 
 ## Verification
 

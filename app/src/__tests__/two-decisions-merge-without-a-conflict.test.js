@@ -195,12 +195,21 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     expect(adjacent).toBe(29);
   });
 
-  it('a ledger entry id (not DR-NNNN) is still placed by FNV-1a, unchanged', () => {
+  // Re-pinned 2026-12-01 (DR-1744): DR-1739 pinned raw FNV-1a here and DR-1757,
+  // merged after it, deliberately added the murmur3 finalizer for these ids, so
+  // main carried both and this case went red. The pin follows the later record:
+  // FNV-1a, then fmix32, still one exact value.
+  it('a ledger entry id (not DR-NNNN) is placed by FNV-1a mixed with murmur3 fmix32 (DR-1757)', () => {
     let h = 0x811c9dc5;
     for (const ch of 'sov88-every-man') {
       h ^= ch.codePointAt(0);
       h = Math.imul(h, 0x01000193) >>> 0;
     }
-    expect(placementIndex('sov88-every-man', 500)).toBe(h % (500 - TAIL_GUARD + 1));
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    expect(placementIndex('sov88-every-man', 500)).toBe((h >>> 0) % (500 - TAIL_GUARD + 1));
   });
 });
