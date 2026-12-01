@@ -3,7 +3,7 @@
 // (transcripts kept in docs/99-session-notes/sources/darby-sermons).
 //
 // Every recording a lesson quotes him from opens AT the first quoted line
-// (DR-1712): each source already names its moments ("quoted lines at 5:25,
+// (DR-1724): each source already names its moments ("quoted lines at 5:25,
 // 7:15"), and openedAtItsMoment turns the archive.org link into one that
 // starts there, so a reader taps and hears him say it.
 import { PV_DARBY_OPENER as OPENER, PV_DARBY_MSGS_1 } from './darby-1.js';
