@@ -1,0 +1,11 @@
+{
+  "about": "Pictures OUTSIDE the Learning Zone that photo-sharpness-probe.mjs measured above 1.25x on 2026-11-30 while already showing the LARGEST file the house ships: every lesson cover is 1280x720 (w1280), and these boxes need more. No srcset or sizes fix can help; the fix is larger cover files (the cover generator renders 1920x1088, infra/learn-imagegen) or Darrell's originals. Each entry is a ceiling: the probe fails if the picture gets any blurrier, or if a new blurry picture appears. A sizes mistake (a larger file offered and not chosen) is never allowed here. DR-1711.",
+  "entries": {
+    "learn-home@phone ls-pic<ls-hero": { "max": 1.42, "why": "Square carousel on a phone (DR-1686) crops a 720-tall cover into a 342px square at 3x: 1026px needed, 720 exist.", "reReview": "2027-01-15" },
+    "learn-home@phone ls-pic<ls-interim": { "max": 1.42, "why": "The same carousel box when a featured lesson shows its department's interim cover.", "reReview": "2027-01-15" },
+    "learn-home@tablet ls-pic<ls-hero": { "max": 2.45, "why": "At 750px the carousel is still the phone square: 678px at 2.6x needs 1763px of height, 720 exist.", "reReview": "2027-01-15" },
+    "learn-home@tablet ls-pic<ls-interim": { "max": 2.45, "why": "The same carousel box when a featured lesson shows its department's interim cover.", "reReview": "2027-01-15" },
+    "learn-home@tablet ls-pic<ls-topic": { "max": 1.5, "why": "4:5 Explore-by-Topic tiles, 415px tall at 2.6x, need 1079px of height; 720 exist. Before DR-1711 the sizes attribute also chose the 640 file (3.0x); that part is fixed.", "reReview": "2027-01-15" },
+    "lesson-cover@tablet ls-pic<ls-cover-art": { "max": 1.53, "why": "A course cover drawn 678x424 at 2.6x needs 1763px wide; 1280 exist.", "reReview": "2027-01-15" }
+  }
+}
