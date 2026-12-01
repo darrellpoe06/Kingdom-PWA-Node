@@ -1168,6 +1168,21 @@
       "notes": "Measured worktree creation (15:10:47Z, stat) to the single commit (15:19:33Z, git %cI) on claude/the-in-flight-view-has-an-age: 8m46s. What is NOT on that clock: the collision triage across #2565/#2566/#2567 that exposed the fault, the gh-api comparison that proved a pushed claim was invisible locally, and the 2.4 GB worktree cleanup that freed the builder slot -- all earlier in the session. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same work by hand, not a measurement."
     },
     {
+      "id": "sov103-so-it-became-one-tabernacle",
+      "date": "2026-12-01",
+      "task": "Sovereign A.I. week 103 from a forwarded system design newsletter on where a system draws its boundaries; the stale shell-import allowance removed and the boundary gate made to fail on any stale one",
+      "drs": [
+        "DR-1738"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a17dbdec3732fb1. Proven to catch: a planted proxy timeout and a re-added baseline entry each turned a gate red."
+    },
+    {
       "id": "l343-unbelievers-are-not-righteous",
       "date": "2026-11-26",
       "task": "L343 Unbelievers Are Not Righteous: Darrell's spoken teaching built as a Living Lesson (212 KJV quotations filled, four bands, two parables, quiz)",
@@ -4938,6 +4953,21 @@
       "wallClockHours": 2.5,
       "estimateWithoutAiHours": 14,
       "notes": "Root cause: the account rendered only in the open header and a device opens collapsed (DR-1046). Measured in Chromium on the built app; the first menu shrank at big text inside the zoomed header and now floats. No schema."
+    },
+    {
+      "id": "short-lesson-links-2026-12-01",
+      "date": "2026-12-01",
+      "task": "Lesson links shortened to /lovecorner/lesson/351 (door per DR-1428), message is the link alone, preview card carries only the name and picture",
+      "drs": [
+        "DR-1751"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "1,041 unique codes; 87/87 link and share tests; build emits learn-short.json."
     },
     {
       "id": "my-voice-on-the-nas",

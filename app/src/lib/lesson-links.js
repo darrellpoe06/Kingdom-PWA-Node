@@ -271,13 +271,11 @@ export function lessonSharePayload(module, {
   const from = String(courseTitle || '').trim();
   // The link a person sends previews as the lesson (picture + title, DR-1673) and lands in it.
   const link = lessonPreviewUrl(token ? withShareToken(url, token) : String(url || ''));
-  const text = lessonShareMessage({
-    title,
-    from: [from, brand].filter(Boolean).join(' · '),
-    summary: lessonSummary(m),
-    url: link,
-    howTo,
-  });
+  // Short and sweet (Darrell 2026-12-01, DR-1751): the message is the short link alone; its card carries
+  // the lesson's picture with its name. A share with no link falls back to the name and the old note.
+  const text = link
+    ? link
+    : lessonShareMessage({ title, from: [from, brand].filter(Boolean).join(' · '), summary: lessonSummary(m), url: link, howTo });
   return {
     title, text, url: link,
     token: isShareToken(token) ? token : '',
