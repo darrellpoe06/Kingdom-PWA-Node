@@ -301,7 +301,9 @@ function TopicGrid({ topics, covers, onPick }) {
           const c = covers && covers[t.id];
           return (
             <button key={t.id} type="button" className={`ls-topic ${RING}`} onClick={() => onPick(t)}>
-              <Picture image={c && c.image} alt={c && c.alt} sizes="240px" pendingLabel="Cover coming" />
+              {/* A 4:5 tile crops a 16:9 cover, so the picture is drawn ~2.2x the tile's width: two tiles a row on a phone or tablet
+                  (2.2 x 45vw = 100vw), six on a laptop (2.2 x 150px). "240px" picked the 640 file on a tablet: 3.0x blur (DR-1711). */}
+              <Picture image={c && c.image} alt={c && c.alt} sizes="(max-width: 760px) 100vw, 330px" pendingLabel="Cover coming" />
               <span className="ls-topic-text">
                 <span className="ls-topic-label">{t.label}</span>
                 <span className="ls-topic-sub">{t.departments.join(' · ')}</span>
