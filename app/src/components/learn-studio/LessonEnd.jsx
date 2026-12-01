@@ -1,0 +1,70 @@
+// =============================================================================
+// LessonEnd -- what a finished lesson offers, right where the lesson ends
+// =============================================================================
+// Darrell 2026-11-30: "the adult reading spaces need to put the evaluation at
+// the end of the lessons so those of us who need to take them and want to don't
+// have to go find them!!!!!!" and "There isn't really a share button to the new
+// system or from the new system", "the share button takes you back to the old
+// system... we need one quality system that has all features."
+//
+// MEASURED before this: the quiz lived only under Study > Check Your
+// Understanding (a fourth tab, then a closed fold), and the lesson screen's only
+// way to share was a button that left for the classic page. So Watch, Read and
+// Listen each now end with:
+//   1. the SAME quiz (StudyQuiz: same grading, same record) -- open for the
+//      Adult and Senior readings, one tap away (folded) for the younger ones,
+//      whose questions are written for grown-ups;
+//   2. Share (the classic recorded share, DR-0698) and the lesson's downloads,
+//      built by experienceTools so the same access rules decide.
+// The old "open the full lesson page" button shows only when no tools were
+// handed in (a surface that cannot share), so no feature is ever lost.
+// =============================================================================
+import React from 'react';
+import StudyQuiz from './StudyQuiz.jsx';
+import { ExperienceToolsContext } from './LessonExperienceTools.jsx';
+
+const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+export const GROWN_LEVELS = Object.freeze(['adult', 'senior']);
+
+export default function LessonEnd({ lesson, level = 'adult', onFullPage = null }) {
+  const tools = React.useContext(ExperienceToolsContext);
+  if (!lesson || !lesson.id) return null;
+  const questions = (lesson.quiz && lesson.quiz.questions) || [];
+  const grown = GROWN_LEVELS.includes(level);
+  const share = tools && tools.share;
+  const downloads = tools && tools.downloads;
+  if (!questions.length && !share && !downloads && !onFullPage) return null;
+  return (
+    <section className="le-end" aria-label="After the lesson" data-read-skip="" data-testid="le-end">
+      {questions.length > 0 &&
+        (grown ? (
+          <div className="le-end-quiz" data-testid="le-end-quiz">
+            <h2 className="le-end-title">Check Your Understanding</h2>
+            <p className="le-end-sub">
+              {questions.length} question{questions.length === 1 ? '' : 's'} on this lesson. Answer each one and you are graded here.
+            </p>
+            <StudyQuiz lesson={lesson} tools={tools} />
+          </div>
+        ) : (
+          <details className="le-end-quiz le-end-quiz--fold" data-testid="le-end-quiz">
+            <summary className={`le-end-summary ${RING}`}>Check Your Understanding ({questions.length} grown-up questions)</summary>
+            <StudyQuiz lesson={lesson} tools={tools} />
+          </details>
+        ))}
+      {(share || downloads) && (
+        <div className="le-end-share" data-testid="le-end-share">
+          <h2 className="le-end-title">Share this lesson</h2>
+          <div className="le-end-row">
+            {share}
+            {downloads}
+          </div>
+        </div>
+      )}
+      {!share && onFullPage && (
+        <button type="button" className={`le-fullpage ${RING}`} onClick={onFullPage}>
+          Share · Download: open the full lesson page
+        </button>
+      )}
+    </section>
+  );
+}
