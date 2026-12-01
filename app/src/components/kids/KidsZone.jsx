@@ -9,6 +9,7 @@
 // Little Ones door; the grown-ups' side. Every character appearance is a
 // landed render, the interim cutout from the reference, or a labeled slot
 // (GuideArt). No profile, no chat with anyone, no scoreboard, by design.
+import { requestChurchHomeSection } from '../../lib/church-home-section.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import './kids-zone.css';
 import { resolveChurch } from '../../lib/resolve-church.js';
@@ -282,6 +283,13 @@ export default function KidsZone({
   shotList = undefined,
 }) {
   const c = resolveChurch(church);
+  // The door's own Watch (the dock's Watch: the church home, at its worship section), never a tab outside the app.
+  const watchChannel = setChurchView
+    ? () => {
+        requestChurchHomeSection('worship');
+        setChurchView('home');
+      }
+    : null;
   const at = useMemo(() => now || new Date(), [now]);
   const d = YOUTH_DOORS.find((x) => x.key === door) || YOUTH_DOORS[0];
   const weekly = weeklyLesson(door, at);
@@ -503,6 +511,7 @@ export default function KidsZone({
     body = (
       <Theater
         church={c}
+        onWatchChannel={watchChannel}
         onOpenStorybook={(id) => open('adventure', `story:${id}`)}
         storybook={{
           door,
