@@ -28,7 +28,7 @@ import { recordLessonShare, reportShareLanded, pendingShareToken } from '../../l
 const versionLabel = (id) => (READING_VERSIONS.find((b) => b.id === id) || { label: id }).label;
 // A keyboard user must SEE where they are (ui-standards focus-ring). Gold, never red (red is reserved, DR-0099).
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
-import LessonsInOrder, { MiniThumb, Toggle, VIEWS, remembered, remember } from './LessonsInOrder.jsx';
+import LessonsInOrder, { MiniThumb } from './LessonsInOrder.jsx';
 import { shippedSrcSet } from '../../lib/institute-studio.js';
 import { scrollToStudioTools } from '../../lib/learn-studio-bridge.js';
 import CourseLessonsView from './CourseLessonsView.jsx';
@@ -475,17 +475,6 @@ export default function LearnStudio({
   // existing Art fallback), so nothing new is generated and nothing is hidden.
   const [courseKey, setCourseKey] = useState(null);
   const [allCoursesTick, setAllCoursesTick] = useState(0);
-  const [relView, setRelViewState] = useState(() =>
-    remembered(
-      'relationship-view',
-      'pictures',
-      VIEWS.map((o) => o.key)
-    )
-  );
-  const setRelView = (v) => {
-    setRelViewState(v);
-    remember('relationship-view', v);
-  };
   // THE PHONE'S BACK GOES TO THE LAST PAGE (Darrell 2026-11-26: "Back button should go to the last
   // page the user was on!!!" -- "Not close the app or start over"). A course page, a shelf and a
   // lesson's cover each take one history step when they open, so Back closes the one on top and
@@ -715,18 +704,7 @@ export default function LearnStudio({
                   )}
                 />
               )}
-              {pickedShelf.id === 'relationships' && home.relationshipGroups && home.relationshipGroups.length ? (
-                // Relationships is a section of its own, in four parts (DR-1675).
-                <div data-testid="ls-relationship-sections">
-                  <h2 className="ls-section-title">Relationships · {pickedShelf.items.length} lessons</h2>
-                  <Toggle label="View" options={VIEWS} value={relView} onChange={setRelView} testid="ls-relationship-view" />
-                  {home.relationshipGroups.map((g) => (
-                    <Row key={g.id} title={`${g.label} · ${g.items.length}`} items={g.items} onOpen={openLesson} grid view={relView} />
-                  ))}
-                </div>
-              ) : (
-                <Row title={pickedShelf.label} items={pickedShelf.items} onOpen={openLesson} grid />
-              )}
+              <Row title={pickedShelf.label} items={pickedShelf.items} onOpen={openLesson} grid />
             </>
           ) : (
             <>
