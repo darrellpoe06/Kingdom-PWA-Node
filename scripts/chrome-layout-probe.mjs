@@ -972,7 +972,9 @@ try {
     if (!open.fixed) fail(`${where}: the controls row is not the fixed bottom block at Big Print — the state was not measured`);
     if (folded.attr !== 'collapsed') fail(`${where}: Hide did not fold the block (data-comfort-bar="${folded.attr}")`);
     if (folded.h > COMFORT_FOLDED_MAX_PX) fail(`${where}: folded, the bottom block is ${folded.h}px — over ${COMFORT_FOLDED_MAX_PX}px (open: ${open.h}px)`);
-    if (folded.h >= open.h) fail(`${where}: folding did not make the block smaller (${open.h}px -> ${folded.h}px)`);
+    // Folding must shrink a block taller than the folded limit. A block already within it (one row since DR-1769
+    // moved the at-times controls behind More: 89px -> 48px at 900px Big Print) has nothing left to fold, and must not grow.
+    if (open.h > COMFORT_FOLDED_MAX_PX ? folded.h >= open.h : folded.h > open.h) fail(`${where}: folding did not make the block smaller (${open.h}px -> ${folded.h}px)`);
     if (!folded.sizes) fail(`${where}: folded, no text-size control is left — big text is not reversible`);
     if (reloaded.attr !== 'collapsed' || reloaded.h > COMFORT_FOLDED_MAX_PX) fail(`${where}: the fold did not survive a reload (${reloaded.attr}, ${reloaded.h}px)`);
     if (restored.h < open.h - 2) fail(`${where}: Show controls did not bring the whole block back (${restored.h}px of ${open.h}px)`);

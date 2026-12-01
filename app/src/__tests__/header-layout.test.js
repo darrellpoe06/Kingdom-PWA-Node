@@ -20,8 +20,9 @@ import { dirname, join } from 'node:path';
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, '..', 'poe-financial-mvp-v28.jsx'), 'utf8');
 
-// The header's title/controls flex row (the Round-14 stacking block).
-const rowStart = src.indexOf('flex flex-col-reverse lg:flex-row lg:items-baseline');
+// The header's title/controls flex row. Since DR-1769 it is ONE wrapping row at
+// every width (the brand beside the controls), not the Round-14 stacking block.
+const rowStart = src.indexOf('flex flex-wrap items-center justify-between gap-x-3');
 const block = src.slice(rowStart, rowStart + 4000);
 
 describe('header layout — the 2026-07-28 collapse fix holds', () => {
@@ -32,7 +33,8 @@ describe('header layout — the 2026-07-28 collapse fix holds', () => {
   it('the brand column carries a large-screen minimum width and cannot be crushed', () => {
     const titleDiv = block.match(/<div className="min-w-0[^"]*lg:min-w-\[[^"]*">/);
     expect(titleDiv, 'brand column div not found where expected').toBeTruthy();
-    expect(titleDiv[0]).toMatch(/lg:shrink-0/);
+    // DR-1769: shrink-0 at EVERY width (stronger than the old lg-only floor): the brand never shrinks to make room.
+    expect(titleDiv[0]).toMatch(/(^|[\s"])shrink-0(\s|")/);
   });
 
   it('the wordmark sits ABOVE the tagline (Darrell 2026-07-29: the lower area has more room for text)', () => {
