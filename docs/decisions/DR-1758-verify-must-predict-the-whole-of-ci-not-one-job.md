@@ -5,6 +5,7 @@
 **Type:** orchestration
 **Tier:** A — adds six already-running CI guards to the local chain; widens one gate's question
 **Area:** `app/package.json` (`verify:gates`), `app/src/__tests__/verify-covers-ci-guards.test.js`
+**Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md` §19
 **Pairs with:** DR-1308 (the reverse direction), DR-0361 (the false green this file was born from), DR-0076 §3, DR-0077 §2
 
 ## Context
@@ -53,8 +54,7 @@ build until it is wired in.
   caught as missing exactly the six, led by format-guard.
 - Anti-vacuity asserted on both scanners (>40 scripts each), so a green cannot
   mean "scanned nothing" — the failure this file exists to close.
-- **Measured, not claimed:** `npm run verify:gates` exit 0 with all six in it,
-  each printing its own verdict in the log.
+- **Measured:** `verify:gates` exit 0 with all six in it, each printing a verdict.
 - Honest limit: asked of `ci.yml` only — `workflows-parse.py` runs in verify and
   in the separate `parse` workflow this scanner does not read.
   `re-review: 2026-12-15` — widen to every required workflow, or say why.

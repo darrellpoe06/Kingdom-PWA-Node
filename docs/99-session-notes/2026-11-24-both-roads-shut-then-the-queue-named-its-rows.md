@@ -1219,3 +1219,78 @@ The lesson underneath, which is the third time tonight: **a green local run
 answers only the question the local chain asks.** I read the right exit codes
 this time and was still surprised, because the set being verified was smaller
 than the set that decides.
+
+## 19. The wall is the verse, not the voice — and I had the weighting wrong twice (2026-12-01)
+
+Two records tonight, and the second one started by correcting me.
+
+### What the queue actually says
+
+The 09:28Z read (`inbox-lessons-waiting.yml`, run 46613349864) is the fourth
+byte-identical read in five hours: **45 rows, every one `build-failed`, every one
+at its attempt ceiling** ("failed after 5" / "rate-limited after 7"), the oldest
+waiting 18 d 21 h. The builder's own record in the same receipt says `state:
+ready`, `building now: 0` — it is alive and idle. The rows are not refused; they
+are simply never re-offered.
+
+Thirty-six of the 45 carry a stored fault list. Counting the fault NAMES:
+
+| fault | rows |
+| --- | --- |
+| `not-the-verse` | 33 |
+| `generic-God-not-Yahweh` | 29 |
+| `span-without-reference` | 22 |
+| `capitalises-the-adversary` | 2 |
+| `shouted` / `curly-quotes` / `God-possessive` | 1 each |
+
+Counting whole ROWS instead, which is the number that decides anything:
+
+- rows the voice repair (DR-1752) clears **on its own**: **2**
+- rows carrying `not-the-verse`: **33**
+- rows carrying both `not-the-verse` and `span-without-reference`: **21**
+- rows carrying neither: **2**
+
+So my earlier framing — "29 rows refused on a voice rule" — was a count of fault
+*names*, not of rows that the voice fix unblocks. The voice rule is *a* fault on
+29 rows and the *only* fault on two of them. **The wall is the verse.** That is
+the second time this session a per-name tally read as a per-row answer (§17 was
+the first), and the lesson is the same one: a histogram of causes is not a
+forecast of what a fix will clear.
+
+### DR-1759: the writer names the verse, the corpus writes it
+
+The builder already hands the writer every cited verse verbatim in the prompt and
+tells it twice to copy exactly. It miscopies anyway, and DR-1696 measured why
+retrying cannot converge — 100+ quotations must all be right at once.
+
+The close is to stop asking. Scripture is now quoted only as a `{{kjv:Ref}}`
+token and `gates.fill_verse_tokens()` writes the words off disk before the quote
+mend and before every gate. This is **not** the verse repair the house refused in
+§18: that one would have corrected words the model wrote about Scripture, and the
+bright line forbids it. This one means the model never writes Scripture at all —
+which is the standing rule, and the convention hand-written lessons have used
+since DR-1468. A writer that ignores the token and types a verse out meets the
+verse gate exactly as before, so the change is one-directional.
+
+Nothing is guessed: an unreadable token, a reference the corpus does not hold, or
+a `|part` the verse does not contain stays in place, is recorded, and the new
+`token_gate` refuses the draft — the same rule
+`scripts/unfilled-verse-token-guard.mjs` keeps for lessons written by hand.
+
+### DR-1758: the gate that should have caught format-guard
+
+While driving #2970 I found the honest version of §14's "instrument that lied".
+`format-guard` went red in CI while `npm run lint` and `npm run verify:gates`
+were both exit 0 here — and `verify-covers-ci-guards.test.js`, the gate whose
+whole job is that, had two blind spots. **Span:** it reads ci.yml:115..358, one
+job of 23. **Shape:** format-guard sits INSIDE that window (ci.yml:241) and was
+missed anyway, because the pattern demanded a literal `- run: node
+../scripts/x.mjs` and format-guard runs in a `run: |` block from the workspace
+root.
+
+Measured: **ci.yml invokes 67 repo scripts as steps; verify reached 50.** Six of
+the seventeen missing run from a plain checkout in about four seconds and were
+simply never wired in; they are in `verify:gates` now. The other eleven cannot
+run here (Chromium and a served build, `dist/`, the job's PostgreSQL, the NAS's
+Python 3.8, CI plumbing) and carry written reasons in `CI_ONLY` that the gate
+asserts stay true.

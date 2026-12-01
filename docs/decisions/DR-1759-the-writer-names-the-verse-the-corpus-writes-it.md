@@ -5,7 +5,8 @@
 **Type:** orchestration
 **Tier:** A — the builder's own draft pipeline; every gate keeps its teeth and the refusals are unchanged
 **Area:** `infra/nas-lesson-builder/lesson_gates.py`, `lesson_builder.py`, `lesson_writer.py`, `test_lesson_builder.py`
-**Pairs with:** DR-1468 (the token convention, `scripts/fill-verses.mjs`), DR-1696 (why retrying cannot converge), DR-1641 / DR-1752 (instruction has had its turn), DR-0076 §3, DR-0210
+**Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md` §19
+**Pairs with:** DR-1468 (the token convention), DR-1696 (why retrying cannot converge), DR-1641 / DR-1752 (instruction has had its turn), DR-0076 §3, DR-0210
 
 ## Context
 
@@ -41,8 +42,7 @@ anything worse — the change is one-directional.
    the house form `"the verse" (Ref)` from `app/public/bible/kjv`.
 3. **Nothing is guessed.** An unreadable token, a reference the corpus does not
    hold, or a `|part` the verse does not contain is LEFT IN PLACE and recorded;
-   the new `token_gate` then refuses the draft, and `failure_lines` tells the
-   writer which token and why.
+   the new `token_gate` refuses the draft and `failure_lines` says which and why.
 4. **A `|part` is written in the corpus's own form**, because the builder's
    verse gate allows no case difference at all.
 5. **NOT the repair of a drifted quotation**, which stays refused. The model
@@ -55,6 +55,6 @@ anything worse — the change is one-directional.
 - Proven to catch: an unresolvable reference, a `|part` not in its verse and an
   unreadable token each leave the token and fail `token_gate`; deleting either
   `fill_verse_tokens` call fails by count; a tokenless draft is byte-identical.
-- Honest limit: no live draft has been built through it yet — the NAS builder
-  picks this up only once it merges and its clone updates. `re-review: 2026-12-08`
-  — read the census and report what `not-the-verse` costs after the change.
+- Honest limit: no live draft has run through it yet — the NAS builder picks it
+  up only once this merges. `re-review: 2026-12-08` — read the census and report
+  what `not-the-verse` costs after the change.
