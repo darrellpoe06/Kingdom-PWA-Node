@@ -1,4 +1,4 @@
-// L363 — Malcolm X — The Letter from Mecca: one Father, one blood, and the brotherhood he saw (DR-1726).
+// L363 — Malcolm X — The Letter from Mecca: one Father, one blood, and the brotherhood he saw (DR-1725).
 // Asked for by Darrell, 2026-11-30: teach what Malcolm X himself said, in his own
 // published words, weighed by the Word, with grace and mercy and no lies.
 // His words are quoted from two texts of the April 1964 letter, each by its own

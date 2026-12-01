@@ -1,4 +1,4 @@
-// L364 — Malcolm X — Changed in a Cell: the prayer on his knees and the dictionary page by page (DR-1727). Darrell asked
+// L364 — Malcolm X — Changed in a Cell: the prayer on his knees and the dictionary page by page (DR-1725). Darrell asked
 // on 2026-11-30 for lessons that teach what Malcolm X himself said, in his own published words, weighed by the Word,
 // with grace and mercy and no lies. Every line of his here is a short span of The Autobiography of Malcolm X (1965),
 // named beside it; the Word stands above every quotation.
