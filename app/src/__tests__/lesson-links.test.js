@@ -10,9 +10,9 @@
 // on a phone loses either the citation or the verse. These pin both, including
 // the two things a copy block may never do: quote Scripture it cannot verify,
 // or drop the expert.
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  takeLessonLink, lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
+  takeLessonLink, forgetArrivedLink, LINK_HOLD_MS, lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
 } from '../lib/lesson-links.js';
 import { WITNESS_SOURCES, witnessVerse } from '../lib/third-witness.js';
 import { buildHealthyLivingSchedule, HEALTHY_LIVING_CARE_NOTE } from '../lib/healthy-living-course.js';
@@ -158,6 +158,7 @@ describe('copying reports the truth', () => {
 });
 
 describe('takeLessonLink: the link is read once, then let go (2026-12-01)', () => {
+  beforeEach(() => forgetArrivedLink());
   const fakeWin = (href, state = { keep: 1 }) => {
     const calls = [];
     const u = new URL(href);
@@ -177,12 +178,19 @@ describe('takeLessonLink: the link is read once, then let go (2026-12-01)', () =
     expect(takeLessonLink(w)).toEqual({ courseKey: null, lessonId: null });
     expect(w.calls).toEqual([]);
   });
+  it('a second mount while the page loads still gets the link; a return to Learn later does not', () => {
+    const w = fakeWin('https://poetech.us/app/?view=church&course=living-lessons&lesson=ll350');
+    expect(takeLessonLink(w, 1000)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    w.location = { href: 'https://poetech.us/app/?view=church', search: '?view=church' };
+    expect(takeLessonLink(w, 1000 + LINK_HOLD_MS - 1)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    expect(takeLessonLink(w, 1000 + LINK_HOLD_MS)).toEqual({ courseKey: null, lessonId: null });
+  });
   it('a history that refuses still returns the link, and nothing throws', () => {
     const w = fakeWin('https://poetech.us/app/?course=x');
     w.history.replaceState = () => {
       throw new Error('blocked');
     };
     expect(takeLessonLink(w)).toEqual({ courseKey: 'x', lessonId: null });
-    expect(takeLessonLink(null)).toEqual({ courseKey: null, lessonId: null });
+    expect(takeLessonLink(null, Date.now() + LINK_HOLD_MS)).toEqual({ courseKey: null, lessonId: null });
   });
 });

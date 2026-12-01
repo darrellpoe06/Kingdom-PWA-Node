@@ -161,10 +161,20 @@ export function parseLessonLink(search) {
  * this history entry's state), so the next open lands on Learn's home with its own continue-reading row.
  * No window, no history, or a malformed address: the link is still returned and nothing throws.
  */
-export function takeLessonLink(win = typeof window !== 'undefined' ? window : null) {
+// The link this page load arrived with, held briefly after it leaves the address: Learn can mount more
+// than once while a page loads (the 2026-12-01 browser probe lesson-link-lands caught a second mount that
+// found the address already clean and opened no lesson). Fifteen seconds covers a load; a return to Learn
+// later never replays it.
+export const LINK_HOLD_MS = 15000;
+let arrived = null;
+
+export function takeLessonLink(win = typeof window !== 'undefined' ? window : null, now = Date.now()) {
   const search = (win && win.location && win.location.search) || '';
   const out = parseLessonLink(search);
-  if (!out.courseKey && !out.lessonId) return out;
+  if (!out.courseKey && !out.lessonId) {
+    return arrived && now - arrived.at < LINK_HOLD_MS ? { ...arrived.link } : out;
+  }
+  arrived = { link: { ...out }, at: now };
   try {
     const url = new URL(win.location.href);
     url.searchParams.delete(LEARN_LINK_PARAMS.course);
@@ -172,6 +182,10 @@ export function takeLessonLink(win = typeof window !== 'undefined' ? window : nu
     win.history.replaceState(win.history.state, '', url.pathname + url.search + url.hash);
   } catch (_) { /* the link still opens; only the address keeps it */ }
   return out;
+}
+/** Tests only: forget the held link (a fresh page load). */
+export function forgetArrivedLink() {
+  arrived = null;
 }
 
 const line = (s) => String(s == null ? '' : s).trim();

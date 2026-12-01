@@ -19,7 +19,7 @@ A shared or tapped lesson link carries `?course=…&lesson=…`. Learn read it o
 3. **A refused `replaceState` never blocks the lesson:** the link still opens, and only the address keeps it.
 4. ChurchLearn takes the link once, in its first render, through `takeLessonLink()`.
 
-## Evidence
+## Verification
 
 - `lesson-links.test.js` (3 new cases) and `learn-deep-link.test.jsx` (1 new case): 31 pass.
 - Proven to catch: with the `replaceState` line taken out, 2 cases fail.
