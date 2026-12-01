@@ -23,7 +23,7 @@ Bands written by hand (DR-1306). First dry run: child 0.46, youth 0.52, teen 0.5
 
 ## Impact
 
-Word first on Psalms 112:7 (not afraid of evil tidings, the heart fixed) and Isaiah 8:12 (neither fear ye their fear), with Isaiah 8:13 placing fear in Yahweh. Proverbs 27:2 and 2 Corinthians 10:18 weigh the finder's own headline; Proverbs 18:17, Deuteronomy 19:15 and Proverbs 14:15 hold the two witnesses; Matthew 24:6 and Proverbs 22:3 answer is the sky falling (neither freeze nor flail); the memory line adds change the locks after the patch; Proverbs 21:31 is the bright line; then John 1:29, John 3:16, Hebrews 1:8, Colossians 1:17. Course-band baseline 374 → 375; `sovereign-ai-class.js` ceiling 16677 → measured.
+Word first on Psalms 112:7 (not afraid of evil tidings, the heart fixed) and Isaiah 8:12 (neither fear ye their fear), with Isaiah 8:13 placing fear in Yahweh. Proverbs 27:2 and 2 Corinthians 10:18 weigh the finder's own headline; Proverbs 18:17, Deuteronomy 19:15 and Proverbs 14:15 hold the two witnesses; Matthew 24:6 and Proverbs 22:3 answer is the sky falling (neither freeze nor flail); the memory line adds change the locks after the patch; Proverbs 21:31 is the bright line; then John 1:29, John 3:16, Hebrews 1:8, Colossians 1:17. Found while landing it: FNV-1a put consecutive DR numbers in adjacent INDEX slots at 56 table sizes (29 of 200 pairs at the 745 rows this record made), the DR-1602 two-sibling conflict; `placementIndex` now places DR ids by Fibonacci hashing (zero adjacent pairs at every size 51 to 5000), ledger ids unchanged, and the test sweeps every size with a proven-to-catch case. Course-band baseline 374 → 375 (389 after main); `sovereign-ai-class.js` ceiling 16677 → measured.
 
 ## Decision
 
