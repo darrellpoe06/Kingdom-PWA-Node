@@ -76,7 +76,8 @@ const SHORT = {
   tech: 'Technology & AI',
 };
 const TILE_ORDER = ['faith', 'wellness', 'marriage', 'parenting', 'purpose', 'money', 'realestate', 'business', 'leadership', 'bible', 'history', 'tech'];
-const ACCESS = [
+// Exported so a gate can prove every pill names a real destination (DR-1741).
+export const ACCESS = [
   { id: 'lessons', label: 'All Courses', glyph: '▤' },
   { id: 'browse', label: 'All Departments', glyph: '◫' },
   { id: 'record', label: 'My Learning', glyph: '◉' },

@@ -527,18 +527,33 @@
       "why": "DR-1689: pm13, pm14, pm15, pm17 researched instead of saying what we did not read; each lesson now carries its sources array (McKinsey, Recurly, the forward-deployed-engineer record, Supply Chain Connect). Raised to the measured size, not above it."
     },
     {
+      "file": "app/src/lib/project-management-course.js",
+      "from": 1940,
+      "to": 2116,
+      "date": "2026-12-01",
+      "why": "DR-1737: pm20 (A man set under authority) spliced by scripts/pm20-fill.mjs, all four bands; every added line is the generated module literal. Raised to the measured size, not above it."
+    },
+    {
+      "file": "app/src/lib/project-management-course.js",
+      "from": 2116,
+      "to": 2122,
+      "date": "2026-12-01",
+      "why": "DR-1737 / DR-1689: pm20's provenance moved out of its prose into a sources array (the shut-road notes removed from every reader place); measured, not estimated."
+    },
+    {
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 16861,
       "to": 17045,
       "date": "2026-12-01",
       "why": "sov103 (DR-1738) adds one lesson to this file. Built as week 102, it moved to 103 when DR-1739 landed week 102 on main first. Same reason as every earlier raise here: the lesson corpus lives in JavaScript until the lesson-content-out-of-JS work lands, and a lesson is not the bloat this ratchet refuses. Raised to the measured size, not above it."
-    }
+    },
+    "ChurchLearn.jsx 6037 -> 6057 (2026-12-01, DR-1741): the Learning Zone's area links hand over their destination instead of polling the DOM for this page's own tool chip; the hint road cannot cover them, being read in a useState initializer a mounted Learn never re-reads. DR-1748's flip is withdrawn, so this is the lander alone."
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
     "app/src/lib/sovereign-ai-class.js": 17045,
     "app/src/lib/world-issues-class.js": 6825,
-    "app/src/components/ChurchLearn.jsx": 6037,
+    "app/src/components/ChurchLearn.jsx": 6057,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
     "app/src/components/Rentals.jsx": 3220,
     "app/src/modules/properties/PropertiesApp.jsx": 2695,
@@ -551,7 +566,7 @@
     "app/src/components/Projects.jsx": 1939,
     "app/src/components/PracticeLearn.jsx": 1804,
     "app/src/lib/presentable.js": 1527,
-    "app/src/lib/project-management-course.js": 1940
+    "app/src/lib/project-management-course.js": 2122
   },
   "dirBudgets": {
     "app/src/lib/living-lessons/": 600

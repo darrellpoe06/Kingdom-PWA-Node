@@ -297,7 +297,16 @@ export default function LessonsInOrder({
   );
   const body = (
     <>
-      {!picturesFirst && controls}
+      {/* THE CONTROLS DO NOT MOVE (DR-1746). Darrell 2026-12-01: "The top of the
+          sorter keeps going opening the pictures tab above the menu sorter and
+          below for the list which is awkward... It's confusing!!!" They were
+          rendered BELOW the grid in Pictures and ABOVE the list in List, so the
+          very control you press to switch jumped from one side of the content to
+          the other under your finger, and in Pictures the strip ended the page
+          with nothing beneath it. One place, both views: above what they
+          control. (DR-1686's "pictures first" still holds -- the fold summary and
+          this strip are two short rows, and the pictures are what follows.) */}
+      {controls}
       {!rows.length && (
         <p className="ls-empty" role="status" data-testid="inorder-none">
           {show === 'read' ? 'No lesson of this course is on your record yet.' : 'Every lesson of this course is read.'} Choose Show: All to see every lesson.
@@ -369,7 +378,6 @@ export default function LessonsInOrder({
           </button>
         </div>
       )}
-      {picturesFirst && controls}
     </>
   );
   return (

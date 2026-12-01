@@ -199,6 +199,67 @@ export function governorRevoked(lastUserText) {
   return REVOCATION_RE.test(asStr(lastUserText));
 }
 
+// =============================================================================
+// HAND-ASKED-FOR-A-NAS-VALUE (DR-1159, enforced 2026-12-01)
+// =============================================================================
+// Darrell, 2026-12-01, after being told a fifth time in one day that a NAS-held
+// value was his to supply: "No authorization should be necessary to do what is
+// necessary!!!!! Obviously!!!!! Ssh cli!!!!" and "I already know and have said
+// that in 5 different channels!!!!!!!!!!!! Today only!!!!!!!!! Fix it!!!!!!!!!"
+//
+// THE ROAD IS ALREADY MANDATORY and already in Layer 0: CLAUDE.md carries
+// DR-1159's order -- (1) a GitHub runner over the tailnet (TS_AUTHKEY +
+// NAS_SSH_KEY, the road the deploy walks), (2) ConnectBot, (3) a hand, ONLY for
+// a value only Darrell can mint. "A paste handed for a NAS-held value is a Ways
+// finding, not a delivery."
+//
+// SO WHY A CHECK. Prose did not hold. On 2026-12-01 this agent reported the
+// TS_AUTHKEY as blocked on Darrell for hours while DISPATCHING, successfully,
+// four runs of inbox-lessons-waiting.yml -- a workflow that uses that very
+// secret to ssh to the box. Twenty workflows walk that road. The claim was
+// never tested; it was inherited and repeated. A rule every channel reads and
+// every channel breaks is not a rule, it is a wish -- so it becomes a gate, the
+// one thing that reaches every channel at reply time (DR-0076 section 2).
+//
+// WHAT IT DEMANDS: not silence about blockers -- EVIDENCE. Saying a NAS-held
+// value is blocked is a claim, and the evidence is a road that was actually
+// walked and failed: a run id, a failing conclusion, an exit code, a named
+// refusal. Dispatch first, cite the failure, then call it blocked.
+const NAS_VALUE = /\b(TS_AUTHKEY|NAS_SSH_KEY|tailnet|tailscale|the builder'?s? log|journalctl|writers? list|ConnectBot|ssh to the (box|nas))\b/i;
+// Every shape this agent actually used on 2026-12-01, not a guess at the class:
+// "only you can", "a value only Darrell holds", "blocked on Darrell", "needs a
+// fresh TS_AUTHKEY", "waiting on you", "still only yours", "the only thing
+// standing between me and ...", "mint it in the web UI", "yours to clear".
+const HAND_ASK = new RegExp(
+  [
+    String.raw`only (you|darrell) can`,
+    String.raw`a value only (you|darrell) (holds?|can mint)`,
+    String.raw`blocked on (you|darrell)`,
+    String.raw`needs? (a )?(fresh|new) [A-Z_]{4,}`,
+    String.raw`waiting (on|for) (you|darrell)`,
+    String.raw`mint(ed)? (it|a key|in the web ui)`,
+    String.raw`paste (it|the value)`,
+    String.raw`your?s? to (supply|mint|provide|clear)`,
+    String.raw`(still )?only yours`,
+    String.raw`the only thing (that )?(stand(s|ing)|left) `,
+    String.raw`only thing standing between`,
+    String.raw`the only lever`,
+  ].join('|'),
+  'i'
+);
+// A road that was WALKED and refused. Any one of these is enough.
+const ROAD_TRIED = /\b(run\s*\d{6,}|conclusion[:=]?\s*failure|exit(ed)? (code )?[1-9]|expired|unauthor(ized|ised)|403|401|denied|refused|timed? ?out|no such|not found|dispatch(ed)? .*fail|failing run)\b/i;
+
+/** A reply may not call a NAS-held value blocked without evidence the road failed. */
+export function handAskedForNasValue(text) {
+  const t = stripMentions(asStr(text));
+  const value = t.match(NAS_VALUE);
+  const ask = t.match(HAND_ASK);
+  if (!value || !ask) return { ok: true, value: null, ask: null };
+  if (ROAD_TRIED.test(t)) return { ok: true, value: value[0], ask: ask[0], evidenced: true };
+  return { ok: false, value: value[0], ask: ask[0] };
+}
+
 // The one call Ari makes: is this draft safe to send, or does it undermine?
 // `context.lastUserText` — the Governor's most recent message, when available.
 export function checkAriIntegrity(text, context = {}) {
@@ -206,6 +267,7 @@ export function checkAriIntegrity(text, context = {}) {
   const d = doneClaimNeedsEvidence(text);
   const c = comprehensiveReviewConformance(text);
   const r = reviewLandsAsDocumentation(text);
+  const n = handAskedForNasValue(text);
 
   const revoked = governorRevoked(context.lastUserText);
   const flags = revoked ? u.flags.filter((f) => !PERMISSION_CLASS.includes(f.id)) : u.flags;
@@ -216,6 +278,7 @@ export function checkAriIntegrity(text, context = {}) {
     ...(d.ok ? [] : ['unverified-done: claims completion with no attached evidence (a test count, a run, a file:line — DR-0076)']),
     ...(c.ok ? [] : [`unstructured-comprehensive: claims a comprehensive review but shows only ${c.shown.length}/${REVIEW_DIMENSIONS.length} standard dimensions (${c.shown.join(', ') || 'none'}) — run all ${REVIEW_DIMENSIONS.length} of COMPREHENSIVE-REVIEW-STANDARD's dimensions, or don't call it comprehensive (DR-0239)`]),
     ...(r.ok ? [] : ['undocumented-review: presents a review that landed no Ways/documentation — name the REV record + DR/gate it produced (DR-0259; the chat reply is the briefing, the registry is the deliverable)']),
+    ...(n.ok ? [] : [`hand-asked-for-a-nas-value: “${n.ask}” about “${n.value}” with no evidence the road was walked — DR-1159 makes the runner over the tailnet (TS_AUTHKEY + NAS_SSH_KEY, 20 workflows walk it) road ONE and a hand road THREE. Dispatch it, then cite the failing run; a paste handed for a NAS-held value is a Ways finding, not a delivery`]),
   ];
   return {
     ok: problems.length === 0,
@@ -226,5 +289,6 @@ export function checkAriIntegrity(text, context = {}) {
     doneClaim: d,
     comprehensive: c,
     reviewDocs: r,
+    nasValue: n,
   };
 }
