@@ -86,7 +86,10 @@ describe('a tab is navigation, not a resume', () => {
       await click(t);
       expect(lessonSpace(), `${(t.textContent || '').trim()} opened a lesson space on a tab click`).toBe(null);
     }
-  });
+    // It clicks every department tab of the real catalog, one full render each: measured 2026-12-01 at
+    // 14.6 s on main and 16.6 s with the one-tap Learn and Institute doors, against the 20 s default,
+    // and a loaded CI runner crossed it. The check is unchanged; it is given the time it needs.
+  }, 60000);
 });
 
 describe('the way ALL the way out exists inside a lesson', () => {
