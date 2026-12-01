@@ -2610,6 +2610,21 @@
       "notes": "Darrell: Fix it (Big Print screenshot of his record)"
     },
     {
+      "id": "lesson-1a1e48e5d0add1ab",
+      "date": "2026-12-01",
+      "task": "sov108 He sent it by the hand of Uriah: Sovereign A.I. week from a forwarded Neuron issue (thread 1a1e48e5d0add1ab), cascading trust across an agent's tools",
+      "drs": [
+        "DR-1767"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Generator scripts/sov108-fill.mjs; four bands by hand; house trace of nas-mcp, hooks, mail reader"
+    },
+    {
       "id": "dr-1413-mortgage-calculator",
       "date": "2026-11-10",
       "task": "Our own mortgage and loan calculator: one engine, a drop-down of the real property mortgages and debts by entity, mounted closed in Debt Freedom and Real Estate; matched to the cent against the reference and measured in Chromium",
