@@ -4217,6 +4217,21 @@
       "notes": "0336's first live read showed the same problem behind every gate refusal: span-without-reference on four of seven, no other branch. The writer was told a count it could not locate. What the gate ALLOWS is deliberately unchanged -- whether a lesson may double-quote its own teacher is Darrell's call. Proven to catch the findall-tuple bug (four groups, so findall yields tuples and every span looks unreferenced), a re-worded gate message, and the new span text reaching the public receipt."
     },
     {
+      "id": "main-green-lesson-gates",
+      "date": "2026-11-30",
+      "task": "Main was red: 18 lessons carried research-process language outside the debt list and the pv-price title answer quoted words its opener lost; matcher learns ll346's teaching sentence, 37 Prophetic Voices sentences rewritten, Price re-pinned; stale discover index re-derived so the Relationships shelf resolves ll347",
+      "drs": [
+        "DR-1707"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 5,
+      "notes": "Debt list untouched. Proven to catch: new teaching and process probes in the gate test."
+    },
+    {
       "id": "ll309-he-shall-stand-before-kings",
       "date": "2026-11-13",
       "task": "L309 He Shall Stand Before Kings, from two forwarded hiring emails, all four age bands, 18-case gate with privacy pinned by shape and closed-world names",
