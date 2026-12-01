@@ -2873,7 +2873,7 @@
       "date": "2026-11-30",
       "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",
       "drs": [
-        "DR-1707"
+        "DR-1715"
       ],
       "prs": [],
       "model": "unrecorded",
