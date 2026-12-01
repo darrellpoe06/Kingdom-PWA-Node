@@ -431,10 +431,10 @@ export const PV_MUNROE_PART_1 = [
       },
       {
         claim:
-          'That preachers used Scripture to defend slavery, and that the Church consented to it, is the charge documented in this study’s first voice: "Slavery could never have existed without the consent of the Church."',
-        title: 'Race, Religion & Racism (1997 series)',
-        publisher: 'Dr. Frederick K.C. Price / Crenshaw Christian Center',
-        url: 'https://youtu.be/Nx44eoRK8z8',
+          'That preachers used Scripture to defend slavery, and that the Church consented to it, is the charge documented in this study’s first voice, Dr. Frederick K.C. Price: "That is the reason slavery could exist — because the Church gave its approval for slave owners to practice slavery and call themselves Christians."',
+        title: 'Frederick K.C. Price, Race, Religion & Racism, Vol. 1: A Bold Encounter With Division in the Church (1999), Part Two',
+        publisher: 'Faith One Publishing, Los Angeles (text via the Internet Archive full-text search)',
+        url: 'https://archive.org/details/racereligionraci00fred',
         asOf: ASOF,
       },
       {
