@@ -42,12 +42,10 @@ export const TEACHING_RE = new RegExp(
     String.raw`could not read the (very )?Bible|many could not read`,
     String.raw`could not read the much more important`,
     String.raw`did not read (it out loud|the whole verse)`,
-    // A THIRD PARTY who did not read it is the SUBJECT, not our errand
-    // (DR-1706). ll346 teaches why a verse gets twisted -- "WE CAN GET IT
-    // WRONG TOO. Some people did not read the verse. Some read it too fast."
-    // That is the lesson, and the first-person shapes this gate is for
-    // ("we could not read its text", "nobody here read") are untouched.
-    String.raw`Some (people|readers|of us) (did not|do not|never) read (the|that|it)\b`,
+    // A THIRD PARTY who did not read it is the SUBJECT, not our errand (DR-1706);
+    // main's narrower shape is kept on merge, because a wide exemption lets real
+    // errand language through -- the one thing this gate exists to stop.
+    String.raw`\b(some|many|those) people did not read the verse`,
     String.raw`you have not read (it|the chapter)`,
     String.raw`Thessalonica|Berea`,
     String.raw`they were not fetched, they were generated`,
