@@ -27,7 +27,10 @@ import { AGE_BANDS, DEFAULT_AGE_BAND, resolveForAge } from '../../lib/learn-fram
 import { DownloadGate } from '../DownloadAccess.jsx';
 import { LessonDownloadButton } from '../LessonDownloads.jsx';
 import CopyButton from '../CopyButton.jsx';
-import { lessonUrl, lessonCopyBlock } from '../../lib/lesson-links.js';
+import ShareButton from '../ShareButton.jsx';
+import { lessonUrl, lessonCopyBlock, lessonSharePayload, lessonDoorFor } from '../../lib/lesson-links.js';
+import { newShareToken } from '../../lib/lesson-share.js';
+import { recordLessonShare } from '../../lib/lesson-share-record.js';
 import { getPlaceFor, placeIsFinished } from '../../lib/learn-resume.js';
 import { pacedSeen } from '../../lib/test-integrity.js';
 
@@ -58,6 +61,25 @@ export function experienceTools({
   const resolved = resolveForAge(m, ageBand, levelOverride);
   const url = () => lessonUrl({ courseKey, lessonId: m.id, course });
   return {
+    // SHARE, IN THE LESSON SCREEN (Darrell 2026-11-30: "There isn't really a share button to the new
+    // system"). The classic page's own share: the lesson's note, a fresh token on the link, recorded.
+    share: (
+      <ShareButton
+        label="Share"
+        title="Share this lesson using your usual apps"
+        payload={() =>
+          lessonSharePayload(m, {
+            url: url(),
+            courseTitle: (course.meta && course.meta.title) || '',
+            token: newShareToken(),
+            courseKey,
+            lessonId: m.id,
+            brand: lessonDoorFor(course).brand,
+          })
+        }
+        onShared={recordLessonShare}
+      />
+    ),
     quizSaved,
     quizSaves,
     onRecordQuiz,
