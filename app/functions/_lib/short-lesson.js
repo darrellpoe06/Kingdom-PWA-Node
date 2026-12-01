@@ -40,7 +40,13 @@ export async function shortLesson(context) {
     } catch {
       entry = null; // the name and picture are missing: the link still opens the lesson
     }
-    const page = previewPage({ origin: url.origin, door: PREVIEW_DOORS[door] ? door : hit.door, search: `?${q}`, entry, shareUrl: `${url.origin}${url.pathname}${url.search}` });
+    const page = previewPage({
+      origin: url.origin,
+      door: PREVIEW_DOORS[door] ? door : hit.door,
+      search: `?${q}`,
+      entry,
+      shareUrl: `${url.origin}${url.pathname}${url.search}`,
+    });
     return new Response(page.html, {
       status: 200,
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' },
