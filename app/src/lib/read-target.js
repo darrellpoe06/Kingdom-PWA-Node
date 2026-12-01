@@ -92,6 +92,19 @@ export function setReadTarget(owner, target) {
     // A DOWNLOADED LESSON WITH NO CONNECTION (DR-0722): speak `text` itself,
     // the reading whose voice pieces were saved, not the page's mapped text.
     preferText: !!(target && target.preferText && text),
+    // A PLAYER THAT READS ITSELF (DR-1753): the new lesson look's own player
+    // says whether it is speaking and how to quiet it, so the panel says
+    // "Reading" rather than "Ready" and never starts a second voice over it.
+    playing: !!(target && target.playing),
+    stop: target && typeof target.stop === 'function' ? target.stop : null,
+    // ...and the rest of its remote (DR-1753), so the panel drives it in full.
+    status: target && ['idle', 'playing', 'paused'].includes(target.status) ? target.status : null,
+    pause: target && typeof target.pause === 'function' ? target.pause : null,
+    resume: target && typeof target.resume === 'function' ? target.resume : null,
+    // A paragraph step, not `next` above (the hands-free next PIECE).
+    nextParagraph: target && typeof target.nextParagraph === 'function' ? target.nextParagraph : null,
+    prevParagraph: target && typeof target.prevParagraph === 'function' ? target.prevParagraph : null,
+    top: target && typeof target.top === 'function' ? target.top : null,
   };
   notify();
 }
