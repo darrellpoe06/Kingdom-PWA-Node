@@ -143,4 +143,31 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
     expect(adjacent).toBeLessThanOrEqual(2);
   });
+
+  // The test above reads today's table length only. A row added tomorrow changes that
+  // length, so the spread must hold at every length, not just today's (DR-1747).
+  const adjacentAt = (place, n) => {
+    let a = 0;
+    for (let k = 1602; k < 1802; k++) if (Math.abs(place(`DR-${k}`, n) - place(`DR-${k + 1}`, n)) <= 1) a++;
+    return a;
+  };
+
+  it('at every table length from 60 to 3,000 rows, no two consecutive decision numbers are neighbours', () => {
+    const bad = [];
+    for (let n = 60; n <= 3000; n++) if (adjacentAt(placementIndex, n) > 0) bad.push(n);
+    expect(bad).toEqual([]);
+  });
+
+  it('PROVEN TO CATCH: the plain FNV-1a slot put 29 consecutive pairs side by side at 745 rows', () => {
+    const fnv = (id, length) => {
+      let h = 0x811c9dc5;
+      for (const ch of String(id)) {
+        h ^= ch.codePointAt(0);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h % (length - TAIL_GUARD + 1);
+    };
+    expect(adjacentAt(fnv, 745)).toBe(29);
+    expect(adjacentAt(placementIndex, 745)).toBe(0);
+  });
 });
