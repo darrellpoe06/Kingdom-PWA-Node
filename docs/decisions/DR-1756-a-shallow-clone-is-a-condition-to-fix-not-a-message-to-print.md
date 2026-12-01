@@ -1,4 +1,4 @@
-# DR-1705: a shallow clone is a condition to fix, not a message to print
+# DR-1756: a shallow clone is a condition to fix, not a message to print
 
 **Date:** 2026-11-30
 **Status:** Accepted

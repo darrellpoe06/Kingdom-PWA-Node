@@ -81,7 +81,7 @@ async function scanHistory() {
 }
 
 async function main() {
-  // A shallow clone is a condition to FIX, not a message to print (DR-1705):
+  // A shallow clone is a condition to FIX, not a message to print (DR-1756):
   // this refused four sessions on 2026-11-24..30, each answered by the same
   // hand-run `git fetch --unshallow`. scripts/git-unshallow.mjs does it once.
   if (!unshallow(ROOT)) {

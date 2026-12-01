@@ -1,6 +1,6 @@
 // =============================================================================
 // git-unshallow — a shallow clone is a condition to FIX, not a message to print
-// (DR-1705).
+// (DR-1756).
 //
 // A cloud session's checkout arrives shallow and `.git/shallow` comes back, so
 // a guard that only *reports* the condition hands the same `git fetch

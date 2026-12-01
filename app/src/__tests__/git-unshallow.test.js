@@ -1,5 +1,5 @@
 // =============================================================================
-// git-unshallow (DR-1705): a shallow clone is a condition to FIX, not a message
+// git-unshallow (DR-1756): a shallow clone is a condition to FIX, not a message
 // to print. Proven on a REAL shallow clone of a real repository, because the
 // thing that kept failing was git's own state, not a parsed string.
 // =============================================================================
@@ -54,7 +54,7 @@ describe('git-unshallow', () => {
     const dir = mkdtempSync(join(tmpdir(), 'unshallow-'));
     try {
       const { clone } = shallowClone(dir);
-      // what derive-lesson-dates did before DR-1705 — look, print, exit
+      // what derive-lesson-dates did before DR-1756 — look, print, exit
       const reportOnly = (cwd) => !isShallow(cwd);
       expect(reportOnly(clone)).toBe(false);
       expect(isShallow(clone)).toBe(true); // still shallow: a human had to act
