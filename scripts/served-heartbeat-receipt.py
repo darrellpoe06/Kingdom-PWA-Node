@@ -74,33 +74,6 @@ def epoch(stamp):
         return None
 
 
-CLONE_STEPS = (
-    "off",
-    "not-started",
-    "voice-lite",
-    "torch",
-    "openvoice",
-    "weights",
-    "server",
-    "ready",
-    "unknown",
-)
-
-
-def clone_words(vc):
-    """The voice clone's install step the heartbeat carries (DR-1709), as words for the summary line."""
-    if not isinstance(vc, dict) or vc.get("step") not in CLONE_STEPS:
-        return ""
-    words = f"; voice clone: {vc['step']}"
-    if isinstance(vc.get("of"), int):
-        words += f" ({vc['of']} of 6)"
-    if isinstance(vc.get("next_try_at"), str):
-        words += f", next try {vc['next_try_at'][:16]}Z"
-    if isinstance(vc.get("rtf"), (int, float)) and not isinstance(vc.get("rtf"), bool):
-        words += f", rtf {vc['rtf']}"
-    return words
-
-
 def witness(receipt, why, loops, now):
     """The SSH witness shape, built only from what the receipt says."""
     base = {
@@ -140,8 +113,7 @@ def witness(receipt, why, loops, now):
         else ("loop_run_fail" if ok is False else None),
         "summary": "read from the house's own heartbeat over poetech.us (service names only)"
         + (f"; failed: {', '.join(sorted(failed))}" if failed else "")
-        + (f"; degraded: {', '.join(sorted(degraded))}" if degraded else "")
-        + clone_words(receipt.get("voice_clone")),
+        + (f"; degraded: {', '.join(sorted(degraded))}" if degraded else ""),
     }
     out = {}
     for name in loops:

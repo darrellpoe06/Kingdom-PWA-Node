@@ -21,7 +21,7 @@
 // nothing; --subject "circuit breaker" found only term matches. No week teaches
 // failure containment: retries that make things worse, the three breaker
 // states, what trips a breaker, failing fast, blast radius, fallbacks, watching
-// the breaker, and when not to use one. Week 103 (open as #2987) teaches where the
+// the breaker, and when not to use one. Week 103 (#2987, merged) teaches where the
 // lines between parts are drawn; this week teaches what to do when something
 // across one of those lines fails, and points to it once. Service level
 // objectives and agreements are left to a later forward; this week names a

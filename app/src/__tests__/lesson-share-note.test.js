@@ -38,21 +38,13 @@ describe('the message: title, summary, link, and the how-to LAST', () => {
   const token = 'Tok3nAbcdE12';
   const p = lessonSharePayload(m, { url: URL, courseTitle: 'Living Lessons', token, courseKey: 'living-lessons', lessonId: 'll1' });
 
-  it('carries the title, a short summary, the link with its token, and ends with the how-to', () => {
+  it('is the short link alone, with its token: the card carries the picture and the name (DR-1751)', () => {
+    // Darrell 2026-12-01: "Short and sweet... maybe just the title and image" / "Carry only the name on the image".
     expect(p.title).toBe('Rest Is a Gift');
-    // The sent link goes through the lesson's preview page (DR-1673): same query, same token.
-    const link = `${URL}&s=${token}`.replace('/lovecorner/app/?', '/l/lovecorner/?');
-    expect(p.url).toBe(link);
-    const iTitle = p.text.indexOf('Rest Is a Gift');
-    const iSummary = p.text.indexOf('Yahweh made the Sabbath for man, not man for the Sabbath. Rest is received, not earned.');
-    const iLink = p.text.indexOf(link);
-    const iHow = p.text.indexOf(SHARE_HOW_TO.church);
-    expect(iTitle).toBe(0);
-    expect(iSummary).toBeGreaterThan(iTitle);
-    expect(iLink).toBeGreaterThan(iSummary);
-    expect(iHow).toBeGreaterThan(iLink);
-    expect(p.text.endsWith(SHARE_HOW_TO.church)).toBe(true);
-    expect(p.text).toContain('Living Lessons · The Love Corner');
+    expect(p.url).toBe(`https://poetech.us/lovecorner/lesson/ll1?s=${token}`);
+    expect(p.text).toBe(p.url);
+    expect(p.text).not.toContain('view=church');
+    expect(p.text).not.toContain(SHARE_HOW_TO.church);
   });
 
   it('says how to read it: no account, ▶ Play to hear it, download needs an account', () => {
@@ -78,21 +70,18 @@ describe('every lesson in every course shares a note, not the lesson', () => {
     expect(all.length).toBeGreaterThan(200);
   });
 
-  it('each share: title first, a summary of at most two sentences / SUMMARY_MAX_CHARS, the link, the how-to last, no body', () => {
+  it('each share: the link and nothing else, never the body, and a summary still cut at two sentences', () => {
     const bad = [];
     for (const { course, m } of all) {
-      const url = `https://poetech.us/?course=${course.key}&lesson=${m.id}`;
+      const url = `https://poetech.us/lovecorner/app/?view=church&sub=learn&course=${course.key}&lesson=${m.id}`;
       const p = lessonSharePayload(m, { url, courseTitle: course.meta.title, token: 'abcdEFGH1234', courseKey: course.key, lessonId: m.id });
       const summary = lessonSummary(m);
       const why = [];
-      if (!p.text.startsWith(p.title)) why.push('title not first');
-      if (!p.text.endsWith(SHARE_HOW_TO.church)) why.push('how-to not last');
-      if (!p.text.includes(`${url}&s=abcdEFGH1234`)) why.push('no link');
+      if (p.text !== p.url) why.push('text is not the link alone');
+      if (!p.url.startsWith('https://poetech.us/lovecorner/lesson/') || !p.url.endsWith('?s=abcdEFGH1234')) why.push(`not a short link: ${p.url}`);
+      if (p.url.length > 120) why.push(`link ${p.url.length} chars`);
       if (summary.length > SUMMARY_MAX_CHARS) why.push(`summary ${summary.length} chars`);
       if (sentences(summary).length > 2) why.push('summary over two sentences');
-      const body = String(m.lesson || '').trim();
-      if (body.length > 400 && p.text.includes(body.slice(0, 400))) why.push('carries the body');
-      if (p.text.length > 1100) why.push(`text ${p.text.length} chars`);
       if (why.length) bad.push(`${course.key}/${m.id}: ${why.join(', ')}`);
     }
     expect(bad).toEqual([]);

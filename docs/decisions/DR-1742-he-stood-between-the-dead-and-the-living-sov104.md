@@ -6,7 +6,7 @@
 
 ## Context
 
-Level Up Coding, *Circuit Breakers: How to Stop Small Failures from Spreading* (dated 2026-10-29), forwarded by Darrell into the lesson lane with **one word** above it: *Lessons*. Gmail thread `1a187e4e35ab686b`. Built 2026-12-01; sponsor block and subscribe footer removed before it reached the lane. `lesson-already-built.mjs --thread` found nothing; `--subject "circuit breaker"` found only term matches. One teaching, one lesson (DR-0610): no week teaches failure containment. sov103 (DR-1738, #2987) teaches where boundaries are drawn; this week teaches keeping failure from crossing them, and points to it once. SLOs and SLAs are left to their own forward. A technical forward, so a Sovereign A.I. week by sov101's route (`scripts/sov104-fill.mjs`). **The number:** built when main topped at 101 with 102 and 103 in flight, so 104. Week 102 (DR-1739) then landed and the boundaries lesson became 103, so `HELD_IN_FLIGHT = [103]` and the pointer names week one hundred three.
+Level Up Coding, *Circuit Breakers: How to Stop Small Failures from Spreading* (dated 2026-10-29), forwarded by Darrell into the lesson lane with **one word** above it: *Lessons*. Gmail thread `1a187e4e35ab686b`. Built 2026-12-01; sponsor block and subscribe footer removed before it reached the lane. `lesson-already-built.mjs --thread` found nothing; `--subject "circuit breaker"` found only term matches. One teaching, one lesson (DR-0610): no week teaches failure containment. sov103 (DR-1738, #2987) teaches where boundaries are drawn; this week teaches keeping failure from crossing them, and points to it once. SLOs and SLAs are left to their own forward. A technical forward, so a Sovereign A.I. week by sov101's route (`scripts/sov104-fill.mjs`). **The number:** built when main topped at 101 with 102 and 103 in flight, so 104. Week 102 (DR-1739) then landed and the boundaries lesson became 103, so the pointer names week one hundred three; 103 has since landed, so no hold remains.
 
 ## What was measured
 
@@ -29,7 +29,7 @@ Word first on Numbers 16:48 (he stood between the dead and the living; the plagu
 
 ## Decision
 
-1. sov104 lands as week 104 behind the hold on 103; the strict-contiguity gates are red by design until it lands. Course-band baseline allFour 389 to 390 (total 555), re-measured on main at sov102; whichever of 103 and 104 merges second re-measures the merged tree. `sovereign-ai-class.js` ceiling 16861 to 17046, by `wc -l`.
+1. sov104 lands as week 104 after sov103 (DR-1738); `HELD_IN_FLIGHT` is empty. Course-band baseline allFour 391 to 392 (total 557), re-measured on main at sov103. `sovereign-ai-class.js` ceiling 17045 to 17230, by `wc -l`.
 2. FOUND, NOT CHANGED. Nothing counts how often the reading voice rests, the state-change count the newsletter calls the minimum. Adding it touches the read-aloud path on every device, so it is its own change. `re-review: 2027-01-15`.
 3. The NAS doorway's missing timeout stays with DR-1738 item 3; this lesson names it and pins it.
 

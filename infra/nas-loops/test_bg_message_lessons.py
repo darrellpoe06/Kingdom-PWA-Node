@@ -186,6 +186,71 @@ class MirrorToHosted(unittest.TestCase):
         many = [{"video_id": str(i), "text": "w", "words": 1} for i in range(20)]
         self.assertEqual(len(bg.mirror_rows(many, set(), "i")), bg.MIRROR_PER_CYCLE)
 
+    # -- DR-1712: the timeline travels with the words ----------------------
+    SEG = [[0.0, "we do give God the glory"], [3.4, "God is able"]]
+
+    def test_a_timeline_the_hosted_copy_lacks_is_sent_with_its_words(self):
+        t = [{"video_id": "a", "text": "w", "words": 1, "segments": self.SEG}]
+        rows = bg.mirror_rows(t, {"a": False}, "i")
+        self.assertEqual([r["video_id"] for r in rows], ["a"])
+        self.assertEqual(rows[0]["segments"], self.SEG)
+
+    def test_a_timed_hosted_copy_is_never_sent_again(self):
+        t = [{"video_id": "a", "text": "w", "words": 1, "segments": self.SEG}]
+        self.assertEqual(bg.mirror_rows(t, {"a": True}, "i"), [])
+        # an untimed NAS row never replaces the hosted words
+        self.assertEqual(bg.mirror_rows([{"video_id": "a", "text": "w", "words": 1}], {"a": False}, "i"), [])
+
+    def test_the_light_marker_plans_without_the_whole_track(self):
+        light = [{"video_id": "a", "words": 9, "first_timed": [0.0, "x"]},
+                 {"video_id": "b", "words": 9, "first_timed": None},
+                 {"video_id": "c", "words": 9, "first_timed": [0.0, "x"]}]
+        self.assertEqual(bg.mirror_needed(light, {"a": False, "b": False, "c": True}), ["a"])
+        self.assertEqual(bg.mirror_needed(light, {}), ["a", "b", "c"])  # words missing there: all
+
+    def test_mirror_to_hosted_fetches_in_full_only_what_it_sends(self):
+        import tempfile
+
+        calls = []
+
+        def fake_rest(url, key, method, path, body=None, prefer=None):
+            calls.append((url, method, path, body))
+            if path.startswith("instances"):
+                return [{"id": "hinst"}]
+            if url == "https://h" and method == "GET":
+                return [{"video_id": "a", "first_timed": None}, {"video_id": "b", "first_timed": [0.0, "x"]}]
+            if "first_timed" in path:  # the sovereign light read
+                return [{"video_id": "a", "words": 9, "first_timed": [0.0, "x"]},
+                        {"video_id": "b", "words": 9, "first_timed": [0.0, "x"]},
+                        {"video_id": "n", "words": 9, "first_timed": None}]
+            if "segments" in path:  # the full read
+                return [{"video_id": "a", "text": "words a", "words": 9, "segments": self.SEG},
+                        {"video_id": "n", "text": "words n", "words": 9, "segments": None}]
+            return None
+
+        saved = bg.rest
+        bg.rest = fake_rest
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "s.json")
+                with open(p, "w") as fh:
+                    json.dump({"url": "https://h", "service_key": "k"}, fh)
+                os.environ["SUPABASE_SECRETS"] = p
+                try:
+                    said = bg.mirror_to_hosted("https://sov", "sk", ["a", "b", "n"])
+                finally:
+                    del os.environ["SUPABASE_SECRETS"]
+        finally:
+            bg.rest = saved
+        full = [c for c in calls if "segments&" in c[2] or c[2].endswith("segments")]
+        self.assertEqual(len(full), 1)
+        self.assertIn("in.(a,n)", full[0][2])  # b is timed on both sides: never fetched in full
+        post = [c for c in calls if c[1] == "POST"][0]
+        self.assertEqual([r["video_id"] for r in post[3]], ["a", "n"])
+        self.assertEqual(post[3][0]["segments"], self.SEG)
+        self.assertNotIn("segments", post[3][1])
+        self.assertEqual(said, "2 (1 with timelines)")
+
     def test_hosted_target_reads_the_secrets_file_and_refuses_an_empty_one(self):
         import tempfile
 

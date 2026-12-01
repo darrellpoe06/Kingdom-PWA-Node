@@ -68,14 +68,40 @@ def ids_from_file(path):
         return [ln.strip() for ln in raw.splitlines() if ln.strip()]
 
 
+def timed_segments(segs):
+    """The caption track WITH its timings -> [[start_seconds, text], ...], in order,
+    empty lines dropped, the second rounded to a tenth. The same shape
+    load-transcripts.py's caption_segments writes to video_transcripts.segments
+    (DR-1045), so one reader serves both roads.
+
+    Why it exists (Darrell 2026-11-30, over Bishop Gwin's lessons: "Why no
+    timestamps?"): this fetcher used to join the segments into one string and
+    throw the times away, so a quote taken from it could not be cited to the
+    moment it was said. A lesson quoting a preacher must give the time and a
+    link that opens there (app/src/lib/recorded-moments.js)."""
+    out = []
+    for s in segs or []:
+        text = (getattr(s, "text", "") or "").replace("\n", " ").strip()
+        start = getattr(s, "start", None)
+        if not text or start is None:
+            continue
+        try:
+            out.append([round(float(start), 1), text])
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
 def fetch_one(api, vid):
-    """Return (text, error). text is '' when captions are unavailable."""
+    """Return (text, error, segments). text is '' when captions are unavailable;
+    segments are the timed captions (timed_segments)."""
     try:
         segs = list(api.fetch(vid, languages=["en"]))
-        text = " ".join(s.text.replace("\n", " ").strip() for s in segs if s.text.strip())
-        return text, None
+        timed = timed_segments(segs)
+        text = " ".join(t for _, t in timed)
+        return text, None, timed
     except Exception as e:  # noqa: BLE001 — any failure = no usable caption; record it
-        return "", f"{type(e).__name__}: {str(e)[:160]}"
+        return "", f"{type(e).__name__}: {str(e)[:160]}", []
 
 
 def main():
@@ -130,9 +156,10 @@ def main():
         if args.max and fetched + no_caption >= args.max:
             log(f"--max {args.max} reached; stopping (re-run to continue).")
             break
-        text, err = fetch_one(api, vid)
+        text, err, segments = fetch_one(api, vid)
         if text:
-            existing[vid] = {"text": text, "source": "youtube-asr", "lang": "en", "words": len(text.split())}
+            existing[vid] = {"text": text, "source": "youtube-asr", "lang": "en", "words": len(text.split()),
+                             "segments": segments}
             fetched += 1
             log(f"  ok   {vid}  {len(text.split())} words")
         else:

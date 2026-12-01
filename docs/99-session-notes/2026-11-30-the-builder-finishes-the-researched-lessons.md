@@ -123,3 +123,5 @@ The eight met a lapsed vendor sign-in and a weekly limit on the only writer the 
 ## After
 
 Recorded after the merge reaches the box: `services-sync` installs from `main`, and replay applies 0347. The census is read again, and each row's state is recorded by id.
+
+**Five more, 2026-12-01.** #2974 merged at 10:53Z (bc3b7ce). The first census after it (run 46631098059) came from a snapshot the house took at 10:34Z, before the merge, so the builder still ran code 669717a1. It counted 45 waiting rows, not 40. The five extra rows came by the research road on 2026-12-01 and spent their budgets on the old code: 0a154fb3 and 62aaeeab (transient, rate-limited after 7), and 7a3fe289, e1aff195 and becabb87 (gates, failed after 5). **Migration 0348** opens the same door for those five, with the same guards. That brings the research road to 20 of the 45.
