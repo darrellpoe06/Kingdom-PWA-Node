@@ -345,6 +345,40 @@
       "lessonBound": true,
       "state": "not-a-lesson",
       "reason": "A self-hosting vendor pitch (subscriptions replaced by self-hosted services); reading it confirmed the sovereign build already runs here (DR-1172). It is infrastructure input with no teaching subject."
+    },
+    {
+      "path": "docs/99-session-notes/sources/bishop-gwin",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "ll124-equipped-to-win-the-hour-you-are-losing-the-word-again-and-the-man-who-did-not-want-the-job",
+        "ll14-ten-healed-one-whole",
+        "ll202-prepared-before-the-position-homecoming-legacy-good-success-and-represent",
+        "ll325-god-is-able",
+        "ll352-weve-got-to-help-somebody",
+        "ll353-i-can-do-all-things-through-christ",
+        "ll354-i-am-somebody",
+        "ll355-if-yahweh-said-i-can-do-it-i-can-do-it",
+        "ll356-he-shall-and-i-will",
+        "ll357-help-him-help-you",
+        "ll358-breathe-on-me",
+        "ll359-ill-go",
+        "ll360-theres-always-another-way",
+        "ll361-i-want-to-love-like-him"
+      ]
+    },
+    {
+      "path": "docs/99-session-notes/sources/bishop-gwin-pending-l350",
+      "lessonBound": true,
+      "state": "hold",
+      "reason": "Bishop Gwin’s preached lines on his 25 November 2026 message, parked so one message stays one lesson: they replace the text of L350 (PR #2971, built from his written outline of the same message) under L350’s id when #2971 merges (DR-1713).",
+      "reReview": "2026-12-08"
+    },
+    {
+      "path": "docs/99-session-notes/2026-11-26-leader-portrait-permission-requests.md",
+      "lessonBound": false,
+      "kind": "process",
+      "why": "Drafted permission requests for leaders’ portraits, for Darrell to send; no lesson content."
     }
   ],
   "builderQueue": {
