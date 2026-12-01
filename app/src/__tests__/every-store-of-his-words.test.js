@@ -72,7 +72,16 @@ import { planAbbreviationFixes, proseName } from '../../../scripts/fix-quote-abb
 // The Prophetic Voices sequences live one file per voice (lib/prophetic-voices/,
 // 2026-11-26: each teacher's own message, lesson by lesson), so they are stores
 // at the default pin of zero as well.
-const LOADERS = import.meta.glob(['../lib/*.js', '../lib/living-lessons/ll*.js', '../lib/eternal-algorithms-teaching/part-*.js', '../lib/prophetic-voices/*.js']);
+// The rebuilt Living Lessons (lib/living-lessons-rebuilt/, DR-1713: L14, L124, L202
+// rebuilt from Bishop Gwin's own words, imported in place by the course file) are
+// stores too, at the default pin of zero.
+const LOADERS = import.meta.glob([
+  '../lib/*.js',
+  '../lib/living-lessons/ll*.js',
+  '../lib/living-lessons-rebuilt/ll*.js',
+  '../lib/eternal-algorithms-teaching/part-*.js',
+  '../lib/prophetic-voices/*.js',
+]);
 const key = (rel) => `../lib/${rel.replace('app/src/lib/', '')}`;
 const load = (rel) => LOADERS[key(rel)]();
 
@@ -206,12 +215,16 @@ describe('THE WHOLE SURFACE -- measured, pinned, and open about its debt', () =>
         expect(scan.faults.length).toBe(pin);
         return;
       }
-      const verdict = scan.faults.length > pin
-        ? `${file}: ${scan.faults.length} faults, pinned at ${pin} -- a NEW fault entered this store`
-        : `${file}: ${scan.faults.length} faults, pinned at ${pin} -- faults were FIXED; lower the pin to ${scan.faults.length} so the ledger stays true`;
+      const verdict =
+        scan.faults.length > pin
+          ? `${file}: ${scan.faults.length} faults, pinned at ${pin} -- a NEW fault entered this store`
+          : `${file}: ${scan.faults.length} faults, pinned at ${pin} -- faults were FIXED; lower the pin to ${scan.faults.length} so the ledger stays true`;
       expect(
-        scan.faults.slice(0, 12).map((f) => describeFault({ id: file, where: 'value', ...f })).join('\n'),
-        verdict,
+        scan.faults
+          .slice(0, 12)
+          .map((f) => describeFault({ id: file, where: 'value', ...f }))
+          .join('\n'),
+        verdict
       ).toBe(`(expected exactly ${pin})`);
     });
   }
@@ -227,12 +240,16 @@ describe('what no corpus here can verify is named, not assumed either way', () =
         expect(scan.uncheckable.length).toBe(pin);
         return;
       }
-      const verdict = scan.uncheckable.length > pin
-        ? `${file}: ${scan.uncheckable.length} unverifiable spans, pinned at ${pin} -- a quotation now names a translation this repository does not hold. That is not a fault, but it is not verified either, and it does not slip in unnoticed.`
-        : `${file}: ${scan.uncheckable.length} unverifiable spans, pinned at ${pin} -- fewer than before; lower the pin so the ledger stays true`;
+      const verdict =
+        scan.uncheckable.length > pin
+          ? `${file}: ${scan.uncheckable.length} unverifiable spans, pinned at ${pin} -- a quotation now names a translation this repository does not hold. That is not a fault, but it is not verified either, and it does not slip in unnoticed.`
+          : `${file}: ${scan.uncheckable.length} unverifiable spans, pinned at ${pin} -- fewer than before; lower the pin so the ledger stays true`;
       expect(
-        scan.uncheckable.slice(0, 12).map((f) => describeFault({ id: file, where: 'value', ...f })).join('\n'),
-        verdict,
+        scan.uncheckable
+          .slice(0, 12)
+          .map((f) => describeFault({ id: file, where: 'value', ...f }))
+          .join('\n'),
+        verdict
       ).toBe(`(expected exactly ${pin})`);
     });
   }
@@ -259,7 +276,7 @@ describe('PROVEN-TO-CATCH: the three misses, each demonstrated rather than descr
     const mine = (fs) => fs.filter((f) => String(f.ref).startsWith('John'));
 
     expect(mine(scanValueSpans([bent]).faults).map((f) => f.kind)).toEqual(['not-the-verse']);
-    expect(mine(scanQuotedVerses([bent], quotedTexts).faults)).toEqual([]);  // the field list never looks there
+    expect(mine(scanQuotedVerses([bent], quotedTexts).faults)).toEqual([]); // the field list never looks there
   });
 
   it('FIELD SCOPE: the value walk genuinely reaches further than the field list', async () => {
@@ -277,15 +294,14 @@ describe('PROVEN-TO-CATCH: the three misses, each demonstrated rather than descr
   it('REFERENCE FORM: a span whose reference carries a translation tag is SEEN', async () => {
     // The pattern used to require ")" straight after the numbers, so this span
     // matched nothing at all and passed by never being looked at.
-    expect(scanValueSpans(probe('He wrote "In the beginning was the Word" (John 1:14, KJV)')).faults.map((f) => f.kind))
-      .toEqual(['not-the-verse']);
+    expect(scanValueSpans(probe('He wrote "In the beginning was the Word" (John 1:14, KJV)')).faults.map((f) => f.kind)).toEqual(['not-the-verse']);
   });
 
   it('REFERENCE FORM: a KJV-tagged span that IS the verse passes, so the tag is not a blanket', async () => {
     const scan = scanValueSpans(probe('He wrote "In the beginning was the Word" (John 1:1, KJV)'));
     expect(scan.faults).toEqual([]);
     expect(scan.uncheckable).toEqual([]);
-    expect(scan.verbatim).toBe(1);        // and it IS counted as verified
+    expect(scan.verbatim).toBe(1); // and it IS counted as verified
   });
 
   it('TRANSLATION: an ESV-tagged span is uncheckable, NOT a fault and NOT verified', async () => {
@@ -330,7 +346,7 @@ describe('the two repair tools REFUSE what they are not entitled to decide', () 
     expect(fixes[0].replacement).not.toContain('GOD');
   });
 
-  it('fix-quote-shout never touches the KJV\'s own small caps', () => {
+  it("fix-quote-shout never touches the KJV's own small caps", () => {
     // "the LORD" is the verse's shout, not ours. shoutedWords() compares rather
     // than assumes, and this is the case that holds it to that.
     const src = 'x: \'as it says, "The LORD said unto my Lord" (Psalm 110:1) here\',';
@@ -362,7 +378,7 @@ describe('the two repair tools REFUSE what they are not entitled to decide', () 
     // trade one defect for another.
     const src = 'x: \'he wrote "Man shall not live by bread alone" (Matthew 4:4, KJV) there\',';
     const { fixes, refused } = planAbbreviationFixes(src);
-    expect(fixes).toEqual([]);                 // already written out
+    expect(fixes).toEqual([]); // already written out
     expect(refused).toEqual([]);
     const abbrev = 'x: \'he wrote "the mind of Christ" (1 Cor 2:16, KJV) there\',';
     expect(planAbbreviationFixes(abbrev).fixes[0].replacement).toContain('(1 Corinthians 2:16, KJV)');
@@ -378,7 +394,7 @@ describe('the two repair tools REFUSE what they are not entitled to decide', () 
   it('proseName turns a corpus filename into what a facilitator would say', () => {
     expect(proseName('1Corinthians')).toBe('1 Corinthians');
     expect(proseName('SongofSolomon')).toBe('Song of Solomon');
-    expect(proseName('Psalms')).toBe('Psalm');       // one psalm, as every written-out reference here reads
+    expect(proseName('Psalms')).toBe('Psalm'); // one psalm, as every written-out reference here reads
     expect(proseName('Habakkuk')).toBe('Habakkuk');
   });
 });

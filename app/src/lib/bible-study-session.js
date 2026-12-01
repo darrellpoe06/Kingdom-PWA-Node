@@ -35,17 +35,19 @@ export const BIBLE_STUDY_SESSION = Object.freeze({
 export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
   Object.freeze({
     id: 'll124-equipped-to-win-the-hour-you-are-losing-the-word-again-and-the-man-who-did-not-want-the-job',
-    file: 'living-lessons-class.js',
+    file: 'living-lessons-rebuilt/ll124-equipped-to-win-the-hour-you-are-losing-the-word-again-and-the-man-who-did-not-want-the-job.js',
     date: '2026-09-02',
     teacher: 'BG',
-    evidence: 'its own SOURCE line: "a Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; docs/99-session-notes/2026-09-03-living-lesson-l119-equipped-to-win.md (video WQIcLeynG0w)',
+    evidence:
+      'its own SOURCE line: "a Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; docs/99-session-notes/2026-09-03-living-lesson-l119-equipped-to-win.md (video WQIcLeynG0w)',
   }),
   Object.freeze({
     id: 'll202-prepared-before-the-position-homecoming-legacy-good-success-and-represent',
-    file: 'living-lessons-class.js',
+    file: 'living-lessons-rebuilt/ll202-prepared-before-the-position-homecoming-legacy-good-success-and-represent.js',
     date: '2026-09-30',
     teacher: 'BG',
-    evidence: 'Darrell, 2026-10-01: "The teacher in that specific lesson is BG"; DR-0711 speaker marks give BG the teaching and its numbered points (PR #1900); DR-0690',
+    evidence:
+      'Darrell, 2026-10-01: "The teacher in that specific lesson is BG"; DR-0711 speaker marks give BG the teaching and its numbered points (PR #1900); DR-0690',
     pending: Object.freeze({ pr: 1900, until: '2026-10-07', ceiling: 43 }),
   }),
   Object.freeze({
@@ -53,14 +55,109 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     file: 'living-lessons-class.js',
     date: '2026-09-30',
     teacher: 'DP',
-    evidence: 'not a class: Darrell typed these lines into the build on 2026-09-30 about how a lesson is made (DR-0714); its prose names L202\'s weekly class only to describe the worked example; no recording, no one else taught it',
+    evidence:
+      "not a class: Darrell typed these lines into the build on 2026-09-30 about how a lesson is made (DR-0714); its prose names L202's weekly class only to describe the worked example; no recording, no one else taught it",
+  }),
+  Object.freeze({
+    id: 'll14-ten-healed-one-whole',
+    file: 'living-lessons-rebuilt/ll14-ten-healed-one-whole.js',
+    date: '2024-11-27',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll325-god-is-able',
+    file: 'living-lessons/ll325-god-is-able.js',
+    date: '2026-11-18',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll352-weve-got-to-help-somebody',
+    file: 'living-lessons/ll352-weve-got-to-help-somebody.js',
+    date: '2026-01-21',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll354-i-am-somebody',
+    file: 'living-lessons/ll354-i-am-somebody.js',
+    date: '2026-11-04',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll355-if-yahweh-said-i-can-do-it-i-can-do-it',
+    file: 'living-lessons/ll355-if-yahweh-said-i-can-do-it-i-can-do-it.js',
+    date: '2026-10-28',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll356-he-shall-and-i-will',
+    file: 'living-lessons/ll356-he-shall-and-i-will.js',
+    date: '2026-10-07',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll357-help-him-help-you',
+    file: 'living-lessons/ll357-help-him-help-you.js',
+    date: '2026-09-23',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll358-breathe-on-me',
+    file: 'living-lessons/ll358-breathe-on-me.js',
+    date: '2026-09-16',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll359-ill-go',
+    file: 'living-lessons/ll359-ill-go.js',
+    date: '2026-09-09',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll360-theres-always-another-way',
+    file: 'living-lessons/ll360-theres-always-another-way.js',
+    date: '2026-08-26',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll361-i-want-to-love-like-him',
+    file: 'living-lessons/ll361-i-want-to-love-like-him.js',
+    date: '2026-02-11',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll350-greater-within-than-around-the-treasure-in-earthen-vessels',
+    file: 'living-lessons/ll350-greater-within-than-around-the-treasure-in-earthen-vessels.js',
+    date: '2026-11-25',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
   }),
 ]);
 
 export const BIBLE_STUDY_SESSION_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.map((l) => l.id));
-export const TAUGHT_BY_BG_IDS = Object.freeze(
-  BIBLE_STUDY_SESSION_LESSONS.filter((l) => l.teacher === 'BG').map((l) => l.id),
-);
+export const TAUGHT_BY_BG_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.filter((l) => l.teacher === 'BG').map((l) => l.id));
 
 // THE FINDER: a lesson is from the weekly study when its own words name the
 // church (or Bishop Gwin / BG) AND a Bible study that is the weekly one
@@ -84,7 +181,9 @@ export function showsBishopGwinTaught(text) {
 // Our own prose: everything outside double quotation marks (straight or curly).
 // Quoted Scripture and quoted transcript lines are never touched by this rule.
 export function authoredProse(text) {
-  return String(text || '').replace(/"[^"]*"/g, ' ').replace(/“[^”]*”/g, ' ');
+  return String(text || '')
+    .replace(/"[^"]*"/g, ' ')
+    .replace(/“[^”]*”/g, ' ');
 }
 
 // A bare mention: "the teacher", "our teacher", "the instructor", "the speaker"
@@ -97,7 +196,12 @@ export function bareTeacherMentions(text) {
   const prose = authoredProse(text);
   const out = [];
   for (const m of prose.matchAll(BARE)) {
-    out.push(prose.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40).replace(/\s+/g, ' ').trim());
+    out.push(
+      prose
+        .slice(Math.max(0, m.index - 40), m.index + m[0].length + 40)
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
   }
   return out;
 }
