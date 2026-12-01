@@ -1,0 +1,55 @@
+// =============================================================================
+// HeaderMore — the header's look-and-voice controls, one press away
+// =============================================================================
+// Darrell 2026-12-01, on the open header filling the top of a tablet: "The header
+// should be able to be using less space... make sense?" Measured that day at his
+// tablet's width (901 px): the open header stood 307 px tall, and one whole row
+// of it was the reading-voice picker and the twelve theme swatches, controls a
+// person sets once. They now sit behind one labelled button in the same row.
+// Open, they are exactly where they were; closed, the row is gone. The choice is
+// remembered on the device, so a person who wants them always showing has them.
+// The controls stay mounted either way (only hidden), so nothing they hold is
+// lost and nothing that looks for them stops finding them.
+// =============================================================================
+import React, { useState } from 'react';
+
+export const HEADER_MORE_KEY = 'poe-header-more';
+
+function remembered() {
+  try {
+    return typeof window !== 'undefined' && window.localStorage.getItem(HEADER_MORE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export default function HeaderMore({ children }) {
+  const [open, setOpen] = useState(remembered);
+  const toggle = () => {
+    try {
+      if (open) window.localStorage.removeItem(HEADER_MORE_KEY);
+      else window.localStorage.setItem(HEADER_MORE_KEY, '1');
+    } catch {
+      /* a private window keeps the choice for this visit only */
+    }
+    setOpen(!open);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-expanded={open}
+        aria-controls="header-more-controls"
+        title={open ? 'Hide the reading voice and color themes' : 'Show the reading voice and color themes'}
+        className="text-[0.625rem] uppercase tracking-wider px-2 py-1.5 min-h-[36px] border border-[#1A1815] text-[#1A1815] bg-white hover:bg-[#1A1815] hover:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+        data-testid="header-more-toggle"
+      >
+        Voice &amp; colors {open ? '▴' : '▾'}
+      </button>
+      <span id="header-more-controls" className={open ? 'contents' : 'hidden'} data-testid="header-more-controls" data-open={open ? 'true' : 'false'}>
+        {children}
+      </span>
+    </>
+  );
+}
