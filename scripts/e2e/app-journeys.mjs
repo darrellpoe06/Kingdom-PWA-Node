@@ -210,6 +210,26 @@ const JOURNEY_DEFS = {
     await t.tap(page, 'button[role="tab"]:has-text("Study")', 'the Study tab');
     if ((await page.locator('button[role="tab"]:has-text("Study")').first().getAttribute('aria-selected')) !== 'true') throw new Error('the Study tab did not open');
   },
+  // Darrell 2026-12-01, from the live build: "When I click one of the lessons it doesn't go to the lesson!!!!!" ...
+  // "All individual lessons are going here first then we have to find what we wanted to read!!!!!!!" A card on the
+  // Learning Zone page posted its lesson, Learn answered on the classic path behind the new look, and the reader landed
+  // on Learn's home. This walk taps a card from each lesson rail and requires the lesson it names to be the one open.
+  async 'discover-card-opens-its-lesson'(page, t) {
+    for (const rail of ['ld-collection-relationships', 'ld-newest', 'ld-featured']) {
+      await t.open(page, '?view=church&sub=learn');
+      await page.locator('[data-testid="ld-courses"]').first().waitFor({ timeout: 20000 });
+      const sel = `[data-testid="${rail}"] [data-testid="ld-lesson-card"]`;
+      if (!(await page.locator(sel).count())) continue;
+      const named = ((await page.locator(`${sel} .ld-card-t`).first().textContent()) || '').replace(/\s+/g, ' ').trim();
+      await t.tap(page, sel, `the first lesson card in ${rail}`);
+      const title = page.locator('.le-root .le-title').first();
+      await title.waitFor({ timeout: 15000 }).catch(() => {
+        throw new Error(`a tap on "${named.slice(0, 50)}" (${rail}) opened no lesson`);
+      });
+      const shown = ((await title.textContent()) || '').replace(/\s+/g, ' ').trim();
+      if (shown.slice(0, 24).toLowerCase() !== named.slice(0, 24).toLowerCase()) throw new Error(`a tap on "${named.slice(0, 50)}" opened "${shown.slice(0, 50)}"`);
+    }
+  },
   // Darrell 2026-11-25, from the live build: "Buttons don't go anywhere for anything on this
   // screen." The Institute's buttons switched a section that sat below the fold, so a tap looked
   // dead, and nothing in CI tapped them. This walk taps every tile and counter of the redesigned
@@ -349,7 +369,7 @@ const JOURNEY_DEFS = {
   },
 };
 export const JOURNEY_IDS = Object.freeze(Object.keys(JOURNEY_DEFS));
-export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
+export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'discover-card-opens-its-lesson', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
 export const SIGNED_IN_JOURNEYS = Object.freeze(['office-assistant-answers']);
 /** Which journeys a planted fault must fail. Pure. */
 export function expectedToFail(breakKind) {
