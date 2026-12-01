@@ -25,7 +25,6 @@ import { initialChurchView } from '../lib/nav-history.js';
 import { isPublicChurchRoute } from '../lib/access-gate.js';
 import { buildHealthyLivingSchedule, HEALTHY_LIVING_META } from '../lib/healthy-living-course.js';
 import { buildSelfPacedDescriptors } from '../lib/learn-catalog.js';
-import { SHARE_HOW_TO } from '../lib/lesson-share.js';
 import { captureShareOpen, resetShareOpenForTest, recordLessonShare, recordShareOpen, reportShareLanded } from '../lib/lesson-share-record.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -202,8 +201,7 @@ describe('a share writes a record', { timeout: 60000 }, () => {
 
       expect(shared).toHaveLength(1);
       const text = shared[0].text;
-      expect(text.startsWith(lesson.title)).toBe(true);
-      expect(text.endsWith(SHARE_HOW_TO.church)).toBe(true);
+      // DR-1751: the message is the link alone; its preview card carries the lesson's picture and name.
       const body = String(lesson.lesson || '').trim();
       if (body.length > 200) expect(text).not.toContain(body.slice(0, 200));
 
@@ -213,7 +211,7 @@ describe('a share writes a record', { timeout: 60000 }, () => {
       expect(token).toMatch(/^[A-Za-z0-9]{12}$/);
       expect(payload).toMatchObject({ courseKey: HEALTHY_LIVING_META.key, lessonId: lesson.id, method: 'native', door: 'church', kind: 'lesson' });
       expect(payload.url).toContain(`s=${token}`);
-      expect(text).toContain(payload.url);
+      expect(text).toBe(payload.url);
       // The sharer is never sent from the browser: the database takes auth.uid().
       expect(payload).not.toHaveProperty('sharedBy');
     } finally {
