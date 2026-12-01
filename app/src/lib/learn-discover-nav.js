@@ -17,6 +17,7 @@
 // =============================================================================
 import { setLearnAreaHint } from './learn-landing.js';
 import { rememberCourseKey } from './learn-organize.js';
+import { requestLearnDestination } from './learn-destination.js';
 
 /**
  * area -> what to ask of each look.
@@ -46,7 +47,16 @@ export function openLearnArea(
 ) {
   const route = AREA_ROUTES[area];
   if (typeof openLearn === 'function') {
-    if (route) setLearnAreaHint(route.hint);
+    // SAY WHERE IT GOES (DR-1741, finishing DR-1736). The hint below is the
+    // CLASSIC look's road and it is read once, in a useState initializer -- a
+    // Learn that is already mounted behind this page never reads it again. The
+    // DOM hunt further down was the new look's only road and it expires in six
+    // seconds, saying nothing. The destination is now HANDED OVER first, to
+    // ChurchLearn's own onTool, which is exactly what a tap on the chip does.
+    if (route) {
+      setLearnAreaHint(route.hint);
+      requestLearnDestination({ area: route.hint });
+    }
     openLearn();
   }
   if (!route || !doc) return () => {};
@@ -93,6 +103,11 @@ export function openLearnCourse(
     /* no storage: the new look does not need it */
   }
   setLearnAreaHint('lessons');
+  // SAY WHERE IT GOES (DR-1736). The DOM hunt below stays as the fail-safe for a
+  // Learn Studio that is already mounted and mid-render, but the destination is
+  // now HANDED OVER first, so the landing no longer depends on a selector
+  // appearing inside six seconds. "Nowhere specific" was that hunt expiring.
+  requestLearnDestination({ courseKey });
   if (typeof openLearn === 'function') openLearn();
   if (!doc) return () => {};
   let n = 0;

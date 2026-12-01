@@ -52,12 +52,12 @@ describe('the index is the catalog, and only points at it', () => {
   it('holds each lesson once', () => {
     expect(new Set(INDEX.lessons.map((l) => l.i)).size).toBe(INDEX.lessons.length);
   });
-  it('never shrinks: at least the 995 lessons, 51 courses and 13 departments measured on 2026-11-26', () => {
+  it('never shrinks: at least the 1040 lessons, 51 courses and 13 departments measured on 2026-11-30', () => {
     const inv = { lessons: INV.reduce((n, c) => n + c.lessons.length, 0), courses: INV.length, departments: new Set(INV.map((c) => c.department)).size };
-    expect(inv.lessons).toBeGreaterThanOrEqual(995);
+    expect(inv.lessons).toBeGreaterThanOrEqual(1040);
     expect(inv.courses).toBeGreaterThanOrEqual(51);
     expect(inv.departments).toBeGreaterThanOrEqual(13);
-    expect(INDEX.counts.lessons).toBeGreaterThanOrEqual(995);
+    expect(INDEX.counts.lessons).toBeGreaterThanOrEqual(1040);
   });
   it('keeps every department assignment exactly as Learn has it', () => {
     const dept = new Map(INV.map((c) => [c.key, c.department]));

@@ -171,6 +171,86 @@ def waiting_query(select="id,created_at,source,tags,created_by"):
     return "&".join(parts)
 
 
+# WHAT IS HELD, NOT ONLY WHAT WAITS (DR-1750). `lesson-building` sits in
+# EXCLUDED_TAGS above because that is the waiting definition, shared with
+# scripts/lesson-inbox-waiting.sql and pinned by a test -- and it must stay
+# there. The cost, measured 2026-12-01: 27 rows were claimed and abandoned, held
+# an average of 244.7 hours, and the census could not see ONE of them. A third
+# of everything unpublished was absent from the only eye a keyless session has.
+# So the held rows are asked for SEPARATELY and reported as their own group,
+# with how long each has been held. The waiting count is unchanged.
+HELD_REQUIRED_TAGS = ("lesson", "lesson-building")
+HELD_EXCLUDED_TAGS = ("lesson-published", "lesson-captured", "awaiting-review", "withdrawn", "canary", "not-a-lesson")
+# The window 0347 releases a dead claim after; twice the longest honest build.
+HELD_RELEASE_AFTER_MINUTES = 90
+_BUILD_STAMP = re.compile(r"^build:[a-z-]+@(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$")
+
+
+def held_query(select="id,created_at,tags"):
+    """The rows a build CLAIMED and has not finished. Never a body."""
+    parts = ["agent_inbox?select=" + select]
+    for tag in HELD_REQUIRED_TAGS:
+        parts.append("tags=cs." + urllib.parse.quote(json.dumps([tag])))
+    for tag in HELD_EXCLUDED_TAGS:
+        parts.append("tags=not.cs." + urllib.parse.quote(json.dumps([tag])))
+    parts.append("order=created_at.asc")
+    return "&".join(parts)
+
+
+def _held_since(row):
+    """When this claim was last seen alive: its newest build stage stamp, or,
+    for a row claimed before any stamp was written, the row's own birth. The
+    same fallback 0347 uses, so the census and the release agree on every row."""
+    newest = None
+    for t in row.get("tags") or []:
+        m = _BUILD_STAMP.match(t) if isinstance(t, str) else None
+        if not m:
+            continue
+        try:
+            at = datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)  # noqa: UP017
+        except ValueError:
+            continue
+        if newest is None or at > newest:
+            newest = at
+    if newest is not None:
+        return newest
+    born = row.get("created_at")
+    if not isinstance(born, str):
+        return None
+    try:
+        return datetime.fromisoformat(born.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def held_of(rows, now=None, after_minutes=HELD_RELEASE_AFTER_MINUTES):
+    """{count, abandoned, running, unknown, oldest_minutes, ids} -- counts, ids
+    and minutes only. `abandoned` is held past the release window, so it is the
+    number 0347 will act on; `running` may still be a live build. A row whose
+    held-since cannot be read is `unknown`, never silently `running`
+    (DR-0076 section 8)."""
+    now = now or datetime.now(timezone.utc)  # noqa: UP017
+    rows = rows or []
+    mins, unknown = [], 0
+    for r in rows:
+        since = _held_since(r if isinstance(r, dict) else {})
+        if since is None:
+            unknown += 1
+            continue
+        mins.append((int((now - since).total_seconds() // 60), (r or {}).get("id")))
+    abandoned = [x for x in mins if x[0] >= after_minutes]
+    return {
+        "count": len(rows),
+        "abandoned": len(abandoned),
+        "running": len(mins) - len(abandoned),
+        "unknown": unknown,
+        "oldest_minutes": max((m for m, _ in mins), default=None),
+        "after_minutes": after_minutes,
+        # Which rows, not only how many -- the release takes ids (DR-1511).
+        "ids": [i for _, i in sorted(abandoned, reverse=True) if i],
+    }
+
+
 def empty_body_query():
     """The ids of waiting rows WITH NO WORDS, asked as a FILTER (DR-1519).
 
@@ -896,7 +976,7 @@ def census_code_sha(repo=None, run=None):
     return cand if HEX_SHA.match(cand) else None
 
 
-def census_of(rows, now=None, builder=None, code_sha=None, empty_ids=(), gates=None):
+def census_of(rows, now=None, builder=None, code_sha=None, empty_ids=(), gates=None, held=None):
     """Counts by road and by shape, the oldest wait, and WHICH rows wait. No bodies, no tags.
 
     `gates` is {row id: [gate names that did not pass]} from stored_gates(), or
@@ -995,6 +1075,11 @@ def census_of(rows, now=None, builder=None, code_sha=None, empty_ids=(), gates=N
         # and nothing else in the payload distinguishes them. Absent, never
         # faked, when the caller did not gather it.
         **({"code_sha": code_sha} if code_sha is not None else {}),
+        # WHAT IS HELD, beside what waits (DR-1750). `lesson-building` is
+        # excluded from the waiting count by definition, which left the largest
+        # group in the queue invisible. Omitted rather than faked when the
+        # caller could not gather it -- absent is not zero (DR-0076 section 8).
+        **({"held": held} if held is not None else {}),
         # The definition travels WITH the count, so a reader can tell which
         # question was asked and never has to assume it was this one.
         "excludes": list(EXCLUDED_TAGS),
@@ -1108,9 +1193,17 @@ def main():
             empty_ids = tuple(r.get("id") for r in empty if isinstance(r, dict) and r.get("id"))
         except (OSError, ValueError, KeyError):
             empty_ids = ()
+        # The held rows (DR-1750): one more ids-and-tags read, no body. A
+        # refusal leaves `held` ABSENT rather than reporting zero held rows,
+        # which would be the same lie in a new place.
+        try:
+            held = held_of(rest(url, key, "GET", held_query()) or [])
+        except (OSError, ValueError, KeyError):
+            held = None
         body = json.dumps(
             census_of(
                 rows,
+                held=held,
                 builder=builder_state(),
                 code_sha=census_code_sha(),
                 empty_ids=empty_ids,

@@ -36,6 +36,7 @@ import { TabScroll } from '../shared.jsx';
 import { ProfileMenu, AllFeaturesSheet } from './LoveCornerMenus.jsx';
 import PersonalizeSheet from './PersonalizeSheet.jsx';
 import { requestChurchHomeTop } from '../../lib/church-home-section.js';
+import { requestSurfaceHome } from '../../lib/surface-home.js';
 import { scrollPageToTop } from '../../lib/chrome-dock.js';
 
 export const LOVE_CORNER_TAGLINE = 'Where Love Lives';
@@ -148,6 +149,13 @@ export default function LoveCornerHeader({
     setSheet(null);
     setMenuOpen(false);
     if (setView && view !== 'church') setView('church');
+    // A TAB TAP IS A VISIT TO ITS FRONT PAGE (DR-1717, made general by DR-1718).
+    // Tapping the tab you are already on sets churchView to the value it already
+    // holds, so React bails out and the surface is never touched. EVERY tab asks,
+    // not just Learn: the first pass guarded on `id === 'learn'` and left the
+    // same dead tap on My Record and the rest. Only the open surface is mounted,
+    // so the ask reaches that one; saved places still offer the way back.
+    requestSurfaceHome();
     if (setChurchView) setChurchView(id);
   };
   // The logo and the name are Home: the door's starting place, at the top,
