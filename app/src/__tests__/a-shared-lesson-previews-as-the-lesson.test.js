@@ -3,7 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildPreviewIndex, lessonPreviewUrl, previewPage, PREVIEW_DOORS } from '../lib/learn-link-preview.js';
+import { buildPreviewIndex, lessonPreviewUrl, previewPage, PREVIEW_DOORS, shortLessonCode, AMBIGUOUS_PREFIXES } from '../lib/learn-link-preview.js';
+import DISCOVER from '../lib/learn-discover-index.json';
 import { LESSON_DOORS } from '../lib/lesson-links.js';
 import { onRequest } from '../../functions/l/[[path]].js';
 
@@ -30,6 +31,21 @@ describe('the preview index and the link', () => {
     expect(lessonPreviewUrl(`https://poetech.us/lovecorner/app/${Q}&sec=3`)).toBe(`https://poetech.us/l/lovecorner/${Q}&sec=3`);
     expect(lessonPreviewUrl('https://poetech.us/moore/')).toBe('https://poetech.us/moore/');
     expect(lessonPreviewUrl('https://evil.test/x/lovecorner/app/?a=1')).toBe('https://evil.test/x/lovecorner/app/?a=1');
+  });
+});
+
+describe('every lesson has its own short code (DR-1751)', () => {
+  it('no two lessons share a code, and the ambiguous-prefix list is exactly the prefixes two lessons share', () => {
+    const byCode = {};
+    for (const L of DISCOVER.lessons) (byCode[shortLessonCode(L.i)] ||= []).push(L.i);
+    expect(Object.entries(byCode).filter(([, ids]) => ids.length > 1)).toEqual([]);
+    const byPrefix = {};
+    for (const L of DISCOVER.lessons) {
+      const m = /^([a-z]+\d+)-/.exec(L.i);
+      if (m) byPrefix[m[1]] = (byPrefix[m[1]] || 0) + 1;
+    }
+    expect(Object.keys(byPrefix).filter((k) => byPrefix[k] > 1).sort()).toEqual([...AMBIGUOUS_PREFIXES].sort());
+    expect(DISCOVER.lessons.length).toBeGreaterThan(1000);
   });
 });
 
