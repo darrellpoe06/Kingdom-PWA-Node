@@ -1,10 +1,34 @@
 {
   "_comment": "Bishop Gwin's messages that become lessons (DR-1433). bg-message-lessons.py reads this each cycle. `since` is how far back the house goes; widen it to go further back. `done` lists messages that already have a lesson, so the NAS never builds one twice; a message the NAS sends is remembered by its own agent_inbox row (tag bg-message:<video id>).",
   "since": "2026-08-01",
-  "speaker_match": ["Gwin", "Llyod"],
+  "speaker_match": [
+    "Gwin",
+    "Llyod"
+  ],
   "per_cycle": 4,
   "done": {
     "WQIcLeynG0w": "L124 Equipped to Win (Wednesday Bible Study, 2026-09-02)",
-    "J9U77lAIyjo": "L202 Prepared before the position (Wednesday Bible Study, 2026-09-30)"
+    "J9U77lAIyjo": "L202 Prepared before the position (Wednesday Bible Study, 2026-09-30)",
+    "hj4MAGrjFQc": "L14 Ten Healed, One Made Whole (Sunday, 2024-11-24)",
+    "AgBDQ99zfHE": "L14 Ten Healed, One Made Whole (Wednesday Bible Study, 2024-11-27)",
+    "B6aZq8dPRT0": "L202 (Sunday, Once A Christian - Always A Christian!)",
+    "jiqAXOEcK0Q": "L325 Yahweh Is Able (Wednesday Bible Study, 2026-11-18)",
+    "Y-QJ1_bEgsU": "L325 Yahweh Is Able (Sunday, God Is Able!)",
+    "QAKWNh6OBpE": "L352 (Wednesday Bible Study, 2026-11-25)",
+    "iVmQ0ioX6Bc": "L353 (Sunday, 2026-11-08)",
+    "hnfyIgrJUWo": "L353 (Wednesday Bible Study, 2026-11-11)",
+    "7aCAdw5W-Nc": "L354 I Am Somebody (Wednesday Bible Study, 2026-11-04)",
+    "RRrpX8kBDA8": "L355 (Wednesday Bible Study, 2026-10-28)",
+    "dSC9TiitUxo": "L356 He Shall and I Will (Wednesday Bible Study, 2026-10-07)",
+    "kDj0Nq8VKwQ": "L356 He Shall and I Will (Wednesday Bible Study, 2026-10-21)",
+    "iOq_o6FrqCU": "L357 Help Him, Help You (Wednesday Bible Study, 2026-09-23)",
+    "1ItbeV5Ey08": "L358 Breathe On Me (Sunday, 2026-09-13)",
+    "5JuI-6uS3VU": "L358 Breathe On Me (Wednesday Bible Study, 2026-09-16)",
+    "JuUW9vkaxic": "L359 I'll Go (Sunday, 2026-09-06)",
+    "5PILyI4pFIE": "L359 I'll Go (Wednesday Bible Study, 2026-09-09)",
+    "8h0hpl6D67E": "L360 There's Always Another Way (Sunday, 2026-08-23)",
+    "0lZ_vkDAWw0": "L360 There's Always Another Way (Wednesday Bible Study, 2026-08-26)",
+    "v0Dg79IiuUc": "L361 I Want To Love Like Him (Sunday, 2026-02-08)",
+    "gu6Oa67VpmI": "L361 I Want To Love Like Him (Wednesday Bible Study, 2026-02-11)"
   }
 }

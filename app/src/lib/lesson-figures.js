@@ -44,6 +44,7 @@
 
 import { PROGRESS_OF_REVELATION, PROGRESS_OF_REVELATION_SOURCE, chartDateOf, chartAuthorOf } from './progress-of-revelation.js';
 import { bookMeta } from './bible-kjv.js';
+import { BISHOP_GWIN_PORTRAIT, BISHOP_GWIN_LESSON_IDS } from './bishop-gwin-lessons.js';
 
 export const FIGURE_KINDS = ['span-chart', 'sequence', 'quadrant', 'image'];
 
@@ -223,6 +224,8 @@ export const LESSON_FIGURES = {
       ],
     },
   ],
+  // Bishop Gwin's lessons carry his portrait (DR-1713): the church's own photograph, unaltered.
+  ...Object.fromEntries(BISHOP_GWIN_LESSON_IDS.map((id) => [id, [BISHOP_GWIN_PORTRAIT]])),
 };
 
 /** Every figure a lesson shows: its own `figures`, then the registry's. */
