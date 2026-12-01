@@ -1,4 +1,4 @@
-# DR-1707: One lesson screen: the evaluation and Share at the end, one voice at a time, the picture with the words
+# DR-1729: One lesson screen: the evaluation and Share at the end, one voice at a time, the picture with the words
 
 **Date:** 2026-11-30
 **Status:** Accepted

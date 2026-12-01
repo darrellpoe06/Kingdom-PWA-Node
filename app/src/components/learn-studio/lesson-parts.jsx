@@ -1,7 +1,7 @@
 // =============================================================================
 // lesson-parts -- the small pieces every mode of the lesson screen shares
 // =============================================================================
-// Split out of LessonExperience.jsx (file budget, DR-1707): the line icons, the
+// Split out of LessonExperience.jsx (file budget, DR-1729): the line icons, the
 // cover picture, device storage, Key Points, the Scripture list and More
 // Lessons. Moved, not changed.
 // =============================================================================

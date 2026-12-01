@@ -1,4 +1,4 @@
-// DR-1707: the Learning Zone's index names every lesson the catalog mounts.
+// DR-1729: the Learning Zone's index names every lesson the catalog mounts.
 // MEASURED 2026-11-30: the index held 338 Living Lessons while the catalog held 345, so the discovery
 // page said "338 lessons" beside a list that said 345, the seven newest lessons could not be found by
 // search, and a test on main failed for every pull request after L347 joined the Relationships shelf.

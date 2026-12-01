@@ -1593,7 +1593,7 @@
   opacity: 0.85;
 }
 
-/* THE PICTURE STAYS WITH THE WORDS (Read Aloud, DR-1707): pinned under the header while the voice
+/* THE PICTURE STAYS WITH THE WORDS (Read Aloud, DR-1729): pinned under the header while the voice
    reads, at most 30% of the screen tall, so the picture and the sentence being read are seen together. */
 .le-read-hero--pinned {
   position: sticky;
@@ -1608,7 +1608,7 @@
   max-height: 30vh;
 }
 
-/* NOTHING WIDER THAN THE PHONE (DR-1707). Measured at 390px with the reader on: the book's picture
+/* NOTHING WIDER THAN THE PHONE (DR-1729). Measured at 390px with the reader on: the book's picture
    reached 2px past each edge and the docked bars 8px, because their pull-out margins were sized for
    the wide padding the narrow rule above takes away. The page slid sideways under a thumb. */
 @media (max-width: 539px) {
@@ -1636,7 +1636,7 @@
   }
 }
 
-/* EVERY WATCH CONTROL ON THE SCREEN (DR-1707). Measured at 390px: the row held play, back, forward,
+/* EVERY WATCH CONTROL ON THE SCREEN (DR-1729). Measured at 390px: the row held play, back, forward,
    the clock, speed, CC, "Words: Top", Present and full screen on one unbroken line, so the last two
    or three ran off the right edge where no thumb reaches them. The row wraps; the clock keeps its
    place and the chips fall to a second line when the first is full. */

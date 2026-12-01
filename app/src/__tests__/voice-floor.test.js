@@ -1,4 +1,4 @@
-// DR-1707: only ONE voice reads at a time. The lesson screen's narrator and the app's READ panel
+// DR-1729: only ONE voice reads at a time. The lesson screen's narrator and the app's READ panel
 // each take the floor before they speak; whoever held it is quieted first.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { takeFloor, leaveFloor, floorHolder, _resetFloorForTests } from '../lib/voice-floor.js';

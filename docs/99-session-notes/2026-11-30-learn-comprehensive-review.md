@@ -1,4 +1,4 @@
-# 2026-11-30: Learn, reviewed whole (DR-1707), and the film vision (DR-1730)
+# 2026-11-30: Learn, reviewed whole (DR-1729), and the film vision (DR-1730)
 
 Darrell sent twelve screenshots from his phone and fold and asked for a comprehensive review of Learn and the lesson areas: everything readable, the readers not in conflict, the evaluation at the end of the adult readings, every lesson able to play, and the children's pictures and words on screen together. During the work he added: lesson links, Share in the new look, the list view's oversized age buttons, the film vision, and Pastor Darby's lessons.
 

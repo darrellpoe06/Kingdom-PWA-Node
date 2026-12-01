@@ -190,7 +190,7 @@ describe('in classic Learn, for everyone: the new look with every lesson feature
     openLive();
     start();
     tab('Read');
-    // DR-1707: Share and the downloads are IN the lesson screen, at the lesson's end, so the button
+    // DR-1729: Share and the downloads are IN the lesson screen, at the lesson's end, so the button
     // that left for the classic page is gone wherever the classic tools are handed in.
     expect(button(/open the full lesson page/)).toBeFalsy();
     const end = container.querySelector('[data-testid="le-end"]');

@@ -1031,7 +1031,7 @@
 .ls-controls .ls-toggle {
   flex-wrap: wrap;
 }
-/* ONE LINE PER LESSON (DR-1707): Play sits at the end of its row, not on a line of its own under it. */
+/* ONE LINE PER LESSON (DR-1729): Play sits at the end of its row, not on a line of its own under it. */
 .ls-inorder-li--play {
   display: flex;
   align-items: center;

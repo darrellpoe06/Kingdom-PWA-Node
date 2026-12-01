@@ -64,7 +64,7 @@ describe('engine still reports segment position for highlight-as-it-reads', () =
     const states = [];
     const synth = makeSynth();
     const eng = createBrowserTTS({ synth, Utterance: FakeUtterance, onState: (s) => states.push(s) });
-    // Two real sentences. ('A. B.' reads as two initials, which are one spoken piece since DR-1707.)
+    // Two real sentences. ('A. B.' reads as two initials, which are one spoken piece since DR-1729.)
     eng.load('Read. Listen.');
     eng.play();
     expect(states[states.length - 1].segmentCount).toBe(2);

@@ -373,7 +373,7 @@ const ONLY_CITATION = /^\([^()]+\)[.!?;:,]*$/;
 // inside a piece's hard ceiling (clip-queue PIECE_MAX = the cut + 20).
 const CITE_ROOM = 20;
 
-// A FULL STOP IS NOT ALWAYS THE END OF A SENTENCE (DR-1707). Darrell 2026-11-30 sent the lesson
+// A FULL STOP IS NOT ALWAYS THE END OF A SENTENCE (DR-1729). Darrell 2026-11-30 sent the lesson
 // "In October 1997 Dr. Frederick K.C. Price began teaching..." with the highlight stopped on
 // "In October 1997 Dr." MEASURED: SENTENCE cuts at every full stop, so that one sentence was read
 // as four pieces ("...1997 Dr." / "Frederick K." / "C." / "Price began...") -- a pause and a
@@ -413,7 +413,7 @@ export function clauseSegments(text, maxLen = 180) {
     const prev = joined[joined.length - 1];
     const piece = clean.slice(sp[0], sp[1]);
     const cite = prev && ONLY_CITATION.test(piece) && sp[1] - prev[0] <= maxLen + CITE_ROOM;
-    // A full stop that does not end a sentence (DR-1707): the piece before ends in a title, an
+    // A full stop that does not end a sentence (DR-1729): the piece before ends in a title, an
     // initial or a decimal point, so this piece is the rest of the same sentence.
     const runOn = prev && sp[1] - prev[0] <= maxLen + CITE_ROOM && stopIsNotAnEnd(clean.slice(prev[0], prev[1]), clean.slice(prev[1], sp[1]));
     // (a first piece with nothing to say takes the one after it the same way)
