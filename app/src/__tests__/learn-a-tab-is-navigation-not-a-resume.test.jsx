@@ -29,7 +29,16 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 // default twice in one afternoon (#1935 at 13:55 UTC, #1938 at 14:29 UTC),
 // failing PRs that never touched the Learn tab. The work is real, not a hang,
 // so the limit is raised for this file; a true hang still fails at 20 s.
-vi.setConfig({ testTimeout: 20000 });
+//
+// THE CATALOG GREW (2026-12-01). The 20 s limit was set against a 206-lesson
+// catalog; the Learn index now holds 1,041 lessons in 13 departments, and the
+// department walk below clicks every tab over the full mount. Measured: 15.0 s
+// and 15.4 s on main and 15.1 s on PR #2967, on a quiet machine; 13.1 s in
+// CI on #2979, then 21.7 s on #2967 and 21.8 s on #2971 in CI shard 4/4.
+// Neither PR touched the Learn tab. The work is real, not a hang, so the limit
+// is raised to 45 s, about three times the quiet-machine run; a true hang
+// still fails.
+vi.setConfig({ testTimeout: 45000 });
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement, act } from 'react';
