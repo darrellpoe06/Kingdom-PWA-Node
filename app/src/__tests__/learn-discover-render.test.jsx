@@ -14,6 +14,7 @@ import { createRoot } from 'react-dom/client';
 import LearnDiscover from '../components/learn-discover/LearnDiscover.jsx';
 import INDEX from '../lib/learn-discover-index.json';
 import { CATEGORIES } from '../lib/learn-discover-categories.js';
+import { WORD_COURSE_ORDER } from '../lib/learn-discover-word-first.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const kjv = { name: 'Matthew', chapters: Array.from({ length: 30 }, () => Array.from({ length: 60 }, (_, i) => `verse ${i + 1}`)) };
@@ -191,7 +192,8 @@ describe("categories, Today's Word and collections", () => {
   });
   it('lists courses with live counts, filtered by the real departments', async () => {
     await mount();
-    expect($$('[data-testid=ld-dept-chips] button').length).toBe(1 + INDEX.counts.departments);
+    // All Courses + The Word + one chip per real department.
+    expect($$('[data-testid=ld-dept-chips] button').length).toBe(2 + INDEX.counts.departments);
     const first = $('[data-testid=ld-course]');
     const c = INDEX.courses.find((x) => x.k === first.getAttribute('data-course'));
     expect(first.textContent).toContain(`${c.n} lessons`);
@@ -200,6 +202,24 @@ describe("categories, Today's Word and collections", () => {
       chip.click();
     });
     for (const el of $$('[data-testid=ld-course]')) expect(INDEX.courses.find((x) => x.k === el.getAttribute('data-course')).d).toBe('Real Estate');
+  });
+  it('leads with the Word courses, and one tap shows every course', async () => {
+    await mount();
+    const keys = () => $$('[data-testid=ld-course]').map((el) => el.getAttribute('data-course'));
+    // The first view is the Word, in canon order.
+    expect(keys()).toEqual([...WORD_COURSE_ORDER]);
+    const chips = $$('[data-testid=ld-dept-chips] button').map((b) => b.textContent);
+    expect(chips.slice(0, 4)).toEqual(['All Courses', 'The Word', 'The Eternal Algorithms', 'The Word & The Way']);
+    await act(async () => {
+      $('[data-testid=ld-courses-all]').click();
+    });
+    expect(keys().length).toBe(INDEX.courses.length);
+    expect($('[data-testid=ld-courses-all]')).toBeNull();
+    // The Word chip: just the Word courses, all at once.
+    await act(async () => {
+      $('[data-testid=ld-word-chip]').click();
+    });
+    expect(keys()).toEqual([...WORD_COURSE_ORDER]);
   });
   it('keeps Featured Lessons and Featured Series as separate sections', async () => {
     await mount();
