@@ -25,7 +25,7 @@ function hasDeepLink(search) {
 export default function LearnDiscoverEntry({ renderLearn, search = typeof window !== 'undefined' ? window.location.search : '', ...rest }) {
   const [mode, setMode] = useState(() => (hasDeepLink(search) ? 'learn' : 'discover'));
   const toLearn = useCallback(() => setMode('learn'), []);
-  // The Learn tab asks for its front page (DR-1709). Here the front page IS the
+  // The Learn tab asks for its front page (DR-1717). Here the front page IS the
   // Learning Zone, so a tap comes back to it however deep the reader went. The
   // pending take covers a tap that arrives before this mounts.
   useEffect(() => {

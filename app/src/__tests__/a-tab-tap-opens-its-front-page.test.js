@@ -1,6 +1,6 @@
 // @vitest-environment node
 // =============================================================================
-// a tab tap opens its surface's front page (DR-1709, made general by DR-1710)
+// a tab tap opens its surface's front page (DR-1717, made general by DR-1710)
 // =============================================================================
 // Darrell, 2026-12-01, from the live app with the ALL menu open ON Learn:
 // "Clicking the learn tab does not take a user to the same front page...!!!!!!!"

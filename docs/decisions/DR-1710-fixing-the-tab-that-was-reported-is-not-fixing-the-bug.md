@@ -5,13 +5,13 @@
 **Tier:** B — every church tab, and the section strip 57 surfaces share
 **Type:** orchestration
 **Area:** `app/src/lib/surface-home.js` (renamed from `learn-home.js`), `app/src/components/SectionTabs.jsx`, `app/src/components/shell/LoveCornerHeader.jsx`, `app/src/poe-financial-mvp-v28.jsx`
-**Pairs with:** DR-1709 (the Learn-only first pass this corrects), DR-1499, DR-0061, DR-0076 §3, DR-0239
+**Pairs with:** DR-1717 (the Learn-only first pass this corrects), DR-1499, DR-0061, DR-0076 §3, DR-0239
 **Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md`
 
 ## Context
 
-DR-1709 fixed the dead tab tap Darrell reported on Learn. Seeing it, he answered:
-"Records?!!!!!!! Fix it...." He was right. The bail-out DR-1709 diagnosed is not
+DR-1717 fixed the dead tab tap Darrell reported on Learn. Seeing it, he answered:
+"Records?!!!!!!! Fix it...." He was right. The bail-out DR-1717 diagnosed is not
 a fact about Learn, it is a fact about TABS — and the fix guarded on
 `id === 'learn'`, leaving the identical dead tap on My Record and every other
 tab. I fixed the instance that was reported and left the class.

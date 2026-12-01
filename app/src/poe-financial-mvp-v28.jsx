@@ -189,7 +189,7 @@ import { parseStatementText, isSpreadsheetFile, spreadsheetFileToCsv } from './l
 import { matchServices } from './lib/matched-services.js';
 import { analyzeSkills } from './lib/skill-analytics.js';
 import { profileForAccount, readSavedProfile, writeSavedProfile, personaName } from './lib/account-profile.js'; // the profile follows the account (DR-1617)
-import { requestSurfaceHome } from './lib/surface-home.js'; // a Learn tab tap opens Learn's front page (DR-1709)
+import { requestSurfaceHome } from './lib/surface-home.js'; // a Learn tab tap opens Learn's front page (DR-1717)
 
 // =============================================================================
 // SEED DATA — v7 adds events array

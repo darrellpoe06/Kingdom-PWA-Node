@@ -438,7 +438,7 @@ export default function LearnStudio({
   // existing Art fallback), so nothing new is generated and nothing is hidden.
   const [courseKey, setCourseKey] = useState(null);
   const [allCoursesTick, setAllCoursesTick] = useState(0);
-  // THE LEARN TAB ASKS FOR THE FRONT PAGE (DR-1709). Tapping Learn while already
+  // THE LEARN TAB ASKS FOR THE FRONT PAGE (DR-1717). Tapping Learn while already
   // on Learn sets churchView to the value it holds, so React bails out and this
   // component is never touched: the reader stayed inside the lesson. Closing
   // what navigation owns -- the open lesson, the shelf, the course, the search

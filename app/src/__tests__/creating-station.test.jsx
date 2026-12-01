@@ -379,7 +379,7 @@ describe('Create is level 2, the same row mechanism as Church (DR-0679)', () => 
 
   it("uses Church's own band, primitive and button classes", () => {
     // Anchored on the CALL, not on one exact arrow body: the church tab's
-    // onClick gained a `requestLearnHome()` before it (DR-1709), which made the
+    // onClick gained a `requestLearnHome()` before it (DR-1717), which made the
     // old literal match nothing and threw here. What this case is FOR is class
     // parity between Create's row and Church's, and that is unchanged.
     const churchLine = shell.split('\n').find((l) => l.includes('setChurchView(id)') && l.includes('className={`px-2.5'));

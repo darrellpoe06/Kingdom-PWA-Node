@@ -493,7 +493,7 @@
       "date": "2026-12-01",
       "task": "Tapping the Learn tab while already on Learn changed nothing: the shell set churchView to the value it held, React bailed out, and the reader stayed inside the lesson",
       "drs": [
-        "DR-1709"
+        "DR-1717"
       ],
       "prs": [],
       "model": "unrecorded",

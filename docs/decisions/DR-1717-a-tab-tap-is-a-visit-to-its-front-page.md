@@ -1,4 +1,4 @@
-# DR-1709: a tab tap is a visit to its front page
+# DR-1717: a tab tap is a visit to its front page
 
 **Date:** 2026-12-01
 **Status:** Accepted
