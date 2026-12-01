@@ -3,7 +3,7 @@
 **Date:** 2026-12-01 · **Status:** accepted · **Tier:** A · **Area:** Sovereign A.I. week 108; the lesson lane
 **Principles:** WORD-FIRST, VERIFICATION-DOCTRINE, THREE-TIERS, TEACH-NOT-DEBATE, FOUR-BANDS, DECISION-RECORDS
 **Thread:** `1a1e48e5d0add1ab` (The Neuron of 2026-11-16, forwarded with the word Lessons).
-**Reserved:** `refs/heads/reserve/dr-1767` and `refs/heads/reserve/sov108` on origin before a word was written. Weeks 103 (#2987, DR-1738), 104 (DR-1742), 105 (DR-1763), 106 (DR-1762) and 107 (DR-1764) are in flight, so `HELD_IN_FLIGHT = [103, 104, 105, 106, 107]` in `sovereign-ai-class.test.js`; this branch stays red on the strict-contiguity gates until they land, by design.
+**Reserved:** `refs/heads/reserve/dr-1767` and `refs/heads/reserve/sov108` on origin before a word was written. Week 103 (DR-1738) landed while this was open; weeks 104 (DR-1742), 105 (DR-1763), 106 (DR-1762) and 107 (DR-1764) are in flight, so `HELD_IN_FLIGHT = [104, 105, 106, 107]` in `sovereign-ai-class.test.js`; this branch stays red on the strict-contiguity gates until they land, by design.
 
 ## Context
 
@@ -26,7 +26,7 @@ Bands written by hand (DR-1306). First dry run: child 0.445, youth 0.501, teen 0
 
 ## Impact
 
-Word first on 2 Samuel 11:14-15 (a letter trusted for the hand that wrote it, carried by the man it doomed) and Esther 3:10, 3:12 (a whole ring handed to one man; every province obeyed the seal). Neither chapter is anchored by an earlier week. Matthew 10:16 and Proverbs 22:3 for the posture; the three steps on Esther 8:2 (the ring taken back), Esther 8:8 (what is sealed may no man reverse), Nehemiah 7:3 (gates opened with watchers) and Esther 2:23 (the whole matter written in the chronicles); John 10:27 for whose voice is followed; Psalms 127:1 is the bright line; then John 1:29, John 3:16, Hebrews 1:8, Colossians 1:17. Course-band baseline 389 → 390; `sovereign-ai-class.js` ceiling 16861 → 17044 (measured); discover index re-derived.
+Word first on 2 Samuel 11:14-15 (a letter trusted for the hand that wrote it, carried by the man it doomed) and Esther 3:10, 3:12 (a whole ring handed to one man; every province obeyed the seal). Neither chapter is anchored by an earlier week. Matthew 10:16 and Proverbs 22:3 for the posture; the three steps on Esther 8:2 (the ring taken back), Esther 8:8 (what is sealed may no man reverse), Nehemiah 7:3 (gates opened with watchers) and Esther 2:23 (the whole matter written in the chronicles); John 10:27 for whose voice is followed; Psalms 127:1 is the bright line; then John 1:29, John 3:16, Hebrews 1:8, Colossians 1:17. Course-band baseline 390 → 391 (after sov103); `sovereign-ai-class.js` ceiling 17045 → 17228 (measured); discover index re-derived.
 
 ## Decision
 

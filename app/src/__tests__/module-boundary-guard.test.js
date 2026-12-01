@@ -12,6 +12,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   staticImportSources, registryStaticFeatureImports, scan,
+  staleBaselineEntries, SHELL_IMPORT_BASELINE,
 } from '../../../scripts/module-boundary-guard.mjs';
 
 describe('the real repo holds the boundary', () => {
@@ -35,12 +36,24 @@ describe('the real repo holds the boundary', () => {
     expect(result.importsShell, msg).toEqual([]);
   });
 
+  it('every grandfathered shell import is still real: no stale allowance (DR-1738)', () => {
+    expect(result.staleBaseline, result.staleBaseline.join(', ')).toEqual([]);
+    // Practice.jsx was lifted off the shell; its allowance is gone, not carried.
+    expect(SHELL_IMPORT_BASELINE.has('components/Practice.jsx')).toBe(false);
+  });
+
   it('passes overall', () => {
     expect(result.ok, result.violations.join(' | ')).toBe(true);
   });
 });
 
 describe('proven-to-catch — the gate flags each violation class', () => {
+  it('catches a baseline entry whose file no longer imports the shell (DR-1738)', () => {
+    const baseline = new Set(['components/A.jsx', 'components/B.jsx']);
+    expect(staleBaselineEntries(baseline, new Set(['components/A.jsx']))).toEqual(['components/B.jsx']);
+    expect(staleBaselineEntries(baseline, new Set(['components/A.jsx', 'components/B.jsx']))).toEqual([]);
+  });
+
   it('catches a STATIC feature import in the registry (dynamic import is allowed)', () => {
     const bad = `import Choir from './components/Choir.jsx';\nexport const SURFACES = [];`;
     expect(registryStaticFeatureImports(bad).length).toBe(1);

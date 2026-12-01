@@ -478,13 +478,6 @@
       "why": "sov102 (He shall not be afraid of evil tidings, DR-1739) adds one lesson to this file after sov101 (DR-1615) landed: a forwarded technology newsletter's second report of the PHP flaw, built only on what week 71 and spm11 did not teach. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (16861), never by hand."
     },
     {
-      "file": "app/src/lib/sovereign-ai-class.js",
-      "from": 16861,
-      "to": 17044,
-      "date": "2026-12-01",
-      "why": "sov108 (He sent it by the hand of Uriah, DR-1767) adds one lesson to this file after sov102 (DR-1739) landed, while sov103 to sov107 are in flight: a forwarded A.I. newsletter's skill of the day on one compromised tool steering an agent's other tools, reviewed as a chain. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (17044), never by hand."
-    },
-    {
       "file": "app/src/components/ChurchLearn.jsx",
       "from": 6012,
       "to": 6013,
@@ -532,11 +525,25 @@
       "to": 1940,
       "date": "2026-11-26",
       "why": "DR-1689: pm13, pm14, pm15, pm17 researched instead of saying what we did not read; each lesson now carries its sources array (McKinsey, Recurly, the forward-deployed-engineer record, Supply Chain Connect). Raised to the measured size, not above it."
+    },
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 16861,
+      "to": 17045,
+      "date": "2026-12-01",
+      "why": "sov103 (DR-1738) adds one lesson to this file. Built as week 102, it moved to 103 when DR-1739 landed week 102 on main first. Same reason as every earlier raise here: the lesson corpus lives in JavaScript until the lesson-content-out-of-JS work lands, and a lesson is not the bloat this ratchet refuses. Raised to the measured size, not above it."
+    },
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 17045,
+      "to": 17228,
+      "date": "2026-12-01",
+      "why": "sov108 (He sent it by the hand of Uriah, DR-1767) adds one lesson to this file after sov103 (DR-1738) landed, while sov104 to sov107 are in flight: a forwarded A.I. newsletter's skill of the day on one compromised tool steering an agent's other tools, reviewed as a chain. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (17228), never by hand."
     }
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 17044,
+    "app/src/lib/sovereign-ai-class.js": 17228,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6037,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
