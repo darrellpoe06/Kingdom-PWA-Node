@@ -92,6 +92,11 @@ export function setReadTarget(owner, target) {
     // A DOWNLOADED LESSON WITH NO CONNECTION (DR-0722): speak `text` itself,
     // the reading whose voice pieces were saved, not the page's mapped text.
     preferText: !!(target && target.preferText && text),
+    // A PLAYER THAT READS ITSELF (DR-1753): the new lesson look's own player
+    // says whether it is speaking and how to quiet it, so the panel says
+    // "Reading" rather than "Ready" and never starts a second voice over it.
+    playing: !!(target && target.playing),
+    stop: target && typeof target.stop === 'function' ? target.stop : null,
   };
   notify();
 }

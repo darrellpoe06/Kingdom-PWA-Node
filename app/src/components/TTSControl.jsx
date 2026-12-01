@@ -1872,7 +1872,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   // When the voice picked is the listener's OWN and a stand-in is reading in
   // its place, the words say so: "not your voice" (DR-0721).
   const standInNote = standInWords(standInWhy, { mine: !!(myVoice && myVoice.picked) });
-  const statusLabel = (isReading ? (isPaused ? 'Paused' : 'Reading…') : 'Ready') + standInNote;
+  const statusLabel = (isReading ? (isPaused ? 'Paused' : 'Reading…') : target && target.playing ? `Reading ${target.label} in its player` : 'Ready') + standInNote; // DR-1753: never "Ready" while the lesson's own player speaks
 
   // Put back where the voice is (the page moved away while following). A
   // pill over the words in the corner; a bar button when docked (DR-0716).

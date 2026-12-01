@@ -30,13 +30,26 @@
 // in-flight answer stale (a generation number), never a second voice.
 // =============================================================================
 import { createBrowserTTS, segmentText } from './tts.js';
-import { loadReadingVoiceId, isPersonVoiceId, personKeyOf } from './reading-voice.js';
+import { loadReadingVoiceId, isPersonVoiceId, isSystemVoiceId, personKeyOf } from './reading-voice.js';
+import { SYSTEM_VOICE } from './voice-registry.js';
+import { toSpokenForm } from './speech-text.js';
+import { forSynthesis } from './synthesis-text.js';
+import {
+  synthesizeLite,
+  mayTryLiteVoice,
+  markLiteVoiceMiss,
+  liteVoiceReasonText,
+  voiceSpeedFor,
+  LITE_FIRST_TIMEOUT_MS,
+  LITE_TIMEOUT_MS,
+} from './voice-service.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
-import { silentWavDataUri } from './background-audio.js';
+import { silentWavDataUri, createBackgroundAudio } from './background-audio.js';
 import { probeVoiceService, synthesizeSpeech, speakTimeoutFor, voiceServiceHealth, voiceServiceEngine } from './voice-service.js';
 import { cloneStateLine, fetchCloneState, lastCloneState } from './voice-clone-state.js';
 
 const UNLOCK_WAV = silentWavDataUri(0.05);
+const forVoice = (t) => forSynthesis(toSpokenForm(t)); // the page reader's own spoken form (use-read-aloud.js)
 
 /** The speech pace the clone is asked for, from the player's rate. Pure. */
 export function clonePace(rate) {
@@ -60,6 +73,7 @@ export function createCloneNarrator({
   noteFor = (error) => error,
   readyNote = '',
   AudioCtor = typeof Audio !== 'undefined' ? Audio : null,
+  background = undefined,
   revoke = (u) => {
     try {
       URL.revokeObjectURL(u);
@@ -78,6 +92,25 @@ export function createCloneNarrator({
   let standFrom = 0;
   let clips = new Map(); // index -> Promise<{url}|{error}>
   const urls = new Set();
+  // KEEPS READING OFF THE SCREEN (DR-1753). Darrell 2026-12-01: "The main
+  // reading button. Does not keep reading when leaving the screen like the
+  // reader button bottom right." A phone keeps a page alive in the background
+  // only while it plays media; the page reader holds the silent session and
+  // the lock-screen controls (lib/background-audio.js). This narrator plays
+  // real clips, so it holds the same session while it reads.
+  let bg = background;
+  const session = () => {
+    if (bg === undefined) bg = typeof window !== 'undefined' && AudioCtor ? createBackgroundAudio() : null;
+    return bg;
+  };
+  const bgCall = (fn) => {
+    try {
+      const b = session();
+      if (b) fn(b);
+    } catch {
+      /* a phone without media controls still reads on screen */
+    }
+  };
 
   const engine = {
     onBoundary: null,
@@ -95,6 +128,8 @@ export function createCloneNarrator({
   function report(s, i = at) {
     status = s;
     onState({ status: s, segmentIndex: s === 'idle' ? 0 : i });
+    if (s === 'idle') bgCall((b) => b.stop());
+    else bgCall((b) => b.setState(s));
   }
 
   function clip(i) {
@@ -192,6 +227,11 @@ export function createCloneNarrator({
       return;
     }
     gen += 1;
+    // The background session is claimed inside the tap, as the element is.
+    bgCall((b) => {
+      b.start();
+      b.onControl({ onPlay: () => engine.resume(), onPause: () => engine.pause(), onStop: () => engine.stop() });
+    });
     // ONE ELEMENT, UNLOCKED INSIDE THE TAP (DR-0654): the first clone piece
     // arrives seconds after the press, and a phone refuses a late play() on a
     // new element. So the element is made and played silent here, now.
@@ -304,6 +344,45 @@ export function liveClipFor(personKey) {
   };
 }
 
+/**
+ * The house reading voice's piece-maker (DR-1753): the same /voice-lite road,
+ * spoken form and pace the page reader (use-read-aloud.js) uses, so the lesson
+ * player and the page's Read Aloud speak in ONE voice. A busy NAS (503) is a
+ * wait, asked again shortly; any other miss is marked so the next piece does
+ * not wait on a dark road, and the narrator hands over to the device voice.
+ */
+export function liteClipFor(
+  gender,
+  { synth = synthesizeLite, mayTry = mayTryLiteVoice, markMiss = markLiteVoiceMiss, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}
+) {
+  let ready = null;
+  return async (text, index, pace) => {
+    if (!ready) {
+      ready = (async () => {
+        const [{ hasBridgeToken }, { provisionBridgeToken }, sb] = await Promise.all([
+          import('./nas-photos.js'),
+          import('./bridge-provision.js'),
+          import('./supabase.js').catch(() => ({ default: null })),
+        ]);
+        if (!hasBridgeToken()) await provisionBridgeToken(sb && sb.default);
+      })().catch(() => {});
+    }
+    await ready;
+    if (!mayTry()) return { error: 'voice-lite-down' };
+    const ask = () =>
+      synth({ text: forVoice(text), voice: gender, speed: voiceSpeedFor(pace), timeoutMs: index === 0 ? LITE_FIRST_TIMEOUT_MS : LITE_TIMEOUT_MS });
+    let got = await ask();
+    for (let tries = 0; got && got.error === 'voice-lite-503' && tries < 4; tries += 1) {
+      await wait(600 * (tries + 1));
+      got = await ask();
+    }
+    if (got && got.error) markMiss(got.error);
+    return got;
+  };
+}
+
+const capital = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
 /** The house's own word on the clone's install (DR-1709), read over the app's own database road. */
 async function liveCloneState() {
   const sb = await import('./supabase.js').catch(() => ({ default: null }));
@@ -322,6 +401,8 @@ export function chosenVoiceNarrator({
   base = createBrowserTTS,
   engineName = voiceServiceEngine,
   readCloneState = liveCloneState,
+  houseClipFor = liteClipFor,
+  houseVoice = true,
   AudioCtor = undefined,
 } = {}) {
   return function createNarrator(opts = {}) {
@@ -332,6 +413,23 @@ export function chosenVoiceNarrator({
       id = null;
     }
     const onNote = typeof opts.onNote === 'function' ? opts.onNote : () => {};
+    // THE HOUSE VOICE (DR-1753). Darrell 2026-12-01, two screenshots of one
+    // lesson: "When the reader stops... then the one with a man's voice
+    // works... or else only the woman's." The page's Read Aloud reads the
+    // System pick in the house reading voice (/voice-lite, a man); this player
+    // read it in the phone's own voice (a woman). One pick, one voice.
+    if (isSystemVoiceId(id) && houseVoice) {
+      return createCloneNarrator({
+        fetchClip: houseClipFor(SYSTEM_VOICE.gender === 'female' ? 'female' : 'male'),
+        fallback: base,
+        fallbackOpts: opts,
+        onState: opts.onState,
+        onNote,
+        noteFor: (error) => `${capital(liteVoiceReasonText(error))}. The phone’s own voice reads from here.`,
+        readyNote: 'The church’s reading voice is reading.',
+        ...(AudioCtor !== undefined ? { AudioCtor } : {}),
+      });
+    }
     if (!isPersonVoiceId(id)) {
       onNote('');
       return base(opts);
