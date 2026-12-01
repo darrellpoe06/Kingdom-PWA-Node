@@ -94,24 +94,22 @@ describe('in classic Learn, for everyone: the new look with every lesson feature
     expect(document.getElementById(`learn-lesson-${ID}`)).toBeTruthy();
     click(container.querySelector('[data-testid="open-lesson-experience"]'));
   };
-  const start = () => click(button(/^Start this lesson$/));
   const tab = (name) => click([...container.querySelectorAll('button[role="tab"]')].find((b) => b.textContent.trim() === name));
 
-  it('LEVEL FIRST: the reading level is picked before the lesson starts, with the classic level control', () => {
+  it('THE LESSON OPENS ON THE LESSON: no screen stands in front of it, and the level row is in the lesson (Darrell 2026-12-01)', () => {
     openLive();
-    const first = container.querySelector('[data-testid="lesson-experience-start"]');
-    expect(first).toBeTruthy();
-    expect(first.querySelector('[data-testid="lesson-level-first"]')).toBeTruthy();
-    expect(first.querySelector('[data-testid="lesson-level-control"]')).toBeTruthy();
-    expect(container.querySelector('.le-modes')).toBeNull();
-    start();
+    // PROVEN-TO-CATCH: with the "Pick first, then start" screen back, the first assertion fails.
+    expect(container.querySelector('[data-testid="lesson-experience-start"]')).toBeNull();
+    expect(button(/^Start this lesson$/)).toBeFalsy();
     expect(container.querySelector('.le-modes')).toBeTruthy();
+    const levels = container.querySelector('.le-levels');
+    expect(levels).toBeTruthy();
+    expect(levels.querySelectorAll('button').length).toBeGreaterThanOrEqual(5);
     expect(container.textContent).not.toContain('PROTOTYPE');
   });
 
   it('DOWNLOADS: Study carries the classic download and copy doors, closed by the switch until Darrell opens it', () => {
     openLive();
-    start();
     tab('Study');
     const box = container.querySelector('[data-testid="lesson-experience-downloads"]');
     expect(box).toBeTruthy();
@@ -123,7 +121,6 @@ describe('in classic Learn, for everyone: the new look with every lesson feature
 
   it('PROGRESS ON EVIDENCE: reading to the end over real time credits the read with its version; a flick credits nothing', () => {
     openLive();
-    start();
     tab('Read');
     const ps = () => [...container.querySelectorAll('.le-book-p')];
     const scrollTo = (k) => {
@@ -160,7 +157,6 @@ describe('in classic Learn, for everyone: the new look with every lesson feature
   it('RESUME: a lesson read part way offers "Pick up where you left off" and lands in the article there', () => {
     recordPlace({ courseKey: LL, lessonId: ID, seen: 0.5, version: 'adult' });
     openLive();
-    start();
     const banner = container.querySelector('[data-testid="lesson-experience-resume"]');
     expect(banner).toBeTruthy();
     expect(banner.textContent).toMatch(/Pick up where you left off/);
@@ -188,7 +184,6 @@ describe('in classic Learn, for everyone: the new look with every lesson feature
 
   it('Share, the downloads and the evaluation are at the end of the lesson itself, and a lesson still waiting for its cover has no new-look button', () => {
     openLive();
-    start();
     tab('Read');
     // DR-1729: Share and the downloads are IN the lesson screen, at the lesson's end, so the button
     // that left for the classic page is gone wherever the classic tools are handed in.
