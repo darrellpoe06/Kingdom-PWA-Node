@@ -36,6 +36,8 @@ import RelationshipTracks from './RelationshipTracks.jsx';
 import { relationshipTracks } from '../../lib/learn-presentation/relationship-tracks.js';
 import { PlaceLookupContext, LessonProgressFor } from '../LessonProgressBar.jsx';
 import { placeLookup } from '../../lib/lesson-progress.js';
+import { subscribeSurfaceHome, takePendingSurfaceHome } from '../../lib/surface-home.js';
+import { subscribeLearnDestination, takeLearnDestination } from '../../lib/learn-destination.js';
 import './learn-studio.css';
 
 /** 2–3 balanced lines, the same rule the thumbnail compositor uses. */
@@ -477,6 +479,23 @@ export default function LearnStudio({
   // existing Art fallback), so nothing new is generated and nothing is hidden.
   const [courseKey, setCourseKey] = useState(null);
   const [allCoursesTick, setAllCoursesTick] = useState(0);
+  // THE LEARN TAB ASKS FOR THE FRONT PAGE (DR-1717). Tapping Learn while already
+  // on Learn sets churchView to the value it holds, so React bails out and this
+  // component is never touched: the reader stayed inside the lesson. Closing
+  // what navigation owns -- the open lesson, the shelf, the course, the search
+  // box -- is the whole reset. The place record is untouched, so the studio's
+  // own "pick up where you left off" still offers the way straight back.
+  useEffect(() => {
+    const goHome = () => {
+      setOpen(null);
+      setShelf(null);
+      setCourseKey(null);
+      setQuery('');
+    };
+    const off = subscribeSurfaceHome(goHome);
+    if (takePendingSurfaceHome()) goHome();
+    return off;
+  }, []);
   // THE PHONE'S BACK GOES TO THE LAST PAGE (Darrell 2026-11-26: "Back button should go to the last
   // page the user was on!!!" -- "Not close the app or start over"). A course page, a shelf and a
   // lesson's cover each take one history step when they open, so Back closes the one on top and
@@ -501,6 +520,38 @@ export default function LearnStudio({
     courseOpened.current = true;
     setCourseKey(initialCourse);
   }, [initialCourse]);
+  // A LINK HANDS OVER ITS DESTINATION (DR-1736). The discovery page used to open
+  // Learn and then poll the DOM for this very course card to click it, giving up
+  // silently after six seconds -- "nowhere specific". Now it says where it is
+  // going and this applies it, with no DOM read and no timer. The same effect
+  // body the `courseRequest` prop already drove, so there is one landing path.
+  const [destination, setDestination] = useState(null);
+  useEffect(() => {
+    const off = subscribeLearnDestination((d) => setDestination(d));
+    // 'place' only: an area-only destination belongs to ChurchLearn's onTool, and
+    // a child's mount effect runs BEFORE its parent's, so an unfiltered take here
+    // would swallow it (DR-1741).
+    const waiting = takeLearnDestination(undefined, { want: 'place' });
+    if (waiting) setDestination(waiting);
+    return off;
+  }, []);
+  useEffect(() => {
+    if (!destination) return;
+    setQuery('');
+    setOpen(null);
+    if (destination.courseKey) {
+      setShelf(null);
+      setCourseKey(destination.courseKey);
+    } else if (destination.shelf) {
+      setCourseKey(null);
+      setShelf(destination.shelf);
+    }
+    try {
+      window.scrollTo(0, 0);
+    } catch {
+      /* no window (tests) */
+    }
+  }, [destination]);
   useEffect(() => {
     if (!courseRequest || !courseRequest.key) return;
     setShelf(null);
