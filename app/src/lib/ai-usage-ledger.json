@@ -3191,6 +3191,21 @@
       "notes": ""
     },
     {
+      "id": "our-voice-is-mended-never-scripture",
+      "date": "2026-12-01",
+      "task": "45 teachings waiting, all at their attempt ceiling; 29 refused on generic-God-not-Yahweh though the rule is already written to the writer, with no post-write repair installed on the writer that actually builds",
+      "drs": [
+        "DR-1752"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 5,
+      "notes": "mend_our_voice is the voice gate's exact inverse, run at both build sites before the gates. The bright line is kept by construction: the split is the same QUOTED regex our_voice() uses, so the KJV's own God is never seen. God of <Name> held aside per DR-1672; a holy name in lower case deliberately left for the gate. Proven to catch twice."
+    },
+    {
       "id": "the-house-keeps-and-reads-the-church-pictures",
       "date": "2026-11-24",
       "task": "Church archive + calendar read moved onto the NAS services-sync clock; runner road retired to a witness",

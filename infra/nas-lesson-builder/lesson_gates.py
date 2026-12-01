@@ -316,6 +316,97 @@ def mend_unreferenced_quotes(obj, corpus):
     return walk(obj), mended
 
 
+def _outside_quotes(text, fix):
+    """Apply `fix` to every stretch of OUR OWN VOICE, never inside a quoted span.
+
+    The split is QUOTED, the same regex `our_voice()` uses to strip quotations
+    before the voice gate ever looks -- so what this repairs is exactly what
+    that gate judges, and the KJV's own words are never seen here, let alone
+    rewritten. That is the DR-0076 / DR-0210 bright line kept by construction
+    rather than by care.
+    """
+    out, last = [], 0
+    for m in QUOTED.finditer(str(text)):
+        out.append(fix(str(text)[last:m.start()]))
+        out.append(m.group(0))  # the quotation, untouched, to the character
+        last = m.end()
+    out.append(fix(str(text)[last:]))
+    return "".join(out)
+
+
+# The repairs, in the gate's own order: longest construct first, so a construct
+# is never rewritten twice or mistaken for the standalone use.
+_VOICE_FIXES = (
+    # "God's people" -> "Yahweh's people". The gate refuses it; DR-0210 names
+    # the replacement in the same breath ("say \"Yahweh's people\"").
+    (re.compile(r"\bGod(['’])s\b"), lambda m: "Yahweh" + m.group(1) + "s"),
+    # "God the Father" -> "the Father". The gate's own reasoning is that the
+    # generic head "adds nothing but the ambiguity" to a title the rule already
+    # keeps available, so the head comes off rather than being converted --
+    # "Yahweh the Father" is not what the rule asks for. Where the construct
+    # OPENED a sentence, the article inherits the capital, or the repair would
+    # leave our prose starting in lower case.
+    (re.compile(r"(?:(?<=^)|(?<=[.!?]\s)|(?<=[.!?]\s\s))God\s+the\s+([A-Z])"), lambda m: "The " + m.group(1)),
+    (re.compile(r"\bGod\s+the\s+([A-Z])"), lambda m: "the " + m.group(1)),
+    # The standalone "God". "God of Abraham" is ALLOWED (DR-1672) and
+    # unconvertible, so it is protected first, below.
+    (re.compile(r"\bGod\b"), lambda m: "Yahweh"),
+)
+_GOD_OF_A_NAME = re.compile(r"\bGod\s+of\s+[A-Z]")
+_HOLD = "\x00GODOF\x00"
+
+
+def mend_our_voice(obj):
+    """(obj, mended) -- the third deterministic pass before any gate (DR-1752).
+
+    INSTRUCTION HAS HAD ITS TURN, which is DR-1641's finding in this same file
+    for this same shape of failure. lesson_writer.py states every one of these
+    rules to the writer (lines 109-120: say Yahweh never the generic God,
+    capitalise His pronouns, never capitalise satan). MEASURED on the live
+    queue 2026-12-01: of the 45 teachings waiting, 29 were refused on
+    `generic-God-not-Yahweh` and 2 on `capitalises-the-adversary`, every row at
+    or past its attempt ceiling. The rules are written; the writer breaks them;
+    nothing repaired a draft before the gates saw it.
+
+    ONLY the unambiguous direction, and never a word of Scripture:
+      * inside a quotation nothing is touched at all (_outside_quotes);
+      * "God of <Name>" is held aside first -- the rule ALLOWS it and calls its
+        conversion the corruption to avoid ("the Yahweh of Abraham");
+      * "Godhead", "godly" and "the LORD" never match, as in the gate;
+      * the adversary's names are lowercased, which is a case change and can
+        never alter a word.
+    What is NOT repaired here: a holy name written in lower case. Capitalising
+    it would mean deciding that a lowercase "christ" is the Son and not a
+    common noun inside our prose, and that is a reading, not a repair. It stays
+    for the gate to refuse.
+    """
+    mended = []
+
+    def fix(ours):
+        if not ours:
+            return ours
+        held = _GOD_OF_A_NAME.sub(lambda m: m.group(0).replace("God", _HOLD, 1), ours)
+        for pattern, repl in _VOICE_FIXES:
+            held, n = pattern.subn(repl, held)
+            if n:
+                mended.append(pattern.pattern)
+        held, n = ADVERSARY_CAPITALISED.subn(lambda m: m.group(1).lower(), held)
+        if n:
+            mended.append("adversary-capitalised")
+        return held.replace(_HOLD, "God")
+
+    def walk(x):
+        if isinstance(x, str):
+            return _outside_quotes(x, fix)
+        if isinstance(x, list):
+            return [walk(i) for i in x]
+        if isinstance(x, dict):
+            return {k: walk(v) for k, v in x.items()}
+        return x
+
+    return walk(obj), mended
+
+
 # --- gate 1: the verse ----------------------------------------------------------
 
 def shouted_words(quoted, verse):

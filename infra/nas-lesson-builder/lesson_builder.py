@@ -1199,6 +1199,15 @@ class Build:
                     obj, mended = gates.mend_unreferenced_quotes(obj, self.corpus)
                     if mended:
                         v["mended_quotes"] = mended[:40]
+                    # THE THIRD DETERMINISTIC PASS (DR-1752). Our-voice only;
+                    # a quotation is never touched. 29 of the 45 teachings
+                    # waiting on 2026-12-01 were refused on
+                    # `generic-God-not-Yahweh` with the rule already written to
+                    # the writer -- so instruction has had its turn, as DR-1641
+                    # found for the shape above.
+                    obj, voiced = gates.mend_our_voice(obj)
+                    if voiced:
+                        v["mended_voice"] = voiced[:40]
                 except ValueError as e:
                     v["ok"], v["error"] = False, "unreadable reply: {}".format(e)
             obj = writer.apply_post_fix(self.fixes, v, teaching, obj)
@@ -2354,6 +2363,15 @@ class Backfill:
                     obj, mended = gates.mend_unreferenced_quotes(obj, self.corpus)
                     if mended:
                         r["mended_quotes"] = mended[:40]
+                    # THE THIRD DETERMINISTIC PASS (DR-1752). Our-voice only;
+                    # a quotation is never touched. 29 of the 45 teachings
+                    # waiting on 2026-12-01 were refused on
+                    # `generic-God-not-Yahweh` with the rule already written to
+                    # the writer -- so instruction has had its turn, as DR-1641
+                    # found for the shape above.
+                    obj, voiced = gates.mend_our_voice(obj)
+                    if voiced:
+                        r["mended_voice"] = voiced[:40]
                 except ValueError as e:
                     r["error"] = "unreadable reply: {}".format(e)
             obj = writer.apply_post_fix(self.fixes, r, self.source, obj)

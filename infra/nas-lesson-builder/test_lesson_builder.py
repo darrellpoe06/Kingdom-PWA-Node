@@ -2661,3 +2661,108 @@ class TheQuotationGateNamesTheSpan(unittest.TestCase):
         # naming this kind and reads `other` again.
         r = gates.quotation_gate(self.bands('a "bare" one and nothing else.'))
         self.assertIn("quoted spans,", r["problems"][0])
+
+
+class OurVoiceIsMendedNeverScripture(unittest.TestCase):
+    """DR-1752. Instruction has had its turn -- DR-1641's finding in this same
+    file, for this same shape. lesson_writer.py states every one of these rules
+    to the writer (lines 109-120). MEASURED on the live queue 2026-12-01: of the
+    45 teachings waiting, 29 were refused on `generic-God-not-Yahweh` and 2 on
+    `capitalises-the-adversary`, every row at or past its attempt ceiling."""
+
+    def mend(self, s):
+        out, _ = gates.mend_our_voice(s)
+        return out
+
+    def test_the_shapes_the_gate_refuses_are_the_shapes_repaired(self):
+        self.assertEqual(self.mend("God's people are called."), "Yahweh's people are called.")
+        self.assertEqual(self.mend("God’s people are called."), "Yahweh’s people are called.")
+        self.assertEqual(self.mend("God is love, and God is just."), "Yahweh is love, and Yahweh is just.")
+        # the generic head comes off a title the rule already keeps available
+        self.assertEqual(self.mend("We trust God the Father here."), "We trust the Father here.")
+        # ...and the article inherits the capital where the construct opened a sentence
+        self.assertEqual(self.mend("God the Father sent the Son."), "The Father sent the Son.")
+        self.assertEqual(self.mend("He spoke. God the Son answered."), "He spoke. The Son answered.")
+        self.assertEqual(self.mend("Satan fell, and the Devil prowls; Baal is nothing."),
+                         "satan fell, and the devil prowls; baal is nothing.")
+
+    def test_what_the_rule_ALLOWS_is_left_exactly_as_written(self):
+        # DR-1672: "the God of Abraham" names Him by covenant and is maximally
+        # identifying; "the Yahweh of Abraham" is the corruption the rule warns
+        # about, so it is held aside before any other repair runs.
+        for kept in ("The God of Abraham, Isaac and Jacob spoke.",
+                     "the God of Israel answered.",
+                     "The Godhead is one; a godly life follows.",
+                     "the LORD is my shepherd, and the King reigns."):
+            self.assertEqual(self.mend(kept), kept)
+
+    def test_THE_BRIGHT_LINE_a_quotation_is_never_touched(self):
+        # DR-0076 / DR-0210: we never substitute Yahweh into a Bible quote. The
+        # KJV's own "God" rides inside the quotation marks; our prose beside it
+        # is repaired. Kept by construction (_outside_quotes), not by care.
+        said = ('He wrote: "In the beginning God created the heaven and the earth." '
+                '(Genesis 1:1) God is faithful.')
+        self.assertEqual(self.mend(said),
+                         'He wrote: "In the beginning God created the heaven and the earth." '
+                         '(Genesis 1:1) Yahweh is faithful.')
+        # even an UNREFERENCED quotation is left alone: the quotes are the line
+        self.assertEqual(self.mend('"And God said, Let there be light" -- God spoke.'),
+                         '"And God said, Let there be light" -- Yahweh spoke.')
+        # and the adversary inside a quotation keeps the corpus's own capital
+        self.assertEqual(self.mend('"Get thee behind me, Satan" (Matthew 16:23) -- Satan fled.'),
+                         '"Get thee behind me, Satan" (Matthew 16:23) -- satan fled.')
+
+    def test_PROVEN_TO_CATCH_the_gate_accepts_what_the_repair_produced(self):
+        # The repair is the gate's inverse; if it ever stops being that, this
+        # fails by name. Removing the mend leaves every one of these refused.
+        refused = ["God's people are called.",
+                   "God is love, and God is just.",
+                   "We trust God the Father here.",
+                   "Satan fell, and the Devil prowls."]
+        for src in refused:
+            self.assertFalse(gates.voice_gate({"lesson": src})["passed"], src)
+            self.assertTrue(gates.voice_gate({"lesson": self.mend(src)})["passed"],
+                            gates.voice_gate({"lesson": self.mend(src)})["problems"])
+
+    def test_a_holy_name_in_lower_case_is_LEFT_for_the_gate(self):
+        # Capitalising it would mean deciding that a lowercase "christ" is the
+        # Son and not a common noun in our prose. That is a reading, not a
+        # repair, so it stays refused rather than being guessed at.
+        out = self.mend("we follow christ here.")
+        self.assertEqual(out, "we follow christ here.")
+        self.assertFalse(gates.voice_gate({"lesson": out})["passed"])
+
+    def test_the_mend_walks_the_whole_draft_and_names_what_it_did(self):
+        obj, mended = gates.mend_our_voice(
+            {"title": "God's Way", "levels": {"child": ["Satan fell.", "God is good."]}})
+        self.assertEqual(obj["title"], "Yahweh's Way")
+        self.assertEqual(obj["levels"]["child"], ["satan fell.", "Yahweh is good."])
+        self.assertTrue(mended, "the record says a repair happened")
+        self.assertIn("adversary-capitalised", mended)
+
+    def test_a_clean_draft_is_returned_unchanged_and_says_nothing(self):
+        clean = {"title": "Yahweh's Way", "levels": {"child": ["satan fell.", "Yahweh is good."]}}
+        obj, mended = gates.mend_our_voice(clean)
+        self.assertEqual(obj, clean)
+        self.assertEqual(mended, [])
+
+
+class TheBuilderRunsTheVoiceMend(unittest.TestCase):
+    """DR-1752: the repair is useless unless the build path runs it, at BOTH
+    sites (the grouped build and the single one). PROVEN TO CATCH: delete
+    either `gates.mend_our_voice(obj)` call and this fails by count."""
+
+    def test_both_build_paths_mend_our_voice_before_the_gates(self):
+        src = open(os.path.join(os.path.dirname(os.path.abspath(lb.__file__)), "lesson_builder.py"),
+                   encoding="utf-8").read()
+        self.assertEqual(src.count("gates.mend_our_voice(obj)"), 2,
+                         "the grouped build and the single build both run it")
+        # ...and BEFORE the gates see the draft, at each site.
+        for site in range(2):
+            at = -1
+            for _ in range(site + 1):
+                at = src.index("gates.mend_our_voice(obj)", at + 1)
+            after = src[at:at + 2000]
+            self.assertIn("gate_version(", after, "the gates run after the mend, not before")
+        # the record of what it did travels with the version
+        self.assertIn('["mended_voice"] = voiced[:40]', src)
