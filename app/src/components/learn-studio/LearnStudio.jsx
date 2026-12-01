@@ -33,7 +33,7 @@ import RelationshipTracks from './RelationshipTracks.jsx';
 import { relationshipTracks } from '../../lib/learn-presentation/relationship-tracks.js';
 import { PlaceLookupContext, LessonProgressFor } from '../LessonProgressBar.jsx';
 import { placeLookup } from '../../lib/lesson-progress.js';
-import { subscribeLearnHome, takePendingLearnHome } from '../../lib/learn-home.js';
+import { subscribeSurfaceHome, takePendingSurfaceHome } from '../../lib/surface-home.js';
 import './learn-studio.css';
 
 /** 2–3 balanced lines, the same rule the thumbnail compositor uses. */
@@ -451,8 +451,8 @@ export default function LearnStudio({
       setCourseKey(null);
       setQuery('');
     };
-    const off = subscribeLearnHome(goHome);
-    if (takePendingLearnHome()) goHome();
+    const off = subscribeSurfaceHome(goHome);
+    if (takePendingSurfaceHome()) goHome();
     return off;
   }, []);
   useEffect(() => {

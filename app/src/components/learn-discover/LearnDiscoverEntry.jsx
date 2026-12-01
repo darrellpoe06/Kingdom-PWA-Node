@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import LearnDiscover from './LearnDiscover.jsx';
 import { openLearnArea, openLearnCourse } from '../../lib/learn-discover-nav.js';
 import { requestOpenLesson } from '../../lib/learn-open.js';
-import { subscribeLearnHome, takePendingLearnHome } from '../../lib/learn-home.js';
+import { subscribeSurfaceHome, takePendingSurfaceHome } from '../../lib/surface-home.js';
 
 function hasDeepLink(search) {
   try {
@@ -30,8 +30,8 @@ export default function LearnDiscoverEntry({ renderLearn, search = typeof window
   // pending take covers a tap that arrives before this mounts.
   useEffect(() => {
     const home = () => setMode('discover');
-    const off = subscribeLearnHome(home);
-    if (takePendingLearnHome()) home();
+    const off = subscribeSurfaceHome(home);
+    if (takePendingSurfaceHome()) home();
     return off;
   }, []);
   if (mode === 'learn')

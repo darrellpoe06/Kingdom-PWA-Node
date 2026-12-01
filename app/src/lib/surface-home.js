@@ -1,11 +1,19 @@
 // =============================================================================
-// learn-home — ask the Learn space to show its own front page (DR-1709)
+// surface-home — ask the OPEN surface to show its own front page (DR-1709/DR-1710)
 // =============================================================================
 // Darrell, 2026-12-01, from the live app with the ALL menu open ON Learn:
 // "Clicking the learn tab does not take a user to the same front page...!!!!!!!"
 // He was inside a lesson, opened ALL, tapped the Learn tile -- which the menu
 // itself marks as the current page (aria-current, lch-tile-on) -- and landed
 // back in the same lesson.
+//
+// Then, seeing the first fix: "Records?!!!!!!! Fix it...." -- and he was right.
+// The first pass asked only when `id === 'learn'`, which fixed the tab he had
+// just reported and left the SAME dead tap on every other one, My Record
+// included. The bail-out below is not about Learn; it is about tabs. So the
+// request is now general: ANY tab tap asks the open surface for its front page,
+// and the shared SectionTabs primitive (57 surfaces) takes it. Fixing the tab
+// that was reported instead of the class was the defect, not the symptom.
 //
 // THE CAUSE, measured in the code. The tile calls go(id), which ends in
 // `setChurchView(id)` (components/shell/LoveCornerHeader.jsx). Tapping the tab
@@ -32,8 +40,9 @@
 const listeners = new Set();
 let pending = false;
 
-/** Ask the Learn space to show its front page. */
-export function requestLearnHome() {
+/** Ask the open surface to show its front page. Only the surface the reader is
+ *  on is mounted, so this reaches that one and no other. */
+export function requestSurfaceHome() {
   pending = true;
   const live = [...listeners];
   for (const fn of live) {
@@ -53,19 +62,19 @@ export function requestLearnHome() {
 }
 
 /** The request not yet consumed, so a Learn that mounts AFTER the tap honors it. */
-export function takePendingLearnHome() {
+export function takePendingSurfaceHome() {
   const p = pending;
   pending = false;
   return p;
 }
 
-export function subscribeLearnHome(fn) {
+export function subscribeSurfaceHome(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
 }
 
 /** Test seam: forget every listener and any pending request. */
-export function resetLearnHome() {
+export function resetSurfaceHome() {
   listeners.clear();
   pending = false;
 }

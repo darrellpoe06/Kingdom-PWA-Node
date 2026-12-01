@@ -189,7 +189,7 @@ import { parseStatementText, isSpreadsheetFile, spreadsheetFileToCsv } from './l
 import { matchServices } from './lib/matched-services.js';
 import { analyzeSkills } from './lib/skill-analytics.js';
 import { profileForAccount, readSavedProfile, writeSavedProfile, personaName } from './lib/account-profile.js'; // the profile follows the account (DR-1617)
-import { requestLearnHome } from './lib/learn-home.js'; // a Learn tab tap opens Learn's front page (DR-1709)
+import { requestSurfaceHome } from './lib/surface-home.js'; // a Learn tab tap opens Learn's front page (DR-1709)
 
 // =============================================================================
 // SEED DATA — v7 adds events array
@@ -4257,7 +4257,7 @@ ${THEME_CSS}
           <div className="border-t border-[#E8E4DC] bg-white">
             <TabScroll chrome className="px-1 sm:px-6 lg:px-8">
                 {churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff }).map(([id, label]) => (
-                  <button key={id} onClick={() => { if (id === 'learn') requestLearnHome(); setChurchView(id); }} className={`px-2.5 sm:px-3 py-2 whitespace-nowrap border-b-2 transition-colors focus:outline focus:outline-2 focus:outline-[#B85838] ${churchView === id ? 'border-[#1A1815] text-[#1A1815] font-medium' : 'border-transparent text-[#5A5751] hover:text-[#1A1815]'}`}>{label}</button>
+                  <button key={id} onClick={() => { requestSurfaceHome(); setChurchView(id); }} className={`px-2.5 sm:px-3 py-2 whitespace-nowrap border-b-2 transition-colors focus:outline focus:outline-2 focus:outline-[#B85838] ${churchView === id ? 'border-[#1A1815] text-[#1A1815] font-medium' : 'border-transparent text-[#5A5751] hover:text-[#1A1815]'}`}>{label}</button>
                 ))}
             </TabScroll>
           </div>

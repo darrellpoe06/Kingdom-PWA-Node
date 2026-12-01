@@ -36,9 +36,10 @@
 // section slides, sub-section slides — and no panel is ever a long read-down.
 // Same TabScroll primitive, same tablist a11y, same lazy panel mount.
 // =============================================================================
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import UiIcon from './UiIcon.jsx';
 import { TabScroll } from './shared.jsx';
+import { subscribeSurfaceHome, takePendingSurfaceHome } from '../lib/surface-home.js';
 
 export default function SectionTabs({
   sections = [],
@@ -77,6 +78,20 @@ export default function SectionTabs({
     return valid.length ? valid[0].id : null;
   });
   const active = activeId != null && (allowNone || valid.some((s) => s.id === activeId)) ? activeId : activeState;
+  // A TAB TAP IS A VISIT TO THIS SURFACE'S FRONT PAGE (DR-1710). Tapping the tab
+  // you are already on bails out of the shell's render, so the strip kept the
+  // section the reader had wandered to -- "Records?!!!!!!!" was My Record doing
+  // exactly what Learn did. This is the one place 57 surfaces share, so they are
+  // all answered here. Only the OPEN surface is mounted, so the ask never
+  // reaches another tab's strip. A controlled strip (activeId) is untouched:
+  // its owner drives it, and resetting our unused inner state changes nothing.
+  useEffect(() => {
+    const home = () => setActiveState(defaultId && valid.some((s) => s.id === defaultId) ? defaultId : valid.length ? valid[0].id : null);
+    const off = subscribeSurfaceHome(home);
+    if (takePendingSurfaceHome()) home();
+    return off;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultId, valid.map((s) => s.id).join('|')]);
   const setActive = useCallback(
     (id) => {
       setActiveState(id);
