@@ -1775,6 +1775,21 @@
       "notes": "From one Big Print screenshot of L7 after DR-1383 deployed."
     },
     {
+      "id": "l350-greater-within-than-around",
+      "date": "2026-11-30",
+      "task": "L350 Greater Within Than Around: a forwarded Wednesday sermon outline on 2 Corinthians 4:6-9 built as a Living Lesson, its four points in order with Paul's record as proof",
+      "drs": [
+        "DR-1706"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Forwarded sermon outline, built the same session. Tokens not metered in this session."
+    },
+    {
       "id": "dr-1386-credit-where-due",
       "date": "2026-11-10",
       "task": "Credit where it is due: READ on evidence at a pace with grace, an exam's taking kept apart from its grading, Understood first on the learner card, opt-in paces and pace-and-understanding, every line an evaluation never a condemnation",
