@@ -22,7 +22,7 @@ livingLessonGate({
     ['2 Corinthians 4:7', 'we have this treasure in earthen vessels'],
     ['2 Corinthians 4:8', 'troubled on every side, yet not distressed'],
     ['2 Corinthians 4:9', 'cast down, but not destroyed'],
-    ['Psalm 119:105', 'Thy word is a lamp unto my feet'],
+    ['Psalms 119:105', 'Thy word is a lamp unto my feet'],
     ['1 John 4:4', 'greater is he that is in you, than he that is in the world'],
     ['Proverbs 24:16', 'a just man falleth seven times, and riseth up again'],
   ],

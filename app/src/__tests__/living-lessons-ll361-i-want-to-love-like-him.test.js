@@ -27,8 +27,8 @@ livingLessonGate({
     ['1 John 3:18', 'let us not love in word, neither in tongue; but in deed and in truth'],
     ['Ezekiel 36:26', 'A new heart also will I give you'],
   ],
-  // His quoted lines say God as he preached it; the church's name carries it too.
-  voiceAllow: [...voiceAllowFor(HIS_LINES), /The Church Of The Living God/g],
+  // His quoted lines say God as he preached it.
+  voiceAllow: voiceAllowFor(HIS_LINES),
 });
 
 describe('L361 — Bishop Gwin’s outline, in his order', () => {

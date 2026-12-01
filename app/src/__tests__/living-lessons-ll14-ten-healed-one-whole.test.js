@@ -27,8 +27,8 @@ livingLessonGate({
     ['Luke 17:19', 'thy faith hath made thee whole'],
     ['Psalms 150:6', 'Let every thing that hath breath praise the LORD'],
   ],
-  // His quoted lines say God as he preached it; the church's name and his title carry it too.
-  voiceAllow: [...voiceAllowFor(HIS_LINES), /The Church Of The Living God/g, /Give God A Loud Praise!?/g],
+  // His quoted lines say God as he preached it; his title carries it too.
+  voiceAllow: [...voiceAllowFor(HIS_LINES), /Give God A Loud Praise!?/g],
 });
 
 describe('L14 — Bishop Gwin’s outline, in his order', () => {
