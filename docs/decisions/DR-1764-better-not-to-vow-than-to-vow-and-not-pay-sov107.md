@@ -29,7 +29,7 @@ Word first on Ecclesiastes 5:5 (better not to vow than to vow and not pay) and M
 
 ## Decision
 
-1. sov107 lands as week 107 behind the holds on 103 to 106; the strict-contiguity gates are red by design until they land. Course-band baseline allFour 389 to 390 (total 555), measured on main at sov102; whichever week merges after another re-measures the merged tree. `sovereign-ai-class.js` ceiling 16861 to 17051, by `wc -l`.
+1. sov107 lands as week 107 behind the holds on 104 to 106 (103 landed as #2987); the strict-contiguity gates are red by design until they land. Course-band baseline allFour 390 to 391 (total 556), measured on main at sov103; whichever week merges after another re-measures the merged tree. `sovereign-ai-class.js` ceiling 17045 to 17232, by `wc -l`.
 2. FOUND, NOT CHANGED. The house measures (the outside witness) but has set no objective, error budget, burn rate or agreement. Choosing that number is a promise to the families who rely on the app, so it is the keeper's choice, made on purpose, not a number a script picks; the lesson says so and the test pins it. `re-review: 2027-01-15`.
 3. The witness's real cadence (~hourly, not ten minutes) is taught as a measuring-point limit, not fixed here; it is the host's throttle, already recorded in the workflow.
 
