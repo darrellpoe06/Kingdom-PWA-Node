@@ -154,10 +154,12 @@ describe('Lessons: thumbnails, read marks, ages, Show and View', () => {
     expect(first.querySelector('.ls-mini-thumb')).toBeTruthy();
     click(pressed('inorder-show', 'Read'));
     expect(container.querySelectorAll('button.ls-inorder-row').length).toBe(3);
-    // Every Living Lesson carries a Child version (DR-1657): its chip opens the lesson in the Experience.
-    const chip = $(`inorder-age-${LIVING.schedule[0].id}-child`);
-    expect(chip).toBeTruthy();
-    click(chip);
+    // Every Living Lesson carries a Child version (DR-1657). The age is chosen ONCE for the list
+    // (no five chips under every row), and a row then opens the lesson in that version.
+    expect(container.querySelector('.ls-ages-mini')).toBeNull();
+    click(pressed('inorder-read-as', 'Child'));
+    expect(window.localStorage.getItem('ls-view:lesson-read-as')).toBe('child');
+    click(container.querySelector('button.ls-inorder-row'));
     expect(container.querySelector('.ls-inorder-list')).toBeNull();
   });
 });
@@ -379,5 +381,30 @@ describe('every picture offers only the sizes that ship', () => {
       expect(f).toMatch(/\/w(640|1280)\.webp$/);
       expect(existsSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'public', f.replace(/^.*?learn-thumbs\//, 'learn-thumbs/'))), f).toBe(true);
     }
+  });
+});
+
+// Darrell 2026-11-26, on the Learn home: "start with the images... should be maybe a drop down defaulting
+// closed... so the images below are showing initially". DR-1678.
+describe('the Learn home leads with pictures; the Lessons list is a closed drop-down', () => {
+  it('the list sits in a drop-down that starts closed, names its count, and opens on a tap with every control', () => {
+    act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice ctx={CTX} />));
+    const fold = $('lessons-in-order-fold');
+    expect(fold).toBeTruthy();
+    expect(fold.open).toBe(false);
+    expect($('lessons-in-order-toggle').textContent).toMatch(/Lessons.*\d+ lessons/);
+    fold.open = true;
+    expect(fold.querySelector('.ls-inorder-picks')).toBeTruthy();
+  });
+  // Darrell 2026-11-26: "Best start with seeing ourselves!!!" The pictures come before search and the list.
+  it('the home opens on the pictures and Continue Learning, ahead of search and the Lessons list', () => {
+    act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice ctx={CTX} />));
+    const lead = $('ls-home-lead');
+    expect(lead).toBeTruthy();
+    expect(lead.querySelector('[data-testid="ls-hero"]')).toBeTruthy();
+    const order = (a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(order(lead, container.querySelector('.ls-top'))).toBeTruthy();
+    expect(order(lead, $('lessons-in-order-fold'))).toBeTruthy();
+    expect(container.querySelector('.ls-root').firstElementChild).toBe(lead);
   });
 });

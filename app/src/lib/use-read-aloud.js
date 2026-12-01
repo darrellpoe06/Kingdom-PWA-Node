@@ -16,6 +16,7 @@
 // the System voice always works.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTextToSpeech, waitForVoices, PHONE_DEFAULT_VOICE } from './tts.js';
+import { takeFloor } from './voice-floor.js';
 import {
   useReadingVoice, isPersonVoiceId, personKeyOf, isSystemVoiceId, SYSTEM_VOICE_ID, personVoiceId,
 } from './reading-voice.js';
@@ -481,6 +482,10 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     if (bgRef.current) bgRef.current.stop();
     trip().end('stopped');
   }, [tts, silenceAudio]);
+  // ONE VOICE AT A TIME (lib/voice-floor.js): a lesson that starts its own narrator quiets this reader.
+  const stopForFloorRef = useRef(stop);
+  stopForFloorRef.current = stop;
+  const takeTheFloor = () => takeFloor('app-reader', () => stopForFloorRef.current());
 
   // Pause / continue must work in BOTH voices — a cloned-voice reading is an
   // audio clip, not an utterance, and the panel's one Pause button has to hold
@@ -492,6 +497,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
 
   const resume = useCallback(() => {
     // A reading held while the page was hidden picks up in the NAS voice.
+    takeTheFloor();
     if (heldLiteRef.current && resumeHeldRef.current()) return;
     if (audioRef.current) {
       try { const p = audioRef.current.play(); if (p && p.catch) p.catch(() => {}); setCloudPaused(false); } catch (_) {}
@@ -1106,6 +1112,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // step below can ask whether it is still the reading that owns the voice.
     readGenRef.current += 1;
     const gen = readGenRef.current;
+    takeTheFloor(); // before any voice: a lesson's own narrator, if one is speaking, goes quiet
     // A read's own pieces count from its start (DR-1254).
     pieceOffsetRef.current = 0;
     setPieceOffset(0);
