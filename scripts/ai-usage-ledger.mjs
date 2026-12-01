@@ -96,26 +96,36 @@ export function canonicalFault(raw, parsed = null) {
  * Deterministic, so the same id always lands in the same slot.
  */
 export const TAIL_GUARD = 40;
-/**
- * A decision row (`DR-NNNN`) is placed by its NUMBER on a golden-ratio stride
- * (a Weyl sequence), not by the string hash: consecutive numbers, which is what
- * concurrent sessions reserve, then land about 0.38 or 0.62 of the table apart at
- * EVERY table length. The FNV-1a hash below put consecutive DR ids next to each
- * other at some lengths (measured 2026-12-01: 29 of the next 200 adjacent at 745
- * live rows, 128 of 200 at 325), which is the collision this placement exists to
- * prevent. Ledger ids are free text and keep the hash.
- */
-const GOLDEN = 0.6180339887498949;
+// A decision id (DR-NNNN) is placed by Fibonacci hashing on its number, not by
+// FNV-1a. MEASURED 2026-12-01 (DR-1739): with FNV-1a, consecutive DR numbers
+// landed in adjacent INDEX slots at 56 table sizes between 200 and 3000 (worst
+// 128 of 200 pairs; 29 at the 745-row table the next record on main produced),
+// because FNV's multiplier 16777619 is 235 mod 706 and 3 x 235 is -1 mod 706.
+// Adjacent slots are exactly the two-sibling conflict DR-1602 exists to prevent.
+// The golden-ratio step puts consecutive integers about 38% of the table apart
+// at every size: zero adjacent pairs at every table size from 51 to 5000.
+// Ledger entry ids (not DR-NNNN) keep FNV-1a, unchanged.
+const PHI_FRACTION = (Math.sqrt(5) - 1) / 2;
 export function placementIndex(id, length, guard = TAIL_GUARD) {
   if (length <= guard) return length;
   const dr = /^DR-(\d+)$/.exec(String(id));
-  if (dr) return Math.floor(((Number(dr[1]) * GOLDEN) % 1) * (length - guard + 1));
+  if (dr) return Math.floor(((Number(dr[1]) * PHI_FRACTION) % 1) * (length - guard + 1));
   let h = 0x811c9dc5; // FNV-1a, 32-bit
   for (const ch of String(id)) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  return h % (length - guard + 1);
+  // Mix before the modulus (MurmurHash3's 32-bit finalizer, DR-1757). FNV-1a alone
+  // keeps the last character's effect in a few low bits, so ids that differ only in
+  // their final digit ("x-1744", "x-1745") fell on neighbouring slots at some table
+  // sizes: 29 of 200 consecutive records at 745 rows, 128 at 325. Mixed, the worst
+  // size from 300 to 3000 has 7.
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return (h >>> 0) % (length - guard + 1);
 }
 
 /**

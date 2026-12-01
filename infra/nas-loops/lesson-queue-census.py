@@ -543,13 +543,25 @@ OWNER_IDS = (
 )
 
 
+# THE REQUEUE DOOR, MIRRORED (DR-1710). lesson_builder.failed_attempts()
+# counts only the failures AFTER the newest `build:requeued@<time>`; a census
+# that kept counting every failure would call "failed after 7" a row the
+# builder is about to take fresh. The comparison is the same one: UTC ISO
+# times in a fixed shape compare correctly as strings.
+_REQUEUED = re.compile(r"^build:requeued@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$")
+_FAILED = re.compile(r"^build:failed@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$")
+
+
 def attempts_of(row):
-    """How many times a build of this row has FAILED, from its stage tags."""
+    """How many times a build of this row has FAILED since its newest requeue,
+    from its stage tags."""
     tags = row.get("tags") or []
     tags = tags if isinstance(tags, list) else []
+    since = max([m.group(1) for m in (_REQUEUED.match(t) for t in tags if isinstance(t, str)) if m] or [""])
     n = 0
     for tag in tags:
-        if isinstance(tag, str) and tag.startswith("build:failed@"):
+        m = _FAILED.match(tag) if isinstance(tag, str) else None
+        if m and m.group(1) > since:
             n += 1
     return n
 
