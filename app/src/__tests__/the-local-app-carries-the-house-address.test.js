@@ -113,6 +113,14 @@ describe('inside the shell, the house routes leave for the house', () => {
     }
   });
 
+  it('a short lesson link leaves for the house; the Love Corner app stays on the device (DR-1751)', () => {
+    expect(isHouseRoute('/lovecorner/lesson/351')).toBe(true);
+    expect(isHouseRoute('/poetech/lesson/fin1')).toBe(true);
+    expect(isHouseRoute('/lovecorner/app/')).toBe(false);
+    expect(isHouseRoute('/lovecorner/lessons')).toBe(false);
+    expect(rehomeUrl('/lovecorner/lesson/351', 'https://localhost/')).toBe(`${HOUSE_ORIGIN}/lovecorner/lesson/351`);
+  });
+
   it('another origin and a non-http scheme are never rewritten', () => {
     for (const u of ['https://poetech.us/sb/rest/v1/x', 'https://example.org/n8n/x', 'http://192.168.1.26:5678/x',
       'data:text/plain,hi', 'blob:https://localhost/abc']) {
@@ -171,16 +179,19 @@ describe('the route list is the Pages Functions directory, in both directions', 
   // Every route the house answers, derived from disk: a directory is a prefix,
   // a root .js file is a single route. poetech-app/assets is the asset guard
   // for files that are LOCAL in the shell, and _lib is not a route.
+  // A door folder that also holds a LOCAL app (poetech-app, lovecorner/app, and
+  // the poetech door) is a route only at its subfolders: re-homing the whole
+  // door would send the app on the device to the house (DR-1751's short links).
   const onDisk = () => {
     const out = new Set();
     for (const name of readdirSync(FUNCTIONS)) {
       if (name === '_lib') continue;
       const p = join(FUNCTIONS, name);
       if (statSync(p).isDirectory()) {
-        if (name === 'poetech-app') {
+        if (['poetech-app', 'lovecorner', 'poetech'].includes(name)) {
           for (const sub of readdirSync(p)) {
             if (sub === 'assets') continue;
-            out.add(`/poetech-app/${sub}/`);
+            out.add(`/${name}/${sub}/`);
           }
         } else {
           out.add(`/${name}/`);

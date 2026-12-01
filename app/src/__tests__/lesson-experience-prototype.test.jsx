@@ -282,7 +282,7 @@ describe('every one of the 994 lessons has words to open with', () => {
 
 // Darrell, 2026-11-25: "our share links do/should go to each lesson... the
 // new look needs to do that also... currently it doesn't... fix it too."
-import { lessonQuery } from '../lib/lesson-links.js';
+import { shortLessonCode } from '../lib/learn-link-preview.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -323,7 +323,9 @@ describe("the new look's own Share button builds a real lesson link, not the bar
     delete navigator.share;
     click(shareBtn);
     navigator.share = realShare;
-    expect(written[0]).toContain(lessonQuery({ courseKey: 'living-lessons', lessonId: PROTOTYPE_LESSON_ID }));
+    // The shared link is the short one and names this exact lesson (DR-1751): /lovecorner/lesson/338.
+    expect(written[0]).toContain(`/lovecorner/lesson/${shortLessonCode(PROTOTYPE_LESSON_ID)}`);
+    expect(shortLessonCode(PROTOTYPE_LESSON_ID)).toBe('338');
     expect(written[0]).not.toBe(window.location.href);
   });
 });
