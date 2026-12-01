@@ -1,0 +1,60 @@
+# DR-1771: the tests a change can break, including the ones no module graph sees
+
+**Date:** 2026-12-01
+**Status:** Accepted
+**Type:** orchestration
+**Tier:** A — a new developer tool and its tests; no gate changes, nothing in CI changes
+**Area:** `scripts/tests-touching.mjs`, `app/src/__tests__/the-tests-a-change-can-break.test.js`, `app/package.json`
+**Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md` §19
+**Pairs with:** DR-1758 (verify must predict CI), DR-0076 §1, DR-0075 (friction becomes a fix), DR-1308
+
+## Context
+
+Three times on 2026-12-01 I pushed and CI found a test I could have run here: the
+DR-1748 UI flip, a lesson's claim about `lesson_writer.py` (sov91), and a record
+missing a heading (decision-chain). Each time I ran `verify:gates` plus a
+hand-picked few, reasoning the full suite "is slow" — a cost I never measured.
+
+## What was measured
+
+**The full local suite: 80 minutes, 2189 files, 41,401 tests, exit 0.** The
+reflex was right about the cost, wrong about the remedy: "run everything before
+every push" is not a rule anyone keeps; the gap is SELECTION.
+
+`vitest --changed <ref>` already selects what the MODULE GRAPH links. It cannot
+see this repo's other large class — a test that reads a source file as DATA:
+`sovereign-ai-sov91-verses.test.js` `readFileSync`s
+`'infra/nas-lesson-builder/lesson_writer.py'` as a string, importing nothing from
+it, and `decision-chain.test.js` reads the records through
+`join(__dirname,'..','..','..','docs','decisions')`, so that folder never appears
+as one string at all. Those are the "is every claim still true of the records"
+tests — the blind spot sits where a quiet break costs most, and both of the
+night's data-shaped failures were in it.
+
+## Impact
+
+`npm run tests:touching` names the tests a change can break; `verify:touching`
+runs lint, the gates and exactly those. No gate and nothing in CI changes. On
+this wide branch 71 changed files select 516 of 2189; a one-file change selects
+under a twentieth, asserted.
+
+## Decision
+
+1. **Select by TEXT, three ways:** a changed file's full path, its basename, and
+   — for named COLLECTION folders read whole — their last two segments joined by
+   any non-word run, so `docs\W+decisions` matches both spellings.
+2. **GENERIC basenames are refused** (`package.json`, `INDEX.md`): one tells you nothing.
+3. **COLLECTIONS is a named list, not every ancestor** — measured, every ancestor
+   selected 647 files, a selector nobody would run. **It only prints:** it runs
+   nothing, writes nothing, and is not a gate.
+
+## Verification
+
+- 8 cases pinned on the REAL repository, not fixtures: one that passes on a
+  fixture and misses the live tree is the false green this night was about. All
+  three live shapes caught, and with `COLLECTIONS` emptied the records' readers
+  go invisible.
+- Honest limit: text matching, so a path assembled from parts no segment rule
+  covers is still missed, and it cannot know runtime behaviour — a floor under the
+  hand-picked subset, never a substitute for the suite. `re-review: 2026-12-15`,
+  counting the pushes CI caught that it did not.

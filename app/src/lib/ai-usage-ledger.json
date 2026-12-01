@@ -2426,6 +2426,23 @@
       "notes": "Darrell asked whether research lanes always produce a lesson; measured no, closed one gap, dated three holds. Tokens not metered in this session."
     },
     {
+      "id": "the-tests-a-change-can-break",
+      "date": "2026-12-01",
+      "task": "Three pushes in one session went red on tests I could have run locally. Measured the full suite rather than assuming: 80 minutes, 2189 files, 41401 tests. So the gap is selection, not diligence: vitest --changed covers the module graph and misses every test that reads a source file as data, which is where both of the night's data-shaped failures sat. tests-touching.mjs selects by text and names them",
+      "drs": [
+        "DR-1771"
+      ],
+      "prs": [
+        2970
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch all three live shapes on the real tree, not fixtures. Every-ancestor matching selected 647 of 2189 and was refused for a named collection list. Honest limit: text matching cannot know runtime behaviour; a floor under the hand-picked subset, never a substitute for the suite."
+    },
+    {
       "id": "dr-1408-exposure-before-any-fix",
       "date": "2026-11-10",
       "task": "Gartner exposure prioritization researched; a report-only weekly job ranks vulnerabilities by the four elements; Exposure strip on the board; dsi17 lesson",
