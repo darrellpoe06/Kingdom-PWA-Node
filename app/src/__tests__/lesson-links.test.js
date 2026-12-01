@@ -12,7 +12,7 @@
 // or drop the expert.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  takeLessonLink, forgetArrivedLink, LINK_HOLD_MS, lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
+  takeLessonLink, forgetArrivedLink, lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
 } from '../lib/lesson-links.js';
 import { WITNESS_SOURCES, witnessVerse } from '../lib/third-witness.js';
 import { buildHealthyLivingSchedule, HEALTHY_LIVING_CARE_NOTE } from '../lib/healthy-living-course.js';
@@ -162,10 +162,15 @@ describe('takeLessonLink: the link is read once, then let go (2026-12-01)', () =
   const fakeWin = (href, state = { keep: 1 }) => {
     const calls = [];
     const u = new URL(href);
+    const listeners = {};
     return {
       calls,
+      listeners,
       location: { href, search: u.search },
       history: { state, replaceState: (st, _t, url) => calls.push({ st, url }) },
+      addEventListener: (ev, fn) => ((listeners[ev] = listeners[ev] || new Set()).add(fn)),
+      removeEventListener: (ev, fn) => listeners[ev] && listeners[ev].delete(fn),
+      act: (ev) => [...(listeners[ev] || [])].forEach((fn) => fn()),
     };
   };
   it('returns the link and takes only course and lesson out of the address, keeping the state and the rest', () => {
@@ -178,12 +183,30 @@ describe('takeLessonLink: the link is read once, then let go (2026-12-01)', () =
     expect(takeLessonLink(w)).toEqual({ courseKey: null, lessonId: null });
     expect(w.calls).toEqual([]);
   });
-  it('a second mount while the page loads still gets the link; a return to Learn later does not', () => {
+  it('a second mount while the page loads still gets the link; after the first click or keypress it is gone', () => {
     const w = fakeWin('https://poetech.us/app/?view=church&course=living-lessons&lesson=ll350');
-    expect(takeLessonLink(w, 1000)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
     w.location = { href: 'https://poetech.us/app/?view=church', search: '?view=church' };
-    expect(takeLessonLink(w, 1000 + LINK_HOLD_MS - 1)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
-    expect(takeLessonLink(w, 1000 + LINK_HOLD_MS)).toEqual({ courseKey: null, lessonId: null });
+    // No clock: however slowly the page loads, a mount before the reader acts still opens the lesson.
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    w.act('click');
+    expect(takeLessonLink(w)).toEqual({ courseKey: null, lessonId: null });
+    expect([...(w.listeners.click || [])]).toEqual([]);
+    const k = fakeWin('https://poetech.us/app/?course=y&lesson=z');
+    takeLessonLink(k);
+    k.location = { href: 'https://poetech.us/app/', search: '' };
+    k.act('keydown');
+    expect(takeLessonLink(k)).toEqual({ courseKey: null, lessonId: null });
+  });
+  it('a slow load (the second mount a minute later, as on a loaded CI runner or a slow phone) still opens the lesson', () => {
+    const t0 = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(t0);
+    const w = fakeWin('https://poetech.us/app/?view=church&course=living-lessons&lesson=ll350');
+    takeLessonLink(w);
+    w.location = { href: 'https://poetech.us/app/?view=church', search: '?view=church' };
+    clock.mockReturnValue(t0 + 60000);
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    clock.mockRestore();
   });
   it('a history that refuses still returns the link, and nothing throws', () => {
     const w = fakeWin('https://poetech.us/app/?course=x');
@@ -191,6 +214,7 @@ describe('takeLessonLink: the link is read once, then let go (2026-12-01)', () =
       throw new Error('blocked');
     };
     expect(takeLessonLink(w)).toEqual({ courseKey: 'x', lessonId: null });
-    expect(takeLessonLink(null, Date.now() + LINK_HOLD_MS)).toEqual({ courseKey: null, lessonId: null });
+    forgetArrivedLink();
+    expect(takeLessonLink(null)).toEqual({ courseKey: null, lessonId: null });
   });
 });

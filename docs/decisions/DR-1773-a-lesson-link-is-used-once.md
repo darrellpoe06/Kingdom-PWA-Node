@@ -15,14 +15,15 @@ A shared or tapped lesson link carries `?course=…&lesson=…`. Learn read it o
 ## What was measured
 
 - `ChurchLearn.jsx` read the link with `parseLessonLink(window.location.search)` on every mount, and nothing removed `course`/`lesson` from the address.
-- The browser probe `lesson-link-lands` then caught a second load-time mount that found the address already clean and opened no lesson, so the link is now held for 15 seconds (`LINK_HOLD_MS`).
+- The browser probe `lesson-link-lands` then caught a second load-time mount that found the address already clean and opened no lesson, so the arrived link is held. A 15-second hold then failed the same probe on a loaded CI runner (the second mount came later), so the hold is no clock: it ends at the reader's first click or keypress.
 
 ## Decision
 
 1. **`takeLessonLink()` reads the link once and lets it go.** It returns the same `{ courseKey, lessonId }` the parser does, then removes `course` and `lesson` from the address with `history.replaceState`. Every other parameter (`view=church` and the rest), the hash and the history state are kept.
 2. **No link, no change:** an address without one is left untouched.
 3. **A refused `replaceState` never blocks the lesson:** the link still opens, and only the address keeps it.
-4. ChurchLearn takes the link once, in its first render, through `takeLessonLink()`.
+4. **Held until the reader first acts.** The arrived link answers every load-time mount until the first click or keypress (`LINK_RELEASE_EVENTS`); scrolling does not release it. A return to Learn always follows a click, so it never replays the link.
+5. ChurchLearn takes the link once, in its first render, through `takeLessonLink()`.
 
 ## Verification
 

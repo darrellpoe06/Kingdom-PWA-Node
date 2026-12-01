@@ -15,7 +15,7 @@ import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ChurchLearn from '../components/ChurchLearn.jsx';
-import { lessonQuery, takeLessonLink, forgetArrivedLink, LINK_HOLD_MS } from '../lib/lesson-links.js';
+import { lessonQuery, takeLessonLink, forgetArrivedLink } from '../lib/lesson-links.js';
 import { initialChurchView } from '../lib/nav-history.js';
 import { buildHealthyLivingSchedule, HEALTHY_LIVING_META } from '../lib/healthy-living-course.js';
 import { buildSelfPacedDescriptors } from '../lib/learn-catalog.js';
@@ -78,8 +78,9 @@ describe('the recipient opens the link and the lesson is there', () => {
     expect(sp.get('course')).toBe(null);
     expect(sp.get('lesson')).toBe(null);
     expect(sp.get('view')).toBe('church');
-    // A reload now reads no link at all.
-    expect(takeLessonLink(window, Date.now() + LINK_HOLD_MS)).toEqual({ courseKey: null, lessonId: null });
+    // Once the reader acts (a click), a return to Learn reads no link at all.
+    window.dispatchEvent(new MouseEvent('click'));
+    expect(takeLessonLink(window)).toEqual({ courseKey: null, lessonId: null });
   });
 
   it('a course link opens the course (no lesson space forced)', () => {

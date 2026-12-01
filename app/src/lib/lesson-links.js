@@ -161,20 +161,30 @@ export function parseLessonLink(search) {
  * this history entry's state), so the next open lands on Learn's home with its own continue-reading row.
  * No window, no history, or a malformed address: the link is still returned and nothing throws.
  */
-// The link this page load arrived with, held briefly after it leaves the address: Learn can mount more
-// than once while a page loads (the 2026-12-01 browser probe lesson-link-lands caught a second mount that
-// found the address already clean and opened no lesson). Fifteen seconds covers a load; a return to Learn
-// later never replays it.
-export const LINK_HOLD_MS = 15000;
+// The link this page load arrived with, held until the reader first acts. Learn can mount more than once
+// while a page loads (the 2026-12-01 browser probe lesson-link-lands caught a second mount that found the
+// address already clean and opened no lesson). A fifteen-second hold was tried first and failed the same
+// probe on a loaded CI runner, where the second mount came later than that; a slow phone could do the
+// same. So the hold is not a clock: it ends at the reader's first click or keypress (scrolling is neither).
+// Every load-time mount comes before the reader touches anything; every return to Learn comes after.
+export const LINK_RELEASE_EVENTS = Object.freeze(['click', 'keydown']);
 let arrived = null;
 
-export function takeLessonLink(win = typeof window !== 'undefined' ? window : null, now = Date.now()) {
+function releaseOnFirstAct(win) {
+  if (!win || typeof win.addEventListener !== 'function') return;
+  const release = () => {
+    arrived = null;
+    for (const ev of LINK_RELEASE_EVENTS) win.removeEventListener(ev, release, true);
+  };
+  for (const ev of LINK_RELEASE_EVENTS) win.addEventListener(ev, release, true);
+}
+
+export function takeLessonLink(win = typeof window !== 'undefined' ? window : null) {
   const search = (win && win.location && win.location.search) || '';
   const out = parseLessonLink(search);
-  if (!out.courseKey && !out.lessonId) {
-    return arrived && now - arrived.at < LINK_HOLD_MS ? { ...arrived.link } : out;
-  }
-  arrived = { link: { ...out }, at: now };
+  if (!out.courseKey && !out.lessonId) return arrived ? { ...arrived } : out;
+  arrived = { ...out };
+  releaseOnFirstAct(win);
   try {
     const url = new URL(win.location.href);
     url.searchParams.delete(LEARN_LINK_PARAMS.course);
