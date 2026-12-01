@@ -195,6 +195,21 @@
       "notes": "No token meter in this session; tokens and cost are null. The alert is reported as forwarded; whether the household made the grant is not verified, nor the provider's help page (outside this session's network); re-review 2026-12-02."
     },
     {
+      "id": "builder-releases-dead-claims",
+      "date": "2026-12-01",
+      "task": "The lesson builder asks 0349 to release dead claims on every wake (completes DR-1745)",
+      "drs": [
+        "DR-1778"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "d4-secret-scan",
       "date": "2026-11-05",
       "task": "House secret scanner + gitleaks, two real credentials found and closed",
