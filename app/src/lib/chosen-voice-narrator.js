@@ -37,6 +37,7 @@ import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
 import { silentWavDataUri } from './background-audio.js';
 import { probeVoiceService, synthesizeSpeech, speakTimeoutFor, voiceServiceHealth, voiceServiceEngine, mayTryLiteVoice } from './voice-service.js';
+import { cloneStateLine, fetchCloneState, lastCloneState } from './voice-clone-state.js';
 
 const UNLOCK_WAV = silentWavDataUri(0.05);
 
@@ -317,6 +318,12 @@ export function liveClipFor(personKey) {
   };
 }
 
+/** The house's own word on the clone's install (DR-1709), read over the app's own database road. */
+async function liveCloneState() {
+  const sb = await import('./supabase.js').catch(() => ({ default: null }));
+  return fetchCloneState({ supabase: sb && sb.default });
+}
+
 /**
  * The `createNarrator` LessonExperience takes: the listener's own voice when
  * they picked it, the device voice exactly as before otherwise. `name` is the
@@ -328,6 +335,7 @@ export function chosenVoiceNarrator({
   clipFor = liveClipFor,
   base = createBrowserTTS,
   engineName = voiceServiceEngine,
+  readCloneState = liveCloneState,
   AudioCtor = undefined,
   systemClipFor = liteClipFor,
   hasKey = hasBridgeToken,
@@ -376,11 +384,25 @@ export function chosenVoiceNarrator({
     // "My voice (Darrell)": a named key (person:darrell) names itself; an
     // auth-id key (user:<uuid>) is just "My voice".
     if (!name && /^[a-z]+$/i.test(personKey)) name = personKey[0].toUpperCase() + personKey.slice(1);
+    // When the clone cannot speak, the house says which install step it is on
+    // (DR-1709): the line carries it once the heartbeat receipt answers, and a
+    // hand-over said before that answer is said again with it.
+    let clone = lastCloneState();
+    let handedFor = null;
     const noteFor = (error) => {
       const miss = String(error || 'voice-service-error');
+      handedFor = miss;
       const st = miss === 'no-voice-sample' ? MY_VOICE.SAMPLE_MISSING : myVoiceStatus({ hasSample: true, miss });
-      return `${myVoiceLine({ name, status: st, miss })} The phone’s own voice reads from here.`;
+      const house = miss === 'no-voice-sample' ? '' : cloneStateLine(clone);
+      return `${myVoiceLine({ name, status: st, miss })}${house ? ` ${house}` : ''} The phone’s own voice reads from here.`;
     };
+    Promise.resolve()
+      .then(() => readCloneState())
+      .then((s) => {
+        clone = s || clone;
+        if (clone && handedFor && handedFor !== 'no-voice-sample') onNote(noteFor(handedFor));
+      })
+      .catch(() => {});
     onNote(`${myVoiceLine({ name, status: MY_VOICE.CHECKING })}`);
     return createCloneNarrator({
       fetchClip: clipFor(personKey),

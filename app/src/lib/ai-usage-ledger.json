@@ -1880,6 +1880,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "google-door-asks-google-first-2026-11-30",
+      "date": "2026-11-30",
+      "task": "Why Google sign-in is off, measured: no client ID or secret on the family server, no Google identity on hosted, runner road shut. The enable script asks Google first and refuses on an unknown client or a missing callback; the sign-in page corrected",
+      "drs": [
+        "DR-1714"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: a mismatch envelope reads redirect_uri_mismatch, not ok. Live: an unknown client ID read invalid_client."
+    },
+    {
       "id": "dr-1392-lesson",
       "date": "2026-11-10",
       "task": "L296 Willing and Obedient, from Darrell's spoken teaching of 2026-11-10: five bands, 36 KJV anchors, generated gate",
@@ -2148,6 +2163,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Proven to catch: painted-value source gate on a 60% fixture and a literal-width drawer; a step-only-as-50% mutation failed 4 cases."
+    },
+    {
+      "id": "learn-photos-sharp-2026-11-30",
+      "date": "2026-11-30",
+      "task": "Learning Zone photographs made sharp: 17 slots re-filled from subject-matched approved lesson covers (w1280 + w640), truthful srcset/sizes, photo-sharpness-probe measures every Learn picture at 390@3x, 750@2.6x, 1280@1x in CI with a proven-to-catch selftest and a dated ceiling ledger for source-limited Learn Studio covers",
+      "drs": [
+        "DR-1711"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.6,
+      "estimateWithoutAiHours": 12,
+      "notes": "Before: banner 4.96x on a phone, 34 pictures above 1.25x. After: Learning Zone 0 above 1.25x; selftest catches the 311px files (82 findings)."
     },
     {
       "id": "a-misquote-is-in-no-corpus",
@@ -3540,6 +3570,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 5,
       "notes": "Two ticks reported build-failed 3 with no way to tell a retry from a stall; the tailnet was shut both times"
+    },
+    {
+      "id": "the-house-says-how-far-along-its-voice-is",
+      "date": "2026-11-30",
+      "task": "Corrected DR-1685's false premise (no tailnet key is needed; its seen:false came from the hosted mirror); the NAS heartbeat now carries the voice clone's install step, the public receipt passes it field by field (0346), and the reader's My voice line names the step; proved the #2941 deploy",
+      "drs": [
+        "DR-1709"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "dr-1636-store-price-wraps",

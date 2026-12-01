@@ -48,6 +48,33 @@ case "$CID" in
   *) echo "enable_google_oauth: that does not look like a client ID (expected it to end .apps.googleusercontent.com) - nothing changed"; exit 1 ;;
 esac
 
+# ASK GOOGLE FIRST (2026-11-30). A client ID Google does not know, or a
+# callback address that was never added to it, used to surface AFTER the switch
+# was on -- as Google's own error page in front of a family member. Both are
+# read here, before the secret is asked for and before a byte is written.
+# Unknown (Google could not be asked) is not a refusal: the write goes ahead
+# and GoTrue's own receipt below still has to pass. GOOGLE_DOOR_FORCE=1 skips
+# the refusal for the one case where this check is wrong and the console is
+# right.
+HERE=$(cd "$(dirname "$0")" && pwd)
+VERDICT=unknown
+if [ -f "$HERE/google_redirect_check.sh" ]; then
+  VERDICT=$(sh "$HERE/google_redirect_check.sh" "$CID" "$CALLBACK" 2>/dev/null || echo unknown)
+fi
+echo "enable_google_oauth: Google's answer for this client ID and callback: $VERDICT"
+if [ "${GOOGLE_DOOR_FORCE:-0}" != "1" ]; then
+  case "$VERDICT" in
+    invalid_client)
+      echo "enable_google_oauth: Google does not know that client ID - copy it again from the console. Nothing changed."
+      exit 1 ;;
+    redirect_uri_mismatch)
+      echo "enable_google_oauth: the client is real, but this line is not in its Authorized redirect URIs yet:"
+      echo "  $CALLBACK"
+      echo "enable_google_oauth: add it in the console, wait five minutes, run this again. Nothing changed."
+      exit 1 ;;
+  esac
+fi
+
 printf 'Google OAuth client SECRET (typing is hidden): '
 stty -echo; read -r CSEC; stty echo; printf '\n'
 CSEC=$(printf '%s' "$CSEC" | tr -d ' ')
