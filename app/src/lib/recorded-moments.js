@@ -17,9 +17,9 @@ const YOUTUBE_URL = /^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:w
 const ARCHIVE_URL = /^https?:\/\/(?:www\.)?archive\.org\/details\//i;
 const RECORDING_WORDS = /\b(recording|recorded|broadcast|audio|captions?)\b/i;
 
-/** "at m:ss" / "at h:mm:ss" (also "at 14:20, 31:05"). The word "at" keeps a verse reference
+/** "at m:ss" / "at h:mm:ss" / "at 120:07" (a long sermon counted in minutes; also "at 14:20, 31:05"). The word "at" keeps a verse reference
  *  ("John 3:16") from passing for a time. */
-export const TIME_RE = /\bat (?:\d{1,2}:)?\d{1,2}:[0-5]\d\b/;
+export const TIME_RE = /\bat (?:\d{1,2}:)?\d{1,3}:[0-5]\d\b/;
 
 /** The link opens at the moment: YouTube ?t= / &t= / &start=; archive.org ?start= or #start/. */
 const LINK_AT_TIME = /[?&](?:t|start)=\d+|#start\/\d+/i;
@@ -79,4 +79,17 @@ export function momentProblems(lesson) {
 /** A lesson built from a preacher's recorded message quotes him from it: at least one timed recording source. */
 export function hearsTheSpeaker(lesson) {
   return ((lesson && lesson.sources) || []).some((s) => isRecordingSource(s) && TIME_RE.test(String(s.title || '')) && LINK_AT_TIME.test(String(s.url || '')));
+}
+
+/** The second the first quoted line starts, from a source title ("... quoted lines at 5:25, 7:15"), or null. */
+export function firstMoment(title) {
+  const m = String(title || '').match(/\bat ((?:\d{1,2}:)?\d{1,3}:[0-5]\d)\b/);
+  return m ? toSeconds(m[1]) : null;
+}
+
+/** A source that names its moment but links the recording from the start: opened at the first quoted line. Pure. */
+export function openedAtItsMoment(s) {
+  if (!isRecordingSource(s) || /[?&](?:t|start)=\d+|#start\/\d+/i.test(String(s.url || ''))) return s;
+  const at = firstMoment(s.title);
+  return at == null ? s : { ...s, url: linkAt(s.url, at) };
 }

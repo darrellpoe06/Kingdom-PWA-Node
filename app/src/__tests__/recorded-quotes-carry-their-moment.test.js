@@ -10,7 +10,18 @@
 import { describe, it, expect } from 'vitest';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { buildEternalProcessingCourses } from '../lib/eternal-algorithms-course.js';
-import { isRecordingSource, quotesFrom, momentProblems, hearsTheSpeaker, linkAt, toClock, toSeconds, TIME_RE } from '../lib/recorded-moments.js';
+import {
+  isRecordingSource,
+  quotesFrom,
+  momentProblems,
+  hearsTheSpeaker,
+  linkAt,
+  toClock,
+  toSeconds,
+  TIME_RE,
+  firstMoment,
+  openedAtItsMoment,
+} from '../lib/recorded-moments.js';
 
 function allLessons() {
   const out = [];
@@ -94,5 +105,28 @@ describe('the sound form passes, and the helpers build it', () => {
     expect(linkAt(YT, 1395.7)).toBe(`${YT}?t=1395`);
     expect(linkAt('https://www.youtube.com/watch?v=abc&t=5', 61)).toBe('https://www.youtube.com/watch?v=abc&t=61');
     expect(linkAt('https://archive.org/details/x#start/3', 860)).toBe('https://archive.org/details/x?start=860');
+  });
+});
+
+describe('a long sermon counted in minutes, and a source opened at its own moment', () => {
+  it('"at 120:07" is a time; a verse is still not', () => {
+    expect(TIME_RE.test('Willie Lynch Syndrome (quoted lines at 120:07)')).toBe(true);
+    expect(toSeconds('120:07')).toBe(7207);
+    expect(firstMoment('Seed of Hate (70:58; quoted lines at 5:25, 5:36)')).toBe(325);
+    expect(firstMoment('Equipped To Win (Ephesians 6:13)')).toBeNull();
+  });
+  it('opens a recording at the first quoted line, and leaves alone what already opens there or quotes no time', () => {
+    const tape = {
+      claim: SAID,
+      title: 'Transference, sermon recording (quoted lines at 14:20, 31:05)',
+      publisher: 'Internet Archive',
+      url: 'https://archive.org/details/x',
+    };
+    expect(openedAtItsMoment(tape).url).toBe('https://archive.org/details/x?start=860');
+    expect(momentProblems({ sources: [openedAtItsMoment(tape)] })).toEqual([]);
+    const done = { ...tape, url: 'https://archive.org/details/x?start=5' };
+    expect(openedAtItsMoment(done)).toBe(done);
+    const untimed = { ...tape, title: 'Transference, sermon recording' };
+    expect(openedAtItsMoment(untimed)).toBe(untimed);
   });
 });
