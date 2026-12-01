@@ -4169,6 +4169,21 @@
       "notes": "Claimed week 90 while 89 was in flight; 89 landed first and 90 was re-spliced on it. DeepSeek's README read at the source; arxiv, openai and the newsletter's site gave no answer from this sandbox. The course lengths (week 1: 291 words, week 88: 3,668) were counted on this tree; whether length helps was not measured."
     },
     {
+      "id": "discover-index-resolves-itself",
+      "date": "2026-12-01",
+      "task": "The generated Learning Zone index joins the files the merge resolver owns: regenerated from the merged lessons, dependencies installed only when needed",
+      "drs": [
+        "DR-1770"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
+    },
+    {
       "id": "matrix-0319-renter-seat-2026-11-13",
       "date": "2026-11-13",
       "task": "The matrix's one-person-one-house leg red on two runs: the 0319 smoke seated a renter role instance_members never had; the smoke now seats viewer and the withdraw CI bootstrap carries the live eight-role wall, proven to catch locally",
