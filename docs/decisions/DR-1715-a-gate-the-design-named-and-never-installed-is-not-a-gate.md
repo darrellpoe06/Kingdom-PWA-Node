@@ -1,4 +1,4 @@
-# DR-1707: a gate the design named and never installed is not a gate
+# DR-1715: a gate the design named and never installed is not a gate
 
 **Date:** 2026-11-30
 **Status:** Accepted
