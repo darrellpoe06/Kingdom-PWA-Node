@@ -223,9 +223,18 @@ const JOURNEY_DEFS = {
       if (!(await page.locator(sel).count())) continue;
       const named = ((await page.locator(`${sel} .ld-card-t`).first().textContent()) || '').replace(/\s+/g, ' ').trim();
       await t.tap(page, sel, `the first lesson card in ${rail}`);
-      const title = page.locator('.le-root .le-title').first();
-      await title.waitFor({ timeout: 15000 }).catch(() => {
+      // The lesson opens on "Who is learning? Pick first, then start" (DR-1729), which carries no title since
+      // #2985 (DR-1733); a reader taps Start, and the lesson's own title must be the one the card named.
+      const lessonRoot = page.locator('.le-root').first();
+      await lessonRoot.waitFor({ timeout: 15000 }).catch(() => {
         throw new Error(`a tap on "${named.slice(0, 50)}" (${rail}) opened no lesson`);
+      });
+      const start = page.locator('.le-root button:has-text("Start this lesson")').first();
+      if (await start.count()) await t.tap(page, '.le-root button:has-text("Start this lesson")', 'Start this lesson');
+      // The heading is .le-title on the cover and .le-book-title in the Read view (the book page).
+      const title = page.locator('.le-root .le-title, .le-root .le-book-title').first();
+      await title.waitFor({ timeout: 15000 }).catch(() => {
+        throw new Error(`a tap on "${named.slice(0, 50)}" (${rail}) opened a lesson with no title on screen`);
       });
       const shown = ((await title.textContent()) || '').replace(/\s+/g, ' ').trim();
       if (shown.slice(0, 24).toLowerCase() !== named.slice(0, 24).toLowerCase()) throw new Error(`a tap on "${named.slice(0, 50)}" opened "${shown.slice(0, 50)}"`);
