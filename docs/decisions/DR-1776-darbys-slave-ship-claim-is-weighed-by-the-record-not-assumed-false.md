@@ -25,7 +25,7 @@ Read on 2026-12-01 through archive.org and en.wikipedia.org (other hosts are blo
 2. **The ships:** the lesson states what the papers show. The record bears Darby out that Jewish merchants owned slave ships, and shows them as some among many owners, not the owners of the trade.
 3. **Entertainment:** no ownership record has been examined, so the lesson makes no claim either way.
 4. **The Nation of Islam's case is named,** with its sources and a cited historian's answer. The reader is told to read both and the records under them.
-5. **Darrell's word, in his meaning:** knowing the record condemns no one living. Yahweh alone judges, every family carries its own sin, and the record is kept for honest accountability and with love.
+5. **Darrell's word, in his meaning:** knowing the record condemns no one living; Yahweh alone judges; every family carries its own sin; the same truth sets them and us free (John 8:32) by His Name and Way (John 14:6); His children want no war (2 Corinthians 10:4), and He is our collective Stronghold (Nahum 1:7). Verses are taken verbatim from the KJV on disk.
 6. **"Thou shalt not bear false witness"** is no longer turned on Darby. The unity verses remain.
 
 ## Impact
