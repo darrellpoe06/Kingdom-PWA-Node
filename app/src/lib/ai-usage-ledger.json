@@ -2997,7 +2997,7 @@
     {
       "id": "a-tap-on-a-lesson-opens-the-lesson",
       "date": "2026-12-01",
-      "task": "Tapping a lesson landed on a gate -- the age row with ADULT already chosen and a Start button -- instead of the lesson, while Resume and deep links went straight in",
+      "task": "A tap on a lesson was made to open the lesson by skipping the card at five classic doors. CI refused it: six cases in three files showed the level row, the Start/Continue button and the route to the exam all gone. Withdrawn whole, test and all; the ask stands and is dated",
       "drs": [
         "DR-1748"
       ],
@@ -3007,7 +3007,7 @@
       "costUsd": null,
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
-      "notes": "Five doors set resumeOpenGuide false; all now true. Proven to catch twice: a source sweep that refuses the flag set false beside a lesson id, and a render case that taps the real Week 1 row and asserts the guide panel with Close the guide and no Start left."
+      "notes": "The record had claimed 'the level row rides the open guide's own Open stage, so nothing is lost'. ChurchLearn.jsx renders that row in ONE place -- the card -- so the claim was false and the verification had been narrow: two suites I wrote myself, never the three that encode the affordances. 31 of 31 green after the revert."
     },
     {
       "id": "dr-1424-learn-quick-link-soul",

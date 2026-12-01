@@ -4438,9 +4438,7 @@ function ChurchLearn({
     // the Lessons area (DR-1183). From Latest (DR-1251) the area has to come
     // with the request, or ▶ Play there would open nothing.
     setLearnArea('lessons');
-    // DR-1748: the guide opens behind the reader too, so closing the reader
-    // leaves you IN the lesson rather than back on a Start button.
-    setResumeOpenGuide(true);
+    setResumeOpenGuide(false);
     setResumeLessonId(lessonId);
     setPresentRequest({ lessonId, nonce: Date.now() });
   };
@@ -4874,11 +4872,12 @@ function ChurchLearn({
   };
   // DR-1481: the Latest list's lesson door, named once and shared with the record's course folds; the course door is DR-1233's.
   const leaveDeptFor = (k) => { if (dept && !visibleCourses.some((c) => c.key === k)) setDeptId('all'); };
-  // A TAP ON A LESSON OPENS THE LESSON (DR-1748). Every door that opens a lesson
-  // by name arrives with its guide OPEN, the state Resume and a deep link already
-  // used; DR-0264's browse-state is superseded for a tap. The level row rides the
-  // open guide's own Open stage, so nothing is lost.
-  const openLessonClassic = (k, id) => { leaveDeptFor(k); setActiveKey(k); setResumeOpenGuide(true); setResumeLessonId(id); setResumeNonce((n) => n + 1); setLearnArea('lessons'); };
+  // WITHDRAWN (DR-1748): opening the guide straight from a tap removed the card
+  // state, and with it DR-0717's "Who is learning? Pick first, then start" row,
+  // the Start/Continue button and the browse arrival DR-0264 decided on. Three
+  // proven tests caught it. The browse arrival stands until direct entry is built
+  // WITH the level row, guarded by those three.
+  const openLessonClassic = (k, id) => { leaveDeptFor(k); setActiveKey(k); setResumeOpenGuide(false); setResumeLessonId(id); setResumeNonce((n) => n + 1); setLearnArea('lessons'); };
   // EVERY CLASSIC FUNCTION LIVES IN THE NEW LOOK (DR-1662): while it shows, a lesson chosen in these tools opens in its Experience
   // through the opener it registers; with none (classic view, or a lesson it cannot open) the classic path runs exactly as before.
   const studioOpenRef = React.useRef(null);
@@ -5350,7 +5349,7 @@ function ChurchLearn({
           // age versions each lesson really carries (DR-0715), never assumed.
           const monthVersions = monthReadings(items, (m) => lessonVersions(m).length);
           const showDivision = !!sections && order !== 'divisions' && shelf === 'all';
-          const open = (id) => { setActiveKey(active.key); setResumeOpenGuide(true); setResumeLessonId(id); setResumeNonce((n) => n + 1); }; // DR-1748: straight into the lesson
+          const open = (id) => { setActiveKey(active.key); setResumeOpenGuide(false); setResumeLessonId(id); setResumeNonce((n) => n + 1); };
           return (
             <nav
               aria-label={`This course's ${U.noun}s by title`}
@@ -5671,7 +5670,7 @@ function ChurchLearn({
                       <li key={`${h.courseKey}:${h.lessonId}`} className="flex items-center gap-2 bg-white">
                         <button
                           type="button"
-                          onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(true); setResumeLessonId(h.lessonId); setResumeNonce((n) => n + 1); setLessonQuery(''); }}
+                          onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(false); setResumeLessonId(h.lessonId); setResumeNonce((n) => n + 1); setLessonQuery(''); }}
                           className="flex-1 text-left px-3 py-2 min-h-[44px] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
                         >
                           {/* COURSE BEFORE THE LESSON (Darrell 2026-09-05). A hit
@@ -5736,7 +5735,7 @@ function ChurchLearn({
                                 <li key={`${h.courseKey}:${h.lessonId}`}>
                                   <button
                                     type="button"
-                                    onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(true); setResumeLessonId(h.lessonId); setResumeNonce((n) => n + 1); }}
+                                    onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(false); setResumeLessonId(h.lessonId); setResumeNonce((n) => n + 1); }}
                                     className="w-full text-left px-3 py-2 min-h-[44px] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
                                   >
                                     <span className="block text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{h.title}</span>

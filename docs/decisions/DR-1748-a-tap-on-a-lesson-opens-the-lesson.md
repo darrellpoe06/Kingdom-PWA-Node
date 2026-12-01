@@ -1,54 +1,59 @@
-# DR-1748: a tap on a lesson opens the lesson
+# DR-1748: a tap on a lesson opens the lesson — WITHDRAWN, and what refused it
 
 **Date:** 2026-12-01
-**Status:** Accepted
+**Status:** Withdrawn — the change is reverted; the ask stands, dated
 **Tier:** B — every door into a lesson
 **Type:** orchestration
-**Area:** `app/src/components/ChurchLearn.jsx`, `app/src/__tests__/a-tap-on-a-lesson-opens-the-lesson.test.jsx` (new)
-**Supersedes:** DR-0264's browse-state for a tap (the card with "Start this lesson" still to press)
-**Pairs with:** DR-0717 (pick the level first), DR-0631 (the landing), DR-0882 (Continue begins the reading), DR-1718 (fix the class, not the door)
-**Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md`
+**Area:** `app/src/components/ChurchLearn.jsx`
+**Pairs with:** DR-0717 (pick the level first), DR-0264 (the browse arrival), DR-0882 (Continue begins the reading), DR-0076 §1, DR-1733 (the same ask, in the new look)
+**Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md` §19
 
 ## Context
 
-Darrell, 2026-12-01, landed from the Learning Zone on a page holding nothing but
-a title, "Who is learning? Pick first, then start" with **ADULT already chosen**,
-and a red "Start this lesson": *"Unacceptable!!!!!!!!!! Why isn't it going
-directly to the lessons!???!!!!!!!!!!! Fix it!!!!!!!!!"*
+Darrell, 2026-12-01, landed from the Learning Zone on a page holding a title,
+"Who is learning? Pick first, then start" with **ADULT already chosen**, and a red
+"Start this lesson": *"Unacceptable!!!!!!!!!! Why isn't it going directly to the
+lessons!???!!!!!!!!!!! Fix it!!!!!!!!!"* The ask is right and is not in doubt.
 
 ## What was measured
 
-`resumeOpenGuide` decides the arrival. **Resume and a deep link set it true** and
-land in the lesson with its guide open. **Every door that opens a lesson by name
-set it false** — `openLessonClassic` (so `openLessonFromList` and the Browse
-squares with it), the course's own title index, both finder hit lists, and
-`playLesson`. That was DR-0264's deliberate "browsing" state.
+The first attempt flipped `setResumeOpenGuide` from `false` to `true` at five
+classic doors, so a tap opened the guide and skipped the card. I verified it on
+two suites I had written myself, claimed in this record that "the level row rides
+the open guide's own Open stage, so nothing is lost", and shipped.
 
-So the reader who taps a title met a gate; the reader who returns did not. And
-the gate asks a question already answered — his own screenshot shows ADULT lit
-before he pressed anything, because the band is remembered.
+**That claim was false, and CI found it, not me.** On `e3f0165b83`, vitest shards
+1-3 failed six cases in three files:
 
-DR-0717 put the level row before the first words. Nothing is lost by opening:
-the same row rides the open guide's own Open stage, which is why the card's copy
-is suppressed once the guide is open (the comment at `ChurchLearn.jsx:3312`).
+- `the-level-is-picked-before-the-lesson-starts.test.jsx` — `lesson-level-first`
+  is **null**. `ChurchLearn.jsx` renders that row in ONE place (the card); the
+  classic open-guide path has none, so DR-0717's row — the one Darrell asked for
+  on 2026-10-01, *"In the reader.... at the beginning before the lesson starts"* —
+  was simply gone.
+- `lesson-downloads.test.jsx` — no `Start|Continue this ` button to press.
+- `read-is-credited-on-evidence.test.jsx` — no "Continue this lesson", which is
+  how a reader reaches the exam at all.
 
-## Impact
-
-One arrival for every door. A tap on a lesson lands in the lesson, the level is
-still changeable inside, and `playLesson` now opens the guide behind the reader
-so closing the reader leaves you in the lesson rather than back on a button.
+So the flip removed three directed affordances, not one button. Reproduced
+locally before deciding, and green again after the revert: 31 of 31.
 
 ## Decision
 
-1. **Every door that names a lesson sets `resumeOpenGuide` true.** Five sites.
-2. **The doors that open a course, a department or an area are untouched** —
-   they set the flag false with `resumeLessonId` null and open no lesson.
-3. **DR-0717 stands**; only the gate before the lesson is gone.
+1. **Withdraw it whole** — the five flips revert and the test I added with them
+   goes, the way DR-1752's verse repair was withdrawn earlier the same night when
+   an existing proven test contradicted it. A change whose stated property is
+   disproven does not ship (DR-0076 §1).
+2. **The two remaining `true`s stay** — the deep link and `resumeNow`. Those are
+   genuine resume arrivals, which DR-0262/DR-0264 decided land in the lesson.
+3. **The ask is not dropped.** Direct entry must arrive WITH the level row and a
+   way to the exam, not by deleting the card. `re-review: 2026-12-04` — build it
+   against those three tests as its guard, and check first whether main's DR-1733
+   (`LessonExperience.jsx`, the new look) already serves the screen he was on.
 
 ## Verification
 
-- **Proven to catch, twice.** A source sweep refuses any `setResumeOpenGuide(false)`
-  that names a lesson in the same handler body, and the render case taps the real
-  Week 1 row and asserts the guide's panel is mounted with "Close the guide" on
-  screen and no "Start this …" left. Reverting one door fails **both**.
-- **The number was RESERVED, not picked:** DR-1747 was already held elsewhere.
+- The six failures read from the CI job logs, then reproduced locally; 31 of 31
+  green after the revert. `verify:gates` exit 0.
+- Honest limit: I did not confirm which view Darrell's screenshot came from. If
+  it was the new look, DR-1733 may already have answered him and this attempt was
+  redundant as well as wrong — the re-review settles it by observing the app.
