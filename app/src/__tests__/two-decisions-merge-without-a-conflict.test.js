@@ -145,7 +145,7 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
   });
 
   // The test above reads today's table length only. A row added tomorrow changes that
-  // length, so the spread must hold at every length, not just today's (DR-1747).
+  // length, so the spread must hold at every length, not just today's.
   const adjacentAt = (place, n) => {
     let a = 0;
     for (let k = 1602; k < 1802; k++) if (Math.abs(place(`DR-${k}`, n) - place(`DR-${k + 1}`, n)) <= 1) a++;

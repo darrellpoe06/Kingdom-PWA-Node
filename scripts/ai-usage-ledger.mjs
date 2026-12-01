@@ -104,7 +104,7 @@ export function placementIndex(id, length, guard = TAIL_GUARD) {
   // about 0.38 or 0.62 of the table apart at EVERY length, so two sibling PRs
   // with the next two numbers never write neighbouring lines. A plain string
   // hash cannot promise that: FNV-1a put 29 of 200 consecutive pairs side by
-  // side at 745 rows, and any well-mixed hash leaves a few by chance (DR-1747).
+  // side at 745 rows, and any well-mixed hash leaves a few by chance.
   const dr = /^DR-(\d+)$/.exec(String(id));
   if (dr) return Math.floor(((Number(dr[1]) * 0.6180339887498949) % 1) * slots);
   let h = 0x811c9dc5; // FNV-1a, 32-bit, for every other id
