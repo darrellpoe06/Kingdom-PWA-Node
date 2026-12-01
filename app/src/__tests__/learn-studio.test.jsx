@@ -145,5 +145,11 @@ describe('temporary covers (owner 2026-11-24: reuse approved department art, no 
     expect(interimHeadline(darby)).toBe('Transference');
     expect(interimHeadline({ ...darby, displayTitle: 'Pastor Darby — the media and the adversary’s agenda: know what you are watching' })).toBe('the media and the adversary’s agenda');
     expect(interimHeadline({ courseKey: 'prophetic-voices', displayTitle: 'Dr. Price', courseTitle: 'Prophetic Voices: The Body’s Own' })).toBe('Prophetic Voices');
+    // The same in any course: Malcolm X's lessons live in Living Lessons.
+    expect(
+      interimHeadline({ courseKey: 'living-lessons', displayTitle: 'Malcolm X — The Ballot or the Bullet: a man’s vote, a people’s voice' })
+    ).toBe('The Ballot or the Bullet');
+    // A title that is not about a person keeps its own lead.
+    expect(interimHeadline({ courseKey: 'living-lessons', displayTitle: 'The Mirror — your relationship with everything' })).toBe('The Mirror');
   });
 });

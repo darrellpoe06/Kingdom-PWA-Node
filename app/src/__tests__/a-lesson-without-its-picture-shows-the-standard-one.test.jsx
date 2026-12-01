@@ -61,6 +61,13 @@ describe('a lesson without its own picture opens on the standard one', () => {
     expect(container.querySelector('.le-root')).toBeTruthy();
     expect(heroSrc()).not.toMatch(/learn-thumbs\/topics\//);
   });
+  it('the same for a named leader’s lesson in any course (Malcolm X, in Living Lessons)', () => {
+    const mx = living.find((l) => /^ll362-malcolm-x/.test(l.id));
+    expect(mx && !withCover.has(mx.id), 'L362 exists and is still waiting for its own picture').toBeTruthy();
+    act(() => opener(LL, mx.id, { mode: 'read' }));
+    expect(container.querySelector('.le-root')).toBeTruthy();
+    expect(heroSrc()).not.toMatch(/learn-thumbs\/topics\//);
+  });
   it('a lesson with its own cover keeps its own', () => {
     act(() => opener(LL, HAS_COVER.id, { mode: 'read' }));
     expect(heroSrc()).toMatch(/learn-thumbs\/living-lessons\//);

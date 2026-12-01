@@ -273,6 +273,13 @@ export function shelfForDepartment(department) {
 
 /** Courses whose lessons are about named, real people (their titles lead with the person's name). */
 export const PERSON_COURSES = new Set(['prophetic-voices']);
+/** Named leaders whose lessons, in any course, are about a real person (their titles lead "Name — subject"). */
+const PERSON_LEADS = /^(Malcolm X|Pastor (Stephen )?Darby|Bishop Gwin|Dr\.? (Frederick K\.?\s?C\.? )?Price|Dr\.? (Myles )?Munroe|Dr\.? (Chancellor )?Williams|Dr\.? (Théophile )?Obenga|Dr\.? (Cheikh Anta )?Diop)\s[—–]\s/;
+/** True when a lesson is about a real, named person: a stand-in photo of other people must never carry his name. */
+export function isAboutAPerson(p) {
+  if (!p) return false;
+  return PERSON_COURSES.has(p.courseKey) || PERSON_LEADS.test(String(p.displayTitle || p.originalTitle || p.title || ''));
+}
 
 /**
  * The headline on a TEMPORARY cover (a lesson still waiting for its own picture):
@@ -289,7 +296,7 @@ export function interimHeadline(p) {
   // A STAND-IN PICTURE NEVER CARRIES A REAL PERSON'S NAME (2026-12-01). The temporary cover is a
   // house photo of other people, so "PASTOR DARBY" over it reads as his face. A lesson about a
   // named person (Prophetic Voices: "Pastor Darby — Transference: ...") shows its SUBJECT instead.
-  if (PERSON_COURSES.has(p.courseKey)) {
+  if (isAboutAPerson(p)) {
     const subject = String(p.displayTitle || p.originalTitle || '').split(/\s[—–]\s/)[1] || '';
     const head = words(subject.split(/[:(]/)[0]);
     if (head.length && head.length <= 6) return head.join(' ');

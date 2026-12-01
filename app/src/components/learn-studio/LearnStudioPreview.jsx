@@ -19,7 +19,7 @@ import { ensureLearnTheme } from '../../lib/learn-theme.js';
 import { listPlaces, placeInProgress } from '../../lib/learn-resume.js';
 import { studioWitness } from '../../lib/lesson-progress.js';
 import LearnStudio from './LearnStudio.jsx';
-import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons, shelfForDepartment, PERSON_COURSES } from '../../lib/learn-presentation/presentation.js';
+import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons, shelfForDepartment, isAboutAPerson } from '../../lib/learn-presentation/presentation.js';
 import { courseDepartment } from '../../lib/learn-organize.js';
 
 export { isLearnStudioOn };
@@ -118,7 +118,7 @@ export default function LearnStudioPreview({
     if (ownRecord && ownRecord.image && ownRecord.image.src) return ownRecord;
     // A lesson about a real person (Prophetic Voices) never shows a stand-in photo of other people
     // under his name; it waits for his own portrait (2026-12-01).
-    if (PERSON_COURSES.has(courseKeyOf(active.course))) return ownRecord;
+    if (isAboutAPerson({ courseKey: courseKeyOf(active.course), title: active.lesson && active.lesson.title })) return ownRecord;
     const shelf = shelfForDepartment(courseDepartment(active.course || {})) || 'discover';
     const std = (topics[shelf] || topics.discover || {}).image || null;
     return std ? { ...(ownRecord || {}), image: std, imageAlt: '', standardCover: true } : ownRecord;
