@@ -1,4 +1,4 @@
-# 2026-11-30: Learn, reviewed whole (DR-1707), and the film vision (DR-1708)
+# 2026-11-30: Learn, reviewed whole (DR-1707), and the film vision (DR-1730)
 
 Darrell sent twelve screenshots from his phone and fold and asked for a comprehensive review of Learn and the lesson areas: everything readable, the readers not in conflict, the evaluation at the end of the adult readings, every lesson able to play, and the children's pictures and words on screen together. During the work he added: lesson links, Share in the new look, the list view's oversized age buttons, the film vision, and Pastor Darby's lessons.
 
@@ -26,7 +26,7 @@ Darrell sent twelve screenshots from his phone and fold and asked for a comprehe
 - **The voice.** His screenshot says his own voice is not reading because the voice studio (the 4070 tower) is not answering; the stand-in reads. That is the tower's availability, not the app.
 - **Other stalled work**, each another session's branch: #2955 (classic tools in the new look, red on the legibility file), #2965 (one tap to Learn and the Institute, red), #2947 and #2938 (Prophetic Voices, conflicting), #2958 (Pastor Darby, fourteen lessons, held for his review, conflicting), #2967 and #2970 (active today).
 
-## The film vision (DR-1708)
+## The film vision (DR-1730)
 
 His words are in the record. What the repository shows today: stories live in each lesson's `stories[]`; the Story Library takes a member's story to a steward; no one screen lists every lesson story for a writer. The two towers are RTX 4070 cards with 12 GB each; the left is the AI worker, the right feeds the wall; no video model is recorded on either.
 

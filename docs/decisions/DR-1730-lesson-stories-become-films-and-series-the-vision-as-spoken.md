@@ -1,4 +1,4 @@
-# DR-1708: Lesson stories become films and series: the vision as spoken, and what is true today
+# DR-1730: Lesson stories become films and series: the vision as spoken, and what is true today
 
 **Date:** 2026-11-30
 **Status:** Proposed (a vision captured as spoken; nothing here is built or switched on)
