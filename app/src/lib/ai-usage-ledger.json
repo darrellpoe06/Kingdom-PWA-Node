@@ -692,6 +692,21 @@
       "notes": "Scaffolded by new-lesson.mjs; 122 verses filled from the corpus; band shares fixed after first draft failed."
     },
     {
+      "id": "dev9-hidden-coupling-review",
+      "date": "2026-12-01",
+      "task": "Development lesson 9 on hidden coupling, and a measured review of the six kinds in this house",
+      "drs": [
+        "DR-1768"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Six kinds measured by path; four follow-ups dated, no system code changed; one overreach (53 infra directories) caught and corrected to 36 nas- directories."
+    },
+    {
       "id": "app-does-what-it-advertises",
       "date": "2026-11-18",
       "task": "The app does what it advertises: an Aa text-size button on every screen in the Love Corner header; the church's giving channels with QR codes in the Give & Serve panel (one shared component with the Give popup); the Ask Ari card asks and opens the week's lesson with Ari answering; three tests",
