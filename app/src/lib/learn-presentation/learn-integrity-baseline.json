@@ -12539,22 +12539,22 @@
    "department": "The Word & The Way",
    "position": 14,
    "title": "Pastor Stephen Darby — identity, the Church’s account, and the unseen realm",
-   "contentSha": "d7c073db7dc01cda651390afa5b29bc594486598e5168958b1d1f4616b922be8",
+   "contentSha": "38e9a0abad285d73074369dba85d5701b0bb55954f4856574136b0e3f44eeb27",
    "versions": {
-    "child": "e7ac7b22c3df5a077c2ea0db7f5f1fc9b994cf60c72ed91c290975ea4df97d6c",
-    "youth": "4035ac4087e0edea1ff944fcb025a8cda97deb6278b10cd4a742c069409fabe1",
-    "teen": "b4147e99fef37c40f25c24859726d87871638a213c34b1d0e637e9e4bb3a12b1",
-    "adult": "3d501542dcae54fac2003b427bd5bd43d1e0945640490d9621058d24f64fe062",
-    "senior": "99eaeb4e4c5e448c56bb0ddc959af25a61c62e620bfc148439bc4cff42a84e98"
+    "child": "2c78bb84ff74949318a3baac300a2f90931ae48da603c47bc36759bd3be3be6f",
+    "youth": "9d4a21c3b179a0c833feabaca1dab27d2b92002e642f205ee49c44922c28771c",
+    "teen": "f0795c59950a19a621846da3ffe60929dc9eeb844ca27376b1be5daafe725c6d",
+    "adult": "509c86a68fc23ea7360d4e7309dd3c863b5d6f31b0cf46de215847aaa50ca94b",
+    "senior": "63c19b04ad22bc565aa0fac8d360f8a6744cd8037d57a9815f72c61e2de2dfa8"
    }
   },
   {
    "id": "pv-diop",
    "course": "prophetic-voices",
    "department": "The Word & The Way",
-   "position": 28,
+   "position": 42,
    "title": "Dr. Cheikh Anta Diop — the scientist who put Kemet back in Africa",
-   "contentSha": "a854bc831c48e53fc53b6633915f5dcdc2e3835f10c3abfd50e99ed7b0b1b258",
+   "contentSha": "fda5d03e5f31dbc6bcdde38056035fff371c1de7da1158c86fad8a190aee8aa9",
    "versions": {
     "child": "1b0f8d98695b51105117fcc01770b8b3ab59a2895d7aa51b4b0810a2f6da8638",
     "youth": "f508e957d8e87ad8e8bb20053b4bb114a22d67dd36f284e4a4ee890ca65703ea",
@@ -12567,9 +12567,9 @@
    "id": "pv-obenga",
    "course": "prophetic-voices",
    "department": "The Word & The Way",
-   "position": 34,
+   "position": 48,
    "title": "Dr. Théophile Obenga — the tongue that carried the truth",
-   "contentSha": "9ea03273571b0ab2c02fa2fce06befb0da149a850232e086802da98920b10c50",
+   "contentSha": "b062918c34ae848f8c0716c8cda57bc5b410d07ac811b6541c42a0865aba72b8",
    "versions": {
     "child": "03744c8609a578579ac42c94035284d6a4328f1b103350117761abf0ad73cb1f",
     "youth": "adf1e56721074328385b8f6fbbe034c4bd8b9161a32e6cb59ded5aaea785736d",
@@ -12582,9 +12582,9 @@
    "id": "pv-williams",
    "course": "prophetic-voices",
    "department": "The Word & The Way",
-   "position": 38,
+   "position": 52,
    "title": "Dr. Chancellor Williams — the destruction, and the knowledge to rebuild",
-   "contentSha": "4fbb98a0de1224a3289e23878f9176cad220bacb79fb980102740624b0aeab9b",
+   "contentSha": "254c223829a45cb3a394753787e987cef092e4a53ab0d05853b22039a44dac31",
    "versions": {
     "child": "dabdcd50e27025add9cabc9539b04b20d3d28e6b142d9a89d4b3d6763a6f4fae",
     "youth": "400e9accbee6bf08d556ae9bb5f9ebc475c2e3b1a87b2cc83273db9103fa56da",
@@ -12597,14 +12597,14 @@
    "id": "pv-inventions",
    "course": "prophetic-voices",
    "department": "The Word & The Way",
-   "position": 43,
+   "position": 57,
    "title": "The stolen record — Black inventions and the theft of credit",
-   "contentSha": "39ec50950e00378d251995ec73f47dd843835463ad8d477b02c3f9c9dbc43821",
+   "contentSha": "58f92d97952a142843e0347fabdc14bc1ca92837e2b011583bfefd62c53371eb",
    "versions": {
     "child": "13b8d318b670aed98503339d5c918f4fe51a6ed232f796b7cc77f086b5d53752",
     "youth": "b5a0a224bae715db63001253d8d9650d92c0a438841b03274213304e5f7c1250",
     "teen": "fbe6e47b14eada5af4ab39ee2863251dde635630ae9052ce13dd9dd9f110b78b",
-    "adult": "6540c80c17cf41d9b4a096482e1c44c48dfa1d3c0e2c5e63367c26cfe211725a",
+    "adult": "68fdcc9123a6552b18f28fe3bf3427dc76987cafd6203ceba8b359daa29a02f2",
     "senior": "25d6fe8309da8c372b778c4116f724afb8850bcf9e247f849404e92a42b9e5a9"
    }
   },
@@ -14946,6 +14946,216 @@
     "teen": "89ec754d1062cc160917b6efdaa0bbd686fecacb22515db37c9bdd05afac684b",
     "adult": "3b8b02fd329468de700006e5c68042a8567825083eb6eaaede5e0426dc0c5814",
     "senior": "07bc869526a0c2fc61670879e956983c9063c9ad6313183f16f2b5001c4f1b0b"
+   }
+  },
+  {
+   "id": "pv-darby-transference",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 15,
+   "title": "Pastor Darby — Transference: stop fighting the wrong fight",
+   "contentSha": "2091d6819f6196b9c6afff90e9de15885f43468e1b219c1c5661f521c7a3cfc9",
+   "versions": {
+    "child": "c541153bdba1faa77700f7ab7b3d1b5e904043855e4afcdac6e68f51b6443cd4",
+    "youth": "d0e12f7262d5efdf21d3cab393716a514bed844f9e973c05fcc2f2a9975cc5ac",
+    "teen": "14592789f9150eb66475d2f3b8851f843f530a0fc1c76b6e7adc25b1b2496a1c",
+    "adult": "65347d5d7ea3dd305ec1beecd388a198585bc8472ad51e6211bb93b38e87cbd4",
+    "senior": "389cb03f8450caa33d6600bacb7d4fb3938ca3f95e56a26fc065b53b55342f0f"
+   }
+  },
+  {
+   "id": "pv-darby-debating-spirit-of-strife",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 16,
+   "title": "Pastor Darby — The debating spirit of strife",
+   "contentSha": "66e0188fdc6b3bc4a029339ff436d7d7c50a08b4522815b81c1132eed2f2d7f8",
+   "versions": {
+    "child": "fcb302e737fa2dd00ba97f8c2b62b8b25cdf18a0111c9f03e5f5e811a99183a8",
+    "youth": "402bb60bf757522799f6b7e91fad35cb2b21618b3df03c8e78dc0e82c4b5881b",
+    "teen": "dcaee8c0745ca6827209cc1c02e27f0a5f143b478d902b4dac23122154a4babe",
+    "adult": "5ee70ba7468f1d3a307e65951007abb6fd67cec21b7daf9d563aaefe17f232db",
+    "senior": "01261332c78f0381e88309f26a992b464800f9e51c35021f079f798687ff7ac4"
+   }
+  },
+  {
+   "id": "pv-darby-seed-of-hate",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 17,
+   "title": "Pastor Darby — The seed of hate: when hurt turns to hate",
+   "contentSha": "59e60d2d51381a1b28aeee7d8ddd322637489998c3be7779a640f3919d1e48c8",
+   "versions": {
+    "child": "b4c612a81eff90ef69dff41d8e4f382001396b7618805b5e5ac0d3442e1e1744",
+    "youth": "27324273249e52d51528bca530126c8ff9b18c7e0c7480a539951b7f684dadfa",
+    "teen": "729d4a999b216a3a864a01842509009c6e2a271f480cba6060930fe6d1d6ac3c",
+    "adult": "2a8f6e4d31182c4ffacace4c3ad745914bfc9333123f2f4f28d5a774d8dd33aa",
+    "senior": "b3feeeba961f36ca132b1465fd67f4bd3846d1a5a7705f2edb45bcf47ed0e89e"
+   }
+  },
+  {
+   "id": "pv-darby-emotional-witchcraft",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 18,
+   "title": "Pastor Darby — Emotional witchcraft: victim psychology",
+   "contentSha": "93bf34ed2a53392567cfe1513c4ced5a783903a52c8f8d0a352aeeea5b7261d1",
+   "versions": {
+    "child": "4ecf774413e6325d71d913f854eab2aebd30970095f5b37a9fb53c580018fca1",
+    "youth": "8bd17335a7a44e7c3a1085686a6f158714c85b8eea11cb05c61c4e51aa93c650",
+    "teen": "eae2d8c2ef8d0ec12ce2d497d3e8d1d090f5d5548dbd91b3c1faf677f2cb9d19",
+    "adult": "8ed3260c9f1abd44d67c42574723550be516bab08bb8d9dcbbad2091e9a9723b",
+    "senior": "eb158f8f4bb307e559555615f86b853b6c46cf46701ffdd45fe671aa5a24886f"
+   }
+  },
+  {
+   "id": "pv-darby-pornography",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 19,
+   "title": "Pastor Darby — Pornography: the open door, the broken wall, and the renewed mind",
+   "contentSha": "c2476d7edbbd690af66b4e8b791c6500eb3c4ebe1f96af266ca39f661510bf1b",
+   "versions": {
+    "child": "98cc3421a3cfe3b79545e26da4cb70907d13c8b02c5577402589f5581fddede2",
+    "youth": "18ef9997e7e2e468992ca9dc9da6df0fb244f9292050c6cdeeb96c008ae8c502",
+    "teen": "04299140228f50263f7ada4cf67e01432752b31c8f75eaa2a3cf1ced6531fa5f",
+    "adult": "7148dec65db325867265da0b2167c69004d8e129e40195bd9fa1fa15e9006ebb",
+    "senior": "46d12e27bfa5c3123ae26094bf268a72c6ac67961a9e17aeb5bc554ce6cd9704"
+   }
+  },
+  {
+   "id": "pv-darby-media-agenda",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 20,
+   "title": "Pastor Darby — the media and the adversary’s agenda: know what you are watching",
+   "contentSha": "494c3a2b3e4ccb9d780d74a577203fbabcbba95262d5a609bdcd41be86fe5b54",
+   "versions": {
+    "child": "636c9caa9ba20b889de5f055467002a28de7cd4a71b39f4daee5353dcd8827f3",
+    "youth": "b00be603330eeeaad89cd763adc81f98dea3b5e924fd99fd4bd5f0bfaf7adf64",
+    "teen": "6e95334bf4b15132dd01da128a8c58bf10754f86ed044b795ae7a43be2d9908e",
+    "adult": "bfb8aeb45c5b66ee757e3838a986163f30ae1ead25c80cfa2a3cb4aa9192ff5b",
+    "senior": "41e6c689eb25a32a0b3758264cb35b71b72fda7f7e127f64f483795ea0968409"
+   }
+  },
+  {
+   "id": "pv-darby-grammys-idols-puppets",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 21,
+   "title": "Pastor Darby — the Grammys: idols and puppets, and the three who would not bow",
+   "contentSha": "d49dddece37ecb6f84d533a2381c8732303edcebeac01c04af330d0102482cf1",
+   "versions": {
+    "child": "cb0636298457029320255a68cfed886da5bdf0a2b695d2e9e9518f6314e8d583",
+    "youth": "9a62f569571c3a32800906ea6e80d5e718114f1612c923a01867e11f7acb51c3",
+    "teen": "02701c97f52056a79e12282bbdf46923722fa4aad65201549b6da39c9c74da7b",
+    "adult": "17735928b7d75fba17df854b79eb262d9dc89108aa4c6d735983b4b9f3ee3fbf",
+    "senior": "4c94c2a651eb449ec085d07c545e59f947542f8ccf1324cab5a0ffa20a0c538b"
+   }
+  },
+  {
+   "id": "pv-darby-pied-pipers",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 22,
+   "title": "Pastor Darby — beware of the pied pipers: celebrity in the house of God",
+   "contentSha": "adbbd52ec03370b9cf453a3340a12bd4a3d5324f2b6a73480e7c017ebb1e80f3",
+   "versions": {
+    "child": "13b192ce4155952ced6c984065797c8b2a542ae34b7c95fca478a4445a73a47e",
+    "youth": "2e2b5997360b69d2bce8dda5a992a45680eec421fa88ce6689fa144f0451c701",
+    "teen": "56b06ea02a406f180a75f246c6ccc96c3cec397f15c6cf5b9dc46e47c798ed28",
+    "adult": "0d7d0bcb65c930fcd225a02ef3fa6f2fc8c14b1f9faa16dd4d9a3a53260d808d",
+    "senior": "da114629df1a64a6233ccbb375a79edcf7cf50f8bf7fddf9ea84cb676bc2e859"
+   }
+  },
+  {
+   "id": "pv-darby-new-world-order",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 23,
+   "title": "Pastor Darby — the new world order in America: the war is spiritual, and the church must pray",
+   "contentSha": "4a7f5649ac481d8af329f265850f4d789582b3d119caea0edb9558ef7d2aa087",
+   "versions": {
+    "child": "b446b154ee0d00aac9fa73695b0f644e476056fece1261b09988bb227c9b0026",
+    "youth": "e8bbda038fde7f92a2a8bb937def5643d8c47d422012fc582d9cb715232440c6",
+    "teen": "f553b584b4547d4d4d2ab1c0a846e29f0c1e7135f43bf7d8455880d8c6b660d8",
+    "adult": "794c2ef41efb1241a21427dad3b9c7d29ca82ffef9f92a23fb34d9e7da324636",
+    "senior": "b8ecd93f94a2eb59990188055a08311f8d131938f77be545f348118e5098d7ec"
+   }
+  },
+  {
+   "id": "pv-darby-effeminization",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 24,
+   "title": "Pastor Darby — The Effeminization of Male Leadership: the Ahab in the house of God",
+   "contentSha": "d04f8e183b7d2f1d0268167e2e79111fb1a33fb5717228eba959938e403b1aec",
+   "versions": {
+    "child": "d2b88eef25538c69438dc3dcc8243b51d6341fee0ad086ed778d923971cff8e9",
+    "youth": "b8a2febad17b18eb5e163a746c3f4daca3dec53f71689e6e90162ddba3184b34",
+    "teen": "1a02d1b2a7db648ef10a616b03ad5e8edbb571daf194f60933bcb123211e915d",
+    "adult": "7e04490a59ca63892bea10e9922122f8d9a6ec95087378774ab5813b41413470",
+    "senior": "6bfd9998ea2f884682939f4a3e5e245cd1cb01cd80b745b97b84c97cb5319e7c"
+   }
+  },
+  {
+   "id": "pv-darby-sisters-over-everything",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 25,
+   "title": "Pastor Darby — The New Christian Feminist: sisters over everything, or God over everything",
+   "contentSha": "ed5711697f29f130ac8083f21fce606d6396f62fa9caedd74113ad2a7ebfdccd",
+   "versions": {
+    "child": "2c0697ad3f138d859cabe23edda4a03f2b8eda90b824c4f6251fd2e5f8c7c4b4",
+    "youth": "b4d2a9fe2350d0ea18cf4ab6b1bedc1f3e492ef0d5790a62fdc73dbb67b96243",
+    "teen": "df7b660c66fd342dcaed098fa504672865a764580f9d3eef80394a839246b147",
+    "adult": "afff97d1d291d4cf818fdcf34adf8de802b39e8d5978611e93e4372354f7a44b",
+    "senior": "074ceffaf5ba1290a8d46bf874ebd1941db7dfcff20fc907fdc1a88d5c492680"
+   }
+  },
+  {
+   "id": "pv-darby-nurtured-to-death",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 26,
+   "title": "Pastor Darby — Nurtured to Death: the boy who was comforted but never corrected",
+   "contentSha": "b5ca7112c255ab02c896555735578088399f8e29f641888de0d3d240c0c1738a",
+   "versions": {
+    "child": "96c10946496025af6f3e34e349fde2ad19ae2a5a1b5faa41f549f234b487547a",
+    "youth": "b7804919780c30ee1df96449208e712f1ebbfc08116b3e9e6eca9a93c0da759b",
+    "teen": "54b0bb9f96d15879d4c9868e46b3aa32423f96005a393fc11fb94f284b94d46c",
+    "adult": "da66b5d8e5528d0ca3dfde8245bc1b518a300fb3c625f0e3337c5a8bf9fb56cc",
+    "senior": "c0663a7be8925d27bb35105d0f936b4bd81d8360d8a0dbfa4580c196cab8636e"
+   }
+  },
+  {
+   "id": "pv-darby-queen-of-the-coast",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 27,
+   "title": "Pastor Darby — Queen of the Coast: spiritual warfare and absurdity in small doses",
+   "contentSha": "21ace2b0c231cbb325456a7b9a284d6e201aaa0d2407b41f0d761b3eb8cc8537",
+   "versions": {
+    "child": "f1613deab3a8e9b41b38fa56b9c2b56fa8000375a2d29874b9956c259531c1f6",
+    "youth": "338d4815ba2cd84359c43d101e9ffc5288da96183f41eea58058c3b003e36e6b",
+    "teen": "fbb612fcaa5f4d6793703f9de18af78a45c565f2fe754ab47f9795c1fab90489",
+    "adult": "7927f473cd749556f1c0669ba346321a034c7f06be541cdf6fd9947112ba8213",
+    "senior": "997fcac6380047e38080147ac660282f0e4bb2c6413f77914b49e6da611e57d3"
+   }
+  },
+  {
+   "id": "pv-darby-willie-lynch-syndrome",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 28,
+   "title": "Pastor Darby — Willie Lynch Syndrome: a chain on the mind, and the truth that breaks it",
+   "contentSha": "19eafd8524a8712c61de45dcd624d2836104a38a1fa01e49e0f90a983e05dd29",
+   "versions": {
+    "child": "6870a6caed066882ca2ca364f9880d6ce9620ea43a4703a03bcda37f81e81cc2",
+    "youth": "e6ff938e170015158be7ca4cca8285557791071e2b3e1e5f7f5390e3c88bce11",
+    "teen": "056dcd3b40b392ceb511792d8b42e2b548d09d9986899e2471a023c0139e73c1",
+    "adult": "26c63625c8126a0cc55f92c2d1e369ccc03d03dc2cb359a8a6de8bd5a9c597fd",
+    "senior": "092ae095e5ce6df5549030df15e94e538b00910ac0018ce99ef0bf954767ff13"
    }
   }
  ]
