@@ -2589,10 +2589,30 @@ class TheEditorFinishesTheDraft(unittest.TestCase):
         self.assertEqual(_gates(out), ([], [], []))
 
     def test_PROVEN_TO_CATCH_what_the_rule_allows_or_only_a_writer_can_reword_is_left(self):
+        # The editor leaves both byte for byte -- unchanged. What CHANGED is the
+        # gate's verdict on the second one (DR-1772). It used to be named to the
+        # writer for re-wording; measured 2026-12-01, that never worked: 8 of the
+        # 9 waiting rows still carried generic-God-not-Yahweh after five FRESH
+        # informed attempts each (0347/0348 requeued them in the very merge that
+        # landed the editor). DR-1676 had already measured that more attempts are
+        # not the fix, and DR-1672 set the precedent that an unconvertible,
+        # identifying construct SATISFIES the rule rather than failing it --
+        # "the living Yahweh" is the mechanical corruption CLAUDE.md forbids.
+        # Refusing what no repair can clear makes a draft unfixable, which is a
+        # stalled teaching, not a kept standard.
         raw = "the God of Abraham keeps; the living God speaks"
         out, _ = self.edit(raw)
-        self.assertEqual(out, raw)
-        self.assertEqual(len(_gates(out)[2]), 1, "only the living-God phrase is named to the writer")
+        self.assertEqual(out, raw, "the editor leaves both byte for byte")
+        self.assertEqual(_gates(out)[2], [], "and the gate allows what nothing can repair")
+
+    def test_PROVEN_TO_CATCH_allowing_the_qualified_phrase_did_not_go_slack(self):
+        # Every shape the editor CAN repair is still refused when it has not run,
+        # so the relaxation above bought exactly one construct and nothing else.
+        for raw in ("God is love.", "God's mercy holds.", "God the Father sends."):
+            self.assertTrue(_gates(raw)[2], raw)
+        # and a qualifier never smuggles a possessive past the gate behind it
+        self.assertTrue(_gates("the God's own word")[2],
+                        "the possessive still fires behind a qualifier")
 
     def test_the_adversary_is_never_capitalised_in_our_voice(self):
         out, _ = self.edit("Satan lies and the Devil accuses.")
