@@ -2015,6 +2015,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "a-class-heals-itself-a-row-at-its-ceiling-does-not",
+      "date": "2026-12-01",
+      "task": "The queue receipt called 12 rows self-healing -- nothing for a person -- one screen above the same rows reading rate-limited after 7, at the builder's ceiling where it stops trying",
+      "drs": [
+        "DR-1754"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
+    },
+    {
       "id": "dr-1396-evidence-on-the-nas",
       "date": "2026-11-10",
       "task": "Learning evidence kept on the NAS: migration 0316 (read_evidence_at ratchet, quiz_taken into the ledger, per-attempt SQL view), app send/read with deploy-order fallbacks, smoke section 11 proven on a real Postgres, CI step",

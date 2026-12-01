@@ -1508,7 +1508,29 @@ class TheReaderNamesTheJobEachClassAsksFor(unittest.TestCase):
         self.assertIn("6 x no-writer", out)
         self.assertIn("one sign-in or one setup", out)
         self.assertIn("1 x transient", out)
-        self.assertIn("nothing for a person", out)
+        self.assertIn("waited out by the builder itself", out)
+
+    def test_a_self_healing_class_does_not_claim_a_ROW_heals_itself(self):
+        """DR-1754. Measured 2026-12-01: the receipt read "3 x rate-limited" and
+        "9 x transient -- nothing for a person" while TWELVE rows beneath it read
+        `rate-limited after 7`, at the builder's ceiling, where it stops trying.
+        The CLASS heals itself; a row at its ceiling does not.
+        PROVEN TO CATCH: restore the bare "nothing for a person" and this fails
+        on the first assertion -- that phrase is the claim that was wrong."""
+        out = self.said({"rate-limited": 3, "transient": 9})
+        self.assertNotIn("nothing for a person", out)
+        for clause in ("WHILE THE ROW HAS ATTEMPTS LEFT",
+                       "read the count on each row below",
+                       "at its ceiling the builder stops and the row is a person's"):
+            self.assertIn(clause, out, clause)
+        # ...and the threshold itself is STILL not copied: the clause POINTS at
+        # the count, it never names a number this file would have to keep in
+        # step with the builder's own ceiling. (The per-row comment mentions
+        # MAX_ATTEMPTS by name to explain the hand-over; a name is not a value.)
+        clauses = dict(self.rd.SITE_JOBS)
+        for cls in ("rate-limited", "transient"):
+            self.assertFalse(any(ch.isdigit() for ch in clauses[cls]),
+                             f"{cls} clause names a number: {clauses[cls]}")
 
     def test_the_writer_class_is_named_BEFORE_the_classes_that_presuppose_a_draft(self):
         out = self.said({"gates": 1, "no-writer": 1, "tests": 1})
