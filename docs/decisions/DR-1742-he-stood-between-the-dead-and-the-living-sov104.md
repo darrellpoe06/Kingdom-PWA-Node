@@ -21,7 +21,7 @@ Level Up Coding, *Circuit Breakers: How to Stop Small Failures from Spreading* (
 | How often the rest happens | NOT VERIFIED | only `voice-service.js` and `use-read-aloud.js` touch it; nothing counts it |
 | The NAS doorway sets no time limit of its own | MEASURED, tracked by DR-1738 | `funnel-proxy.js` has no `AbortSignal.timeout` |
 
-Ladder: the first dry run left child 0.40, teen 0.41, and youth read harder than teen. The adult was cut by about 530 words; youth sentences were split; teen gained two taught paragraphs (a group chat, the thundering herd), by hand (DR-1306). Landed: adult 2,050 prose words; shares 0.515 / 0.624 / 0.604 / 0.793; FK 2.01 < 3.80 < 4.57 < 9.63; worst overlap 0.101. 22 anchor references.
+Ladder: the first dry run left child 0.40, teen 0.41, and youth read harder than teen. The adult was cut by about 530 words; youth sentences were split; teen gained two taught paragraphs (a group chat, the thundering herd), by hand (DR-1306). Landed: adult 2,052 prose words; shares 0.515 / 0.624 / 0.604 / 0.792; FK 2.02 < 3.79 < 4.56 < 9.62; worst overlap 0.101. 22 anchor references.
 
 ## Impact
 
@@ -29,7 +29,7 @@ Word first on Numbers 16:48 (he stood between the dead and the living; the plagu
 
 ## Decision
 
-1. sov104 lands as week 104 behind holds 102 and 103; the strict-contiguity gates are red by design until both land. Course-band baseline allFour 388 to 389 (total 554); whichever of 102 and 104 merges second re-measures the merged tree. `sovereign-ai-class.js` ceiling 16677 to 16861, by `wc -l`.
+1. sov104 lands as week 104 behind holds 102 and 103; the strict-contiguity gates are red by design until both land. Course-band baseline allFour 388 to 389 (total 554); whichever of 102 and 104 merges second re-measures the merged tree. `sovereign-ai-class.js` ceiling 16677 to 16862, by `wc -l`.
 2. FOUND, NOT CHANGED. Nothing counts how often the reading voice rests, the state-change count the newsletter calls the minimum. Adding it touches the read-aloud path on every device, so it is its own change. `re-review: 2027-01-15`.
 3. The NAS doorway's missing timeout stays with DR-1738 item 3; this lesson names it and pins it.
 

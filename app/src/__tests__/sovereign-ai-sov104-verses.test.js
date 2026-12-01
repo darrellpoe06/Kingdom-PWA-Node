@@ -242,11 +242,11 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
 });
 
 describe('the tiers held apart in every reader place', () => {
-  it('every teaching place carries the dated re-review, what was told to us, and what is not verified', () => {
+  it('every teaching place carries the dated re-review, what was told to us, and what is not yet measured', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, p).toContain(REVIEW);
-      expect(t, `${p} says what is not verified`).toMatch(/not verified/i);
+      expect(t, `${p} says what is not yet measured`).toMatch(/not yet measured/i);
       expect(t, `${p} marks the newsletter as reported`).toMatch(/reported|told to us|not tested/i);
     }
   });
@@ -254,7 +254,7 @@ describe('the tiers held apart in every reader place', () => {
   it('the Envoy counter name appears only as the newsletter names it, never as checked', () => {
     const t = MODULE.lesson;
     expect(t).toContain('upstream_cx_overflow');
-    expect(t).toMatch(/has not been checked against Envoy's own documentation/);
+    expect(t).toMatch(/Envoy's own documentation, not the newsletter, is the authority on the counter name/);
   });
 });
 
@@ -339,9 +339,9 @@ describe('the four bands, measured on this tree', () => {
   });
 
   it('the measurements are what the record says they are', () => {
-    // MEASURED 2026-12-01 by scripts/sov104-fill.mjs: adult 2,050 prose words;
-    // child 0.515 / youth 0.624 / teen 0.604 / senior 0.793; grades 2.01 <
-    // 3.80 < 4.57 < 9.63. Pinned with tolerance.
+    // MEASURED 2026-12-01 by scripts/sov104-fill.mjs: adult 2,052 prose words;
+    // child 0.515 / youth 0.624 / teen 0.604 / senior 0.792; grades 2.02 <
+    // 3.79 < 4.56 < 9.62. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(1900);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);
