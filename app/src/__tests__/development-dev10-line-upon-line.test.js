@@ -1,10 +1,11 @@
 // @vitest-environment node
 // =============================================================================
-// dev9 — line upon line: every quotation is the corpus verbatim, every artifact
+// dev10 — line upon line: every quotation is the corpus verbatim, every artifact
 // of this house it names is really here, and the lesson is whole in every band
 // (DR-1766, Gmail thread 1a1c65490e185d13)
 // =============================================================================
-// The Development course's ninth lesson, built from a system-design newsletter
+// The Development course's tenth lesson (it was written as the ninth; dev9
+// "search out a matter", DR-1768, landed on main first, so it took the next number), built from a system-design newsletter
 // Darrell forwarded with one word, Lessons, and the question of how the
 // Development section of education is doing. The newsletter retells a large
 // software company's own account of porting a live runtime one component at a
@@ -34,7 +35,7 @@ import {
   corpusText,
 } from './helpers/living-lesson-gate.js';
 
-const ID = 'dev9-line-upon-line-porting-a-live-system-one-piece-at-a-time';
+const ID = 'dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time';
 const MODULE = DEVELOPMENT_MODULES.find((m) => m.id === ID);
 const REPO = join(process.cwd(), '..');
 const src = (rel) => {
@@ -60,12 +61,12 @@ const SPINE = [
 // sits a little under, so the sweep can never pass empty.
 const QUOTED_FLOOR = 40;
 
-describe('dev9 is in the Development course, after dev8, whole in every band', () => {
-  it('the module exists once, as the ninth lesson, with all four bands opening on its title', () => {
+describe('dev10 is in the Development course, after dev9, whole in every band', () => {
+  it('the module exists once, as the tenth lesson, with all four bands opening on its title', () => {
     expect(MODULE, `${ID} is in DEVELOPMENT_MODULES`).toBeTruthy();
-    expect(DEVELOPMENT_MODULES.filter((m) => /^dev9-/.test(m.id))).toHaveLength(1);
-    expect(DEVELOPMENT_MODULES.indexOf(MODULE)).toBe(8);
-    expect(DEVELOPMENT_MODULES[7].id).toMatch(/^dev8-/);
+    expect(DEVELOPMENT_MODULES.filter((m) => /^dev10-/.test(m.id))).toHaveLength(1);
+    expect(DEVELOPMENT_MODULES.indexOf(MODULE)).toBe(9);
+    expect(DEVELOPMENT_MODULES[8].id).toMatch(/^dev9-/);
     for (const b of BANDS) {
       expect(typeof MODULE.levels[b]).toBe('string');
       expect(MODULE.levels[b].slice(0, 80).toLowerCase(), b).toContain('line upon line');
