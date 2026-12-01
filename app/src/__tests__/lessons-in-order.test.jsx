@@ -18,6 +18,9 @@ beforeEach(() => {
   // (learn-functions-in-new-look.test.jsx holds that default), so they pick List as a reader would.
   try {
     window.localStorage.setItem('ls-view:lesson-view-2', 'list');
+    // Each case starts on a fresh device: the kept order and course (DR-1772) are cleared.
+    window.localStorage.removeItem('ls-view:lesson-order');
+    window.localStorage.removeItem('ls-view:lesson-course');
   } catch {
     /* no storage */
   }
@@ -72,6 +75,26 @@ describe('the lessons are first on the Learn home, in order (DR-1661, pictures f
     expect(container.querySelectorAll('.ls-inorder-row').length).toBe(LIVING.schedule.length);
     pick(container.querySelector('[data-testid="inorder-order"]'), 'newest');
     expect(container.querySelector('.ls-inorder-row').getAttribute('data-testid')).toBe(`inorder-${LIVING.schedule[LIVING.schedule.length - 1].id}`);
+  });
+
+  it('the last choices are kept (DR-1772): Newest first and the course picked hold after the list is opened again', () => {
+    act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice />));
+    pick(container.querySelector('[data-testid="inorder-order"]'), 'newest');
+    const last = `inorder-${LIVING.schedule[LIVING.schedule.length - 1].id}`;
+    expect(container.querySelector('.ls-inorder-row').getAttribute('data-testid')).toBe(last);
+    act(() => root.unmount());
+    root = createRoot(container);
+    act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice />));
+    expect(container.querySelector('[data-testid="inorder-order"]').value).toBe('newest');
+    expect(container.querySelector('.ls-inorder-row').getAttribute('data-testid')).toBe(last);
+  });
+
+  it('a kept order a course does not offer falls back to In order, and a kept course that is gone falls back to the first', () => {
+    window.localStorage.setItem('ls-view:lesson-order', 'no-such-order');
+    window.localStorage.setItem('ls-view:lesson-course', 'no-such-course');
+    act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice />));
+    expect(container.querySelector('[data-testid="inorder-order"]').value).toBe('order');
+    expect(container.querySelector('[data-testid="inorder-course"]').value).toBe('living-lessons');
   });
 
   it('one tap on a row opens that lesson in the new look (owner device); elsewhere it opens the classic reader', () => {

@@ -3109,6 +3109,21 @@
       "notes": "Darrell: why do lesson links go to PoeTech; the Love Corner/PoeTech learning split"
     },
     {
+      "id": "lesson-lists-keep-last-choices",
+      "date": "2026-12-01",
+      "task": "The Learn home list and every course page keep the reader's last order, course and part on the device; a stale order or course falls back safely",
+      "drs": [
+        "DR-1772"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dr-1429-nas-keeps-dating",
       "date": "2026-11-11",
       "task": "choir-dates DONE marker rests the NAS dater 6h instead of stopping it forever; The Word reads all 15 feed videos, so a dateless service never falls out of its month",
