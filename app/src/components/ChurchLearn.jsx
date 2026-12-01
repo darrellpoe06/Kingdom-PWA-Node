@@ -2283,7 +2283,7 @@ function CourseView({
     setOpenTutorId(id);
     requestRead(id, opts || null);
   };
-  const doorId = focusModule && openTutorId !== focusModule.id ? focusModule.id : null;
+  const doorId = focusModule && openTutorId !== focusModule.id && !(experienceId === focusModule.id && isExperienceLesson(focusModule, course)) ? focusModule.id : null; // the new look registers its own player (DR-1753)
   const doorTitle = doorId ? (focusModule.title || '') : '';
   // THE DOOR CARRIES THE LEVEL TOO (DR-0717). Darrell 2026-10-01, on L202
   // with the reader open: "Didn't get the options to choose the lesson

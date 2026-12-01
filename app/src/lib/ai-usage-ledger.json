@@ -692,6 +692,21 @@
       "notes": "Scaffolded by new-lesson.mjs; 122 verses filled from the corpus; band shares fixed after first draft failed."
     },
     {
+      "id": "dev9-hidden-coupling-review",
+      "date": "2026-12-01",
+      "task": "Development lesson 9 on hidden coupling, and a measured review of the six kinds in this house",
+      "drs": [
+        "DR-1768"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Six kinds measured by path; four follow-ups dated, no system code changed; one overreach (53 infra directories) caught and corrected to 36 nas- directories."
+    },
+    {
       "id": "app-does-what-it-advertises",
       "date": "2026-11-18",
       "task": "The app does what it advertises: an Aa text-size button on every screen in the Love Corner header; the church's giving channels with QR codes in the Give & Serve panel (one shared component with the Give popup); the Ask Ari card asks and opens the week's lesson with Ari answering; three tests",
@@ -963,6 +978,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 14,
       "notes": "No token meter in this session; tokens and cost are null. Vendor product features are the newsletter's report, not checked against vendor pages. How many Funnel requests land on an unintended service is not measured; re-review 2026-12-02."
+    },
+    {
+      "id": "one-voice-in-the-lesson",
+      "date": "2026-12-01",
+      "task": "The new lesson look reads in the house voice the page reader uses, registers itself as the Read Aloud panel's 'this lesson' (no more Ready while it plays), and keeps reading off the screen with the background media session",
+      "drs": [
+        "DR-1753"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "building-now-counted-files",
@@ -2441,6 +2471,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: Fix the dates; research their standards so we have a reason to have the ones we have"
+    },
+    {
+      "id": "recorded-quote-heard-twice",
+      "date": "2026-12-01",
+      "task": "A quote from a recording ships only where the captions and a second hearing of the audio agree: a dispatch-only runner workflow hears archive.org recordings, and a gate checks each quoted line",
+      "drs": [
+        "DR-1765"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch: weakening the rule to one hearing fails 2 of 8 tests."
     },
     {
       "id": "new-look-follows-every-theme",
@@ -4137,6 +4182,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 14,
       "notes": "Claimed week 90 while 89 was in flight; 89 landed first and 90 was re-spliced on it. DeepSeek's README read at the source; arxiv, openai and the newsletter's site gave no answer from this sandbox. The course lengths (week 1: 291 words, week 88: 3,668) were counted on this tree; whether length helps was not measured."
+    },
+    {
+      "id": "discover-index-resolves-itself",
+      "date": "2026-12-01",
+      "task": "The generated Learning Zone index joins the files the merge resolver owns: regenerated from the merged lessons, dependencies installed only when needed",
+      "drs": [
+        "DR-1770"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
     },
     {
       "id": "matrix-0319-renter-seat-2026-11-13",
