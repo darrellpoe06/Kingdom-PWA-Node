@@ -39,7 +39,15 @@ export function posterFor(episode, list) {
   return kidsAsset(KIDS_BRAND.reference);
 }
 
-export default function Theater({ church = null, episodes = EPISODES, onOpenStorybook = null, onWatched = null, shotList = undefined, storybook = {} }) {
+export default function Theater({
+  church = null,
+  episodes = EPISODES,
+  onOpenStorybook = null,
+  onWatched = null,
+  onWatchChannel = null,
+  shotList = undefined,
+  storybook = {},
+}) {
   const c = resolveChurch(church);
   const now = nowShowing(c, episodes);
   // THE SHOW (Darrell, 2026-11-18, on three COMING SOON rows: "Theater?!!!!!"):
@@ -204,16 +212,25 @@ export default function Theater({ church = null, episodes = EPISODES, onOpenStor
               <b style={{ display: 'block', fontSize: '.86rem', fontWeight: 900 }}>The church channel</b>
               <small className="kz-sub kz-sub-line">Live worship and messages</small>
             </div>
-            <a
-              href={c.media.youtube}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`kz-play red ${KZ_FOCUS}`}
-              style={{ marginTop: 0 }}
-              data-testid="theater-channel"
-            >
-              WATCH
-            </a>
+            {/* THE CHURCH CHANNEL STAYS IN THE CHURCH APP (Darrell 2026-12-01: "The church channel should stay inside the
+                church app!!!!!!!!! Obviously!!!!!", "The link leaves"). Inside the door it opens the door's own Watch;
+                only a Theater mounted with no way there (a standalone preview) keeps the outside link. */}
+            {onWatchChannel ? (
+              <button type="button" onClick={onWatchChannel} className={`kz-play red ${KZ_FOCUS}`} style={{ marginTop: 0 }} data-testid="theater-channel">
+                WATCH
+              </button>
+            ) : (
+              <a
+                href={c.media.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`kz-play red ${KZ_FOCUS}`}
+                style={{ marginTop: 0 }}
+                data-testid="theater-channel"
+              >
+                WATCH
+              </a>
+            )}
           </div>
         )}
       </div>
