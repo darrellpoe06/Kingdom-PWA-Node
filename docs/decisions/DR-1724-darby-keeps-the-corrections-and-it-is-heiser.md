@@ -1,4 +1,4 @@
-# DR-1715: Darby's lessons keep their corrections, and the scholar is Michael Heiser
+# DR-1724: Darby's lessons keep their corrections, and the scholar is Michael Heiser
 
 - **Date:** 2026-11-30
 - **Status:** Decided (declared by Darrell)
