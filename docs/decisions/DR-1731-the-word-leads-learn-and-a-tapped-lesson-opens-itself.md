@@ -1,4 +1,4 @@
-# DR-1712: The Word leads Learn's courses, one tap shows them all, and a tapped lesson opens that lesson
+# DR-1731: The Word leads Learn's courses, one tap shows them all, and a tapped lesson opens that lesson
 
 **Date:** 2026-12-01
 **Status:** Accepted

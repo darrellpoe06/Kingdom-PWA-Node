@@ -4565,7 +4565,7 @@
       "date": "2026-12-01",
       "task": "The Word leads Learn's course grid with one tap to show all; a tapped lesson card opens that lesson (new look answers the open request first, waits for the catalog); 76/76 cards and 1,040 index lessons verified; CI tap journey proven to catch",
       "drs": [
-        "DR-1712"
+        "DR-1731"
       ],
       "prs": [],
       "model": "claude-fable-5-1",
