@@ -41,6 +41,10 @@ The review's open tithing question is not taken up: no position is taught beyond
 | band overlap | worst pair 0.03 (ceiling 0.5) |
 | UNCHECKED | the episode unwatched; Jenkins' frameworks and the history taken from the review, not re-read (`re-review: 2026-12-14`) |
 
+## Impact
+
+The Lee Jenkins research of 2026-06-02 is taught at last, Word first, in five bands, and its row in the research-to-lesson ledger (DR-1708) closes as a lesson. Readers meet the speaker's context and the Word, not our research pipeline.
+
 ## Verification
 
 `living-lessons-ll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the.test.js` (9 cases): the shared gate with six spine spans (3 John 1:2, Matthew 6:33, Deuteronomy 8:18, Luke 16:10, Proverbs 22:7, Proverbs 13:22) in the adult lesson and every band; every quotation verbatim; our voice names Yahweh; the three talk-together directions in every place; band shares, ladder and overlap; two parables and ten questions; UNCHECKED dated. The id resolves in the live Learn catalog, which is what closes the Lee Jenkins row of the research-to-lesson ledger (DR-1708).

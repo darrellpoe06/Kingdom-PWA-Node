@@ -16,9 +16,11 @@
 **Pairs with:** DR-1707 (L351, the lesson this ledger's first gap became)
 **Session note:** `docs/99-session-notes/2026-11-30-the-ledger-of-what-was-studied.md`
 
-## SHOULD → ARE → GAPS → CLOSE (DR-0219)
+## Context
 
 **SHOULD.** DR-1202 and DR-1635: research is always done, and teachable research becomes a Word-first lesson. DR-0168 names the road from harvest to lesson.
+
+## What was measured
 
 **ARE, measured on main at dc75040, 2026-11-30.**
 - **The headline: the research lane's own lessons are 0 built.** DR-1635 measured 8 research-filed lessons on 2026-11-24, all stalled at the NAS lesson builder. Re-measured today from the NAS's own rows (census `inbox-lessons-waiting.yml` run 46527083561, 22:26 UTC): 40 lesson rows wait, every one build-failed; 15 came by the research road, the original 8 among them, and **0 of the 15 became a lesson** (gates 24, transient 7, crashed 5, rate-limited 3, other 1 across all 40). The builder is the bottleneck, not the research.
@@ -27,6 +29,10 @@
 - No gate read research against lessons.
 
 **GAPS.** All 53 are classified in the ledger; the table of the 11 lesson-bound, state by state, is in `docs/99-session-notes/2026-11-30-the-ledger-of-what-was-studied.md`. 42 are not lesson-bound (infrastructure 13, vendor 9, product 7, business 6, network 4, process 3). Of the 11 lesson-bound: one had no lesson and is closed as L351 (DR-1707); 4 already had lessons; 3 are dated holds (Darby on PR #2958, the leaders inventory, Winship); 3 are not-a-lesson.
+
+## Impact
+
+A research note or transcript can no longer land without saying where it ends, and a hold cannot quietly outlive its date: the build names it. The builder's unfinished lessons are tracked row by row instead of in a session note. The guard adds one vite-node step to CI's guards job and no workflow lines.
 
 ## Decision
 
