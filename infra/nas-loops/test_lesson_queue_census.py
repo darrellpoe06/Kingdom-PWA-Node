@@ -1950,65 +1950,20 @@ class TheProblemKindsDoNotDriftFromTheGates(unittest.TestCase):
             self.assertNotIn(leak, blob, leak)
 
 
-class HeldRowsAreCounted(unittest.TestCase):
-    """DR-1750. `lesson-building` is excluded from the waiting definition -- it
-    must be, the SQL and this file are pinned together -- and the cost, measured
-    2026-12-01: 27 rows were claimed and abandoned, held an average of 244.7
-    hours, and the census could not see ONE of them. A third of everything
-    unpublished was absent from the only eye a keyless session has."""
+class TheRequeueDoorIsMirrored(unittest.TestCase):
+    """DR-1710: the census counts attempts the way lesson_builder does -- only
+    the failures after the newest `build:requeued@` -- so a requeued row is not
+    reported "failed after 7" while the builder takes it fresh."""
 
-    NOW = datetime(2026, 12, 1, 6, 0, 0, tzinfo=timezone.utc)
+    def test_PROVEN_TO_CATCH_failures_before_a_requeue_are_not_counted(self):
+        tags = ["lesson"] + ["build:failed@2026-11-12T12:{:02d}:00Z".format(m) for m in range(7)]
+        self.assertEqual(qc.attempts_of({"tags": tags}), 7)
+        requeued = tags + ["build:requeued@2026-11-30T23:00:00Z", "build-requeue:DR-1710"]
+        self.assertEqual(qc.attempts_of({"tags": requeued}), 0)
+        self.assertEqual(qc.why_of({"tags": requeued, "created_by": qc.OWNER_IDS[0]}), "ready")
+        after = requeued + ["build:failed@2026-12-01T01:00:00Z"]
+        self.assertEqual(qc.attempts_of({"tags": after}), 1)
 
-    def row(self, rid, born, tags):
-        return {"id": rid, "created_at": born, "tags": tags}
 
-    def test_the_held_query_asks_for_exactly_the_claimed_rows(self):
-        q = qc.held_query()
-        self.assertIn("tags=cs.%5B%22lesson-building%22%5D", q)
-        for tag in ("lesson-published", "awaiting-review", "canary", "not-a-lesson", "withdrawn", "lesson-captured"):
-            self.assertIn("tags=not.cs." + qc.urllib.parse.quote(json.dumps([tag])), q)
-        self.assertNotIn("body", q)  # never a word, here or anywhere
-
-    def test_abandoned_is_told_from_a_build_that_may_still_be_running(self):
-        held = qc.held_of([
-            # held since 01:00 -- five hours, past the 90-minute window
-            self.row("dead", "2026-12-01T00:50:00Z", ["lesson", "lesson-building", "build:claimed@2026-12-01T01:00:00Z"]),
-            # held since 05:30 -- half an hour, a build may still be writing
-            self.row("live", "2026-12-01T05:20:00Z", ["lesson", "lesson-building", "build:writing@2026-12-01T05:30:00Z"]),
-            # claimed before any stamp: its own birth is the fallback, as 0347
-            self.row("nostamp", "2026-12-01T02:00:00Z", ["lesson", "lesson-building"]),
-        ], now=self.NOW)
-        self.assertEqual(held["count"], 3)
-        self.assertEqual(held["abandoned"], 2)
-        self.assertEqual(held["running"], 1)
-        self.assertEqual(held["unknown"], 0)
-        self.assertEqual(held["oldest_minutes"], 300)
-        self.assertEqual(held["after_minutes"], 90)
-        self.assertEqual(sorted(held["ids"]), ["dead", "nostamp"])
-
-    def test_a_held_since_that_cannot_be_read_is_unknown_never_running(self):
-        held = qc.held_of([self.row("odd", "not-a-date", ["lesson", "lesson-building"])], now=self.NOW)
-        self.assertEqual((held["unknown"], held["running"], held["abandoned"]), (1, 0, 0))
-        self.assertIsNone(held["oldest_minutes"])
-
-    def test_the_census_carries_held_and_omits_it_rather_than_faking_zero(self):
-        # PROVEN TO CATCH: drop `held=held` from the caller, or the key from
-        # census_of, and the first assertion fails -- which is the ten days the
-        # 27 rows were invisible, in one line.
-        c = qc.census_of([], held=qc.held_of([
-            self.row("dead", "2026-10-06T21:51:00Z", ["lesson", "lesson-building"])], now=self.NOW))
-        self.assertEqual(c["held"]["abandoned"], 1)
-        self.assertNotIn("held", qc.census_of([]), "absent is not zero when it could not be gathered")
-
-    def test_the_waiting_definition_is_untouched(self):
-        # The held rows are a SEPARATE question. If this drifts, the census and
-        # scripts/lesson-inbox-waiting.sql stop meaning the same thing.
-        self.assertIn("lesson-building", qc.EXCLUDED_TAGS)
-        c = qc.census_of([], held={"count": 9, "abandoned": 9})
-        self.assertEqual(c["total"], 0)
-        self.assertIn("lesson-building", c["excludes"])
-
-    def test_no_word_of_a_teaching_rides_the_held_report(self):
-        held = qc.held_of([self.row("r", "2026-12-01T00:00:00Z",
-                                    ["lesson", "lesson-building", "build-reason:MARKER_WORDS"])], now=self.NOW)
-        self.assertNotIn("MARKER_WORDS", json.dumps(held))
+if __name__ == "__main__":
+    unittest.main()

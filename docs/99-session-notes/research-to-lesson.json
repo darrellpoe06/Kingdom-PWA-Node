@@ -325,6 +325,20 @@
       ]
     },
     {
+      "path": "docs/99-session-notes/2026-11-30-the-builder-finishes-the-researched-lessons.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "The NAS lesson builder's own fix (DR-1710): the editor pass, the clone lock and the requeue door. The lessons it builds are tracked in builderQueue."
+    },
+    {
+      "path": "docs/99-session-notes/2026-12-01-research-review-hidden-coupling.md",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "dev9-search-out-a-matter-the-hidden-couplings-no-diagram-shows"
+      ]
+    },
+    {
       "path": "docs/99-session-notes/sources/build-your-real-estate-development-team-6gvmsb3plmy",
       "lessonBound": true,
       "state": "not-a-lesson",

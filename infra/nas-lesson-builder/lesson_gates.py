@@ -72,6 +72,27 @@ class Corpus:
         self._files = None
         self._books = {}
         self._all = None
+        self._verses = None
+
+    def verses(self):
+        """Every verse as (book name, chapter, verse, verbatim text, its words),
+        built once -- the table the editor looks a misquote up in (DR-1710).
+        Empty, never raising, when the corpus cannot be read."""
+        if self._verses is None:
+            out = []
+            try:
+                with open(os.path.join(self.dir, "index.json"), encoding="utf-8") as fh:
+                    books = json.load(fh)
+                for b in books:
+                    with open(os.path.join(self.dir, b["file"] + ".json"), encoding="utf-8") as fh:
+                        doc = json.load(fh)
+                    for ci, chap in enumerate(doc.get("chapters") or []):
+                        for vi, text in enumerate(chap):
+                            out.append((b["name"], ci + 1, vi + 1, norm(text), " ".join(span_words(text))))
+            except (OSError, ValueError, TypeError, KeyError):
+                out = []
+            self._verses = out
+        return self._verses
 
     def files(self):
         if self._files is None:
@@ -262,122 +283,6 @@ def canonical_apostrophes(obj):
     return obj
 
 
-# --- the first deterministic pass: the corpus writes the verse (DR-1759) -------
-
-VERSE_TOKEN = re.compile(r"\{\{kjv:([^}|]+?)(?:\|([^}]*))?\}\}")
-_TOKEN_REF = re.compile(r"^\s*((?:[1-3]\s?)?[A-Za-z]+(?: of [A-Za-z]+)*)\s+(\d+):([\d\-,\s]+?)\s*$")
-_QUOTED_TOKEN = re.compile(r'"(\{\{kjv:[^}]*\}\})"')
-
-
-def fill_text_tokens(text, corpus, filled, faults):
-    """One string: every `{{kjv:Ref}}` / `{{kjv:Ref|part}}` token becomes the
-    house form `"the verse" (Ref)`, the words taken from the corpus on disk.
-
-    A token that cannot be read, a reference the corpus does not hold, or a
-    `|part` the named verse does not contain is LEFT IN PLACE and recorded as a
-    fault. Nothing is guessed, and a token that reaches a reader is a hollow
-    lesson (DR-1468), so the build must refuse on a fault rather than ship one.
-    """
-    # A token the writer wrapped in quote marks is unambiguous: the quotes are
-    # the ones the fill is about to add. Left alone they become '""verse" (Ref)"'
-    # and the quotation gate refuses the whole draft over punctuation the writer
-    # was told not to type -- so they come off first.
-    text = _QUOTED_TOKEN.sub(lambda m: m.group(1), str(text))
-
-    def one(m):
-        p = _TOKEN_REF.match(m.group(1) or "")
-        if not p:
-            faults.append({"kind": "token-unreadable", "token": m.group(0)[:80]})
-            return m.group(0)
-        book, chap, verses = p.group(1).strip(), p.group(2), re.sub(r"\s+", "", p.group(3))
-        ref = "{} {}:{}".format(book, chap, verses)
-        verse = corpus.verse_text(book, chap, verses)
-        if verse is None:
-            faults.append({"kind": "token-unresolvable", "ref": ref, "token": m.group(0)[:80]})
-            return m.group(0)
-        words = verse
-        if m.group(2) is not None:
-            want = norm(m.group(2)).strip()
-            # The builder's verse gate allows NO case difference (check_span
-            # compares the normalised span against the verse), so what is
-            # written is the corpus's own form of the part, never the writer's.
-            cand = want if want and want in verse else ""
-            if not cand and want:
-                flipped = want[0].swapcase() + want[1:]
-                cand = flipped if flipped in verse else ""
-            if not cand:
-                faults.append({"kind": "token-part-not-in-verse", "ref": ref,
-                               "part": want[:160], "verse": verse})
-                return m.group(0)
-            words = cand
-        filled.append(ref)
-        return '"{}" ({})'.format(words, ref)
-
-    return VERSE_TOKEN.sub(one, str(text))
-
-
-def fill_verse_tokens(obj, corpus):
-    """(obj, filled, faults) -- run FIRST, before any mend and any gate.
-
-    WHY (2026-12-01, measured on the live queue). Of the 36 waiting rows whose
-    gate verdicts are stored, 33 were refused on `not-the-verse`: the writer is
-    handed every cited verse verbatim in the prompt and still miscopies one.
-    DR-1696 already measured why that cannot converge -- a clean draft needs
-    EVERY one of 100+ quotations right at once, so per-draft success is the
-    per-quotation accuracy to the hundredth power -- and installed draft repair,
-    which has not closed it.
-
-    This removes the question instead of retrying it. The writer names the verse
-    and the corpus writes the words, which is the house rule already (every
-    verse verbatim from `app/public/bible/kjv`) and the convention lessons
-    written by hand have used since DR-1468 (`scripts/fill-verses.mjs`). It is
-    NOT the repair of a drifted quotation, which stays refused: a drift is still
-    a drift and still fails the verse gate. The model simply never authors
-    Scripture, so for a filled span there is nothing to drift.
-    """
-    filled, faults = [], []
-
-    def walk(x):
-        if isinstance(x, str):
-            return fill_text_tokens(x, corpus, filled, faults)
-        if isinstance(x, list):
-            return [walk(i) for i in x]
-        if isinstance(x, dict):
-            return {k: walk(v) for k, v in x.items()}
-        return x
-
-    return walk(obj), filled, faults
-
-
-def leftover_tokens(obj):
-    """Every token still in the object, as text -- a hollow lesson's signature."""
-    out = []
-
-    def walk(x):
-        if isinstance(x, str):
-            out.extend(m.group(0)[:80] for m in VERSE_TOKEN.finditer(x))
-        elif isinstance(x, list):
-            for i in x:
-                walk(i)
-        elif isinstance(x, dict):
-            for v in x.values():
-                walk(v)
-
-    walk(obj)
-    return out
-
-
-def token_gate(module):
-    """No lesson ships holding a token. The backstop for every fill fault at
-    once: an unreadable token, a reference the corpus does not hold and a
-    `|part` that is not in its verse all LEAVE the token in place, so this one
-    check refuses every one of them -- the same rule
-    `scripts/unfilled-verse-token-guard.mjs` keeps for lessons written by hand.
-    """
-    left = leftover_tokens(module)
-    return {"passed": not left, "left": left[:20], "count": len(left)}
-
-
 def mend_text_quotes(text, corpus, mended):
     """One string: every unreferenced quoted span that is provably NOT Scripture
     loses its quotation marks. Appends each span it took quotes off to `mended`."""
@@ -432,95 +337,350 @@ def mend_unreferenced_quotes(obj, corpus):
     return walk(obj), mended
 
 
-def _outside_quotes(text, fix):
-    """Apply `fix` to every stretch of OUR OWN VOICE, never inside a quoted span.
+# --- the editor: what a human editor does before the gates (DR-1710) ----------
+#
+# Darrell 2026-11-30: "Fix the builder so all 8 become lessons!!!!" The research
+# lane filed eight teachings from 2026-11-12 on and every one stalled here. The
+# gates were right each time; nothing between the writer and the gates did what
+# an editor does with a draft that is close. These passes do it, deterministically,
+# and only where the answer is in the corpus itself. A gate is never loosened:
+# each pass makes the DRAFT true, and the same gates then judge it.
+#
+#   1. A Scripture span with no reference gets its reference, looked up in the
+#      KJV on disk -- and the verse's own words when the writer's differ.
+#   2. A referenced span that is not the verse is replaced by the verse,
+#      fetched verbatim at that reference.
+#   3. The generic "God" in OUR voice becomes "Yahweh" (DR-0210). Never inside
+#      a quotation: our_voice() strips every quoted span, and so does this.
+#
+# Every ambiguity answers "leave it", as DR-1641 set: a span that matches two
+# verses equally is not given either, a span that is only a faint echo is not
+# given one, and a construct the rule allows ("the God of Abraham") or one an
+# editor would have to re-word ("the living God") is left for the writer, who
+# hears it named on the retry (previous_failures).
 
-    The split is QUOTED, the same regex `our_voice()` uses to strip quotations
-    before the voice gate ever looks -- so what this repairs is exactly what
-    that gate judges, and the KJV's own words are never seen here, let alone
-    rewritten. That is the DR-0076 / DR-0210 bright line kept by construction
-    rather than by care.
-    """
+WORD = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
+# The fewest words of a run shared with a verse that names that verse. Measured
+# on the corpus by DR-1641's echoes_scripture: a misquoted verse keeps a run of
+# 5 to 7 of its words, a speaker's own sentence 2 or 3.
+LOCATE_MIN_RUN = 5
+# A referenced span that keeps fewer of the cited verse's words than this was
+# not quoting that verse at all; it is never overwritten with it.
+RESTORE_MIN_RUN = 3
+# A cited RANGE longer than this is not pasted whole; the one verse in it the
+# writer was quoting stands in for it, with the reference narrowed to match.
+RANGE_MAX_CHARS = 700
+
+
+def span_words(s):
+    return WORD.findall(_fold(s))
+
+
+def longest_run(a, b):
+    """The longest run of consecutive words two word lists share."""
+    best, prev = 0, [0] * (len(b) + 1)
+    for x in a:
+        cur = [0] * (len(b) + 1)
+        for j, y in enumerate(b):
+            if x == y:
+                cur[j + 1] = prev[j] + 1
+                best = max(best, cur[j + 1])
+        prev = cur
+    return best
+
+
+def _ref_of(v):
+    return "{} {}:{}".format(v[0], v[1], v[2])
+
+
+def locate_verse(corpus, span, cited=()):
+    """(verse, exact) for the ONE verse this span was quoting, or (None, why).
+
+    Exact first: every verse whose words contain the span's words in order. A
+    misquote second: the verse sharing the longest run of words, when that run
+    is at least LOCATE_MIN_RUN and covers half the span. More than one verse at
+    the top is ambiguous; a verse the teaching itself cites breaks the tie, and
+    nothing else does -- a reference is never guessed (DR-0076 section 8)."""
+    w = span_words(span)
+    if not w:
+        return None, "no words"
+    table = corpus.verses()
+    if not table:
+        return None, "no corpus"
+    joined = " " + " ".join(w) + " "
+    exact = [v for v in table if joined in " " + v[4] + " "]
+    if exact:
+        pool, is_exact = exact, True
+    else:
+        if len(w) < LOCATE_MIN_RUN:
+            return None, "too short to place"
+        grams = {" ".join(w[i:i + LOCATE_MIN_RUN]) for i in range(len(w) - LOCATE_MIN_RUN + 1)}
+        cand = [v for v in table if any(g in v[4] for g in grams)]
+        scored = [(longest_run(w, v[4].split()), v) for v in cand]
+        top = max([s for s, _ in scored] or [0])
+        if top < LOCATE_MIN_RUN or top * 2 < len(w):
+            return None, "no verse holds enough of it"
+        pool, is_exact = [v for s, v in scored if s == top], False
+    if len(pool) == 1:
+        return pool[0], is_exact
+    cited_set = {re.sub(r"\s+", "", c) for c in cited}
+    mine = [v for v in pool if re.sub(r"\s+", "", _ref_of(v)) in cited_set]
+    if len(mine) == 1:
+        return mine[0], is_exact
+    return None, "{} verses hold it equally".format(len(pool))
+
+
+def _quote(text, ref):
+    return '"{}" ({})'.format(text, ref)
+
+
+def reference_text_spans(text, corpus, cited, notes):
+    """One string: every unreferenced quoted span that IS Scripture gets the
+    reference the corpus gives it -- and, when the writer's words differ from
+    the verse's, the verse's own words."""
+    text = str(text)
     out, last = [], 0
-    for m in QUOTED.finditer(str(text)):
-        out.append(fix(str(text)[last:m.start()]))
-        out.append(m.group(0))  # the quotation, untouched, to the character
+    for m in QUOTED.finditer(text):
+        if m.start() < last or SPAN_WITH_REFERENCE.match(text, m.start()):
+            continue
+        span = m.group(1)
+        if not corpus.echoes_scripture(span):
+            continue  # not the Word: mend_unreferenced_quotes takes its quotes off
+        verse, exact = locate_verse(corpus, span, cited)
+        if verse is None:
+            continue  # ambiguous or faint: left for the gate to name to the writer
+        keep = norm(span).strip(" ,;:")
+        words_ok = exact and keep and keep in verse[3]
+        body = span if words_ok else verse[3]
+        out.append(text[last:m.start()])
+        out.append(_quote(body, _ref_of(verse)))
+        notes.append({"kind": "referenced" if words_ok else "referenced-and-restored", "ref": _ref_of(verse)})
         last = m.end()
-    out.append(fix(str(text)[last:]))
+    if not out:
+        return text
+    out.append(text[last:])
     return "".join(out)
 
 
-# The repairs, in the gate's own order: longest construct first, so a construct
-# is never rewritten twice or mistaken for the standalone use.
-_VOICE_FIXES = (
-    # "God's people" -> "Yahweh's people". The gate refuses it; DR-0210 names
-    # the replacement in the same breath ("say \"Yahweh's people\"").
-    (re.compile(r"\bGod(['’])s\b"), lambda m: "Yahweh" + m.group(1) + "s"),
-    # "God the Father" -> "the Father". The gate's own reasoning is that the
-    # generic head "adds nothing but the ambiguity" to a title the rule already
-    # keeps available, so the head comes off rather than being converted --
-    # "Yahweh the Father" is not what the rule asks for. Where the construct
-    # OPENED a sentence, the article inherits the capital, or the repair would
-    # leave our prose starting in lower case.
-    (re.compile(r"(?:(?<=^)|(?<=[.!?]\s)|(?<=[.!?]\s\s))God\s+the\s+([A-Z])"), lambda m: "The " + m.group(1)),
-    (re.compile(r"\bGod\s+the\s+([A-Z])"), lambda m: "the " + m.group(1)),
-    # The standalone "God". "God of Abraham" is ALLOWED (DR-1672) and
-    # unconvertible, so it is protected first, below.
-    (re.compile(r"\bGod\b"), lambda m: "Yahweh"),
+def restore_text_verses(text, corpus, notes):
+    """One string: every referenced span the verse gate would refuse as
+    not-the-verse (or shouted) becomes the verse at that reference, verbatim."""
+    text = str(text)
+
+    def fix(m):
+        quoted, book, chap, verses = m.group(1), m.group(2).strip(), m.group(3), m.group(4).strip()
+        f = check_span(corpus, quoted, book, chap, verses)
+        if not f or f["kind"] not in ("not-the-verse", "shouted"):
+            return m.group(0)
+        verse = corpus.verse_text(book, chap, verses)
+        w = span_words(quoted)
+        ref_verses = re.sub(r"\s+", "", verses)
+        if len(verse) > RANGE_MAX_CHARS and re.search(r"[-,]", ref_verses):
+            # A long range: the one verse in it the writer was quoting.
+            best = None
+            for part in ref_verses.split(","):
+                a, _, b = part.partition("-")
+                for n in range(int(a), int(b or a) + 1):
+                    t = corpus.verse_text(book, chap, str(n))
+                    if t is None:
+                        continue
+                    r = longest_run(w, span_words(t))
+                    if best is None or r > best[0]:
+                        best = (r, n, t)
+            if best is None or best[0] < RESTORE_MIN_RUN:
+                return m.group(0)
+            ref_verses, verse = str(best[1]), best[2]
+        elif longest_run(w, span_words(verse)) < RESTORE_MIN_RUN:
+            return m.group(0)  # not quoting this verse at all: never overwritten with it
+        ref = "{} {}:{}".format(book, chap, ref_verses)
+        notes.append({"kind": "restored", "ref": ref})
+        return _quote(verse, ref)
+
+    return SPAN_WITH_REFERENCE.sub(fix, text)
+
+
+# "our God" -> "Yahweh"; "the living God" is left (an editor re-words that).
+_POSSESSIVE = r"(?:(?<![A-Za-z])(?:[Oo]ur|[Mm]y|[Yy]our|[Hh]is|[Hh]er|[Tt]heir)\s+)?"
+_GOD_TITLE = re.compile(r"\bGod\s+the\s+(Father|Son|Holy Spirit|Holy Ghost|Spirit|Word)\b")
+_GOD_POSS = re.compile(_POSSESSIVE + r"\bGod(['’])s\b")
+_GOD_BARE = re.compile(_POSSESSIVE + r"\bGod\b(?![-'’])(?!\s+of\s+[A-Z])")
+# A word before a bare "God" that makes it a phrase only a writer can re-word.
+_GOD_KEEP_AFTER = re.compile(r"(?:\b(?:the|a|an|one|no|any|true|living|almighty|mighty|holy|great|faithful|"
+                             r"only|same|every|such|this|that|whose|which|what)\s+)$", re.I)
+_SENTENCE_START = re.compile(r"(?:^|[.!?:]\s+|\n\s*|[(\[]\s*)$")
+
+
+def _voice_segment(seg, notes):
+    def title(m):
+        notes.append({"kind": "voice", "from": "God the " + m.group(1)})
+        start = _SENTENCE_START.search(seg[:m.start()]) is not None
+        return ("The " if start else "the ") + m.group(1)
+    seg = _GOD_TITLE.sub(title, seg)
+
+    def poss(m):
+        notes.append({"kind": "voice", "from": "God's"})
+        return "Yahweh" + m.group(1) + "s"
+    seg = _GOD_POSS.sub(poss, seg)
+
+    def bare(m):
+        if _GOD_KEEP_AFTER.search(seg[:m.start()]):
+            return m.group(0)
+        notes.append({"kind": "voice", "from": "God"})
+        return "Yahweh"
+    seg = _GOD_BARE.sub(bare, seg)
+
+    # The adversary's names are never capitalised in our voice (CLAUDE.md,
+    # Typographic Theology) -- the same words voice_gate refuses.
+    def low(m):
+        notes.append({"kind": "voice", "from": m.group(1)})
+        return m.group(1).lower()
+    return ADVERSARY_CAPITALISED.sub(low, seg)
+
+
+def voice_text(text, notes):
+    """One string: our voice only. Every quoted span -- Scripture or not -- is
+    passed through byte for byte (the DR-0210 bright line)."""
+    text = str(text)
+    out, last = [], 0
+    for m in QUOTED.finditer(text):
+        out.append(_voice_segment(text[last:m.start()], notes))
+        out.append(m.group(0))
+        last = m.end()
+    out.append(_voice_segment(text[last:], notes))
+    return "".join(out)
+
+
+# --- our pipeline is not the lesson (Darrell 2026-11-30, DR-1710) ------------
+#
+# Standing direction, relayed by the coordinating session and refined twice the
+# same evening: the rule is about OUR PIPELINE only (how the link was fetched,
+# transcribed or researched), never about the people in a lesson -- all
+# background on the speakers stays. "A short source mention or a one-sentence
+# note in a lesson is fine. Only multi-paragraph process passages and timestamp
+# clutter go." Technology, AI and business courses are exempt; this builder
+# writes Living Lessons only.
+#
+# So two classes, read sentence by sentence outside quotations:
+#   MENTION -- our pipeline's own words. ONE such sentence per field is the
+#              short note he allows; a second is a process passage.
+#   CLUTTER -- clock times and record ids. Never in a lesson.
+# Each pattern names our machinery, not a subject a lesson could teach: "the
+# scribes transcribed the law" and "Mark 2:17" are not caught.
+MENTION = (
+    re.compile(r"\bWhisper\b"),
+    re.compile(r"\bon our own machines?\b", re.I),
+    re.compile(r"\btranscri(?:bed|ption|pt)\b[^.!?]{0,80}\b(?:machines?|recording|audio|voice note|automatically)\b", re.I),
+    re.compile(r"\bresearch (?:pass|lane|road|step|errand)\b", re.I),
+    re.compile(r"\b(?:was|were|been) fetched\b|\bfetched (?:verbatim|from)\b", re.I),
+    re.compile(r"\bthe link (?:said|says|showed|shows)\b", re.I),
 )
-_GOD_OF_A_NAME = re.compile(r"\bGod\s+of\s+[A-Z]")
-_HOLD = "\x00GODOF\x00"
+CLUTTER = (
+    re.compile(r"\b(?:recording|clip|file|row)[ -]?(?:id|#)\b", re.I),
+    re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b"),
+    re.compile(r"\b\d{1,2}:\d{2}:\d{2}\b"),
+    # a clock time, never a verse: "at 12:04", "timestamp 3:10", "[14:22]" --
+    # case-sensitive so "Mark 2:17" (the book) is never read as "the mark".
+    re.compile(r"(?:\b[Aa]t|\b[Tt]imestamp|\b[Mm]inute|\[)\s*\d{1,2}:\d{2}\b"),
+    re.compile(r"\b(?:at|around) (?:the )?(?:minute|min\.?) \d+", re.I),
+)
+SENTENCE = re.compile(r"(?<=[.!?])\s+")
+# A timestamp in brackets or parentheses is clutter the editor can lift out
+# without touching a word of the sentence: "[14:22]", "(00:12:34)".
+BRACKETED_TIME = re.compile(r"\s*[\[(]\s*\d{1,2}:\d{2}(?::\d{2})?\s*[\])]")
 
 
-def mend_our_voice(obj):
-    """(obj, mended) -- the third deterministic pass before any gate (DR-1752).
+def _first(patterns, text):
+    ours = our_voice(text)
+    for rx in patterns:
+        m = rx.search(ours)
+        if m:
+            return m.group(0)
+    return ""
 
-    INSTRUCTION HAS HAD ITS TURN, which is DR-1641's finding in this same file
-    for this same shape of failure. lesson_writer.py states every one of these
-    rules to the writer (lines 109-120: say Yahweh never the generic God,
-    capitalise His pronouns, never capitalise satan). MEASURED on the live
-    queue 2026-12-01: of the 45 teachings waiting, 29 were refused on
-    `generic-God-not-Yahweh` and 2 on `capitalises-the-adversary`, every row at
-    or past its attempt ceiling. The rules are written; the writer breaks them;
-    nothing repaired a draft before the gates saw it.
 
-    ONLY the unambiguous direction, and never a word of Scripture:
-      * inside a quotation nothing is touched at all (_outside_quotes);
-      * "God of <Name>" is held aside first -- the rule ALLOWS it and calls its
-        conversion the corruption to avoid ("the Yahweh of Abraham");
-      * "Godhead", "godly" and "the LORD" never match, as in the gate;
-      * the adversary's names are lowercased, which is a case change and can
-        never alter a word.
-    What is NOT repaired here: a holy name written in lower case. Capitalising
-    it would mean deciding that a lowercase "christ" is the Son and not a
-    common noun inside our prose, and that is a reading, not a repair. It stays
-    for the gate to refuse.
-    """
-    mended = []
+def mention_words(text):
+    return _first(MENTION, text)
 
-    def fix(ours):
-        if not ours:
-            return ours
-        held = _GOD_OF_A_NAME.sub(lambda m: m.group(0).replace("God", _HOLD, 1), ours)
-        for pattern, repl in _VOICE_FIXES:
-            held, n = pattern.subn(repl, held)
-            if n:
-                mended.append(pattern.pattern)
-        held, n = ADVERSARY_CAPITALISED.subn(lambda m: m.group(1).lower(), held)
-        if n:
-            mended.append("adversary-capitalised")
-        return held.replace(_HOLD, "God")
 
-    def walk(x):
+def clutter_words(text):
+    return _first(CLUTTER, text)
+
+
+def process_gate(module):
+    """Per reader field: no clutter at all, and at most ONE sentence that
+    mentions our pipeline (the short note Darrell allows)."""
+    problems = []
+    for where, text in quoted_texts(module):
+        hit = clutter_words(text)
+        if hit:
+            problems.append('{}: carries a timestamp or record id ("{}"); leave it out'.format(where, hit[:40]))
+        notes = [s for s in SENTENCE.split(str(text)) if mention_words(s)]
+        if len(notes) > 1:
+            problems.append('{}: {} sentences about how this was fetched, transcribed or researched ("{}"); '
+                            "one short note is enough, the teaching is the lesson".format(
+                                where, len(notes), mention_words(notes[1])[:40]))
+    return {"passed": not problems, "problems": problems[:40], "problem_count": len(problems)}
+
+
+# The writer's metadata keys: never reader-facing, never edited.
+METADATA_KEYS = ("slug", "dr_summary", "verdict", "placement", "further_lessons", "ref")
+
+
+def cut_process_sentences(obj, notes):
+    """The editor's fourth pass. In each reader field it keeps the FIRST
+    sentence about our pipeline (the short note) and cuts the rest, as an
+    editor trims a process passage; it lifts out a bracketed timestamp. A
+    sentence holding a quotation is never cut (the gate names it instead), and
+    nothing about the people in the lesson is touched."""
+    def text(t):
+        t = str(t)
+        lifted = BRACKETED_TIME.sub("", t)
+        if lifted != t:
+            notes.append({"kind": "timestamp-lifted"})
+        parts = SENTENCE.split(lifted)
+        keep, seen = [], False
+        for sent in parts:
+            if mention_words(sent):
+                if seen and not QUOTED.search(sent):
+                    notes.append({"kind": "process-cut", "words": mention_words(sent)[:40]})
+                    continue
+                seen = True
+            keep.append(sent)
+        return " ".join(keep) if len(keep) != len(parts) else lifted
+
+    def walk(x, key=None):
+        if key in METADATA_KEYS:
+            return x
         if isinstance(x, str):
-            return _outside_quotes(x, fix)
+            return text(x)
         if isinstance(x, list):
             return [walk(i) for i in x]
         if isinstance(x, dict):
-            return {k: walk(v) for k, v in x.items()}
+            return {k: walk(v, k) for k, v in x.items()}
         return x
 
-    return walk(obj), mended
+    return walk(obj)
+
+
+def edit_draft(obj, corpus, cited=()):
+    """(obj, notes) -- the editor's three passes, before any gate (DR-1710).
+    `cited` is the references the teaching itself names (cited_references)."""
+    notes = []
+
+    def walk(x, fn):
+        if isinstance(x, str):
+            return fn(x)
+        if isinstance(x, list):
+            return [walk(i, fn) for i in x]
+        if isinstance(x, dict):
+            return {k: walk(v, fn) for k, v in x.items()}
+        return x
+
+    obj = walk(obj, lambda s: reference_text_spans(s, corpus, cited, notes))
+    obj = walk(obj, lambda s: restore_text_verses(s, corpus, notes))
+    obj = walk(obj, lambda s: voice_text(s, notes))
+    obj = cut_process_sentences(obj, notes)
+    return obj, notes
 
 
 # --- gate 1: the verse ----------------------------------------------------------
@@ -857,8 +1017,8 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     depth = depth_problems(module, res["verse"]["spans"])
     res["depth"] = {"passed": not depth, "problems": depth}
     res["quotation"] = quotation_gate(module)
-    res["tokens"] = token_gate(module)
     res["voice"] = voice_gate(module)
+    res["process"] = process_gate(module)
     talk_ok, talk_missing = talk_together_gate(module)
     res["talk_together"] = {"passed": talk_ok, "missing": talk_missing}
     bg = band_gates(module) if band_gates else {"skipped": "not run"}
@@ -868,8 +1028,7 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     # Both verse scans must pass when both ran: ours, and the repo's own.
     res["verse_passed"] = bool(res["verse"]["passed"] and ((not ran) or (bg.get("verse") or {}).get("passed")))
     res["passed"] = bool(res["structure"]["passed"] and res["verse_passed"] and res["quotation"]["passed"]
-                         and res["tokens"]["passed"] and res["voice"]["passed"] and res["depth"]["passed"]
-                         and res["talk_together"]["passed"] and repo_ok)
+                         and res["voice"]["passed"] and res["process"]["passed"] and res["depth"]["passed"] and res["talk_together"]["passed"] and repo_ok)
     return res
 
 

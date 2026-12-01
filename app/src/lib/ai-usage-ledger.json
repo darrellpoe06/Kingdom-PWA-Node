@@ -133,23 +133,6 @@
       "notes": "17:00:31Z → 17:15:13Z. Six runner fixes found by running, none in the app."
     },
     {
-      "id": "verify-predicts-the-whole-of-ci",
-      "date": "2026-12-01",
-      "task": "format-guard went red in CI while lint and verify:gates were both honestly exit 0; the gate meant to catch that read one CI job of 23 and matched only one invocation shape. Measured 67 CI script steps against 50 reachable from verify; wired in the six that run from a plain checkout, named the eleven that cannot with reasons asserted to stay true",
-      "drs": [
-        "DR-1758"
-      ],
-      "prs": [
-        2970
-      ],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.4,
-      "estimateWithoutAiHours": 5,
-      "notes": "Proven to catch two ways: drop one CI_ONLY entry and the direction names that script; the reconstructed pre-fix verify:gates is caught as missing exactly the six."
-    },
-    {
       "id": "d3-dependency-audit",
       "date": "2026-11-05",
       "task": "Dependency audit gate, first npm audit (21 → 10), pip pins, Dependabot pip+docker",
@@ -179,6 +162,21 @@
       "costUsd": null,
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "builder-finishes-researched-lessons",
+      "date": "2026-11-30",
+      "task": "The NAS lesson builder finishes researched lessons: an editor before the gates (reference, verbatim verse, Yahweh in our voice), a clone lock for the git crash, machine failures waited out with backoff, the requeue door and migration 0346 for the eight stalled rows",
+      "drs": [
+        "DR-1710"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
       "notes": ""
     },
     {
@@ -380,21 +378,6 @@
       "notes": "7b58a63 push to this push."
     },
     {
-      "id": "shallow-clone-heals-itself",
-      "date": "2026-11-30",
-      "task": "derive-lesson-dates --check refused four sessions in seven days on a shallow cloud checkout, each answered by the same hand-run git fetch --unshallow; the gate now deepens its own clone",
-      "drs": [
-        "DR-1756"
-      ],
-      "prs": [],
-      "model": "claude-opus-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.4,
-      "estimateWithoutAiHours": 1.5,
-      "notes": "5 cases on a real depth-1 clone, proven to catch look-and-print. Proven live: refetched this repo to 1 commit and the gate healed to 3276 and passed."
-    },
-    {
       "id": "d10-format-ratchet",
       "date": "2026-11-05",
       "task": "Prettier and ruff as a ratchet on files added since main; 28 of this session's files formatted",
@@ -410,6 +393,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 4,
       "notes": "Shared window with D13's push."
+    },
+    {
+      "id": "our-voice-is-mended-never-scripture",
+      "date": "2026-12-01",
+      "task": "45 teachings waiting, all at their attempt ceiling; 29 refused on generic-God-not-Yahweh though the rule is already written to the writer, with no post-write repair installed on the writer that actually builds",
+      "drs": [
+        "DR-1752"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 5,
+      "notes": "mend_our_voice is the voice gate's exact inverse, run at both build sites before the gates. The bright line is kept by construction: the split is the same QUOTED regex our_voice() uses, so the KJV's own God is never seen. God of <Name> held aside per DR-1672; a holy name in lower case deliberately left for the gate. Proven to catch twice."
     },
     {
       "id": "the-sheets-the-speed-and-the-pictures-obey-the-reader",
@@ -521,21 +519,6 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
-      "id": "learn-tab-opens-its-front-page",
-      "date": "2026-12-01",
-      "task": "Tapping the Learn tab while already on Learn changed nothing: the shell set churchView to the value it held, React bailed out, and the reader stayed inside the lesson",
-      "drs": [
-        "DR-1717"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.7,
-      "estimateWithoutAiHours": 4,
-      "notes": "Asks Learn for its front page rather than remounting, so read-aloud and a half-done quiz survive; the saved place is kept as the way back. Four reverts proven to catch; one exposed a weak assertion of mine."
-    },
-    {
       "id": "learn-never-hands-back-live-player-moves",
       "date": "2026-11-26",
       "task": "The new Learn never hands the reader back to the classic page (All Courses, department chips), the tools panel drops duplicated classic controls, and the small live player drags and closes from itself",
@@ -645,6 +628,21 @@
       "notes": "Checked one teaching one lesson: the fall is taught in L310 and L319, so only the new teaching was built. Rival's quarter read back via search summaries of its 8-K; the rest tiered as reported. 123 quotations filled from the corpus; gate 9/9; shares first failed and were fixed."
     },
     {
+      "id": "learn-banner-library-family-2026-12-01",
+      "date": "2026-12-01",
+      "task": "Learning Zone banner: Darrell's family photo replaced by a crop of the approved three-generation family cover, every face whole, sharp at three widths",
+      "drs": [
+        "DR-1747"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "Probe exit 0; banner 0.69x/0.68x/0.59x; whole width drawn at every width."
+    },
+    {
       "id": "learn-functions-in-new-look",
       "date": "2026-11-26",
       "task": "Every classic Learn function in the new look: Your Learning, Pick Up Next, courses and lessons as compact thumbnail rows with Sort / Show / View, read marks and ages, the whole classic page as Every Learn Tool, lessons opening in the new Experience",
@@ -660,6 +658,53 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 14,
       "notes": "110 of 110 across the six suites after merging main; wiring test proven to catch."
+    },
+    {
+      "id": "the-corpus-writes-the-verse",
+      "date": "2026-12-01",
+      "task": "The lesson queue has not moved: 45 rows at their attempt ceiling, 33 of the 36 with stored verdicts refused on not-the-verse while only 2 carry nothing but the voice fault. The writer now names the verse as a token and the builder writes the words from the KJV on disk before any gate, so a named verse cannot be misquoted",
+      "drs": [
+        "DR-1759"
+      ],
+      "prs": [
+        2970
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": "Not the repair of a drift, which stays refused. Proven to catch: an unheld reference, a part not in its verse and an unreadable token each leave the token and fail the new token gate."
+    },
+    {
+      "id": "the-sorter-does-not-move",
+      "date": "2026-12-01",
+      "task": "The Pictures/List strip was rendered twice - above the list and below the picture grid - so the control you press to switch jumped across its own content",
+      "drs": [
+        "DR-1746"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "One strip, above what it controls, in both views. Proven to catch: restoring the split fails the reported case on document order."
+    },
+    {
+      "id": "one-person-one-record",
+      "date": "2026-12-01",
+      "task": "The Record area showed one person's record twice with different numbers (204 vs 222 lessons, 115 vs 134 exams); the panel now counts over the mounted catalog like the record strip already did",
+      "drs": [
+        "DR-1719"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "Two filters for one fact. Set-aside reads are named, not erased. Proven to catch by reproducing the divergence; 214 tests across 19 learner-record files pass. His live rows are denied by RLS, so not verified end to end."
     },
     {
       "id": "home-goes-home-and-the-menu-goes-where-it-says",
@@ -707,6 +752,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 10,
       "notes": "Scaffolded by new-lesson.mjs; 122 verses filled from the corpus; band shares fixed after first draft failed."
+    },
+    {
+      "id": "dev9-hidden-coupling-review",
+      "date": "2026-12-01",
+      "task": "Development lesson 9 on hidden coupling, and a measured review of the six kinds in this house",
+      "drs": [
+        "DR-1768"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Six kinds measured by path; four follow-ups dated, no system code changed; one overreach (53 infra directories) caught and corrected to 36 nas- directories."
     },
     {
       "id": "app-does-what-it-advertises",
@@ -982,6 +1042,21 @@
       "notes": "No token meter in this session; tokens and cost are null. Vendor product features are the newsletter's report, not checked against vendor pages. How many Funnel requests land on an unintended service is not measured; re-review 2026-12-02."
     },
     {
+      "id": "one-voice-in-the-lesson",
+      "date": "2026-12-01",
+      "task": "The new lesson look reads in the house voice the page reader uses, registers itself as the Read Aloud panel's 'this lesson' (no more Ready while it plays), and keeps reading off the screen with the background media session",
+      "drs": [
+        "DR-1753"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "building-now-counted-files",
       "date": "2026-11-24",
       "task": "The receipt said two dozen teachings were being written while nothing was; building now counted every lock file, including those left behind by builds the budget had killed",
@@ -1057,6 +1132,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 12,
       "notes": "Measured from worktree creation 15:10:54Z to the first commit at 15:45Z; it excludes the merge, the push and driving CI afterwards. Tokens and dollars null: no meter is exposed to this session (the standing DR-1347 gap). The estimate without AI covers reading the advisory, choosing and verifying ten KJV spans against the corpus by hand, authoring four age bands onto the ladder plus two parables, writing a 31-case gate with seven proven-to-catch cases, and the record, note and baselines. Two gate findings cost real time and are the part worth reading: a DR id is forbidden in a reader band, and the course header had named a test file that never existed."
+    },
+    {
+      "id": "ungated-check-modes-swept",
+      "date": "2026-11-30",
+      "task": "Swept every --check drift mode for ones that run in no CI job: 8 of 10 were ungated, and the six guarding a checked-in derived artifact are now wired with the runner each needs",
+      "drs": [
+        "DR-1716"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 5,
+      "notes": "The runner is part of the gate: three gates looked dead under vite-node because they guard their entrypoint on argv[1]. Each of the six proven to catch a semantic perturbation."
     },
     {
       "id": "the-covenant-construct-was-always-allowed",
@@ -1185,19 +1275,19 @@
       "notes": "Measured worktree creation (15:10:47Z, stat) to the single commit (15:19:33Z, git %cI) on claude/the-in-flight-view-has-an-age: 8m46s. What is NOT on that clock: the collision triage across #2565/#2566/#2567 that exposed the fault, the gh-api comparison that proved a pushed claim was invisible locally, and the 2.4 GB worktree cleanup that freed the builder slot -- all earlier in the session. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same work by hand, not a measurement."
     },
     {
-      "id": "ungated-check-modes-swept",
-      "date": "2026-11-30",
-      "task": "Swept every --check drift mode for ones that run in no CI job: 8 of 10 were ungated, and the six guarding a checked-in derived artifact are now wired with the runner each needs",
+      "id": "sov103-so-it-became-one-tabernacle",
+      "date": "2026-12-01",
+      "task": "Sovereign A.I. week 103 from a forwarded system design newsletter on where a system draws its boundaries; the stale shell-import allowance removed and the boundary gate made to fail on any stale one",
       "drs": [
-        "DR-1716"
+        "DR-1738"
       ],
       "prs": [],
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 0.5,
-      "estimateWithoutAiHours": 5,
-      "notes": "The runner is part of the gate: three gates looked dead under vite-node because they guard their entrypoint on argv[1]. Each of the six proven to catch a semantic perturbation."
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a17dbdec3732fb1. Proven to catch: a planted proxy timeout and a re-added baseline entry each turned a gate red."
     },
     {
       "id": "l343-unbelievers-are-not-righteous",
@@ -1296,6 +1386,38 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 6,
       "notes": "18:29:27Z -> 18:47:30Z measured from commit timestamps. Drawn from resolving the same conflict set by hand five times in one afternoon across nine branches. The second cause was measured, not assumed: the file oscillated between \\u2014 escapes and literal em-dashes across eight landings (0,4,0,0,4,0,0,0), so half the tax was two writers disagreeing rather than a merge, and that half is fixed at the writer. Three defects restored and proven to catch; one of the three nearly went unproven because a shell quoting failure left the file unmodified and the suite reported 35 passed. Tokens and dollars null: no meter exposed."
+    },
+    {
+      "id": "sov102-he-shall-not-be-afraid-of-evil-tidings",
+      "date": "2026-12-01",
+      "task": "Sovereign A.I. week 102 from one word over a forwarded technology newsletter (thread 1a182d6b6a581622): a second report of the PHP flaw already taught in sov71 and spm11, built only on what is new; Word first on Psalms 112:7 and Isaiah 8:12; the finder's own headline weighed, two witnesses, neither freeze nor flail, and change the locks when memory could be read; four hand-written bands, every verse generator-filled from the KJV; the repository measured for PHP.",
+      "drs": [
+        "DR-1739"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "No token meter in this session; tokens and cost are null. The newsletter's details are reported and other coverage differs; the PHP advisories were not read; whether any third-party NAS image, the NAS management pages or the router runs PHP is not verified; re-review 2026-12-15."
+    },
+    {
+      "id": "verify-predicts-the-whole-of-ci",
+      "date": "2026-12-01",
+      "task": "format-guard went red in CI while lint and verify:gates were both honestly exit 0; the gate meant to catch that read one CI job of 23 and matched only one invocation shape. Measured 67 CI script steps against 50 reachable from verify; wired in the six that run from a plain checkout, named the eleven that cannot with reasons asserted to stay true",
+      "drs": [
+        "DR-1758"
+      ],
+      "prs": [
+        2970
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "Proven to catch two ways: drop one CI_ONLY entry and the direction names that script; the reconstructed pre-fix verify:gates is caught as missing exactly the six."
     },
     {
       "id": "ll286-ll287-two-sends-under-the-light",
@@ -1505,21 +1627,6 @@
       "notes": "Same session as DR-1361, DR-1370 and DR-1371; four reader-feedback messages with two screenshots. Estimate is this session's own for the reader fold, the voice seam and the gate."
     },
     {
-      "id": "the-readiness-probe-takes-the-same-lock-as-the-call",
-      "date": "2026-12-01",
-      "task": "9 lesson builds died on an OAuth refresh race; DR-1232 locked the writing call and left the readiness probe, which refreshes the same sign-in file on the service's own clock, unlocked",
-      "drs": [
-        "DR-1749"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.4,
-      "estimateWithoutAiHours": 3,
-      "notes": "Timing corroborates the code path: both of that night's deaths landed 8s and 9s after build:writing, while a healthy write took 9-11 minutes. Proven to catch: without the lock the case reads ['free','free']. Honest limit recorded - no tailnet road to the NAS journal, so the settling measurement is the next OAuth-class row or its absence."
-    },
-    {
       "id": "dr-1595-parish-life-shows-what-is-coming",
       "date": "2026-11-19",
       "task": "Parish Life listed July and August events in November; it now reads the church calendar and lists only events that have not ended",
@@ -1548,23 +1655,6 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L331 and DR-1569 on origin with new-lesson.mjs. 322 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Each cited passage read with the verse before it. Video not watched; re-review 2026-12-18."
-    },
-    {
-      "id": "the-corpus-writes-the-verse",
-      "date": "2026-12-01",
-      "task": "The lesson queue has not moved: 45 rows at their attempt ceiling, 33 of the 36 with stored verdicts refused on not-the-verse while only 2 carry nothing but the voice fault. The writer now names the verse as a token and the builder writes the words from the KJV on disk before any gate, so a named verse cannot be misquoted",
-      "drs": [
-        "DR-1759"
-      ],
-      "prs": [
-        2970
-      ],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.6,
-      "estimateWithoutAiHours": 6,
-      "notes": "Not the repair of a drift, which stays refused. Proven to catch: an unheld reference, a part not in its verse and an unreadable token each leave the token and fail the new token gate."
     },
     {
       "id": "dr-1639-word-opens-on-latest",
@@ -1764,6 +1854,21 @@
       "notes": "17 of 17 Kids library tests."
     },
     {
+      "id": "placed-row-spreads-at-every-size",
+      "date": "2026-12-01",
+      "task": "The placed-row spread test failed at one unlucky table size; the hash is mixed and the test checks every size from 300 to 3000",
+      "drs": [
+        "DR-1757"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: main's hash gives 128 adjacent pairs, bound 8."
+    },
+    {
       "id": "lesson-speed-remembered",
       "date": "2026-11-26",
       "task": "Lesson player keeps the listener's chosen read-aloud speed (DR-1688)",
@@ -1822,6 +1927,36 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "Proven to catch: with the start screen back the first assertion fails."
+    },
+    {
+      "id": "an-area-link-hands-over-where-it-goes",
+      "date": "2026-12-01",
+      "task": "The Learning Zone's five area pills and Browse All Lessons landed nowhere specific: a DOM hunt that expired in silence, a hint read only in a useState initializer, and one button with no destination at all",
+      "drs": [
+        "DR-1741"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Closes DR-1736 section 5. Area carried on the same handed-over store, consumed by ChurchLearn's own onTool; a want filter stops the child studio swallowing the parent's area. Proven to catch twice: 3 of 11 cases land on learn-area-tab-latest without the hand-over, and the real ld-browse-all button posts nothing with the old wiring."
+    },
+    {
+      "id": "main-was-red-four-days",
+      "date": "2026-11-30",
+      "task": "main had been red four days with its tip unmoved, so every branch inherited the failure; one squash shipped the DR-1689 process-language gate together with 18 lessons it refuses, and the pv-price title-answer quoted words the sourced lesson never holds",
+      "drs": [
+        "DR-1755"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.1,
+      "estimateWithoutAiHours": 5,
+      "notes": "2 real reader-facing defects cleaned; 16 honestNote-only hits exempted because the field reaches no reader and each states a true limit. Exemption proven to catch both ways."
     },
     {
       "id": "the-resolver-owns-the-budgets",
@@ -2079,21 +2214,6 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
-      "id": "a-class-heals-itself-a-row-at-its-ceiling-does-not",
-      "date": "2026-12-01",
-      "task": "The queue receipt called 12 rows self-healing -- nothing for a person -- one screen above the same rows reading rate-limited after 7, at the builder's ceiling where it stops trying",
-      "drs": [
-        "DR-1754"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.3,
-      "estimateWithoutAiHours": 2,
-      "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
-    },
-    {
       "id": "dr-1396-evidence-on-the-nas",
       "date": "2026-11-10",
       "task": "Learning evidence kept on the NAS: migration 0316 (read_evidence_at ratchet, quiz_taken into the ledger, per-attempt SQL view), app send/read with deploy-order fallbacks, smoke section 11 proven on a real Postgres, CI step",
@@ -2334,6 +2454,21 @@
       "notes": "Before: banner 4.96x on a phone, 34 pictures above 1.25x. After: Learning Zone 0 above 1.25x; selftest catches the 311px files (82 findings)."
     },
     {
+      "id": "a-tap-on-a-lesson-opens-the-lesson",
+      "date": "2026-12-01",
+      "task": "A tap on a lesson was made to open the lesson by skipping the card at five classic doors. CI refused it: six cases in three files showed the level row, the Start/Continue button and the route to the exam all gone. Withdrawn whole, test and all; the ask stands and is dated",
+      "drs": [
+        "DR-1748"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "The record had claimed 'the level row rides the open guide's own Open stage, so nothing is lost'. ChurchLearn.jsx renders that row in ONE place -- the card -- so the claim was false and the verification had been narrow: two suites I wrote myself, never the three that encode the affordances. 31 of 31 green after the revert."
+    },
+    {
       "id": "a-misquote-is-in-no-corpus",
       "date": "2026-11-24",
       "task": "The pass meant to protect Scripture was demoting it: a misquoted verse matches no corpus, so the exact test took its quotes off; the test is now a four-word run of the KJV",
@@ -2411,6 +2546,21 @@
       "notes": "Darrell: Why don't Christina see the same page on the Big Picture"
     },
     {
+      "id": "a-link-hands-over-where-it-goes",
+      "date": "2026-12-01",
+      "task": "Learning Zone links did not navigate: they polled the DOM for a card to click and expired in silence, landing the reader nowhere specific",
+      "drs": [
+        "DR-1736"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 5,
+      "notes": "Destination handed over, patterned on learn-open.js. Proven on the old road's blind spot: the link must land with doc:null. Number RESERVED with claim-decision-number.mjs after hand-picking collided five records earlier tonight."
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",
@@ -2424,23 +2574,6 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell asked whether research lanes always produce a lesson; measured no, closed one gap, dated three holds. Tokens not metered in this session."
-    },
-    {
-      "id": "the-tests-a-change-can-break",
-      "date": "2026-12-01",
-      "task": "Three pushes in one session went red on tests I could have run locally. Measured the full suite rather than assuming: 80 minutes, 2189 files, 41401 tests. So the gap is selection, not diligence: vitest --changed covers the module graph and misses every test that reads a source file as data, which is where both of the night's data-shaped failures sat. tests-touching.mjs selects by text and names them",
-      "drs": [
-        "DR-1771"
-      ],
-      "prs": [
-        2970
-      ],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.8,
-      "estimateWithoutAiHours": 6,
-      "notes": "Proven to catch all three live shapes on the real tree, not fixtures. Every-ancestor matching selected 647 of 2189 and was refused for a named collection list. Honest limit: text matching cannot know runtime behaviour; a floor under the hand-picked subset, never a substitute for the suite."
     },
     {
       "id": "dr-1408-exposure-before-any-fix",
@@ -2492,6 +2625,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: Fix the dates; research their standards so we have a reason to have the ones we have"
+    },
+    {
+      "id": "recorded-quote-heard-twice",
+      "date": "2026-12-01",
+      "task": "A quote from a recording ships only where the captions and a second hearing of the audio agree: a dispatch-only runner workflow hears archive.org recordings, and a gate checks each quoted line",
+      "drs": [
+        "DR-1765"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch: weakening the rule to one hearing fails 2 of 8 tests."
     },
     {
       "id": "new-look-follows-every-theme",
@@ -2601,23 +2749,6 @@
       "notes": "Measured in Chromium: 307 to 255 px at 901 wide, 328 to 276 at 412."
     },
     {
-      "id": "the-deploy-waits-an-hour-for-a-runner",
-      "date": "2026-12-01",
-      "task": "A deploy waited 57 minutes for a runner (997eed0ca: created 10:17:14Z, succeeded 11:14:44Z) while the site served the 09:03Z build through six merges. Measured the cause: 15-17 CI runs queued against one in progress, and keep-prs-current firing on every push to main with a budget of six merge attempts, each firing a full CI",
-      "drs": [
-        "DR-1760"
-      ],
-      "prs": [
-        2970
-      ],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.3,
-      "estimateWithoutAiHours": 3,
-      "notes": "The first draft of the record claimed the deploy was NEVER reached; it then deployed, and the record was corrected and renamed before it merged. Slow is not deadlocked. Recorded rather than fixed: the remedy edits the merge/CI/deploy lane, which DR-0107 forbids shipping unproven."
-    },
-    {
       "id": "dr-1412-record-figures-fit",
       "date": "2026-11-10",
       "task": "The learner record's figure rows are sized by their text, so Big Print wraps them instead of running them together; measured in Chromium",
@@ -2693,21 +2824,6 @@
       "notes": "Darrell: use it for potential properties we are looking to purchase; other users will want it"
     },
     {
-      "id": "the-census-counts-what-is-held",
-      "date": "2026-12-01",
-      "task": "The lesson-queue census could not see the 27 claimed-and-abandoned rows at all -- a third of everything unpublished, absent from the only eye a keyless session has, for ten days",
-      "drs": [
-        "DR-1750"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.4,
-      "estimateWithoutAiHours": 3,
-      "notes": "Held rows asked separately so the waiting definition stays pinned to lesson-inbox-waiting.sql; abandoned vs running by 0347's own 90-minute window and the same held-since fallback. Absent, never zero. Proven to catch: removing the held key raises KeyError."
-    },
-    {
       "id": "sov101-a-little-leaven-leaveneth-the-whole-lump",
       "date": "2026-11-23",
       "task": "Sovereign A.I. week 101 from one word over a forwarded security notice (thread 1a208f5960ac285d): Word first on 1 Corinthians 5:6 and Exodus 12:19, a little leaven through the whole lump and the whole house searched; a flaw in a shared Java runtime hiding in applications, container images and appliances; find every copy, exposed services first, patch, restart and rebuild, a dated mitigation while the patch waits, and the watchman who passes the warning on; four hand-written bands, every verse generator-filled from the KJV; the house measured from infra/ and the build workflows.",
@@ -2721,6 +2837,21 @@
       "wallClockHours": 2,
       "estimateWithoutAiHours": 14,
       "notes": "No token meter in this session; tokens and cost are null. The notice's CVE details are reported by one notice, not yet checked against each vendor advisory; whether any third-party NAS image bundles Java is not verified; re-review 2026-12-07."
+    },
+    {
+      "id": "builder-code-re-offers-its-rows",
+      "date": "2026-11-30",
+      "task": "DR-1696's repair retry was live and had been offered not one row: all 40 waiting teachings had spent their budget under the previous builder code. The code is now recorded with the claim, and a row refused by older code earns one more attempt",
+      "drs": [
+        "DR-1740"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.9,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch 5 ways; the no-code revert exposed a hole in this change's own first test. No live proof yet: re-review 2026-12-03."
     },
     {
       "id": "dr-1415-every-property-and-the-asset",
@@ -2813,6 +2944,23 @@
       "notes": "axe-core run on rendered pages; the first empty-page scan was caught and discarded."
     },
     {
+      "id": "the-deploy-waits-an-hour-for-a-runner",
+      "date": "2026-12-01",
+      "task": "A deploy waited 57 minutes for a runner (997eed0ca: created 10:17:14Z, succeeded 11:14:44Z) while the site served the 09:03Z build through six merges. Measured the cause: 15-17 CI runs queued against one in progress, and keep-prs-current firing on every push to main with a budget of six merge attempts, each firing a full CI",
+      "drs": [
+        "DR-1760"
+      ],
+      "prs": [
+        2970
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": "The first draft of the record claimed the deploy was NEVER reached; it then deployed, and the record was corrected and renamed before it merged. Slow is not deadlocked. Recorded rather than fixed: the remedy edits the merge/CI/deploy lane, which DR-0107 forbids shipping unproven."
+    },
+    {
       "id": "deploy-lock-one-job",
       "date": "2026-11-19",
       "task": "The deploy lock moves to the deploy job, which now runs the boot check; dispatches run outside it on the upload; measured from run 44476228421",
@@ -2856,6 +3004,23 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 8,
       "notes": "45/45 teaching + course; 77 verses filled verbatim."
+    },
+    {
+      "id": "the-tests-a-change-can-break",
+      "date": "2026-12-01",
+      "task": "Three pushes in one session went red on tests I could have run locally. Measured the full suite rather than assuming: 80 minutes, 2189 files, 41401 tests. So the gap is selection, not diligence: vitest --changed covers the module graph and misses every test that reads a source file as data, which is where both of the night's data-shaped failures sat. tests-touching.mjs selects by text and names them",
+      "drs": [
+        "DR-1771"
+      ],
+      "prs": [
+        2970
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch all three live shapes on the real tree, not fixtures. Every-ancestor matching selected 647 of 2189 and was refused for a named collection list. Honest limit: text matching cannot know runtime behaviour; a floor under the hand-picked subset, never a substitute for the suite."
     },
     {
       "id": "dr-1419-course-list-standing",
@@ -2916,21 +3081,6 @@
       "wallClockHours": 9,
       "estimateWithoutAiHours": 120,
       "notes": "Wall-clock is approximate (one long session with waits on CI); no token meter was exposed to the session."
-    },
-    {
-      "id": "one-person-one-record",
-      "date": "2026-12-01",
-      "task": "The Record area showed one person's record twice with different numbers (204 vs 222 lessons, 115 vs 134 exams); the panel now counts over the mounted catalog like the record strip already did",
-      "drs": [
-        "DR-1719"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.6,
-      "estimateWithoutAiHours": 4,
-      "notes": "Two filters for one fact. Set-aside reads are named, not erased. Proven to catch by reproducing the divergence; 214 tests across 19 learner-record files pass. His live rows are denied by RLS, so not verified end to end."
     },
     {
       "id": "the-rule-was-already-his",
@@ -3012,21 +3162,6 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
-      "id": "a-tap-on-a-lesson-opens-the-lesson",
-      "date": "2026-12-01",
-      "task": "A tap on a lesson was made to open the lesson by skipping the card at five classic doors. CI refused it: six cases in three files showed the level row, the Start/Continue button and the route to the exam all gone. Withdrawn whole, test and all; the ask stands and is dated",
-      "drs": [
-        "DR-1748"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.4,
-      "estimateWithoutAiHours": 3,
-      "notes": "The record had claimed 'the level row rides the open guide's own Open stage, so nothing is lost'. ChurchLearn.jsx renders that row in ONE place -- the card -- so the claim was false and the verification had been narrow: two suites I wrote myself, never the three that encode the affordances. 31 of 31 green after the revert."
-    },
-    {
       "id": "dr-1424-learn-quick-link-soul",
       "date": "2026-11-11",
       "task": "Learn (Church's lessons and courses) as a quick link under Soul in the More menu and the laptop rail, gated as Church is, with no new nav id",
@@ -3102,21 +3237,6 @@
       "notes": "955 of 955 Kids Zone rows open at their own age version; young-level rule proven to catch."
     },
     {
-      "id": "main-was-red-four-days",
-      "date": "2026-11-30",
-      "task": "main had been red four days with its tip unmoved, so every branch inherited the failure; one squash shipped the DR-1689 process-language gate together with 18 lessons it refuses, and the pv-price title-answer quoted words the sourced lesson never holds",
-      "drs": [
-        "DR-1755"
-      ],
-      "prs": [],
-      "model": "claude-opus-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.1,
-      "estimateWithoutAiHours": 5,
-      "notes": "2 real reader-facing defects cleaned; 16 honestNote-only hits exempted because the field reaches no reader and each states a true limit. Exemption proven to catch both ways."
-    },
-    {
       "id": "dr-1425-pm16-divers-weights",
       "date": "2026-11-11",
       "task": "pm16, divers weights in the bag: the Project Management lesson on one message in every channel, built from a forwarded advertisement whose gated report was never read",
@@ -3130,21 +3250,6 @@
       "wallClockHours": 3.1,
       "estimateWithoutAiHours": 16,
       "notes": "Gmail thread 1a17ed862dc396be, one line over the forward: Lesson and research and implementation of the research. Seam measured against pm14/pm12/pm15. Deuteronomy 25:13-14 is the anchor: two weights, one in the bag and one in the house. Carries the house's own Love Corner failure as a first-party witness rather than the vendor's survey. Five findings, all caught by gates: the sweep fired on prose in quotes; the course reserves double quotes for Scripture; an ellipsis inside a quotation; a decision record recited at the reader; no industry term named. Teen band moved by hand in both directions, overshooting twice."
-    },
-    {
-      "id": "builder-code-re-offers-its-rows",
-      "date": "2026-11-30",
-      "task": "DR-1696's repair retry was live and had been offered not one row: all 40 waiting teachings had spent their budget under the previous builder code. The code is now recorded with the claim, and a row refused by older code earns one more attempt",
-      "drs": [
-        "DR-1740"
-      ],
-      "prs": [],
-      "model": "claude-opus-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.9,
-      "estimateWithoutAiHours": 6,
-      "notes": "Proven to catch 5 ways; the no-code revert exposed a hole in this change's own first test. No live proof yet: re-review 2026-12-03."
     },
     {
       "id": "dr-1427-the-word-months-fill",
@@ -3205,21 +3310,6 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: why do lesson links go to PoeTech; the Love Corner/PoeTech learning split"
-    },
-    {
-      "id": "derived-index-drift-gate",
-      "date": "2026-11-30",
-      "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",
-      "drs": [
-        "DR-1715"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.6,
-      "estimateWithoutAiHours": 4,
-      "notes": "Shard 4's red was this, not a missing presentation record. Proven both ways: --check exits 0 fresh, 1 on the stale index main carries."
     },
     {
       "id": "dr-1429-nas-keeps-dating",
@@ -3334,21 +3424,6 @@
       "notes": ""
     },
     {
-      "id": "our-voice-is-mended-never-scripture",
-      "date": "2026-12-01",
-      "task": "45 teachings waiting, all at their attempt ceiling; 29 refused on generic-God-not-Yahweh though the rule is already written to the writer, with no post-write repair installed on the writer that actually builds",
-      "drs": [
-        "DR-1752"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.7,
-      "estimateWithoutAiHours": 5,
-      "notes": "mend_our_voice is the voice gate's exact inverse, run at both build sites before the gates. The bright line is kept by construction: the split is the same QUOTED regex our_voice() uses, so the KJV's own God is never seen. God of <Name> held aside per DR-1672; a holy name in lower case deliberately left for the gate. Proven to catch twice."
-    },
-    {
       "id": "the-house-keeps-and-reads-the-church-pictures",
       "date": "2026-11-24",
       "task": "Church archive + calendar read moved onto the NAS services-sync clock; runner road retired to a witness",
@@ -3409,6 +3484,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 14,
       "notes": "The runner road to transcripts was dead (expired tailnet key); reversed per DR-1360"
+    },
+    {
+      "id": "the-readiness-probe-takes-the-same-lock-as-the-call",
+      "date": "2026-12-01",
+      "task": "9 lesson builds died on an OAuth refresh race; DR-1232 locked the writing call and left the readiness probe, which refreshes the same sign-in file on the service's own clock, unlocked",
+      "drs": [
+        "DR-1749"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Timing corroborates the code path: both of that night's deaths landed 8s and 9s after build:writing, while a healthy write took 9-11 minutes. Proven to catch: without the lock the case reads ['free','free']. Honest limit recorded - no tailnet road to the NAS journal, so the settling measurement is the next OAuth-class row or its absence."
     },
     {
       "id": "lesson-ll321-lay-hands-suddenly-on-no-man",
@@ -3484,21 +3574,6 @@
       "wallClockHours": 2,
       "estimateWithoutAiHours": 12,
       "notes": "No token meter in this session; tokens and cost are null. Both outages documented by several reports read through search (article hosts refused by this session's network); the newsletter's country count, dollar figure and the ground stop's root cause are reported or unverified; re-review 2026-12-03."
-    },
-    {
-      "id": "every-tab-tap-opens-its-front-page",
-      "date": "2026-12-01",
-      "task": "The dead tab tap was fixed for Learn only; generalised so every tab asks its surface for the front page, answered once in the SectionTabs primitive that 57 surfaces mount",
-      "drs": [
-        "DR-1718"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.5,
-      "estimateWithoutAiHours": 3,
-      "notes": "Darrell: Records?!!!!!!! Fix it. Proven by mounting the real primitive: tearing the subscription out fails 2 of 4 behaviour cases; 259 tests across all 23 SectionTabs files pass."
     },
     {
       "id": "dr-1435-money-reserve-trace-day-boundary",
@@ -3636,21 +3711,6 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell's screenshots: Understood 5 of 47 beside Mastered 51 of 923"
-    },
-    {
-      "id": "the-sorter-does-not-move",
-      "date": "2026-12-01",
-      "task": "The Pictures/List strip was rendered twice - above the list and below the picture grid - so the control you press to switch jumped across its own content",
-      "drs": [
-        "DR-1746"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.3,
-      "estimateWithoutAiHours": 2,
-      "notes": "One strip, above what it controls, in both views. Proven to catch: restoring the split fails the reported case on document order."
     },
     {
       "id": "one-tap-learn-institute",
@@ -3818,6 +3878,21 @@
       "notes": "Video https://youtu.be/dXxZwwCoO04 not watched (no YouTube from this session); built from his timestamped summary, her points credited to her. The session confirmed by web search on SXSW EDU's pages; her atrophy and addiction claims marked as hers. Five safe-use practices gated in every band and tested by the quiz. 85 spans filled from the KJV corpus. First-draft bands under their share floors, written up by hand."
     },
     {
+      "id": "derived-index-drift-gate",
+      "date": "2026-11-30",
+      "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",
+      "drs": [
+        "DR-1715"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "Shard 4's red was this, not a missing presentation record. Proven both ways: --check exits 0 fresh, 1 on the stale index main carries."
+    },
+    {
       "id": "research-nas-answerer",
       "date": "2026-11-12",
       "task": "Research space did not work: answer research items on the NAS itself (DR-1360 reversal)",
@@ -3968,6 +4043,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 1.5,
       "notes": "From two phone screenshots of the Store"
+    },
+    {
+      "id": "every-tab-tap-opens-its-front-page",
+      "date": "2026-12-01",
+      "task": "The dead tab tap was fixed for Learn only; generalised so every tab asks its surface for the front page, answered once in the SectionTabs primitive that 57 surfaces mount",
+      "drs": [
+        "DR-1718"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Darrell: Records?!!!!!!! Fix it. Proven by mounting the real primitive: tearing the subscription out fails 2 of 4 behaviour cases; 259 tests across all 23 SectionTabs files pass."
     },
     {
       "id": "record-door-stall",
@@ -4327,6 +4417,21 @@
       "notes": "Claimed week 90 while 89 was in flight; 89 landed first and 90 was re-spliced on it. DeepSeek's README read at the source; arxiv, openai and the newsletter's site gave no answer from this sandbox. The course lengths (week 1: 291 words, week 88: 3,668) were counted on this tree; whether length helps was not measured."
     },
     {
+      "id": "discover-index-resolves-itself",
+      "date": "2026-12-01",
+      "task": "The generated Learning Zone index joins the files the merge resolver owns: regenerated from the merged lessons, dependencies installed only when needed",
+      "drs": [
+        "DR-1770"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
+    },
+    {
       "id": "matrix-0319-renter-seat-2026-11-13",
       "date": "2026-11-13",
       "task": "The matrix's one-person-one-house leg red on two runs: the 0319 smoke seated a renter role instance_members never had; the smoke now seats viewer and the withdraw CI bootstrap carries the live eight-role wall, proven to catch locally",
@@ -4465,6 +4570,21 @@
       "notes": ""
     },
     {
+      "id": "shallow-clone-heals-itself",
+      "date": "2026-11-30",
+      "task": "derive-lesson-dates --check refused four sessions in seven days on a shallow cloud checkout, each answered by the same hand-run git fetch --unshallow; the gate now deepens its own clone",
+      "drs": [
+        "DR-1756"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "5 cases on a real depth-1 clone, proven to catch look-and-print. Proven live: refetched this repo to 1 commit and the gate healed to 3276 and passed."
+    },
+    {
       "id": "dr-1465-ll305-search-me-heart",
       "date": "2026-11-13",
       "task": "L305 Search Me, and Know My Heart: the heart searched with Him; his testimony beside the BLS Q3 2026 medians",
@@ -4495,19 +4615,19 @@
       "notes": "Darrell, spoken: little foxes, a ram in the bush, no vengeance; a friend unnamed"
     },
     {
-      "id": "a-link-hands-over-where-it-goes",
+      "id": "a-lesson-claim-that-died-is-released",
       "date": "2026-12-01",
-      "task": "Learning Zone links did not navigate: they polled the DOM for a card to click and expired in silence, landing the reader nowhere specific",
+      "task": "27 lesson rows were claimed and abandoned, held an average of 244.7 hours, because the lane had an alarm that excludes held rows and a release that only runs at start-up",
       "drs": [
-        "DR-1736"
+        "DR-1745"
       ],
       "prs": [],
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 0.8,
-      "estimateWithoutAiHours": 5,
-      "notes": "Destination handed over, patterned on learn-open.js. Proven on the old road's blind spot: the link must land with doc:null. Number RESERVED with claim-decision-number.mjs after hand-picking collided five records earlier tonight."
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 7,
+      "notes": "The release moved into the database (0347) so no process state stands between a dead claim and its release; 90 min is twice the longest honest build, 3 retries, then held-and-never-finished on the row. Proven to catch: removing the wake call leaves the ask empty. A real-PostgreSQL smoke walks 11 fixture rows."
     },
     {
       "id": "lesson-pipeline-2026-11-13",
@@ -4810,6 +4930,21 @@
       "notes": "Reserved L309 and DR-1479 on origin with new-lesson.mjs and claim-decision-number through intermittent 503s. 157 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Every personal detail of the source emails withheld; the second thread was not read back (session permission check), re-review 2026-11-27."
     },
     {
+      "id": "learn-tab-opens-its-front-page",
+      "date": "2026-12-01",
+      "task": "Tapping the Learn tab while already on Learn changed nothing: the shell set churchView to the value it held, React bailed out, and the reader stayed inside the lesson",
+      "drs": [
+        "DR-1717"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 4,
+      "notes": "Asks Learn for its front page rather than remounting, so read-aloud and a half-done quiz survive; the saved place is kept as the way back. Four reverts proven to catch; one exposed a weak assertion of mine."
+    },
+    {
       "id": "sov84-the-body-hath-many-members",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 84 from one forwarded newsletter and one typed word",
@@ -4853,6 +4988,21 @@
       "wallClockHours": 2,
       "estimateWithoutAiHours": 30,
       "notes": "Reserved DR-1496 and reserve/pm19 on origin. Verses filled from app/public/bible/kjv by scripts/pm19-fill.mjs, none typed. The three pieces were read whole from the second forward; www.wgu.edu, www.weforum.org, www.linkedin.com and Craft Education's site refused by the proxy (403), so figures are taught at their tier and one unsourced figure is left out; re-review 2026-11-27. Course hands-on work unrecorded (crowns record completion), named, re-review 2026-12-13."
+    },
+    {
+      "id": "the-census-counts-what-is-held",
+      "date": "2026-12-01",
+      "task": "The lesson-queue census could not see the 27 claimed-and-abandoned rows at all -- a third of everything unpublished, absent from the only eye a keyless session has, for ten days",
+      "drs": [
+        "DR-1750"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Held rows asked separately so the waiting definition stays pinned to lesson-inbox-waiting.sql; abandoned vs running by 0347's own 90-minute window and the same held-since fallback. Absent, never zero. Proven to catch: removing the held key raises KeyError."
     },
     {
       "id": "DR-1693",
@@ -4930,21 +5080,6 @@
       "notes": "24 surfaces measured"
     },
     {
-      "id": "a-lesson-claim-that-died-is-released",
-      "date": "2026-12-01",
-      "task": "27 lesson rows were claimed and abandoned, held an average of 244.7 hours, because the lane had an alarm that excludes held rows and a release that only runs at start-up",
-      "drs": [
-        "DR-1745"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 7,
-      "notes": "The release moved into the database (0347) so no process state stands between a dead claim and its release; 90 min is twice the longest honest build, 3 retries, then held-and-never-finished on the row. Proven to catch: removing the wake call leaves the ask empty. A real-PostgreSQL smoke walks 11 fixture rows."
-    },
-    {
       "id": "record-lists-open-to-their-lessons",
       "date": "2026-11-13",
       "task": "The class record's Most studied and Most opportunities lists became closed folds per course, titled, opening onto their lessons oldest first, each one tap to its lesson",
@@ -5020,21 +5155,6 @@
       "notes": "Found by landing four lessons in parallel: each landing reddened every other lesson branch. LANE_PUSH_TOKEN left for Darrell, re-review 2026-11-26."
     },
     {
-      "id": "an-area-link-hands-over-where-it-goes",
-      "date": "2026-12-01",
-      "task": "The Learning Zone's five area pills and Browse All Lessons landed nowhere specific: a DOM hunt that expired in silence, a hint read only in a useState initializer, and one button with no destination at all",
-      "drs": [
-        "DR-1741"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.5,
-      "estimateWithoutAiHours": 4,
-      "notes": "Closes DR-1736 section 5. Area carried on the same handed-over store, consumed by ChurchLearn's own onTool; a want filter stops the child studio swallowing the parent's area. Proven to catch twice: 3 of 11 cases land on learn-area-tab-latest without the hand-over, and the real ld-browse-all button posts nothing with the old wiring."
-    },
-    {
       "id": "lesson-downloads-are-paid",
       "date": "2026-11-24",
       "task": "Every way of taking a lesson away (offline download, Copy lesson, curriculum export) now needs PoeTech+ or the one-time Download Pass on the existing one-off checkout; reading and Play stay free",
@@ -5080,6 +5200,21 @@
       "notes": "Gmail thread 1a1b29d09bf45870, forwarded 2026-11-06T20:46Z (2:46 PM CST), built 2026-11-13 from the intake backlog. One item of fourteen taken (profile summary of the maker's founding philosophies); the IPO lead already taught in sov78/sov79. Disclosure in every teaching place: the app is built with that maker's tool. Profile not read (dnyuz.com ENOTFOUND); reported only, re-review 2026-11-27. Held behind sov84 and sov85."
     },
     {
+      "id": "a-class-heals-itself-a-row-at-its-ceiling-does-not",
+      "date": "2026-12-01",
+      "task": "The queue receipt called 12 rows self-healing -- nothing for a person -- one screen above the same rows reading rate-limited after 7, at the builder's ceiling where it stops trying",
+      "drs": [
+        "DR-1754"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
+    },
+    {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 87 built from one word over a forwarded IT Brew issue (Site unseen), all four age bands, 44-case gate",
@@ -5093,6 +5228,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1c24a55626cb1c, forwarded 2026-11-09T21:50Z (3:50 PM CST), built 2026-11-13 draining the intake backlog. One teaching, one lesson: sov81 already taught the PHP fix known and not applied, so this week teaches the lead story's fault nobody saw and the keepers nobody owned, naming week 81 and gated against re-quoting its frame. 31 anchor references, 128 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov87-fill.mjs and none typed. House measured: 11+17 packages named, 578 installed, 161 with funding, 0 PHP files, 5 of 11 single-maintainer on the registry 2026-11-13, first audit 21 known. www.itbrew.com and www.php.net refused (403 CONNECT). HELD_IN_FLIGHT 84-86. re-review 2026-11-27."
+    },
+    {
+      "id": "recorded-quotes-carry-their-moment",
+      "date": "2026-11-30",
+      "task": "Recorded quotes carry their moment; transcripts keep their timeline (caption fetcher, NAS loader refill, workflow batch, tests)",
+      "drs": [
+        "DR-1712"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "reader-keeps-the-voice-you-chose",
@@ -5173,6 +5323,21 @@
       "notes": "Root cause: the account rendered only in the open header and a device opens collapsed (DR-1046). Measured in Chromium on the built app; the first menu shrank at big text inside the zoomed header and now floats. No schema."
     },
     {
+      "id": "short-lesson-links-2026-12-01",
+      "date": "2026-12-01",
+      "task": "Lesson links shortened to /lovecorner/lesson/351 (door per DR-1428), message is the link alone, preview card carries only the name and picture",
+      "drs": [
+        "DR-1751"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "1,041 unique codes; 87/87 link and share tests; build emits learn-short.json."
+    },
+    {
       "id": "my-voice-on-the-nas",
       "date": "2026-11-18",
       "task": "My voice made on the NAS when the tower is dark: Piper + OpenVoice V2 converter service, forwarder fallback, reader names the engine, public-road witness",
@@ -5201,6 +5366,23 @@
       "wallClockHours": 1.6,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1b6e6085128724, forwarded 2026-11-09T13:29Z (7:29 AM Central), built 2026-11-13 draining the intake backlog. Six one-line framework descriptions whole in the email, taught as reported and unranked; the diagram was an image and blog.bytebytego.com refused (403 CONNECT), re-review 2026-11-27. 35 anchor references, 136 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov88-fill.mjs and none typed. Our build measured: DR-0077 lanes, reserve-ref KINDS dr/ll only, capacity-budget live (room 3, wanted 4), HELD_IN_FLIGHT [84,85,86,87], github-ops classifyLane blind to the ledgers, and the landing train at 17:10 UTC (7 of 14 PRs opened that day dirty; ai-usage-ledger.json in 6 of the 7). Hours lost not measured."
+    },
+    {
+      "id": "lesson-reads-with-screen-off",
+      "date": "2026-11-26",
+      "task": "The lesson player keeps reading with the screen off: the System voice plays as real NAS audio clips through one unlocked element, the phone's voice is the stated fallback, and the player owns the lock screen while it reads",
+      "drs": [
+        "DR-1705"
+      ],
+      "prs": [
+        2967
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Wall clock measured from the building session's start (21:19 UTC) to its commit (21:40 UTC); model not recorded. Line added when the intake session merged main and found the record without one."
     },
     {
       "id": "a-null-that-is-not-a-sign-out",

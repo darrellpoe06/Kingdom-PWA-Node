@@ -2284,7 +2284,7 @@ function CourseView({
     setOpenTutorId(id);
     requestRead(id, opts || null);
   };
-  const doorId = focusModule && openTutorId !== focusModule.id ? focusModule.id : null;
+  const doorId = focusModule && openTutorId !== focusModule.id && !(experienceId === focusModule.id && isExperienceLesson(focusModule, course)) ? focusModule.id : null; // the new look registers its own player (DR-1753)
   const doorTitle = doorId ? (focusModule.title || '') : '';
   // THE DOOR CARRIES THE LEVEL TOO (DR-0717). Darrell 2026-10-01, on L202
   // with the reader open: "Didn't get the options to choose the lesson
@@ -4872,11 +4872,8 @@ function ChurchLearn({
   };
   // DR-1481: the Latest list's lesson door, named once and shared with the record's course folds; the course door is DR-1233's.
   const leaveDeptFor = (k) => { if (dept && !visibleCourses.some((c) => c.key === k)) setDeptId('all'); };
-  // WITHDRAWN (DR-1748): opening the guide straight from a tap removed the card
-  // state, and with it DR-0717's "Who is learning? Pick first, then start" row,
-  // the Start/Continue button and the browse arrival DR-0264 decided on. Three
-  // proven tests caught it. The browse arrival stands until direct entry is built
-  // WITH the level row, guarded by those three.
+  // The browse arrival stands: opening the guide straight from a tap removed
+  // DR-0717's level row, the Start button and the route to the exam (DR-1748).
   const openLessonClassic = (k, id) => { leaveDeptFor(k); setActiveKey(k); setResumeOpenGuide(false); setResumeLessonId(id); setResumeNonce((n) => n + 1); setLearnArea('lessons'); };
   // EVERY CLASSIC FUNCTION LIVES IN THE NEW LOOK (DR-1662): while it shows, a lesson chosen in these tools opens in its Experience
   // through the opener it registers; with none (classic view, or a lesson it cannot open) the classic path runs exactly as before.

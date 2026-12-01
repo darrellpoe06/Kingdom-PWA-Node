@@ -22,6 +22,9 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createBrowserTTS, segmentText } from '../../lib/tts.js';
 import { useLessonSpeed, giveSpeed, speedLabelFor } from './lesson-speed.js';
+import { useLessonBackground, paragraphStep } from './lesson-background.js'; // the lock screen + screen-off playback (DR-1705)
+import { mapSegmentsToParagraphs } from './lesson-paragraphs.js';
+export { mapSegmentsToParagraphs };
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { buildFollowMap, alignSegmentSpans, rangeFor, highlightSegment, clearReadingHighlights } from '../../lib/read-follow.js';
 import LessonStories from '../LessonStories.jsx';
@@ -39,6 +42,7 @@ import { Icon, CoverImage, saved, KeyPoints, ScriptureList, MoreLessons } from '
 export { Icon };
 import LessonEnd from './LessonEnd.jsx';
 import { takeFloor, leaveFloor } from '../../lib/voice-floor.js';
+import { setReadTarget, clearReadTarget } from '../../lib/read-target.js';
 import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
 import './lesson-experience.css';
 import { useLanding } from './landing-guard.js';
@@ -205,41 +209,6 @@ function playFrom(engine, segments, fromIdx, offsetRef) {
   if (offsetRef) offsetRef.current = from;
   engine.load(segments.slice(from).join(' '));
   engine.play();
-}
-
-/**
- * Which paragraph each spoken segment sits in, and the first segment of each
- * paragraph -- computed from the text itself, so Read can highlight, turn the
- * page and start "Read Aloud" at the page you are on. segmentText() returns
- * EXACT substrings of the whitespace-collapsed text (lib/tts.js), so a moving
- * indexOf over the same collapse finds every one; nothing is guessed.
- */
-export function mapSegmentsToParagraphs(paragraphs, segments) {
-  const starts = [];
-  let full = '';
-  for (const p of paragraphs) {
-    if (full) full += ' ';
-    starts.push(full.length);
-    full += String(p).replace(/\s+/g, ' ').trim();
-  }
-  const segPara = [];
-  const firstSeg = paragraphs.map(() => -1);
-  let cursor = 0;
-  segments.forEach((seg, si) => {
-    const at = full.indexOf(seg, cursor);
-    let pi = si > 0 ? segPara[si - 1] : 0;
-    if (at >= 0) {
-      cursor = at + seg.length;
-      pi = 0;
-      while (pi + 1 < starts.length && starts[pi + 1] <= at) pi += 1;
-    }
-    segPara.push(pi);
-    if (firstSeg[pi] < 0) firstSeg[pi] = si;
-  });
-  for (let i = firstSeg.length - 1; i >= 0; i -= 1) {
-    if (firstSeg[i] < 0) firstSeg[i] = i + 1 < firstSeg.length ? firstSeg[i + 1] : Math.max(0, segments.length - 1);
-  }
-  return { segPara, firstSeg };
 }
 
 function ModePills({ mode, setMode }) {
@@ -506,6 +475,7 @@ export default function LessonExperience({
     // Play always starts at the listener's speed, whatever the narrator was left holding.
     giveSpeed(engine, rateRef.current);
     holdFloor(engine);
+    claimBackground(); // inside the tap: the phone's card, its buttons, and the keep-alive (DR-1705)
     if (status === 'paused') engine.resume();
     else if (resumedFrom > 0) {
       playFrom(engine, segments, resumedFrom, offsetRef);
@@ -517,14 +487,15 @@ export default function LessonExperience({
       // with its sentence kept; Play used to start the lesson over from the first sentence.
       playFrom(engine, segments, idx, offsetRef);
     } else engine.play();
-  }, [status, resumedFrom, segments, idx, rateRef]);
+  }, [status, resumedFrom, segments, idx, rateRef]); // eslint-disable-line react-hooks/exhaustive-deps -- claimBackground is stable (declared below)
   const startOver = useCallback(() => {
     const engine = engineRef.current;
     if (!engine) return;
     setResumedFrom(0);
     saved.set(PROGRESS_KEY(lesson.id, level), 0);
+    claimBackground();
     playFrom(engine, segments, 0, offsetRef);
-  }, [segments, lesson.id, level]);
+  }, [segments, lesson.id, level]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pause = useCallback(() => engineRef.current && engineRef.current.pause(), []);
   const jumpTo = useCallback(
@@ -532,11 +503,14 @@ export default function LessonExperience({
       const engine = engineRef.current;
       if (!engine) return;
       setResumedFrom(0);
+      claimBackground();
       playFrom(engine, segments, Math.max(0, Math.min(segments.length - 1, target)), offsetRef);
     },
-    [segments]
+    [segments] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const skip = useCallback((delta) => jumpTo(idx + delta), [jumpTo, idx]);
+  const claimBackground = useLessonBackground({ status, position: starts[idx] || 0, duration: starts[segments.length] || 0, rate, title, album: record?.courseTitle || '',
+    controls: { play: () => play(), pause, next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)), prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)) } });
 
   const fullscreen = useCallback(() => {
     if (full) {
@@ -563,6 +537,36 @@ export default function LessonExperience({
   const shownIdx = resumedFrom > 0 && status === 'idle' ? resumedFrom : idx;
   const pct = segments.length ? Math.round((shownIdx / segments.length) * 100) : 0;
   const isPlaying = status === 'playing';
+  // THE PAGE'S READ ALOUD READS THIS LESSON IN THIS PLAYER (DR-1753). Darrell 2026-12-01, the panel
+  // open over a playing lesson: "Read this lesson?!!!!! nothing here." This screen registered nothing,
+  // so the panel offered only "Read this page" and said Ready while the player spoke.
+  const playRef = useRef(play);
+  playRef.current = play;
+  // The panel's remote (DR-1753): the same pause and paragraph steps the lock screen uses (DR-1705).
+  const remoteRef = useRef(null);
+  remoteRef.current = {
+    pause,
+    next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)),
+    prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)),
+    top: () => startOver(),
+  };
+  useEffect(() => {
+    const owner = `lesson-experience:${lesson.id}`;
+    setReadTarget(owner, {
+      label: 'this lesson',
+      title,
+      open: () => playRef.current(),
+      playing: isPlaying,
+      status,
+      stop: () => engineRef.current && engineRef.current.stop(),
+      pause: () => remoteRef.current.pause(),
+      resume: () => playRef.current(),
+      nextParagraph: () => remoteRef.current.next(),
+      prevParagraph: () => remoteRef.current.prev(),
+      top: () => remoteRef.current.top(),
+    });
+    return () => clearReadTarget(owner);
+  }, [lesson.id, title, isPlaying, status]);
 
   // Heard: each sentence the voice reaches (and the whole, at the end).
   const lastStatus = useRef(status);

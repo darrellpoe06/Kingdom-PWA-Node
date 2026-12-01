@@ -136,7 +136,9 @@
    "sov98-he-wrought-a-work-on-the-wheels": ["2026-11-19", "0a2d1127"],
    "sov99-the-song-that-goes-with-you": ["2026-11-19", "d7394411"],
    "sov100-rooms-shalt-thou-make-in-the-ark": ["2026-11-23", "327e17e6"],
-   "sov101-a-little-leaven-leaveneth-the-whole-lump": ["2026-11-23", "77c66be2"]
+   "sov101-a-little-leaven-leaveneth-the-whole-lump": ["2026-11-23", "77c66be2"],
+   "sov102-he-shall-not-be-afraid-of-evil-tidings": ["2026-12-01", "0e845a8c"],
+   "sov103-so-it-became-one-tabernacle": ["2026-12-01", "f8e4ce6a"]
   },
   "ai-legal-blueprint": {
    "aib1-the-one-rule": ["2026-06-24", "055416e3"],
@@ -196,7 +198,8 @@
    "dev5-the-battlement-and-the-open-pit-guards-on-anything-that-runs-itself": ["2026-09-17", "386ebe0c"],
    "dev6-the-worker-that-broke-the-front-door": ["2026-09-17", "386ebe0c"],
    "dev7-shrink-only-debt-telling-the-truth-about-what-is-not-fixed": ["2026-09-17", "386ebe0c"],
-   "dev8-write-the-vision-and-make-it-plain": ["2026-09-17", "386ebe0c"]
+   "dev8-write-the-vision-and-make-it-plain": ["2026-09-17", "386ebe0c"],
+   "dev9-search-out-a-matter-the-hidden-couplings-no-diagram-shows": ["2026-12-01", "39617959"]
   },
   "made-in-time": {
    "mit1-the-design-in-time": ["2026-07-16", "6bbfe05c"],

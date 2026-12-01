@@ -28,7 +28,8 @@ in-app "Your lessons" screen (DR-0668) reads:
   published
   -- and on the other roads: failed, released, deferred, duplicate,
      skipped-test, awaiting-review (more than one version: Darrell decides in
-     the app), decided (his decision row was read)
+     the app), decided (his decision row was read), requeued (the house's
+     retry door, DR-1710: only failures after it are counted)
 
 plus: lesson-building (held while a build owns the row), build-group:<id>,
 build-writer:<name>, build-prompt:<sha256 first 16>, build-lesson:L<n>,
@@ -105,13 +106,13 @@ WRITER_MAX_SECONDS = int(os.environ.get("LESSON_WRITER_MAX_SECONDS", "1500"))
 # "rate-limited after 6", so not one would ever be offered to the new gate: the
 # premise of the earlier measurement is gone, and it has to be re-taken.
 #
-# This raise was ONE attempt, not several, and it was the last one needed: the
-# precise mechanism it deferred -- recording the builder's code on the row, so
-# "the gate changed, so try once more" can reach the rows the old code refused
-# -- is BUILT, see build_code()/offered_code() and the grant in eligibility()
-# (DR-1740, 2026-11-30). The next gate change needs no number raised here; it
-# re-offers its own rows. Closes the DR-0075 friction this was the second
-# instance of, and the `re-review: 2026-12-03` it carried.
+# ONE attempt, not several, and the precise mechanism is deliberately NOT built
+# here: a row's failure tags are `build:failed@<ts>` and `build-reason:<text>`
+# and carry NO builder code, so "the gate changed, so try once more" cannot
+# reach a row that failed under the old code. Recording the code on each failure
+# would make that bounded retry possible for the NEXT gate change instead of a
+# blanket raise -- the recurring friction this is the second instance of
+# (DR-0075). `re-review: 2026-12-03`.
 MAX_ATTEMPTS = int(os.environ.get("LESSON_BUILD_MAX_ATTEMPTS", "5"))
 PARALLEL = int(os.environ.get("LESSON_BUILD_PARALLEL", "3"))
 SIMILAR = float(os.environ.get("LESSON_SIMILAR", "0.5"))
@@ -134,7 +135,8 @@ DUP_SOURCES_PREFIX = ("app/src/lib/", "docs/decisions/")
 
 STAGES = ("claimed", "grouped", "verses-fetched", "writing", "written", "gated", "selected", "numbered",
           "files-written", "test-generated", "reconciled", "tested", "committed", "pushed", "previewed", "published")
-OTHER_STAGES = ("failed", "released", "deferred", "duplicate", "skipped-test", "awaiting-review", "decided")
+OTHER_STAGES = ("failed", "released", "deferred", "duplicate", "skipped-test", "awaiting-review", "decided",
+                "requeued")
 # The mid-build stages that ring the bell (every finish rings too) -- DR-0725.
 BELL_MILESTONE_STAGES = ("gated",)
 
@@ -162,8 +164,44 @@ def stage_times(tags):
     return out
 
 
+def _epoch(ts):
+    return datetime.datetime.strptime(ts, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+
+
+# THE LANE'S RETRY DOOR (DR-1710). A row is offered again, with a fresh
+# attempt budget, when the HOUSE says so: a migration (or the app, through the
+# same tag) appends `build:requeued@<time>`, and only the failures AFTER it are
+# counted. Never a delete of history -- every earlier build:failed@ and its
+# build-reason: stay on the row, auditable. Darrell 2026-11-30: "Fix the
+# builder so all 8 become lessons!!!!" -- eight research teachings were left
+# at "failed after 5/7" by causes this file has since been taught to fix, and
+# nothing could offer them to the fixed builder. The budget is unchanged: a
+# requeue buys MAX_ATTEMPTS (or the machine budget) once, and only a new
+# requeue -- a new record -- buys it again.
+_REQUEUED = re.compile(r"^build:requeued@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$")
+
+
+def requeued_at(tags):
+    """(epoch, index) of the newest requeue tag, or (None, -1)."""
+    best, idx = None, -1
+    for i, t in enumerate(tags or []):
+        m = _REQUEUED.match(str(t))
+        if m:
+            at = _epoch(m.group(1))
+            if best is None or at >= best:
+                best, idx = at, i
+    return best, idx
+
+
 def failed_attempts(tags):
-    return sum(1 for t in tags or [] if str(t).startswith("build:failed@"))
+    """The failures that count: every build:failed@ AFTER the newest requeue."""
+    since, _ = requeued_at(tags)
+    n = 0
+    for t in tags or []:
+        m = re.match(r"^build:failed@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)$", str(t))
+        if m and (since is None or _epoch(m.group(1)) > since):
+            n += 1
+    return n
 
 
 # A RATE LIMIT IS A WAIT, NOT A FAILED LESSON (DR-1202, measured 2026-10-22).
@@ -176,22 +214,48 @@ def failed_attempts(tags):
 # new timer), and earns RATE_LIMIT_RETRIES more tries beyond MAX_ATTEMPTS --
 # bounded and spaced, so the AI-class brakes stay whole: the per-build budget,
 # the per-row lock and the stop-paths are unchanged.
+#
+# BACKOFF, NOT A COUNTDOWN (DR-1710, measured 2026-11-30). Row 84f74456 met
+# "You've hit your weekly limit - resets Nov 23" on 11-19, and a flat 30-minute
+# cooldown spent all seven of its tries inside the same week the limit held --
+# it was "rate-limited after 7" before the limit ever lifted. The wait now
+# doubles each time (30 min, 1 h, 2 h ... capped at a day), and the machine
+# budget is 13 tries, which spans about seven days: a weekly limit is outlived,
+# and the count is still a bound, never a loop (DR-0248: budget + lock).
 RATE_LIMIT_COOLDOWN_SECONDS = int(os.environ.get("LESSON_RATE_LIMIT_COOLDOWN_SECONDS", "1800"))
-RATE_LIMIT_RETRIES = int(os.environ.get("LESSON_RATE_LIMIT_RETRIES", "2"))
+RATE_LIMIT_COOLDOWN_MAX_SECONDS = int(os.environ.get("LESSON_RATE_LIMIT_COOLDOWN_MAX_SECONDS", "86400"))
+RATE_LIMIT_RETRIES = int(os.environ.get("LESSON_RATE_LIMIT_RETRIES", "8"))
 _RATE_LIMITED = re.compile(r'api_error_status\\?"?\s*:\s*429|\bHTTP 429\b|\b429 Too Many|rate[ _-]?limit|overloaded', re.I)
 # A PASSING MOMENT, NOT A FAILED LESSON (DR-1232, measured 2026-10-27): six
 # builds started at once and the CLI's sign-in refresh raced -- "Failed to
 # refresh OAuth token: another Claude Code process is refreshing it or exited
 # mid-refresh". The writer now takes one call at a time (lesson_writer.py), and
 # a row that met this is waited out like a rate limit, never blamed for it.
-_TRANSIENT = re.compile(r"Failed to refresh OAuth token|another Claude Code process is refreshing|\btransient:", re.I)
+#
+# THE MACHINE'S OWN STATE IS NEVER THE TEACHING'S FAILURE (DR-1710, measured
+# 2026-11-30 on the eight research rows): two crashed in the builder's git
+# fetch ("RuntimeError: git -C .../repo exit 1") while three builds shared one
+# clone, and one met "OAuth session expired and could not be refreshed". Both
+# were counted as failed LESSONS. They are the box's, so they are waited out
+# like a rate limit, and the row keeps its attempts for its words.
+_TRANSIENT = re.compile(r"Failed to refresh OAuth token|another Claude Code process is refreshing|\btransient:"
+                        r"|OAuth session expired|Failed to authenticate|RuntimeError: git -C |the builder's clone is busy",
+                        re.I)
 
 
 def rate_limited(tags):
     """Did this row's builds fail on a limit or a passing moment (a rate limit,
-    a sign-in refresh race) the next try can pass? Waited out, never blamed."""
+    a sign-in refresh race, the box's own clone or sign-in) the next try can
+    pass? Waited out, never blamed. Only the reasons written AFTER the newest
+    requeue count (tags are appended in order), so a requeued row starts clean."""
+    _, after = requeued_at(tags)
     return any(str(t).startswith("build-reason:") and (_RATE_LIMITED.search(str(t)) or _TRANSIENT.search(str(t)))
-               for t in tags or [])
+               for t in list(tags or [])[after + 1:])
+
+
+def cooldown_seconds(fails):
+    """The wait after the n-th machine-side failure: doubling, capped at a day."""
+    return min(RATE_LIMIT_COOLDOWN_SECONDS * (2 ** max(0, fails - 1)), RATE_LIMIT_COOLDOWN_MAX_SECONDS)
 
 
 def last_failed_at(tags):
@@ -205,46 +269,16 @@ def last_failed_at(tags):
     return best
 
 
-# WHICH BUILDER REFUSED IT (DR-1740, measured 2026-11-30). The friction the
-# MAX_ATTEMPTS note above names twice, now built: a row's failure tags carried
-# no builder code, so "the gate changed, so try once more" could not reach a
-# row refused by the old code, and a blanket budget raise was the only lever.
-# Measured cost of not having it: DR-1696 shipped the repair retry and the NAS
-# took it (code 669717a1745b525a), but all 40 waiting rows had already spent
-# their budget under the PREVIOUS code, so the repair path was offered NOT ONE
-# row -- live, correct, and completely unmeasured.
-def build_code(data_dir=DATA):
-    """The code the RUNNING builder was installed as: the 16 hex characters
-    install.sh stamps into .code.sha, which is also what the census reports --
-    so a row's record and the receipt name the same build by construction.
-    Unreadable or malformed answers None, and None grants nothing (DR-0076 s8:
-    absent is not a yes)."""
-    try:
-        with open(os.path.join(data_dir, ".code.sha"), encoding="utf-8") as fh:
-            code = fh.read().strip()
-    except OSError:
-        return None
-    return code if re.fullmatch(r"[0-9a-f]{6,64}", code or "") else None
-
-
-def code_tag(code, ts):
-    return "build-code@{}:{}".format(ts, code)
-
-
-def offered_code(tags):
-    """The builder code this row was most recently OFFERED to, or None.
-
-    Written WITH the claim -- atomically, once per attempt -- and never on the
-    way out. That is the whole safety of the grant in eligibility(): a build
-    that crashes, times out, or loses its process still recorded the offer, so
-    it has spent the grant and cannot re-fire it. Recording on failure instead
-    would loop forever on any build that failed without writing tags."""
-    best_at, best_code = None, None
-    for t in tags or []:
-        m = re.match(r"^build-code@(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ):([0-9a-f]{6,64})$", str(t))
-        if m and (best_at is None or m.group(1) > best_at):   # ISO-8601 Z sorts lexically
-            best_at, best_code = m.group(1), m.group(2)
-    return best_code
+def trace_tag(exc, attempt):
+    """`build-trace:<Type> at <file>:<line> in <function> (attempt n)` -- the
+    innermost frame in THIS directory's code (DR-1710). Names only: a file, a
+    line, a function, a type. Never the exception's message."""
+    import traceback
+    here = os.path.dirname(os.path.abspath(__file__))
+    frames = traceback.extract_tb(exc.__traceback__) if exc.__traceback__ else []
+    ours = [f for f in frames if os.path.dirname(os.path.abspath(f.filename)) == here] or frames
+    where = "{}:{} in {}".format(os.path.basename(ours[-1].filename), ours[-1].lineno, ours[-1].name) if ours else "unknown"
+    return "build-trace:{} at {} (attempt {})".format(type(exc).__name__, where, attempt)
 
 
 def reason_tag(text):
@@ -268,7 +302,7 @@ def reason_tag(text):
 # pure: which rows are ours to build (the hourly Routine's rules, as code)
 # =============================================================================
 
-def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None, code=None):
+def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
     """(ok, why). Mirrors the in-app Routine's rules (DR-0608/0610/0611/0635)."""
     tags = row.get("tags") or []
     if "lesson" not in tags:
@@ -300,21 +334,14 @@ def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None, code
     if "build:deferred@" in " ".join(str(t) for t in tags) or any(str(t).startswith("build:deferred@") for t in tags):
         return False, "deferred to the hourly Routine"
     fails = failed_attempts(tags)
-    # THE GATE CHANGED UNDER THE ROW (DR-1740). A spent budget is a measurement
-    # of code that no longer runs, so a row refused by an older builder has
-    # never met the current one: it earns ONE more attempt, and exactly one.
-    # The claim records today's code, so using the grant is what spends it --
-    # no counter to keep, and no path that re-fires. An unreadable code grants
-    # nothing, so the brakes stand where they always did.
-    renewed = bool(code) and fails > 0 and offered_code(tags) != code
     if fails and rate_limited(tags):
-        if fails >= max_attempts + RATE_LIMIT_RETRIES and not renewed:
+        if fails >= max_attempts + RATE_LIMIT_RETRIES:
             return False, "rate-limited {} times: left for the hourly Routine".format(fails)
         last = last_failed_at(tags)
-        wait = (last + RATE_LIMIT_COOLDOWN_SECONDS - (time.time() if now is None else now)) if last else 0
+        wait = (last + cooldown_seconds(fails) - (time.time() if now is None else now)) if last else 0
         if wait > 0:
             return False, "rate-limited: waiting out the model's limit, offered again in {} min".format(int(wait // 60) + 1)
-    elif fails >= max_attempts and not renewed:
+    elif fails >= max_attempts:
         return False, "failed {} times: left for the hourly Routine".format(fails)
     if "lesson-declined" in tags:
         return False, "declined by the Governor"
@@ -345,7 +372,7 @@ def similarity(a, b):
     return len(sa & sb) / float(min(len(sa), len(sb)))
 
 
-def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR, code=None):
+def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR):
     """The seed row plus every other eligible pending row carrying the SAME
     teaching (a Whisper transcript and a typed copy; the same text sent twice).
     Sorted oldest first."""
@@ -353,7 +380,7 @@ def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR, code=None
     for r in pending:
         if r.get("id") == seed.get("id"):
             continue
-        ok, _ = eligibility(r, owners, code=code)
+        ok, _ = eligibility(r, owners)
         if ok and similarity(seed.get("body", ""), r.get("body", "")) >= threshold:
             group.append(r)
     return sorted(group, key=lambda r: str(r.get("created_at") or ""))
@@ -870,12 +897,12 @@ def failure_lines(gate_results, limit=30):
             out.append('({}) was quoted as "{}" but the verse reads: {}'.format(f.get("ref"), f.get("quoted"), f.get("verse")))
         else:
             out.append("({}) {}".format(f.get("ref"), f.get("kind")))
-    for t in (g.get("tokens") or {}).get("left") or []:
-        out.append("this verse token was never filled, so it would reach a reader as braces: {} "
-                   "-- name the book, chapter and verse exactly as the KJV does".format(t))
-    for k in ("quotation", "voice", "depth", "structure"):
+    for k in ("quotation", "voice", "process", "depth", "structure"):
         out.extend((g.get(k) or {}).get("problems") or [])
     rg = g.get("repo_gates") or {}
+    if (rg.get("processLanguage") or {}).get("passed") is False:
+        out.append("these sentences tell the reader our research errand instead of the subject; state what the "
+                   "record shows, or leave the point out: " + "; ".join(rg["processLanguage"].get("sentences") or []))
     if (rg.get("fullLevels") or {}).get("passed") is False:
         out.append("these bands are too short against the full lesson (own words, quotations removed): "
                    + ", ".join(rg["fullLevels"].get("short") or []))
@@ -1155,7 +1182,25 @@ class Build:
         except BuildFailed as e:
             return self.fail(e)
         except Exception as e:  # noqa: BLE001 -- every crash is a stated failure on the row
+            # THE ROW SAYS WHERE IT CRASHED (DR-1710). The 11-12 crashes could
+            # be read only as "RuntimeError" from outside; the trace was in the
+            # box's journal, which no road reaches without a hand. Now the
+            # builder writes the trace head into the row it failed, as a tag:
+            # the exception, the innermost frame of OUR code, the attempt. No
+            # message text rides here (build-reason carries that, cut to 200),
+            # so no draft or teaching words can leak through it.
+            for rid in self.ids:
+                try:
+                    self.db.add_tags(rid, [trace_tag(e, failed_attempts(self._tags(rid)) + 1)])
+                except Exception:  # noqa: BLE001 -- the trace is a courtesy; the failure below is the record
+                    pass
             return self.fail("{}: {}".format(type(e).__name__, e))
+
+    def _tags(self, rid):
+        for r in self.group:
+            if r.get("id") == rid:
+                return r.get("tags") or []
+        return []
 
     def _run(self):
         self.stage("grouped", ["build-group:" + self.build_id])
@@ -1182,10 +1227,19 @@ class Build:
         prompt = writer.build_prompt(teaching, self.group, self.owners, verses,
                                      feedback=feedback, previous_draft=prior)
         sha = writer.sha256_text(prompt)
-        run_writers, mode_note = writer.select_writers(self.writers, self.mode, self.selected)
+        first = [w for w in self.writers if not getattr(w, "fallback", False)]
+        spare = [w for w in self.writers if getattr(w, "fallback", False)]
+        run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
         self.report["mode"] = mode_note
         self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
         results, tried = writer.fan_out(run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        if first and spare and not any(r.get("ok") for r in results):
+            # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
+            # sign-in, a limit, nothing reachable), so the house's own writer
+            # writes. The same prompt, and every gate below unchanged.
+            more, more_tried = writer.fan_out(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+            results, tried = list(results) + list(more), list(tried) + list(more_tried)
+            self.report["fell_through_to"] = [w.name for w in spare]
         self.report["writers_tried"] = tried
         if not results:
             raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))
@@ -1199,29 +1253,16 @@ class Build:
             if r["ok"]:
                 try:
                     obj = gates.canonical_apostrophes(writer.extract_json(r["text"]))
-                    # THE FIRST DETERMINISTIC PASS (DR-1759). The writer names
-                    # the verse, the corpus on disk writes the words, so a
-                    # filled span has nothing to drift. It runs BEFORE the mend
-                    # below, which judges quoted spans -- a token is not a span
-                    # yet. A token that cannot be filled is left in place and
-                    # the token gate refuses the draft, naming why.
-                    obj, filled, token_faults = gates.fill_verse_tokens(obj, self.corpus)
-                    if filled:
-                        v["filled_verses"] = len(filled)
-                    if token_faults:
-                        v["token_faults"] = token_faults[:40]
                     obj, mended = gates.mend_unreferenced_quotes(obj, self.corpus)
+                    # Then the editor (DR-1710): a Scripture span gets its
+                    # reference, a misquote becomes the verse, our voice says
+                    # Yahweh. AFTER the mend, so words it took out of quotes
+                    # are our voice too. The gates below are unchanged.
+                    obj, edited = gates.edit_draft(obj, self.corpus, cited=[ref for ref, _ in verses])
+                    if edited:
+                        v["edited"] = edited[:80]
                     if mended:
                         v["mended_quotes"] = mended[:40]
-                    # THE THIRD DETERMINISTIC PASS (DR-1752). Our-voice only;
-                    # a quotation is never touched. 29 of the 45 teachings
-                    # waiting on 2026-12-01 were refused on
-                    # `generic-God-not-Yahweh` with the rule already written to
-                    # the writer -- so instruction has had its turn, as DR-1641
-                    # found for the shape above.
-                    obj, voiced = gates.mend_our_voice(obj)
-                    if voiced:
-                        v["mended_voice"] = voiced[:40]
                 except ValueError as e:
                     v["ok"], v["error"] = False, "unreadable reply: {}".format(e)
             obj = writer.apply_post_fix(self.fixes, v, teaching, obj)
@@ -1372,7 +1413,7 @@ class Build:
     @staticmethod
     def _gate_summary(g):
         bits = []
-        for k in ("structure", "verse", "quotation", "voice", "depth"):
+        for k in ("structure", "verse", "quotation", "voice", "process", "depth"):
             x = g.get(k) or {}
             if x and not x.get("passed"):
                 faults = x.get("faults") or x.get("problems") or []
@@ -1454,12 +1495,73 @@ class Build:
 # the real I/O
 # =============================================================================
 
+# The lines that SAY what went wrong. Measured 2026-11-30 on rows 29d2c703 and
+# 7a79db92: their stored reason was "git -C .../repo exit 1: [new branch]
+# probe/bank9-sources -> origin/probe/bank9-sources * [new branch] ..." -- the
+# fetch's progress list filled the 400-character tail and the 200-character
+# tag, and git's own error line was cut off both times. So the failure could
+# not be read off the row, and its fix could not be chosen from it.
+SAID = re.compile(r"^\s*(?:error|fatal|remote: error|warning: (?:unable|could not))\b.*", re.I | re.M)
+
+
+def said_of(out):
+    """git's own error lines when it gave any, else the tail (DR-1710)."""
+    lines = [m.group(0).strip() for m in SAID.finditer(out or "")]
+    return (" | ".join(lines) if lines else (out or ""))[-400:]
+
+
 def _run(argv, cwd=None, env=None, timeout=600, input_bytes=None):
     r = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=timeout, input=input_bytes)
     if r.returncode != 0:
-        raise RuntimeError("{} exit {}: {}".format(" ".join(argv[:3]), r.returncode,
-                                                   ((r.stdout or b"") + (r.stderr or b""))[-400:].decode("utf-8", "replace")))
+        out = ((r.stdout or b"") + (r.stderr or b"")).decode("utf-8", "replace")
+        raise RuntimeError("{} exit {}: {}".format(" ".join(argv[:3]), r.returncode, said_of(out)))
     return r.stdout.decode("utf-8", "replace")
+
+
+# ONE BUILD AT A TIME IN THE SHARED CLONE (DR-1710). PARALLEL builds (3) each
+# run `git fetch` into the SAME clone at DATA/repo. Measured 2026-11-12
+# 12:17:13-12:17:38: rows 65241324, 29d2c703 and 7a79db92 were claimed within
+# seven seconds, and two of them died in that fetch -- a ref lock held by the
+# sibling's fetch, which heal_refs() then "healed" by deleting a LIVE lock out
+# from under it, so the retry collided too. The cure is the cause: the clone's
+# shared operations (fetch, worktree add/remove, push) take an exclusive file
+# lock, so two builds never write the clone's refs at once. Bounded: a build
+# that cannot get the clone in CLONE_LOCK_SECONDS fails as the machine's
+# (transient), never the teaching's.
+CLONE_LOCK_SECONDS = int(os.environ.get("LESSON_CLONE_LOCK_SECONDS", "900"))
+
+
+class clone_lock:
+    def __init__(self, data_dir, seconds=None, sleep=time.sleep, clock=time.time):
+        self.path = os.path.join(data_dir, "clone.lock")
+        self.seconds = CLONE_LOCK_SECONDS if seconds is None else seconds
+        self.sleep, self.clock, self.fd = sleep, clock, None
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o644)
+        deadline = self.clock() + self.seconds
+        while True:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return self
+            except OSError as e:
+                if e.errno not in (errno.EAGAIN, errno.EACCES, errno.EWOULDBLOCK):
+                    raise
+            if self.clock() >= deadline:
+                os.close(self.fd)
+                self.fd = None
+                raise RuntimeError("the builder's clone is busy: another build held it {} s".format(self.seconds))
+            self.sleep(1)
+
+    def __exit__(self, *exc):
+        if self.fd is not None:
+            try:
+                fcntl.flock(self.fd, fcntl.LOCK_UN)
+            finally:
+                os.close(self.fd)
+                self.fd = None
+        return False
 
 
 # What git says when a ref in the builder's own clone cannot be moved; the
@@ -1554,9 +1656,13 @@ class Git:
         return removed
 
     def fetch(self):
+        with clone_lock(self.data_dir):
+            self._fetch()
+
+    def _fetch(self):
         self.ensure()
         try:
-            self.g("fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
+            self.g("fetch", "--quiet", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
         except RuntimeError as e:
             if not STUCK_REF.search(str(e)):
                 raise
@@ -1569,7 +1675,7 @@ class Git:
             # builder's own state; it prunes, drops stale locks, repacks, and
             # fetches once more. Only a second failure is a failure.
             self.heal_refs()
-            self.g("fetch", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
+            self.g("fetch", "--quiet", "--prune", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*", timeout=900)
 
     def heal_refs(self):
         """Clear what stops a fetch from updating refs/remotes/origin: stale
@@ -1637,14 +1743,16 @@ class Git:
     def worktree_add(self, branch, build_id):
         os.makedirs(self.wt_dir, exist_ok=True)
         path = os.path.join(self.wt_dir, build_id)
-        self.g("worktree", "add", "-B", branch, path, "refs/remotes/origin/main", timeout=600)
+        with clone_lock(self.data_dir):
+            self.g("worktree", "add", "-B", branch, path, "refs/remotes/origin/main", timeout=600)
         nm = os.path.join(self.clone, "app", "node_modules")
         if os.path.isdir(nm) and not os.path.exists(os.path.join(path, "app", "node_modules")):
             os.symlink(nm, os.path.join(path, "app", "node_modules"))
         return path
 
     def worktree_remove(self, path):
-        self.g("worktree", "remove", "--force", path, timeout=300)
+        with clone_lock(self.data_dir):
+            self.g("worktree", "remove", "--force", path, timeout=300)
 
     def read(self, wt, rel):
         with open(os.path.join(wt, rel), encoding="utf-8") as f:
@@ -1669,7 +1777,8 @@ class Git:
                 f.write('#!/bin/sh\ncase "$1" in Username*) echo x-access-token ;; *) cat "{}" ;; esac\n'.format(self.token_file))
             os.chmod(askpass, 0o700)
         env = dict(os.environ, GIT_ASKPASS=askpass, GIT_TERMINAL_PROMPT="0")
-        self.g("push", "-u", "origin", "{0}:refs/heads/{0}".format(branch), cwd=wt, env=env, timeout=600)
+        with clone_lock(self.data_dir):
+            self.g("push", "-u", "origin", "{0}:refs/heads/{0}".format(branch), cwd=wt, env=env, timeout=600)
 
 
 def local_tests(wt, ll):
@@ -1796,28 +1905,12 @@ class Db:
             "FROM public.lesson_inbox_stale_sweep(CAST(:f AS int), CAST(:r AS int))", f=first_hours, r=repeat_hours)
         return [{"id": r[0], "created_by": r[1], "waited_hours": r[2], "alarm_no": r[3]} for r in rows]
 
-    def release_dead_claims(self, after_minutes, max_releases):
-        """Migration 0347: a claim nobody is holding is RELEASED in the database
-        (DR-1745), so a teaching is built again instead of looking busy for ever.
-        Returns the rows acted on (ids, minutes and counts; never a word)."""
-        rows = self.con.run(
-            "SELECT id::text, held_minutes, release_no, outcome "
-            "FROM public.lesson_inbox_release_dead_claims(CAST(:a AS int), CAST(:m AS int))",
-            a=after_minutes, m=max_releases)
-        return [{"id": r[0], "held_minutes": r[1], "release_no": r[2], "outcome": r[3]} for r in rows]
-
-    def claim(self, rid, ts, code=None):
-        """Atomic: the row is ours only if no one holds it and it is not captured.
-
-        The builder's code rides in the SAME statement (DR-1740) so the offer
-        is recorded exactly when the attempt is taken -- see offered_code()."""
-        add = ["lesson-building", stage_tag("claimed", ts)]
-        if code:
-            add.append(code_tag(code, ts))
+    def claim(self, rid, ts):
+        """Atomic: the row is ours only if no one holds it and it is not captured."""
         rows = self.con.run(
             "UPDATE public.agent_inbox SET tags = tags || CAST(:add AS jsonb) WHERE id = CAST(:id AS uuid) "
             "AND NOT (tags ?| array['lesson-building','lesson-captured']) RETURNING id::text",
-            add=json.dumps(add), id=rid)
+            add=json.dumps(["lesson-building", stage_tag("claimed", ts)]), id=rid)
         return bool(rows)
 
     def insert_lesson_row(self, instance_id, created_by, body, tags, source):
@@ -2374,24 +2467,9 @@ class Backfill:
             if r["ok"]:
                 try:
                     obj = gates.canonical_apostrophes(writer.extract_json(r["text"]))
-                    # THE FIRST DETERMINISTIC PASS (DR-1759), as in Build above.
-                    obj, filled, token_faults = gates.fill_verse_tokens(obj, self.corpus)
-                    if filled:
-                        r["filled_verses"] = len(filled)
-                    if token_faults:
-                        r["token_faults"] = token_faults[:40]
                     obj, mended = gates.mend_unreferenced_quotes(obj, self.corpus)
                     if mended:
                         r["mended_quotes"] = mended[:40]
-                    # THE THIRD DETERMINISTIC PASS (DR-1752). Our-voice only;
-                    # a quotation is never touched. 29 of the 45 teachings
-                    # waiting on 2026-12-01 were refused on
-                    # `generic-God-not-Yahweh` with the rule already written to
-                    # the writer -- so instruction has had its turn, as DR-1641
-                    # found for the shape above.
-                    obj, voiced = gates.mend_our_voice(obj)
-                    if voiced:
-                        r["mended_voice"] = voiced[:40]
                 except ValueError as e:
                     r["error"] = "unreadable reply: {}".format(e)
             obj = writer.apply_post_fix(self.fixes, r, self.source, obj)
@@ -2513,19 +2591,6 @@ _STALE = re.compile(r"^stale-alarm@")
 STALE_FIRST_HOURS = int(os.environ.get("LESSON_STALE_FIRST_HOURS", "4"))
 STALE_REPEAT_HOURS = int(os.environ.get("LESSON_STALE_REPEAT_HOURS", "24"))
 STALE_SWEEP_SECONDS = int(os.environ.get("LESSON_STALE_SWEEP_SECONDS", "900"))
-# A CLAIM THAT DIED IS RELEASED, ON THE SAME WAKE (DR-1745). Measured 2026-12-01:
-# 27 rows were claimed and abandoned, held an average of 244.7 hours, and the
-# table carried ZERO release tags. The alarm above cannot see them -- 0252's own
-# WHERE clause reads `AND NOT (a.tags ? 'lesson-building')`, which excludes
-# exactly the stuck rows -- and release_stale() below runs only on a `sweep` job,
-# which listen_forever produces at start-up, on reconnect and on SIGHUP, never on
-# an ordinary wake. So the release now lives in the DATABASE (0347) and rides the
-# every-wake path the alarm already proved: it cannot depend on this process's
-# filesystem locks, its `active` set, or the loop reaching a particular branch.
-# The window is twice the longest build that can honestly still be running
-# (LESSON_BUILD_MAX_SECONDS is 2700 s), so it can only take a claim nobody holds.
-RELEASE_AFTER_MINUTES = int(os.environ.get("LESSON_RELEASE_AFTER_MINUTES", "90"))
-RELEASE_MAX = int(os.environ.get("LESSON_RELEASE_MAX", "3"))
 
 
 def bell_waits(tags):
@@ -2676,7 +2741,6 @@ class Service:
         self.stale_sweep_seconds = stale_sweep_seconds
         self.stale_at = 0.0       # when the stale sweep last ran (clock seconds)
         self.stale_said = False   # the "no sweep function yet" line is said once
-        self.release_said = False  # and the same for the release (DR-1745)
         self.spawn = spawn or self._spawn_child
         self.ready, self.kill, self.now, self.log = ready, kill, now, log
         self.budget = budget if budget is not None else BUILD_MAX_SECONDS
@@ -2752,21 +2816,17 @@ class Service:
             if kind not in ("sweep", "row") or not ready:
                 return started
             pending = self.db.pending()
-            # Read fresh each sweep, never cached at start-up: install.sh
-            # restarts the service and stamps .code.sha after it, so a value
-            # read at init can be the code we just replaced (DR-1740).
-            code = build_code(self.data_dir)
             seeds = [r for r in pending if (ident is None or r["id"] == ident)]
             for seed in seeds:
-                if not eligibility(seed, code=code)[0]:
+                if not eligibility(seed)[0]:
                     continue
                 with self.lock:
                     if seed["id"] in self.active:
                         continue
-                    group = [r for r in group_teaching(seed, pending, code=code) if r["id"] not in self.active]
+                    group = [r for r in group_teaching(seed, pending) if r["id"] not in self.active]
                     held = [r for r in group if acquire_row_lock(self.data_dir, r["id"])]
                     ts = self.now()
-                    claimed = [r for r in held if self.db.claim(r["id"], ts, code)]
+                    claimed = [r for r in held if self.db.claim(r["id"], ts)]
                     for r in held:
                         if r not in claimed:
                             release_row_lock(self.data_dir, r["id"])
@@ -2807,33 +2867,7 @@ class Service:
         for a in alarmed:
             self.log("lesson-stale: alarm #{} for {} (waited {} h)".format(a.get("alarm_no"), a.get("id"), a.get("waited_hours")))
             self._ring_bell(("row", a.get("id")))
-        self.release_dead_claims()
         return alarmed
-
-    def release_dead_claims(self):
-        """A CLAIM THAT DIED IS RELEASED, ON THIS WAKE (DR-1745). The alarm above
-        cannot see a held row -- 0252 excludes `lesson-building` by its own WHERE
-        clause -- and release_stale() below runs only on a `sweep` job, which the
-        listen loop makes at start-up, on reconnect and on SIGHUP, never on an
-        ordinary wake. Measured 2026-12-01: 27 rows held an average of 244.7
-        hours and the table carried zero release tags. This asks 0347, which
-        decides in the database, so no filesystem lock or process state is in the
-        way. Never raises; a database without the function says so once."""
-        rel = getattr(self.db, "release_dead_claims", None)
-        if rel is None:
-            return []
-        try:
-            acted = rel(RELEASE_AFTER_MINUTES, RELEASE_MAX) or []
-        except Exception as e:  # noqa: BLE001 -- the release never stops a build
-            if not self.release_said:
-                self.release_said = True
-                self.log("lesson-release: not available ({}); dead claims are not released until 0347 is applied".format(type(e).__name__))
-            return []
-        for a in acted:
-            self.log("lesson-release: {} {} (held {} min, release #{})".format(
-                a.get("outcome"), a.get("id"), a.get("held_minutes"), a.get("release_no")))
-            self._ring_bell(("row", a.get("id")))
-        return acted
 
     def _ring_bell(self, job):
         kind, ident = job
@@ -3004,7 +3038,8 @@ def child(spec, env=None):
     db = Db(spec["db"])
     hosted = Hosted(spec["hosted"]["url"], spec["hosted"]["key"]) if spec.get("hosted") else None
     git = Git(data)
-    git.ensure()
+    with clone_lock(data):  # its config writes too (DR-1710)
+        git.ensure()
     corpus = gates.Corpus(git.clone)
     band = lambda m: gates.node_band_gates(m, repo=git.clone)  # noqa: E731
     if spec["mode"] == "decide":

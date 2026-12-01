@@ -1,60 +1,60 @@
-# DR-1752: our voice is mended, never Scripture
+# DR-1752: our voice is mended, never Scripture — SUPERSEDED by DR-1710
 
 **Date:** 2026-12-01
-**Status:** Accepted
+**Status:** Superseded — main's editor does this; the code here is withdrawn
 **Tier:** C — the writing path, and the dominant cause of the stall
 **Type:** orchestration
-**Area:** `infra/nas-lesson-builder/lesson_gates.py`, `infra/nas-lesson-builder/lesson_builder.py`, `infra/nas-lesson-builder/test_lesson_builder.py`
-**Pairs with:** DR-1641 (the same move, quoted spans), DR-1672 (which shapes of "God" the gate refuses), DR-0210, DR-0076 (the bright line), DR-0621
-**Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md`
+**Area:** `infra/nas-lesson-builder/lesson_gates.py` (reverted to main's)
+**Superseded by:** DR-1710 (`voice_text` / `_voice_segment`, the editor's third pass)
+**Pairs with:** DR-1641 (the same move, quoted spans), DR-1672, DR-0210, DR-0076
+**Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md` §19
 
 ## Context
 
-Darrell, 2026-12-01: *"What is wrong with the pipeline?!!!!!!"* Two causes were
-infrastructure (DR-1745, DR-1749). This third one is in the writing.
+Measured on the live queue 2026-12-01: of 45 waiting teachings, 29 were refused
+on `generic-God-not-Yahweh` and 2 on `capitalises-the-adversary`, every row at or
+past its attempt ceiling — with the rule already written to the writer twice.
+Instruction had had its turn, so this added a deterministic post-write repair:
+`mend_our_voice`, applied only outside quoted spans via `_outside_quotes`, which
+splits on the same `QUOTED` regex `our_voice()` uses, so the KJV's own words were
+never seen, let alone rewritten.
 
 ## What was measured
 
-The hourly intake read, 2026-12-01 05:20Z: **45 teachings waiting**, oldest
-18 d 17 h, **every one `build-failed` and at or past its attempt ceiling**
-("failed after 5", "rate-limited after 7"). Their gate verdicts: 33
-`not-the-verse`, **29 `generic-God-not-Yahweh`**, 22 `span-without-reference`,
-2 `capitalises-the-adversary`, and one each of `shouted`, `curly-quotes` and
-`God-possessive`.
-
-**The rules are already written to the writer.** `lesson_writer.py:109-120`
-says say Yahweh never the generic God, capitalise His pronouns, never
-capitalise lucifer or satan, use the corpus's curly apostrophes — and the
-writer breaks them anyway. `fixes`, the post-write repair hook, is passed
-`None` everywhere in production ("tower writers only; None = not installed"),
-so nothing repaired a draft before the gates saw it: each row spent its five
-attempts and parked.
-
-**Not a new judgement.** DR-1641 wrote it in this file for the quoted-span
-shape: *"Instruction has had its turn; this does it deterministically."* And
-the repair is decided, not invented: DR-0210 names the replacement in the same
-breath as the rule (*"say 'Yahweh's people'"*).
+The repair worked and shipped with its cases. Then, merging `origin/main` at
+`1bf4ccbc9e`, **DR-1710 "the editor" had landed the same pass** — `voice_text`
+and `_voice_segment` — as one of three it runs before the gates, from Darrell's
+*"Fix the builder so all 8 become lessons!!!!"*. Two implementations of one job in
+one file is the duplication DR-0610 forbids at the lesson level and that is no
+better in code.
 
 ## Impact
 
-The dominant writing fault is repaired before the gates look, so a sound draft stops burning attempts on a rule the house already decided.
+Nothing is lost: the generic "God" in our voice is still repaired before the
+gates, by main's pass, and the bright line still holds by construction there —
+quoted spans are stripped before it looks. The builder in production is main's,
+and it is the one producing lessons (five in the two hours before this merge), so
+it keeps the field.
 
 ## Decision
 
-1. **`mend_our_voice`** is the third deterministic pass, at **both** build
-   sites, before the gates — the gate's exact inverse.
-2. **A quotation is never touched**, by construction: the split is `QUOTED`,
-   the regex `our_voice()` uses, so the KJV's own "God" is never seen here.
-3. **What the rule ALLOWS is left alone.** `God of <Name>` is held aside first
-   (DR-1672) — *"the Yahweh of Abraham"* is the corruption the rule warns of.
-4. **A holy name in lower case is NOT repaired.** Capitalising it would decide
-   that a lowercase "christ" is the Son, which is a reading, not a repair.
+1. **Withdraw this code and take main's.** `lesson_gates.py` and
+   `lesson_builder.py` are main's wholesale; `mend_our_voice`,
+   `_outside_quotes` and `_VOICE_FIXES` are gone with my cases for them.
+2. **Keep the record, say what happened.** The measurement that justified the
+   pass — 29 rows of 45 — is why main's pass matters too, so it stays readable
+   rather than being deleted.
+3. **No second implementation re-enters** without measuring that main's misses
+   something, named.
 
 ## Verification
 
-- **Proven to catch twice:** removing either call fails `1 != 2`; and each
-  refused string is shown refused before the mend, accepted after it.
-- **155 builder cases green**, 8 new, the bright line among them: `"In the
-  beginning God created..."` survives character for character while our prose
-  beside it becomes Yahweh.
-- **Not claimed: the live effect.** These rows sit at the ceiling, so the builder will not retry them unaided. `re-review: 2026-12-08`.
+- Builder suite on main's files plus the one change kept (DR-1749): **171 cases,
+  OK**. Census: **159, OK**.
+- Checked rather than assumed, before deferring: `mend_our_voice` exists in my
+  tree and not in main's; `voice_text` exists in main's and not in mine — so the
+  jobs are the same and the implementations are two.
+- Honest limit: I did not diff the two passes shape by shape, so whether main's
+  repairs every construct mine did is unproven. `re-review: 2026-12-08` — read
+  the census for `generic-God-not-Yahweh` after the editor's first full day; a
+  surviving shape names itself there and earns a narrow addition, not a rewrite.
