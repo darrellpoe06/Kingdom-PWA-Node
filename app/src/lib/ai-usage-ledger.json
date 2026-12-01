@@ -1168,6 +1168,21 @@
       "notes": "Measured worktree creation (15:10:47Z, stat) to the single commit (15:19:33Z, git %cI) on claude/the-in-flight-view-has-an-age: 8m46s. What is NOT on that clock: the collision triage across #2565/#2566/#2567 that exposed the fault, the gh-api comparison that proved a pushed claim was invisible locally, and the 2.4 GB worktree cleanup that freed the builder slot -- all earlier in the session. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same work by hand, not a measurement."
     },
     {
+      "id": "sov103-so-it-became-one-tabernacle",
+      "date": "2026-12-01",
+      "task": "Sovereign A.I. week 103 from a forwarded system design newsletter on where a system draws its boundaries; the stale shell-import allowance removed and the boundary gate made to fail on any stale one",
+      "drs": [
+        "DR-1738"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a17dbdec3732fb1. Proven to catch: a planted proxy timeout and a re-added baseline entry each turned a gate red."
+    },
+    {
       "id": "l343-unbelievers-are-not-righteous",
       "date": "2026-11-26",
       "task": "L343 Unbelievers Are Not Righteous: Darrell's spoken teaching built as a Living Lesson (212 KJV quotations filled, four bands, two parables, quiz)",
@@ -2426,6 +2441,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: Fix the dates; research their standards so we have a reason to have the ones we have"
+    },
+    {
+      "id": "recorded-quote-heard-twice",
+      "date": "2026-12-01",
+      "task": "A quote from a recording ships only where the captions and a second hearing of the audio agree: a dispatch-only runner workflow hears archive.org recordings, and a gate checks each quoted line",
+      "drs": [
+        "DR-1765"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch: weakening the rule to one hearing fails 2 of 8 tests."
     },
     {
       "id": "new-look-follows-every-theme",
