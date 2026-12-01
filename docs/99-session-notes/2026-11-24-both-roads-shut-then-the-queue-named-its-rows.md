@@ -923,7 +923,7 @@ and "pick up where you left off" is the way straight back.
 **The gates caught three things of mine on the way, all correctly.**
 
 `verify-covers-ci-guards` went red on shard 4: I had added seven `--check` steps
-to ci.yml (DR-1708) and not to `npm run verify`, so a developer's local green
+to ci.yml (DR-1716) and not to `npm run verify`, so a developer's local green
 would no longer predict CI — the exact false-green that test exists to prevent.
 The seven are now in `verify:gates` too.
 
@@ -946,7 +946,7 @@ there, with my subscription torn out. It now pins the listener itself
 time today a loose assertion nearly shipped as a gate; the only thing that
 catches it is actually running the revert.
 
-**Also folded in here:** the seven gates DR-1708 wired add **~41s** per guards
+**Also folded in here:** the seven gates DR-1716 wired add **~41s** per guards
 run (course-band-baseline-write 18s, derive-learn-discover-index 21s, the other
 five under a second each), and the guards job carries no `timeout-minutes`, so
 GitHub's 360-minute default applies and there is no timeout risk. Measured, not

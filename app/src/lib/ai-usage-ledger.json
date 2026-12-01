@@ -1142,7 +1142,7 @@
       "date": "2026-11-30",
       "task": "Swept every --check drift mode for ones that run in no CI job: 8 of 10 were ungated, and the six guarding a checked-in derived artifact are now wired with the runner each needs",
       "drs": [
-        "DR-1708"
+        "DR-1716"
       ],
       "prs": [],
       "model": "unrecorded",

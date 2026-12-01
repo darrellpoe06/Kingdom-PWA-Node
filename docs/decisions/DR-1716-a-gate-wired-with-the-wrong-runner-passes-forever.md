@@ -1,4 +1,4 @@
-# DR-1708: a gate wired with the wrong runner passes forever
+# DR-1716: a gate wired with the wrong runner passes forever
 
 **Date:** 2026-11-30
 **Status:** Accepted
