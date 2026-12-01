@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 // =============================================================================
 // Lesson figures — the picture a lesson talks about is shown, and is true
 // =============================================================================
@@ -24,9 +26,7 @@ import React, { act } from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { createRoot } from 'react-dom/client';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
-import {
-  LESSON_FIGURES, FIGURE_KINDS, figuresFor, figureProblems, figureAsText, spanScale, spanTicks,
-} from '../lib/lesson-figures.js';
+import { LESSON_FIGURES, FIGURE_KINDS, figuresFor, figureProblems, figureAsText, spanScale, spanTicks } from '../lib/lesson-figures.js';
 import { PROGRESS_OF_REVELATION, chartDateOf, chartAuthorOf } from '../lib/progress-of-revelation.js';
 import LessonFigures from '../components/LessonFigures.jsx';
 
@@ -36,9 +36,17 @@ const L270 = 'll270-the-progress-of-revelation-the-word-came-in-order-and-stands
 const byId = Object.fromEntries(LIVING_LESSONS_MODULES.map((m) => [m.id, m]));
 
 function* strings(node) {
-  if (typeof node === 'string') { yield node; return; }
-  if (Array.isArray(node)) { for (const v of node) yield* strings(v); return; }
-  if (node && typeof node === 'object') { for (const v of Object.values(node)) yield* strings(v); }
+  if (typeof node === 'string') {
+    yield node;
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (const v of node) yield* strings(v);
+    return;
+  }
+  if (node && typeof node === 'object') {
+    for (const v of Object.values(node)) yield* strings(v);
+  }
 }
 const lessonText = (m) => [...strings({ ...m, figures: undefined })].join('\n');
 
@@ -55,7 +63,8 @@ const SWEEP = {
   'll15-seasoned-with-salt': 'conversational-compass',
 };
 
-let root; let host;
+let root;
+let host;
 function render(el) {
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -63,7 +72,11 @@ function render(el) {
   act(() => root.render(el));
   return host;
 }
-afterEach(() => { if (root) act(() => root.unmount()); host?.remove(); root = null; });
+afterEach(() => {
+  if (root) act(() => root.unmount());
+  host?.remove();
+  root = null;
+});
 
 describe('every lesson the sweep found now shows its picture', () => {
   for (const [id, figId] of Object.entries(SWEEP)) {
@@ -139,14 +152,17 @@ describe('L270: the chart is the chart, row for row', () => {
 });
 
 describe('nothing on a sequence or quadrant is invented', () => {
-  const others = Object.entries(LESSON_FIGURES).flatMap(([id, figs]) => figs.filter((f) => f.kind !== 'span-chart').map((f) => [id, f]));
+  const others = Object.entries(LESSON_FIGURES).flatMap(([id, figs]) => figs.filter((f) => f.kind === 'sequence' || f.kind === 'quadrant').map((f) => [id, f]));
   it('measures what it checks (four figures outside L270)', () => expect(others.length).toBe(4));
   for (const [id, f] of others) {
     it(`${f.id}: every reference and every date stands in its own lesson`, () => {
       const text = lessonText(byId[id]);
       const items = f.kind === 'sequence' ? f.steps : f.cells;
       for (const it of items) {
-        for (const ref of String(it.refs || '').split(';').map((s) => s.trim()).filter(Boolean)) {
+        for (const ref of String(it.refs || '')
+          .split(';')
+          .map((s) => s.trim())
+          .filter(Boolean)) {
           // "2 Kings 17:18" may appear as "17:18" after "2 Kings 17:6, " in the lesson; accept the chapter:verse
           const cv = ref.replace(/^.*?(\d+:\d+(?:-\d+)?)$/, '$1');
           expect(text.includes(ref) || text.includes(cv), `${f.id}: ${ref}`).toBe(true);
@@ -156,6 +172,18 @@ describe('nothing on a sequence or quadrant is invented', () => {
           expect(text, `${f.id}: ${it.date}`).toContain(year);
         }
       }
+    });
+  }
+});
+
+describe('a registered photograph is a real file in the app, on a lesson that is mounted (DR-1713)', () => {
+  const photos = Object.entries(LESSON_FIGURES).flatMap(([id, figs]) => figs.filter((f) => f.kind === 'image').map((f) => [id, f]));
+  it('measures what it checks (his portrait on his fifteen lessons)', () => expect(photos.length).toBe(15));
+  for (const [id, f] of photos) {
+    it(`${id}: ${f.id} is mounted, renders and its file ships`, () => {
+      expect(byId[id], id).toBeTruthy();
+      expect(figureProblems(f)).toEqual([]);
+      expect(existsSync(join(__dirname, '..', '..', 'public', f.src.replace(/^\//, ''))), f.src).toBe(true);
     });
   }
 });
@@ -174,7 +202,21 @@ describe('the gate catches a broken figure (proven-to-catch)', () => {
     [{ id: 'i', kind: 'image', title: 't', source: 's', src: '/lesson-figures/x.webp', alt: 'a', depictsPeople: true }, /African American/],
     // A real photograph of a named person carries its license, or it is refused.
     [{ id: 'i', kind: 'image', title: 't', source: 's', src: '/lesson-figures/x.webp', alt: 'a', depictsPeople: true, photographOf: 'Dr. X' }, /license/],
-    [{ id: 'q', kind: 'quadrant', title: 't', source: 's', axes: { x: { label: 'x' }, y: { label: 'y' } }, cells: [{ x: 'low', y: 'low' }, { x: 'high', y: 'low' }, { x: 'low', y: 'high' }] }, /four distinct cells/],
+    [
+      {
+        id: 'q',
+        kind: 'quadrant',
+        title: 't',
+        source: 's',
+        axes: { x: { label: 'x' }, y: { label: 'y' } },
+        cells: [
+          { x: 'low', y: 'low' },
+          { x: 'high', y: 'low' },
+          { x: 'low', y: 'high' },
+        ],
+      },
+      /four distinct cells/,
+    ],
   ];
   for (const [f, re] of cases) {
     it(`names ${re}`, () => {
@@ -183,11 +225,30 @@ describe('the gate catches a broken figure (proven-to-catch)', () => {
     });
   }
   it('a picture of people drawn as the requirement says passes (DR-1287)', () => {
-    const img = { id: 'i', kind: 'image', title: 't', source: 's', src: '/lesson-figures/x.webp', alt: 'a', depictsPeople: true, peopleShown: 'African American' };
+    const img = {
+      id: 'i',
+      kind: 'image',
+      title: 't',
+      source: 's',
+      src: '/lesson-figures/x.webp',
+      alt: 'a',
+      depictsPeople: true,
+      peopleShown: 'African American',
+    };
     expect(figureProblems(img)).toEqual([]);
   });
   it('a real photograph of a named person passes on its license, without a drawn-people label', () => {
-    const photo = { id: 'p', kind: 'image', title: 't', source: 's', src: '/lesson-figures/x.webp', alt: 'a', depictsPeople: true, photographOf: 'Dr. Théophile Obenga', license: 'CC BY-SA 3.0' };
+    const photo = {
+      id: 'p',
+      kind: 'image',
+      title: 't',
+      source: 's',
+      src: '/lesson-figures/x.webp',
+      alt: 'a',
+      depictsPeople: true,
+      photographOf: 'Dr. Théophile Obenga',
+      license: 'CC BY-SA 3.0',
+    };
     expect(figureProblems(photo)).toEqual([]);
   });
   it('a sound figure passes and is shown', () => {
