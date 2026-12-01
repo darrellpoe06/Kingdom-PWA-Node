@@ -336,10 +336,14 @@ export default function LessonExperience({
   const [level, setLevel] = useState(initialLevel);
   const [status, setStatus] = useState('idle');
   const [idx, setIdx] = useState(0);
-  // The classic lesson space's own features, when classic Learn opens this
-  // (LessonExperienceTools.jsx). Level first: nothing starts until the reader
-  // has seen "Who is learning?" and tapped Start.
-  const [started, setStarted] = useState(() => !(lessonTools && lessonTools.levelFirst));
+  // A LESSON OPENS ON THE LESSON (Darrell 2026-12-01, on the "Who is learning?
+  // Pick first, then start" screen that stood between a lesson's card and its
+  // words: "What happened?!!!!!! Why not the lesson?!!!!!!!!", "Another
+  // layer?!!!!!!!!!!", "How many click.... ?!!!!"). The level is still chosen
+  // at the beginning, above the first words (DR-0717): the Child..Senior row
+  // rides at the top of every mode and changes the version in place. It is a
+  // row in the lesson, never a screen in front of it.
+  const started = true;
   const [resume, setResume] = useState(() => (lessonTools && lessonTools.place ? resumable(lessonTools.place()) : null));
   const [landing, setLanding] = useState(0);
   const [boundary, setBoundary] = useState({ seg: -1, offset: 0 });
@@ -640,16 +644,7 @@ export default function LessonExperience({
           <div ref={rootRef} className={`le-root le-root--${mode}${darkPage ? ' le-root--darkpage' : ''}`} aria-label="Lesson">
             {header}
             {lessonTools && lessonTools.screenHint}
-            {!started ? (
-              <section className="le-start" data-testid="lesson-experience-start">
-                <h1 className="le-title le-start-title">{record?.displayTitle || lesson.title}</h1>
-                {record?.displayTitle && record.displayTitle !== lesson.title && <p className="le-original">{lesson.title}</p>}
-                {lessonTools.levelFirst}
-                <button type="button" className={`le-aloud-cta ${RING}`} onClick={() => setStarted(true)}>
-                  Start this lesson
-                </button>
-              </section>
-            ) : (
+            {
               <>
                 {resume && (
                   <div className="le-resume" data-testid="lesson-experience-resume">
@@ -895,7 +890,7 @@ export default function LessonExperience({
                 )}
                 <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} />
               </>
-            )}
+            }
           </div>
         </ExperienceToolsContext.Provider>
       </LevelContext.Provider>
