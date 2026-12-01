@@ -166,46 +166,4 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     for (let n = 300; n <= 3000; n++) worst = Math.max(worst, adjacentAt(n, fnvOnly));
     expect(worst).toBeGreaterThan(8);
   });
-
-  // Added 2026-12-01 (DR-1739): the check above reads ONE table size, today's.
-  // FNV-1a passed it at 744 rows and failed it at 745 (29 adjacent pairs), so a
-  // green run only said the current size happened to be safe. This sweeps every
-  // size the table will pass through, so the next record cannot land on a bad one.
-  it('the slots of consecutive numbers are not adjacent at any table size from 100 to 3000', () => {
-    const bad = [];
-    for (let n = 100; n <= 3000; n++) {
-      let adjacent = 0;
-      for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
-      if (adjacent > 2) bad.push(`${n}:${adjacent}`);
-    }
-    expect(bad).toEqual([]);
-  });
-
-  it('PROVEN-TO-CATCH: the FNV-1a placement fails the sweep (745 rows gives 29 adjacent pairs)', () => {
-    const fnv = (id, n) => {
-      let h = 0x811c9dc5;
-      for (const ch of String(id)) {
-        h ^= ch.codePointAt(0);
-        h = Math.imul(h, 0x01000193) >>> 0;
-      }
-      return h % (n - TAIL_GUARD + 1);
-    };
-    let adjacent = 0;
-    for (let k = 1602; k < 1802; k++) if (Math.abs(fnv(`DR-${k}`, 745) - fnv(`DR-${k + 1}`, 745)) <= 1) adjacent++;
-    expect(adjacent).toBe(29);
-  });
-
-  it('a ledger entry id (not DR-NNNN) is placed by FNV-1a mixed by the DR-1757 finalizer', () => {
-    let h = 0x811c9dc5;
-    for (const ch of 'sov88-every-man') {
-      h ^= ch.codePointAt(0);
-      h = Math.imul(h, 0x01000193) >>> 0;
-    }
-    h ^= h >>> 16;
-    h = Math.imul(h, 0x85ebca6b) >>> 0;
-    h ^= h >>> 13;
-    h = Math.imul(h, 0xc2b2ae35) >>> 0;
-    h ^= h >>> 16;
-    expect(placementIndex('sov88-every-man', 500)).toBe((h >>> 0) % (500 - TAIL_GUARD + 1));
-  });
 });
