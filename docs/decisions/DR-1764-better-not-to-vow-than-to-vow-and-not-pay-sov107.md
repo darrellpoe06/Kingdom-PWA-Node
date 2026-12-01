@@ -21,7 +21,7 @@ Level Up Coding, *SLI vs SLO vs SLA* (dated 2026-11-10), forwarded by Darrell in
 | Each run up or down; today's checks and failures counted and shown | MEASURED | `site-health.js:42`, `:53-61`; `OpsBoard.jsx:199` |
 | An objective, error budget, burn rate or agreement in the house | NONE EXISTS | no file in app/src, app/functions, .github, scripts or infra names one |
 
-Ladder: the first dry run had an adult of 2,796 words, so every band fell under its floor and teen (6.56) and senior (10.02) read over their ceilings. The adult was cut by hand to 2,274; teen and youth each gained a short battery-burn drill; the child gained a cookie-jar line (DR-1306). Landed: shares 0.520 / 0.609 / 0.621 / 0.715; FK 1.51 < 4.08 < 5.75 < 9.71; worst overlap 0.101. 25 anchor references.
+Ladder: the first dry run had an adult of 2,796 words, so every band fell under its floor and teen (6.56) and senior (10.02) read over their ceilings. The adult was cut by hand to 2,274; teen and youth each gained a short battery-burn drill; the child gained a cookie-jar line (DR-1306). Landed: shares 0.520 / 0.609 / 0.622 / 0.715; FK 1.51 < 4.08 < 5.76 < 9.71; worst overlap 0.101. 25 anchor references.
 
 ## Impact
 
@@ -29,7 +29,7 @@ Word first on Ecclesiastes 5:5 (better not to vow than to vow and not pay) and M
 
 ## Decision
 
-1. sov107 lands as week 107 behind the holds on 103 to 106; the strict-contiguity gates are red by design until they land. Course-band baseline allFour 389 to 390 (total 555), measured on main at sov102; whichever week merges after another re-measures the merged tree. `sovereign-ai-class.js` ceiling 16861 to 17050, by `wc -l`.
+1. sov107 lands as week 107 behind the holds on 103 to 106; the strict-contiguity gates are red by design until they land. Course-band baseline allFour 389 to 390 (total 555), measured on main at sov102; whichever week merges after another re-measures the merged tree. `sovereign-ai-class.js` ceiling 16861 to 17051, by `wc -l`.
 2. FOUND, NOT CHANGED. The house measures (the outside witness) but has set no objective, error budget, burn rate or agreement. Choosing that number is a promise to the families who rely on the app, so it is the keeper's choice, made on purpose, not a number a script picks; the lesson says so and the test pins it. `re-review: 2027-01-15`.
 3. The witness's real cadence (~hourly, not ten minutes) is taught as a measuring-point limit, not fixed here; it is the host's throttle, already recorded in the workflow.
 

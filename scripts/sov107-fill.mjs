@@ -248,7 +248,7 @@ OUR OWN HOUSE. Our app has an outside-in witness. It requests the live site like
 SO WHAT FOR YOU. You do this already. You have a grade you got. You have a grade you aim for. And you have what you told your parents you would get. Keep the last one lower than the second. Then a bad week does not break your word.
 WHAT IS NEW. Week one hundred four covers containing failures. This week covers measuring them, budgeting for them and promising around them.
 THE BRIGHT LINE. Every target here is below 100 percent because what we build breaks. Yahweh does not: {{kjv:Lamentations 3:22}} {{kjv:Lamentations 3:23}} {{kjv:2 Corinthians 1:20}}
-IT IS HIS HAND. Jesus stands surety for the better covenant: {{kjv:Hebrews 7:22}} He is the Lamb of Yahweh, {{kjv:John 1:29}} the Son the Father gave, {{kjv:John 3:16}} the Eternal Son whose throne stands forever, {{kjv:Hebrews 1:8}} and the One in whom all things consist. {{kjv:Colossians 1:17}}
+IT IS HIS HAND. Jesus stands behind the better covenant as its guarantee: {{kjv:Hebrews 7:22}} He is the Lamb of Yahweh, {{kjv:John 1:29}} the Son the Father gave, {{kjv:John 3:16}} the Eternal Son whose throne stands forever, {{kjv:Hebrews 1:8}} and the One in whom all things consist. {{kjv:Colossians 1:17}}
 ${FACTS.teen}
 ${TALK.teen}`;
 
@@ -268,7 +268,7 @@ THE LIMITS. A service depending on unreliable systems cannot promise more than t
 THIS HOUSEHOLD'S OWN APP. The app has an outside witness that requests the live site as a browser would, confirms that the page and its program arrived intact and that the newest build is being served, and records each check as up or down, with the day's tally shown on the operations board. It makes one further attempt before recording a failure. It is scheduled every ten minutes, though its own notes record that in practice it ran about hourly. No objective, error budget, burn rate or numerical promise has yet been set; that is a deliberate decision reserved to the keeper of the app.
 WHAT IS NEW. Week one hundred four of this course concerns preventing a small failure from spreading. This week concerns measuring reliability, defining what is sufficient, and promising only what will be kept.
 THE BRIGHT LINE. Every target in this lesson lies below one hundred percent because every human work fails at times. Yahweh does not: {{kjv:Lamentations 3:22}} {{kjv:Lamentations 3:23}} {{kjv:2 Corinthians 1:20}}
-IT IS HIS HAND. The Word names the surety of the better covenant: {{kjv:Hebrews 7:22}} Jesus is the Lamb of Yahweh, {{kjv:John 1:29}} the Son whom the Father gave, {{kjv:John 3:16}} the Eternal Son whose throne endures for ever, {{kjv:Hebrews 1:8}} and the One in whom all things consist. {{kjv:Colossians 1:17}}
+IT IS HIS HAND. The Word names the One who guarantees the better covenant: {{kjv:Hebrews 7:22}} Jesus is the Lamb of Yahweh, {{kjv:John 1:29}} the Son whom the Father gave, {{kjv:John 3:16}} the Eternal Son whose throne endures for ever, {{kjv:Hebrews 1:8}} and the One in whom all things consist. {{kjv:Colossians 1:17}}
 ${FACTS.senior}
 ${TALK.senior}`;
 
@@ -317,7 +317,7 @@ Measure the growth the Word's way - by the fruit, by the occasions, and by the d
     `A deliberate gap between the target and the promise: the second mile, chosen.`,
     `Where it breaks down: dependencies, very tight targets, low traffic and too many objectives (Proverbs 25:19; Ecclesiastes 4:12; Deuteronomy 19:15; Matthew 23:23).`,
     `Our own outside witness measured: up or down per check, one retry, and no target yet set.`,
-    `Jesus confessed as the surety of a better covenant, the Lamb of Yahweh and the Eternal Son (Hebrews 7:22).`,
+    `Jesus confessed as the One who guarantees a better covenant, the Lamb of Yahweh and the Eternal Son (Hebrews 7:22).`,
     `The reported, the established, the measured and the still open told apart in every reader place, with a dated re-review.`,
   ],
   stories: [
@@ -445,7 +445,7 @@ Ten minutes: the three names, with the checkout numbers on a board. Ten minutes:
       `A number that changes nothing (James 1:22).`,
       `A promise with a remedy (Psalms 15:4).`,
       `Our outside witness counts up and down, and no target is set yet.`,
-      `His compassions fail not (Lamentations 3:22); Jesus the surety (Hebrews 7:22).`,
+      `His compassions fail not (Lamentations 3:22); Jesus, who guarantees the better covenant (Hebrews 7:22).`,
     ],
     discussionPrompts: [
       `What do you measure that nobody actually feels?`,

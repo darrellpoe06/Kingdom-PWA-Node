@@ -366,8 +366,8 @@ describe('the four bands, measured on this tree', () => {
 
   it('the measurements are what the record says they are', () => {
     // MEASURED 2026-12-01 by scripts/sov107-fill.mjs: adult 2,274 prose words;
-    // child 0.520 / youth 0.609 / teen 0.621 / senior 0.715; grades 1.51 <
-    // 4.08 < 5.75 < 9.71. Pinned with tolerance.
+    // child 0.520 / youth 0.609 / teen 0.622 / senior 0.715; grades 1.51 <
+    // 4.08 < 5.76 < 9.71. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(2100);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);
