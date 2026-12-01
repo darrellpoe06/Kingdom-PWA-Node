@@ -17,8 +17,9 @@
 // neither.
 //
 // THE NUMBER. reserve/sov102 was taken on origin 2026-11-24 for a branch
-// (claude/sov102-two-are-better-than-one, DR-1621) that was never pushed: no
-// branch, no pull request and no DR-1621 exist on origin a week later. The
+// (claude/sov102-two-are-better-than-one, with a decision number reserved
+// for it) that was never pushed: no branch, no pull request and no record
+// exist on origin a week later. The
 // course is gated contiguous (sovereign-ai-class.test.js), so a week 103 would
 // stand behind a hold that never lands. This build takes 102 and says so in
 // DR-1738; if that lesson is ever built, it takes the next free week.
@@ -72,7 +73,8 @@ const CATALOG = join(ROOT, 'app', 'src', 'lib', 'sovereign-ai-class.js');
 
 const WEEK = 102;
 const ID = 'sov102-so-it-became-one-tabernacle';
-const TITLE = 'So it became one tabernacle - where a system draws its boundaries: the monolith, the modular monolith, microservices, and the distributed monolith';
+const TITLE =
+  'So it became one tabernacle - where a system draws its boundaries: the monolith, the modular monolith, microservices, and the distributed monolith';
 
 // -----------------------------------------------------------------------------
 // The corpus: one verse per token, read from the KJV files on disk
@@ -364,23 +366,22 @@ On Monday the owner asked a plain question: what have the twelve let us do that 
         q: 'What does the word monolith actually describe?',
         options: ['That the code is messy', 'That the program is built and deployed as one unit', 'That the program is old'],
         answer: 1,
-        explain: 'Monolith describes how a program ships. A monolith can be a tangle or it can be cleanly divided inside; it is a monolith because it is released together.',
+        explain:
+          'Monolith describes how a program ships. A monolith can be a tangle or it can be cleanly divided inside; it is a monolith because it is released together.',
       },
       {
         q: 'According to the newsletter, what is often the deeper problem when a growing monolith becomes hard to change?',
         options: ['Coupling: parts reaching into each other', 'Too few servers', 'The programming language'],
         answer: 0,
-        explain: 'When Ordering writes Inventory’s tables and everyone borrows everyone’s code, the lines are gone. Like a moved landmark (Proverbs 22:28), a line no one keeps is no line at all.',
+        explain:
+          'When Ordering writes Inventory’s tables and everyone borrows everyone’s code, the lines are gone. Like a moved landmark (Proverbs 22:28), a line no one keeps is no line at all.',
       },
       {
         q: 'What makes a modular monolith real rather than just organized folders?',
-        options: [
-          'Its boundaries are enforced, so crossing them fails a check',
-          'It has more folders',
-          'It runs on more machines',
-        ],
+        options: ['Its boundaries are enforced, so crossing them fails a check', 'It has more folders', 'It runs on more machines'],
         answer: 0,
-        explain: 'If nothing stops a hurried hand from reaching across, the code only looks divided. A check that fails on a crossing makes the line hold, while the program still ships as one.',
+        explain:
+          'If nothing stops a hurried hand from reaching across, the code only looks divided. A check that fails on a crossing makes the line hold, while the program still ships as one.',
       },
       {
         q: 'Why did the tribes of Reuben and Gad ask for land of their own in Numbers 32:1?',
@@ -393,7 +394,8 @@ On Monday the owner asked a plain question: what have the twelve let us do that 
         q: 'What does a timeout across a network leave you not knowing?',
         options: ['The time of day', 'Whether the work on the other side was done', 'The name of the server'],
         answer: 1,
-        explain: 'Like the runner in 2 Samuel 18:29 who saw a great tumult and knew not what it was, a timeout returns no news. That is why requests must be safe to repeat.',
+        explain:
+          'Like the runner in 2 Samuel 18:29 who saw a great tumult and knew not what it was, a timeout returns no news. That is why requests must be safe to repeat.',
       },
       {
         q: 'What is a saga?',
@@ -414,13 +416,15 @@ On Monday the owner asked a plain question: what have the twelve let us do that 
           'A program with no database',
         ],
         answer: 1,
-        explain: 'The newsletter calls it the worst outcome: both hands full with travail (Ecclesiastes 4:6), with none of the quiet independence was supposed to buy.',
+        explain:
+          'The newsletter calls it the worst outcome: both hands full with travail (Ecclesiastes 4:6), with none of the quiet independence was supposed to buy.',
       },
       {
         q: 'What is the key word in the path monolith, modular monolith, selective microservices?',
         options: ['Selective', 'Monolith', 'Modern'],
         answer: 0,
-        explain: 'Most of the work can stay in a well-fenced program. Only the few parts whose need is truly different move out, with the cost counted first (Luke 14:28).',
+        explain:
+          'Most of the work can stay in a well-fenced program. Only the few parts whose need is truly different move out, with the cost counted first (Luke 14:28).',
       },
       {
         q: 'According to Psalms 127:1, what is the bright line over all of this?',
@@ -430,7 +434,8 @@ On Monday the owner asked a plain question: what have the twelve let us do that 
           'More services make a system safe',
         ],
         answer: 1,
-        explain: 'Drawing and keeping boundaries is good stewardship. It is Yahweh who builds the house, and Jesus is the Head the whole body is joined to (Ephesians 4:16).',
+        explain:
+          'Drawing and keeping boundaries is good stewardship. It is Yahweh who builds the house, and Jesus is the Head the whole body is joined to (Ephesians 4:16).',
       },
     ],
   },
