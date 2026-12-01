@@ -20,6 +20,10 @@ import { namesItsLesson } from '../../scripts/title-in-narrative.mjs';
 // TALK ABOUT IT TOGETHER (DR-0733): every new lesson carries its own three prompts,
 // and (DR-0795) carries them in EVERY band it ships, not only pooled across the module.
 import { ownPrompts, placesMissingDirections } from '../../app/src/lib/talk-together.js';
+// NO RESEARCH ERRAND IN THE LESSON (DR-1689, wired here by DR-1710): the same
+// function lessons-carry-no-process-language.test.js runs over every mounted
+// lesson, so a draft CI would refuse on its own PR is refused here first.
+import { processLanguage } from '../../app/src/lib/process-language.js';
 
 export function gateDraft(module) {
   const scan = scanQuotedVerses([module], quotedTexts);
@@ -62,8 +66,14 @@ export function gateDraft(module) {
     shortPlaces: shortPlaces.map((p) => `${p.place}: no ${p.missing.join(' + ')}`),
   };
 
-  const passed = [verse, quotation, fullLevels, readingLevel, differentiation, title, talkTogether].every((g) => g.passed);
-  return { passed, verse, quotation, fullLevels, readingLevel, differentiation, title, talkTogether };
+  const errand = processLanguage(module);
+  const processLanguageGate = {
+    passed: errand.length === 0,
+    sentences: errand.slice(0, 5).map((h) => `${h.field}: ${h.sentence.slice(0, 120)}`),
+  };
+
+  const passed = [verse, quotation, fullLevels, readingLevel, differentiation, title, talkTogether, processLanguageGate].every((g) => g.passed);
+  return { passed, verse, quotation, fullLevels, readingLevel, differentiation, title, talkTogether, processLanguage: processLanguageGate };
 }
 
 async function main() {
