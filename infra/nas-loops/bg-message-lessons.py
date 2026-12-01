@@ -102,36 +102,65 @@ MIRROR_PER_CYCLE = 6
 TRANSCRIPT_SOURCES = ("youtube-asr", "whisper-nas", "manual", "rss-feed", "rss-whisper")
 
 
-def mirror_rows(transcripts, hosted_have, hosted_instance, limit=MIRROR_PER_CYCLE):
-    """Pure. Bishop Gwin's transcripts the hosted copy lacks, as rows to insert
-    there (DR-1543): the words a cloud session can read with no tailnet key, so a
-    lesson waits on nobody's hand. Only transcripts with words; at most `limit`."""
-    rows = []
+def _timed(t):
+    """True when a transcript row carries its timeline: the full `segments`, or the
+    light `first_timed` marker (segments->0) a planning read asks for."""
+    seg = t.get("segments")
+    return bool(seg) if seg is not None else t.get("first_timed") is not None
+
+
+def mirror_needed(transcripts, hosted_have, limit=MIRROR_PER_CYCLE):
+    """Pure. Which of his transcripts the hosted copy must receive (DR-1543), in
+    order, at most `limit`: words the hosted copy lacks, OR (DR-1712) a timeline
+    the NAS now holds that the hosted copy does not, so every timeline reaches the
+    copy a cloud session reads and a quote can be cited to its second.
+    `hosted_have` is a set of video ids (timeline unknown: never re-sent) or a
+    dict video_id -> bool (has a timeline there)."""
+    timed_there = hosted_have if isinstance(hosted_have, dict) else {v: True for v in hosted_have or ()}
+    out = []
     for t in transcripts or []:
         vid = t.get("video_id")
-        text = str(t.get("text") or "").strip()
         if (
             not vid
-            or vid in hosted_have
-            or not text
+            or not str(t.get("text") or t.get("words") or "").strip()
             or (t.get("words") or 0) <= 0
             or t.get("error")
         ):
             continue
-        rows.append(
-            {
-                "instance_id": hosted_instance,
-                "video_id": vid,
-                "text": text,
-                "words": int(t.get("words") or 0),
-                # The table allows five sources (a CHECK); the copy keeps the
-                # original's, so a refused insert can never come from a new word.
-                "source": t.get("source")
-                if t.get("source") in TRANSCRIPT_SOURCES
-                else "youtube-asr",
-                "lang": t.get("lang") or "en",
-            }
-        )
+        if vid not in timed_there or (_timed(t) and not timed_there[vid]):
+            out.append(vid)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def mirror_rows(transcripts, hosted_have, hosted_instance, limit=MIRROR_PER_CYCLE):
+    """Pure. Bishop Gwin's transcripts the hosted copy lacks, as rows to insert
+    there (DR-1543): the words a cloud session can read with no tailnet key, so a
+    lesson waits on nobody's hand. Only transcripts with words; at most `limit`.
+    A row carries its timeline whenever the NAS holds one (DR-1712)."""
+    need = set(mirror_needed(transcripts, hosted_have, limit))
+    rows = []
+    for t in transcripts or []:
+        vid = t.get("video_id")
+        text = str(t.get("text") or "").strip()
+        if vid not in need or not text:
+            continue
+        row = {
+            "instance_id": hosted_instance,
+            "video_id": vid,
+            "text": text,
+            "words": int(t.get("words") or 0),
+            # The table allows five sources (a CHECK); the copy keeps the
+            # original's, so a refused insert can never come from a new word.
+            "source": t.get("source")
+            if t.get("source") in TRANSCRIPT_SOURCES
+            else "youtube-asr",
+            "lang": t.get("lang") or "en",
+        }
+        if t.get("segments"):
+            row["segments"] = t["segments"]
+        rows.append(row)
         if len(rows) >= limit:
             break
     return rows
@@ -259,14 +288,21 @@ def write_ledger(home, entry):
         return False
 
 
-def mirror_to_hosted(sovereign_url, transcripts):
-    """Copy his transcripts the hosted project lacks (DR-1543). Returns what was
-    done, in words, for the ledger. A failure here never stops the lesson road."""
+def mirror_to_hosted(sovereign_url, sovereign_key, vids):
+    """Copy his transcripts the hosted project lacks (DR-1543), and the timelines
+    it lacks (DR-1712). Plans on a light read of both sides (has words, has a
+    timeline: segments->0, never the whole track), then fetches in full only the
+    few it will send. Returns what was done, in words, for the ledger. A failure
+    here never stops the lesson road."""
     hurl, hkey = hosted_target(os.environ.get("SUPABASE_SECRETS", DEFAULT_SECRETS))
     if not hurl or not hkey:
         return "no hosted credential"
     if hurl == (sovereign_url or "").rstrip("/"):
         return "the target is the hosted project already"
+    vids = sorted({v for v in vids or [] if v})
+    if not vids:
+        return "0"
+    within = "&video_id=in.(" + ",".join(urllib.parse.quote(v) for v in vids) + ")"
     try:
         slug = os.environ.get("TRANSCRIPTS_SLUG", "colg")
         inst = rest(
@@ -274,27 +310,42 @@ def mirror_to_hosted(sovereign_url, transcripts):
         )
         if not inst:
             return "no hosted instance " + slug
-        vids = sorted(
-            {t.get("video_id") for t in transcripts or [] if t.get("video_id")}
-        )
-        if not vids:
-            return "0"
         have = (
             rest(
                 hurl,
                 hkey,
                 "GET",
-                "video_transcripts?select=video_id&instance_id=eq."
+                "video_transcripts?select=video_id,first_timed:segments->0&instance_id=eq."
                 + inst[0]["id"]
-                + "&video_id=in.("
-                + ",".join(urllib.parse.quote(v) for v in vids)
+                + within,
+            )
+            or []
+        )
+        hosted_have = {r.get("video_id"): r.get("first_timed") is not None for r in have}
+        light = (
+            rest(
+                sovereign_url,
+                sovereign_key,
+                "GET",
+                "video_transcripts?select=video_id,words,error,first_timed:segments->0" + within,
+            )
+            or []
+        )
+        need = mirror_needed(light, hosted_have)
+        if not need:
+            return "0"
+        full = (
+            rest(
+                sovereign_url,
+                sovereign_key,
+                "GET",
+                "video_transcripts?select=video_id,text,words,error,lang,source,segments&video_id=in.("
+                + ",".join(urllib.parse.quote(v) for v in need)
                 + ")",
             )
             or []
         )
-        rows = mirror_rows(
-            transcripts, {r.get("video_id") for r in have}, inst[0]["id"]
-        )
+        rows = mirror_rows(full, hosted_have, inst[0]["id"])
         if rows:
             rest(
                 hurl,
@@ -304,7 +355,8 @@ def mirror_to_hosted(sovereign_url, transcripts):
                 body=rows,
                 prefer="resolution=merge-duplicates,return=minimal",
             )
-        return str(len(rows))
+        timed = sum(1 for r in rows if r.get("segments"))
+        return f"{len(rows)} ({timed} with timelines)"
     except (OSError, ValueError, KeyError, IndexError) as e:
         return f"failed: {e.__class__.__name__}"
 
@@ -389,7 +441,9 @@ def main():
                 body=[row_for(m, t, instance_id, created_by)],
                 prefer="return=minimal",
             )
-        mirrored = mirror_to_hosted(url, transcripts)
+        # Every message of his in the window, a built lesson or not: the hosted
+        # copy is where a session reads his words AND their timeline (DR-1712).
+        mirrored = mirror_to_hosted(url, key, [m["video_id"] for m in mine])
     except (OSError, ValueError, KeyError, IndexError) as e:
         write_ledger(
             home,
