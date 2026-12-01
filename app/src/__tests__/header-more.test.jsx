@@ -32,7 +32,7 @@ const press = () => act(() => q('[data-testid="header-more-toggle"]').click());
 describe('the header’s voice and colors', () => {
   it('start closed: hidden, still mounted, and the button says what it opens', () => {
     mount();
-    expect(q('[data-testid="header-more-toggle"]').textContent).toContain('Voice & colors');
+    expect(q('[data-testid="header-more-toggle"]').textContent).toContain('More');
     expect(q('[data-testid="header-more-toggle"]').getAttribute('aria-expanded')).toBe('false');
     expect(q('[data-testid="header-more-controls"]').className).toBe('hidden');
     expect(q('[data-testid="voice"]')).toBeTruthy();
@@ -67,5 +67,21 @@ describe('the header’s voice and colors', () => {
     expect(inside).toContain('aria-label="Theme selector"');
     expect(inside).not.toContain('<TextSizeControl');
     expect(src.slice(0, a)).toContain('<TextSizeControl variant="header" />');
+  });
+
+  // DR-1769, Darrell 2026-12-01: "we only need certain things at times and we always need the text size adjusters".
+  it('needed always stays in the row; needed at times sits behind More', () => {
+    const src = readFileSync(resolve(__dirname, '../poe-financial-mvp-v28.jsx'), 'utf8');
+    const a = src.indexOf('<HeaderMore>');
+    const b = src.indexOf('</HeaderMore>');
+    const row = src.slice(src.lastIndexOf('header-comfort-row', a), a);
+    const inside = src.slice(a, b);
+    for (const always of ['<TextSizeControl variant="header" />', '<HelpButton', '<GarageHeaderButton />', '<ArrivalsBell />', '<AuthBanner />', '<FreshnessDot compact />']) {
+      expect(row, always).toContain(always);
+      expect(inside, always).not.toContain(always);
+    }
+    for (const atTimes of ['<TierSwitcher', '💳 Subscribe', '<AppDoorControls', '<ReadingVoiceControl', 'aria-label="Theme selector"', 'build {typeof __BUILD_SHA__']) {
+      expect(inside, atTimes).toContain(atTimes);
+    }
   });
 });

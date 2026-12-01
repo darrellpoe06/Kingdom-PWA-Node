@@ -48,11 +48,18 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  EVICTIONS_MODULES, EVICTIONS_META, EVICTIONS_SESSION_FLOW,
-  EVICTIONS_SESSION_MINUTES, EVICTIONS_CARE_NOTE, EVICTIONS_TUTOR_META,
-  EVICTIONS_INTEREST_TAG, EVICTIONS_HELPER_TAG,
-  buildEvictionsSchedule, evictionsProgressSummary,
-  exportEvictionsCurriculumMarkdown, evictionsRefs,
+  EVICTIONS_MODULES,
+  EVICTIONS_META,
+  EVICTIONS_SESSION_FLOW,
+  EVICTIONS_SESSION_MINUTES,
+  EVICTIONS_CARE_NOTE,
+  EVICTIONS_TUTOR_META,
+  EVICTIONS_INTEREST_TAG,
+  EVICTIONS_HELPER_TAG,
+  buildEvictionsSchedule,
+  evictionsProgressSummary,
+  exportEvictionsCurriculumMarkdown,
+  evictionsRefs,
 } from '../lib/evictions-course.js';
 import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 import { scanModules } from '../lib/plain-before-the-term.js';
@@ -63,17 +70,24 @@ const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 const cache = new Map();
 const load = (book) => {
   const k = String(book).replace(/\s+/g, '');
-  if (!cache.has(k)) { const p = join(KJV, `${k}.json`); cache.set(k, existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null); }
+  if (!cache.has(k)) {
+    const p = join(KJV, `${k}.json`);
+    cache.set(k, existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
+  }
   return cache.get(k);
 };
 const versesOf = (book, ch, label) => {
-  const bk = load(book); if (!bk) return null;
-  const chap = bk.chapters[Number(ch) - 1]; if (!chap) return null;
+  const bk = load(book);
+  if (!bk) return null;
+  const chap = bk.chapters[Number(ch) - 1];
+  if (!chap) return null;
   const nums = [];
   for (const part of String(label).split(',')) {
-    const p = part.trim(); if (!p) continue;
+    const p = part.trim();
+    if (!p) continue;
     const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
-    if (m) for (let i = Number(m[1]); i <= Number(m[2]); i += 1) nums.push(i); else nums.push(Number(p));
+    if (m) for (let i = Number(m[1]); i <= Number(m[2]); i += 1) nums.push(i);
+    else nums.push(Number(p));
   }
   const parts = nums.map((n) => chap[n - 1]);
   return parts.some((x) => x == null) ? null : parts.join(' ');
@@ -107,15 +121,18 @@ const ours = (t) => String(t).replace(ALL_SPANS, ' ').replace(REF_PARENS, ' ');
 const lessonOf = (n) => EVICTIONS_MODULES[n - 1];
 const ROW = LEARN_CATALOG.find((c) => c.key === 'evictions');
 const READER_FIELDS = ['lesson', 'bigIdea', 'inApp'];
-const readerText = (m) => [
-  ...READER_FIELDS.map((f) => m[f]),
-  ...Object.values(m.levels || {}),
-  ...(m.benefits || []),
-  ...(m.stories || []).map((s) => s.body),
-  ...((m.quiz || {}).questions || []).map((q) => `${q.q} ${(q.options || []).join(' ')} ${q.explain}`),
-  ...((m.facilitator || {}).talkingPoints || []),
-  (m.anchor || {}).theme,
-].filter((x) => typeof x === 'string').join('\n');
+const readerText = (m) =>
+  [
+    ...READER_FIELDS.map((f) => m[f]),
+    ...Object.values(m.levels || {}),
+    ...(m.benefits || []),
+    ...(m.stories || []).map((s) => s.body),
+    ...((m.quiz || {}).questions || []).map((q) => `${q.q} ${(q.options || []).join(' ')} ${q.explain}`),
+    ...((m.facilitator || {}).talkingPoints || []),
+    (m.anchor || {}).theme,
+  ]
+    .filter((x) => typeof x === 'string')
+    .join('\n');
 
 describe('THE GATE, PROVEN TO CATCH BEFORE IT IS TRUSTED (DR-0076 §3)', () => {
   it('catches a quotation that is not verbatim', () => {
@@ -158,7 +175,10 @@ describe('every quoted span in the course is verbatim, referenced, and un-elided
 
   it('really is checking a large body of quotation, not a handful', () => {
     let spans = 0;
-    walkStrings(EVICTIONS_MODULES, 'modules', (text) => { SPAN.lastIndex = 0; while (SPAN.exec(text)) spans += 1; });
+    walkStrings(EVICTIONS_MODULES, 'modules', (text) => {
+      SPAN.lastIndex = 0;
+      while (SPAN.exec(text)) spans += 1;
+    });
     expect(spans).toBeGreaterThan(190);
   });
 });
@@ -323,7 +343,9 @@ describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one
     expect(body).toMatch(/has not read verse 10 at all/);
     // The selection right is the protection, and it is taught rather than assumed.
     expect(body).toContain('FIRST, THE BORROWER SELECTS.');
-    expect(t).toContain('"In any case thou shalt deliver him the pledge again when the sun goeth down, that he may sleep in his own raiment, and bless thee: and it shall be righteousness unto thee before the LORD thy God." (Deuteronomy 24:13)');
+    expect(t).toContain(
+      '"In any case thou shalt deliver him the pledge again when the sun goeth down, that he may sleep in his own raiment, and bless thee: and it shall be righteousness unto thee before the LORD thy God." (Deuteronomy 24:13)'
+    );
   });
 
   it('Matthew 18 keeps the lawful claim, the real second debt, and the tormentors', () => {
@@ -332,7 +354,9 @@ describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one
     expect(body).toContain('THIS PARABLE IS NOT A STATUTE ABOLISHING COLLECTION.');
     expect(body).toMatch(/The lord’s claim was lawful/);
     expect(body).toMatch(/delivered to the tormentors/);
-    expect(t).toContain('"So likewise shall my heavenly Father do also unto you, if ye from your hearts forgive not every one his brother their trespasses." (Matthew 18:35)');
+    expect(t).toContain(
+      '"So likewise shall my heavenly Father do also unto you, if ye from your hearts forgive not every one his brother their trespasses." (Matthew 18:35)'
+    );
     expect(t).toContain('"Shouldest not thou also have had compassion on thy fellowservant, even as I had pity on thee?" (Matthew 18:33)');
     // The second debt is never made fraudulent to sharpen the point.
     expect(body).toMatch(/it is not nothing and it was genuinely owed/);
@@ -357,20 +381,26 @@ describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one
 
   it('Leviticus 25 never stops at verse 29 — the law states its own limit', () => {
     const t = readerText(lessonOf(5));
-    expect(t).toContain('"And if it be not redeemed within the space of a full year, then the house that is in the walled city shall be established for ever to him that bought it throughout his generations: it shall not go out in the jubile." (Leviticus 25:30)');
+    expect(t).toContain(
+      '"And if it be not redeemed within the space of a full year, then the house that is in the walled city shall be established for ever to him that bought it throughout his generations: it shall not go out in the jubile." (Leviticus 25:30)'
+    );
     const body = lessonOf(5).lesson;
     expect(body).toMatch(/final, irreversible transfer of a dwelling/);
     expect(body).toMatch(/has not read to the second verse of this passage/);
     // The jubile is defined before it is used, or verse 30 lands on nothing.
     expect(body).toMatch(/the fiftieth year in which land sold in Israel returned/);
     // And the Levite category is kept rather than smoothed away.
-    expect(t).toContain('"Notwithstanding the cities of the Levites, and the houses of the cities of their possession, may the Levites redeem at any time." (Leviticus 25:32)');
+    expect(t).toContain(
+      '"Notwithstanding the cities of the Levites, and the houses of the cities of their possession, may the Levites redeem at any time." (Leviticus 25:32)'
+    );
   });
 
   it('lesson four keeps the millstone reason and the memory that enforces it', () => {
     const t = readerText(lessonOf(4));
     expect(t).toContain('"No man shall take the nether or the upper millstone to pledge: for he taketh a man’s life to pledge." (Deuteronomy 24:6)');
-    expect(t).toContain('"But thou shalt remember that thou wast a bondman in Egypt, and the LORD thy God redeemed thee thence: therefore I command thee to do this thing." (Deuteronomy 24:18)');
+    expect(t).toContain(
+      '"But thou shalt remember that thou wast a bondman in Egypt, and the LORD thy God redeemed thee thence: therefore I command thee to do this thing." (Deuteronomy 24:18)'
+    );
     expect(lessonOf(4).lesson).toContain('BOTH STONES ARE NAMED');
   });
 
@@ -385,8 +415,12 @@ describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one
 
   it('lesson eight closes the circle it opened, on the same covering', () => {
     const t = readerText(lessonOf(8));
-    expect(t).toContain('"And they lay themselves down upon clothes laid to pledge by every altar, and they drink the wine of the condemned in the house of their god." (Amos 2:8)');
-    expect(t).toContain('"And hath not oppressed any, but hath restored to the debtor his pledge, hath spoiled none by violence, hath given his bread to the hungry, and hath covered the naked with a garment;" (Ezekiel 18:7)');
+    expect(t).toContain(
+      '"And they lay themselves down upon clothes laid to pledge by every altar, and they drink the wine of the condemned in the house of their god." (Amos 2:8)'
+    );
+    expect(t).toContain(
+      '"And hath not oppressed any, but hath restored to the debtor his pledge, hath spoiled none by violence, hath given his bread to the hungry, and hath covered the naked with a garment;" (Ezekiel 18:7)'
+    );
     const body = lessonOf(8).lesson;
     expect(body).toContain('THIS IS WHERE THE COURSE CLOSES, AND IT CLOSES WHERE IT OPENED.');
     expect(body).toMatch(/THE PLACEMENT IS THE ARGUMENT/);
@@ -421,14 +455,17 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
     for (const part of m[3].split(',')) {
       const r = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
       if (!r) continue;
-      const a = Number(r[1]); const b = r[2] ? Number(r[2]) : a;
+      const a = Number(r[1]);
+      const b = r[2] ? Number(r[2]) : a;
       for (let v = a; v <= b && v - a < 60; v += 1) out.push(`${m[1].trim()} ${m[2]}:${v}`);
     }
     return out;
   };
   const versesCited = (course) => {
     const set = new Set();
-    const eat = (t) => { for (const r of refsIn(t)) for (const v of expand(r)) set.add(v); };
+    const eat = (t) => {
+      for (const r of refsIn(t)) for (const v of expand(r)) set.add(v);
+    };
     for (const row of course.buildScheduleRows()) {
       walkStrings(row, '', (text) => eat(text));
       for (const r of String((row.anchor && row.anchor.ref) || '').split(';')) for (const v of expand(r.trim())) set.add(v);
@@ -457,11 +494,10 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
     const mine = new Set([...versesCited(ROW)].map(chOf));
     const theirs = new Set();
     for (const c of dept) if (c.key !== 'evictions') for (const v of versesCited(c)) theirs.add(chOf(v));
-    expect([...mine].filter((c) => theirs.has(c)).sort())
-      .toEqual(['Deuteronomy 24', 'Leviticus 25', 'Matthew 18', 'Micah 2']);
+    expect([...mine].filter((c) => theirs.has(c)).sort()).toEqual(['Deuteronomy 24', 'Leviticus 25', 'Matthew 18', 'Micah 2']);
   });
 
-  it('shares exactly ELEVEN verses with courses OUTSIDE the department, and names them', () => {
+  it('shares exactly SEVENTEEN verses with courses OUTSIDE the department, and names them', () => {
     // The department pin above is verse-level zero. This is the wider picture,
     // pinned so the narrower claim cannot be mistaken for a catalog-wide one.
     //
@@ -532,7 +568,36 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
     // for what the Word restrains against a household that cannot pay. Both
     // read Deuteronomy 24 on the door a creditor may not walk through, so the
     // list is re-pinned rather than loosened, and the title says ELEVEN.
-    expect([...outside].sort()).toEqual(['Amos 2:6', 'Amos 2:7', 'Deuteronomy 24:10', 'Deuteronomy 24:11', 'Deuteronomy 24:6', 'Job 24:2', 'Job 24:7', 'Job 31:15', 'Job 31:16', 'Matthew 18:27', 'Matthew 18:33']);
+    //
+    // And to SEVENTEEN on 2026-12-01 when ll360 (There's Always Another Way,
+    // DR-1713) landed in Living Lessons: Bishop Gwin preached the unforgiving
+    // servant, Matthew 18:25-35, as the fifth of his ways out of anger, and the
+    // lesson quotes the parable whole -- the sale ordered, the plea, the debt
+    // loosed, the fellow servant taken by the throat and cast into prison, and
+    // the closing word of 18:35. This course reads the same parable for the
+    // lord's lawful claim and the servant delivered to the tormentors; a lesson
+    // on forgiving the debt you are owed meets it on the same verses. The
+    // catalog agreeing with itself: re-pinned rather than loosened, and the
+    // title says SEVENTEEN.
+    expect([...outside].sort()).toEqual([
+      'Amos 2:6',
+      'Amos 2:7',
+      'Deuteronomy 24:10',
+      'Deuteronomy 24:11',
+      'Deuteronomy 24:6',
+      'Job 24:2',
+      'Job 24:7',
+      'Job 31:15',
+      'Job 31:16',
+      'Matthew 18:25',
+      'Matthew 18:26',
+      'Matthew 18:27',
+      'Matthew 18:28',
+      'Matthew 18:29',
+      'Matthew 18:30',
+      'Matthew 18:33',
+      'Matthew 18:35',
+    ]);
   });
 
   it('carries none of the three passages the measurement ruled out', () => {
