@@ -2584,6 +2584,23 @@
       "notes": "Measured in Chromium: 307 to 255 px at 901 wide, 328 to 276 at 412."
     },
     {
+      "id": "the-deploy-starves-in-the-queue",
+      "date": "2026-12-01",
+      "task": "The served build stayed at the 09:03Z deploy while three merges landed: measured 15 CI runs queued against one in progress, and keep-prs-current firing on every push to main with a budget of six merge attempts, each firing a full CI. Demand beats capacity tenfold, so the lane refills its own queue and the deploy is cancelled before a runner reaches it",
+      "drs": [
+        "DR-1760"
+      ],
+      "prs": [
+        2970
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": "Recorded rather than fixed: every candidate remedy edits the merge/CI/deploy lane, and DR-0107 forbids shipping that without watching a real merge produce a real deploy -- the thing the queue is withholding."
+    },
+    {
       "id": "dr-1412-record-figures-fit",
       "date": "2026-11-10",
       "task": "The learner record's figure rows are sized by their text, so Big Print wraps them instead of running them together; measured in Chromium",
