@@ -381,8 +381,7 @@ The volunteer told the pastor plainly what had happened, and what had been skipp
         q: 'According to Proverbs 21:31, where does safety come from?',
         options: ['From the horse', 'From Yahweh', 'From the newest patch'],
         answer: 1,
-        explain:
-          'Proverbs 21:31 says the horse is prepared, but safety is of Yahweh. We prepare, and the heart is fixed on Him, not on the preparation.',
+        explain: 'Proverbs 21:31 says the horse is prepared, but safety is of Yahweh. We prepare, and the heart is fixed on Him, not on the preparation.',
       },
     ],
   },
