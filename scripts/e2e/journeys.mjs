@@ -45,6 +45,13 @@ export const JOURNEYS = Object.freeze([
     what: 'from the Church door a reader taps Learn, taps a course, taps its first lesson, and the lesson opens',
   },
   {
+    id: 'lesson-without-cover-by-taps',
+    runner: 'app-journeys',
+    family: 'church',
+    status: 'active',
+    what: 'a lesson with no cover picture yet takes every tap: Read Aloud, the Read and Study tabs, and scrolling to the end (the 2026-11-30 dead-lesson miss)',
+  },
+  {
     id: 'institute-buttons-by-taps',
     runner: 'app-journeys',
     family: 'church',
