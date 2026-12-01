@@ -110,7 +110,8 @@ const esc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The voiceAllow list for the shared gate: his quoted lines are his voice, not ours. */
 export function voiceAllowFor(lines = []) {
-  return lines.map((l) => new RegExp(`‘${esc(l)}’`, 'g'));
+  // The church's own name is a proper name, not our voice naming the Godhead.
+  return [/The Church Of The Living God/g, ...lines.map((l) => new RegExp(`‘${esc(l)}’`, 'g'))];
 }
 
 /** Every string a reader reads in a lesson (the fields a quoted line may live in). */
