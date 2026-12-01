@@ -4195,15 +4195,10 @@ ${THEME_CSS}
                   the two "make this comfortable to look at" controls live together.
                   Scales the whole app from one place; choice saved per device. */}
               <TextSizeControl variant="header" />
-              {/* Reading-voice picker (HEAR half): pick once, every page reads in it.
-                  Lives beside text size — the two "make this comfortable" controls
-                  together. Saved to the account so it follows the user to any device. */}
               {/* The voice picker and the theme swatches, one press away so the open header is a row shorter (DR-1735, components/HeaderMore.jsx). */}
               <HeaderMore>
               <ReadingVoiceControl variant="header" isOwner={isFamilyMember} />
               <div className="flex gap-1 items-center" role="group" aria-label="Theme selector">
-                {/* The shared registry, not a second hardcoded list: this row
-                    omitted CREAM, the first-run default (DR-0524, theme-css.js). */}
                 {THEMES.map(t => (
                   <button key={t.key} type="button" onClick={() => setTheme(t.key)} aria-label={`${t.label} theme${theme === t.key ? ' (currently selected)' : ''}`} title={t.label} className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-all focus:outline focus:outline-2 focus:outline-[#B85838] ${theme === t.key ? 'ring-2 ring-[#B85838] ring-offset-1 scale-110' : 'opacity-70 hover:opacity-100 hover:scale-105'}`} style={{ backgroundColor: t.color, border: `1.5px solid ${t.border}` }}></button>
                 ))}

@@ -10,6 +10,13 @@
 // remembered on the device, so a person who wants them always showing has them.
 // The controls stay mounted either way (only hidden), so nothing they hold is
 // lost and nothing that looks for them stops finding them.
+//
+// What the two controls are (their notes moved here from the shell, which has a
+// line budget): the reading-voice picker is the HEAR half of the comfort
+// controls -- pick once, every page reads in it, saved to the account so it
+// follows the person to any device. The theme swatches draw from the shared
+// registry (THEMES, theme-css.js), never a second hardcoded list: a hand-kept
+// row once omitted CREAM, the first-run default (DR-0524).
 // =============================================================================
 import React, { useState } from 'react';
 
