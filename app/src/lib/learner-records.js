@@ -250,7 +250,23 @@ export function deviceStateForAccount({ records = [], userId = null, progress = 
   return mergeRecordsIntoState(own, { progress: keepProgress, quizState: keepQuiz });
 }
 
-function summarize(records) {
+// THE CATALOG DECIDES WHAT COUNTS (DR-1711). `known` is the set of lesson ids the
+// mounted catalog carries. With it, a row for a lesson the catalog no longer has
+// is left OUT of every figure -- the rule lib/record-headline.js:19-20 already
+// states for the same learner ("a lesson the catalog does not carry is not
+// counted"), and which this function did not honour. That divergence put two
+// different records for one person on one screen: the strip read 204 lessons and
+// 115 exams while this read 222 and 134 (Darrell, 2026-12-01: "Records?!!!!!!!").
+// A figure shown as "of 1040" has to be counted over those 1040 or the
+// percentage lies. The reads are NOT erased: `offCatalogRead` carries them, so
+// the surface can say so instead of quietly dropping eighteen real readings.
+// Without `known` every row counts, exactly as before.
+function summarize(records, known = null) {
+  const all = records;
+  const off = known ? all.filter((r) => !known.has(r.lessonId)) : [];
+  records = known ? all.filter((r) => known.has(r.lessonId)) : all;
+  const offCatalogRead = off.filter((r) => !!r.completedAt).length;
+  const offCatalogExams = off.filter((r) => r.quizPct !== null && r.quizPct !== undefined).length;
   const lessonsRead = records.filter((r) => !!r.completedAt).length;
   const tested = records.filter((r) => r.quizPct !== null && r.quizPct !== undefined);
   const scores = tested.map((r) => r.quizPct);
@@ -273,6 +289,9 @@ function summarize(records) {
   return {
     lessons: records.length,
     lessonsRead,
+    // Real reading on lessons the catalog has since dropped: named, not erased.
+    offCatalogRead,
+    offCatalogExams,
     versionsRead: versionsReadAll,
     examsTaken: tested.length,
     examsPassed: passed,
@@ -304,7 +323,9 @@ function withCompletion(summary, courseTotals, courseKey) {
 // Every learner's record, rolled up per learner and per course. The Governor
 // reads this; a learner reading his own record gets the same shape with one
 // learner in it, because the read wall already decided what rows he sees.
-export function aggregateLearnerRecords(rows = [], { courseTotals = null } = {}) {
+export function aggregateLearnerRecords(rows = [], { courseTotals = null, knownLessonIds = null } = {}) {
+  // The catalog's own lesson ids, when the caller knows them (DR-1711).
+  const known = knownLessonIds ? (knownLessonIds instanceof Set ? knownLessonIds : new Set(knownLessonIds)) : null;
   const records = (Array.isArray(rows) ? rows : [])
     .map((r) => (r && r.lessonId !== undefined ? r : rowToRecord(r || {})))
     .filter((r) => r && r.lessonId);
@@ -326,7 +347,7 @@ export function aggregateLearnerRecords(rows = [], { courseTotals = null } = {})
     const courses = [...byCourse.entries()]
       .map(([courseKey, cl]) => ({
         courseKey,
-        ...withCompletion(summarize(cl), courseTotals, courseKey),
+        ...withCompletion(summarize(cl, known), courseTotals, courseKey),
       }))
       .sort((a, b) => (b.lastActivityAt || '').localeCompare(a.lastActivityAt || ''));
     return {
@@ -334,7 +355,7 @@ export function aggregateLearnerRecords(rows = [], { courseTotals = null } = {})
       // A label only if the learner's own record carries one; never invented.
       label: list.map((r) => r.learnerLabel).find(Boolean) || null,
       ageBand: list.map((r) => r.ageBand).find(Boolean) || null,
-      ...summarize(list),
+      ...summarize(list, known),
       courses,
     };
   }).sort((a, b) => (b.lastActivityAt || '').localeCompare(a.lastActivityAt || ''));
@@ -343,7 +364,7 @@ export function aggregateLearnerRecords(rows = [], { courseTotals = null } = {})
     learners,
     totals: {
       learners: learners.length,
-      ...summarize(records),
+      ...summarize(records, known),
     },
   };
 }

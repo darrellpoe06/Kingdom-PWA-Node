@@ -2625,6 +2625,21 @@
       "notes": "Wall-clock is approximate (one long session with waits on CI); no token meter was exposed to the session."
     },
     {
+      "id": "one-person-one-record",
+      "date": "2026-12-01",
+      "task": "The Record area showed one person's record twice with different numbers (204 vs 222 lessons, 115 vs 134 exams); the panel now counts over the mounted catalog like the record strip already did",
+      "drs": [
+        "DR-1711"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "Two filters for one fact. Set-aside reads are named, not erased. Proven to catch by reproducing the divergence; 214 tests across 19 learner-record files pass. His live rows are denied by RLS, so not verified end to end."
+    },
+    {
       "id": "the-rule-was-already-his",
       "date": "2026-11-24",
       "task": "The builder kept quoting speakers where only Scripture may be quoted; now a span the KJV corpus does not hold loses its quotes deterministically, and a teaching gets four attempts instead of two",
