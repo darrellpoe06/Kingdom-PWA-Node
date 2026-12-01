@@ -315,8 +315,7 @@ jobs:
       - run: node ../scripts/measurement-carries-no-identity-guard.mjs
       - run: node ../scripts/migration-prose-guard.mjs
       - run: node ../scripts/one-thread-one-record-guard.mjs
-      # This one needs vite-node, not node, because it imports the course
-      # modules. Its runner differs; its obligation does not.
+      # These two need vite-node, not node: they import the course modules (research-to-lesson: DR-1708).
       - run: npx vite-node ../scripts/one-teaching-one-lesson-guard.mjs
       # The suite lets a new lesson be missing from the derived search index and
       # delegates the drift report HERE, to nothing until now (DR-1707).
@@ -330,6 +329,7 @@ jobs:
       - run: node ../scripts/who-he-is-generate.mjs --check
       - run: node ../scripts/lesson-title-answers-audit.mjs --check
       - run: npx vite-node ../scripts/course-band-baseline-write.mjs --check
+      - run: npx vite-node ../scripts/research-to-lesson-guard.mjs
 
   # The Vitest suite, split into disjoint shards that run at the same time.
   # fail-fast is OFF so a red shard still lets the others finish and report
@@ -907,6 +907,15 @@ jobs:
       # judges the built dist.
       - name: Chrome-layout probe — chrome measured at real widths (surface sweep)
         run: node scripts/chrome-layout-probe.mjs --sweep
+        working-directory: ${{ github.workspace }}
+      # Photo-sharpness probe (DR-1711): every Learn picture's box x devicePixelRatio against the true
+      # width of the file chosen, at 390@3x, 750@2.6x, 1280@1x; above 1.25x fails. Selftest FIRST: the
+      # 311px files that shipped 2026-11-26 are served for every Learning Zone slot and must be caught.
+      - name: Photo-sharpness probe — selftest (the shipped 311px photographs must be caught)
+        run: node scripts/photo-sharpness-probe.mjs --selftest-break
+        working-directory: ${{ github.workspace }}
+      - name: Photo-sharpness probe — no Learn picture drawn more than 1.25x its file
+        run: node scripts/photo-sharpness-probe.mjs
         working-directory: ${{ github.workspace }}
 
   # EVERY REGISTERED SURFACE OPENS (DR-1331, DR-1330 D1): surface-sweep.mjs
