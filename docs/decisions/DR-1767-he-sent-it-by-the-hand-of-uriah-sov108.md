@@ -26,7 +26,7 @@ Bands written by hand (DR-1306). First dry run: child 0.445, youth 0.501, teen 0
 
 ## Impact
 
-Word first on 2 Samuel 11:14-15 (a letter trusted for the hand that wrote it, carried by the man it doomed) and Esther 3:10, 3:12 (a whole ring handed to one man; every province obeyed the seal). Neither chapter is anchored by an earlier week. Matthew 10:16 and Proverbs 22:3 for the posture; the three steps on Esther 8:2 (the ring taken back), Esther 8:8 (what is sealed may no man reverse), Nehemiah 7:3 (gates opened with watchers) and Esther 2:23 (the whole matter written in the chronicles); John 10:27 for whose voice is followed; Psalms 127:1 is the bright line; then John 1:29, John 3:16, Hebrews 1:8, Colossians 1:17. Course-band baseline 390 → 391 (after sov103); `sovereign-ai-class.js` ceiling 17045 → 17228 (measured); discover index re-derived.
+Word first on 2 Samuel 11:14-15 (a letter trusted for the hand that wrote it, carried by the man it doomed) and Esther 3:10, 3:12 (a whole ring handed to one man; every province obeyed the seal). Neither chapter is anchored by an earlier week. Matthew 10:16 and Proverbs 22:3 for the posture; the three steps on Esther 8:2 (the ring taken back), Esther 8:8 (what is sealed may no man reverse), Nehemiah 7:3 (gates opened with watchers) and Esther 2:23 (the whole matter written in the chronicles); John 10:27 for whose voice is followed; Psalms 127:1 is the bright line; then John 1:29, John 3:16, Hebrews 1:8, Colossians 1:17. Course-band baseline 391 → 392 (after sov103 and dev9); `sovereign-ai-class.js` ceiling 17045 → 17228 (measured); discover index re-derived.
 
 ## Decision
 

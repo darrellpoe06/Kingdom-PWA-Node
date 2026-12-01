@@ -2208,6 +2208,14 @@ const NODES = [
     purpose: 'Speaks the pinned corpus of lesson pieces through /voice-lite, transcribes each clip back, and fails on a piece whose words do not come back.',
     reads: [{ res: 'http:voice-lite', token: 'voice-lite' }], writes: [], seeds: [],
   }),
+  // A QUOTE FROM A RECORDING IS HEARD TWICE (DR-1765). One public archive.org
+  // recording per run, transcribed on the runner; a lesson quotes only where the
+  // captions and this second hearing agree (DR-1712).
+  wf('recording-witness.yml', {
+    id: 'recording-witness', name: 'Recording witness (a second hearing of a public recording)',
+    purpose: 'Downloads one public archive.org recording, transcribes it with faster-whisper, and keeps the timed transcript as an artifact so quoted lines are checked against the audio.',
+    reads: [], writes: [], seeds: [],
+  }),
   // THE BELL, SOVEREIGN (DR-1040). It reads only its manifest entry and writes
   // only the push, and it deliberately declares NO http: resource: the caller
   // (scripts/ops-announce.mjs) still posts to the retired n8n relay and is NOT

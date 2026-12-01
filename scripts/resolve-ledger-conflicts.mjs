@@ -147,7 +147,41 @@ export const BUDGET_SPECS = Object.freeze({
  * ceiling, so it measures one (the caller supplies the measurement) and refuses
  * when the measurement needs a raise that no entry explains.
  */
-export const RESOLVED_FILES = [...LEDGER_FILES, USAGE_LEDGER, WORKFLOW_BUDGET, FILE_BUDGETS];
+/**
+ * THE LEARNING ZONE INDEX JOINED ON 2026-12-01 (DR-1770). It is GENERATED from
+ * the lesson sources by scripts/derive-learn-discover-index.mjs, so every
+ * lesson PR changes it, every lesson landing on main conflicts every other open
+ * lesson PR on it, and keep-prs-current called it "the owner's call". Measured
+ * that day: two fully green lesson PRs (#2930, #2981) each lost several CI
+ * rounds of about two hours to this one file. Like legibility-health.json it is
+ * never merged as text: it is regenerated from the merged sources, and
+ * learn-discover-index-is-fresh.test.js proves the result in CI.
+ */
+export const LEARN_DISCOVER_INDEX = 'app/src/lib/learn-discover-index.json';
+export const DISCOVER_DERIVER = 'scripts/derive-learn-discover-index.mjs';
+export const RESOLVED_FILES = [...LEDGER_FILES, USAGE_LEDGER, WORKFLOW_BUDGET, FILE_BUDGETS, LEARN_DISCOVER_INDEX];
+
+/**
+ * Regenerate the Learning Zone index from the merged lesson sources. The deriver
+ * imports lesson modules, so it runs under the app's own vite-node; on a runner
+ * with no app dependencies (keep-prs-current) they are installed the first time
+ * they are needed, and only then. Returns { ok, why }.
+ */
+export function regenerateDiscoverIndex(cwd, { log = console.log } = {}) {
+  const app = join(cwd, 'app');
+  if (!existsSync(join(cwd, DISCOVER_DERIVER))) return { ok: false, why: `${DISCOVER_DERIVER} is missing` };
+  const viteNode = join(app, 'node_modules', '.bin', 'vite-node');
+  if (!existsSync(viteNode)) {
+    log('learn-discover-index.json: the app has no dependencies here; installing them once (npm ci).');
+    const ci = spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: app, encoding: 'utf8', timeout: 15 * 60 * 1000 });
+    if (ci.status !== 0 || !existsSync(viteNode)) {
+      return { ok: false, why: `npm ci in app/ exited ${ci.status}\n${(ci.stdout || '').slice(-800)}${(ci.stderr || '').slice(-800)}` };
+    }
+  }
+  const r = spawnSync(viteNode, [join('..', DISCOVER_DERIVER)], { cwd: app, encoding: 'utf8', timeout: 10 * 60 * 1000 });
+  if (r.status !== 0) return { ok: false, why: `${DISCOVER_DERIVER} exited ${r.status}\n${r.stdout}${r.stderr}` };
+  return { ok: true, why: (r.stdout || '').trim().split('\n').pop() };
+}
 
 const ROW_RE = /^\| \[DR-(\d{4})\]\(([^)]*)\)/;
 const NEXT_RE = /^\*\*Next ID:\*\*/;
@@ -1032,7 +1066,19 @@ export function resolveInTree(cwd, { log = console.log, err = console.error } = 
     }
   }
 
-  // 5. Verify, loudly.
+  // 5. learn-discover-index.json — regenerated from the merged lesson sources, never merged as text (DR-1770).
+  if (unmerged.includes(LEARN_DISCOVER_INDEX)) {
+    git(['checkout', '--theirs', '--', LEARN_DISCOVER_INDEX], { cwd });
+    const r = regenerateDiscoverIndex(cwd, { log });
+    if (!r.ok) {
+      err(`resolve-ledger-conflicts: FAIL — ${LEARN_DISCOVER_INDEX} could not be regenerated: ${r.why}`);
+      return { code: 1 };
+    }
+    git(['add', '--', LEARN_DISCOVER_INDEX], { cwd });
+    log(`learn-discover-index.json: regenerated from the merged lessons (${r.why}).`);
+  }
+
+  // 6. Verify, loudly.
   const still = git(['diff', '--name-only', '--diff-filter=U'], { cwd }).split('\n').filter(Boolean);
   if (still.length) {
     err(`resolve-ledger-conflicts: FAIL — still unmerged: ${still.join(', ')}`);

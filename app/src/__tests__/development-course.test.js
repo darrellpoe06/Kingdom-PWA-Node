@@ -92,8 +92,10 @@ const OUR_OWN_QUOTED = [
 ];
 
 describe('the course exists with its full shape and is registered', () => {
-  it('eight lessons, each carrying the fields the Learn surface reads', () => {
-    expect(DEVELOPMENT_MODULES.length).toBe(8);
+  // The count grows by one each time a lesson lands (dev9, 2026-12-01: hidden
+  // coupling, DR-1768); it may never shrink below the nine on main.
+  it('nine or more lessons, each carrying the fields the Learn surface reads', () => {
+    expect(DEVELOPMENT_MODULES.length).toBeGreaterThanOrEqual(9);
     for (const m of DEVELOPMENT_MODULES) {
       for (const k of ['id', 'title', 'bigIdea', 'anchor', 'lesson', 'inApp', 'benefits', 'quiz', 'facilitator']) {
         expect(m[k], `${m.id} missing ${k}`).toBeTruthy();
@@ -120,11 +122,11 @@ describe('the course exists with its full shape and is registered', () => {
     const entry = LEARN_CATALOG.find((c) => c.key === 'development');
     expect(entry, 'a course not in the registry cannot be reached').toBeTruthy();
     expect(catalogCategory('development')).toBe('Development');
-    expect(entry.buildScheduleRows().length).toBe(8);
+    expect(entry.buildScheduleRows().length).toBe(DEVELOPMENT_MODULES.length);
   });
 
   it('the schedule numbers the lessons and the curriculum exports', () => {
-    expect(buildDevelopmentSchedule().map((r) => r.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(buildDevelopmentSchedule().map((r) => r.week)).toEqual(DEVELOPMENT_MODULES.map((_, i) => i + 1));
     expect(exportDevelopmentCurriculumMarkdown().length).toBeGreaterThan(2000);
     expect(DEVELOPMENT_SESSION_FLOW.length).toBeGreaterThanOrEqual(3);
   });
