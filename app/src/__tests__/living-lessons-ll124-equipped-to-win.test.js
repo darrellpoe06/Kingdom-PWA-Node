@@ -30,8 +30,7 @@ livingLessonGate({
     ['Jeremiah 29:7', 'seek the peace of the city'],
     ['1 Peter 2:9', 'a royal priesthood'],
   ],
-  // His lines are his voice; the church's own name is a proper name, not our voice.
-  voiceAllow: [...voiceAllowFor(HIS_LINES), /The Church Of The Living God/g],
+  voiceAllow: voiceAllowFor(HIS_LINES),
 });
 
 describe('L124 — Bishop Gwin’s outline, in his order', () => {

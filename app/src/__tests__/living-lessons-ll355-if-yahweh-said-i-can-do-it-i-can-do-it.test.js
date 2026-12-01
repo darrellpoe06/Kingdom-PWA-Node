@@ -25,8 +25,7 @@ livingLessonGate({
     ['Judges 6:16', 'Surely I will be with thee'],
     ['Judges 7:15', 'that he worshipped'],
   ],
-  // His lines are his voice; the church's own name is a proper name, not our voice.
-  voiceAllow: [...voiceAllowFor(HIS_LINES), /The Church Of The Living God/g],
+  voiceAllow: voiceAllowFor(HIS_LINES),
 });
 
 describe('L355 — Bishop Gwin’s outline, and only his outline', () => {
