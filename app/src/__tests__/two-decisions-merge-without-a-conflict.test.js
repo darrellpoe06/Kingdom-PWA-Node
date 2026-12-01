@@ -195,12 +195,20 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     expect(adjacent).toBe(29);
   });
 
-  it('a ledger entry id (not DR-NNNN) is still placed by FNV-1a, unchanged', () => {
+  // DR-1739's Fibonacci rule is for DR-NNNN only; a ledger entry id keeps the string
+  // hash. That hash is FNV-1a with DR-1757's finalizer mixed in before the modulus:
+  // both records landed the same hour, and this pin first named the pre-DR-1757 hash.
+  it('a ledger entry id (not DR-NNNN) is placed by the mixed string hash, not the Fibonacci rule', () => {
     let h = 0x811c9dc5;
     for (const ch of 'sov88-every-man') {
       h ^= ch.codePointAt(0);
       h = Math.imul(h, 0x01000193) >>> 0;
     }
-    expect(placementIndex('sov88-every-man', 500)).toBe(h % (500 - TAIL_GUARD + 1));
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    expect(placementIndex('sov88-every-man', 500)).toBe((h >>> 0) % (500 - TAIL_GUARD + 1));
   });
 });
