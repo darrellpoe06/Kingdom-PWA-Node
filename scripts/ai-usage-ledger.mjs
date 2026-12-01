@@ -98,6 +98,14 @@ export function canonicalFault(raw, parsed = null) {
 export const TAIL_GUARD = 40;
 export function placementIndex(id, length, guard = TAIL_GUARD) {
   if (length <= guard) return length;
+  // A RECORD NUMBER IS SPACED, NOT HASHED (DR-1753). Two sessions take
+  // consecutive numbers, and their rows must not land side by side. FNV-1a
+  // mod the slot count clusters consecutive ids at some table sizes: at 745
+  // INDEX rows, 29 of 200 neighbours fell adjacent and every next-row PR went
+  // red. The golden-ratio step puts DR-k and DR-k+1 about 38% of the table
+  // apart at every size (measured: 0 adjacent pairs from 50 to 5,000 slots).
+  const dr = /^DR-(\d+)$/.exec(String(id));
+  if (dr) return Math.floor(((Number(dr[1]) * 0.6180339887498949) % 1) * (length - guard + 1));
   let h = 0x811c9dc5; // FNV-1a, 32-bit
   for (const ch of String(id)) {
     h ^= ch.codePointAt(0);

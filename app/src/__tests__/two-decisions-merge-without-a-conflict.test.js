@@ -143,4 +143,15 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
     expect(adjacent).toBeLessThanOrEqual(2);
   });
+
+  it('PROVEN TO CATCH (DR-1753): consecutive record numbers are never adjacent at ANY table size, not only today’s', () => {
+    // FNV-1a mod the slot count put 29 of 200 neighbours side by side at 745 rows; the next row's PR went red.
+    const bad = [];
+    for (let n = 100; n <= 3000; n++) {
+      let adjacent = 0;
+      for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
+      if (adjacent > 0) bad.push(n);
+    }
+    expect(bad).toEqual([]);
+  });
 });

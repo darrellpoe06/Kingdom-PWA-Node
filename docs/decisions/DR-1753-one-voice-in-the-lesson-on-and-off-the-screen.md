@@ -29,10 +29,12 @@ In the new look, the System pick (the default) reads in the same house voice the
 1. **The house voice in the lesson player.** `liteClipFor` asks `/voice-lite` on the page reader's own road: spoken form, gender, pace, first-piece timeout, a busy 503 asked again, a miss marked. A miss hands over to the phone voice from that sentence, with `liteVoiceReasonText` saying why.
 2. **The lesson is the panel's "this lesson".** `LessonExperience` registers a read door (`open` = this player's Play) carrying `playing` and `stop`. `read-target.js` keeps both fields. The classic door stands down while the new look is shown.
 3. **Off the screen.** `createCloneNarrator` claims `createBackgroundAudio` inside the tap, mirrors playing and paused to it, wires its lock-screen controls, and releases it at the end. This holds for the house voice and the person voice alike.
+4. **A record's INDEX row is spaced, not hashed** (`scripts/ai-usage-ledger.mjs` `placementIndex`). This record's own row took the live table to 745 rows, where FNV-1a mod the slot count put 29 of 200 consecutive numbers side by side and `two-decisions-merge-without-a-conflict` went red; any next-row PR would have. `DR-n` ids now step by the golden ratio: 0 adjacent pairs at every size from 50 to 5,000 slots. Ledger ids keep FNV-1a.
 
 ## Verification
 
 - `one-voice-in-the-lesson.test.jsx`, 8 cases: the house road and its retry, the miss line and the hand-over, the background session from tap to end, the lesson registered as "this lesson" with `open` playing this player and `playing` true while it speaks, the registry fields, the door gate and the status line.
 - **Proven to catch:** with each of the five changed sources at `origin/main`, its cases fail (6, 1, 2, 1 and 1 failures respectively).
+- The placement case sweeps 100 to 3,000 rows; with `main`'s hash it and today's slot case both fail.
 - 60 neighbouring suites (677 tests) pass: Learn, the reader panel, lesson experience, read-target and DR-1729's floor. Two pins were updated for the intended change: the System pick is no longer the phone voice, and the panel's status line.
 - **Not yet observed:** heard on his phone. It counts as done when the lesson player speaks in the man's voice and keeps going with the screen off. `re-review: 2026-12-03`.
