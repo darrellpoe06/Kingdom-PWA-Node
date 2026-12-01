@@ -1,28 +1,23 @@
 // @vitest-environment node
 // =============================================================================
 // sov102 — every quotation is the corpus verbatim, the Word frames the hour,
-// the house is traced to its real files, the newsletter's judgments stay its
-// own, and the lesson is whole in every band (DR-1738)
+// the earlier lesson on the same story is named and not repeated, the reports
+// stay reported, and the house is traced to its real files (DR-1739)
 // =============================================================================
-// Sovereign A.I. week 102, "So it became one tabernacle", is built from a system
-// design newsletter (monolith, modular monolith, microservices, the distributed
-// monolith) that Darrell forwarded with one word, Lessons (thread
-// 1a17dbdec3732fb1). Built by scripts/sov102-fill.mjs, every verse filled from
+// Sovereign A.I. week 102, "He shall not be afraid of evil tidings", is built
+// from an IT Brew issue Darrell forwarded with one word, Lessons (thread
+// 1a182d6b6a581622). Built by scripts/sov102-fill.mjs, every verse filled from
 // the KJV on disk.
 //
-// SHAPE. The shared Living Lesson gate's pure checks (helpers/living-lesson-gate.js,
-// DR-1477) are run on this Sovereign A.I. module by name; then the checks
-// particular to this lesson.
-//
 // THE RESIDUAL GAP, STATED (DR-0076 section 8). This file proves each quotation
-// IS the verse it names, and that what the lesson says of the app's shape, the
-// boundary gate, the proxy and the GPU node is what those files say. It cannot
-// prove that features keep out of one another's insides (the gate does not
-// check it), nor how long the proxy waits on a silent server; those are the
+// IS the verse it names, and that what the lesson says of the repository is
+// what the repository holds. It cannot prove the newsletter's details against
+// the project's own advisories, nor what is packed inside an image someone
+// else built, the home server's management pages or the router; those are the
 // re-review.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { SOVEREIGN_AI_MODULES } from '../lib/sovereign-ai-class.js';
 import { fourBandFaults, fk, words, overlapOf, FOUR_BANDS } from './fixtures/four-band-ladder.js';
 import {
@@ -35,9 +30,8 @@ import {
   adversaryFaults,
   bareQuoteFaults,
 } from './helpers/living-lesson-gate.js';
-import { scan, SHELL_IMPORT_BASELINE } from '../../../scripts/module-boundary-guard.mjs';
 
-const ID = 'sov102-so-it-became-one-tabernacle';
+const ID = 'sov102-he-shall-not-be-afraid-of-evil-tidings';
 const MODULE = SOVEREIGN_AI_MODULES.find((m) => m.id === ID);
 const REPO = join(process.cwd(), '..');
 const src = (rel) => {
@@ -50,14 +44,14 @@ const READER_PLACES = ['bigIdea', 'inApp', 'lesson', 'child', 'youth', 'teen', '
 const TEACHING_PLACES = ['lesson', 'child', 'youth', 'teen', 'senior'];
 const place = (M, p) => (['child', 'youth', 'teen', 'senior'].includes(p) ? M.levels[p] : M[p]);
 const SPINE = [
-  ['Exodus 36:13', 'so it became one tabernacle'],
-  ['Numbers 32:1', 'the place was a place for cattle'],
+  ['Psalms 112:7', 'He shall not be afraid of evil tidings'],
+  ['Isaiah 8:12', 'neither fear ye their fear'],
 ];
-const REVIEW = 're-review: 2027-01-15';
+const REVIEW = 're-review: 2026-12-15';
 
 // MEASURED 2026-12-01 on the spliced module (scripts/sov102-fill.mjs output):
-// 19 anchor references. The anchor exact; the quoted floor a little low.
-const ANCHOR_COUNT = 19;
+// 18 anchor references. The anchor exact; the quoted floor a little low.
+const ANCHOR_COUNT = 18;
 const QUOTED_FLOOR = 80;
 
 describe('sov102 is in the catalog and is the whole lesson', () => {
@@ -84,19 +78,19 @@ describe('the shared Living Lesson gate, run on this week check by check', () =>
 
   it('PROVEN-TO-CATCH: one altered word inside a quotation is caught', () => {
     const L = clone();
-    L.lesson = L.lesson.replace('so it became one tabernacle', 'so it became one tent');
+    L.lesson = L.lesson.replace('He shall not be afraid of evil tidings', 'He shall not be afraid of bad tidings');
     expect(verbatimFaults(stringsOf(L)).length).toBeGreaterThan(0);
   });
 
   it('PROVEN-TO-CATCH: the newsletter quoted with no reference is caught', () => {
     const L = clone();
-    L.lesson += ' The newsletter said "Microservices don’t remove complexity."';
+    L.lesson += ' The newsletter said "There is no need to panic, though!"';
     expect(bareQuoteFaults(L).length).toBe(1);
   });
 
   it('PROVEN-TO-CATCH: the generic name in our voice and a capitalised adversary are caught', () => {
     const L = clone();
-    L.levels.teen += ' God draws the boundary. Satan crosses it.';
+    L.levels.teen += ' God patches the server. Satan reads its memory.';
     expect(voiceFaults(L).length).toBeGreaterThan(0);
     expect(adversaryFaults(L)).toEqual(['Satan']);
   });
@@ -118,7 +112,7 @@ describe('anchor.ref names every verse quoted in a reader place, and nothing mor
   it(`the anchor carries exactly ${ANCHOR_COUNT} references, each resolving in the corpus`, () => {
     expect(refs.length).toBe(ANCHOR_COUNT);
     for (const r of refs) expect(corpusText(r), r).not.toBeNull();
-    expect(refs.slice(0, 2)).toEqual(['Exodus 36:13', 'Numbers 32:1']);
+    expect(refs.slice(0, 2)).toEqual(['Psalms 112:7', 'Isaiah 8:12']);
   });
 
   it('both ways: nothing on the anchor that a reader is not shown, nothing shown that is not on the anchor', () => {
@@ -132,77 +126,74 @@ describe('anchor.ref names every verse quoted in a reader place, and nothing mor
         .split(';')[0]
         .trim()
     );
-    expect(earlier).not.toContain('Exodus 36:13');
-    expect(earlier).not.toContain('Numbers 32:1');
+    expect(earlier).not.toContain('Psalms 112:7');
+    expect(earlier).not.toContain('Isaiah 8:12');
+  });
+});
+
+describe('one teaching, one lesson: the earlier lesson on this story is named and not repeated', () => {
+  it('week seventy-one exists, teaches the first report of the PHP flaw, and is named in every teaching place', () => {
+    const sov71 = SOVEREIGN_AI_MODULES.find((m) => /^sov71-/.test(m.id));
+    expect(sov71 && sov71.lesson).toMatch(/PHP/);
+    for (const p of TEACHING_PLACES) expect(place(MODULE, p), p).toMatch(/week seventy-one/i);
+  });
+
+  it('the protective-silence teaching stays sov71’s: no Nehemiah 2:12 or Amos 3:7 here', () => {
+    expect(MODULE.anchor.ref).not.toMatch(/Nehemiah 2:12|Amos 3:7/);
   });
 });
 
 describe('the Word frames the hour, the teaching is whole, and the bright line is held', () => {
-  it('in every teaching place Exodus 36:13 is quoted before the first word about software', () => {
+  it('in every teaching place Psalms 112:7 is quoted before the first word about PHP', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       const at = t.indexOf('THE WORD FIRST');
       expect(at, `${p} has a Word-first section`).toBeGreaterThan(0);
       const body = t.slice(at);
-      const tech = body.search(/\b(program|monolith|software|microservice|network)s?\b/i);
-      expect(tech, `${p} teaches the software`).toBeGreaterThan(0);
-      expect(body.indexOf('(Exodus 36:13)'), `${p}: the Word stands before the machines`).toBeLessThan(tech);
+      const tech = body.search(/\bPHP\b/);
+      expect(tech, `${p} teaches PHP`).toBeGreaterThan(0);
+      expect(body.indexOf('(Psalms 112:7)'), `${p}: the Word stands before the machines`).toBeLessThan(tech);
     }
   });
 
-  it('every teaching place teaches all four shapes and the cost of distance', () => {
-    for (const p of TEACHING_PLACES) {
-      const t = place(MODULE, p);
-      expect(t, `${p} monolith`).toMatch(/monolith/i);
-      expect(t, `${p} modular / fences`).toMatch(/modular monolith|parts with fences/i);
-      expect(t, `${p} split far apart`).toMatch(/microservices|far apart/i);
-      expect(t, `${p} the worst mix`).toMatch(/distributed monolith|worst (way|mix|outcome|arrangement)/i);
-      expect(t, `${p} a message can be lost, late or twice`).toMatch(/time(s)? out|timeout|get lost|unanswered/i);
-      expect(t, `${p} undo a finished step`).toMatch(/compensat|undo|carried back|take it back|carry it back/i);
-    }
-  });
-
-  it('every teaching place says folders are not fences: a line is real when it is enforced', () => {
-    for (const p of ['lesson', 'youth', 'teen', 'senior']) {
-      expect(place(MODULE, p), p).toMatch(/folders are not (fences|boundaries)|only as folders are not divisions/i);
-      expect(place(MODULE, p), p).toMatch(/enforce/i);
-    }
-    expect(place(MODULE, 'child')).toMatch(/a checker can watch the fences/i);
-  });
-
-  it('every teaching place carries the tabernacle, the loops, Gilead, the promise, the landmark, the runner, the agreement, the sacks, the full hands and the cost', () => {
+  it('every teaching place carries the fixed heart, the finder’s praise, the two witnesses, the prudent man and the bright line', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       for (const ref of [
-        '(Exodus 36:13)',
-        '(Exodus 26:5)',
-        '(Numbers 32:1)',
-        '(Numbers 32:17)',
-        '(Proverbs 22:28)',
-        '(2 Samuel 18:29)',
-        '(Amos 3:3)',
-        '(Genesis 43:12)',
-        '(Ecclesiastes 4:6)',
-        '(Luke 14:28)',
-        '(Psalms 127:1)',
-        '(Ephesians 4:16)',
+        '(Psalms 112:7)',
+        '(Isaiah 8:12)',
+        '(Isaiah 8:13)',
+        '(Proverbs 27:2)',
+        '(2 Corinthians 10:18)',
+        '(Proverbs 18:17)',
+        '(Deuteronomy 19:15)',
+        '(Proverbs 14:15)',
+        '(Matthew 24:6)',
+        '(Proverbs 22:3)',
+        '(Proverbs 21:31)',
       ]) {
         expect(t, `${p} ${ref}`).toContain(ref);
       }
     }
   });
 
-  it('microservices are never taught as the grown-up shape', () => {
-    for (const p of ['lesson', 'youth', 'teen', 'senior']) {
-      expect(place(MODULE, p), p).toMatch(/not (grades|levels|maturity)|not levels you graduate|not grades of maturity|not maturity levels/i);
+  it('every teaching place teaches the new step: patch, then change the secrets memory held', () => {
+    for (const p of TEACHING_PLACES) {
+      const t = place(MODULE, p);
+      expect(t, `${p} memory`).toMatch(/memory/i);
+      expect(t, `${p} change the locks / passwords`).toMatch(
+        /change (the|every) (lock|locks|password|passwords|secret)|rotate|passwords and keys are changed|changes? the passwords/i
+      );
     }
-    for (const s of stringsOf(MODULE)) expect(s).not.toMatch(/microservices are (better|the mature|the modern way)/i);
   });
 
-  it('THE BRIGHT LINE: every teaching place says no architecture builds the house', () => {
-    for (const p of TEACHING_PLACES) {
-      expect(place(MODULE, p), p).toMatch(/Yahweh builds the house|Yahweh who builds the house|for the Builder/);
-    }
+  it('neither freeze nor flail: every teaching place names both failures of panic', () => {
+    for (const p of TEACHING_PLACES) expect(place(MODULE, p), p).toMatch(/freeze/i);
+    for (const p of ['lesson', 'teen', 'senior']) expect(place(MODULE, p), p).toMatch(/flail/i);
+  });
+
+  it('the real danger is not dismissed as hype', () => {
+    for (const p of ['lesson', 'youth', 'teen', 'senior']) expect(place(MODULE, p), p).toMatch(/serious|grave/i);
   });
 
   it('Jesus is confessed as the Lamb of Yahweh in every teaching place, and the Eternal Son in the lesson and the older bands', () => {
@@ -214,129 +205,90 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
     for (const p of ['lesson', 'youth', 'teen', 'senior']) expect(place(MODULE, p), p).toMatch(/Eternal Son/);
   });
 
-  it('no decision record is recited at a reader, no link, and the sponsor is left out', () => {
+  it('no decision record recited at a reader, no link, no person from the newsletter named, no pay or jobs teaching', () => {
     for (const p of READER_PLACES) expect(place(MODULE, p), p).not.toMatch(/DR-\d{4}/);
     for (const s of stringsOf(MODULE)) {
-      expect(s).not.toMatch(/https?:|www\.|subscribe|sponsor/i);
-    }
-  });
-
-  it('the sibling forwards keep their own angles: no management move, failing AI project, legacy integration, language flaw, pay or jobs teaching', () => {
-    for (const p of TEACHING_PLACES) {
-      expect(place(MODULE, p), p).not.toMatch(/middle manag|failing AI|legacy integration|\bPHP\b|coordinated disclosure|jobs outlook|salar/i);
+      expect(s).not.toMatch(/https?:|www\.|Caponera|Kutcher|Osman|Robert Half|McKinsey|Dataminr/i);
+      expect(s).not.toMatch(/salary|salaries|36 million|40 million/i);
     }
   });
 });
 
 describe('the tiers held apart in every reader place', () => {
-  it('every teaching place carries the dated re-review and what is not verified', () => {
+  it('every teaching place carries the dated re-review, what was told to us, and what is not verified', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, p).toContain(REVIEW);
-      expect(t, `${p} says what is not verified`).toMatch(/still open|remain open|unexamined|not been sorted/i);
+      expect(t, `${p} says what is still open`).toMatch(/still open|open question/i);
+      expect(t, `${p} marks the newsletter as reported`).toMatch(/reported|told (to )?us/i);
     }
   });
 
-  it("the distributed-monolith verdict is introduced as the newsletter's judgment, not measured", () => {
-    for (const p of ['lesson', 'youth', 'teen', 'senior']) {
-      expect(place(MODULE, p), p).toMatch(/newsletter('s)? (own )?(judgments?|view|opinion|calls)|In the newsletter's judgment/i);
+  it('the percentage appears only as the newsletter’s, and the disagreement between witnesses is stated', () => {
+    for (const p of ['lesson', 'teen', 'senior']) {
+      const t = place(MODULE, p);
+      expect(t, p).toContain('69.3');
+      expect(t, `${p} differ / do not agree`).toMatch(/differ|do not agree|does not agree|do not line up|part on/i);
     }
   });
 });
 
 // -----------------------------------------------------------------------------
-// The house, measured. If one of these fails, the app's shape, the boundary
-// gate, the proxy or the GPU node changed: edit the words in
-// scripts/sov102-fill.mjs and run it with --rebuild so the page keeps telling
-// the truth, in either direction (DR-0100).
+// The house, measured. If one of these fails, the repository changed: edit the
+// lesson's words and rebuild (node scripts/sov102-fill.mjs --rebuild) so the
+// page keeps telling the truth, in either direction (DR-0100).
 // -----------------------------------------------------------------------------
-function filesUnder(dir, re) {
+function walk(dir, keep) {
   const out = [];
+  if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
     if (name === 'node_modules' || name.startsWith('.')) continue;
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...filesUnder(p, re));
-    else if (re.test(name)) out.push(p);
+    if (statSync(p).isDirectory()) out.push(...walk(p, keep));
+    else if (keep(name)) out.push(p);
   }
   return out;
 }
 
 describe('our own house: every claim the lesson makes is still true of the repository', () => {
-  it('the June decision chose a small shell plus feature modules and refused both one monolith and pure silos', () => {
-    const dr = src('docs/decisions/DR-0078-hybrid-modular-shell-plus-feature-modules.md');
-    expect(dr).toMatch(/Adopt \*\*Hybrid Modular\*\*/);
-    expect(dr).toMatch(/Rejected: \*\*monolith\*\*[\s\S]{0,80}\*\*pure-siloed\*\*/);
-    expect(dr).toMatch(/^date: 2026-06-17$/m);
-    expect(MODULE.lesson).toMatch(/In June this house wrote down its shape/);
+  const ROOTS = ['app/src', 'app/functions', 'app/public', 'infra', 'scripts', 'supabase'].map((r) => join(REPO, r));
+
+  it('not one PHP file and no PHP package list', () => {
+    const hits = ROOTS.flatMap((r) => walk(r, (n) => /\.(php|phtml)$/i.test(n) || /^composer\.(json|lock)$/i.test(n))).map((p) => relative(REPO, p));
+    expect(hits).toEqual([]);
+    expect(MODULE.lesson).toMatch(/not one PHP file and no PHP package list/);
   });
 
-  it('the app ships as one build', () => {
-    expect(JSON.parse(src('app/package.json')).scripts.build).toBe('vite build');
-    expect(MODULE.lesson).toMatch(/This app is built and shipped as one unit/);
-  });
-
-  it('the boundary gate passes over more than fifteen hundred feature files, with two named exceptions', () => {
-    const r = scan();
-    expect(r.ok, r.violations.join(' | ')).toBe(true);
-    expect(r.featureFileCount).toBeGreaterThan(1500);
-    expect([...SHELL_IMPORT_BASELINE].sort()).toEqual(['components/Rentals.jsx', 'lib/financial-calcs.js']);
-    expect(r.staleBaseline).toEqual([]);
-    expect(MODULE.lesson).toMatch(/checks more than fifteen hundred feature files/);
-    expect(MODULE.lesson).toMatch(/two old exceptions/);
-  });
-
-  it('the shell shrank from more than nine thousand lines to about five thousand', () => {
-    const lines = src('app/src/poe-financial-mvp-v28.jsx').split('\n').length;
-    // MEASURED 2026-12-01: 5,172 lines (9,481 when the June decision was written).
-    expect(lines).toBeGreaterThan(4500);
-    expect(lines).toBeLessThan(5800);
-    expect(src('docs/decisions/DR-0078-hybrid-modular-shell-plus-feature-modules.md')).toMatch(/is 9,481 lines/);
-    expect(MODULE.lesson).toMatch(/from more than nine thousand lines when that decision was written to about five thousand today/);
-  });
-
-  it('more than twenty routes reach the home server through one shared proxy, which answers a silent server with an honest 502', () => {
-    const routes = filesUnder(join(REPO, 'app', 'functions'), /\.js$/).filter(
-      (p) => !p.includes(`${join('functions', '_lib')}`) && /makeFunnelProxy/.test(readFileSync(p, 'utf8'))
+  it('fifteen container recipes, and none names a PHP image or a common PHP application', () => {
+    const compose = walk(join(REPO, 'infra'), (n) => /^(docker-)?compose[\w.-]*\.ya?ml$/.test(n)).map((p) => readFileSync(p, 'utf8'));
+    expect(compose.length).toBe(15);
+    const images = compose.flatMap((t) =>
+      [
+        ...t
+          .split('\n')
+          .filter((l) => !/^\s*#/.test(l))
+          .join('\n')
+          .matchAll(/^\s*image:\s*(\S+)/gm),
+      ].map((m) => m[1])
     );
-    expect(routes.length).toBeGreaterThan(20);
-    const proxy = src('app/functions/_lib/funnel-proxy.js');
-    expect(proxy).toMatch(/proxy upstream unreachable/);
-    expect(proxy).toMatch(/status: 502/);
-    expect(MODULE.lesson).toMatch(/More than twenty doors in the app lead to them, all through one shared doorway/);
+    expect(images.length).toBeGreaterThan(20);
+    expect(images.filter((i) => /php|wordpress|nextcloud|drupal|joomla|laravel|matomo|mediawiki|moodle/i.test(i))).toEqual([]);
+    expect(MODULE.lesson).toMatch(/fifteen container recipes, and none of them names a PHP image/);
   });
 
-  it('NOT VERIFIED, and said so: the proxy sets no wait limit of its own', () => {
-    const proxy = src('app/functions/_lib/funnel-proxy.js');
-    // If a timeout is ever added, this fails: rebuild the lesson to say so.
-    expect(proxy).not.toMatch(/AbortSignal|AbortController|setTimeout/);
-    expect(MODULE.lesson).toMatch(/the shared doorway sets no time limit of its own/);
-  });
-
-  it('four services on the GPU node each reserve a graphics card', () => {
-    const compose = src('infra/church-gpu-node/docker-compose.yml');
-    const gpu = [];
-    let svc = null;
-    for (const line of compose.split('\n')) {
-      if (/^\s*#/.test(line)) continue;
-      const m = /^ {2}([a-z][a-z0-9-]*):\s*$/.exec(line);
-      if (m) svc = m[1];
-      if (/driver:\s*nvidia/.test(line)) gpu.push(svc);
+  it('the lesson names the gap inside third-party images and our own gear, and does not claim it closed', () => {
+    for (const p of TEACHING_PLACES) {
+      expect(place(MODULE, p), p).toMatch(
+        /inside (every box|them|it|images)|carries inside|carry inside|router|management pages|without showing their contents/i
+      );
     }
-    expect(gpu.sort()).toEqual(['avatar-studio', 'ollama', 'voice-studio', 'whisper-gpu']);
-    expect(MODULE.lesson).toMatch(/Four services on the graphics machine/);
-  });
-
-  it('more than thirty home-server service folders', () => {
-    const n = readdirSync(join(REPO, 'infra')).filter((d) => /^nas-/.test(d)).length;
-    expect(n).toBeGreaterThan(30);
-    expect(MODULE.lesson).toMatch(/More than thirty folders of services live there/);
   });
 });
 
 describe('provenance: the generator', () => {
   it('names the thread, fills every verse from the KJV on disk, and measures before it splices', () => {
     const g = src('scripts/sov102-fill.mjs');
-    expect(g).toMatch(/1a17dbdec3732fb1/);
+    expect(g).toMatch(/1a182d6b6a581622/);
     expect(g).toMatch(/import \{ kjvText \} from '\.\/lib\/kjv\.mjs'/);
     expect(g).toMatch(/return `"\$\{t\}" \(\$\{r\}\)`/);
     expect(g.indexOf('fourBandFaults(filled)')).toBeGreaterThan(0);
@@ -350,10 +302,10 @@ describe('the four bands, measured on this tree', () => {
   });
 
   it('the measurements are what the record says they are', () => {
-    // MEASURED 2026-12-01 by scripts/sov102-fill.mjs: adult 2,513 prose words;
-    // child 0.520 / youth 0.606 / teen 0.602 / senior 0.739; grades 1.74 <
-    // 4.45 < 5.35 < 9.43. Pinned with tolerance.
-    expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(2300);
+    // MEASURED 2026-12-01 by scripts/sov102-fill.mjs: adult 2,270 prose words;
+    // child 0.510 / youth 0.614 / teen 0.613 / senior 0.683; grades 1.72 <
+    // 3.93 < 4.29 < 7.98. Pinned with tolerance.
+    expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(2000);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);
     expect(g.teen).toBeLessThanOrEqual(6.0);
