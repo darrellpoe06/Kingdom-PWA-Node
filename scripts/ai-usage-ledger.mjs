@@ -103,6 +103,16 @@ export function placementIndex(id, length, guard = TAIL_GUARD) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
+  // Avalanche (murmur3 fmix32). Plain FNV-1a modulo a length whose modulus
+  // shares structure with the FNV prime put consecutive ids in adjacent slots:
+  // at 745 INDEX rows, 29 of 200 consecutive DR numbers landed side by side
+  // (measured 2026-12-01, DR-1713's row). Mixing the bits makes every length
+  // scatter; order still carries no meaning, so entries already placed stay put.
+  h = (h ^ (h >>> 16)) >>> 0;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h = (h ^ (h >>> 16)) >>> 0;
   return h % (length - guard + 1);
 }
 

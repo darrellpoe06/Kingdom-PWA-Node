@@ -136,11 +136,23 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     expect(r.clean).toBe(false);
   });
 
-  it('the slots of consecutive numbers are not adjacent across the next 200 records', () => {
-    const rows = liveTable(INDEX.split('\n'));
-    const n = rows[1] - rows[0] + 1;
+  // At most chance: 200 random pairs in ~700+ slots put ~1 side by side. Plain
+  // FNV-1a put 29 there at 745 rows and 128 at 786 (measured 2026-12-01, when
+  // DR-1713's row made the table 745 long); with the avalanche the worst over
+  // every length 700 to 3000 is 4. So this holds at EVERY length the table
+  // will pass through, not only today's.
+  const adjacentAt = (n) => {
     let adjacent = 0;
     for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
-    expect(adjacent).toBeLessThanOrEqual(2);
+    return adjacent;
+  };
+  it('the slots of consecutive numbers are not adjacent across the next 200 records', () => {
+    const rows = liveTable(INDEX.split('\n'));
+    expect(adjacentAt(rows[1] - rows[0] + 1)).toBeLessThanOrEqual(4);
+  });
+  it('nor at any table length from 700 to 3000', () => {
+    const over = [];
+    for (let n = 700; n <= 3000; n++) if (adjacentAt(n) > 4) over.push(n);
+    expect(over).toEqual([]);
   });
 });
