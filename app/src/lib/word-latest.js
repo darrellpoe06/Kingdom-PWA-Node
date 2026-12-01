@@ -7,7 +7,7 @@
 // newest upload; The Word tab opened on tools (Present, We are live, the
 // library) with no message to watch.
 //
-// BG's LATEST, not merely the channel's latest: guest preachers and teachers
+// (Superseded 2026-11-30: the NEWEST upload leads; his latest is offered beside it.) Was: BG's LATEST, not merely the channel's latest: guest preachers and teachers
 // fill in (the library credits each), so the newest upload is not always his.
 // The first feed item whose title names Gwin is his latest; when none does
 // (a feed of guests, or titles without names), the newest item is shown and
@@ -19,14 +19,19 @@
 const HIS = /\bgwin\b/i;
 
 /**
- * The message The Word tab leads with.
- * @returns {{ video: object, his: boolean } | null}
+ * The message The Word tab leads with: the channel's NEWEST upload, always (Darrell 2026-11-30, the
+ * newest video sitting under an older one: "Why isn't the latest video going to the top or main
+ * video"). `his` says whether that newest is Bishop Gwin's; when it is not, `hisLatest` is his newest,
+ * one tap away, never claimed for the video on top.
+ * @returns {{ video: object, his: boolean, hisLatest: object | null } | null}
  */
 export function wordLatest(feed) {
   const items = (Array.isArray(feed) ? feed : []).filter((v) => v && /^[\w-]{6,}$/.test(String(v.videoId || '')));
   if (!items.length) return null;
-  const mine = items.find((v) => HIS.test(String(v.title || '')));
-  return mine ? { video: mine, his: true } : { video: items[0], his: false };
+  const newest = items[0];
+  const his = HIS.test(String(newest.title || ''));
+  const mine = his ? null : items.find((v) => HIS.test(String(v.title || ''))) || null;
+  return { video: newest, his, hisLatest: mine };
 }
 
 /** "Wednesday, November 18, 2026" from an RSS published stamp, or '' when unreadable. */
