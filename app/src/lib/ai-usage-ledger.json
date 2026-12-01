@@ -1670,6 +1670,21 @@
       "notes": "17 of 17 Kids library tests."
     },
     {
+      "id": "placed-row-spreads-at-every-size",
+      "date": "2026-12-01",
+      "task": "The placed-row spread test failed at one unlucky table size; the hash is mixed and the test checks every size from 300 to 3000",
+      "drs": [
+        "DR-1757"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: main's hash gives 128 adjacent pairs, bound 8."
+    },
+    {
       "id": "lesson-speed-remembered",
       "date": "2026-11-26",
       "task": "Lesson player keeps the listener's chosen read-aloud speed (DR-1688)",
