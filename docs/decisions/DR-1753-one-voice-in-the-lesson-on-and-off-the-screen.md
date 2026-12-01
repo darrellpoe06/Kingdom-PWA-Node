@@ -4,7 +4,7 @@
 **Status:** Accepted (the panel side shipped and proven in tests; the voice and screen-off parts are DR-1705)
 **Tier:** B (reader behaviour; no schema, no money, no new door)
 **Type:** fix (DR-0219 SHOULD/ARE)
-**Area:** `app/src/components/learn-studio/LessonExperience.jsx`, `app/src/lib/read-target.js`, `app/src/components/ChurchLearn.jsx`, `app/src/components/TTSControl.jsx`, `app/src/__tests__/one-voice-in-the-lesson.test.jsx` (new), `app/src/__tests__/two-decisions-merge-without-a-conflict.test.js`
+**Area:** `app/src/components/learn-studio/LessonExperience.jsx`, `app/src/lib/read-target.js`, `app/src/components/ChurchLearn.jsx`, `app/src/components/TTSControl.jsx`, `app/src/__tests__/one-voice-in-the-lesson.test.jsx` (new)
 **Pairs with:** DR-1705 (the house voice and screen-off session in this player), DR-1757 (record spacing), DR-1685, DR-1729, DR-0702 (read doors), DR-0076
 
 ## Context
@@ -28,11 +28,11 @@ The panel's main button reads this lesson in this player, from its place, and th
 
 1. **The house voice and off the screen: DR-1705.** This branch built both (a `/voice-lite` clip road and a background session in `createCloneNarrator`); DR-1705 merged first with a broader version (saved clips first, next/previous on the lock screen). Its narrator is taken whole; nothing of this record's version of those two remains.
 2. **The lesson is the panel's "this lesson".** `LessonExperience` registers a read door (`open` = this player's Play) carrying `playing` and `stop`. `read-target.js` keeps both fields. The classic door stands down while the new look is shown, and the panel's status line names the player while it speaks.
-3. **Record spacing: DR-1757.** This branch's own INDEX row hit the 745-row clustering; DR-1757 merged the golden-ratio fix first and is taken. Its stale case ("a ledger entry id is still placed by FNV-1a, unchanged") was red on main against DR-1757's own mixing; it now expects the mixed hash DR-1757 decided.
+3. **Record spacing: DR-1757.** This branch's own INDEX row hit the 745-row clustering; DR-1757 merged the golden-ratio fix first and is taken, and #3002 retired the stale case that briefly contradicted it. Nothing of this branch's own spacing change remains.
 
 ## Verification
 
 - `one-voice-in-the-lesson.test.jsx`, 3 cases: the lesson registered as "this lesson" with `open` playing this player and `playing` true while it speaks, then cleared; the registry fields; the door gate and the status line. With `LessonExperience.jsx`, `read-target.js`, `ChurchLearn.jsx` or `TTSControl.jsx` at the pre-merge `main`, each fails its case.
-- `two-decisions-merge-without-a-conflict` and `ledger-adds-off-the-tail`: pass with the corrected case (red on `main` before it).
+- `two-decisions-merge-without-a-conflict` and `ledger-adds-off-the-tail` pass as on `main` (#3002).
 - 61 tests across the five touched suites pass, including DR-1705's narrator suite.
 - **Not yet observed:** the panel's "Read this lesson" on his phone. `re-review: 2026-12-03`.
