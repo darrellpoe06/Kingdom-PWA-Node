@@ -473,9 +473,9 @@
     {
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 16677,
-      "to": 16862,
+      "to": 16860,
       "date": "2026-12-01",
-      "why": "sov103 (He shall not be afraid of evil tidings, DR-1739) adds one lesson to this file after sov101 (DR-1615) landed: a forwarded technology newsletter's second report of the PHP flaw, built only on what week 71 and spm11 did not teach. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (16862), never by hand."
+      "why": "sov102 (He shall not be afraid of evil tidings, DR-1739) adds one lesson to this file after sov101 (DR-1615) landed: a forwarded technology newsletter's second report of the PHP flaw, built only on what week 71 and spm11 did not teach. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (16860), never by hand."
     },
     {
       "file": "app/src/components/ChurchLearn.jsx",
@@ -529,7 +529,7 @@
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 16862,
+    "app/src/lib/sovereign-ai-class.js": 16860,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6037,
     "app/src/modules/properties/DoorTabs.jsx": 3352,

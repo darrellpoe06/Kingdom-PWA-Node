@@ -1,12 +1,12 @@
 // @vitest-environment node
 // =============================================================================
-// sov103 — every quotation is the corpus verbatim, the Word frames the hour,
+// sov102 — every quotation is the corpus verbatim, the Word frames the hour,
 // the earlier lesson on the same story is named and not repeated, the reports
 // stay reported, and the house is traced to its real files (DR-1739)
 // =============================================================================
-// Sovereign A.I. week 103, "He shall not be afraid of evil tidings", is built
+// Sovereign A.I. week 102, "He shall not be afraid of evil tidings", is built
 // from an IT Brew issue Darrell forwarded with one word, Lessons (thread
-// 1a182d6b6a581622). Built by scripts/sov103-fill.mjs, every verse filled from
+// 1a182d6b6a581622). Built by scripts/sov102-fill.mjs, every verse filled from
 // the KJV on disk.
 //
 // THE RESIDUAL GAP, STATED (DR-0076 section 8). This file proves each quotation
@@ -31,7 +31,7 @@ import {
   bareQuoteFaults,
 } from './helpers/living-lesson-gate.js';
 
-const ID = 'sov103-he-shall-not-be-afraid-of-evil-tidings';
+const ID = 'sov102-he-shall-not-be-afraid-of-evil-tidings';
 const MODULE = SOVEREIGN_AI_MODULES.find((m) => m.id === ID);
 const REPO = join(process.cwd(), '..');
 const src = (rel) => {
@@ -49,15 +49,15 @@ const SPINE = [
 ];
 const REVIEW = 're-review: 2026-12-15';
 
-// MEASURED 2026-12-01 on the spliced module (scripts/sov103-fill.mjs output):
+// MEASURED 2026-12-01 on the spliced module (scripts/sov102-fill.mjs output):
 // 18 anchor references. The anchor exact; the quoted floor a little low.
 const ANCHOR_COUNT = 18;
 const QUOTED_FLOOR = 80;
 
-describe('sov103 is in the catalog and is the whole lesson', () => {
-  it('the module exists, as week 103, with all four bands', () => {
+describe('sov102 is in the catalog and is the whole lesson', () => {
+  it('the module exists, as week 102, with all four bands', () => {
     expect(MODULE, `${ID} is in SOVEREIGN_AI_MODULES`).toBeTruthy();
-    expect(SOVEREIGN_AI_MODULES.filter((m) => /^sov103-/.test(m.id))).toHaveLength(1);
+    expect(SOVEREIGN_AI_MODULES.filter((m) => /^sov102-/.test(m.id))).toHaveLength(1);
     for (const b of FOUR_BANDS) {
       expect(typeof MODULE.levels[b]).toBe('string');
       expect(MODULE.levels[b].startsWith(MODULE.title), b).toBe(true);
@@ -235,7 +235,7 @@ describe('the tiers held apart in every reader place', () => {
 
 // -----------------------------------------------------------------------------
 // The house, measured. If one of these fails, the repository changed: edit the
-// lesson's words and rebuild (node scripts/sov103-fill.mjs --rebuild) so the
+// lesson's words and rebuild (node scripts/sov102-fill.mjs --rebuild) so the
 // page keeps telling the truth, in either direction (DR-0100).
 // -----------------------------------------------------------------------------
 function walk(dir, keep) {
@@ -287,7 +287,7 @@ describe('our own house: every claim the lesson makes is still true of the repos
 
 describe('provenance: the generator', () => {
   it('names the thread, fills every verse from the KJV on disk, and measures before it splices', () => {
-    const g = src('scripts/sov103-fill.mjs');
+    const g = src('scripts/sov102-fill.mjs');
     expect(g).toMatch(/1a182d6b6a581622/);
     expect(g).toMatch(/import \{ kjvText \} from '\.\/lib\/kjv\.mjs'/);
     expect(g).toMatch(/return `"\$\{t\}" \(\$\{r\}\)`/);
@@ -302,7 +302,7 @@ describe('the four bands, measured on this tree', () => {
   });
 
   it('the measurements are what the record says they are', () => {
-    // MEASURED 2026-12-01 by scripts/sov103-fill.mjs: adult 2,255 prose words;
+    // MEASURED 2026-12-01 by scripts/sov102-fill.mjs: adult 2,255 prose words;
     // child 0.513 / youth 0.616 / teen 0.617 / senior 0.688; grades 1.72 <
     // 3.93 < 4.29 < 7.94. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(2000);

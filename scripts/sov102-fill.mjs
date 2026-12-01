@@ -1,5 +1,5 @@
 // =============================================================================
-// sov103-fill - build Sovereign A.I. week 103 and splice it into the catalog
+// sov102-fill - build Sovereign A.I. week 102 and splice it into the catalog
 // =============================================================================
 // WHY A GENERATOR AND NOT TYPING (binding, DR-0076 / DR-0456 / DR-1468). Every
 // quoted verse on this page is FILLED FROM app/public/bible/kjv at build time,
@@ -74,8 +74,8 @@ const ROOT = join(HERE, '..');
 const KJV = join(ROOT, 'app', 'public', 'bible', 'kjv');
 const CATALOG = join(ROOT, 'app', 'src', 'lib', 'sovereign-ai-class.js');
 
-const WEEK = 103;
-const ID = 'sov103-he-shall-not-be-afraid-of-evil-tidings';
+const WEEK = 102;
+const ID = 'sov102-he-shall-not-be-afraid-of-evil-tidings';
 const TITLE = 'He shall not be afraid of evil tidings - the second report of the PHP flaw, the finder’s own headline, and the heart that is fixed';
 
 // -----------------------------------------------------------------------------
@@ -83,9 +83,9 @@ const TITLE = 'He shall not be afraid of evil tidings - the second report of the
 // -----------------------------------------------------------------------------
 function verseText(ref) {
   const r = String(ref).trim();
-  if (!/^(.+?)\s+(\d+):(\d+)$/.test(r)) throw new Error(`sov103: reference is not Book C:V -> "${r}"`);
+  if (!/^(.+?)\s+(\d+):(\d+)$/.test(r)) throw new Error(`sov102: reference is not Book C:V -> "${r}"`);
   const t = kjvText(r, KJV);
-  if (!t) throw new Error(`sov103: reference does not resolve in the corpus -> "${r}"`);
+  if (!t) throw new Error(`sov102: reference does not resolve in the corpus -> "${r}"`);
   return t;
 }
 
@@ -255,10 +255,10 @@ THE WORD FIRST. Psalms 112:7 opens the hour - not afraid of evil tidings, the he
 THE TEACHING. Week seventy-one taught this story's first report. A second report teaches four new things: ask who set the size of the story, because the finder praised its own find; hold to what two witnesses agree on and say where they differ; neither freeze nor flail, but foresee the evil and step aside; and where a server's memory could be read, patch it and then change every secret it held.
 THE BRIGHT LINE. Safety is of Yahweh, not of the patch. {{kjv:Proverbs 21:31}}
 THE TIERS. REPORTED by one newsletter: the finder, its own ranking, the 69.3 percent, the memory detail and the early leak. REPORTED by secondary coverage: two flaws and dates that disagree. ESTABLISHED: change secrets a vulnerable server held. MEASURED: no PHP in our repository; fifteen container recipes name no PHP image. NOT VERIFIED: the advisories, and what third-party images, the server's admin pages and the router run. ${REVIEW}.
-PLACEMENT. Sovereign A.I., week 103, because a house that runs its own services reads the news about them with a fixed heart and its own measurements.
+PLACEMENT. Sovereign A.I., week 102, because a house that runs its own services reads the news about them with a fixed heart and its own measurements.
 CLOSE. Jesus, the Lamb of Yahweh and the Eternal Son, is where the heart is fixed. {{kjv:John 1:29}}`,
   inApp: `One screen to read in this app, and one page in your Study.
-In the app: open Sovereign A.I. week 103 and read the band that fits the reader in front of you - the lesson carries all four, child, youth, teen and senior, and each one is whole on its own.
+In the app: open Sovereign A.I. week 102 and read the band that fits the reader in front of you - the lesson carries all four, child, youth, teen and senior, and each one is whole on its own.
 In your Study, write three lines. One headline that scared you, and who set its size. One story you heard two ways, and what both versions agreed on. One password or key you should change because someone might have seen it. {{kjv:Psalms 112:7}}`,
   anchor: {
     ref: 'FILLED FROM THE TOKENS',
@@ -335,7 +335,7 @@ The volunteer told the pastor plainly what had happened, and what had been skipp
       },
       {
         q: 'Which earlier week of this course already taught the first report of this same PHP story?',
-        options: ['Week one', 'Week seventy-one', 'Week one hundred and three'],
+        options: ['Week one', 'Week seventy-one', 'Week one hundred and two'],
         answer: 1,
         explain:
           'Week seventy-one, Hide thyself for a little moment, taught the silence that protects and the gate shut on purpose. This week builds only what the second report adds.',
@@ -440,26 +440,26 @@ filled.anchor.ref = readerRefs.join('; ');
 // -----------------------------------------------------------------------------
 const { fourBandFaults, fk, words, overlapOf, FOUR_BANDS } = await import('../app/src/__tests__/fixtures/four-band-ladder.js');
 const adultWords = words(filled.lesson);
-console.log(`sov103: adult prose words ${adultWords} fk ${fk(filled.lesson).toFixed(2)}`);
+console.log(`sov102: adult prose words ${adultWords} fk ${fk(filled.lesson).toFixed(2)}`);
 for (const b of FOUR_BANDS) {
   console.log(
-    `sov103: ${b} words ${words(filled.levels[b])} share ${(words(filled.levels[b]) / adultWords).toFixed(3)} fk ${fk(filled.levels[b]).toFixed(2)} overlap-adult ${overlapOf(filled.levels[b], filled.lesson).toFixed(3)}`
+    `sov102: ${b} words ${words(filled.levels[b])} share ${(words(filled.levels[b]) / adultWords).toFixed(3)} fk ${fk(filled.levels[b]).toFixed(2)} overlap-adult ${overlapOf(filled.levels[b], filled.lesson).toFixed(3)}`
   );
 }
 for (let i = 0; i < FOUR_BANDS.length; i += 1) {
   for (let j = i + 1; j < FOUR_BANDS.length; j += 1) {
-    console.log(`sov103: overlap ${FOUR_BANDS[i]}~${FOUR_BANDS[j]} ${overlapOf(filled.levels[FOUR_BANDS[i]], filled.levels[FOUR_BANDS[j]]).toFixed(3)}`);
+    console.log(`sov102: overlap ${FOUR_BANDS[i]}~${FOUR_BANDS[j]} ${overlapOf(filled.levels[FOUR_BANDS[i]], filled.levels[FOUR_BANDS[j]]).toFixed(3)}`);
   }
 }
 const faults = fourBandFaults(filled);
 // --dry measures and reports, and writes nothing.
 if (process.argv.includes('--dry')) {
-  console.log(faults.length ? faults.join('\n') : 'sov103: no four-band faults');
+  console.log(faults.length ? faults.join('\n') : 'sov102: no four-band faults');
   process.exit(0);
 }
 if (faults.length) {
   console.error(faults.join('\n'));
-  throw new Error('sov103: refusing to splice a lesson that fails the four-band ladder');
+  throw new Error('sov102: refusing to splice a lesson that fails the four-band ladder');
 }
 
 // -----------------------------------------------------------------------------
@@ -468,12 +468,12 @@ if (faults.length) {
 const OPEN = 'export const SOVEREIGN_AI_MODULES = [';
 let src2 = readFileSync(CATALOG, 'utf8');
 let end2 = src2.indexOf('\n];', src2.indexOf(OPEN));
-if (end2 < 0) throw new Error('sov103: could not find the end of SOVEREIGN_AI_MODULES');
+if (end2 < 0) throw new Error('sov102: could not find the end of SOVEREIGN_AI_MODULES');
 
 if (src2.includes(ID)) {
-  if (!process.argv.includes('--rebuild')) throw new Error(`sov103: ${ID} is already in the catalog; pass --rebuild to replace it`);
+  if (!process.argv.includes('--rebuild')) throw new Error(`sov102: ${ID} is already in the catalog; pass --rebuild to replace it`);
   const from = src2.indexOf(`  {\n    "id": "${ID}"`);
-  if (from < 0) throw new Error('sov103: the id is in the file but not as a module literal; refusing to rebuild');
+  if (from < 0) throw new Error('sov102: the id is in the file but not as a module literal; refusing to rebuild');
   const withComma = src2.indexOf('\n  },', from);
   const atArrayEnd = src2.indexOf('\n  }\n];', from);
   const ends = [
@@ -482,16 +482,16 @@ if (src2.includes(ID)) {
   ]
     .filter(Boolean)
     .sort((a, b) => a.at - b.at);
-  if (!ends.length) throw new Error('sov103: could not find the end of the existing block; refusing to rebuild');
+  if (!ends.length) throw new Error('sov102: could not find the end of the existing block; refusing to rebuild');
   const { at: closeAt, len, back } = ends[0];
   const excised = src2.slice(from, closeAt + len);
   if (excised.split('"id":').length - 1 !== 1) {
-    throw new Error(`sov103: the block to excise holds ${excised.split('"id":').length - 1} ids, expected 1; refusing to rebuild`);
+    throw new Error(`sov102: the block to excise holds ${excised.split('"id":').length - 1} ids, expected 1; refusing to rebuild`);
   }
   src2 = src2.slice(0, from - back) + src2.slice(closeAt + len);
   end2 = src2.indexOf('\n];', src2.indexOf(OPEN));
-  if (end2 < 0) throw new Error('sov103: the array is not closed after excising; refusing to rebuild');
-  if (src2.includes(ID)) throw new Error('sov103: the id survived the excision; refusing to rebuild');
+  if (end2 < 0) throw new Error('sov102: the array is not closed after excising; refusing to rebuild');
+  if (src2.includes(ID)) throw new Error('sov102: the id survived the excision; refusing to rebuild');
 }
 
 const block = JSON.stringify(filled, null, 2)
@@ -504,11 +504,11 @@ const next = tailHasComma ? `${src2.slice(0, end2)}\n${block},${src2.slice(end2)
 const weeks = (text) => [...new Set([...text.matchAll(/sov(\d+)-/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
 const before = weeks(src2);
 const after = weeks(next);
-if (after.length !== before.length + 1) throw new Error(`sov103: week count went ${before.length} -> ${after.length}, expected exactly one more`);
-if (before.includes(WEEK)) throw new Error(`sov103: week ${WEEK} is already taken`);
-if (after[after.length - 1] !== WEEK) throw new Error(`sov103: week ${WEEK} is not the top of the course after splicing`);
+if (after.length !== before.length + 1) throw new Error(`sov102: week count went ${before.length} -> ${after.length}, expected exactly one more`);
+if (before.includes(WEEK)) throw new Error(`sov102: week ${WEEK} is already taken`);
+if (after[after.length - 1] !== WEEK) throw new Error(`sov102: week ${WEEK} is not the top of the course after splicing`);
 const occurrences = next.split(`"${ID}"`).length - 1;
-if (occurrences !== 1) throw new Error(`sov103: the new id appears ${occurrences} times, expected exactly once`);
+if (occurrences !== 1) throw new Error(`sov102: the new id appears ${occurrences} times, expected exactly once`);
 
 writeFileSync(CATALOG, next);
 
@@ -517,6 +517,6 @@ const refs = filled.anchor.ref
   .map((s) => s.trim())
   .filter(Boolean);
 for (const r of refs) verseText(r);
-console.log(`sov103: spliced ${ID}`);
-console.log(`sov103: modules ${before.length} -> ${after.length}; top week ${after[after.length - 1]}`);
-console.log(`sov103: ${refs.length} references on the anchor, every one quoted in a reader place and resolving in the corpus`);
+console.log(`sov102: spliced ${ID}`);
+console.log(`sov102: modules ${before.length} -> ${after.length}; top week ${after[after.length - 1]}`);
+console.log(`sov102: ${refs.length} references on the anchor, every one quoted in a reader place and resolving in the corpus`);

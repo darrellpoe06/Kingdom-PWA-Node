@@ -1,9 +1,9 @@
-# DR-1739 — He shall not be afraid of evil tidings: sov103 from a second report of the PHP flaw
+# DR-1739 — He shall not be afraid of evil tidings: sov102 from a second report of the PHP flaw
 
-**Date:** 2026-12-01 · **Status:** accepted · **Tier:** A · **Area:** Sovereign A.I. week 103; the lesson lane
+**Date:** 2026-12-01 · **Status:** accepted · **Tier:** A · **Area:** Sovereign A.I. week 102; the lesson lane
 **Principles:** WORD-FIRST, VERIFICATION-DOCTRINE, THREE-TIERS, TEACH-NOT-DEBATE, FOUR-BANDS, DECISION-RECORDS
 **Thread:** `1a182d6b6a581622` (IT Brew of 2026-10-28, forwarded with the word Lessons).
-**Reserved:** `refs/heads/reserve/dr-1739` and `refs/heads/reserve/sov103` on origin (empty-value lease), before a word was written. `reserve/sov102` was already held (2026-11-24, for another lesson with no branch on origin), so this week took 103.
+**Reserved:** `refs/heads/reserve/dr-1739` on origin before a word was written. Week 102: `reserve/sov102` was held on 2026-11-24 for a lesson that never pushed a branch, PR or record in seven days; this build first took `reserve/sov103`, then the contiguity gates (DR-0677, `sovereign-ai-class.test.js` and ten per-week tests) refused the gap at 102, so it took 102. Its own `reserve/sov103` could not be deleted from this sandbox (the proxy refuses ref deletes); that hold is stale and 103 is free to take. The other session's ref is left untouched; if that lesson returns it takes the next week.
 
 ## Context
 
@@ -27,9 +27,9 @@ Word first on Psalms 112:7 (not afraid of evil tidings, the heart fixed) and Isa
 
 ## Decision
 
-1. sov103 is placed in **Sovereign A.I.** (week 103): a house that runs its own services reads the news about them with a fixed heart and its own measurements.
+1. sov102 is placed in **Sovereign A.I.** (week 102): a house that runs its own services reads the news about them with a fixed heart and its own measurements.
 2. The house finding is stated, not painted: nothing we wrote runs PHP. `re-review: 2026-12-15` — read the PHP project's own advisory and correct the lesson's reported details if they differ; search inside each running NAS image, the NAS management stack and the router for PHP over the tailnet road (DR-1159).
 
 ## Verification
 
-`app/src/__tests__/sovereign-ai-sov103-verses.test.js` (26 cases): the shared Living Lesson gate's checks all empty; the anchor exact both ways, neither spine verse an earlier first anchor; Psalms 112:7 before PHP in every teaching place; week seventy-one named everywhere and its spine left to it; the eleven teaching verses, memory and change-the-locks, freeze, the danger not dismissed, the Lamb of Yahweh in every place; no link, no person, no pay item; the tiers and the re-review in every place; the repository's PHP absence and fifteen compose files re-read from disk; **proven-to-catch** for an altered quoted word, a bare-quoted newsletter line, the generic name in our voice and a capitalised adversary. Suites run and results in the commit body.
+`app/src/__tests__/sovereign-ai-sov102-verses.test.js` (26 cases): the shared Living Lesson gate's checks all empty; the anchor exact both ways, neither spine verse an earlier first anchor; Psalms 112:7 before PHP in every teaching place; week seventy-one named everywhere and its spine left to it; the eleven teaching verses, memory and change-the-locks, freeze, the danger not dismissed, the Lamb of Yahweh in every place; no link, no person, no pay item; the tiers and the re-review in every place; the repository's PHP absence and fifteen compose files re-read from disk; **proven-to-catch** for an altered quoted word, a bare-quoted newsletter line, the generic name in our voice and a capitalised adversary. Suites run and results in the commit body.
