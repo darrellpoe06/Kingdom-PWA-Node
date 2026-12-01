@@ -115,7 +115,17 @@ export function placementIndex(id, length, guard = TAIL_GUARD) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  return h % (length - guard + 1);
+  // Mix before the modulus (MurmurHash3's 32-bit finalizer, DR-1757). FNV-1a alone
+  // keeps the last character's effect in a few low bits, so ids that differ only in
+  // their final digit ("x-1744", "x-1745") fell on neighbouring slots at some table
+  // sizes: 29 of 200 consecutive records at 745 rows, 128 at 325. Mixed, the worst
+  // size from 300 to 3000 has 7.
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return (h >>> 0) % (length - guard + 1);
 }
 
 /**

@@ -136,12 +136,35 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     expect(r.clean).toBe(false);
   });
 
-  it('the slots of consecutive numbers are not adjacent across the next 200 records', () => {
-    const rows = liveTable(INDEX.split('\n'));
-    const n = rows[1] - rows[0] + 1;
+  // At ONE table size this was luck: the measure passed at 744 rows and failed at 745
+  // (29 adjacent), so every PR adding a single row to a 744-row table went red (DR-1757).
+  // The property is checked at every size the table will pass through, and the bound is
+  // what a well-spread hash gives: about 3 slots in (n - 39) per pair, 200 pairs.
+  const adjacentAt = (n, place) => {
     let adjacent = 0;
-    for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
-    expect(adjacent).toBeLessThanOrEqual(2);
+    for (let k = 1602; k < 1802; k++) if (Math.abs(place(`DR-${k}`, n) - place(`DR-${k + 1}`, n)) <= 1) adjacent++;
+    return adjacent;
+  };
+  it('the slots of consecutive numbers stay spread at every table size from 300 to 3000', () => {
+    const rows = liveTable(INDEX.split('\n'));
+    expect(rows[1] - rows[0] + 1).toBeGreaterThan(300);
+    let worst = 0;
+    for (let n = 300; n <= 3000; n++) worst = Math.max(worst, adjacentAt(n, placementIndex));
+    expect(worst).toBeLessThanOrEqual(8);
+  });
+  it('PROVEN TO CATCH: FNV-1a without the mix clusters consecutive numbers at some sizes', () => {
+    const fnvOnly = (id, length) => {
+      let h = 0x811c9dc5;
+      for (const ch of String(id)) {
+        h ^= ch.codePointAt(0);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h % (length - 40 + 1);
+    };
+    expect(adjacentAt(745, fnvOnly)).toBe(29);
+    let worst = 0;
+    for (let n = 300; n <= 3000; n++) worst = Math.max(worst, adjacentAt(n, fnvOnly));
+    expect(worst).toBeGreaterThan(8);
   });
 
   // Added 2026-12-01 (DR-1739): the check above reads ONE table size, today's.
