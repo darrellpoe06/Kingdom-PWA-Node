@@ -26,16 +26,30 @@ const headingsOf = (text, band) => {
   return segs.flatMap((s) => formatLessonText(s, plan).items.filter((i) => i.kind === 'heading'));
 };
 
-describe('L202, the lesson Darrell read', () => {
-  const L = LIVING_LESSONS_MODULES.find((m) => m.id.startsWith('ll202-'));
-  for (const band of BANDS) {
-    it(`${band}: the badge beside each movement is the author's own number`, () => {
-      const hs = headingsOf(textFor(L, band), band);
-      const spelled = hs.filter((h) => /^(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE)\. /.test(h.text));
-      expect(spelled.length, band).toBe(9);
-      for (const h of spelled) expect(h.n, h.text).toBe(WORDS.indexOf(h.text.split('.')[0]) + 1);
-    });
-  }
+// L202 was the lesson Darrell read when this broke. It was rebuilt from Bishop
+// Gwin's own words on 2026-12-01 (DR-1713) and no longer spells its movements
+// ONE to NINE, so the pin moves from one lesson's count to every lesson's
+// headings: wherever an author spells a movement number, the badge beside it is
+// that number, never a running count of its own.
+describe("every spelled movement, in every Living Lesson and band, carries the author's own number", () => {
+  it("the badge beside each spelled movement is the author's number, measured over a real corpus", () => {
+    const faults = [];
+    let checked = 0;
+    for (const m of LIVING_LESSONS_MODULES) {
+      for (const band of BANDS) {
+        const text = textFor(m, band);
+        if (!text || !/\b(?:ONE|TWO|THREE)\. /.test(text)) continue;
+        for (const h of headingsOf(text, band)) {
+          if (!/^(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE)\. /.test(h.text)) continue;
+          checked += 1;
+          const want = WORDS.indexOf(h.text.split('.')[0]) + 1;
+          if (h.n !== want) faults.push(`${m.id} ${band}: "${h.text.slice(0, 30)}" shows ${h.n}`);
+        }
+      }
+    }
+    expect(checked, 'an empty sweep cannot read as a pass').toBeGreaterThan(100);
+    expect(faults, faults.slice(0, 10).join('\n')).toEqual([]);
+  });
 });
 
 describe('every Living Lesson, every band', () => {
@@ -46,7 +60,8 @@ describe('every Living Lesson, every band', () => {
         const text = textFor(m, band);
         if (!text) continue;
         for (const s of chunkLessonForAge(text, band)) {
-          if (/(?:^|[.!?]["”’)\]]*\s)(?:[A-Z]{3,} )?(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)\.$/.test(s)) faults.push(`${m.id} ${band}: ends on "${s.slice(-12)}"`);
+          if (/(?:^|[.!?]["”’)\]]*\s)(?:[A-Z]{3,} )?(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)\.$/.test(s))
+            faults.push(`${m.id} ${band}: ends on "${s.slice(-12)}"`);
           if (/^["”’]\s+\(/.test(s)) faults.push(`${m.id} ${band}: opens on "${s.slice(0, 20)}"`);
         }
       }
