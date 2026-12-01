@@ -11,7 +11,7 @@
 // No feed yet, no hero: the library below still fills the tab, so the
 // surface is never blank, and no failure is claimed before the feed answers.
 // =============================================================================
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { worshipPlayerSrc } from '../lib/church-live.js';
 import { withJsApi } from '../lib/youtube-embed-control.js';
 import { wordLatest, latestDate } from '../lib/word-latest.js';
@@ -19,9 +19,12 @@ import VideoSkip from './VideoSkip.jsx';
 
 export default function WordLatestMessage({ feed, channelId }) {
   const frameRef = useRef(null);
+  const [showHis, setShowHis] = useState(false);
   const pick = wordLatest(feed);
   if (!pick) return null;
-  const { video, his } = pick;
+  // The newest video leads; his latest, when it is a different video, is one tap away (2026-11-30).
+  const video = showHis && pick.hisLatest ? pick.hisLatest : pick.video;
+  const his = showHis && pick.hisLatest ? true : pick.his;
   const src = worshipPlayerSrc(channelId, video.videoId);
   if (!src) return null;
   const embed = withJsApi(src, typeof window !== 'undefined' ? window.location.origin : '');
@@ -51,6 +54,16 @@ export default function WordLatestMessage({ feed, channelId }) {
         />
       </div>
       <VideoSkip frameRef={frameRef} src={src} />
+      {pick.hisLatest && (
+        <button
+          type="button"
+          onClick={() => setShowHis((v) => !v)}
+          className="mt-2 text-xs text-[#B85838] underline underline-offset-2 min-h-[44px]"
+          data-testid="word-latest-switch"
+        >
+          {showHis ? `Back to the newest: ${pick.video.title || 'the newest video'}` : `Bishop Gwin’s latest message: ${pick.hisLatest.title || ''}`}
+        </button>
+      )}
     </section>
   );
 }
