@@ -542,11 +542,31 @@ export default function LessonExperience({
   // so the panel offered only "Read this page" and said Ready while the player spoke.
   const playRef = useRef(play);
   playRef.current = play;
+  // The panel's remote (DR-1753): the same pause and paragraph steps the lock screen uses (DR-1705).
+  const remoteRef = useRef(null);
+  remoteRef.current = {
+    pause,
+    next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)),
+    prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)),
+    top: () => startOver(),
+  };
   useEffect(() => {
     const owner = `lesson-experience:${lesson.id}`;
-    setReadTarget(owner, { label: 'this lesson', title, open: () => playRef.current(), playing: isPlaying, stop: () => engineRef.current && engineRef.current.stop() });
+    setReadTarget(owner, {
+      label: 'this lesson',
+      title,
+      open: () => playRef.current(),
+      playing: isPlaying,
+      status,
+      stop: () => engineRef.current && engineRef.current.stop(),
+      pause: () => remoteRef.current.pause(),
+      resume: () => playRef.current(),
+      nextParagraph: () => remoteRef.current.next(),
+      prevParagraph: () => remoteRef.current.prev(),
+      top: () => remoteRef.current.top(),
+    });
     return () => clearReadTarget(owner);
-  }, [lesson.id, title, isPlaying]);
+  }, [lesson.id, title, isPlaying, status]);
 
   // Heard: each sentence the voice reaches (and the whole, at the end).
   const lastStatus = useRef(status);

@@ -17,15 +17,15 @@ import { noteUse } from '../lib/usage-events.js';
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { tripSummary } from '../lib/reader-trip.js';
 import { newReaderId, registerReader, subscribeReaders, chosenReader } from '../lib/one-reader.js';
-import { RATE_STEPS } from '../lib/tts.js';
+import { RATE_STEPS, segmentText } from '../lib/tts.js';
 import { useReadAloud } from '../lib/use-read-aloud.js';
+import LessonRemote, { lessonHolds, lessonStatusWord } from './LessonRemote.jsx'; // DR-1753: the panel drives the lesson's own player
 import {
   buildFollowMap, wordRange, wordRangeIn, highlightSegment, highlightWord,
   clearReadingHighlights, followRange, rangeFor,
   segmentIndexAtDomPoint, alignSegmentSpans, segmentIndexAtFraction, startIndexForFraction,
   paragraphStarts, paragraphJumpTarget, paragraphBackTarget,
 } from '../lib/read-follow.js';
-import { segmentText } from '../lib/tts.js';
 import { readFromPoint } from '../lib/read-from-here.js';
 import { getReadTarget, subscribeReadTarget, pendingRead, takeRead, subscribeRead, requestRead, isReadDoor } from '../lib/read-target.js';
 import { useShowTheWord, toggleShowTheWord } from '../lib/show-the-word.js';
@@ -1872,7 +1872,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
   // When the voice picked is the listener's OWN and a stand-in is reading in
   // its place, the words say so: "not your voice" (DR-0721).
   const standInNote = standInWords(standInWhy, { mine: !!(myVoice && myVoice.picked) });
-  const statusLabel = (isReading ? (isPaused ? 'Paused' : 'Reading…') : target && target.playing ? `Reading ${target.label} in its player` : 'Ready') + standInNote; // DR-1753: never "Ready" while the lesson's own player speaks
+  const statusLabel = (isReading ? (isPaused ? 'Paused' : 'Reading…') : lessonStatusWord(target) || 'Ready') + standInNote; // DR-1753: never "Ready" while the lesson's own player holds the reading
 
   // Put back where the voice is (the page moved away while following). A
   // pill over the words in the corner; a bar button when docked (DR-0716).
@@ -2189,7 +2189,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
             )}
           </div>
           <div className="grid grid-cols-3 gap-[0.25em] mb-[0.75em]">
-            {!isReading ? (
+            {lessonHolds(target, isReading) ? <LessonRemote target={target} /> : !isReading ? (
               <>
                 {/* One full piece, start to finish — primary when a surface has
                     registered its reading (the open lesson). Never the page mix. */}

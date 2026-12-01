@@ -13,7 +13,10 @@
 //      button plays THIS player; `playing` says when it is speaking;
 //   2. the registry carries `playing` and `stop`;
 //   3. the classic door stands down for the new look, and the panel never
-//      says "Ready" while the lesson reads.
+//      says "Ready" while the lesson reads;
+//   4. "Which reader?!!! ... keeping all functions for both... integrated":
+//      while the lesson's player holds the reading, the panel is a second
+//      remote for it (pause, resume, stop, back, next, top), never a second voice.
 // =============================================================================
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
@@ -23,6 +26,7 @@ import { resolve } from 'node:path';
 import { chosenVoiceNarrator } from '../lib/chosen-voice-narrator.js';
 import { getReadTarget, setReadTarget, clearReadTarget } from '../lib/read-target.js';
 import LessonExperience from '../components/learn-studio/LessonExperience.jsx';
+import LessonRemote, { lessonHolds, lessonStatusWord } from '../components/LessonRemote.jsx';
 import REAL_LESSON from '../lib/living-lessons/ll338-not-with-eyeservice.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -104,6 +108,103 @@ describe('the panel reads this lesson in this player', () => {
   });
 });
 
+describe('the panel is a second remote for the lesson player (one reading, two remotes)', () => {
+  let container, root;
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it('PROVEN TO CATCH: the lesson hands the panel its pause, resume, next, back and top; status follows the player', async () => {
+    const asked = [];
+    const createNarrator = chosenVoiceNarrator({
+      readVoiceId: () => 'system',
+      audioRoad: () => true,
+      systemClipFor: () => (t) => {
+        asked.push(t);
+        return new Promise(() => {});
+      },
+      AudioCtor: FakeAudio,
+    });
+    await act(async () => {
+      root.render(<LessonExperience lesson={REAL_LESSON} record={null} onExit={() => {}} initialMode="read" createNarrator={createNarrator} />);
+    });
+    let t = getReadTarget();
+    expect(t.status).toBe('idle');
+    for (const k of ['pause', 'resume', 'nextParagraph', 'prevParagraph', 'top']) expect(typeof t[k]).toBe('function');
+    expect(t.next).toBeNull(); // the hands-free next-piece contract stays the lesson's to claim, not the paragraph step
+    expect(lessonHolds(t, false)).toBe(false);
+    await act(async () => {
+      t.open();
+      await flush();
+    });
+    t = getReadTarget();
+    expect(t.status).toBe('playing');
+    expect(lessonHolds(t, false)).toBe(true);
+    expect(lessonHolds(t, true)).toBe(false); // the panel's own reading keeps its own controls
+    await act(async () => {
+      t.pause();
+      await flush();
+    });
+    t = getReadTarget();
+    expect(t.status).toBe('paused');
+    expect(lessonStatusWord(t)).toBe('Paused — this lesson in its player');
+    await act(async () => {
+      t.resume();
+      await flush();
+    });
+    expect(getReadTarget().status).toBe('playing');
+    const before = asked.length;
+    await act(async () => {
+      getReadTarget().nextParagraph();
+      await flush();
+    });
+    expect(asked.length).toBeGreaterThan(before);
+  });
+
+  it('PROVEN TO CATCH: each panel button calls the player, and Resume replaces Pause while paused', () => {
+    const calls = [];
+    const fn = (k) => () => calls.push(k);
+    const t = {
+      label: 'this lesson',
+      status: 'playing',
+      pause: fn('pause'),
+      resume: fn('resume'),
+      stop: fn('stop'),
+      nextParagraph: fn('next'),
+      prevParagraph: fn('prev'),
+      top: fn('top'),
+    };
+    act(() => root.render(<LessonRemote target={t} />));
+    const click = (id) => act(() => container.querySelector(`[data-testid="lesson-remote-${id}"]`).click());
+    for (const id of ['playpause', 'stop', 'prev', 'next', 'top']) click(id);
+    expect(calls).toEqual(['pause', 'stop', 'prev', 'next', 'top']);
+    act(() => root.render(<LessonRemote target={{ ...t, status: 'paused' }} />));
+    expect(container.querySelector('[data-testid="lesson-remote-playpause"]').textContent).toMatch(/Resume/);
+    click('playpause');
+    expect(calls.at(-1)).toBe('resume');
+    const thrower = {
+      ...t,
+      pause: () => {
+        throw new Error('no');
+      },
+    };
+    act(() => root.render(<LessonRemote target={thrower} />));
+    expect(() => click('playpause')).not.toThrow();
+  });
+
+  it('a text target or no target never takes the panel over', () => {
+    expect(lessonHolds(null, false)).toBe(false);
+    expect(lessonHolds({ label: 'this chapter', status: null, pause: null }, false)).toBe(false);
+    expect(lessonStatusWord({ label: 'this chapter', status: null })).toBe('');
+  });
+});
+
 describe('the wiring', () => {
   it('the classic door stands down for the new look, and the panel never says Ready while the lesson reads', () => {
     const learn = readFileSync(resolve(__dirname, '../components/ChurchLearn.jsx'), 'utf8');
@@ -111,6 +212,7 @@ describe('the wiring', () => {
       /const doorId = focusModule && openTutorId !== focusModule\.id && !\(experienceId === focusModule\.id && isExperienceLesson\(focusModule, course\)\)/
     );
     const panel = readFileSync(resolve(__dirname, '../components/TTSControl.jsx'), 'utf8');
-    expect(panel).toMatch(/target && target\.playing \? `Reading \$\{target\.label\} in its player`/);
+    expect(panel).toMatch(/: lessonStatusWord\(target\) \|\| 'Ready'\) \+ standInNote/);
+    expect(panel).toMatch(/\{lessonHolds\(target, isReading\) \? <LessonRemote target=\{target\} \/> : !isReading \? \(/);
   });
 });

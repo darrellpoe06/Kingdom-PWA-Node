@@ -237,7 +237,7 @@ describe('a road problem is the house’s, not the reader’s — no message, a 
     expect(MYVOICE).toMatch(/' · stand-in voice until the studio is armed'/);
     expect(MYVOICE).toMatch(/not your voice/);
     // DR-1753: a lesson playing in its own player reads "Reading this lesson in its player", never "Ready".
-    expect(TTS).toMatch(/const statusLabel = \(isReading \? \(isPaused \? 'Paused' : 'Reading…'\) : target && target\.playing \? `Reading \$\{target\.label\} in its player` : 'Ready'\) \+ standInNote;/);
+    expect(TTS).toMatch(/const statusLabel = \(isReading \? \(isPaused \? 'Paused' : 'Reading…'\) : lessonStatusWord\(target\) \|\| 'Ready'\) \+ standInNote;/);
   });
 
   it('the studio marks itself down on a road problem instead of messaging', () => {
