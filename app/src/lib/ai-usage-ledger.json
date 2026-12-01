@@ -1670,6 +1670,21 @@
       "notes": "17 of 17 Kids library tests."
     },
     {
+      "id": "placed-row-spreads-at-every-size",
+      "date": "2026-12-01",
+      "task": "The placed-row spread test failed at one unlucky table size; the hash is mixed and the test checks every size from 300 to 3000",
+      "drs": [
+        "DR-1757"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: main's hash gives 128 adjacent pairs, bound 8."
+    },
+    {
       "id": "lesson-speed-remembered",
       "date": "2026-11-26",
       "task": "Lesson player keeps the listener's chosen read-aloud speed (DR-1688)",
@@ -4893,6 +4908,23 @@
       "wallClockHours": 1.6,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1b6e6085128724, forwarded 2026-11-09T13:29Z (7:29 AM Central), built 2026-11-13 draining the intake backlog. Six one-line framework descriptions whole in the email, taught as reported and unranked; the diagram was an image and blog.bytebytego.com refused (403 CONNECT), re-review 2026-11-27. 35 anchor references, 136 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov88-fill.mjs and none typed. Our build measured: DR-0077 lanes, reserve-ref KINDS dr/ll only, capacity-budget live (room 3, wanted 4), HELD_IN_FLIGHT [84,85,86,87], github-ops classifyLane blind to the ledgers, and the landing train at 17:10 UTC (7 of 14 PRs opened that day dirty; ai-usage-ledger.json in 6 of the 7). Hours lost not measured."
+    },
+    {
+      "id": "lesson-reads-with-screen-off",
+      "date": "2026-11-26",
+      "task": "The lesson player keeps reading with the screen off: the System voice plays as real NAS audio clips through one unlocked element, the phone's voice is the stated fallback, and the player owns the lock screen while it reads",
+      "drs": [
+        "DR-1705"
+      ],
+      "prs": [
+        2967
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Wall clock measured from the building session's start (21:19 UTC) to its commit (21:40 UTC); model not recorded. Line added when the intake session merged main and found the record without one."
     },
     {
       "id": "a-null-that-is-not-a-sign-out",

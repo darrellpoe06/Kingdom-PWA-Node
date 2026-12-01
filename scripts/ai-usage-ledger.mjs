@@ -103,17 +103,17 @@ export function placementIndex(id, length, guard = TAIL_GUARD) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  // Avalanche (murmur3 fmix32). Plain FNV-1a modulo a length whose modulus
-  // shares structure with the FNV prime put consecutive ids in adjacent slots:
-  // at 745 INDEX rows, 29 of 200 consecutive DR numbers landed side by side
-  // (measured 2026-12-01, DR-1713's row). Mixing the bits makes every length
-  // scatter; order still carries no meaning, so entries already placed stay put.
-  h = (h ^ (h >>> 16)) >>> 0;
+  // Mix before the modulus (MurmurHash3's 32-bit finalizer, DR-1757). FNV-1a alone
+  // keeps the last character's effect in a few low bits, so ids that differ only in
+  // their final digit ("x-1744", "x-1745") fell on neighbouring slots at some table
+  // sizes: 29 of 200 consecutive records at 745 rows, 128 at 325. Mixed, the worst
+  // size from 300 to 3000 has 7.
+  h ^= h >>> 16;
   h = Math.imul(h, 0x85ebca6b) >>> 0;
-  h = (h ^ (h >>> 13)) >>> 0;
+  h ^= h >>> 13;
   h = Math.imul(h, 0xc2b2ae35) >>> 0;
-  h = (h ^ (h >>> 16)) >>> 0;
-  return h % (length - guard + 1);
+  h ^= h >>> 16;
+  return (h >>> 0) % (length - guard + 1);
 }
 
 /**

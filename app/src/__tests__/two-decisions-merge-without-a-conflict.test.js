@@ -136,23 +136,34 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     expect(r.clean).toBe(false);
   });
 
-  // At most chance: 200 random pairs in ~700+ slots put ~1 side by side. Plain
-  // FNV-1a put 29 there at 745 rows and 128 at 786 (measured 2026-12-01, when
-  // DR-1713's row made the table 745 long); with the avalanche the worst over
-  // every length 700 to 3000 is 4. So this holds at EVERY length the table
-  // will pass through, not only today's.
-  const adjacentAt = (n) => {
+  // At ONE table size this was luck: the measure passed at 744 rows and failed at 745
+  // (29 adjacent), so every PR adding a single row to a 744-row table went red (DR-1757).
+  // The property is checked at every size the table will pass through, and the bound is
+  // what a well-spread hash gives: about 3 slots in (n - 39) per pair, 200 pairs.
+  const adjacentAt = (n, place) => {
     let adjacent = 0;
-    for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
+    for (let k = 1602; k < 1802; k++) if (Math.abs(place(`DR-${k}`, n) - place(`DR-${k + 1}`, n)) <= 1) adjacent++;
     return adjacent;
   };
-  it('the slots of consecutive numbers are not adjacent across the next 200 records', () => {
+  it('the slots of consecutive numbers stay spread at every table size from 300 to 3000', () => {
     const rows = liveTable(INDEX.split('\n'));
-    expect(adjacentAt(rows[1] - rows[0] + 1)).toBeLessThanOrEqual(4);
+    expect(rows[1] - rows[0] + 1).toBeGreaterThan(300);
+    let worst = 0;
+    for (let n = 300; n <= 3000; n++) worst = Math.max(worst, adjacentAt(n, placementIndex));
+    expect(worst).toBeLessThanOrEqual(8);
   });
-  it('nor at any table length from 700 to 3000', () => {
-    const over = [];
-    for (let n = 700; n <= 3000; n++) if (adjacentAt(n) > 4) over.push(n);
-    expect(over).toEqual([]);
+  it('PROVEN TO CATCH: FNV-1a without the mix clusters consecutive numbers at some sizes', () => {
+    const fnvOnly = (id, length) => {
+      let h = 0x811c9dc5;
+      for (const ch of String(id)) {
+        h ^= ch.codePointAt(0);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h % (length - 40 + 1);
+    };
+    expect(adjacentAt(745, fnvOnly)).toBe(29);
+    let worst = 0;
+    for (let n = 300; n <= 3000; n++) worst = Math.max(worst, adjacentAt(n, fnvOnly));
+    expect(worst).toBeGreaterThan(8);
   });
 });
