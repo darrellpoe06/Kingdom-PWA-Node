@@ -53,7 +53,8 @@ describe("the new look's Share is the classic share, recorded", () => {
       btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
     expect(shared.length).toBe(1);
-    expect(shared[0].text || shared[0].url).toMatch(/\/l\/lovecorner\/\?.*lesson=ll10-strength-and-honour-are-her-clothing.*&s=/);
+    // DR-1751: the short link names the door and the lesson number.
+    expect(shared[0].text || shared[0].url).toMatch(/\/lovecorner\/lesson\/10\?s=[A-Za-z0-9]{12}$/);
     expect(recorded.length).toBe(1);
     expect(recorded[0].result).toBe('shared');
     expect(isShareToken(recorded[0].payload.token)).toBe(true);

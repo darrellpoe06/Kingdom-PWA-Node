@@ -3,7 +3,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildPreviewIndex, lessonPreviewUrl, previewPage, PREVIEW_DOORS } from '../lib/learn-link-preview.js';
+import { buildPreviewIndex, lessonPreviewUrl, previewPage, PREVIEW_DOORS, shortLessonCode, AMBIGUOUS_PREFIXES } from '../lib/learn-link-preview.js';
+import DISCOVER from '../lib/learn-discover-index.json';
 import { LESSON_DOORS } from '../lib/lesson-links.js';
 import { onRequest } from '../../functions/l/[[path]].js';
 
@@ -24,11 +25,27 @@ describe('the preview index and the link', () => {
     expect(PREVIEW_DOORS.poetech.path).toBe(LESSON_DOORS.poetech.path);
   });
 
-  it("a lesson link is sent through its door's preview page; anything else is unchanged", () => {
-    expect(lessonPreviewUrl(`https://poetech.us/lovecorner/app/${Q}`)).toBe(`https://poetech.us/l/lovecorner/${Q}`);
-    expect(lessonPreviewUrl(`https://poetech.us/poetech-app/${Q}`)).toBe(`https://poetech.us/l/poetech/${Q}`);
+  it("a lesson link is short and names its door (DR-1751); a link with anything else keeps the preview page; others unchanged", () => {
+    expect(lessonPreviewUrl(`https://poetech.us/lovecorner/app/${Q}`)).toBe('https://poetech.us/lovecorner/lesson/10?s=Tok3nAbcdE12');
+    expect(lessonPreviewUrl(`https://poetech.us/poetech-app/${Q}`)).toBe('https://poetech.us/poetech/lesson/10?s=Tok3nAbcdE12');
+    expect(lessonPreviewUrl(`https://poetech.us/lovecorner/app/${Q}&sec=3`)).toBe(`https://poetech.us/l/lovecorner/${Q}&sec=3`);
     expect(lessonPreviewUrl('https://poetech.us/moore/')).toBe('https://poetech.us/moore/');
     expect(lessonPreviewUrl('https://evil.test/x/lovecorner/app/?a=1')).toBe('https://evil.test/x/lovecorner/app/?a=1');
+  });
+});
+
+describe('every lesson has its own short code (DR-1751)', () => {
+  it('no two lessons share a code, and the ambiguous-prefix list is exactly the prefixes two lessons share', () => {
+    const byCode = {};
+    for (const L of DISCOVER.lessons) (byCode[shortLessonCode(L.i)] ||= []).push(L.i);
+    expect(Object.entries(byCode).filter(([, ids]) => ids.length > 1)).toEqual([]);
+    const byPrefix = {};
+    for (const L of DISCOVER.lessons) {
+      const m = /^([a-z]+\d+)-/.exec(L.i);
+      if (m) byPrefix[m[1]] = (byPrefix[m[1]] || 0) + 1;
+    }
+    expect(Object.keys(byPrefix).filter((k) => byPrefix[k] > 1).sort()).toEqual([...AMBIGUOUS_PREFIXES].sort());
+    expect(DISCOVER.lessons.length).toBeGreaterThan(1000);
   });
 });
 
@@ -42,7 +59,9 @@ describe('the preview page', () => {
     const html = await res.text();
     expect(html).toContain('<meta property="og:title" content="Strong, Not Skinny');
     expect(html).toContain(`<meta property="og:image" content="https://poetech.us/${INDEX[L10][1]}"`);
-    expect(html).toContain('<meta property="og:description" content="The Love Corner · Lesson 10"');
+    // Only the name on the picture (DR-1751): no description, no brand line.
+    expect(html).not.toContain('og:description');
+    expect(html).not.toContain('og:site_name');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
     const go = `/lovecorner/app/${Q}`.replace(/&/g, '&amp;');
     expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${go}"`);
