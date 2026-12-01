@@ -48,6 +48,10 @@ export const REVIEWED = Object.freeze({
     'pv-munroe-authority',
     'pv-munroe-overcoming-crisis',
     'pv-munroe-praise-and-worship',
+    // Bishop Gwin's messages (DR-1713): help somebody, the lost found, the breath of the Spirit.
+    'll352-',
+    'll357-',
+    'll358-',
     'll1-',
     'll80-',
     'll3-',
