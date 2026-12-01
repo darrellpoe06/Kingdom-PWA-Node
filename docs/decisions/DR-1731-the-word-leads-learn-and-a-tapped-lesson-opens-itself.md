@@ -18,6 +18,10 @@ Darrell, 2026-12-01, from the live build (tablet):
 1. **Order.** The grid followed the index's order: Learning A.I. first, the six deep-processing walks through the books last. Courses paged six at a time ("Show more courses"), so seeing all 51 took eight taps.
 2. **The dead tap, reproduced in a real browser** (Chromium, 390px and 900px, the built app): a tap on the first Relationships card landed on Learn Studio's home (`.ls-root` on screen, no lesson open). Cause, traced: `LearnDiscoverEntry` posts the lesson through `requestOpenLesson` and mounts Learn; `ChurchLearn` took the request and answered on the **classic** path (`resumeNow`), while the **new look** (DR-1662, on by default) was the surface on screen, so nothing the reader could see moved. Second gap: a request taken before the catalog had loaded was dropped.
 
+## Impact
+
+A reader opening Learn meets the Word first and reaches every course in one tap. A lesson card on the Learning Zone page opens that lesson, at every rail, instead of dropping the reader on Learn's home to hunt for it again. No schema, storage or automation changes; ChurchLearn gets smaller.
+
 ## Decision
 
 1. **The Word leads.** Who He Is (the whole Word), then Torah & History, Wisdom & Psalms, the Prophets, the Gospels, the Epistles and Revelation (canon order), then Living Lessons from the Word, lead the grid; every other course keeps its order. The Word departments lead the department chips.
