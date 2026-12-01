@@ -27,11 +27,11 @@ import { fourBandFaults, fk, overlapOf, FOUR_BANDS } from './fixtures/four-band-
 import { hasAllThreeEverywhere, placesMissingDirections, missingDirections } from '../lib/talk-together.js';
 import { quotesTheWord, lessonBodies } from '../lib/lesson-completeness.js';
 import { lessonGateFaults } from './helpers/living-lesson-gate.js';
+import { processLanguage, PROCESS_RE } from '../lib/process-language.js';
 
 const ID = 'pm20-a-man-set-under-authority';
 const PREV = 'pm19-let-these-also-first-be-proved';
 const THREAD = '1a17ed7b8e867d36';
-const REVIEW = 're-review: 2026-12-15';
 const M = PROJECT_MANAGEMENT_MODULES.find((m) => m.id === ID);
 
 /** EVERY string in the module, at any depth, with the path it sits at. */
@@ -267,14 +267,16 @@ describe('every reader place carries its own close (DR-0733 / DR-0795)', () => {
   });
 });
 
-describe('every claim is taught at its tier (DR-0100 / DR-0076 §8)', () => {
-  it('every reader place names what was not opened and carries the re-review date', () => {
-    for (const [place, text] of Object.entries(READER_PLACES())) {
-      expect(text, `${place} has no shut-road note`).toMatch(/WHAT WE (?:COULD NOT CHECK|DID NOT GET TO READ)/);
-      expect(text, `${place} has no dated re-review`).toContain(REVIEW);
-    }
-    expect(M.bigIdea).toContain(REVIEW);
-    expect(M.bigIdea).toMatch(/The forward is a teaser/);
+describe('every claim is attributed, and the errand stays out of the prose (DR-0100 / DR-1689)', () => {
+  it('no reader-facing field hands the reader our research errand (DR-1689)', () => {
+    expect(processLanguage(M)).toEqual([]);
+    expect(PROCESS_RE.test('WHAT WE COULD NOT CHECK AT THE SOURCE.'), 'PROVEN TO CATCH: the old shut-road heading').toBe(true);
+  });
+
+  it('provenance lives in sources, not in the prose (DR-1689)', () => {
+    expect(Array.isArray(M.sources) && M.sources.length).toBeTruthy();
+    expect(M.sources[0].publisher).toMatch(/IT Brew/);
+    expect(M.sources[0].read).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it('every sentence that carries a figure names who reported it, anywhere in the module', () => {
@@ -283,7 +285,7 @@ describe('every claim is taught at its tier (DR-0100 / DR-0076 §8)', () => {
       for (const s of sentences(text)) if (FIGURE.test(s) && !REPORTER.test(s)) faults.push(`${path} :: ${s.slice(0, 90)}`);
     }
     expect(faults, faults.join('\n')).toEqual([]);
-    expect(M.lesson).toMatch(/The Register reports a survey[^]{0,200}28%[^]{0,200}we did not open it/);
+    expect(M.lesson).toMatch(/The Register reports a survey[^]{0,200}28%/);
   });
 
   it('PROVEN TO CATCH: an orphan figure is named, a tiered one is not', () => {

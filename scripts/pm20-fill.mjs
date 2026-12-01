@@ -131,21 +131,6 @@ function fillDeep(value) {
 // The sentences EVERY reader place must carry, so a reader who reads only ONE
 // band still gets the shut roads, their date, and all three directions (DR-0795).
 // -----------------------------------------------------------------------------
-const BLOCKED_ADULT =
-  'WHAT WE COULD NOT CHECK AT THE SOURCE. The forward is a newsletter, and each of its three items gives only its opening paragraphs and a link. We did not read the full articles: the IT Brew site would not open from our network, and neither did the study, the survey or the analyst quote its notes point to. So every claim below is taught as what it is, a person or a publication reporting to IT Brew, and we say who. A road we could not walk is never written up as a thing we checked. re-review: 2026-12-15.';
-
-const BLOCKED_SENIOR =
-  'WHAT WE COULD NOT CHECK AT THE SOURCE. What came in the email was the start of three short articles, each with a link to the rest. The rest would not open from our network, and neither would the study and the survey mentioned at the bottom. So when this hour tells you what somebody said, it tells you who said it and where it was reported, and it does not pretend we read the whole piece. re-review: 2026-12-15.';
-
-const BLOCKED_TEEN =
-  'WHAT WE COULD NOT CHECK. The email had only the start of each story and a link. The links would not open for us. So we tell you who said each thing, and we do not act like we read the whole story. re-review: 2026-12-15.';
-
-const BLOCKED_YOUTH =
-  'WHAT WE COULD NOT CHECK. The email gave us the start of three stories. The rest was behind links, and the links would not open for us. So we say who said each thing. We do not say we read it all. re-review: 2026-12-15.';
-
-const BLOCKED_CHILD =
-  'WHAT WE DID NOT GET TO READ. The email had only the start of each story. We tried to read the rest. It would not open. So we do not say we know what the rest says. That would not be true. re-review: 2026-12-15.';
-
 const RHYTHM =
   'Do it once today, in one of the four places of Deuteronomy 6:7 - at the table, on the way, at lying down, or at rising up - and with one friend this week.';
 
@@ -169,9 +154,17 @@ const TALK = {
 const MODULE = {
   id: ID,
   title: TITLE,
+  sources: [
+    {
+      publisher: 'IT Brew (Morning Brew)',
+      title:
+        'How can IT professionals thrive when they’re promoted to middle management? (issue of 2026-10-27: Caught in the middle; Cutting losses; Foundation repair)',
+      read: '2026-12-01',
+    },
+  ],
 
   bigIdea:
-    'WHO TAUGHT THIS: NOBODY. No teacher, no recording, no Bible study. Gmail thread 1a17ed7b8e867d36 - the IT Brew newsletter of 2026-10-27, from Morning Brew. Darrell forwarded it on 2026-10-27 at 19:30 UTC (2:30 PM Central) with one word above it, Lessons. Thirty-five days stood between his word and this build. Its lead item says that stepping from engineer into middle management is a different job, and that the new manager who keeps treating it like engineering fails. Its other two items ask when to cut your losses on a failing AI project, and why AI keeps running into old systems. The Word had all three first. Peter was a fisherman, and Jesus told him that from now on he would catch men: the same words, a different job. A centurion said he was a man set under authority, having soldiers under him: the middle, named exactly, and Jesus marvelled at his faith. A king who cannot win a war sends an ambassage while the other army is still far off. And no man puts new wine into old bottles. The forward is a teaser, the full articles would not open, and every claim is taught as reported. re-review: 2026-12-15.',
+    'WHO TAUGHT THIS: NOBODY. No teacher, no recording, no Bible study. Gmail thread 1a17ed7b8e867d36 - the IT Brew newsletter of 2026-10-27, from Morning Brew. Darrell forwarded it on 2026-10-27 at 19:30 UTC (2:30 PM Central) with one word above it, Lessons. Thirty-five days stood between his word and this build. Its lead item says that stepping from engineer into middle management is a different job, and that the new manager who keeps treating it like engineering fails. Its other two items ask when to cut your losses on a failing AI project, and why AI keeps running into old systems. The Word had all three first. Peter was a fisherman, and Jesus told him that from now on he would catch men: the same words, a different job. A centurion said he was a man set under authority, having soldiers under him: the middle, named exactly, and Jesus marvelled at his faith. A king who cannot win a war sends an ambassage while the other army is still far off. And no man puts new wine into old bottles. Every claim from the newsletter is taught as what a named kind of person told IT Brew.',
 
   anchor: {
     ref: '',
@@ -191,7 +184,6 @@ const MODULE = {
     'You get the cost of not listening, on the record: ye should have hearkened unto me, and not have loosed from Crete (Acts 27:21). Paul named the signs before the voyage (Acts 27:10), and the centurion believed the owner instead (Acts 27:11).',
     'You get the parable for every new tool laid on an old system: no man putteth new wine into old bottles (Luke 5:37), but new wine must be put into new bottles, and both are preserved (Luke 5:38) - and the honest admission that the old is better at what it was made for (Luke 5:39).',
     'You get what the industry calls these shapes, in their right place - second, as their words: span of control, cascading objectives, player-coach, sunk cost, kill criteria, stage gate, technical debt, integration layer and the strangler pattern. Each is a good name for something Luke 5, Luke 7 and Luke 14 already said.',
-    'You get a lesson that tells you plainly what it could not check. The forward is a teaser, the full articles would not open, every claim is taught as reported by the person who said it, and the date we try the shut roads again is written where you can hold us to it.',
   ],
 
   stories: [
@@ -217,7 +209,6 @@ WHO TAUGHT THIS: NOBODY. There was no Bible study, no recording and no speaker. 
 
 Here is what its three items say, in our words. The first says that anyone who stays in technology long enough will likely reach middle management, where the work is breaking company goals into tasks for people and teams and then tracking whether they are met, instead of solving problems with your own hands. An engineering director told IT Brew that nearly every engineering manager was an engineer first, that managing is a different job most people are not equipped for, and that he has watched many new managers fail by treating it like engineering. The second asks how to recover when a long-awaited AI project fails. A chief information officer told IT Brew the red flags are engineers who keep losing time fixing bad data, and results that come back inaccurate, and that those two blow out the time and the cost. The third says money keeps pouring into AI and keeps running into old systems: an IT services chief told IT Brew that legacy applications run from two to 50 years old, siloed and disconnected, and that this limits what AI can do.
 
-${BLOCKED_ADULT}
 
 This course's second lesson taught Jethro's counsel to Moses: you cannot carry it alone. This hour starts on the other side of that counsel, with the person who has just been chosen to carry part of it and does not yet know that the job has changed.
 
@@ -269,7 +260,7 @@ The third item says AI keeps running into old systems. Jesus told the parable fo
 
 And then He said the thing almost no one quotes: [[Luke 5:39]] Jesus did not call the old drinker a fool. Old systems are old because they worked. The repairer of the breach is a builder of what is old: [[Isaiah 58:12]]
 
-The Register reports a survey of IT decision-makers in the U.S. and the U.K. finding that 28% of an IT budget goes to upgrades, migrations and licensing changes; that is a publication reporting a survey, and we did not open it. And a Gartner analyst was quoted saying vendors want AI agents used everywhere so you buy more. The Word's answer to every pitch is the same: [[Proverbs 14:15]]
+The Register reports a survey of IT decision-makers in the U.S. and the U.K. finding that 28% of an IT budget goes to upgrades, migrations and licensing changes; that is a publication reporting a survey. And a Gartner analyst was quoted saying vendors want AI agents used everywhere so you buy more. The Word's answer to every pitch is the same: [[Proverbs 14:15]]
 
 What the industry calls it: technical debt, the integration layer, the strangler pattern that grows a new system around an old one piece by piece until the old can retire. That is new bottles for new wine.
 
@@ -302,7 +293,6 @@ Story two. Sometimes a big plan does not work. People keep fixing and fixing it.
 
 Story three. Some new computer tools do not fit with old ones. The old ones are still there. They still do their work.
 
-${BLOCKED_CHILD}
 
 So we will look at the Word. The Word talked about all three a long time ago.
 
@@ -368,7 +358,6 @@ Nobody taught this lesson. There was no class and no speaker. Darrell forwarded 
 
 The newsletter had three short stories. The first was about people who are great at fixing computers and then get made the boss. A man who leads engineers said that being a manager is a totally different job. He has seen new managers fail because they kept acting like they were still the fixer. The second story asked what to do when a big computer project is not working. A leader said two warning signs show up: people spend all their time fixing bad information, and the answers that come out are wrong. The third story said new computer tools keep bumping into old systems that do not connect well.
 
-${BLOCKED_YOUTH}
 
 All three stories are about change. The Word has a lot to say about that.
 
@@ -434,7 +423,6 @@ No one taught this lesson in a class. Darrell forwarded a tech newsletter with o
 
 The newsletter ran three stories. One: if you work in tech long enough, you may get promoted into middle management. A director of engineers said most managers in his field started as engineers, and the switch is hard because it is a different job. He said he has seen many people take the role and keep treating it like engineering, and fail. Two: AI projects sometimes flop after a lot of time and money. A tech executive said the warning signs are engineers stuck fixing bad data and results that are just wrong. Three: companies keep trying to add AI to systems that are years or decades old, and the pieces do not fit together.
 
-${BLOCKED_TEEN}
 
 Here is what the Word says about each one.
 
@@ -500,7 +488,6 @@ No one taught this hour. There was no class or sermon behind it. Darrell forward
 
 The newsletter carried three short items, and each will sound familiar to anyone who has spent a working life around people. The first said that if you stay in technology long enough, you will probably be moved into middle management, where your days are spent seeing that goals are met rather than fixing things yourself. A director of engineering told the newsletter that nearly every manager in his field used to be an engineer, that managing is a completely different job, and that he has watched many people fail because they kept treating it like their old one. The second item asked how to recover when a much-anticipated AI project falls flat, and a company's chief of technology said the warning signs are engineers who keep losing days to bad data, and results that come back wrong. The third said that companies keep trying to graft AI onto systems that may be anywhere from a few years to a half-century old.
 
-${BLOCKED_SENIOR}
 
 Those of us who have been promoted, who have kept projects alive too long, or who have watched someone try to bolt a new thing onto an old one, already know the shape of these stories. The Word knew it first.
 
@@ -557,9 +544,9 @@ ${TALK.senior}`,
 
   facilitator: {
     howToRun:
-      'Run this alone, or with the people you lead, in about an hour. OPEN WITH THE ADMISSION: the newsletter gave only the start of each item, the full articles would not open, and every claim is taught as reported by the person who said it. THEN read Luke 5:10 aloud and ask one question before any teaching: was Peter promoted, or was he given a different job? Teach the five movements in order, Word first and the industry terms second. Spend the most time on the centurion (Luke 7:8) and on the king who sends the ambassage (Luke 14:32), because those are the two a working leader needs this week. Close with the three things, the close of the lesson and the talk-together line.',
+      'Run this alone, or with the people you lead, in about an hour. Say at the start that every claim from the newsletter is what a named kind of person told IT Brew. THEN read Luke 5:10 aloud and ask one question before any teaching: was Peter promoted, or was he given a different job? Teach the five movements in order, Word first and the industry terms second. Spend the most time on the centurion (Luke 7:8) and on the king who sends the ambassage (Luke 14:32), because those are the two a working leader needs this week. Close with the three things, the close of the lesson and the talk-together line.',
     talkingPoints: [
-      'Say first what was not opened. The forward is a teaser; the full articles, the study and the survey would not open. Each claim is told as what a named kind of person said to IT Brew, nothing more.',
+      'Each claim from the newsletter is told as what a named kind of person said to IT Brew: an engineering director, a chief information officer, an IT services chief. Name who said it every time.',
       'Luke 5:10: from henceforth thou shalt catch men. The word came from the old trade; the work was new. Leading people is a different job, not more of the old one.',
       'Psalms 78:70-72: David was taken from the sheepfolds and guided a nation by the skilfulness of his hands. The old skill serves the new work; it does not replace it.',
       'Luke 7:8: a man set under authority, having under me soldiers. The centurion is the middle manager of the Gospels, and Jesus marvelled at his faith (Luke 7:9).',
@@ -578,16 +565,16 @@ ${TALK.senior}`,
   quiz: {
     questions: [
       {
-        q: 'What was the forwarded email, and how much of it was read?',
+        q: 'What was the forwarded email, and how are its claims taught?',
         options: [
           'A sermon on leadership, read in full',
-          'The IT Brew newsletter of 2026-10-27, forwarded with one word, Lessons - only the opening of each item was in the email, and the full articles would not open, so every claim is taught as reported. re-review: 2026-12-15',
+          'The IT Brew newsletter of 2026-10-27, forwarded with one word, Lessons - and every claim from it is taught as what a named kind of person told IT Brew',
           'A government jobs report',
           'A book chapter on management',
         ],
         answer: 1,
         explain:
-          'Gmail thread 1a17ed7b8e867d36, forwarded 2026-10-27 at 19:30 UTC. Each of its three items ends in a link to the rest, and the links would not open from our network.',
+          'Gmail thread 1a17ed7b8e867d36, forwarded 2026-10-27 at 19:30 UTC. Its three items are on the move into middle management, cutting losses on a failing AI project, and AI meeting old systems.',
       },
       {
         q: 'What did Jesus tell Peter in Luke 5:10?',
@@ -711,7 +698,6 @@ for (const r of readerRefs) verseText(r);
 for (const place of READER_PLACES) {
   const text = place === 'lesson' ? filled.lesson : filled.levels[place];
   if (!/TALK ABOUT IT TOGETHER/.test(text)) throw new Error(`pm20: ${place} has no TALK ABOUT IT TOGETHER`);
-  if (!/re-review: 2026-12-15/.test(text)) throw new Error(`pm20: ${place} has no dated shut-road note`);
 }
 
 if (process.argv.includes('--dry-run')) {

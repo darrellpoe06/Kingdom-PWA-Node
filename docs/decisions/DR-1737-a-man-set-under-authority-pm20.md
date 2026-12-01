@@ -25,7 +25,7 @@ The issue's lead item: reaching middle management is a different job, not a prom
 
 Project Management **lesson 20**, `pm20-a-man-set-under-authority`, all four age bands from the first commit, built by `scripts/pm20-fill.mjs`; every verse filled from `app/public/bible/kjv`, none typed; `anchor.ref` derived (42 refs). Word first, five movements: a different job, not a bigger one (Luke 5:4-11; Psalms 78:70-72; Matthew 25:21); set under authority, having under me (Luke 7:2-9); the wall is great and we are separated (Nehemiah 2:18, 4:19-20; 1 Peter 5:2-3; John 13:14-15); the king who sends the ambassage (Luke 14:31-32; Haggai 1:9; Acts 27:10-38; Ecclesiastes 3:6; Galatians 6:9; Proverbs 16:9); new wine in old bottles (Luke 5:36-39; Isaiah 58:12; Proverbs 14:15). Industry terms second: player-coach, span of control, sunk cost, kill criteria, stage gate, technical debt, the strangler pattern. Close confesses Jesus as the Lamb and the Eternal Son of Yahweh in every reader place. Two parables, one solemn (the best welder made foreman), one light (the pantry that stopped its trial early).
 
-`re-review: 2026-12-15` for the shut roads: try itbrew.com and the cited pieces again; if they open, check each reported line against the full article.
+`re-review: 2026-12-15` for the shut roads: try itbrew.com and the cited pieces again; if they open, check each reported line against the full article. **Per DR-1689 the reader never hears that errand:** every reader place states each claim with its reporter, the shut roads live here and in the module's `sources` array, and `processLanguage()` reads the module clean.
 
 ## Impact
 
