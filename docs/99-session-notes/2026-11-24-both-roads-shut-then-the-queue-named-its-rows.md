@@ -1084,3 +1084,31 @@ draining on its own by 06:35.
 
 The habit this session kept teaching: before saying what a system is doing, check
 whether the instrument I am reading can see it.
+
+### DR-1740's own measurement, taken (2026-12-01)
+
+DR-1740 closed with *"Not claimed: no live proof; the 40 are the next receipt's
+measurement. `re-review: 2026-12-03`."* The receipt came, so here is the answer,
+by row-id diff and nothing softer.
+
+**Baseline** — 2026-11-30, run 46513433600: **40 rows**, 24 `failed after 5`,
+10 `rate-limited after 7`, 5 crashed, 1 other.
+**Today** — 2026-12-01 05:20Z, run 46580769847: **45 rows**, 31 `failed after 5`,
+12 `rate-limited after 7`, **2 `failed after 7`**.
+
+Diffed by id: **cleared 0, arrived 5.** Not one of the forty left the queue.
+
+The grant is not inert — two rows carry attempts past the plain ceiling of five,
+which under the old rule could not happen. So the re-offer reached rows; the
+re-offered attempts failed the same way they failed before. (I cannot prove the
+mechanism from this road alone: the census does not carry the `build-code@` tag,
+and both over-ceiling rows are `build-failed/crashed`, which DR-1740 §3 says
+still spends the attempt. What is certain is the diff.)
+
+**That is the finding, and it names tonight's work as the missing half.** A
+re-offer hands a row another attempt at a writer that reproduces the same faults
+— 29 of the 45 on `generic-God-not-Yahweh`, with the rule already in its prompt.
+DR-1740 made the change measurable; DR-1752 is what gives the extra attempt
+something different to do. Neither alone clears the forty, and the forty will not
+clear themselves: they sit at the ceiling, so the builder will not re-offer them
+again without another code change to grant it.
