@@ -78,6 +78,12 @@
       "scope": "dev",
       "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
       "reReview": "2026-12-05"
+    },
+    {
+      "name": "tar",
+      "scope": "dev",
+      "why": "GHSA-25mm-r35j-6hgm (UnpackSync never completes after a failing entry) affects every tar release from 7.5.22 to before 8.0.0, so no 7.x patch exists yet, and 8 is outside @capacitor/cli's ^7.5.3. tar arrives only through @capacitor/cli, which calls the ASYNC tar.extract on its own bundled template in `cap add` (node_modules/@capacitor/cli/dist/util/template.js:8), never the sync unpacker the advisory names. Take the first fixed 7.x release.",
+      "reReview": "2026-12-08"
     }
   ]
 }
