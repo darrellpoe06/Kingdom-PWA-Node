@@ -250,7 +250,7 @@ export function deviceStateForAccount({ records = [], userId = null, progress = 
   return mergeRecordsIntoState(own, { progress: keepProgress, quizState: keepQuiz });
 }
 
-// THE CATALOG DECIDES WHAT COUNTS (DR-1711). `known` is the set of lesson ids the
+// THE CATALOG DECIDES WHAT COUNTS (DR-1719). `known` is the set of lesson ids the
 // mounted catalog carries. With it, a row for a lesson the catalog no longer has
 // is left OUT of every figure -- the rule lib/record-headline.js:19-20 already
 // states for the same learner ("a lesson the catalog does not carry is not
@@ -324,7 +324,7 @@ function withCompletion(summary, courseTotals, courseKey) {
 // reads this; a learner reading his own record gets the same shape with one
 // learner in it, because the read wall already decided what rows he sees.
 export function aggregateLearnerRecords(rows = [], { courseTotals = null, knownLessonIds = null } = {}) {
-  // The catalog's own lesson ids, when the caller knows them (DR-1711).
+  // The catalog's own lesson ids, when the caller knows them (DR-1719).
   const known = knownLessonIds ? (knownLessonIds instanceof Set ? knownLessonIds : new Set(knownLessonIds)) : null;
   const records = (Array.isArray(rows) ? rows : [])
     .map((r) => (r && r.lessonId !== undefined ? r : rowToRecord(r || {})))

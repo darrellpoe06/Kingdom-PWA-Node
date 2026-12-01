@@ -516,7 +516,7 @@ function LearnerCard({ learner, mine, showWho, rows = [], titleOf, onRetake, onR
         <Figure
           label="Lessons read"
           value={learner.lessonsRead}
-          hint={learner.offCatalogRead ? `Plus ${learner.offCatalogRead} read on lessons the catalog no longer carries, which is why this counts what is in it (DR-1711).` : undefined}
+          hint={learner.offCatalogRead ? `Plus ${learner.offCatalogRead} read on lessons the catalog no longer carries, which is why this counts what is in it (DR-1719).` : undefined}
         />
         {/* WHICH VERSIONS (DR-1255, closed DR-1261): the same Word is written
             for five readers; the record says which of them this learner has
@@ -622,7 +622,7 @@ export default function LearnersPanel({
     if (isGovernor) Promise.resolve(loadContactIndex()).then((idx) => { if (live && idx) setContacts(idx); }).catch(() => {});
     return () => { live = false; };
   }, [signedIn, isGovernor]);
-  // THE CATALOG DECIDES WHAT COUNTS (DR-1711). courseLessonIds is already the
+  // THE CATALOG DECIDES WHAT COUNTS (DR-1719). courseLessonIds is already the
   // mounted catalog's ids, so every figure here is counted over the same lessons
   // the record strip counts -- one person, one record. Rows for lessons the
   // catalog has dropped are carried as offCatalogRead and named, not erased.
