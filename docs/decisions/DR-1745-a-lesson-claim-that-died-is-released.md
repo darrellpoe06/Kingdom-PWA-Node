@@ -4,7 +4,7 @@
 **Status:** Accepted
 **Tier:** C — the lesson pipeline's largest stall, 27 rows
 **Type:** orchestration
-**Area:** `infra/supabase/migrations-auto/0347-a-lesson-claim-that-died-is-released.sql` (new), `scripts/lesson-claim-release-ci-smoke.sql` (new), `infra/nas-lesson-builder/lesson_builder.py`, `.github/workflows/ci.yml`
+**Area:** `infra/supabase/migrations-auto/0349-a-lesson-claim-that-died-is-released.sql` (new), `scripts/lesson-claim-release-ci-smoke.sql` (new), `infra/nas-lesson-builder/lesson_builder.py`, `.github/workflows/ci.yml`
 **Pairs with:** DR-0771 (0252, the alarm this completes), DR-1202 + DR-0768 (the research lane's release, the pattern), DR-1360 (the NAS owns its roads), DR-0076 §8
 **Session note:** `docs/99-session-notes/2026-11-24-both-roads-shut-then-the-queue-named-its-rows.md`
 
@@ -40,7 +40,7 @@ dying says so instead of looking busy for ever.
 
 ## Decision
 
-1. **The release lives in the database** (0347), not in the builder's process, so
+1. **The release lives in the database** (0349), not in the builder's process, so
    no filesystem lock, `active` set or loop branch stands between a dead claim
    and its release. It rides the every-wake path the alarm already proved.
 2. **90 minutes** — twice `LESSON_BUILD_MAX_SECONDS` (2700 s), so it can only
@@ -54,7 +54,7 @@ dying says so instead of looking busy for ever.
 
 - **Proven to catch:** removing the wake call leaves `asked` empty — `[] != [(90,
   3)]`. 146 builder cases green, plus 24 in the sibling suites.
-- A real-PostgreSQL smoke in CI applies 0347 twice and walks 11 fixture rows: the
+- A real-PostgreSQL smoke in CI applies 0349 twice and walks 11 fixture rows: the
   release, the no-stamp fallback, the give-up with its reason, all 8 rows that
   must be left alone, and a second call that changes nothing.
 - **The number was RESERVED, not picked:** 1742–1744 were already held elsewhere.

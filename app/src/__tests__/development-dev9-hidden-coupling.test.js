@@ -270,24 +270,34 @@ describe('our own house: every claim the lesson makes is still true of the repos
     // 63 of 132 first-parent merges to main, 2026-11-24T00:00Z to 2026-12-01T13:00Z, changed
     // docs/decisions/INDEX.md. Checked live only where the history reaches back.
     expect(MODULE.lesson).toMatch(/of the 132 merges from November 24 to December 1, 63 changed the index/);
-    // A shallow checkout (CI) does not reach the window; then the recount is skipped.
-    const oldest = (() => {
+    // THE CLAIM IS ABOUT MAIN'S LINE, SO THE RECOUNT MUST WALK MAIN'S (2026-12-01).
+    // This read `--first-parent HEAD` and skipped only when HEAD could not reach
+    // the window. On a branch, HEAD's first-parent line is the BRANCH's, which is
+    // a different history: measured here, 75 merges against main's 132 — so a
+    // full-history branch clone turned a skipped check into a wrong one. It now
+    // walks main's own ref, and skips unless THAT ref reaches back, which a
+    // branch clone (origin/main grafted at one commit) does not.
+    const reach = (ref) => {
       try {
-        return execFileSync('git', ['log', '--format=%cs', '--reverse', '--since=2026-11-20', 'HEAD'], { cwd: REPO }).toString().split('\n')[0];
+        const first = execFileSync('git', ['log', '--format=%cs', '--reverse', '--since=2026-11-20', ref], { cwd: REPO })
+          .toString()
+          .split('\n')[0];
+        return first && first <= '2026-11-24' ? first : '';
       } catch {
         return '';
       }
-    })();
-    if (oldest && oldest <= '2026-11-24') {
-      const window = ['--first-parent', '--since=2026-11-24T00:00:00Z', '--until=2026-12-01T13:00:00Z', 'HEAD'];
+    };
+    const ref = ['origin/main', 'main'].find((r) => reach(r));
+    if (ref) {
+      const window = ['--first-parent', '--since=2026-11-24T00:00:00Z', '--until=2026-12-01T13:00:00Z', ref];
       const count = (extra) =>
         execFileSync('git', ['log', '--format=%H', ...window, ...extra], { cwd: REPO })
           .toString()
           .trim()
           .split('\n')
           .filter(Boolean).length;
-      expect(count([])).toBe(132);
-      expect(count(['--', 'docs/decisions/INDEX.md'])).toBe(63);
+      expect(count([]), `recounted on ${ref}`).toBe(132);
+      expect(count(['--', 'docs/decisions/INDEX.md']), `recounted on ${ref}`).toBe(63);
     }
   });
 });

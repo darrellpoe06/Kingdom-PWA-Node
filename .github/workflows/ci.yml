@@ -1119,7 +1119,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install postgresql-client
         run: bash "$GITHUB_WORKSPACE/scripts/ci-psql.sh" # apt first, else psql from the postgres:16 image (DR-1435)
-      - name: 0246, 0252, 0311 and 0347 apply, twice (idempotent); the enqueue is one per teaching per event; a published push lands on the lesson; a stale row alarms once per window; a dead claim is released
+      - name: 0246, 0252, 0311 and 0349 apply, twice (idempotent); the enqueue is one per teaching per event; a published push lands on the lesson; a stale row alarms once per window; a dead claim is released
         run: |
           set -euo pipefail
           psql -v ON_ERROR_STOP=1 -q -f scripts/curriculum-ci-bootstrap.sql
@@ -1127,7 +1127,7 @@ jobs:
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0246-every-arrival-is-counted-a-lesson-ready-or-published-enqueues-a-push.sql; done
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0252-a-lesson-that-waits-too-long-rings-again-and-pushes-its-person.sql; done
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0311-a-published-lessons-push-lands-on-the-lesson.sql; done
-          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0347-a-lesson-claim-that-died-is-released.sql; done
+          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0349-a-lesson-claim-that-died-is-released.sql; done
           psql -v ON_ERROR_STOP=1 -q -f scripts/arrivals-ci-smoke.sql | tee "$RUNNER_TEMP/smoke.txt"
           grep -q 'every wall held' "$RUNNER_TEMP/smoke.txt"
           # DR-1745: the release the lane never had. 27 rows were held an average

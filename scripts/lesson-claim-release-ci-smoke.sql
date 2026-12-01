@@ -1,7 +1,7 @@
 -- =============================================================================
--- lesson-claim-release-ci-smoke.sql — 0347 proven on a real PostgreSQL (DR-1745)
+-- lesson-claim-release-ci-smoke.sql — 0349 proven on a real PostgreSQL (DR-1745)
 -- =============================================================================
--- Run by the CI `arrivals-push` job after the bootstraps and 0347 applied twice.
+-- Run by the CI `arrivals-push` job after the bootstraps and 0349 applied twice.
 -- Every check RAISEs on a wrong answer, so a break is a red job, never a quiet
 -- pass. One transaction, rolled back: nothing is left behind.
 --
