@@ -27,7 +27,6 @@ import { buildFollowMap, alignSegmentSpans, rangeFor, highlightSegment, clearRea
 import LessonStories from '../LessonStories.jsx';
 import LessonNav from './LessonNav.jsx';
 import useChromeTop from './useChromeTop.js';
-import { shippedSrcSet } from '../../lib/institute-studio.js';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
 import { titleClosingFor } from '../../lib/lesson-title-answers.js';
 import { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights, saveHighlights } from './lesson-reading.js';
@@ -36,12 +35,15 @@ export { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights 
 import LessonFigures from '../LessonFigures.jsx';
 import LessonVideo from '../LessonVideo.jsx'; // the lesson's recording, the same player as the classic page
 import StudyQuiz from './StudyQuiz.jsx';
+import { Icon, CoverImage, saved, KeyPoints, ScriptureList, MoreLessons } from './lesson-parts.jsx';
+export { Icon };
+import LessonEnd from './LessonEnd.jsx';
+import { takeFloor, leaveFloor } from '../../lib/voice-floor.js';
 import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
 import './lesson-experience.css';
 import { useLanding } from './landing-guard.js';
 import { ensureLearnTheme } from '../../lib/learn-theme.js';
 import { sectionLeadOf, withSectionBreaks } from './lesson-sections.js';
-import { KeyPoints, ScriptureList } from './LessonStudyLists.jsx';
 import { placeParagraph, recordReadPlace } from './lesson-place.js';
 import ReadSections, { readSections } from './ReadSections.jsx';
 import AskAri from './AskAri.jsx';
@@ -51,6 +53,10 @@ ensureLearnTheme(); // the new look follows the chosen theme (DR-1679)
 export { verseParts };
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+const FLOOR_ID = 'lesson-narrator';
+// ONE VOICE AT A TIME (lib/voice-floor.js): taken BEFORE this narrator speaks, so the app's READ
+// panel is quiet first and its stop cannot cancel the sentence this one is about to say.
+const holdFloor = (engine) => takeFloor(FLOOR_ID, () => engine.pause());
 
 export const PROTOTYPE_LESSON_ID = 'll338-not-with-eyeservice';
 export const PAGE_LIGHT_KEY = 'poe-lesson-page-light';
@@ -84,23 +90,6 @@ const LEVELS = [
   { key: 'senior', label: 'Senior' },
 ];
 
-// Small inline line icons (no icon library -- dependency skepticism) so the
-// four mode pills read like the approved reference, not as emoji.
-const ICON_PATHS = {
-  watch: 'M8 5v14l11-7z',
-  read: 'M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z',
-  listen: 'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v5H4zM17 15h3v5h-3z',
-  study: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',
-  scripture: 'M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z',
-  takeaways: 'M12 3a9 9 0 1 0 9 9M12 8a4 4 0 1 0 4 4M12 12l8-8',
-  reflect: 'M12 3a7 7 0 0 0-4 12.7V19h8v-3.3A7 7 0 0 0 12 3zM10 22h4',
-  practice: 'M4 20h4L19 9l-4-4L4 16z',
-  notes: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
-  check: 'M4 12l5 5L20 6',
-  speaker: 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11',
-  people: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20a6 6 0 0 1 12 0M16 11a3 3 0 1 0 0-6M18 20a6 6 0 0 0-3-5.2',
-};
-
 // Darrell, 2026-11-25: "What happened to all the feedback locations? Or their
 // perspectives they want to share with the teachers or the community..." The
 // classic reader carries the lesson's own stories, the perspectives others in
@@ -125,7 +114,7 @@ export function kidsZoneHref(loc = typeof window !== 'undefined' ? window.locati
   const path = loc && loc.pathname ? loc.pathname : '/';
   return `${path}?view=church&sub=youth`;
 }
-export function LessonConversation({ lesson, level: levelProp }) {
+export function LessonConversation({ lesson, level: levelProp, end = true }) {
   const openFullPage = React.useContext(FullPageContext);
   const ctxLevel = React.useContext(LevelContext);
   const level = levelProp || ctxLevel;
@@ -136,6 +125,7 @@ export function LessonConversation({ lesson, level: levelProp }) {
       <section className="le-conversation" aria-label="Stories" data-read-skip="" data-young="true">
         <LessonVideo lesson={lesson} />
         <LessonFigures module={lesson} />
+        {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
         <h2 className="le-conversation-title">Stories</h2>
         <p className="le-conversation-sub">The stories this lesson teaches. Posts from others are for grown-ups.</p>
         <LessonStories lesson={lesson} stories={Array.isArray(lesson.stories) ? lesson.stories : []} loadPerspectives={null} askForYours={false} />
@@ -146,11 +136,7 @@ export function LessonConversation({ lesson, level: levelProp }) {
     <section className="le-conversation" aria-label="Stories and perspectives" data-read-skip="">
       <LessonVideo lesson={lesson} />
       <LessonFigures module={lesson} />
-      {openFullPage && (
-        <button type="button" className={`le-fullpage ${RING}`} onClick={openFullPage}>
-          Share · Download · Media · Next lesson: open the full lesson page
-        </button>
-      )}
+      {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
       <h2 className="le-conversation-title">Stories &amp; Perspectives</h2>
       <p className="le-conversation-sub">
         Read what others in your space shared on this lesson, and add yours. A steward reviews each one before your space sees it.
@@ -159,21 +145,6 @@ export function LessonConversation({ lesson, level: levelProp }) {
     </section>
   );
 }
-export function Icon({ name, size = 18 }) {
-  return (
-    <svg className="le-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path
-        d={ICON_PATHS[name]}
-        fill={name === 'watch' ? 'currentColor' : 'none'}
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 const MODES = [
   { key: 'watch', label: 'Watch' },
   { key: 'read', label: 'Read' },
@@ -213,22 +184,8 @@ export function textFor(lesson, level) {
 
 /** The whole reading every mode shows and speaks: the teaching at this level, then the lesson's stories. */
 export function readingTextFor(lesson, level) {
-  // The title's answer lands LAST, after the stories (DR-1687): the reader finishes full. The teaching
-  // carries its section plan's headings (DR-1677).
+  // The title's answer lands LAST, after the stories (DR-1687): the reader finishes full.
   return [withSectionBreaks(textFor(lesson, level)), storiesTextFor(lesson), titleClosingFor(lesson, level)].filter(Boolean).join('\n\n');
-}
-
-function CoverImage({ image, alt, className, animated = false }) {
-  const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
-  // Only the sizes that are shipped (w640, w1280): a record may list sizes with no file, and a sharp screen then picks a 404.
-  const at = (s) => (typeof s === 'string' ? (s.includes(' ') ? shippedSrcSet(s) : s).replace(/(^|, )learn-thumbs\//g, `$1${BASE}learn-thumbs/`) : s);
-  if (!image || !image.src) return <div className={`${className} le-img--empty`} aria-hidden="true" />;
-  return (
-    <picture>
-      {image.srcSet && image.srcSet.webp && <source type="image/webp" srcSet={at(image.srcSet.webp)} sizes="100vw" />}
-      <img className={`${className}${animated ? ' le-kenburns' : ''}`} src={at(image.src)} alt={alt || ''} loading="eager" decoding="async" />
-    </picture>
-  );
 }
 
 /** Reads from `fromIdx` to the end of `segments`, by reloading the remainder
@@ -243,6 +200,7 @@ function CoverImage({ image, alt, className, animated = false }) {
  * the saved place back near the start.) */
 function playFrom(engine, segments, fromIdx, offsetRef) {
   const from = Math.max(0, fromIdx);
+  holdFloor(engine);
   engine.stop();
   if (offsetRef) offsetRef.current = from;
   engine.load(segments.slice(from).join(' '));
@@ -334,24 +292,6 @@ function Progress({ pct, label }) {
     </div>
   );
 }
-
-const saved = {
-  get(key, fallback) {
-    try {
-      const v = window.localStorage.getItem(key);
-      return v == null ? fallback : v;
-    } catch {
-      return fallback;
-    }
-  },
-  set(key, value) {
-    try {
-      window.localStorage.setItem(key, String(value));
-    } catch {
-      /* no storage */
-    }
-  },
-};
 
 // THE NARRATOR CONTRACT. Every mode drives ONE narrator from `createNarrator` (the device voice, or
 // the listener's own cloned voice, DR-1685): load, play, pause, resume, stop, setRate, onState({ status,
@@ -561,6 +501,7 @@ export default function LessonExperience({
     if (!engine) return;
     // Play always starts at the listener's speed, whatever the narrator was left holding.
     giveSpeed(engine, rateRef.current);
+    holdFloor(engine);
     if (status === 'paused') engine.resume();
     else if (resumedFrom > 0) {
       playFrom(engine, segments, resumedFrom, offsetRef);
@@ -612,6 +553,8 @@ export default function LessonExperience({
       /* refused (iOS Safari on a div): the CSS full screen stays */
     }
   }, [full]);
+
+  useEffect(() => () => leaveFloor(FLOOR_ID), []);
 
   const shownIdx = resumedFrom > 0 && status === 'idle' ? resumedFrom : idx;
   const pct = segments.length ? Math.round((shownIdx / segments.length) * 100) : 0;
@@ -835,6 +778,7 @@ export default function LessonExperience({
                     )}
                     {watchTab === 'points' && <KeyPoints lesson={lesson} />}
                     {watchTab === 'scriptures' && <ScriptureList lesson={lesson} verses={verses} />}
+                    <LessonEnd lesson={lesson} level={level} onFullPage={onFullPage} />
                     <MoreLessons items={moreLessons} onOpen={onOpenOther} />
                   </section>
                 )}
@@ -939,6 +883,7 @@ export default function LessonExperience({
                         ))}
                       </ol>
                     )}
+                    <LessonEnd lesson={lesson} level={level} onFullPage={onFullPage} />
                   </section>
                 )}
 
@@ -963,6 +908,8 @@ const BOOKMARK_KEY = (id) => `poe-lesson-experience:${id}:bookmark`;
 const SCALES = [0.9, 1, 1.15, 1.3];
 
 const AUTO_TURN_KEY = 'poe-lesson-experience:auto-scroll';
+export const PIN_PICTURE_KEY = 'poe-lesson-experience:pin-picture';
+const PIN_BY_DEFAULT = ['child', 'youth'];
 
 function scrollToPara(el, instant = false) {
   try {
@@ -981,11 +928,12 @@ const DOCK_ROOM = 150;
 
 /** Keep the spoken sentence in view: if it sits under the top edge or behind
  * the dock, scroll so it rests about a third of the way down the screen. */
-function keepInView(rect) {
+function keepInView(rect, topRoom = 70) {
   try {
     const h = window.innerHeight || 0;
-    if (!rect || !h || (rect.top >= 70 && rect.bottom <= h - DOCK_ROOM)) return;
-    window.scrollBy({ top: rect.top - h * 0.33, behavior: motionBehavior() });
+    if (!rect || !h || (rect.top >= topRoom && rect.bottom <= h - DOCK_ROOM)) return;
+    // Under a pinned picture the sentence rests just below it, not a third of the way down the screen.
+    window.scrollBy({ top: rect.top - Math.max(h * 0.33, topRoom + 16), behavior: motionBehavior() });
   } catch {
     /* no layout (tests) */
   }
@@ -1035,6 +983,20 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
     });
   };
   const [autoTurn, setAutoTurn] = useState(() => saved.get(AUTO_TURN_KEY, '1') !== '0');
+  // THE PICTURE STAYS WITH THE WORDS (Darrell 2026-11-30: "especially the children lessons with the
+  // pictures and words... sometimes we have to choose between the reader and pictures... can they
+  // coexist properly"). MEASURED: the picture sits above the words, and Read Aloud scrolls the page
+  // with the voice, so by the third sentence the picture was gone. While the voice reads, the picture
+  // now pins under the header and the words pass beneath it. On for the Child and Youth readings, off
+  // for the others; the Picture chip beside Auto-scroll changes it and the choice is kept on the device.
+  const [pinChoice, setPinChoice] = useState(() => saved.get(PIN_PICTURE_KEY, ''));
+  const pinPicture = pinChoice === '1' || (pinChoice !== '0' && PIN_BY_DEFAULT.includes(level));
+  const togglePin = () => {
+    const next = pinPicture ? '0' : '1';
+    setPinChoice(next);
+    saved.set(PIN_PICTURE_KEY, next);
+  };
+  const heroRef = useRef(null);
   const paraRefs = useRef([]);
   const textRef = useRef(null);
   const followRef = useRef({ follow: null, spans: [] });
@@ -1047,6 +1009,7 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
   const isPlaying = n.status === 'playing';
   const { segPara, firstSeg } = useMemo(() => mapSegmentsToParagraphs(paragraphs, n.segments), [paragraphs, n.segments]);
   const narratedPara = narrating ? segPara[n.idx] : -1;
+  const pinned = narrating && pinPicture && !!(record && record.image && record.image.src);
 
   const go = useCallback(
     (to) => {
@@ -1127,10 +1090,11 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
     if (range) highlightSegment(range);
     // Auto-scroll: while the voice plays, the page scrolls with it.
     if (autoTurn && isPlaying) {
-      if (range && range.getBoundingClientRect) keepInView(range.getBoundingClientRect());
+      const hero = pinned && heroRef.current ? heroRef.current.getBoundingClientRect() : null;
+      if (range && range.getBoundingClientRect) keepInView(range.getBoundingClientRect(), hero ? Math.max(70, hero.bottom + 8) : 70);
       else if (narratedPara >= 0) scrollToPara(paraRefs.current[narratedPara]);
     }
-  }, [narrating, n.idx, autoTurn, isPlaying, narratedPara]);
+  }, [narrating, n.idx, autoTurn, isPlaying, narratedPara, pinned]);
 
   const readAloud = () => {
     if (isPlaying) return n.pause();
@@ -1170,7 +1134,7 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
             <span aria-hidden="true" />
           </div>
         )}
-        <figure className="le-read-hero">
+        <figure className={`le-read-hero${pinned ? ' le-read-hero--pinned' : ''}`} ref={heroRef} data-testid="le-read-hero" data-pinned={pinned || undefined}>
           <CoverImage image={record?.image} alt={record?.imageAlt} className="le-read-hero-img" />
         </figure>
         {lesson.anchor?.ref && (
@@ -1325,6 +1289,17 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
               <Icon name="speaker" size={18} />
             </button>
           )}
+          {record && record.image && record.image.src && (
+            <button
+              type="button"
+              aria-pressed={pinPicture}
+              className={`le-bb le-bb--text ${pinPicture ? 'on' : ''} ${RING}`}
+              onClick={togglePin}
+              data-testid="le-pin-picture"
+            >
+              {pinPicture ? 'Picture on' : 'Picture off'}
+            </button>
+          )}
           <span className="le-spacer" />
         </div>
       </div>
@@ -1429,31 +1404,8 @@ function StudyMode({ lesson, record, number, verses }) {
           />
         </StudySection>
         <StudySection icon="people" title="Stories & Perspectives">
-          <LessonConversation lesson={lesson} />
+          <LessonConversation lesson={lesson} end={false} />
         </StudySection>
-      </div>
-    </section>
-  );
-}
-
-// YouTube-style "up next" queue: every available lesson in the same course,
-// as a thumbnail + title row, so the whole list of options is visible at a
-// glance (Darrell, 2026-11-25: "the all listed should populate like
-// YouTube... so all available can be seen in a list of options"). Tapping a
-// row exits this overlay and opens that lesson the normal way.
-function MoreLessons({ items, onOpen }) {
-  if (!items || !items.length) return null;
-  return (
-    <section className="le-more">
-      <h2 className="le-more-h">More Lessons</h2>
-      <div className="le-more-grid ts-grid-collapse">
-        {items.map((r) => (
-          <button key={r.lessonId} type="button" className={`le-more-card ${RING}`} onClick={() => onOpen && onOpen(r.courseKey, r.lessonId)}>
-            <CoverImage image={r.image} alt={r.imageAlt} className="le-more-thumb" />
-            <span className="le-more-title">{r.displayTitle}</span>
-            <span className="le-more-meta">{r.courseTitle}</span>
-          </button>
-        ))}
       </div>
     </section>
   );

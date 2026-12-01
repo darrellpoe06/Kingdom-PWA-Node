@@ -154,10 +154,12 @@ describe('Lessons: thumbnails, read marks, ages, Show and View', () => {
     expect(first.querySelector('.ls-mini-thumb')).toBeTruthy();
     click(pressed('inorder-show', 'Read'));
     expect(container.querySelectorAll('button.ls-inorder-row').length).toBe(3);
-    // Every Living Lesson carries a Child version (DR-1657): its chip opens the lesson in the Experience.
-    const chip = $(`inorder-age-${LIVING.schedule[0].id}-child`);
-    expect(chip).toBeTruthy();
-    click(chip);
+    // Every Living Lesson carries a Child version (DR-1657). The age is chosen ONCE for the list
+    // (no five chips under every row), and a row then opens the lesson in that version.
+    expect(container.querySelector('.ls-ages-mini')).toBeNull();
+    click(pressed('inorder-read-as', 'Child'));
+    expect(window.localStorage.getItem('ls-view:lesson-read-as')).toBe('child');
+    click(container.querySelector('button.ls-inorder-row'));
     expect(container.querySelector('.ls-inorder-list')).toBeNull();
   });
 });

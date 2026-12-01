@@ -93,6 +93,10 @@ export const VIEWS = Object.freeze([
   { key: 'list', label: 'List' },
 ]);
 
+export const READ_AS = Object.freeze([{ key: 'ask', label: 'Ask me' }, ...READING_VERSIONS.map((b) => ({ key: b.id, label: b.label }))]);
+const versionLabel = (v) => (READING_VERSIONS.find((b) => b.id === v) || { label: v }).label;
+const hasVersion = (x, v) => !!(x && x.p && Array.isArray(x.p.versions) && x.p.versions.includes(v));
+
 /** A row of pressed/unpressed buttons: one tap, the choice is visible. */
 export function Toggle({ label, options, value, onChange, testid }) {
   return (
@@ -175,6 +179,23 @@ export default function LessonsInOrder({
       VIEWS.map((o) => o.key)
     )
   );
+  // WHO IS READING, CHOSEN ONCE FOR THE WHOLE LIST (Darrell 2026-11-30, on the list view: "the level
+  // text is way bigger than the other text and can we choose the version in a way that makes this look
+  // more streamlined"). Five age buttons sat under EVERY row. Now one choice sits with the list's other
+  // choices, is kept on this device, and a row opens straight in that version. "Ask me" (the default)
+  // opens the lesson's cover, where every version it has is offered, so nothing is taken away.
+  const [readAs, setReadAsState] = useState(() =>
+    remembered(
+      'lesson-read-as',
+      'ask',
+      READ_AS.map((o) => o.key)
+    )
+  );
+  const setReadAs = (v) => {
+    setReadAsState(v);
+    remember('lesson-read-as', v);
+  };
+  const openRow = (x) => (onVersion && readAs !== 'ask' && hasVersion(x, readAs) ? onVersion(x, readAs) : onOpen(x));
   const setShow = (v) => {
     setShowState(v);
     remember('lesson-show', v);
@@ -252,6 +273,7 @@ export default function LessonsInOrder({
       <div className="ls-controls">
         <Toggle label="Show" options={LESSON_SHOWS} value={show} onChange={setShow} testid="inorder-show" />
         {renderPictures && <Toggle label="View" options={VIEWS} value={view} onChange={setView} testid="inorder-view" />}
+        {onVersion && !picturesFirst && <Toggle label="Who is reading" options={READ_AS} value={readAs} onChange={setReadAs} testid="inorder-read-as" />}
       </div>
       {!picturesFirst && groups.length > 1 && (
         <button
@@ -303,8 +325,8 @@ export default function LessonsInOrder({
                 </li>
               )}
               {!folded.has(groupOf(x)) && (
-                <li>
-                  <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => onOpen(x)} data-testid={`inorder-${x.lesson.id}`}>
+                <li className={onListen ? 'ls-inorder-li--play' : undefined}>
+                  <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => openRow(x)} data-testid={`inorder-${x.lesson.id}`}>
                     <MiniThumb image={x.p.image} label={x.n} />
                     <span className="ls-inorder-n">{x.n}</span>
                     <span className="ls-inorder-t">
@@ -315,25 +337,11 @@ export default function LessonsInOrder({
                       })()}
                       <LessonProgressFor courseKey={x.p.courseKey || courseKey} lessonId={x.lesson.id} look="studio" className="ls-progress--inline" />
                     </span>
+                    {readAs !== 'ask' && !hasVersion(x, readAs) && <span className="ls-inorder-noversion">no {versionLabel(readAs)} version yet</span>}
                     <span className="ls-inorder-go" aria-hidden="true">
                       ▶
                     </span>
                   </button>
-                  {onVersion && x.p.versions && x.p.versions.length > 1 && (
-                    <div className="ls-ages-mini" role="group" aria-label={`Read ${x.lesson.title || x.p.displayTitle} for an age`}>
-                      {x.p.versions.map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          className={`ls-age-chip ${RING}`}
-                          onClick={() => onVersion(x, v)}
-                          data-testid={`inorder-age-${x.lesson.id}-${v}`}
-                        >
-                          {(READING_VERSIONS.find((b) => b.id === v) || { label: v }).label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                   {onListen && (
                     <button
                       type="button"

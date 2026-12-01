@@ -34,8 +34,8 @@ const PENDING_COURSES = new Set([
 
 const own = (v) => (typeof v === 'string' && v.trim() ? v : null);
 const authorAdult = (l) => own(l.lesson) || ADULT_FALLBACK.map((k) => l.levels && own(l.levels[k])).find(Boolean) || '';
-// Whitespace-blind: the reader's section breaks (DR-1677) re-flow paragraphs and restore a space a stored number lost, never a word.
-const squash = (s) => String(s).replace(/\s+/g, '').trim();
+const squash = (s) => String(s).replace(/\s+/g, ' ').trim();
+const bare = (s) => String(s).replace(/\s+/g, '');
 
 const raw = new Map();
 for (const c of learnInventory()) for (const l of c.lessons) raw.set(`${c.key}::${l.id}`, l);
@@ -84,7 +84,10 @@ describe('every presented lesson answers its title', () => {
         const read = readingTextFor(m, 'adult');
         if (entry.open && !read.startsWith(`${TITLE_LEAD} `)) bad.push(`${id}: does not open on the answer`);
         if (!read.endsWith(entry.close)) bad.push(`${id}: the last thing read is not the answer`);
-        if (!squash(read).includes(squash(author))) bad.push(`${id}: the author's text is not intact`);
+        // Every character of the author, in order. Spacing is not compared: the reading starts a new
+        // paragraph at each section heading and gives a glued heading ("is fixed.SIX. THE OLD PRIEST")
+        // the space it lost (lesson-sections.js withSectionBreaks, DR-1677), which is whitespace only.
+        if (!bare(read).includes(bare(author))) bad.push(`${id}: the author's text is not intact`);
         if (squash(readingTextFor(l, 'adult')).length && !squash(read).includes(squash(readingTextFor(l, 'adult')).replace(squash(author), '').trim()))
           bad.push(`${id}: a story changed`);
         for (const band of ['teen', 'senior']) {

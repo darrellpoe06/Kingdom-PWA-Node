@@ -1064,6 +1064,7 @@
   cursor: default;
 }
 .le-quiz-mark {
+  margin-left: 0.4em;
   font-weight: 700;
   text-decoration: none;
   display: inline-block;
@@ -1534,4 +1535,120 @@
 .le-stage.le-cap-top:fullscreen .le-stage-title,
 .le-stage.le-cap-middle:fullscreen .le-stage-title {
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* THE END OF THE LESSON (LessonEnd.jsx): the evaluation, then Share and the downloads, in Watch, Read
+   and Listen. Inside Read it sits on the conversation's paper; in Watch and Listen it brings its own. */
+.le-end {
+  margin: 4px 0 22px;
+  color: #1a1512;
+}
+.le-watch > .le-end,
+.le-listen > .le-end {
+  margin: 22px 0;
+  padding: 16px 14px;
+  border-radius: 12px;
+  background: #faf8f4;
+  border: 1px solid #dccaa6;
+  text-align: left;
+}
+.le-end-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.le-end-sub {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  color: #4a4038;
+}
+.le-end-quiz {
+  margin-bottom: 20px;
+}
+.le-end-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.le-end-row,
+.le-end-row .le-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.le-end-row button {
+  min-height: 44px;
+}
+.le-root--darkpage .le-end {
+  color: var(--le-ink);
+}
+.le-root--darkpage .le-watch > .le-end,
+.le-root--darkpage .le-listen > .le-end {
+  background: #241a1b;
+  border-color: #5a4630;
+}
+.le-root--darkpage .le-end-sub {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* THE PICTURE STAYS WITH THE WORDS (Read Aloud, DR-1729): pinned under the header while the voice
+   reads, at most 30% of the screen tall, so the picture and the sentence being read are seen together. */
+.le-read-hero--pinned {
+  position: sticky;
+  top: var(--le-chrome-top, 0px);
+  z-index: 2;
+  background: var(--le-paper);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+.le-read-hero--pinned .le-read-hero-img {
+  aspect-ratio: auto;
+  height: min(56.25vw, 30vh);
+  max-height: 30vh;
+}
+
+/* NOTHING WIDER THAN THE PHONE (DR-1729). Measured at 390px with the reader on: the book's picture
+   reached 2px past each edge and the docked bars 8px, because their pull-out margins were sized for
+   the wide padding the narrow rule above takes away. The page slid sideways under a thumb. */
+@media (max-width: 539px) {
+  .le-read-hero {
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+  .le-readdock {
+    margin-left: -8px;
+    margin-right: -8px;
+  }
+  .le-player {
+    margin: 0 -8px;
+    padding: 0 8px;
+  }
+  .le-stage {
+    margin: 0 -8px;
+  }
+  .le-player > .le-progress {
+    margin-left: -8px;
+    margin-right: -8px;
+  }
+  .le-levels {
+    flex-wrap: wrap;
+  }
+}
+
+/* EVERY WATCH CONTROL ON THE SCREEN (DR-1729). Measured at 390px: the row held play, back, forward,
+   the clock, speed, CC, "Words: Top", Present and full screen on one unbroken line, so the last two
+   or three ran off the right edge where no thumb reaches them. The row wraps; the clock keeps its
+   place and the chips fall to a second line when the first is full. */
+.le-playerbar {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.le-playerbar .le-chip {
+  white-space: nowrap;
 }

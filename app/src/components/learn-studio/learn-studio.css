@@ -1028,6 +1028,32 @@
   border-color: var(--ls-gold);
   color: var(--ls-on-gold, #1a1012);
 }
+.ls-controls .ls-toggle {
+  flex-wrap: wrap;
+}
+/* ONE LINE PER LESSON (DR-1729): Play sits at the end of its row, not on a line of its own under it. */
+.ls-inorder-li--play {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ls-inorder-li--play > .ls-inorder-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ls-inorder-li--play > .ls-play-chip {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 44px;
+}
+.ls-inorder-li--play .ls-inorder-go {
+  display: none;
+}
+.ls-inorder-noversion {
+  color: var(--ls-dim);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
 .ls-more {
   margin-top: 14px;
   min-height: 44px;

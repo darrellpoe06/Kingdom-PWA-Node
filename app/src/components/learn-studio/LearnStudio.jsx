@@ -656,6 +656,7 @@ export default function LearnStudio({
                 note={`${results.length} lessons`}
                 items={results.map((r) => ({ ...r, p: r.p || presentLesson(r.lesson, r.course, index, { preview }) }))}
                 onOpen={openLesson}
+                grid // every result on the page (DR-1729): a sideways row showed one of 31 and an empty screen below it
               />
             ) : (
               <p className="ls-empty" role="status">
