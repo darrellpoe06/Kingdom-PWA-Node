@@ -1345,6 +1345,21 @@
       "notes": "Measured worktree creation (16:07:14Z, stat) to the commit (16:12:03Z, git %cI) on claude/a-forward-safe-case-may-not-name-the-number: 4m49s. NOT on that clock: the pm15 builder's own diagnosis of the blocker, the one-line fix proven separately and pushed to #2567, and the guard's first draft written in another worktree. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same by hand, not a measurement."
     },
     {
+      "id": "darby-corrections-and-heiser",
+      "date": "2026-11-30",
+      "task": "Darby: record Darrell's answers (keep the corrections; Heiser), open each recording at its moment, regenerate the export, merge main",
+      "drs": [
+        "DR-1724"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "the-renumber-leaves-the-pointer-alone",
       "date": "2026-11-06",
       "task": "renumber-decision-record.mjs has claimed since DR-1021 that the Next ID pointer is the resolver's, and its bare-id rewrite moved that line whenever the pointer held the number being renumbered -- the normal case; the line is now held back and a stale mention is reported rather than fixed",
