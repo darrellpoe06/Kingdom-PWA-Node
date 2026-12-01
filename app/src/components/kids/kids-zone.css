@@ -403,3 +403,23 @@
 
 /* Why Ari could not answer, for the grown-up beside the child (2026-11-24): small, plain, under the bubble. */
 .kz-why{display:block;margin-top:.375rem;font-size:.72rem;font-weight:700;color:#5E4B8A}
+
+/* THE WHOLE SCREEN (Storybook.jsx): the page's picture and its words on one screen, the page turns under them, nothing scrolls. */
+.kz-fullbar{display:flex;justify-content:flex-end;margin-top:.5rem}
+.kz-fullbar .kz-act{flex:0 0 auto;min-height:44px}
+.kz-story.kz-full{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;gap:.375rem;margin:0;padding:max(.5rem,env(safe-area-inset-top)) .5rem max(.5rem,env(safe-area-inset-bottom));background:#FFF8E7;overflow:hidden}
+.kz-story.kz-full .kz-full-hide{display:none}
+.kz-story.kz-full .kz-fullbar{margin:0}
+.kz-story.kz-full .kz-book{flex:1 1 auto;min-height:0;margin:0;display:flex;flex-direction:column}
+.kz-story.kz-full .kz-book .kz-scene{flex:1 1 0;min-height:0;aspect-ratio:auto;background:#1A1012}
+.kz-story.kz-full .kz-scene .kz-slot,.kz-story.kz-full .kz-scene .kz-shot,.kz-story.kz-full .kz-scene .kz-interim{object-fit:contain}
+.kz-story.kz-full .kz-book .kz-page{flex:0 1 auto;max-height:45%;overflow-y:auto}
+.kz-story.kz-full .kz-bubble{flex:0 0 auto;margin:0;max-height:22%;overflow-y:auto}
+.kz-story.kz-full .kz-actions{flex:0 0 auto;margin:0}
+.tz .kz-story.kz-full{background:var(--tz-card)}
+@media (orientation:landscape){
+  .kz-story.kz-full .kz-book{flex-direction:row}
+  .kz-story.kz-full .kz-book .kz-scene{flex:1.5 1 0}
+  .kz-story.kz-full .kz-book .kz-page{flex:1 1 0;max-height:none}
+  .kz-story.kz-full .kz-bubble{display:none}
+}
