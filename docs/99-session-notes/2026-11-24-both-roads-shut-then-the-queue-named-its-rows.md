@@ -1294,3 +1294,33 @@ simply never wired in; they are in `verify:gates` now. The other eleven cannot
 run here (Chromium and a served build, `dist/`, the job's PostgreSQL, the NAS's
 Python 3.8, CI plumbing) and carry written reasons in `CI_ONLY` that the gate
 asserts stay true.
+
+### Correction: the 45 rows re-offer themselves, and I said they would not
+
+Earlier tonight I told Darrell that clearing the parked rows "is a deliberate
+act — nothing re-offers them without another builder code change." The first
+clause is wrong because the second one is already satisfied: **DR-1759 IS
+another builder code change**, and the machinery to use it was shipped on
+2026-11-30 as DR-1740.
+
+The chain, verified in the repo rather than assumed:
+
+1. `lesson-builder` is `enabled: true` in `infra/nas-loops/services.json:158`
+   with `install: infra/nas-lesson-builder/install.sh` — so merging to main IS
+   the NAS deploy (DR-0236), on the self-deploy loop's 15-minute clock.
+2. `install.sh:50-51` restarts the service and writes the new `.code.sha` when
+   the code changed.
+3. `eligibility()` (lesson_builder.py:309) reads
+   `renewed = bool(code) and fails > 0 and offered_code(tags) != code` — a row
+   whose budget was spent under OLDER code earns exactly ONE more attempt.
+4. Both of the states the 45 rows are in are already proven cases:
+   `test_...spent_budget_measures_code_that_no_longer_runs` covers the ordinary
+   ceiling (5) and `test_a_rate_limited_row_gets_the_same_one_grant...` covers
+   the rate-limited ceiling (7).
+
+So when DR-1759 merges, all 45 rows are offered once more, to a builder that can
+no longer miscopy a verse it was handed. Nothing needs re-offering by hand, and
+no re-offer-by-cause instrument needs building — which is why I did not build
+one. What DOES stay true from the earlier framing: the grant is ONE attempt per
+code change, so if the drafts still fail, the rows park again and the next cause
+has to be worked the same way.
