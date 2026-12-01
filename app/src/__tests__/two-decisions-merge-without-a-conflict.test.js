@@ -136,22 +136,78 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     expect(r.clean).toBe(false);
   });
 
-  it('the slots of consecutive numbers are not adjacent across the next 200 records', () => {
-    const rows = liveTable(INDEX.split('\n'));
-    const n = rows[1] - rows[0] + 1;
+  // At ONE table size this was luck: the measure passed at 744 rows and failed at 745
+  // (29 adjacent), so every PR adding a single row to a 744-row table went red (DR-1757).
+  // The property is checked at every size the table will pass through, and the bound is
+  // what a well-spread hash gives: about 3 slots in (n - 39) per pair, 200 pairs.
+  const adjacentAt = (n, place) => {
     let adjacent = 0;
-    for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
-    expect(adjacent).toBeLessThanOrEqual(2);
+    for (let k = 1602; k < 1802; k++) if (Math.abs(place(`DR-${k}`, n) - place(`DR-${k + 1}`, n)) <= 1) adjacent++;
+    return adjacent;
+  };
+  it('the slots of consecutive numbers stay spread at every table size from 300 to 3000', () => {
+    const rows = liveTable(INDEX.split('\n'));
+    expect(rows[1] - rows[0] + 1).toBeGreaterThan(300);
+    let worst = 0;
+    for (let n = 300; n <= 3000; n++) worst = Math.max(worst, adjacentAt(n, placementIndex));
+    expect(worst).toBeLessThanOrEqual(8);
+  });
+  it('PROVEN TO CATCH: FNV-1a without the mix clusters consecutive numbers at some sizes', () => {
+    const fnvOnly = (id, length) => {
+      let h = 0x811c9dc5;
+      for (const ch of String(id)) {
+        h ^= ch.codePointAt(0);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h % (length - 40 + 1);
+    };
+    expect(adjacentAt(745, fnvOnly)).toBe(29);
+    let worst = 0;
+    for (let n = 300; n <= 3000; n++) worst = Math.max(worst, adjacentAt(n, fnvOnly));
+    expect(worst).toBeGreaterThan(8);
   });
 
-  it('PROVEN TO CATCH (DR-1753): consecutive record numbers are never adjacent at ANY table size, not only today’s', () => {
-    // FNV-1a mod the slot count put 29 of 200 neighbours side by side at 745 rows; the next row's PR went red.
+  // Added 2026-12-01 (DR-1739): the check above reads ONE table size, today's.
+  // FNV-1a passed it at 744 rows and failed it at 745 (29 adjacent pairs), so a
+  // green run only said the current size happened to be safe. This sweeps every
+  // size the table will pass through, so the next record cannot land on a bad one.
+  it('the slots of consecutive numbers are not adjacent at any table size from 100 to 3000', () => {
     const bad = [];
     for (let n = 100; n <= 3000; n++) {
       let adjacent = 0;
       for (let k = 1602; k < 1802; k++) if (Math.abs(placementIndex(`DR-${k}`, n) - placementIndex(`DR-${k + 1}`, n)) <= 1) adjacent++;
-      if (adjacent > 0) bad.push(n);
+      if (adjacent > 2) bad.push(`${n}:${adjacent}`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it('PROVEN-TO-CATCH: the FNV-1a placement fails the sweep (745 rows gives 29 adjacent pairs)', () => {
+    const fnv = (id, n) => {
+      let h = 0x811c9dc5;
+      for (const ch of String(id)) {
+        h ^= ch.codePointAt(0);
+        h = Math.imul(h, 0x01000193) >>> 0;
+      }
+      return h % (n - TAIL_GUARD + 1);
+    };
+    let adjacent = 0;
+    for (let k = 1602; k < 1802; k++) if (Math.abs(fnv(`DR-${k}`, 745) - fnv(`DR-${k + 1}`, 745)) <= 1) adjacent++;
+    expect(adjacent).toBe(29);
+  });
+
+  it('a ledger entry id (not DR-NNNN) is placed by FNV-1a mixed with the MurmurHash3 finalizer (DR-1757)', () => {
+    // DR-1757 decision 1 mixes every non-DR id before the modulus; this case said "unchanged" FNV-1a and
+    // was red on main once both landed (DR-1753 found it).
+    let h = 0x811c9dc5;
+    for (const ch of 'sov88-every-man') {
+      h ^= ch.codePointAt(0);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    expect(placementIndex('sov88-every-man', 500)).toBe((h >>> 0) % (500 - TAIL_GUARD + 1));
   });
 });

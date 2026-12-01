@@ -204,12 +204,11 @@ describe('chosenVoiceNarrator', () => {
     expect(dev.made[0].loaded).toBe(TEXT);
   });
 
-  it('a phone voice picked: the device voice exactly as before', () => {
+  it('no person voice picked and no key on this device: the device voice reads (DR-1705 adds the audio road when a key is here)', () => {
     const base = vi.fn(() => ({ marker: true }));
     const clipFor = vi.fn();
     const opts = { onState: () => {}, onNote: () => {} };
-    // DR-1753: "system" now reads in the house voice; a phone voice is still the phone's.
-    const n = chosenVoiceNarrator({ readVoiceId: () => 'en-US-x-phone', clipFor, base })(opts);
+    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', clipFor, base })(opts);
     expect(n).toEqual({ marker: true });
     expect(base).toHaveBeenCalledWith(opts);
     expect(clipFor).not.toHaveBeenCalled();

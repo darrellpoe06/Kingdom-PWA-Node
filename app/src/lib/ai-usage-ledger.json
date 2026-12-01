@@ -1251,6 +1251,21 @@
       "notes": "18:29:27Z -> 18:47:30Z measured from commit timestamps. Drawn from resolving the same conflict set by hand five times in one afternoon across nine branches. The second cause was measured, not assumed: the file oscillated between \\u2014 escapes and literal em-dashes across eight landings (0,4,0,0,4,0,0,0), so half the tax was two writers disagreeing rather than a merge, and that half is fixed at the writer. Three defects restored and proven to catch; one of the three nearly went unproven because a shell quoting failure left the file unmodified and the suite reported 35 passed. Tokens and dollars null: no meter exposed."
     },
     {
+      "id": "sov102-he-shall-not-be-afraid-of-evil-tidings",
+      "date": "2026-12-01",
+      "task": "Sovereign A.I. week 102 from one word over a forwarded technology newsletter (thread 1a182d6b6a581622): a second report of the PHP flaw already taught in sov71 and spm11, built only on what is new; Word first on Psalms 112:7 and Isaiah 8:12; the finder's own headline weighed, two witnesses, neither freeze nor flail, and change the locks when memory could be read; four hand-written bands, every verse generator-filled from the KJV; the repository measured for PHP.",
+      "drs": [
+        "DR-1739"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "No token meter in this session; tokens and cost are null. The newsletter's details are reported and other coverage differs; the PHP advisories were not read; whether any third-party NAS image, the NAS management pages or the router runs PHP is not verified; re-review 2026-12-15."
+    },
+    {
       "id": "ll286-ll287-two-sends-under-the-light",
       "date": "2026-11-06",
       "task": "Two sends read under the newsletter Way the evening it was set: ll286 (Priya Misra, the bond market as a safe haven) and ll287 (Owen Jones on Chelli Goldenberg), research passes tiered, two gates (55 + 56), eight split rows and two research rows filed for the lane, the builder rule names public voices",
@@ -1683,6 +1698,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "17 of 17 Kids library tests."
+    },
+    {
+      "id": "placed-row-spreads-at-every-size",
+      "date": "2026-12-01",
+      "task": "The placed-row spread test failed at one unlucky table size; the hash is mixed and the test checks every size from 300 to 3000",
+      "drs": [
+        "DR-1757"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: main's hash gives 128 adjacent pairs, bound 8."
     },
     {
       "id": "lesson-speed-remembered",
@@ -4893,6 +4923,23 @@
       "wallClockHours": 1.6,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1b6e6085128724, forwarded 2026-11-09T13:29Z (7:29 AM Central), built 2026-11-13 draining the intake backlog. Six one-line framework descriptions whole in the email, taught as reported and unranked; the diagram was an image and blog.bytebytego.com refused (403 CONNECT), re-review 2026-11-27. 35 anchor references, 136 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov88-fill.mjs and none typed. Our build measured: DR-0077 lanes, reserve-ref KINDS dr/ll only, capacity-budget live (room 3, wanted 4), HELD_IN_FLIGHT [84,85,86,87], github-ops classifyLane blind to the ledgers, and the landing train at 17:10 UTC (7 of 14 PRs opened that day dirty; ai-usage-ledger.json in 6 of the 7). Hours lost not measured."
+    },
+    {
+      "id": "lesson-reads-with-screen-off",
+      "date": "2026-11-26",
+      "task": "The lesson player keeps reading with the screen off: the System voice plays as real NAS audio clips through one unlocked element, the phone's voice is the stated fallback, and the player owns the lock screen while it reads",
+      "drs": [
+        "DR-1705"
+      ],
+      "prs": [
+        2967
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Wall clock measured from the building session's start (21:19 UTC) to its commit (21:40 UTC); model not recorded. Line added when the intake session merged main and found the record without one."
     },
     {
       "id": "a-null-that-is-not-a-sign-out",
