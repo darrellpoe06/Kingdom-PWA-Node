@@ -12,7 +12,7 @@
 // or drop the expert.
 import { describe, it, expect, vi } from 'vitest';
 import {
-  lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
+  takeLessonLink, lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
 } from '../lib/lesson-links.js';
 import { WITNESS_SOURCES, witnessVerse } from '../lib/third-witness.js';
 import { buildHealthyLivingSchedule, HEALTHY_LIVING_CARE_NOTE } from '../lib/healthy-living-course.js';
@@ -154,5 +154,35 @@ describe('copying reports the truth', () => {
     const nav = { clipboard: { writeText: vi.fn() } };
     await expect(copyText('', nav)).resolves.toBe(false);
     expect(nav.clipboard.writeText).not.toHaveBeenCalled();
+  });
+});
+
+describe('takeLessonLink: the link is read once, then let go (2026-12-01)', () => {
+  const fakeWin = (href, state = { keep: 1 }) => {
+    const calls = [];
+    const u = new URL(href);
+    return {
+      calls,
+      location: { href, search: u.search },
+      history: { state, replaceState: (st, _t, url) => calls.push({ st, url }) },
+    };
+  };
+  it('returns the link and takes only course and lesson out of the address, keeping the state and the rest', () => {
+    const w = fakeWin('https://poetech.us/lovecorner/app/?view=church&course=living-lessons&lesson=ll350#top');
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    expect(w.calls).toEqual([{ st: { keep: 1 }, url: '/lovecorner/app/?view=church#top' }]);
+  });
+  it('an address with no link is left alone', () => {
+    const w = fakeWin('https://poetech.us/lovecorner/app/?view=church');
+    expect(takeLessonLink(w)).toEqual({ courseKey: null, lessonId: null });
+    expect(w.calls).toEqual([]);
+  });
+  it('a history that refuses still returns the link, and nothing throws', () => {
+    const w = fakeWin('https://poetech.us/app/?course=x');
+    w.history.replaceState = () => {
+      throw new Error('blocked');
+    };
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'x', lessonId: null });
+    expect(takeLessonLink(null)).toEqual({ courseKey: null, lessonId: null });
   });
 });
