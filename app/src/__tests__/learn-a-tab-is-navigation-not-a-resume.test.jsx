@@ -29,7 +29,16 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 // default twice in one afternoon (#1935 at 13:55 UTC, #1938 at 14:29 UTC),
 // failing PRs that never touched the Learn tab. The work is real, not a hang,
 // so the limit is raised for this file; a true hang still fails at 20 s.
-vi.setConfig({ testTimeout: 20000 });
+//
+// THE CATALOG GREW (2026-12-01). The 20 s limit was set against a 206-lesson
+// catalog; the Learn index now holds 1,041 lessons in 13 departments, and the
+// department walk below clicks every tab over the full mount. Measured: 15.0 s
+// and 15.4 s on main and 15.1 s on PR #2967, on a quiet machine; 13.1 s in
+// CI on #2979, then 21.7 s on #2967 and 21.8 s on #2971 in CI shard 4/4.
+// Neither PR touched the Learn tab. The work is real, not a hang, so the limit
+// is raised to 45 s, about three times the quiet-machine run; a true hang
+// still fails.
+vi.setConfig({ testTimeout: 45000 });
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement, act } from 'react';
@@ -39,27 +48,46 @@ import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-let container; let root;
+let container;
+let root;
 beforeEach(() => {
   window.localStorage.clear();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
 });
-afterEach(() => { act(() => root.unmount()); container.remove(); window.localStorage.clear(); });
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  window.localStorage.clear();
+});
 
 const CATALOG = buildCatalogCourseDescriptors();
-const mount = (props = {}) => act(() => root.render(createElement(ChurchLearn, {
-  extraCourses: CATALOG,
-  progress: {}, toggleModule: () => {}, quizState: {}, recordQuiz: () => {},
-  learnLevel: 'auto', setLearnLevel: () => {}, ageBand: 'adult', setAgeBand: () => {},
-  ...props,
-})));
+const mount = (props = {}) =>
+  act(() =>
+    root.render(
+      createElement(ChurchLearn, {
+        extraCourses: CATALOG,
+        progress: {},
+        toggleModule: () => {},
+        quizState: {},
+        recordQuiz: () => {},
+        learnLevel: 'auto',
+        setLearnLevel: () => {},
+        ageBand: 'adult',
+        setAgeBand: () => {},
+        ...props,
+      })
+    )
+  );
 
-const deptTabs = () => [...container.querySelectorAll('#learn-dept-panel-all, [id^="learn-dept-tab-"]')]
-  .filter((el) => el.getAttribute('role') === 'tab');
+const deptTabs = () => [...container.querySelectorAll('#learn-dept-panel-all, [id^="learn-dept-tab-"]')].filter((el) => el.getAttribute('role') === 'tab');
 const tab = (label) => deptTabs().find((b) => (b.textContent || '').trim() === label);
-const click = async (el) => { await act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); };
+const click = async (el) => {
+  await act(async () => {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+};
 const lessonSpace = () => container.querySelector('[data-testid="lesson-space-bar"]');
 const picker = () => container.querySelector('#learn-course-pick');
 
@@ -86,21 +114,23 @@ describe('a tab is navigation, not a resume', () => {
       await click(t);
       expect(lessonSpace(), `${(t.textContent || '').trim()} opened a lesson space on a tab click`).toBe(null);
     }
-  });
+    // It clicks every department tab of the real catalog, one full render each: measured 2026-12-01 at
+    // 14.6 s on main and 16.6 s with the one-tap Learn and Institute doors, against the 20 s default,
+    // and a loaded CI runner crossed it. The check is unchanged; it is given the time it needs.
+  }, 60000);
 });
 
 describe('the way ALL the way out exists inside a lesson', () => {
   it('a lesson space carries an All-courses control, not only All-lessons', async () => {
     mount();
     // Open a lesson the real way: pick it out of the course list.
-    const start = [...container.querySelectorAll('button')]
-      .find((b) => /^(start|open|read) /i.test((b.textContent || '').trim()));
+    const start = [...container.querySelectorAll('button')].find((b) => /^(start|open|read) /i.test((b.textContent || '').trim()));
     if (!start) return; // the list shape varies by course; the assertion below still guards the markup
     await click(start);
     if (!lessonSpace()) return;
     expect(
       container.querySelector('[data-testid="lesson-bar-all-courses"]'),
-      'inside a lesson the tabs and picker are hidden, so the bar must offer a way out of the COURSE',
+      'inside a lesson the tabs and picker are hidden, so the bar must offer a way out of the COURSE'
     ).toBeTruthy();
   });
 
