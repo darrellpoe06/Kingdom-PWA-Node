@@ -44,9 +44,10 @@ function renderFails(json, videoId) {
 const VID = '18pppZ3egOg';
 const OK = {
   [VID]: {
-    text: 'we have been misled about biology for eighty years and the reason is a model '
-      + 'that ignores the living cell and treats the gene as the sole commander of life '
-      + 'when in fact the cell corrects its own errors and regulates its own genes',
+    text:
+      'we have been misled about biology for eighty years and the reason is a model ' +
+      'that ignores the living cell and treats the gene as the sole commander of life ' +
+      'when in fact the cell corrects its own errors and regulates its own genes',
     source: 'youtube-asr',
     lang: 'en',
     words: 44,
@@ -66,7 +67,12 @@ describe('the renderer matches the shape the NAS fetcher actually writes', () =>
 
   it('keeps every word intact when wrapping — a transcript is evidence, not prose to tidy', () => {
     const out = render(OK, VID);
-    const body = out.split('\n').filter((l) => !l.startsWith('#')).join(' ').replace(/\s+/g, ' ').trim();
+    const body = out
+      .split('\n')
+      .filter((l) => !l.startsWith('#'))
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     expect(body).toBe(OK[VID].text);
   });
 
@@ -115,8 +121,11 @@ describe('a missing transcript is a real answer, reported rather than papered ov
     const file = join(dir, 'captions.json');
     writeFileSync(file, '{ not json');
     let failed = false;
-    try { execFileSync('node', [SCRIPT, file, VID], { encoding: 'utf8' }); }
-    catch { failed = true; }
+    try {
+      execFileSync('node', [SCRIPT, file, VID], { encoding: 'utf8' });
+    } catch {
+      failed = true;
+    }
     expect(failed).toBe(true);
   });
 
@@ -134,9 +143,67 @@ describe('this route needs no de-duplicator, and that is asserted so nobody adds
     // The VTT route repeats the tail of each cue; this one does not, because the
     // segment API returns each phrase once. Same phrase twice here would be the
     // speaker actually saying it twice, and stripping it would falsify him.
-    const repeated = { [VID]: { text: 'the cell corrects its own errors the cell corrects its own errors and so does the body again', source: 'youtube-asr', lang: 'en' } };
+    const repeated = {
+      [VID]: { text: 'the cell corrects its own errors the cell corrects its own errors and so does the body again', source: 'youtube-asr', lang: 'en' },
+    };
     const out = render(repeated, VID);
-    const body = out.split('\n').filter((l) => !l.startsWith('#')).join(' ').replace(/\s+/g, ' ').trim();
+    const body = out
+      .split('\n')
+      .filter((l) => !l.startsWith('#'))
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
     expect((body.match(/the cell corrects its own errors/g) || []).length).toBe(2);
+  });
+});
+
+// DR-1712 (2026-11-30). Darrell, over Bishop Gwin's lessons: "Why no timestamps?" and
+// "Keep all timelines so we can always sync up." The fetcher now keeps the caption
+// track's timings; the renderer prints each line with its moment.
+describe('the timed route: every line carries the moment it was said', () => {
+  const TIMED = {
+    [VID]: {
+      text: 'we do give God the glory we give God the praise and it is so good for us to be in this place',
+      source: 'youtube-asr',
+      lang: 'en',
+      words: 24,
+      segments: [
+        [0.0, 'we do give God the glory'],
+        [3.4, 'we give God the praise'],
+        [61.9, 'and it is so good for us'],
+        [3725.2, 'to be in this place'],
+      ],
+    },
+  };
+
+  it('the producer keeps the timings it is given (the shape load-transcripts.py writes)', () => {
+    const py = readFileSync(PRODUCER, 'utf8');
+    expect(py).toContain('"segments": segments');
+    expect(py).toMatch(/out\.append\(\[round\(float\(start\), 1\), text\]\)/);
+  });
+
+  it('prints [m:ss] (and h:mm:ss past the hour) before each line, and says how to cite and link', () => {
+    const out = render(TIMED, VID);
+    expect(out).toContain('[0:00] we do give God the glory');
+    expect(out).toContain('[0:03] we give God the praise');
+    expect(out).toContain('[1:01] and it is so good for us');
+    expect(out).toContain('[1:02:05] to be in this place');
+    expect(out).toMatch(/TIMED/);
+    expect(out).toContain(`https://youtu.be/${VID}?t=<seconds>`);
+    expect(out).not.toMatch(/NO TIMESTAMPS/);
+  });
+
+  it('keeps every word, in order, exactly as heard', () => {
+    const out = render(TIMED, VID);
+    const body = out
+      .split('\n')
+      .filter((l) => l.startsWith('['))
+      .map((l) => l.replace(/^\[[\d:]+\] /, ''))
+      .join(' ');
+    expect(body).toBe(TIMED[VID].text);
+  });
+
+  it('an old file without timings still renders, and still says it has none', () => {
+    expect(render(OK, VID)).toMatch(/NO TIMESTAMPS on this route/);
   });
 });

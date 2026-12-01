@@ -313,15 +313,44 @@ def existing_state(url, key, instance_id):
     A row holding a transient error (RequestBlocked etc., recorded before the
     verdict/transient split) reads as neither -> it gets retried this run.
     """
-    rows = rest_all(url, key,
-                    "video_transcripts?select=video_id,words,error,fetched_at&instance_id=eq." + instance_id
-                    + "&order=video_id.asc")
+    base = "video_transcripts?select=video_id,words,error,fetched_at"
+    tail = "&instance_id=eq." + instance_id + "&order=video_id.asc"
+    # has_timeline: the first timed caption line, read by JSON path so the whole
+    # timeline never crosses the wire just to ask "is it there?" (DR-1712). A
+    # database without the timings column (before 0295) answers the plain select,
+    # and every row reads as timed: nothing can be refilled there, so nothing is owed.
+    try:
+        rows = rest_all(url, key, base + ",first_timed:segments->0" + tail)
+        timed_known = True
+    except urllib.error.HTTPError:
+        rows = rest_all(url, key, base + tail)
+        timed_known = False
     out = {}
     for r in rows:
         out[r["video_id"]] = {"has_text": (r.get("words") or 0) > 0,
                               "has_verdict": is_verdict(r.get("error")),
+                              "has_timeline": (r.get("first_timed") is not None) if timed_known else True,
                               "fetched_at": r.get("fetched_at")}
     return out
+
+
+def fetch_reason(prior, recent, recheck):
+    """Why this video is fetched this run, or None when it is resolved. Pure.
+
+    'new'      -- no row yet
+    'retry'    -- a transient error, or a verdict still inside the caption window / due its daily re-ask
+    'timeline' -- the words are here but their timings are not (DR-1712, Darrell 2026-11-30:
+                  "Keep all timelines so we can always sync up"). A transcript without its
+                  timeline cannot cite a quote to the moment it was said, and cannot follow
+                  the recording; it is owed a fetch until the timings land.
+    """
+    if not prior:
+        return "new"
+    if prior.get("has_text"):
+        return None if prior.get("has_timeline", True) else "timeline"
+    if prior.get("has_verdict") and not recent and not recheck:
+        return None
+    return "retry"
 
 
 def upsert_transcript(url, key, instance_id, vid, record, dry_run):
@@ -605,6 +634,10 @@ def main():
         api = build_api(YouTubeTranscriptApi)
         fetched = no_caption = blocked = pending = skipped = 0
         total = len(ordered)
+        # PLAN, then fetch. Every video owed its words goes first; the transcripts
+        # owed only their timings (DR-1712) follow, newest first, inside the same
+        # --max budget, so a refill can never starve a new Sunday of its words.
+        words_owed, timeline_owed = [], []
         for i, vid in enumerate(ordered, 1):
             prior = state.get(vid)
             recent = within_caption_grace(svc_date.get(vid), grace_days=args.caption_grace_days)
@@ -617,16 +650,42 @@ def main():
             # captions often land days after a service, and an early "none" must
             # never become the last word on a Sunday.
             recheck = bool(prior) and prior["has_verdict"] and recheck_due(svc_date.get(vid), prior.get("fetched_at"))
-            resolved = prior and (prior["has_text"] or (prior["has_verdict"] and not recent and not recheck))
-            if resolved and not args.refetch:
+            reason = "refetch" if args.refetch else fetch_reason(prior, recent, recheck)
+            if reason is None:
                 skipped += 1
-                continue
-            if args.max and (fetched + no_caption + blocked + pending) >= args.max:
+            elif reason == "timeline":
+                timeline_owed.append((i, vid, recent))
+            else:
+                words_owed.append((i, vid, recent))
+        if timeline_owed:
+            log(f"{len(timeline_owed)} transcript(s) have their words but not their timings; refilled after any new words.")
+        refills = {vid for _, vid, _ in timeline_owed}
+        timelines = kept = 0
+        for i, vid, recent in words_owed + timeline_owed:
+            if args.max and (fetched + no_caption + blocked + pending + timelines + kept) >= args.max:
                 log(f"--max {args.max} reached; stopping (re-run to continue).")
                 break
-            log(f"[{i}/{total}] fetching captions for {vid} ...")
+            log(f"[{i}/{total}] fetching captions for {vid}{' (its timeline)' if vid in refills else ''} ...")
             text, words, err, segments = fetch_caption(api, vid)
-            if text:
+            if vid in refills:
+                # A refill only ever ADDS the timeline. Any answer without one (an IP
+                # block, a withdrawn track, an empty fetch) writes NOTHING: the words
+                # already stored are never traded for an empty or error row.
+                if text and segments:
+                    upsert_transcript(url, key, instance_id, vid,
+                                      {"text": text, "words": words, "source": "youtube-asr",
+                                       "lang": "en", "error": None, "segments": segments}, args.dry_run)
+                    timelines += 1
+                    log(f"    ok  timeline of {len(segments)} lines -> video_transcripts")
+                elif not text and err and not is_verdict(err):
+                    # An IP block / network failure is a fact about THIS MACHINE, so it
+                    # counts toward the all-blocked backoff exactly as a words fetch would.
+                    blocked += 1
+                    log(f"    BLOCKED ({err}) -> nothing written; the stored words stay; will retry next run")
+                else:
+                    kept += 1
+                    log(f"    KEPT ({err or 'no timings returned'}) -> the stored words stay as they are; asked again next run")
+            elif text:
                 upsert_transcript(url, key, instance_id, vid,
                                   {"text": text, "words": words, "source": "youtube-asr",
                                    "lang": "en", "error": None, "segments": segments}, args.dry_run)
@@ -666,9 +725,14 @@ def main():
             f"{skipped} already resolved.")
         log(f"Coverage: {with_text}/{total} videos transcribed; {verdicts} have no captions "
             f"(answered, Whisper's queue); {owed} still owe a caption fetch.")
-        if fetched > 0:
+        if timeline_owed:
+            log(f"Timelines: {timelines} refilled this run, {kept} kept as they were, "
+                f"{max(len(timeline_owed) - timelines, 0)} transcript(s) still owe their timings.")
+        if fetched > 0 or timelines > 0:
             clear_blocked_runs()  # real progress resets the backoff counter
-        outcome = run_outcome(fetched, no_caption, blocked, pending, owed, args.refetch)
+        # A refilled timeline is real work done; a refill YouTube answered without
+        # timings is an answer (the IP reached it). Neither is a stall.
+        outcome = run_outcome(fetched + timelines, no_caption + kept, blocked, pending, owed, args.refetch)
         # Only trip the IP-block backoff when EVERY attempt was refused -- a run
         # that got any real answer (a fetch, a verdict, or a still-processing
         # pending) proves the IP is reaching YouTube.
