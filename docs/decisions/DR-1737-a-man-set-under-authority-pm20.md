@@ -9,7 +9,7 @@
 
 The issue's lead item: reaching middle management is a different job, not a promotion inside the same one, and an engineering director told IT Brew he has watched many new managers fail by treating it like engineering. Its other two items serve the same teaching and were kept: when to cut losses on a failing AI project (a CIO's two red flags: engineers losing time to bad data, and results that come back wrong), and AI meeting legacy systems two to 50 years old. **Thirty-five days** stood between his word and this build.
 
-**Placement, by INTAKE-AND-FIT:** who leads whose work, and when a project is stopped, is an organization question, so **Project Management**, as DR-1485 placed an earlier IT Brew column on leading people. **One teaching, one lesson (DR-0610):** `lesson-already-built.mjs --thread` found nothing; no lesson in `app/src/lib` or `docs/decisions` teaches the move from engineer to manager. Siblings named, not re-taught: pm2 (Jethro, Moses cannot carry it alone), pm12 (fruit, not titles), pm18 (what the leader owes the worker).
+**Placement, by INTAKE-AND-FIT:** who leads whose work, and when a project is stopped, is an organization question, so **Project Management**, as DR-1485 placed a LinkedIn column (SHRM's CEO) addressed to people who lead others' work. **One teaching, one lesson (DR-0610):** `lesson-already-built.mjs --thread` found nothing; no lesson in `app/src/lib` or `docs/decisions` teaches the move from engineer to manager. Siblings named, not re-taught: pm2 (Jethro, Moses cannot carry it alone), pm12 (fruit, not titles), pm18 (what the leader owes the worker).
 
 ## What was measured
 

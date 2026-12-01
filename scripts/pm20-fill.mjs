@@ -18,7 +18,7 @@
 //
 // WHY PROJECT MANAGEMENT, AND WHY THIS SEAM (INTAKE-AND-FIT; DR-0610). Who
 // leads whose work, and when a project is stopped, is an organization question;
-// DR-1485 placed an IT Brew column on leading people here for the same reason.
+// DR-1485 placed a LinkedIn column on what a leader owes those he leads here.
 // The siblings, measured:
 //   pm2  - who should work: Jethro's counsel, Moses cannot do it alone;
 //   pm12 - capability shown in fruit, not titles;
