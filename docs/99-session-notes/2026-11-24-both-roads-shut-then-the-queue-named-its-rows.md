@@ -1358,3 +1358,30 @@ Two other premises I checked rather than cited, both this session:
   is the promised *consequence* (deployed = recorded) that fails here. Its §3 also
   names the symptom a reader meets: the header BUILD stamp reads the older build,
   and it is the first question of every bug report.
+
+### 11:04Z — the grant fired live, and 40 rows left the queue by being CLAIMED
+
+The 11:04Z census (run 46634250019) reads differently from the five identical
+reads before it:
+
+- **Waiting lesson rows: 5** (was 45). Oldest 11 h, was 18 d 22 h.
+- `By shape -- build-failed: 5. Failed because -- gates: 3, transient: 2.`
+- `The builder -- service: active; building now: **40**; code: **ba9d9c402eed7825**`
+
+The builder's code was `669717a1745b525a` at 09:04Z. It changed, so
+`eligibility()`'s `renewed` grant (DR-1740) fired on every row whose budget was
+spent under the old code, and the builder claimed forty of them. They left the
+waiting count because `lesson-building` is not counted as waiting — this is the
+mechanism predicted in the correction above, observed live.
+
+**Forty rows CLAIMED is not forty lessons built.** Only one new lesson PR opened
+in that window (#3001, 10:54Z), so the outcome of the forty is still unknown and
+must not be reported as finished work.
+
+And the likely outcome is sober: `ba9d9c402eed7825` does NOT carry DR-1759, so
+the verse cause behind 33 of the 36 stored verdicts is still unfixed, and most of
+those forty will probably spend their one granted attempt and park again. That is
+recoverable rather than wasted — the grant is one attempt per code CHANGE, so
+merging DR-1759 changes the code again and re-offers every row that parks. It
+does make the merge of PR #2970 the thing that matters, and its 11 remaining
+checks are queued behind the backlog DR-1760 measures.
