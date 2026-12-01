@@ -20,6 +20,10 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // Bishop Gwin's messages (DR-1713): help somebody, the lost found, the breath of the Spirit.
+    'll352-',
+    'll357-',
+    'll358-',
     'll1-',
     'll80-',
     'll3-',

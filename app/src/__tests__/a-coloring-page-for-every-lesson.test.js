@@ -118,7 +118,9 @@ describe('the words a small hand traces are really the lesson’s', () => {
     // The first cut lowercased everything to dedupe, and L14's sheet came back
     // asking a child to trace "jesus". A coloring page is copied by hand, which
     // makes it the last place to teach the lowercase form.
-    const page = coloringPage(SAMPLE);
+    // L14 was the sample until its rebuild (DR-1713) opened its child band
+    // with the lesson's title; the pin now names its own sentence.
+    const page = coloringPage({ id: 'x', title: 'T', levels: { child: 'Jesus healed ten men. Only one came back.' } });
     expect(page.words).toContain('Jesus');
     expect(page.words).not.toContain('jesus');
     const NAMES = ['jesus', 'yahweh', 'god', 'christ', 'father', 'lord', 'ghost', 'spirit'];

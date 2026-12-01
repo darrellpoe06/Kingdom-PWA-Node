@@ -3887,6 +3887,21 @@
       "notes": "Proven to catch: pressing View all puts every card in the grid; on the real largest topic one press draws all."
     },
     {
+      "id": "bishop-gwin-lessons-his-words",
+      "date": "2026-12-01",
+      "task": "Bishop Gwin's lessons teach what he said: four rebuilt and ten new from his recorded messages, his lines held to the house's transcripts, his portrait on each",
+      "drs": [
+        "DR-1713"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 3,
+      "estimateWithoutAiHours": 80,
+      "notes": "Fifteen lessons (his Wednesday study folded into L350); three independent attribution reviews; catalog of all 251 messages."
+    },
+    {
       "id": "sovereign-storefront",
       "date": "2026-11-12",
       "task": "The sovereign storefront: a public store surface with the seller's face, books, bundles, courses, open workshops and the membership; the server's open list instead of a build flag; one catalog entry shape for fixed, pay-what-you-want and bundle pricing mirrored between the store and the checkout function; Stripe promotion codes; instant delivery on return from Stripe through /api/deliver with the EPUB built on the device",
