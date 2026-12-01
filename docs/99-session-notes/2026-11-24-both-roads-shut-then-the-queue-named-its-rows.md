@@ -1324,3 +1324,37 @@ no re-offer-by-cause instrument needs building — which is why I did not build
 one. What DOES stay true from the earlier framing: the grant is ONE attempt per
 code change, so if the drafts still fail, the rows park again and the next cause
 has to be worked the same way.
+
+### The deploy finding, and the first draft of it that was wrong
+
+I wrote DR-1760 at ~10:50Z saying the deploy "is never reached" and the queue
+"never drains" — a starvation loop. Forty minutes later the watch reported a
+successful deploy and the claim was false. The record was corrected before it
+merged, and renamed, because its title carried the overstatement too.
+
+What is actually true, measured from the run's own timestamps:
+
+- `997eed0ca`'s deploy was created **10:17:14Z** by its push and succeeded
+  **11:14:44Z** — **57 minutes in the queue**.
+- The site served `b1bcf3165` (09:03Z) through SIX merges before that landed.
+- Of that window's deploys, three were cancelled by a later one and two sat
+  queued; the push run for `997eed0ca` survived and advanced the site.
+- The queue: 15 CI runs at 10:40Z, 17 by 11:00, against **one** in progress.
+
+So the lane is **slow, not deadlocked** — an hour of latency, not a stall. That
+is a smaller finding, and the difference matters: a stall is an incident, an
+hour's latency is a capacity problem with a known cause. DR-0076 §1 cuts against
+over-claiming exactly as hard as under-claiming, and what caught it was having
+armed a watch instead of ending the turn on the inference.
+
+Two other premises I checked rather than cited, both this session:
+
+- **`curl https://poetech.us/` from the sandbox answers `CONNECT tunnel failed,
+  response 403`.** DR-0125's "the sandbox has no route to poetech.us" holds —
+  verified now, not quoted. Adding the host to this environment's allowlist would
+  give every future session its own eye on the site; it needs Darrell's approval.
+- **DR-0054, read rather than remembered** after the cited-but-unread hook caught
+  me. Its rule is one lane with no post-merge human step, and that is intact — it
+  is the promised *consequence* (deployed = recorded) that fails here. Its §3 also
+  names the symptom a reader meets: the header BUILD stamp reads the older build,
+  and it is the first question of every bug report.
