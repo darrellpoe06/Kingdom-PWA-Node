@@ -176,7 +176,7 @@ describe('every artifact of this house the lesson names is really here', () => {
     expect(src('.github/workflows/auto-merge.yml')).toMatch(/auto-merge respects every required check/);
   });
 
-  it('the un-finished cutover the lesson recounts is the record\'s own words', () => {
+  it("the un-finished cutover the lesson recounts is the record's own words", () => {
     const dr = src('docs/decisions/DR-0218-zero-n8n-and-n8n-in-docs-is-historical-warning-only.md');
     expect(dr).toMatch(/it is an un-finished cutover/);
     expect(dr).toMatch(/Each cutover is its OWN verified, tested commit/);
