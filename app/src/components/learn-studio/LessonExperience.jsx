@@ -22,6 +22,9 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { createBrowserTTS, segmentText } from '../../lib/tts.js';
 import { useLessonSpeed, giveSpeed, speedLabelFor } from './lesson-speed.js';
+import { useLessonBackground, paragraphStep } from './lesson-background.js'; // the lock screen + screen-off playback (DR-1705)
+import { mapSegmentsToParagraphs } from './lesson-paragraphs.js';
+export { mapSegmentsToParagraphs };
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { buildFollowMap, alignSegmentSpans, rangeFor, highlightSegment, clearReadingHighlights } from '../../lib/read-follow.js';
 import LessonStories from '../LessonStories.jsx';
@@ -207,41 +210,6 @@ function playFrom(engine, segments, fromIdx, offsetRef) {
   engine.play();
 }
 
-/**
- * Which paragraph each spoken segment sits in, and the first segment of each
- * paragraph -- computed from the text itself, so Read can highlight, turn the
- * page and start "Read Aloud" at the page you are on. segmentText() returns
- * EXACT substrings of the whitespace-collapsed text (lib/tts.js), so a moving
- * indexOf over the same collapse finds every one; nothing is guessed.
- */
-export function mapSegmentsToParagraphs(paragraphs, segments) {
-  const starts = [];
-  let full = '';
-  for (const p of paragraphs) {
-    if (full) full += ' ';
-    starts.push(full.length);
-    full += String(p).replace(/\s+/g, ' ').trim();
-  }
-  const segPara = [];
-  const firstSeg = paragraphs.map(() => -1);
-  let cursor = 0;
-  segments.forEach((seg, si) => {
-    const at = full.indexOf(seg, cursor);
-    let pi = si > 0 ? segPara[si - 1] : 0;
-    if (at >= 0) {
-      cursor = at + seg.length;
-      pi = 0;
-      while (pi + 1 < starts.length && starts[pi + 1] <= at) pi += 1;
-    }
-    segPara.push(pi);
-    if (firstSeg[pi] < 0) firstSeg[pi] = si;
-  });
-  for (let i = firstSeg.length - 1; i >= 0; i -= 1) {
-    if (firstSeg[i] < 0) firstSeg[i] = i + 1 < firstSeg.length ? firstSeg[i + 1] : Math.max(0, segments.length - 1);
-  }
-  return { segPara, firstSeg };
-}
-
 function ModePills({ mode, setMode }) {
   return (
     <nav className="le-modes" role="tablist" aria-label="Lesson mode">
@@ -336,10 +304,14 @@ export default function LessonExperience({
   const [level, setLevel] = useState(initialLevel);
   const [status, setStatus] = useState('idle');
   const [idx, setIdx] = useState(0);
-  // The classic lesson space's own features, when classic Learn opens this
-  // (LessonExperienceTools.jsx). Level first: nothing starts until the reader
-  // has seen "Who is learning?" and tapped Start.
-  const [started, setStarted] = useState(() => !(lessonTools && lessonTools.levelFirst));
+  // A LESSON OPENS ON THE LESSON (Darrell 2026-12-01, on the "Who is learning?
+  // Pick first, then start" screen that stood between a lesson's card and its
+  // words: "What happened?!!!!!! Why not the lesson?!!!!!!!!", "Another
+  // layer?!!!!!!!!!!", "How many click.... ?!!!!"). The level is still chosen
+  // at the beginning, above the first words (DR-0717): the Child..Senior row
+  // rides at the top of every mode and changes the version in place. It is a
+  // row in the lesson, never a screen in front of it.
+  const started = true;
   const [resume, setResume] = useState(() => (lessonTools && lessonTools.place ? resumable(lessonTools.place()) : null));
   const [landing, setLanding] = useState(0);
   const [boundary, setBoundary] = useState({ seg: -1, offset: 0 });
@@ -502,6 +474,7 @@ export default function LessonExperience({
     // Play always starts at the listener's speed, whatever the narrator was left holding.
     giveSpeed(engine, rateRef.current);
     holdFloor(engine);
+    claimBackground(); // inside the tap: the phone's card, its buttons, and the keep-alive (DR-1705)
     if (status === 'paused') engine.resume();
     else if (resumedFrom > 0) {
       playFrom(engine, segments, resumedFrom, offsetRef);
@@ -513,14 +486,15 @@ export default function LessonExperience({
       // with its sentence kept; Play used to start the lesson over from the first sentence.
       playFrom(engine, segments, idx, offsetRef);
     } else engine.play();
-  }, [status, resumedFrom, segments, idx, rateRef]);
+  }, [status, resumedFrom, segments, idx, rateRef]); // eslint-disable-line react-hooks/exhaustive-deps -- claimBackground is stable (declared below)
   const startOver = useCallback(() => {
     const engine = engineRef.current;
     if (!engine) return;
     setResumedFrom(0);
     saved.set(PROGRESS_KEY(lesson.id, level), 0);
+    claimBackground();
     playFrom(engine, segments, 0, offsetRef);
-  }, [segments, lesson.id, level]);
+  }, [segments, lesson.id, level]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pause = useCallback(() => engineRef.current && engineRef.current.pause(), []);
   const jumpTo = useCallback(
@@ -528,11 +502,14 @@ export default function LessonExperience({
       const engine = engineRef.current;
       if (!engine) return;
       setResumedFrom(0);
+      claimBackground();
       playFrom(engine, segments, Math.max(0, Math.min(segments.length - 1, target)), offsetRef);
     },
-    [segments]
+    [segments] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const skip = useCallback((delta) => jumpTo(idx + delta), [jumpTo, idx]);
+  const claimBackground = useLessonBackground({ status, position: starts[idx] || 0, duration: starts[segments.length] || 0, rate, title, album: record?.courseTitle || '',
+    controls: { play: () => play(), pause, next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)), prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)) } });
 
   const fullscreen = useCallback(() => {
     if (full) {
@@ -640,16 +617,7 @@ export default function LessonExperience({
           <div ref={rootRef} className={`le-root le-root--${mode}${darkPage ? ' le-root--darkpage' : ''}`} aria-label="Lesson">
             {header}
             {lessonTools && lessonTools.screenHint}
-            {!started ? (
-              <section className="le-start" data-testid="lesson-experience-start">
-                <h1 className="le-title le-start-title">{record?.displayTitle || lesson.title}</h1>
-                {record?.displayTitle && record.displayTitle !== lesson.title && <p className="le-original">{lesson.title}</p>}
-                {lessonTools.levelFirst}
-                <button type="button" className={`le-aloud-cta ${RING}`} onClick={() => setStarted(true)}>
-                  Start this lesson
-                </button>
-              </section>
-            ) : (
+            {
               <>
                 {resume && (
                   <div className="le-resume" data-testid="lesson-experience-resume">
@@ -895,7 +863,7 @@ export default function LessonExperience({
                 )}
                 <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} />
               </>
-            )}
+            }
           </div>
         </ExperienceToolsContext.Provider>
       </LevelContext.Provider>

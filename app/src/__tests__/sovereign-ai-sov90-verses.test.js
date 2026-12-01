@@ -217,7 +217,10 @@ describe('our own house: every claim the lesson makes is still true of the code'
 
   it('the shared gate’s own test runs fifteen planted-defect cases', () => {
     const t = src('app/src/__tests__/living-lesson-gate.test.js');
-    const block = t.slice(t.indexOf("describe('PROVEN TO CATCH"));
+    // The PROVEN TO CATCH block alone (DR-1548 names that block): a later describe in the same file is its own set.
+    const start = t.indexOf("describe('PROVEN TO CATCH");
+    const next = t.indexOf('\ndescribe(', start + 1);
+    const block = t.slice(start, next === -1 ? undefined : next);
     expect(block.length).toBeGreaterThan(100);
     expect((block.match(/^ {2}it\(/gm) || []).length).toBe(15);
   });

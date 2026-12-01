@@ -34,6 +34,6 @@ The banner is a crop of the approved cover `whohe14-for-ever` again. `STAND_INS`
 
 ## Found on the way: decision rows placed side by side
 
-This record's INDEX row made the live table 745 rows long, and at that length `placementIndex` (FNV-1a modulo the slot count) put 29 of the next 200 consecutive DR numbers on neighbouring lines, where two sibling PRs conflict; `two-decisions-merge-without-a-conflict` caught it (limit 2). Main passed only because it was one row shorter, and 5 more lengths in the next 150 failed (up to 128). A `DR-<n>` id is now placed by Fibonacci hashing on its number; consecutive numbers land about 0.38 or 0.62 of the table apart. Other ledger ids keep FNV-1a plus the MurmurHash3 finalizer. Measured: 0 neighbouring pairs at every length from 60 to 5,745. Pinned at every length from 60 to 3,000, and proven to catch: plain FNV-1a gives 29 at 745. Rows already placed do not move.
+This record's INDEX row made the live table 745 rows long, and at that length `placementIndex` (FNV-1a modulo the slot count) put 29 of the next 200 consecutive DR numbers on neighbouring lines, so `two-decisions-merge-without-a-conflict` failed here. DR-1757 (#2999) fixed the same fault on main first: it mixes the hash before the modulus and pins the spread at every table size from 300 to 3000. This branch takes main's code and test unchanged.
 
 `re-review: 2026-12-15` (on Darrell's phone and tablet: the banner reads as one of the house's pictures).

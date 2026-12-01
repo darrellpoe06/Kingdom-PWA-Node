@@ -98,28 +98,22 @@ export function canonicalFault(raw, parsed = null) {
 export const TAIL_GUARD = 40;
 export function placementIndex(id, length, guard = TAIL_GUARD) {
   if (length <= guard) return length;
-  const slots = length - guard + 1;
-  // A decision row (DR-<n>) is placed by Fibonacci hashing on its number: the
-  // fractional part of n times the golden ratio. Consecutive numbers then land
-  // about 0.38 or 0.62 of the table apart at EVERY length, so two sibling PRs
-  // with the next two numbers never write neighbouring lines. A plain string
-  // hash cannot promise that: FNV-1a put 29 of 200 consecutive pairs side by
-  // side at 745 rows, and any well-mixed hash leaves a few by chance.
-  const dr = /^DR-(\d+)$/.exec(String(id));
-  if (dr) return Math.floor(((Number(dr[1]) * 0.6180339887498949) % 1) * slots);
-  let h = 0x811c9dc5; // FNV-1a, 32-bit, for every other id
+  let h = 0x811c9dc5; // FNV-1a, 32-bit
   for (const ch of String(id)) {
     h ^= ch.codePointAt(0);
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  // MurmurHash3's finalizer, so ids that differ only in their last character
-  // still spread across the ledger; >>> 0 keeps the result unsigned.
+  // Mix before the modulus (MurmurHash3's 32-bit finalizer, DR-1757). FNV-1a alone
+  // keeps the last character's effect in a few low bits, so ids that differ only in
+  // their final digit ("x-1744", "x-1745") fell on neighbouring slots at some table
+  // sizes: 29 of 200 consecutive records at 745 rows, 128 at 325. Mixed, the worst
+  // size from 300 to 3000 has 7.
   h ^= h >>> 16;
   h = Math.imul(h, 0x85ebca6b) >>> 0;
   h ^= h >>> 13;
   h = Math.imul(h, 0xc2b2ae35) >>> 0;
-  h = (h ^ (h >>> 16)) >>> 0;
-  return h % slots;
+  h ^= h >>> 16;
+  return (h >>> 0) % (length - guard + 1);
 }
 
 /**
