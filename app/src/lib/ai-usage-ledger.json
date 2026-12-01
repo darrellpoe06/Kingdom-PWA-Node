@@ -4562,6 +4562,21 @@
       "notes": "Darrell, spoken: Love walks with you; the Pattern Maker; body, soul and spirit aligned; trained in the fire; NIMH read through search only"
     },
     {
+      "id": "header-one-row-text-size-always",
+      "date": "2026-12-01",
+      "task": "The open header is one full-width row: brand and picture beside the controls, the text size always in it, the at-times controls behind More",
+      "drs": [
+        "DR-1769"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 6,
+      "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
+    },
+    {
       "id": "ll308-only-yahweh-can-judge-me",
       "date": "2026-11-13",
       "task": "L308 Only Yahweh Can Judge Me, spoken by Darrell, all four age bands, 50-case gate; the first lesson built beside another on the parallel per-file pipeline",
