@@ -34,6 +34,7 @@ import { relationshipTracks } from '../../lib/learn-presentation/relationship-tr
 import { PlaceLookupContext, LessonProgressFor } from '../LessonProgressBar.jsx';
 import { placeLookup } from '../../lib/lesson-progress.js';
 import { subscribeSurfaceHome, takePendingSurfaceHome } from '../../lib/surface-home.js';
+import { subscribeLearnDestination, takeLearnDestination } from '../../lib/learn-destination.js';
 import './learn-studio.css';
 
 /** 2–3 balanced lines, the same rule the thumbnail compositor uses. */
@@ -468,6 +469,35 @@ export default function LearnStudio({
     courseOpened.current = true;
     setCourseKey(initialCourse);
   }, [initialCourse]);
+  // A LINK HANDS OVER ITS DESTINATION (DR-1720). The discovery page used to open
+  // Learn and then poll the DOM for this very course card to click it, giving up
+  // silently after six seconds -- "nowhere specific". Now it says where it is
+  // going and this applies it, with no DOM read and no timer. The same effect
+  // body the `courseRequest` prop already drove, so there is one landing path.
+  const [destination, setDestination] = useState(null);
+  useEffect(() => {
+    const off = subscribeLearnDestination((d) => setDestination(d));
+    const waiting = takeLearnDestination();
+    if (waiting) setDestination(waiting);
+    return off;
+  }, []);
+  useEffect(() => {
+    if (!destination) return;
+    setQuery('');
+    setOpen(null);
+    if (destination.courseKey) {
+      setShelf(null);
+      setCourseKey(destination.courseKey);
+    } else if (destination.shelf) {
+      setCourseKey(null);
+      setShelf(destination.shelf);
+    }
+    try {
+      window.scrollTo(0, 0);
+    } catch {
+      /* no window (tests) */
+    }
+  }, [destination]);
   useEffect(() => {
     if (!courseRequest || !courseRequest.key) return;
     setShelf(null);

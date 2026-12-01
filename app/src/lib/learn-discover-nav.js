@@ -17,6 +17,7 @@
 // =============================================================================
 import { setLearnAreaHint } from './learn-landing.js';
 import { rememberCourseKey } from './learn-organize.js';
+import { requestLearnDestination } from './learn-destination.js';
 
 /**
  * area -> what to ask of each look.
@@ -93,6 +94,11 @@ export function openLearnCourse(
     /* no storage: the new look does not need it */
   }
   setLearnAreaHint('lessons');
+  // SAY WHERE IT GOES (DR-1720). The DOM hunt below stays as the fail-safe for a
+  // Learn Studio that is already mounted and mid-render, but the destination is
+  // now HANDED OVER first, so the landing no longer depends on a selector
+  // appearing inside six seconds. "Nowhere specific" was that hunt expiring.
+  requestLearnDestination({ courseKey });
   if (typeof openLearn === 'function') openLearn();
   if (!doc) return () => {};
   let n = 0;
