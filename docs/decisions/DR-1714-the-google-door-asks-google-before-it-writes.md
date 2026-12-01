@@ -23,7 +23,9 @@
 - **Google answers a bad request with its reason.** From this session, an unknown client ID sent to Google's authorize endpoint returned a 302 whose `authError` decodes to `invalid_client ... The OAuth client was not found.`
 - **The page had drifted.** `GOOGLE-SIGN-IN.md` named the runner as an observation road, told members to use an emailed link, and said email sending was wired. DR-0900 measured the opposite on the last two.
 
-## Gaps
+## Impact
+
+No family member can sign in with Google today. Three gaps stand between SHOULD and ARE:
 
 1. Google sign-in is off. Closing it needs an OAuth client ID and secret with the callback `https://poetech.us/sb/auth/v1/callback` on it. Google mints those in its console, signed in as the account owner. No road of ours reaches that: a value only Darrell holds (DR-0111 carve-out 2).
 2. The two ways that console step goes wrong (a mistyped client ID; the callback line not added) surfaced only after the switch was on, as Google's error page in front of a family member.
