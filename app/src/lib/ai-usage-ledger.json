@@ -4940,6 +4940,21 @@
       "notes": "Root cause: the account rendered only in the open header and a device opens collapsed (DR-1046). Measured in Chromium on the built app; the first menu shrank at big text inside the zoomed header and now floats. No schema."
     },
     {
+      "id": "short-lesson-links-2026-12-01",
+      "date": "2026-12-01",
+      "task": "Lesson links shortened to /lovecorner/lesson/351 (door per DR-1428), message is the link alone, preview card carries only the name and picture",
+      "drs": [
+        "DR-1751"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "1,041 unique codes; 87/87 link and share tests; build emits learn-short.json."
+    },
+    {
       "id": "my-voice-on-the-nas",
       "date": "2026-11-18",
       "task": "My voice made on the NAS when the tower is dark: Piper + OpenVoice V2 converter service, forwarder fallback, reader names the engine, public-road witness",
