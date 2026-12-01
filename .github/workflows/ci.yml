@@ -317,6 +317,18 @@ jobs:
       - run: node ../scripts/one-thread-one-record-guard.mjs
       # These two need vite-node, not node: they import the course modules (research-to-lesson: DR-1708).
       - run: npx vite-node ../scripts/one-teaching-one-lesson-guard.mjs
+      # The suite lets a new lesson be missing from the derived search index and
+      # delegates the drift report HERE, to nothing until now (DR-1707).
+      - run: npx vite-node ../scripts/derive-learn-discover-index.mjs --check
+      # The rest of the --check modes that ran in no job (DR-1716). The RUNNER is
+      # load-bearing: these guard their entrypoint on argv[1], so under vite-node
+      # the check silently never runs and passes forever. Each proven to catch.
+      - run: node ../scripts/derive-job-registry.mjs --check
+      - run: node ../scripts/generate-charter.mjs --check
+      - run: node ../scripts/kids-landed-manifest.mjs --check
+      - run: node ../scripts/who-he-is-generate.mjs --check
+      - run: node ../scripts/lesson-title-answers-audit.mjs --check
+      - run: npx vite-node ../scripts/course-band-baseline-write.mjs --check
       - run: npx vite-node ../scripts/research-to-lesson-guard.mjs
 
   # The Vitest suite, split into disjoint shards that run at the same time.
@@ -1107,7 +1119,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install postgresql-client
         run: bash "$GITHUB_WORKSPACE/scripts/ci-psql.sh" # apt first, else psql from the postgres:16 image (DR-1435)
-      - name: 0246, 0252 and 0311 apply, twice (idempotent); the enqueue is one per teaching per event; a published push lands on the lesson; a stale row alarms once per window
+      - name: 0246, 0252, 0311 and 0349 apply, twice (idempotent); the enqueue is one per teaching per event; a published push lands on the lesson; a stale row alarms once per window; a dead claim is released
         run: |
           set -euo pipefail
           psql -v ON_ERROR_STOP=1 -q -f scripts/curriculum-ci-bootstrap.sql
@@ -1115,8 +1127,14 @@ jobs:
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0246-every-arrival-is-counted-a-lesson-ready-or-published-enqueues-a-push.sql; done
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0252-a-lesson-that-waits-too-long-rings-again-and-pushes-its-person.sql; done
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0311-a-published-lessons-push-lands-on-the-lesson.sql; done
+          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0349-a-lesson-claim-that-died-is-released.sql; done
           psql -v ON_ERROR_STOP=1 -q -f scripts/arrivals-ci-smoke.sql | tee "$RUNNER_TEMP/smoke.txt"
           grep -q 'every wall held' "$RUNNER_TEMP/smoke.txt"
+          # DR-1745: the release the lane never had. 27 rows were held an average
+          # of 244.7 hours with zero release tags ever written, because the only
+          # sweep that runs on every wake (0252) excludes `lesson-building`.
+          psql -v ON_ERROR_STOP=1 -q -f scripts/lesson-claim-release-ci-smoke.sql | tee "$RUNNER_TEMP/release.txt"
+          grep -q 'every wall held' "$RUNNER_TEMP/release.txt"
 
   # YOUR CONTACTS, YOURS ALONE, ON A REAL POSTGRESQL (DR-0736). 0247 applies
   # twice (idempotent), then the smoke proves the walls: the owner reads their
