@@ -23,7 +23,7 @@ The forward named six kinds of hidden coupling (temporal, semantic, deployment, 
 | 36 `infra/nas-*` service directories on one home server | MEASURED | first draft said 53, counting a file and off-server directories (a Cloudflare worker, GPU nodes); corrected and pinned |
 | The article's advice; NAS per-service DB load | NOT VERIFIED | `re-review: 2026-12-15` |
 
-Bands by hand (DR-1306). First dry run failed every share floor against a 1,850-word adult lesson (0.32 to 0.44); the adult was tightened to 1,329 words with every measurement kept, and each band gained taught paragraphs. Landed: shares 0.590 / 0.622 / 0.612 / 0.661; grades 1.44 < 4.34 < 4.44 < 9.17. 14 anchor references, all generator-filled.
+Bands by hand (DR-1306). First dry run failed every share floor against a 1,850-word adult lesson (0.32 to 0.44); the adult was tightened to 1,334 words with every measurement kept, and each band gained taught paragraphs. Landed: shares 0.588 / 0.618 / 0.610 / 0.660; grades 1.44 < 4.29 < 4.47 < 9.13. The full suite then found one youth sentence saying we did not read the article (the honesty-gap gate, 34 -> 35); it now says why the body is out of reach (its paywall) and where every meaning comes from, which is what the lesson relies on (DR-1689), so the pin stays at 34. 14 anchor references, all generator-filled.
 
 ## Impact
 
