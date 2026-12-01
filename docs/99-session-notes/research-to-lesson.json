@@ -365,6 +365,28 @@
       "lessonBound": true,
       "state": "not-a-lesson",
       "reason": "A self-hosting vendor pitch (subscriptions replaced by self-hosted services); reading it confirmed the sovereign build already runs here (DR-1172). It is infrastructure input with no teaching subject."
+    },
+    {
+      "path": "docs/99-session-notes/sources/bishop-gwin",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "ll124-equipped-to-win-the-hour-you-are-losing-the-word-again-and-the-man-who-did-not-want-the-job",
+        "ll14-ten-healed-one-whole",
+        "ll202-prepared-before-the-position-homecoming-legacy-good-success-and-represent",
+        "ll325-god-is-able",
+        "ll350-greater-within-than-around-the-treasure-in-earthen-vessels",
+        "ll352-weve-got-to-help-somebody",
+        "ll353-i-can-do-all-things-through-christ",
+        "ll354-i-am-somebody",
+        "ll355-if-yahweh-said-i-can-do-it-i-can-do-it",
+        "ll356-he-shall-and-i-will",
+        "ll357-help-him-help-you",
+        "ll358-breathe-on-me",
+        "ll359-ill-go",
+        "ll360-theres-always-another-way",
+        "ll361-i-want-to-love-like-him"
+      ]
     }
   ],
   "builderQueue": {
