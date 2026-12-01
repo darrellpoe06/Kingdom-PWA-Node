@@ -1715,6 +1715,21 @@
       "notes": "Reserved L323 and DR-1549 on origin with new-lesson.mjs. 102 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Built only what L309 did not teach. Every personal detail of the source withheld; practical tier not read back from a publication, re-review 2026-12-02."
     },
     {
+      "id": "lesson-opens-on-the-lesson-2026-12-01",
+      "date": "2026-12-01",
+      "task": "The new-look lesson opens on the lesson: the pick-first start screen removed, the level row stays at the top of every mode",
+      "drs": [
+        "DR-1733"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "Proven to catch: with the start screen back the first assertion fails."
+    },
+    {
       "id": "the-resolver-owns-the-budgets",
       "date": "2026-11-10",
       "task": "Teach the ledger resolver to own the two budget ratchets: union the append-only raises and re-base ours onto main's chain",
@@ -2445,6 +2460,21 @@
       "notes": ""
     },
     {
+      "id": "open-header-less-space-2026-12-01",
+      "date": "2026-12-01",
+      "task": "The open header measured and shortened: voice and theme swatches behind one remembered button, wordmark and tagline on one line, build block on one line, padding halved",
+      "drs": [
+        "DR-1735"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Measured in Chromium: 307 to 255 px at 901 wide, 328 to 276 at 412."
+    },
+    {
       "id": "dr-1412-record-figures-fit",
       "date": "2026-11-10",
       "task": "The learner record's figure rows are sized by their text, so Big Print wraps them instead of running them together; measured in Chromium",
@@ -2822,6 +2852,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 2.5,
       "notes": "Darrell: Learn tab as a quick link under Soul (More menu screenshot)"
+    },
+    {
+      "id": "church-channel-stays-story-fills-2026-12-01",
+      "date": "2026-12-01",
+      "task": "Kids and Teens: the church channel opens the door's own Watch instead of a new tab; the storybook gains a Full screen layout with picture, words and page turns on one screen",
+      "drs": [
+        "DR-1734"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 5,
+      "notes": "Proven to catch: WATCH is a button that opens home at worship; Full screen lays the same page over the screen."
     },
     {
       "id": "church-calendar-past-years-suggestions",
@@ -3707,6 +3752,21 @@
       "notes": ""
     },
     {
+      "id": "lesson-row-opens-2026-12-01",
+      "date": "2026-12-01",
+      "task": "Every lesson row on the Learning Zone opens to a wrapping grid (View all N / Slide), a topic hands over every lesson in one press instead of twelve at a time, the choice remembered on the device",
+      "drs": [
+        "DR-1732"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: pressing View all puts every card in the grid; on the real largest topic one press draws all."
+    },
+    {
       "id": "sovereign-storefront",
       "date": "2026-11-12",
       "task": "The sovereign storefront: a public store surface with the seller's face, books, bundles, courses, open workshops and the membership; the server's open list instead of a build flag; one catalog entry shape for fixed, pay-what-you-want and bundle pricing mirrored between the store and the checkout function; Stripe promotion codes; instant delivery on return from Stripe through /api/deliver with the EPUB built on the device",
@@ -4109,6 +4169,22 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "The new test caught 3 title-is-first-line cases on its first run."
+    },
+    {
+      "id": "malcolm-x-his-own-words",
+      "date": "2026-12-01",
+      "task": "Malcolm X: L337 rebuilt and L362-L364 from his own published words, independent critique applied; gate reads declared works",
+      "drs": [
+        "DR-1725",
+        "DR-1726"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 3,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
     },
     {
       "id": "dr-1465-ll305-search-me-heart",

@@ -147,3 +147,21 @@ describe('PROVEN TO CATCH: each planted defect is named by the check that owns i
     expect(adversaryFaults(L)).toEqual(['Satan']);
   });
 });
+
+describe('a published work the lesson DECLARES is not read as a verse, and nothing else is exempt', () => {
+  const W = ['The Autobiography of Malcolm X', 'letter from Jedda'];
+  const said = '"I\'m for truth, no matter who tells it" (The Autobiography of Malcolm X)';
+  it('a declared work passes, with or without a detail after a comma', () => {
+    expect(verbatimFaults([said], W)).toEqual([]);
+    expect(verbatimFaults(['"Last night, April 19, I was blessed to visit the Holy City of Mecca" (letter from Jedda, 1964)'], W)).toEqual([]);
+  });
+  it('PROVEN TO CATCH: the same quotation with no declaration is an unresolved reference', () => {
+    expect(verbatimFaults([said])).toEqual(['unresolved reference (The Autobiography of Malcolm X)']);
+  });
+  it('PROVEN TO CATCH: a work merely starting with a declared name, or a misquoted verse beside it, still fails', () => {
+    expect(verbatimFaults(['"words" (The Autobiography of Malcolm X Revised)'], W)).toEqual(['unresolved reference (The Autobiography of Malcolm X Revised)']);
+    expect(verbatimFaults([`${said} and "The joy of the LORD is your strength" (Nehemiah 8:10)`], W)).toEqual([
+      '(Nehemiah 8:10) is not the verse: The joy of the LORD is your strength',
+    ]);
+  });
+});
