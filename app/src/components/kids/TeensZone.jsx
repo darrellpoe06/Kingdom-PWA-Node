@@ -9,6 +9,7 @@
 // the grown-ups' side. The teens' own two characters wait on their own
 // approved reference: the hero carries a labeled slot, never these two
 // children re-aged and never a drawing.
+import { requestChurchHomeSection } from '../../lib/church-home-section.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import './kids-zone.css';
 import { resolveChurch } from '../../lib/resolve-church.js';
@@ -207,9 +208,23 @@ export default function TeensZone({
               Music &amp; messages <small>the church channel</small>
             </h3>
             <p className="lc-p">Worship and the Word from the church's own channel.</p>
-            <a href={c.media.youtube} target="_blank" rel="noopener noreferrer" className={`kz-play ${KZ_FOCUS}`} data-testid="youth-channel">
-              Open the church channel →
-            </a>
+            {setChurchView ? (
+              <button
+                type="button"
+                onClick={() => {
+                  requestChurchHomeSection('worship');
+                  setChurchView('home');
+                }}
+                className={`kz-play ${KZ_FOCUS}`}
+                data-testid="youth-channel"
+              >
+                Open the church channel →
+              </button>
+            ) : (
+              <a href={c.media.youtube} target="_blank" rel="noopener noreferrer" className={`kz-play ${KZ_FOCUS}`} data-testid="youth-channel">
+                Open the church channel →
+              </a>
+            )}
           </section>
         )}
       </>
