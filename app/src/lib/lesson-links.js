@@ -194,6 +194,11 @@ export function takeLessonLink(win = typeof window !== 'undefined' ? window : nu
   return out;
 }
 /** Tests only: forget the held link (a fresh page load). */
+// Whether this page load arrived on a lesson link that is still held. The Learn door reads it so a remount during
+// the load keeps the lesson the link named, after Learn has taken the link out of the address.
+export function hasHeldLessonLink() {
+  return !!(arrived && (arrived.courseKey || arrived.lessonId));
+}
 export function forgetArrivedLink() {
   arrived = null;
 }

@@ -23,9 +23,13 @@ A shared or tapped lesson link carries `?course=…&lesson=…`. Learn read it o
 2. **No link, no change:** an address without one is left untouched.
 3. **A refused `replaceState` never blocks the lesson:** the link still opens, and only the address keeps it.
 4. **Held until the reader first acts.** The arrived link answers every load-time mount until the first click or keypress (`LINK_RELEASE_EVENTS`); scrolling does not release it. A return to Learn always follows a click, so it never replays the link.
+5. **The Learn door honours the held link and decides once.** `LearnDoor` and `LearnDiscoverEntry` read the address too. After Learn cleared it, the door's next render traded the lesson for the Learning Zone; the browser probe `lesson-link-lands` caught it. They now also ask `hasHeldLessonLink()`, and the door makes its choice once, when it opens, so a later click never swaps a lesson being read.
 5. ChurchLearn takes the link once, in its first render, through `takeLessonLink()`.
 
 ## Verification
+
+- `learn-door.test.jsx`: the door keeps Learn after the address is cleared (fails without the decide-once change) and while the link is held; after the first click the Learning Zone is offered again.
+- `scripts/e2e/app-journeys.mjs --only=lesson-link-lands`: fails on the first version of this change, passes now, and the `--break=taps` run passes it too.
 
 - `lesson-links.test.js` (3 new cases) and `learn-deep-link.test.jsx` (1 new case): 31 pass.
 - Proven to catch: with the `replaceState` line taken out, 2 cases fail.
