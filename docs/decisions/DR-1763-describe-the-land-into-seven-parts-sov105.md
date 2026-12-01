@@ -28,7 +28,7 @@ Word first on Numbers 11:17 (they shall bear the burden with thee, that thou bea
 
 ## Decision
 
-1. sov105 lands as week 105 behind the hold on 103 and 104. Course-band baseline allFour 389 to 390 (total 555), measured on main at sov102; whichever of 103, 104 and 105 merges later re-derives on the merged tree. `sovereign-ai-class.js` ceiling 16861 to 17044, by `wc -l`.
+1. sov105 lands as week 105 behind the hold on 103 and 104; the strict-contiguity checks (sov52, sov58) are red by design until both land, measured: they see 1-102 and 105. Course-band baseline allFour 389 to 390 (total 555), measured on main at sov102; whichever of 103, 104 and 105 merges later re-derives on the merged tree. `sovereign-ai-class.js` ceiling 16861 to 17044, by `wc -l`.
 2. FOUND, NOT CHANGED. The main database's size and traffic are not measured anywhere in the repo, so the lesson claims no limit is near. Measuring them is a NAS-side change of its own. `re-review: 2027-01-15`.
 
 ## Verification
