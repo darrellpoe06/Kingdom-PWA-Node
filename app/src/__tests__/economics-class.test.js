@@ -142,7 +142,9 @@ describe('the accountability + judgment spine (no one gets away with anything)',
     expect(price, 'the Dr. Price source').toBeTruthy();
     expect(price.url).toMatch(/^https?:\/\//);
     expect(acc.lesson).toMatch(/Frederick K\.?C\.? Price/);
-    expect(acc.lesson.toLowerCase()).toMatch(/consent of the church/);
+    // His own verified line (Race, Religion & Racism Vol. 1, DR-1712), not the unsourced "consent of the Church" paraphrase.
+    expect(acc.lesson.toLowerCase()).toMatch(/the church gave its approval for slave owners/);
+    expect(acc.lesson.toLowerCase()).not.toMatch(/consent of the church/);
   });
 });
 
