@@ -10,7 +10,7 @@
 // their numbers are exactly the course's (nothing is filtered or renamed).
 // =============================================================================
 import React, { useMemo, useState } from 'react';
-import { ordersForCourse } from './LessonsInOrder.jsx';
+import { ordersForCourse, ORDERS, DIVISIONS_ORDER, ORDER_KEY, keptOrder, remembered, remember } from './LessonsInOrder.jsx';
 import { wantsSections, sectionLessons, divisionOf, LESSON_DIVISIONS } from '../../lib/lesson-sections.js';
 import { courseCompleteness, completenessLine } from '../../lib/lesson-completeness.js';
 import { recentUsed } from '../../lib/ux-signals.js';
@@ -63,7 +63,21 @@ export function orderCourseItems(items, order = 'order') {
 export default function CourseLessonsView({ title, items, onOpen, renderPictures, renderList = null, course = null, onResume = null }) {
   const schedule = useMemo(() => (Array.isArray(items) ? items.map((x) => x.lesson) : []), [items]);
   const sections = useMemo(() => (wantsSections(schedule) ? sectionLessons(schedule) : []), [schedule]);
-  const [part, setPart] = useState('all');
+  // The part of the course the reader last chose is kept for that course (Darrell 2026-12-01: "Needs to
+  // keep our last choices"); a kept part the course no longer has opens on All.
+  const partKey = `lesson-part:${(course && (course.key || (course.meta && course.meta.key))) || title || ''}`;
+  const [partPick, setPartState] = useState(() =>
+    remembered(
+      partKey,
+      'all',
+      ['all', ...sections.map((x) => x.key)]
+    )
+  );
+  const part = partPick === 'all' || sections.some((x) => x.key === partPick) ? partPick : 'all';
+  const setPart = (v) => {
+    setPartState(v);
+    remember(partKey, v);
+  };
   const partIds = useMemo(() => {
     const sec = sections.find((x) => x.key === part);
     return sec ? new Set(sec.lessons.map((m) => m.id)) : null;
@@ -91,7 +105,19 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
     }
   }, [course, schedule]);
   const [view, setView] = useState(readView);
-  const [order, setOrder] = useState('order');
+  // The order is the one kept for every lesson list (ORDER_KEY), so Newest first holds here too.
+  const [orderPick, setOrderState] = useState(() =>
+    remembered(
+      ORDER_KEY,
+      'order',
+      [...ORDERS, DIVISIONS_ORDER].map((o) => o.key)
+    )
+  );
+  const order = keptOrder(course || { schedule }, orderPick);
+  const setOrder = (v) => {
+    setOrderState(v);
+    remember(ORDER_KEY, v);
+  };
   const rows = useMemo(() => orderCourseItems(items, order).filter((x) => !partIds || partIds.has(x.lesson.id)), [items, order, partIds]);
   const pick = (v) => {
     setView(v);

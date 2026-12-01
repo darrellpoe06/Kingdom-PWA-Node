@@ -74,6 +74,16 @@ export function remembered(key, fallback, allowed) {
     return fallback;
   }
 }
+// THE LAST CHOICES ARE KEPT (Darrell 2026-12-01, on a course list set to Newest first: "Needs to keep our
+// last choices... make sense?"). The order, the course picked and the part of a course stay as the reader
+// left them, on this device, on every lesson list. One order key serves the Learn list and every course
+// page, so Newest first holds wherever it was chosen. A kept order a course does not offer (By the Word's
+// divisions, on a course with no divisions) falls back to In order for that course and is not lost.
+export const ORDER_KEY = 'lesson-order';
+export function keptOrder(course, picked) {
+  const allowed = ordersForCourse(course).map((o) => o.key);
+  return allowed.includes(picked) ? picked : 'order';
+}
 export function remember(key, value) {
   try {
     window.localStorage.setItem(`ls-view:${key}`, value);
@@ -156,13 +166,34 @@ export default function LessonsInOrder({
     () => (list.find((c) => keyOf(c) === 'living-lessons') || list[0] ? keyOf(list.find((c) => keyOf(c) === 'living-lessons') || list[0]) : ''),
     [list]
   );
-  const [picked, setPicked] = useState('');
-  const [orderPick, setOrder] = useState('order');
-  // A parent that owns the order (the course page's own picker) hides this one: one control, never two.
-  const order = orderProp || orderPick;
+  const [picked, setPickedState] = useState(() => {
+    try {
+      return window.localStorage.getItem('ls-view:lesson-course') || '';
+    } catch {
+      return '';
+    }
+  });
+  const setPicked = (v) => {
+    setPickedState(v);
+    remember('lesson-course', v);
+  };
+  const [orderPick, setOrderState] = useState(() =>
+    remembered(
+      ORDER_KEY,
+      'order',
+      [...ORDERS, DIVISIONS_ORDER].map((o) => o.key)
+    )
+  );
+  const setOrder = (v) => {
+    setOrderState(v);
+    remember(ORDER_KEY, v);
+  };
   const [shown, setShown] = useState(fixedCourse ? Infinity : FIRST_ROWS);
-  const courseKey = fixedCourse || picked || first;
+  // A kept course that is no longer in the list falls back to the first one.
+  const courseKey = fixedCourse || (list.some((c) => keyOf(c) === picked) ? picked : '') || first;
   const course = list.find((c) => keyOf(c) === courseKey) || null;
+  // A parent that owns the order (the course page's own picker) hides this one: one control, never two.
+  const order = orderProp || keptOrder(course, orderPick);
   const [show, setShowState] = useState(() =>
     remembered(
       'lesson-show',

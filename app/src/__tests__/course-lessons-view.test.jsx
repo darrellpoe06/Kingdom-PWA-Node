@@ -86,6 +86,32 @@ describe('the course page switch', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(onOpen.mock.calls[0][0].lesson.id).toBe('c');
   });
+
+  // Darrell 2026-12-01, on a course list set to Newest first: "Needs to keep our last choices... make sense?"
+  it('the last order chosen is kept (DR-1772): the course opens again in Newest first, and Pictures | List still holds', () => {
+    mount();
+    const sel = q('course-view-order');
+    act(() => {
+      sel.value = 'newest';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    click(q('course-view-list'));
+    act(() => root.unmount());
+    root = createRoot(container);
+    mount();
+    expect(q('course-view-order').value).toBe('newest');
+    expect(q('course-view-list').getAttribute('aria-pressed')).toBe('true');
+    click(q('course-view-pictures'));
+    expect(q('pictures').textContent).toBe('c,b,a');
+  });
+
+  it('a kept order this course does not offer opens In order, and the choice is not lost', () => {
+    window.localStorage.setItem('ls-view:lesson-order', 'divisions');
+    mount();
+    expect(q('course-view-order').value).toBe('order');
+    expect(q('pictures').textContent).toBe('a,b,c');
+    expect(window.localStorage.getItem('ls-view:lesson-order')).toBe('divisions');
+  });
 });
 
 // The switch on the REAL course page: LearnStudio opened on a course shows it, and List lists that course.
