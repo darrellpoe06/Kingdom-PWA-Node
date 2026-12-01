@@ -8,6 +8,9 @@ yt-dlp==2026.10.26
 youtube-transcript-api==1.2.5
 psycopg2-binary==2.9.13
 faster-whisper==1.2.1
+# PyAV is faster-whisper's own decoder. Pinned 2026-12-01 (DR-1774): av 16+ dropped an open()
+# argument faster-whisper 1.2.1 passes, and the runner image has no ffmpeg to fall back on.
+av==15.1.0
 pillow==13.0.0
 ruff==0.17.3
 pyyaml==6.0.3

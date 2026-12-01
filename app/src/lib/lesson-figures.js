@@ -44,6 +44,7 @@
 
 import { PROGRESS_OF_REVELATION, PROGRESS_OF_REVELATION_SOURCE, chartDateOf, chartAuthorOf } from './progress-of-revelation.js';
 import { bookMeta } from './bible-kjv.js';
+import { BISHOP_GWIN_PORTRAIT, BISHOP_GWIN_LESSON_IDS } from './bishop-gwin-lessons.js';
 
 export const FIGURE_KINDS = ['span-chart', 'sequence', 'quadrant', 'image'];
 
@@ -79,7 +80,8 @@ function writingOrderRows(testament, only = null) {
 // whole of it in L270 and in the Bible reader, and in every other lesson only
 // the books that lesson quotes. One source, so the three can never disagree.
 export const TIMELINE_DISCLOSURE = 'We did not check the chart against any other chart.';
-const TIMELINE_CAPTION = 'Each line is one book, in the chart’s writing order, with its approximate date and its author as the chart prints them. The bar shows where the date falls. Job has no bar because the chart gives it no date. Where the chart writes Unknown or Anonymous, or puts a (?) after a name, so does this one.';
+const TIMELINE_CAPTION =
+  'Each line is one book, in the chart’s writing order, with its approximate date and its author as the chart prints them. The bar shows where the date falls. Job has no bar because the chart gives it no date. Where the chart writes Unknown or Anonymous, or puts a (?) after a name, so does this one.';
 
 const bookCount = (n) => `${n} book${n === 1 ? '' : 's'}`;
 
@@ -87,7 +89,7 @@ const bookCount = (n) => `${n} book${n === 1 ? '' : 's'}`;
 export function ordinal(n) {
   const t = n % 100;
   if (t >= 11 && t <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th'}`;
+  return `${n}${{ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'}`;
 }
 
 /**
@@ -103,15 +105,15 @@ export function bookTimelineFigure({ books = null, id = 'progress-of-revelation'
   const groups = [
     { id: 'ot', testament: 'OT', era: 'BC', name: 'Old Testament' },
     { id: 'nt', testament: 'NT', era: 'AD', name: 'New Testament' },
-  ].map((g) => {
-    const all = writingOrderRows(g.testament);
-    const rows = only
-      ? writingOrderRows(g.testament, only).map((r) => ({ ...r, n: null, place: `${ordinal(r.n)} of ${all.length} written` }))
-      : all;
-    const group = { id: g.id, label: `${g.name} — ${bookCount(rows.length)}`, era: g.era, rows };
-    if (only) group.scaleYears = all.filter((r) => r.from != null).flatMap((r) => [r.from, r.to]);
-    return group;
-  }).filter((g) => g.rows.length > 0);
+  ]
+    .map((g) => {
+      const all = writingOrderRows(g.testament);
+      const rows = only ? writingOrderRows(g.testament, only).map((r) => ({ ...r, n: null, place: `${ordinal(r.n)} of ${all.length} written` })) : all;
+      const group = { id: g.id, label: `${g.name} — ${bookCount(rows.length)}`, era: g.era, rows };
+      if (only) group.scaleYears = all.filter((r) => r.from != null).flatMap((r) => [r.from, r.to]);
+      return group;
+    })
+    .filter((g) => g.rows.length > 0);
   return {
     id,
     kind: 'span-chart',
@@ -126,7 +128,10 @@ export function bookTimelineFigure({ books = null, id = 'progress-of-revelation'
 
 /** The books a lesson quotes, read from its anchor references, as canonical names in writing order. */
 export function booksCitedBy(module) {
-  const refs = String((module && module.anchor && module.anchor.ref) || '').split(';').map((r) => r.trim()).filter(Boolean);
+  const refs = String((module && module.anchor && module.anchor.ref) || '')
+    .split(';')
+    .map((r) => r.trim())
+    .filter(Boolean);
   const found = new Set();
   for (const ref of refs) {
     const m = ref.match(/^(.+?)\s+\d/);
@@ -150,7 +155,8 @@ export function lessonTimelineFor(module) {
     books,
     id: 'books-this-lesson-quotes',
     title: `When the ${one ? 'book' : `${books.length} books`} this lesson quotes ${one ? 'was' : 'were'} written`,
-    caption: 'Each book this lesson quotes, on the same writing-order chart as the whole Bible, with its approximate date and its author as the chart prints them. The whole chart, all sixty-six books, is in the Bible.',
+    caption:
+      'Each book this lesson quotes, on the same writing-order chart as the whole Bible, with its approximate date and its author as the chart prints them. The whole chart, all sixty-six books, is in the Bible.',
   });
 }
 
@@ -161,15 +167,31 @@ export const LESSON_FIGURES = {
       id: 'judah-timeline-the-word-carries',
       kind: 'sequence',
       title: 'The timeline the Word carries — Judah, from the split to Rome',
-      caption: 'The events are the Word’s; the years are the ones this lesson states as settled history. The Word records no year for the King’s birth in this lesson, so none is printed.',
+      caption:
+        'The events are the Word’s; the years are the ones this lesson states as settled history. The Word records no year for the King’s birth in this lesson, so none is printed.',
       source: 'This lesson’s own text, part ONE.',
       steps: [
-        { date: 'About 931 BC', label: 'The kingdom splits after Solomon', detail: 'Only the tribe of Judah follows the house of David.', refs: '1 Kings 12:20' },
+        {
+          date: 'About 931 BC',
+          label: 'The kingdom splits after Solomon',
+          detail: 'Only the tribe of Judah follows the house of David.',
+          refs: '1 Kings 12:20',
+        },
         { date: '722 BC', label: 'Assyria takes the northern kingdom', detail: 'None left but the tribe of Judah only.', refs: '2 Kings 17:6; 2 Kings 17:18' },
         { date: '586 BC', label: 'Babylon takes Judah', detail: 'Judah carried away out of their land.', refs: '2 Kings 25:21' },
-        { date: '538 BC', label: 'Yahweh brings Judah back under Cyrus', detail: 'From that return the people are called by Judah’s name: Jews.', refs: 'Ezra 1:1; Ezra 1:5; Esther 8:17' },
+        {
+          date: '538 BC',
+          label: 'Yahweh brings Judah back under Cyrus',
+          detail: 'From that return the people are called by Judah’s name: Jews.',
+          refs: 'Ezra 1:1; Ezra 1:5; Esther 8:17',
+        },
         { date: '', label: 'The King comes out of Judah', detail: 'Salvation is of the Jews.', refs: 'John 4:22' },
-        { date: 'AD 70', label: 'Rome’s siege, foretold by Jesus', detail: 'Jerusalem compassed with armies; not one stone upon another.', refs: 'Luke 21:6; Luke 21:20; Luke 21:24' },
+        {
+          date: 'AD 70',
+          label: 'Rome’s siege, foretold by Jesus',
+          detail: 'Jerusalem compassed with armies; not one stone upon another.',
+          refs: 'Luke 21:6; Luke 21:20; Luke 21:24',
+        },
       ],
     },
   ],
@@ -223,6 +245,8 @@ export const LESSON_FIGURES = {
       ],
     },
   ],
+  // Bishop Gwin's lessons carry his portrait (DR-1713): the church's own photograph, unaltered.
+  ...Object.fromEntries(BISHOP_GWIN_LESSON_IDS.map((id) => [id, [BISHOP_GWIN_PORTRAIT]])),
 };
 
 /** Every figure a lesson shows: its own `figures`, then the registry's. */
@@ -268,7 +292,8 @@ export function figureProblems(f) {
     // who it shows and the license that lets us show it, instead.
     const photo = typeof f.photographOf === 'string' && f.photographOf.trim();
     if (photo && !(typeof f.license === 'string' && f.license.trim())) out.push('a photograph of a real person names its license');
-    if (f.depictsPeople === true && !photo && f.peopleShown !== LESSON_PEOPLE_SHOWN) out.push(`the people in a lesson picture are drawn as ${LESSON_PEOPLE_SHOWN} (DR-1287)`);
+    if (f.depictsPeople === true && !photo && f.peopleShown !== LESSON_PEOPLE_SHOWN)
+      out.push(`the people in a lesson picture are drawn as ${LESSON_PEOPLE_SHOWN} (DR-1287)`);
   }
   return out;
 }
@@ -283,13 +308,11 @@ export function spanScale(group) {
   const bc = group.era === 'BC';
   // A part of a larger chart carries the whole chart's years, so its bars sit
   // where they sit on the whole (bookTimelineFigure).
-  const years = Array.isArray(group.scaleYears) && group.scaleYears.length
-    ? group.scaleYears
-    : dated.flatMap((r) => [r.from, r.to]);
+  const years = Array.isArray(group.scaleYears) && group.scaleYears.length ? group.scaleYears : dated.flatMap((r) => [r.from, r.to]);
   const start = bc ? Math.max(...years) : Math.min(...years);
   const end = bc ? Math.min(...years) : Math.max(...years);
   const width = Math.abs(end - start) || 1;
-  const at = (y) => (bc ? (start - y) : (y - start)) / width;
+  const at = (y) => (bc ? start - y : y - start) / width;
   return { start, end, at };
 }
 
@@ -320,8 +343,7 @@ export function spanTicks(scale, era, minGap = 0) {
   const step = steps.find((s) => count(s) <= 6 && s / span >= minGap) || steps[steps.length - 1];
   const ticks = [];
   for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) ticks.push(y);
-  return ticks.map((y) => ({ year: y, at: scale.at(y), label: era === 'AD' ? `AD ${y}` : `${y} BC` }))
-    .sort((a, b) => a.at - b.at);
+  return ticks.map((y) => ({ year: y, at: scale.at(y), label: era === 'AD' ? `AD ${y}` : `${y} BC` })).sort((a, b) => a.at - b.at);
 }
 
 /** A figure as plain text — the share text, and the alternative for anything drawn. */
@@ -330,13 +352,19 @@ export function figureAsText(f) {
   if (f.kind === 'span-chart') {
     for (const g of f.groups) {
       lines.push(g.label);
-      for (const r of g.rows) lines.push(`${r.n ? `${r.n}. ` : ''}${r.label} — ${r.dateText || 'no date'}${r.detail ? ` — ${r.detail}` : ''}${r.place ? ` — ${r.place}` : ''}`);
+      for (const r of g.rows)
+        lines.push(`${r.n ? `${r.n}. ` : ''}${r.label} — ${r.dateText || 'no date'}${r.detail ? ` — ${r.detail}` : ''}${r.place ? ` — ${r.place}` : ''}`);
     }
   } else if (f.kind === 'sequence') {
-    f.steps.forEach((s, i) => lines.push(`${i + 1}. ${s.date ? `${s.date}: ` : ''}${s.label}${s.detail ? ` — ${s.detail}` : ''}${s.refs ? ` (${s.refs})` : ''}`));
+    f.steps.forEach((s, i) =>
+      lines.push(`${i + 1}. ${s.date ? `${s.date}: ` : ''}${s.label}${s.detail ? ` — ${s.detail}` : ''}${s.refs ? ` (${s.refs})` : ''}`)
+    );
     if (f.note) lines.push(f.note);
   } else if (f.kind === 'quadrant') {
-    for (const c of f.cells) lines.push(`${c.label} (${c.x === 'high' ? f.axes.x.high : f.axes.x.low}, ${c.y === 'high' ? f.axes.y.high : f.axes.y.low}) — ${c.detail}${c.refs ? ` (${c.refs})` : ''}`);
+    for (const c of f.cells)
+      lines.push(
+        `${c.label} (${c.x === 'high' ? f.axes.x.high : f.axes.x.low}, ${c.y === 'high' ? f.axes.y.high : f.axes.y.low}) — ${c.detail}${c.refs ? ` (${c.refs})` : ''}`
+      );
   } else if (f.kind === 'image') {
     lines.push(f.alt);
   }
