@@ -16,50 +16,46 @@ import React, { useMemo, useState } from 'react';
 import { presentLesson } from '../../lib/learn-presentation/presentation.js';
 import { LessonProgressFor } from '../LessonProgressBar.jsx';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
-import { wantsSections, divisionOf, LESSON_DIVISIONS } from '../../lib/lesson-sections.js';
+import { divisionOf } from '../../lib/lesson-sections.js';
+import { courseOrders, sortLessons, offeredOrder, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON_ORDER } from '../../lib/lesson-order.js';
+import { listPlaces } from '../../lib/learn-resume.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 export const FIRST_ROWS = 5;
-// "By the Word's divisions", offered where the classic page offers it (a course long enough to shelve).
-export const DIVISIONS_ORDER = Object.freeze({ key: 'divisions', label: 'By the Word’s divisions' });
-const DIVISION_RANK = new Map(LESSON_DIVISIONS.map((d, i) => [d.key, i]));
-/** The orders a course can honestly offer: the four, plus the Word's divisions for a long course. Pure. */
-export function ordersForCourse(course) {
-  return wantsSections((course && course.schedule) || []) ? [...ORDERS, DIVISIONS_ORDER] : [...ORDERS];
-}
 export const MORE_ROWS = 20;
-export const ORDERS = Object.freeze([
-  { key: 'order', label: 'In order' },
-  { key: 'newest', label: 'Newest first' },
-  { key: 'az', label: 'A to Z' },
-  { key: 'za', label: 'Z to A' },
-]);
+// THE ONE SORTER (DR-1775): the orders, their labels and the sorting all come from lib/lesson-order.js,
+// the sequence the classic course page has used since DR-0626. Nothing is sorted here.
+/** When the reader last opened each lesson on this device (lesson id -> time). */
+export function openedTimes() {
+  const out = new Map();
+  for (const p of listPlaces()) if (p && p.lessonId && !out.has(p.lessonId)) out.set(p.lessonId, p.at || 0);
+  return out;
+}
+/** The orders a course can honestly offer, the one way every list computes them. Pure apart from the device's places. */
+export function ordersForCourse(course, opened = openedTimes()) {
+  const schedule = (course && course.schedule) || [];
+  return courseOrders(schedule, { opened: schedule.some((l) => l && opened.has(l.id)) });
+}
+/** The kept pick if this course offers it, else the course's first order. */
+export function keptOrder(course, picked) {
+  return offeredOrder(ordersForCourse(course), picked);
+}
 
 const keyOf = (c) => (c && (c.key || (c.meta && c.meta.key))) || '';
 const titleOf = (c) => (c && c.meta && c.meta.title) || keyOf(c);
 
-/** The course's lessons in the chosen order, numbered by their place in the course. Pure. */
-export function orderedLessons(course, index, { order = 'order', preview = false } = {}) {
+/** The course's lessons in the chosen order, numbered by their place in the course. */
+export function orderedLessons(course, index, { order = DEFAULT_LESSON_ORDER, preview = false, opened = null } = {}) {
   const rows = ((course && course.schedule) || [])
     .filter((l) => l && l.id)
     .map((l, i) => ({ lesson: l, course, n: i + 1, p: presentLesson(l, course, index, { preview }) }))
     .filter((x) => x.p);
-  if (order === 'newest') return rows.reverse();
-  if (order === 'divisions') {
-    const rank = (x) => {
-      const r = DIVISION_RANK.get(divisionOf(x.lesson).key);
-      return r == null ? DIVISION_RANK.size : r;
-    };
-    return rows
-      .map((x, i) => [x, i])
-      .sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1])
-      .map(([x]) => x);
-  }
-  const t = (x) => String(x.lesson.title || x.p.displayTitle || '');
-  const byTitle = (a, b) => t(a).localeCompare(t(b), undefined, { sensitivity: 'base', numeric: true });
-  if (order === 'az') return rows.sort(byTitle);
-  if (order === 'za') return rows.sort((a, b) => byTitle(b, a));
-  return rows;
+  const times = order === 'opened' ? opened || openedTimes() : null;
+  return sortLessons(rows, order, {
+    lessonOf: (x) => x.lesson,
+    titleOf: (x) => x.lesson.title || x.p.displayTitle,
+    openedAt: (id) => (times ? times.get(id) || 0 : 0),
+  });
 }
 
 const NO_DONE = new Set();
@@ -74,16 +70,9 @@ export function remembered(key, fallback, allowed) {
     return fallback;
   }
 }
-// THE LAST CHOICES ARE KEPT (Darrell 2026-12-01, on a course list set to Newest first: "Needs to keep our
-// last choices... make sense?"). The order, the course picked and the part of a course stay as the reader
-// left them, on this device, on every lesson list. One order key serves the Learn list and every course
-// page, so Newest first holds wherever it was chosen. A kept order a course does not offer (By the Word's
-// divisions, on a course with no divisions) falls back to In order for that course and is not lost.
-export const ORDER_KEY = 'lesson-order';
-export function keptOrder(course, picked) {
-  const allowed = ordersForCourse(course).map((o) => o.key);
-  return allowed.includes(picked) ? picked : 'order';
-}
+// THE LAST CHOICES ARE KEPT (Darrell 2026-12-01: "Needs to keep our last choices... make sense?"). The
+// order is kept per course in the store the classic page already uses (DR-0626, rememberedLessonOrder),
+// so a course opens in the order last picked for it, on every list that shows it.
 export function remember(key, value) {
   try {
     window.localStorage.setItem(`ls-view:${key}`, value);
@@ -177,23 +166,17 @@ export default function LessonsInOrder({
     setPickedState(v);
     remember('lesson-course', v);
   };
-  const [orderPick, setOrderState] = useState(() =>
-    remembered(
-      ORDER_KEY,
-      'order',
-      [...ORDERS, DIVISIONS_ORDER].map((o) => o.key)
-    )
-  );
-  const setOrder = (v) => {
-    setOrderState(v);
-    remember(ORDER_KEY, v);
-  };
+  const [orderPicks, setOrderPicks] = useState({});
   const [shown, setShown] = useState(fixedCourse ? Infinity : FIRST_ROWS);
   // A kept course that is no longer in the list falls back to the first one.
   const courseKey = fixedCourse || (list.some((c) => keyOf(c) === picked) ? picked : '') || first;
   const course = list.find((c) => keyOf(c) === courseKey) || null;
   // A parent that owns the order (the course page's own picker) hides this one: one control, never two.
-  const order = orderProp || keptOrder(course, orderPick);
+  const order = orderProp || keptOrder(course, orderPicks[courseKey] || rememberedLessonOrder(courseKey) || DEFAULT_LESSON_ORDER);
+  const setOrder = (v) => {
+    setOrderPicks((m) => ({ ...m, [courseKey]: v }));
+    rememberLessonOrder(courseKey, v);
+  };
   const [show, setShowState] = useState(() =>
     remembered(
       'lesson-show',
@@ -242,7 +225,7 @@ export default function LessonsInOrder({
   }, [ordered, show, done, onlyIds]);
   // FOLD A MONTH (or a division), as the classic list does: tap its heading; Fold all folds every one.
   const [folded, setFolded] = useState(() => new Set());
-  const groupOf = (x) => (order === 'divisions' ? divisionOf(x.lesson).label : order === 'order' || order === 'newest' ? monthOf(x.lesson) : '');
+  const groupOf = (x) => (order === 'divisions' ? divisionOf(x.lesson).label : order === 'number' || order === 'course' || order === 'newest' ? monthOf(x.lesson) : '');
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const groups = useMemo(() => [...new Set(rows.map(groupOf).filter(Boolean))], [rows, order]);
   const toggleFold = (g) =>
@@ -254,8 +237,10 @@ export default function LessonsInOrder({
     });
   const readHere = useMemo(() => ordered.filter((x) => done.has(x.lesson.id)).length, [ordered, done]);
   if (!course) return null;
-  // PICTURES FIRST (DR-1686): in Pictures the lessons sit right under the heading and the pickers
-  // follow them; in List the pickers stay above, where folding and ordering a long list starts.
+  // THE SORTER IS ALWAYS ON TOP (DR-1775; Darrell 2026-12-01: "The sorter is still at the bottom of the
+  // pages?!... At times!... Why would it ever?! Fix that!"). DR-1686 had Pictures lead and the pickers
+  // follow every picture; a 58-lesson course put the sorter at the very bottom. Now the pickers sit above
+  // the lessons in both looks; Pictures still opens first and stays one row under the picks.
   const picturesFirst = !!renderPictures && view === 'pictures';
   const controls = (
     <>
@@ -328,7 +313,7 @@ export default function LessonsInOrder({
   );
   const body = (
     <>
-      {!picturesFirst && controls}
+      {controls}
       {!rows.length && (
         <p className="ls-empty" role="status" data-testid="inorder-none">
           {show === 'read' ? 'No lesson of this course is on your record yet.' : 'Every lesson of this course is read.'} Choose Show: All to see every lesson.
@@ -400,7 +385,6 @@ export default function LessonsInOrder({
           </button>
         </div>
       )}
-      {picturesFirst && controls}
     </>
   );
   return (

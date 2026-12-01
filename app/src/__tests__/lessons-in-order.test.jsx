@@ -18,8 +18,8 @@ beforeEach(() => {
   // (learn-functions-in-new-look.test.jsx holds that default), so they pick List as a reader would.
   try {
     window.localStorage.setItem('ls-view:lesson-view-2', 'list');
-    // Each case starts on a fresh device: the kept order and course (DR-1772) are cleared.
-    window.localStorage.removeItem('ls-view:lesson-order');
+    // Each case starts on a fresh device: the kept order (per course, DR-0626 / DR-1775) and course are cleared.
+    window.localStorage.removeItem('poetech.learn.lessonOrder.v1');
     window.localStorage.removeItem('ls-view:lesson-course');
   } catch {
     /* no storage */
@@ -90,11 +90,21 @@ describe('the lessons are first on the Learn home, in order (DR-1661, pictures f
   });
 
   it('a kept order a course does not offer falls back to In order, and a kept course that is gone falls back to the first', () => {
-    window.localStorage.setItem('ls-view:lesson-order', 'no-such-order');
+    window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ 'living-lessons': 'no-such-order' }));
     window.localStorage.setItem('ls-view:lesson-course', 'no-such-course');
     act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice />));
-    expect(container.querySelector('[data-testid="inorder-order"]').value).toBe('order');
+    expect(container.querySelector('[data-testid="inorder-order"]').value).toBe('number');
     expect(container.querySelector('[data-testid="inorder-course"]').value).toBe('living-lessons');
+  });
+
+  // DR-1775: "The sorter is still at the bottom of the pages?!... Why would it ever?!"
+  it('in Pictures the sorter is above the pictures, never after them', () => {
+    window.localStorage.setItem('ls-view:lesson-view-2', 'pictures');
+    act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice />));
+    const order = container.querySelector('[data-testid="inorder-order"]');
+    const pics = container.querySelector('[data-testid="inorder-pictures"]');
+    expect(order && pics).toBeTruthy();
+    expect(order.compareDocumentPosition(pics) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('one tap on a row opens that lesson in the new look (owner device); elsewhere it opens the classic reader', () => {

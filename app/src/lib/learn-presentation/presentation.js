@@ -301,7 +301,7 @@ export function studioHome(courses, index, { places = [], allPlaces = null, prog
   const continueLearning = (Array.isArray(places) ? places : [])
     .map((pl) => {
       const x = byId.get(`${pl.courseKey}::${pl.lessonId}`);
-      return x ? { ...full(x, index, preview), reached: placeReached(pl) } : null;
+      return x ? { ...full(x, index, preview), reached: pl.justRead ? 1 : placeReached(pl), justRead: pl.justRead === true } : null;
     })
     .filter(Boolean)
     .slice(0, 12);

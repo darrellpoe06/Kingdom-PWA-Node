@@ -1,7 +1,7 @@
 # DR-1772: The lesson lists keep the last choices
 
 **Date:** 2026-12-01
-**Status:** Accepted
+**Status:** Superseded by DR-1775 (never merged alone: the order it kept in a new key now lives in the existing per-course store, one sorter for every list)
 **Tier:** A (two Learn components and their tests; the choices are kept on the reader's own device, nothing is sent anywhere)
 **Type:** fix
 **Area:** `app/src/components/learn-studio/LessonsInOrder.jsx`, `app/src/components/learn-studio/CourseLessonsView.jsx`, `app/src/__tests__/lessons-in-order.test.jsx`, `app/src/__tests__/course-lessons-view.test.jsx`

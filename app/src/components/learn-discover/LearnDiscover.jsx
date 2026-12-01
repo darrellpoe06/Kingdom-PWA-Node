@@ -37,7 +37,7 @@ import {
 import { continueRows, newestRows, featuredRows, relationshipRows } from '../../lib/learn-discover-home.js';
 import { SERIES } from '../../lib/learn-discover-series.js';
 import { todaysWord } from '../../lib/learn-discover-word.js';
-import { listPlaces } from '../../lib/learn-resume.js';
+import { listPlaces, placesToShow } from '../../lib/learn-resume.js';
 import Rail from './Rail.jsx';
 import { studioRecord } from '../../lib/learn-studio-bridge.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
@@ -203,7 +203,7 @@ export default function LearnDiscover({
   const [ser, setSer] = useState(null);
   const [word, setWord] = useState(null);
   const [verseOpen, setVerseOpen] = useState(false);
-  const [saved] = useState(() => (places ? places : listPlaces({ inProgress: true })));
+  const [saved] = useState(() => (places ? places : placesToShow()));
   const [dept, setDept] = useState('all');
   const [courseMore, setCourseMore] = useState(1);
   const seriesRail = useRef(null);

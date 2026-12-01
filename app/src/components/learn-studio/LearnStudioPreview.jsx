@@ -16,7 +16,7 @@ import LearnDashboard from './LearnDashboard.jsx';
 import { recordUse } from '../../lib/ux-signals.js';
 import { useHistoryValue } from '../../lib/nav-history.js';
 import { ensureLearnTheme } from '../../lib/learn-theme.js';
-import { listPlaces, placeInProgress } from '../../lib/learn-resume.js';
+import { listPlaces, withJustRead } from '../../lib/learn-resume.js';
 import { studioWitness } from '../../lib/lesson-progress.js';
 import LearnStudio from './LearnStudio.jsx';
 import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons, shelfForDepartment } from '../../lib/learn-presentation/presentation.js';
@@ -127,7 +127,7 @@ export default function LearnStudioPreview({
   // the device's places: the bars, Continue and Closest to Finished say now.
   const [closed, setClosed] = useState(0);
   const livePlaces = useMemo(() => (closed ? listPlaces() : ctx.places || NO_PLACES), [closed, ctx.places]);
-  const liveBegun = useMemo(() => (closed ? livePlaces.filter(placeInProgress) : places), [closed, livePlaces, places]);
+  const liveBegun = useMemo(() => (closed ? withJustRead(livePlaces) : places), [closed, livePlaces, places]);
   const closeLesson = () => {
     setActive(null);
     setClosed((n) => n + 1);

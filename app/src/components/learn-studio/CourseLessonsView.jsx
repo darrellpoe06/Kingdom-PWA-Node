@@ -10,8 +10,9 @@
 // their numbers are exactly the course's (nothing is filtered or renamed).
 // =============================================================================
 import React, { useMemo, useState } from 'react';
-import { ordersForCourse, ORDERS, DIVISIONS_ORDER, ORDER_KEY, keptOrder, remembered, remember } from './LessonsInOrder.jsx';
-import { wantsSections, sectionLessons, divisionOf, LESSON_DIVISIONS } from '../../lib/lesson-sections.js';
+import { ordersForCourse, keptOrder, openedTimes, remembered, remember } from './LessonsInOrder.jsx';
+import { wantsSections, sectionLessons } from '../../lib/lesson-sections.js';
+import { sortLessons, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON_ORDER } from '../../lib/lesson-order.js';
 import { courseCompleteness, completenessLine } from '../../lib/lesson-completeness.js';
 import { recentUsed } from '../../lib/ux-signals.js';
 import { LessonProgressFor } from '../LessonProgressBar.jsx';
@@ -35,22 +36,15 @@ function readView() {
 
 const titleOf = (x) => String((x.p && x.p.displayTitle) || (x.lesson && x.lesson.title) || '');
 
-/** The course's items in the chosen order; each keeps its own place in the course as `n`. Pure. */
-export function orderCourseItems(items, order = 'order') {
+/** The course's items in the chosen order (the one sorter, DR-1775); each keeps its own place in the course as `n`. */
+export function orderCourseItems(items, order = DEFAULT_LESSON_ORDER, opened = null) {
   const rows = (Array.isArray(items) ? items : []).map((x, i) => ({ ...x, n: (x.p && x.p.number) || i + 1 }));
-  if (order === 'newest') return rows.reverse();
-  if (order === 'divisions') {
-    const rank = new Map(LESSON_DIVISIONS.map((d, i) => [d.key, i]));
-    const r = (x) => (rank.has(divisionOf(x.lesson).key) ? rank.get(divisionOf(x.lesson).key) : rank.size);
-    return rows
-      .map((x, i) => [x, i])
-      .sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1])
-      .map(([x]) => x);
-  }
-  const byTitle = (a, b) => titleOf(a).localeCompare(titleOf(b), undefined, { sensitivity: 'base', numeric: true });
-  if (order === 'az') return rows.sort(byTitle);
-  if (order === 'za') return rows.sort((a, b) => byTitle(b, a));
-  return rows;
+  const times = order === 'opened' ? opened || openedTimes() : null;
+  return sortLessons(rows, order, {
+    lessonOf: (x) => x.lesson,
+    titleOf,
+    openedAt: (id) => (times ? times.get(id) || 0 : 0),
+  });
 }
 
 /** renderList(order, partIds), when given, draws the List look itself (DR-1662: the compact-thumbnail list). */
@@ -105,18 +99,13 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
     }
   }, [course, schedule]);
   const [view, setView] = useState(readView);
-  // The order is the one kept for every lesson list (ORDER_KEY), so Newest first holds here too.
-  const [orderPick, setOrderState] = useState(() =>
-    remembered(
-      ORDER_KEY,
-      'order',
-      [...ORDERS, DIVISIONS_ORDER].map((o) => o.key)
-    )
-  );
+  // The order is kept per course in the classic page's own store (DR-0626), one sorter for every list (DR-1775).
+  const courseKey = (course && (course.key || (course.meta && course.meta.key))) || title || '';
+  const [orderPick, setOrderState] = useState(() => rememberedLessonOrder(courseKey) || DEFAULT_LESSON_ORDER);
   const order = keptOrder(course || { schedule }, orderPick);
   const setOrder = (v) => {
     setOrderState(v);
-    remember(ORDER_KEY, v);
+    rememberLessonOrder(courseKey, v);
   };
   const rows = useMemo(() => orderCourseItems(items, order).filter((x) => !partIds || partIds.has(x.lesson.id)), [items, order, partIds]);
   const pick = (v) => {
@@ -127,9 +116,8 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
       /* no storage: the choice holds for this visit */
     }
   };
-  // PICTURES AT THE TOP OF THE COURSE TOO (DR-1686's rule, on the course page): in Pictures the lessons
-  // lead and the course's words, parts, Recently opened and the pickers follow them; in List the
-  // pickers stay above the list, where choosing an order starts.
+  // THE SORTER IS ALWAYS ON TOP (DR-1775, replacing DR-1686's pictures-lead order here): the course's
+  // words, parts, Recently opened and the pickers sit above the lessons in both looks, never after them.
   const controls = (
     <>
       {(meta.tagline || meta.audience || complete) && (
@@ -210,8 +198,8 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
   );
   return (
     <div data-testid="course-lessons-view" data-view={view}>
-      {view === 'pictures' && renderPictures(rows)}
       {controls}
+      {view === 'pictures' && renderPictures(rows)}
       {view === 'pictures' ? null : renderList ? (
         renderList(order, partIds)
       ) : (

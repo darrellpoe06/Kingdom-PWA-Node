@@ -77,7 +77,7 @@ describe('the course page switch', () => {
     mount(onOpen);
     const sel = q('course-view-order');
     act(() => {
-      sel.value = 'az';
+      sel.value = 'title';
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     });
     expect(q('pictures').textContent).toBe('b,c,a');
@@ -88,29 +88,31 @@ describe('the course page switch', () => {
   });
 
   // Darrell 2026-12-01, on a course list set to Newest first: "Needs to keep our last choices... make sense?"
-  it('the last order chosen is kept (DR-1772): the course opens again in Newest first, and Pictures | List still holds', () => {
+  // The pick is kept per course in the classic page's own store (DR-0626), one sorter for every list (DR-1775).
+  it('the last order chosen is kept for the course (DR-1775): it opens again in Z to A, and Pictures | List still holds', () => {
     mount();
     const sel = q('course-view-order');
     act(() => {
-      sel.value = 'newest';
+      sel.value = 'title-desc';
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     });
     click(q('course-view-list'));
+    expect(JSON.parse(window.localStorage.getItem('poetech.learn.lessonOrder.v1'))['Made in Time']).toBe('title-desc');
     act(() => root.unmount());
     root = createRoot(container);
     mount();
-    expect(q('course-view-order').value).toBe('newest');
+    expect(q('course-view-order').value).toBe('title-desc');
     expect(q('course-view-list').getAttribute('aria-pressed')).toBe('true');
     click(q('course-view-pictures'));
-    expect(q('pictures').textContent).toBe('c,b,a');
+    expect(q('pictures').textContent).toBe('a,c,b');
   });
 
-  it('a kept order this course does not offer opens In order, and the choice is not lost', () => {
-    window.localStorage.setItem('ls-view:lesson-order', 'divisions');
+  it('a kept order this course does not offer opens in course order, and the choice is not lost', () => {
+    window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ 'Made in Time': 'divisions' }));
     mount();
-    expect(q('course-view-order').value).toBe('order');
+    expect(q('course-view-order').value).toBe('course');
     expect(q('pictures').textContent).toBe('a,b,c');
-    expect(window.localStorage.getItem('ls-view:lesson-order')).toBe('divisions');
+    expect(JSON.parse(window.localStorage.getItem('poetech.learn.lessonOrder.v1'))['Made in Time']).toBe('divisions');
   });
 });
 
@@ -149,13 +151,14 @@ describe('on the Learn Studio course page', () => {
 });
 
 // Darrell 2026-11-26, on a course page that opened in words: "Fix learn!!! Images at the top of the page remember?"
-describe('the course page leads with its pictures', () => {
-  it('in Pictures the lessons come first, the switch and order follow; a device that chose List before opens in Pictures once', () => {
+describe('the course page: the sorter on top, then its pictures', () => {
+  // DR-1775 (Darrell 2026-12-01: "The sorter is still at the bottom of the pages?!... Why would it ever?!").
+  it('the sorter sits above the lessons in Pictures too, never after them; a device that chose List before opens in Pictures once', () => {
     window.localStorage.setItem('poe-learn-course-view', 'list'); // the old key: no longer holds a device in words
     mount();
     const view = q('course-lessons-view');
     expect(view.getAttribute('data-view')).toBe('pictures');
-    expect(view.firstElementChild).toBe(q('pictures'));
-    expect(q('pictures').compareDocumentPosition(q('course-view-order')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q('course-view-order').compareDocumentPosition(q('pictures')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q('course-view-list').compareDocumentPosition(q('pictures')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

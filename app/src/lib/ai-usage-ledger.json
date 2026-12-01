@@ -1518,6 +1518,21 @@
       "notes": ""
     },
     {
+      "id": "one-lesson-sorter",
+      "date": "2026-12-01",
+      "task": "One sorter for every lesson list, the sorter on top, the lesson just read kept, a preacher's teaching shelved as faith",
+      "drs": [
+        "DR-1775"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1372-the-tail-is-a-dropdown",
       "date": "2026-11-06",
       "task": "The lesson timeline/figures and the TALK ABOUT IT TOGETHER tail fold closed as optional dropdowns; the voice reads the teaching and the stories and skips the tail unless asked; a seven-case gate",
