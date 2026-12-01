@@ -9,6 +9,10 @@
 **Supersedes:** DR-1772 (never merged); DR-1686's placement of the pickers after the pictures
 **Pairs with:** DR-0626, DR-0686, DR-0687, DR-0603, DR-1251, DR-0076
 
+## Context
+
+Darrell read a Pastor Darby lesson to the end and could find it again only through search. He named the sorter as the cause, asked for one comprehensive sorter that works well, noted the existing sequence, and reported the sorter sitting at the bottom of the page.
+
 ## What was measured (an inventory of 24 lesson lists, 2026-12-01)
 
 - **Three sorters for one job.** `orderLessons` in `lesson-order.js` (the classic page and the in-lesson sequence, DR-0626), `orderedLessons` in `LessonsInOrder.jsx`, and a near-copy `orderCourseItems` in `CourseLessonsView.jsx`. They used different keys (`number/title` against `order/az`). The two studio copies made "Newest first" by reversing the array, which is not newest: L61 is written before L60.
@@ -36,12 +40,19 @@
 4. **The lesson just read stays one tap away.** `withJustRead` keeps the lesson last opened at the head of each Continue list even when it was read to the end. It is marked "Just read · Read again", and opening it starts at the top (DR-0631's finished-place rule). The resume offer inside a course stays in-progress only.
 5. **The shelves.** Prophetic Voices is no longer shelved on History as a whole course. Its historians (Diop, Obenga, Williams, the inventions) stay on History by their words or by name; Dr. Price's lessons that teach the historical record (6 of 13) stay there by their words. Pastor Darby's and Dr. Munroe's teachings are placed on Faith & Spiritual Growth.
 
+## Impact
+
+- A lesson read to the end stays one tap away on every Continue list.
+- Every lesson list orders the same way and keeps the same pick for a course.
+- The sorter sits above the lessons.
+- A preacher's teachings are found on the Faith shelf.
+
 ## Left open
 
 - The Institute's **Earned** list counts passed exams only, by its name. A read-only list beside it is not built here. `re-review: 2027-01-15`.
 - "Newest by day", "recent by place" and "closest to finished" are each still written more than once, outside the lesson lists (Latest, Discover Newest, records). `re-review: 2027-01-15`.
 
-## Evidence
+## Verification
 
 - `one-lesson-sorter.test.js` (12 cases), plus updated `lessons-in-order`, `course-lessons-view` and `learn-functions-in-new-look`.
 - Proven to catch:
