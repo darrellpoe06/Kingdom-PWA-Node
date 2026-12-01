@@ -350,7 +350,13 @@
       "to": 23812,
       "dr": "DR-1765",
       "reason": "recording-witness.yml (+38, a new dispatch-only workflow): Darrell 2026-12-01, \"We want verified info.\" A runner downloads a public recording from archive.org and transcribes it with faster-whisper, so a quote from a recording is checked against a second hearing, not trusted from captions alone. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-01",
+      "from": 23812,
+      "to": 23830,
+      "why": "ci.yml gains eleven guard steps the suite had delegated to no job: the derived search index drift check (DR-1707) and the ten --check modes that ran nowhere (DR-1716), where the RUNNER is load-bearing because each guards its entrypoint on argv[1] and under the wrong one passes forever. Plus 0347 named in the migrations job's title."
     }
   ],
-  "totalLines": 23812
+  "totalLines": 23830
 }
