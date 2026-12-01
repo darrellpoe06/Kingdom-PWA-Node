@@ -1,6 +1,6 @@
 // @vitest-environment node
 // =============================================================================
-// a tab tap opens its surface's front page (DR-1717, made general by DR-1710)
+// a tab tap opens its surface's front page (DR-1717, made general by DR-1718)
 // =============================================================================
 // Darrell, 2026-12-01, from the live app with the ALL menu open ON Learn:
 // "Clicking the learn tab does not take a user to the same front page...!!!!!!!"
@@ -72,7 +72,7 @@ describe('the request store', () => {
 
 describe('PROVEN TO CATCH: the old behaviour was a tap that changed nothing', () => {
   // Each assertion below fails if its wiring is reverted to what shipped before.
-  it('the Love Corner menu and bar ask for EVERY tab, not only Learn (DR-1710)', () => {
+  it('the Love Corner menu and bar ask for EVERY tab, not only Learn (DR-1718)', () => {
     const header = read('components/shell/LoveCornerHeader.jsx');
     expect(header).toContain("from '../../lib/surface-home.js'");
     // go() is the one dispatcher behind both the ALL menu tiles and the bar.

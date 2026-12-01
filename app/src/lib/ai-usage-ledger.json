@@ -3137,7 +3137,7 @@
       "date": "2026-12-01",
       "task": "The dead tab tap was fixed for Learn only; generalised so every tab asks its surface for the front page, answered once in the SectionTabs primitive that 57 surfaces mount",
       "drs": [
-        "DR-1710"
+        "DR-1718"
       ],
       "prs": [],
       "model": "unrecorded",

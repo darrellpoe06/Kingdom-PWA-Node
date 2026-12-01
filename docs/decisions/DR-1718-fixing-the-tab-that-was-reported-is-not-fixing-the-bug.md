@@ -1,4 +1,4 @@
-# DR-1710: fixing the tab that was reported is not fixing the bug
+# DR-1718: fixing the tab that was reported is not fixing the bug
 
 **Date:** 2026-12-01
 **Status:** Accepted

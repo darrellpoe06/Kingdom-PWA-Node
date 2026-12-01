@@ -1,5 +1,5 @@
 // =============================================================================
-// surface-home — ask the OPEN surface to show its own front page (DR-1717/DR-1710)
+// surface-home — ask the OPEN surface to show its own front page (DR-1717/DR-1718)
 // =============================================================================
 // Darrell, 2026-12-01, from the live app with the ALL menu open ON Learn:
 // "Clicking the learn tab does not take a user to the same front page...!!!!!!!"

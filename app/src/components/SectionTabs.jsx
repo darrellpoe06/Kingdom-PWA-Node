@@ -78,7 +78,7 @@ export default function SectionTabs({
     return valid.length ? valid[0].id : null;
   });
   const active = activeId != null && (allowNone || valid.some((s) => s.id === activeId)) ? activeId : activeState;
-  // A TAB TAP IS A VISIT TO THIS SURFACE'S FRONT PAGE (DR-1710). Tapping the tab
+  // A TAB TAP IS A VISIT TO THIS SURFACE'S FRONT PAGE (DR-1718). Tapping the tab
   // you are already on bails out of the shell's render, so the strip kept the
   // section the reader had wandered to -- "Records?!!!!!!!" was My Record doing
   // exactly what Learn did. This is the one place 57 surfaces share, so they are

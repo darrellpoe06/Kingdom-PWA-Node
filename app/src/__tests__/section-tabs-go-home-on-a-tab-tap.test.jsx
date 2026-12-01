@@ -1,5 +1,5 @@
 // =============================================================================
-// SectionTabs goes home when the surface is asked for its front page (DR-1710)
+// SectionTabs goes home when the surface is asked for its front page (DR-1718)
 // =============================================================================
 // Darrell, 2026-12-01, after the Learn-only first pass: "Records?!!!!!!! Fix
 // it...." My Record keeps its section in this shared strip, so tapping the tab
@@ -80,7 +80,7 @@ describe('SectionTabs answers the ask', () => {
     // NOT labelled proven-to-catch, because asserting that nothing changes when
     // nothing happens proves nothing. The real proof is the REVERT, run before
     // this shipped: tearing subscribeSurfaceHome out of SectionTabs fails two of
-    // these four cases (recorded in DR-1710). This case only pins the shape of
+    // these four cases (recorded in DR-1718). This case only pins the shape of
     // the old behaviour -- the tap bailed out of the shell's render, so nothing
     // ever reached this strip and it kept the section the reader wandered to.
     const el = mount();

@@ -149,7 +149,7 @@ export default function LoveCornerHeader({
     setSheet(null);
     setMenuOpen(false);
     if (setView && view !== 'church') setView('church');
-    // A TAB TAP IS A VISIT TO ITS FRONT PAGE (DR-1717, made general by DR-1710).
+    // A TAB TAP IS A VISIT TO ITS FRONT PAGE (DR-1717, made general by DR-1718).
     // Tapping the tab you are already on sets churchView to the value it already
     // holds, so React bails out and the surface is never touched. EVERY tab asks,
     // not just Learn: the first pass guarded on `id === 'learn'` and left the
