@@ -59,6 +59,8 @@ const findings = [];
 const notes = [];
 for (const width of [390, 750]) {
   const page = await browser.newPage({ viewport: { width, height: 1100 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+  // The build's database is a stub: answer it at once so the page never waits on a host it cannot reach.
+  await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.addInitScript(() => {
     try {
       localStorage.setItem('poetech.help.tour.v1', 'seen');
@@ -67,7 +69,10 @@ for (const width of [390, 750]) {
       /* private mode */
     }
   });
-  await page.goto(`${origin}/lovecorner/app/?view=church&sub=learn&learnStudio=1`, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+  await page.goto(`${origin}/lovecorner/app/?view=church&sub=learn&learnStudio=1`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+  // The Learning Zone front door (Discover) opens first; its Browse All opens the Learn shelf.
+  const browse = page.locator('[data-testid="ld-browse-all"]').first();
+  if (await browse.waitFor({ timeout: 20000 }).then(() => true).catch(() => false)) await browse.click();
   const row = page.locator('section.ls-row', { has: page.locator('h2', { hasText: 'Recently Added' }) }).first();
   if (!(await row.waitFor({ timeout: 30000 }).then(() => true).catch(() => false))) {
     findings.push(`${width}px: the Recently Added shelf never mounted`);
@@ -75,7 +80,7 @@ for (const width of [390, 750]) {
     continue;
   }
   await row.scrollIntoViewIfNeeded();
-  await page.evaluate(() => Promise.all([...document.querySelectorAll('.ls-card img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null))));
+  await page.evaluate(() => Promise.race([Promise.all([...document.querySelectorAll('.ls-card img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null))), new Promise((r) => setTimeout(r, 5000))]));
   await page.waitForTimeout(800);
   const cards = await row.locator('.ls-card').evaluateAll((els) =>
     els.map((b) => {
@@ -83,21 +88,34 @@ for (const width of [390, 750]) {
       return { title: (b.querySelector('.ls-card-title') || {}).textContent || '', src: img ? img.getAttribute('src') : '', loaded: !!(img && img.complete && img.naturalWidth > 0) };
     })
   );
-  const his = cards.filter((c) => /bishop-gwin/.test(c.src));
-  if (!his.length) findings.push(`${width}px: no card on Recently Added carries his cover`);
-  for (const c of his) if (!c.loaded) findings.push(`${width}px: cover did not load for ${c.title}`);
+  // His lessons wear his name on the card; a card off the edge of the row loads when it is scrolled to (lazy).
+  const his = cards.filter((c) => /^Bishop Gwin/.test(c.title.trim()));
+  if (!his.length) findings.push(`${width}px: no card on Recently Added is one of his lessons`);
+  for (const c of his) if (!/learn-thumbs\/living-lessons\/ll\d+-/.test(c.src)) findings.push(`${width}px: ${c.title} shows no cover of its own (${c.src})`);
+  if (his.length && !his.some((c) => c.loaded)) findings.push(`${width}px: none of his covers loaded`);
   notes.push(`${width}px shelf: ${cards.length} cards, ${his.length} with his cover, ${his.filter((c) => c.loaded).length} loaded`);
   if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) findings.push(`${width}px: the shelf page is wider than the screen`);
   if (SHOTS) {
     mkdirSync(SHOTS, { recursive: true });
     await row.screenshot({ path: join(SHOTS, `bishop-gwin-shelf-${width}.png`) });
   }
-  await page.goto(`${origin}/lovecorner/app/?view=church&sub=learn&course=living-lessons&lesson=${LESSON}&learnStudio=1`, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
+  await page.goto(`${origin}/lovecorner/app/?view=church&sub=learn&course=living-lessons&lesson=${LESSON}&learnStudio=1`, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+  // A lesson link opens its cover page first (his cover, our headline); Read Lesson opens the lesson and its figure.
+  const read = page.getByRole('button', { name: 'Read Lesson' }).first();
+  if (await read.waitFor({ timeout: 30000 }).then(() => true).catch(() => false)) {
+    await page.waitForTimeout(800);
+    if (SHOTS) await page.screenshot({ path: join(SHOTS, `bishop-gwin-lesson-cover-${width}.png`) });
+    await read.click();
+  } else findings.push(`${width}px: ${LESSON} has no Read Lesson door`);
   const fig = page.locator('img[src*="lesson-figures/bishop-gwin/"]').first();
-  if (!(await fig.waitFor({ timeout: 30000 }).then(() => true).catch(() => false))) {
+  // The lesson's pictures sit with its stories, near the end of the reading.
+  if (!(await fig.waitFor({ state: 'attached', timeout: 30000 }).then(() => true).catch(() => false))) {
     findings.push(`${width}px: ${LESSON} opened without his portrait`);
   } else {
-    await fig.scrollIntoViewIfNeeded();
+    await fig.evaluate((i) => {
+      for (let d = i.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+      i.scrollIntoView({ block: 'center' });
+    });
     await fig.evaluate((i) => (i.decode ? i.decode().catch(() => {}) : null));
     const ok = await fig.evaluate((i) => i.complete && i.naturalWidth > 0);
     if (!ok) findings.push(`${width}px: his portrait did not load in ${LESSON}`);
@@ -108,9 +126,6 @@ for (const width of [390, 750]) {
       const frame = page.locator('figure', { has: fig }).first();
       const target = (await frame.count()) ? frame : fig;
       await target.screenshot({ path: join(SHOTS, `bishop-gwin-lesson-portrait-${width}.png`) });
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(400);
-      await page.screenshot({ path: join(SHOTS, `bishop-gwin-lesson-top-${width}.png`) });
     }
   }
   await page.close();

@@ -4,7 +4,13 @@
 
 Fourteen Living Lessons that teach what Bishop Lloyd E. Gwin preached and taught, in his own lines (printed inside ‘ ’), in his order, weighed by the Word. Each lesson carries his portrait. Below, for each: the messages it comes from, the big idea, every line of his it quotes, and the full adult lesson. The child, youth, teen and senior readings, the parables and the quiz are in the app.
 
-![Bishop Gwin's cover on the Learn shelf, phone](2026-12-01-bishop-gwin-shots/bishop-gwin-shelf-390.png)
+## As it shows in the app (real Chromium, `scripts/bishop-gwin-lessons-probe.mjs`)
+
+| | phone, 390px | tablet, 750px |
+|---|---|---|
+| Learn shelf, Recently Added | ![shelf 390](2026-12-01-bishop-gwin-shots/bishop-gwin-shelf-390.png) | ![shelf 750](2026-12-01-bishop-gwin-shots/bishop-gwin-shelf-750.png) |
+| L359 I'll Go, its cover page | ![cover 390](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-cover-390.png) | ![cover 750](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-cover-750.png) |
+| L359, his portrait in the lesson | ![portrait 390](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-portrait-390.png) | ![portrait 750](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-portrait-750.png) |
 
 ## The fourteen
 
