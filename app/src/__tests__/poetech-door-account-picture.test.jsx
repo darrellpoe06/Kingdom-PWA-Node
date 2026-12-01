@@ -293,11 +293,12 @@ describe('DR-1600 the collapsed header keeps the picture', () => {
 });
 
 describe('DR-1600 the shell mounts the picture at the top right, open and collapsed', () => {
-  it('open: the picture sits OUTSIDE the wrapping controls row, as its last item, so it holds the top right', () => {
+  it('open: the picture sits OUTSIDE the wrapping controls row: beside the brand below laptops, top right from lg (DR-1769)', () => {
     expect(SHELL).toContain(
-      '<div className="flex items-start justify-end gap-2 sm:gap-3 min-w-0"><div className="flex items-center gap-2 sm:gap-3 flex-1 flex-wrap justify-end'
+      '<div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 basis-[18rem] order-2"><div className="flex items-center gap-2 sm:gap-3 flex-1 flex-wrap justify-start lg:justify-end'
     );
-    expect(SHELL).toContain('</div>{!isIsolatedPreview() && !isPublicSampleVisit() && <HeaderAuthButton door={accountDoor} />}</div>');
+    expect(SHELL).toContain('</div></div>{/* The picture: beside the brand below laptops');
+    expect(SHELL).toContain('<div className="order-1 lg:order-3 shrink-0">{!isIsolatedPreview() && !isPublicSampleVisit() && <HeaderAuthButton door={accountDoor} />}</div>');
   });
   it('collapsed: the nav row is handed the compact picture', () => {
     expect(SHELL).toContain('<TopNavRow account={!isIsolatedPreview() && !isPublicSampleVisit() && <HeaderAuthButton door={accountDoor} compact />}');

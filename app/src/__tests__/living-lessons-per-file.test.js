@@ -60,7 +60,9 @@ describe('the file contract, checked at import', () => {
 
 describe('the catalog reads the directory', () => {
   it('the per-file lessons ride at the end of LIVING_LESSONS_MODULES, after the catalog file’s own', () => {
-    const own = (readFileSync(join(ROOT, 'app/src/lib/living-lessons-class.js'), 'utf8').match(/^\s*["']?id["']?\s*:\s*["']ll\d+-/gm) || []).length;
+    const catalogSrc = readFileSync(join(ROOT, 'app/src/lib/living-lessons-class.js'), 'utf8');
+    // Both record shapes, plus the lessons rebuilt in their own files and imported in place (DR-1713: LL14_REBUILT, ...).
+    const own = (catalogSrc.match(/^\s*["']?id["']?\s*:\s*["']ll\d+-/gm) || []).length + (catalogSrc.match(/^\s*LL\d+_REBUILT,$/gm) || []).length;
     expect(own).toBeGreaterThan(290); // both record shapes: id: 'll…' and "id": "ll…"
     expect(LIVING_LESSONS_MODULES.length).toBe(own + PER_FILE_CATALOG.length);
     PER_FILE_CATALOG.forEach((m, i) => expect(LIVING_LESSONS_MODULES[own + i]).toBe(m));
