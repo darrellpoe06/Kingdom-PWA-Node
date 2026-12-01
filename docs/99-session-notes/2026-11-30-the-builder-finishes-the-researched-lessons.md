@@ -36,7 +36,7 @@ The full account behind **DR-1710**. It closes DR-1635's open item 4: "The build
 | c671009b | gates | quotation+verse | failed after 5 |
 | 84f74456 | rate-limited | weekly limit | rate-limited after 7 |
 
-The whole queue is 40 rows, and the same three refusals are on nearly every one. **Migration 0346 offers all 40**, widened before merge at Darrell's word through the coordinating session: 15 came by the research road and 25 by other roads.
+The whole queue is 40 rows, and the same three refusals are on nearly every one. **Migration 0347 offers all 40**, widened before merge at Darrell's word through the coordinating session: 15 came by the research road and 25 by other roads.
 
 ### Before, all 40 (same census run)
 
@@ -122,4 +122,4 @@ The eight met a lapsed vendor sign-in and a weekly limit on the only writer the 
 
 ## After
 
-Recorded after the merge reaches the box: `services-sync` installs from `main`, and replay applies 0346. The census is read again, and each row's state is recorded by id.
+Recorded after the merge reaches the box: `services-sync` installs from `main`, and replay applies 0347. The census is read again, and each row's state is recorded by id.

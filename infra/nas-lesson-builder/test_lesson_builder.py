@@ -2646,7 +2646,7 @@ class TheRequeueDoor(unittest.TestCase):
         self.assertEqual(lb.stage_tag("requeued", "2026-11-30T23:00:00Z"), self.DOOR[0])
 
     def test_the_migration_offers_the_forty_waiting_rows_and_never_a_captured_or_held_row(self):
-        path = os.path.join(REPO, "infra/supabase/migrations-auto/0346-every-waiting-teaching-is-offered-again.sql")
+        path = os.path.join(REPO, "infra/supabase/migrations-auto/0347-every-waiting-teaching-is-offered-again.sql")
         with open(path, encoding="utf-8") as f:
             sql = f.read()
         ids = re.findall(r"'([0-9a-f-]{36})'::uuid", sql)

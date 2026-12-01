@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0346 -- every waiting teaching is offered to the fixed builder (DR-1710)
+-- 0347 -- every waiting teaching is offered to the fixed builder (DR-1710)
 -- =============================================================================
 -- Darrell 2026-11-30: "Fix the builder so all 8 become lessons!!!!"
 --
