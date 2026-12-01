@@ -175,6 +175,22 @@ export default function Storybook({
   const book = useMemo(() => storybookById(bookId), [bookId]);
   const [index, setIndex] = useState(0);
   const [turn, setTurn] = useState(null); // 'next' | 'prev' while a page turns
+  // THE WHOLE SCREEN (Darrell 2026-12-01: "the story needs an option to be full-screen so all of the lesson can be
+  // watched and so can the words on one screen"). The picture and the words of the page share one screen with the
+  // page turns under them; nothing scrolls. It is the same book in the same place (page, narration, Read to me), only
+  // laid out over the screen. Escape and the button both leave it.
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full || typeof document === 'undefined') return undefined;
+    const onKey = (e) => e.key === 'Escape' && setFull(false);
+    const was = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = was;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [full]);
   const [texts, setTexts] = useState({});
   const [picks, setPicks] = useState({});
   const [saved, setSaved] = useState(null);
@@ -432,7 +448,8 @@ export default function Storybook({
 
   return (
     <div
-      className="kz-story"
+      className={`kz-story${full && page ? ' kz-full' : ''}`}
+      data-full={full && page ? 'true' : 'false'}
       data-testid="storybook"
       data-book={book.id}
       data-page={index}
@@ -442,6 +459,11 @@ export default function Storybook({
     >
       {page ? (
         <>
+          <div className="kz-fullbar">
+            <button type="button" className={`kz-act plain ${KZ_FOCUS}`} onClick={() => setFull(!full)} aria-pressed={full} data-testid="storybook-full">
+              {full ? '✕ Leave full screen' : '⛶ Full screen'}
+            </button>
+          </div>
           <div
             className={`kz-book${turn ? ` kz-turn-${turn}` : ''}`}
             data-turn={turn || ''}
@@ -502,7 +524,7 @@ export default function Storybook({
               <KidsIcon name={auto ? 'speaker' : 'read'} /> {auto ? 'Stop reading to me' : 'Read to me, page by page'}
             </button>
           </div>
-          <div className="kz-actions">
+          <div className="kz-actions kz-full-hide">
             <button type="button" className={`kz-act blue ${KZ_FOCUS}`} onClick={() => hear(text)} disabled={!text || !supported} data-testid="storybook-hear">
               <KidsIcon name="read" /> Hear this page
             </button>
@@ -527,7 +549,7 @@ export default function Storybook({
               The recording could not play just now. Tap again, or use the device reader from the Scripture tab.
             </p>
           )}
-          <div className="kz-dots" aria-hidden="true">
+          <div className="kz-dots kz-full-hide" aria-hidden="true">
             {book.pages.map((p, i) => (
               <i key={p.ref} className={i < index ? 'done' : i === index ? 'on' : ''} />
             ))}
@@ -614,7 +636,7 @@ export default function Storybook({
           )}
         </div>
       )}
-      <p className="lc-small" style={{ marginTop: '.5rem' }}>
+      <p className="lc-small kz-full-hide" style={{ marginTop: '.5rem' }}>
         {door === 'teens' ? 'Read the whole chapter in the Scripture tab.' : 'A grown-up can read along with you.'}
       </p>
     </div>
