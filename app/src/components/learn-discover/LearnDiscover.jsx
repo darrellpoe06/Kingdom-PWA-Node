@@ -26,7 +26,8 @@ import { CATEGORIES, categoryMembers, MIN_SHOWN } from '../../lib/learn-discover
 import {
   categoryPhotoRow,
   photoSrc,
-  newPhotoUrl,
+  newPhotoSrc,
+  PHOTO_SIZES,
   BANNER_PHOTO,
   WORD_PHOTO,
   BIBLE_PHOTO,
@@ -107,13 +108,9 @@ function headlineOf(row) {
   return first.split(/\s+/).length <= 7 ? first : first.split(/\s+/).slice(0, 6).join(' ');
 }
 
-function Photo({ im, file = null, className = '', eager = false, label = '' }) {
-  // `file` is a slot of the new photography package; otherwise `im` is an existing lesson cover.
-  if (file)
-    return (
-      <img className={`ld-ph ${className}`} src={newPhotoUrl(file, BASE)} alt="" width="640" height="360" loading={eager ? 'eager' : 'lazy'} decoding="async" />
-    );
-  const p = photoSrc(im, BASE);
+function Photo({ im, file = null, className = '', eager = false, label = '', sizes = PHOTO_SIZES.card }) {
+  // `file` is a slot of the Learning Zone photography; otherwise `im` is an existing lesson cover. Both ship two widths.
+  const p = file ? newPhotoSrc(file, BASE) : photoSrc(im, BASE);
   // A lesson still waiting for its own picture shows its course name on a panel: never a blank, never new art.
   if (!p)
     return (
@@ -126,7 +123,7 @@ function Photo({ im, file = null, className = '', eager = false, label = '' }) {
       className={`ld-ph ${className}`}
       src={p.src}
       srcSet={p.srcSet}
-      sizes="(max-width: 600px) 60vw, 280px"
+      sizes={sizes}
       alt=""
       width="640"
       height="360"
@@ -309,7 +306,7 @@ export default function LearnDiscover({
         data-testid="ld-category"
         data-cat={c.id}
       >
-        <Photo file={CATEGORY_NEW_PHOTO[c.id]} im={ph && ph.im} />
+        <Photo file={CATEGORY_NEW_PHOTO[c.id]} im={ph && ph.im} sizes={PHOTO_SIZES.tile} />
         <span className="ld-tile-n" aria-hidden="true">
           {m.lessonIds.length}
         </span>
@@ -324,7 +321,7 @@ export default function LearnDiscover({
     <section className="ld-root" aria-labelledby="ld-h" data-testid="learn-discover">
       <header className="ld-hero">
         <div className="ld-hero-photo">
-          <Photo file={BANNER_PHOTO} eager />
+          <Photo file={BANNER_PHOTO} eager sizes={PHOTO_SIZES.banner} />
         </div>
         <div className="ld-hero-copy">
           <h1 id="ld-h" className="ld-h1">
@@ -336,7 +333,7 @@ export default function LearnDiscover({
           </p>
         </div>
         <span className="ld-hero-bible" aria-hidden="true">
-          <Photo file={BIBLE_PHOTO} />
+          <Photo file={BIBLE_PHOTO} sizes={PHOTO_SIZES.bible} />
         </span>
       </header>
 
@@ -532,7 +529,7 @@ export default function LearnDiscover({
                   aria-label={`Continue: ${lead.row.p && !lead.row.stale ? lead.row.p : lead.row.t}, ${Math.round(lead.reached * 100)}% read`}
                 >
                   <span className="ld-cont-pic">
-                    <Photo im={lead.row.im} label={lead.course.t} />
+                    <Photo im={lead.row.im} label={lead.course.t} sizes={PHOTO_SIZES.side} />
                   </span>
                   <span className="ld-cont-body">
                     <span className="ld-cont-t">{lead.row.p && !lead.row.stale ? lead.row.p : lead.row.t}</span>
@@ -586,7 +583,7 @@ export default function LearnDiscover({
                       {verseOpen ? 'Hide the verse' : 'Read the verse'}
                     </button>
                     <span className="ld-word-bible" aria-hidden="true">
-                      <Photo file={WORD_PHOTO} />
+                      <Photo file={WORD_PHOTO} sizes={PHOTO_SIZES.word} />
                     </span>
                   </div>
                   {verseOpen ? (
@@ -629,7 +626,7 @@ export default function LearnDiscover({
                       data-testid="ld-series-tile"
                       data-series={s.id}
                     >
-                      <Photo file={SERIES_NEW_PHOTO[s.id]} im={ph && ph.raw.im} />
+                      <Photo file={SERIES_NEW_PHOTO[s.id]} im={ph && ph.raw.im} sizes={PHOTO_SIZES.series} />
                       <span className="ld-ser-t" aria-hidden="true">
                         {s.title}
                       </span>
@@ -650,7 +647,7 @@ export default function LearnDiscover({
               <div className="ld-shelf" data-testid="ld-series-shelf">
                 <div className="ld-sercover" data-testid="ld-series-cover">
                   <span className="ld-sercover-pic">
-                    <Photo file={SERIES_NEW_PHOTO[serInfo.id]} im={serInfo.rows.find((L) => L.raw.im) && serInfo.rows.find((L) => L.raw.im).raw.im} />
+                    <Photo file={SERIES_NEW_PHOTO[serInfo.id]} im={serInfo.rows.find((L) => L.raw.im) && serInfo.rows.find((L) => L.raw.im).raw.im} sizes={PHOTO_SIZES.side} />
                   </span>
                   <span className="ld-sercover-body">
                     <b className="ld-sercover-t">{serInfo.title}</b>
@@ -776,7 +773,7 @@ export default function LearnDiscover({
                     data-course={c.k}
                   >
                     <span className="ld-course-pic">
-                      <Photo im={cv && cv.im} label={c.t} />
+                      <Photo im={cv && cv.im} label={c.t} sizes={PHOTO_SIZES.side} />
                     </span>
                     <span className="ld-course-body">
                       <span className="ld-course-t">{c.t}</span>

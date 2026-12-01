@@ -1300,6 +1300,21 @@
       "notes": "Measured worktree creation (16:07:14Z, stat) to the commit (16:12:03Z, git %cI) on claude/a-forward-safe-case-may-not-name-the-number: 4m49s. NOT on that clock: the pm15 builder's own diagnosis of the blocker, the one-line fix proven separately and pushed to #2567, and the guard's first draft written in another worktree. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same by hand, not a measurement."
     },
     {
+      "id": "darby-corrections-and-heiser",
+      "date": "2026-11-30",
+      "task": "Darby: record Darrell's answers (keep the corrections; Heiser), open each recording at its moment, regenerate the export, merge main",
+      "drs": [
+        "DR-1724"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "the-renumber-leaves-the-pointer-alone",
       "date": "2026-11-06",
       "task": "renumber-decision-record.mjs has claimed since DR-1021 that the Next ID pointer is the resolver's, and its bare-id rewrite moved that line whenever the pointer held the number being renumbered -- the normal case; the line is now held back and a stale mention is reported rather than fixed",
@@ -2163,6 +2178,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Proven to catch: painted-value source gate on a 60% fixture and a literal-width drawer; a step-only-as-50% mutation failed 4 cases."
+    },
+    {
+      "id": "learn-photos-sharp-2026-11-30",
+      "date": "2026-11-30",
+      "task": "Learning Zone photographs made sharp: 17 slots re-filled from subject-matched approved lesson covers (w1280 + w640), truthful srcset/sizes, photo-sharpness-probe measures every Learn picture at 390@3x, 750@2.6x, 1280@1x in CI with a proven-to-catch selftest and a dated ceiling ledger for source-limited Learn Studio covers",
+      "drs": [
+        "DR-1711"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.6,
+      "estimateWithoutAiHours": 12,
+      "notes": "Before: banner 4.96x on a phone, 34 pictures above 1.25x. After: Learning Zone 0 above 1.25x; selftest catches the 311px files (82 findings)."
     },
     {
       "id": "a-misquote-is-in-no-corpus",
@@ -3285,6 +3315,21 @@
       "notes": "Darrell's screenshots: Understood 5 of 47 beside Mastered 51 of 923"
     },
     {
+      "id": "one-tap-learn-institute",
+      "date": "2026-11-26",
+      "task": "Learn and the TLC Theological Institute one click inside PoeTech (phone bar, tablet strip, sidebar), and a browser walk of every Love Corner menu tile",
+      "drs": [
+        "DR-1704"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "l340-wisdom-is-profitable-to-direct",
       "date": "2026-11-23",
       "task": "L340 Wisdom Is Profitable to Direct: Living Lesson from a forwarded finance newsletter (thread 1a2089ea14470e9a)",
@@ -3555,6 +3600,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 5,
       "notes": "Two ticks reported build-failed 3 with no way to tell a retry from a stall; the tailnet was shut both times"
+    },
+    {
+      "id": "the-house-says-how-far-along-its-voice-is",
+      "date": "2026-11-30",
+      "task": "Corrected DR-1685's false premise (no tailnet key is needed; its seen:false came from the hosted mirror); the NAS heartbeat now carries the voice clone's install step, the public receipt passes it field by field (0346), and the reader's My voice line names the step; proved the #2941 deploy",
+      "drs": [
+        "DR-1709"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "dr-1636-store-price-wraps",

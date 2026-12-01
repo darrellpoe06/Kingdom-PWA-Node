@@ -157,8 +157,9 @@ const JOURNEY_DEFS = {
   // picture (the Lessons list opens on Pictures), taps Read Lesson on its cover, and the lesson
   // opens in the Lesson Experience.
   async 'learn-by-taps'(page, t) {
+    // :visible -- the Learn door in the tab strip shares the word and is hidden at some widths (DR-1704).
     await t.open(page, '?view=church');
-    await t.tap(page, 'button:text-is("Learn")', 'the Learn sub-tab');
+    await t.tap(page, 'button:text-is("Learn"):visible', 'the Learn sub-tab');
     // The Learning Zone opens on its discovery front door (DR-1699); "Browse All Lessons" is the way into the existing Learn.
     await t.tap(page, '[data-testid="learn-discover"] button:text-is("Browse All Lessons")', 'Browse All Lessons on the Learning Zone front door');
     await page.locator('[data-testid="lessons-in-order"]').first().waitFor({ timeout: 20000 });

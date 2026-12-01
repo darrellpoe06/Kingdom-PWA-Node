@@ -21,6 +21,7 @@
 #
 # BRAKES (DR-0248): one read and one write per cycle; no retry loop; no
 # credential is a named quiet no-op (exit 0), never a crash of the clock.
+import glob
 import json
 import os
 import platform
@@ -144,7 +145,111 @@ def last_cycle(events_path, names, tail_bytes=400000):
     return None
 
 
-def body_of(now=None, host=None, services=-1, cycle="services-sync", last=None):
+# THE CLONE SAYS HOW FAR ALONG IT IS (DR-1709). Darrell 2026-11-30: "We don't
+# need Tailscale!!!!!! Stop believing lies." DR-1685 said the clone's install
+# state could not be seen because a runner's tailnet key was dead. The house
+# already reports itself: this reads the clone installer's OWN files on this
+# box (infra/nas-voice-clone/install.sh) and rides the heartbeat row out. Only
+# a step name, timestamps and the measured speed leave the house: no log text,
+# no path, no reason string.
+CLONE_HOME = "/volume1/PoeTech/voice-clone"
+CLONE_VENV = "/volume1/PoeTech/venvs/voice-clone"
+CLONE_LITE = "/volume1/PoeTech/voice-lite"
+CLONE_PORT = 8773
+# The installer's own order; "of" in the row is the 1-based place in it.
+CLONE_STEPS = ("voice-lite", "torch", "openvoice", "weights", "server", "ready")
+CLONE_RETRY_S = 86400  # install.sh due(): a failed step is tried again once a day
+
+
+def _iso(epoch):
+    utc = timezone.utc  # the NAS runs Python 3.8: no datetime.UTC
+    return datetime.fromtimestamp(int(epoch), utc).isoformat().replace("+00:00", "Z")
+
+
+def _attempt(path):
+    """The epoch an install.sh stamp file records (its first field), or None."""
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            first = fh.read(64).split()
+        return int(first[0]) if first and first[0].isdigit() else None
+    except (OSError, ValueError):
+        return None
+
+
+def _in_venv(venv, package):
+    return bool(glob.glob(os.path.join(venv, "lib", "python3*", "site-packages", package, "__init__.py")))
+
+
+def _nonempty(path):
+    try:
+        return os.path.getsize(path) > 0
+    except OSError:
+        return False
+
+
+def clone_health(port=CLONE_PORT, timeout=3):
+    """True only when this box's clone answers /health with ok true; never raises."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=timeout) as r:
+            return json.loads(r.read(4096).decode("utf-8", "ignore")).get("ok") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def clone_state(home=CLONE_HOME, venv=CLONE_VENV, lite=CLONE_LITE, enabled=True, health=clone_health):
+    """Where the clone's install stands, from the installer's own files.
+
+    {step, of, tried_at?, next_try_at?, rtf?, measured_at?}; step "off" when
+    the registry switches it off, "not-started" when its home is not on disk.
+    Cheap on purpose (no torch import): it runs every 15 minutes.
+    """
+    if not enabled:
+        return {"step": "off"}
+    if not os.path.isdir(home):
+        return {"step": "not-started"}
+    stamp = None
+    if not (os.access(os.path.join(lite, "piper", "piper"), os.X_OK) and _nonempty(os.path.join(lite, "voices", "en_US-ryan-medium.onnx"))):
+        step = "voice-lite"
+    elif not _in_venv(venv, "torch"):
+        step, stamp = "torch", _attempt(os.path.join(home, ".torch-attempt"))
+    elif not (_in_venv(venv, "librosa") and _in_venv(venv, "openvoice")):
+        step, stamp = "openvoice", _attempt(os.path.join(home, ".ov-attempt"))
+    elif not all(_nonempty(os.path.join(home, "models", "converter", f)) for f in ("config.json", "checkpoint.pth")):
+        tries = [_attempt(os.path.join(home, ".weights-attempt-" + f)) for f in ("config.json", "checkpoint.pth")]
+        step, stamp = "weights", max([t for t in tries if t] or [0]) or None
+    else:
+        step = "ready" if health() else "server"
+    out = {"step": step, "of": CLONE_STEPS.index(step) + 1}
+    if stamp:
+        out["tried_at"] = _iso(stamp)
+        out["next_try_at"] = _iso(stamp + CLONE_RETRY_S)
+    try:
+        with open(os.path.join(home, "status.json"), "r", encoding="utf-8") as fh:
+            st = json.load(fh)
+        if isinstance(st.get("rtf"), (int, float)) and not isinstance(st.get("rtf"), bool):
+            out["rtf"] = round(float(st["rtf"]), 2)
+            if isinstance(st.get("at"), str) and re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", st["at"]):
+                out["measured_at"] = st["at"]
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+
+def service_enabled(services_json_path, name):
+    """Whether the registry has `name` enabled; True when unreadable (the installer decides)."""
+    try:
+        with open(services_json_path, "r", encoding="utf-8") as fh:
+            d = json.load(fh)
+        items = d if isinstance(d, list) else d.get("services", [])
+        for s in items:
+            if isinstance(s, dict) and s.get("name") == name:
+                return bool(s.get("enabled"))
+        return False
+    except (OSError, ValueError):
+        return True
+
+
+def body_of(now=None, host=None, services=-1, cycle="services-sync", last=None, voice_clone=None):
     """The stamp the app parses (lib/nas-heartbeat.js stampOf): at, host, services, cycle."""
     # timezone.utc, not datetime.UTC: the DSM runs Python 3.8 (UP017 is 3.11+).
     utc = timezone.utc  # noqa: UP017
@@ -157,6 +262,8 @@ def body_of(now=None, host=None, services=-1, cycle="services-sync", last=None):
     }
     if last is not None:
         body["last_cycle"] = last
+    if voice_clone is not None:
+        body["voice_clone"] = voice_clone
     return json.dumps(body)
 
 
@@ -255,7 +362,11 @@ def main():
         ),
         service_names(registry),
     )
-    body = body_of(services=services_enabled(registry), last=last)
+    try:
+        vc = clone_state(enabled=service_enabled(registry, "voice-clone"))
+    except Exception as e:  # noqa: BLE001 -- the clone's report never stops the heartbeat
+        vc = {"step": "unknown", "error": e.__class__.__name__}
+    body = body_of(services=services_enabled(registry), last=last, voice_clone=vc)
     try:
         instance_id = resolve_instance(url, key, slug)
         if not instance_id:
