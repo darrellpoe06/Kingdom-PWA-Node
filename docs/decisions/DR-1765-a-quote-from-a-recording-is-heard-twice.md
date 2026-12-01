@@ -11,7 +11,9 @@
 
 Darrell, 2026-12-01, while two Dr. Myles Munroe sermons were being prepared as Prophetic Voices lessons: "We want verified info." Then: "Do we have to do this every time.... can we anticipate what and where we need data from perpetually?" And: "Are we building a faulty process or a great one based on our DRs and current experiences?"
 
-What was measured that day:
+## What was measured
+
+On 2026-12-01:
 
 - YouTube refuses the cloud sandbox ("Sign in to confirm you're not a bot"), as `source-transcript-nas.yml` already records.
 - archive.org holds three Munroe Global sermon recordings with English captions. Their "English" and "English_ASR" files are byte-identical: one machine's hearing, not two.
