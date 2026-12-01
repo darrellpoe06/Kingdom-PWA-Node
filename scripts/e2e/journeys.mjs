@@ -52,6 +52,13 @@ export const JOURNEYS = Object.freeze([
     what: 'a lesson with no cover picture yet takes every tap: Read Aloud, the Read and Study tabs, and scrolling to the end (the 2026-11-30 dead-lesson miss)',
   },
   {
+    id: 'discover-card-opens-its-lesson',
+    runner: 'app-journeys',
+    family: 'church',
+    status: 'active',
+    what: 'a lesson card on the Learning Zone page, tapped, opens that same lesson, never Learn home (the 2026-12-01 wrong-landing miss)',
+  },
+  {
     id: 'institute-buttons-by-taps',
     runner: 'app-journeys',
     family: 'church',
