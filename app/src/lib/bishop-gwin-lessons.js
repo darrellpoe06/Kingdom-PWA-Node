@@ -71,10 +71,10 @@ export const BISHOP_GWIN_LESSONS = [
   {
     id: 'll325-god-is-able',
     file: 'living-lessons/ll325-god-is-able.js',
-    recordings: [rec('jiqAXOEcK0Q', '2026-11-18', 'Wednesday', 'God Is Able!'), rec('Y-QJ1_bEgsU', null, 'Sunday', 'God Is Able!')],
+    recordings: [rec('jiqAXOEcK0Q', '2026-11-18', 'Wednesday', 'God Is Able!'), rec('Y-QJ1_bEgsU', '2026-11-15', 'Sunday', 'God Is Able! (Battlecry Sunday)')],
   },
   ...[
-    ['ll352-what-yahweh-placed-inside-you-is-greater', [rec('QAKWNh6OBpE', '2026-11-25', 'Wednesday', 'What God Has Placed Inside Of You Is Greater')]],
+    ['ll352-weve-got-to-help-somebody', [rec('ce4j-7BHKoo', '2026-01-18', 'Sunday', "We've Got to Help Somebody!"), rec('fGgEm6Mhk8g', '2026-01-21', 'Wednesday', "We've Got To Help Somebody")]],
     ['ll353-i-can-do-all-things-through-christ', [rec('iVmQ0ioX6Bc', '2026-11-08', 'Sunday', 'I Can Do All Things Through Christ Who Strengthens Me!'), rec('hnfyIgrJUWo', '2026-11-11', 'Wednesday', 'I Can Do All Things Through Jesus Christ Who Strengthens Me!')]],
     ['ll354-i-am-somebody', [rec('7aCAdw5W-Nc', '2026-11-04', 'Wednesday', 'I Am Somebody!')]],
     ['ll355-if-yahweh-said-i-can-do-it-i-can-do-it', [rec('RRrpX8kBDA8', '2026-10-28', 'Wednesday', 'If God Said I Can Do It - I Can Do It!')]],
