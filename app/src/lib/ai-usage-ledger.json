@@ -4066,6 +4066,21 @@
       "notes": "Darrell, spoken: little foxes, a ram in the bush, no vengeance; a friend unnamed"
     },
     {
+      "id": "a-link-hands-over-where-it-goes",
+      "date": "2026-12-01",
+      "task": "Learning Zone links did not navigate: they polled the DOM for a card to click and expired in silence, landing the reader nowhere specific",
+      "drs": [
+        "DR-1736"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 5,
+      "notes": "Destination handed over, patterned on learn-open.js. Proven on the old road's blind spot: the link must land with doc:null. Number RESERVED with claim-decision-number.mjs after hand-picking collided five records earlier tonight."
+    },
+    {
       "id": "lesson-pipeline-2026-11-13",
       "date": "2026-11-13",
       "task": "The parallel-lesson pipeline: one file per new Living Lesson appended by glob and read by every path-listing guard, decision and lesson numbers reserved on origin with an empty lease and swept once main passes them, verse.mjs and fill-verses.mjs so the author never types a verse, a guard on unfilled tokens, and the new-lesson scaffold",

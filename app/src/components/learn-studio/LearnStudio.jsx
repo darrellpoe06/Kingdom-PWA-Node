@@ -469,7 +469,7 @@ export default function LearnStudio({
     courseOpened.current = true;
     setCourseKey(initialCourse);
   }, [initialCourse]);
-  // A LINK HANDS OVER ITS DESTINATION (DR-1720). The discovery page used to open
+  // A LINK HANDS OVER ITS DESTINATION (DR-1736). The discovery page used to open
   // Learn and then poll the DOM for this very course card to click it, giving up
   // silently after six seconds -- "nowhere specific". Now it says where it is
   // going and this applies it, with no DOM read and no timer. The same effect
