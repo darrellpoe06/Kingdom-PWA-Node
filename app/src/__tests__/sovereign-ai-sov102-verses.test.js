@@ -233,7 +233,7 @@ describe('the tiers held apart in every reader place', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, p).toContain(REVIEW);
-      expect(t, `${p} says what is not verified`).toMatch(/not verified|not yet check|unexamined|not been sorted/i);
+      expect(t, `${p} says what is not verified`).toMatch(/still open|remain open|unexamined|not been sorted/i);
     }
   });
 
