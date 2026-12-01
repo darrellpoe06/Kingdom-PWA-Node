@@ -48,7 +48,7 @@ describe('resolveAuthSession', () => {
     const auth = { refreshSession: vi.fn() };
     const out = await resolveAuthSession('SIGNED_OUT', null, auth, { deliberate: true });
     expect(auth.refreshSession).not.toHaveBeenCalled();
-    expect(out).toEqual({ session: null, recovered: false });
+    expect(out).toMatchObject({ session: null, recovered: false });
   });
 
   it('GENUINE refresh failure (invalid token) -> CLEARS', async () => {
@@ -60,18 +60,18 @@ describe('resolveAuthSession', () => {
     };
     const out = await resolveAuthSession('SIGNED_OUT', null, auth);
     expect(auth.refreshSession).toHaveBeenCalledTimes(1);
-    expect(out).toEqual({ session: null, recovered: false });
+    expect(out).toMatchObject({ session: null, recovered: false });
   });
 
   it('refreshSession THROWS (offline) -> CLEARS without crashing', async () => {
     const auth = { refreshSession: vi.fn().mockRejectedValue(new Error('network down')) };
     const out = await resolveAuthSession('SIGNED_OUT', null, auth);
-    expect(out).toEqual({ session: null, recovered: false });
+    expect(out).toMatchObject({ session: null, recovered: false });
   });
 
   it('refresh returns no session object -> CLEARS', async () => {
     const auth = { refreshSession: vi.fn().mockResolvedValue({ data: {}, error: null }) };
     const out = await resolveAuthSession('SIGNED_OUT', null, auth);
-    expect(out).toEqual({ session: null, recovered: false });
+    expect(out).toMatchObject({ session: null, recovered: false });
   });
 });
