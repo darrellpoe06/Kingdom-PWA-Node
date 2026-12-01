@@ -92,10 +92,23 @@ SITE_JOBS = (
                 "budget, or a shorter teaching")),
     ("crashed", ("the build process died outside a stated failure: the builder's "
                  "own log on the box is the next read")),
-    ("rate-limited", ("the model's limit, waited out by the builder itself -- "
-                      "nothing for a person")),
-    ("transient", ("a passing moment (the CLI's sign-in refresh raced), waited "
-                   "out by the builder itself -- nothing for a person")),
+    # SELF-HEALING IS TRUE ONLY WHILE THE ROW HAS ATTEMPTS LEFT (DR-1754).
+    # Measured 2026-12-01: the receipt said "3 x rate-limited" and "9 x
+    # transient -- nothing for a person" while TWELVE of the rows beneath it
+    # read `rate-limited after 7`, at the builder's ceiling, where it stops
+    # trying. The class heals itself; a row at its ceiling does not, and the
+    # summary said otherwise in the reader's own words. The per-row line already
+    # keeps this honest -- it prints the attempt count "so exhaustion stays the
+    # reader's judgment: the threshold is the builder's and is not duplicated"
+    # -- and these two lines contradicted it one screen above. The THRESHOLD is
+    # still not copied here: the clause points at the count rather than naming
+    # a number this file would have to keep in step with the builder's.
+    ("rate-limited", ("the model's limit, waited out by the builder itself WHILE THE ROW "
+                      "HAS ATTEMPTS LEFT -- read the count on each row below; at its "
+                      "ceiling the builder stops and the row is a person's")),
+    ("transient", ("a passing moment (the CLI's sign-in refresh raced), waited out by the "
+                   "builder itself WHILE THE ROW HAS ATTEMPTS LEFT -- read the count on "
+                   "each row below; at its ceiling the builder stops and the row is a person's")),
     ("other", ("its reason matches no site this road knows: the builder's log on "
                "the box is the next read, and a new site name is the fix")),
 )

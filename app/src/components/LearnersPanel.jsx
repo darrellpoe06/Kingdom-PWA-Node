@@ -513,7 +513,11 @@ function LearnerCard({ learner, mine, showWho, rows = [], titleOf, onRetake, onR
         </div>
       )}
       <div className="grid gap-2" style={FIGURE_GRID} data-testid="record-figures">
-        <Figure label="Lessons read" value={learner.lessonsRead} />
+        <Figure
+          label="Lessons read"
+          value={learner.lessonsRead}
+          hint={learner.offCatalogRead ? `Plus ${learner.offCatalogRead} read on lessons the catalog no longer carries, which is why this counts what is in it (DR-1719).` : undefined}
+        />
         {/* WHICH VERSIONS (DR-1255, closed DR-1261): the same Word is written
             for five readers; the record says which of them this learner has
             read in, and how many are still to read. */}
@@ -618,6 +622,16 @@ export default function LearnersPanel({
     if (isGovernor) Promise.resolve(loadContactIndex()).then((idx) => { if (live && idx) setContacts(idx); }).catch(() => {});
     return () => { live = false; };
   }, [signedIn, isGovernor]);
+  // THE CATALOG DECIDES WHAT COUNTS (DR-1719). courseLessonIds is already the
+  // mounted catalog's ids, so every figure here is counted over the same lessons
+  // the record strip counts -- one person, one record. Rows for lessons the
+  // catalog has dropped are carried as offCatalogRead and named, not erased.
+  const knownLessonIds = React.useMemo(() => {
+    if (!courseLessonIds) return null;
+    const ids = new Set();
+    for (const list of Object.values(courseLessonIds)) for (const id of list || []) ids.add(id);
+    return ids.size ? ids : null;
+  }, [courseLessonIds]);
   if (!signedIn) {
     return (
       <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
@@ -627,7 +641,7 @@ export default function LearnersPanel({
   }
 
   const rows = Array.isArray(records) ? records : [];
-  const { learners, totals } = aggregateLearnerRecords(rows, { courseTotals });
+  const { learners, totals } = aggregateLearnerRecords(rows, { courseTotals, knownLessonIds });
   const others = learners.filter((l) => l.userId !== currentUserId);
   const mine = learners.find((l) => l.userId === currentUserId) || null;
   const showWho = isGovernor && learners.length > 1;

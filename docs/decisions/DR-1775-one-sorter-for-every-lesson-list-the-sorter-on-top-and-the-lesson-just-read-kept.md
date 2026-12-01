@@ -7,7 +7,7 @@
 **Area:** `app/src/lib/lesson-order.js`, `app/src/lib/learn-resume.js`, `app/src/components/learn-studio/LessonsInOrder.jsx`, `app/src/components/learn-studio/CourseLessonsView.jsx`, `app/src/components/LessonContinue.jsx`, `app/src/components/ChurchLearn.jsx`, `app/src/components/institute/InstituteStudio.jsx`, `app/src/components/learn-discover/LearnDiscover.jsx`, `app/src/lib/learn-discover-categories.js`, `app/src/lib/learn-discover-reviewed.js`
 **Sent in by:** Darrell, 2026-12-01: "Just read Darby and can't find it unless I search?!" · "It's not annoying historical events etc?!" · "Sorter is undermining users" · "Over all lists?!" · "Make them one comprehensive sorter that works well!!!" · "We already had a sequence for this!!!" · "DRs too review them and make it the best!!!" · "The sorter is still at the bottom of the pages?!... Why would it ever?! Fix that!"
 **Supersedes:** DR-1772 (never merged); DR-1686's placement of the pickers after the pictures
-**Pairs with:** DR-0626, DR-0686, DR-0687, DR-0603, DR-1251, DR-0076
+**Pairs with:** DR-1746 (the same sorter-on-top rule, landed on main for the Learn home list), DR-0626, DR-0686, DR-0687, DR-0603, DR-1251, DR-0076
 
 ## Context
 

@@ -739,14 +739,21 @@ class CliLocal(Writer):
         if not b:
             return False, "no claude binary for {} (looked at bin, PATH, ~/.local/bin)".format(
                 self.cfg.get("user") or self.env.get("LESSON_CLI_USER", "dpoe"))
+        # THE PROBE TAKES THE SAME LOCK AS THE CALL (DR-1749). DR-1232 serialized
+        # `transmit`, and measured 2026-12-01 nine rows still died on "Failed to
+        # refresh OAuth token: another Claude Code process is refreshing it" --
+        # because READINESS was never serialized. `--version` and `auth status`
+        # touch the same one sign-in file, so an unlocked probe races a locked
+        # call and kills it. Both now sit inside the one lock.
         try:
-            r = self.run(self._prefix() + [b, "--version"], capture_output=True, timeout=30, env=_clean_env())
+            with one_at_a_time(self.lock_path()):
+                r = self.run(self._prefix() + [b, "--version"], capture_output=True, timeout=30, env=_clean_env())
+                if r.returncode != 0:
+                    return False, "claude --version exit {}: {}".format(
+                        r.returncode, (r.stderr or b"")[-200:].decode("utf-8", "replace").strip())
+                return signed_in(self.run, self._prefix() + [b], "claude at {}".format(b))
         except Exception as e:  # noqa: BLE001 -- the reason is the report
             return False, "claude --version failed: {}".format(e)
-        if r.returncode != 0:
-            return False, "claude --version exit {}: {}".format(
-                r.returncode, (r.stderr or b"")[-200:].decode("utf-8", "replace").strip())
-        return signed_in(self.run, self._prefix() + [b], "claude at {}".format(b))
 
     def lock_path(self):
         """ONE `claude -p` AT A TIME ON THIS BOX (DR-1232). Measured 2026-10-27:
