@@ -299,6 +299,12 @@
       "why": "The research lane’s own measurement (DR-1635); its open builder item is held in DR-1708."
     },
     {
+      "path": "docs/99-session-notes/2026-11-26-leader-portrait-permission-requests.md",
+      "lessonBound": false,
+      "kind": "process",
+      "why": "Draft letters asking three ministries for permission to show a portrait; a request, not research to teach."
+    },
+    {
       "path": "docs/99-session-notes/2026-11-26-leaders-lessons-inventory.md",
       "lessonBound": true,
       "state": "hold",
@@ -373,12 +379,6 @@
       "state": "hold",
       "reason": "Bishop Gwin’s preached lines on his 25 November 2026 message, parked so one message stays one lesson: they replace the text of L350 (PR #2971, built from his written outline of the same message) under L350’s id when #2971 merges (DR-1713).",
       "reReview": "2026-12-08"
-    },
-    {
-      "path": "docs/99-session-notes/2026-11-26-leader-portrait-permission-requests.md",
-      "lessonBound": false,
-      "kind": "process",
-      "why": "Drafted permission requests for leaders’ portraits, for Darrell to send; no lesson content."
     }
   ],
   "builderQueue": {
