@@ -1,0 +1,37 @@
+# recording-witness — a second hearing of a public recording, so a quote is checked, not trusted (DR-1712)
+#
+# Darrell 2026-12-01: "We want verified info." Captions are one machine's
+# hearing. This runner downloads the recording from archive.org (a runner can;
+# the cloud sandbox cannot reach archive.org's storage hosts), transcribes it
+# with faster-whisper, and keeps the timed transcript as an artifact. A lesson
+# quotes a speaker only where the captions and this transcript agree.
+# BRAKES (CLAUDE.md): budget = one recording per run and a 90-minute cap;
+# lock = one run at a time (dispatch one, confirm it, then the next: P64);
+# stop = dispatch-only, nothing runs unasked. Writes only its own artifact.
+name: recording-witness
+on:
+  workflow_dispatch:
+    inputs:
+      item: { description: 'archive.org identifier of the recording', required: true }
+      file: { description: 'file inside the item (blank = its first original audio/video)', required: false, default: '' }
+      model: { description: 'faster-whisper model', required: false, default: 'small.en' }
+permissions:
+  contents: read
+concurrency:
+  group: recording-witness
+  cancel-in-progress: false
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with: { sparse-checkout: "scripts/recording-witness.py\ninfra/requirements-ci.txt", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12' }
+      - run: pip install --quiet "$(grep '^faster-whisper==' infra/requirements-ci.txt)" && python3 scripts/recording-witness.py --selftest
+      - name: Hear the recording
+        env: { ITEM: '${{ inputs.item }}', FILE: '${{ inputs.file }}', MODEL: '${{ inputs.model }}' }
+        run: python3 scripts/recording-witness.py --item "$ITEM" ${FILE:+--file "$FILE"} --model "$MODEL" --out out
+      - uses: actions/upload-artifact@v4
+        with: { name: 'recording-witness-${{ github.run_id }}', path: out/, retention-days: 30 }
