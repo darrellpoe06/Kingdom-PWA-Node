@@ -21,7 +21,7 @@
 // nothing; --subject "circuit breaker" found only term matches. No week teaches
 // failure containment: retries that make things worse, the three breaker
 // states, what trips a breaker, failing fast, blast radius, fallbacks, watching
-// the breaker, and when not to use one. Week 102 (DR-1738) teaches where the
+// the breaker, and when not to use one. Week 102 (open as #2987) teaches where the
 // lines between parts are drawn; this week teaches what to do when something
 // across one of those lines fails, and points to it once. Service level
 // objectives and agreements are left to a later forward; this week names a
@@ -53,7 +53,7 @@
 // often the reading voice rests (only voice-service.js and use-read-aloud.js
 // touch it), so how often it opens is NOT VERIFIED; the NAS doorway
 // (app/functions/_lib/funnel-proxy.js) sets no time limit of its own, already
-// tracked by DR-1738. re-review: 2027-01-15.
+// tracked by week 102 (#2987). re-review: 2027-01-15.
 //
 // THE BANDS WERE WRITTEN BY HAND, NEVER BY A SCRIPT ON PROSE (DR-1306).
 import { readFileSync, writeFileSync } from 'node:fs';
