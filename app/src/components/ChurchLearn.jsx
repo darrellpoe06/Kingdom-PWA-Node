@@ -65,7 +65,7 @@ import { setReadTarget, clearReadTarget, requestRead } from '../lib/read-target.
 import { currentSentence, landOnPlace } from '../lib/lesson-landing.js';
 import { usePrinting } from '../lib/use-printing.js';
 import { useCurriculumOverlay, PREVIEW_LABEL } from '../lib/lesson-store.js';
-import { takeOpenLessonRequest, subscribeOpenLesson } from '../lib/learn-open.js';
+import { useOpenLessonRequest } from '../lib/use-open-lesson-request.js';
 import { parseLessonLink, lessonUrl, lessonCopyBlock, lessonSharePayload, courseSharePayload, sectionSharePayload, lessonDoorFor } from '../lib/lesson-links.js';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 // DR-0698: every share carries a token, and the record says whether the link worked.
@@ -4881,19 +4881,8 @@ function ChurchLearn({
   const viaStudio = (courseKey, lessonId, opts) => !!(studioOpenRef.current && courseKey && lessonId && studioOpenRef.current(courseKey, lessonId, opts || {}));
   const openLessonFromList = (k, id) => { if (!viaStudio(k, id, { mode: 'read' })) openLessonClassic(k, id); };
   const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); };
-  const resumeNowRef = React.useRef(resumeNow);
-  resumeNowRef.current = resumeNow;
-  React.useEffect(() => {
-    const answer = (req) => {
-      if (!req || !req.lessonId) return;
-      const list = coursesRef.current || [];
-      const course = (req.courseKey && list.find((c) => c.key === req.courseKey && (c.schedule || []).some((m) => m.id === req.lessonId)))
-        || list.find((c) => (c.schedule || []).some((m) => m.id === req.lessonId));
-      if (course) resumeNowRef.current({ courseKey: course.key, lessonId: req.lessonId });
-    };
-    answer(takeOpenLessonRequest());
-    return subscribeOpenLesson(() => answer(takeOpenLessonRequest()));
-  }, []);
+  // A TAPPED LESSON OPENS THE LESSON (2026-12-01): the new look's opener answers first; a request waits for the catalog.
+  const answerOpen = useOpenLessonRequest({ courses, viaStudio, resumeNow });
   // START FRESH forgets ONE lesson's place — the one named on the button.
   const startFresh = (place) => {
     clearPlace(place ? { courseKey: place.courseKey, lessonId: place.lessonId } : {});
@@ -6049,7 +6038,7 @@ function ChurchLearn({
       initialLessonId={deepLink && deepLink.lessonId} initialCourseKey={deepLink && deepLink.courseKey} tools={classicLearn} ctx={studioRec.ctx} places={studioRec.begun} done={studioRec.done}
       continueCount={continueList.length} recordCount={recordHead ? recordHead.lessonsRead : 0} markFor={studioMarkFor({ places: devicePlaces, recordFor: myRecordFor, ageBand })}
       quiz={{ saves: !!recordQuiz, saved: (id) => (quizState && quizState[id]) || null, record: (k, id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }} lessonToolsFor={(lesson, course) => { const k = course.key || (course.meta && course.meta.key); const lo = learnLevel && learnLevel !== 'auto' && learnLevel !== DEFAULT_AGE_BAND ? learnLevel : null; return experienceTools({ module: lesson, course: { ...course, key: k }, signedIn, ageBand, levelOverride: lo, learnLevel, setAgeBand, setLearnLevel, LevelControl: LessonLevelControl, versionCount: lessonVersionCount(lesson), savePlace: studioSavePlace({ courseKey: k, lesson, ageBand, levelOverride: lo }), quizSaved: (quizState && quizState[lesson.id]) || null, quizSaves: !!recordQuiz, onRecordQuiz: (id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }); }}
-      onTool={onTool} registerOpener={(fn) => { studioOpenRef.current = fn; }} onCourse={(k) => { if (k) openCourseFromRecord(k); }} onDepartment={onDepartment} />;
+      onTool={onTool} registerOpener={(fn) => { studioOpenRef.current = fn; if (fn) answerOpen(); }} onCourse={(k) => { if (k) openCourseFromRecord(k); }} onDepartment={onDepartment} />;
   }
   return classicLearn;
 }
