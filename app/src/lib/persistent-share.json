@@ -1,23 +1,23 @@
 {
-  "totalLines": 1913377,
-  "totalFiles": 8557,
-  "persistentPct": 14.47,
-  "persistentLines": 276792,
+  "totalLines": 2337007,
+  "totalFiles": 10594,
+  "persistentPct": 11.96,
+  "persistentLines": 279539,
   "sub": {
-    "sql": 4.07,
-    "python": 4.59,
-    "shellPs": 0.77,
-    "ci": 5.04
+    "sql": 3.37,
+    "python": 3.81,
+    "shellPs": 0.64,
+    "ci": 4.15
   },
-  "frontendPct": 46.3,
-  "configDocsPct": 39.23,
+  "frontendPct": 39.28,
+  "configDocsPct": 48.76,
   "baselinePct": 12.6,
   "targetPct": 20.0,
   "moduleLedger": {
-    "monolithLines": 5172,
-    "frozenBudget": 5172,
+    "monolithLines": 5173,
+    "frozenBudget": 5173,
     "surfaces": 74
   },
-  "previousPct": 15.99,
-  "generatedAt": "2026-11-24T21:57:32Z"
+  "previousPct": 14.47,
+  "generatedAt": "2026-12-01T01:00:06Z"
 }

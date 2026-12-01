@@ -951,3 +951,30 @@ run (course-band-baseline-write 18s, derive-learn-discover-index 21s, the other
 five under a second each), and the guards job carries no `timeout-minutes`, so
 GitHub's 360-minute default applies and there is no timeout risk. Measured, not
 estimated — DR-0076 §4.
+
+### The +1 had two more owners, and a brittle anchor (2026-12-01)
+
+Raising the frozen budget by one line was not one edit. Shard 4 named both:
+
+**`completion.test.js`** — "persistent-share moduleLedger matches
+scripts/monolith-budget.json exactly", expected 5172 to be 5173. The monolith
+number has a SECOND home, `app/src/lib/persistent-share.json`, read by the
+firming-up dashboard. It is derived, with its own generator, so the fix was to
+run `python3 scripts/persistent-share.py` rather than hand-edit a generated
+file — the same lesson DR-1707 is about, arriving the same day from the other
+direction.
+
+**`creating-station.test.jsx`** — "uses Church's own band, primitive and button
+classes". It locates the church tab button by `l.includes('onClick={() =>
+setChurchView(id)}')`, the EXACT arrow body. My fix put a `requestLearnHome()`
+call in front of `setChurchView(id)`, so the literal matched no line, the regex
+ran on `undefined`, and the case threw.
+
+That one needed care, because editing a test to get green is the thing we do not
+do. What the case is FOR is class parity between Create's row and Church's; the
+arrow body was only how it found the line. So it is re-anchored on
+`setChurchView(id)` plus the className prefix — the same line, the same
+assertion — and then PROVEN still to catch: changing Church's tab padding from
+`px-2.5` to `px-3.5` while leaving Create's alone fails it (1 of 38), and
+restoring passes 38 of 38. Re-anchored, not weakened; a test edited without that
+proof is just a test turned off.
