@@ -361,6 +361,21 @@
       "notes": "Shared window with D11; the feed was unreachable, the source repository was cloned instead."
     },
     {
+      "id": "a-verdict-names-its-document",
+      "date": "2026-12-01",
+      "task": "Darby's NSSM 200 claim weighed from the memorandum and the Senate's 1976 record; gate for verdicts without a primary document",
+      "drs": [
+        "DR-1779"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Proven to catch: the lesson as it stood fails the gate. Eight older lessons recorded as debt."
+    },
+    {
       "id": "darby-weighed-by-the-record",
       "date": "2026-12-01",
       "task": "Darby's slave-ship claim weighed by the Newport owners' papers, no verdict assumed",
