@@ -1503,6 +1503,21 @@
       "notes": "Built across repeated worker restarts; the video could not be fetched, so the history was checked by web search."
     },
     {
+      "id": "lesson-pm20-1a17ed7b8e867d36",
+      "date": "2026-12-01",
+      "task": "pm20 A man set under authority: Project Management lesson from an IT Brew forward (engineer to manager, cutting losses, legacy systems), four bands, gate on the shared living-lesson checks",
+      "drs": [
+        "DR-1737"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a17ed7b8e867d36. Teaser only; itbrew.com refused; re-review 2026-12-15."
+    },
+    {
       "id": "ll291-fruits-meet-for-repentance",
       "date": "2026-11-09",
       "task": "ll291: a relationship panel on betrayal, boundaries and apology; the apology research checked; the Word's order taught; a 51-case gate",
