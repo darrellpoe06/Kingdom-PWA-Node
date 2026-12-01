@@ -870,6 +870,9 @@ def failure_lines(gate_results, limit=30):
             out.append('({}) was quoted as "{}" but the verse reads: {}'.format(f.get("ref"), f.get("quoted"), f.get("verse")))
         else:
             out.append("({}) {}".format(f.get("ref"), f.get("kind")))
+    for t in (g.get("tokens") or {}).get("left") or []:
+        out.append("this verse token was never filled, so it would reach a reader as braces: {} "
+                   "-- name the book, chapter and verse exactly as the KJV does".format(t))
     for k in ("quotation", "voice", "depth", "structure"):
         out.extend((g.get(k) or {}).get("problems") or [])
     rg = g.get("repo_gates") or {}
@@ -1196,6 +1199,17 @@ class Build:
             if r["ok"]:
                 try:
                     obj = gates.canonical_apostrophes(writer.extract_json(r["text"]))
+                    # THE FIRST DETERMINISTIC PASS (DR-1759). The writer names
+                    # the verse, the corpus on disk writes the words, so a
+                    # filled span has nothing to drift. It runs BEFORE the mend
+                    # below, which judges quoted spans -- a token is not a span
+                    # yet. A token that cannot be filled is left in place and
+                    # the token gate refuses the draft, naming why.
+                    obj, filled, token_faults = gates.fill_verse_tokens(obj, self.corpus)
+                    if filled:
+                        v["filled_verses"] = len(filled)
+                    if token_faults:
+                        v["token_faults"] = token_faults[:40]
                     obj, mended = gates.mend_unreferenced_quotes(obj, self.corpus)
                     if mended:
                         v["mended_quotes"] = mended[:40]
@@ -2360,6 +2374,12 @@ class Backfill:
             if r["ok"]:
                 try:
                     obj = gates.canonical_apostrophes(writer.extract_json(r["text"]))
+                    # THE FIRST DETERMINISTIC PASS (DR-1759), as in Build above.
+                    obj, filled, token_faults = gates.fill_verse_tokens(obj, self.corpus)
+                    if filled:
+                        r["filled_verses"] = len(filled)
+                    if token_faults:
+                        r["token_faults"] = token_faults[:40]
                     obj, mended = gates.mend_unreferenced_quotes(obj, self.corpus)
                     if mended:
                         r["mended_quotes"] = mended[:40]

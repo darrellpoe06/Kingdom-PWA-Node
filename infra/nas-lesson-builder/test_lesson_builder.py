@@ -2766,3 +2766,124 @@ class TheBuilderRunsTheVoiceMend(unittest.TestCase):
             self.assertIn("gate_version(", after, "the gates run after the mend, not before")
         # the record of what it did travels with the version
         self.assertIn('["mended_voice"] = voiced[:40]', src)
+
+
+class TheCorpusWritesTheVerseNotTheModel(unittest.TestCase):
+    """DR-1759. MEASURED on the live queue 2026-12-01: of the 36 waiting rows
+    whose gate verdicts are stored, 33 were refused on `not-the-verse` -- the
+    writer is handed every cited verse verbatim in the prompt and miscopies one
+    anyway. DR-1696 measured why retrying cannot converge (a clean draft needs
+    100+ quotations right at once). So the writer NAMES the verse and the corpus
+    writes the words.
+
+    This is NOT the repair of a drifted quotation, which stays refused: a verse
+    the model types out itself still meets the verse gate unchanged, and a drift
+    still fails the build (see Gates.test_PROVEN_TO_CATCH_a_verse_drift...).
+    """
+
+    def fill(self, obj):
+        return gates.fill_verse_tokens(obj, CORPUS)
+
+    def test_a_whole_verse_token_becomes_the_house_form_and_passes_the_verse_gate(self):
+        out, filled, faults = self.fill({"lesson": "He does not sleep: {{kjv:Psalms 121:4}} So the watch holds."})
+        self.assertEqual(faults, [])
+        self.assertEqual(filled, ["Psalms 121:4"])
+        self.assertEqual(
+            out["lesson"],
+            'He does not sleep: "Behold, he that keepeth Israel shall neither slumber nor sleep." '
+            "(Psalms 121:4) So the watch holds.")
+        # the filled span is what the verse gate reads, and it reads verbatim
+        m = gates.SPAN_WITH_REFERENCE.search(out["lesson"])
+        self.assertIsNone(gates.check_span(CORPUS, m.group(1), m.group(2), m.group(3), m.group(4)))
+
+    def test_a_part_token_is_written_in_the_CORPUS_form_so_the_gate_can_pass(self):
+        # The builder's verse gate allows no case difference at all, so the
+        # writer's capital must not survive into the quotation.
+        out, filled, faults = self.fill({"lesson": "Of Him it is said {{kjv:Psalms 121:4|He that keepeth Israel}} today."})
+        self.assertEqual(faults, [])
+        self.assertIn('"he that keepeth Israel" (Psalms 121:4)', out["lesson"])
+        self.assertEqual(filled, ["Psalms 121:4"])
+
+    def test_a_range_token_fills_from_the_corpus_as_one_span(self):
+        out, _, faults = self.fill({"lesson": "{{kjv:Psalms 12:6-7}}"})
+        self.assertEqual(faults, [])
+        self.assertIn("(Psalms 12:6-7)", out["lesson"])
+        self.assertIn("purified seven times", out["lesson"])
+
+    def test_PROVEN_TO_CATCH_a_reference_the_corpus_does_not_hold_is_a_named_fault(self):
+        out, filled, faults = self.fill({"lesson": "{{kjv:Psalms 121:99}}"})
+        self.assertEqual(filled, [])
+        self.assertEqual([f["kind"] for f in faults], ["token-unresolvable"])
+        self.assertEqual(faults[0]["ref"], "Psalms 121:99")
+        # left in place, so the token gate refuses the draft
+        self.assertIn("{{kjv:Psalms 121:99}}", out["lesson"])
+        self.assertFalse(gates.token_gate(out)["passed"])
+
+    def test_PROVEN_TO_CATCH_a_part_that_is_not_in_the_verse_is_never_guessed(self):
+        out, filled, faults = self.fill({"lesson": "{{kjv:Psalms 121:4|he that sleepeth in Israel}}"})
+        self.assertEqual(filled, [])
+        self.assertEqual([f["kind"] for f in faults], ["token-part-not-in-verse"])
+        self.assertIn("{{kjv:", out["lesson"])
+
+    def test_PROVEN_TO_CATCH_an_unreadable_token_is_a_named_fault_not_a_silence(self):
+        _, _, faults = self.fill({"lesson": "{{kjv:somewhere in the psalms}}"})
+        self.assertEqual([f["kind"] for f in faults], ["token-unreadable"])
+
+    def test_the_token_gate_passes_only_when_nothing_is_left(self):
+        self.assertTrue(gates.token_gate({"lesson": "no tokens here"})["passed"])
+        g = gates.token_gate({"levels": {"child": "a {{kjv:John 3:16}} b"}})
+        self.assertFalse(g["passed"])
+        self.assertEqual(g["count"], 1)
+
+    def test_it_walks_lists_and_nested_fields_the_whole_lesson_uses(self):
+        out, filled, _ = self.fill({"movements": [{"body": "{{kjv:John 3:16}}"}], "quiz": ["{{kjv:Psalms 121:4}}"]})
+        self.assertEqual(len(filled), 2)
+        self.assertNotIn("{{kjv:", json.dumps(out))
+
+    def test_a_draft_WITHOUT_tokens_is_untouched_so_the_drift_guarantee_stands(self):
+        same = {"lesson": 'He said "a verse that drifted" (John 3:16) here.', "n": 3, "ok": True}
+        out, filled, faults = self.fill(dict(same))
+        self.assertEqual(out, same)
+        self.assertEqual((filled, faults), ([], []))
+
+
+class TheBuilderFillsBeforeItJudges(unittest.TestCase):
+    """DR-1759: the fill is useless unless the build path runs it, at BOTH sites,
+    BEFORE the mend (a token is not a quoted span yet) and before the gates.
+    PROVEN TO CATCH: delete either `gates.fill_verse_tokens(obj, self.corpus)`
+    call and this fails by count."""
+
+    def test_both_build_paths_fill_first(self):
+        src = open(os.path.join(os.path.dirname(os.path.abspath(lb.__file__)), "lesson_builder.py"),
+                   encoding="utf-8").read()
+        self.assertEqual(src.count("gates.fill_verse_tokens(obj, self.corpus)"), 2,
+                         "the grouped build and the single build both run it")
+        for site in range(2):
+            at = -1
+            for _ in range(site + 1):
+                at = src.index("gates.fill_verse_tokens(obj, self.corpus)", at + 1)
+            after = src[at:at + 2500]
+            self.assertLess(after.index("mend_unreferenced_quotes"), after.index("gate_version("),
+                            "fill, then mend, then gate")
+        self.assertIn('["token_faults"] = token_faults[:40]', src)
+
+    def test_the_writer_is_told_to_name_the_verse_not_type_it(self):
+        self.assertIn("{{kjv:Book Chapter:Verse}}", lw.STANDARD)
+        self.assertIn("NEVER type the words of a verse", lw.STANDARD)
+
+    def test_a_left_token_is_reported_to_the_writer_in_words_it_can_act_on(self):
+        lines = lb.failure_lines({"tokens": {"left": ["{{kjv:Psalms 121:99}}"]}})
+        self.assertEqual(len(lines), 1)
+        self.assertIn("{{kjv:Psalms 121:99}}", lines[0])
+        self.assertIn("never filled", lines[0])
+
+    def test_a_token_the_writer_wrapped_in_quotes_still_fills_cleanly(self):
+        # The writer is told not to type a double quote; when it does anyway,
+        # the quotes it typed are exactly the ones the fill adds, so leaving
+        # them would refuse the whole draft over punctuation.
+        out, _, faults = gates.fill_verse_tokens(
+            {"lesson": 'He said "{{kjv:Psalms 121:4}}" plainly.'}, CORPUS)
+        self.assertEqual(faults, [])
+        self.assertEqual(out["lesson"].count('"'), 2)
+        self.assertIn('slumber nor sleep." (Psalms 121:4)', out["lesson"])
+        self.assertTrue(gates.quotation_gate({"lesson": out["lesson"]})["passed"])

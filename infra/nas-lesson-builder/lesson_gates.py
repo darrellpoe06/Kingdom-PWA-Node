@@ -262,6 +262,122 @@ def canonical_apostrophes(obj):
     return obj
 
 
+# --- the first deterministic pass: the corpus writes the verse (DR-1759) -------
+
+VERSE_TOKEN = re.compile(r"\{\{kjv:([^}|]+?)(?:\|([^}]*))?\}\}")
+_TOKEN_REF = re.compile(r"^\s*((?:[1-3]\s?)?[A-Za-z]+(?: of [A-Za-z]+)*)\s+(\d+):([\d\-,\s]+?)\s*$")
+_QUOTED_TOKEN = re.compile(r'"(\{\{kjv:[^}]*\}\})"')
+
+
+def fill_text_tokens(text, corpus, filled, faults):
+    """One string: every `{{kjv:Ref}}` / `{{kjv:Ref|part}}` token becomes the
+    house form `"the verse" (Ref)`, the words taken from the corpus on disk.
+
+    A token that cannot be read, a reference the corpus does not hold, or a
+    `|part` the named verse does not contain is LEFT IN PLACE and recorded as a
+    fault. Nothing is guessed, and a token that reaches a reader is a hollow
+    lesson (DR-1468), so the build must refuse on a fault rather than ship one.
+    """
+    # A token the writer wrapped in quote marks is unambiguous: the quotes are
+    # the ones the fill is about to add. Left alone they become '""verse" (Ref)"'
+    # and the quotation gate refuses the whole draft over punctuation the writer
+    # was told not to type -- so they come off first.
+    text = _QUOTED_TOKEN.sub(lambda m: m.group(1), str(text))
+
+    def one(m):
+        p = _TOKEN_REF.match(m.group(1) or "")
+        if not p:
+            faults.append({"kind": "token-unreadable", "token": m.group(0)[:80]})
+            return m.group(0)
+        book, chap, verses = p.group(1).strip(), p.group(2), re.sub(r"\s+", "", p.group(3))
+        ref = "{} {}:{}".format(book, chap, verses)
+        verse = corpus.verse_text(book, chap, verses)
+        if verse is None:
+            faults.append({"kind": "token-unresolvable", "ref": ref, "token": m.group(0)[:80]})
+            return m.group(0)
+        words = verse
+        if m.group(2) is not None:
+            want = norm(m.group(2)).strip()
+            # The builder's verse gate allows NO case difference (check_span
+            # compares the normalised span against the verse), so what is
+            # written is the corpus's own form of the part, never the writer's.
+            cand = want if want and want in verse else ""
+            if not cand and want:
+                flipped = want[0].swapcase() + want[1:]
+                cand = flipped if flipped in verse else ""
+            if not cand:
+                faults.append({"kind": "token-part-not-in-verse", "ref": ref,
+                               "part": want[:160], "verse": verse})
+                return m.group(0)
+            words = cand
+        filled.append(ref)
+        return '"{}" ({})'.format(words, ref)
+
+    return VERSE_TOKEN.sub(one, str(text))
+
+
+def fill_verse_tokens(obj, corpus):
+    """(obj, filled, faults) -- run FIRST, before any mend and any gate.
+
+    WHY (2026-12-01, measured on the live queue). Of the 36 waiting rows whose
+    gate verdicts are stored, 33 were refused on `not-the-verse`: the writer is
+    handed every cited verse verbatim in the prompt and still miscopies one.
+    DR-1696 already measured why that cannot converge -- a clean draft needs
+    EVERY one of 100+ quotations right at once, so per-draft success is the
+    per-quotation accuracy to the hundredth power -- and installed draft repair,
+    which has not closed it.
+
+    This removes the question instead of retrying it. The writer names the verse
+    and the corpus writes the words, which is the house rule already (every
+    verse verbatim from `app/public/bible/kjv`) and the convention lessons
+    written by hand have used since DR-1468 (`scripts/fill-verses.mjs`). It is
+    NOT the repair of a drifted quotation, which stays refused: a drift is still
+    a drift and still fails the verse gate. The model simply never authors
+    Scripture, so for a filled span there is nothing to drift.
+    """
+    filled, faults = [], []
+
+    def walk(x):
+        if isinstance(x, str):
+            return fill_text_tokens(x, corpus, filled, faults)
+        if isinstance(x, list):
+            return [walk(i) for i in x]
+        if isinstance(x, dict):
+            return {k: walk(v) for k, v in x.items()}
+        return x
+
+    return walk(obj), filled, faults
+
+
+def leftover_tokens(obj):
+    """Every token still in the object, as text -- a hollow lesson's signature."""
+    out = []
+
+    def walk(x):
+        if isinstance(x, str):
+            out.extend(m.group(0)[:80] for m in VERSE_TOKEN.finditer(x))
+        elif isinstance(x, list):
+            for i in x:
+                walk(i)
+        elif isinstance(x, dict):
+            for v in x.values():
+                walk(v)
+
+    walk(obj)
+    return out
+
+
+def token_gate(module):
+    """No lesson ships holding a token. The backstop for every fill fault at
+    once: an unreadable token, a reference the corpus does not hold and a
+    `|part` that is not in its verse all LEAVE the token in place, so this one
+    check refuses every one of them -- the same rule
+    `scripts/unfilled-verse-token-guard.mjs` keeps for lessons written by hand.
+    """
+    left = leftover_tokens(module)
+    return {"passed": not left, "left": left[:20], "count": len(left)}
+
+
 def mend_text_quotes(text, corpus, mended):
     """One string: every unreferenced quoted span that is provably NOT Scripture
     loses its quotation marks. Appends each span it took quotes off to `mended`."""
@@ -741,6 +857,7 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     depth = depth_problems(module, res["verse"]["spans"])
     res["depth"] = {"passed": not depth, "problems": depth}
     res["quotation"] = quotation_gate(module)
+    res["tokens"] = token_gate(module)
     res["voice"] = voice_gate(module)
     talk_ok, talk_missing = talk_together_gate(module)
     res["talk_together"] = {"passed": talk_ok, "missing": talk_missing}
@@ -751,7 +868,8 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     # Both verse scans must pass when both ran: ours, and the repo's own.
     res["verse_passed"] = bool(res["verse"]["passed"] and ((not ran) or (bg.get("verse") or {}).get("passed")))
     res["passed"] = bool(res["structure"]["passed"] and res["verse_passed"] and res["quotation"]["passed"]
-                         and res["voice"]["passed"] and res["depth"]["passed"] and res["talk_together"]["passed"] and repo_ok)
+                         and res["tokens"]["passed"] and res["voice"]["passed"] and res["depth"]["passed"]
+                         and res["talk_together"]["passed"] and repo_ok)
     return res
 
 
