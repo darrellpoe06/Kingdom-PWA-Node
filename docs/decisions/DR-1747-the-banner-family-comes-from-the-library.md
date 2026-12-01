@@ -32,4 +32,8 @@ The banner is a crop of the approved cover `whohe14-for-ever` again. `STAND_INS`
 - `learn-discover-photos.test.js` 5 of 5; eslint clean.
 - The probe passes at 390 @3x, 750 @2.6x and 1280 @1x, including the whole-banner check. Screenshots at the three widths: all three faces whole and sharp.
 
+## Found on the way: decision rows placed side by side
+
+This record's INDEX row made the live table 745 rows long, and at that length `placementIndex` (FNV-1a modulo the slot count) put 29 of the next 200 consecutive DR numbers on neighbouring lines, where two sibling PRs conflict; `two-decisions-merge-without-a-conflict` caught it (limit 2). Main passed only because it was one row shorter, and 5 more lengths in the next 150 failed (up to 128). A `DR-<n>` id is now placed by Fibonacci hashing on its number; consecutive numbers land about 0.38 or 0.62 of the table apart. Other ledger ids keep FNV-1a plus the MurmurHash3 finalizer. Measured: 0 neighbouring pairs at every length from 60 to 5,745. Pinned at every length from 60 to 3,000, and proven to catch: plain FNV-1a gives 29 at 745. Rows already placed do not move.
+
 `re-review: 2026-12-15` (on Darrell's phone and tablet: the banner reads as one of the house's pictures).
