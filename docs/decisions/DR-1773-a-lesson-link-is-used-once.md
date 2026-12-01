@@ -12,6 +12,11 @@
 
 A shared or tapped lesson link carries `?course=…&lesson=…`. Learn read it on mount through `parseLessonLink(window.location.search)`, but nothing ever took it out of the address. Every later mount of Learn read the same link again (a tab switch back, a reload, the PWA reopening on its last address), so the app kept landing on that course instead of Learn's home or the last lesson read.
 
+## What was measured
+
+- `ChurchLearn.jsx` read the link with `parseLessonLink(window.location.search)` on every mount, and nothing removed `course`/`lesson` from the address.
+- The browser probe `lesson-link-lands` then caught a second load-time mount that found the address already clean and opened no lesson, so the link is now held for 15 seconds (`LINK_HOLD_MS`).
+
 ## Decision
 
 1. **`takeLessonLink()` reads the link once and lets it go.** It returns the same `{ courseKey, lessonId }` the parser does, then removes `course` and `lesson` from the address with `history.replaceState`. Every other parameter (`view=church` and the rest), the hash and the history state are kept.
