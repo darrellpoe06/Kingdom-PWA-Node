@@ -345,6 +345,12 @@
       "lessonBound": true,
       "state": "not-a-lesson",
       "reason": "A self-hosting vendor pitch (subscriptions replaced by self-hosted services); reading it confirmed the sovereign build already runs here (DR-1172). It is infrastructure input with no teaching subject."
+    },
+    {
+      "path": "docs/99-session-notes/2026-11-26-leader-portrait-permission-requests.md",
+      "lessonBound": false,
+      "kind": "process",
+      "why": "Draft portrait-permission letters to three ministries for Darrell to send; matched only because its name contains leader. No research, no teaching subject."
     }
   ],
   "builderQueue": {
