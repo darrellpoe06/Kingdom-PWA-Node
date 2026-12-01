@@ -5,10 +5,18 @@
 // standards??!!!!!!!! Why no timestamps?" and "So in the future we have a
 // better outcome and way... make sense?"
 //
-// A lesson that quotes a preacher from a recording must let the reader check
-// the quote: the recording, the time it was said (m:ss), and a link that opens
-// AT that time. A quote a reader cannot find is a claim on our word alone
-// (DR-0076). Pure functions; the gate is recorded-quotes-carry-their-moment.
+// Then, the same day: "I don't need the timestamps inside the lessons... just
+// need the quality of the lessons", and "not multiple paragraphs and pages...
+// makes no sense for our readers... unless it's in the technology or business
+// courses."
+//
+// So the moment lives in the lesson's DATA, never on its page. A source that
+// quotes a person from a recording MAY name the moment of the quoted lines in
+// its title ("quoted lines at 14:20") when the recording's timeline holds it,
+// and then its link must open AT that moment: the record never half-says a
+// time. Whether the quote is his is checked against the words the archive
+// holds, timeline or not (DR-0076); no quote waits on a timeline.
+// Pure functions; the gate is recorded-quotes-carry-their-moment.
 // =============================================================================
 
 // A YouTube video is a recording by what it is. An archive.org item is a recording only when the
@@ -64,14 +72,15 @@ export function quotesFrom(s) {
   return isRecordingSource(s) && QUOTED.test(String((s && s.claim) || ''));
 }
 
-/** Every way a lesson's quoted recordings fall short. [] when sound. */
+/** Every way a lesson's quoted recordings fall short of their own record. [] when sound. */
 export function momentProblems(lesson) {
   const out = [];
   for (const s of (lesson && lesson.sources) || []) {
     if (!quotesFrom(s)) continue;
     const name = String(s.title || s.url).slice(0, 80);
-    if (!TIME_RE.test(String(s.title || ''))) out.push(`${name}: the recording is cited with no time (at m:ss) for the quoted lines`);
-    if (!LINK_AT_TIME.test(String(s.url || ''))) out.push(`${name}: the link does not open at the moment (${s.url})`);
+    // A named moment is a promise the link must keep; no named moment is no promise.
+    if (TIME_RE.test(String(s.title || '')) && !LINK_AT_TIME.test(String(s.url || '')))
+      out.push(`${name}: names the moment of the quoted lines, but the link opens at the start (${s.url})`);
   }
   return out;
 }

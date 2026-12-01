@@ -347,3 +347,168 @@ class ResearchLinksAreASourceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TimelineRefillTest(unittest.TestCase):
+    """DR-1712 (Darrell 2026-11-30: "Why no timestamps?" / "Keep all timelines so we
+    can always sync up" / "Make sure these things don't undermine our workflows").
+    A transcript with its words but not its timings is owed a fetch until the
+    timings land; the refill goes AFTER every video owed its words, inside the
+    same --max budget; it only ever ADDS the timeline (a failed refill writes
+    nothing, so stored words are never traded for an empty row); and a refill
+    refused by an IP block still trips the all-blocked backoff."""
+
+    # -- the pure decision -------------------------------------------------
+    def test_fetch_reason(self):
+        r = lt.fetch_reason
+        self.assertEqual(r(None, False, False), "new")
+        self.assertIsNone(r({"has_text": True, "has_timeline": True, "has_verdict": False}, False, False))
+        self.assertEqual(r({"has_text": True, "has_timeline": False, "has_verdict": False}, False, False), "timeline")
+        # a row read where the column does not exist carries no has_timeline: never owed
+        self.assertIsNone(r({"has_text": True, "has_verdict": False}, False, False))
+        self.assertIsNone(r({"has_text": False, "has_verdict": True}, False, False))
+        self.assertEqual(r({"has_text": False, "has_verdict": True}, True, False), "retry")
+        self.assertEqual(r({"has_text": False, "has_verdict": True}, False, True), "retry")
+        self.assertEqual(r({"has_text": False, "has_verdict": False}, False, False), "retry")
+
+    # -- existing_state against a database with and without the column ------
+    def test_existing_state_reads_the_timeline_marker(self):
+        calls = []
+
+        def fake_rest_all(url, key, path):
+            calls.append(path)
+            return [{"video_id": "a", "words": 9, "error": None, "fetched_at": None, "first_timed": [0.0, "hi"]},
+                    {"video_id": "b", "words": 9, "error": None, "fetched_at": None, "first_timed": None}]
+
+        with _patched(lt, rest_all=fake_rest_all):
+            st = lt.existing_state("u", "k", "i")
+        self.assertIn("first_timed:segments->0", calls[0])
+        self.assertTrue(st["a"]["has_timeline"])
+        self.assertFalse(st["b"]["has_timeline"])
+
+    def test_a_database_without_the_column_still_drains(self):
+        import urllib.error
+
+        def fake_rest_all(url, key, path):
+            if "segments" in path:
+                raise urllib.error.HTTPError(path, 400, "column does not exist", None, None)
+            return [{"video_id": "b", "words": 9, "error": None, "fetched_at": None}]
+
+        with _patched(lt, rest_all=fake_rest_all):
+            st = lt.existing_state("u", "k", "i")
+        self.assertTrue(st["b"]["has_timeline"])  # nothing owed where nothing can be refilled
+        self.assertIsNone(lt.fetch_reason(st["b"], False, False))
+
+    # -- a whole run, end to end, with fakes for the network ----------------
+    def _run(self, state, answers, max_=8):
+        """Drive main() over ids newest-first; answers[vid] = (text, words, err, segments)."""
+        import sys
+        import types
+        writes, asked = [], []
+        fake = types.ModuleType("youtube_transcript_api")
+        fake.YouTubeTranscriptApi = object
+        ids = list(state.keys()) + [v for v in answers if v not in state]
+
+        def fetch(api, vid):
+            asked.append(vid)
+            return answers[vid]
+
+        patches = dict(
+            pause_active=lambda: False, load_secrets=lambda p: ("u", "k"), resolve_instance=lambda u, k, s: "i",
+            research_video_ids=lambda u, k, i: [], video_ids_from_cloud=lambda u, k, i: [(v, None) for v in ids],
+            existing_state=lambda u, k, i: state, build_api=lambda c: None, fetch_caption=fetch,
+            upsert_transcript=lambda u, k, i, vid, rec, dry: writes.append((vid, rec)),
+            acquire_lock=lambda: None, release_lock=lambda: None,
+            record_blocked_run=lambda: writes.append(("BACKOFF", None)), clear_blocked_runs=lambda: None,
+        )
+        argv, mods = sys.argv, dict(sys.modules)
+        sys.argv = ["load-transcripts.py", "--max", str(max_), "--sleep-max", "0", "--sleep-min", "0"]
+        sys.modules["youtube_transcript_api"] = fake
+        code = 0
+        try:
+            with _patched(lt, **patches):
+                lt.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = argv
+            sys.modules.clear(); sys.modules.update(mods)
+        return asked, writes, code
+
+    TIMED = [[0.0, "we give God"], [1.5, "the glory"]]
+
+    def test_words_first_then_timelines(self):
+        state = {"old1": {"has_text": True, "has_timeline": False, "has_verdict": False},
+                 "old2": {"has_text": True, "has_timeline": False, "has_verdict": False}}
+        answers = {"old1": ("w", 1, None, self.TIMED), "old2": ("w", 1, None, self.TIMED), "new": ("w", 1, None, self.TIMED)}
+        asked, writes, code = self._run(state, answers, max_=2)
+        self.assertEqual(asked, ["new", "old1"])  # the new video's words before any refill, budget honoured
+        self.assertEqual(writes[1][1]["segments"], self.TIMED)
+        self.assertEqual(code, 0)
+
+    def test_a_refill_never_erases_stored_words(self):
+        state = {"v": {"has_text": True, "has_timeline": False, "has_verdict": False}}
+        for answer in [("", 0, "TranscriptsDisabled: off", []), ("w", 1, None, [])]:
+            asked, writes, code = self._run(state, {"v": answer})
+            self.assertEqual(asked, ["v"])
+            self.assertEqual(writes, [], answer)  # NOTHING written: the words stay
+            self.assertEqual(code, 0)
+
+    def test_a_blocked_refill_trips_the_backoff(self):
+        state = {"v": {"has_text": True, "has_timeline": False, "has_verdict": False}}
+        asked, writes, code = self._run(state, {"v": ("", 0, "IpBlocked: blocked", [])})
+        self.assertEqual(writes, [("BACKOFF", None)])
+        self.assertEqual(code, 3)
+
+    def test_a_resolved_corpus_fetches_nothing(self):
+        state = {"v": {"has_text": True, "has_timeline": True, "has_verdict": False}}
+        asked, writes, code = self._run(state, {})
+        self.assertEqual((asked, writes, code), ([], [], 0))
+
+
+class CaptionFetcherKeepsTimingsTest(unittest.TestCase):
+    """DR-1712. youtube-captions.py (the source-transcript-nas.yml route) used to
+    join the caption segments and drop their times. It now keeps them, in the
+    exact shape load-transcripts.py writes, and the text is still every word."""
+
+    def test_fetch_one_keeps_every_word_and_its_moment(self):
+        yc = _load("youtube_captions", "youtube-captions.py")
+
+        class Seg:
+            def __init__(self, start, text):
+                self.start, self.text = start, text
+
+        class Api:
+            def fetch(self, vid, languages=None):
+                return [Seg(0.04, "we do give God"), Seg(2.5, "  "), Seg(3.46, "the glory\nand praise"), Seg(None, "lost")]
+
+        text, err, timed = yc.fetch_one(Api(), "x")
+        self.assertIsNone(err)
+        self.assertEqual(timed, [[0.0, "we do give God"], [3.5, "the glory and praise"]])
+        self.assertEqual(text, "we do give God the glory and praise")
+        self.assertEqual(timed, lt.caption_segments(Api().fetch("x")))  # one shape, both roads
+
+    def test_a_failed_fetch_returns_no_timeline(self):
+        yc = _load("youtube_captions", "youtube-captions.py")
+
+        class Api:
+            def fetch(self, vid, languages=None):
+                raise RuntimeError("IpBlocked")
+
+        self.assertEqual(yc.fetch_one(Api(), "x")[0::2], ("", []))
+
+
+class _patched:
+    """Temporarily replace module attributes (stdlib only, no mock dependency)."""
+
+    def __init__(self, mod, **attrs):
+        self.mod, self.attrs, self.saved = mod, attrs, {}
+
+    def __enter__(self):
+        for k, v in self.attrs.items():
+            self.saved[k] = getattr(self.mod, k)
+            setattr(self.mod, k, v)
+
+    def __exit__(self, *exc):
+        for k, v in self.saved.items():
+            setattr(self.mod, k, v)
