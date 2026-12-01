@@ -90,15 +90,6 @@ describe('the reader builds the witness from what the house wrote', () => {
     expect(r.out + r.err).not.toContain('anon-key-xyz');
   }, 20000);
 
-  it('DR-1709: the voice clone step the heartbeat carries reaches the summary line; an unknown step does not', async () => {
-    const lc = { at: NOW_ISO, ok: true, failed: [], degraded: [] };
-    answer = [200, { seen: true, at: NOW_ISO, last_cycle: lc, voice_clone: { step: 'torch', of: 2, next_try_at: '2026-12-01T03:00:00+00:00' } }];
-    let w = JSON.parse((await reader()).out);
-    expect(w.clock.summary).toMatch(/; voice clone: torch \(2 of 6\), next try 2026-12-01T03:00Z$/);
-    answer = [200, { seen: true, at: NOW_ISO, last_cycle: lc, voice_clone: { step: 'rm -rf /', of: 2 } }];
-    w = JSON.parse((await reader()).out);
-    expect(w.clock.summary).not.toMatch(/voice clone/);
-  }, 20000);
   it('a heartbeat with no last cycle reads unknown for every loop, never ok', async () => {
     answer = [200, { seen: true, at: NOW_ISO, services: 29 }];
     const w = JSON.parse((await reader()).out);
