@@ -29,7 +29,7 @@ jobs:
         with: { sparse-checkout: "scripts/recording-witness.py\ninfra/requirements-ci.txt", sparse-checkout-cone-mode: false }
       - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
-      - run: pip install --quiet "$(grep '^faster-whisper==' infra/requirements-ci.txt)" && python3 scripts/recording-witness.py --selftest
+      - run: pip install --quiet "$(grep '^faster-whisper==' infra/requirements-ci.txt)" "$(grep '^av==' infra/requirements-ci.txt)" && python3 scripts/recording-witness.py --selftest
       - name: Hear the recording
         env: { ITEM: '${{ inputs.item }}', FILE: '${{ inputs.file }}', MODEL: '${{ inputs.model }}' }
         run: python3 scripts/recording-witness.py --item "$ITEM" ${FILE:+--file "$FILE"} --model "$MODEL" --out out
