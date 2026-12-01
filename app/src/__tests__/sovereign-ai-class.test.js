@@ -187,7 +187,14 @@ describe('curriculum shape', () => {
     // yea be yea) was written while week 89 (DR-1546) was in flight; 89 landed
     // before 90 was committed, so the entry was deleted and the list
     // RECOMPUTED on the rebased tree: 90 modules, weeks 1..90, nothing missing.
-    const HELD_IN_FLIGHT = [];
+    // 103 TO 107 ARE HELD, 2026-12-01 (DR-1767). Week 108 (He sent it by the
+    // hand of Uriah) was written while week 103 (#2987, DR-1738), week 104
+    // (claude/lesson-1a187e4e35ab686b, DR-1742), week 105 (DR-1763), week 106
+    // (DR-1762) and week 107 (DR-1764) were in flight, each reserved on origin;
+    // week 102 (DR-1739) has landed. Delete each entry in the merge that
+    // brings its week in, recomputed on the merged tree, never taken from
+    // either side.
+    const HELD_IN_FLIGHT = [103, 104, 105, 106, 107];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
