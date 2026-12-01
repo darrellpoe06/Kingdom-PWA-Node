@@ -2,13 +2,13 @@
   "window": 200,
   "note": "Shrink-only debt (Darrell 2026-09-17). Each entry names the bands of a lesson whose OPENING does not name its own lesson. A newly-unnamed band fails the build; entries are removed as bands are authored to carry the title, never added. Read the entries — this measures DIFFERENCE, not absence: a band may name its lesson in a synonym the author chose on purpose. 2026-09-20: ll57 (Power to Tread) leaves this list entirely. Its child band was re-authored from scratch and its teen and senior openings now name the lesson, so all three recorded bands HEALED and a newly authored youth band was written naming it from the first sentence rather than added as fresh debt.",
   "measuredLessons": 196,
-  "lessonsUnnamed": 145,
-  "bandsUnnamed": 428,
+  "lessonsUnnamed": 144,
+  "bandsUnnamed": 425,
   "perBand": {
-    "child": 135,
+    "child": 134,
     "youth": 50,
-    "teen": 120,
-    "senior": 123
+    "teen": 119,
+    "senior": 122
   },
   "unnamed": {
     "ll10-strength-and-honour-are-her-clothing": [
@@ -242,11 +242,6 @@
     ],
     "ll139-the-sceptre-of-judah-who-judah-is-why-judah-still-matters-until-the-end-and-who-shiloh-is": [
       "child"
-    ],
-    "ll14-ten-healed-one-whole": [
-      "child",
-      "teen",
-      "senior"
     ],
     "ll141-separate-and-connect-working-through-issues-studying-to-be-approved-tempted-versus-tried-and-how-we-handle-each-other-and-enemies": [
       "child",
