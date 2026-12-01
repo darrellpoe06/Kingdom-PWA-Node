@@ -1926,3 +1926,22 @@ class TheProblemKindsDoNotDriftFromTheGates(unittest.TestCase):
         self.assertIn("span-without-reference", blob)
         for leak in ("MARKER_SPAN", "MARKER_TWO", "no reference after", "levels.child"):
             self.assertNotIn(leak, blob, leak)
+
+
+class TheRequeueDoorIsMirrored(unittest.TestCase):
+    """DR-1710: the census counts attempts the way lesson_builder does -- only
+    the failures after the newest `build:requeued@` -- so a requeued row is not
+    reported "failed after 7" while the builder takes it fresh."""
+
+    def test_PROVEN_TO_CATCH_failures_before_a_requeue_are_not_counted(self):
+        tags = ["lesson"] + ["build:failed@2026-11-12T12:{:02d}:00Z".format(m) for m in range(7)]
+        self.assertEqual(qc.attempts_of({"tags": tags}), 7)
+        requeued = tags + ["build:requeued@2026-11-30T23:00:00Z", "build-requeue:DR-1710"]
+        self.assertEqual(qc.attempts_of({"tags": requeued}), 0)
+        self.assertEqual(qc.why_of({"tags": requeued, "created_by": qc.OWNER_IDS[0]}), "ready")
+        after = requeued + ["build:failed@2026-12-01T01:00:00Z"]
+        self.assertEqual(qc.attempts_of({"tags": after}), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
