@@ -187,7 +187,18 @@ describe('curriculum shape', () => {
     // yea be yea) was written while week 89 (DR-1546) was in flight; 89 landed
     // before 90 was committed, so the entry was deleted and the list
     // RECOMPUTED on the rebased tree: 90 modules, weeks 1..90, nothing missing.
-    const HELD_IN_FLIGHT = [];
+    // 104, 105 AND 106 HELD HERE, recorded 2026-12-01 (DR-1764).
+    // Sovereign A.I. week 107 (Better not to vow than to vow and not pay) was
+    // built off an origin/main whose highest week was 102, while weeks 103
+    // and 104 were open (#2987, #2994) and 105 and 106 were held by
+    // reserve/sov105 and reserve/sov106 for sibling lesson branches. This
+    // branch was refused 105 and 106 by their empty-lease reservations and
+    // claimed reserve/sov107. 103 landed (#2987) and its entry was DELETED in
+    // the merge that brought it in, recomputed from the merged tree. DELETE
+    // each remaining entry the same way. Until all three land, the
+    // strict-contiguity gates DR-1376 counted are red on this branch by
+    // design, which keeps it from merging ahead of them.
+    const HELD_IN_FLIGHT = [104, 105, 106];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
