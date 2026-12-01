@@ -133,6 +133,23 @@
       "notes": "17:00:31Z → 17:15:13Z. Six runner fixes found by running, none in the app."
     },
     {
+      "id": "verify-predicts-the-whole-of-ci",
+      "date": "2026-12-01",
+      "task": "format-guard went red in CI while lint and verify:gates were both honestly exit 0; the gate meant to catch that read one CI job of 23 and matched only one invocation shape. Measured 67 CI script steps against 50 reachable from verify; wired in the six that run from a plain checkout, named the eleven that cannot with reasons asserted to stay true",
+      "drs": [
+        "DR-1758"
+      ],
+      "prs": [
+        2970
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "Proven to catch two ways: drop one CI_ONLY entry and the direction names that script; the reconstructed pre-fix verify:gates is caught as missing exactly the six."
+    },
+    {
       "id": "d3-dependency-audit",
       "date": "2026-11-05",
       "task": "Dependency audit gate, first npm audit (21 → 10), pip pins, Dependabot pip+docker",
