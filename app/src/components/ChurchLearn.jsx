@@ -4874,13 +4874,10 @@ function ChurchLearn({
   };
   // DR-1481: the Latest list's lesson door, named once and shared with the record's course folds; the course door is DR-1233's.
   const leaveDeptFor = (k) => { if (dept && !visibleCourses.some((c) => c.key === k)) setDeptId('all'); };
-  // A TAP ON A LESSON OPENS THE LESSON (DR-1748). Darrell 2026-12-01, landed on
-  // the age row and a Start button with ADULT already chosen: "Unacceptable!!!!
-  // Why isn't it going directly to the lessons!???!!! Fix it!!!" Every door that
-  // opens a lesson by name now arrives with its guide OPEN -- the state Resume
-  // and a deep link already used. DR-0264's browse-state (the scannable card
-  // with "Start this lesson" still to press) is superseded for a tap: the level
-  // row rides the open guide's own Open stage, so nothing is lost by it.
+  // A TAP ON A LESSON OPENS THE LESSON (DR-1748). Every door that opens a lesson
+  // by name arrives with its guide OPEN, the state Resume and a deep link already
+  // used; DR-0264's browse-state is superseded for a tap. The level row rides the
+  // open guide's own Open stage, so nothing is lost.
   const openLessonClassic = (k, id) => { leaveDeptFor(k); setActiveKey(k); setResumeOpenGuide(true); setResumeLessonId(id); setResumeNonce((n) => n + 1); setLearnArea('lessons'); };
   // EVERY CLASSIC FUNCTION LIVES IN THE NEW LOOK (DR-1662): while it shows, a lesson chosen in these tools opens in its Experience
   // through the opener it registers; with none (classic view, or a lesson it cannot open) the classic path runs exactly as before.

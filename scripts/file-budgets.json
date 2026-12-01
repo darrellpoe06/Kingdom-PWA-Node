@@ -525,13 +525,20 @@
       "to": 6055,
       "date": "2026-12-01",
       "why": "DR-1741: the Learning Zone's area links landed nowhere specific. The chips they aim at belong to this component (its onTool), so the destination has to be taken HERE -- one import and one effect that runs the same body a tap on the chip runs. The narrative was cut to four comment lines because the record carries it, so 22 added lines became 18. Raised to the measured size, not above it."
+    },
+    {
+      "file": "app/src/components/ChurchLearn.jsx",
+      "from": 6055,
+      "to": 6061,
+      "date": "2026-12-01",
+      "why": "DR-1748: a tap on a lesson opens the lesson. Five doors set resumeOpenGuide false, so a tap met the age row -- with ADULT already lit -- and a Start button, while Resume and a deep link landed IN the lesson. The flag flips at each door, two of them also gain the nonce a second tap on the same row needs, and one comment carries the record's number. Cut from seven comment lines to four before raising. Raised to the measured size, not above it."
     }
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
     "app/src/lib/sovereign-ai-class.js": 16677,
     "app/src/lib/world-issues-class.js": 6825,
-    "app/src/components/ChurchLearn.jsx": 6055,
+    "app/src/components/ChurchLearn.jsx": 6061,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
     "app/src/components/Rentals.jsx": 3220,
     "app/src/modules/properties/PropertiesApp.jsx": 2695,

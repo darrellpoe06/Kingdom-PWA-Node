@@ -357,7 +357,14 @@
       "to": 23786,
       "dr": "DR-1716",
       "reason": "ci.yml (+9): the sweep DR-1707 implied. Ten scripts implement a --check drift mode and eight ran in no job; six guard a checked-in derived artifact and are wired here, each measured clock-free and deterministic first (so none becomes a time bomb that reds main on a later date) and each proven to catch a semantic perturbation of its own artifact. The other two are not gaps: live-definition-witness needs a live database and stays in db-migrate.yml, and fill-verses --check takes explicit file arguments, its class already guarded repo-wide by unfilled-verse-token-guard. Six steps plus a three-line note that the RUNNER is load-bearing: these guard their entrypoint on argv[1], so under vite-node the check silently never runs. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-01",
+      "from": 23786,
+      "to": 23792,
+      "dr": "DR-1745",
+      "reason": "ci.yml (+6): the release the lesson lane never had. 27 rows were claimed and abandoned, held an average of 244.7 hours, with zero release tags ever written, because the only sweep that runs on every builder wake (0252) excludes `lesson-building` by its own WHERE clause -- exactly the stuck rows. Migration 0347 joins the existing arrivals-push replay (applied twice, idempotent) and its own smoke walks 11 fixture rows: the release, the no-stamp fallback, the give-up with its reason, the 8 rows that must be left alone, and a second call that changes nothing. One replay line, one smoke line, one grep and a three-line note. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 23786
+  "totalLines": 23792
 }
