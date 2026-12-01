@@ -140,5 +140,16 @@ describe('temporary covers (owner 2026-11-24: reuse approved department art, no 
     expect(interimHeadline({ thumbHeadline: 'WORK WHEN UNSEEN', displayTitle: 'x' })).toBe('WORK WHEN UNSEEN');
     expect(interimHeadline({ displayTitle: 'Give Me This Mountain — Caleb at 85' })).toBe('Give Me This Mountain');
     expect(interimHeadline({ displayTitle: 'A very long lesson title that keeps going on and on', courseTitle: 'Living Lessons' })).toBe('Living Lessons');
+    // A stand-in picture shows other people, so a lesson about a real person never puts his name on it (2026-12-01).
+    const darby = { courseKey: 'prophetic-voices', displayTitle: 'Pastor Darby — Transference: stop fighting the wrong fight', thumbHeadline: 'PASTOR DARBY' };
+    expect(interimHeadline(darby)).toBe('Transference');
+    expect(interimHeadline({ ...darby, displayTitle: 'Pastor Darby — the media and the adversary’s agenda: know what you are watching' })).toBe('the media and the adversary’s agenda');
+    expect(interimHeadline({ courseKey: 'prophetic-voices', displayTitle: 'Dr. Price', courseTitle: 'Prophetic Voices: The Body’s Own' })).toBe('Prophetic Voices');
+    // The same in any course: Malcolm X's lessons live in Living Lessons.
+    expect(
+      interimHeadline({ courseKey: 'living-lessons', displayTitle: 'Malcolm X — The Ballot or the Bullet: a man’s vote, a people’s voice' })
+    ).toBe('The Ballot or the Bullet');
+    // A title that is not about a person keeps its own lead.
+    expect(interimHeadline({ courseKey: 'living-lessons', displayTitle: 'The Mirror — your relationship with everything' })).toBe('The Mirror');
   });
 });
