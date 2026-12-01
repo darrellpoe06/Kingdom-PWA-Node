@@ -66,7 +66,7 @@ export const BISHOP_GWIN_LESSONS = [
   {
     id: 'll202-prepared-before-the-position-homecoming-legacy-good-success-and-represent',
     file: 'living-lessons-rebuilt/ll202-prepared-before-the-position-homecoming-legacy-good-success-and-represent.js',
-    recordings: [rec('B6aZq8dPRT0', null, 'Sunday', 'Once A Christian - Always A Christian!')],
+    recordings: [rec('B6aZq8dPRT0', '2026-09-27', 'Sunday', 'Once A Christian - Always A Christian!')],
   },
   {
     id: 'll325-god-is-able',
