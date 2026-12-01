@@ -4754,12 +4754,9 @@ function ChurchLearn({
   // finished, newest first (DR-0631).
   const inProgress = resolvePlaces(listPlaces({ inProgress: true }), courses);
   const activeContinue = inProgress.find((it) => it.course.key === active.key) || null;
-  // The Continue list also carries the lesson last opened when it was read to the end (DR-1775), so a
-  // finished lesson is one tap away instead of only through search. The resume offer above stays in-progress only.
-  const continueList = resolvePlaces(placesToShow(), courses);
+  const continueList = resolvePlaces(placesToShow(), courses); // + the lesson just read, even finished (DR-1775); the resume offer above stays in-progress only
   const activePlaces = Object.fromEntries(listPlaces({ courseKey: active.key }).map((p) => [p.lessonId, p]));
-  // EVERY ORDER WHOSE DATA EXISTS (DR-0686): the top sort reads the same saved
-  // places and lesson record the Continue offer and progress bar read.
+  // EVERY ORDER WHOSE DATA EXISTS (DR-0686): the top sort reads the same saved places and lesson record the Continue offer and progress bar read.
   const sortCtx = { places: listPlaces(), progress };
   const courseSorts = courseSortsFor(courses, sortCtx);
   const sortNow = courseSorts.some((o) => o.key === courseSort) ? courseSort : DEFAULT_COURSE_SORT;
