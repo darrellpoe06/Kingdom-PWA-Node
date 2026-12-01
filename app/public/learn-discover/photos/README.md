@@ -14,7 +14,7 @@ The first package was cropped from the 1024-pixel mockup (311 x 175; the banner 
 
 | Slot file | Where it shows | Mockup subject | Stand-in now (lesson cover) | Your original, at least |
 |---|---|---|---|---|
-| `welcome-banner` | the banner | family outdoors | **Darrell's own family** (`public/games/heritage/family-today.jpg`, 1080 x 856), his pick 2026-11-30; not a stand-in | 2400 x 840 for a later replacement |
+| `welcome-banner` | the banner | family outdoors | a 908 x 720 crop of `who-he-is/whohe14-for-ever` (three generations outdoors with an open Bible, every face whole), not resampled up (DR-1747) | 2400 x 840, or any photo cut to about 1.26 : 1 with everyone inside |
 | `todays-word` | the open Bible on Today's Word and over the banner | open Bible on a desk | a 704 x 440 crop of `living-lessons/ll188-the-acceptable-year-and-the-whole-counsel` (the open Bible and hands), not resampled up | 1280 x 800 |
 | `topic-bible-study-scripture` | Bible Study tile | open Bible on a desk | `living-lessons/ll188-the-acceptable-year-and-the-whole-counsel` (two women at an open Bible) | 1280 x 720 |
 | `topic-faith-spiritual-growth` | Faith tile | older man with a Bible on a porch | `made-in-time/mit5-those-who-know-their-god` (man with a Bible on a porch) | 1280 x 720 |
