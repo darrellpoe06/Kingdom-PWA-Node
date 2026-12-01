@@ -178,7 +178,7 @@ describe('nothing on a sequence or quadrant is invented', () => {
 
 describe('a registered photograph is a real file in the app, on a lesson that is mounted (DR-1713)', () => {
   const photos = Object.entries(LESSON_FIGURES).flatMap(([id, figs]) => figs.filter((f) => f.kind === 'image').map((f) => [id, f]));
-  it('measures what it checks (his portrait on his fourteen lessons)', () => expect(photos.length).toBe(14));
+  it('measures what it checks (his portrait on his fifteen lessons)', () => expect(photos.length).toBe(15));
   for (const [id, f] of photos) {
     it(`${id}: ${f.id} is mounted, renders and its file ships`, () => {
       expect(byId[id], id).toBeTruthy();

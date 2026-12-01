@@ -20713,6 +20713,27 @@
    },
    "status": "review",
    "featured": false
+  },
+  {
+   "lessonId": "ll350-greater-within-than-around-the-treasure-in-earthen-vessels",
+   "courseKey": "living-lessons",
+   "originalTitleAtApproval": "What Yahweh Placed Inside You Is Greater — Bishop Gwin on Treasure in Earthen Vessels",
+   "displayTitle": "Bishop Gwin: What Is Inside You Is Greater",
+   "thumbHeadline": "TREASURE IN EARTHEN VESSELS",
+   "promoDescription": "On the eve of Thanksgiving Bishop Gwin teaches 2 Corinthians 4:6-9: light in darkness, worth not set by the vessel, pressure that cannot cancel purpose, and knocked down but not knocked out.",
+   "visual": {
+    "prompt": "No generated picture. The church’s own portrait of Bishop Lloyd E. Gwin (public/lovecorner/bishop-lloyd-e-gwin-1200.jpg), unaltered, placed at full height on the right of a 16:9 canvas; the open left side continues the photograph’s own gray backdrop for the headline (DR-1713).",
+    "alt": "Bishop Lloyd E. Gwin, smiling, arms crossed, in a dark pinstripe suit and red tie, against a gray backdrop."
+   },
+   "image": {
+    "src": "learn-thumbs/living-lessons/ll350-greater-within-than-around-the-treasure-in-earthen-vessels/w1280.webp",
+    "srcSet": {
+     "webp": "learn-thumbs/living-lessons/ll350-greater-within-than-around-the-treasure-in-earthen-vessels/w1280.webp 1280w, learn-thumbs/living-lessons/ll350-greater-within-than-around-the-treasure-in-earthen-vessels/w640.webp 640w"
+    },
+    "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAwBACdASoYAA4APu1iqU2ppaQiMAgBMB2JQBfnDS4Acl7bkWSjVo/45QAA/ujUe5LPTLuH1CyVS2HR8Eg0KqDT5fmOf5OOOTp+eJO3oxBOWyip5ThW3zvjpxbS73BDmHKICK35HMeOSPYru0eaOlquJ/2b8sIrheBAAA=="
+   },
+   "status": "review",
+   "featured": false
   }
  ]
 }

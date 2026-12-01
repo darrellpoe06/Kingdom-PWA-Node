@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01 · **Layer 4 (working)** · DR-1713 · PR #2981
 
-Fourteen Living Lessons that teach what Bishop Lloyd E. Gwin preached and taught, in his own lines (printed inside ‘ ’), in his order, weighed by the Word. Each lesson carries his portrait. Below, for each: the messages it comes from, the big idea, every line of his it quotes, and the full adult lesson. The child, youth, teen and senior readings, the parables and the quiz are in the app.
+Fifteen Living Lessons that teach what Bishop Lloyd E. Gwin preached and taught, in his own lines (printed inside ‘ ’), in his order, weighed by the Word. Each lesson carries his portrait. Below, for each: the messages it comes from, the big idea, every line of his it quotes, and the full adult lesson. The child, youth, teen and senior readings, the parables and the quiz are in the app.
 
 ## As it shows in the app (real Chromium, `scripts/bishop-gwin-lessons-probe.mjs`)
 
@@ -12,7 +12,7 @@ Fourteen Living Lessons that teach what Bishop Lloyd E. Gwin preached and taught
 | L359 I'll Go, its cover page | ![cover 390](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-cover-390.png) | ![cover 750](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-cover-750.png) |
 | L359, his portrait in the lesson | ![portrait 390](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-portrait-390.png) | ![portrait 750](2026-12-01-bishop-gwin-shots/bishop-gwin-lesson-portrait-750.png) |
 
-## The fourteen
+## The fifteen
 
 | # | lesson | from |
 |---|---|---|
@@ -20,6 +20,7 @@ Fourteen Living Lessons that teach what Bishop Lloyd E. Gwin preached and taught
 | L124 | Equipped to Win — the Hour You Are Losing, the Word “Again,” and the Man Who Did Not Want the Job | Wednesday September 2, 2026, Equipped To Win |
 | L202 | Prepared Before the Position — Homecoming, Mary Gwin’s Legacy, Good Success, and Represent | Sunday September 27, 2026, Once A Christian - Always A Christian! |
 | L325 | Yahweh Is Able — Bishop Gwin’s Battle Cry and His Four Places of Sufficiency | Wednesday November 18, 2026, God Is Able!; Sunday November 15, 2026, God Is Able! (Battlecry Sunday) |
+| L350 | What Yahweh Placed Inside You Is Greater — Bishop Gwin on Treasure in Earthen Vessels | Wednesday November 25, 2026, What God Has Placed Inside Of You Is Greater |
 | L352 | We’ve Got to Help Somebody — Bishop Gwin on the Good Samaritan, the Doer of the Word, and the Peacemaker | Sunday January 18, 2026, We've Got to Help Somebody!; Wednesday January 21, 2026, We've Got To Help Somebody |
 | L353 | I Can Do All Things Through Christ — Bishop Gwin on Limiting Beliefs, Wholeness, and a Changed Mind | Sunday November 8, 2026, I Can Do All Things Through Christ Who Strengthens Me!; Wednesday November 11, 2026, I Can Do All Things Through Jesus Christ Who Strengthens Me! |
 | L354 | I Am Somebody — Bishop Gwin at Eighty Years: Remember, Your Assignment, Your Appetite, the Best Yet to Come | Wednesday November 4, 2026, I Am Somebody! |
@@ -483,6 +484,100 @@ WHO
 **WHAT TO DO THIS WEEK.** Name what is in your house. Name your five, and call one. Read Genesis 50 over one detour. Pray and praise on a good day, not only a hard one. Pass the little test: ‘On Thanksgiving, when somebody says something you don’t like, you don’t have to answer.’ ‘Pray and don’t say it.’ And above all: ‘Don’t get in no hurry. Don’t let the devil push you.’
 
 **TALK TOGETHER.** Parents, ask your children what they have in the house that Yahweh could use, and listen before you teach. Children, ask your parents to tell you about a time life took a detour and how Yahweh met them there. Friends, ask a friend to be one of your five, tell each other one weakness this week, and pray for one another.
+
+---
+
+## L350 · What Yahweh Placed Inside You Is Greater — Bishop Gwin on Treasure in Earthen Vessels
+
+**From:** Wednesday November 25, 2026, *What God Has Placed Inside Of You Is Greater* ([recording](https://youtu.be/QAKWNh6OBpE))  
+**Anchor:** 2 Corinthians 4:7
+
+**Big idea.** On the eve of Thanksgiving, Bishop Gwin gave the class one sentence to carry home: ‘What God has placed inside of you is greater than what’s happening around you.’ He built it on one verse: "But we have this treasure in earthen vessels, that the excellency of the power may be of God, and not of us." (2 Corinthians 4:7) The vessel is clay. The treasure is Jesus. And the One inside is greater: "greater is he that is in you, than he that is in the world" (1 John 4:4)
+
+<details><summary>His lines in this lesson (60)</summary>
+
+- ‘What God has placed inside of you is greater than what’s happening around you.’
+- ‘Wait on God.’
+- ‘God can put light in darkness.’
+- ‘He didn’t destroy the darkness. The darkness was still there when he spoke light into existence.’
+- ‘Remember, he didn’t destroy the darkness, he simply separated it from the light.’
+- ‘God can give you direction even when life is confusing.’
+- ‘He can produce purpose even in the midst of pain.’
+- ‘it doesn’t remove the darkness. It just simply gives me enough light to see where I’m going or so I can make the next step.’
+- ‘He doesn’t show us the entire journey. He gives us just enough light so that we can take the next step.’
+- ‘Why do you think we focus more on the darkness around us than we do the light that God has placed within us?’
+- ‘Not externally, we need more light internally.’
+- ‘Much of our drama is centered around not having enough light inside of us.’
+- ‘I’ve got to stay in the word. I have to stay in the light in order for it to penetrate the darkness that’s inside of me.’
+- ‘That’s why we have to stay in the word because it is the light that changes the atmosphere or the environment.’
+- ‘Your value is not determined by your vessel.’
+- ‘The treasure isn’t outside of us. The treasure is inside of us.’
+- ‘the treasure is more important than the container.’
+- ‘Too often we dress the container and we neglect the treasure.’
+- ‘God is not looking for perfect people. He’s looking for imperfect people to display his perfect power.’
+- ‘We may often look ordinary, but God has placed something extraordinary inside of us.’
+- ‘Greater is He that is in you and me than he that is in the world.’
+- ‘The world can’t take from me what the gospel has given me.’
+- ‘In that moment, the container was greater than the treasure.’
+- ‘The crack does not eliminate the purpose of the vessel.’
+- ‘if it wasn’t for that part, he just might not have you.’
+- ‘It’s that part that keeps you humble. It’s that part that keeps you faithful.’
+- ‘You belong to me. Trust me.’
+- ‘Pressure does not eliminate purpose.’
+- ‘Paul does not say Christians never have trouble.’
+- ‘Trouble does not define us or have the final word on who we are or what we will accomplish.’
+- ‘You can have problems without losing your praise.’
+- ‘You can have questions without giving up on God.’
+- ‘It’s okay to question.’
+- ‘The pressure in the pressure cooker prepares what’s on the inside of the cooker.’
+- ‘there are no old people in this ministry.’
+- ‘God needs to get glory out of what you do.’
+- ‘You may be knocked down, but you’re not knocked out.’
+- ‘So then, why are we struggling with the word?’
+- ‘You may fall, but your fall does not have to be your finish.’
+- ‘I’m wounded, but I’m still worshiping.’
+- ‘You may be in pain, but it has not canceled your praise.’
+- ‘The knockdown is an occurrence. It is not necessarily the outcome.’
+- ‘Your present condition does not have to determine your final destination.’
+- ‘it was the Lord saying I got a purpose for you. I got a plan for you.’
+- ‘You might lose that battle, but you going to win the war.’
+- ‘The real value is not in the wrapping.’
+- ‘That’s why you have to have praying parents and grandparents and praying church members.’
+- ‘Everybody needs someone to help them pick themselves up from time to time.’
+- ‘The wrapping may be ordinary, but the treasure inside of you is extraordinary.’
+- ‘Because what God has placed inside of you is greater than what’s happening around you. That’s my lesson for the day.’
+- ‘He gives us just enough light so that we can take the next step.’
+- ‘I’ve got to stay in the word.’
+- ‘The treasure is more important than the container.’
+- ‘It just simply gives me enough light to see where I’m going or so I can make the next step.’
+- ‘It’s that part that keeps you humble.’
+- ‘in that moment, the container was greater than the treasure.’
+- ‘the treasure is more important than the container,’
+- ‘too often we dress the container and we neglect the treasure.’
+- ‘Pressure does not eliminate purpose,’
+- ‘there are no old people in this ministry,’
+
+</details>
+
+### The adult lesson
+
+WHO
+
+**IS SPEAKING.** Bishop Lloyd E. Gwin is the Senior Bishop of The Church Of The Living God and the pastor of our house in Champaign. This Wednesday Bible study, on 25 November 2026, the eve of Thanksgiving, was taught by Bishop Lloyd E. Gwin to a small room and many watching online. A deacon opened with thanksgiving: "O give thanks unto the LORD; for he is good: for his mercy endureth for ever." (Psalms 136:1) The Bishop took up the text the visiting evangelist had preached that Sunday, 2 Corinthians 4:6-9: "For God, who commanded the light to shine out of darkness, hath shined in our hearts, to give the light of the knowledge of the glory of God in the face of Jesus Christ." (2 Corinthians 4:6) "But we have this treasure in earthen vessels, that the excellency of the power may be of God, and not of us." (2 Corinthians 4:7) "We are troubled on every side, yet not distressed; we are perplexed, but not in despair;" (2 Corinthians 4:8) "Persecuted, but not forsaken; cast down, but not destroyed;" (2 Corinthians 4:9) He gave the class words to consider, ‘Wait on God.’ Then came the subtitle that carried the whole hour: ‘What God has placed inside of you is greater than what’s happening around you.’
+
+**ONE: YAHWEH CAN PUT LIGHT IN DARKNESS.** ‘God can put light in darkness.’ Paul takes us back to creation: "And God said, Let there be light: and there was light." (Genesis 1:3) "And God saw the light, that it was good: and God divided the light from the darkness." (Genesis 1:4) The Bishop noticed something in those verses. ‘He didn’t destroy the darkness. The darkness was still there when he spoke light into existence.’ We often think it must be one or the other, but at times it is both. ‘Remember, he didn’t destroy the darkness, he simply separated it from the light.’ So ‘God can give you direction even when life is confusing.’ ‘He can produce purpose even in the midst of pain.’ He loves light and leaves the lights on at home, but a power failure at night taught him how dark dark can be, so he bought good flashlights. A flashlight changes the atmosphere, but ‘it doesn’t remove the darkness. It just simply gives me enough light to see where I’m going or so I can make the next step.’ That is how Yahweh often works: ‘He doesn’t show us the entire journey. He gives us just enough light so that we can take the next step.’ Then he asked the class, ‘Why do you think we focus more on the darkness around us than we do the light that God has placed within us?’ A sister answered that the light comes from within, but we look outward. He agreed: ‘Not externally, we need more light internally.’ He read the verse that answers it: "Thy word is a lamp unto my feet, and a light unto my path." (Psalms 119:105) ‘Much of our drama is centered around not having enough light inside of us.’ ‘I’ve got to stay in the word. I have to stay in the light in order for it to penetrate the darkness that’s inside of me.’ You cannot spend what you do not have, he said, and you cannot draw on light you never put in. ‘That’s why we have to stay in the word because it is the light that changes the atmosphere or the environment.’ The written outline of the Sunday sermon he was teaching from sets the prophet’s testimony beside this point: "when I sit in darkness, the LORD shall be a light unto me" (Micah 7:8)
+
+**TWO: YOUR VALUE IS NOT DETERMINED BY YOUR VESSEL.** ‘Your value is not determined by your vessel.’ "But we have this treasure in earthen vessels" (2 Corinthians 4:7) ‘The treasure isn’t outside of us. The treasure is inside of us.’ In Paul’s day, earthen vessels were common clay pots, cheap, breakable, for everyday use. The gospel of Jesus Christ is the treasure, and Yahweh chose to put it in fragile people like us. If folks knew how fragile we are, he said, how insecure at times, how often we feel we do not measure up. Paul reminds us that ‘the treasure is more important than the container.’ Then the sharp line: ‘Too often we dress the container and we neglect the treasure.’ He can see your clothes, but not the inside. ‘God is not looking for perfect people. He’s looking for imperfect people to display his perfect power.’ ‘We may often look ordinary, but God has placed something extraordinary inside of us.’ Then he gave the verse of the whole message: ‘Greater is He that is in you and me than he that is in the world.’ ‘The world can’t take from me what the gospel has given me.’ He asked when we last went off on someone: ‘In that moment, the container was greater than the treasure.’ We felt we had to defend ourselves instead of trusting the treasure to fight our battle. Things that damaged us, cruel children, school, money, mistakes, our looks, do not set our worth. Picture a clay pot with a crack. ‘The crack does not eliminate the purpose of the vessel.’ The light shines through the crack. "Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven." (Matthew 5:16) Then he hit where it hurts a little: the part of you that you like least, ‘if it wasn’t for that part, he just might not have you.’ ‘It’s that part that keeps you humble. It’s that part that keeps you faithful.’ And into that dark place, Yahweh speaks: ‘You belong to me. Trust me.’ The Sunday outline sets the Potter beside this point, for the One who made the vessel sets its worth: "But now, O LORD, thou art our father; we are the clay, and thou our potter; and we all are the work of thy hand." (Isaiah 64:8) "And the vessel that he made of clay was marred in the hand of the potter: so he made it again another vessel, as seemed good to the potter to make it." (Jeremiah 18:4) "If a man therefore purge himself from these, he shall be a vessel unto honour, sanctified, and meet for the master’s use, and prepared unto every good work." (2 Timothy 2:21)
+
+**THREE: PRESSURE DOES NOT ELIMINATE PURPOSE.** ‘Pressure does not eliminate purpose.’ "We are troubled on every side, yet not distressed; we are perplexed, but not in despair;" (2 Corinthians 4:8) ‘Paul does not say Christians never have trouble.’ ‘Trouble does not define us or have the final word on who we are or what we will accomplish.’ He told of the past Sunday, when the power failed and the singer’s track would not play. The young man said he would improvise, and the musicians played a song they had never heard as if they had practiced it. That, he said, was the Holy Spirit. ‘You can have problems without losing your praise.’ ‘You can have questions without giving up on God.’ ‘It’s okay to question.’ He remembered asking, back in the day, whether Yahweh was even listening to his prayers, and he said that if you keep praying, over time you find out He was. Paul explains why pressure is not wasted: "And not only so, but we glory in tribulations also: knowing that tribulation worketh patience;" (Romans 5:3) "And patience, experience; and experience, hope:" (Romans 5:4) Notice the chain. Pressure grows patience, patience grows experience, and experience grows hope. You cannot skip to the end of that chain, which is exactly why hard seasons in your teens are not a waste of time. Like a pressure cooker the week of Thanksgiving: ‘The pressure in the pressure cooker prepares what’s on the inside of the cooker.’ Yahweh uses pressure to grow patience, endurance, love, and faith. And he laughed that ‘there are no old people in this ministry.’ Not all pressure is good, but "And we know that all things work together for good to them that love God, to them who are the called according to his purpose." (Romans 8:28) ‘God needs to get glory out of what you do.’ The Sunday outline adds the promise that the work inside is not abandoned halfway: "Being confident of this very thing, that he which hath begun a good work in you will perform it until the day of Jesus Christ:" (Philippians 1:6)
+
+**FOUR: KNOCKED DOWN, BUT NOT KNOCKED OUT.** ‘You may be knocked down, but you’re not knocked out.’ "Persecuted, but not forsaken; cast down, but not destroyed;" (2 Corinthians 4:9) Those verses list hard things, troubled, perplexed, persecuted, cast down, but each is answered. Why do we focus on the darkness? Because we do not have enough light. If the Word is the lamp, he asked, ‘So then, why are we struggling with the word?’ Folks may turn their backs, but Yahweh will not leave: "I will never leave thee, nor forsake thee" (Hebrews 13:5) ‘You may fall, but your fall does not have to be your finish.’ ‘I’m wounded, but I’m still worshiping.’ ‘You may be in pain, but it has not canceled your praise.’ When Paul asked for the thorn to go, the answer was grace: "My grace is sufficient for thee" (2 Corinthians 12:9) He talked about boxing, the loneliest sport. A fighter can be knocked down and not out, and he remembered a young Muhammad Ali, still Cassius Clay, knocked down and coming back to win. The referee counts, but the fight is not over if the fighter rises first. ‘The knockdown is an occurrence. It is not necessarily the outcome.’ Some are knocked down by divorce, money, childhood trauma, rejection, betrayal, death, or missed chances. ‘Your present condition does not have to determine your final destination.’ "For a just man falleth seven times, and riseth up again: but the wicked shall fall into mischief." (Proverbs 24:16) When something should have knocked you out and did not, ‘it was the Lord saying I got a purpose for you. I got a plan for you.’ ‘You might lose that battle, but you going to win the war.’ The Sunday outline sets beside this point the psalm of the ordered steps: "The steps of a good man are ordered by the LORD: and he delighteth in his way." (Psalms 37:23) "Though he fall, he shall not be utterly cast down: for the LORD upholdeth him with his hand." (Psalms 37:24) And Paul, who wrote these verses, knew knockdowns: "Of the Jews five times received I forty stripes save one." (2 Corinthians 11:24) "Thrice was I beaten with rods, once was I stoned, thrice I suffered shipwreck, a night and a day I have been in the deep;" (2 Corinthians 11:25) At Lystra he was stoned and left for dead, and he got up: "having stoned Paul, drew him out of the city, supposing he had been dead" (Acts 14:19) "Howbeit, as the disciples stood round about him, he rose up, and came into the city" (Acts 14:20) Then a Christmas gift: ‘The real value is not in the wrapping.’ People tear the paper and throw it away. People may criticize your wrapping, your background, your schooling, your looks, but they cannot set the value Yahweh placed inside you. He told of standing in a long line in downtown Chicago for a job, everyone ahead turned away, and being told to stand to the side, and he got the job. It was favor. And he told of being in the military at his lowest, when the only letter he ever got there came from his pastor, his aunt, with nothing but a word from the Lord. ‘That’s why you have to have praying parents and grandparents and praying church members.’ ‘Everybody needs someone to help them pick themselves up from time to time.’ ‘The wrapping may be ordinary, but the treasure inside of you is extraordinary.’ "Now unto him that is able to do exceeding abundantly above all that we ask or think, according to the power that worketh in us," (Ephesians 3:20) He ended where he began. Troubled, perplexed, persecuted, cast down, but not destroyed: ‘Because what God has placed inside of you is greater than what’s happening around you. That’s my lesson for the day.’ He prayed with thanks for Jesus, who promised not to leave us comfortless: "I will not leave you comfortless: I will come to you." (John 14:18)
+
+**THE WORD WEIGHS IT.** The Word says the same things he said. The light shines in darkness, and the darkness does not put it out: "And the light shineth in darkness; and the darkness comprehended it not." (John 1:5) "when I sit in darkness, the LORD shall be a light unto me" (Micah 7:8) Jesus is that light: "Then spake Jesus again unto them, saying, I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life." (John 8:12) "For thou wilt light my candle: the LORD my God will enlighten my darkness." (Psalms 18:28) The treasure is Christ in us, and the clay is in the Potter’s hand: "as the clay is in the potter’s hand, so are ye in mine hand" (Jeremiah 18:6) "But now, O LORD, thou art our father; we are the clay, and thou our potter; and we all are the work of thy hand." (Isaiah 64:8) Man looks at the wrapping; Yahweh does not: "for man looketh on the outward appearance, but the LORD looketh on the heart" (1 Samuel 16:7) The verse he quoted from memory reads this way: "Ye are of God, little children, and have overcome them: because greater is he that is in you, than he that is in the world." (1 John 4:4) Pressure has a purpose the Word names: "Knowing this, that the trying of your faith worketh patience." (James 1:3) "That the trial of your faith, being much more precious than of gold that perisheth, though it be tried with fire" (1 Peter 1:7) "And not only so, but we glory in tribulations also: knowing that tribulation worketh patience;" (Romans 5:3) "And patience, experience; and experience, hope:" (Romans 5:4) And Paul goes on past verse nine: "For which cause we faint not; but though our outward man perish, yet the inward man is renewed day by day." (2 Corinthians 4:16) "For our light affliction, which is but for a moment, worketh for us a far more exceeding and eternal weight of glory;" (2 Corinthians 4:17) "While we look not at the things which are seen, but at the things which are not seen: for the things which are seen are temporal; but the things which are not seen are eternal." (2 Corinthians 4:18) When he said Yahweh needs to get glory out of what we do, the Word says it this way: "Whether therefore ye eat, or drink, or whatsoever ye do, do all to the glory of God." (1 Corinthians 10:31) And it adds that He lacks nothing; we give Him glory because He is worthy: "as though he needed any thing, seeing he giveth to all life, and breath, and all things" (Acts 17:25)
+
+**WHAT TO DO THIS WEEK.** Put more light in: read the Word every day. Before you fix the container, tend the treasure. Look for the one part of you that you like least, and thank Yahweh it keeps you near Him. When you go off on someone, ask whether the container just beat the treasure. If you are down, get up before the count ends.
+
+**TALK TOGETHER.** Parents, ask your children what part of themselves they wish were different, and tell them the treasure inside is greater. Children, ask your parents about a time they were knocked down and got back up. Friends, tell each other where you need more light this week, and pray for one another.
 
 ---
 

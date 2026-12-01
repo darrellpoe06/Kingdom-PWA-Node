@@ -8,8 +8,8 @@ Darrell, 2026-11-26, from the new-look reader: *"This lesson is not clear... it 
 
 | | Lessons |
 |---|---:|
-| Presented lessons (presentation-records.json) | 986 |
-| ANSWERS-CLEARLY (left as written) | 126 |
+| Presented lessons (presentation-records.json) | 987 |
+| ANSWERS-CLEARLY (left as written) | 127 |
 | ANSWERS-LATE-OR-BURIED | 667 |
 | DOES-NOT-ANSWER | 7 |
 | ANSWERS-BUT-ENDS-OPEN | 186 |
@@ -1009,3 +1009,4 @@ Darrell, 2026-11-26, from the new-look reader: *"This lesson is not clear... it 
 | living-lessons | ll359-ill-go | Bishop Gwin: I'll Go | ANSWERS-CLEARLY | Bishop Gwin's own message on Isaiah 6:8, his six points in his order. |
 | living-lessons | ll360-theres-always-another-way | Bishop Gwin: There's Always Another Way | ANSWERS-CLEARLY | Bishop Gwin's own Sunday message and Wednesday study on Luke 9:51-56, in his order. |
 | living-lessons | ll361-i-want-to-love-like-him | Bishop Gwin: I Want to Love Like Him | ANSWERS-CLEARLY | Bishop Gwin's own Sunday message and Wednesday study on 1 John 4:16, in his order. |
+| living-lessons | ll350-greater-within-than-around-the-treasure-in-earthen-vessels | Bishop Gwin: What Is Inside You Is Greater | ANSWERS-CLEARLY | Bishop Gwin's own Wednesday study on 2 Corinthians 4:6-9, the Sunday outline's four points in his words. |

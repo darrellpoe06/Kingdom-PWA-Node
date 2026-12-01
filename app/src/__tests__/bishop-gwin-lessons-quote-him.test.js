@@ -22,8 +22,8 @@ const modules = import.meta.glob(['../lib/living-lessons/ll*.js', '../lib/living
 const moduleFor = (file) => modules[`../lib/${file}`];
 
 describe('every Bishop Gwin lesson teaches what he said, in his own words', () => {
-  it('lists fourteen lessons, each in the catalog exactly once', () => {
-    expect(BISHOP_GWIN_LESSONS).toHaveLength(14);
+  it('lists fifteen lessons, each in the catalog exactly once', () => {
+    expect(BISHOP_GWIN_LESSONS).toHaveLength(15);
     for (const { id } of BISHOP_GWIN_LESSONS)
       expect(
         LIVING_LESSONS_MODULES.filter((m) => m.id === id),

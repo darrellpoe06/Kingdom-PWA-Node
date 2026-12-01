@@ -361,6 +361,7 @@
         "ll14-ten-healed-one-whole",
         "ll202-prepared-before-the-position-homecoming-legacy-good-success-and-represent",
         "ll325-god-is-able",
+        "ll350-greater-within-than-around-the-treasure-in-earthen-vessels",
         "ll352-weve-got-to-help-somebody",
         "ll353-i-can-do-all-things-through-christ",
         "ll354-i-am-somebody",
@@ -372,13 +373,6 @@
         "ll360-theres-always-another-way",
         "ll361-i-want-to-love-like-him"
       ]
-    },
-    {
-      "path": "docs/99-session-notes/sources/bishop-gwin-pending-l350",
-      "lessonBound": true,
-      "state": "hold",
-      "reason": "Bishop Gwin’s preached lines on his 25 November 2026 message, parked so one message stays one lesson: they replace the text of L350 (PR #2971, built from his written outline of the same message) under L350’s id when #2971 merges (DR-1713).",
-      "reReview": "2026-12-08"
     }
   ],
   "builderQueue": {

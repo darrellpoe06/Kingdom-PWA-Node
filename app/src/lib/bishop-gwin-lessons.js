@@ -77,6 +77,11 @@ export const BISHOP_GWIN_LESSONS = [
     recordings: [rec('jiqAXOEcK0Q', '2026-11-18', 'Wednesday', 'God Is Able!'), rec('Y-QJ1_bEgsU', '2026-11-15', 'Sunday', 'God Is Able! (Battlecry Sunday)')],
   },
   ...[
+    // Folded into L350 on 2026-12-01: his Wednesday study on the Sunday outline L350 was first built from.
+    [
+      'll350-greater-within-than-around-the-treasure-in-earthen-vessels',
+      [rec('QAKWNh6OBpE', '2026-11-25', 'Wednesday', 'What God Has Placed Inside Of You Is Greater')],
+    ],
     [
       'll352-weve-got-to-help-somebody',
       [rec('ce4j-7BHKoo', '2026-01-18', 'Sunday', "We've Got to Help Somebody!"), rec('fGgEm6Mhk8g', '2026-01-21', 'Wednesday', "We've Got To Help Somebody")],

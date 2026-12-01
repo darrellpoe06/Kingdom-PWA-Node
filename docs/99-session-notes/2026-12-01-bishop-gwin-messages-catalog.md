@@ -7,7 +7,7 @@
 - Rows: **251** (135 Sunday, 116 Wednesday, as the archive marks them; it marks 2026-11-25 and 2026-11-11 Sunday, but both are Wednesdays).
 - With a recording: **214**. With words held: **200** (2,130,431 words). The words are whole-service machine transcripts (other speakers included; no punctuation). None carries a timeline yet (the `segments` column is empty for all of them; DR-1712 refills them on the NAS).
 - Rows with no recording are the outlines and "scriptures and points" notes the archive keeps beside a message.
-- With a lesson after this change: **22 recordings, 14 lessons** (L14, L124, L202, L325 rebuilt; L352 to L361 new).
+- With a lesson after this change: **22 recordings, 15 lessons** (L14, L124, L202, L325 rebuilt; L352 to L361 new; L350 folded in).
 
 ## How the first ten were chosen
 
@@ -23,7 +23,7 @@ The newest Wednesday Bible studies and their Sunday pairs first (Wednesday is wh
 | undated | sunday | God Is Able! | `Y-QJ1_bEgsU` | 11,476 | **L325** |
 | undated | sunday | Once A Christian - Always A Christian! | `B6aZq8dPRT0` | 11,326 | **L202** |
 | undated | sunday | Help Him - Help You | `UxGQcxg4SdI` | 11,997 | not yet a lesson |
-| 2026-11-25 | sunday | 11- 25 -26 Bishop Gwin WHAT GOD HAS PLACED INSIDE OF YOU IS GREATER TH | `QAKWNh6OBpE` | 9,851 | **L352** |
+| 2026-11-25 | sunday | 11- 25 -26 Bishop Gwin WHAT GOD HAS PLACED INSIDE OF YOU IS GREATER TH | `QAKWNh6OBpE` | 9,851 | **L350** |
 | 2026-11-18 | wednesday | GOD IS ABLE! | `jiqAXOEcK0Q` | 12,225 | **L325** |
 | 2026-11-11 | sunday | I CAN DO ALL THINGS THROUGH JESUS CHRIST WHO STRENGTHEN ME! | `hnfyIgrJUWo` | 11,562 | **L353** |
 | 2026-11-08 | sunday | I Can Do All Things Through Christ Who Strenghthens Me! | `iVmQ0ioX6Bc` | 11,551 | **L353** |
@@ -97,8 +97,8 @@ The newest Wednesday Bible studies and their Sunday pairs first (Wednesday is wh
 | 2026-01-28 | wednesday | Don't Give In Until You Win! | `SxS0xrZHWxw` | 10,740 | not yet a lesson |
 | 2026-01-25 | sunday | DON.T GIVE IN UNTIL YOU WIN! PSALM 27.13 NIV - | — | 0 | no recording (outline/notes only) |
 | 2026-01-25 | sunday | Don't Give In Until You Win! - Bishop Lloyd E. Gwin | `zbdnijsr_Ms` | 9,542 | not yet a lesson |
-| 2026-01-21 | wednesday | We've Got To Help Somebody | `fGgEm6Mhk8g` | 11,203 | not yet a lesson |
-| 2026-01-18 | sunday | We've Got to Help Somebody! - Bishop Lloyd E. Gwin | `ce4j-7BHKoo` | 11,116 | not yet a lesson |
+| 2026-01-21 | wednesday | We've Got To Help Somebody | `fGgEm6Mhk8g` | 11,203 | **L352** |
+| 2026-01-18 | sunday | We've Got to Help Somebody! - Bishop Lloyd E. Gwin | `ce4j-7BHKoo` | 11,116 | **L352** |
 | 2026-01-18 | sunday | WE’VE GOT TO HELP SOMEBODY! | — | 0 | no recording (outline/notes only) |
 | 2026-01-14 | wednesday | FAITH, THE FINAL FRONTIER! | `rHd2QpBctfE` | 9,388 | not yet a lesson |
 | 2026-01-07 | wednesday | JESUS CAN FIX IT! | `6j0ToFoBNxw` | 10,999 | not yet a lesson |

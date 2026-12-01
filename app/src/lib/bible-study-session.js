@@ -146,6 +146,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     evidence:
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
   }),
+  Object.freeze({
+    id: 'll350-greater-within-than-around-the-treasure-in-earthen-vessels',
+    file: 'living-lessons/ll350-greater-within-than-around-the-treasure-in-earthen-vessels.js',
+    date: '2026-11-25',
+    teacher: 'BG',
+    evidence:
+      "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
 ]);
 
 export const BIBLE_STUDY_SESSION_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.map((l) => l.id));
