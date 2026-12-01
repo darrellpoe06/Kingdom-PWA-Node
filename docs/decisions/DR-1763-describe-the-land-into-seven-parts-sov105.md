@@ -28,7 +28,7 @@ Word first on Numbers 11:17 (they shall bear the burden with thee, that thou bea
 
 ## Decision
 
-1. sov105 lands as week 105. Built behind holds on 103 and 104; 103 (DR-1738) then landed and was merged in, so `HELD_IN_FLIGHT = [104]` and the strict-contiguity checks stay red by design until 104 lands. Course-band baseline allFour 390 to 391 (total 556), re-measured on the merged tree; `sovereign-ai-class.js` ceiling 17045 to 17228, by `wc -l`.
+1. sov105 lands as week 105. Built behind holds on 103 and 104; 103 (DR-1738) then landed and was merged in, so `HELD_IN_FLIGHT = [104]` and the strict-contiguity checks stay red by design until 104 lands. Course-band baseline allFour 392 (total 557), re-measured on the tree merged with main at DR-1768; `sovereign-ai-class.js` ceiling 17045 to 17228, by `wc -l`.
 2. FOUND, NOT CHANGED. The main database's size and traffic are not measured anywhere in the repo, so the lesson claims no limit is near. Measuring them is a NAS-side change of its own. `re-review: 2027-01-15`.
 
 ## Verification
