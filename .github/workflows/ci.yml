@@ -315,9 +315,9 @@ jobs:
       - run: node ../scripts/measurement-carries-no-identity-guard.mjs
       - run: node ../scripts/migration-prose-guard.mjs
       - run: node ../scripts/one-thread-one-record-guard.mjs
-      # This one needs vite-node, not node, because it imports the course
-      # modules. Its runner differs; its obligation does not.
+      # These two need vite-node, not node: they import the course modules (research-to-lesson: DR-1708).
       - run: npx vite-node ../scripts/one-teaching-one-lesson-guard.mjs
+      - run: npx vite-node ../scripts/research-to-lesson-guard.mjs
 
   # The Vitest suite, split into disjoint shards that run at the same time.
   # fail-fast is OFF so a red shard still lets the others finish and report
