@@ -17,13 +17,13 @@ Darrell, 2026-11-26: *"Can our speech and or readers be better or enhanced? I wa
 
 **ARE**, end to end:
 
-1. **Consent.** `voice_profiles` holds one row: `person_key darrell`, `consent_state granted`, scope `read-aloud-narration`, since 2026-06-30 (SELECT-only, 2026-11-26). Consent is not the break.
+1. **Consent.** Read 2026-11-26 from the HOSTED project, which `REPOINT-ARMED` names a mirror, not the live database: one `voice_profiles` row, `darrell`, `granted`, since 2026-06-30. Mirror evidence only; the live row is unread (corrected by DR-1709).
 2. **The recording.** It lives only on the device that recorded it (IndexedDB `ref:darrell`, `voice-reference.js:24`). No server copy. A second phone, a cleared site, or a reinstalled PWA has no sample. This is a standing limit, and the reader names it (below).
-3. **The engine.** `voice-health` run 45718587894 (2026-11-25 23:05Z), public road, no key: both `poetech.tail5a2f35.ts.net/voice/health` and `poetech.us/voice/health` answered **the camera forwarder** (`"go2rtc": "1.9.14"`). That means no `/voice` mount: the forwarder's installer mounts it only when the tower or the NAS clone answers ready (`infra/voice-studio/install.sh:139-148`). So **neither engine has answered** in the eight days since DR-1538 merged. Why is not observable from here. The tailnet witness has failed every run since 2026-11-21 (`invalid key: API key does not exist`), and `nas_heartbeat_receipt()` reads `seen: false`. The NAS itself is alive: `bg-message-lessons` wrote to `agent_inbox` at 14:47Z today.
+3. **The engine.** `voice-health` run 45718587894 (2026-11-25 23:05Z), public road, no key: both `poetech.tail5a2f35.ts.net/voice/health` and `poetech.us/voice/health` answered **the camera forwarder** (`"go2rtc": "1.9.14"`). That means no `/voice` mount: the forwarder's installer mounts it only when the tower or the NAS clone answers ready (`infra/voice-studio/install.sh:139-148`). So **neither engine has answered** in the eight days since DR-1538 merged. **Corrected by DR-1709:** this record said why could not be seen without a tailnet key, and that `nas_heartbeat_receipt()` read `seen: false`. Both were wrong: that reading came from the hosted mirror. The live receipt over `poetech.us/sb` needs no key and answers (loops-health run 46314551510: services-sync fired 2026-11-29 21:32Z), and from DR-1709 it carries the clone's install step.
 4. **The new lesson look.** `LessonExperience.jsx` drove one narrator, `createBrowserTTS` (`:382`): the phone's own voice, always. It never read the reading-voice pick, never loaded the recording, never asked `/voice/speak`. Even with the engine up, the look most lessons now open in could not speak in his voice. The classic reader (`use-read-aloud.js`) does ask, piece by piece.
 5. **A tap of Read Aloud today**, new look: the phone's voice reads, and nothing says it isn't his. Classic look: the clone is asked, `/voice/speak` falls through to the camera forwarder, and the stand-in reads with DR-0721's sentence.
 
-**GAPS:** G1, the new look ignores the chosen voice (fixed here). G2, no engine answers (one paste, below). G3, the sample exists on one device only (named; see Decision 4). G4, no witness can see the clone's install state (the runner road's key is dead; the DR-1360 direction stands).
+**GAPS:** G1, the new look ignores the chosen voice (fixed here). G2, no engine answers (one paste, below). G3, the sample exists on one device only (named; see Decision 4). G4, the clone's install step did not ride the house's own heartbeat (closed by DR-1709; no tailnet key is needed).
 
 ## Impact
 
@@ -56,5 +56,5 @@ It may take up to 20 minutes, because PyTorch is the large download. The last li
 
 ## Better and enhanced (Step 3), next with dates
 
-- The new look's System voice asks the NAS man's voice (voice-lite) as classic does, one voice across both looks (DR-1482); the NAS reports the clone's install state itself (DR-1360): `re-review: 2026-12-01`.
+- The new look's System voice asks the NAS man's voice (voice-lite) as classic does, one voice across both looks (DR-1482): `re-review: 2026-12-01`. The NAS reports the clone's install step itself: shipped in DR-1709.
 - Natural pauses at paragraph ends, measured on real clips after the first `rtf`; the member door and per-member capacity (Decision 4): `re-review: 2026-12-03`. Clone pieces cached per lesson and voice on the device, instant and offline on a second listen: `re-review: 2026-12-05`.

@@ -235,3 +235,85 @@ class LastCycleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CloneStateTest(unittest.TestCase):
+    """DR-1709: the clone says how far along it is, from its installer's own files."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.home = os.path.join(self.tmp, "voice-clone")
+        self.venv = os.path.join(self.tmp, "venv")
+        self.lite = os.path.join(self.tmp, "voice-lite")
+        os.makedirs(self.home)
+
+    def put(self, path, text="x", mode=None):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        if mode:
+            os.chmod(path, mode)
+
+    def lite_ready(self):
+        self.put(os.path.join(self.lite, "piper", "piper"), mode=0o755)
+        self.put(os.path.join(self.lite, "voices", "en_US-ryan-medium.onnx"))
+
+    def pkg(self, name):
+        self.put(os.path.join(self.venv, "lib", "python3.8", "site-packages", name, "__init__.py"))
+
+    def state(self, health=lambda: False, enabled=True):
+        return hb.clone_state(home=self.home, venv=self.venv, lite=self.lite, enabled=enabled, health=health)
+
+    def test_off_and_not_started_are_said(self):
+        self.assertEqual(self.state(enabled=False), {"step": "off"})
+        self.assertEqual(
+            hb.clone_state(home=os.path.join(self.tmp, "nowhere"), venv=self.venv, lite=self.lite),
+            {"step": "not-started"},
+        )
+
+    def test_PROVEN_TO_CATCH_each_step_is_named_in_the_installers_order(self):
+        self.assertEqual(self.state()["step"], "voice-lite")
+        self.lite_ready()
+        self.put(os.path.join(self.home, ".torch-attempt"), "1764460800 v1 torch-2.4.1-cpu\n")
+        s = self.state()
+        self.assertEqual((s["step"], s["of"]), ("torch", 2))
+        self.assertEqual(s["tried_at"], "2025-11-30T00:00:00Z")
+        self.assertEqual(s["next_try_at"], "2025-12-01T00:00:00Z")
+        self.pkg("torch")
+        self.assertEqual(self.state()["step"], "openvoice")
+        self.pkg("librosa")
+        self.assertEqual(self.state()["step"], "openvoice", "librosa alone is not the modules")
+        self.pkg("openvoice")
+        self.assertEqual(self.state()["step"], "weights")
+        conv = os.path.join(self.home, "models", "converter")
+        self.put(os.path.join(conv, "config.json"))
+        self.assertEqual(self.state()["step"], "weights", "the large file is still missing")
+        self.put(os.path.join(conv, "checkpoint.pth"))
+        self.assertEqual(self.state()["step"], "server")
+        self.assertEqual(self.state(health=lambda: True), {"step": "ready", "of": 6})
+
+    def test_the_measured_speed_rides_out_and_nothing_else_from_status(self):
+        self.lite_ready()
+        for p in ("torch", "librosa", "openvoice"):
+            self.pkg(p)
+        conv = os.path.join(self.home, "models", "converter")
+        self.put(os.path.join(conv, "config.json"))
+        self.put(os.path.join(conv, "checkpoint.pth"))
+        self.put(
+            os.path.join(self.home, "status.json"),
+            json.dumps({"rtf": 0.8312, "at": "2026-11-30T12:00:00Z", "seconds_spent": 9, "note": "/volume1/secret"}),
+        )
+        s = self.state(health=lambda: True)
+        self.assertEqual(s, {"step": "ready", "of": 6, "rtf": 0.83, "measured_at": "2026-11-30T12:00:00Z"})
+
+    def test_PROVEN_TO_CATCH_the_heartbeat_body_carries_the_clone(self):
+        body = json.loads(hb.body_of(services=3, voice_clone={"step": "torch", "of": 2}))
+        self.assertEqual(body["voice_clone"], {"step": "torch", "of": 2})
+        self.assertNotIn("voice_clone", json.loads(hb.body_of(services=3)))
+
+    def test_the_registry_switch_is_read_by_name(self):
+        reg = os.path.join(self.tmp, "services.json")
+        self.put(reg, json.dumps({"services": [{"name": "voice-clone", "enabled": False}, {"name": "x", "enabled": True}]}))
+        self.assertFalse(hb.service_enabled(reg, "voice-clone"))
+        self.assertTrue(hb.service_enabled(reg, "x"))
+        self.assertTrue(hb.service_enabled(os.path.join(self.tmp, "none.json"), "voice-clone"))
