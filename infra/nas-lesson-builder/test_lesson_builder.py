@@ -2663,6 +2663,23 @@ class TheRequeueDoor(unittest.TestCase):
         self.assertIn("""NOT tags @> '["build:requeued@2026-11-30T23:00:00Z"]'::jsonb""", sql, "idempotent")
         self.assertNotRegex(sql, r"(?i)\bDELETE\b|tags\s*-\s", "history is never removed")
 
+    def test_the_five_filed_since_are_offered_through_the_same_door(self):
+        def ids_of(name):
+            with open(os.path.join(REPO, "infra/supabase/migrations-auto", name), encoding="utf-8") as f:
+                text = f.read()
+            return text, re.findall(r"'([0-9a-f-]{36})'::uuid", text)
+        _, first = ids_of("0347-every-waiting-teaching-is-offered-again.sql")
+        sql, ids = ids_of("0348-the-five-filed-since-are-offered-too.sql")
+        # The five research rows census run 46631098059 counted beyond 0347's forty.
+        self.assertEqual([i[:8] for i in ids], ["0a154fb3", "62aaeeab", "7a3fe289", "e1aff195", "becabb87"])
+        self.assertFalse(set(ids) & set(first), "no row is offered by both")
+        self.assertEqual(len(re.findall(r"::uuid,? -- research", sql)), 5)
+        self.assertIn('"build:requeued@2026-12-01T11:30:00Z"', sql)
+        self.assertIn("""NOT tags @> '["lesson-captured"]'::jsonb""", sql)
+        self.assertIn("""NOT tags @> '["lesson-building"]'::jsonb""", sql)
+        self.assertIn("""NOT tags @> '["build:requeued@2026-12-01T11:30:00Z"]'::jsonb""", sql, "idempotent")
+        self.assertNotRegex(sql, r"(?i)\bDELETE\b|tags\s*-\s", "history is never removed")
+
 
 class LapsedWriter(ScriptedWriter):
     """A vendor writer whose sign-in lapsed: reachable, but every send fails
