@@ -271,6 +271,9 @@ export function shelfForDepartment(department) {
   return s ? s.id : null;
 }
 
+/** Courses whose lessons are about named, real people (their titles lead with the person's name). */
+export const PERSON_COURSES = new Set(['prophetic-voices']);
+
 /**
  * The headline on a TEMPORARY cover (a lesson still waiting for its own picture):
  * the record's own headline when it has one; else the title's main clause when it
@@ -278,12 +281,22 @@ export function shelfForDepartment(department) {
  */
 export function interimHeadline(p) {
   if (!p) return '';
-  if (p.thumbHeadline) return p.thumbHeadline;
   const words = (t) =>
     String(t || '')
       .trim()
       .split(/\s+/)
       .filter(Boolean);
+  // A STAND-IN PICTURE NEVER CARRIES A REAL PERSON'S NAME (2026-12-01). The temporary cover is a
+  // house photo of other people, so "PASTOR DARBY" over it reads as his face. A lesson about a
+  // named person (Prophetic Voices: "Pastor Darby — Transference: ...") shows its SUBJECT instead.
+  if (PERSON_COURSES.has(p.courseKey)) {
+    const subject = String(p.displayTitle || p.originalTitle || '').split(/\s[—–]\s/)[1] || '';
+    const head = words(subject.split(/[:(]/)[0]);
+    if (head.length && head.length <= 6) return head.join(' ');
+    const course = words(String(p.courseTitle || '').split(/[:—–(]/)[0]);
+    return course.slice(0, 4).join(' ');
+  }
+  if (p.thumbHeadline) return p.thumbHeadline;
   const main = words(String(p.displayTitle || p.originalTitle || '').split(/\s[—–-]\s|[:—–(]/)[0]);
   if (main.length && main.length <= 6) return main.join(' ');
   const course = words(p.courseTitle);

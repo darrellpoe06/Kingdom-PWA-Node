@@ -54,6 +54,13 @@ describe('a lesson without its own picture opens on the standard one', () => {
     expect(container.querySelector('.le-read-hero .le-img--empty')).toBeNull();
     expect(heroSrc()).toMatch(/learn-thumbs\/topics\//);
   });
+  it('a lesson about a real person never shows a stand-in photo of other people under his name (2026-12-01)', () => {
+    const pv = COURSES.find((c) => c.key === 'prophetic-voices').schedule.find((l) => l.id === 'pv-darby-transference');
+    expect(pv && !withCover.has(pv.id), 'Darby’s Transference lesson exists and is still waiting for its portrait').toBeTruthy();
+    act(() => opener('prophetic-voices', pv.id, { mode: 'read' }));
+    expect(container.querySelector('.le-root')).toBeTruthy();
+    expect(heroSrc()).not.toMatch(/learn-thumbs\/topics\//);
+  });
   it('a lesson with its own cover keeps its own', () => {
     act(() => opener(LL, HAS_COVER.id, { mode: 'read' }));
     expect(heroSrc()).toMatch(/learn-thumbs\/living-lessons\//);
