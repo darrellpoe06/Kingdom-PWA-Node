@@ -33,7 +33,10 @@ describe('one sorter for every lesson list', () => {
   });
   it('Recently opened by you puts the lesson last opened first and keeps the rest in number order', () => {
     const list = [L(1), L(2), L(3), L(4)];
-    const at = new Map([['ll3-x', 200], ['ll1-x', 100]]);
+    const at = new Map([
+      ['ll3-x', 200],
+      ['ll1-x', 100],
+    ]);
     expect(sortLessons(list, 'opened', { openedAt: (id) => at.get(id) || 0 }).map((m) => m.id)).toEqual(['ll3-x', 'll1-x', 'll2-x', 'll4-x']);
   });
   it('rows that carry a lesson sort by that lesson, and the input is never mutated', () => {
