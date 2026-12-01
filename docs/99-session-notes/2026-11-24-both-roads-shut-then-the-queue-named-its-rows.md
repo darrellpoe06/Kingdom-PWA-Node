@@ -1112,3 +1112,71 @@ DR-1740 made the change measurable; DR-1752 is what gives the extra attempt
 something different to do. Neither alone clears the forty, and the forty will not
 clear themselves: they sit at the ceiling, so the builder will not re-offer them
 again without another code change to grant it.
+
+## 18. I built the verse repair and the house refused it (2026-12-01)
+
+The one question I had been holding for Darrell — may a quoted span that drifted
+from the reference it NAMES be replaced with the corpus text for that reference?
+— turned out not to be his to answer. The ari-integrity-guard had already
+refused one reply of mine for asking it (*re-ask-permission, "your call"*), and
+it was right the second time too, for a reason I had not seen.
+
+**I built it.** `mend_drifted_verses`: only a span matching
+`SPAN_WITH_REFERENCE`, so it carries its own reference and nothing is guessed;
+only where the reference RESOLVES in the corpus; only where `check_span` returns
+`not-the-verse`; the quoted text replaced with the corpus's, character for
+character. Never an unreferenced span (DR-1641's rule), never an unresolvable
+reference (DR-0076 §8), never a faithful partial or elided quote — `check_span`
+accepts any side that is a substring, so those return None and are left alone.
+Six new cases green, including the gate accepting what the repair produced.
+
+**Then the full suite went red — four existing tests**, and the first one is the
+answer in its own name:
+
+```
+test_PROVEN_TO_CATCH_a_verse_drift_fails_the_build_and_nothing_is_pushed
+```
+
+It asserts the outcome is `failed`, `git.pushed` is empty, the row does NOT gain
+`lesson-captured`, and the build-reason names the reference. Behind it: the two
+retry-loop cases — the second attempt is told exactly what the first got wrong
+and REPAIRS that draft — and the backfill comparison.
+
+So the decision already existed and runs the other way from my build: **a
+misquoted verse must FAIL the build, so the teaching is rewritten, not silently
+patched into looking right.** My repair would have converted "this draft
+misquotes Scripture" into "this draft passed" — precisely what those tests were
+pinned to prevent. Reverted whole: the function, both wirings, my six cases.
+155 builder cases green again, and nothing of it is on the branch.
+
+**What I should have done first** is DR-0076 §5, characterize before you change:
+search for an existing guarantee about the thing you are about to make
+impossible. I went looking for permission and not for a decision, and the
+decision was sitting in the suite the whole time, written in capitals.
+
+### The measuring instrument, again
+
+The same session: I ran the gate chain as `npm run verify:gates | grep ... ;
+echo GATES_DONE` and read GREP's exit code. The chain had been failing since
+DR-1745 and I called it passing three times. Four separate failures were hiding
+behind that pipe — ChurchLearn's file ceiling, a stale `workflow-register.json`,
+the `.github/workflows` line ceiling, and a `learn-discover-index.json` fifteen
+lessons behind the catalog, which meant fifteen teachings mounted and
+unsearchable. Each is now fixed at the MEASURED size with its reason recorded,
+never waived.
+
+Two hours earlier I had written into §17: *before saying what a system is doing,
+check whether the instrument you are reading can see it.* Then I committed four
+times with an instrument that could not see the thing I was claiming. Writing a
+lesson down is not the same as holding it.
+
+### And the disk
+
+The session volume reached 0 MB mid-run, which produced a burst of 28 spurious
+test errors and made `git merge` report `Could not read <sha>` five times and
+then `refusing to merge unrelated histories` — which looked exactly like
+repository damage from the `git gc` I had just run to free space. It was not:
+`git cat-file -t` read the "missing" object fine, `git fsck --connectivity-only`
+was clean, and `git merge-base` found a real common ancestor. Disk, not damage;
+the merge succeeded on the retry. Checked rather than assumed, because I was the
+one who had run the gc. The repack took `.git` from 7.0 G to 689 M.
