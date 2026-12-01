@@ -1071,7 +1071,7 @@ SO THE WHOLE COURSE IN ONE LINE: build it on the rock, count the cost, look befo
   // the day of writing, and the gate in development-course.test.js reads each
   // path and symbol back out of the repository.
   {
-    id: 'dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time',
+    id: 'dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time', // written as dev9; renumbered when DR-1768's dev9 landed first
     title: 'Line Upon Line — Porting a Live System One Piece at a Time',
     bigIdea: 'A LIVE SYSTEM IS REPLACED THE WAY THE WORD SAYS TEACHING IS GIVEN - LINE UPON LINE, HERE A LITTLE AND THERE A LITTLE - WITH ONE VERSION ALIVE AT A TIME, ONE BUILD AT A TIME, AND THE TESTS LEFT WHERE THE FATHERS SET THEM',
     anchor: {
