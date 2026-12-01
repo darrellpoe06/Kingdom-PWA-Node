@@ -3143,6 +3143,21 @@
       "notes": "Darrell: the name of the reader, in their name; parents, households vs individuals"
     },
     {
+      "id": "builder-budget-cannot-hang",
+      "date": "2026-12-01",
+      "task": "The lesson builder's budget kill can no longer hold a build slot forever",
+      "drs": [
+        "DR-1777"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "dr-1422-goal-gap-and-pace",
       "date": "2026-11-11",
       "task": "The learner's record says where you stand: fully completed courses, what is left, mastery at 100% against its total, and the date this learner's own measured pace reaches the goal",
