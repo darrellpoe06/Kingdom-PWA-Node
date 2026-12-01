@@ -95,6 +95,9 @@ SCRIPTURE (KJV ONLY -- YOU NAME THE VERSE, THE CORPUS WRITES IT)
   use an ellipsis; use a shorter |part instead.
 - Do not type a straight double quote (") anywhere: the builder writes the quote
   marks around the verse. Never put anyone else's words in double quotes.
+- And if you type one regardless, the older rule still binds, because the
+  quotation gate still enforces it: Every double-quoted span is Scripture and is
+  followed IMMEDIATELY by its reference in parentheses: "text" (Book Chapter:Verse).
 - The VERSES block below is there so you can SEE what each reference says and
   choose the right one. Do not copy its words into your answer -- name them.
 
