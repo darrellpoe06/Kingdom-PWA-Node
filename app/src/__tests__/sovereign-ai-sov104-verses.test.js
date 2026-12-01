@@ -304,13 +304,21 @@ describe('our own house: every claim the lesson makes is still true of the code'
     expect(src('.github/workflows/funnel-health.yml')).toMatch(/\("\/voice-lite", "\/health"\)/);
   });
 
-  it('THE GAP, pinned: nothing outside voice-service.js and use-read-aloud.js touches the rest, so nothing counts it', () => {
+  it('THE GAP, pinned: the files that touch the rest only mark a miss; none of them counts one', () => {
     const touching = jsFiles(join(REPO, 'app', 'src'))
       .concat(jsFiles(join(REPO, 'app', 'functions')))
+      .filter((p) => !/__tests__/.test(p))
       .filter((p) => /markLiteVoiceMiss|markLiteVoiceDown|liteDownUntil/.test(readFileSync(p, 'utf8')))
       .map((p) => p.slice(REPO.length + 1))
       .sort();
-    expect(touching).toEqual(['app/src/lib/use-read-aloud.js', 'app/src/lib/voice-service.js']);
+    // lesson-audio-voice.js (DR-1705) joined on 2026-12-01: it marks a miss
+    // for the screen-off reader, and counts nothing. A new caller fails here
+    // so someone reads it for a counter before the lesson's claim is trusted.
+    expect(touching).toEqual(['app/src/lib/lesson-audio-voice.js', 'app/src/lib/use-read-aloud.js', 'app/src/lib/voice-service.js']);
+    for (const f of touching) {
+      const code = src(f);
+      expect(code, f).not.toMatch(/(miss|rest|down|open)(Count|Counter|Tally)\b|\b(count|tally)(LiteVoice|Miss|Rest)/i);
+    }
     expect(MODULE.lesson).toMatch(/Nothing counts how often that rest happens/);
   });
 
