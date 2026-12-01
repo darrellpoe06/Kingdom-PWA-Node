@@ -4741,6 +4741,21 @@
       "notes": "Found by landing four lessons in parallel: each landing reddened every other lesson branch. LANE_PUSH_TOKEN left for Darrell, re-review 2026-11-26."
     },
     {
+      "id": "an-area-link-hands-over-where-it-goes",
+      "date": "2026-12-01",
+      "task": "The Learning Zone's five area pills and Browse All Lessons landed nowhere specific: a DOM hunt that expired in silence, a hint read only in a useState initializer, and one button with no destination at all",
+      "drs": [
+        "DR-1741"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Closes DR-1736 section 5. Area carried on the same handed-over store, consumed by ChurchLearn's own onTool; a want filter stops the child studio swallowing the parent's area. Proven to catch twice: 3 of 11 cases land on learn-area-tab-latest without the hand-over, and the real ld-browse-all button posts nothing with the old wiring."
+    },
+    {
       "id": "lesson-downloads-are-paid",
       "date": "2026-11-24",
       "task": "Every way of taking a lesson away (offline download, Copy lesson, curriculum export) now needs PoeTech+ or the one-time Download Pass on the existing one-off checkout; reading and Play stay free",

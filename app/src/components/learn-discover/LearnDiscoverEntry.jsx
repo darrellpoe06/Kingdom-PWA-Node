@@ -48,7 +48,12 @@ export default function LearnDiscoverEntry({ renderLearn, search = typeof window
   return (
     <LearnDiscover
       {...rest}
-      onBrowseAll={toLearn}
+      // "BROWSE ALL LESSONS" NOW GOES WHERE IT SAYS (DR-1741). It opened Learn
+      // with no destination at all, so a button that names a place landed the
+      // reader on Learn's ordinary first screen (Latest). Browse is the area
+      // whose own name it carries -- area, then course, then lesson -- and it is
+      // reached by the same handed-over road as every other link here.
+      onBrowseAll={() => openLearnArea('browse', { openLearn: toLearn })}
       onOpenArea={(area) => openLearnArea(area, { openLearn: toLearn })}
       onOpenCourse={(key) => openLearnCourse(key, { openLearn: toLearn })}
       onOpenLesson={(courseKey, lessonId) => {

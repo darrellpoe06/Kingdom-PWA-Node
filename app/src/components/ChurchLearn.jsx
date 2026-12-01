@@ -43,6 +43,7 @@
 // but scaling to ~1.5x at Largest. New reading text here uses rem, never px.
 import React, { useState, useRef, useMemo, useCallback } from 'react';
 import { LEARN_LANDING_AREA, useLearnLanding, takeLearnAreaHint, DEEP_LINK_AREAS } from '../lib/learn-landing.js';
+import { subscribeLearnDestination, takeLearnDestination } from '../lib/learn-destination.js';
 import {
   CLASS_META, PROPOSED_COHORT_START, SESSION_FLOW,
   buildSchedule, progressSummary, exportCurriculumMarkdown, formatClassDate,
@@ -4557,6 +4558,23 @@ function ChurchLearn({
   const [deptId, setDeptId] = useState(() => initialDept || 'all');
   const dept = departments.find((d) => d.id === deptId) || null;
   useLearnLanding(learnArea, setLearnAreaState, courses.length, !!dept); // where a visit opens (DR-1606)
+  // A LINK TO AN AREA HANDS OVER WHERE IT GOES (DR-1741, finishing DR-1736). The
+  // Learning Zone's area links polled the DOM for this page's own tool chip and
+  // gave up in silence; the hint above cannot cover them either, read once in a
+  // useState initializer. This runs the same body a tap on the chip runs.
+  React.useEffect(() => {
+    const land = (d) => {
+      if (!d || !d.area) return;
+      setResumeLessonId(null);
+      setResumeOpenGuide(false);
+      setDeptId('all');
+      setLearnAreaState(d.area);
+      scrollToStudioTools();
+    };
+    const off = subscribeLearnDestination(land);
+    land(takeLearnDestination(undefined, { want: 'area' }));
+    return off;
+  }, []);
   // THE ETERNAL ALGORITHMS STUDY STAYS WITH THE LESSONS on its department tab
   // (DR-1190): the old Church route lands on that tab and finds the study
   // above the course, and the course's progress bar survives on every

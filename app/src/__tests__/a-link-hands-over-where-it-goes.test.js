@@ -60,7 +60,7 @@ describe('the destination is handed over, not hunted', () => {
   it('Learn Studio takes it, with no DOM read in the landing path', () => {
     const src = require('node:fs').readFileSync(new URL('../components/learn-studio/LearnStudio.jsx', import.meta.url), 'utf8');
     expect(src).toContain('subscribeLearnDestination');
-    expect(src).toContain('takeLearnDestination()');
+    expect(src).toContain("takeLearnDestination(undefined, { want: 'place' })");
     expect(src).toContain('setCourseKey(destination.courseKey)');
   });
 });

@@ -24,11 +24,23 @@
 //
 //   requestLearnDestination({ courseKey })   -> that course's own page
 //   requestLearnDestination({ shelf })       -> that shelf (Relationships, ...)
+//   requestLearnDestination({ area })        -> a Learn area: Browse, Record, Downloads, ...
 //
 // Learn Studio takes it on mount, or at once if it is already on screen. No DOM
 // read, no timer, no silent expiry: if the destination cannot be applied the
 // caller can see it returned false rather than watching a reader land nowhere.
+//
+// AN AREA IS THE SAME CLASS, FINISHED (DR-1741). The first pass left the Browse
+// / Record / Downloads chips on the DOM hunt, named in DR-1736 section 5 rather
+// than implied: those chips belong to the dashboard's CALLER (ChurchLearn's
+// `onTool`), so they had no prop to receive a destination, and the hunt had a
+// second silent failure of its own -- a Learn that is ALREADY MOUNTED never
+// re-runs `takeLearnAreaHint`, which is read once in a useState initializer, so
+// the classic hint road is dead on exactly the journey the reader takes (Learn
+// open behind the discovery page). ChurchLearn now subscribes here and runs its
+// own `onTool` body, which is what a tap on the chip itself does.
 // =============================================================================
+import { DEEP_LINK_AREAS } from './learn-landing.js';
 
 /** A request older than this has lost its reader; Learn ignores it. */
 export const DESTINATION_MAX_AGE_MS = 15000;
@@ -50,12 +62,15 @@ function nowMs() {
  * request names no place -- so a caller can tell a dead link from a live one
  * instead of discovering it by the reader arriving nowhere.
  */
-export function requestLearnDestination({ courseKey = null, shelf = null } = {}, opts = {}) {
+export function requestLearnDestination({ courseKey = null, shelf = null, area = null } = {}, opts = {}) {
   const key = typeof courseKey === 'string' && courseKey ? courseKey : null;
   const sh = typeof shelf === 'string' && shelf ? shelf : null;
-  if (!key && !sh) return false;
+  // An area outside the allow-list names no place, so it is a dead link too and
+  // is refused here rather than posted and silently dropped downstream.
+  const ar = typeof area === 'string' && DEEP_LINK_AREAS.includes(area) ? area : null;
+  if (!key && !sh && !ar) return false;
   seq += 1;
-  pending = { courseKey: key, shelf: sh, nonce: seq, at: typeof opts.now === 'number' ? opts.now : nowMs() };
+  pending = { courseKey: key, shelf: sh, area: ar, nonce: seq, at: typeof opts.now === 'number' ? opts.now : nowMs() };
   for (const fn of subscribers) {
     try {
       fn(pending);
@@ -66,11 +81,24 @@ export function requestLearnDestination({ courseKey = null, shelf = null } = {},
   return true;
 }
 
-/** Take the waiting destination if it is still fresh; consumed either way. */
-export function takeLearnDestination(now = nowMs()) {
+/**
+ * Take the waiting destination if it is still fresh; consumed either way.
+ *
+ * TWO TAKERS, ONE STORE (DR-1741). Learn Studio answers a place (a course page,
+ * a shelf); ChurchLearn answers an area (Browse / Record / Downloads). React
+ * runs a CHILD'S mount effect before its parent's, so an unfiltered take by the
+ * studio would swallow the parent's area before ChurchLearn ever looked -- the
+ * same silent nowhere this record exists to end. `want` keeps each taker to its
+ * own kind and leaves the other's alone. Every caller names ONE kind.
+ * @param opts.want 'place' (courseKey | shelf) or 'area'; null takes either.
+ */
+export function takeLearnDestination(now = nowMs(), { want = null } = {}) {
   const p = pending;
+  if (!p) return null;
+  if (want === 'area' && !p.area) return null;
+  if (want === 'place' && !p.courseKey && !p.shelf) return null;
   pending = null;
-  if (!p || now - p.at > DESTINATION_MAX_AGE_MS) return null;
+  if (now - p.at > DESTINATION_MAX_AGE_MS) return null;
   return p;
 }
 

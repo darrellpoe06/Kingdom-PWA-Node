@@ -528,7 +528,10 @@ export default function LearnStudio({
   const [destination, setDestination] = useState(null);
   useEffect(() => {
     const off = subscribeLearnDestination((d) => setDestination(d));
-    const waiting = takeLearnDestination();
+    // 'place' only: an area-only destination belongs to ChurchLearn's onTool, and
+    // a child's mount effect runs BEFORE its parent's, so an unfiltered take here
+    // would swallow it (DR-1741).
+    const waiting = takeLearnDestination(undefined, { want: 'place' });
     if (waiting) setDestination(waiting);
     return off;
   }, []);
