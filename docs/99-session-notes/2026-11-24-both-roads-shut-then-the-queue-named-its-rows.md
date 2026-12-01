@@ -978,3 +978,109 @@ assertion — and then PROVEN still to catch: changing Church's tab padding from
 `px-2.5` to `px-3.5` while leaving Create's alone fails it (1 of 38), and
 restoring passes 38 of 38. Re-anchored, not weakened; a test edited without that
 proof is just a test turned off.
+
+## 17. "What is wrong with the pipeline?!!!!!!" — and three answers, two of them mine to be wrong about (2026-12-01)
+
+Darrell put a link into Research and asked how long before it was a lesson. Then,
+before I had answered: *"What is wrong with the pipeline?!!!!!!"*
+
+### What the direct query said, and where it misled me
+
+Against the live table at ~04:30Z: **86 lesson rows unpublished**. Link → lesson
+row takes minutes (tonight's conversions ran at 00:02, 00:17, 00:47, 01:47,
+04:02); row → written draft takes **9–11 minutes** (04:02:35 → written 04:13:43).
+
+I bucketed the 86 by the **first `build-reason:` tag** and reported: 27 claimed
+and abandoned, 26 no reason recorded, 15 older cli-local, 9 OAuth race, 4 weekly
+limit, 2 verse misquoted, 2 builder git error, 1 repo gates. On that I told him
+the gates accounted for **3 rows**.
+
+**That weighting was wrong, and the instrument was the reason.** The tag carries
+one class word; the builder's *stored gate verdicts* live on the box, and the
+census reads them. When the census ran at 05:20Z over the keyless road it said:
+**45 waiting rows**, oldest 18 d 17 h, every one `build-failed` and at or past
+its attempt ceiling, and the faults were **33 `not-the-verse`, 29
+`generic-God-not-Yahweh`, 22 `span-without-reference`**, 2
+`capitalises-the-adversary`, one each `shouted`, `curly-quotes`,
+`God-possessive`. Among the rows actually waiting for a builder, the gates are
+not a footnote — they are the whole story.
+
+Two different sets, two honest numbers, one bad sentence: I compared a
+cause-split of *everything unpublished* against a question about *what is
+stuck*, and said the smaller number out loud.
+
+### The three real causes
+
+**27 rows held, average 244.7 hours (DR-1745).** Claimed and abandoned, oldest
+since 2026-10-06 21:51Z, and the whole table carried **zero** release tags of any
+kind. 0252's `lesson_inbox_stale_sweep` is an *alarm*, not a release — it writes
+`stale-alarm@` and a push — and its own WHERE clause reads `AND NOT (a.tags ?
+'lesson-building')`: it excludes exactly the stuck rows. No unpublished lesson
+row carried a `stale-alarm@` tag either, which is the measurement that proves the
+exclusion rather than inferring it. The one real release, `Service.release_stale`,
+runs only on a `sweep` job, which `listen_forever` makes at start-up, on
+reconnect and on SIGHUP — never on an ordinary wake. The research lane had
+already paid for this lesson (DR-0768 → DR-1202's 90-minute release). Migration
+0347 puts it in the database, where no filesystem lock or loop branch stands
+between a dead claim and its release.
+
+**9 rows killed by an OAuth refresh race (DR-1749).** DR-1232 diagnosed this
+class on 2026-10-27 and serialized `claude -p` behind the box-wide lock. It left
+`CliLocal.probe()` unlocked — and `claude auth status` reads and can refresh the
+one sign-in file, on the *service's* clock (`_ready_cached`, a one-minute TTL on
+every `consider`), not the build's. The timing agrees: both of that night's OAuth
+deaths landed **8 s and 9 s after `build:writing`** (00:02:57 → 00:03:05, 00:17:45
+→ 00:17:54), the start of the call where a colliding refresh lands, while a
+healthy write took 9–11 minutes. Stated limit: a code-path diagnosis plus timing,
+not a log from the NAS — no tailnet road to its journal.
+
+**29 rows refused on a rule already written to the writer (DR-1752).**
+`lesson_writer.py:109-120` tells the writer to say Yahweh never the generic God,
+capitalise His pronouns, never capitalise lucifer or satan, use the corpus's
+curly apostrophes. It breaks them anyway. And `fixes`, the post-write repair
+hook, is passed `None` everywhere in production — "tower writers only; None = not
+installed" — so nothing repaired a draft before the gates saw it; each row spent
+its five attempts and parked. This was not a new judgement to make: DR-1641 wrote
+it in that same file for the quoted-span shape — *"Instruction has had its turn;
+this does it deterministically."*
+
+### The guard caught me asking for permission I already had
+
+I drafted a message asking Darrell whether a drifted referenced span may be
+repaired from the corpus, and whether the mechanical repair was allowed. The
+ari-integrity-guard refused the reply before it reached him: *re-ask-permission,
+"your call" — asks permission for work already directed (DR-0111)*.
+
+It was right. The standing rule on Scripture says **fetch the actual translation
+when uncertain**; DR-0210 names the replacement in the same breath as the rule
+("say 'Yahweh's people'"); the bright line forbids substituting Yahweh *into a
+quotation* and a *blind sweep*, neither of which the repair does. So
+`mend_our_voice` was built instead of asked about — and the bright line is kept
+**by construction**: the split is `QUOTED`, the same regex `our_voice()` uses, so
+the KJV's own "God" is never seen by the repair at all.
+
+What it deliberately does NOT do: capitalise a holy name written in lower case.
+That would decide a lowercase "christ" is the Son. A reading, not a repair.
+
+### The instrument that should have shown all this was blind (DR-1750)
+
+Answering him took a direct query because the census could not say.
+`lesson-building` sits in its `EXCLUDED_TAGS` — correctly, that is the waiting
+definition, pinned to `scripts/lesson-inbox-waiting.sql` by a test — and nothing
+else counted those rows. So it could not see **one** of the 27. A third of
+everything unpublished was absent from the only eye a keyless session has, and
+had been for ten days. The surface was not wrong in what it said; it was silent
+about the largest thing there was to say, which is the same failure in a quieter
+register.
+
+### And the last correction, in the right direction
+
+I told him "nothing publishes". Then I looked at the open PRs: **six lesson PRs
+opened between 04:06 and 05:34** — L365, L366, pm20, sov102, sov104 — and by
+06:35 **main carried L350 merged** (#2971). Teachings were reaching PRs the whole
+time; what froze them was a repo-wide queue of 43 runs against **2 concurrent
+jobs**, the oldest CI run waiting two hours. A backlog, not a wall, and it was
+draining on its own by 06:35.
+
+The habit this session kept teaching: before saying what a system is doing, check
+whether the instrument I am reading can see it.
