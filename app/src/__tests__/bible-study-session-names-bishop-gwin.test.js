@@ -29,6 +29,7 @@ import {
   bareTeacherMentionsInLesson,
 } from '../lib/bible-study-session.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
+import { BISHOP_GWIN_LESSON_IDS } from '../lib/bishop-gwin-lessons.js';
 import { libLessonFiles } from '../../../scripts/lib/living-lesson-files.mjs';
 
 const REPO = join(process.cwd(), '..');
@@ -83,7 +84,8 @@ export function withoutWholeLineComments(src) {
 function sessionLessonsInSource() {
   const found = [];
   // The per-file Living Lessons are read too (DR-1468).
-  for (const f of [...readdirSync(LIB).filter((n) => n.endsWith('.js') && n !== 'bible-study-session.js'), ...libLessonFiles()]) {
+  const rebuilt = readdirSync(join(LIB, 'living-lessons-rebuilt')).filter((n) => n.endsWith('.js')).map((n) => `living-lessons-rebuilt/${n}`);
+  for (const f of [...readdirSync(LIB).filter((n) => n.endsWith('.js') && n !== 'bible-study-session.js'), ...libLessonFiles(), ...rebuilt]) {
     const lines = withoutWholeLineComments(readFileSync(join(LIB, f), 'utf8')).split('\n');
     const starts = [];
     lines.forEach((l, i) => { const m = l.match(ID_LINE); if (m) starts.push([i, m[1]]); });
@@ -105,13 +107,16 @@ describe('a lesson Bishop Gwin taught names him (DR-0719)', () => {
     for (const l of BIBLE_STUDY_SESSION_LESSONS) {
       expect(l.teacher, l.id).toMatch(/\S/);
       expect(l.evidence, l.id).toMatch(/\S/);
-      expect(l.file, l.id).toBe('living-lessons-class.js');
+      // Where the lesson lives: the course file, or its own file (per-file lessons, and the rebuilt ones it imports).
+      expect(['living-lessons-class.js', `living-lessons/${l.id}.js`, `living-lessons-rebuilt/${l.id}.js`], l.id).toContain(l.file);
       expect(byId(l.id), l.id).toBeTruthy();
       if (l.teacher === 'BG') {
         // Evidence must name him as the one teaching: his own words in the lesson,
         // Darrell's word, or speaker marks (BG / voice:BG).
         const lessonShows = showsBishopGwinTaught(JSON.stringify(byId(l.id)).replace(/\\"/g, '"'));
-        expect(lessonShows || /Darrell, \d{4}-\d{2}-\d{2}: "The teacher in that specific lesson is BG"|speaker marks give BG|voice:BG/.test(l.evidence), l.id).toBe(true);
+        // Positive evidence: the lesson says so, the record says so, or every line it gives him stands in his own recorded words (DR-1713).
+        const quotesHim = BISHOP_GWIN_LESSON_IDS.includes(l.id);
+        expect(lessonShows || quotesHim || /Darrell, \d{4}-\d{2}-\d{2}: "The teacher in that specific lesson is BG"|speaker marks give BG|voice:BG/.test(l.evidence), l.id).toBe(true);
       }
     }
   });
