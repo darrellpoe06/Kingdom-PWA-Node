@@ -108,11 +108,16 @@ export const referencedCount = (texts) => texts.reduce((n, t) => n + quotedPairs
 // ---------------------------------------------------------------------------
 
 /** Every quoted span with a reference is the corpus verbatim (a mid-verse capital is not). */
-export function verbatimFaults(texts) {
+export function verbatimFaults(texts, quotedWorks = []) {
   const faults = [];
   for (const t of texts) {
     for (const { inside, ref } of quotedPairs(t)) {
       if (!ref) continue;
+      // A quotation of a person from a published work the lesson's own test DECLARES
+      // ("The Autobiography of Malcolm X", ...) is not a verse: it is checked word for
+      // word against that work when it is written, and named in the lesson's sources.
+      // Only a declared work is exempt; any other label is still read as Scripture.
+      if (quotedWorks.some((w) => ref === w || ref.startsWith(`${w},`))) continue;
       const verse = corpusText(ref);
       if (verse == null) {
         faults.push(`unresolved reference (${ref})`);
@@ -237,11 +242,11 @@ export function storyFaults(L) {
 }
 
 /** All of the above, by name. */
-export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [] } = {}) {
+export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [], quotedWorks = [] } = {}) {
   const strings = stringsOf(L);
   return {
     spine: spineFaults(L, spine),
-    verbatim: verbatimFaults(strings),
+    verbatim: verbatimFaults(strings, quotedWorks),
     bareQuotes: bareQuoteFaults(L),
     yahwehInQuotes: yahwehInQuoteFaults(L),
     voice: voiceFaults(L, voiceAllow),
@@ -268,7 +273,20 @@ export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [
  * `UNCHECKED`, when the module exports it, must carry a `re-review:` date.
  * `voiceAllow` lists titles the lesson prints that carry "God" (see voiceFaults).
  */
-export function livingLessonGate({ id, lesson, ORDER, ADDED, order, added, spine, UNCHECKED, minQuoted = 100, questions = 10, voiceAllow = [] }) {
+export function livingLessonGate({
+  id,
+  lesson,
+  ORDER,
+  ADDED,
+  order,
+  added,
+  spine,
+  UNCHECKED,
+  minQuoted = 100,
+  questions = 10,
+  voiceAllow = [],
+  quotedWorks = [],
+}) {
   describe(`L${order} — ${id}: the shared Living Lesson gate`, () => {
     const L = LIVING_LESSONS_MODULES.find((m) => m.id === id);
 
@@ -287,7 +305,7 @@ export function livingLessonGate({ id, lesson, ORDER, ADDED, order, added, spine
     });
 
     it('every referenced quotation in every string is the corpus verbatim, and the sweep counts itself', () => {
-      expect(verbatimFaults(stringsOf(L))).toEqual([]);
+      expect(verbatimFaults(stringsOf(L), quotedWorks)).toEqual([]);
       expect(referencedCount(stringsOf(L)), 'an empty sweep cannot read as a pass').toBeGreaterThanOrEqual(minQuoted);
       expect(elidedQuotations(L)).toEqual([]);
       expect(recitedRecords(L)).toEqual([]);

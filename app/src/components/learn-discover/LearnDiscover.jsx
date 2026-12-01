@@ -38,6 +38,7 @@ import { continueRows, newestRows, featuredRows, relationshipRows } from '../../
 import { SERIES } from '../../lib/learn-discover-series.js';
 import { todaysWord } from '../../lib/learn-discover-word.js';
 import { listPlaces } from '../../lib/learn-resume.js';
+import Rail from './Rail.jsx';
 import { studioRecord } from '../../lib/learn-studio-bridge.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import SeriesLessons from './SeriesLessons.jsx';
@@ -255,6 +256,9 @@ export default function LearnDiscover({
   const rowsOf = (ids) => ids.map((id) => P.byId.get(id)).filter(Boolean);
   const catRows = cat ? rowsOf((members.get(cat) || { lessonIds: [] }).lessonIds) : [];
   const catInfo = cat ? CATEGORIES.find((c) => c.id === cat) : null;
+  // The shelf draws twelve at a time; View all (and Show all) bring every lesson the topic holds.
+  const showAllCat = () => setCatMore(Math.max(1, Math.ceil(catRows.length / 12)));
+  const catAll = { total: catRows.length, onAll: showAllCat };
   const serInfo = ser ? series.find((s) => s.id === ser) : null;
   const wordLesson = word ? P.byId.get(word.lessonId) : null;
   const counts = index.counts || {};
@@ -266,16 +270,18 @@ export default function LearnDiscover({
       return new Set();
     }
   }, []);
-  const asPictures = (rows) => (
-    <div className="ld-rail">
+  // extra: a row that is holding lessons back hands Rail its real total and the way to bring the rest (the topic shelf).
+  const picturesWith = (extra) => (rows) => (
+    <Rail label="lessons" {...extra}>
       {rows
         .map((x) => P.byId.get(x.lesson.id))
         .filter(Boolean)
         .map((L, i) => (
           <LessonCard key={L.raw.i} row={L.raw} course={L.course} onOpen={open} note={`${i + 1} · ${L.course.t}`} />
         ))}
-    </div>
+    </Rail>
   );
+  const asPictures = picturesWith(null);
   const lead = cont[0];
   const asTile = (c, i) => {
     const m = members.get(c.id);
@@ -486,15 +492,20 @@ export default function LearnDiscover({
                     title={catInfo.label}
                     lessonIds={catRows.slice(0, catMore * 12).map((L) => L.raw.i)}
                     onOpen={open}
-                    renderPictures={asPictures}
-                    fallback={<div className="ld-rail">{catRows.slice(0, catMore * 12).map((L, i) => asCard({ row: L.raw, course: L.course }, i))}</div>}
+                    renderPictures={picturesWith(catAll)}
+                    fallback={<Rail {...catAll}>{catRows.slice(0, catMore * 12).map((L, i) => asCard({ row: L.raw, course: L.course }, i))}</Rail>}
                   />
                 ) : (
-                  <div className="ld-rail">{catRows.slice(0, catMore * 12).map((L, i) => asCard({ row: L.raw, course: L.course }, i))}</div>
+                  <Rail {...catAll}>{catRows.slice(0, catMore * 12).map((L, i) => asCard({ row: L.raw, course: L.course }, i))}</Rail>
                 )}
                 {catRows.length > catMore * 12 ? (
                   <button type="button" className="ld-more focus-visible:outline focus-visible:outline-2" onClick={() => setCatMore(catMore + 1)}>
                     Show 12 more
+                  </button>
+                ) : null}
+                {catRows.length > catMore * 12 ? (
+                  <button type="button" className="ld-more focus-visible:outline focus-visible:outline-2" onClick={showAllCat} data-testid="ld-category-all">
+                    Show all {catRows.length}
                   </button>
                 ) : null}
               </div>
@@ -639,7 +650,11 @@ export default function LearnDiscover({
               <div className="ld-shelf" data-testid="ld-series-shelf">
                 <div className="ld-sercover" data-testid="ld-series-cover">
                   <span className="ld-sercover-pic">
-                    <Photo file={SERIES_NEW_PHOTO[serInfo.id]} im={serInfo.rows.find((L) => L.raw.im) && serInfo.rows.find((L) => L.raw.im).raw.im} sizes={PHOTO_SIZES.side} />
+                    <Photo
+                      file={SERIES_NEW_PHOTO[serInfo.id]}
+                      im={serInfo.rows.find((L) => L.raw.im) && serInfo.rows.find((L) => L.raw.im).raw.im}
+                      sizes={PHOTO_SIZES.side}
+                    />
                   </span>
                   <span className="ld-sercover-body">
                     <b className="ld-sercover-t">{serInfo.title}</b>
@@ -663,11 +678,11 @@ export default function LearnDiscover({
                 </div>
                 {(() => {
                   const cards = (
-                    <div className="ld-rail">
+                    <Rail label="lessons in this series">
                       {serInfo.rows.map((L, i) => (
                         <LessonCard key={L.raw.i} row={L.raw} course={L.course} onOpen={open} note={`${i + 1} of ${serInfo.rows.length} · ${L.course.t}`} />
                       ))}
-                    </div>
+                    </Rail>
                   );
                   return richLists ? (
                     <SeriesLessons
@@ -693,7 +708,7 @@ export default function LearnDiscover({
                   Featured Lessons
                 </h2>
               </div>
-              <div className="ld-rail">{featured.map(asCard)}</div>
+              <Rail>{featured.map(asCard)}</Rail>
             </section>
           ) : null}
 
@@ -780,7 +795,7 @@ export default function LearnDiscover({
                   Collection · Relationships in one place
                 </h2>
               </div>
-              <div className="ld-rail">{rels.map(asCard)}</div>
+              <Rail>{rels.map(asCard)}</Rail>
             </section>
           ) : null}
 
@@ -791,7 +806,7 @@ export default function LearnDiscover({
                   Collection · Newest lessons
                 </h2>
               </div>
-              <div className="ld-rail">{newest.map(asCard)}</div>
+              <Rail>{newest.map(asCard)}</Rail>
             </section>
           ) : null}
 
