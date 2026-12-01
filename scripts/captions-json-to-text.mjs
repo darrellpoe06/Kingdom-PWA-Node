@@ -6,8 +6,16 @@
 //   { "<videoId>": { text, source, lang, words } }          on success
 //   { "<videoId>": { text: "", error: "...", source } }     when captions are absent
 //
-// Note what this path does NOT give us, so a lesson never implies otherwise:
-// youtube-captions.py joins the segments into one string (fetch_one, line 75),
+// TIMED (DR-1712, 2026-11-30). The fetcher now also writes `segments`, the
+// caption track with its timings ([[start_seconds, text], ...]). When they are
+// present every line is printed as "[m:ss] text", so a quote is cited to the
+// moment it was said and linked to open there (youtu.be/<id>?t=<seconds>).
+// Darrell, over Bishop Gwin's lessons: "Why no timestamps?" The paragraph below
+// describes a file written BEFORE that change; it still renders, and still says
+// plainly that it carries no times.
+//
+// Note what the OLD path does not give us, so a lesson never implies otherwise:
+// youtube-captions.py used to join the segments into one string,
 // so the text is exact words with NO timestamps. The VTT route
 // (scripts/vtt-to-text.mjs) keeps timestamps but is IP-blocked from CI. A
 // quotation taken from this file can be attributed to the speaker; it cannot be
@@ -49,6 +57,29 @@ if (!text) {
   process.exit(1);
 }
 
+const clock = (sec) => {
+  const t = Math.max(0, Math.floor(Number(sec) || 0));
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const r = String(t % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${r}` : `${m}:${r}`;
+};
+const timed = Array.isArray(row.segments) ? row.segments.filter((s) => Array.isArray(s) && s.length >= 2 && String(s[1]).trim()) : [];
+if (timed.length) {
+  const lines = timed.map(([start, said]) => `[${clock(start)}] ${String(said).replace(/\s+/g, ' ').trim()}`);
+  process.stdout.write(
+    `# Transcript of YouTube video ${videoId}, TIMED\n`
+    + `# Fetched on the NAS from its residential IP (the CI path is YouTube-IP-blocked;\n`
+    + `# infra/nas-loops/services.json transcript-trickle records that measurement).\n`
+    + `# Source: ${row.source || 'youtube-asr'}, language ${row.lang || 'en'}, ${text.split(/\s+/).filter(Boolean).length} words, ${timed.length} timed lines.\n`
+    + `# Each line opens with the moment it was said. Cite a quote as "at m:ss" and link it to\n`
+    + `# https://youtu.be/${videoId}?t=<seconds>, so the reader hears it for themselves.\n`
+    + `# These are auto-generated captions - a machine's hearing, not the speaker's own\n`
+    + `# text. Verify any wording before quoting a person from it.\n\n`
+    + lines.join('\n') + '\n',
+  );
+  process.exit(0);
+}
 // Wrap to a readable width without touching a single word.
 const words = text.split(/\s+/).filter(Boolean);
 const lines = [];
