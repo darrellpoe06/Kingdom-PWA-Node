@@ -92,8 +92,11 @@ const OUR_OWN_QUOTED = [
 ];
 
 describe('the course exists with its full shape and is registered', () => {
-  it('eight lessons, each carrying the fields the Learn surface reads', () => {
-    expect(DEVELOPMENT_MODULES.length).toBe(8);
+  // 8 -> 9 on 2026-12-01: dev9, line upon line (porting a live system one
+  // piece at a time, DR-1766), the first lesson added after the course's
+  // first run of eight. A count, so it moves with its reason attached.
+  it('nine lessons, each carrying the fields the Learn surface reads', () => {
+    expect(DEVELOPMENT_MODULES.length).toBe(9);
     for (const m of DEVELOPMENT_MODULES) {
       for (const k of ['id', 'title', 'bigIdea', 'anchor', 'lesson', 'inApp', 'benefits', 'quiz', 'facilitator']) {
         expect(m[k], `${m.id} missing ${k}`).toBeTruthy();
@@ -120,11 +123,11 @@ describe('the course exists with its full shape and is registered', () => {
     const entry = LEARN_CATALOG.find((c) => c.key === 'development');
     expect(entry, 'a course not in the registry cannot be reached').toBeTruthy();
     expect(catalogCategory('development')).toBe('Development');
-    expect(entry.buildScheduleRows().length).toBe(8);
+    expect(entry.buildScheduleRows().length).toBe(9);
   });
 
   it('the schedule numbers the lessons and the curriculum exports', () => {
-    expect(buildDevelopmentSchedule().map((r) => r.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(buildDevelopmentSchedule().map((r) => r.week)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(exportDevelopmentCurriculumMarkdown().length).toBeGreaterThan(2000);
     expect(DEVELOPMENT_SESSION_FLOW.length).toBeGreaterThanOrEqual(3);
   });
@@ -138,6 +141,13 @@ describe('NOTHING IN IT IS ILLUSTRATIVE — every cited artifact is real', () =>
     'app/src/lib/full-levels-baseline.json',
     'app/src/lib/reading-level-baseline.json',
     'app/src/lib/title-in-narrative-baseline.json',
+    // dev9 (2026-12-01): the lane, the lock and the landmark guards it teaches from.
+    '.github/workflows/deploy-cloudflare-pages.yml',
+    '.github/workflows/auto-merge.yml',
+    'scripts/new-lesson.mjs',
+    'scripts/lib/reserve-ref.mjs',
+    'scripts/re-review-ratchet-guard.mjs',
+    'app/src/__tests__/development-course.test.js',
   ];
 
   it('every path the course names EXISTS in this repository', () => {
