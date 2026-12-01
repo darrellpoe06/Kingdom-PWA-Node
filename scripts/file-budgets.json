@@ -480,9 +480,9 @@
     {
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 16861,
-      "to": 17049,
+      "to": 17050,
       "date": "2026-12-01",
-      "why": "sov107 (Better not to vow than to vow and not pay, DR-1764) adds one lesson to this file after sov102 (DR-1739) landed, while sov103 to sov106 are in flight: a forwarded system design newsletter on service level indicators, objectives and agreements. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (17049), never by hand."
+      "why": "sov107 (Better not to vow than to vow and not pay, DR-1764) adds one lesson to this file after sov102 (DR-1739) landed, while sov103 to sov106 are in flight: a forwarded system design newsletter on service level indicators, objectives and agreements. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (17050), never by hand."
     },
     {
       "file": "app/src/components/ChurchLearn.jsx",
@@ -536,7 +536,7 @@
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 17049,
+    "app/src/lib/sovereign-ai-class.js": 17050,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6037,
     "app/src/modules/properties/DoorTabs.jsx": 3352,

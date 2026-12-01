@@ -193,7 +193,7 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
         '(Matthew 23:23)',
         '(Lamentations 3:22)',
         '(Lamentations 3:23)',
-        '(Numbers 23:19)',
+        '(2 Corinthians 1:20)',
         '(Hebrews 7:22)',
       ]) {
         expect(t, `${p} ${ref}`).toContain(ref);
@@ -366,8 +366,8 @@ describe('the four bands, measured on this tree', () => {
 
   it('the measurements are what the record says they are', () => {
     // MEASURED 2026-12-01 by scripts/sov107-fill.mjs: adult 2,274 prose words;
-    // child 0.520 / youth 0.608 / teen 0.621 / senior 0.715; grades 1.50 <
-    // 4.06 < 5.74 < 9.70. Pinned with tolerance.
+    // child 0.520 / youth 0.609 / teen 0.621 / senior 0.715; grades 1.51 <
+    // 4.08 < 5.75 < 9.71. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(2100);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);
