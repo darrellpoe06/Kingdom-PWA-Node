@@ -539,11 +539,18 @@
       "to": 2122,
       "date": "2026-12-01",
       "why": "DR-1737 / DR-1689: pm20's provenance moved out of its prose into a sources array (the shut-road notes removed from every reader place); measured, not estimated."
+    },
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 16861,
+      "to": 17045,
+      "date": "2026-12-01",
+      "why": "sov103 (DR-1738) adds one lesson to this file. Built as week 102, it moved to 103 when DR-1739 landed week 102 on main first. Same reason as every earlier raise here: the lesson corpus lives in JavaScript until the lesson-content-out-of-JS work lands, and a lesson is not the bloat this ratchet refuses. Raised to the measured size, not above it."
     }
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 16861,
+    "app/src/lib/sovereign-ai-class.js": 17045,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6037,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
