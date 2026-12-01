@@ -20,8 +20,8 @@
 
 /** The doors a lesson link can open, by the key that rides in the preview path. */
 export const PREVIEW_DOORS = Object.freeze({
-  lovecorner: Object.freeze({ path: '/lovecorner/app/', brand: 'The Love Corner' }),
-  poetech: Object.freeze({ path: '/poetech-app/', brand: 'PoeTech' }),
+  lovecorner: Object.freeze({ path: '/lovecorner/app/', brand: 'The Love Corner', short: '/lovecorner/lesson/' }),
+  poetech: Object.freeze({ path: '/poetech-app/', brand: 'PoeTech', short: '/poetech/lesson/' }),
 });
 
 /** The compact index the build emits: lessonId -> [display title, cover path]. Only approved covers. */
@@ -36,9 +36,57 @@ export function buildPreviewIndex(records) {
   return out;
 }
 
-/** The share link a person sends: the lesson's own link, through its preview page. Anything else is unchanged. */
+// =============================================================================
+// SHORT LESSON LINKS (DR-1751). Darrell 2026-12-01, holding
+// /lovecorner/app/?view=church&sub=learn&course=living-lessons&lesson=ll351-even-as-thy-soul-prospereth-...:
+// "The links are to long and say the same thing twice!!!!! Fix it!!!!! Short and sweet... maybe just the title
+// and image", "You can say lesson 351!!!!!!!" and "We want to say LoveCorner!!!!!!!!" A lesson's link is now
+// poetech.us/lovecorner/lesson/351 (a PoeTech lesson: poetech.us/poetech/lesson/fin1): the number for a
+// Living Lesson, the lesson's own short code for any other (fin1, whohe14), its whole id only where a code would
+// be ambiguous. The build maps each code to its lesson, course and door (learn-short.json); the /lesson/ Function
+// (lovecorner/lesson, poetech/lesson) previews it as the picture and the name only, and opens the lesson.
+// =============================================================================
+
+/** Lesson-id prefixes shared by two lessons, so they keep their whole id. A test keeps this list honest. */
+export const AMBIGUOUS_PREFIXES = Object.freeze(['hr1']);
+
+/** "ll351-..." -> "351"; "fin1-..." -> "fin1"; an id with no short prefix, or an ambiguous one, stays whole. */
+export function shortLessonCode(lessonId) {
+  const id = String(lessonId || '');
+  const m = /^([a-z]+)(\d+)-/.exec(id);
+  if (!m || AMBIGUOUS_PREFIXES.includes(m[1] + m[2])) return id;
+  return m[1] === 'll' ? String(Number(m[2])) : m[1] + m[2];
+}
+
+/** code -> [lessonId, courseKey, doorKey], from the discovery index (every lesson in the catalog). */
+export function buildShortIndex(index, loveCornerDepartments = []) {
+  const out = {};
+  const courses = (index && index.courses) || [];
+  for (const L of (index && index.lessons) || []) {
+    const c = courses[L.c];
+    if (!c || !L.i) continue;
+    const door = loveCornerDepartments.includes(c.d) ? 'lovecorner' : 'poetech';
+    out[shortLessonCode(L.i)] = [L.i, c.k, door];
+  }
+  return out;
+}
+
+const SHORT_PARAMS = new Set(['view', 'sub', 'course', 'lesson', 's']);
+
+/** The share link a person sends. A plain lesson link becomes /<door>/lesson/<code> (with its share token, if any);
+ *  any other door link goes through its door's preview page; anything else is unchanged. */
 export function lessonPreviewUrl(url) {
   const u = String(url || '');
+  for (const door of Object.values(PREVIEW_DOORS)) {
+    const at = u.indexOf(`${door.path}?`);
+    if (at < 0 || !/^(https?:\/\/[^/]+)?$/.test(u.slice(0, at))) continue;
+    const q = new URLSearchParams(u.slice(at + door.path.length + 1).split('#')[0]);
+    const lesson = q.get('lesson');
+    if (lesson && q.get('view') === 'church' && q.get('sub') === 'learn' && [...q.keys()].every((k) => SHORT_PARAMS.has(k))) {
+      const tok = q.get('s');
+      return `${u.slice(0, at)}${door.short}${encodeURIComponent(shortLessonCode(lesson))}${tok ? `?s=${encodeURIComponent(tok)}` : ''}`;
+    }
+  }
   for (const [key, door] of Object.entries(PREVIEW_DOORS)) {
     const at = u.indexOf(`${door.path}?`);
     if (at >= 0 && /^(https?:\/\/[^/]+)?$/.test(u.slice(0, at))) return `${u.slice(0, at)}/l/${key}/${u.slice(at + door.path.length)}`;
@@ -63,33 +111,42 @@ export function lessonNumberLabel(lessonId) {
  * The preview page for one request. `door` is a PREVIEW_DOORS key; `search` the query as sent;
  * `entry` the index row or null. Returns { status, html, location }. Unknown door -> null.
  */
-export function previewPage({ origin, door, search, entry }) {
+export function previewPage({ origin, door, search, entry, shareUrl = '' }) {
   const d = PREVIEW_DOORS[door];
   if (!d) return null;
   const q = String(search || '');
   const target = `${d.path}${q.startsWith('?') ? q : q ? `?${q}` : ''}`;
-  const lessonId = new URLSearchParams(q).get('lesson') || '';
   const title = entry ? entry[0] : d.brand;
-  const line = [d.brand, entry ? lessonNumberLabel(lessonId) : ''].filter(Boolean).join(' · ');
+  // Only the name on the picture (Darrell 2026-12-01: "Carry only the name on the image"): no brand line, no
+  // description. A lesson this index does not know previews as its door's name, and still opens.
   const image = entry ? `${origin}/${entry[1]}` : '';
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(line)}" />
 <meta property="og:type" content="article" />
-<meta property="og:site_name" content="${esc(d.brand)}" />
 <meta property="og:title" content="${esc(title)}" />
-<meta property="og:description" content="${esc(line)}" />
-<meta property="og:url" content="${esc(origin + target)}" />
+<meta property="og:url" content="${esc(shareUrl || origin + target)}" />
 ${image ? `<meta property="og:image" content="${esc(image)}" />\n<meta property="og:image:type" content="image/webp" />\n<meta property="og:image:width" content="1280" />\n<meta property="og:image:height" content="720" />\n<meta property="og:image:alt" content="${esc(title)}" />\n<meta name="twitter:card" content="summary_large_image" />` : '<meta name="twitter:card" content="summary" />'}
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="robots" content="noindex" />
 <meta http-equiv="refresh" content="0; url=${esc(target)}" />
-<link rel="canonical" href="${esc(origin + target)}" />
+<link rel="canonical" href="${esc(shareUrl || origin + target)}" />
 </head><body style="background:#1A1815;color:#F5EFE4;font-family:Georgia,serif;padding:2rem">
 <p><a style="color:#E7B23C" href="${esc(target)}">${esc(title)}</a></p>
 </body></html>`;
   return { status: 200, html, location: target };
+}
+
+/** A short link's answer: its door key and lesson code, from a path like /lovecorner/lesson/351. Else null. */
+export function parseShortPath(pathname) {
+  for (const [key, door] of Object.entries(PREVIEW_DOORS)) {
+    const p = String(pathname || '');
+    if (p.startsWith(door.short)) {
+      const code = decodeURIComponent(p.slice(door.short.length).replace(/\/+$/, ''));
+      return code && !code.includes('/') ? { door: key, code } : null;
+    }
+  }
+  return null;
 }

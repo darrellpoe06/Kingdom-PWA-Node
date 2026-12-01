@@ -80,8 +80,8 @@ describe('sharing hands the lesson to whatever they already use', () => {
       { url: 'https://poetech.us/x', courseTitle: 'Healthy Living' },
     );
     expect(p.title).toBe('Rest');
-    expect(p.text).toContain('He gives His beloved sleep.');
-    expect(p.text).toContain('Healthy Living');
+    // The message is the link alone (DR-1751); its card carries the picture and the name.
+    expect(p.text).toBe('https://poetech.us/x');
     expect(p.url).toBe('https://poetech.us/x');
     // A module with nothing but a title still shares something sayable: its
     // title, and the how-to that ends every lesson share (DR-0698).

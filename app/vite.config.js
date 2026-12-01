@@ -9,7 +9,8 @@ import { buildTestCensus } from '../scripts/test-census.mjs';
 import { buildLessonsManifest } from '../scripts/lessons-manifest.mjs';
 import { chainOf } from './src/lib/decision-chain.js';
 import { parseGovernanceQueue } from './src/lib/governance-queue-parse.js';
-import { buildPreviewIndex } from './src/lib/learn-link-preview.js';
+import { buildPreviewIndex, buildShortIndex } from './src/lib/learn-link-preview.js';
+import { LOVE_CORNER_DEPARTMENTS } from './src/lib/lesson-links.js';
 
 // (The build-time n8n workflow counter + registry — countWorkflowFiles /
 // buildWorkflowRegistry, DR-0061 / DR-0158 — were removed when n8n left the
@@ -404,6 +405,9 @@ function learnPreviewIndex() {
     generateBundle() {
       const records = JSON.parse(readFileSync(fileURLToPath(new URL('./src/lib/learn-presentation/presentation-records.json', import.meta.url)), 'utf8')).records;
       this.emitFile({ type: 'asset', fileName: 'learn-preview.json', source: JSON.stringify(buildPreviewIndex(records)) });
+      // Short lesson links (DR-1748): code -> [lessonId, courseKey, door], for every lesson in the catalog.
+      const discover = JSON.parse(readFileSync(fileURLToPath(new URL('./src/lib/learn-discover-index.json', import.meta.url)), 'utf8'));
+      this.emitFile({ type: 'asset', fileName: 'learn-short.json', source: JSON.stringify(buildShortIndex(discover, LOVE_CORNER_DEPARTMENTS)) });
     },
   };
 }

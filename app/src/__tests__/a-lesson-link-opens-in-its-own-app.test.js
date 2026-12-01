@@ -106,12 +106,9 @@ describe('the message names the app the link opens', () => {
       { title: 'A business lesson', bigIdea: 'Work as unto the Lord.' },
       { url: lessonUrl({ courseKey: pt.key, lessonId: 'x', course: pt, origin: ORIGIN }), courseTitle: 'Business', brand: lessonDoorFor(pt).brand }
     );
-    expect(a.text).toMatch(/Living Lessons from the Word · The Love Corner/);
-    // Sent through each door's preview page (DR-1673), which refreshes into that door.
-    expect(a.text).toMatch(/\/l\/lovecorner\/\?/);
-    expect(b.text).toMatch(/Business · PoeTech/);
-    expect(b.text).toMatch(/\/l\/poetech\/\?/);
-    for (const t of [a.text, b.text]) expect(t).toMatch(/open the link, no account needed/);
+    // The short link says its door (DR-1751): lovecorner for The Love Corner, poetech for PoeTech.
+    expect(a.text).toBe(`${ORIGIN}/lovecorner/lesson/301`);
+    expect(b.text).toBe(`${ORIGIN}/poetech/lesson/x`);
   });
 });
 

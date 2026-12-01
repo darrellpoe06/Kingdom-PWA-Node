@@ -24,9 +24,10 @@ describe('the preview index and the link', () => {
     expect(PREVIEW_DOORS.poetech.path).toBe(LESSON_DOORS.poetech.path);
   });
 
-  it("a lesson link is sent through its door's preview page; anything else is unchanged", () => {
-    expect(lessonPreviewUrl(`https://poetech.us/lovecorner/app/${Q}`)).toBe(`https://poetech.us/l/lovecorner/${Q}`);
-    expect(lessonPreviewUrl(`https://poetech.us/poetech-app/${Q}`)).toBe(`https://poetech.us/l/poetech/${Q}`);
+  it("a lesson link is short and names its door (DR-1751); a link with anything else keeps the preview page; others unchanged", () => {
+    expect(lessonPreviewUrl(`https://poetech.us/lovecorner/app/${Q}`)).toBe('https://poetech.us/lovecorner/lesson/10?s=Tok3nAbcdE12');
+    expect(lessonPreviewUrl(`https://poetech.us/poetech-app/${Q}`)).toBe('https://poetech.us/poetech/lesson/10?s=Tok3nAbcdE12');
+    expect(lessonPreviewUrl(`https://poetech.us/lovecorner/app/${Q}&sec=3`)).toBe(`https://poetech.us/l/lovecorner/${Q}&sec=3`);
     expect(lessonPreviewUrl('https://poetech.us/moore/')).toBe('https://poetech.us/moore/');
     expect(lessonPreviewUrl('https://evil.test/x/lovecorner/app/?a=1')).toBe('https://evil.test/x/lovecorner/app/?a=1');
   });
@@ -42,7 +43,9 @@ describe('the preview page', () => {
     const html = await res.text();
     expect(html).toContain('<meta property="og:title" content="Strong, Not Skinny');
     expect(html).toContain(`<meta property="og:image" content="https://poetech.us/${INDEX[L10][1]}"`);
-    expect(html).toContain('<meta property="og:description" content="The Love Corner · Lesson 10"');
+    // Only the name on the picture (DR-1751): no description, no brand line.
+    expect(html).not.toContain('og:description');
+    expect(html).not.toContain('og:site_name');
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
     const go = `/lovecorner/app/${Q}`.replace(/&/g, '&amp;');
     expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${go}"`);
