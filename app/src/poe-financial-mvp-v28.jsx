@@ -1,3 +1,4 @@
+import HeaderMore from './components/HeaderMore.jsx';
 import React, { useState, useEffect, useMemo, useRef, useCallback, Suspense } from 'react';
 import { SectionTitle, MetricCell, TabScroll } from './components/shared.jsx';
 // Contextual help — the discrete "?" that explains the current tab/tool (Ari's
@@ -4121,20 +4122,20 @@ ${THEME_CSS}
       <header className="ts-safe-sticky border-b border-[#1A1815] bg-[#FAF8F4] sticky z-20 print:hidden" style={{ top: 'var(--lwb-h, 0px)' }} data-read-skip>
         {/* Header vertical padding is CHROME: pinned to fixed px so it does not scale with the root multiplier; HEADER HIDEAWAY: the top block hides when collapsed, only the tab row stays. */}
         {!headerCollapsed && (
-        <div className="w-full px-3 sm:px-6 lg:px-8 py-[12px] sm:py-[16px]">
+        <div className="w-full px-3 sm:px-6 lg:px-8 py-[6px] sm:py-[8px]">
           {/* Round 14 fix — Title row stacks BELOW the controls on small/medium
               screens so the tier-preview dropdown and Subscribe/Feedback buttons
               can't crowd "Family Operating Systems." Side-by-side only on large
               screens where there's actually room. */}
-          <div className="flex flex-col-reverse lg:flex-row lg:items-baseline lg:justify-between gap-2 sm:gap-3">
-            <div className="min-w-0 lg:min-w-[13rem] lg:shrink-0">
+          <div className="flex flex-col-reverse lg:flex-row lg:items-baseline lg:justify-between gap-1 sm:gap-1.5 lg:gap-3">
+            <div className="min-w-0 lg:min-w-[13rem] lg:shrink-0 flex flex-wrap items-baseline gap-x-3 lg:block">
               {/* Wordmark ABOVE the tagline (Darrell 2026-07-29): the short brand
                   rides the tight upper row beside the controls; the long tagline
                   gets the roomy lower row so it fits at every width. */}
               {/* Display title is CHROME: .ts-chrome-region caps it (font + box)
                   via zoom while body content scales fully (2026-06-17 split). */}
               {/* The name NEVER cuts off mid-word (Darrell 2026-07-06). */}
-              <h1 className="ts-chrome-region text-2xl sm:text-3xl leading-none whitespace-nowrap mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>
+              <h1 className="ts-chrome-region text-xl sm:text-2xl lg:text-3xl leading-none whitespace-nowrap mb-0 lg:mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>
                 {/* In the church view the header wears the church, not PoeTech
                     (DR-0174 — "it looks like the PoeTech App... why?"). */}
                 <span className="hidden sm:inline lg:hidden">{churchBrand ? 'The Love Corner' : 'Family Operating Systems'}</span>
@@ -4194,18 +4195,16 @@ ${THEME_CSS}
                   the two "make this comfortable to look at" controls live together.
                   Scales the whole app from one place; choice saved per device. */}
               <TextSizeControl variant="header" />
-              {/* Reading-voice picker (HEAR half): pick once, every page reads in it.
-                  Lives beside text size — the two "make this comfortable" controls
-                  together. Saved to the account so it follows the user to any device. */}
+              {/* The voice picker and the theme swatches, one press away so the open header is a row shorter (DR-1735, components/HeaderMore.jsx). */}
+              <HeaderMore>
               <ReadingVoiceControl variant="header" isOwner={isFamilyMember} />
               <div className="flex gap-1 items-center" role="group" aria-label="Theme selector">
-                {/* The shared registry, not a second hardcoded list: this row
-                    omitted CREAM, the first-run default (DR-0524, theme-css.js). */}
                 {THEMES.map(t => (
                   <button key={t.key} type="button" onClick={() => setTheme(t.key)} aria-label={`${t.label} theme${theme === t.key ? ' (currently selected)' : ''}`} title={t.label} className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-all focus:outline focus:outline-2 focus:outline-[#B85838] ${theme === t.key ? 'ring-2 ring-[#B85838] ring-offset-1 scale-110' : 'opacity-70 hover:opacity-100 hover:scale-105'}`} style={{ backgroundColor: t.color, border: `1.5px solid ${t.border}` }}></button>
                 ))}
               </div>
-              <div className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#5A5751] text-right hidden sm:block">
+              </HeaderMore>
+              <div className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#5A5751] text-right hidden sm:flex sm:flex-wrap sm:items-baseline sm:justify-end sm:gap-x-3 lg:block">
                 <div className="font-medium">{churchDoorOnly ? 'The Love Corner' : (data.meta.releaseLabel || `v${data.meta.appVersion}`)}</div>
                 <div title="Today's date">{headerDateLabel}{headerTimeLabel ? <span className="text-[#B85838]"> · {headerTimeLabel}</span> : null}</div>
                 {/* 2026-05-28 — Build marker so the user can verify at a glance
