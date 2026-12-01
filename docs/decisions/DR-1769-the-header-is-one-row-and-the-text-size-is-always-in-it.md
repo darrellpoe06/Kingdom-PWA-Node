@@ -14,6 +14,14 @@
 
 **ARE (before).** Below laptop width the controls were a right-aligned wrapping block, the account picture stood in its own column to their right, and the wordmark had a row of its own underneath. Every wrapped line left its left side empty, and the picture's column stayed empty all the way down. DR-1735 moved one row (the voice and swatches) behind a button and measured at normal text size; at A+ the header was still about a third of his tablet.
 
+## What was measured
+
+In Chromium on built bundles of main, header open at A+ (Large), signed out: 181 px tall at 901 px wide, of which the open part (above the tabs) was 128 px across five rows of controls; 198 px at 412 px. His signed-in screenshots show the same pattern with more controls: three control rows, a build line and a wordmark row, about a third of the tablet. At Big Print the bottom comfort block was 89 px (two rows).
+
+## Impact
+
+The page being read started below the fold on his tablet, and the controls he touches every day (text size, garage, bell) shared rows with ones he sets once.
+
 ## Decision
 
 1. **One row.** The wordmark and tagline sit on the left of the same row as the controls at every width, and the controls flow from the left below laptops (right-aligned from lg, as before).
