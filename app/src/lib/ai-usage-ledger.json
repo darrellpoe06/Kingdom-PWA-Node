@@ -1488,6 +1488,21 @@
       "notes": "Same session as DR-1361, DR-1370 and DR-1371; four reader-feedback messages with two screenshots. Estimate is this session's own for the reader fold, the voice seam and the gate."
     },
     {
+      "id": "the-readiness-probe-takes-the-same-lock-as-the-call",
+      "date": "2026-12-01",
+      "task": "9 lesson builds died on an OAuth refresh race; DR-1232 locked the writing call and left the readiness probe, which refreshes the same sign-in file on the service's own clock, unlocked",
+      "drs": [
+        "DR-1749"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Timing corroborates the code path: both of that night's deaths landed 8s and 9s after build:writing, while a healthy write took 9-11 minutes. Proven to catch: without the lock the case reads ['free','free']. Honest limit recorded - no tailnet road to the NAS journal, so the settling measurement is the next OAuth-class row or its absence."
+    },
+    {
       "id": "dr-1595-parish-life-shows-what-is-coming",
       "date": "2026-11-19",
       "task": "Parish Life listed July and August events in November; it now reads the church calendar and lists only events that have not ended",

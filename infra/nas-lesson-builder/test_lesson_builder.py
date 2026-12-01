@@ -1386,6 +1386,45 @@ class Stages(unittest.TestCase):
         with lw.one_at_a_time(os.path.join(d, "cli-local.lock")):
             pass  # a second take after release does not block
 
+    def test_the_readiness_probe_takes_the_same_lock_as_the_call(self):
+        """DR-1749. DR-1232 serialized `claude -p` and left the PROBE unlocked,
+        so the readiness check -- which the service runs on its own clock, not
+        the build's -- could refresh the one sign-in file while a locked build
+        was mid-call. Measured 2026-12-01: 9 rows died on "Failed to refresh
+        OAuth token: another Claude Code process is refreshing it", and that
+        night's two died 8 s and 9 s after build:writing -- the start of the
+        call, where a colliding refresh lands, not the 9-11 minutes a healthy
+        write takes.
+        PROVEN TO CATCH: drop the `with one_at_a_time(...)` from probe() and
+        `held` reads ['free', 'free'] -- both probe calls ran with the box-wide
+        lock free, which is the defect."""
+        import fcntl
+        d = tempfile.mkdtemp()
+        held = []
+
+        def run(argv, **kw):
+            fh = open(os.path.join(d, "cli-local.lock"), "a+")
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held.append("free")
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                held.append("held")
+            fh.close()
+
+            class R:
+                returncode = 0
+                stdout = b'{"loggedIn": true}'
+                stderr = b""
+            return R()
+        w = lw.CliLocal({"bin": "/bin/true", "lock_dir": d}, env={}, run=run, which=lambda x: "/bin/true")
+        ok, why = w.probe()
+        self.assertTrue(ok, why)
+        # --version and auth status: BOTH inside the lock the build also takes.
+        self.assertEqual(held, ["held", "held"], "the probe ran outside the box-wide lock")
+        with lw.one_at_a_time(os.path.join(d, "cli-local.lock")):
+            pass  # released afterwards, so the next build is not wedged
+
     def test_PROVEN_TO_CATCH_a_real_failure_still_stops_at_the_budget(self):
         """The budget is 5 since DR-1676 (DR-1641's 4, DR-0697's 2 before that).
         The literal is kept on purpose: a case that read MAX_ATTEMPTS could not

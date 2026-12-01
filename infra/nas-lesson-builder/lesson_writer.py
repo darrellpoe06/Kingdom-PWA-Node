@@ -725,18 +725,29 @@ class CliLocal(Writer):
         return []
 
     def probe(self):
+        # THE PROBE TAKES THE SAME LOCK AS THE CALL (DR-1749). DR-1232 serialized
+        # `claude -p` and left this unlocked, so the readiness probe -- which the
+        # service runs on its own clock, not the build's -- could refresh the
+        # one sign-in file WHILE a locked build was mid-call. Measured
+        # 2026-12-01: 9 rows died on "Failed to refresh OAuth token: another
+        # Claude Code process is refreshing it or exited mid-refresh", and the
+        # two from that night died 8 s and 9 s after `build:writing` -- at the
+        # very start of the call, where a colliding refresh lands, never at the
+        # 9-11 minutes a healthy write takes. `claude auth status` reads and can
+        # refresh that file; so does `--version` on a CLI that self-updates.
         b = find_cli(self.cfg, self.env, self.which)
         if not b:
             return False, "no claude binary for {} (looked at bin, PATH, ~/.local/bin)".format(
                 self.cfg.get("user") or self.env.get("LESSON_CLI_USER", "dpoe"))
-        try:
-            r = self.run(self._prefix() + [b, "--version"], capture_output=True, timeout=30, env=_clean_env())
-        except Exception as e:  # noqa: BLE001 -- the reason is the report
-            return False, "claude --version failed: {}".format(e)
-        if r.returncode != 0:
-            return False, "claude --version exit {}: {}".format(
-                r.returncode, (r.stderr or b"")[-200:].decode("utf-8", "replace").strip())
-        return signed_in(self.run, self._prefix() + [b], "claude at {}".format(b))
+        with one_at_a_time(self.lock_path()):
+            try:
+                r = self.run(self._prefix() + [b, "--version"], capture_output=True, timeout=30, env=_clean_env())
+            except Exception as e:  # noqa: BLE001 -- the reason is the report
+                return False, "claude --version failed: {}".format(e)
+            if r.returncode != 0:
+                return False, "claude --version exit {}: {}".format(
+                    r.returncode, (r.stderr or b"")[-200:].decode("utf-8", "replace").strip())
+            return signed_in(self.run, self._prefix() + [b], "claude at {}".format(b))
 
     def lock_path(self):
         """ONE `claude -p` AT A TIME ON THIS BOX (DR-1232). Measured 2026-10-27:
