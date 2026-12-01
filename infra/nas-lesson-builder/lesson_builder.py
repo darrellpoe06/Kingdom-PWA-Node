@@ -1773,6 +1773,16 @@ class Db:
             "FROM public.lesson_inbox_stale_sweep(CAST(:f AS int), CAST(:r AS int))", f=first_hours, r=repeat_hours)
         return [{"id": r[0], "created_by": r[1], "waited_hours": r[2], "alarm_no": r[3]} for r in rows]
 
+    def release_dead_claims(self, after_minutes, max_releases):
+        """Migration 0347: a claim nobody is holding is RELEASED in the database
+        (DR-1745), so a teaching is built again instead of looking busy for ever.
+        Returns the rows acted on (ids, minutes and counts; never a word)."""
+        rows = self.con.run(
+            "SELECT id::text, held_minutes, release_no, outcome "
+            "FROM public.lesson_inbox_release_dead_claims(CAST(:a AS int), CAST(:m AS int))",
+            a=after_minutes, m=max_releases)
+        return [{"id": r[0], "held_minutes": r[1], "release_no": r[2], "outcome": r[3]} for r in rows]
+
     def claim(self, rid, ts, code=None):
         """Atomic: the row is ours only if no one holds it and it is not captured.
 
@@ -2465,6 +2475,19 @@ _STALE = re.compile(r"^stale-alarm@")
 STALE_FIRST_HOURS = int(os.environ.get("LESSON_STALE_FIRST_HOURS", "4"))
 STALE_REPEAT_HOURS = int(os.environ.get("LESSON_STALE_REPEAT_HOURS", "24"))
 STALE_SWEEP_SECONDS = int(os.environ.get("LESSON_STALE_SWEEP_SECONDS", "900"))
+# A CLAIM THAT DIED IS RELEASED, ON THE SAME WAKE (DR-1745). Measured 2026-12-01:
+# 27 rows were claimed and abandoned, held an average of 244.7 hours, and the
+# table carried ZERO release tags. The alarm above cannot see them -- 0252's own
+# WHERE clause reads `AND NOT (a.tags ? 'lesson-building')`, which excludes
+# exactly the stuck rows -- and release_stale() below runs only on a `sweep` job,
+# which listen_forever produces at start-up, on reconnect and on SIGHUP, never on
+# an ordinary wake. So the release now lives in the DATABASE (0347) and rides the
+# every-wake path the alarm already proved: it cannot depend on this process's
+# filesystem locks, its `active` set, or the loop reaching a particular branch.
+# The window is twice the longest build that can honestly still be running
+# (LESSON_BUILD_MAX_SECONDS is 2700 s), so it can only take a claim nobody holds.
+RELEASE_AFTER_MINUTES = int(os.environ.get("LESSON_RELEASE_AFTER_MINUTES", "90"))
+RELEASE_MAX = int(os.environ.get("LESSON_RELEASE_MAX", "3"))
 
 
 def bell_waits(tags):
@@ -2615,6 +2638,7 @@ class Service:
         self.stale_sweep_seconds = stale_sweep_seconds
         self.stale_at = 0.0       # when the stale sweep last ran (clock seconds)
         self.stale_said = False   # the "no sweep function yet" line is said once
+        self.release_said = False  # and the same for the release (DR-1745)
         self.spawn = spawn or self._spawn_child
         self.ready, self.kill, self.now, self.log = ready, kill, now, log
         self.budget = budget if budget is not None else BUILD_MAX_SECONDS
@@ -2745,7 +2769,33 @@ class Service:
         for a in alarmed:
             self.log("lesson-stale: alarm #{} for {} (waited {} h)".format(a.get("alarm_no"), a.get("id"), a.get("waited_hours")))
             self._ring_bell(("row", a.get("id")))
+        self.release_dead_claims()
         return alarmed
+
+    def release_dead_claims(self):
+        """A CLAIM THAT DIED IS RELEASED, ON THIS WAKE (DR-1745). The alarm above
+        cannot see a held row -- 0252 excludes `lesson-building` by its own WHERE
+        clause -- and release_stale() below runs only on a `sweep` job, which the
+        listen loop makes at start-up, on reconnect and on SIGHUP, never on an
+        ordinary wake. Measured 2026-12-01: 27 rows held an average of 244.7
+        hours and the table carried zero release tags. This asks 0347, which
+        decides in the database, so no filesystem lock or process state is in the
+        way. Never raises; a database without the function says so once."""
+        rel = getattr(self.db, "release_dead_claims", None)
+        if rel is None:
+            return []
+        try:
+            acted = rel(RELEASE_AFTER_MINUTES, RELEASE_MAX) or []
+        except Exception as e:  # noqa: BLE001 -- the release never stops a build
+            if not self.release_said:
+                self.release_said = True
+                self.log("lesson-release: not available ({}); dead claims are not released until 0347 is applied".format(type(e).__name__))
+            return []
+        for a in acted:
+            self.log("lesson-release: {} {} (held {} min, release #{})".format(
+                a.get("outcome"), a.get("id"), a.get("held_minutes"), a.get("release_no")))
+            self._ring_bell(("row", a.get("id")))
+        return acted
 
     def _ring_bell(self, job):
         kind, ident = job

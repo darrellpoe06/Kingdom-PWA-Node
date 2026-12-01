@@ -2854,6 +2854,21 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
+      "id": "a-tap-on-a-lesson-opens-the-lesson",
+      "date": "2026-12-01",
+      "task": "Tapping a lesson landed on a gate -- the age row with ADULT already chosen and a Start button -- instead of the lesson, while Resume and deep links went straight in",
+      "drs": [
+        "DR-1748"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Five doors set resumeOpenGuide false; all now true. Proven to catch twice: a source sweep that refuses the flag set false beside a lesson id, and a render case that taps the real Week 1 row and asserts the guide panel with Close the guide and no Start left."
+    },
+    {
       "id": "dr-1424-learn-quick-link-soul",
       "date": "2026-11-11",
       "task": "Learn (Church's lessons and courses) as a quick link under Soul in the More menu and the laptop rail, gated as Church is, with no new nav id",
@@ -3433,6 +3448,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell's screenshots: Understood 5 of 47 beside Mastered 51 of 923"
+    },
+    {
+      "id": "the-sorter-does-not-move",
+      "date": "2026-12-01",
+      "task": "The Pictures/List strip was rendered twice - above the list and below the picture grid - so the control you press to switch jumped across its own content",
+      "drs": [
+        "DR-1746"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "One strip, above what it controls, in both views. Proven to catch: restoring the split fails the reported case on document order."
     },
     {
       "id": "one-tap-learn-institute",
@@ -4679,6 +4709,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 5,
       "notes": "24 surfaces measured"
+    },
+    {
+      "id": "a-lesson-claim-that-died-is-released",
+      "date": "2026-12-01",
+      "task": "27 lesson rows were claimed and abandoned, held an average of 244.7 hours, because the lane had an alarm that excludes held rows and a release that only runs at start-up",
+      "drs": [
+        "DR-1745"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 7,
+      "notes": "The release moved into the database (0347) so no process state stands between a dead claim and its release; 90 min is twice the longest honest build, 3 retries, then held-and-never-finished on the row. Proven to catch: removing the wake call leaves the ask empty. A real-PostgreSQL smoke walks 11 fixture rows."
     },
     {
       "id": "record-lists-open-to-their-lessons",

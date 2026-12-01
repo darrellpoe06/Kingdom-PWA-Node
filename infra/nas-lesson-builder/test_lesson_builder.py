@@ -2195,6 +2195,64 @@ class BellTests(unittest.TestCase):
         plain = lb.Service(FakeDb([]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""), log=lambda *_: None)
         self.assertEqual(plain.sweep_stale(force=True), [])                  # a db without the method: nothing, quietly
 
+    def test_a_dead_claim_is_released_on_the_same_wake_as_the_alarm(self):
+        # DR-1745. Measured 2026-12-01: 27 rows were claimed and abandoned, held an
+        # average of 244.7 hours, and the table carried ZERO release tags. The alarm
+        # (0252) cannot see them -- its own WHERE clause excludes `lesson-building` --
+        # and release_stale() runs only on a `sweep` job, which the listen loop makes
+        # at start-up, on reconnect and on SIGHUP, never on an ordinary wake. This
+        # proves the release rides the wake the alarm already rides.
+        # PROVEN TO CATCH: drop the release_dead_claims() call from sweep_stale and
+        # `asked` stays empty and no bell is offered for the released row.
+        asked, offered = [], []
+
+        class B:
+            def ring(self, rid, tags):
+                offered.append(rid)
+
+        class Db(FakeDb):
+            def row_tags(self, rid):
+                if rid in self.rows:
+                    return list(self.rows[rid]["tags"])
+                return ["lesson", "build:released@2026-12-01T06:00:00Z"]  # as 0347 leaves it
+
+            def stale_sweep(self, first, repeat):
+                return []
+
+            def release_dead_claims(self, after_minutes, max_releases):
+                asked.append((after_minutes, max_releases))
+                return [{"id": "dead-1", "held_minutes": 14680, "release_no": 1, "outcome": "released"},
+                        {"id": "dead-2", "held_minutes": 30000, "release_no": 4, "outcome": "given-up"}]
+        said = []
+        svc = lb.Service(Db([row(self.A, TEACHING)]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""),
+                         log=lambda *a: said.append(" ".join(str(x) for x in a)), bell=B(), clock=lambda: 9000.0)
+        svc.sweep_stale(force=True)
+        self.assertEqual(asked, [(lb.RELEASE_AFTER_MINUTES, lb.RELEASE_MAX)])
+        self.assertEqual(offered, ["dead-1", "dead-2"])   # each acted-on row is re-offered at once
+        self.assertEqual(lb.RELEASE_AFTER_MINUTES, 90)    # twice the longest honest build (2700 s)
+        self.assertEqual(lb.RELEASE_MAX, 3)
+        lines = [x for x in said if "lesson-release" in x]
+        self.assertEqual(len(lines), 2)
+        self.assertIn("released dead-1", lines[0])
+        self.assertIn("given-up dead-2", lines[1])        # the outcome is named, never a bare id
+
+    def test_the_release_never_stops_the_service_when_0347_is_not_applied(self):
+        said = []
+
+        class Db(FakeDb):
+            def stale_sweep(self, first, repeat):
+                return []
+
+            def release_dead_claims(self, after_minutes, max_releases):
+                raise RuntimeError("function lesson_inbox_release_dead_claims does not exist")
+        svc = lb.Service(Db([row(self.A, TEACHING)]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""),
+                         log=lambda *a: said.append(" ".join(str(x) for x in a)), bell=None, clock=lambda: 5000.0)
+        self.assertEqual(svc.release_dead_claims(), [])
+        self.assertEqual(svc.release_dead_claims(), [])
+        self.assertEqual(len([x for x in said if "lesson-release" in x]), 1)  # said once, not every wake
+        plain = lb.Service(FakeDb([]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""), log=lambda *_: None)
+        self.assertEqual(plain.release_dead_claims(), [])                     # a db without the method: nothing, quietly
+
     def test_a_build_milestone_notifies_the_id_only(self):
         notes = []
 
