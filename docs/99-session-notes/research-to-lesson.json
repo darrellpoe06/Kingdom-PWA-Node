@@ -1,0 +1,477 @@
+{
+  "$comment": "The research-to-lesson ledger (DR-1708). One row per research artifact: every directory under docs/99-session-notes/sources/ and every docs/99-session-notes/*.md whose name says research, lead or inventory. A lesson-bound row ends in exactly one state: lesson (ids that resolve in the Learn catalog), hold (a reason and a re-review date), or not-a-lesson (a reason). A row that is not lesson-bound names its kind and a one-line why. scripts/research-to-lesson-guard.mjs fails the build on a missing row, an id that does not resolve, or a hold past its date.",
+  "measured": "2026-11-30",
+  "rows": [
+    {
+      "path": "docs/99-session-notes/2026-06-01-research-review-kvm2-both-tracks.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "VPS and GPU-box hosting architecture."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-01-research-review-n8n-fix-patterns.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "n8n workflow repair patterns."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-01-research-review-sovereign-llm-teams-architecture.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "Architecture for per-industry sovereign LLM teams."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-01-research-review-tina-huang-cowork-workflow.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "A creator’s Claude Cowork tooling workflow, read for our build process."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-01-research-review-wf18-unreachable.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "A webhook reachability incident."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-02-hostinger-underused-features-research.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "Hosting-vendor feature survey."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-02-online-research-bundle-holly-hill-video-rates-closet-tenant-opportunities.md",
+      "lessonBound": false,
+      "kind": "business",
+      "why": "Property square footage, refinance rates, a GPU closet and a tenant plan: operations lookups."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-02-research-review-media-opportunities-from-cbs-death.md",
+      "lessonBound": false,
+      "kind": "business",
+      "why": "Media-production business opportunities read from a network news signal."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-02-research-review-quo-intake-tool.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "A phone-intake tool evaluation."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-02-research-review-youtube-Cm_FQXuT76Y.md",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "ll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the"
+      ]
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-03-research-review-marketplace-conversational-space-youtube-1jByzKI.md",
+      "lessonBound": true,
+      "state": "hold",
+      "reason": "Parts A and B are marketplace and discussion-space architecture; Part C reviews Jamie Winship’s true-identity teaching, which is teachable and Word-aligned and has no lesson yet. One lesson is one file, one branch and one PR (DR-1468); it is the next lesson this ledger queues.",
+      "reReview": "2026-12-07"
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-08-research-review-church-network-llm-eval-and-app-review.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "LLM evaluation and self-updating app-review design for the three entities."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-08-research-review-conference-event-center-data-ingestion.md",
+      "lessonBound": false,
+      "kind": "product",
+      "why": "Conference module data-ingestion spec."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-09-research-review-colg-9k-church-build.md",
+      "lessonBound": false,
+      "kind": "network",
+      "why": "Church surveillance and CUDA-node hardware build."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-10-research-review-network-infra-for-local-llms.md",
+      "lessonBound": false,
+      "kind": "network",
+      "why": "Network and infrastructure needs for local LLMs."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-16-wake-handoff-bridge-research-build.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "The wake and handoff bridge between sessions."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-23-research-review-body-study-to-course-materials-pipeline.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "The pipeline that turns study into course materials; a road to lessons, not a subject."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-24-auto-optimize-engine-spec-karpathy-auto-research-pattern.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "An in-app auto-optimize engine spec."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-24-research-review-glm-zhipu-sovereign-local-llm-candidate.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "A local-LLM model candidate evaluation."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-24-research-review-gtm-strategy-post-modular-rebuild.md",
+      "lessonBound": false,
+      "kind": "business",
+      "why": "Go-to-market strategy for the app."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-24-research-review-open-model-landscape-sovereign-tiers-and-openrouter.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "Open-model landscape and model-router access."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-24-voicebox-sovereign-voice-layer-research-review.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "A voice-layer tool evaluation."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-24-websockets-realtime-sovereign-path-research-review.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "Realtime transport options."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-25-books-app-flywheel-research-review.md",
+      "lessonBound": false,
+      "kind": "product",
+      "why": "Books and app cross-promotion flywheel."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-25-books-to-movies-ai-film-flywheel-research-review.md",
+      "lessonBound": false,
+      "kind": "product",
+      "why": "Books-to-film production roadmap."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-25-poetech-study-edition-base-text-license-research-review.md",
+      "lessonBound": false,
+      "kind": "product",
+      "why": "Base-text licensing for the study edition."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-29-church-device-inventory-and-idle-gpu-scheduling.md",
+      "lessonBound": false,
+      "kind": "network",
+      "why": "Church device inventory and idle-GPU scheduling."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-29-research-review-sovereign-mesh-two-nas-replication-federation.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "Two-NAS replication and federation."
+    },
+    {
+      "path": "docs/99-session-notes/2026-06-29-research-review-sustainable-headless-nas-loops.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "Headless NAS loop method replacing n8n."
+    },
+    {
+      "path": "docs/99-session-notes/2026-07-05-ai-updates-research.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "AI vendor updates and the sovereign-fallback decision."
+    },
+    {
+      "path": "docs/99-session-notes/2026-07-08-church-lan-device-inventory.md",
+      "lessonBound": false,
+      "kind": "network",
+      "why": "A church LAN device scan."
+    },
+    {
+      "path": "docs/99-session-notes/2026-07-08-image-video-genai-vendor-research.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "Image and video generation vendors."
+    },
+    {
+      "path": "docs/99-session-notes/2026-07-10-priestley-growth-research-adoption-opportunities-and-constraints.md",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "econ8-test-build-multiply"
+      ]
+    },
+    {
+      "path": "docs/99-session-notes/2026-07-10-sourcing-bench-notebooklm-and-the-measured-research-day-opportunities-and-constraints.md",
+      "lessonBound": false,
+      "kind": "process",
+      "why": "The research sourcing bench and its tools; method, not a subject."
+    },
+    {
+      "path": "docs/99-session-notes/2026-07-11-harvest-to-lesson-way-and-perpetual-research-oc.md",
+      "lessonBound": false,
+      "kind": "process",
+      "why": "The Harvest-to-Lesson Way itself (DR-0168): the road research takes to a lesson, not a subject to teach."
+    },
+    {
+      "path": "docs/99-session-notes/2026-07-27-scribe-function-research-review.md",
+      "lessonBound": false,
+      "kind": "product",
+      "why": "Process and meeting scribe functions."
+    },
+    {
+      "path": "docs/99-session-notes/2026-09-03-legacy-provisions-law-and-history-research.md",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "legacy1-why-it-vanishes",
+        "legacy2-constitution",
+        "legacy3-spendthrift",
+        "legacy4-forced-production",
+        "legacy5-heir-under-governors",
+        "legacy6-hand-it-forward",
+        "legacy7-how-we-got-here",
+        "legacy8-the-hoary-head-holds-the-harvest"
+      ]
+    },
+    {
+      "path": "docs/99-session-notes/2026-09-11-the-colg-leadership-session.md",
+      "lessonBound": false,
+      "kind": "product",
+      "why": "Defects the church leaders saw in a live app walkthrough."
+    },
+    {
+      "path": "docs/99-session-notes/2026-10-07-research-review-the-freedom-yeshua-recording-claim-by-claim.md",
+      "lessonBound": true,
+      "state": "not-a-lesson",
+      "reason": "Another speaker’s monologue of claims, not Darrell’s teaching; its own review weighs it claim by claim, and its rows (83ad1f8f, c3285321) were marked not-a-lesson on Darrell’s instruction."
+    },
+    {
+      "path": "docs/99-session-notes/2026-10-10-short-stay-agreement-requirements-research.md",
+      "lessonBound": false,
+      "kind": "business",
+      "why": "Legal requirements for one rental agreement."
+    },
+    {
+      "path": "docs/99-session-notes/2026-10-15-visual-redesign-plan-and-inventory.md",
+      "lessonBound": false,
+      "kind": "product",
+      "why": "The Heritage visual redesign plan."
+    },
+    {
+      "path": "docs/99-session-notes/2026-10-16-research-review-pushpay-the-bishops-app-how-we-measure-up-and-compete.md",
+      "lessonBound": false,
+      "kind": "business",
+      "why": "Competitive review of a church-giving app."
+    },
+    {
+      "path": "docs/99-session-notes/2026-10-16-research-review-what-is-proprietary-and-how-to-make-it-official.md",
+      "lessonBound": false,
+      "kind": "business",
+      "why": "Intellectual-property and licensing strategy."
+    },
+    {
+      "path": "docs/99-session-notes/2026-10-18-the-research-road-vane.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "The research road’s own plumbing (DR-1101)."
+    },
+    {
+      "path": "docs/99-session-notes/2026-10-21-words-in-one-press-and-research-readings.md",
+      "lessonBound": false,
+      "kind": "infrastructure",
+      "why": "How research comes back as a reading; lane plumbing."
+    },
+    {
+      "path": "docs/99-session-notes/2026-11-24-free-sovereign-image-generation-research.md",
+      "lessonBound": false,
+      "kind": "vendor",
+      "why": "Lesson-thumbnail image generation options."
+    },
+    {
+      "path": "docs/99-session-notes/2026-11-24-research-is-always-done.md",
+      "lessonBound": false,
+      "kind": "process",
+      "why": "The research lane’s own measurement (DR-1635); its open builder item is held in DR-1708."
+    },
+    {
+      "path": "docs/99-session-notes/2026-11-26-leaders-lessons-inventory.md",
+      "lessonBound": true,
+      "state": "hold",
+      "reason": "92 leader lessons scanned; 81 are ABOUT-only or PARTIAL and queued to teach what each leader said. Work in progress: the Prophetic Voices stack (#2938 open; #2957 merged; #2958 held). Most of the rest need their captions fetched on the NAS’s own road (the NAS pulls its work, DR-1360).",
+      "reReview": "2026-12-07",
+      "link": "https://github.com/darrellpoe06/kingdom-pwa-node/pull/2938"
+    },
+    {
+      "path": "docs/99-session-notes/2026-11-26-prophetic-voices-research-leads.md",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "pv-price",
+        "pv-darby",
+        "pv-diop",
+        "pv-obenga",
+        "pv-williams"
+      ]
+    },
+    {
+      "path": "docs/99-session-notes/sources/build-your-real-estate-development-team-6gvmsb3plmy",
+      "lessonBound": true,
+      "state": "not-a-lesson",
+      "reason": "A practitioner’s how-to on assembling a real-estate development team; what it teaches became the Development tab’s Team card, a working surface (DR-1175, DR-1204), not a lesson."
+    },
+    {
+      "path": "docs/99-session-notes/sources/darby-sermons",
+      "lessonBound": true,
+      "state": "hold",
+      "reason": "Fourteen Darby message lessons are built and held for Darrell on PR #2958 (hold label, his lessons go to him first). It waits on his two answers: (1) whether the two sermons with antisemitic content stay, corrected in place, or are left out; (2) whether the opener’s framing line means Michael Heiser (The Unseen Realm).",
+      "reReview": "2026-12-07",
+      "link": "https://github.com/darrellpoe06/kingdom-pwa-node/pull/2958"
+    },
+    {
+      "path": "docs/99-session-notes/sources/denis-noble-misled-about-biology",
+      "lessonBound": true,
+      "state": "lesson",
+      "lessons": [
+        "wi-biology-walked-back-and-the-word-on-the-worlds"
+      ]
+    },
+    {
+      "path": "docs/99-session-notes/sources/tvtyme-options-aqgxzvsjwwg",
+      "lessonBound": true,
+      "state": "not-a-lesson",
+      "reason": "A self-hosting vendor pitch (subscriptions replaced by self-hosted services); reading it confirmed the sovereign build already runs here (DR-1172). It is infrastructure input with no teaching subject."
+    }
+  ],
+  "builderQueue": {
+    "$comment": "Lessons the research lane filed that the NAS lesson builder has not finished (DR-1708). Read from the NAS’s own rows in agent_inbox via the public census road (inbox-lessons-waiting.yml), never over a tailnet (DR-1360). Each row ends in the same states as the ledger; the guard checks them the same way.",
+    "measured": "2026-11-30T22:26Z",
+    "source": "inbox-lessons-waiting.yml run 46527083561: 40 lesson rows waiting, all build-failed; 15 by the research-inbox road, 0 of them built",
+    "rows": [
+      {
+        "row": "65241324-4953-4336-a2cf-df3d9965add1",
+        "filed": "2026-11-12",
+        "shape": "build-failed/transient",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "29d2c703-6692-44aa-88d2-c347bea1ae3c",
+        "filed": "2026-11-12",
+        "shape": "build-failed/crashed",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "7a79db92-f370-4a7a-830b-24e77caa4ace",
+        "filed": "2026-11-12",
+        "shape": "build-failed/crashed",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "825019ca-969e-4f55-87a0-21bbcd15da2c",
+        "filed": "2026-11-12",
+        "shape": "build-failed/crashed",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "2e7ef925-2f1c-4029-9b2f-fcd11d4a215e",
+        "filed": "2026-11-12",
+        "shape": "build-failed/gates",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "f60ed2a5-1175-4b09-85ed-915fefdba044",
+        "filed": "2026-11-17",
+        "shape": "build-failed/gates",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "c671009b-04ee-4482-b5ef-921cb7f50d67",
+        "filed": "2026-11-17",
+        "shape": "build-failed/gates",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "84f74456-d0eb-4fc8-ac58-b4d70ef3ba33",
+        "filed": "2026-11-19",
+        "shape": "build-failed/rate-limited",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "41ef8fcc-6a54-48a3-b42c-4d292b2d0849",
+        "filed": "2026-11-24",
+        "shape": "build-failed/transient",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "41f6dcbf-06da-4b89-a74c-fcb7fbc035ee",
+        "filed": "2026-11-24",
+        "shape": "build-failed/transient",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "b103e4e2-bb25-4f0b-89ba-070f28d37859",
+        "filed": "2026-11-27",
+        "shape": "build-failed/transient",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "af39569d-e9d4-4252-b701-d9e046c876fb",
+        "filed": "2026-11-29",
+        "shape": "build-failed/transient",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "63e3d25d-5799-426b-9f72-5109bf7395fd",
+        "filed": "2026-11-29",
+        "shape": "build-failed/transient",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "60d5ad86-de17-4942-a2ac-65bb693e547d",
+        "filed": "2026-11-30",
+        "shape": "build-failed/rate-limited",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      },
+      {
+        "row": "ed450231-2b78-49b1-8e6e-2daaeb677b84",
+        "filed": "2026-11-30",
+        "shape": "build-failed/rate-limited",
+        "state": "hold",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands.",
+        "reReview": "2026-12-03"
+      }
+    ]
+  }
+}
