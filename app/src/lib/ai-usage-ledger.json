@@ -1880,6 +1880,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "google-door-asks-google-first-2026-11-30",
+      "date": "2026-11-30",
+      "task": "Why Google sign-in is off, measured: no client ID or secret on the family server, no Google identity on hosted, runner road shut. The enable script asks Google first and refuses on an unknown client or a missing callback; the sign-in page corrected",
+      "drs": [
+        "DR-1714"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Proven to catch: a mismatch envelope reads redirect_uri_mismatch, not ok. Live: an unknown client ID read invalid_client."
+    },
+    {
       "id": "dr-1392-lesson",
       "date": "2026-11-10",
       "task": "L296 Willing and Obedient, from Darrell's spoken teaching of 2026-11-10: five bands, 36 KJV anchors, generated gate",
