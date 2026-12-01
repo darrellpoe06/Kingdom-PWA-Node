@@ -48,7 +48,7 @@ export const PV_DARBY_MSGS_2 = [
         title:
           'Pornography feat. Pastor Stephen Darby — sermon recording, Next Chapter Radio, 17 January 2016 (quoted lines at 4:27, 7:00, 8:20, 8:53, 37:11, 40:04, 46:03, 57:07, 80:45, 82:55, 84:34, 85:54, 86:46, 88:20)',
         publisher: IA,
-        url: 'https://archive.org/details/PornographyMixdown',
+        url: 'https://archive.org/details/PornographyMixdown?start=267',
         asOf: ASOF,
       },
       {
@@ -175,7 +175,7 @@ export const PV_DARBY_MSGS_2 = [
         title:
           'The media broadcast feat. Pastor Stephen Darby — sermon recording, Next Chapter Radio, 25 January 2016 (quoted lines at 6:40, 10:19, 13:56, 15:22, 22:29, 23:27, 33:42, 67:24)',
         publisher: IA,
-        url: 'https://archive.org/details/SatanicMediaMixdown',
+        url: 'https://archive.org/details/SatanicMediaMixdown?start=400',
         asOf: ASOF,
       },
       {
@@ -340,7 +340,7 @@ export const PV_DARBY_MSGS_2 = [
         title:
           'The Grammy’s Idols And Puppets feat. Pastor Stephen Darby — sermon recording, Next Chapter Radio, 28 February 2016 (quoted lines at 12:57, 15:36, 32:21, 49:10, 64:48, 67:36, 67:49, 69:54)',
         publisher: IA,
-        url: 'https://archive.org/details/TheGrammysIdolsAndPuppetsFeat.PastorStephenDarbyMixdown',
+        url: 'https://archive.org/details/TheGrammysIdolsAndPuppetsFeat.PastorStephenDarbyMixdown?start=777',
         asOf: ASOF,
       },
       {
@@ -462,7 +462,7 @@ export const PV_DARBY_MSGS_2 = [
         title:
           'Beware Of The Pied Pipers feat. Pastor Stephen Darby — sermon recording, Next Chapter Radio, 22 February 2016 (quoted lines at 5:13, 6:13, 17:00, 27:02, 32:19, 33:31, 36:22, 51:58, 53:59, 59:26, 62:59)',
         publisher: IA,
-        url: 'https://archive.org/details/BewareOfThePiedPipersFeat.PastorStephenDarbyMixdown',
+        url: 'https://archive.org/details/BewareOfThePiedPipersFeat.PastorStephenDarbyMixdown?start=313',
         asOf: ASOF,
       },
       {
@@ -594,7 +594,7 @@ export const PV_DARBY_MSGS_2 = [
         title:
           'New World Order In America feat. Pastor Stephen Darby — sermon recording, Next Chapter Radio, 19 March 2016 (quoted lines at 8:25, 10:54, 11:15, 17:13, 25:52, 26:11, 27:11, 63:55, 65:05)',
         publisher: IA,
-        url: 'https://archive.org/details/NewWorldOrderInAmericaFeat.PastorStephenDarbyMixdown',
+        url: 'https://archive.org/details/NewWorldOrderInAmericaFeat.PastorStephenDarbyMixdown?start=505',
         asOf: ASOF,
       },
       {
