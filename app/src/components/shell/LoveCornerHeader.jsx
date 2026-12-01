@@ -36,6 +36,7 @@ import { TabScroll } from '../shared.jsx';
 import { ProfileMenu, AllFeaturesSheet } from './LoveCornerMenus.jsx';
 import PersonalizeSheet from './PersonalizeSheet.jsx';
 import { requestChurchHomeTop } from '../../lib/church-home-section.js';
+import { requestLearnHome } from '../../lib/learn-home.js';
 import { scrollPageToTop } from '../../lib/chrome-dock.js';
 
 export const LOVE_CORNER_TAGLINE = 'Where Love Lives';
@@ -148,6 +149,12 @@ export default function LoveCornerHeader({
     setSheet(null);
     setMenuOpen(false);
     if (setView && view !== 'church') setView('church');
+    // A TAB TAP IS A VISIT TO ITS FRONT PAGE (DR-1709). Tapping the tab you are
+    // already on sets churchView to the value it already holds, so React bails
+    // out and the surface is never touched -- the reader taps Learn from inside
+    // a lesson and stays in that lesson. Learn is asked for its front page
+    // directly; the saved place still offers the way back.
+    if (id === 'learn') requestLearnHome();
     if (setChurchView) setChurchView(id);
   };
   // The logo and the name are Home: the door's starting place, at the top,

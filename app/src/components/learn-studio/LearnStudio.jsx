@@ -33,6 +33,7 @@ import RelationshipTracks from './RelationshipTracks.jsx';
 import { relationshipTracks } from '../../lib/learn-presentation/relationship-tracks.js';
 import { PlaceLookupContext, LessonProgressFor } from '../LessonProgressBar.jsx';
 import { placeLookup } from '../../lib/lesson-progress.js';
+import { subscribeLearnHome, takePendingLearnHome } from '../../lib/learn-home.js';
 import './learn-studio.css';
 
 /** 2–3 balanced lines, the same rule the thumbnail compositor uses. */
@@ -437,6 +438,23 @@ export default function LearnStudio({
   // existing Art fallback), so nothing new is generated and nothing is hidden.
   const [courseKey, setCourseKey] = useState(null);
   const [allCoursesTick, setAllCoursesTick] = useState(0);
+  // THE LEARN TAB ASKS FOR THE FRONT PAGE (DR-1709). Tapping Learn while already
+  // on Learn sets churchView to the value it holds, so React bails out and this
+  // component is never touched: the reader stayed inside the lesson. Closing
+  // what navigation owns -- the open lesson, the shelf, the course, the search
+  // box -- is the whole reset. The place record is untouched, so the studio's
+  // own "pick up where you left off" still offers the way straight back.
+  useEffect(() => {
+    const goHome = () => {
+      setOpen(null);
+      setShelf(null);
+      setCourseKey(null);
+      setQuery('');
+    };
+    const off = subscribeLearnHome(goHome);
+    if (takePendingLearnHome()) goHome();
+    return off;
+  }, []);
   useEffect(() => {
     if (!allCoursesTick) return;
     const el = typeof document !== 'undefined' && document.querySelector('[data-testid="ls-courses"]');

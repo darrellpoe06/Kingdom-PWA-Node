@@ -886,3 +886,68 @@ one is a configuration change on the NAS — which is exactly what the missing
 gave before: (1) a writer that will obey DR-0210, reachable only with NAS
 access; (2) `span-without-reference` on 20 rows; (3) the verse bright line,
 worth one row today. `re-review: 2026-12-07`.
+
+## 16. Darrell tapped the Learn tab and nothing happened (2026-12-01)
+
+Three screenshots from the live app, the ALL menu open ON Learn: "Clicking the
+learn tab does not take a user to the same front page...!!!!!!!" He was inside
+the Myles Munroe lesson, tapped the Learn tile, and landed back in it.
+
+**The cause is one line of the shell, and it is a React bail-out.** The tile and
+the church tab strip both end in `setChurchView(id)`. Tapping the tab you are
+ALREADY on sets that state to the value it already holds, so React skips the
+render entirely and the Learn surface is never touched. `setMenuOpen(false)`
+still runs, so the menu closes and the tap LOOKS like it did something. That is
+the worst shape of broken: it gives feedback and changes nothing.
+
+I checked the premise instead of assuming it. `LoveCornerMenus.jsx` renders
+`aria-current={churchView === id ? 'page' : undefined}` with an `lch-tile-on`
+class — the gold tile in his screenshot IS "you are here", so Learn was current
+and the tap really was a same-value set.
+
+Learn's own notion of "a visit" compounds it. `useLearnLanding` decides where a
+visit opens ONCE per mount (`if (landed) return`), and Learn Studio keeps the
+open lesson, the shelf and the course in component state. A tab tap is a new
+visit to the reader and no visit at all to the code.
+
+**Asked, not remounted.** A remount would have been one line and would also have
+dropped read-aloud mid-sentence and a half-finished quiz — things the reader
+never asked to lose. So the tap ASKS Learn for its front page
+(`lib/learn-home.js`, the store/request/subscription shape of
+`church-home-section.js`, carrying DR-1499's rule that a live listener consumes
+the request so it cannot replay staleley). The studio closes what NAVIGATION
+owns — lesson, shelf, course, search box — and the Zone's door returns to the
+Zone. The saved place is deliberately untouched: going home is not forgetting,
+and "pick up where you left off" is the way straight back.
+
+**The gates caught three things of mine on the way, all correctly.**
+
+`verify-covers-ci-guards` went red on shard 4: I had added seven `--check` steps
+to ci.yml (DR-1708) and not to `npm run verify`, so a developer's local green
+would no longer predict CI — the exact false-green that test exists to prevent.
+The seven are now in `verify:gates` too.
+
+`npm run lint` caught a JSX comment I put between a `.map(` arrow's parenthesis
+and its element, which is not a single expression. A parse error, found in
+seconds, that no amount of reading would have found faster.
+
+`monolith-budget-guard` refused the shell edit: frozen to bug-fixes (DR-0078).
+This IS a bug-fix, which the freeze permits with a stated reason, so I trimmed
+to the irreducible **+1** — the import; the `onClick` change rides the button's
+existing line — and raised 5172 → 5173 with the reason written in the house
+format, the narrative moved into the record where a reader actually looks.
+
+**And one hole was mine to find.** My first proven-to-catch pass ran four
+reverts; three failed the test and the fourth passed. The door assertion
+searched for `setMode('discover')` — which the "← Learning Zone home" back
+button has always contained — so it was satisfied by code that was already
+there, with my subscription torn out. It now pins the listener itself
+(`const home = () => setMode('discover');` + `subscribeLearnHome(home)`). Third
+time today a loose assertion nearly shipped as a gate; the only thing that
+catches it is actually running the revert.
+
+**Also folded in here:** the seven gates DR-1708 wired add **~41s** per guards
+run (course-band-baseline-write 18s, derive-learn-discover-index 21s, the other
+five under a second each), and the guards job carries no `timeout-minutes`, so
+GitHub's 360-minute default applies and there is no timeout risk. Measured, not
+estimated — DR-0076 §4.

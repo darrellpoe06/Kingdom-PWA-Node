@@ -7,10 +7,11 @@
 // A link that already names a course or lesson (?course= / ?lesson=) goes straight to Learn, as it does today.
 // Not mounted anywhere yet: see docs/design/learn-discover/INTEGRATION.md for the shell's few lines.
 // =============================================================================
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import LearnDiscover from './LearnDiscover.jsx';
 import { openLearnArea, openLearnCourse } from '../../lib/learn-discover-nav.js';
 import { requestOpenLesson } from '../../lib/learn-open.js';
+import { subscribeLearnHome, takePendingLearnHome } from '../../lib/learn-home.js';
 
 function hasDeepLink(search) {
   try {
@@ -24,6 +25,15 @@ function hasDeepLink(search) {
 export default function LearnDiscoverEntry({ renderLearn, search = typeof window !== 'undefined' ? window.location.search : '', ...rest }) {
   const [mode, setMode] = useState(() => (hasDeepLink(search) ? 'learn' : 'discover'));
   const toLearn = useCallback(() => setMode('learn'), []);
+  // The Learn tab asks for its front page (DR-1709). Here the front page IS the
+  // Learning Zone, so a tap comes back to it however deep the reader went. The
+  // pending take covers a tap that arrives before this mounts.
+  useEffect(() => {
+    const home = () => setMode('discover');
+    const off = subscribeLearnHome(home);
+    if (takePendingLearnHome()) home();
+    return off;
+  }, []);
   if (mode === 'learn')
     return (
       <>
