@@ -1180,3 +1180,42 @@ repository damage from the `git gc` I had just run to free space. It was not:
 was clean, and `git merge-base` found a real common ancestor. Disk, not damage;
 the merge succeeded on the retry. Checked rather than assumed, because I was the
 one who had run the gc. The repack took `.git` from 7.0 G to 689 M.
+
+### The coverage gate guards one direction only (2026-12-01)
+
+`app — lint + guards` went red on `9ce5f3b4e2e` after I had verified
+`verify:gates` exit 0 and `lint` exit 0 with my own eyes on the exit codes. The
+failing step was **`format-guard over the files added since main`** — three of
+the test files I wrote tonight were not Prettier-formatted. Fixed with
+`node scripts/format-guard.mjs --fix`.
+
+**Why honest local verification still missed it.** `verify-covers-ci-guards.test.js`
+asserts ONE direction: *every guard reachable from `verify:gates` is also run by
+CI* — the DR-1716 shape, a guard that runs in no job. It does not assert the
+reverse: *every guard CI runs is reachable from some local verification*. So a
+gate can live in CI's guards leg and in no local chain, and a local run that is
+genuinely green stays genuinely green while CI goes red.
+
+Measured now: **14 scripts CI runs in that leg are not reachable from
+`verify:gates`** — `format-guard`, `asset-size-guard`, `chrome-layout-probe`,
+`curriculum-cli`, `curriculum-snapshot`, `gpu-preemption-guard`,
+`intake-autofix-scope-guard`, `mic-record-probe`, `photo-sharpness-probe`,
+`read-highlight-probe`, `scripture-inference-guard`, `surface-audit`,
+`sw-nav-check`, `table-a11y-guard`.
+
+Several are legitimately CI-only — the browser probes need a browser,
+`curriculum-snapshot` needs a database. So the reverse gate wants an allow-list
+with a reason per entry, exactly as the forward one has, and an allow-list
+written carelessly is a rubber stamp. That is a real piece of work and not a
+one-liner, so it is NOT being built at the end of a long session on a PR that is
+mid-flight with seven checks still queued; the immediate obligation is a green
+PR, and the gap is dated rather than dropped.
+
+`re-review: 2026-12-08` — add the CI→verify direction to
+`verify-covers-ci-guards.test.js`, with a reasoned allow-list for the probes
+that genuinely cannot run locally, and proven to catch by removing one entry.
+
+The lesson underneath, which is the third time tonight: **a green local run
+answers only the question the local chain asks.** I read the right exit codes
+this time and was still surprised, because the set being verified was smaller
+than the set that decides.

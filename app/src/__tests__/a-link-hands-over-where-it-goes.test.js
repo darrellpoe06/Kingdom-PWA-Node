@@ -17,7 +17,13 @@
 // =============================================================================
 import { describe, it, expect, beforeEach } from 'vitest';
 import { openLearnCourse } from '../lib/learn-discover-nav.js';
-import { requestLearnDestination, takeLearnDestination, subscribeLearnDestination, resetLearnDestination, DESTINATION_MAX_AGE_MS } from '../lib/learn-destination.js';
+import {
+  requestLearnDestination,
+  takeLearnDestination,
+  subscribeLearnDestination,
+  resetLearnDestination,
+  DESTINATION_MAX_AGE_MS,
+} from '../lib/learn-destination.js';
 
 describe('the destination is handed over, not hunted', () => {
   beforeEach(() => resetLearnDestination());

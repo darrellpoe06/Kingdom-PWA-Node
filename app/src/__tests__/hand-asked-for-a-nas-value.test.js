@@ -31,7 +31,8 @@ describe('PROVEN TO CATCH: the sentences shipped on 2026-12-01', () => {
 
 describe('it demands evidence, not silence about blockers', () => {
   it('passes once the road was walked and named its failure', () => {
-    const t = 'Dispatched lesson-builder-health; run 46558698709 came back conclusion: failure with exit 1 on the tailnet join, so the TS_AUTHKEY is expired and only Darrell can mint it.';
+    const t =
+      'Dispatched lesson-builder-health; run 46558698709 came back conclusion: failure with exit 1 on the tailnet join, so the TS_AUTHKEY is expired and only Darrell can mint it.';
     expect(handAskedForNasValue(t).ok).toBe(true);
     expect(handAskedForNasValue(t).evidenced).toBe(true);
   });

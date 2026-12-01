@@ -92,7 +92,6 @@ describe('the store keeps the two takers apart', () => {
       expect(takeLearnDestination(undefined, { want: 'area' })).toBeTruthy();
     }
   });
-
 });
 
 describe('"Browse All Lessons" goes where it says', () => {
