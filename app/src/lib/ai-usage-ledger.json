@@ -519,6 +519,21 @@
       "notes": "One squash commit 17:40:55Z, merged 17:53:17Z: only the commit-to-merge span is measurable. Estimate entered by the Ways session for 10 files, +333/-47, not the authoring session's own."
     },
     {
+      "id": "lesson-ll365-he-shall-direct-thy-paths",
+      "date": "2026-12-01",
+      "task": "L365 He Shall Direct Thy Paths: a forwarded AI-trust teaser and Darrell's note, built Word first with tiered neuroscience and the Mind of Christ sequence (thread 1a182db4c26341f0)",
+      "drs": [
+        "DR-1743"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "128 quotations filled from the KJV corpus; seven studies cited as reported (PubMed unreachable from the sandbox); teaser only."
+    },
+    {
       "id": "l348-both-to-will-and-to-do",
       "date": "2026-11-26",
       "task": "L348 Both to Will and to Do: Darrell's spoken question on whether anyone can change the future, answered from the Word as a Living Lesson",
