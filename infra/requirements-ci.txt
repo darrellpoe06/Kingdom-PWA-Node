@@ -12,7 +12,7 @@ faster-whisper==1.2.1
 # argument faster-whisper 1.2.1 passes, and the runner image has no ffmpeg to fall back on.
 av==15.1.0
 pillow==13.0.0
-ruff==0.17.3
+ruff==0.17.6
 pyyaml==6.0.3
 kokoro==0.9.4
 soundfile==0.14.0
