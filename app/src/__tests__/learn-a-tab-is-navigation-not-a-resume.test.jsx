@@ -86,7 +86,10 @@ describe('a tab is navigation, not a resume', () => {
       await click(t);
       expect(lessonSpace(), `${(t.textContent || '').trim()} opened a lesson space on a tab click`).toBe(null);
     }
-  });
+    // One full Learn re-render per department tab, so the time grows with the departments (13 on 2026-12-01). Measured on
+    // main 902808c: 21.7 s on a loaded CI runner against the file's 20 s, a timeout and not a wrong answer. This loop gets
+    // room for its own size; every assertion stands as it was.
+  }, 90000);
 });
 
 describe('the way ALL the way out exists inside a lesson', () => {
