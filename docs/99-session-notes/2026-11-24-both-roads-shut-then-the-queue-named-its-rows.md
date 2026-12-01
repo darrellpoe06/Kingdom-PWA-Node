@@ -459,7 +459,7 @@ That is the friction `lesson_builder.py:108` had already named twice and
 deferred to `re-review: 2026-12-03` — a row's failure tags carry no builder
 code, so "the gate changed, try once more" cannot reach the rows the old code
 refused. It stopped being a dated deferral the moment it became the live
-blocker, so it is built: **DR-1704**.
+blocker, so it is built: **DR-1740**.
 
 ### The design decision that matters
 
@@ -619,7 +619,7 @@ repaired from the corpus and shipped, or must keep failing until the writer
 quotes correctly. I have the implementation and its proof; it is an hour's work
 to restore if the answer is repair-and-ship. Until then the honest reading is
 that the stall on those 29 is a WRITER capability problem, not a budget or
-retry-shape problem, and no amount of DR-1704-style re-offering will clear them.
+retry-shape problem, and no amount of DR-1740-style re-offering will clear them.
 
 ## 13. The second break: 45 lessons were readable and unsearchable (2026-11-30)
 
@@ -779,7 +779,7 @@ what it asks for.
 ## 15. The baseline made durable, and a correction to what I said blocks it (2026-11-30)
 
 Two problems with my own evidence. The 40 waiting row ids existed only in a
-session scratchpad that routine cleanup can clear, while the DR-1704
+session scratchpad that routine cleanup can clear, while the DR-1740
 verification that depends on them may fall to a later session — evidence that
 can evaporate is not evidence (DR-0076 §1). And when I counted the causes
 properly, the thing I had been calling the blocker was not the blocker.
@@ -873,7 +873,7 @@ So I checked the three things that could explain it, rather than assuming:
 3. **Would more attempts help?** Measured, and no. The `MAX_ATTEMPTS` comment
    records DR-1641's raise from 2 to 4: it "extended the queue by one cycle
    without clearing it." DR-1676's 4 to 5 was for a gate change, not for more
-   tries, and DR-1704 removed the need to raise it again.
+   tries, and DR-1740 removed the need to raise it again.
 
 Instructed, informed, retried, and still non-compliant. That is a **writer
 capability** finding, not a budget, retry, gate or doctrine finding — and it

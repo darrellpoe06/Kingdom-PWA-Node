@@ -161,7 +161,7 @@ class FakeDb:
         if "lesson-building" in t or "lesson-captured" in t:
             return False
         t += ["lesson-building", lb.stage_tag("claimed", ts)]
-        if code:                                   # mirrors Db.claim (DR-1704)
+        if code:                                   # mirrors Db.claim (DR-1740)
             t.append(lb.code_tag(code, ts))
         return True
 
@@ -1410,7 +1410,7 @@ class Stages(unittest.TestCase):
         self.assertFalse(lb.eligibility(row("r", TEACHING, five, OWNER), now=10 ** 10)[0])
 
     def test_a_row_the_old_builder_refused_is_offered_to_the_new_one_once(self):
-        """DR-1704. A spent budget measures code that no longer runs. The grant
+        """DR-1740. A spent budget measures code that no longer runs. The grant
         is ONE attempt and the claim spends it, so there is no counter and no
         path that re-fires."""
         reason = "build-reason:no version passed every gate (1 written): verse gate"

@@ -109,7 +109,7 @@ WRITER_MAX_SECONDS = int(os.environ.get("LESSON_WRITER_MAX_SECONDS", "1500"))
 # precise mechanism it deferred -- recording the builder's code on the row, so
 # "the gate changed, so try once more" can reach the rows the old code refused
 # -- is BUILT, see build_code()/offered_code() and the grant in eligibility()
-# (DR-1704, 2026-11-30). The next gate change needs no number raised here; it
+# (DR-1740, 2026-11-30). The next gate change needs no number raised here; it
 # re-offers its own rows. Closes the DR-0075 friction this was the second
 # instance of, and the `re-review: 2026-12-03` it carried.
 MAX_ATTEMPTS = int(os.environ.get("LESSON_BUILD_MAX_ATTEMPTS", "5"))
@@ -205,7 +205,7 @@ def last_failed_at(tags):
     return best
 
 
-# WHICH BUILDER REFUSED IT (DR-1704, measured 2026-11-30). The friction the
+# WHICH BUILDER REFUSED IT (DR-1740, measured 2026-11-30). The friction the
 # MAX_ATTEMPTS note above names twice, now built: a row's failure tags carried
 # no builder code, so "the gate changed, so try once more" could not reach a
 # row refused by the old code, and a blanket budget raise was the only lever.
@@ -300,7 +300,7 @@ def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None, code
     if "build:deferred@" in " ".join(str(t) for t in tags) or any(str(t).startswith("build:deferred@") for t in tags):
         return False, "deferred to the hourly Routine"
     fails = failed_attempts(tags)
-    # THE GATE CHANGED UNDER THE ROW (DR-1704). A spent budget is a measurement
+    # THE GATE CHANGED UNDER THE ROW (DR-1740). A spent budget is a measurement
     # of code that no longer runs, so a row refused by an older builder has
     # never met the current one: it earns ONE more attempt, and exactly one.
     # The claim records today's code, so using the grant is what spends it --
@@ -1776,7 +1776,7 @@ class Db:
     def claim(self, rid, ts, code=None):
         """Atomic: the row is ours only if no one holds it and it is not captured.
 
-        The builder's code rides in the SAME statement (DR-1704) so the offer
+        The builder's code rides in the SAME statement (DR-1740) so the offer
         is recorded exactly when the attempt is taken -- see offered_code()."""
         add = ["lesson-building", stage_tag("claimed", ts)]
         if code:
@@ -2692,7 +2692,7 @@ class Service:
             pending = self.db.pending()
             # Read fresh each sweep, never cached at start-up: install.sh
             # restarts the service and stamps .code.sha after it, so a value
-            # read at init can be the code we just replaced (DR-1704).
+            # read at init can be the code we just replaced (DR-1740).
             code = build_code(self.data_dir)
             seeds = [r for r in pending if (ident is None or r["id"] == ident)]
             for seed in seeds:

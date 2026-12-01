@@ -1,4 +1,4 @@
-# DR-1704: a spent budget measures code that no longer runs
+# DR-1740: a spent budget measures code that no longer runs
 
 **Date:** 2026-11-30
 **Status:** Accepted
