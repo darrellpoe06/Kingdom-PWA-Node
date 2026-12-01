@@ -241,7 +241,7 @@ export const PV_DARBY_OPENER = {
     },
     {
       claim:
-        'The record on the slave-ship claim: in 1995 the American Historical Association condemned "any statement alleging that Jews played a disproportionate role in the Atlantic slave trade"; the historian Wim Klooster found that in no period did Jews play a leading role as financiers, shipowners or factors in the transatlantic or Caribbean slave trades.',
+        'What historians report on the slave-ship claim (secondary, not a verdict): Seymour Drescher found Jewish traders significant only in the Americas, briefly in Brazil and longer in the Caribbean; Wim Klooster found that in no period did Jews play a leading role as financiers, shipowners or factors in the transatlantic or Caribbean slave trades; in 1995 the American Historical Association condemned "any statement alleging that Jews played a disproportionate role in the Atlantic slave trade". The primary voyage records have not yet been read for this lesson.',
       title: 'Jewish views on slavery (section: the Atlantic slave trade)',
       publisher: 'Wikipedia',
       url: 'https://en.wikipedia.org/wiki/Jewish_views_on_slavery',

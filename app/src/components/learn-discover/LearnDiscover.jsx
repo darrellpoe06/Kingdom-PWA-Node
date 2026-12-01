@@ -42,8 +42,12 @@ import Rail from './Rail.jsx';
 import { studioRecord } from '../../lib/learn-studio-bridge.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import SeriesLessons from './SeriesLessons.jsx';
+import { wordFirst, wordDepartmentsFirst, isWordCourse } from '../../lib/learn-discover-word-first.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/';
+// The first view holds the Word courses; one tap shows every course.
+const COURSE_FIRST = 8;
+const WORD_CHIP = 'the-word';
 const WHY = { title: 'Matches the title', verse: 'Scripture match', topic: 'On this topic', content: 'In the lesson', related: 'Related idea' };
 const EXAMPLES = [
   'Why am I always stressed?',
@@ -72,7 +76,8 @@ const SHORT = {
   tech: 'Technology & AI',
 };
 const TILE_ORDER = ['faith', 'wellness', 'marriage', 'parenting', 'purpose', 'money', 'realestate', 'business', 'leadership', 'bible', 'history', 'tech'];
-const ACCESS = [
+// Exported so a gate can prove every pill names a real destination (DR-1741).
+export const ACCESS = [
   { id: 'lessons', label: 'All Courses', glyph: '▤' },
   { id: 'browse', label: 'All Departments', glyph: '◫' },
   { id: 'record', label: 'My Learning', glyph: '◉' },
@@ -205,7 +210,7 @@ export default function LearnDiscover({
   const [verseOpen, setVerseOpen] = useState(false);
   const [saved] = useState(() => (places ? places : listPlaces({ inProgress: true })));
   const [dept, setDept] = useState('all');
-  const [courseMore, setCourseMore] = useState(1);
+  const [courseAll, setCourseAll] = useState(false);
   const seriesRail = useRef(null);
 
   const fixed = useMemo(() => (deferred.trim() ? correctQuery(P, deferred.trim()) : { text: '', changed: [] }), [P, deferred]);
@@ -224,8 +229,13 @@ export default function LearnDiscover({
     for (const L of P.lessons) if (L.raw.im && !m.has(L.course.k)) m.set(L.course.k, L.raw);
     return m;
   }, [P]);
-  const depts = useMemo(() => [...new Set((index.courses || []).map((c) => c.d))], [index]);
-  const courseList = useMemo(() => (index.courses || []).filter((c) => dept === 'all' || c.d === dept), [index, dept]);
+  const depts = useMemo(() => wordDepartmentsFirst([...new Set((index.courses || []).map((c) => c.d))]), [index]);
+  // The Word courses lead; the "The Word" chip shows just them, all at once.
+  const courseList = useMemo(
+    () => wordFirst(index.courses || []).filter((c) => dept === 'all' || (dept === WORD_CHIP ? isWordCourse(c) : c.d === dept)),
+    [index, dept]
+  );
+  const coursesShown = courseAll || dept === WORD_CHIP ? courseList : courseList.slice(0, COURSE_FIRST);
   const series = useMemo(() => SERIES.map((s) => ({ ...s, rows: s.lessons.map((id) => P.byId.get(id)).filter(Boolean) })), [P]);
 
   useEffect(() => {
@@ -737,10 +747,19 @@ export default function LearnDiscover({
                 aria-pressed={dept === 'all'}
                 onClick={() => {
                   setDept('all');
-                  setCourseMore(1);
+                  setCourseAll(false);
                 }}
               >
                 All Courses
+              </button>
+              <button
+                type="button"
+                className="ld-dchip focus-visible:outline focus-visible:outline-2"
+                aria-pressed={dept === WORD_CHIP}
+                onClick={() => setDept(WORD_CHIP)}
+                data-testid="ld-word-chip"
+              >
+                The Word
               </button>
               {depts.map((d) => (
                 <button
@@ -750,7 +769,7 @@ export default function LearnDiscover({
                   aria-pressed={dept === d}
                   onClick={() => {
                     setDept(d);
-                    setCourseMore(1);
+                    setCourseAll(false);
                   }}
                 >
                   {d}
@@ -758,7 +777,7 @@ export default function LearnDiscover({
               ))}
             </div>
             <div className="ld-courses">
-              {courseList.slice(0, courseMore * 6).map((c) => {
+              {coursesShown.map((c) => {
                 const cv = covers.get(c.k);
                 return (
                   <button
@@ -780,9 +799,14 @@ export default function LearnDiscover({
                 );
               })}
             </div>
-            {courseList.length > courseMore * 6 ? (
-              <button type="button" className="ld-more focus-visible:outline focus-visible:outline-2" onClick={() => setCourseMore(courseMore + 1)}>
-                Show more courses ({courseList.length - courseMore * 6} more)
+            {courseList.length > coursesShown.length ? (
+              <button
+                type="button"
+                className="ld-more focus-visible:outline focus-visible:outline-2"
+                onClick={() => setCourseAll(true)}
+                data-testid="ld-courses-all"
+              >
+                Show all {courseList.length} courses
               </button>
             ) : null}
           </section>

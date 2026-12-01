@@ -43,6 +43,7 @@
 // but scaling to ~1.5x at Largest. New reading text here uses rem, never px.
 import React, { useState, useRef, useMemo, useCallback } from 'react';
 import { LEARN_LANDING_AREA, useLearnLanding, takeLearnAreaHint, DEEP_LINK_AREAS } from '../lib/learn-landing.js';
+import { subscribeLearnDestination, takeLearnDestination } from '../lib/learn-destination.js';
 import {
   CLASS_META, PROPOSED_COHORT_START, SESSION_FLOW,
   buildSchedule, progressSummary, exportCurriculumMarkdown, formatClassDate,
@@ -64,7 +65,7 @@ import { setReadTarget, clearReadTarget, requestRead } from '../lib/read-target.
 import { currentSentence, landOnPlace } from '../lib/lesson-landing.js';
 import { usePrinting } from '../lib/use-printing.js';
 import { useCurriculumOverlay, PREVIEW_LABEL } from '../lib/lesson-store.js';
-import { takeOpenLessonRequest, subscribeOpenLesson } from '../lib/learn-open.js';
+import { useOpenLessonRequest } from '../lib/use-open-lesson-request.js';
 import { parseLessonLink, lessonUrl, lessonCopyBlock, lessonSharePayload, courseSharePayload, sectionSharePayload, lessonDoorFor } from '../lib/lesson-links.js';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 // DR-0698: every share carries a token, and the record says whether the link worked.
@@ -4557,6 +4558,23 @@ function ChurchLearn({
   const [deptId, setDeptId] = useState(() => initialDept || 'all');
   const dept = departments.find((d) => d.id === deptId) || null;
   useLearnLanding(learnArea, setLearnAreaState, courses.length, !!dept); // where a visit opens (DR-1606)
+  // A LINK TO AN AREA HANDS OVER WHERE IT GOES (DR-1741, finishing DR-1736). The
+  // Learning Zone's area links polled the DOM for this page's own tool chip and
+  // gave up in silence; the hint above cannot cover them either, read once in a
+  // useState initializer. This runs the same body a tap on the chip runs.
+  React.useEffect(() => {
+    const land = (d) => {
+      if (!d || !d.area) return;
+      setResumeLessonId(null);
+      setResumeOpenGuide(false);
+      setDeptId('all');
+      setLearnAreaState(d.area);
+      scrollToStudioTools();
+    };
+    const off = subscribeLearnDestination(land);
+    land(takeLearnDestination(undefined, { want: 'area' }));
+    return off;
+  }, []);
   // THE ETERNAL ALGORITHMS STUDY STAYS WITH THE LESSONS on its department tab
   // (DR-1190): the old Church route lands on that tab and finds the study
   // above the course, and the course's progress bar survives on every
@@ -4854,6 +4872,8 @@ function ChurchLearn({
   };
   // DR-1481: the Latest list's lesson door, named once and shared with the record's course folds; the course door is DR-1233's.
   const leaveDeptFor = (k) => { if (dept && !visibleCourses.some((c) => c.key === k)) setDeptId('all'); };
+  // The browse arrival stands: opening the guide straight from a tap removed
+  // DR-0717's level row, the Start button and the route to the exam (DR-1748).
   const openLessonClassic = (k, id) => { leaveDeptFor(k); setActiveKey(k); setResumeOpenGuide(false); setResumeLessonId(id); setResumeNonce((n) => n + 1); setLearnArea('lessons'); };
   // EVERY CLASSIC FUNCTION LIVES IN THE NEW LOOK (DR-1662): while it shows, a lesson chosen in these tools opens in its Experience
   // through the opener it registers; with none (classic view, or a lesson it cannot open) the classic path runs exactly as before.
@@ -4861,19 +4881,8 @@ function ChurchLearn({
   const viaStudio = (courseKey, lessonId, opts) => !!(studioOpenRef.current && courseKey && lessonId && studioOpenRef.current(courseKey, lessonId, opts || {}));
   const openLessonFromList = (k, id) => { if (!viaStudio(k, id, { mode: 'read' })) openLessonClassic(k, id); };
   const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); };
-  const resumeNowRef = React.useRef(resumeNow);
-  resumeNowRef.current = resumeNow;
-  React.useEffect(() => {
-    const answer = (req) => {
-      if (!req || !req.lessonId) return;
-      const list = coursesRef.current || [];
-      const course = (req.courseKey && list.find((c) => c.key === req.courseKey && (c.schedule || []).some((m) => m.id === req.lessonId)))
-        || list.find((c) => (c.schedule || []).some((m) => m.id === req.lessonId));
-      if (course) resumeNowRef.current({ courseKey: course.key, lessonId: req.lessonId });
-    };
-    answer(takeOpenLessonRequest());
-    return subscribeOpenLesson(() => answer(takeOpenLessonRequest()));
-  }, []);
+  // A TAPPED LESSON OPENS THE LESSON (2026-12-01): the new look's opener answers first; a request waits for the catalog.
+  const answerOpen = useOpenLessonRequest({ courses, viaStudio, resumeNow });
   // START FRESH forgets ONE lesson's place — the one named on the button.
   const startFresh = (place) => {
     clearPlace(place ? { courseKey: place.courseKey, lessonId: place.lessonId } : {});
@@ -5647,7 +5656,7 @@ function ChurchLearn({
                       <li key={`${h.courseKey}:${h.lessonId}`} className="flex items-center gap-2 bg-white">
                         <button
                           type="button"
-                          onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(false); setResumeLessonId(h.lessonId); setLessonQuery(''); }}
+                          onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(false); setResumeLessonId(h.lessonId); setResumeNonce((n) => n + 1); setLessonQuery(''); }}
                           className="flex-1 text-left px-3 py-2 min-h-[44px] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
                         >
                           {/* COURSE BEFORE THE LESSON (Darrell 2026-09-05). A hit
@@ -5712,7 +5721,7 @@ function ChurchLearn({
                                 <li key={`${h.courseKey}:${h.lessonId}`}>
                                   <button
                                     type="button"
-                                    onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(false); setResumeLessonId(h.lessonId); }}
+                                    onClick={() => { setActiveKey(h.courseKey); setResumeOpenGuide(false); setResumeLessonId(h.lessonId); setResumeNonce((n) => n + 1); }}
                                     className="w-full text-left px-3 py-2 min-h-[44px] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
                                   >
                                     <span className="block text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{h.title}</span>
@@ -6029,7 +6038,7 @@ function ChurchLearn({
       initialLessonId={deepLink && deepLink.lessonId} initialCourseKey={deepLink && deepLink.courseKey} tools={classicLearn} ctx={studioRec.ctx} places={studioRec.begun} done={studioRec.done}
       continueCount={inProgress.length} recordCount={recordHead ? recordHead.lessonsRead : 0} markFor={studioMarkFor({ places: devicePlaces, recordFor: myRecordFor, ageBand })}
       quiz={{ saves: !!recordQuiz, saved: (id) => (quizState && quizState[id]) || null, record: (k, id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }} lessonToolsFor={(lesson, course) => { const k = course.key || (course.meta && course.meta.key); const lo = learnLevel && learnLevel !== 'auto' && learnLevel !== DEFAULT_AGE_BAND ? learnLevel : null; return experienceTools({ module: lesson, course: { ...course, key: k }, signedIn, ageBand, levelOverride: lo, learnLevel, setAgeBand, setLearnLevel, LevelControl: LessonLevelControl, versionCount: lessonVersionCount(lesson), savePlace: studioSavePlace({ courseKey: k, lesson, ageBand, levelOverride: lo }), quizSaved: (quizState && quizState[lesson.id]) || null, quizSaves: !!recordQuiz, onRecordQuiz: (id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }); }}
-      onTool={onTool} registerOpener={(fn) => { studioOpenRef.current = fn; }} onCourse={(k) => { if (k) openCourseFromRecord(k); }} onDepartment={onDepartment} />;
+      onTool={onTool} registerOpener={(fn) => { studioOpenRef.current = fn; if (fn) answerOpen(); }} onCourse={(k) => { if (k) openCourseFromRecord(k); }} onDepartment={onDepartment} />;
   }
   return classicLearn;
 }
