@@ -96,20 +96,8 @@ export function canonicalFault(raw, parsed = null) {
  * Deterministic, so the same id always lands in the same slot.
  */
 export const TAIL_GUARD = 40;
-// A decision id (DR-NNNN) is placed by Fibonacci hashing on its number, not by
-// FNV-1a. MEASURED 2026-12-01 (DR-1739): with FNV-1a, consecutive DR numbers
-// landed in adjacent INDEX slots at 56 table sizes between 200 and 3000 (worst
-// 128 of 200 pairs; 29 at the 745-row table the next record on main produced),
-// because FNV's multiplier 16777619 is 235 mod 706 and 3 x 235 is -1 mod 706.
-// Adjacent slots are exactly the two-sibling conflict DR-1602 exists to prevent.
-// The golden-ratio step puts consecutive integers about 38% of the table apart
-// at every size: zero adjacent pairs at every table size from 51 to 5000.
-// Ledger entry ids (not DR-NNNN) keep FNV-1a, unchanged.
-const PHI_FRACTION = (Math.sqrt(5) - 1) / 2;
 export function placementIndex(id, length, guard = TAIL_GUARD) {
   if (length <= guard) return length;
-  const dr = /^DR-(\d+)$/.exec(String(id));
-  if (dr) return Math.floor(((Number(dr[1]) * PHI_FRACTION) % 1) * (length - guard + 1));
   let h = 0x811c9dc5; // FNV-1a, 32-bit
   for (const ch of String(id)) {
     h ^= ch.codePointAt(0);

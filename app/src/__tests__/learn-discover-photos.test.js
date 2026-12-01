@@ -14,6 +14,7 @@ import {
   SLOT_FULL_WIDTH,
   STAND_INS,
   ORIGINALS,
+  CROPPED,
   newPhotoSrc,
 } from '../lib/learn-discover-photos.js';
 
@@ -74,7 +75,7 @@ describe('the photography package', () => {
       const src = STAND_INS[s];
       expect(src, `${s} has no recorded stand-in or original`).toBeTruthy();
       expect(existsSync(join(thumbs, src, 'w1280.webp')), src).toBe(true);
-      if (s === WORD_PHOTO) continue; // a crop of that cover, recorded in the folder README
+      if (CROPPED.includes(s)) continue; // a crop of that cover, recorded in the folder README
       const same = (a, b) => readFileSync(a).equals(readFileSync(b));
       // A slot that no longer matches its stand-in holds Darrell's original, which only has to clear the width floor above.
       if (same(join(dir, `${s}.webp`), join(thumbs, src, 'w1280.webp'))) expect(same(join(dir, `${s}-w640.webp`), join(thumbs, src, 'w640.webp')), `${s}-w640`).toBe(true);
