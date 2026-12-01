@@ -4111,6 +4111,22 @@
       "notes": "The new test caught 3 title-is-first-line cases on its first run."
     },
     {
+      "id": "malcolm-x-his-own-words",
+      "date": "2026-12-01",
+      "task": "Malcolm X: L337 rebuilt and L362-L364 from his own published words, independent critique applied; gate reads declared works",
+      "drs": [
+        "DR-1725",
+        "DR-1726"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 3,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "dr-1465-ll305-search-me-heart",
       "date": "2026-11-13",
       "task": "L305 Search Me, and Know My Heart: the heart searched with Him; his testimony beside the BLS Q3 2026 medians",
