@@ -3237,6 +3237,21 @@
       "notes": "Proven to catch: WATCH is a button that opens home at worship; Full screen lays the same page over the screen."
     },
     {
+      "id": "DR-1780",
+      "date": "2026-12-01",
+      "task": "Opening a lesson never erases its place; the reader has chapters",
+      "drs": [
+        "DR-1780"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "church-calendar-past-years-suggestions",
       "date": "2026-11-19",
       "task": "Church calendar: past-years look-back, suggestions through the feedback list, office received list",
