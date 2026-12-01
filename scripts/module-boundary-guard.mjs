@@ -50,8 +50,15 @@ const MONOLITH_BASENAME = 'poe-financial-mvp-v28.jsx';
 // boundary is locked going forward and the debt is named, not hidden.
 // re-review: 2026-08-01 (after the July conference — extract the trapped helpers
 // into a core lib and delete these entries; the gate then proves zero inversions).
+// 2026-12-01 (DR-1738): components/Practice.jsx had already been lifted off the
+// shell (it takes findRelatedAuto from the lib; tlc-office-data.test.js pins
+// it), but its entry stayed here, so Practice could have grown a NEW shell
+// import and passed. An allowance for a coupling that no longer exists is a
+// disarmed check (DR-1025), so the entry is deleted and the gate now FAILS on
+// any stale entry (staleBaselineEntries below). Two edges remain, named.
+// re-review: 2027-01-15 (lift findRelatedAuto / frequencyToMonthly and the
+// financial-calc helpers into a core lib, delete the last two entries).
 export const SHELL_IMPORT_BASELINE = new Set([
-  'components/Practice.jsx',
   'components/Rentals.jsx',
   'lib/financial-calcs.js',
 ]);
@@ -102,18 +109,28 @@ function srcFiles(dir) {
 export function featureViolations(files) {
   const importsRegistry = [];
   const importsShell = [];
+  const grandfatheredSeen = new Set();
   for (const file of files) {
     if (!isFeatureFile(file)) continue;
     const sources = staticImportSources(readFileSync(file, 'utf8'));
     const label = file.slice(SRC.length + 1).replace(/\\/g, '/');
     for (const s of sources) {
       if (/(^|\/)surfaces(\.js)?$/.test(s)) importsRegistry.push({ file: label, imports: s });
-      if ((basename(s) === MONOLITH_BASENAME || /poe-financial-mvp-v28/.test(s)) && !SHELL_IMPORT_BASELINE.has(label)) {
-        importsShell.push({ file: label, imports: s });
+      if (basename(s) === MONOLITH_BASENAME || /poe-financial-mvp-v28/.test(s)) {
+        if (SHELL_IMPORT_BASELINE.has(label)) grandfatheredSeen.add(label);
+        else importsShell.push({ file: label, imports: s });
       }
     }
   }
-  return { importsRegistry, importsShell };
+  return { importsRegistry, importsShell, grandfatheredSeen };
+}
+
+// Invariant 4 (DR-1738): every baseline entry must still be USED. An entry whose
+// file no longer imports the shell is an allowance for a coupling that is gone,
+// so it would silently pass a new one. Pure: the baseline and the set of
+// grandfathered files actually seen importing the shell.
+export function staleBaselineEntries(baseline, seen) {
+  return [...baseline].filter((label) => !seen.has(label)).sort();
 }
 
 export function scan() {
@@ -122,17 +139,20 @@ export function scan() {
 
   const files = srcFiles(SRC);
   const featureFileCount = files.filter(isFeatureFile).length;
-  const { importsRegistry, importsShell } = featureViolations(files);
+  const { importsRegistry, importsShell, grandfatheredSeen } = featureViolations(files);
+  const staleBaseline = staleBaselineEntries(SHELL_IMPORT_BASELINE, grandfatheredSeen);
 
   const violations = [];
   for (const s of registryViolations) violations.push(`surfaces.js statically imports a feature component: ${s} (mount it via a lazy load thunk instead)`);
   for (const v of importsRegistry) violations.push(`${v.file} imports the registry (surfaces.js) — the registry is shell-only`);
   for (const v of importsShell) violations.push(`${v.file} imports the shell (${MONOLITH_BASENAME}) — features are mounted BY the shell, never the reverse`);
+  for (const label of staleBaseline) violations.push(`${label} is in SHELL_IMPORT_BASELINE but no longer imports the shell — delete the entry; a stale allowance is a disarmed check`);
 
   return {
     registryViolations,
     importsRegistry,
     importsShell,
+    staleBaseline,
     featureFileCount,
     violations,
     ok: violations.length === 0,
