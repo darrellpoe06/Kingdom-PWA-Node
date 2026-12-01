@@ -56,7 +56,10 @@ export const BISHOP_GWIN_LESSONS = [
   {
     id: 'll14-ten-healed-one-whole',
     file: 'living-lessons-rebuilt/ll14-ten-healed-one-whole.js',
-    recordings: [rec('hj4MAGrjFQc', '2024-11-24', 'Sunday', 'Give God A Loud Praise!'), rec('AgBDQ99zfHE', '2024-11-27', 'Wednesday', 'Give God A Loud Praise!')],
+    recordings: [
+      rec('hj4MAGrjFQc', '2024-11-24', 'Sunday', 'Give God A Loud Praise!'),
+      rec('AgBDQ99zfHE', '2024-11-27', 'Wednesday', 'Give God A Loud Praise!'),
+    ],
   },
   {
     id: 'll124-equipped-to-win-the-hour-you-are-losing-the-word-again-and-the-man-who-did-not-want-the-job',
@@ -74,16 +77,37 @@ export const BISHOP_GWIN_LESSONS = [
     recordings: [rec('jiqAXOEcK0Q', '2026-11-18', 'Wednesday', 'God Is Able!'), rec('Y-QJ1_bEgsU', '2026-11-15', 'Sunday', 'God Is Able! (Battlecry Sunday)')],
   },
   ...[
-    ['ll352-weve-got-to-help-somebody', [rec('ce4j-7BHKoo', '2026-01-18', 'Sunday', "We've Got to Help Somebody!"), rec('fGgEm6Mhk8g', '2026-01-21', 'Wednesday', "We've Got To Help Somebody")]],
-    ['ll353-i-can-do-all-things-through-christ', [rec('iVmQ0ioX6Bc', '2026-11-08', 'Sunday', 'I Can Do All Things Through Christ Who Strengthens Me!'), rec('hnfyIgrJUWo', '2026-11-11', 'Wednesday', 'I Can Do All Things Through Jesus Christ Who Strengthens Me!')]],
+    [
+      'll352-weve-got-to-help-somebody',
+      [rec('ce4j-7BHKoo', '2026-01-18', 'Sunday', "We've Got to Help Somebody!"), rec('fGgEm6Mhk8g', '2026-01-21', 'Wednesday', "We've Got To Help Somebody")],
+    ],
+    [
+      'll353-i-can-do-all-things-through-christ',
+      [
+        rec('iVmQ0ioX6Bc', '2026-11-08', 'Sunday', 'I Can Do All Things Through Christ Who Strengthens Me!'),
+        rec('hnfyIgrJUWo', '2026-11-11', 'Wednesday', 'I Can Do All Things Through Jesus Christ Who Strengthens Me!'),
+      ],
+    ],
     ['ll354-i-am-somebody', [rec('7aCAdw5W-Nc', '2026-11-04', 'Wednesday', 'I Am Somebody!')]],
     ['ll355-if-yahweh-said-i-can-do-it-i-can-do-it', [rec('RRrpX8kBDA8', '2026-10-28', 'Wednesday', 'If God Said I Can Do It - I Can Do It!')]],
-    ['ll356-he-shall-and-i-will', [rec('dSC9TiitUxo', '2026-10-07', 'Wednesday', 'He Shall, I Will, I Will, He Shall!'), rec('kDj0Nq8VKwQ', '2026-10-21', 'Wednesday', 'He Shall And I Will, I Will And He Shall!')]],
+    [
+      'll356-he-shall-and-i-will',
+      [
+        rec('dSC9TiitUxo', '2026-10-07', 'Wednesday', 'He Shall, I Will, I Will, He Shall!'),
+        rec('kDj0Nq8VKwQ', '2026-10-21', 'Wednesday', 'He Shall And I Will, I Will And He Shall!'),
+      ],
+    ],
     ['ll357-help-him-help-you', [rec('iOq_o6FrqCU', '2026-09-23', 'Wednesday', 'Help Him / Help You!')]],
     ['ll358-breathe-on-me', [rec('1ItbeV5Ey08', '2026-09-13', 'Sunday', 'Breathe On Me'), rec('5JuI-6uS3VU', '2026-09-16', 'Wednesday', 'Breathe On Me!')]],
     ['ll359-ill-go', [rec('JuUW9vkaxic', '2026-09-06', 'Sunday', "I'll Go"), rec('5PILyI4pFIE', '2026-09-09', 'Wednesday', "I'll Go!")]],
-    ['ll360-theres-always-another-way', [rec('8h0hpl6D67E', '2026-08-23', 'Sunday', "There's Always Another Way"), rec('0lZ_vkDAWw0', '2026-08-26', 'Wednesday', "There's Always Another Way")]],
-    ['ll361-i-want-to-love-like-him', [rec('v0Dg79IiuUc', '2026-02-08', 'Sunday', 'I Want To Love Like Him'), rec('gu6Oa67VpmI', '2026-02-11', 'Wednesday', 'I Want To Love Like Him!')]],
+    [
+      'll360-theres-always-another-way',
+      [rec('8h0hpl6D67E', '2026-08-23', 'Sunday', "There's Always Another Way"), rec('0lZ_vkDAWw0', '2026-08-26', 'Wednesday', "There's Always Another Way")],
+    ],
+    [
+      'll361-i-want-to-love-like-him',
+      [rec('v0Dg79IiuUc', '2026-02-08', 'Sunday', 'I Want To Love Like Him'), rec('gu6Oa67VpmI', '2026-02-11', 'Wednesday', 'I Want To Love Like Him!')],
+    ],
   ].map(([id, recordings]) => ({ id, file: `living-lessons/${id}.js`, recordings })),
 ];
 

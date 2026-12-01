@@ -24,7 +24,11 @@ const moduleFor = (file) => modules[`../lib/${file}`];
 describe('every Bishop Gwin lesson teaches what he said, in his own words', () => {
   it('lists fourteen lessons, each in the catalog exactly once', () => {
     expect(BISHOP_GWIN_LESSONS).toHaveLength(14);
-    for (const { id } of BISHOP_GWIN_LESSONS) expect(LIVING_LESSONS_MODULES.filter((m) => m.id === id), id).toHaveLength(1);
+    for (const { id } of BISHOP_GWIN_LESSONS)
+      expect(
+        LIVING_LESSONS_MODULES.filter((m) => m.id === id),
+        id
+      ).toHaveLength(1);
   });
 
   for (const entry of BISHOP_GWIN_LESSONS) {
@@ -49,7 +53,11 @@ describe('every Bishop Gwin lesson teaches what he said, in his own words', () =
 
       it('names each recording in its sources, by its link', () => {
         const urls = (L.sources || []).map((s) => String(s.url || ''));
-        for (const r of entry.recordings) expect(urls.some((u) => u.includes(r.video)), r.video).toBe(true);
+        for (const r of entry.recordings)
+          expect(
+            urls.some((u) => u.includes(r.video)),
+            r.video
+          ).toBe(true);
       });
 
       it('shows his portrait as its figure', () => {
