@@ -34,9 +34,11 @@ const pick = (changed) => selectTests(changed, TESTS, read);
 describe('the selector sees both shapes, on the real tree', () => {
   it('PROVEN TO CATCH: an IMPORTED component reaches the three files the UI flip broke', () => {
     const got = pick(['app/src/components/ChurchLearn.jsx']);
-    for (const name of ['lesson-downloads', 'read-is-credited-on-evidence',
-      'the-level-is-picked-before-the-lesson-starts']) {
-      expect(got.some((t) => t.includes(name)), `${name} must be selected`).toBe(true);
+    for (const name of ['lesson-downloads', 'read-is-credited-on-evidence', 'the-level-is-picked-before-the-lesson-starts']) {
+      expect(
+        got.some((t) => t.includes(name)),
+        `${name} must be selected`
+      ).toBe(true);
     }
   });
 
@@ -45,8 +47,7 @@ describe('the selector sees both shapes, on the real tree', () => {
     const got = pick(['infra/nas-lesson-builder/lesson_writer.py']);
     expect(got.some((t) => t.includes('sovereign-ai-sov91-verses'))).toBe(true);
     const sov = read(join(ROOT, 'app/src/__tests__/sovereign-ai-sov91-verses.test.js'));
-    expect(sov, 'if sov91 ever IMPORTS it, this case stops proving the data shape')
-      .not.toMatch(/import .*lesson_writer/);
+    expect(sov, 'if sov91 ever IMPORTS it, this case stops proving the data shape').not.toMatch(/import .*lesson_writer/);
   });
 
   it('PROVEN TO CATCH: a new record, whose readers never spell the folder as one string', () => {
@@ -54,8 +55,7 @@ describe('the selector sees both shapes, on the real tree', () => {
     const got = pick(['docs/decisions/DR-9999-a-record-that-does-not-exist.md']);
     expect(got.some((t) => t.includes('decision-chain'))).toBe(true);
     const dc = read(join(ROOT, 'app/src/__tests__/decision-chain.test.js'));
-    expect(dc, 'the whole point is that the path is assembled, not written out')
-      .not.toContain('docs/decisions');
+    expect(dc, 'the whole point is that the path is assembled, not written out').not.toContain('docs/decisions');
   });
 
   it('a changed test file always runs, whatever it reads', () => {
@@ -70,8 +70,10 @@ describe('the selector sees both shapes, on the real tree', () => {
       // THIS file is selected either way, because it writes that path out as a
       // string — which is the selector being right about its own text. What the
       // collection rule buys is the reader that never spells the folder at all.
-      expect(got.filter((t) => !t.includes('the-tests-a-change-can-break')),
-        'without the collection rule the records readers are invisible').toEqual([]);
+      expect(
+        got.filter((t) => !t.includes('the-tests-a-change-can-break')),
+        'without the collection rule the records readers are invisible'
+      ).toEqual([]);
     } finally {
       COLLECTIONS.length = 0;
       COLLECTIONS.push(...kept);

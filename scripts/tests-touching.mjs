@@ -49,13 +49,7 @@ const SRC = join(ROOT, 'app', 'src');
 export const GENERIC = new Set(['package.json', 'package-lock.json', 'INDEX.md', 'ci.yml', 'README.md']);
 
 /** Folders whose tests read the WHOLE folder, so a new file in them matters. */
-export const COLLECTIONS = [
-  'docs/decisions',
-  'docs/99-session-notes',
-  'app/public/bible/kjv',
-  'infra/supabase/migrations-auto',
-  '.github/workflows',
-];
+export const COLLECTIONS = ['docs/decisions', 'docs/99-session-notes', 'app/public/bible/kjv', 'infra/supabase/migrations-auto', '.github/workflows'];
 
 const git = (args) => {
   try {
@@ -71,8 +65,11 @@ const isTest = (p) => /\.test\.(js|jsx)$/.test(p);
 /** Pure. Every repo-relative path this branch changed, committed or not. */
 export function changedPaths(base = 'origin/main', run = git) {
   const out = new Set();
-  for (const spec of [['diff', '--name-only', `${base}...HEAD`], ['diff', '--name-only', 'HEAD'],
-    ['ls-files', '--others', '--exclude-standard']]) {
+  for (const spec of [
+    ['diff', '--name-only', `${base}...HEAD`],
+    ['diff', '--name-only', 'HEAD'],
+    ['ls-files', '--others', '--exclude-standard'],
+  ]) {
     for (const line of run(spec).split('\n')) if (line.trim()) out.add(line.trim());
   }
   return [...out].sort();
@@ -109,11 +106,21 @@ export function selectTests(changed, testFiles, read) {
   const hit = new Set();
   for (const t of testFiles) {
     const rel = relative(ROOT, t).split('\\').join('/');
-    if (changed.includes(rel)) { hit.add(rel); continue; } // a changed test runs
+    if (changed.includes(rel)) {
+      hit.add(rel);
+      continue;
+    } // a changed test runs
     let src = '';
-    try { src = read(t); } catch { continue; }
+    try {
+      src = read(t);
+    } catch {
+      continue;
+    }
     for (const pat of pats) {
-      if (typeof pat === 'string' ? src.includes(pat) : pat.test(src)) { hit.add(rel); break; }
+      if (typeof pat === 'string' ? src.includes(pat) : pat.test(src)) {
+        hit.add(rel);
+        break;
+      }
     }
   }
   return [...hit].sort();
