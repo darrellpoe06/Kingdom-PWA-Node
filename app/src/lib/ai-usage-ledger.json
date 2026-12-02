@@ -1627,6 +1627,21 @@
       "notes": ""
     },
     {
+      "id": "one-lesson-sorter",
+      "date": "2026-12-01",
+      "task": "One sorter for every lesson list, the sorter on top, the lesson just read kept, a preacher's teaching shelved as faith",
+      "drs": [
+        "DR-1775"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1372-the-tail-is-a-dropdown",
       "date": "2026-11-06",
       "task": "The lesson timeline/figures and the TALK ABOUT IT TOGETHER tail fold closed as optional dropdowns; the voice reads the teaching and the stories and skips the tail unless asked; a seven-case gate",
@@ -3370,6 +3385,21 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: why do lesson links go to PoeTech; the Love Corner/PoeTech learning split"
+    },
+    {
+      "id": "lesson-lists-keep-last-choices",
+      "date": "2026-12-01",
+      "task": "The Learn home list and every course page keep the reader's last order, course and part on the device; a stale order or course falls back safely",
+      "drs": [
+        "DR-1772"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "dr-1429-nas-keeps-dating",
