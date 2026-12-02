@@ -2615,7 +2615,7 @@ class TheEditorFinishesTheDraft(unittest.TestCase):
 
     def test_PROVEN_TO_CATCH_what_the_rule_allows_or_only_a_writer_can_reword_is_left(self):
         # The editor leaves both byte for byte -- unchanged. What CHANGED is the
-        # gate's verdict on the second one (DR-1772). It used to be named to the
+        # gate's verdict on the second one (DR-1782). It used to be named to the
         # writer for re-wording; measured 2026-12-01, that never worked: 8 of the
         # 9 waiting rows still carried generic-God-not-Yahweh after five FRESH
         # informed attempts each (0347/0348 requeued them in the very merge that

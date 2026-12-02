@@ -506,7 +506,7 @@ _GOD_POSS = re.compile(_POSSESSIVE + r"\bGod(['’])s\b")
 _GOD_BARE = re.compile(_POSSESSIVE + r"\bGod\b(?![-'’])(?!\s+of\s+[A-Z])")
 # A word before a bare "God" that makes it a phrase only a writer can re-word.
 #
-# ONE LIST, TWO READERS (DR-1772, DR-0610 applied to code). The repair below
+# ONE LIST, TWO READERS (DR-1782, DR-0610 applied to code). The repair below
 # DECLINES these phrases -- converting them mechanically is the corruption
 # CLAUDE.md forbids ("the living Yahweh") -- so the voice gate must ALLOW them,
 # or a draft that uses one can never pass however many attempts it is given.
@@ -842,7 +842,7 @@ GOD_SHAPES = (
     # and on the plainer ground that the editor's `_GOD_KEEP_AFTER` already
     # DECLINES to convert exactly these: refusing what the repair declines
     # leaves a draft unfixable by construction, which is a stalled teaching, not
-    # a kept standard. Read from the one `_GOD_QUALIFIERS` list (DR-1772).
+    # a kept standard. Read from the one `_GOD_QUALIFIERS` list (DR-1782).
     (_GOD_QUALIFIED_USE,
      'the qualified "God" phrase in our own voice (an editor re-words it)', False),
     # "God's people", "God's word" -- no identifying qualifier: say Yahweh's.

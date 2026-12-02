@@ -413,7 +413,7 @@ PROBLEM_KINDS = (
     ('"god the" a title construct', "God-the-a-title"),
     # "the living God", "almighty God" -- the shape the EDITOR declines to
     # convert ("the living Yahweh" is the corruption the rule forbids), so the
-    # gate allowing it is the only way such a draft can ever pass (DR-1772).
+    # gate allowing it is the only way such a draft can ever pass (DR-1782).
     # Unreachable by policy like `God-of-a-name`, and carried for the same
     # reason: if the decision is reversed the vocabulary is already in step.
     ('the qualified "god" phrase', "God-qualified"),

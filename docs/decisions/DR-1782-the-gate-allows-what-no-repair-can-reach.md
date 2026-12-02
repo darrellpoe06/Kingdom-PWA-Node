@@ -1,4 +1,4 @@
-# DR-1772: the gate allows the phrase no repair can reach — the governor's call
+# DR-1782: the gate allows the phrase no repair can reach — the governor's call
 
 **Date:** 2026-12-01
 **Status:** Proposed — built and proven, parked on `hold`; the ruling is Darrell's
