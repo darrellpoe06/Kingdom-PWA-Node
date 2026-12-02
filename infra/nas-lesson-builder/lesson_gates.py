@@ -505,8 +505,24 @@ _GOD_TITLE = re.compile(r"\bGod\s+the\s+(Father|Son|Holy Spirit|Holy Ghost|Spiri
 _GOD_POSS = re.compile(_POSSESSIVE + r"\bGod(['’])s\b")
 _GOD_BARE = re.compile(_POSSESSIVE + r"\bGod\b(?![-'’])(?!\s+of\s+[A-Z])")
 # A word before a bare "God" that makes it a phrase only a writer can re-word.
-_GOD_KEEP_AFTER = re.compile(r"(?:\b(?:the|a|an|one|no|any|true|living|almighty|mighty|holy|great|faithful|"
-                             r"only|same|every|such|this|that|whose|which|what)\s+)$", re.I)
+#
+# ONE LIST, TWO READERS (DR-1782, DR-0610 applied to code). The repair below
+# DECLINES these phrases -- converting them mechanically is the corruption
+# CLAUDE.md forbids ("the living Yahweh") -- so the voice gate must ALLOW them,
+# or a draft that uses one can never pass however many attempts it is given.
+# MEASURED 2026-12-01: that contradiction is why 8 of the 9 waiting rows still
+# carried `generic-God-not-Yahweh` after five FRESH attempts each under the
+# editor (0347/0348 requeued them in the same merge that landed it, 1bf4ccbc9e).
+# Both readers are built from this one tuple so they can never drift apart.
+_GOD_QUALIFIERS = ("the", "a", "an", "one", "no", "any", "true", "living", "almighty", "mighty",
+                   "holy", "great", "faithful", "only", "same", "every", "such", "this", "that",
+                   "whose", "which", "what")
+_GOD_QUALIFIED = r"(?:\b(?:" + "|".join(_GOD_QUALIFIERS) + r")\s+)"
+_GOD_KEEP_AFTER = re.compile(_GOD_QUALIFIED + r"$", re.I)
+# The gate's reader of the same list: the qualifier may be capitalised at the
+# start of a sentence, but "God" itself stays case-sensitive -- a lowercase
+# "god" is a different fault that HOLY_NAME_WORDS answers, not this one.
+_GOD_QUALIFIED_USE = re.compile(r"(?i:" + _GOD_QUALIFIED + r")God\b(?![-'’])")
 _SENTENCE_START = re.compile(r"(?:^|[.!?:]\s+|\n\s*|[(\[]\s*)$")
 
 
@@ -819,6 +835,16 @@ GOD_SHAPES = (
     # ALLOWED (DR-1672): identifying on its own, and unconvertible.
     (re.compile(r"\bGod\s+of\s+[A-Z]"),
      'the "God of" a name construct in our own voice (say Yahweh)', False),
+    # "the living God", "almighty God", "the one true God", "no God but Him" --
+    # a QUALIFIED phrase, where the qualifier does the identifying and the
+    # phrase cannot be converted mechanically at all ("the living Yahweh" is the
+    # corruption the rule warns of). ALLOWED on DR-1672's own stated reasoning,
+    # and on the plainer ground that the editor's `_GOD_KEEP_AFTER` already
+    # DECLINES to convert exactly these: refusing what the repair declines
+    # leaves a draft unfixable by construction, which is a stalled teaching, not
+    # a kept standard. Read from the one `_GOD_QUALIFIERS` list (DR-1782).
+    (_GOD_QUALIFIED_USE,
+     'the qualified "God" phrase in our own voice (an editor re-words it)', False),
     # "God's people", "God's word" -- no identifying qualifier: say Yahweh's.
     (re.compile(r"\bGod['’]s\b"),
      'the possessive "God\'s" in our own voice (say Yahweh)', True),
