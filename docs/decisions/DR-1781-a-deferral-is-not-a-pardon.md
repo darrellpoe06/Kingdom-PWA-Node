@@ -1,4 +1,4 @@
-# DR-1777: a deferral is not a pardon — end on the truth
+# DR-1781: a deferral is not a pardon — end on the truth
 
 **Date:** 2026-12-01
 **Status:** Accepted
