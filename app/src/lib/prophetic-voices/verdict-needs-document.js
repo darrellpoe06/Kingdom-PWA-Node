@@ -12,9 +12,11 @@ const readerText = (m) => [m.lesson, ...Object.values(m.levels || {})].filter(Bo
 
 export const passesVerdict = (m) => VERDICT.test(readerText(m));
 
-export const namesAPrimaryDocument = (m) =>
-  (m.sources || []).some((s) => /^Primary\b/.test(String(s.claim || '')));
+export const namesAPrimaryDocument = (m) => (m.sources || []).some((s) => /^Primary\b/.test(String(s.claim || '')));
 
 // The lessons that pass a verdict and name no primary document.
 export const verdictsWithoutDocument = (modules) =>
-  modules.filter((m) => passesVerdict(m) && !namesAPrimaryDocument(m)).map((m) => m.id).sort();
+  modules
+    .filter((m) => passesVerdict(m) && !namesAPrimaryDocument(m))
+    .map((m) => m.id)
+    .sort();

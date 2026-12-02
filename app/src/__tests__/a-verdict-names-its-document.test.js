@@ -8,13 +8,9 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PV_MODULES } from '../lib/prophetic-voices.js';
-import {
-  passesVerdict, namesAPrimaryDocument, verdictsWithoutDocument,
-} from '../lib/prophetic-voices/verdict-needs-document.js';
+import { passesVerdict, namesAPrimaryDocument, verdictsWithoutDocument } from '../lib/prophetic-voices/verdict-needs-document.js';
 
-const DEBT = JSON.parse(
-  readFileSync(join(process.cwd(), 'src/lib/prophetic-voices/verdict-debt.json'), 'utf8'),
-).lessons;
+const DEBT = JSON.parse(readFileSync(join(process.cwd(), 'src/lib/prophetic-voices/verdict-debt.json'), 'utf8')).lessons;
 
 describe('a verdict names its document', () => {
   it('catches the lesson as it stood: a verdict resting on a summary alone', () => {
