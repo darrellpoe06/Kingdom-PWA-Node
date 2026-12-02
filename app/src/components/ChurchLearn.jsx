@@ -66,7 +66,7 @@ import { currentSentence, landOnPlace } from '../lib/lesson-landing.js';
 import { usePrinting } from '../lib/use-printing.js';
 import { useCurriculumOverlay, PREVIEW_LABEL } from '../lib/lesson-store.js';
 import { useOpenLessonRequest } from '../lib/use-open-lesson-request.js';
-import { parseLessonLink, lessonUrl, lessonCopyBlock, lessonSharePayload, courseSharePayload, sectionSharePayload, lessonDoorFor } from '../lib/lesson-links.js';
+import { takeLessonLink, lessonUrl, lessonCopyBlock, lessonSharePayload, courseSharePayload, sectionSharePayload, lessonDoorFor } from '../lib/lesson-links.js';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 // DR-0698: every share carries a token, and the record says whether the link worked.
 import { newShareToken } from '../lib/lesson-share.js';
@@ -4357,9 +4357,9 @@ function ChurchLearn({
   // what to hunt for. `?course=…&lesson=…` is read ONCE, here, and resolved
   // against the MOUNTED catalog below — a link to a course or lesson that no
   // longer exists simply opens Learn normally, never a dead screen.
-  const deepLink = useState(() => parseLessonLink(
-    (typeof window !== 'undefined' && window.location && window.location.search) || '',
-  ))[0];
+  // Read once, then taken out of the address (takeLessonLink, 2026-12-01), so a reload or a return to
+  // Learn opens Learn's home instead of replaying an old link.
+  const deepLink = useState(() => takeLessonLink())[0];
   // Opening Learn is looking at what is new in the catalog: the bell's
   // "New lesson" arrivals are seen (lib/arrivals.js lesson-new, 2026-10-21).
   React.useEffect(() => { markArrivalsSeen(SCREEN_KINDS.learn); }, []);
