@@ -1068,6 +1068,10 @@ def release_row_lock(data_dir, row_id):
         pass
 
 
+# After a budget kill, how long the build's pipes may drain before they are let go (DR-1777).
+DRAIN_SECONDS = 5
+
+
 def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
     """Run a build in its own process group with a wall-clock budget.
     Returns {"timed_out": bool, "code": int|None, "stdout": str, "stderr": str}.
@@ -1083,7 +1087,24 @@ def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
             os.killpg(p.pid, signal.SIGKILL)
         except OSError:
             p.kill()
-        out, err = p.communicate()
+        # DR-1777: a helper the writer started in its OWN session is outside the group killpg
+        # just ended; if it still holds stdout, a bare communicate() waits for an EOF that never
+        # comes, the slot never frees and every later claim waits behind it. Drain for a bounded
+        # moment, then let the pipes go: the build is over either way.
+        try:
+            out, err = p.communicate(timeout=DRAIN_SECONDS)
+        except subprocess.TimeoutExpired:
+            out, err = b"", b""
+            for pipe in (p.stdin, p.stdout, p.stderr):
+                try:
+                    if pipe:
+                        pipe.close()
+                except OSError:
+                    pass
+            try:
+                p.wait(timeout=DRAIN_SECONDS)
+            except subprocess.TimeoutExpired:
+                pass
         return {"timed_out": True, "code": None, "stdout": (out or b"").decode("utf-8", "replace"),
                 "stderr": (err or b"").decode("utf-8", "replace")}
 
