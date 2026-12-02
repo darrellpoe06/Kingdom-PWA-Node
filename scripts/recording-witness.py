@@ -105,33 +105,17 @@ def main():
     name = pick_file(meta.get("files", []), a.file)
     url = f"https://archive.org/download/{item}/{urllib.parse.quote(name)}"
     media = os.path.join(a.out, "media")
-    wav = os.path.join(a.out, "audio.wav")
     subprocess.run(
         ["curl", "-sSfL", "--max-time", "1200", "-o", media, url], check=True
     )
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-loglevel",
-            "error",
-            "-y",
-            "-i",
-            media,
-            "-ac",
-            "1",
-            "-ar",
-            "16000",
-            wav,
-        ],
-        check=True,
-    )
-    os.remove(media)
     from faster_whisper import WhisperModel  # installed by the workflow
 
+    # faster-whisper decodes the audio itself (PyAV, pinned in requirements-ci.txt):
+    # the runner image has no ffmpeg program, which run 46692980704 found.
     model = WhisperModel(a.model, device="cpu", compute_type="int8")
-    segs, info = model.transcribe(wav, language="en", beam_size=5, vad_filter=True)
+    segs, info = model.transcribe(media, language="en", beam_size=5, vad_filter=True)
     segments = [[round(s.start, 2), s.text.strip()] for s in segs]
-    os.remove(wav)
+    os.remove(media)
     rec = {
         "item": item,
         "file": name,

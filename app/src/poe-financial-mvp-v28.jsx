@@ -4128,23 +4128,23 @@ ${THEME_CSS}
               screens so the tier-preview dropdown and Subscribe/Feedback buttons
               can't crowd "Family Operating Systems." Side-by-side only on large
               screens where there's actually room. */}
-          <div className="flex flex-col-reverse lg:flex-row lg:items-baseline lg:justify-between gap-1 sm:gap-1.5 lg:gap-3">
-            <div className="min-w-0 lg:min-w-[13rem] lg:shrink-0 flex flex-wrap items-baseline gap-x-3 lg:block">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:items-baseline">{/* One row, the brand beside the controls at every width (DR-1769). */}
+            <div className="min-w-0 shrink-0 order-0 lg:min-w-[13rem]">
               {/* Wordmark ABOVE the tagline (Darrell 2026-07-29): the short brand
                   rides the tight upper row beside the controls; the long tagline
                   gets the roomy lower row so it fits at every width. */}
               {/* Display title is CHROME: .ts-chrome-region caps it (font + box)
                   via zoom while body content scales fully (2026-06-17 split). */}
               {/* The name NEVER cuts off mid-word (Darrell 2026-07-06). */}
-              <h1 className="ts-chrome-region text-xl sm:text-2xl lg:text-3xl leading-none whitespace-nowrap mb-0 lg:mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>
+              <h1 className="ts-chrome-region text-xl sm:text-2xl lg:text-3xl leading-none whitespace-nowrap mb-0.5 lg:mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>
                 {/* In the church view the header wears the church, not PoeTech
                     (DR-0174 — "it looks like the PoeTech App... why?"). */}
                 <span className="hidden sm:inline lg:hidden">{churchBrand ? 'The Love Corner' : 'Family Operating Systems'}</span>
                 <span className="sm:hidden lg:inline">{churchBrand ? 'The Love Corner' : 'PoeTech'}</span>
               </h1>
-              <div className="ts-chrome-region text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">{churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'} <span className="text-[0.5rem] tracking-[0.15em] text-[#5A5751] ml-2 sm:hidden inline-flex items-center gap-1.5" title={`Build time: ${typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : 'unknown'}`} style={{ fontFamily: '"JetBrains Mono", monospace' }}>build {typeof __BUILD_SHA__ !== 'undefined' ? __BUILD_SHA__ : '????'}<FreshnessDot compact /></span></div>
+              <div className="ts-chrome-region text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">{churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'}</div>
             </div>
-            <div className="flex items-start justify-end gap-2 sm:gap-3 min-w-0"><div className="flex items-center gap-2 sm:gap-3 flex-1 flex-wrap justify-end min-w-0 ts-chrome-region ts-escape-hatch header-comfort-row bg-[#FAF8F4]">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 basis-[18rem] order-2"><div className="flex items-center gap-2 sm:gap-3 flex-1 flex-wrap justify-start lg:justify-end min-w-0 ts-chrome-region ts-escape-hatch header-comfort-row bg-[#FAF8F4]">
               {/* "Hide ▾" / "Show controls ▴" when this row is the A44 bottom block (DR-0716; components/ComfortBarToggle.jsx). */}
               <ComfortBarToggle />
               {/* GIVE, first in the row, on church surfaces only (rationale in components/ChurchGiving.jsx). */}
@@ -4152,6 +4152,29 @@ ${THEME_CSS}
               {/* Obvious top-right Log in / Log out box, like TLC, on every app (Darrell 2026-07-14). */}
               {/* The picture sits at the header's TOP RIGHT, outside this wrapping row (DR-1600): see where this row closes. */}
               <AuthBanner />
+              {/* Contextual HELP — the discrete "?" Darrell asked for: tap it on any
+                  tab and Ari explains THAT surface (what / how / why), plus the user
+                  roadmap. Context-aware: it reads the live view/sub-view, so one
+                  button covers every tab with no per-tab wiring. Sits with the other
+                  "make this comfortable to understand" controls. */}
+              <HelpButton
+                variant="header"
+                view={view}
+                churchView={churchView}
+                booksView={booksView}
+                setView={setView}
+                setChurchView={setChurchView}
+                setBooksView={setBooksView}
+              />
+              <GarageHeaderButton /><OpenerButton />
+              <ArrivalsBell />
+              {/* Large-print control (WCAG 1.4.4). Sits beside the theme swatches —
+                  the two "make this comfortable to look at" controls live together.
+                  Scales the whole app from one place; choice saved per device. */}
+              <TextSizeControl variant="header" />
+              {/* Needed always: the text size, help, the garage, the bell. Needed at times, one press away behind More (DR-1769): the tier and profile switchers, Subscribe, Install and Share, the reading voice and themes, and the release and build line. */}
+              <span className="inline-flex items-center" title={`Build ${typeof __BUILD_SHA__ !== 'undefined' ? __BUILD_SHA__ : '????'}`}><FreshnessDot compact /></span>
+              <HeaderMore>
               {/* Tier PREVIEW — steward/demo only: a real user must never hop the paid tier wall with it (REV-0239). Hidden on the Love Corner door. */}
               {!churchDoorOnly && (isFamilyMember || isAnyDemoMode) && <TierSwitcher userTier={data.userTier} setUserTier={setUserTier} />}
               {/* 2026-06-14 — the profile switcher is the family device-sharing
@@ -4176,35 +4199,12 @@ ${THEME_CSS}
                   to someone else -- the QR + link he asked for in the header
                   2026-10-15, the church's own door on a church surface (DR-1056). */}
               <AppDoorControls church={churchBrand} />
-              {/* Contextual HELP — the discrete "?" Darrell asked for: tap it on any
-                  tab and Ari explains THAT surface (what / how / why), plus the user
-                  roadmap. Context-aware: it reads the live view/sub-view, so one
-                  button covers every tab with no per-tab wiring. Sits with the other
-                  "make this comfortable to understand" controls. */}
-              <HelpButton
-                variant="header"
-                view={view}
-                churchView={churchView}
-                booksView={booksView}
-                setView={setView}
-                setChurchView={setChurchView}
-                setBooksView={setBooksView}
-              />
-              <GarageHeaderButton /><OpenerButton />
-              <ArrivalsBell />
-              {/* Large-print control (WCAG 1.4.4). Sits beside the theme swatches —
-                  the two "make this comfortable to look at" controls live together.
-                  Scales the whole app from one place; choice saved per device. */}
-              <TextSizeControl variant="header" />
-              {/* The voice picker and the theme swatches, one press away so the open header is a row shorter (DR-1735, components/HeaderMore.jsx). */}
-              <HeaderMore>
               <ReadingVoiceControl variant="header" isOwner={isFamilyMember} />
               <div className="flex gap-1 items-center" role="group" aria-label="Theme selector">
                 {THEMES.map(t => (
                   <button key={t.key} type="button" onClick={() => setTheme(t.key)} aria-label={`${t.label} theme${theme === t.key ? ' (currently selected)' : ''}`} title={t.label} className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-all focus:outline focus:outline-2 focus:outline-[#B85838] ${theme === t.key ? 'ring-2 ring-[#B85838] ring-offset-1 scale-110' : 'opacity-70 hover:opacity-100 hover:scale-105'}`} style={{ backgroundColor: t.color, border: `1.5px solid ${t.border}` }}></button>
                 ))}
               </div>
-              </HeaderMore>
               <div className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#5A5751] text-right hidden sm:flex sm:flex-wrap sm:items-baseline sm:justify-end sm:gap-x-3 lg:block">
                 <div className="font-medium">{churchDoorOnly ? 'The Love Corner' : (data.meta.releaseLabel || `v${data.meta.appVersion}`)}</div>
                 <div title="Today's date">{headerDateLabel}{headerTimeLabel ? <span className="text-[#B85838]"> · {headerTimeLabel}</span> : null}</div>
@@ -4215,7 +4215,8 @@ ${THEME_CSS}
                     build time (vite.config.js define block). */}
                 <div className="text-[#B85838] mt-0.5 inline-flex items-center gap-1.5" title={`Build time: ${typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : 'unknown'}`} style={{ fontFamily: '"JetBrains Mono", monospace' }}>build {typeof __BUILD_SHA__ !== 'undefined' ? __BUILD_SHA__ : '????'}<FreshnessDot /></div>
               </div>
-            </div>{!isIsolatedPreview() && !isPublicSampleVisit() && <HeaderAuthButton door={accountDoor} />}</div>{/* no sign-in on a preview host: its data client reaches nothing (preview isolation) */}
+              </HeaderMore>
+            </div></div>{/* The picture: beside the brand below laptops, so no column of empty space; top right from lg (DR-1600, DR-1769). */}<div className="order-1 lg:order-3 shrink-0">{!isIsolatedPreview() && !isPublicSampleVisit() && <HeaderAuthButton door={accountDoor} />}</div>{/* no sign-in on a preview host: its data client reaches nothing (preview isolation) */}
           </div>
         </div>
         )}

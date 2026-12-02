@@ -12,6 +12,7 @@ a test, and each has a proven-to-catch case (DR-0076 s3).
 import json
 import re
 import os
+import signal
 import shutil
 import subprocess
 import sys
@@ -1816,6 +1817,30 @@ class Brakes(unittest.TestCase):
         res = lb.run_with_budget([sys.executable, "-c", "import time; time.sleep(30)"], 1)
         self.assertTrue(res["timed_out"])
         self.assertLess(time.time() - t0, 10)
+
+    def test_PROVEN_TO_CATCH_a_helper_that_escapes_the_group_cannot_hang_the_slot(self):
+        """A writer that starts a helper in its OWN session (outside the build's process group)
+        and leaves it holding stdout: killpg ends the build, the helper lives on, and a bare
+        communicate() then waits for an EOF that never comes. The slot never frees, every later
+        claim waits in `active`, and release_stale skips them all (DR-1777)."""
+        pidfile = os.path.join(tempfile.mkdtemp(), "helper.pid")
+        script = (
+            "import pathlib, subprocess, sys, time\n"
+            "h = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], start_new_session=True)\n"
+            f"pathlib.Path({pidfile!r}).write_text(str(h.pid))\n"
+            "time.sleep(60)\n"
+        )
+        t0 = time.time()
+        try:
+            res = lb.run_with_budget([sys.executable, "-c", script], 1)
+            self.assertTrue(res["timed_out"])
+            self.assertLess(time.time() - t0, 20, "the slot must free even when a helper outlives the group")
+        finally:
+            try:
+                with open(pidfile) as f:
+                    os.kill(int(f.read()), signal.SIGKILL)
+            except (OSError, ValueError):
+                pass
 
     def test_a_hung_build_marks_its_rows_failed_with_the_reason(self):
         db = FakeDb([row("r1", TEACHING)])

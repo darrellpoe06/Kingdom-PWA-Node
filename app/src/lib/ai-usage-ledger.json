@@ -361,6 +361,21 @@
       "notes": "Shared window with D11; the feed was unreachable, the source repository was cloned instead."
     },
     {
+      "id": "darby-weighed-by-the-record",
+      "date": "2026-12-01",
+      "task": "Darby's slave-ship claim weighed by the Newport owners' papers, no verdict assumed",
+      "drs": [
+        "DR-1776"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "d13-clean-workflows",
       "date": "2026-11-05",
       "task": "Shared probe harness, two callers, workflow register with brake counts in Admin, YAML ceiling",
@@ -1717,6 +1732,21 @@
       "notes": "Built across repeated worker restarts; the video could not be fetched, so the history was checked by web search."
     },
     {
+      "id": "lesson-pm20-1a17ed7b8e867d36",
+      "date": "2026-12-01",
+      "task": "pm20 A man set under authority: Project Management lesson from an IT Brew forward (engineer to manager, cutting losses, legacy systems), four bands, gate on the shared living-lesson checks",
+      "drs": [
+        "DR-1737"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a17ed7b8e867d36. Teaser only; itbrew.com refused; re-review 2026-12-15."
+    },
+    {
       "id": "ll291-fruits-meet-for-repentance",
       "date": "2026-11-09",
       "task": "ll291: a relationship panel on betrayal, boundaries and apology; the apology research checked; the Word's order taught; a 51-case gate",
@@ -2672,6 +2702,21 @@
       "notes": "rendered in three themes; contrast gate"
     },
     {
+      "id": "word-leads-learn-tapped-lesson-opens",
+      "date": "2026-12-01",
+      "task": "The Word leads Learn's course grid with one tap to show all; a tapped lesson card opens that lesson (new look answers the open request first, waits for the catalog); 76/76 cards and 1,040 index lessons verified; CI tap journey proven to catch",
+      "drs": [
+        "DR-1731"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "shell-dock-home-order-2026-11-13",
       "date": "2026-11-13",
       "task": "Phase C of the Love Corner shell redesign: the seven-tab church bar measured at 360 and 390 px, the home publishing its open section so Watch and Events light, the homepage in the picture's order with the Customize strip, the pair and the trio, Giving Book's locked surface",
@@ -3126,6 +3171,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 6,
       "notes": "Darrell: the name of the reader, in their name; parents, households vs individuals"
+    },
+    {
+      "id": "builder-budget-cannot-hang",
+      "date": "2026-12-01",
+      "task": "The lesson builder's budget kill can no longer hold a build slot forever",
+      "drs": [
+        "DR-1777"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "dr-1422-goal-gap-and-pace",
@@ -4150,6 +4210,21 @@
       "notes": "Proven to catch: pressing View all puts every card in the grid; on the real largest topic one press draws all."
     },
     {
+      "id": "bishop-gwin-lessons-his-words",
+      "date": "2026-12-01",
+      "task": "Bishop Gwin's lessons teach what he said: four rebuilt and ten new from his recorded messages, his lines held to the house's transcripts, his portrait on each",
+      "drs": [
+        "DR-1713"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 3,
+      "estimateWithoutAiHours": 80,
+      "notes": "Fifteen lessons (his Wednesday study folded into L350); three independent attribution reviews; catalog of all 251 messages."
+    },
+    {
       "id": "sovereign-storefront",
       "date": "2026-11-12",
       "task": "The sovereign storefront: a public store surface with the seller's face, books, bundles, courses, open workshops and the membership; the server's open list instead of a build flag; one catalog entry shape for fixed, pay-what-you-want and bundle pricing mirrored between the store and the checkout function; Stripe promotion codes; instant delivery on return from Stripe through /api/deliver with the EPUB built on the device",
@@ -4795,6 +4870,21 @@
       "notes": "Gmail thread 1a182d6bb1fd6fa6, forwarded 2026-10-28T14:07Z, built 2026-11-13; sixteen days kept on the record. 62 anchor references, every verse filled from app/public/bible/kjv by scripts/sov79-fill.mjs and none typed. Four primary hosts refused the proxy (403 CONNECT), named in every reader place with re-review 2026-11-27."
     },
     {
+      "id": "recording-witness-no-ffmpeg",
+      "date": "2026-12-01",
+      "task": "The recording witness's first runs failed for want of ffmpeg; faster-whisper decodes through PyAV itself, pinned to a version it works with",
+      "drs": [
+        "DR-1774"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "Root cause from both run logs; PyAV 19 fails and 15.1.0 works, measured with no ffmpeg on PATH."
+    },
+    {
       "id": "bg-words-reach-the-builders",
       "date": "2026-11-18",
       "task": "Bishop Gwin's transcripts mirrored from the NAS to the hosted project so a session can build his lessons without the tailnet",
@@ -4853,6 +4943,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell, spoken: Love walks with you; the Pattern Maker; body, soul and spirit aligned; trained in the fire; NIMH read through search only"
+    },
+    {
+      "id": "header-one-row-text-size-always",
+      "date": "2026-12-01",
+      "task": "The open header is one full-width row: brand and picture beside the controls, the text size always in it, the at-times controls behind More",
+      "drs": [
+        "DR-1769"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 6,
+      "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
     },
     {
       "id": "ll308-only-yahweh-can-judge-me",
