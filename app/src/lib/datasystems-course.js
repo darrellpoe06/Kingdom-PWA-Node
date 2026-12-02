@@ -82,7 +82,7 @@ export const DATASYSTEMS_META = {
   cadenceDays: 7,
   // The module count grows as the system grows and as the SMEs enrich it. Keep this
   // in step with DATASYSTEMS_MODULES.length (asserted in the test).
-  weeks: 17,
+  weeks: 18,
   handsOnLabel: 'Try it in the app',
   unit: {
     noun: 'module',

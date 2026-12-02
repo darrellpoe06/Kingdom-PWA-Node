@@ -24,7 +24,7 @@ import UiIcon from '../UiIcon.jsx';
 import { InstituteArt } from '../ChurchInstitute.jsx';
 import { INSTITUTE_META } from '../../lib/church-institute.js';
 import { PROGRAM_ART, studentStats, continueItems, nextUpCourse, firstName } from '../../lib/institute-studio.js';
-import { listPlaces, placeReached } from '../../lib/learn-resume.js';
+import { placesToShow, placeReached } from '../../lib/learn-resume.js';
 import { presentationIndex, VISIBLE_STATUSES } from '../../lib/learn-presentation/presentation.js';
 import { lessonUrl } from '../../lib/lesson-links.js';
 import { LIVING_LESSONS_MODULES } from '../../lib/living-lessons-class.js';
@@ -92,7 +92,7 @@ export default function InstituteStudio({
   const name = firstName(studentName);
   const index = useMemo(() => presentationIndex(), []);
   const titleOf = (k) => (catalog.get(k) && catalog.get(k).meta && catalog.get(k).meta.title) || k;
-  const saved = useMemo(() => (places != null ? places : listPlaces({ inProgress: true })), [places]);
+  const saved = useMemo(() => (places != null ? places : placesToShow()), [places]);
   const programOfCourse = (k) => programs.find((p) => [...(p.courseKeys || []), ...(p.alsoKeys || [])].includes(k));
   const lookup = (courseKey, lessonId) => {
     const r = index.get(lessonId);
@@ -257,12 +257,12 @@ export default function InstituteStudio({
                   <small>{g.course}</small>
                   <span className="is-bar-row">
                     <span className="is-bar" aria-hidden="true">
-                      <i style={{ width: `${g.percent}%` }} />
+                      <i style={{ width: `${g.justRead ? 100 : g.percent}%` }} />
                     </span>
-                    <small>{g.percent}% reached</small>
+                    <small>{g.justRead ? 'Just read' : `${g.percent}% reached`}</small>
                   </span>
                 </span>
-                <span className="is-go is-go-red">Continue →</span>
+                <span className="is-go is-go-red">{g.justRead ? 'Read again →' : 'Continue →'}</span>
               </a>
             ))
           )}

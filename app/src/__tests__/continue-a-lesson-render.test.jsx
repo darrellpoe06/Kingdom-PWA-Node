@@ -11,7 +11,7 @@
 //   • each lesson row says Continue (begun) or Finished (done);
 //   • the lesson's own button says Continue when it is in progress;
 //   • Start fresh asks first, and forgets only the lesson it names;
-//   • leaving by the end door records the lesson as finished.
+//   • leaving by the end door records the lesson as finished, and it stays offered as the lesson just read.
 // PROVEN-TO-CATCH: against the pre-DR-0631 ChurchLearn, the first, second and
 // third tests fail (no "Also in progress", no offer under the picker, and the
 // older lesson could not be reached) — see the DR for the recorded run.
@@ -195,7 +195,13 @@ describe("the lesson's own button, Start fresh, and the end door", () => {
     expect(endAll, 'the end doors render at the last part').toBeTruthy();
     click(endAll);
     expect(getPlaceFor(OLDER.courseKey, OLDER.lessonId).done).toBe(true);
-    // A finished lesson is no longer offered as one to continue.
-    expect(byTestId('continue-offer')).toBeNull();
+    // A finished lesson is no longer offered as one to CONTINUE. It stays one tap away as the lesson just
+    // read (DR-1775, Darrell 2026-12-01: "Just read Darby and can't find it unless I search?!"), and the
+    // tap opens it again from the top (DR-0631's finished-place rule).
+    const offer = byTestId('continue-offer');
+    expect(offer, 'the lesson just read stays offered').toBeTruthy();
+    expect(offer.textContent).toMatch(/Just read/);
+    expect(byTestId('continue-latest').textContent).toMatch(/Read again/);
+    expect(byTestId('continue-latest').textContent).not.toMatch(/Continue →/);
   });
 });
