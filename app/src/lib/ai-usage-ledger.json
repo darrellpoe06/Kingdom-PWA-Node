@@ -4135,6 +4135,21 @@
       "notes": "Read ceiling + bounded retries; member device never wears the stranger church brand."
     },
     {
+      "id": "dr-1777-ahab-end-on-the-truth",
+      "date": "2026-12-01",
+      "task": "Correct the Ahab passages in the Darby voice lessons: a deferral is not a pardon, and the end of the matter travels with the humbling",
+      "drs": [
+        "DR-1781"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 5,
+      "notes": "Darrell caught it on the live site. 1 Kings 21:29 was quoted half: the verse grants a delay, not a pardon. Four passages fixed on main's copy, every quotation checked verbatim against app/public/bible/kjv, guard proven to catch the old ending."
+    },
+    {
       "id": "church-calendar-event-records",
       "date": "2026-11-19",
       "task": "Church calendar as event records: week strip, month and year view, office rows read per church",
