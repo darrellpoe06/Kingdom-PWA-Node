@@ -7,7 +7,8 @@
 // is therefore always one render away; the discovery page can never take it down. The page loads lazily, so the app's
 // first paint does not carry its index.
 // =============================================================================
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
+import { hasHeldLessonLink } from '../../lib/lesson-links.js';
 
 const Entry = React.lazy(() => import('./LearnDiscoverEntry.jsx'));
 
@@ -17,6 +18,7 @@ export function discoveryWanted(search = typeof window !== 'undefined' ? window.
   try {
     const q = new URLSearchParams(search || '');
     if (q.get('lesson') || q.get('course')) return false; // a link to an exact place goes straight to Learn, as it always did
+    if (hasHeldLessonLink()) return false; // the same link, already taken out of the address by Learn (DR-1773)
     if (q.get('discover') === '0') return false;
   } catch {
     return false;
@@ -47,7 +49,10 @@ class Guard extends React.Component {
 }
 
 export default function LearnDoor({ learn, search, store = null }) {
-  if (!discoveryWanted(search, store)) return learn;
+  // Decided once, when the door opens (DR-1773). Learn takes a lesson link out of the address once it has read it, so
+  // re-reading the address on a later render would swap the lesson the link opened for the Learning Zone.
+  const [wanted] = useState(() => discoveryWanted(search, store));
+  if (!wanted) return learn;
   return (
     <Guard fallback={learn}>
       <Suspense

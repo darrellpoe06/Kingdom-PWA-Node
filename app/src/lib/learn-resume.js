@@ -409,6 +409,26 @@ export function listPlaces(opts = {}) {
 }
 
 /**
+ * What a Continue list offers: the lessons begun and not finished, newest
+ * first, AND the lesson last opened even when it was read to the end
+ * (`justRead: true`). Darrell 2026-12-01, after finishing a Pastor Darby
+ * lesson: "Just read Darby and can't find it unless I search?!" A finished
+ * lesson used to leave every Continue list the moment it ended.
+ */
+export function placesToShow(opts = {}) {
+  return withJustRead(listPlaces({ storage: opts.storage }));
+}
+
+/** Pure: places (any order) -> the in-progress ones newest first, led by the newest when it was finished. */
+export function withJustRead(places) {
+  const all = (Array.isArray(places) ? places.filter(Boolean) : []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+  const going = all.filter(placeInProgress);
+  const last = all[0];
+  if (last && !placeInProgress(last)) return [{ ...last, justRead: true }, ...going];
+  return going;
+}
+
+/**
  * THE END IS NOT A PLACE TO RESUME FROM.
  *
  * Darrell 2026-09-16, from his phone at part 7/7 with the reader open: "can't

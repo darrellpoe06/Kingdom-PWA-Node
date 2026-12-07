@@ -1652,3 +1652,15 @@
 .le-playerbar .le-chip {
   white-space: nowrap;
 }
+/* Chapters inside the reader (DR-1780): opens above the reader's bar, scrolls on its own. */
+.le-chapters--read {
+  margin: 0 0 8px;
+  max-height: 45vh;
+  overflow-y: auto;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  background: var(--le-bg, #140b0b);
+  border: 1px solid var(--le-line);
+  border-radius: 12px;
+}

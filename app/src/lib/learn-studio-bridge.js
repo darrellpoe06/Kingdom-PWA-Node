@@ -6,7 +6,7 @@
 // scroll to the classic tools rendered inside the new page. Every value comes
 // from the same places, progress and records the classic page reads.
 // =============================================================================
-import { placeInProgress, recordPlace, getPlaceFor, placeIsFinished, finishPlace, readingIsFresh } from './learn-resume.js';
+import { withJustRead, recordPlace, getPlaceFor, placeIsFinished, finishPlace, readingIsFresh } from './learn-resume.js';
 import { hasReadEvidence, readingReached, READ_FLOOR } from './test-integrity.js';
 import { versionRead } from './lesson-read-mark.js';
 import { readMark, readMarkLabel, bandVersion } from './lesson-read-mark.js';
@@ -17,7 +17,7 @@ export function studioRecord(places, progress) {
   const list = Array.isArray(places) ? places : [];
   const done = new Set(list.filter((pl) => pl && pl.done === true).map((pl) => pl.lessonId));
   for (const k of Object.keys(progress || {})) if (progress[k]) done.add(k);
-  return { ctx: { places: list, progress: progress || {} }, begun: list.filter(placeInProgress), done };
+  return { ctx: { places: list, progress: progress || {} }, begun: withJustRead(list), done };
 }
 
 /** (lesson, courseKey) -> "✓ READ ×3 · Adult" or '' — the SAME mark the classic rows carry. */
