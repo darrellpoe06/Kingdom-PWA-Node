@@ -97,7 +97,7 @@ export function ContinueOffer({ items, onContinue, onRefresh, onForget, now = Da
   return (
     <div className="mb-4 border-2 border-[#5A6E3D] bg-[#5A6E3D]/[0.06] p-3" data-testid="continue-offer">
       <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-        <div className="text-[0.6875rem] uppercase tracking-[0.2em] text-[#5A6E3D] font-semibold">{order === 'closest' && canOrder ? 'Closest to finished' : 'Pick up where you left off'}</div>
+        <div className="text-[0.6875rem] uppercase tracking-[0.2em] text-[#5A6E3D] font-semibold">{order === 'closest' && canOrder ? 'Closest to finished' : place.justRead ? 'Just read' : 'Pick up where you left off'}</div>
         {canOrder && (
           <div className="flex gap-1" role="group" aria-label="Order the lessons in progress" data-testid="continue-order">
             {[['latest', 'Latest'], ['closest', 'Closest to finished']].map(([k, label]) => (
@@ -119,10 +119,10 @@ export function ContinueOffer({ items, onContinue, onRefresh, onForget, now = Da
         type="button"
         onClick={() => onContinue(place)}
         data-testid="continue-latest"
-        aria-label={`Continue ${lesson.title}, ${placeWhere(place)}${howFar(place)}`}
+        aria-label={place.justRead ? `Read again: ${lesson.title}` : `Continue ${lesson.title}, ${placeWhere(place)}${howFar(place)}`}
         className={`w-full text-left px-4 py-3 min-h-[56px] border-2 border-[#5A6E3D] bg-[#5A6E3D] text-white hover:bg-[#4a5a31] ${FOCUS}`}
       >
-        <span className="block text-[0.8125rem] uppercase tracking-wider font-semibold">Continue →</span>
+        <span className="block text-[0.8125rem] uppercase tracking-wider font-semibold">{place.justRead ? 'Read again →' : 'Continue →'}</span>
         <span className="block text-base leading-snug mt-0.5" style={SERIF}>{lessonLabel(course, lesson)}</span>
         <span className="block text-[0.75rem] opacity-90 mt-0.5">
           {course.meta.title} · {placeWhere(place)}{placeAgo(place.at, now) ? ` · ${placeAgo(place.at, now)}` : ''}

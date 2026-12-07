@@ -1068,6 +1068,10 @@ def release_row_lock(data_dir, row_id):
         pass
 
 
+# After a budget kill, how long the build's pipes may drain before they are let go (DR-1777).
+DRAIN_SECONDS = 5
+
+
 def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
     """Run a build in its own process group with a wall-clock budget.
     Returns {"timed_out": bool, "code": int|None, "stdout": str, "stderr": str}.
@@ -1083,7 +1087,24 @@ def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
             os.killpg(p.pid, signal.SIGKILL)
         except OSError:
             p.kill()
-        out, err = p.communicate()
+        # DR-1777: a helper the writer started in its OWN session is outside the group killpg
+        # just ended; if it still holds stdout, a bare communicate() waits for an EOF that never
+        # comes, the slot never frees and every later claim waits behind it. Drain for a bounded
+        # moment, then let the pipes go: the build is over either way.
+        try:
+            out, err = p.communicate(timeout=DRAIN_SECONDS)
+        except subprocess.TimeoutExpired:
+            out, err = b"", b""
+            for pipe in (p.stdin, p.stdout, p.stderr):
+                try:
+                    if pipe:
+                        pipe.close()
+                except OSError:
+                    pass
+            try:
+                p.wait(timeout=DRAIN_SECONDS)
+            except subprocess.TimeoutExpired:
+                pass
         return {"timed_out": True, "code": None, "stdout": (out or b"").decode("utf-8", "replace"),
                 "stderr": (err or b"").decode("utf-8", "replace")}
 
@@ -1905,6 +1926,16 @@ class Db:
             "FROM public.lesson_inbox_stale_sweep(CAST(:f AS int), CAST(:r AS int))", f=first_hours, r=repeat_hours)
         return [{"id": r[0], "created_by": r[1], "waited_hours": r[2], "alarm_no": r[3]} for r in rows]
 
+    def release_dead_claims(self, after_minutes, max_releases):
+        """Migration 0349 (DR-1745): release every lesson claim held past after_minutes
+        that nobody finished; past max_releases the row is given up with its reason.
+        Returns ids, minutes and outcomes only (never a word)."""
+        rows = self.con.run(
+            "SELECT id::text, held_minutes, release_no, outcome "
+            "FROM public.lesson_inbox_release_dead_claims(CAST(:a AS int), CAST(:m AS int))",
+            a=after_minutes, m=max_releases)
+        return [{"id": r[0], "held_minutes": r[1], "release_no": r[2], "outcome": r[3]} for r in rows]
+
     def claim(self, rid, ts):
         """Atomic: the row is ours only if no one holds it and it is not captured."""
         rows = self.con.run(
@@ -2591,6 +2622,13 @@ _STALE = re.compile(r"^stale-alarm@")
 STALE_FIRST_HOURS = int(os.environ.get("LESSON_STALE_FIRST_HOURS", "4"))
 STALE_REPEAT_HOURS = int(os.environ.get("LESSON_STALE_REPEAT_HOURS", "24"))
 STALE_SWEEP_SECONDS = int(os.environ.get("LESSON_STALE_SWEEP_SECONDS", "900"))
+# A CLAIM THAT DIED IS RELEASED (DR-1745). 0349's lesson_inbox_release_dead_claims() frees a
+# lesson-building claim held past DEAD_CLAIM_MINUTES (twice the build budget, so it can only take
+# a claim nobody is holding) and gives a row up, with its reason, after DEAD_CLAIM_MAX releases.
+# Asked on the same every-wake path as the alarm above. 0349 landed without this call, so the
+# 27-then-32 held rows of 2026-12-01 were never freed (DR-1777's companion).
+DEAD_CLAIM_MINUTES = int(os.environ.get("LESSON_DEAD_CLAIM_MINUTES", "90"))
+DEAD_CLAIM_MAX = int(os.environ.get("LESSON_DEAD_CLAIM_MAX", "3"))
 
 
 def bell_waits(tags):
@@ -2733,7 +2771,8 @@ class Service:
     def __init__(self, db, data_dir=DATA, parallel=PARALLEL, spawn=None, ready=readiness, kill=kill_state,
                  now=utc_now, log=print, budget=None, bell=None, clock=time.time,
                  stale_first_hours=STALE_FIRST_HOURS, stale_repeat_hours=STALE_REPEAT_HOURS,
-                 stale_sweep_seconds=STALE_SWEEP_SECONDS):
+                 stale_sweep_seconds=STALE_SWEEP_SECONDS, dead_claim_minutes=DEAD_CLAIM_MINUTES,
+                 dead_claim_max=DEAD_CLAIM_MAX):
         self.db, self.data_dir, self.parallel = db, data_dir, parallel
         self.bell = bell
         self.clock = clock
@@ -2741,6 +2780,8 @@ class Service:
         self.stale_sweep_seconds = stale_sweep_seconds
         self.stale_at = 0.0       # when the stale sweep last ran (clock seconds)
         self.stale_said = False   # the "no sweep function yet" line is said once
+        self.dead_claim_minutes, self.dead_claim_max = dead_claim_minutes, dead_claim_max
+        self.dead_said = False    # the "no release function yet" line is said once
         self.spawn = spawn or self._spawn_child
         self.ready, self.kill, self.now, self.log = ready, kill, now, log
         self.budget = budget if budget is not None else BUILD_MAX_SECONDS
@@ -2854,6 +2895,7 @@ class Service:
         if not force and now - self.stale_at < self.stale_sweep_seconds:
             return []
         self.stale_at = now
+        self.release_dead()  # DR-1745: on the same spaced every-wake path, a dead claim is freed first
         sweep = getattr(self.db, "stale_sweep", None)
         if sweep is None:
             return []
@@ -2868,6 +2910,27 @@ class Service:
             self.log("lesson-stale: alarm #{} for {} (waited {} h)".format(a.get("alarm_no"), a.get("id"), a.get("waited_hours")))
             self._ring_bell(("row", a.get("id")))
         return alarmed
+
+    def release_dead(self):
+        """DR-1745: ask 0349 to release every claim that died (held past dead_claim_minutes,
+        nobody finishing it), then ring the bell for each row it touched. Rides the alarm's
+        every-wake spacing (sweep_stale), so it never runs more often than the alarm. Never
+        raises; a database without the function says so once."""
+        release = getattr(self.db, "release_dead_claims", None)
+        if release is None:
+            return []
+        try:
+            freed = release(self.dead_claim_minutes, self.dead_claim_max) or []
+        except Exception as e:  # noqa: BLE001 -- the release never stops a build
+            if not self.dead_said:
+                self.dead_said = True
+                self.log(f"lesson-release: not available ({type(e).__name__}); dead claims are not released until 0349 is applied")
+            return []
+        for d in freed:
+            self.log(f"lesson-release: {d.get('id')} after {d.get('held_minutes')} min held "
+                     f"(release #{d.get('release_no')}, {d.get('outcome')})")
+            self._ring_bell(("row", d.get("id")))
+        return freed
 
     def _ring_bell(self, job):
         kind, ident = job

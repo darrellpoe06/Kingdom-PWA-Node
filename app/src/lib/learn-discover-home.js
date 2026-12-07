@@ -16,7 +16,7 @@ export function continueRows(P, places = [], limit = 12) {
   for (const pl of Array.isArray(places) ? places : []) {
     const L = P.byId.get(pl && pl.lessonId);
     if (!L || (pl.courseKey && L.course.k !== pl.courseKey)) continue;
-    out.push({ row: L.raw, course: L.course, reached: Math.max(0, Math.min(1, placeReached(pl))), at: pl.at || 0 });
+    out.push({ row: L.raw, course: L.course, reached: pl.justRead ? 1 : Math.max(0, Math.min(1, placeReached(pl))), at: pl.at || 0, justRead: pl.justRead === true });
     if (out.length >= limit) break;
   }
   return out;

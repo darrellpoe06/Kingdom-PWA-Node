@@ -10,9 +10,9 @@
 // on a phone loses either the citation or the verse. These pin both, including
 // the two things a copy block may never do: quote Scripture it cannot verify,
 // or drop the expert.
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
+  takeLessonLink, forgetArrivedLink, lessonQuery, lessonUrl, parseLessonLink, witnessCopyBlock, lessonCopyBlock, copyText,
 } from '../lib/lesson-links.js';
 import { WITNESS_SOURCES, witnessVerse } from '../lib/third-witness.js';
 import { buildHealthyLivingSchedule, HEALTHY_LIVING_CARE_NOTE } from '../lib/healthy-living-course.js';
@@ -154,5 +154,67 @@ describe('copying reports the truth', () => {
     const nav = { clipboard: { writeText: vi.fn() } };
     await expect(copyText('', nav)).resolves.toBe(false);
     expect(nav.clipboard.writeText).not.toHaveBeenCalled();
+  });
+});
+
+describe('takeLessonLink: the link is read once, then let go (2026-12-01)', () => {
+  beforeEach(() => forgetArrivedLink());
+  const fakeWin = (href, state = { keep: 1 }) => {
+    const calls = [];
+    const u = new URL(href);
+    const listeners = {};
+    return {
+      calls,
+      listeners,
+      location: { href, search: u.search },
+      history: { state, replaceState: (st, _t, url) => calls.push({ st, url }) },
+      addEventListener: (ev, fn) => ((listeners[ev] = listeners[ev] || new Set()).add(fn)),
+      removeEventListener: (ev, fn) => listeners[ev] && listeners[ev].delete(fn),
+      act: (ev) => [...(listeners[ev] || [])].forEach((fn) => fn()),
+    };
+  };
+  it('returns the link and takes only course and lesson out of the address, keeping the state and the rest', () => {
+    const w = fakeWin('https://poetech.us/lovecorner/app/?view=church&course=living-lessons&lesson=ll350#top');
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    expect(w.calls).toEqual([{ st: { keep: 1 }, url: '/lovecorner/app/?view=church#top' }]);
+  });
+  it('an address with no link is left alone', () => {
+    const w = fakeWin('https://poetech.us/lovecorner/app/?view=church');
+    expect(takeLessonLink(w)).toEqual({ courseKey: null, lessonId: null });
+    expect(w.calls).toEqual([]);
+  });
+  it('a second mount while the page loads still gets the link; after the first click or keypress it is gone', () => {
+    const w = fakeWin('https://poetech.us/app/?view=church&course=living-lessons&lesson=ll350');
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    w.location = { href: 'https://poetech.us/app/?view=church', search: '?view=church' };
+    // No clock: however slowly the page loads, a mount before the reader acts still opens the lesson.
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    w.act('click');
+    expect(takeLessonLink(w)).toEqual({ courseKey: null, lessonId: null });
+    expect([...(w.listeners.click || [])]).toEqual([]);
+    const k = fakeWin('https://poetech.us/app/?course=y&lesson=z');
+    takeLessonLink(k);
+    k.location = { href: 'https://poetech.us/app/', search: '' };
+    k.act('keydown');
+    expect(takeLessonLink(k)).toEqual({ courseKey: null, lessonId: null });
+  });
+  it('a slow load (the second mount a minute later, as on a loaded CI runner or a slow phone) still opens the lesson', () => {
+    const t0 = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(t0);
+    const w = fakeWin('https://poetech.us/app/?view=church&course=living-lessons&lesson=ll350');
+    takeLessonLink(w);
+    w.location = { href: 'https://poetech.us/app/?view=church', search: '?view=church' };
+    clock.mockReturnValue(t0 + 60000);
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'living-lessons', lessonId: 'll350' });
+    clock.mockRestore();
+  });
+  it('a history that refuses still returns the link, and nothing throws', () => {
+    const w = fakeWin('https://poetech.us/app/?course=x');
+    w.history.replaceState = () => {
+      throw new Error('blocked');
+    };
+    expect(takeLessonLink(w)).toEqual({ courseKey: 'x', lessonId: null });
+    forgetArrivedLink();
+    expect(takeLessonLink(null)).toEqual({ courseKey: null, lessonId: null });
   });
 });
