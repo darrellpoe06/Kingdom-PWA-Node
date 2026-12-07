@@ -13,6 +13,7 @@
 // driven with the same URL, so the open event is the one the app writes.
 // =============================================================================
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { forgetArrivedLink } from '../lib/lesson-links.js';
 import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -40,6 +41,7 @@ beforeEach(() => {
   window.localStorage.clear();
   window.sessionStorage.clear();
   resetShareOpenForTest();
+  forgetArrivedLink(); // each case is a fresh page load
   setSearch('');
   container = document.createElement('main');
   document.body.appendChild(container);

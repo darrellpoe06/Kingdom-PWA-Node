@@ -121,6 +121,7 @@ export function continueItems(places = [], { reached = () => 0, lookup = () => n
       image: rec.image || null,
       percent: Math.max(0, Math.min(100, Math.round(share * 100))),
       at: p.at || 0,
+      justRead: p.justRead === true,
     });
     if (out.length >= limit) break;
   }

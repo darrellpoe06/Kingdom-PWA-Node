@@ -26,6 +26,13 @@ import { signInWithGooglePopup } from '../lib/oauth-popup.js';
 import { primeAuthProviders, guardProviderCached, guardProvider, resetAuthProvidersCache } from '../lib/auth-providers.js';
 import PhoneSignInPanel from './PhoneSignInPanel.jsx';
 import { tvClassFromWindow } from '../lib/device-link.js';
+import { lastSignOut, describeSignOut, SIGN_OUT_CAUSES } from '../lib/sign-out-record.js';
+
+// The sign-out this device did not ask for, if it was recent (DR-1779).
+export const SIGN_OUT_SHOWN_FOR_MS = 14 * 24 * 60 * 60 * 1000;
+export function unaskedSignOut(row, now = Date.now()) {
+  return row && row.cause !== SIGN_OUT_CAUSES.mine && now - row.at < SIGN_OUT_SHOWN_FOR_MS ? row : null;
+}
 
 // SIGN IN WITH YOUR PHONE (DR-0658). Darrell on the Fire TV, 2026-09-25: "Hard
 // to sign in on a Firestick... what happened to the qr code ways?" The phone
@@ -122,6 +129,7 @@ export default function AuthModal({ open, onClose, onSignedIn = null, mode = 'si
     </div>
   );
 
+  const whyOut = open ? unaskedSignOut(lastSignOut()) : null; // read fresh each time the sheet opens
   const header = (
     <>
       <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">PoeTech · Welcome</div>
@@ -135,6 +143,11 @@ export default function AuthModal({ open, onClose, onSignedIn = null, mode = 'si
       <p className={tv ? 'text-sm text-[#5A5751] mb-3' : 'text-sm text-[#5A5751] mb-4'} style={{ fontFamily: '"Fraunces", serif' }}>
         Sign in to sync across your devices. It’s free, built for our community, and never sold.
       </p>
+      {whyOut && (
+        <p className="text-xs text-[#5A5751] mb-3" data-testid="why-signed-out">
+          {describeSignOut(whyOut)}
+        </p>
+      )}
       {error && <p className="text-xs text-[#7A1F1F] mb-3" role="alert" aria-live="assertive">{error}</p>}
     </>
   );
