@@ -39,6 +39,26 @@ describe('eol-register: proven to catch', () => {
     );
     expect(judge({ register: reg([{ ...base, why: 'w', reReview: '2026-12-05' }]), pins: [], today: '2026-11-05' }).failures).toEqual([]);
   });
+  it('in-use-moving (DR-1789): a past-date runtime still in use needs a why, a move and a future re-review, and always warns', () => {
+    const base = { product: 'python', cycle: '3.8', eol: '2024-10-07', pinned: false, status: 'in-use-moving', where: 'the host' };
+    expect(judge({ register: reg([{ ...base, why: 'w', reReview: '2026-12-21' }]), pins: [], today: '2026-12-07' }).failures[0]).toMatch(
+      /without a why, a move and a reReview/
+    );
+    expect(judge({ register: reg([{ ...base, why: 'w', move: 'm', reReview: '2026-12-01' }]), pins: [], today: '2026-12-07' }).failures[0]).toMatch(
+      /passed its re-review/
+    );
+    const ok = judge({ register: reg([{ ...base, why: 'w', move: 'm', reReview: '2026-12-21' }]), pins: [], today: '2026-12-07' });
+    expect(ok.failures).toEqual([]);
+    expect(ok.warnings[0]).toMatch(/STILL IN USE/);
+  });
+  it('an unknown status fails instead of passing unchecked (DR-1789)', () => {
+    const r = judge({
+      register: reg([{ product: 'python', cycle: '3.8', eol: '2024-10-07', pinned: false, status: 'fine-for-now' }]),
+      pins: [],
+      today: '2026-12-07',
+    });
+    expect(r.failures[0]).toMatch(/unknown status "fine-for-now"/);
+  });
   it('reads node, python and postgres pins', () => {
     expect(pinsIn("node-version: '22'\npython-version: '3.12'\nimage: postgres:16\nimage: supabase/postgres:15.8.1.060")).toEqual([
       { product: 'nodejs', cycle: '22' },

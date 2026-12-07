@@ -11,7 +11,9 @@
 //   3. every pin FOUND IN THE REPO (node-version, python-version, a postgres
 //      image tag) must have a line — a new runtime arrives with its date;
 //   4. a line past its date must carry status retired-from-use with a why and
-//      a reReview that has not passed.
+//      a reReview that has not passed, or in-use-moving (DR-1789) with a why,
+//      the move that ends the use and a near reReview; it warns every run;
+//   4b. an unknown status fails (DR-1789).
 // Pure functions exported for vitest; proven to catch on fixtures.
 // =============================================================================
 import { readFileSync, readdirSync } from 'node:fs';
@@ -46,6 +48,18 @@ export function judge({ register, pins, today }) {
       if (!r.why || !r.reReview) failures.push(`${r.product} ${r.cycle} is retired-from-use without a why and a reReview`);
       else if (r.reReview <= today) failures.push(`${r.product} ${r.cycle} passed its re-review date ${r.reReview}`);
     }
+    // IN USE, NOT PINNED BY US (DR-1789). A runtime past its date that our code still
+    // runs on, but that the repo does not pin (a host's own interpreter), is neither
+    // retired nor a repo pin. It carries the measured use, the move that ends it, and
+    // a near re-review; it WARNS on every run so it is never quiet.
+    if (past && !r.pinned && r.status === 'in-use-moving') {
+      if (!r.why || !r.reReview || !r.move) failures.push(`${r.product} ${r.cycle} is in-use-moving without a why, a move and a reReview`);
+      else if (r.reReview <= today) failures.push(`${r.product} ${r.cycle} passed its re-review date ${r.reReview}`);
+      else warnings.push(`${r.product} ${r.cycle} is past end of life and STILL IN USE (${r.where}); the move: ${r.move}; re-review ${r.reReview}`);
+    }
+    // A status this judge does not know is not a pass (DR-1789): before this line an
+    // unknown status on a past-date line went unchecked.
+    if (r.status && !['retired-from-use', 'in-use-moving'].includes(r.status)) failures.push(`${r.product} ${r.cycle} carries an unknown status "${r.status}"`);
   }
   const seen = new Set();
   for (const p of pins) {
