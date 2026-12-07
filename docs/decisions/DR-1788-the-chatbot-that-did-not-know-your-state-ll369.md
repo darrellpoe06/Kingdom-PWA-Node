@@ -26,7 +26,7 @@ Darrell forwarded a multi-story higher-education digest with one word above it, 
 | Our tutor is handed the week's lesson each request; offline it shows the authored walkthrough, never a made-up reply | MEASURED | `class-tutor.js:22-26`, `:96-101` |
 | Child mode answers only from the lesson; outside it nothing says stay in the lesson or send a student to a near source on a local question; no record of asked-and-checked is kept | MEASURED (gap) | `class-tutor.js:56-58`, `:82`; chats live only in screen state (`ChurchLearn.jsx:1301`, `kids/KidsAdventure.jsx:91`); `re-review: 2027-02-01` |
 
-Bands written by hand. Adult 1,399 prose words; shares child 0.55, youth 0.62, teen 0.62, senior 0.64; grade child 1.1 < youth 3.9 < teen 5.6 < senior 9.9; worst overlap 0.01. 55 quotations, every one filled from app/public/bible/kjv by `fill-verses.mjs`.
+Bands written by hand. Adult 1,399 prose words; shares child 0.55, youth 0.62, teen 0.60, senior 0.64; grade child 1.1 < youth 3.9 < teen 5.6 < senior 9.9; worst overlap 0.01. 55 quotations, every one filled from app/public/bible/kjv by `fill-verses.mjs`.
 
 ## Impact
 
