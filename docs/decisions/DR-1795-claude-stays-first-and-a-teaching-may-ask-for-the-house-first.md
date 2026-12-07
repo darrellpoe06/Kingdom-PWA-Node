@@ -30,6 +30,16 @@ Darrell asked how lessons keep being built when Claude is out of tokens. He firs
 3. **It is not an app setting yet.** `house-first` is kept out of `MODES`, which is what the 0243 CHECK lets the settings row hold. Widening that CHECK is a schema change with no screen that reads it today. `re-review: 2026-12-21`, when the trial's receipts say whether the mode is worth a switch in the app.
 4. **The build report carries the receipt:** `house_first` names who wrote, who passed, which draft was mended, how many faults it had, who mended it and whether the mend passed.
 
+## When Claude is down (added the same day)
+
+Darrell, 2026-12-07: "Also when claude is down we should still be able to get lessons and claude can fix it when were back up... make sense?"
+
+- Already true (DR-1710): with Claude down, the house model writes, and a draft that passes every gate ships as a lesson.
+- The gap, read in `eligibility()`: a house draft the gates refused was counted as a failed lesson. Five of those and the row was left, possibly before Claude returned.
+- Now: when a house writer left a lesson draft the gates refused and every other configured writer returned nothing, the failure is classed `transient` ("the house draft waits for a mender"). The row keeps its five attempts and is offered again on the machine's own clock (30 minutes doubling to a day, 13 tries, about a week). The stored draft is what the next build repairs (DR-1696), so when Claude is back it is handed the house draft to mend, not a blank page.
+- A draft the gates refuse is still never shown. The gates are what keep a misquoted verse out of a lesson.
+- Not built: Claude re-reading a house lesson that already passed and shipped. `build-writer:` on the row names which lessons the house wrote, so they can be found. `re-review: 2026-12-21`, with the trial's receipts.
+
 ## What this does and does not save
 
 A house draft that passes costs no Claude tokens. A mend is not cheap: the repair prompt carries the standard and the whole draft, and the reply is the whole lesson, so a mend costs about what a fresh Claude write costs. The saving is the share of house drafts that pass alone, and that share is not known yet.
@@ -40,7 +50,7 @@ DR-0105 (still `proposed`) says the local model is not the theology engine. This
 
 ## Verification
 
-- `test_lesson_builder`: 186 pass (179 before), 7 new in `HouseFirst`.
-- Proven to catch: Claude writes and the house waits when no one asks; a passing house draft ships and Claude receives nothing; a refused house draft reaches Claude as a repair holding the house draft's own words, and one lesson ships; a mend that still fails ships nothing; the house model down falls through to a fresh write.
+- `test_lesson_builder`: 189 pass (179 before), 10 new in `HouseFirst`.
+- Proven to catch: Claude writes and the house waits when no one asks; a passing house draft ships and Claude receives nothing; a refused house draft reaches Claude as a repair holding the house draft's own words, and one lesson ships; a mend that still fails ships nothing; the house model down falls through to a fresh write; with Claude down a refused house draft is tagged transient and five such waits leave the row eligible; on the next build Claude receives that draft as a repair; with no other writer configured the failure is the teaching's as before.
 - `ruff check infra`: 2364, the count before.
 - **Not claimed:** no live run. No teaching has been built house-first on the NAS. The first tagged teaching's build report is the proof. `re-review: 2026-12-14`.

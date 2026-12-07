@@ -2915,6 +2915,41 @@ class HouseFirst(unittest.TestCase):
         self.assertEqual(rep["outcome"], "published")
         self.assertEqual(rep["house_first"], {"asked": True, "ran": False, "why": "no house writer is configured"})
 
+    def test_PROVEN_TO_CATCH_with_claude_down_a_refused_house_draft_waits_and_keeps_its_attempts(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, FakeGit(), [LapsedWriter("cli-local", make_lesson(), primary=True),
+                                       sovereign(make_lesson(drift="unfixable"))])
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertTrue(rep["waits_for_mender"])
+        tags = db.rows["r1"]["tags"]
+        self.assertTrue(any(str(t).startswith("build-reason:transient: the house draft waits for a mender") for t in tags), tags)
+        self.assertTrue(lb.rate_limited(tags), "waited out like a limit, not counted as a failed lesson")
+        fives = tags + [f"build:failed@2026-09-2{i}T00:00:00Z" for i in range(5)]
+        self.assertNotIn("left for the hourly Routine", lb.eligibility(dict(db.rows["r1"], tags=[
+            t for t in fives if t != "lesson-building"]))[1], "five such waits do not spend the teaching")
+
+    def test_PROVEN_TO_CATCH_when_claude_is_back_it_mends_the_draft_the_house_left(self):
+        data = tempfile.mkdtemp()
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        lb.Build(list(db.rows.values()), db, FakeGit(), [LapsedWriter("cli-local", make_lesson(), primary=True),
+                                                         sovereign(make_lesson(drift="unfixable"))],
+                 CORPUS, data_dir=data, today="2026-09-29").run()
+        db.rows["r1"]["tags"].append("lesson-building")
+        claude = ScriptedWriter("cli-local", make_lesson(), primary=True)
+        house = sovereign(make_lesson())
+        rep = lb.Build(list(db.rows.values()), db, FakeGit(), [claude, house], CORPUS, data_dir=data, today="2026-09-29").run()
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"))
+        self.assertIn("THIS IS A REPAIR, NOT A NEW LESSON", claude.received[0])
+        self.assertIn("The watchman on the wall never closes his eyes", claude.received[0])
+        self.assertEqual(house.received, [])
+
+    def test_a_refused_draft_with_no_other_writer_configured_is_the_teachings_failure(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, FakeGit(), [sovereign(make_lesson(drift="unfixable"))])
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertNotIn("waits_for_mender", rep)
+        self.assertFalse(lb.rate_limited(db.rows["r1"]["tags"]))
+
     def test_the_mode_is_a_row_tag_and_not_an_app_setting(self):
         self.assertEqual(lw.mode_for_row(["writer-mode:house-first"], "primary")[0], "house-first")
         self.assertNotIn(lw.HOUSE_FIRST, lw.MODES, "MODES is what the 0243 CHECK allows the settings row to hold")

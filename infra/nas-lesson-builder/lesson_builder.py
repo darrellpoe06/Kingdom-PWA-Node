@@ -1360,8 +1360,17 @@ class Build:
         chosen, why = gates.select_version(versions, primary)
         if chosen is None:
             self._store(versions, None)
-            raise BuildFailed(why + ": " + "; ".join(
-                "{} {}".format(v["writer"], v.get("error") or self._gate_summary(v["gates"])) for v in versions))
+            detail = why + ": " + "; ".join(
+                "{} {}".format(v["writer"], v.get("error") or self._gate_summary(v["gates"])) for v in versions)
+            if self._waits_for_a_mender(versions):
+                # THE HOUSE DRAFT WAITS FOR ITS MENDER (DR-1795). The other
+                # writers were down, the house wrote, and the gates refused the
+                # draft. That is the machine's state, not the teaching's: the
+                # row is waited out (the transient class) and keeps its five
+                # attempts, and the stored draft is what the next build repairs.
+                self.report["waits_for_mender"] = True
+                raise BuildFailed("transient: the house draft waits for a mender; " + detail)
+            raise BuildFailed(detail)
         chosen["selection_why"] = why
         placement = chosen["body"].get("placement")
         if placement != "living-lessons":
@@ -1408,6 +1417,19 @@ class Build:
             v["family"] = r.get("family")
             versions.append(v)
         return versions
+
+    def _waits_for_a_mender(self, versions):
+        """True when a house writer left a lesson draft the gates refused, and
+        every other configured writer returned nothing (signed out, limited,
+        unreachable). With no other writer configured there is no one to wait
+        for, and the failure is the teaching's as before."""
+        others = [w for w in self.writers if not writer.is_tower(w)]
+        if not others:
+            return False
+        house = [v for v in versions if writer.is_tower(v.get("family") or "")
+                 and isinstance(v.get("body"), dict) and v["body"].get("verdict") == "lesson"]
+        returned = [v for v in versions if not writer.is_tower(v.get("family") or "") and isinstance(v.get("body"), dict)]
+        return bool(house) and not returned
 
     def _mend_house_drafts(self, versions, menders, teaching, verses):
         """HOUSE FIRST, the second half (DR-1795): when no house draft passed
