@@ -526,8 +526,47 @@ def compose_lesson(obj):
     return "\n\n".join([obj["lesson_intro"].strip()] + mv + [obj["lesson_close"].strip()])
 
 
+PRAYER_CLOSE = "In Jesus\u2019 Name, Amen."
+_PRAYER_CLOSES = re.compile(
+    r"in\s+(the\s+name\s+of\s+jesus|jesus[\u2019']?s?\s+name)[^.!]*[.!]?\s*amen[.!]?\s*$", re.IGNORECASE)
+_QUOTE_MARKS = ('"', "\u201c", "\u201d")
+
+
+def lesson_prayer(obj):
+    """The prayer a writer wrote with the lesson (Darrell 2026-12-07: "All
+    lessons should have a prayer in the end... In Jesus Name", "In context
+    prayer based on the lessons"), or '' when it may not be carried.
+
+    The prayer is NOT part of the composed lesson the verse gates read, so it
+    may hold no quotation at all: one with a quotation mark is left out, and
+    the app prays the house's prayer for that lesson instead
+    (app/src/lib/lesson-prayer.js). A prayer that forgot its close is given
+    it; nothing here refuses a build."""
+    p = obj.get("prayer") if isinstance(obj, dict) else None
+    if not isinstance(p, str) or not p.strip():
+        return ""
+    p = " ".join(p.split())
+    if any(q in p for q in _QUOTE_MARKS):
+        return ""
+    if _PRAYER_CLOSES.search(p):
+        return p
+    p = p.rstrip(" ,;:")
+    if p[-1:] not in ".!?":
+        p += "."
+    return p + " " + PRAYER_CLOSE
+
+
 def lesson_module(obj, ll):
-    """The committed lesson object, in the series' key order."""
+    """The committed lesson object, in the series' key order. A lesson whose
+    writer wrote a prayer carries it last; one without is prayed for by the app."""
+    module = _lesson_module_core(obj, ll)
+    prayer = lesson_prayer(obj)
+    if prayer:
+        module["prayer"] = prayer
+    return module
+
+
+def _lesson_module_core(obj, ll):
     q = [{"q": x["q"], "options": list(x["options"]), "answer": int(x["answer"]), "explain": x["explain"]}
          for x in obj["quiz"]["questions"]]
     return {

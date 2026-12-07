@@ -3726,6 +3726,21 @@
       "notes": "Reserved L338 and DR-1584 on origin with new-lesson.mjs. 259 verse tokens filled from app/public/bible/kjv, none typed. The chart has no numbers and its replies are carried as its author's; first gate run caught a quiz question in the generic title, reworded; re-review 2026-12-19."
     },
     {
+      "id": "a-message-posted-twice-is-one-entry",
+      "date": "2026-12-07",
+      "task": "Sunday's message stood in the app twice because the church channel holds the livestream and the weekly posting; the feed folds them into the later posting",
+      "drs": [
+        "DR-1793"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Measured on the channel feed: aRYQsQ7zyGY (0 views) and xjzBSUYEYzc (270 views)."
+    },
+    {
       "id": "courses-fully-completed",
       "date": "2026-11-12",
       "task": "Courses fully completed counts the row's own best pass and each course names the exams still owed",
@@ -4625,6 +4640,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 16,
       "notes": "No token meter in this session; tokens and cost are null."
+    },
+    {
+      "id": "every-lesson-ends-in-prayer",
+      "date": "2026-12-07",
+      "task": "No lesson ended in prayer; the reading every mode shows and speaks now ends with the lesson's prayer, in Jesus' Name, on all 1,082 lessons, and the NAS builder asks each writer for one",
+      "drs": [
+        "DR-1792"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 12,
+      "notes": "House prayer made from each lesson's title and first anchor reference; written prayers for the existing library are not done."
     },
     {
       "id": "sov90-let-your-yea-be-yea",

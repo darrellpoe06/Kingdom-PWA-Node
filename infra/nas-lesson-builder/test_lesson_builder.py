@@ -2942,6 +2942,45 @@ class JustTheTeaching(unittest.TestCase):
         self.assertFalse(g["process"]["passed"])
         self.assertFalse(g["passed"])
 
+class LessonPrayer(unittest.TestCase):
+    """Every lesson ends in prayer, in Jesus' Name (Darrell 2026-12-07)."""
+
+    def test_the_writer_is_asked_for_this_lessons_prayer(self):
+        with open(lw.__file__, encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn('"prayer":', src)
+        self.assertIn("In Jesus' Name, Amen.", src)
+
+    def test_a_written_prayer_is_carried_last_in_the_module(self):
+        obj = make_lesson()
+        obj["prayer"] = "Father Yahweh, thank You for this lesson.\n  Help us to keep it. In Jesus' Name, Amen."
+        m = lb.lesson_module(obj, 196)
+        self.assertEqual(list(m)[-1], "prayer")
+        self.assertEqual(m["prayer"], "Father Yahweh, thank You for this lesson. Help us to keep it. In Jesus' Name, Amen.")
+
+    def test_a_prayer_without_its_close_is_given_it(self):
+        obj = make_lesson()
+        obj["prayer"] = "Father Yahweh, keep us in The Way"
+        self.assertEqual(lb.lesson_prayer(obj), "Father Yahweh, keep us in The Way. " + lb.PRAYER_CLOSE)
+        obj["prayer"] = "Father Yahweh, keep us. In the Name of Jesus. Amen."
+        self.assertEqual(lb.lesson_prayer(obj), "Father Yahweh, keep us. In the Name of Jesus. Amen.")
+
+    def test_proven_to_catch_a_quotation_is_never_carried_past_the_verse_gates(self):
+        obj = make_lesson()
+        for quoted in ('Father Yahweh, You said "ask and it shall be given." In Jesus\' Name, Amen.',
+                       "Father Yahweh, You said “ask.” In Jesus’ Name, Amen."):
+            obj["prayer"] = quoted
+            self.assertEqual(lb.lesson_prayer(obj), "")
+            self.assertNotIn("prayer", lb.lesson_module(obj, 196))
+
+    def test_no_prayer_is_no_key_and_never_a_refusal(self):
+        for missing in (None, "", "   ", 7):
+            obj = make_lesson()
+            if missing is not None:
+                obj["prayer"] = missing
+            self.assertNotIn("prayer", lb.lesson_module(obj, 196))
+        self.assertEqual(lw.schema_problems(make_lesson()), lw.schema_problems(dict(make_lesson(), prayer="Father Yahweh, keep us.")))
+
 
 if __name__ == "__main__":
     unittest.main()

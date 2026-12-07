@@ -234,6 +234,9 @@ SHAPE -- return ONE JSON object and nothing else (no prose, no code fence):
                  "text": "the movement in full: Word first, macro and micro,
                           every verse quoted with its reference"}],
   "lesson_close": "the closing of the full lesson, ending with the closing line",
+  "prayer": "the prayer the lesson ends with, three to six sentences: to Father
+             Yahweh, asking by name for what THIS lesson taught, quoting no
+             verse, ending with exactly: In Jesus' Name, Amen.",
   "dr_summary": "two or three sentences for the decision record: what was sent,
                  what the lesson teaches, where it is placed",
   "further_lessons": [OPTIONAL, emailed newsletters only, at most 8:
@@ -246,6 +249,9 @@ SHAPE -- return ONE JSON object and nothing else (no prose, no code fence):
   with exactly: Jesus is the Lamb of Yahweh and the Eternal Son of Yahweh.
 - lesson_close also ends with that exact sentence. Write at least three
   movements, in teaching order; do not number them (the builder numbers them).
+- prayer is this lesson's own prayer, not a general one: thank Yahweh for what
+  this lesson showed, ask for the doing of it, and name its anchor reference
+  without quoting it. No quotation marks anywhere in the prayer.
 """
 
 
