@@ -66,7 +66,7 @@ import { currentSentence, landOnPlace } from '../lib/lesson-landing.js';
 import { usePrinting } from '../lib/use-printing.js';
 import { useCurriculumOverlay, PREVIEW_LABEL } from '../lib/lesson-store.js';
 import { useOpenLessonRequest } from '../lib/use-open-lesson-request.js';
-import { parseLessonLink, lessonUrl, lessonCopyBlock, lessonSharePayload, courseSharePayload, sectionSharePayload, lessonDoorFor } from '../lib/lesson-links.js';
+import { takeLessonLink, lessonUrl, lessonCopyBlock, lessonSharePayload, courseSharePayload, sectionSharePayload, lessonDoorFor } from '../lib/lesson-links.js';
 import { markArrivalsSeen, SCREEN_KINDS } from '../lib/arrivals.js';
 // DR-0698: every share carries a token, and the record says whether the link worked.
 import { newShareToken } from '../lib/lesson-share.js';
@@ -131,7 +131,7 @@ import { subscribeTextSize } from '../lib/text-size.js';
 import { plainWordsFor, plainWordLine } from '../lib/learn-plain-words.js';
 import { recordUse, recentUsed } from '../lib/ux-signals.js';
 import { noteUse } from '../lib/usage-events.js';
-import { getPlace, getPlaceFor, listPlaces, placeInProgress, placeWhere, recordPlace, finishPlace, clearPlace, getTimeFit, recordTimeFit, refreshPlace, placeIsFinished, placeFinishes, versionsRead, PLACE_FINISHED_EVENT, readingIsFresh } from '../lib/learn-resume.js';
+import { getPlace, getPlaceFor, listPlaces, placesToShow, placeInProgress, placeWhere, recordPlace, finishPlace, clearPlace, getTimeFit, recordTimeFit, refreshPlace, placeIsFinished, placeFinishes, versionsRead, PLACE_FINISHED_EVENT, readingIsFresh } from '../lib/learn-resume.js';
 import { versionRead, deckVersion, bandVersion } from '../lib/lesson-read-mark.js';
 import { studioRecord, studioMarkFor, scrollToStudioTools, studioSavePlace } from '../lib/learn-studio-bridge.js';
 import { fileQuizAttempt } from '../lib/quiz-attempt.js';
@@ -4357,9 +4357,9 @@ function ChurchLearn({
   // what to hunt for. `?course=…&lesson=…` is read ONCE, here, and resolved
   // against the MOUNTED catalog below — a link to a course or lesson that no
   // longer exists simply opens Learn normally, never a dead screen.
-  const deepLink = useState(() => parseLessonLink(
-    (typeof window !== 'undefined' && window.location && window.location.search) || '',
-  ))[0];
+  // Read once, then taken out of the address (takeLessonLink, 2026-12-01), so a reload or a return to
+  // Learn opens Learn's home instead of replaying an old link.
+  const deepLink = useState(() => takeLessonLink())[0];
   // Opening Learn is looking at what is new in the catalog: the bell's
   // "New lesson" arrivals are seen (lib/arrivals.js lesson-new, 2026-10-21).
   React.useEffect(() => { markArrivalsSeen(SCREEN_KINDS.learn); }, []);
@@ -4772,9 +4772,9 @@ function ChurchLearn({
   // finished, newest first (DR-0631).
   const inProgress = resolvePlaces(listPlaces({ inProgress: true }), courses);
   const activeContinue = inProgress.find((it) => it.course.key === active.key) || null;
+  const continueList = resolvePlaces(placesToShow(), courses); // + the lesson just read, even finished (DR-1775); the resume offer above stays in-progress only
   const activePlaces = Object.fromEntries(listPlaces({ courseKey: active.key }).map((p) => [p.lessonId, p]));
-  // EVERY ORDER WHOSE DATA EXISTS (DR-0686): the top sort reads the same saved
-  // places and lesson record the Continue offer and progress bar read.
+  // EVERY ORDER WHOSE DATA EXISTS (DR-0686): the top sort reads the same saved places and lesson record the Continue offer and progress bar read.
   const sortCtx = { places: listPlaces(), progress };
   const courseSorts = courseSortsFor(courses, sortCtx);
   const sortNow = courseSorts.some((o) => o.key === courseSort) ? courseSort : DEFAULT_COURSE_SORT;
@@ -5175,7 +5175,7 @@ function ChurchLearn({
         {/* THE AREA STRIP (DR-1190): one row of sub-tabs; only the open area
             renders below it, each one tap. Learn opens on Latest (DR-1606). */}
         {courses.length > 1 && !lessonFocus && (() => {
-          const continueCount = (dept ? inProgress.filter((it) => it.course.key === active.key) : inProgress).length;
+          const continueCount = (dept ? continueList.filter((it) => it.course.key === active.key) : continueList).length;
           const areaNoun = String((unitLabels(active.meta) || {}).noun || 'lesson');
           const areas = [
             { id: 'lessons', label: courseOpen ? `${areaNoun.charAt(0).toUpperCase()}${areaNoun.slice(1)}s` : 'Courses', explain: courseOpen ? `${active.meta.title}: its ${areaNoun}s, in order, on one scroll.` : 'Every course offered, one list, in the order the sort sets. Pick one to open it.', render: () => null },
@@ -5242,9 +5242,9 @@ function ChurchLearn({
         {/* ONE COURSE ON A DEPARTMENT TAB (DR-1182): the places offered here are
             the chosen course's own; every course's places wait on the Courses
             tab, where everything lives. */}
-        {!lessonFocus && learnArea === 'continue' && (dept ? inProgress.filter((it) => it.course.key === active.key) : inProgress).length > 0 && (
+        {!lessonFocus && learnArea === 'continue' && (dept ? continueList.filter((it) => it.course.key === active.key) : continueList).length > 0 && (
           <ContinueOffer
-            items={dept ? inProgress.filter((it) => it.course.key === active.key) : inProgress}
+            items={dept ? continueList.filter((it) => it.course.key === active.key) : continueList}
             onContinue={continueAndRead}
             onRefresh={refreshFirst}
             onForget={startFresh}
@@ -6036,7 +6036,7 @@ function ChurchLearn({
     const onTool = (area) => { setResumeLessonId(null); setResumeOpenGuide(false); setDeptId('all'); setLearnArea(area); scrollToStudioTools(); };
     return <LearnStudioPreview courses={courses} onOpenLesson={(k, id) => { setStudio(false); openLessonClassic(k, id); }} onExit={() => setStudio(false)} ownerDevice={learnStudioDefaultOn}
       initialLessonId={deepLink && deepLink.lessonId} initialCourseKey={deepLink && deepLink.courseKey} tools={classicLearn} ctx={studioRec.ctx} places={studioRec.begun} done={studioRec.done}
-      continueCount={inProgress.length} recordCount={recordHead ? recordHead.lessonsRead : 0} markFor={studioMarkFor({ places: devicePlaces, recordFor: myRecordFor, ageBand })}
+      continueCount={continueList.length} recordCount={recordHead ? recordHead.lessonsRead : 0} markFor={studioMarkFor({ places: devicePlaces, recordFor: myRecordFor, ageBand })}
       quiz={{ saves: !!recordQuiz, saved: (id) => (quizState && quizState[id]) || null, record: (k, id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }} lessonToolsFor={(lesson, course) => { const k = course.key || (course.meta && course.meta.key); const lo = learnLevel && learnLevel !== 'auto' && learnLevel !== DEFAULT_AGE_BAND ? learnLevel : null; return experienceTools({ module: lesson, course: { ...course, key: k }, signedIn, ageBand, levelOverride: lo, learnLevel, setAgeBand, setLearnLevel, LevelControl: LessonLevelControl, versionCount: lessonVersionCount(lesson), savePlace: studioSavePlace({ courseKey: k, lesson, ageBand, levelOverride: lo }), quizSaved: (quizState && quizState[lesson.id]) || null, quizSaves: !!recordQuiz, onRecordQuiz: (id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }); }}
       onTool={onTool} registerOpener={(fn) => { studioOpenRef.current = fn; if (fn) answerOpen(); }} onCourse={(k) => { if (k) openCourseFromRecord(k); }} onDepartment={onDepartment} />;
   }

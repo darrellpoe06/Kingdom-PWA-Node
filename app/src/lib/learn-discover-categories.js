@@ -163,7 +163,10 @@ export const CATEGORIES = [
     id: 'history',
     label: 'History & Understanding Our World',
     blurb: 'The truth of the past, and the world as it is.',
-    courses: ['history-truth', 'historical-research-1619', 'car-research-who-invented-the-car', 'world-issues', 'prophetic-voices', 'world-market'],
+    // Prophetic Voices is NOT shelved here whole (Darrell 2026-12-01, of Pastor Darby: "It's not annoying historical
+    // events etc?!"; "Sorter is undermining users"). Its historians (Diop, Obenga, Williams, Price, the inventions)
+    // still come in by the history words below; its preachers' teachings do not.
+    courses: ['history-truth', 'historical-research-1619', 'car-research-who-invented-the-car', 'world-issues', 'world-market'],
     terms: T(
       'history historical america american slavery heritage ancestor nation empire civil rights culture news world government election war truth record'
     ),

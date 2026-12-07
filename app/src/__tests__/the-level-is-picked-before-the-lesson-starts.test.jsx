@@ -19,6 +19,7 @@
 // assertion below fails (no [data-testid="lesson-level-first"], and no
 // [data-testid="reader-level-control"] for the door).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { forgetArrivedLink } from '../lib/lesson-links.js';
 import { createElement, act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import ChurchLearn from '../components/ChurchLearn.jsx';
@@ -56,6 +57,7 @@ const OTHER = extraCourses
 
 let host; let root; let bands;
 beforeEach(() => {
+  forgetArrivedLink(); // each case is a fresh page load (lesson-links.js holds an arrived link briefly)
   window.localStorage.clear();
   host = document.createElement('main'); document.body.appendChild(host); root = createRoot(host);
   bands = [];
