@@ -12,11 +12,12 @@ import LearnDiscover from './LearnDiscover.jsx';
 import { openLearnArea, openLearnCourse } from '../../lib/learn-discover-nav.js';
 import { requestOpenLesson } from '../../lib/learn-open.js';
 import { subscribeSurfaceHome, takePendingSurfaceHome } from '../../lib/surface-home.js';
+import { hasHeldLessonLink } from '../../lib/lesson-links.js';
 
 function hasDeepLink(search) {
   try {
     const q = new URLSearchParams(search || '');
-    return !!(q.get('lesson') || q.get('course'));
+    return !!(q.get('lesson') || q.get('course')) || hasHeldLessonLink();
   } catch {
     return false;
   }

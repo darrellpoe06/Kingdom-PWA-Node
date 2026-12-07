@@ -26,6 +26,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { createFailoverFetch } from './sb-failover.js';
 import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
+import { recordSignOut } from './sign-out-record.js';
 import { resolveSupabaseConfig, currentHostname, purgePreviewForeignState } from './preview-isolation.js';
 
 // PREVIEW ISOLATION (2026-10-28, lib/preview-isolation.js): on a preview host
@@ -592,13 +593,20 @@ export function isDeliberateSignOutActive(now = Date.now()) {
   return now < deliberateSignOutUntil;
 }
 
+/** Sign-out ends this device's session only (DR-1779). Exported for tests. */
+export const SIGN_OUT_SCOPE = 'local';
+
 /** Sign the user out. Returns the supabase-js result. */
 export async function signOut() {
   // Open the window BEFORE calling signOut() so the SIGNED_OUT event it emits
   // is treated as deliberate by every subscriber (no recovery attempt).
   deliberateSignOutUntil = Date.now() + DELIBERATE_SIGNOUT_WINDOW_MS;
   try {
-    return await supabase.auth.signOut();
+    // THIS DEVICE ONLY (DR-1779). supabase-js defaults to scope 'global', which
+    // ends every session the account holds: pressing Sign out on the TV or the
+    // laptop signed the phone out too, at its next renewal, with no word why.
+    // 'local' ends this device's session on the server and clears it here.
+    return await supabase.auth.signOut({ scope: SIGN_OUT_SCOPE });
   } catch (e) {
     // The global sign-out needs the network (server-side token revoke). If it
     // throws — offline, congested church wifi — the user still asked to LEAVE:
@@ -681,13 +689,15 @@ export function onAuthChange(callback) {
     // the onAuthStateChange callback can deadlock on supabase-js's internal
     // auth lock. setTimeout(…, 0) runs it after the callback returns.
     setTimeout(async () => {
-      const { session: resolved } = await resolveAuthSession(
+      const out = await resolveAuthSession(
         event,
         session ?? null,
         supabase.auth,
         { deliberate },
       );
-      callback(resolved);
+      // This device remembers why it was signed out (DR-1779).
+      if (!out.session && out.cause) recordSignOut({ cause: out.cause, status: out.status, code: out.code });
+      callback(out.session);
     }, 0);
   });
 

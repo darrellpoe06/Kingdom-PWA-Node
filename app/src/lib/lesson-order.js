@@ -18,6 +18,7 @@
 // Level 1) keep the course's own order and its own week count — there is no
 // lesson number to read, and inventing one would be painting.
 // =============================================================================
+import { divisionOf, wantsSections, LESSON_DIVISIONS } from './lesson-sections.js';
 
 /** The lesson's own number from its id ("ll192-…" → 192, "sov3-…" → 3); null when the id carries none. */
 export function lessonNumber(lesson) {
@@ -163,6 +164,8 @@ export const LESSON_ORDERS = [
   { key: 'title', label: 'A to Z' },
   { key: 'title-desc', label: 'Z to A' },
   { key: 'divisions', label: 'By the Word’s divisions' },
+  // DR-1775: the lesson-level twin of the course sort's "Recently opened by you" (DR-0686).
+  { key: 'opened', label: 'Recently opened by you' },
 ];
 export const DEFAULT_LESSON_ORDER = 'number';
 
@@ -180,10 +183,11 @@ export function datesFollowNumbers(schedule) {
 }
 
 /** The orders this course can offer: numbered → first/newest; unnumbered → course order; every course → A to Z / Z to A; shelved → divisions too. */
-export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated }) {
+export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated, opened = false }) {
   return LESSON_ORDERS
     .filter((o) => {
       if (o.key === 'divisions') return !!hasSections;
+      if (o.key === 'opened') return !!opened;
       if (o.key === 'course') return !numbered;
       if (o.key === 'number' || o.key === 'newest') return !!numbered;
       return true;
@@ -196,29 +200,84 @@ export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated
 }
 
 /**
- * The lessons in the picked order. 'number' → lowest number first; 'newest' →
- * latest day first, then highest number (a lesson without a day sorts by its
- * number after the dated ones); 'title' / 'title-desc' → by title, A to Z or
- * Z to A. Anything else returns the list as given.
- * Never mutates the input; ties keep course order.
+ * THE ONE SORTER (DR-1775). Every lesson list orders its rows here: the
+ * classic course page, the Learn home list, the course page in the studio,
+ * and the Next/Prev sequence inside a lesson. Darrell 2026-12-01: "Make them
+ * one comprehensive sorter that works well!!!" and "We already had a sequence
+ * for this!!!" — this module WAS that sequence (DR-0626, DR-0686); the studio
+ * lists had grown two copies of their own, and "Newest first" there only
+ * reversed the array, which is not the newest (L61 sits before L60).
+ *
+ * Rows may be lessons or anything carrying one (`lessonOf`). Orders:
+ *   'number'     lowest own number first ('order' is the same pick);
+ *   'course'     as authored;
+ *   'newest'     latest recorded day first, then highest number;
+ *   'title' / 'title-desc' ('az' / 'za')  by title, numbers read as numbers;
+ *   'divisions'  by the Word's divisions, number order inside each;
+ *   'opened'     the reader's own most recently opened first (`openedAt`
+ *                gives a lesson id's last-opened time), the rest by number.
+ * Never mutates the input; ties keep the given order.
  */
-export function orderLessons(list, order) {
-  const rows = (Array.isArray(list) ? list : []).map((m, i) => ({ m, i, n: lessonNumber(m) }));
+const ORDER_ALIASES = { order: 'number', az: 'title', za: 'title-desc' };
+export function canonicalOrder(order) {
+  return ORDER_ALIASES[order] || order;
+}
+export function sortLessons(list, order, { lessonOf = (x) => x, titleOf = null, openedAt = () => 0 } = {}) {
+  const key = canonicalOrder(order);
+  const rows = (Array.isArray(list) ? list : []).map((x, i) => {
+    const m = lessonOf(x) || {};
+    return { x, i, m, n: lessonNumber(m) };
+  });
   const byNumber = (a, b) => ((a.n ?? Infinity) - (b.n ?? Infinity)) || (a.i - b.i);
-  if (order === 'number') return rows.sort(byNumber).map((r) => r.m);
-  if (order === 'newest') {
-    return rows.sort((a, b) => {
+  const out = (r) => r.map((y) => y.x);
+  if (key === 'number') return out(rows.sort(byNumber));
+  if (key === 'newest') {
+    return out(rows.sort((a, b) => {
       const da = a.m.added || '';
       const db = b.m.added || '';
       if (da !== db) return da < db ? 1 : -1;
       return -byNumber(a, b);
-    }).map((r) => r.m);
+    }));
   }
-  if (order === 'title' || order === 'title-desc') {
-    const dir = order === 'title' ? 1 : -1;
-    return rows.sort((a, b) => (dir * String(a.m.title || '').localeCompare(String(b.m.title || ''))) || (a.i - b.i)).map((r) => r.m);
+  if (key === 'title' || key === 'title-desc') {
+    const dir = key === 'title' ? 1 : -1;
+    const t = (y) => String((titleOf ? titleOf(y.x) : '') || y.m.title || '');
+    return out(rows.sort((a, b) => (dir * t(a).localeCompare(t(b), undefined, { sensitivity: 'base', numeric: true })) || (a.i - b.i)));
   }
-  return rows.map((r) => r.m);
+  if (key === 'divisions') {
+    const rank = new Map(LESSON_DIVISIONS.map((d, i) => [d.key, i]));
+    const r = (y) => {
+      const k = divisionOf(y.m).key;
+      return rank.has(k) ? rank.get(k) : rank.size;
+    };
+    return out(rows.sort((a, b) => r(a) - r(b) || byNumber(a, b)));
+  }
+  if (key === 'opened') {
+    const at = (y) => Number(openedAt(y.m.id)) || 0;
+    return out(rows.sort((a, b) => (at(b) - at(a)) || byNumber(a, b)));
+  }
+  return out(rows);
+}
+
+/** The lessons in the picked order (the classic page's call; same sorter as every list). */
+export function orderLessons(list, order) {
+  return sortLessons(list, order);
+}
+
+/** The orders a course's schedule can honestly offer, computed the one way every list computes it. */
+export function courseOrders(schedule, { opened = false } = {}) {
+  const list = Array.isArray(schedule) ? schedule : [];
+  const numbered = isNumberedCourse(list);
+  const dated = list.some((m) => m && m.added);
+  const numberIsOldest = numbered && datesFollowNumbers(list);
+  return ordersFor({ numbered, hasSections: wantsSections(list), dated, numberIsOldest, opened });
+}
+
+/** The pick if this course offers it, else the course's first order. The kept pick itself is never overwritten. */
+export function offeredOrder(orders, picked) {
+  const key = canonicalOrder(picked);
+  if (orders.some((o) => o.key === key)) return key;
+  return (orders[0] && orders[0].key) || 'course';
 }
 
 /**

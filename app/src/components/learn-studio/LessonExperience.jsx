@@ -427,7 +427,14 @@ export default function LessonExperience({
     return () => engine.stop();
   }, [text, lesson.id, level, segments.length, createNarrator, rateRef]);
 
-  useEffect(() => saved.set(PROGRESS_KEY(lesson.id, level), idx), [idx, lesson.id, level]);
+  // OPENING A LESSON NEVER ERASES ITS PLACE (DR-1780). Darrell 2026-12-01, Pastor Darby at paragraph 19:
+  // "Reader didn't let me pick up where I was..... why?!" This effect used to run on mount with idx 0
+  // and write 0 over the saved place it had just read, so the next open said ~0:00. The place is
+  // written only once the listener has played or moved (idx past 0, or the player running);
+  // Start over still writes 0 itself.
+  useEffect(() => {
+    if (idx > 0 || status !== 'idle') saved.set(PROGRESS_KEY(lesson.id, level), idx);
+  }, [idx, status, lesson.id, level]);
 
   const browse = useCallback(() => {
     setBrowsing(true);
@@ -1018,6 +1025,11 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
     },
     [count, setPage]
   );
+  // CHAPTERS INSIDE THE READER (DR-1780). Darrell 2026-12-01: "We should also have chapters... we used
+  // to have them inside the reader!!!" Only the Listen screen kept them. The reader's own bar opens the
+  // same section leads; a tap goes there, and while the voice reads it moves the voice there too.
+  const sections = useMemo(() => readSections(paragraphs), [paragraphs]);
+  const [showSections, setShowSections] = useState(false);
 
   // The place survives the landing: page settling is not the reader moving (DR-1671).
   const { settling, land } = useLanding();
@@ -1216,6 +1228,31 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
         <LessonConversation lesson={lesson} />
       </div>
       <div className="le-readdock">
+        {showSections && sections.length > 0 && (
+          <ol className="le-chapters le-chapters--read" data-testid="le-read-chapters">
+            {sections.map((c, i) => {
+              const here = sections.reduce((h, x, j) => (x.at <= (narrating ? segPara[n.idx] : page) ? j : h), -1) === i;
+              return (
+                <li key={c.at}>
+                  <button
+                    type="button"
+                    className={`le-chapter ${here ? 'is-here' : ''} ${RING}`}
+                    aria-current={here ? 'true' : undefined}
+                    onClick={() => {
+                      setShowSections(false);
+                      if (narrating) n.jumpTo(firstSeg[c.at]);
+                      go(c.at);
+                    }}
+                  >
+                    <span>
+                      {i + 1}. {c.lead}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        )}
         {narrating && (
           <div className="le-narrate" role="group" aria-label="Read Aloud">
             <div className="le-narrate-progress" aria-hidden="true">
@@ -1255,6 +1292,17 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
           >
             A+
           </button>
+          {sections.length > 0 && (
+            <button
+              type="button"
+              aria-expanded={showSections}
+              className={`le-bb le-bb--text ${showSections ? 'on' : ''} ${RING}`}
+              onClick={() => setShowSections((v) => !v)}
+              data-testid="le-read-chapters-toggle"
+            >
+              ☰ Chapters
+            </button>
+          )}
           <button
             type="button"
             aria-pressed={mark === page}

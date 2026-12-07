@@ -335,7 +335,7 @@ describe('the course page has every option the classic page has (DR-1667)', () =
   it("every order is offered, the Word's divisions included, and it groups the list under foldable headings", () => {
     openLiving();
     const sel = $('course-view-order');
-    expect([...sel.options].map((o) => o.value)).toEqual(['order', 'newest', 'az', 'za', 'divisions']);
+    expect([...sel.options].map((o) => o.value)).toEqual(['number', 'newest', 'title', 'title-desc', 'divisions']);
     click($('course-view-list'));
     pick(sel, 'divisions');
     const heads = container.querySelectorAll('[data-testid="inorder-group"]');

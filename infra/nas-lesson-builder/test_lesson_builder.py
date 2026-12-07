@@ -12,6 +12,7 @@ a test, and each has a proven-to-catch case (DR-0076 s3).
 import json
 import re
 import os
+import signal
 import shutil
 import subprocess
 import sys
@@ -1817,6 +1818,30 @@ class Brakes(unittest.TestCase):
         self.assertTrue(res["timed_out"])
         self.assertLess(time.time() - t0, 10)
 
+    def test_PROVEN_TO_CATCH_a_helper_that_escapes_the_group_cannot_hang_the_slot(self):
+        """A writer that starts a helper in its OWN session (outside the build's process group)
+        and leaves it holding stdout: killpg ends the build, the helper lives on, and a bare
+        communicate() then waits for an EOF that never comes. The slot never frees, every later
+        claim waits in `active`, and release_stale skips them all (DR-1777)."""
+        pidfile = os.path.join(tempfile.mkdtemp(), "helper.pid")
+        script = (
+            "import pathlib, subprocess, sys, time\n"
+            "h = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], start_new_session=True)\n"
+            f"pathlib.Path({pidfile!r}).write_text(str(h.pid))\n"
+            "time.sleep(60)\n"
+        )
+        t0 = time.time()
+        try:
+            res = lb.run_with_budget([sys.executable, "-c", script], 1)
+            self.assertTrue(res["timed_out"])
+            self.assertLess(time.time() - t0, 20, "the slot must free even when a helper outlives the group")
+        finally:
+            try:
+                with open(pidfile) as f:
+                    os.kill(int(f.read()), signal.SIGKILL)
+            except (OSError, ValueError):
+                pass
+
     def test_a_hung_build_marks_its_rows_failed_with_the_reason(self):
         db = FakeDb([row("r1", TEACHING)])
         svc = lb.Service(db, data_dir=tempfile.mkdtemp(), ready=lambda: (True, {"state": "ready"}),
@@ -2130,6 +2155,52 @@ class BellTests(unittest.TestCase):
         svc.sweep_stale()
         self.assertEqual(len(calls), 2)                                    # past the spacing: asked again (0252 dedupes)
         self.assertEqual(svc.sweep_stale(force=True), [])                  # nothing new to alarm
+
+    def test_PROVEN_TO_CATCH_every_wake_releases_dead_claims_through_0349(self):
+        """DR-1745: 0349 landed without its caller, so claims that died were never freed.
+        Remove the call and `asked` stays empty."""
+        asked, offered = [], []
+
+        class B:
+            def ring(self, rid, tags):
+                offered.append(rid)
+
+        class Db(FakeDb):
+            def row_tags(self, rid):
+                return list(self.rows[rid]["tags"]) if rid in self.rows else None
+
+            def release_dead_claims(self, after_minutes, max_releases):
+                asked.append((after_minutes, max_releases))
+                return [{"id": self.A, "held_minutes": 600, "release_no": 1, "outcome": "released"}] if len(asked) == 1 else []
+        A = self.A
+        Db.A = A
+        clock = {"t": 1000.0}
+        svc = lb.Service(Db([row(A, TEACHING)]), data_dir=tempfile.mkdtemp(), ready=lambda: (False, {"state": "waiting"}),
+                         kill=lambda: (False, ""), log=lambda *_: None, bell=B(), clock=lambda: clock["t"],
+                         stale_sweep_seconds=900)
+        svc.sweep_stale()
+        self.assertEqual(asked, [(90, 3)])              # 90 minutes, at most 3 releases (DR-1745)
+        self.assertEqual(offered, [A])                  # the freed row rings the bell
+        clock["t"] += 100
+        svc.sweep_stale()
+        self.assertEqual(len(asked), 1)                 # the alarm's spacing holds for the release too
+        clock["t"] += 900
+        svc.sweep_stale()
+        self.assertEqual(len(asked), 2)                 # the next spaced wake asks again
+
+    def test_the_release_never_stops_the_service_when_0349_is_not_applied(self):
+        said = []
+
+        class Db(FakeDb):
+            def release_dead_claims(self, after_minutes, max_releases):
+                raise RuntimeError("function lesson_inbox_release_dead_claims does not exist")
+        svc = lb.Service(Db([row(self.A, TEACHING)]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""),
+                         log=lambda *a: said.append(" ".join(str(x) for x in a)), bell=None, clock=lambda: 5000.0)
+        self.assertEqual(svc.release_dead(), [])
+        self.assertEqual(svc.release_dead(), [])
+        self.assertEqual(len([x for x in said if "lesson-release" in x]), 1)   # said once, not every wake
+        plain = lb.Service(FakeDb([]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""), log=lambda *_: None)
+        self.assertEqual(plain.release_dead(), [])                             # a db without the method: nothing, quietly
 
     def test_the_stale_sweep_never_stops_the_service_when_0252_is_not_applied(self):
         said = []
