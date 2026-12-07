@@ -242,6 +242,21 @@
       "notes": "No token meter in this session; tokens and cost are null. The tool is reported through a newsletter recap and was not used; whether it works as described is not verified; re-review 2026-12-03."
     },
     {
+      "id": "sov110-if-his-son-ask-bread",
+      "date": "2026-12-07",
+      "task": "Sovereign A.I. week 110 from a forwarded system design newsletter on how a search learns what a shopper means, a teacher model and its student, and whose errand a ranking runs; Learn's own search measured",
+      "drs": [
+        "DR-1785"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a1e53a1dd8a94e0. Proven to catch: a planted network call and a planted import in Learn search each turn the reach scan red."
+    },
+    {
       "id": "d5-error-text",
       "date": "2026-11-05",
       "task": "Error-text policy, 26 sites rewritten, guard, reviewer-only detail",
