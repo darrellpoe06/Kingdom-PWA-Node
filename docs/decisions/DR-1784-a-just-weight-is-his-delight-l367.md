@@ -17,12 +17,12 @@ A multi-story newsletter. One teaching taken (DR-0610). Its lead, an A.I. compan
 | what | measured |
 | --- | --- |
 | the source | one newsletter, read in full; every fact REPORTED by it alone; no order or settlement read (UNCHECKED, `re-review: 2026-12-21`) |
-| verses | 104 quoted spans, all filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 verse faults |
-| length | adult prose 999 words |
-| band shares | child 0.52, youth 0.61, teen 0.61, senior 0.62 (floor 0.5 / 0.6) |
+| verses | 107 quoted spans, all filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 verse faults |
+| length | adult prose 1005 words (1542 in all; reader band 1,500-3,500) |
+| band shares | child 0.51, youth 0.62, teen 0.61, senior 0.62 (floor 0.5 / 0.6) |
 | reading ladder | child 1.5, youth 3.7, teen 4.1, senior 8.2 (child ceiling 5.0) |
 | band overlap | worst pair 0.02 (ceiling 0.5) |
-| gate | first run 9 of 13: 59 quoted spans (floor 100), bands short, teen parent line unmatched, child missing the reported tier. Verses only described were quoted and bands lengthened: 13 of 13 |
+| gate | first run 9 of 13: 59 quoted spans (floor 100), bands short, teen parent line unmatched, child missing the reported tier. Verses only described were quoted and bands lengthened: 13 of 13. CI then found the adult lesson under the 1,500-word reader band and the lesson in no discovery category; three verses were quoted and it was placed in Business (learn-discover-reviewed.js) |
 
 ## Impact
 
