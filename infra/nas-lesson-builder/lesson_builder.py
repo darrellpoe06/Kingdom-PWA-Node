@@ -1305,7 +1305,8 @@ class Build:
             run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
         self.report["mode"] = mode_note
         self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
-        results, tried = writer.fan_out(run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        results, tried = (writer.house_ladder if house_first else writer.fan_out)(
+            run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
         if house_first:
             self.report["house_first"] = {"asked": True, "ran": True, "wrote": [r["writer"] for r in results if r.get("ok")]}
             if menders and not any(r.get("ok") for r in results):
@@ -1319,9 +1320,9 @@ class Build:
             # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
             # sign-in, a limit, nothing reachable), so the house's own writer
             # writes. The same prompt, and every gate below unchanged.
-            more, more_tried = writer.fan_out(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+            more, more_tried = writer.house_ladder(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
             results, tried = list(results) + list(more), list(tried) + list(more_tried)
-            self.report["fell_through_to"] = [w.name for w in spare]
+            self.report["fell_through_to"] = [t["writer"] for t in more_tried]
         self.report["writers_tried"] = tried
         if not results:
             raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))

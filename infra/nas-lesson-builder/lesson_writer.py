@@ -928,6 +928,98 @@ class Ollama(Writer):
         return text, {"input_tokens": data.get("prompt_eval_count"), "output_tokens": data.get("eval_count")}
 
 
+# THE TOWERS WRITE (DR-1796). Darrell 2026-12-07: "Let the builder reach the
+# towers so they write the lessons." The NAS already walks this road: the voice
+# lane reaches the LEFT tower's Whisper at its tailnet address, and the research
+# lane picks a tower's Ollama the same way (infra/nas-research/install.sh). The
+# NAS has no graphics card; measured 2026-10-19 there, its own Ollama could not
+# answer "Say OK." with a 14B model in 150 s. So a lesson is a tower's work.
+#
+# One writer per tower. It is given the tower's addresses and a list of models
+# in order of preference, and asks the tower what it holds; no model is assumed.
+# DR-0012: a live stream owns the cards. While the streaming hold file stands
+# (infra/gpu-scheduler/state/STREAMING_HOLD) no tower is asked, and every call
+# sends keep_alive 0 so the card is released the moment the reply ends.
+TOWER_PROBE_SECONDS = 5
+TOWER_NUM_CTX = 24576
+TOWER_NUM_PREDICT = 16384
+# No model is named here (models live in NAS config). With none given, the
+# tower writes with the house LLM door's own default when it holds it, else the
+# largest model it holds that is not an embedding or a code model.
+TOWER_SKIP_WORDS = ("embed", "coder", "code", "vision", "whisper")
+STREAMING_HOLD_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                   "gpu-scheduler", "state", "STREAMING_HOLD")
+TOWERS = (
+    ("tower-left", ("http://100.69.19.13:11434", "http://tlcmediadpt.tail5a2f35.ts.net:11434")),
+    ("tower-right", ("http://100.72.5.90:11434", "http://livestream-main-pc.tail5a2f35.ts.net:11434")),
+)
+
+
+class OllamaTower(Ollama):
+    kind = "ollama-tower"
+    family_of_kind = "ollama"
+
+    def __init__(self, cfg, **kw):
+        super().__init__(cfg, **kw)
+        self._picked = None
+        self.label = self.cfg.get("label") or self.name
+
+    def _urls(self):
+        urls = self.cfg.get("urls") or ([self.cfg["url"]] if self.cfg.get("url") else [])
+        return [str(u).rstrip("/") for u in urls if str(u).strip()]
+
+    def _models(self):
+        m = self.cfg.get("models") or ([self.cfg["model"]] if self.cfg.get("model") else [])
+        return [str(x).strip() for x in m if str(x).strip()]
+
+    def _choose(self, held):
+        """Which of the tower's models writes: the first preferred one it holds,
+        else the largest it holds that is a general model. '' when none."""
+        names = [m.get("name") for m in held if m.get("name")]
+        for want in self._models():
+            if want in names:
+                return want
+            if want + ":latest" in names:
+                return want + ":latest"
+        general = [m for m in held if m.get("name") and not any(x in m["name"].lower() for x in TOWER_SKIP_WORDS)]
+        general.sort(key=lambda m: (m.get("size") or 0, m["name"]), reverse=True)
+        return general[0]["name"] if general else ""
+
+    def _url(self):
+        return self._picked[0] if self._picked else (self._urls() or ["http://127.0.0.1:11434"])[0]
+
+    def probe(self):
+        self._picked = None
+        if not self._urls():
+            return self.not_configured("no address set for this tower")
+        hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
+        if hold and os.path.exists(hold):
+            return False, "the streaming hold is engaged: the towers are the stream's (DR-0012)"
+        whys = []
+        for url in self._urls():
+            try:
+                with self.opener(url + "/api/tags", timeout=TOWER_PROBE_SECONDS) as res:
+                    tags = json.loads(res.read().decode("utf-8"))
+            except Exception as e:  # noqa: BLE001
+                whys.append(f"{url} did not answer: {e}")
+                continue
+            got = self._choose([m for m in (tags.get("models") or []) if isinstance(m, dict)])
+            if got:
+                self._picked = (url, got)
+                self.cfg["model"] = got
+                self.label = f"{self.name} {got}"
+                return True, f"{self.name} at {url} holds {got}"
+            whys.append(f"{url} holds no model that can write a lesson")
+        return False, "; ".join(whys)
+
+    def transmit(self, wire, timeout):
+        if not self._picked:
+            ok, why = self.probe()
+            if not ok:
+                raise RuntimeError(why)
+        return super().transmit(wire, timeout)
+
+
 class OpenAICompatible(Writer):
     kind = "openai"
 
@@ -1159,7 +1251,7 @@ class CodexCli(Writer):
             raise RuntimeError("codex exec returned an empty message")
         return text, {}
 
-WRITER_KINDS = {c.kind: c for c in (CliLocal, CliSsh, Api, Ollama, OpenAICompatible, Command,
+WRITER_KINDS = {c.kind: c for c in (CliLocal, CliSsh, Api, Ollama, OllamaTower, OpenAICompatible, Command,
                                     GeminiApi, GeminiCli, OpenAIApi, CodexCli)}
 
 
@@ -1232,12 +1324,63 @@ def sovereign_fallback(env):
                         "num_predict": n("LESSON_SOVEREIGN_NUM_PREDICT", SOVEREIGN_NUM_PREDICT)}}
 
 
+def _off(env, name):
+    return str(env.get(name, "1")).strip().lower() in ("0", "false", "no", "off")
+
+
+def _int_env(env, name, default):
+    try:
+        return max(1, int(env.get(name) or default))
+    except (TypeError, ValueError):
+        return default
+
+
+def tower_writers(env):
+    """One fallback writer per tower, LEFT first (the designated AI worker;
+    the RIGHT tower feeds the stream and is second). LESSON_TOWERS=0 leaves them
+    out. LESSON_TOWER_LEFT / LESSON_TOWER_RIGHT hold comma-separated addresses,
+    LESSON_TOWER_MODELS the models in order of preference."""
+    if _off(env, "LESSON_TOWERS"):
+        return []
+    models = [m.strip() for m in str(env.get("LESSON_TOWER_MODELS") or "").split(",") if m.strip()]
+    if not models:
+        models = [m for m in (env.get("LESSON_SOVEREIGN_MODEL") or env.get("LLM_MODEL") or house_llm_default(),) if m]
+    opts = {"num_ctx": _int_env(env, "LESSON_TOWER_NUM_CTX", TOWER_NUM_CTX),
+            "num_predict": _int_env(env, "LESSON_TOWER_NUM_PREDICT", TOWER_NUM_PREDICT)}
+    out = []
+    for name, urls in TOWERS:
+        given = [u.strip() for u in str(env.get("LESSON_" + name.upper().replace("-", "_")) or "").split(",") if u.strip()]
+        out.append({"name": name, "kind": "ollama-tower", "fallback": True, "urls": given or list(urls),
+                    "models": list(models), "options": dict(opts),
+                    "hold_file": env.get("LESSON_STREAMING_HOLD_FILE", STREAMING_HOLD_FILE)})
+    return out
+
+
 def _with_fallback(configs, env):
-    if str(env.get("LESSON_SOVEREIGN_FALLBACK", "1")).strip() in ("0", "false", "no", "off"):
-        return configs
-    if any(c.get("fallback") for c in configs):
-        return configs
-    return configs + [sovereign_fallback(env)]
+    """The house's own writers, after whatever the config named: the towers,
+    then the NAS's own model. Each is left out when the config already names
+    one of its kind, or when its switch is off."""
+    out = list(configs)
+    if not any(c.get("kind") == "ollama-tower" for c in out):
+        out += tower_writers(env)
+    if not _off(env, "LESSON_SOVEREIGN_FALLBACK") and not any(
+            c.get("fallback") and c.get("kind") != "ollama-tower" for c in out):
+        out.append(sovereign_fallback(env))
+    return out
+
+
+def house_ladder(writers, prompt, timeout, fixes=None, teaching=""):
+    """The house's writers ONE AT A TIME, in order, stopping at the first that
+    returns a draft: a tower, then the other tower, then the NAS's own model.
+    One draft, so a house-written build is never a two-version review, and the
+    slow NAS model is asked only when no tower wrote. Returns (results, tried)."""
+    results, tried = [], []
+    for w in writers:
+        r, t = fan_out([w], prompt, timeout, fixes=fixes, teaching=teaching)
+        results, tried = results + list(r), tried + list(t)
+        if any(x.get("ok") for x in r):
+            break
+    return results, tried
 
 
 def load_writer_configs(env=None, path=None):

@@ -2809,6 +2809,23 @@
       "notes": "No token meter in this session; tokens and cost are null. PR number recorded after push."
     },
     {
+      "id": "the-towers-write-the-lessons",
+      "date": "2026-12-07",
+      "task": "Each CUDA tower is a house lesson writer, asked in order before the NAS model; a refused house draft waits for Claude; the house writer is sent room for a whole lesson",
+      "drs": [
+        "DR-1796"
+      ],
+      "prs": [
+        3038
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "Seven new builder cases; no live run on the NAS yet."
+    },
+    {
       "id": "ll337-not-far-from-the-kingdom",
       "date": "2026-11-19",
       "task": "L337 Not Far from the Kingdom, from summaries of a 1964 interview of Malcolm X and the question whether he moved toward Christ, all four age bands, shared gate",
