@@ -158,7 +158,7 @@ const MODULE = {
     'You get the word He spoke about titles themselves, read whole: the scribes loved the chief seats and to be called of men, Rabbi (Matthew 23:6-7), and He told His own, be not ye called Rabbi, for one is your Master, and all ye are brethren (Matthew 23:8).',
     'You get the order the Word keeps: He gave apostles, prophets, evangelists, pastors and teachers for the work (Ephesians 4:11-12), the apostles appointed men over the business (Acts 6:3), and honor is rendered to whom honor is due (Romans 13:7). Names of work are not the sin. Loving them is.',
     'You get the posture that goes past the chief executive’s ego-comes-second: not ego postponed, but lowliness of mind that esteems the other better (Philippians 2:3), the mind that was in Christ Jesus (Philippians 2:5).',
-    'You get what the trade calls these shapes, second, as their words: title inflation, internal equity, the informal hierarchy, the shadow org chart, status anxiety and the flat organization. Each is a good name for something Mark 9, Matthew 20 and 3 John already said.',
+    'You get what the industry calls these shapes, second, as their words: title inflation, internal equity, the informal hierarchy, the shadow org chart, status anxiety and the flat organization. Each is a good name for something Mark 9, Matthew 20 and 3 John already said.',
   ],
 
   stories: [
@@ -206,7 +206,7 @@ Notice that the two had received nothing yet. They had only asked. The ten were 
 
 James names the cost in one line: [[James 3:16]] Confusion is a good word for fifteen hours of meetings about who is called what. And Solomon saw that even good work can become a cause of envy: [[Ecclesiastes 4:4]] Paul saw the church at Corinth split by names, not titles but loyalties: [[1 Corinthians 3:3]] [[1 Corinthians 3:4]] And the counsel: [[Galatians 5:26]]
 
-What the trade calls it: status anxiety, internal equity, title inflation. The ten were the first internal equity complaint on record.
+What the industry calls it, second, as their words: status anxiety, internal equity, title inflation. The ten were the first internal equity complaint on record.
 
 MOVEMENT THREE: HE DID NOT ANSWER WITH AN ORG CHART.
 
