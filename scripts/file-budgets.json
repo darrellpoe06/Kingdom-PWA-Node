@@ -550,7 +550,7 @@
     {
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 17045,
-      "to": 17233,
+      "to": 17229,
       "date": "2026-12-07",
       "why": "sov109 (What meaneth then this bleating, DR-1783) adds one lesson to this file while sov104 to sov108 are in flight: a forwarded security newsletter on what an incident report owes and how attribution works when a disguise can be machine-made. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file, never by hand."
     },
@@ -558,7 +558,7 @@
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 17233,
+    "app/src/lib/sovereign-ai-class.js": 17229,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6057,
     "app/src/modules/properties/DoorTabs.jsx": 3352,

@@ -190,8 +190,12 @@ describe('curriculum shape', () => {
     // 104 TO 108 ARE HELD, 2026-12-07 (DR-1783). Week 109 (What meaneth then
     // this bleating) was written while weeks 104 to 108 were in flight, each
     // reserved on origin (reserve/sov104 .. reserve/sov108; week 108 is
-    // claude/lesson-1a1e48e5d0add1ab, DR-1767). Delete each entry in the merge
-    // that brings its week in, recomputed on the merged tree.
+    // claude/lesson-1a1e48e5d0add1ab, DR-1767). All five are open PRs on
+    // 2026-12-07 (#2994, #3006, #3007, #3009, #3010). Delete each entry in the
+    // merge that brings its week in, recomputed on the merged tree. Until they
+    // land, the ten strict-contiguity gates DR-1376 counted (sov52-54,
+    // sov57-63) are red on this branch by design, which keeps 109 from
+    // merging ahead of them.
     const HELD_IN_FLIGHT = [104, 105, 106, 107, 108];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.

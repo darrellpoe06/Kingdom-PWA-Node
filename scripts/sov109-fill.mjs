@@ -68,8 +68,7 @@ const CATALOG = join(ROOT, 'app', 'src', 'lib', 'sovereign-ai-class.js');
 
 const WEEK = 109;
 const ID = 'sov109-what-meaneth-then-this-bleating';
-const TITLE =
-  'What meaneth then this bleating - what an incident report owes the people it touched, and the disguise only a true witness sees through';
+const TITLE = 'What meaneth then this bleating - what an incident report owes the people it touched, and the disguise only a true witness sees through';
 // -----------------------------------------------------------------------------
 // The corpus: one verse per token, read from the KJV files on disk
 // -----------------------------------------------------------------------------
@@ -327,8 +326,7 @@ He called his grandson's own number. The boy answered from his dorm, half asleep
         q: 'What did Samuel answer when Saul said he had performed the commandment (1 Samuel 15:13-14)?',
         options: ['Well done', 'What meaneth then this bleating of the sheep in mine ears', 'Go home and rest'],
         answer: 1,
-        explain:
-          'The evidence was louder than the report. A clean report is not the same as the whole truth, and Samuel tested it against what he could hear.',
+        explain: 'The evidence was louder than the report. A clean report is not the same as the whole truth, and Samuel tested it against what he could hear.',
       },
       {
         q: 'Which three moves make up Saul’s second account in 1 Samuel 15:15?',
@@ -338,22 +336,19 @@ He called his grandson's own number. The boy answered from his dorm, half asleep
           'He said nothing at all',
         ],
         answer: 0,
-        explain:
-          'Each piece may be partly true and the whole still falls short. Saul named the real cause, his fear of the people, only later in the chapter.',
+        explain: 'Each piece may be partly true and the whole still falls short. Saul named the real cause, his fear of the people, only later in the chapter.',
       },
       {
         q: 'How did Ahijah know Jeroboam’s wife, though he was blind (1 Kings 14:4-6)?',
         options: ['He recognized her clothes', 'Yahweh had told him beforehand', 'A servant whispered her name'],
         answer: 1,
-        explain:
-          'He named her by a witness the costume could not reach. Attribution rests on evidence a disguise cannot copy, not on the costume.',
+        explain: 'He named her by a witness the costume could not reach. Attribution rests on evidence a disguise cannot copy, not on the costume.',
       },
       {
         q: 'As the newsletter reports it, about how long did the middle case take from the first harmful action to a public disclosure?',
         options: ['Seven days', 'Seventy days', 'Seven hundred days'],
         answer: 1,
-        explain:
-          'The figure is the newsletter’s report of a security company’s ledger, not measured by us. Psalms 32:3 shows what a long silence costs.',
+        explain: 'The figure is the newsletter’s report of a security company’s ledger, not measured by us. Psalms 32:3 shows what a long silence costs.',
       },
       {
         q: 'What does Leviticus 5:5 ask a person to confess?',
@@ -370,15 +365,13 @@ He called his grandson's own number. The boy answered from his dorm, half asleep
           'The newest person takes the blame',
         ],
         answer: 0,
-        explain:
-          'Blameless is not nameless. Saul did the opposite of both: he blamed the people and hid the cause.',
+        explain: 'Blameless is not nameless. Saul did the opposite of both: he blamed the people and hid the cause.',
       },
       {
         q: 'What is a false flag?',
         options: ['A mistake in a flag design', 'An attack dressed up to look like someone else did it', 'A warning light on a server'],
         answer: 1,
-        explain:
-          'Tools, servers, style and language can all be copied, and the newsletter reports a view that A.I. makes such disguises cheaper to build.',
+        explain: 'Tools, servers, style and language can all be copied, and the newsletter reports a view that A.I. makes such disguises cheaper to build.',
       },
       {
         q: 'In 2 Samuel 14:19, what did the woman admit about the words she spoke to the king?',

@@ -28,7 +28,7 @@ Word first on 1 Samuel 15:14 (the evidence louder than the clean report) and 1 K
 
 ## Decision
 
-1. The lesson lands as week 109 (`scripts/sov109-fill.mjs`). Course-band baseline allFour 393 to 394 (total 559, adultOnly 0). `sovereign-ai-class.js` ceiling 17045 to 17233, measured with `wc -l`.
+1. The lesson lands as week 109 (`scripts/sov109-fill.mjs`). Course-band baseline allFour 393 to 394 (total 559, adultOnly 0). `sovereign-ai-class.js` ceiling 17045 to 17229, measured with `wc -l`. Weeks 104 to 108 are open PRs (#2994, #3006, #3007, #3009, #3010); until they land, the ten strict-contiguity gates DR-1376 counted are red here by design (DR-1500's convention), so this week cannot merge ahead of them.
 2. **FIXED, not only taught.** The house's own gap: 18 of 37 incidents never say how long the trouble ran before anyone knew. They are NOT backfilled (an unmeasured delay is a guess). Instead the lesson's test ratchets the log: any incident dated after 2026-12-07 without **Root cause** and **Detection delay** fails. PROVEN-TO-CATCH on a planted entry.
 3. FOUND, NOT CHANGED. 94 ledger lines say `unrecorded`; the ledger refuses a guess, and the test pins the count at 94 (a recovery rebuilds the page). `re-review: 2027-01-18`: whether any can be recovered from a session record.
 4. The newsletter's figures stay REPORTED until checked against the source ledger. `re-review: 2027-01-18`.
