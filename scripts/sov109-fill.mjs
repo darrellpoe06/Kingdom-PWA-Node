@@ -18,7 +18,7 @@
 // THE NUMBER. Weeks 104 to 108 are reserved on origin for lessons still in
 // flight (reserve/sov104 .. reserve/sov108), so this lesson takes week 109
 // (reserve/sov109) and records 104 to 108 as HELD_IN_FLIGHT in
-// sovereign-ai-class.test.js, the convention sov108 (DR-1767) uses.
+// sovereign-ai-class.test.js, the convention sov108 (PR #3010, still open) uses.
 //
 // ONE TEACHING, ONE LESSON (DR-0610). lesson-already-built.mjs --thread found
 // nothing; --subject matched only the source name. The neighbors are DECLARED
