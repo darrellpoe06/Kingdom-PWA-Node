@@ -40,6 +40,14 @@ Darrell, 2026-12-07: "Also when claude is down we should still be able to get le
 - A draft the gates refuse is still never shown. The gates are what keep a misquoted verse out of a lesson.
 - Not built: Claude re-reading a house lesson that already passed and shipped. `build-writer:` on the row names which lessons the house wrote, so they can be found. `re-review: 2026-12-21`, with the trial's receipts.
 
+## The house writer is given room to write (added the same day)
+
+Darrell, 2026-12-07: "What size model do we need to reproduce the lessons at this level?"
+
+- Read in `lesson_writer.py`: the house writer sent Ollama no `options`, so Ollama used its own default context window. The standard alone is 12,321 characters, and the lesson asked for is at least 2,000 words plus four bands of at least 1,000 words each, in JSON. As far as is known (not measured on the NAS), Ollama's default window is a few thousand tokens, too small to hold the prompt and the lesson together, whatever the model's size.
+- Now the house writer sends `num_ctx` 32768 and `num_predict` 16384. The NAS may set its own with `LESSON_SOVEREIGN_NUM_CTX` and `LESSON_SOVEREIGN_NUM_PREDICT`.
+- Not measured: whether the NAS has the memory and the speed for that window on CPU, and which model size passes the gates. The first house-written build report is the measurement. `re-review: 2026-12-14`.
+
 ## What this does and does not save
 
 A house draft that passes costs no Claude tokens. A mend is not cheap: the repair prompt carries the standard and the whole draft, and the reply is the whole lesson, so a mend costs about what a fresh Claude write costs. The saving is the share of house drafts that pass alone, and that share is not known yet.
@@ -50,7 +58,7 @@ DR-0105 (still `proposed`) says the local model is not the theology engine. This
 
 ## Verification
 
-- `test_lesson_builder`: 189 pass (179 before), 10 new in `HouseFirst`.
+- `test_lesson_builder`: 190 pass (179 before), 11 new in `HouseFirst`.
 - Proven to catch: Claude writes and the house waits when no one asks; a passing house draft ships and Claude receives nothing; a refused house draft reaches Claude as a repair holding the house draft's own words, and one lesson ships; a mend that still fails ships nothing; the house model down falls through to a fresh write; with Claude down a refused house draft is tagged transient and five such waits leave the row eligible; on the next build Claude receives that draft as a repair; with no other writer configured the failure is the teaching's as before.
 - `ruff check infra`: 2364, the count before.
 - **Not claimed:** no live run. No teaching has been built house-first on the NAS. The first tagged teaching's build report is the proof. `re-review: 2026-12-14`.

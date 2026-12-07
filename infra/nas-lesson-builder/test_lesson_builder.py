@@ -2950,6 +2950,20 @@ class HouseFirst(unittest.TestCase):
         self.assertNotIn("waits_for_mender", rep)
         self.assertFalse(lb.rate_limited(db.rows["r1"]["tags"]))
 
+    def test_PROVEN_TO_CATCH_the_house_writer_is_sent_room_for_a_whole_lesson(self):
+        none = {"LESSON_WRITERS_FILE": "/nonexistent"}
+        cfg = lw.load_writer_configs(env=none)[-1]
+        self.assertGreaterEqual(cfg["options"]["num_ctx"], 32768)
+        self.assertGreaterEqual(cfg["options"]["num_predict"], 16384)
+        self.assertGreater(cfg["options"]["num_ctx"] * 3, len(lw.STANDARD), "the window holds the standard many times over")
+        opener = FakeOpener([{"message": {"content": "{}"}}])
+        w = lw.writers_from_configs([cfg], env=none, opener=opener)[0][0]
+        w.transmit("p", 5)
+        sent = json.loads(opener.requests[-1].data.decode("utf-8"))
+        self.assertEqual(sent["options"]["num_ctx"], cfg["options"]["num_ctx"], "the options reach the wire")
+        small = lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_NUM_CTX="8192"))[-1]
+        self.assertEqual(small["options"]["num_ctx"], 8192, "the NAS may set its own")
+
     def test_the_mode_is_a_row_tag_and_not_an_app_setting(self):
         self.assertEqual(lw.mode_for_row(["writer-mode:house-first"], "primary")[0], "house-first")
         self.assertNotIn(lw.HOUSE_FIRST, lw.MODES, "MODES is what the 0243 CHECK allows the settings row to hold")

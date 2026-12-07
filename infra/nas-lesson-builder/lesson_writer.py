@@ -1210,11 +1210,26 @@ def house_llm_default(path=HOUSE_LLM):
         return ""
 
 
+SOVEREIGN_NUM_CTX = 32768
+SOVEREIGN_NUM_PREDICT = 16384
+
+
 def sovereign_fallback(env):
     model = (env.get("LESSON_SOVEREIGN_MODEL") or env.get("OLLAMA_MODEL") or env.get("LLM_MODEL")
              or house_llm_default())
+    # THE HOUSE WRITER IS GIVEN ROOM TO WRITE (DR-1795). The standard alone is
+    # about 12,000 characters and a lesson is 6,000+ words of JSON. With no
+    # options sent, Ollama uses its own small default window, which cannot hold
+    # the prompt and the lesson together. Both are the NAS's to set.
+    def n(name, default):
+        try:
+            return max(1, int(env.get(name) or default))
+        except (TypeError, ValueError):
+            return default
     return {"name": SOVEREIGN_FALLBACK_NAME, "kind": "ollama", "fallback": True,
-            "url": env.get("OLLAMA_URL", "http://127.0.0.1:11434"), "model": model}
+            "url": env.get("OLLAMA_URL", "http://127.0.0.1:11434"), "model": model,
+            "options": {"num_ctx": n("LESSON_SOVEREIGN_NUM_CTX", SOVEREIGN_NUM_CTX),
+                        "num_predict": n("LESSON_SOVEREIGN_NUM_PREDICT", SOVEREIGN_NUM_PREDICT)}}
 
 
 def _with_fallback(configs, env):
