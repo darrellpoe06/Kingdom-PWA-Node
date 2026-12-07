@@ -4795,6 +4795,21 @@
       "notes": "No token meter in this session; tokens and cost are null. PR number recorded on merge."
     },
     {
+      "id": "sov112-bring-them-down-unto-the-water",
+      "date": "2026-12-07",
+      "task": "Sovereign A.I. week 112 from a forwarded A.I. newsletter: test a helper on hard cases, written first, against the lazy guess, judged from outside, and kept for every change",
+      "drs": [
+        "DR-1794"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a236dd234c4583b. Re-anchored off Daniel 1:12 (week 25's opening) onto Judges 7:4. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and the maker's claim stated as fact."
+    },
+    {
       "id": "newest-day-rule",
       "date": "2026-11-13",
       "task": "Derive the newest-lesson day check (DR-1468 re-review)",
