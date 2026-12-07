@@ -160,7 +160,9 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, `${p} hard cases`).toMatch(/hard (cases|ones|meetings|words)|difficult cases/i);
-      expect(t, `${p} written first`).toMatch(/write (it|down|the (expectation|rubric))[^.]{0,40}(first|before|beforehand)|written (first|before)|before (you run|anything is run|running)/i);
+      expect(t, `${p} written first`).toMatch(
+        /write (it|down|the (expectation|rubric))[^.]{0,40}(first|before|beforehand)|written (first|before)|before (you run|anything is run|running)/i
+      );
       expect(t, `${p} the lazy guess`).toMatch(/lazy (guess|answer|model|helper|bot)|careless (guess|answer|model)|baseline/i);
       expect(t, `${p} not its own judge`).toMatch(/only (judge|one who checks|one grading)|grade itself|judge itself|its own judge|not (Daniel|its own)/i);
       expect(t, `${p} kept and rerun`).toMatch(/(same|your) three|same cases|rerun|run (all three|them) again/i);

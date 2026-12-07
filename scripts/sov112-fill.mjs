@@ -111,7 +111,6 @@ function fillDeep(value) {
   return value;
 }
 
-
 const WEEK = 112;
 const ID = 'sov112-bring-them-down-unto-the-water';
 const TITLE = 'Bring them down unto the water - test an A.I. on the hard cases, against the lazy guess, and keep the test';
@@ -375,8 +374,7 @@ The owner kept the tool for one purpose: the auditor built a small file of the f
         q: 'What is the model, by the newsletter’s own account?',
         options: ['A cure for cancer', 'A triage tool that helps decide which experiments to run first', 'A replacement for labs'],
         answer: 1,
-        explain:
-          'It ranks experiments; the lab still decides what works, and the proof so far is cells in dishes. Healing belongs to Yahweh (Psalms 103:3).',
+        explain: 'It ranks experiments; the lab still decides what works, and the proof so far is cells in dishes. Healing belongs to Yahweh (Psalms 103:3).',
       },
       {
         q: 'When testing an A.I. meeting summarizer, which three meetings should you choose?',
@@ -390,11 +388,7 @@ The owner kept the tool for one purpose: the auditor built a small file of the f
       },
       {
         q: 'Why write down what a good answer must include before you run the test?',
-        options: [
-          'So the answer cannot quietly change what you were looking for',
-          'Because the A.I. needs to read it',
-          'It does not matter when you write it',
-        ],
+        options: ['So the answer cannot quietly change what you were looking for', 'Because the A.I. needs to read it', 'It does not matter when you write it'],
         answer: 0,
         explain: 'Write the vision, and make it plain upon tables (Habakkuk 2:2). An expectation written first cannot be moved after the answer is seen.',
       },
@@ -412,7 +406,8 @@ The owner kept the tool for one purpose: the auditor built a small file of the f
           'Because the A.I. remembers them',
         ],
         answer: 1,
-        explain: 'Let us search and try our ways (Lamentations 3:40), again after every change. In our own house, the whole suite runs on every push for the same reason.',
+        explain:
+          'Let us search and try our ways (Lamentations 3:40), again after every change. In our own house, the whole suite runs on every push for the same reason.',
       },
       {
         q: 'What is the bright line over all of this?',
