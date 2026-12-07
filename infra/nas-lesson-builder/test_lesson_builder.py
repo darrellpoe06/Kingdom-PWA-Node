@@ -2853,6 +2853,75 @@ class SovereignWays(unittest.TestCase):
         self.assertFalse([w for w in ws if w.fallback and w.primary], "a fallback is never the primary")
 
 
+class HouseFirst(unittest.TestCase):
+    """DR-1795, Darrell 2026-12-07: "keep claude as the first... or let's see
+    what it is like without and then maybe have claude fix them afterwards".
+    Claude stays first by default; a teaching tagged writer-mode:house-first is
+    written by the house's own model, and Claude is called only to mend."""
+
+    def run_tagged(self, writers, tags=("lesson", "lesson-building", "writer-mode:house-first")):
+        db = FakeDb([row("r1", TEACHING, list(tags))])
+        git = FakeGit()
+        _, rep = build(db, git, writers)
+        return db, git, rep
+
+    def test_PROVEN_TO_CATCH_claude_is_still_first_when_no_one_asks(self):
+        claude, house = ScriptedWriter("cli-local", make_lesson(), primary=True), sovereign(make_lesson())
+        _, _, rep = self.run_tagged([claude, house], tags=("lesson", "lesson-building"))
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"))
+        self.assertEqual(house.received, [])
+        self.assertNotIn("house_first", rep)
+
+    def test_PROVEN_TO_CATCH_a_house_draft_that_passes_ships_and_claude_is_never_called(self):
+        claude, house = ScriptedWriter("cli-local", make_lesson(), primary=True), sovereign(make_lesson())
+        db, _, rep = self.run_tagged([claude, house])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "sovereign-ollama"))
+        self.assertEqual(claude.received, [], "no Claude tokens are spent on a draft the gates accept")
+        self.assertEqual(rep["house_first"]["passed"], ["sovereign-ollama"])
+        self.assertIn("build-mode:house-first", db.rows["r1"]["tags"])
+
+    def test_PROVEN_TO_CATCH_a_refused_house_draft_is_mended_by_claude_as_a_repair(self):
+        claude = ScriptedWriter("cli-local", make_lesson(), primary=True)
+        house = sovereign(make_lesson(drift="unfixable"))
+        _, _, rep = self.run_tagged([claude, house])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"),
+                         "one mended lesson ships; it is not parked as two versions to review")
+        self.assertEqual(len(claude.received), 1)
+        self.assertIn("THIS IS A REPAIR, NOT A NEW LESSON", claude.received[0])
+        self.assertIn("The watchman on the wall never closes his eyes", claude.received[0],
+                      "Claude is handed the house draft itself, not a blank page")
+        hf = rep["house_first"]
+        self.assertEqual((hf["mended_from"], hf["mended_by"], hf["mend_passed"]),
+                         ("sovereign-ollama", ["cli-local"], ["cli-local"]))
+        self.assertGreater(hf["faults"], 0)
+
+    def test_PROVEN_TO_CATCH_a_mend_that_still_fails_ships_nothing(self):
+        claude = ScriptedWriter("cli-local", make_lesson(drift="unfixable"), primary=True)
+        _, git, rep = self.run_tagged([claude, sovereign(make_lesson(drift="unfixable"))])
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertEqual(git.pushed, [])
+
+    def test_the_house_model_down_does_not_stall_the_lesson(self):
+        claude = ScriptedWriter("cli-local", make_lesson(), primary=True)
+        house = sovereign(make_lesson())
+        house.reachable = False
+        _, _, rep = self.run_tagged([claude, house])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"))
+        self.assertNotIn("THIS IS A REPAIR", claude.received[0])
+        self.assertEqual(rep["house_first"]["fell_through_to"], ["cli-local"])
+
+    def test_asked_with_no_house_writer_runs_the_default_and_says_so(self):
+        _, _, rep = self.run_tagged([ScriptedWriter("cli-local", make_lesson(), primary=True)])
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(rep["house_first"], {"asked": True, "ran": False, "why": "no house writer is configured"})
+
+    def test_the_mode_is_a_row_tag_and_not_an_app_setting(self):
+        self.assertEqual(lw.mode_for_row(["writer-mode:house-first"], "primary")[0], "house-first")
+        self.assertNotIn(lw.HOUSE_FIRST, lw.MODES, "MODES is what the 0243 CHECK allows the settings row to hold")
+        self.assertEqual(lw.DEFAULT_MODE, "all-at-once")
+        self.assertEqual(lw.DEFAULT_WRITERS.split(",")[0], "cli-local", "Claude is the first writer by default")
+
+
 class TheRowSaysWhereItCrashed(unittest.TestCase):
     def test_PROVEN_TO_CATCH_a_crash_writes_its_trace_head_into_the_row_and_never_its_words(self):
         class CrashingGit(FakeGit):

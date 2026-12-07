@@ -1420,6 +1420,11 @@ def fan_out(writers, prompt, timeout, clock=time.monotonic, fixes=None, teaching
 # one row can override it with the tags writer-mode:<mode> and writer:<name>.
 MODES = ("primary", "selected", "all-at-once")
 DEFAULT_MODE = "all-at-once"
+# HOUSE FIRST (DR-1795). Not one of MODES on purpose: MODES is what the app's
+# settings row may hold (the 0243 CHECK), and this one is asked for by a row tag
+# (writer-mode:house-first) or by lesson-writers.json / LESSON_WRITER_MODE on
+# the NAS. The house's own models write; the others mend what the gates refuse.
+HOUSE_FIRST = "house-first"
 
 
 def select_writers(writers, mode, selected=()):
@@ -1445,7 +1450,7 @@ def mode_for_row(tags, default_mode=DEFAULT_MODE, default_selected=()):
     selected = list(default_selected or ())
     for t in tags or []:
         t = str(t)
-        if t.startswith("writer-mode:") and t[len("writer-mode:"):] in MODES:
+        if t.startswith("writer-mode:") and t[len("writer-mode:"):] in MODES + (HOUSE_FIRST,):
             mode = t[len("writer-mode:"):]
         elif t.startswith("writer:"):
             if t[len("writer:"):] not in selected:

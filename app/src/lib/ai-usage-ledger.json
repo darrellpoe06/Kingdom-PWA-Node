@@ -2762,6 +2762,23 @@
       "notes": "rendered in three themes; contrast gate"
     },
     {
+      "id": "claude-first-house-first-on-request",
+      "date": "2026-12-07",
+      "task": "Claude stays the first lesson writer; a teaching tagged writer-mode:house-first is written by the house model and mended by Claude as a repair",
+      "drs": [
+        "DR-1795"
+      ],
+      "prs": [
+        3038
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 5,
+      "notes": "Seven new builder cases; no live run on the NAS yet."
+    },
+    {
       "id": "word-leads-learn-tapped-lesson-opens",
       "date": "2026-12-01",
       "task": "The Word leads Learn's course grid with one tap to show all; a tapped lesson card opens that lesson (new look answers the open request first, waits for the catalog); 76/76 cards and 1,040 index lessons verified; CI tap journey proven to catch",
