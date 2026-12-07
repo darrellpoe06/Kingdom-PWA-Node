@@ -5760,6 +5760,21 @@
       "notes": ""
     },
     {
+      "id": "lesson-1a1c626ac65d010a",
+      "date": "2026-12-01",
+      "task": "Sovereign A.I. week 107 from one word over a system design newsletter: SLI, SLO and SLA, error budgets and burn rate, Word first on Ecclesiastes 5:5 and Matthew 5:41",
+      "drs": [
+        "DR-1764"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "Thread 1a1c626ac65d010a. House measured from site-health.yml and site-health.js; no target set, re-review 2027-01-15."
+    },
+    {
       "id": "auto-open-pr-adopts-a-raced-pr",
       "date": "2026-11-26",
       "task": "The merge lane filed its own correct state as a failure: auto-open-pr read the lagging search index, then GitHub refused the create because the PR already existed",
