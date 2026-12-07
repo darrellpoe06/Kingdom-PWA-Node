@@ -554,11 +554,18 @@
       "date": "2026-12-01",
       "why": "sov104 (He stood between the dead and the living, DR-1742) adds one lesson to this file after sov103 (DR-1738) landed: a forwarded system design newsletter on circuit breakers and failure containment. The same reason as every raise above it -- the lesson corpus lives in JavaScript until DR-1339's lesson-content-out-of-JS re-review. Measured with wc -l on the spliced file (17230), never by hand."
     },
-    "ChurchLearn.jsx 6037 -> 6057 (2026-12-01, DR-1741): the Learning Zone's area links hand over their destination instead of polling the DOM for this page's own tool chip; the hint road cannot cover them, being read in a useState initializer a mounted Learn never re-reads. DR-1748's flip is withdrawn, so this is the lander alone."
+    "ChurchLearn.jsx 6037 -> 6057 (2026-12-01, DR-1741): the Learning Zone's area links hand over their destination instead of polling the DOM for this page's own tool chip; the hint road cannot cover them, being read in a useState initializer a mounted Learn never re-reads. DR-1748's flip is withdrawn, so this is the lander alone.",
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 17230,
+      "to": 17966,
+      "date": "2026-12-07",
+      "why": "sov104 to sov108 (#2994, #3006, #3007, #3009, #3010) land together on one repair branch after six days stuck on each other's conflicts; each adds one lesson to this file. 17966 is the measured size of the merged tree."
+    }
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 17230,
+    "app/src/lib/sovereign-ai-class.js": 17966,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6057,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
