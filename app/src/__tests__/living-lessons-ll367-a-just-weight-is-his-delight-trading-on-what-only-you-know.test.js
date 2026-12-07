@@ -6,6 +6,7 @@
 import lesson, { ORDER, ADDED, UNCHECKED } from '../lib/living-lessons/ll367-a-just-weight-is-his-delight-trading-on-what-only-you-know.js';
 import { livingLessonGate } from './helpers/living-lesson-gate.js';
 import { describe, it, expect } from 'vitest';
+import { processLanguage } from '../lib/process-language.js';
 
 livingLessonGate({
   id: 'll367-a-just-weight-is-his-delight-trading-on-what-only-you-know',
@@ -27,7 +28,7 @@ livingLessonGate({
 });
 
 // What is particular to L367 (DR-1784): every fact about the story stays
-// REPORTED (one newsletter, no order or settlement read), no person and no
+// REPORTED (one newsletter; what was not read back is in UNCHECKED, DR-1689), no person and no
 // company is named, and the newsletter's lead story is named as already taught
 // (L339) rather than taught again (one teaching, one lesson, DR-0610).
 
@@ -39,14 +40,13 @@ const ourVoice = (t) =>
     .join(' ');
 
 describe('L367 — what is particular to this lesson', () => {
-  it('keeps the story at its weight: every teaching place says the facts are reported and were not checked', () => {
+  it('keeps the story at its weight: every teaching place says the facts are reported, and UNCHECKED (not the reader) holds what was not read back', () => {
     for (const [place, text] of Object.entries(places)) {
       expect(/reported/i.test(text), `${place} does not say the story is reported`).toBe(true);
-      expect(
-        /not (?:read back|check|been compared|compared)|did not check|have not checked|none (?:was|has been)/i.test(text),
-        `${place} does not say it was not checked`
-      ).toBe(true);
     }
+    // DR-1689: the reader is told the tier, never our errand; the errand lives in UNCHECKED.
+    expect(processLanguage(lesson)).toEqual([]);
+    expect(UNCHECKED).toMatch(/None was read back from the regulator/);
   });
 
   it('names no person and no company: the host, the leader, the operator and the market stay unnamed', () => {
