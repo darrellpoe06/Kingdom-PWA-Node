@@ -248,9 +248,7 @@ describe('the tiers held apart in every reader place', () => {
       const t = place(MODULE, p);
       const i = t.search(/seventy days/);
       expect(i, `${p} names the seventy days`).toBeGreaterThan(0);
-      expect(t, `${p} says we did not check the figures`).toMatch(
-        /not checked|did not check|have not checked|not verified|not examined by us|have not verified/i
-      );
+      expect(t, `${p} says we did not check the figures`).toMatch(/did not check|have not checked|not examined by us|as reported,? (and )?not (as )?measured/i);
     }
   });
 });
