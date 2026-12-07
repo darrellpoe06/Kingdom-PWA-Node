@@ -2621,6 +2621,21 @@
       "notes": "Destination handed over, patterned on learn-open.js. Proven on the old road's blind spot: the link must land with doc:null. Number RESERVED with claim-decision-number.mjs after hand-picking collided five records earlier tonight."
     },
     {
+      "id": "lesson-1a1f08ca65a25e73",
+      "date": "2026-12-07",
+      "task": "L369 The Chatbot That Did Not Know Your State, from a forwarded higher-education digest (thread 1a1f08ca65a25e73)",
+      "drs": [
+        "DR-1788"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "No token meter in this session; tokens and cost are null. The digest's claims are reported; the magazine article was not read; the tutor's two open edges are named; re-review 2027-02-01."
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",
