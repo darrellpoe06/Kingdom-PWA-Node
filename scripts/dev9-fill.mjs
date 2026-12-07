@@ -463,14 +463,22 @@ let src = readFileSync(CATALOG, 'utf8');
 const start = src.indexOf(OPEN);
 if (start < 0) throw new Error('dev9: could not find DEVELOPMENT_MODULES');
 const MARK = `// dev${NUMBER} — spliced by scripts/dev9-fill.mjs; edit the generator, not this block.`;
+let rebuildAt = -1;
 if (src.includes(`"${ID}"`)) {
   if (!process.argv.includes('--rebuild')) throw new Error(`dev9: ${ID} is already in the course; pass --rebuild to replace it`);
+  // Cut ONLY this block: from its mark to its own top-level close ("\n  },"),
+  // and put the rebuilt block back in the same place. Cutting to the array's
+  // end would also delete every lesson spliced after dev9 (dev10 on 2026-12-01,
+  // DR-1766), and the count check below could not see it, because it counts
+  // after the cut.
   const from = src.indexOf(`  ${MARK}`);
-  const to = src.indexOf('\n];', from);
-  if (from < 0 || to < 0) throw new Error('dev9: could not find the spliced block to rebuild');
-  src = src.slice(0, from).replace(/\n$/, '') + src.slice(to);
+  const close = from < 0 ? -1 : src.indexOf('\n  },', from);
+  if (from < 0 || close < 0) throw new Error('dev9: could not find the spliced block to rebuild');
+  const head = src.slice(0, from).replace(/\n$/, '');
+  src = head + src.slice(close + '\n  },'.length);
+  rebuildAt = head.length;
 }
-const end = src.indexOf('\n];', start);
+const end = rebuildAt >= 0 ? rebuildAt : src.indexOf('\n];', start);
 const block = JSON.stringify(ordered, null, 2)
   .split('\n')
   .map((l) => `  ${l}`)
