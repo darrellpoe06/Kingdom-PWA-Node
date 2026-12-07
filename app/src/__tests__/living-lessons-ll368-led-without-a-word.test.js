@@ -33,8 +33,9 @@ describe('L368 — what is particular to this lesson', () => {
     expect(all).not.toMatch(/V[ée]zelay/);
     expect(all).not.toMatch(/2026-11-14|November 14/);
   });
-  it('holds the story as reported, not verified, in the lesson and every band', () => {
-    expect(lesson.lesson).toMatch(/reported, not verified/);
+  it('holds the story as one reader’s account, and UNCHECKED says it was not read back', () => {
+    expect(lesson.lesson).toMatch(/one reader’s story, told as she told it/);
+    expect(UNCHECKED).toMatch(/one reader’s account/);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-07/);
   });
 });
