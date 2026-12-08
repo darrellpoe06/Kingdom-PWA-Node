@@ -34,6 +34,8 @@ in-app "Your lessons" screen (DR-0668) reads:
 plus: lesson-building (held while a build owns the row), build-group:<id>,
 build-writer:<name>, build-prompt:<sha256 first 16>, build-lesson:L<n>,
 build-dr:DR-<n>, build-reason:<text> (why it failed / was deferred),
+build-code:<sha first 16> (the code that failed it, so a gate change can offer
+the row to the new gate once -- the same sha install.sh:49 restarts on),
 build-failed; and after the push SUCCEEDS: lesson-captured, lesson-published,
 lesson-id:<id>. Nothing is marked captured before the push.
 
@@ -59,6 +61,7 @@ import argparse
 import datetime
 import errno
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -106,14 +109,38 @@ WRITER_MAX_SECONDS = int(os.environ.get("LESSON_WRITER_MAX_SECONDS", "1500"))
 # "rate-limited after 6", so not one would ever be offered to the new gate: the
 # premise of the earlier measurement is gone, and it has to be re-taken.
 #
-# ONE attempt, not several, and the precise mechanism is deliberately NOT built
-# here: a row's failure tags are `build:failed@<ts>` and `build-reason:<text>`
-# and carry NO builder code, so "the gate changed, so try once more" cannot
-# reach a row that failed under the old code. Recording the code on each failure
-# would make that bounded retry possible for the NEXT gate change instead of a
-# blanket raise -- the recurring friction this is the second instance of
-# (DR-0075). `re-review: 2026-12-03`.
+# THAT re-review came due 2026-12-03 and is now DONE: the mechanism is built
+# below. It was the third instance of the same friction, and it had gone overdue
+# INVISIBLY -- this promise lived in a Python comment, and
+# re-review-ratchet-guard reads only `.(mjs|js|json)` for the key spelling
+# `reReview:`, so the house's own canonical spelling (`re-review:`, the one
+# CLAUDE.md tells us to write) in the entire Python half was watched by nothing.
+# Measured 2026-12-07.
+#
+# What is built: every failure now carries `build-code:<sha>` -- the sha of the
+# code that failed it, computed exactly as install.sh:49 computes the one it
+# restarts on (lesson_builder + lesson_writer + lesson_gates, sha256, first 16).
+# So when a gate is relaxed, a row that failed only under older code can be
+# offered to the NEW gate once, instead of a blanket MAX_ATTEMPTS raise. The
+# bound is the sha itself and needs no counter: the moment the row fails under
+# the current code it carries that code, so it is never offered for this reason
+# again until the code changes again. GATE_CHANGE_CEILING is the backstop so a
+# row cannot ride code change after code change forever.
+#
+# WHAT THIS DOES NOT DO, stated plainly because the comment above scopes it to
+# "the NEXT gate change": it does not clear the 110 rows waiting as of
+# 2026-12-07. Those failed under code that never stamped itself, so their code
+# is UNKNOWN, and unknown is not "a different code" (DR-0076 section 8) -- a
+# blanket release is precisely the move DR-1641 and DR-1676 already measured as
+# "extended the queue by one cycle without clearing it", and it would stampede
+# 110 rows into a pipeline whose dominant failure is already the model's rate
+# limit (64 of 110, census run 47929282652). The HOUSE's door for those rows is
+# the one DR-1710 already built: `build:requeued@<ts>`, a recorded decision per
+# row. From this code forward, the targeted retry needs no such decision.
 MAX_ATTEMPTS = int(os.environ.get("LESSON_BUILD_MAX_ATTEMPTS", "5"))
+# The absolute stop for the gate-change retry: beyond this many failures a row
+# is a person's however often the code changes.
+GATE_CHANGE_CEILING = int(os.environ.get("LESSON_BUILD_GATE_CHANGE_CEILING", "12"))
 PARALLEL = int(os.environ.get("LESSON_BUILD_PARALLEL", "3"))
 SIMILAR = float(os.environ.get("LESSON_SIMILAR", "0.5"))
 
@@ -202,6 +229,73 @@ def failed_attempts(tags):
         if m and (since is None or _epoch(m.group(1)) > since):
             n += 1
     return n
+
+
+# THE CODE THAT FAILED IT (the 2026-12-03 re-review, built). The sha is computed
+# over the same three files, in the same order, that install.sh:49 hashes to
+# decide whether to restart the service -- so the tag a row carries names the
+# very code the box was running, and `code: <sha>` in the queue census is the
+# same string. Verified 2026-12-07: both roads print 6f0d00bd2fec1499 for main.
+_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py")
+_CODE_TAG = re.compile(r"^build-code:([0-9a-f]{16})$")
+
+
+def code_sha(src_dir=None):
+    """The 16-hex sha of the builder's own code, or None when it cannot be read.
+
+    None rather than a guess: a row stamped with a made-up code would claim the
+    gate had changed when nothing had (DR-0076 section 8 -- unknown is not a
+    value). The caller stamps nothing in that case.
+    """
+    d = src_dir or os.path.dirname(os.path.abspath(__file__))
+    h = hashlib.sha256()
+    try:
+        for name in _CODE_FILES:
+            with open(os.path.join(d, name), "rb") as fh:
+                h.update(fh.read())
+    except OSError:
+        return None
+    return h.hexdigest()[:16]
+
+
+def code_tag(sha=None):
+    """`build-code:<sha>`, or None when the code cannot be read."""
+    s = code_sha() if sha is None else sha
+    return f"build-code:{s}" if s else None
+
+
+def codes_failed_under(tags):
+    """The builder codes this row has already failed under, in the live window.
+
+    Same window as failed_attempts: only tags after the newest requeue count, so
+    a requeue that buys a fresh attempt budget also forgets which codes failed
+    it -- otherwise a requeued row would be judged on history the house retired.
+    """
+    since, idx = requeued_at(tags)
+    out = set()
+    for i, t in enumerate(tags or []):
+        m = _CODE_TAG.match(str(t))
+        if m and (since is None or i > idx):
+            out.add(m.group(1))
+    return out
+
+
+def gate_changed_since_every_failure(tags, now_sha=None, ceiling=None):
+    """Has the code changed since every failure on this row?
+
+    True only when the row has actually recorded the code it failed under AND
+    none of those codes is the one running now AND it is under the ceiling. A
+    row with no recorded code returns False on purpose: its code is unknown, and
+    releasing on unknown is the blanket raise that was already measured twice
+    (DR-1641, DR-1676) as extending the queue without clearing it.
+    """
+    seen = codes_failed_under(tags)
+    if not seen:
+        return False
+    cur = code_sha() if now_sha is None else now_sha
+    if not cur or cur in seen:
+        return False
+    return failed_attempts(tags) < (GATE_CHANGE_CEILING if ceiling is None else ceiling)
 
 
 # A RATE LIMIT IS A WAIT, NOT A FAILED LESSON (DR-1202, measured 2026-10-22).
@@ -341,7 +435,7 @@ def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
         wait = (last + cooldown_seconds(fails) - (time.time() if now is None else now)) if last else 0
         if wait > 0:
             return False, "rate-limited: waiting out the model's limit, offered again in {} min".format(int(wait // 60) + 1)
-    elif fails >= max_attempts:
+    elif fails >= max_attempts and not gate_changed_since_every_failure(tags):
         return False, "failed {} times: left for the hourly Routine".format(fails)
     if "lesson-declined" in tags:
         return False, "declined by the Governor"
@@ -1068,6 +1162,10 @@ def release_row_lock(data_dir, row_id):
         pass
 
 
+# After a budget kill, how long the build's pipes may drain before they are let go (DR-1777).
+DRAIN_SECONDS = 5
+
+
 def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
     """Run a build in its own process group with a wall-clock budget.
     Returns {"timed_out": bool, "code": int|None, "stdout": str, "stderr": str}.
@@ -1083,7 +1181,24 @@ def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
             os.killpg(p.pid, signal.SIGKILL)
         except OSError:
             p.kill()
-        out, err = p.communicate()
+        # DR-1777: a helper the writer started in its OWN session is outside the group killpg
+        # just ended; if it still holds stdout, a bare communicate() waits for an EOF that never
+        # comes, the slot never frees and every later claim waits behind it. Drain for a bounded
+        # moment, then let the pipes go: the build is over either way.
+        try:
+            out, err = p.communicate(timeout=DRAIN_SECONDS)
+        except subprocess.TimeoutExpired:
+            out, err = b"", b""
+            for pipe in (p.stdin, p.stdout, p.stderr):
+                try:
+                    if pipe:
+                        pipe.close()
+                except OSError:
+                    pass
+            try:
+                p.wait(timeout=DRAIN_SECONDS)
+            except subprocess.TimeoutExpired:
+                pass
         return {"timed_out": True, "code": None, "stdout": (out or b"").decode("utf-8", "replace"),
                 "stderr": (err or b"").decode("utf-8", "replace")}
 
@@ -1162,6 +1277,13 @@ class Build:
         self.report["outcome"] = stage
         self.report["why"] = str(why)
         add = [stage_tag(stage, ts), reason_tag(why)] + (["build-failed"] if stage == "failed" else [])
+        # The code that failed it, so a later gate change can offer this row to
+        # the new gate once (the 2026-12-03 re-review). Only on a real failure:
+        # a deferral or a skip is not the gate refusing the words.
+        if stage == "failed":
+            ct = code_tag()
+            if ct and ct not in add:
+                add.append(ct)
         self.finish(add)
         release_numbers(self.numbers, self.build_id)
         self._drop_worktree()
@@ -1905,6 +2027,16 @@ class Db:
             "FROM public.lesson_inbox_stale_sweep(CAST(:f AS int), CAST(:r AS int))", f=first_hours, r=repeat_hours)
         return [{"id": r[0], "created_by": r[1], "waited_hours": r[2], "alarm_no": r[3]} for r in rows]
 
+    def release_dead_claims(self, after_minutes, max_releases):
+        """Migration 0349 (DR-1745): release every lesson claim held past after_minutes
+        that nobody finished; past max_releases the row is given up with its reason.
+        Returns ids, minutes and outcomes only (never a word)."""
+        rows = self.con.run(
+            "SELECT id::text, held_minutes, release_no, outcome "
+            "FROM public.lesson_inbox_release_dead_claims(CAST(:a AS int), CAST(:m AS int))",
+            a=after_minutes, m=max_releases)
+        return [{"id": r[0], "held_minutes": r[1], "release_no": r[2], "outcome": r[3]} for r in rows]
+
     def claim(self, rid, ts):
         """Atomic: the row is ours only if no one holds it and it is not captured."""
         rows = self.con.run(
@@ -2591,6 +2723,13 @@ _STALE = re.compile(r"^stale-alarm@")
 STALE_FIRST_HOURS = int(os.environ.get("LESSON_STALE_FIRST_HOURS", "4"))
 STALE_REPEAT_HOURS = int(os.environ.get("LESSON_STALE_REPEAT_HOURS", "24"))
 STALE_SWEEP_SECONDS = int(os.environ.get("LESSON_STALE_SWEEP_SECONDS", "900"))
+# A CLAIM THAT DIED IS RELEASED (DR-1745). 0349's lesson_inbox_release_dead_claims() frees a
+# lesson-building claim held past DEAD_CLAIM_MINUTES (twice the build budget, so it can only take
+# a claim nobody is holding) and gives a row up, with its reason, after DEAD_CLAIM_MAX releases.
+# Asked on the same every-wake path as the alarm above. 0349 landed without this call, so the
+# 27-then-32 held rows of 2026-12-01 were never freed (DR-1777's companion).
+DEAD_CLAIM_MINUTES = int(os.environ.get("LESSON_DEAD_CLAIM_MINUTES", "90"))
+DEAD_CLAIM_MAX = int(os.environ.get("LESSON_DEAD_CLAIM_MAX", "3"))
 
 
 def bell_waits(tags):
@@ -2733,7 +2872,8 @@ class Service:
     def __init__(self, db, data_dir=DATA, parallel=PARALLEL, spawn=None, ready=readiness, kill=kill_state,
                  now=utc_now, log=print, budget=None, bell=None, clock=time.time,
                  stale_first_hours=STALE_FIRST_HOURS, stale_repeat_hours=STALE_REPEAT_HOURS,
-                 stale_sweep_seconds=STALE_SWEEP_SECONDS):
+                 stale_sweep_seconds=STALE_SWEEP_SECONDS, dead_claim_minutes=DEAD_CLAIM_MINUTES,
+                 dead_claim_max=DEAD_CLAIM_MAX):
         self.db, self.data_dir, self.parallel = db, data_dir, parallel
         self.bell = bell
         self.clock = clock
@@ -2741,6 +2881,8 @@ class Service:
         self.stale_sweep_seconds = stale_sweep_seconds
         self.stale_at = 0.0       # when the stale sweep last ran (clock seconds)
         self.stale_said = False   # the "no sweep function yet" line is said once
+        self.dead_claim_minutes, self.dead_claim_max = dead_claim_minutes, dead_claim_max
+        self.dead_said = False    # the "no release function yet" line is said once
         self.spawn = spawn or self._spawn_child
         self.ready, self.kill, self.now, self.log = ready, kill, now, log
         self.budget = budget if budget is not None else BUILD_MAX_SECONDS
@@ -2854,6 +2996,7 @@ class Service:
         if not force and now - self.stale_at < self.stale_sweep_seconds:
             return []
         self.stale_at = now
+        self.release_dead()  # DR-1745: on the same spaced every-wake path, a dead claim is freed first
         sweep = getattr(self.db, "stale_sweep", None)
         if sweep is None:
             return []
@@ -2868,6 +3011,27 @@ class Service:
             self.log("lesson-stale: alarm #{} for {} (waited {} h)".format(a.get("alarm_no"), a.get("id"), a.get("waited_hours")))
             self._ring_bell(("row", a.get("id")))
         return alarmed
+
+    def release_dead(self):
+        """DR-1745: ask 0349 to release every claim that died (held past dead_claim_minutes,
+        nobody finishing it), then ring the bell for each row it touched. Rides the alarm's
+        every-wake spacing (sweep_stale), so it never runs more often than the alarm. Never
+        raises; a database without the function says so once."""
+        release = getattr(self.db, "release_dead_claims", None)
+        if release is None:
+            return []
+        try:
+            freed = release(self.dead_claim_minutes, self.dead_claim_max) or []
+        except Exception as e:  # noqa: BLE001 -- the release never stops a build
+            if not self.dead_said:
+                self.dead_said = True
+                self.log(f"lesson-release: not available ({type(e).__name__}); dead claims are not released until 0349 is applied")
+            return []
+        for d in freed:
+            self.log(f"lesson-release: {d.get('id')} after {d.get('held_minutes')} min held "
+                     f"(release #{d.get('release_no')}, {d.get('outcome')})")
+            self._ring_bell(("row", d.get("id")))
+        return freed
 
     def _ring_bell(self, job):
         kind, ident = job
@@ -2916,8 +3080,16 @@ class Service:
                     failed_why = "the build process crashed (exit {}): {}".format(res.get("code"), (res.get("stderr") or "")[-160:])
                 if failed_why and spec.get("mode") == "build":
                     ts = self.now()
+                    # The code that failed it, exactly as fail() stamps it: a
+                    # budget kill or a crash is still this code failing the row,
+                    # and a row stamped on one path and not the other would read
+                    # as "never failed under any code I can name".
+                    stamped = [stage_tag("failed", ts), "build-failed", reason_tag(failed_why)]
+                    ct = code_tag()
+                    if ct:
+                        stamped.append(ct)
                     for rid in keys:
-                        self.db.add_tags(rid, [stage_tag("failed", ts), "build-failed", reason_tag(failed_why)])
+                        self.db.add_tags(rid, stamped)
                         self.db.remove_tags(rid, ["lesson-building"])
                         self._ring_bell(("stage", rid))
                 elif failed_why and spec.get("mode") == "decide":

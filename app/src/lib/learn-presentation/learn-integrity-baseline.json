@@ -2093,13 +2093,13 @@
    "department": "A.I. The Way",
    "position": 87,
    "title": "Cleanse thou me from secret faults - the flaw nobody saw in the ground everybody stands on, the breaches the keepers left standing, and the chest beside the altar",
-   "contentSha": "08ca4d14f76b847a28509ba2a9eeb5f373b59a76eef35f211b5174ff3f984332",
+   "contentSha": "1138c9f2230f656c664a38dba82d2ace2bdf4931bb9809370ddc8d75fff068cc",
    "versions": {
     "child": "e5077d17f87fb9081e36625212b8748b1e504be4e9aa789fb9e5993b1c0b8853",
     "youth": "82283b4c0081c7e7add0f380fdd7d02c832faa51a8f59c72fa415371510a4b4e",
     "teen": "9de3cf34f2cd08e369741cebc050208a70422b51749f311067f59aea105f2e2e",
-    "adult": "49f4424c1c627e5181d170cf5a26dd4e0a0731923581e553732c54af79900acc",
-    "senior": "b89a09c6c055747253a27272688ef7914e6b13cb271257dc716a18f2155a6bf2"
+    "adult": "716235ddfd72b4312716b69050016f4ca233cd50ec20c7ca05813805f744269f",
+    "senior": "91c5dbbfe8eb2a13a2963d7daf709a5f5898b612f75c792f0882ecca493af983"
    }
   },
   {
@@ -9862,13 +9862,13 @@
    "department": "Serve the House",
    "position": 17,
    "title": "What an attacker would use — the four elements, reported before any fix",
-   "contentSha": "26ff9a5a7d05d9d55bf7c94e786fa47e8fea87a0277336e0597baa62c87002b4",
+   "contentSha": "f2d43e641b1319a451b1b94d977018b7fb064f88bbc03c7a78e991e42f7224e0",
    "versions": {
     "child": "aa42b78babb0aa3c046bc038a1768b3d25d4ff4ea9d1f9602ab3c8fec90babec",
     "youth": "500e24c5bf61073fc634fa5ac68babad3c6f516c82697554e580561d46698b86",
-    "teen": "22a0b01a56fd87c7bbf2baecd992a712704de795e2e5448208f6cc447c3b3c89",
-    "adult": "86be7eaa4fb5b8f301c9a4e8837495ec1fc95535776be2bb337fbd753988120c",
-    "senior": "10d6afdca0119051c2888ac2e0bd42c894d11f0dcc8577ebe2b9013519de277b"
+    "teen": "8b7a4c0f409e95255a4b3c880e5beb71dd6e61a7b1819773d2ed60580b060697",
+    "adult": "0a24ad17cbcf00ef68ca23f86f9e5c71d3a0105977c31c57eaa898121b312c12",
+    "senior": "7eb3d09bfd710c316e9f806e5dac6e1c46b072812174a8ab6fa5a47afac4b4a3"
    }
   },
   {
@@ -12539,7 +12539,7 @@
    "department": "The Word & The Way",
    "position": 14,
    "title": "Pastor Stephen Darby — identity, the Church’s account, and the unseen realm",
-   "contentSha": "38e9a0abad285d73074369dba85d5701b0bb55954f4856574136b0e3f44eeb27",
+   "contentSha": "a6153f12f84ab20c15d08759b520cdbf99b8dc4837130b5719704ded3cca23e7",
    "versions": {
     "child": "2c78bb84ff74949318a3baac300a2f90931ae48da603c47bc36759bd3be3be6f",
     "youth": "9d4a21c3b179a0c833feabaca1dab27d2b92002e642f205ee49c44922c28771c",
@@ -15149,12 +15149,12 @@
    "department": "The Word & The Way",
    "position": 28,
    "title": "Pastor Darby — Willie Lynch Syndrome: a chain on the mind, and the truth that breaks it",
-   "contentSha": "19eafd8524a8712c61de45dcd624d2836104a38a1fa01e49e0f90a983e05dd29",
+   "contentSha": "0a1f68183ee3413ec55bb67879ec27929f4e31d3b916ada6b939e3c2a5bf611b",
    "versions": {
     "child": "6870a6caed066882ca2ca364f9880d6ce9620ea43a4703a03bcda37f81e81cc2",
     "youth": "e6ff938e170015158be7ca4cca8285557791071e2b3e1e5f7f5390e3c88bce11",
-    "teen": "056dcd3b40b392ceb511792d8b42e2b548d09d9986899e2471a023c0139e73c1",
-    "adult": "26c63625c8126a0cc55f92c2d1e369ccc03d03dc2cb359a8a6de8bd5a9c597fd",
+    "teen": "2ed6a4ae22f1bedf37e132af4d8f17330c798b521ca20df02093d5cbb581f724",
+    "adult": "cceb9e72fb5cfd0dc490f2722f61262c1340ba551de024d7cb0871a25d3b08a3",
     "senior": "092ae095e5ce6df5549030df15e94e538b00910ac0018ce99ef0bf954767ff13"
    }
   }

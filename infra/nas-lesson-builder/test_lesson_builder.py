@@ -12,6 +12,7 @@ a test, and each has a proven-to-catch case (DR-0076 s3).
 import json
 import re
 import os
+import signal
 import shutil
 import subprocess
 import sys
@@ -1248,6 +1249,45 @@ class Stages(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 git.fetch()
 
+    def test_the_readiness_probe_takes_the_same_lock_as_the_call(self):
+        """DR-1749. DR-1232 serialized `claude -p` and left the PROBE unlocked,
+        so the readiness check -- which the service runs on its own clock, not
+        the build's -- could refresh the one sign-in file while a locked build
+        was mid-call. Measured 2026-12-01: 9 rows died on "Failed to refresh
+        OAuth token: another Claude Code process is refreshing it", and that
+        night's two died 8 s and 9 s after build:writing -- the start of the
+        call, where a colliding refresh lands, not the 9-11 minutes a healthy
+        write takes.
+        PROVEN TO CATCH: drop the `with one_at_a_time(...)` from probe() and
+        `held` reads ['free', 'free'] -- both probe calls ran with the box-wide
+        lock free, which is the defect."""
+        import fcntl
+        d = tempfile.mkdtemp()
+        held = []
+
+        def run(argv, **kw):
+            fh = open(os.path.join(d, "cli-local.lock"), "a+")
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held.append("free")
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                held.append("held")
+            fh.close()
+
+            class R:
+                returncode = 0
+                stdout = b'{"loggedIn": true}'
+                stderr = b""
+            return R()
+        w = lw.CliLocal({"bin": "/bin/true", "lock_dir": d}, env={}, run=run, which=lambda x: "/bin/true")
+        ok, why = w.probe()
+        self.assertTrue(ok, why)
+        # --version and auth status: BOTH inside the lock the build also takes.
+        self.assertEqual(held, ["held", "held"], "the probe ran outside the box-wide lock")
+        with lw.one_at_a_time(os.path.join(d, "cli-local.lock")):
+            pass  # released afterwards, so the next build is not wedged
+
     def test_a_stale_config_lock_is_the_clones_own_and_is_healed_not_blamed(self):
         """DR-1252, measured 2026-10-27 on the twelve waiting rows: three died
         with "could not lock config file .git/config: File exists" -- a stale
@@ -1778,6 +1818,30 @@ class Brakes(unittest.TestCase):
         self.assertTrue(res["timed_out"])
         self.assertLess(time.time() - t0, 10)
 
+    def test_PROVEN_TO_CATCH_a_helper_that_escapes_the_group_cannot_hang_the_slot(self):
+        """A writer that starts a helper in its OWN session (outside the build's process group)
+        and leaves it holding stdout: killpg ends the build, the helper lives on, and a bare
+        communicate() then waits for an EOF that never comes. The slot never frees, every later
+        claim waits in `active`, and release_stale skips them all (DR-1777)."""
+        pidfile = os.path.join(tempfile.mkdtemp(), "helper.pid")
+        script = (
+            "import pathlib, subprocess, sys, time\n"
+            "h = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], start_new_session=True)\n"
+            f"pathlib.Path({pidfile!r}).write_text(str(h.pid))\n"
+            "time.sleep(60)\n"
+        )
+        t0 = time.time()
+        try:
+            res = lb.run_with_budget([sys.executable, "-c", script], 1)
+            self.assertTrue(res["timed_out"])
+            self.assertLess(time.time() - t0, 20, "the slot must free even when a helper outlives the group")
+        finally:
+            try:
+                with open(pidfile) as f:
+                    os.kill(int(f.read()), signal.SIGKILL)
+            except (OSError, ValueError):
+                pass
+
     def test_a_hung_build_marks_its_rows_failed_with_the_reason(self):
         db = FakeDb([row("r1", TEACHING)])
         svc = lb.Service(db, data_dir=tempfile.mkdtemp(), ready=lambda: (True, {"state": "ready"}),
@@ -2091,6 +2155,52 @@ class BellTests(unittest.TestCase):
         svc.sweep_stale()
         self.assertEqual(len(calls), 2)                                    # past the spacing: asked again (0252 dedupes)
         self.assertEqual(svc.sweep_stale(force=True), [])                  # nothing new to alarm
+
+    def test_PROVEN_TO_CATCH_every_wake_releases_dead_claims_through_0349(self):
+        """DR-1745: 0349 landed without its caller, so claims that died were never freed.
+        Remove the call and `asked` stays empty."""
+        asked, offered = [], []
+
+        class B:
+            def ring(self, rid, tags):
+                offered.append(rid)
+
+        class Db(FakeDb):
+            def row_tags(self, rid):
+                return list(self.rows[rid]["tags"]) if rid in self.rows else None
+
+            def release_dead_claims(self, after_minutes, max_releases):
+                asked.append((after_minutes, max_releases))
+                return [{"id": self.A, "held_minutes": 600, "release_no": 1, "outcome": "released"}] if len(asked) == 1 else []
+        A = self.A
+        Db.A = A
+        clock = {"t": 1000.0}
+        svc = lb.Service(Db([row(A, TEACHING)]), data_dir=tempfile.mkdtemp(), ready=lambda: (False, {"state": "waiting"}),
+                         kill=lambda: (False, ""), log=lambda *_: None, bell=B(), clock=lambda: clock["t"],
+                         stale_sweep_seconds=900)
+        svc.sweep_stale()
+        self.assertEqual(asked, [(90, 3)])              # 90 minutes, at most 3 releases (DR-1745)
+        self.assertEqual(offered, [A])                  # the freed row rings the bell
+        clock["t"] += 100
+        svc.sweep_stale()
+        self.assertEqual(len(asked), 1)                 # the alarm's spacing holds for the release too
+        clock["t"] += 900
+        svc.sweep_stale()
+        self.assertEqual(len(asked), 2)                 # the next spaced wake asks again
+
+    def test_the_release_never_stops_the_service_when_0349_is_not_applied(self):
+        said = []
+
+        class Db(FakeDb):
+            def release_dead_claims(self, after_minutes, max_releases):
+                raise RuntimeError("function lesson_inbox_release_dead_claims does not exist")
+        svc = lb.Service(Db([row(self.A, TEACHING)]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""),
+                         log=lambda *a: said.append(" ".join(str(x) for x in a)), bell=None, clock=lambda: 5000.0)
+        self.assertEqual(svc.release_dead(), [])
+        self.assertEqual(svc.release_dead(), [])
+        self.assertEqual(len([x for x in said if "lesson-release" in x]), 1)   # said once, not every wake
+        plain = lb.Service(FakeDb([]), data_dir=tempfile.mkdtemp(), kill=lambda: (False, ""), log=lambda *_: None)
+        self.assertEqual(plain.release_dead(), [])                             # a db without the method: nothing, quietly
 
     def test_the_stale_sweep_never_stops_the_service_when_0252_is_not_applied(self):
         said = []
@@ -2831,6 +2941,111 @@ class JustTheTeaching(unittest.TestCase):
         g = gates.gate_version(clean, module, CORPUS, lw.schema_problems)
         self.assertFalse(g["process"]["passed"])
         self.assertFalse(g["passed"])
+
+
+# =============================================================================
+# the code that failed it (the 2026-12-03 re-review, built)
+# =============================================================================
+# A row's failure tags carried no builder code, so "the gate changed, so try
+# once more" could not reach a row that failed under the old code, and the
+# workaround was a blanket MAX_ATTEMPTS raise -- twice (DR-1641, DR-1676), each
+# measured as extending the queue without clearing it. The bound is the sha
+# itself: once the row fails under the current code it carries that code, so it
+# is never offered for this reason again until the code changes again.
+OLD_CODE = "0123456789abcdef"
+
+
+def spent(code=None, n=lb.MAX_ATTEMPTS, requeue=None):
+    """A row's tags: n counted failures, optionally stamped with a code."""
+    tags = ["lesson"]
+    if requeue:
+        tags.append("build:requeued@" + requeue)
+    for i in range(n):
+        tags.append(f"build:failed@2026-12-07T{i:02d}:00:00Z")
+    if code:
+        tags.append("build-code:" + code)
+    return tags
+
+
+class TheCodeThatFailedIt(unittest.TestCase):
+    def test_the_sha_is_the_one_install_sh_restarts_on(self):
+        """install.sh:49 hashes these three files, in this order, first 16."""
+        here = os.path.dirname(os.path.abspath(lb.__file__))
+        want = subprocess.run(
+            "cat lesson_builder.py lesson_writer.py lesson_gates.py | sha256sum | cut -c1-16",
+            shell=True, cwd=here, capture_output=True, text=True, check=True).stdout.strip()
+        self.assertRegex(want, r"^[0-9a-f]{16}$")
+        self.assertEqual(lb.code_sha(), want)
+
+    def test_an_unreadable_tree_stamps_nothing_rather_than_guessing(self):
+        """Unknown is not a value (DR-0076 section 8): a made-up sha would claim
+        the gate had changed when nothing had."""
+        self.assertIsNone(lb.code_sha(src_dir=tempfile.mkdtemp()))
+        self.assertIsNone(lb.code_sha(src_dir="/nonexistent"))
+        self.assertIsNone(lb.code_tag(sha=""))
+
+    def test_a_failure_carries_the_code_that_failed_it(self):
+        self.assertEqual(lb.code_tag(sha=OLD_CODE), "build-code:" + OLD_CODE)
+        self.assertEqual(lb.codes_failed_under(spent(OLD_CODE)), {OLD_CODE})
+
+    def test_a_requeue_forgets_the_codes_it_retired(self):
+        """Same window as failed_attempts: a requeue buys a fresh budget, so it
+        must also forget which codes failed the row, or the row would be judged
+        on history the house retired."""
+        tags = spent(OLD_CODE) + ["build:requeued@2026-12-07T05:00:00Z"]
+        self.assertEqual(lb.codes_failed_under(tags), set())
+
+    def test_the_gate_changed_so_the_row_is_offered_once_more(self):
+        tags = spent(OLD_CODE)
+        self.assertTrue(lb.gate_changed_since_every_failure(tags, now_sha="ffffffffffffffff"))
+        self.assertEqual(lb.eligibility(row("r", TEACHING, tags, OWNER))[0], True)
+
+    def test_it_is_offered_once_and_not_again_under_the_same_code(self):
+        """The bound needs no counter: the row now carries the current code."""
+        cur = "ffffffffffffffff"
+        self.assertFalse(lb.gate_changed_since_every_failure(spent(cur), now_sha=cur))
+
+    def test_a_row_that_failed_under_both_is_not_offered(self):
+        cur = "ffffffffffffffff"
+        tags = spent(OLD_CODE) + ["build-code:" + cur]
+        self.assertFalse(lb.gate_changed_since_every_failure(tags, now_sha=cur))
+
+    def test_the_ceiling_stops_a_row_riding_code_change_after_code_change(self):
+        tags = spent(OLD_CODE, n=lb.GATE_CHANGE_CEILING)
+        self.assertFalse(lb.gate_changed_since_every_failure(tags, now_sha="ffffffffffffffff"))
+
+    def test_an_unreadable_current_code_never_releases_a_row(self):
+        """Patched, not passed: now_sha=None is the "compute it" default, so the
+        only honest way to test an unreadable tree is to make the read fail --
+        which is what the box would actually do."""
+        with unittest.mock.patch.object(lb, "code_sha", return_value=None):
+            self.assertFalse(lb.gate_changed_since_every_failure(spent(OLD_CODE)))
+            self.assertIsNone(lb.code_tag())
+            self.assertFalse(lb.eligibility(row("r", TEACHING, spent(OLD_CODE), OWNER))[0])
+
+    def test_PROVEN_TO_CATCH_todays_waiting_rows_are_NOT_released(self):
+        """The 110 rows waiting on 2026-12-07 failed under code that never
+        stamped itself, so their code is UNKNOWN -- and unknown is not "a
+        different code". Releasing on unknown is the blanket raise DR-1641 and
+        DR-1676 already measured as extending the queue without clearing it, and
+        it would stampede 110 rows into a pipeline whose dominant failure is
+        already the model's rate limit. If this test ever goes green by itself,
+        someone has made unknown mean yes."""
+        unstamped = spent(code=None)
+        self.assertEqual(lb.codes_failed_under(unstamped), set())
+        self.assertFalse(lb.gate_changed_since_every_failure(unstamped, now_sha="ffffffffffffffff"))
+        ok, why = lb.eligibility(row("r", TEACHING, unstamped, OWNER))
+        self.assertFalse(ok)
+        self.assertIn("left for the hourly Routine", why)
+
+    def test_PROVEN_TO_CATCH_the_old_behaviour_left_the_row_parked(self):
+        """Before this, a spent row was parked whatever the code had done. With
+        the stamp removed from the row the lane closes again -- that is the break
+        this mechanism exists to fix, and it is what the row above measures."""
+        changed = spent(OLD_CODE)
+        self.assertTrue(lb.eligibility(row("r", TEACHING, changed, OWNER))[0])
+        without = [t for t in changed if not t.startswith("build-code:")]
+        self.assertFalse(lb.eligibility(row("r", TEACHING, without, OWNER))[0])
 
 
 if __name__ == "__main__":

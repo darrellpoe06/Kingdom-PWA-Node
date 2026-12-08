@@ -43,14 +43,17 @@
  * @param {{ deliberate?: boolean }} [opts]    deliberate=true skips recovery
  * @returns {Promise<{ session: object|null, recovered: boolean }>}
  */
+import { causeOf } from './sign-out-record.js';
+
 export async function resolveAuthSession(event, session, auth, opts = {}) {
   // 1. A live session is always honored.
   if (session) return { session, recovered: false };
 
   // 2. The user asked to sign out — clear immediately, don't fight it.
-  if (opts.deliberate) return { session: null, recovered: false };
+  if (opts.deliberate) return { session: null, recovered: false, cause: causeOf({ deliberate: true }) };
 
   // 3. Transient-or-real: try to refresh BEFORE clearing.
+  let seen;
   try {
     const { data, error } = await auth.refreshSession();
     if (!error && data && data.session) {
@@ -58,12 +61,22 @@ export async function resolveAuthSession(event, session, auth, opts = {}) {
       // was just a stale in-memory token (PWA resume / rotated-token race).
       return { session: data.session, recovered: true };
     }
+    seen = { error: error || null, threw: false };
   } catch (_) {
     // refreshSession threw (offline, network) — fall through to clear.
+    seen = { error: null, threw: true };
   }
 
-  // 4. Refresh genuinely failed → this is a real sign-out.
-  return { session: null, recovered: false };
+  // 4. Refresh genuinely failed → this is a real sign-out. Say which kind
+  // (DR-1779): the status and the server's code, never a message or a token.
+  const e = seen.error;
+  return {
+    session: null,
+    recovered: false,
+    cause: causeOf(seen),
+    status: (e && Number(e.status)) || 0,
+    code: (e && typeof e.code === 'string' && e.code) || '',
+  };
 }
 
 /**

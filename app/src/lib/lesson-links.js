@@ -151,6 +151,58 @@ export function parseLessonLink(search) {
   return out;
 }
 
+/**
+ * READ THE LINK ONCE, THEN LET IT GO (Darrell 2026-12-01, on the app reopening on the same course cover:
+ * "Keeps defaulting to this page.... why not the home or the last lesson I was on even?!"). A lesson link
+ * (shared, a notification, the bell's New lesson) left `?course=…&lesson=…` in the address after it was
+ * used, and Learn read the address again on every mount, so every reload, every return of the app and
+ * every return to the Learn tab replayed that old link. The link is parsed exactly as before, then its two
+ * parameters are taken out of the address in place (history.replaceState keeps the rest of the address and
+ * this history entry's state), so the next open lands on Learn's home with its own continue-reading row.
+ * No window, no history, or a malformed address: the link is still returned and nothing throws.
+ */
+// The link this page load arrived with, held until the reader first acts. Learn can mount more than once
+// while a page loads (the 2026-12-01 browser probe lesson-link-lands caught a second mount that found the
+// address already clean and opened no lesson). A fifteen-second hold was tried first and failed the same
+// probe on a loaded CI runner, where the second mount came later than that; a slow phone could do the
+// same. So the hold is not a clock: it ends at the reader's first click or keypress (scrolling is neither).
+// Every load-time mount comes before the reader touches anything; every return to Learn comes after.
+export const LINK_RELEASE_EVENTS = Object.freeze(['click', 'keydown']);
+let arrived = null;
+
+function releaseOnFirstAct(win) {
+  if (!win || typeof win.addEventListener !== 'function') return;
+  const release = () => {
+    arrived = null;
+    for (const ev of LINK_RELEASE_EVENTS) win.removeEventListener(ev, release, true);
+  };
+  for (const ev of LINK_RELEASE_EVENTS) win.addEventListener(ev, release, true);
+}
+
+export function takeLessonLink(win = typeof window !== 'undefined' ? window : null) {
+  const search = (win && win.location && win.location.search) || '';
+  const out = parseLessonLink(search);
+  if (!out.courseKey && !out.lessonId) return arrived ? { ...arrived } : out;
+  arrived = { ...out };
+  releaseOnFirstAct(win);
+  try {
+    const url = new URL(win.location.href);
+    url.searchParams.delete(LEARN_LINK_PARAMS.course);
+    url.searchParams.delete(LEARN_LINK_PARAMS.lesson);
+    win.history.replaceState(win.history.state, '', url.pathname + url.search + url.hash);
+  } catch (_) { /* the link still opens; only the address keeps it */ }
+  return out;
+}
+/** Tests only: forget the held link (a fresh page load). */
+// Whether this page load arrived on a lesson link that is still held. The Learn door reads it so a remount during
+// the load keeps the lesson the link named, after Learn has taken the link out of the address.
+export function hasHeldLessonLink() {
+  return !!(arrived && (arrived.courseKey || arrived.lessonId));
+}
+export function forgetArrivedLink() {
+  arrived = null;
+}
+
 const line = (s) => String(s == null ? '' : s).trim();
 
 /**

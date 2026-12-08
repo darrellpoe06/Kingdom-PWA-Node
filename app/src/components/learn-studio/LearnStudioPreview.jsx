@@ -16,10 +16,10 @@ import LearnDashboard from './LearnDashboard.jsx';
 import { recordUse } from '../../lib/ux-signals.js';
 import { useHistoryValue } from '../../lib/nav-history.js';
 import { ensureLearnTheme } from '../../lib/learn-theme.js';
-import { listPlaces, placeInProgress } from '../../lib/learn-resume.js';
+import { listPlaces, withJustRead } from '../../lib/learn-resume.js';
 import { studioWitness } from '../../lib/lesson-progress.js';
 import LearnStudio from './LearnStudio.jsx';
-import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons, shelfForDepartment } from '../../lib/learn-presentation/presentation.js';
+import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons, shelfForDepartment, isAboutAPerson } from '../../lib/learn-presentation/presentation.js';
 import { courseDepartment } from '../../lib/learn-organize.js';
 
 export { isLearnStudioOn };
@@ -116,6 +116,9 @@ export default function LearnStudioPreview({
   const activeRecord = useMemo(() => {
     if (!active) return null;
     if (ownRecord && ownRecord.image && ownRecord.image.src) return ownRecord;
+    // A lesson about a real person (Prophetic Voices) never shows a stand-in photo of other people
+    // under his name; it waits for his own portrait (2026-12-01).
+    if (isAboutAPerson({ courseKey: courseKeyOf(active.course), title: active.lesson && active.lesson.title })) return ownRecord;
     const shelf = shelfForDepartment(courseDepartment(active.course || {})) || 'discover';
     const std = (topics[shelf] || topics.discover || {}).image || null;
     return std ? { ...(ownRecord || {}), image: std, imageAlt: '', standardCover: true } : ownRecord;
@@ -127,7 +130,7 @@ export default function LearnStudioPreview({
   // the device's places: the bars, Continue and Closest to Finished say now.
   const [closed, setClosed] = useState(0);
   const livePlaces = useMemo(() => (closed ? listPlaces() : ctx.places || NO_PLACES), [closed, ctx.places]);
-  const liveBegun = useMemo(() => (closed ? livePlaces.filter(placeInProgress) : places), [closed, livePlaces, places]);
+  const liveBegun = useMemo(() => (closed ? withJustRead(livePlaces) : places), [closed, livePlaces, places]);
   const closeLesson = () => {
     setActive(null);
     setClosed((n) => n + 1);

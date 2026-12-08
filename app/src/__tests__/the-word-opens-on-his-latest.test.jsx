@@ -18,12 +18,13 @@ const FEED = [
 ];
 
 describe('which message The Word tab leads with', () => {
-  it("is Bishop Gwin's newest, even when a guest preached more recently", () => {
-    expect(wordLatest(FEED)).toEqual({ video: FEED[1], his: true });
+  // Darrell 2026-11-30: "Why isn't the latest video going to the top or main video". The newest leads.
+  it("is the channel's newest upload, with Bishop Gwin's latest one tap away when it is another video", () => {
+    expect(wordLatest(FEED)).toEqual({ video: FEED[0], his: false, hisLatest: FEED[1] });
   });
-  it("falls back to the church's newest, and never claims it is his", () => {
-    const guests = [FEED[0]];
-    expect(wordLatest(guests)).toEqual({ video: FEED[0], his: false });
+  it('calls the newest his only when it is his, and offers nothing extra then', () => {
+    expect(wordLatest(FEED.slice(1))).toEqual({ video: FEED[1], his: true, hisLatest: null });
+    expect(wordLatest([FEED[0]])).toEqual({ video: FEED[0], his: false, hisLatest: null });
   });
   it('has nothing to lead with when the feed is empty or malformed', () => {
     expect(wordLatest([])).toBeNull();
@@ -52,10 +53,16 @@ describe('the hero on screen', () => {
     });
   };
 
-  it('plays his latest message at full width, names it, and points to the library', () => {
+  it('plays the newest video at full width, names it, offers his latest, and points to the library', () => {
     mount(FEED);
     const hero = host.querySelector('[data-testid="word-latest"]');
     expect(hero).toBeTruthy();
+    expect(hero.textContent).toMatch(/The latest message/);
+    expect(host.querySelector('[data-testid="word-latest-title"]').textContent).toBe(FEED[0].title);
+    expect(hero.querySelector('iframe').getAttribute('src')).toContain('/embed/guest00001a');
+    const sw = host.querySelector('[data-testid="word-latest-switch"]');
+    expect(sw.textContent).toMatch(/Bishop Gwin’s latest message/);
+    act(() => sw.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(hero.textContent).toMatch(/Bishop Gwin’s latest message/);
     expect(host.querySelector('[data-testid="word-latest-title"]').textContent).toBe(FEED[1].title);
     const frame = hero.querySelector('iframe');

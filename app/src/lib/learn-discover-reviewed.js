@@ -20,6 +20,34 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // Pastor Darby's and Dr. Munroe's teachings are faith teaching, not history (Darrell 2026-12-01: "It's not
+    // annoying historical events etc?!"). Whole ids: their course prefix is shared.
+    'pv-darby-transference',
+    'pv-darby-debating-spirit-of-strife',
+    'pv-darby-seed-of-hate',
+    'pv-darby-emotional-witchcraft',
+    'pv-darby-pornography',
+    'pv-darby-media-agenda',
+    'pv-darby-grammys-idols-puppets',
+    'pv-darby-pied-pipers',
+    'pv-darby-new-world-order',
+    'pv-darby-effeminization',
+    'pv-darby-sisters-over-everything',
+    'pv-darby-nurtured-to-death',
+    'pv-darby-queen-of-the-coast',
+    'pv-darby-willie-lynch-syndrome',
+    'pv-munroe-kingdom-not-religion',
+    'pv-munroe-how-a-kingdom-works',
+    'pv-munroe-colony-of-heaven',
+    'pv-munroe-the-governor',
+    'pv-munroe-forest-in-a-seed',
+    'pv-munroe-the-source',
+    'pv-munroe-die-empty',
+    'pv-munroe-purpose',
+    'pv-munroe-burden-of-freedom',
+    'pv-munroe-authority',
+    'pv-munroe-overcoming-crisis',
+    'pv-munroe-praise-and-worship',
     // Bishop Gwin's messages (DR-1713): help somebody, the lost found, the breath of the Spirit.
     'll352-',
     'll357-',
@@ -77,8 +105,11 @@ export const REVIEWED = Object.freeze({
     'll269-',
     'll318-',
     'll342-',
+    // L368 (DR-1786, 2026-12-07): love in deed toward the stranger and Yahweh's guiding; devotional, no category's own words in its title.
+    'll368-',
   ],
-  history: ['ll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-'],
+  // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
+  history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   parenting: ['ll153-', 'll294-'],

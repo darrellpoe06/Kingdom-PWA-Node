@@ -15,7 +15,7 @@ import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ChurchLearn from '../components/ChurchLearn.jsx';
-import { lessonQuery } from '../lib/lesson-links.js';
+import { lessonQuery, takeLessonLink, forgetArrivedLink } from '../lib/lesson-links.js';
 import { initialChurchView } from '../lib/nav-history.js';
 import { buildHealthyLivingSchedule, HEALTHY_LIVING_META } from '../lib/healthy-living-course.js';
 import { buildSelfPacedDescriptors } from '../lib/learn-catalog.js';
@@ -29,6 +29,7 @@ const setSearch = (search) => {
 };
 
 beforeEach(() => {
+  forgetArrivedLink(); // each case is a fresh page load
   window.localStorage.clear();
   setSearch('');
   container = document.createElement('main');
@@ -63,6 +64,23 @@ describe('the recipient opens the link and the lesson is there', () => {
     expect(document.getElementById(`learn-lesson-${lesson.id}`)).toBeTruthy();
     const others = buildHealthyLivingSchedule().filter((m) => m.id !== lesson.id);
     expect(others.some((m) => document.getElementById(`learn-lesson-${m.id}`))).toBe(false);
+  });
+
+  // Darrell 2026-12-01, the app reopening on the same course cover: "Keeps defaulting to this page....
+  // why not the home or the last lesson I was on even?!" The link is used ONCE: it opens the lesson, and
+  // its course/lesson leave the address, so a reload or a return to Learn never replays it.
+  it('the link is used once: the lesson opens, then course and lesson leave the address (other parameters stay)', () => {
+    const lesson = buildHealthyLivingSchedule()[1];
+    setSearch(`${lessonQuery({ courseKey: HEALTHY_LIVING_META.key, lessonId: lesson.id })}&view=church`);
+    mountRaw();
+    expect(document.getElementById(`learn-lesson-${lesson.id}`)).toBeTruthy();
+    const sp = new URLSearchParams(window.location.search);
+    expect(sp.get('course')).toBe(null);
+    expect(sp.get('lesson')).toBe(null);
+    expect(sp.get('view')).toBe('church');
+    // Once the reader acts (a click), a return to Learn reads no link at all.
+    window.dispatchEvent(new MouseEvent('click'));
+    expect(takeLessonLink(window)).toEqual({ courseKey: null, lessonId: null });
   });
 
   it('a course link opens the course (no lesson space forced)', () => {

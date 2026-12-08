@@ -4,80 +4,26 @@
     {
       "name": "xlsx",
       "scope": "prod",
-      "why": "SheetJS 0.18.5 on npm has no fixed release (the project moved off npm); the import is lazy and reads only a spreadsheet the signed-in person chooses to upload (lib/statement-import.js), never untrusted input. Replace with the vendor's own registry build or a different parser.",
-      "reReview": "2026-12-05"
+      "why": "SheetJS 0.18.5 on npm has no fixed release (the project moved off npm); the import is lazy and reads only a spreadsheet the signed-in person chooses to upload (lib/statement-import.js), never untrusted input. Replace with the vendor's own registry build or a different parser. Re-reviewed 2026-12-07: npm audit still reports no fixed release (fixAvailable: false); the lazy, upload-only import path is unchanged.",
+      "reReview": "2026-12-21"
     },
     {
       "name": "vitest",
       "scope": "dev",
-      "why": "vitest 2 -> 5 is a migration, not a bump (DR-1262: #2266 touched +147/-286); the UI server the advisory names is never run in CI or on a device.",
-      "reReview": "2026-12-05"
+      "why": "vitest 2 -> 5 is a migration, not a bump (DR-1262: #2266 touched +147/-286); the UI server the advisory names is never run in CI or on a device. Re-reviewed 2026-12-07: the only fix is still vitest 5 (major); #2266 is still open as the migration, and the UI server is still never run.",
+      "reReview": "2026-12-21"
     },
     {
       "name": "tinypool",
       "scope": "dev",
-      "why": "rides vitest 2 (DR-1262); the worker-options gadget needs a hostile test config, which only this repo writes.",
-      "reReview": "2026-12-05"
+      "why": "rides vitest 2 (DR-1262); the worker-options gadget needs a hostile test config, which only this repo writes. Re-reviewed 2026-12-07: still reachable only through vitest 2; its fix is still vitest 5 (major).",
+      "reReview": "2026-12-21"
     },
     {
       "name": "vite",
       "scope": "dev",
-      "why": "vite 5 -> 8 is a migration, not a bump (DR-1262); the dev server the advisories name never runs in CI or on a device, only `vite build` does.",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "anymatch",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "chokidar",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "fast-glob",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "micromatch",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "picomatch",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "readdirp",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "sucrase",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "tailwindcss",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
-    },
-    {
-      "name": "tinyglobby",
-      "scope": "dev",
-      "why": "picomatch ReDoS (GHSA-fc5q-39xc-vjpf, published 2026-11-17; no fixed picomatch release, npm's only fix is tailwindcss 4) reached through tailwindcss 3's build-time content scanner, which globs only this repo's own paths from tailwind.config.js, never a pattern from outside; tailwindcss 3 -> 4 is a migration, not a bump (DR-1262 class).",
-      "reReview": "2026-12-05"
+      "why": "vite 5 -> 8 is a migration, not a bump (DR-1262); the dev server the advisories name never runs in CI or on a device, only `vite build` does. Re-reviewed 2026-12-07: the only fix is still vite 8 (major); only `vite build` runs in CI and deploy.",
+      "reReview": "2026-12-21"
     }
   ]
 }
