@@ -72,7 +72,7 @@ jobs:
   # main, a dispatch or an unreadable diff runs every leg. scripts/ci-legs.mjs.
   classify:
     name: app — which legs this change needs
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       skip: ${{ steps.c.outputs.skip }}
@@ -96,7 +96,7 @@ jobs:
   # and `npx vitest run`.
   guards:
     name: app — lint + guards
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: app
@@ -233,6 +233,13 @@ jobs:
           python3 -m pip install --quiet --disable-pip-version-check pip-audit==2.10.1 "$(grep '^ruff==' infra/requirements-ci.txt)"
           python3 -m pip_audit --no-deps -r infra/requirements-ci.txt
         working-directory: ${{ github.workspace }}
+      # A house machine never runs code from outside the house (DR-1805).
+      - name: house-runner-guard (must be able to fail, then every workflow)
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check "$(grep '^pyyaml==' infra/requirements-ci.txt)"
+          python3 scripts/house-runner-guard.py --selftest
+          python3 scripts/house-runner-guard.py
+        working-directory: ${{ github.workspace }}
       # Every file born into the repo is formatted; the old are not rewritten (DR-1343).
       - name: format-guard over the files added since main
         run: |
@@ -336,7 +343,7 @@ jobs:
   # every failing test, not just the first shard's.
   vitest:
     name: app — vitest shard ${{ matrix.shard }}/${{ strategy.job-total }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -361,7 +368,7 @@ jobs:
   # other leg runs 3.11+, which is how datetime.UTC shipped and broke a loop.
   nas-python38:
     name: app — NAS Python 3.8 guard
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 8
     container: python:3.8.15-slim
     steps:
@@ -378,7 +385,7 @@ jobs:
   # browser probes that judge it (SW navigation, read-highlight, scripture).
   probes:
     name: app — selftests + build + probes
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: app
@@ -877,7 +884,7 @@ jobs:
     name: app — chrome-layout probe
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'layout') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     defaults:
       run:
         working-directory: app
@@ -925,7 +932,7 @@ jobs:
   # two planted faults run first and must be caught (DR-0076 §3). Own build.
   surface-sweep:
     name: app — every registered surface opens
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 25
     defaults:
       run:
@@ -984,7 +991,7 @@ jobs:
   # altered band in the database is reported by lesson id and field.
   curriculum:
     name: app — curriculum NAS copy (snapshot through PostgreSQL)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 25
     services:
       postgres:
@@ -1060,7 +1067,7 @@ jobs:
     name: app — lesson share record (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'lesson-shares') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1100,7 +1107,7 @@ jobs:
     name: app — lesson arrival push (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'arrivals-push') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1145,7 +1152,7 @@ jobs:
     name: app — contacts walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'contacts-walls') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1182,7 +1189,7 @@ jobs:
     name: app — add my voice consent walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'voice-enrollments') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1218,7 +1225,7 @@ jobs:
     name: app — sealed-message device keys walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'dm-device-keys') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1256,7 +1263,7 @@ jobs:
     name: app — withdraw my words walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'withdraw-walls') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1303,7 +1310,7 @@ jobs:
     name: app — sign-in record walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'auth-events') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1351,7 +1358,7 @@ jobs:
     name: app — password vault walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'vault-walls') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1393,7 +1400,7 @@ jobs:
     name: app — church onboarding walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'church-onboarding') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1440,7 +1447,7 @@ jobs:
     name: app — learner record walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'learner-records') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1476,7 +1483,7 @@ jobs:
     name: app — the Institute's walls (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'institute-walls') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1561,7 +1568,7 @@ jobs:
     name: app — door work orders (PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'door-work') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 10
     services:
       postgres:
@@ -1894,7 +1901,7 @@ jobs:
     name: app — door journeys end to end (Chrome + PostgREST + PostgreSQL)
     needs: classify
     if: ${{ !contains(fromJSON(needs.classify.outputs.skip || '[]'), 'door-journeys') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 20
     services:
       postgres:
@@ -1969,7 +1976,7 @@ jobs:
     name: app — lint + vitest
     if: always()
     needs: [guards, vitest, classify, nas-python38, probes, layout, surface-sweep, curriculum, lesson-shares, arrivals-push, contacts-walls, voice-enrollments, dm-device-keys, learner-records, institute-walls, vault-walls, church-onboarding, door-work, door-journeys, auth-events, withdraw-walls]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     steps:
       - name: Every leg passed (lint + guards, every vitest shard, NAS Python 3.8, build + probes, layout, every registered surface opens, curriculum, lesson shares, lesson arrival push, contacts walls, voice consent walls, sealed-message device keys walls, learner record walls, church onboarding walls, door work orders, door journeys end to end, withdraw my words walls)
         env:
@@ -2022,7 +2029,7 @@ jobs:
   # stays and the work under it is real.
   workflows:
     name: n8n workflows — wf36 gatekeeper harness
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

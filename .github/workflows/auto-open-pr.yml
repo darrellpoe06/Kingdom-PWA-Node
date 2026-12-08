@@ -50,7 +50,7 @@ concurrency:
 jobs:
   open-pr:
     name: open a PR to main (token-only) and enable auto-merge
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
