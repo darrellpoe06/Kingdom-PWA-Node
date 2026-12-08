@@ -1284,6 +1284,21 @@
       "notes": "The runner is part of the gate: three gates looked dead under vite-node because they guard their entrypoint on argv[1]. Each of the six proven to catch a semantic perturbation."
     },
     {
+      "id": "a-row-waits-for-a-trigger",
+      "date": "2026-12-08",
+      "task": "Lesson builder: house-wide limit pause and trigger-based retries, no stranding counters",
+      "drs": [
+        "DR-1829"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 16,
+      "notes": "Proven to catch: wake rule disabled re-offered a failed row; 222 builder tests pass"
+    },
+    {
       "id": "the-covenant-construct-was-always-allowed",
       "date": "2026-11-26",
       "task": "DR-1670 parked the covenant construct as the Governor's question; the stop-hook caught it and the rule had already decided it",
