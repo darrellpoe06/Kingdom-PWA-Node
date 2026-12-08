@@ -18,6 +18,7 @@ listed by name: the verdict never calls an unrun step green (DR-0076).
 
 Python 3.8 clean (the NAS). Needs PyYAML (infra/requirements-ci.txt).
 """
+
 import argparse
 import hashlib
 import json
@@ -35,13 +36,24 @@ STEP_SECONDS = 1800
 TOTAL_SECONDS = 3 * 3600
 TAIL_CHARS = 4000
 # The only names a step inherits. No GITHUB_TOKEN, no cloud key, no SSH agent.
-KEEP_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "NODE_OPTIONS",
-            "npm_config_cache", "PIP_CACHE_DIR", "PLAYWRIGHT_BROWSERS_PATH")
+KEEP_ENV = (
+    "PATH",
+    "HOME",
+    "LANG",
+    "LC_ALL",
+    "TMPDIR",
+    "NODE_OPTIONS",
+    "npm_config_cache",
+    "PIP_CACHE_DIR",
+    "PLAYWRIGHT_BROWSERS_PATH",
+)
 PASSED, FAILED, PARTIAL = "passed", "failed", "partial"
 # A setup action is not run here; the version it pins is CHECKED on this machine instead.
-TOOLCHAIN = {"actions/setup-node": ("node-version", ("node", "--version")),
-             "actions/setup-python": ("python-version", ("python3", "--version")),
-             "actions/setup-go": ("go-version", ("go", "version"))}
+TOOLCHAIN = {
+    "actions/setup-node": ("node-version", ("node", "--version")),
+    "actions/setup-python": ("python-version", ("python3", "--version")),
+    "actions/setup-go": ("go-version", ("go", "version")),
+}
 
 
 class Refused(Exception):
@@ -49,8 +61,7 @@ class Refused(Exception):
 
 
 def git(repo, *args):
-    out = subprocess.run(("git",) + args, cwd=repo, check=True,
-                         capture_output=True)
+    out = subprocess.run(("git",) + args, cwd=repo, check=True, capture_output=True)
     return out.stdout.decode().strip()
 
 
@@ -80,7 +91,9 @@ def pinned(step):
 def toolchain_fault(cmd, want, env=None):
     """'' when this machine's tool is the pinned version, else the plain why."""
     try:
-        out = subprocess.run(cmd, check=False, capture_output=True, env=env).stdout.decode()
+        out = subprocess.run(
+            cmd, check=False, capture_output=True, env=env
+        ).stdout.decode()
     except OSError:
         return f"this machine has no {cmd[0]}; the gate pins {want}"
     have = "".join(c if c.isdigit() or c == "." else " " for c in out).split()
@@ -100,7 +113,9 @@ def plan(ci_path, legs, on_image=()):
         job = jobs.get(leg)
         if job is None:
             raise SystemExit(f"no leg named {leg!r} in {ci_path}")
-        leg_cwd = ((job.get("defaults") or {}).get("run") or {}).get("working-directory", "")
+        leg_cwd = ((job.get("defaults") or {}).get("run") or {}).get(
+            "working-directory", ""
+        )
         blocked = ""
         if job.get("services"):
             blocked = "the leg needs a service container"
@@ -118,7 +133,9 @@ def plan(ci_path, legs, on_image=()):
             why = blocked
             if not why and run is None:
                 why = "an action, not a command"
-            elif not why and ("${{" in run or "${{" in json.dumps(step.get("env") or {})):
+            elif not why and (
+                "${{" in run or "${{" in json.dumps(step.get("env") or {})
+            ):
                 why = "reads a GitHub expression"
             elif not why and "${{" in cwd:
                 why = "its directory reads a GitHub expression"
@@ -126,10 +143,18 @@ def plan(ci_path, legs, on_image=()):
                 why = "runs only on a GitHub condition"
             elif not why and "bash" not in (step.get("shell") or "bash"):
                 why = "asks for a shell other than bash"
-            steps.append({"leg": leg, "name": name, "run": run or "", "pin": pinned(step),
-                          "cwd": cwd,
-                          "env": {k: str(v) for k, v in (step.get("env") or {}).items()},
-                          "runnable": not why, "why": why})
+            steps.append(
+                {
+                    "leg": leg,
+                    "name": name,
+                    "run": run or "",
+                    "pin": pinned(step),
+                    "cwd": cwd,
+                    "env": {k: str(v) for k, v in (step.get("env") or {}).items()},
+                    "runnable": not why,
+                    "why": why,
+                }
+            )
     return steps
 
 
@@ -145,13 +170,25 @@ def no_network_prefix():
     exe = shutil.which("unshare")
     if not exe:
         return None
-    probe = subprocess.run((exe, "-rn", "true"), check=False, stdout=subprocess.DEVNULL,
-                           stderr=subprocess.DEVNULL)
+    probe = subprocess.run(
+        (exe, "-rn", "true"),
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
     return (exe, "-rn") if probe.returncode == 0 else None
 
 
-def prove(repo, legs, out_dir, no_network=False, on_image=(), step_seconds=STEP_SECONDS,
-          total_seconds=TOTAL_SECONDS, clock=time.monotonic):
+def prove(
+    repo,
+    legs,
+    out_dir,
+    no_network=False,
+    on_image=(),
+    step_seconds=STEP_SECONDS,
+    total_seconds=TOTAL_SECONDS,
+    clock=time.monotonic,
+):
     repo = os.path.abspath(repo)
     ci_path = os.path.join(repo, CI_FILE)
     steps = plan(ci_path, legs, on_image)
@@ -159,42 +196,62 @@ def prove(repo, legs, out_dir, no_network=False, on_image=(), step_seconds=STEP_
     if no_network:
         prefix = no_network_prefix()
         if prefix is None:
-            raise SystemExit("--no-network was asked and this machine cannot "
-                             "take the network away from a step; nothing ran")
+            raise SystemExit(
+                "--no-network was asked and this machine cannot "
+                "take the network away from a step; nothing ran"
+            )
     began = clock()
     results = []
     failed = False
     for step in steps:
         row = {k: step[k] for k in ("leg", "name", "cwd")}
-        fault = None if failed or not step["pin"] else toolchain_fault(*step["pin"], env=scrubbed_env())
+        fault = (
+            None
+            if failed or not step["pin"]
+            else toolchain_fault(*step["pin"], env=scrubbed_env())
+        )
         if fault is not None:
             failed = failed or bool(fault)
-            row.update(status="failed", why=fault) if fault else row.update(status="passed")
+            row.update(status="failed", why=fault) if fault else row.update(
+                status="passed"
+            )
         elif not step["runnable"]:
             row.update(status="not-run", why=step["why"])
         elif failed:
             row.update(status="not-run", why="an earlier step failed")
         elif clock() - began > total_seconds:
             failed = True
-            row.update(status="failed", why=f"the whole run passed its {total_seconds} second budget")
+            row.update(
+                status="failed",
+                why=f"the whole run passed its {total_seconds} second budget",
+            )
         else:
             t0 = clock()
             try:
                 # GitHub's default shell for a run step is `bash -e`.
-                done = subprocess.run(tuple(prefix) + ("bash", "-e", "-c", step["run"]),
-                                      check=False, cwd=os.path.join(repo, step["cwd"]),
-                                      env=scrubbed_env(step["env"]),
-                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                      timeout=step_seconds)
-                code, tail = done.returncode, done.stdout.decode("utf-8", "replace")[-TAIL_CHARS:]
+                done = subprocess.run(
+                    tuple(prefix) + ("bash", "-e", "-c", step["run"]),
+                    check=False,
+                    cwd=os.path.join(repo, step["cwd"]),
+                    env=scrubbed_env(step["env"]),
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT,
+                    timeout=step_seconds,
+                )
+                code, tail = (
+                    done.returncode,
+                    done.stdout.decode("utf-8", "replace")[-TAIL_CHARS:],
+                )
                 why = "" if code == 0 else f"exit {code}"
             except subprocess.TimeoutExpired as err:
                 code, why = 124, f"passed its {step_seconds} second budget"
                 tail = (err.stdout or b"").decode("utf-8", "replace")[-TAIL_CHARS:]
             except OSError as err:
                 code, why, tail = 127, f"could not start: {err}", ""
-            row.update(status="passed" if code == 0 else "failed",
-                       seconds=round(clock() - t0, 1))
+            row.update(
+                status="passed" if code == 0 else "failed",
+                seconds=round(clock() - t0, 1),
+            )
             if code != 0:
                 failed = True
                 row.update(why=why, tail=tail)
@@ -206,7 +263,11 @@ def prove(repo, legs, out_dir, no_network=False, on_image=(), step_seconds=STEP_
     elif not ran:
         verdict = PARTIAL
     else:
-        verdict = PARTIAL if any(r["why"] != "an action, not a command" for r in unrun) else PASSED
+        verdict = (
+            PARTIAL
+            if any(r["why"] != "an action, not a command" for r in unrun)
+            else PASSED
+        )
     report = {
         "verdict": verdict,
         "commit": git(repo, "rev-parse", "HEAD"),
@@ -215,9 +276,11 @@ def prove(repo, legs, out_dir, no_network=False, on_image=(), step_seconds=STEP_
         "ci_sha256": sha256_file(ci_path),
         "legs": list(legs),
         "no_network": bool(no_network),
-        "counts": {"passed": sum(r["status"] == "passed" for r in results),
-                   "failed": sum(r["status"] == "failed" for r in results),
-                   "not_run": len(unrun)},
+        "counts": {
+            "passed": sum(r["status"] == "passed" for r in results),
+            "failed": sum(r["status"] == "failed" for r in results),
+            "not_run": len(unrun),
+        },
         "seconds": round(clock() - began, 1),
         "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "steps": results,
@@ -257,7 +320,9 @@ def may_publish(repo, out_dir, need_legs=DEFAULT_LEGS, allow_partial=False):
 def publish(repo, out_dir, remote, branch, need_legs=DEFAULT_LEGS, allow_partial=False):
     report = may_publish(repo, out_dir, need_legs, allow_partial)
     # A plain push: never forced, so the public branch's history is never rewritten.
-    subprocess.run(("git", "push", remote, "HEAD:refs/heads/" + branch), cwd=repo, check=True)
+    subprocess.run(
+        ("git", "push", remote, "HEAD:refs/heads/" + branch), cwd=repo, check=True
+    )
     return report
 
 
@@ -268,40 +333,72 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--repo", default=".")
         p.add_argument("--legs", default=",".join(DEFAULT_LEGS))
-        p.add_argument("--out", default=os.environ.get("HOUSE_GATES_DIR", ".house-gates"))
+        p.add_argument(
+            "--out", default=os.environ.get("HOUSE_GATES_DIR", ".house-gates")
+        )
         if name == "prove":
             p.add_argument("--no-network", action="store_true")
         if name in ("prove", "plan"):
-            p.add_argument("--on-image", default="",
-                           help="legs whose container image this machine already is")
+            p.add_argument(
+                "--on-image",
+                default="",
+                help="legs whose container image this machine already is",
+            )
         if name == "publish":
             p.add_argument("--remote", default="origin")
             p.add_argument("--branch", required=True)
             p.add_argument("--allow-partial", action="store_true")
     a = ap.parse_args(argv)
     legs = tuple(x for x in a.legs.split(",") if x)
-    out = a.out if os.path.isabs(a.out) else os.path.join(os.path.abspath(a.repo), a.out)
+    out = (
+        a.out if os.path.isabs(a.out) else os.path.join(os.path.abspath(a.repo), a.out)
+    )
     if a.cmd == "plan":
-        for s in plan(os.path.join(a.repo, CI_FILE), legs, tuple(a.on_image.split(","))):
+        for s in plan(
+            os.path.join(a.repo, CI_FILE), legs, tuple(a.on_image.split(","))
+        ):
             mark = "run" if s["runnable"] else "CHECK" if s["pin"] else "NOT-RUN"
-            tail = "" if s["runnable"] else "  [" + (f"must be {s['pin'][1]}" if s["pin"] else s["why"]) + "]"
+            tail = (
+                ""
+                if s["runnable"]
+                else "  [" + (f"must be {s['pin'][1]}" if s["pin"] else s["why"]) + "]"
+            )
             print(f"{mark:<8} {s['leg']:<13} {s['name']}{tail}")
         return 0
     if a.cmd == "prove":
-        report, path = prove(a.repo, legs, out, no_network=a.no_network,
-                             on_image=tuple(a.on_image.split(",")))
+        report, path = prove(
+            a.repo,
+            legs,
+            out,
+            no_network=a.no_network,
+            on_image=tuple(a.on_image.split(",")),
+        )
         for r in report["steps"]:
             if r["status"] == "failed":
-                print("FAILED  {} / {}: {}\n{}".format(r["leg"], r["name"], r.get("why", ""), r.get("tail", "")))
-        print("{}  {}  {}  -> {}".format(report["verdict"].upper(), report["tree"][:12],
-                                     json.dumps(report["counts"]), path))
+                print(
+                    "FAILED  {} / {}: {}\n{}".format(
+                        r["leg"], r["name"], r.get("why", ""), r.get("tail", "")
+                    )
+                )
+        print(
+            "{}  {}  {}  -> {}".format(
+                report["verdict"].upper(),
+                report["tree"][:12],
+                json.dumps(report["counts"]),
+                path,
+            )
+        )
         return 0 if report["verdict"] == PASSED else 1
     try:
         report = publish(a.repo, out, a.remote, a.branch, legs, a.allow_partial)
     except Refused as err:
         print(f"NOT PUBLISHED: {err}")
         return 1
-    print("published tree {} to {}/{} on a {} verdict".format(report["tree"][:12], a.remote, a.branch, report["verdict"]))
+    print(
+        "published tree {} to {}/{} on a {} verdict".format(
+            report["tree"][:12], a.remote, a.branch, report["verdict"]
+        )
+    )
     return 0
 
 

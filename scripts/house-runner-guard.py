@@ -11,6 +11,7 @@ A job that names a house machine outright (any label that is not one of
 GitHub's) is held to 2 and may not sit in a pull_request workflow at all.
 `--selftest` proves each of the three is caught.
 """
+
 import glob
 import os
 import sys
@@ -19,9 +20,17 @@ import yaml
 
 FALLBACK = "|| 'ubuntu-latest' }}"
 SAME_REPO = "github.event.pull_request.head.repo.full_name == github.repository"
-NEVER = ("pull_request_target", "issue_comment", "issues", "discussion",
-         "discussion_comment", "fork", "watch", "pull_request_review",
-         "pull_request_review_comment")
+NEVER = (
+    "pull_request_target",
+    "issue_comment",
+    "issues",
+    "discussion",
+    "discussion_comment",
+    "fork",
+    "watch",
+    "pull_request_review",
+    "pull_request_review_comment",
+)
 
 
 HOSTED = ("ubuntu-", "windows-", "macos-")
@@ -38,13 +47,17 @@ def findings(name, doc):
             continue
         where = f"{name}: job {job}"
         if fixed and "pull_request" in triggers:
-            out.append(f"{where}: a house machine named outright in a pull_request workflow")
+            out.append(
+                f"{where}: a house machine named outright in a pull_request workflow"
+            )
             continue
         if not fixed and not runs_on.rstrip().endswith(FALLBACK):
             out.append(f"{where}: no GitHub fallback when the variable is unset")
         open_doors = sorted(triggers.intersection(NEVER))
         if open_doors:
-            out.append(f"{where}: {', '.join(open_doors)} can be started from outside the house")
+            out.append(
+                f"{where}: {', '.join(open_doors)} can be started from outside the house"
+            )
         if not fixed and "pull_request" in triggers and SAME_REPO not in runs_on:
             out.append(f"{where}: a fork's pull request would run on the house machine")
     return out
@@ -61,8 +74,11 @@ def check(root):
 
 def selftest():
     good = "${{ vars.X || 'ubuntu-latest' }}"
-    guarded = ("${{ (vars.X && (github.event_name != 'pull_request' || " + SAME_REPO
-               + ")) && vars.X || 'ubuntu-latest' }}")
+    guarded = (
+        "${{ (vars.X && (github.event_name != 'pull_request' || "
+        + SAME_REPO
+        + ")) && vars.X || 'ubuntu-latest' }}"
+    )
     cases = (
         ({"on": {"push": {}}, "jobs": {"a": {"runs-on": good}}}, 0),
         ({"on": {"push": {}}, "jobs": {"a": {"runs-on": "ubuntu-latest"}}}, 0),
@@ -79,7 +95,9 @@ def selftest():
     if bad:
         print(f"house-runner-guard selftest: FAILED on case(s) {bad}")
         return 1
-    print(f"house-runner-guard selftest: OK ({len(cases)} cases, 6 of them must fail and do)")
+    print(
+        f"house-runner-guard selftest: OK ({len(cases)} cases, 6 of them must fail and do)"
+    )
     return 0
 
 
@@ -89,8 +107,10 @@ def main():
     out, n = check(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     for line in out:
         print("  " + line)
-    print(f"house-runner-guard: {'FAILED, ' + str(len(out)) + ' finding(s)' if out else 'OK'} "
-          f"({n} workflows read)")
+    print(
+        f"house-runner-guard: {'FAILED, ' + str(len(out)) + ' finding(s)' if out else 'OK'} "
+        f"({n} workflows read)"
+    )
     return 1 if out else 0
 
 
