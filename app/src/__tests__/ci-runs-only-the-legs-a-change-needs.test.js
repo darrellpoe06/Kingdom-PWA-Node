@@ -103,7 +103,7 @@ describe('ci.yml wiring', () => {
   });
 
   it('every skippable leg and the classifier are in the aggregator needs list', () => {
-    const needs = /needs: \[([^\]]*)\]\s*\n\s*runs-on: ubuntu-latest\s*\n\s*steps:\s*\n\s*- name: Every leg passed/.exec(CI)[1].split(/,\s*/);
+    const needs = /needs: \[([^\]]*)\]\s*\n\s*runs-on: [^\n]*\n\s*steps:\s*\n\s*- name: Every leg passed/.exec(CI)[1].split(/,\s*/);
     for (const l of ['classify', ...SKIPPABLE]) expect(needs).toContain(l);
   });
 
