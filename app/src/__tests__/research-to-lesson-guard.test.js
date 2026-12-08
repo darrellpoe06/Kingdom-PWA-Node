@@ -60,16 +60,17 @@ describe('research-to-lesson ledger (DR-1708)', () => {
     expect(n.lesson + n.hold + n.notALesson).toBe(n.lessonBound);
   });
 
-  it('the Lee Jenkins research is closed by L351, Darby is closed by his fourteen, and the leaders inventory is a dated hold', () => {
+  // Re-pinned 2026-12-08 (DR-1789): PR #2958 merged 2026-12-01, so the Darby row closed
+  // as its fourteen pv-darby-* lessons; the leaders inventory (#2938 open) is still a hold.
+  it('the Lee Jenkins research is closed by L351, Darby by its fourteen lessons, and the leaders inventory is a dated hold', () => {
     const rows = Object.fromEntries(realLedger().rows.map((r) => [r.path, r]));
     expect(rows[`${NOTES_DIR}/2026-06-02-research-review-youtube-Cm_FQXuT76Y.md`].lessons).toEqual([
       'll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the',
     ]);
-    // 2026-12-08: Darby was a hold on PR #2958; #2958 merged 2026-12-01, so the row is
-    // now the fourteen pv-darby-* lessons it carried (was: state 'hold', link /pull/2958).
-    expect(rows[`${SOURCES_DIR}/darby-sermons`].state).toBe('lesson');
-    expect(rows[`${SOURCES_DIR}/darby-sermons`].lessons).toHaveLength(14);
-    expect(rows[`${SOURCES_DIR}/darby-sermons`].lessons.every((id) => id.startsWith('pv-darby-'))).toBe(true);
+    const darby = rows[`${SOURCES_DIR}/darby-sermons`];
+    expect(darby.state).toBe('lesson');
+    expect(darby.lessons).toHaveLength(14);
+    expect(darby.lessons.every((id) => id.startsWith('pv-darby-'))).toBe(true);
     expect(rows[`${NOTES_DIR}/2026-11-26-leaders-lessons-inventory.md`].state).toBe('hold');
     expect(rows[`${NOTES_DIR}/2026-10-07-research-review-the-freedom-yeshua-recording-claim-by-claim.md`].state).toBe('not-a-lesson');
   });
