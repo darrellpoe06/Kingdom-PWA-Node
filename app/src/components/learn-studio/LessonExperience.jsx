@@ -32,6 +32,7 @@ import LessonNav from './LessonNav.jsx';
 import useChromeTop from './useChromeTop.js';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
 import { titleClosingFor } from '../../lib/lesson-title-answers.js';
+import { prayerParagraph } from '../../lib/lesson-prayer.js';
 import { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights, saveHighlights } from './lesson-reading.js';
 
 export { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights };
@@ -188,8 +189,9 @@ export function textFor(lesson, level) {
 
 /** The whole reading every mode shows and speaks: the teaching at this level, then the lesson's stories. */
 export function readingTextFor(lesson, level) {
-  // The title's answer lands LAST, after the stories (DR-1687): the reader finishes full.
-  return [withSectionBreaks(textFor(lesson, level)), storiesTextFor(lesson), titleClosingFor(lesson, level)].filter(Boolean).join('\n\n');
+  // The title's answer lands after the stories (DR-1687): the reader finishes full.
+  // Then the lesson ends in prayer, in Jesus' Name (Darrell 2026-12-07; lesson-prayer.js).
+  return [withSectionBreaks(textFor(lesson, level)), storiesTextFor(lesson), titleClosingFor(lesson, level), prayerParagraph(lesson, level)].filter(Boolean).join('\n\n');
 }
 
 /** Reads from `fromIdx` to the end of `segments`, by reloading the remainder

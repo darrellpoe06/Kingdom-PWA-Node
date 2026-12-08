@@ -27,6 +27,7 @@
 // PURE. No window, no network.
 // =============================================================================
 import { parseServiceTitle, extractYoutubeId } from './youtube-title-parse.js';
+import { replacedIds } from './youtube-feed.js';
 
 const isoDay = (s) => (/^\d{4}-\d{2}-\d{2}/.test(String(s || '')) ? String(s).slice(0, 10) : null);
 const vidOf = (s) => (s && (s.videoId || extractYoutubeId(s.youtubeUrl || ''))) || null;
@@ -55,16 +56,21 @@ export function channelRow(v) {
 export function withChannelRows(archive = [], fresh = []) {
   const feed = (Array.isArray(fresh) ? fresh : []).filter((v) => v && v.videoId);
   const byVid = new Map(feed.map((v) => [v.videoId, v]));
+  // A message the church posted twice is one row (youtube-feed.js foldTwins):
+  // the archive's copy of the earlier posting gives way to the later one.
+  const replaced = replacedIds(feed);
   const held = new Set();
-  const rows = (Array.isArray(archive) ? archive : []).map((s) => {
-    const vid = vidOf(s);
-    if (vid) held.add(vid);
-    if (s && !s.serviceDate && vid && byVid.has(vid)) {
-      const c = channelRow(byVid.get(vid));
-      return c.serviceDate ? { ...s, serviceDate: c.serviceDate } : s;
-    }
-    return s;
-  });
+  const rows = (Array.isArray(archive) ? archive : [])
+    .filter((s) => !replaced.has(vidOf(s)))
+    .map((s) => {
+      const vid = vidOf(s);
+      if (vid) held.add(vid);
+      if (s && !s.serviceDate && vid && byVid.has(vid)) {
+        const c = channelRow(byVid.get(vid));
+        return c.serviceDate ? { ...s, serviceDate: c.serviceDate } : s;
+      }
+      return s;
+    });
   const added = feed.filter((v) => !held.has(v.videoId)).map(channelRow);
   return [...rows, ...added];
 }

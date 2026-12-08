@@ -63,7 +63,7 @@ permissions:
 jobs:
   deploy:
     name: build + deploy to Cloudflare Pages
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNS_ON || 'ubuntu-latest' }}
     # THE LOCK HOLDS ONE JOB (DR-1603): build, upload and boot check. Workflow-level, it
     # waited on post-deploy jobs (run 44476228421: live 07:27, lock held to 07:54).
     concurrency:
@@ -461,7 +461,7 @@ jobs:
     name: dispatch the NAS lesson sync (after a successful deploy)
     needs: deploy
     if: ${{ always() && needs.deploy.outputs.published == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 3
     permissions:
       actions: write
@@ -488,7 +488,7 @@ jobs:
     name: dispatch the address completer, which then places the doors (after a successful deploy)
     needs: deploy
     if: ${{ always() && needs.deploy.outputs.published == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 3
     permissions:
       actions: write
@@ -515,7 +515,7 @@ jobs:
     name: dispatch the camera road witness (after a successful deploy)
     needs: deploy
     if: ${{ always() && needs.deploy.outputs.published == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 3
     permissions:
       actions: write
