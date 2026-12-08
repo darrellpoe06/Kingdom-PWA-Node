@@ -2379,6 +2379,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "dr-1823-census-carries-the-reason",
+      "date": "2026-12-08",
+      "task": "The census names each house writer and why it is silent",
+      "drs": [
+        "DR-1823"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "Four layers: builder, NAS census, receipt 0352, reader. Migration proven on local PostgreSQL 16."
+    },
+    {
       "id": "dr-1391-lesson",
       "date": "2026-11-10",
       "task": "Living Lesson from Darrell's spoken teaching of 2026-11-10 (DR-1391): five bands, KJV anchors fetched on disk, generated gate",

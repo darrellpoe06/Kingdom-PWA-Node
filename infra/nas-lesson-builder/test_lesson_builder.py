@@ -3172,6 +3172,53 @@ class TheTowersWrite(unittest.TestCase):
         w2, _ = self.tower({self.LEFT: [{"name": "nomic-embed-text", "size": 1}]})
         self.assertIn("holds no model that can write a lesson", w2.probe()[1])
 
+    def test_PROVEN_TO_CATCH_the_cause_is_one_word_and_the_sentence_stays_home(self):
+        """DR-1823: the census said three house writers were set up and not
+        answering, and the reason could only be read on the NAS."""
+        w, _ = self.tower({})
+        ok, why = w.probe()
+        self.assertEqual(lw.probe_cause(ok, why), "unreachable", why)
+        self.assertEqual(lw.probe_cause(True, "tower-left at http://x holds m"), "answering")
+        self.assertEqual(lw.probe_cause(False, lw.NOT_CONFIGURED + "no address set for this tower"), "not-set-up")
+        self.assertEqual(lw.probe_cause(False, "tower-left is writing another lesson"), "busy")
+        self.assertEqual(lw.probe_cause(False, "probe raised: boom"), "probe-crashed")
+        self.assertEqual(lw.probe_cause(False, "ollama at http://127.0.0.1:11434 does not hold the configured model"), "no-model")
+        self.assertEqual(lw.probe_cause(False, "something nobody wrote a word for"), "other")
+        for text, word in (("<urlopen error [Errno 111] Connection refused>", "refused"),
+                           ("<urlopen error timed out>", "timed-out"),
+                           ("<urlopen error [Errno 113] No route to host>", "unreachable"),
+                           ("<urlopen error [Errno -2] Name or service not known>", "name-not-found"),
+                           ("HTTP Error 502: Bad Gateway", "no-answer")):
+            self.assertEqual(lw.probe_cause(False, "http://192.168.1.75:11434 did not answer: " + text), word, text)
+        # Several addresses: the one that came closest to answering speaks.
+        mixed = ("http://192.168.1.75:11434 did not answer: timed out; "
+                 "http://100.69.19.13:11434 did not answer: [Errno 111] Connection refused; "
+                 "http://name:11434 did not answer: [Errno -2] Name or service not known")
+        self.assertEqual(lw.probe_cause(False, mixed), "refused")
+        self.assertEqual(lw.probe_cause(False, mixed + "; http://x holds no model that can write a lesson"), "no-model")
+        held, _ = self.tower({}, hold_file=__file__)
+        self.assertEqual(lw.probe_cause(*held.probe()), "stream-hold")
+        # Every word the function can return is on the published list.
+        with open(lw.__file__, encoding="utf-8") as fh:
+            src = fh.read()
+        body = src[src.index("def _address_cause"):src.index("def seat_of")]
+        self.assertEqual(set(re.findall(r'return "([a-z-]+)"', body)) - set(lw.PROBE_CAUSES), set())
+        self.assertEqual(set(lw._ADDRESS_ORDER) - set(lw.PROBE_CAUSES), set())
+
+    def test_PROVEN_TO_CATCH_readiness_names_the_seat_and_the_cause_of_each_house_writer(self):
+        ws, _ = lw.writers_from_configs(lw.load_writer_configs(env=self.NONE), env=self.NONE, opener=TagsOpener({}))
+        for w in ws:
+            if isinstance(w, lw.OllamaTower):
+                w.cfg["lock_dir"] = tempfile.mkdtemp()
+        _, status = lb.readiness(env=self.NONE, writers=ws, token_file="/nonexistent")
+        house = [(e.get("seat"), e["cause"]) for e in status["writers"] if e.get("seat")]
+        self.assertEqual(house, [("tower-left", "unreachable"), ("tower-right", "unreachable"), ("house-model", "unreachable")])
+        self.assertTrue(all("cause" in e for e in status["writers"]))
+        self.assertTrue(all(e["cause"] in lw.PROBE_CAUSES for e in status["writers"]))
+        self.assertFalse([e for e in status["writers"] if e["kind"] != "ollama" and e.get("seat")],
+                         "a vendor writer has no seat in the house")
+        self.assertEqual(lw.SEATS, ("tower-left", "tower-right", "house-model"))
+
     def test_PROVEN_TO_CATCH_a_live_stream_owns_the_cards(self):
         hold = os.path.join(tempfile.mkdtemp(), "STREAMING_HOLD")
         with open(hold, "w", encoding="utf-8") as f:

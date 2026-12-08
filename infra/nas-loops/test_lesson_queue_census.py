@@ -1139,6 +1139,54 @@ class WhichWriterIsMissing(unittest.TestCase):
         self.assertEqual(failing, ["cli-local"], "a configured writer that is failing")
         self.assertEqual(absent, ["cli-ssh", "api"], "writers nobody set up")
 
+    def test_PROVEN_TO_CATCH_the_cause_and_the_seat_ride_as_one_word_each(self):
+        """DR-1823. The reason a house writer is silent, without a person
+        signing in to read it -- and still not one word of the probe's own."""
+        raw = [
+            {"writer": "tower-left", "kind": "ollama", "ok": False, "configured": True, "cause": "refused",
+             "seat": "tower-left", "why": "http://192.168.1.75:11434 did not answer: Connection refused"},
+            {"writer": "sovereign-ollama", "kind": "ollama", "ok": False, "configured": True,
+             "cause": "no-model", "seat": "house-model", "why": "ollama at http://127.0.0.1:11434 does not hold"},
+            {"writer": "claude", "kind": "cli-local", "ok": True, "configured": True, "cause": "answering"},
+        ]
+        kept, lost = qc._writer_entries(raw)
+        self.assertEqual(lost, 0)
+        self.assertEqual(kept, [
+            {"kind": "ollama", "ok": False, "configured": True, "cause": "refused", "seat": "tower-left"},
+            {"kind": "ollama", "ok": False, "configured": True, "cause": "no-model", "seat": "house-model"},
+            {"kind": "cli-local", "ok": True, "configured": True, "cause": "answering"},
+        ])
+        blob = json.dumps(kept)
+        for secret in ("192.168", "11434", "127.0.0.1", "did not answer", "sovereign", "claude"):
+            self.assertNotIn(secret, blob, secret)
+
+    def test_a_cause_or_seat_that_merely_LOOKS_right_cannot_ride(self):
+        for hostile in ("refused ", "REFUSED", "refused by Mary Smith", "tower-left; rm", None, 7, True, ["busy"]):
+            kept, _ = qc._writer_entries([{"kind": "ollama", "ok": False, "cause": hostile, "seat": hostile}])
+            self.assertEqual(kept, [{"kind": "ollama", "ok": False}], repr(hostile))
+
+        class Sneaky(str):
+            secret = "Mary Smith"
+
+        kept, _ = qc._writer_entries([{"kind": "ollama", "cause": Sneaky("busy"), "seat": Sneaky("tower-right")}])
+        self.assertIs(kept[0]["cause"], qc.WRITER_CAUSES[3])
+        self.assertIs(kept[0]["seat"], qc.WRITER_SEATS[1])
+
+    def test_the_words_are_the_builders_own(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(here, "..", "nas-lesson-builder", "lesson_writer.py"), encoding="utf-8") as fh:
+            src = fh.read()
+        causes = re.search(r"^PROBE_CAUSES = \(([^)]*)\)", src, re.M)
+        self.assertEqual(tuple(re.findall(r'"([a-z-]+)"', causes.group(1))), qc.WRITER_CAUSES)
+        towers = re.findall(r'^    \("(tower-[a-z]+)",', src, re.M)
+        self.assertEqual(tuple(towers) + ("house-model",), qc.WRITER_SEATS)
+
+    def test_the_vendor_hold_rides_as_one_of_two_words(self):
+        for said, want, lost in (("hold", {"vendor_limit": "hold"}, 0), ("probe", {"vendor_limit": "probe"}, 0),
+                                 ("", {}, 0), (None, {}, 0), ("hold for Mary", {}, 1), (True, {}, 1)):
+            f, dropped = qc._status_fields({"vendor_limit": said})
+            self.assertEqual((f, dropped), (want, lost), repr(said))
+
     def test_an_unknown_kind_is_counted_never_named(self):
         kept, lost = qc._writer_entries([{"kind": "a-new-adapter", "ok": True, "configured": True}])
         self.assertEqual(kept, [])
@@ -1685,6 +1733,63 @@ class TheBoxNamesTheCauseItself(unittest.TestCase):
                 missing, set(),
                 f"{label}(s) the census can publish and {os.path.basename(newest)} "
                 f"would drop on the public road: {sorted(missing)}")
+
+
+class TheReceiptSaysWhyAHouseWriterIsSilent(unittest.TestCase):
+    """DR-1823. The census, the receipt and the reader hold the same words."""
+
+    @classmethod
+    def setUpClass(cls):
+        import glob
+        auto = os.path.join(_ROOT, "infra", "supabase", "migrations-auto")
+        texts = []
+        for path in sorted(glob.glob(os.path.join(auto, "*.sql"))):
+            with open(path, "r", encoding="utf-8") as fh:
+                text = fh.read()
+            if "lesson_queue_receipt" in text:
+                texts.append(text)
+        cls.sql = texts[-1]
+        spec = importlib.util.spec_from_file_location(
+            "served_lesson_queue_1823", os.path.join(_ROOT, "scripts", "served-lesson-queue.py"))
+        cls.reader = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.reader)
+
+    def _array(self, decl):
+        m = re.search(decl + r"\s+text\[\]\s*:=\s*ARRAY\[(.*?)\];", self.sql, re.DOTALL)
+        self.assertTrue(m, decl + " is not declared in the newest receipt")
+        return tuple(re.findall(r"'([a-z-]+)'", m.group(1)))
+
+    def test_the_receipt_holds_the_census_words_exactly(self):
+        self.assertEqual(self._array("k_causes"), qc.WRITER_CAUSES)
+        self.assertEqual(self._array("k_seats"), qc.WRITER_SEATS)
+        self.assertEqual(self._array("k_holds"), qc.VENDOR_HOLDS)
+
+    def test_the_receipt_publishes_its_own_word_never_the_rows(self):
+        for word, decl in (("cause", "k_causes"), ("seat", "k_seats")):
+            self.assertIn("'%s', %s[array_position(%s, w ->> '%s')]" % (word, decl, decl, word), self.sql)
+        self.assertIn("(s ->> k) = ANY(k_holds)", self.sql)
+
+    def test_the_reader_has_a_sentence_for_every_word(self):
+        self.assertEqual(set(self.reader.CAUSE_WORDS), set(qc.WRITER_CAUSES))
+        self.assertEqual(set(self.reader.SEAT_WORDS), set(qc.WRITER_SEATS))
+
+    def test_PROVEN_TO_CATCH_the_reader_names_each_house_writer_and_its_reason(self):
+        line = self.reader.writers_line([
+            {"kind": "ollama", "ok": False, "configured": True, "cause": "refused", "seat": "tower-left"},
+            {"kind": "ollama", "ok": False, "configured": True, "cause": "timed-out", "seat": "tower-right"},
+            {"kind": "ollama", "ok": False, "configured": True, "cause": "no-model", "seat": "house-model"},
+            {"kind": "cli-local", "ok": True, "configured": True, "cause": "answering"},
+        ])
+        self.assertIn("LEFT tower: the machine is on, but its model service is not listening", line)
+        self.assertIn("RIGHT tower: no answer in time", line)
+        self.assertIn("the NAS's own model: reached, but it holds no model", line)
+
+    def test_an_older_census_with_no_reason_says_nothing_new(self):
+        old = [{"kind": "ollama", "ok": False, "configured": True}]
+        self.assertEqual(self.reader.house_writers_line(old), "")
+        self.assertNotIn("house writers --", self.reader.writers_line(old))
+        seated = [{"kind": "ollama", "ok": False, "seat": "tower-left", "cause": "made up"}]
+        self.assertIn("the reason was not published", self.reader.house_writers_line(seated))
 
 
 class TheReaderPrintsTheCause(unittest.TestCase):

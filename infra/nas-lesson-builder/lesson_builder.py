@@ -2817,8 +2817,13 @@ def readiness(env=None, writers=None, token_file=TOKEN_FILE):
             ok, why = w.probe()
         except Exception as e:  # noqa: BLE001
             ok, why = False, "probe raised: {}".format(e)
-        tried.append({"writer": w.name, "kind": w.kind, "family": w.family, "primary": w.primary, "ok": ok, "why": why,
-                      "configured": not str(why).startswith(writer.NOT_CONFIGURED)})
+        entry = {"writer": w.name, "kind": w.kind, "family": w.family, "primary": w.primary, "ok": ok, "why": why,
+                 "configured": not str(why).startswith(writer.NOT_CONFIGURED),
+                 # One word each, from fixed lists, so the census may carry them (DR-1823).
+                 "cause": writer.probe_cause(ok, why)}
+        if writer.seat_of(w):
+            entry["seat"] = writer.seat_of(w)
+        tried.append(entry)
         if ok:
             reachable.append(w.name)
     push = os.path.isfile(token_file)

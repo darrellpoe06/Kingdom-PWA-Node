@@ -107,7 +107,9 @@ SERVICE_WORDS = ("active", "inactive", "failed", "activating", "deactivating", "
 # Keys of status.json that may be published AT ALL, and only when their value
 # passes the shape test below. A key outside this set is counted, never named.
 STATUS_KEYS = ("at", "ok", "attempts", "built", "failed", "skipped", "cycle_seconds", "state",
-               "writers")
+               "writers", "vendor_limit")
+# The builder's hold at a vendor's limit (DR-1819): one of two words, or absent.
+VENDOR_HOLDS = ("hold", "probe")
 # A git sha and an ISO stamp are STRUCTURE, not prose: neither can carry a
 # sentence, which is why these two are the only strings allowed through.
 HEX_SHA = re.compile(r"^[0-9a-f]{7,40}$")
@@ -140,6 +142,16 @@ BUILDER_STATES = ("ready", "waiting on a writer", "waiting on a push credential"
 WRITER_KINDS = ("api", "base", "cli-local", "cli-ssh", "codex-cli", "command",
                 "gemini-api", "gemini-cli", "ollama", "openai", "openai-api")
 WRITER_FLAGS = ("ok", "configured")
+# WHY a writer did not answer and WHICH house machine it is (DR-1823). Measured
+# 2026-12-08: "set up and NOT answering: ollama x3" was all this road could
+# say, and the reason had to be read by a person signing in to the NAS. Both
+# ride as ONE WORD from these lists, by identity, exactly as `kind` does: the
+# probe's own sentence (`why`) and the writer's name (`writer`) still never do.
+# The words are lesson_writer.py's PROBE_CAUSES and SEATS; a test holds them equal.
+WRITER_CAUSES = ("answering", "not-set-up", "stream-hold", "busy", "no-model", "refused",
+                 "timed-out", "unreachable", "name-not-found", "no-answer", "probe-crashed", "other")
+WRITER_SEATS = ("tower-left", "tower-right", "house-model")
+WRITER_WORDS = (("cause", WRITER_CAUSES), ("seat", WRITER_SEATS))
 
 
 def rest(url, key, method, path, body=None, extra_headers=None):
@@ -752,7 +764,8 @@ def _service_word(run):
 
 
 def _writer_entries(raw):
-    """(kept, lost) for readiness()'s `writers` list -- kind, ok, configured only.
+    """(kept, lost) for readiness()'s `writers` list -- kind, ok, configured,
+    and the two one-word fields of WRITER_WORDS (cause, seat).
 
     `kind` rides by IDENTITY against WRITER_KINDS and what is published is the
     census's OWN constant, the same discipline `state` uses. `ok` and
@@ -779,6 +792,10 @@ def _writer_entries(raw):
         for flag in WRITER_FLAGS:
             if isinstance(item.get(flag), bool):
                 entry[flag] = item[flag]
+        for word, vocabulary in WRITER_WORDS:
+            said = [w for w in vocabulary if w == item.get(word)]
+            if said:
+                entry[word] = said[0]
         kept.append(entry)
     return kept, lost
 
@@ -807,6 +824,13 @@ def _status_fields(raw):
             if match:
                 fields[k] = match[0]
             else:
+                dropped += 1
+        elif k == "vendor_limit":
+            # One of two words by identity; an empty value means no hold.
+            match = [h for h in VENDOR_HOLDS if h == v]
+            if match:
+                fields[k] = match[0]
+            elif v not in ("", None):
                 dropped += 1
         elif k == "writers":
             # REBUILT ENTRY BY ENTRY, never passed through (DR-1524). Each kept

@@ -161,6 +161,38 @@ def age_min(stamp, now=None):
     return max(0, int((ref - at).total_seconds() // 60))
 
 
+# WHY a house writer is silent, in the words a person acts on (DR-1823). The
+# receipt carries one word per writer from a fixed list; the sentence is ours.
+CAUSE_WORDS = {
+    "answering": "answering",
+    "not-set-up": "never set up on the NAS",
+    "stream-hold": "held back for a live service (the streaming hold is on)",
+    "busy": "busy with other work",
+    "no-model": "reached, but it holds no model that can write a lesson",
+    "refused": "the machine is on, but its model service is not listening (connection refused)",
+    "timed-out": "no answer in time: the machine is off, asleep, or blocked",
+    "unreachable": "no route to it from the NAS: off, or off the network",
+    "name-not-found": "its name did not resolve from the NAS",
+    "no-answer": "did not answer the NAS",
+    "probe-crashed": "the builder's own check crashed",
+    "other": "a reason this road has no word for yet",
+}
+SEAT_WORDS = {"tower-left": "LEFT tower", "tower-right": "RIGHT tower", "house-model": "the NAS's own model"}
+
+
+def house_writers_line(wr):
+    """Each house writer by name with why it is or is not answering, or ''."""
+    said = []
+    for w in wr if isinstance(wr, list) else []:
+        if not isinstance(w, dict) or w.get("seat") not in SEAT_WORDS:
+            continue
+        cause = CAUSE_WORDS.get(w.get("cause"))
+        if cause is None:
+            cause = "answering" if w.get("ok") is True else "not answering, and the reason was not published"
+        said.append(f"{SEAT_WORDS[w['seat']]}: {cause}")
+    return ("The house writers -- " + "; ".join(said) + ".") if said else ""
+
+
 def writers_line(wr):
     """One line on which kinds of writer answered the builder's last look."""
     if not isinstance(wr, list) or not wr:
@@ -184,6 +216,9 @@ def writers_line(wr):
     if unset:
         bits.append(f"never set up: {tally(unset)}")
     line = "Its writers at that look -- " + "; ".join(bits) + "."
+    house = house_writers_line(wr)
+    if house:
+        line += " " + house
     if up and "ollama" not in up:
         line += (" No house writer (a tower or the NAS's own model) answered, so a vendor's limit "
                  "stops every build until one does.")
@@ -416,6 +451,13 @@ def judge(receipt, why, now=None):
         wl = writers_line(bl.get("writers"))
         if wl:
             lines.append(wl)
+        hold = st.get("vendor_limit") if isinstance(st, dict) else None
+        if hold in ("hold", "probe"):
+            # DR-1819: the builder stops spending attempts at a vendor's limit.
+            lines.append(
+                "The builder is HOLDING its queue at the vendor's limit: no row loses an attempt while it waits"
+                + (", and it is trying one row to see whether the limit has lifted." if hold == "probe" else ".")
+            )
         # WHAT THE STATE MEANS, not only what it is (DR-1522). `state` is the
         # field that separates two causes with opposite fixes, so the reader
         # says which one it points at rather than leaving it sorted in beside
