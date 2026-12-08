@@ -34,7 +34,13 @@ class NextMove(unittest.TestCase):
 
 class ProofOf(unittest.TestCase):
     def test_a_proof_from_before_the_registration_does_not_count(self):
-        runs = [{"created_at": "2026-12-08T10:00:00Z", "status": "completed", "conclusion": "success"}]
+        runs = [
+            {
+                "created_at": "2026-12-08T10:00:00Z",
+                "status": "completed",
+                "conclusion": "success",
+            }
+        ]
         after = h._epoch("2026-12-08T11:00:00Z")
         self.assertEqual(h.proof_of(runs, after), (None, 0))
         self.assertEqual(h.proof_of(runs, after - 7200)[0], "success")
@@ -55,23 +61,30 @@ class OnePass(unittest.TestCase):
                     return ans
             return 0, None
 
-        with tempfile.TemporaryDirectory() as home, mock.patch.object(h, "call", fake_call), mock.patch.object(
-            h, "runners_up", lambda install: up
-        ), mock.patch.object(h.subprocess, "run") as run:
+        with (
+            tempfile.TemporaryDirectory() as home,
+            mock.patch.object(h, "call", fake_call),
+            mock.patch.object(h, "runners_up", lambda install: up),
+            mock.patch.object(h.subprocess, "run") as run,
+        ):
             run.return_value = mock.Mock(returncode=0, stdout=b"")
             result = h.one_pass(home, "/x/install.sh", "tok", want=4, now=1000)
             stamped = os.path.exists(os.path.join(home, ".registered-at"))
         return result, calls, run, stamped
 
     def test_a_token_that_may_not_register_is_named_and_nothing_is_installed(self):
-        result, _, run, stamped = self.run_pass(0, {("POST", "registration-token"): (403, None)})
+        result, _, run, stamped = self.run_pass(
+            0, {("POST", "registration-token"): (403, None)}
+        )
         self.assertEqual(result["what"], "refused")
         self.assertIn("Administration", result["why"])
         run.assert_not_called()
         self.assertFalse(stamped)
 
     def test_the_registration_token_reaches_the_installer_by_environment_only(self):
-        result, _, run, stamped = self.run_pass(0, {("POST", "registration-token"): (201, {"token": "REGSECRET"})})
+        result, _, run, stamped = self.run_pass(
+            0, {("POST", "registration-token"): (201, {"token": "REGSECRET"})}
+        )
         self.assertEqual(result["what"], h.REGISTER)
         args, kwargs = run.call_args
         self.assertNotIn("REGSECRET", " ".join(args[0]))
@@ -89,7 +102,7 @@ class OnePass(unittest.TestCase):
             },
         )
         self.assertEqual(result["what"], h.PROVE)
-        body = [c[2] for c in calls if "dispatches" in c[1]][0]
+        body = next(c[2] for c in calls if "dispatches" in c[1])
         self.assertEqual(body["inputs"], {"install": "false", "arm": "false"})
 
     def test_a_green_proof_sets_the_variable_and_a_red_one_does_not(self):
@@ -100,20 +113,34 @@ class OnePass(unittest.TestCase):
                     ("GET", "variables"): (404, None),
                     ("GET", "runs"): (
                         200,
-                        {"workflow_runs": [{"created_at": "2026-12-08T10:00:00Z", "status": "completed", "conclusion": conclusion}]},
+                        {
+                            "workflow_runs": [
+                                {
+                                    "created_at": "2026-12-08T10:00:00Z",
+                                    "status": "completed",
+                                    "conclusion": conclusion,
+                                }
+                            ]
+                        },
                     ),
                     ("PATCH", "variables"): (404, None),
                     ("POST", "variables"): (201, None),
                 },
             )
 
-        with mock.patch.object(h.time, "time", lambda: h._epoch("2026-12-08T10:10:00Z")):
+        with mock.patch.object(
+            h.time, "time", lambda: h._epoch("2026-12-08T10:10:00Z")
+        ):
             green, calls, _, _ = proof("success")
             red, red_calls, _, _ = proof("failure")
         self.assertEqual(green["what"], h.ARM)
-        self.assertTrue([c for c in calls if c[0] == "POST" and c[1].endswith("/actions/variables")])
+        self.assertTrue(
+            [c for c in calls if c[0] == "POST" and c[1].endswith("/actions/variables")]
+        )
         self.assertEqual(red["what"], h.PROOF_FAILED)
-        self.assertFalse([c for c in red_calls if c[0] in ("POST", "PATCH") and "variables" in c[1]])
+        self.assertFalse(
+            [c for c in red_calls if c[0] in ("POST", "PATCH") and "variables" in c[1]]
+        )
 
 
 if __name__ == "__main__":

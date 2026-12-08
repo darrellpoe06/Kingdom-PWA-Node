@@ -91,7 +91,7 @@ def call(method, path, token, body=None):
 def refused(step, status, needs):
     if status == 0:
         return step + ": GitHub could not be asked"
-    return "%s: GitHub answered %d; the NAS token needs %s" % (step, status, needs)
+    return f"{step}: GitHub answered {status}; the NAS token needs {needs}"
 
 
 def proof_of(runs, since):
@@ -145,12 +145,12 @@ def register(install, token, want):
             timeout=INSTALL_SECONDS,
         )
     except subprocess.TimeoutExpired:
-        return "register: the installer passed its %d s budget" % INSTALL_SECONDS
+        return f"register: the installer passed its {INSTALL_SECONDS} s budget"
     except OSError as e:
-        return "register: the installer could not start (%s)" % type(e).__name__
+        return f"register: the installer could not start ({type(e).__name__})"
     if done.returncode != 0:
         tail = done.stdout.decode(errors="replace").replace(reg, "***")[-300:]
-        return "register: the installer exited %d: %s" % (done.returncode, tail)
+        return f"register: the installer exited {done.returncode}: {tail}"
     return ""
 
 
@@ -173,9 +173,13 @@ def one_pass(home, install, token, want=WANT, now=None):
     armed = status == 200 and (var or {}).get("value") == LABEL
     proof, age = None, 0
     if up >= want and not armed:
-        s, body = call("GET", "/actions/workflows/%s/runs?per_page=10" % WORKFLOW, token)
+        s, body = call("GET", f"/actions/workflows/{WORKFLOW}/runs?per_page=10", token)
         if s != 200:
-            return {"what": "refused", "why": refused("read the proof", s, "Actions read"), "up": up}
+            return {
+                "what": "refused",
+                "why": refused("read the proof", s, "Actions read"),
+                "up": up,
+            }
         proof, age = proof_of(body.get("workflow_runs"), since)
     move = next_move(up, want, armed, proof, age)
     why = ""
@@ -187,7 +191,7 @@ def one_pass(home, install, token, want=WANT, now=None):
     elif move == PROVE:
         s, _ = call(
             "POST",
-            "/actions/workflows/%s/dispatches" % WORKFLOW,
+            f"/actions/workflows/{WORKFLOW}/dispatches",
             token,
             {"ref": "main", "inputs": {"install": "false", "arm": "false"}},
         )
@@ -195,7 +199,13 @@ def one_pass(home, install, token, want=WANT, now=None):
             why = refused("ask for the proof", s, "Actions write")
     elif move == ARM:
         why = arm(token)
-    return {"what": "refused" if why else move, "why": why, "up": up, "want": want, "proof": proof}
+    return {
+        "what": "refused" if why else move,
+        "why": why,
+        "up": up,
+        "want": want,
+        "proof": proof,
+    }
 
 
 def _read_int(path):
@@ -228,7 +238,11 @@ def main():
         result = one_pass(HOME, install, token)
     result["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     _write(os.path.join(HOME, "last-run.json"), json.dumps(result, indent=1) + "\n")
-    print("house-runner-pull: %s%s" % (result["what"], (" -- " + result["why"]) if result.get("why") else ""))
+    print(
+        "house-runner-pull: {}{}".format(
+            result["what"], (" -- " + result["why"]) if result.get("why") else ""
+        )
+    )
     return 0
 
 
