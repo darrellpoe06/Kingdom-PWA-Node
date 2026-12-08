@@ -34,7 +34,10 @@ function merge(base, ours, theirs) {
   const dir = mkdtempSync(join(tmpdir(), 'discover-merge-'));
   try {
     for (const [n, t] of Object.entries({ base, ours, theirs })) writeFileSync(join(dir, n), t);
-    const r = spawnSync('git', ['merge-file', '-p', join(dir, 'ours'), join(dir, 'base'), join(dir, 'theirs')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const r = spawnSync('git', ['merge-file', '-p', join(dir, 'ours'), join(dir, 'base'), join(dir, 'theirs')], {
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
     if (r.error) throw r.error;
     return { code: r.status, out: r.stdout };
   } finally {
