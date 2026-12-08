@@ -27,8 +27,11 @@
 //   2. no catalog totals in the file (counts, a course's lesson count): the reader
 //      derives them (learn-discover-search.js restoreDiscoverIndex);
 //   3. lessons are stored in the order of a hash of their id, so two new lessons
-//      do not insert at the same spot; each carries `o`, its place in its course,
-//      and the reader puts catalog order back.
+//      do not insert at the same spot; the reader puts catalog order back from what
+//      each line already carries (course, then week, then the id in natural order,
+//      which reproduces learnInventory's order for all 51 courses, measured). No
+//      stored position: a position shifts when a lesson lands mid-course, and two
+//      PRs making the same shift merge silently into a wrong file.
 // Proven on the real merges of 2026-12-08: 0 conflicts, and the merged file equal
 // byte-for-byte to a fresh regeneration from the merged tree.
 //
@@ -102,18 +105,18 @@ export function buildIndex({ weights } = {}) {
 
   const flat = [];
   inv.forEach((course, ci) => {
-    course.lessons.forEach((m, o) => {
+    for (const m of course.lessons) {
       const text = bodyText(m);
       const tf = new Map();
       for (const s of stems(text)) tf.set(s, (tf.get(s) || 0) + 1);
-      flat.push({ ci, o, m, text, tf });
-    });
+      flat.push({ ci, m, text, tf });
+    }
   });
   const snap = weights || weightsFrom(flat);
   const N = snap.N;
   const df = new Map(Object.entries(snap.df));
 
-  const lessons = flat.map(({ ci, o, m, text, tf }) => {
+  const lessons = flat.map(({ ci, m, text, tf }) => {
     const rec = recById.get(m.id);
     const scored = [];
     for (const [s, n] of tf) {
@@ -125,7 +128,6 @@ export function buildIndex({ weights } = {}) {
     const row = {
       i: m.id,
       c: ci,
-      o,
       t: String(m.title || ''),
       u: m.week == null ? '' : String(m.week),
       r: String(m.anchor?.ref || ''),

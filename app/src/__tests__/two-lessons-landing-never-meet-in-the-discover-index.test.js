@@ -13,6 +13,8 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { learnInventory } from '../lib/learn-presentation/integrity.js';
+import { restoreDiscoverIndex, catalogOrder } from '../lib/learn-discover-search.js';
 
 const ROOT = join(__dirname, '..', '..', '..');
 const TEXT = readFileSync(join(ROOT, 'app/src/lib/learn-discover-index.json'), 'utf8');
@@ -43,8 +45,9 @@ function merge(base, ours, theirs) {
 function twoNeighbours() {
   const per = new Map();
   for (const l of DATA.lessons) per.set(l.c, [...(per.get(l.c) || []), l]);
-  const course = [...per.values()].sort((a, b) => b.length - a.length)[0].sort((a, b) => a.o - b.o);
-  return [course[course.length - 2], course[course.length - 1]];
+  const course = [...per.values()].sort((a, b) => b.length - a.length)[0];
+  const ordered = course.sort(catalogOrder);
+  return [ordered[ordered.length - 2], ordered[ordered.length - 1]];
 }
 const without = (...gone) => ({ ...DATA, lessons: DATA.lessons.filter((l) => !gone.includes(l)) });
 
@@ -59,11 +62,15 @@ describe('the discover index stores one lesson per line, and each line is its ow
     expect(DATA.courses.filter((c) => 'n' in c).map((c) => c.k)).toEqual([]);
   });
 
-  it('orders lessons by a hash of the id, each carrying its place in its course', () => {
+  it('orders lessons by a hash of the id and stores no position a sibling could shift', () => {
     const keys = DATA.lessons.map((l) => hash(l.i));
     expect(keys).toEqual([...keys].sort());
-    expect(DATA.lessons.filter((l) => !Number.isInteger(l.o) || !Number.isInteger(l.c)).map((l) => l.i)).toEqual([]);
-    expect(new Set(DATA.lessons.map((l) => `${l.c}:${l.o}`)).size).toBe(DATA.lessons.length);
+    expect(DATA.lessons.filter((l) => 'o' in l).map((l) => l.i)).toEqual([]);
+  });
+
+  it('puts back exactly the catalog order Learn mounts, from what each line already carries', () => {
+    const want = learnInventory().flatMap((course) => course.lessons.map((m) => m.id));
+    expect(restoreDiscoverIndex(DATA).lessons.map((l) => l.i)).toEqual(want);
   });
 
   it('ranks against a committed rarity snapshot, so one new lesson does not re-rank the catalog', () => {
