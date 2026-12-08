@@ -30,7 +30,7 @@ Word first on Proverbs 21:22 (the wise man who took the city of the mighty) and 
 
 ## Decision
 
-1. The lesson lands as week 118 (`scripts/sov118-fill.mjs`); `HELD_IN_FLIGHT` holds `[110..117]` until those weeks land. Course-band baseline re-derived: allFour 402 (total 567, adultOnly 0). `sovereign-ai-class.js` ceiling 18150 to 18336, measured with `wc -l`.
+1. The lesson lands as week 118 (`scripts/sov118-fill.mjs`); `HELD_IN_FLIGHT` holds `[111..117]` (sov110 has landed) until those weeks land. Course-band baseline re-derived: allFour 403 (total 568, adultOnly 0) after sov110 landed. `sovereign-ai-class.js` ceiling 18334 to 18519 on the tree merged with sov110, measured with `wc -l`.
 2. FOUND, NOT CHANGED. The house has never weighed its code model against a vendor model on a fair, held-apart set of its own tasks, so the page does not claim that small beats big here. Building that comparison needs the church mesh, which this sandbox cannot reach. `re-review: 2027-01-19`.
 3. The newsletter's research stays REPORTED until read at its sources. `re-review: 2027-01-19`.
 4. FOUND, NOT CHANGED. Ten per-lesson checks in sov52 to sov63 demand weeks 1..N with no gap and do not read `HELD_IN_FLIGHT`, so this branch is red on them until weeks 110 to 117 land (the same wait sov104 to sov109 had). They are not loosened here; teaching them the class test's holds would touch every in-flight sov branch. `re-review: 2027-01-19`.
