@@ -16,9 +16,9 @@ Two teachings, spoken while he was in pain. The first: in pain look at the King 
 
 | what | L374 | L375 |
 | --- | --- | --- |
-| verses | 223 tokens filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 faults | 247 tokens filled; 0 faults |
-| adult words | 1,411 | 1,209 |
-| band shares (floor 0.5 / 0.6) | child 0.56, youth 0.67, teen 0.69, senior 0.82 | child 0.59, youth 0.67, teen 0.75, senior 0.90 |
+| verses | 241 tokens filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 faults | 261 tokens filled; 0 faults |
+| adult words | 1,547 | 1,293 |
+| band shares (floor 0.5 / 0.6) | child 0.58, youth 0.65, teen 0.68, senior 0.79 | child 0.61, youth 0.69, teen 0.75, senior 0.89 |
 | gate | first run 11 of 12 (youth share 0.59); two movements it lacked were added; 12 of 12 | 12 of 12 |
 
 DR-0610 search: no Living Lesson teaches pain as its subject; L370 teaches false accusation and L353 Philippians 4:13. Both are named where they touch.
@@ -35,8 +35,9 @@ What he spoke is in Learn the same day, in his order, at five reading levels, wi
 4. The harm done to Black people in America is stated as record (DR-0100), with his own answer beside it: Yahweh may mean it to sharpen a people, and no flesh glories.
 5. No reason is given for any one death; the lesson stays where the Word stays (Deuteronomy 29:29).
 6. His counsel that asset prices rise is taught as his counsel. The lesson says the Word promises no price (DR-0100, the narrow flag).
-7. One phrase in the first recording reads two ways, stay disconnected or stay connected. L374 teaches both halves: loosed from what pulls a reader off Him, joined to Him (John 15:5). Open for him to say which he meant.
+7. Asked, he answered the same day: he said stay connected and means it both ways, in his words disconnected from the world while connecting to the King's perspectives. L374 teaches it so (Romans 12:2; Colossians 3:2; John 15:5).
+8. He asked that the frame be made plain for our children and every community (DR-0097): Yahweh is the Author before and outside our time (Hebrews 11:3; Colossians 1:16-17; Isaiah 46:10), so the Word is the Author speaking into the story. Both lessons carry it in every band, and L375 adds that we need us all (1 Corinthians 12:21).
 
 ## Verification
 
-`living-lessons-ll374-look-to-the-king-in-pain.test.js` and `living-lessons-ll375-kings-in-his-narrative.test.js`: the shared gate (spine in every band, every quotation verbatim, our voice naming Yahweh, three talk-together directions per band, band shares, ladder, overlap, two parables, ten questions, no bare quotation), plus four checks particular to each. Not done: read on a phone; heard in a voice. `re-review: 2026-12-10`.
+`living-lessons-ll374-look-to-the-king-in-pain.test.js` and `living-lessons-ll375-kings-in-his-narrative.test.js`: the shared gate (spine in every band, every quotation verbatim, our voice naming Yahweh, three talk-together directions per band, band shares, ladder, overlap, two parables, ten questions, no bare quotation), plus checks particular to each, the frame in every band among them. Not done: read on a phone; heard in a voice. `re-review: 2026-12-10`.

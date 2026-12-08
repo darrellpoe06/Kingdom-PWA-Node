@@ -43,6 +43,14 @@ describe('L374 — what is particular to this lesson', () => {
     }
     expect(lesson.facilitator.howToRun).toMatch(/do not offer a reason the Word does not give/);
   });
+  it('hands every band the frame: Yahweh made time and stands outside it, and he said stay connected, both ways', () => {
+    for (const text of [lesson.lesson, lesson.levels.youth, lesson.levels.teen, lesson.levels.senior])
+      expect(text).toContain('the worlds were framed by the word of God');
+    expect(lesson.levels.child).toContain('from everlasting to everlasting, thou art God');
+    expect(lesson.lesson).toMatch(/It is the Author speaking into the story from outside it/);
+    expect(lesson.lesson).toMatch(/disconnected from the world while connected to the King’s way of seeing/);
+    for (const text of [lesson.lesson, lesson.levels.youth, lesson.levels.teen, lesson.levels.senior]) expect(text).toContain('be not conformed to this world');
+  });
   it('teaches the Word as adjusted to, never adjusted', () => {
     expect(lesson.lesson).toMatch(/use it to adjust yourself\. Do not adjust it\./);
     expect(lesson.lesson).toContain('Add thou not unto his words');

@@ -43,6 +43,15 @@ describe('L375 — what is particular to this lesson', () => {
     for (const text of [lesson.lesson, lesson.levels.teen, lesson.levels.senior]) expect(text).toMatch(/promises no price/);
     expect(lesson.facilitator.talkingPoints.join(' ')).toMatch(/the speaker’s own counsel; the Word promises no price/);
   });
+  it('hands every band the frame and says we need us all', () => {
+    for (const text of [lesson.lesson, lesson.levels.youth, lesson.levels.teen, lesson.levels.senior]) {
+      expect(text).toContain('the worlds were framed by the word of God');
+      expect(text).toContain('the eye cannot say unto the hand, I have no need of thee');
+      expect(text).toMatch(/We need us all/);
+    }
+    expect(lesson.levels.child).toContain('from everlasting to everlasting, thou art God');
+    expect(lesson.levels.child).toMatch(/we need each kid and each family/);
+  });
   it('tests a historian and a church by the Word, and takes no glory', () => {
     expect(lesson.lesson).toContain('let God be true, but every man a liar');
     expect(lesson.lesson).toMatch(/carry the name and not be of the Way/);
