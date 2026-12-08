@@ -3117,6 +3117,21 @@
       "notes": "Darrell's word was one word: Lesson. The forward was mostly an advertisement; its one honest paragraph is the occasion and the Word is the content. Tokens and dollars stay null: no meter here exposes them."
     },
     {
+      "id": "sov111-every-great-matter-they-shall-bring-unto-thee",
+      "date": "2026-12-07",
+      "task": "Sovereign A.I. week 111 from a forwarded A.I. newsletter on people and agents in one shared project: the four things a teammate needs, preparation told from commitment, more agents not better, and the test that the people work better",
+      "drs": [
+        "DR-1791"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a1f0900a5a908e1. Wall clock is this session's own estimate from reservation to push; tokens and dollars null, no meter exposed."
+    },
+    {
       "id": "dr-1414-weigh-a-property",
       "date": "2026-11-10",
       "task": "A property being weighed is named and kept in the household's own list, restored with every figure, with what is left from the expected rent",

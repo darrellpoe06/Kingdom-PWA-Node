@@ -216,7 +216,7 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
     }
   });
 
-  it('the neighbors are named, not re-taught: weeks six, nineteen, forty, forty-six, fifty-five and fifty-six', () => {
+  it('the neighbors are named, not re-taught: weeks six, nineteen, forty, forty-six, fifty-five, fifty-six and one hundred eleven', () => {
     expect(MODULE.lesson).toMatch(/Week six of this course teaches which mind fits which work/);
     expect(MODULE.lesson).toMatch(/Week nineteen teaches the servant under authority/);
     expect(MODULE.lesson).toMatch(/Week forty teaches that the leaders use it more than the led/);
@@ -225,7 +225,9 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
     expect(MODULE.lesson).toMatch(/Week fifty-five of this course teaches the desk above the desk/);
     expect(MODULE.facilitator.howToRun).toMatch(/Do not re-teach the desk above the desk/);
     expect(MODULE.facilitator.howToRun).toMatch(/Do not re-teach the helper that asks to see everything/);
-    for (const n of [6, 19, 40, 46, 55, 56])
+    expect(MODULE.lesson).toMatch(/Week one hundred eleven teaches what an agent needs to join a team/);
+    expect(MODULE.facilitator.howToRun).toMatch(/Do not re-teach agents joining a team/);
+    for (const n of [6, 19, 40, 46, 55, 56, 111])
       expect(
         SOVEREIGN_AI_MODULES.some((m) => m.id.startsWith(`sov${n}-`)),
         `sov${n}`
