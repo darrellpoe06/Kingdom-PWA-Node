@@ -2349,6 +2349,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "sov117-set-a-watch-before-my-mouth",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 117 from a forwarded A.I. governance course advertisement: which tool is approved, what you leave out, and when a person steps in, decided before you hit send",
+      "drs": [
+        "DR-1820"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a256eb9352adbf8. Word first on Judges 16:17 and Genesis 42:23, unused by any earlier week. The advertiser's claims reported, unverified; no product named. House measured: the secret scan read 8,406 files on every push. Open: no written list of approved tools by kind of information. Proven to catch: an altered verse word, a bare-quoted advertisement line, the generic name, a capitalized adversary, a band that only says be careful."
+    },
+    {
       "id": "dr-1396-evidence-on-the-nas",
       "date": "2026-11-10",
       "task": "Learning evidence kept on the NAS: migration 0316 (read_evidence_at ratchet, quiz_taken into the ledger, per-attempt SQL view), app send/read with deploy-order fallbacks, smoke section 11 proven on a real Postgres, CI step",
