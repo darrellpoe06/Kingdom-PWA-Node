@@ -1909,6 +1909,62 @@ class Brakes(unittest.TestCase):
         self.assertNotIn("lesson-building", tags)
         self.assertTrue(any(t.startswith("build-reason:budget") for t in tags))
 
+    # --- DR-1819: one probe, not a stampede, while the vendor's limit holds ---
+    LIMIT = "build-reason:rate-limited: no version passed every gate (1 written): cli-local exit 1: HTTP 429"
+
+    def limit_rows(self, failed_ago, n=3, now=1_800_000_000):
+        at = datetime.datetime.fromtimestamp(now - failed_ago, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        bodies = ["A teaching about the seed and the sower and the four soils of the heart.",
+                  "A teaching about the widow, the cruse of oil and the debt that was paid.",
+                  "A teaching about the wall, the trowel, the sword and the people with a mind to work."]
+        rows = [row(f"fresh-{i}", bodies[i]) for i in range(n)]
+        rows.append(row("hit", "A teaching about the harvest and the laborers who are few.",
+                        ["lesson", "build-failed", "build:failed@" + at, self.LIMIT]))
+        return rows, now
+
+    def started_under(self, rows, now, writers):
+        db = FakeDb(rows)
+        svc = lb.Service(db, data_dir=tempfile.mkdtemp(), ready=lambda: (True, {"state": "ready", "writers": writers}),
+                         kill=lambda: (False, ""), spawn=lambda spec: {"timed_out": False, "code": 0},
+                         log=lambda *_: None, clock=lambda: now)
+        started = svc.consider(None)
+        for t in svc.threads:
+            t.join(5)
+        return [x for x in started if isinstance(x, list)], svc.status.get("vendor_limit")
+
+    VENDOR_ONLY = [{"kind": "cli-local", "ok": True}, {"kind": "ollama", "ok": False}]
+
+    def test_a_fresh_limit_with_no_house_writer_offers_nothing(self):
+        rows, now = self.limit_rows(failed_ago=600)
+        builds, word = self.started_under(rows, now, self.VENDOR_ONLY)
+        self.assertEqual(builds, [])
+        self.assertEqual(word, "hold")
+
+    def test_after_the_hold_one_build_probes_the_limit(self):
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_HOLD_SECONDS + 60)
+        builds, word = self.started_under(rows, now, self.VENDOR_ONLY)
+        self.assertEqual(len(builds), 1)
+        self.assertEqual(word, "probe")
+
+    def test_a_house_writer_answering_ends_the_hold_at_once(self):
+        rows, now = self.limit_rows(failed_ago=600)
+        builds, word = self.started_under(rows, now, [{"kind": "cli-local", "ok": True}, {"kind": "ollama", "ok": True}])
+        self.assertEqual(len(builds), 3)
+        self.assertEqual(word, "")
+
+    def test_an_old_limit_or_a_passing_moment_is_no_hold(self):
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
+        self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
+        rows, now = self.limit_rows(failed_ago=600)
+        rows[-1]["tags"][-1] = "build-reason:transient: Failed to refresh OAuth token"
+        self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
+
+    def test_a_requeued_row_no_longer_holds_the_queue(self):
+        rows, now = self.limit_rows(failed_ago=600)
+        at = datetime.datetime.fromtimestamp(now - 60, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        rows[-1]["tags"].append("build:requeued@" + at)
+        self.assertEqual(lb.vendor_limit_hold(rows, {"writers": self.VENDOR_ONLY}, now), (None, ""))
+
     def test_the_same_row_is_never_built_twice_concurrently(self):
         db = FakeDb([row("r1", TEACHING)])
         gate = threading.Event()

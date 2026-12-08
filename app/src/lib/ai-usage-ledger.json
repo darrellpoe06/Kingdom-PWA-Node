@@ -165,6 +165,21 @@
       "notes": "Measured the 20-job pool, the merge train and the classifier miss; fixed the classifier with a proven-to-catch case."
     },
     {
+      "id": "dr-1819-builder-hold-and-remerge-wave",
+      "date": "2026-12-08",
+      "task": "Builder holds its queue at the vendor limit; re-merge wave lowered from six to two",
+      "drs": [
+        "DR-1819"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 3,
+      "notes": "Five builder tests, mutation-proven; keep-prs-current budget pin updated. Census does not yet print the hold."
+    },
+    {
       "id": "lesson-ll370",
       "date": "2026-12-07",
       "task": "Living Lesson L370 from a forwarded personal thread: rejoice and be exceeding glad when falsely accused at work",

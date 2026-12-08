@@ -363,6 +363,49 @@ def last_failed_at(tags):
     return best
 
 
+# ONE PROBE, NOT A STAMPEDE (DR-1819, measured 2026-12-08). 64 of 119 waiting
+# teachings read "rate-limited after 5..12": while the vendor writer sat at its
+# weekly limit and no house writer answered, every row was offered on its own
+# clock and each spent a try on a wall that had not moved. The limit is the
+# MACHINE's state and one row can read it for all of them. So while the newest
+# limit failure on ANY waiting row is fresh and no house writer (a tower, the
+# NAS's own model) answers: nothing is offered for an hour after that failure,
+# and after it one build per look, the probe. A probe that passes leaves no new
+# failure, so the hold ends by itself; a house writer answering ends it at once.
+# This only ever starts FEWER builds: every other brake is unchanged.
+VENDOR_LIMIT_HOLD_SECONDS = int(os.environ.get("LESSON_VENDOR_LIMIT_HOLD_SECONDS", "3600"))
+VENDOR_LIMIT_MEMORY_SECONDS = int(os.environ.get("LESSON_VENDOR_LIMIT_MEMORY_SECONDS", "86400"))
+HOUSE_WRITER_KINDS = ("ollama",)
+
+
+def limit_failed_at(tags):
+    """When this row last failed on the vendor's LIMIT (not a passing moment),
+    counting only reasons written after its newest requeue; else None."""
+    _, after = requeued_at(tags)
+    hit = any(str(t).startswith("build-reason:") and _RATE_LIMITED.search(str(t)) for t in list(tags or [])[after + 1:])
+    return last_failed_at(tags) if hit else None
+
+
+def house_writer_answers(status):
+    return any(isinstance(w, dict) and w.get("ok") is True and w.get("kind") in HOUSE_WRITER_KINDS
+               for w in ((status or {}).get("writers") or []))
+
+
+def vendor_limit_hold(pending, status, now=None):
+    """(cap, word). cap None = no hold; 0 = offer nothing this look; 1 = one
+    probe. The word is one of '', 'hold', 'probe' (an enumerated word, so it
+    may ride the public census)."""
+    if house_writer_answers(status):
+        return None, ""
+    hits = [at for at in (limit_failed_at(r.get("tags")) for r in pending or []) if at]
+    if not hits:
+        return None, ""
+    age = (time.time() if now is None else now) - max(hits)
+    if age > VENDOR_LIMIT_MEMORY_SECONDS:
+        return None, ""
+    return (0, "hold") if age < VENDOR_LIMIT_HOLD_SECONDS else (1, "probe")
+
+
 def trace_tag(exc, attempt):
     """`build-trace:<Type> at <file>:<line> in <function> (attempt n)` -- the
     innermost frame in THIS directory's code (DR-1710). Names only: a file, a
@@ -3086,8 +3129,13 @@ class Service:
             if kind not in ("sweep", "row") or not ready:
                 return started
             pending = self.db.pending()
+            cap, word = vendor_limit_hold(pending, st, self.clock())
+            self.write_status({"vendor_limit": word})
             seeds = [r for r in pending if (ident is None or r["id"] == ident)]
+            builds = 0
             for seed in seeds:
+                if cap is not None and builds >= cap:
+                    break
                 if not eligibility(seed)[0]:
                     continue
                 with self.lock:
@@ -3111,6 +3159,7 @@ class Service:
                     self._ring_bell(("stage", r["id"]))
                 self._start(self._run_job, [r["id"] for r in claimed], {"mode": "build", "group": claimed})
                 started.append([r["id"] for r in claimed])
+                builds += 1
         except Exception as e:  # noqa: BLE001
             self.log("lesson-builder: consider failed: {}".format(e))
         return started
