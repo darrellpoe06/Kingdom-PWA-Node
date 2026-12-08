@@ -41,9 +41,7 @@ afterEach(() => {
 
 const readChildAloud = () => {
   act(() =>
-    root.render(
-      <LessonExperience lesson={LESSON} record={RECORD} onExit={vi.fn()} createNarrator={fakeNarrator} initialMode="read" initialLevel="child" />,
-    ),
+    root.render(<LessonExperience lesson={LESSON} record={RECORD} onExit={vi.fn()} createNarrator={fakeNarrator} initialMode="read" initialLevel="child" />)
   );
   act(() => container.querySelector('[aria-label="Read Aloud from this page"]').click());
 };
