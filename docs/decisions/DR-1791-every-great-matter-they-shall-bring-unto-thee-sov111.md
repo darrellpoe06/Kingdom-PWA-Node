@@ -29,8 +29,8 @@ Word first on Exodus 18:22 (the great matters to Moses, the small ones judged by
 
 ## Decision
 
-1. The lesson lands as week 111, spliced after main's week 103. `HELD_IN_FLIGHT` in `sovereign-ai-class.test.js` records 104 to 110; each entry is deleted in the merge that brings its week. Until then the strict-contiguity gates are red on this branch by design, which keeps it from merging ahead of its siblings.
-2. Course-band baseline allFour 393 to 394 (total 559, adultOnly 0). `sovereign-ai-class.js` budget 17045 to 17229, measured with `wc -l`.
+1. The lesson lands as week 111. It was built while weeks 104 to 110 were open, and `HELD_IN_FLIGHT` in `sovereign-ai-class.test.js` held them, so the strict-contiguity gates kept this branch from merging ahead of them. Each entry was deleted in the merge that brought its week in: 104 to 108 (#3038), 109 (#3034) and 110 (#3036). The week was re-spliced by `scripts/sov111-fill.mjs` each time.
+2. Course-band baseline allFour 402 to 403 (total 568, adultOnly 0), measured on the tree merged with week 110. `sovereign-ai-class.js` budget 18334 to 18518, measured with `wc -l`.
 3. FOUND, NOT CHANGED. The house cannot yet say whether its team of sessions makes Darrell's work better: nothing counts re-explained context, carried information or handoff waits. `re-review: 2027-01-15`: name one such count and where it would be read.
 4. FOUND, NOT CHANGED. Five of the seven earlier weeks were in conflict with main on the build day; why each has waited is not traced. `re-review: 2027-01-15`.
 
