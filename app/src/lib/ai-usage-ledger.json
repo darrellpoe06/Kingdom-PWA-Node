@@ -938,6 +938,21 @@
       "notes": "Proven to catch: 10 findings on the pre-fix tree. openers.py was dead on import too."
     },
     {
+      "id": "a-lesson-that-updates-the-search-index-skips-the-walls",
+      "date": "2026-12-08",
+      "task": "Runner backlog diagnosed; lesson PRs skip the wall legs again",
+      "drs": [
+        "DR-1812"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.75,
+      "estimateWithoutAiHours": 4,
+      "notes": "Measured the 20-job pool, the merge train and the classifier miss; fixed the classifier with a proven-to-catch case."
+    },
+    {
       "id": "voice-answer-is-the-voices",
       "date": "2026-11-18",
       "task": "The reader's voice probe requires the voice's own answer (clone:true or a named engine); the witness names who answered on the public road",

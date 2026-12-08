@@ -56,6 +56,10 @@ export const LIGHT = [
   /^app\/src\/lib\/[a-z0-9-]+-course(-part\d+)?\.js$/,
   /^app\/src\/lib\/(ai-usage-ledger|lesson-dates)\.json$/,
   /^app\/src\/lib\/[a-z0-9-]+-baseline\.json$/,
+  // The Learn search index and its reviewed list (DR-1812): every lesson PR
+  // regenerates them, and no wall, door journey or layout sweep reads them
+  // (the discover journey runs in surface-sweep, which is never gated).
+  /^app\/src\/lib\/learn-discover-(index\.json|reviewed\.js)$/,
   /^scripts\/file-budgets\.json$/,
   /^scripts\/[a-z0-9-]+-fill\.mjs$/,
 ];
