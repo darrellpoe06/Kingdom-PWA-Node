@@ -1030,13 +1030,16 @@ class Gates(unittest.TestCase):
         only = gates.voice_gate({"lesson": "the God of Israel is one"})
         self.assertEqual(only["problems"], [])
 
-    def test_PROVEN_TO_CATCH_the_verdict_moves_for_exactly_one_shape(self):
-        """DR-1670 named the shapes and moved no verdict; DR-1672 moves exactly ONE,
-        deliberately. The gate's historic bare `\\bGod\\b` search is still the
-        oracle for every other shape, so any FURTHER divergence is a bug. This
-        pins the one intended difference and refuses all others."""
+    def test_PROVEN_TO_CATCH_the_verdict_moves_for_exactly_the_declared_shapes(self):
+        """DR-1670 named the shapes and moved no verdict; DR-1672 moved exactly ONE;
+        the church NAME is the second and last (2026-12-08). The gate's historic
+        bare `\\bGod\\b` search is still the oracle for every other shape, so any
+        FURTHER divergence is a bug. This pins the intended differences by name
+        and refuses all others -- a third one cannot arrive unannounced."""
         import re as _re
-        allowed_now = {"the God of Abraham, Isaac and Jacob", "the God of Israel is one"}
+        allowed_now = {"the God of Abraham, Isaac and Jacob", "the God of Israel is one",
+                       "The Church of the Living God in Champaign, Illinois",
+                       "Church of the Living God"}
         corpus = [
             "the God of Abraham, Isaac and Jacob", "the God of Israel is one",
             "God's people", "God the Father", "God is love", "God of abraham",
@@ -1044,6 +1047,10 @@ class Gates(unittest.TestCase):
             "the Godhead is three in one", "Yahweh brought them out", "godly fear",
             "the gods of Egypt", "Jesus is the Lamb of Yahweh", "", "God",
             "His word stands", "Gods of wood and stone", "God’s own hand",
+            # the NAME is allowed; the common phrase it contains is not.
+            "The Church of the Living God in Champaign, Illinois",
+            "Church of the Living God",
+            "He is the living God", "almighty God has spoken", "the true God answers",
         ]
         for text in corpus:
             ours = gates.our_voice(text)
@@ -1054,6 +1061,53 @@ class Gates(unittest.TestCase):
                 self.assertFalse(refused, text)     # and now it does not
             else:
                 self.assertEqual(oracle, refused, (text, gates.god_shapes(ours)))
+
+    def test_PROVEN_TO_CATCH_the_church_name_the_gate_refused_and_no_repair_could_reach(self):
+        """A congregation's legal name is a proper noun, not a way of naming Him.
+
+        Before this, `The Church of the Living God in Champaign, Illinois` was
+        refused as the standalone generic "God" AND left untouched by the
+        repair (`_GOD_KEEP_AFTER` declines every qualified "God", because
+        converting one mechanically is the corruption CLAUDE.md forbids). Both
+        halves are asserted here, because it is the PAIR that made the row
+        unclearable: a refusal the repair can reach costs one more attempt, a
+        refusal it cannot reach costs every remaining attempt forever.
+        """
+        name = "The Church of the Living God in Champaign, Illinois"
+        # The gate allows the name...
+        self.assertEqual(gates.god_shapes(gates.our_voice(name)), [])
+        self.assertTrue(gates.voice_gate({"lesson": "He preached it at " + name})["passed"])
+        # ...and the repair still leaves it byte for byte, so nothing rewrites
+        # a real institution's name on the way through.
+        notes = []
+        self.assertEqual(gates.voice_text(name, notes), name)
+
+    def test_PROVEN_TO_CATCH_the_name_does_not_decide_the_phrase(self):
+        """The scope line. Whether the common phrase "the living God" may stand in
+        our own voice is Darrell's open ruling (#3026 / DR-1782, on `hold`), and
+        allowing the church NAME must not decide it by the back door. "Living"
+        capitalised is a proper noun; lowercase is the phrase. If this ever goes
+        green, the name entry has widened into the ruling."""
+        for phrase in ("He is the living God", "almighty God has spoken",
+                       "the true God answers", "one God, one Lord"):
+            self.assertTrue(gates.god_shapes(gates.our_voice(phrase)), phrase)
+        # And the name cannot smuggle a bare "God" through beside it: the
+        # allowed span is still subtracted before the standalone check.
+        both = gates.voice_gate(
+            {"lesson": "The Church of the Living God in Champaign, Illinois; God is love"})
+        self.assertFalse(both["passed"])
+
+    def test_the_gate_allows_the_name_the_writer_is_TOLD_to_write(self):
+        """ONE INSTRUCTION, TWO READERS -- the writer and the gate. lesson_writer.py
+        instructs the writer to name this church; the gate must allow the name
+        as the writer is told to spell it. Read from the writer's own file, not
+        retyped here, so a change to either side has to face the other."""
+        with open(os.path.join(HERE, "lesson_writer.py"), encoding="utf-8") as f:
+            prompt = f.read()
+        spelled = re.findall(r"[Tt]he Church of the Living God[^\"']*", prompt)
+        self.assertTrue(spelled, "the writer no longer names the church -- re-read this pair")
+        for s in spelled:
+            self.assertEqual(gates.god_shapes(gates.our_voice(s.strip())), [], s)
 
     def test_quoted_Scripture_is_never_touched_by_any_of_this(self):
         """The DR-0076 bright line. our_voice() strips every quoted span first, so
