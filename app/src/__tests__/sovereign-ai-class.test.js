@@ -187,14 +187,16 @@ describe('curriculum shape', () => {
     // yea be yea) was written while week 89 (DR-1546) was in flight; 89 landed
     // before 90 was committed, so the entry was deleted and the list
     // RECOMPUTED on the rebased tree: 90 modules, weeks 1..90, nothing missing.
-    // 104 TO 109 ARE HELD, 2026-12-07 (DR-1785). Week 110 (If his son ask
-    // bread) was written off a main whose highest week is 103, while weeks 104
-    // to 108 are open as pull requests and 109 was reserved on origin by a
-    // sibling build one minute earlier (reserve/sov109). Held: 104 (DR-1742),
-    // 105 (DR-1763), 106 (DR-1762), 107 (DR-1764), 108 (DR-1767) and 109
-    // (reserve/sov109). Delete each entry in the merge that brings its week
-    // in, recomputed on the merged tree, never taken from either side.
-    const HELD_IN_FLIGHT = [104, 105, 106, 107, 108, 109];
+    // NOTHING IS HELD, 2026-12-07. Weeks 104 to 108 (#2994, #3006, #3007,
+    // #3009, #3010) were each written while the ones before it were open, and
+    // each carried a hold for those. They land here together, so every hold
+    // is deleted, recomputed from the merged tree: weeks 1 to 108, no gap.
+    // 109 IS HELD, 2026-12-08 (DR-1785). Week 110 (If his son ask bread) was
+    // written while 104 to 109 were in flight; 104 to 108 landed in #3038 and
+    // their entries were deleted in the merge that brought them in,
+    // recomputed on the merged tree. Still held: week 109 (#3034,
+    // reserve/sov109). Delete it in the merge that brings 109 in.
+    const HELD_IN_FLIGHT = [109];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);

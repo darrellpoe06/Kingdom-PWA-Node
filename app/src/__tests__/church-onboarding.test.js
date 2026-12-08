@@ -92,7 +92,7 @@ describe('0297 — the smoke is wired where it is proven', () => {
     expect(ci).toMatch(new RegExp(`for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/${MIG_NAME.replace(/\./g, '\\.')}; done`));
     expect(ci).toMatch(/grep -q 'CHURCH EITHER DOOR SMOKE: PASS'/);
     expect(ci).toMatch(/grep -q 'CHURCH ONBOARDING SMOKE: PASS'/);
-    const needs = /needs: \[([^\]]*)\]\s*\n\s*runs-on: ubuntu-latest\s*\n\s*steps:\s*\n\s*- name: Every leg passed/.exec(ci);
+    const needs = /needs: \[([^\]]*)\]\s*\n\s*runs-on: [^\n]*\n\s*steps:\s*\n\s*- name: Every leg passed/.exec(ci);
     expect(needs, 'the aggregator needs list').toBeTruthy();
     expect(needs[1].split(/,\s*/)).toContain('church-onboarding');
   });
