@@ -49,13 +49,7 @@
 #
 # BRAKES (CLAUDE.md "three brakes", deterministic class per DR-0248: budget +
 # lock; stop-paths are the `hold` label per PR and disabling this workflow):
-#   Budget — at most MAX_PRS (default 2) merge attempts per run; a 15-minute
-#            (2, not 6: DR-1819, measured 2026-12-08. Six branches re-pushed
-#            at once restarted six full check runs, 93 jobs queued behind a
-#            20-runner pool, and the first to merge moved main under the other
-#            five, so their runs were thrown away. Branches that conflict on
-#            the same file can only land one at a time; two per run keeps the
-#            pool under its ceiling and the rest follow on the next run.)
+#   Budget — at most MAX_PRS (default 2, was 6: DR-1819) merge attempts per run; a 15-minute
 #            in-script deadline checked before each PR; job timeout 20 minutes;
 #            every network git/gh call carries its own timeout.
 #   Lock   — concurrency group `keep-prs-current`, never cancelled in flight:
