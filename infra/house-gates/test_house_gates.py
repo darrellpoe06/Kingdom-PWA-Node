@@ -103,7 +103,7 @@ class Prove(Base):
             report, _ = hg.prove(self.repo, ("good", leg), self.out)
             self.assertEqual(report["verdict"], hg.PARTIAL)
             self.assertEqual(report["steps"][-1], {"leg": leg, "name": report["steps"][-1]["name"],
-                                                   "cwd": "", "status": "not-run", "why": why})
+                                                   "cwd": ".", "status": "not-run", "why": why})
 
     def test_a_gate_that_changes_tracked_files_fails(self):
         report, _ = hg.prove(self.repo, ("dirty",), self.out)
@@ -127,6 +127,32 @@ class Prove(Base):
         self.assertEqual(report["steps"][0]["why"], "the leg asks for a container image")
         report, _ = hg.prove(self.repo, ("img",), self.out, on_image=("img",))
         self.assertEqual(report["verdict"], hg.PASSED)
+
+    def test_the_workspace_expression_is_the_checkout_root_and_no_other_is_guessed(self):
+        with open(os.path.join(self.repo, hg.CI_FILE), "a") as fh:
+            fh.write("  ws:\n    defaults: {run: {working-directory: app}}\n    steps:\n"
+                     "      - name: root\n        working-directory: ${{ github.workspace }}\n"
+                     "        run: test -d app\n"
+                     "      - name: other\n        working-directory: ${{ runner.temp }}\n"
+                     "        run: 'true'\n")
+        self.commit("ws")
+        report, _ = hg.prove(self.repo, ("ws",), self.out)
+        self.assertEqual([s["status"] for s in report["steps"]], ["passed", "not-run"])
+        self.assertEqual(report["steps"][1]["why"], "its directory reads a GitHub expression")
+
+    def test_a_machine_whose_tool_is_not_the_pinned_version_fails_before_any_step(self):
+        with open(os.path.join(self.repo, hg.CI_FILE), "a") as fh:
+            fh.write("  pin:\n    steps:\n      - uses: actions/setup-python@v7\n"
+                     "        with: {python-version: '2.1'}\n      - name: s\n        run: 'true'\n")
+        self.commit("pin")
+        report, _ = hg.prove(self.repo, ("pin",), self.out)
+        self.assertEqual(report["verdict"], hg.FAILED)
+        self.assertIn("the gate pins 2.1", report["steps"][0]["why"])
+        self.assertEqual(report["steps"][1]["status"], "not-run")
+        here = f"{sys.version_info[0]}.{sys.version_info[1]}"
+        self.assertEqual(hg.toolchain_fault((sys.executable, "--version"), here), "")
+        self.assertEqual(hg.toolchain_fault((sys.executable, "--version"), here.split(".")[0]), "")
+        self.assertIn("no nosuchtool", hg.toolchain_fault(("nosuchtool",), "1"))
 
     def test_an_unknown_leg_is_refused(self):
         with self.assertRaises(SystemExit):

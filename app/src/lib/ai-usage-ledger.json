@@ -2826,6 +2826,23 @@
       "notes": "Seven new builder cases; no live run on the NAS yet."
     },
     {
+      "id": "the-house-proves-a-commit-before-it-is-public",
+      "date": "2026-12-08",
+      "task": "A hand-run house gate: it runs the merge gate's own plain-command steps on a house machine with no token, and publishes a branch only on a passed verdict for that exact tree",
+      "drs": [
+        "DR-1804"
+      ],
+      "prs": [
+        3038
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 5,
+      "notes": "Sixteen cases; not yet run on the NAS or a tower."
+    },
+    {
       "id": "ll337-not-far-from-the-kingdom",
       "date": "2026-11-19",
       "task": "L337 Not Far from the Kingdom, from summaries of a 1964 interview of Malcolm X and the question whether he moved toward Christ, all four age bands, shared gate",
