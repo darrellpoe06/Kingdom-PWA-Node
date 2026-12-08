@@ -179,18 +179,43 @@ export function carveIsLive(entry, now) {
  *            knownIds:string[], verdict:string, runName:string,
  *            days:?number, headline:string}}
  */
-export function classifyReasons(reasonsText, { now = new Date(), known = KNOWN_OUTAGES } = {}) {
+export function classifyReasons(
+  reasonsText,
+  { now = new Date(), known = KNOWN_OUTAGES, stale = false } = {},
+) {
   const text = String(reasonsText ?? '').trim();
+  // Stale is the boolean `true` or the string 'true', and NOTHING else.
+  // Not a truthy test: 'yes' / '1' / 'TRUE' would then read as stale by
+  // accident. Not `=== true` either, because a workflow hands this across a
+  // process boundary as a STRING, and rejecting 'true' would put the original
+  // bug back through the other door -- a stale build labelled fresh.
+  const isStale = stale === true || stale === 'true';
   if (!text) {
+    // UP, AND WHETHER IT IS FRESH -- two different observations (2026-12-08).
+    //
+    // MEASURED on run 48075909105: the probe's own note read "**UP.** **But
+    // STALE** -- dispatching the deploy heal" (served 116c4ae, main tip
+    // 48a52e6, and the heal really was dispatched), while this function was
+    // called without that fact and answered `UP · fresh` / "the probe found
+    // nothing wrong". So the run was LABELLED fresh in the Actions list, and
+    // the step summary contradicted itself a few lines apart.
+    //
+    // NO VERDICT MOVES. `verdict` stays UP either way, deliberately: a stale
+    // build is not an outage, it heals itself, and nothing should file an
+    // incident for it. Exactly as DR-1041 did for the superseded run, only the
+    // WORDS change -- because a witness whose label misreads its own
+    // measurement is the one DR-0125 exists to keep readable.
     return {
       broken: false,
       anyNew: false,
       newPieces: [],
       knownIds: [],
       verdict: 'UP',
-      runName: 'UP · fresh',
+      runName: isStale ? 'UP · stale' : 'UP · fresh',
       days: null,
-      headline: 'the probe found nothing wrong.',
+      headline: isStale
+        ? 'the site is up but serving a stale build; the deploy heal was dispatched.'
+        : 'the probe found nothing wrong.',
     };
   }
 
@@ -322,7 +347,14 @@ if (isMain) {
     return hit ? hit.slice(name.length + 3) : '';
   };
   const now = arg('now') ? new Date(arg('now')) : new Date();
-  const result = classifyReasons(process.env.REASONS || arg('reasons'), { now });
+  // `stale` is the probe's own `stale` output. Anything but the literal 'true'
+  // reads as not-stale, so an unset or malformed value can never invent
+  // staleness -- and the fresh wording is the one that survives a missing flag,
+  // which is the pre-2026-12-08 behaviour byte for byte.
+  const result = classifyReasons(process.env.REASONS || arg('reasons'), {
+    now,
+    stale: (process.env.STALE || arg('stale')) === 'true',
+  });
   const ledger = shouldWriteLedger({
     anyNew: result.anyNew,
     lastKnownAt: arg('last-known-at') || null,
