@@ -225,11 +225,11 @@ describe('REALITY-TRACE: the lesson’s facts are the workflow’s, not memory',
     for (const k of ['adult', 'teen', 'senior']) expect(TEXTS[k], k).toMatch(/ten minutes/);
   });
 
-  it('December 5, 2026 is the shipped library’s own dated decision in the allowlist', () => {
+  it('December 21, 2026 (re-dated 2026-12-07 from December 5) is the shipped library’s own dated decision in the allowlist', () => {
     const xlsx = allow.find((e) => e.name === 'xlsx');
     expect(xlsx.scope).toBe('prod');
-    expect(xlsx.reReview).toBe('2026-12-05');
-    for (const k of ['adult', 'teen', 'senior']) expect(TEXTS[k], k).toMatch(/December 5, 2026/);
+    expect(xlsx.reReview).toBe('2026-12-21');
+    for (const k of ['adult', 'teen', 'senior']) expect(TEXTS[k], k).toMatch(/December 21, 2026/);
   });
 
   it('Act now, Plan and Watch are the script’s own tiers, and an unknown is never Watch', () => {
