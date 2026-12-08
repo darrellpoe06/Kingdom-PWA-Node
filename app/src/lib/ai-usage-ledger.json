@@ -579,6 +579,21 @@
       "notes": "128 quotations filled from the KJV corpus; seven studies cited as reported (PubMed unreachable from the sandbox); teaser only."
     },
     {
+      "id": "the-nas-registers-its-own-runners",
+      "date": "2026-12-08",
+      "task": "The house runners could not be registered from a GitHub runner (no token, a failing tailnet road); the NAS now registers its own, asks for the proof and arms the lane only when it is green",
+      "drs": [
+        "DR-1810"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 6,
+      "notes": "12 cases under Python 3.8 and 3.11; arming on a running proof fails 2. Not run on the NAS: its token needs three permissions only Darrell can grant."
+    },
+    {
       "id": "l348-both-to-will-and-to-do",
       "date": "2026-11-26",
       "task": "L348 Both to Will and to Do: Darrell's spoken question on whether anyone can change the future, answered from the Word as a Living Lesson",
