@@ -421,8 +421,8 @@ describe('our own house is traced on its real record', () => {
     expect(x.why).toMatch(/no fixed release/);
     expect(x.why).toMatch(/moved off npm/);
     expect(x.why).toMatch(/the signed-in person chooses to upload/);
-    expect(x.reReview).toBe('2026-12-05');
-    expect(at('lesson')).toMatch(/the fifth of December/);
+    expect(x.reReview).toBe('2026-12-21'); // re-dated 2026-12-07 from 2026-12-05: npm audit still shows no fixed release
+    expect(at('lesson')).toMatch(/the twenty-first of December/);
   });
 
   it('the registry figure, which cannot be read back offline, carries its date in every place that states it', () => {
