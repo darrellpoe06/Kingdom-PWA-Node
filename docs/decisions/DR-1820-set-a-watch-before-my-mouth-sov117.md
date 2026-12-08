@@ -27,7 +27,7 @@ Word first on Judges 16:17 (he told her all his heart) and Genesis 42:23 (they k
 
 ## Decision
 
-1. The lesson lands as week 117. Course-band baseline +1 four-band lesson; `sovereign-ai-class.js` ceiling raised to the measured `wc -l` (18,334).
+1. The lesson lands as week 117. Course-band baseline +1 four-band lesson; `sovereign-ai-class.js` ceiling raised to the measured `wc -l` (18,335).
 2. **Named, not re-taught.** Weeks 6, 19, 40, 46, 55 and 56 are named in the lesson; the facilitator's notes forbid re-teaching 46 and 55 (pinned).
 3. STILL OPEN, dated: the written list of approved tools by kind of information. `re-review: 2027-01-20`; on that date, if a list exists, edit `sov117-fill.mjs` and run it with `--rebuild` so every band says so.
 

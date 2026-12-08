@@ -267,13 +267,13 @@ describe('the tiers held apart in every reader place', () => {
     }
   });
 
-  it('the advertiser’s claims are carried in every teaching place as its own, not checked by us', () => {
+  it('the advertiser’s claims are carried in every teaching place as its own claim, not as our measure', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, p).toMatch(/the ad's own report|[Rr]eported by the ad|the advertiser's own claims/);
-      expect(t, `${p} not checked`).toMatch(/did not check|not checked|not verified/);
+      expect(t, `${p} its claim, not our measure`).toMatch(/(taught|teach) as its claim, not as our measure|the ad's word, not our measure/);
     }
-    expect(MODULE.lesson).toMatch(/forwarded advertisement we read as a lead/);
+    expect(MODULE.lesson).toMatch(/forwarded advertisement we read as a lead and teach as its claim/);
     expect(MODULE.levels.senior).toMatch(/forwarded source read here as a lead/);
   });
 });
