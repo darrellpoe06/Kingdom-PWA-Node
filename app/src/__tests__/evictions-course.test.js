@@ -497,7 +497,7 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
     expect([...mine].filter((c) => theirs.has(c)).sort()).toEqual(['Deuteronomy 24', 'Leviticus 25', 'Matthew 18', 'Micah 2']);
   });
 
-  it('shares exactly SEVENTEEN verses with courses OUTSIDE the department, and names them', () => {
+  it('shares exactly EIGHTEEN verses with courses OUTSIDE the department, and names them', () => {
     // The department pin above is verse-level zero. This is the wider picture,
     // pinned so the narrower claim cannot be mistaken for a catalog-wide one.
     //
@@ -579,6 +579,15 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
     // on forgiving the debt you are owed meets it on the same verses. The
     // catalog agreeing with itself: re-pinned rather than loosened, and the
     // title says SEVENTEEN.
+    //
+    // And to EIGHTEEN on 2026-12-07 when ll368 (Led Without a Word, DR-1786)
+    // landed in Living Lessons: its senior band quotes Job 31:32, the stranger
+    // who did not lodge in the street and the doors opened to the traveller,
+    // as the old man's care for a lost couple in a village far from home. This
+    // course reads the same verse among Job's defense of how he treated the
+    // one without a roof. Both read Job 31 on the door kept open to the one
+    // with nowhere to sleep: re-pinned rather than loosened, and the title
+    // says EIGHTEEN.
     expect([...outside].sort()).toEqual([
       'Amos 2:6',
       'Amos 2:7',
@@ -589,6 +598,7 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
       'Job 24:7',
       'Job 31:15',
       'Job 31:16',
+      'Job 31:32',
       'Matthew 18:25',
       'Matthew 18:26',
       'Matthew 18:27',
