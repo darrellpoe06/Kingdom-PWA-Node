@@ -30,7 +30,11 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '../../..');
-const TODAY = '2026-11-12';
+// Moved with the baseline: the first starting line was measured 2026-11-12, the
+// widened reader's on 2026-12-07, and a per-file cap only means anything when
+// the clock the test runs on is the clock it was measured on (a cap read on an
+// earlier date reports rule 3 on every date that had not yet slipped).
+const TODAY = '2026-12-08';
 
 let box = '';
 beforeAll(() => {
@@ -66,8 +70,89 @@ describe('it passes on the real tree, and says what it measured', () => {
   it('green, with the counts in the message rather than a bare OK', () => {
     const { code, out } = run();
     expect(code, out).toBe(0);
-    expect(out).toMatch(/54 past due/);
-    expect(out).toMatch(/ceiling 54/);
+    expect(out).toMatch(/80 past due/);
+    expect(out).toMatch(/ceiling 80/);
+  });
+});
+
+// =============================================================================
+// THE SPELLING WE ACTUALLY WRITE (widened 2026-12-07)
+// =============================================================================
+// CLAUDE.md tells us to park a thing with a `re-review:` date, and for most of
+// this house's history the guard read only the JS-object key form `reReview:`.
+// So a promise written the documented way, in the roots this guard already
+// reads, was watched by nothing: 37 of them on comment lines, 26 past due.
+describe('the reader sees the spelling the house is told to write', () => {
+  const at = (rel, body) => {
+    const p = join(box, rel);
+    mkdirSync(dirname(p), { recursive: true });
+    writeFileSync(p, body);
+    return () => rmSync(p, { force: true });
+  };
+
+  it('PROVEN TO CATCH — a `re-review:` date in a code comment fails the build', () => {
+    const undo = at('scripts/zz-probe.mjs', '// parked until the thing arrives. re-review: 2026-01-01\n');
+    try {
+      const { code, out } = run();
+      expect(code, out).toBe(1);
+      expect(out).toMatch(/zz-probe\.mjs carries 1 re-review date\(s\) that have passed/);
+    } finally {
+      undo();
+    }
+    expect(run().code).toBe(0);
+  });
+
+  it('and sees it in Python too, which it could not read at all before', () => {
+    const undo = at('infra/zz-probe/zz.py', '# parked until the box is reachable. re-review: 2026-01-01\n');
+    try {
+      expect(run().out).toMatch(/zz\.py carries 1 re-review date\(s\) that have passed/);
+    } finally {
+      undo();
+    }
+  });
+
+  it('a date in a STRING is a mention, not a promise, so fixtures stay quiet', () => {
+    // infra/nas-ways/ways_ingest.py really does build a sample decision record
+    // this way, dates and all. A gate that reported it would be crying wolf.
+    const undo = at('scripts/zz-probe.mjs', 'write("---\\nid: DR-0001\\nre-review: 2026-01-01\\n");\n');
+    try {
+      expect(run().code, run().out).toBe(0);
+    } finally {
+      undo();
+    }
+  });
+
+  it('a date marked DONE is a promise KEPT, not a promise parked', () => {
+    const undo = at('scripts/zz-probe.mjs', '// re-review: 2026-01-01 [DONE abc1234 — measured and closed]\n');
+    try {
+      expect(run().code, run().out).toBe(0);
+    } finally {
+      undo();
+    }
+  });
+
+  it('the files that PARSE or DOCUMENT the convention are skipped, by name', () => {
+    // Their dates are examples of the pattern. The list is explicit so a reader
+    // can check it in one look, rather than a quote-counting rule that would
+    // silently drop a real promise on any comment containing an apostrophe.
+    const src = readFileSync(join(box, 'scripts', 're-review-ratchet-guard.mjs'), 'utf8');
+    expect(src).toMatch(/app\/src\/lib\/re-reviews\.js/);
+    expect(src).toMatch(/scripts\/new-lesson\.mjs/);
+    // and neither is reported, though both spell a past date in a comment
+    const { out } = run();
+    expect(out).not.toMatch(/re-reviews\.js/);
+    expect(out).not.toMatch(/new-lesson\.mjs/);
+  });
+
+  it('the widening did not quietly raise any ORIGINAL file above its cap', () => {
+    // The ceiling rose only to admit a backlog that already existed. If the
+    // widened reader had also pushed a tracked file over its own cap, that
+    // would be new drift hidden inside an instrument change.
+    const b = readBase();
+    for (const where of ['app/src/lib/research-intake.js', 'app/src/lib/seeing-study.js', 'scripts/contrast-guard.mjs']) {
+      expect(b.files.find((f) => f.where === where), where).toBeTruthy();
+    }
+    expect(b.files.reduce((a, f) => a + f.overdue, 0)).toBe(b.maxOverdue);
   });
 });
 
@@ -132,7 +217,7 @@ describe('RULE 2 — the ceiling cannot be raised to admit it', () => {
     const after = readBase();
     writeBase(JSON.parse(before));
     expect(code).toBe(0);
-    expect(after.maxOverdue, 'the ceiling must land on the measured total, never the inflated one').toBe(54);
+    expect(after.maxOverdue, 'the ceiling must land on the measured total, never the inflated one').toBe(80);
     expect(after.files.find((x) => x.where.endsWith('contrast-guard.mjs')).overdue).toBe(1);
   });
 });
@@ -160,7 +245,7 @@ describe('RULE 3 — a cleared promise comes off the list', () => {
     writeFileSync(p, src);
     writeBase(JSON.parse(b));
     expect(after.files.some((x) => x.where.endsWith('contrast-guard.mjs'))).toBe(false);
-    expect(after.maxOverdue).toBe(53);
+    expect(after.maxOverdue).toBe(79);
   });
 });
 
