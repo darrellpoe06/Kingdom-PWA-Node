@@ -304,6 +304,21 @@
       "notes": "17:35:22Z → 17:40:37Z (D4's fixture fix landed in between)."
     },
     {
+      "id": "l376-fitly-joined-together",
+      "date": "2026-12-08",
+      "task": "L376 Fitly Joined Together: a Living Lesson from an assistant's answer on joined graphics cards and a church plan, Word first on Ephesians 4:16, figures tiered documented or unverified",
+      "drs": [
+        "DR-1815"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 9,
+      "notes": "Row dbc12b70. Two claims read in the llama.cpp project's own pages; every size, speed and price left unverified with a re-review date."
+    },
+    {
       "id": "d6-sign-in-record",
       "date": "2026-11-05",
       "task": "GoTrue hook → audit_log login/failed-auth, migration 0315, smoke, CI leg, matrix",
