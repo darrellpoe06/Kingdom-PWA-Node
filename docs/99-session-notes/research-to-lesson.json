@@ -68,8 +68,8 @@
       "path": "docs/99-session-notes/2026-06-03-research-review-marketplace-conversational-space-youtube-1jByzKI.md",
       "lessonBound": true,
       "state": "hold",
-      "reason": "Parts A and B are marketplace and discussion-space architecture; Part C reviews Jamie Winship’s true-identity teaching, which is teachable and Word-aligned and has no lesson yet. One lesson is one file, one branch and one PR (DR-1468); it is the next lesson this ledger queues. Re-reviewed 2026-12-08: still no lesson (no catalog file names him). The 2026-12-07 22:00Z census counts 110 teachings waiting at the NAS builder, most on the writer's rate limit; DR-1796 lets the towers write them.",
-      "reReview": "2026-12-22"
+      "reason": "Parts A and B are marketplace and discussion-space architecture; Part C reviews Jamie Winship’s true-identity teaching, which is teachable and Word-aligned and has no lesson yet. One lesson is one file, one branch and one PR (DR-1468); it is the next lesson this ledger queues. Re-read 2026-12-08 (DR-1789): no lesson in app/src/lib names Winship yet; still the next one queued.",
+      "reReview": "2026-12-21"
     },
     {
       "path": "docs/99-session-notes/2026-06-08-research-review-church-network-llm-eval-and-app-review.md",
@@ -308,8 +308,8 @@
       "path": "docs/99-session-notes/2026-11-26-leaders-lessons-inventory.md",
       "lessonBound": true,
       "state": "hold",
-      "reason": "92 leader lessons scanned; 81 are ABOUT-only or PARTIAL and queued to teach what each leader said. Work in progress: the Prophetic Voices stack (#2938 open; #2957 merged; #2958 held). Most of the rest need their captions fetched on the NAS’s own road (the NAS pulls its work, DR-1360). Re-reviewed 2026-12-08: #2957 and #2958 (the fourteen Darby lessons) are merged; #2938 is still open and untouched since 2026-11-26; the rest still wait on captions.",
-      "reReview": "2026-12-22",
+      "reason": "92 leader lessons scanned; 81 are ABOUT-only or PARTIAL and queued to teach what each leader said. Work in progress: the Prophetic Voices stack (#2938 open; #2957 merged; #2958 held). Most of the rest need their captions fetched on the NAS’s own road (the NAS pulls its work, DR-1360). Re-read 2026-12-08 (DR-1789): #2938 is still open and #2957/#2958 have merged; the rest still wait on captions from the NAS road.",
+      "reReview": "2026-12-21",
       "link": "https://github.com/darrellpoe06/kingdom-pwa-node/pull/2938"
     },
     {
@@ -349,19 +349,19 @@
       "lessonBound": true,
       "state": "lesson",
       "lessons": [
-        "pv-darby-debating-spirit-of-strife",
-        "pv-darby-effeminization",
-        "pv-darby-emotional-witchcraft",
-        "pv-darby-grammys-idols-puppets",
-        "pv-darby-media-agenda",
-        "pv-darby-new-world-order",
-        "pv-darby-nurtured-to-death",
-        "pv-darby-pied-pipers",
-        "pv-darby-pornography",
-        "pv-darby-queen-of-the-coast",
-        "pv-darby-seed-of-hate",
-        "pv-darby-sisters-over-everything",
         "pv-darby-transference",
+        "pv-darby-debating-spirit-of-strife",
+        "pv-darby-seed-of-hate",
+        "pv-darby-emotional-witchcraft",
+        "pv-darby-pornography",
+        "pv-darby-media-agenda",
+        "pv-darby-grammys-idols-puppets",
+        "pv-darby-pied-pipers",
+        "pv-darby-new-world-order",
+        "pv-darby-effeminization",
+        "pv-darby-sisters-over-everything",
+        "pv-darby-nurtured-to-death",
+        "pv-darby-queen-of-the-coast",
         "pv-darby-willie-lynch-syndrome"
       ]
     },
