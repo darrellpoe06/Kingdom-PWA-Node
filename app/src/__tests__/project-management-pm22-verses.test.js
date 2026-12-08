@@ -67,7 +67,6 @@ function corpusVerse(book, chapter, verse) {
 
 // Our prose only: quotations removed, then split into sentences.
 const ourVoice = (t) => String(t).replace(/"[^"]*"/g, ' ');
-const sentences = (t) => ourVoice(t).split(/(?<=[.!?])\s+/);
 
 const SPINE = [
   ['Proverbs 20:5', 'a man of understanding will draw it out'],
