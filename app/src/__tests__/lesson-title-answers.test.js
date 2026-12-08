@@ -27,6 +27,15 @@ import {
 } from '../lib/lesson-title-answers.js';
 import { readingTextFor } from '../components/learn-studio/LessonExperience.jsx';
 import { buildLessonArc, readAloudTextFromArc } from '../lib/lesson-flow.js';
+import { prayerParagraph } from '../lib/lesson-prayer.js';
+// The reading ends in prayer (Darrell 2026-12-07, lesson-prayer.js). What stood
+// last before it still stands last before it: this takes the prayer off, after
+// proving it is there, so each older claim is checked against the teaching.
+const beforePrayer = (text, m, lv) => {
+  const p = prayerParagraph(m, lv);
+  if (!p || !text.endsWith(p)) throw new Error(`the reading does not end in the lesson's prayer (${m && m.id}@${lv})`);
+  return text.slice(0, text.length - p.length).replace(/\n\n$/, '');
+};
 
 const PENDING_COURSES = new Set([
   // every course is answered
@@ -81,18 +90,25 @@ describe('every presented lesson answers its title', () => {
         const author = authorAdult(l);
         if (author.startsWith(TITLE_LEAD)) continue;
         const m = withTitleAnswer(l, entry);
-        const read = readingTextFor(m, 'adult');
+        const read = beforePrayer(readingTextFor(m, 'adult'), m, 'adult');
         if (entry.open && !read.startsWith(`${TITLE_LEAD} `)) bad.push(`${id}: does not open on the answer`);
-        if (!read.endsWith(entry.close)) bad.push(`${id}: the last thing read is not the answer`);
+        if (!read.endsWith(entry.close)) bad.push(`${id}: the last thing read before the prayer is not the answer`);
         // Every character of the author, in order. Spacing is not compared: the reading starts a new
         // paragraph at each section heading and gives a glued heading ("is fixed.SIX. THE OLD PRIEST")
         // the space it lost (lesson-sections.js withSectionBreaks, DR-1677), which is whitespace only.
         if (!bare(read).includes(bare(author))) bad.push(`${id}: the author's text is not intact`);
-        if (squash(readingTextFor(l, 'adult')).length && !squash(read).includes(squash(readingTextFor(l, 'adult')).replace(squash(author), '').trim()))
+        if (
+          squash(readingTextFor(l, 'adult')).length &&
+          !squash(read).includes(
+            squash(beforePrayer(readingTextFor(l, 'adult'), l, 'adult'))
+              .replace(squash(author), '')
+              .trim()
+          )
+        )
           bad.push(`${id}: a story changed`);
         for (const band of ['teen', 'senior']) {
           if (!own(l.levels && l.levels[band]) || !entry[band] || band === ADULT_FALLBACK.find((k) => !own(l.lesson) && own(l.levels && l.levels[k]))) continue;
-          const r = readingTextFor(m, band);
+          const r = beforePrayer(readingTextFor(m, band), m, band);
           if (entry[band].close && !r.endsWith(entry[band].close)) bad.push(`${id}: ${band} does not end on the answer`);
           if (!squash(r).includes(squash(l.levels[band]))) bad.push(`${id}: ${band} text is not intact`);
         }
@@ -128,9 +144,9 @@ describe('the gate is proven to catch', () => {
     const read = withTitleAnswer(lesson, good);
     expect(read.lesson.startsWith(TITLE_LEAD)).toBe(true);
     expect(read.lesson.includes(good.close)).toBe(false);
-    expect(readingTextFor(read, 'adult').endsWith(good.close)).toBe(true);
+    expect(beforePrayer(readingTextFor(read, 'adult'), read, 'adult').endsWith(good.close)).toBe(true);
     expect(read.levels.teen.startsWith(good.teen.open)).toBe(true);
-    expect(readingTextFor(read, 'senior').endsWith(good.senior.close)).toBe(true);
+    expect(beforePrayer(readingTextFor(read, 'senior'), read, 'senior').endsWith(good.senior.close)).toBe(true);
     expect(titleClosingFor(read, 'teen')).toBe(good.teen.close);
   });
 
