@@ -68,8 +68,8 @@
       "path": "docs/99-session-notes/2026-06-03-research-review-marketplace-conversational-space-youtube-1jByzKI.md",
       "lessonBound": true,
       "state": "hold",
-      "reason": "Parts A and B are marketplace and discussion-space architecture; Part C reviews Jamie Winship’s true-identity teaching, which is teachable and Word-aligned and has no lesson yet. One lesson is one file, one branch and one PR (DR-1468); it is the next lesson this ledger queues.",
-      "reReview": "2026-12-07"
+      "reason": "Parts A and B are marketplace and discussion-space architecture; Part C reviews Jamie Winship’s true-identity teaching, which is teachable and Word-aligned and has no lesson yet. One lesson is one file, one branch and one PR (DR-1468); it is the next lesson this ledger queues. Re-read 2026-12-08 (DR-1789): no lesson in app/src/lib names Winship yet; still the next one queued.",
+      "reReview": "2026-12-21"
     },
     {
       "path": "docs/99-session-notes/2026-06-08-research-review-church-network-llm-eval-and-app-review.md",
@@ -308,8 +308,8 @@
       "path": "docs/99-session-notes/2026-11-26-leaders-lessons-inventory.md",
       "lessonBound": true,
       "state": "hold",
-      "reason": "92 leader lessons scanned; 81 are ABOUT-only or PARTIAL and queued to teach what each leader said. Work in progress: the Prophetic Voices stack (#2938 open; #2957 merged; #2958 held). Most of the rest need their captions fetched on the NAS’s own road (the NAS pulls its work, DR-1360).",
-      "reReview": "2026-12-07",
+      "reason": "92 leader lessons scanned; 81 are ABOUT-only or PARTIAL and queued to teach what each leader said. Work in progress: the Prophetic Voices stack (#2938 open; #2957 merged; #2958 held). Most of the rest need their captions fetched on the NAS’s own road (the NAS pulls its work, DR-1360). Re-read 2026-12-08 (DR-1789): #2938 is still open and #2957/#2958 have merged; the rest still wait on captions from the NAS road.",
+      "reReview": "2026-12-21",
       "link": "https://github.com/darrellpoe06/kingdom-pwa-node/pull/2938"
     },
     {
@@ -347,10 +347,23 @@
     {
       "path": "docs/99-session-notes/sources/darby-sermons",
       "lessonBound": true,
-      "state": "hold",
-      "reason": "Fourteen Darby message lessons are built and held for Darrell on PR #2958 (hold label, his lessons go to him first). It waits on his two answers: (1) whether the two sermons with antisemitic content stay, corrected in place, or are left out; (2) whether the opener’s framing line means Michael Heiser (The Unseen Realm).",
-      "reReview": "2026-12-07",
-      "link": "https://github.com/darrellpoe06/kingdom-pwa-node/pull/2958"
+      "state": "lesson",
+      "lessons": [
+        "pv-darby-transference",
+        "pv-darby-debating-spirit-of-strife",
+        "pv-darby-seed-of-hate",
+        "pv-darby-emotional-witchcraft",
+        "pv-darby-pornography",
+        "pv-darby-media-agenda",
+        "pv-darby-grammys-idols-puppets",
+        "pv-darby-pied-pipers",
+        "pv-darby-new-world-order",
+        "pv-darby-effeminization",
+        "pv-darby-sisters-over-everything",
+        "pv-darby-nurtured-to-death",
+        "pv-darby-queen-of-the-coast",
+        "pv-darby-willie-lynch-syndrome"
+      ]
     },
     {
       "path": "docs/99-session-notes/sources/denis-noble-misled-about-biology",
@@ -391,15 +404,15 @@
   ],
   "builderQueue": {
     "$comment": "Lessons the research lane filed that the NAS lesson builder has not finished (DR-1708). Read from the NAS’s own rows in agent_inbox via the public census road (inbox-lessons-waiting.yml), never over a tailnet (DR-1360). Each row ends in the same states as the ledger; the guard checks them the same way.",
-    "measured": "2026-11-30T22:26Z",
-    "source": "inbox-lessons-waiting.yml run 46527083561: 40 lesson rows waiting, all build-failed; 15 by the research-inbox road, 0 of them built",
+    "measured": "2026-12-07T22:04Z",
+    "source": "inbox-lessons-waiting.yml run 46527083561: 40 lesson rows waiting, all build-failed; 15 by the research-inbox road, 0 of them built THEN RE-RUN, which is what the row above asked for (\"re-run the census after that change has run on the box\"): inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z) reports 110 lesson rows waiting (was 40), ALL build-failed; 84 by the research-inbox road, 0 of them built; the oldest has waited 25 d 9 h. By cause — rate-limited 64, gates 22, transient 13, other 6, crashed 5. The builder's own record on the box reads service active, state ready, building now 0, with a writer and a push credential, so nothing waits on a builder fix. The two real walls are the model’s rate limit (64 of 110 — waited out while a row has attempts left, and at its ceiling the builder stops and the row is a person's) and our OWN theology gates refusing the draft (22 — generic-God-not-Yahweh, not-the-verse, span-without-reference, lowercases-His-Name, capitalises-the-adversary), with nothing that re-writes a gate-refused draft. The targeted retry for the gate-refused class is built in #3037 (build-code:<sha> on every failure) and by its own scope reaches the NEXT gate change, not these rows.",
     "rows": [
       {
         "row": "65241324-4953-4336-a2cf-df3d9965add1",
         "filed": "2026-11-12",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 5 attempts; no stored cause.",
         "reReview": "2026-12-14"
       },
       {
@@ -407,7 +420,7 @@
         "filed": "2026-11-12",
         "shape": "build-failed/crashed",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is the voice gate refused it for generic-God-not-Yahweh (DR-0210), then a RuntimeError; failed after 5.",
         "reReview": "2026-12-14"
       },
       {
@@ -415,7 +428,7 @@
         "filed": "2026-11-12",
         "shape": "build-failed/crashed",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is the quotation, verse and voice gates refused it for generic-God-not-Yahweh, lowercases-His-Name, not-the-verse and span-without-reference, then a RuntimeError; failed after 5.",
         "reReview": "2026-12-10"
       },
       {
@@ -423,7 +436,7 @@
         "filed": "2026-11-12",
         "shape": "build-failed/crashed",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is the verse and voice gates refused it for generic-God-not-Yahweh and not-the-verse, then a RuntimeError; failed after 5.",
         "reReview": "2026-12-14"
       },
       {
@@ -431,7 +444,7 @@
         "filed": "2026-11-12",
         "shape": "build-failed/gates",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is the verse gate refused it for not-the-verse (DR-0076: the quoted span is not that reference); failed after 5.",
         "reReview": "2026-12-14"
       },
       {
@@ -439,7 +452,7 @@
         "filed": "2026-11-17",
         "shape": "build-failed/gates",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is its reason matches no site the census road knows, so the cause is UNKNOWN rather than absent; the builder log on the box is the next read; failed after 5.",
         "reReview": "2026-12-10"
       },
       {
@@ -447,7 +460,7 @@
         "filed": "2026-11-17",
         "shape": "build-failed/gates",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is the quotation and verse gates refused it for not-the-verse and span-without-reference; failed after 11, its ceiling.",
         "reReview": "2026-12-10"
       },
       {
@@ -455,7 +468,7 @@
         "filed": "2026-11-19",
         "shape": "build-failed/rate-limited",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
         "reReview": "2026-12-10"
       },
       {
@@ -463,7 +476,7 @@
         "filed": "2026-11-24",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
         "reReview": "2026-12-10"
       },
       {
@@ -471,7 +484,7 @@
         "filed": "2026-11-24",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
         "reReview": "2026-12-10"
       },
       {
@@ -479,7 +492,7 @@
         "filed": "2026-11-27",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is the quotation gate refused it for span-without-reference, and it is rate-limited after 11 attempts, its ceiling.",
         "reReview": "2026-12-10"
       },
       {
@@ -487,7 +500,7 @@
         "filed": "2026-11-29",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
         "reReview": "2026-12-10"
       },
       {
@@ -495,7 +508,7 @@
         "filed": "2026-11-29",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
         "reReview": "2026-12-10"
       },
       {
@@ -503,7 +516,7 @@
         "filed": "2026-11-30",
         "shape": "build-failed/rate-limited",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
         "reReview": "2026-12-10"
       },
       {
@@ -511,7 +524,7 @@
         "filed": "2026-11-30",
         "shape": "build-failed/rate-limited",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
         "reReview": "2026-12-10"
       }
     ]
