@@ -1,5 +1,5 @@
 // =============================================================================
-// sovereign-ai-class — "Sovereign A.I.: Why We Build Local"
+// sovereign-ai-class — "Sovereign A.I.: Why We Build Local". NEW WEEKS: sovereign-ai-lessons/<id>.js (DR-1830).
 // =============================================================================
 // The FOURTH PoeTech / COLG Learn course (sister to "Learning A.I. The Way",
 // "The Broadcast: How It All Works", and "The Infrastructure: How We Build It

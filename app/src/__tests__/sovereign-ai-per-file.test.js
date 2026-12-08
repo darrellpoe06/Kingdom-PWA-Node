@@ -101,7 +101,10 @@ describe('where a week sits in the course', () => {
     const rows = LEARN_CATALOG.find((c) => c.key === 'sovereign-ai').buildScheduleRows();
     for (const id of PER_FILE_IDS) {
       expect(schedule.find((r) => r.id === id)?.added, id).toBe(SOVEREIGN_AI_PER_FILE_ADDED[id]);
-      expect(rows.some((r) => r.id === id), id).toBe(true);
+      expect(
+        rows.some((r) => r.id === id),
+        id
+      ).toBe(true);
     }
     // The course is in week order whichever file a week lives in.
     const weeks = SOVEREIGN_AI_MODULES.map(weekOf);
@@ -115,7 +118,10 @@ describe('where a week sits in the course', () => {
     // (#3045, #3050, #3051, #3052, #3055, #3061 were open). Week 119 and after
     // are written with scripts/lib/sov-lesson-file.mjs as their own file.
     const top = Math.max(...SOVEREIGN_AI_MODULES.filter((m) => !PER_FILE_IDS.has(m.id)).map(weekOf));
-    expect(top, 'a new Sovereign A.I. week goes in app/src/lib/sovereign-ai-lessons/<id>.js (scripts/lib/sov-lesson-file.mjs, DR-1830), never spliced into sovereign-ai-class.js').toBeLessThanOrEqual(118);
+    expect(
+      top,
+      'a new Sovereign A.I. week goes in app/src/lib/sovereign-ai-lessons/<id>.js (scripts/lib/sov-lesson-file.mjs, DR-1830), never spliced into sovereign-ai-class.js'
+    ).toBeLessThanOrEqual(118);
     const src = readFileSync(join(ROOT, 'app/src/lib/sovereign-ai-class.js'), 'utf8');
     for (const id of PER_FILE_IDS) expect(src.includes(`"${id}"`) || src.includes(`'${id}'`), `${id} is in both places`).toBe(false);
   });
@@ -136,7 +142,11 @@ describe('plain node reads the directory through the one preload', () => {
       refused = String(err.stderr);
     }
     expect(refused).toMatch(/plain node cannot read app\/src\/lib\/sovereign-ai-lessons/);
-    const ok = execFileSync(process.execPath, ['--import', './scripts/register-json-imports.mjs', '-e', probe], { cwd: ROOT, encoding: 'utf8', timeout: 15_000 });
+    const ok = execFileSync(process.execPath, ['--import', './scripts/register-json-imports.mjs', '-e', probe], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      timeout: 15_000,
+    });
     expect(ok.trim()).toBe(`n=${SOVEREIGN_AI_PER_FILE_CATALOG.length}`);
   }, 40_000);
 });
@@ -152,9 +162,15 @@ describe('every reader of lesson files sees a week the day it is written', () =>
     tmp = mkdtempSync(join(tmpdir(), 'sov-files-'));
     mkdirSync(join(tmp, SOVEREIGN_LESSONS_DIR_REL), { recursive: true });
     mkdirSync(join(tmp, 'app/src/lib/living-lessons'), { recursive: true });
-    writeFileSync(join(tmp, SOVEREIGN_LESSONS_DIR_REL, 'sov119-a.js'), "export const ORDER = 119;\nexport const ADDED = '2026-12-09';\nexport default { id: 'sov119-a' };\n");
+    writeFileSync(
+      join(tmp, SOVEREIGN_LESSONS_DIR_REL, 'sov119-a.js'),
+      "export const ORDER = 119;\nexport const ADDED = '2026-12-09';\nexport default { id: 'sov119-a' };\n"
+    );
     writeFileSync(join(tmp, SOVEREIGN_LESSONS_DIR_REL, 'README.txt'), 'not a week');
-    writeFileSync(join(tmp, 'app/src/lib/living-lessons/ll302-a.js'), "export const ORDER = 302;\nexport const ADDED = '2026-11-13';\nexport default { id: 'll302-a' };\n");
+    writeFileSync(
+      join(tmp, 'app/src/lib/living-lessons/ll302-a.js'),
+      "export const ORDER = 302;\nexport const ADDED = '2026-11-13';\nexport default { id: 'll302-a' };\n"
+    );
     expect(sovereignLessonFiles(tmp)).toEqual([`${SOVEREIGN_LESSONS_DIR_REL}/sov119-a.js`]);
     // libLessonFiles() is what unchecked-claims, testimony-carries-its-source and
     // the parable and session-name sweeps read: both directories.
@@ -176,15 +192,24 @@ describe('every reader of lesson files sees a week the day it is written', () =>
   it('the quotation sweep, the band writer and the day deriver read the directory', () => {
     expect(readFileSync(join(ROOT, 'app/src/__tests__/every-store-of-his-words.test.js'), 'utf8')).toMatch(/'\.\.\/lib\/sovereign-ai-lessons\/sov\*\.js'/);
     expect(readFileSync(join(ROOT, 'scripts/course-band-baseline-write.mjs'), 'utf8')).toMatch(/SOVEREIGN_AI_PER_FILE_CATALOG\]\.map\(\(m\) => m\.id\)/);
-    expect(readFileSync(join(ROOT, 'app/src/__tests__/course-band-coverage.test.js'), 'utf8')).toMatch(/SOVEREIGN_AI_PER_FILE_CATALOG\]\.map\(\(m\) => m\.id\)/);
+    expect(readFileSync(join(ROOT, 'app/src/__tests__/course-band-coverage.test.js'), 'utf8')).toMatch(
+      /SOVEREIGN_AI_PER_FILE_CATALOG\]\.map\(\(m\) => m\.id\)/
+    );
     expect(readFileSync(join(ROOT, 'scripts/derive-lesson-dates.mjs'), 'utf8')).toMatch(/perFile: SOVEREIGN_AI_PER_FILE_ADDED/);
     expect(readFileSync(join(ROOT, 'scripts/register-json-imports.mjs'), 'utf8')).toMatch(/preloadPerFileLessonsForNode\(\)/);
   });
 
   it('a lesson PR that adds only a week file is lesson-only in CI', () => {
-    const r = classify({ event: 'push', ref: 'refs/heads/claude/x', paths: ['app/src/lib/sovereign-ai-lessons/sov119-a.js', 'app/src/__tests__/sovereign-ai-sov119-verses.test.js', 'docs/decisions/INDEX.md'], courses: [] });
+    const r = classify({
+      event: 'push',
+      ref: 'refs/heads/claude/x',
+      paths: ['app/src/lib/sovereign-ai-lessons/sov119-a.js', 'app/src/__tests__/sovereign-ai-sov119-verses.test.js', 'docs/decisions/INDEX.md'],
+      courses: [],
+    });
     expect(r.skip.length).toBeGreaterThan(0);
-    expect(classify({ event: 'push', ref: 'refs/heads/claude/x', paths: ['app/src/lib/sovereign-ai-lessons/sov119-a.js'], courses: ['sovereign-ai'] }).skip).not.toContain('layout');
+    expect(
+      classify({ event: 'push', ref: 'refs/heads/claude/x', paths: ['app/src/lib/sovereign-ai-lessons/sov119-a.js'], courses: ['sovereign-ai'] }).skip
+    ).not.toContain('layout');
   });
 });
 

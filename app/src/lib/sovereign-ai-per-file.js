@@ -64,7 +64,8 @@ export function collectSovereignPerFileLessons(found) {
     if (file !== `${mod.id}.js`) throw new Error(`${where}: the file must be named after its id (${mod.id}.js)`);
     if (ns.ORDER !== Number(num[1])) throw new Error(`${where}: ORDER ${ns.ORDER} must equal the number in its id (${num[1]})`);
     if (!ISO_DAY.test(String(ns.ADDED || ''))) throw new Error(`${where}: ADDED '${ns.ADDED}' is not a YYYY-MM-DD day`);
-    if (mod.added !== undefined && mod.added !== ns.ADDED) throw new Error(`${where}: the module's added '${mod.added}' disagrees with ADDED '${ns.ADDED}'; keep one`);
+    if (mod.added !== undefined && mod.added !== ns.ADDED)
+      throw new Error(`${where}: the module's added '${mod.added}' disagrees with ADDED '${ns.ADDED}'; keep one`);
     const held = ns.HELD === undefined ? [] : ns.HELD;
     if (!Array.isArray(held) || !held.every((n) => Number.isInteger(n) && n >= 1 && n < ns.ORDER)) {
       throw new Error(`${where}: HELD must list whole week numbers below ${ns.ORDER}`);
