@@ -895,9 +895,6 @@ jobs:
         env:
           REASONS: ${{ steps.probe.outputs.fail_reasons }}
           OUTCOME: ${{ steps.probe.outcome }}
-          # The probe measured freshness; this step names the run. Without this
-          # the name said `fresh` over a stale reading (run 48075909105).
-          STALE: ${{ steps.probe.outputs.stale }}
         run: |
           set -uo pipefail
           # A probe that died before reporting is an unexplained observation,
@@ -918,7 +915,7 @@ jobs:
           echo "incident_issue=$num" >> "$GITHUB_OUTPUT"
           # One invocation, read twice: once into the step outputs, once for
           # the summary. The script prints nothing but key=value lines.
-          REASONS="$REASONS" node scripts/site-health-verdict.mjs \
+          REASONS="$REASONS" STALE="${{ steps.probe.outputs.stale }}" node scripts/site-health-verdict.mjs \
             --last-known-at="$last" > "$RUNNER_TEMP/verdict.txt"
           cat "$RUNNER_TEMP/verdict.txt" >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/verdict.txt"
@@ -930,14 +927,7 @@ jobs:
           # a reader's eye lands after the readings, and it states the
           # conclusion those readings add up to.
           case "$V" in
-            # UP is two readings, not one: up, and whether what is served is
-            # main's tip. Saying "Fresh." over a stale measurement contradicted
-            # the probe's own note a few lines above it on the same page.
-            UP)    if [ "${STALE:-}" = "true" ]; then
-                     head="**UP. But STALE** — the deploy heal was dispatched."
-                   else
-                     head="**UP. Fresh.**"
-                   fi ;;
+            UP)    head="**UP.**" ;;
             NEW)   head="### 🆕 NEW FAULT — not already on record" ;;
             *)     head="### Nothing new (still failing)" ;;
           esac

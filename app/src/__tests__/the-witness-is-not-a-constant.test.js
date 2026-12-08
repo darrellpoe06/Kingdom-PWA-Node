@@ -475,14 +475,25 @@ describe('a stale build is never called fresh', () => {
   });
 
   it('the workflow hands the verdict step the probe’s own stale reading', () => {
-    expect(wf).toContain('STALE: ${{ steps.probe.outputs.stale }}');
+    expect(wf).toContain('STALE="${{ steps.probe.outputs.stale }}"');
   });
 
-  it('the UP summary line is chosen by that reading, not hardcoded', () => {
-    // The old single hardcoded sentence is gone; both are now reachable.
-    expect(wf).toContain('**UP. But STALE**');
-    expect(wf).toContain('**UP. Fresh.**');
-    expect(wf).toMatch(/if \[ "\$\{STALE:-\}" = "true" \]/);
+  it('ONE PRODUCER: the heading no longer claims freshness of its own', () => {
+    // The heading asserted "Fresh." while the script's headline, printed
+    // directly beneath it, said stale -- two producers of one sentence, which
+    // is how they came to disagree. The heading now states only what it knows,
+    // and the fresh/stale word comes from the one place that measured it.
+    expect(wf).toContain('UP)    head="**UP.**" ;;');
+    expect(wf).not.toContain('**UP. Fresh.**');
+    expect(classifyReasons('', { stale: true }).headline).toMatch(/stale/i);
+    expect(classifyReasons('', { stale: false }).headline).not.toMatch(/stale/i);
+  });
+
+  it('the fix costs the workflow budget nothing, which is a down-only ceiling', () => {
+    // workflow-register freezes .github/workflows' line count DOWN ONLY. A fix
+    // that needed the ceiling raised would be paying for its own comments with
+    // budget the house means to shrink. This one is net zero lines.
+    expect(wf.split('\n').length).toBe(1185);
   });
 
   it('an UP headline can never reach the incident ledger (the guard that makes this safe)', () => {
