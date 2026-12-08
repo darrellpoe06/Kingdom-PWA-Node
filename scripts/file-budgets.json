@@ -541,6 +541,13 @@
       "why": "DR-1737 / DR-1689: pm20's provenance moved out of its prose into a sources array (the shut-road notes removed from every reader place); measured, not estimated."
     },
     {
+      "file": "app/src/lib/project-management-course.js",
+      "from": 2122,
+      "to": 2305,
+      "date": "2026-12-07",
+      "why": "DR-1787: pm21 (Be not ye called Rabbi) spliced by scripts/pm21-fill.mjs, all four bands; every added line is the generated module literal. Raised to the measured size, not above it."
+    },
+    {
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 16861,
       "to": 17045,
@@ -573,7 +580,7 @@
     "app/src/components/Projects.jsx": 1939,
     "app/src/components/PracticeLearn.jsx": 1804,
     "app/src/lib/presentable.js": 1527,
-    "app/src/lib/project-management-course.js": 2122
+    "app/src/lib/project-management-course.js": 2305
   },
   "dirBudgets": {
     "app/src/lib/living-lessons/": 600
