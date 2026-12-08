@@ -29,7 +29,7 @@ Word first on Haggai 1:4 and Haggai 1:9 (the shared house lay waste while every 
 
 ## Decision
 
-1. The lesson lands as week 115. Course-band baseline +1 four-band lesson. `sovereign-ai-class.js` ceiling 17045 to 17231, measured with `wc -l`.
+1. The lesson lands as week 115. Course-band baseline +1 four-band lesson. `sovereign-ai-class.js` ceiling 17045 to 17232, measured with `wc -l`.
 2. **Named, not re-taught.** Feature flags and the deploy/release split stay with sov25; every teaching place names week twenty-five and none explains flags (pinned).
 3. STILL OPEN, dated: the three shared files the resolver does not settle. `re-review: 2027-01-15`; on that date, re-run the trial merge against a waiting lesson branch; if a resolver now covers them, edit `sov115-fill.mjs` with `--rebuild` (the test pinning the three outside the resolver fails first, by design).
 
