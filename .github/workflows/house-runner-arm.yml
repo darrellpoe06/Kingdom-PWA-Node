@@ -1,0 +1,109 @@
+# house-runner-arm -- register the house runners, prove them, then switch the lane (DR-1805).
+# Dispatch-only. Three jobs, each needing the one before:
+#   install  mints a registration token (masked, never printed), walks the tailnet
+#            to the NAS and runs infra/house-runner/install.sh there.
+#   prove    runs ON the house machine: a container step and a service container,
+#            the two things the gate's legs need. Red here means the lane stays put.
+#   arm      sets CI_RUNS_ON=house only after `prove` is green.
+# Stop-path: delete the CI_RUNS_ON variable; every job returns to GitHub's runners.
+name: house-runner-arm
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'How many runners to start on the NAS'
+        default: '4'
+      arm:
+        description: 'After the proof passes, set CI_RUNS_ON=house'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: house-runner-arm
+  cancel-in-progress: false
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Mint a registration token (masked)
+        id: mint
+        env:
+          GH_TOKEN: ${{ secrets.LANE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::LANE_PUSH_TOKEN is not set; a runner cannot be registered without it."; exit 1; fi
+          if ! reg="$(gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runners/registration-token" --jq .token 2>/tmp/mint.err)"; then
+            echo "::error::LANE_PUSH_TOKEN may not register runners (it needs the repository's Administration permission): $(head -c 300 /tmp/mint.err)"
+            exit 1
+          fi
+          echo "::add-mask::$reg"
+          echo "reg=$reg" >> "$GITHUB_OUTPUT"
+      - name: Join the tailnet (ephemeral)
+        uses: ./.github/actions/join-tailnet
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          authkey: ${{ secrets.TS_AUTHKEY }}
+      - name: Verify the tailnet actually joined
+        run: tailscale status --peers=false >/dev/null 2>&1 || { echo "::error::Tailnet join FAILED."; exit 1; }
+      - name: Register and start the runners on the NAS
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+          REG: ${{ steps.mint.outputs.reg }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf '%s\n' "$NAS_SSH_KEY" > /tmp/nas_key
+          case "$COUNT" in ''|*[!0-9]*) echo "::error::count must be a number"; exit 1 ;; esac
+          # The token travels on stdin with the script, never on a command line.
+          { printf 'export HOUSE_RUNNER_CMD=up REG_TOKEN=%s HOUSE_RUNNER_COUNT=%s\n' "$REG" "$COUNT"; cat infra/house-runner/install.sh; } |
+            ssh -i /tmp/nas_key -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 dpoe@poetech.tail5a2f35.ts.net \
+              'PATH=/usr/local/bin:/opt/bin:/usr/bin:/bin:$PATH bash -s'
+          rm -f /tmp/nas_key
+
+  prove:
+    needs: install
+    runs-on: house
+    timeout-minutes: 15
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: proof
+        ports: ['5432/tcp']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: The checkout is real and Node is the pinned one
+        run: test -f app/package.json && node --version | grep -q '^v22\.'
+      - name: A container step sees the checkout (the same-path mount holds)
+        run: docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" python:3.8.15-slim python3 scripts/nas-python38-guard.py --selftest
+      - name: The service container answers
+        run: |
+          for _ in $(seq 1 30); do docker exec "${{ job.services.db.id }}" pg_isready -U postgres && exit 0; sleep 2; done
+          exit 1
+
+  arm:
+    needs: prove
+    if: inputs.arm
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Set CI_RUNS_ON=house (the proof passed)
+        env:
+          GH_TOKEN: ${{ secrets.LANE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/actions/variables/CI_RUNS_ON" -f name=CI_RUNS_ON -f value=house ||
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/variables" -f name=CI_RUNS_ON -f value=house
+          echo "CI_RUNS_ON=house. To stop: delete the variable."
