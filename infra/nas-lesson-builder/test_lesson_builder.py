@@ -2849,7 +2849,7 @@ class SovereignWays(unittest.TestCase):
         self.assertTrue(last["model"])
         self.assertEqual(lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_MODEL="m1"))[-1]["model"], "m1")
         off = lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_FALLBACK="0"))
-        self.assertFalse(any(c.get("fallback") and c.get("kind") != "ollama-tower" for c in off))
+        self.assertFalse(any(c.get("fallback") and not c.get("urls") for c in off))
         ws, _ = lw.writers_from_configs(lw.load_writer_configs(env=none), env=none)
         self.assertFalse([w for w in ws if w.fallback and w.primary], "a fallback is never the primary")
 
@@ -3007,10 +3007,11 @@ class TheTowersWrite(unittest.TestCase):
     write the lessons." The towers are house writers, asked in order, before
     the NAS's own model."""
     NONE = types.MappingProxyType({"LESSON_WRITERS_FILE": "/nonexistent", "LESSON_STREAMING_HOLD_FILE": "/nonexistent/HOLD"})
-    LEFT, LEFT2, RIGHT = "http://100.69.19.13:11434", "http://tlcmediadpt.tail5a2f35.ts.net:11434", "http://100.72.5.90:11434"
+    LAN, LEFT, LEFT2, RIGHT = ("http://192.168.1.75:11434", "http://100.69.19.13:11434",
+                               "http://tlcmediadpt.tail5a2f35.ts.net:11434", "http://100.72.5.90:11434")
 
     def tower(self, held, env=None, which=0, **cfg):
-        c = dict(lw.tower_writers(dict(self.NONE, **(env or {})))[which], **cfg)
+        c = dict(lw.tower_writers(dict(self.NONE, **(env or {})))[which], **dict({"lock_dir": tempfile.mkdtemp()}, **cfg))
         op = TagsOpener(held)
         return lw.writers_from_configs([c], env=self.NONE, opener=op)[0][0], op
 
@@ -3019,9 +3020,11 @@ class TheTowersWrite(unittest.TestCase):
         self.assertEqual([c["name"] for c in cfgs][-3:], ["tower-left", "tower-right", "sovereign-ollama"])
         self.assertTrue(all(c["fallback"] for c in cfgs[-3:]), "Claude stays first; the house writes when it does not")
         self.assertEqual(cfgs[0]["kind"], "cli-local")
-        self.assertEqual(cfgs[-3]["urls"][0], self.LEFT, "the road the voice and research lanes already walk")
+        self.assertEqual(cfgs[-3]["urls"][:2], [self.LAN, self.LEFT],
+                         "the LAN first, with no third party in the path; then the road the voice and research lanes walk")
+        self.assertEqual({c["kind"] for c in cfgs[-3:]}, {"ollama"}, "the kind the census and the database already publish")
         self.assertEqual(lw.load_writer_configs(env=dict(self.NONE, LESSON_TOWERS="0"))[-1]["name"], "sovereign-ollama")
-        self.assertFalse([c for c in lw.load_writer_configs(env=dict(self.NONE, LESSON_TOWERS="0")) if c["kind"] == "ollama-tower"])
+        self.assertFalse([c for c in lw.load_writer_configs(env=dict(self.NONE, LESSON_TOWERS="0")) if c.get("urls")])
         ws, problems = lw.writers_from_configs(cfgs, env=self.NONE)
         self.assertEqual([w.family for w in ws][-3:], ["ollama"] * 3)
         self.assertTrue(all(lw.is_tower(w) for w in ws[-3:]))
@@ -3046,14 +3049,16 @@ class TheTowersWrite(unittest.TestCase):
         w, op = self.tower({self.LEFT2: [{"name": "general:14b", "size": 9}]})
         ok, why = w.probe()
         self.assertTrue(ok, why)
-        self.assertEqual(op.asked, [self.LEFT, self.LEFT2])
+        self.assertEqual(op.asked, [self.LAN, self.LEFT, self.LEFT2], "every road is tried, in order, on every build")
         self.assertIn(self.LEFT2, why)
 
     def test_PROVEN_TO_CATCH_a_dark_tower_is_skipped_with_its_reason(self):
-        w, _ = self.tower({})
+        w, op = self.tower({})
         ok, why = w.probe()
         self.assertFalse(ok)
         self.assertIn("did not answer", why)
+        op.held[self.LEFT] = [{"name": "general:14b", "size": 9}]
+        self.assertTrue(w.probe()[0], "a tower that comes back is used again with no hand: every build asks afresh")
         w2, _ = self.tower({self.LEFT: [{"name": "nomic-embed-text", "size": 1}]})
         self.assertIn("holds no model that can write a lesson", w2.probe()[1])
 
@@ -3081,6 +3086,41 @@ class TheTowersWrite(unittest.TestCase):
         self.assertEqual(rep["fell_through_to"], ["tower-left", "tower-right"])
         self.assertEqual(nas.received, [], "the NAS's slow model is asked only when no tower wrote")
         self.assertEqual(len(right.received), 1)
+
+    def test_PROVEN_TO_CATCH_one_lesson_at_a_time_on_a_card_and_the_other_tower_takes_the_next(self):
+        held = [{"name": "general:14b", "size": 9}]
+        locks = tempfile.mkdtemp()
+        left, _ = self.tower({self.LEFT: held}, lock_dir=locks)
+        other, _ = self.tower({self.LEFT: held}, lock_dir=locks)   # another build, the same tower
+        fh = other._take(0)
+        self.assertTrue(fh)
+        ok, why = left.probe()
+        self.assertEqual((ok, left.busy), (False, True))
+        self.assertIn("is writing another lesson", why)
+        left.patient, left.cfg["wait_seconds"] = True, 0
+        self.assertTrue(left.probe()[0], "a patient build is not turned away at the door")
+        with self.assertRaisesRegex(RuntimeError, "^transient: tower-left is still writing another lesson"):
+            left.transmit("p", 5)
+        other._give(fh)
+        left.patient = False
+        self.assertTrue(left.probe()[0])
+        self.assertEqual(left.transmit("p", 5)[0], "{}")
+
+    def test_PROVEN_TO_CATCH_when_every_tower_is_busy_the_build_waits_before_it_asks_the_nas(self):
+        class Busy(ScriptedWriter, lw.OllamaTower):
+            """A tower that is busy until asked patiently."""
+
+            def probe(self):
+                self.busy = not self.patient
+                return (True, "ok") if self.patient else (False, "tower is writing another lesson")
+
+        left = Busy("tower-left", make_lesson(), family="ollama")
+        nas = sovereign(make_lesson())
+        _, tried = lw.house_ladder([left, nas], "p", 5)
+        self.assertEqual([t["writer"] for t in tried], ["tower-left", "tower-left"])
+        self.assertEqual(len(left.received), 1)
+        self.assertEqual(nas.received, [], "the slow NAS model is not asked while a tower can still take the turn")
+        self.assertFalse(left.patient)
 
     def test_PROVEN_TO_CATCH_house_first_asks_the_left_tower_before_anything_else(self):
         left = ScriptedWriter("tower-left", make_lesson(), family="ollama")

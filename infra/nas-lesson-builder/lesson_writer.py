@@ -38,6 +38,7 @@ ship (proven-to-catch in test_lesson_builder).
 With no writer reachable, every one tried is reported with its exact reason
 and the hourly Routine stays the fallback.
 """
+import contextlib
 import hashlib
 import importlib
 import json
@@ -940,7 +941,9 @@ class Ollama(Writer):
 # DR-0012: a live stream owns the cards. While the streaming hold file stands
 # (infra/gpu-scheduler/state/STREAMING_HOLD) no tower is asked, and every call
 # sends keep_alive 0 so the card is released the moment the reply ends.
-TOWER_PROBE_SECONDS = 5
+TOWER_PROBE_SECONDS = 4
+# How long a build waits for a tower that is writing another lesson.
+TOWER_WAIT_SECONDS = 1200
 TOWER_NUM_CTX = 24576
 TOWER_NUM_PREDICT = 16384
 # No model is named here (models live in NAS config). With none given, the
@@ -950,19 +953,62 @@ TOWER_SKIP_WORDS = ("embed", "coder", "code", "vision", "whisper")
 STREAMING_HOLD_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                                    "gpu-scheduler", "state", "STREAMING_HOLD")
 TOWERS = (
-    ("tower-left", ("http://100.69.19.13:11434", "http://tlcmediadpt.tail5a2f35.ts.net:11434")),
-    ("tower-right", ("http://100.72.5.90:11434", "http://livestream-main-pc.tail5a2f35.ts.net:11434")),
+    ("tower-left", ("http://192.168.1.75:11434", "http://100.69.19.13:11434",
+                    "http://tlcmediadpt.tail5a2f35.ts.net:11434")),
+    ("tower-right", ("http://192.168.1.73:11434", "http://100.72.5.90:11434",
+                     "http://livestream-main-pc.tail5a2f35.ts.net:11434")),
 )
 
 
 class OllamaTower(Ollama):
-    kind = "ollama-tower"
+    # The kind stays "ollama": the census and the database's own record already
+    # publish that kind, so each tower's reach rides the road that exists. A
+    # config that carries `urls` is a tower (writers_from_configs).
+    kind = "ollama"
     family_of_kind = "ollama"
 
     def __init__(self, cfg, **kw):
         super().__init__(cfg, **kw)
         self._picked = None
         self.label = self.cfg.get("label") or self.name
+        # ONE LESSON AT A TIME ON A CARD. Builds are separate processes and a
+        # re-offer can start many at once; a 12 GB card holds one lesson's
+        # window. `busy` is set by probe() when another build holds the tower,
+        # so the ladder moves to the other tower; `patient` makes transmit wait
+        # its turn instead (set by the ladder when every tower is busy).
+        self.busy, self.patient = False, False
+
+    def lock_path(self):
+        base = (self.cfg.get("lock_dir") or self.env.get("LESSON_BUILDER_DATA") or tempfile.gettempdir())
+        return os.path.join(base, self.name + ".lock")
+
+    def _take(self, wait):
+        """The tower's lock, or None when another build holds it past `wait`
+        seconds. Where no lock can be made, the call runs unlocked ('')."""
+        try:
+            import fcntl
+            os.makedirs(os.path.dirname(self.lock_path()) or ".", exist_ok=True)
+            fh = open(self.lock_path(), "a+")  # noqa: SIM115 -- held across the call, closed in _give
+        except Exception:  # noqa: BLE001 -- no fcntl, no dir: run unlocked
+            return ""
+        end = time.monotonic() + max(0, wait)
+        while True:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return fh
+            except OSError:
+                if time.monotonic() >= end:
+                    fh.close()
+                    return None
+                time.sleep(min(2.0, max(0.05, end - time.monotonic())))
+
+    @staticmethod
+    def _give(fh):
+        if fh:
+            with contextlib.suppress(Exception):
+                import fcntl
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            fh.close()
 
     def _urls(self):
         urls = self.cfg.get("urls") or ([self.cfg["url"]] if self.cfg.get("url") else [])
@@ -995,6 +1041,13 @@ class OllamaTower(Ollama):
         hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
         if hold and os.path.exists(hold):
             return False, "the streaming hold is engaged: the towers are the stream's (DR-0012)"
+        self.busy = False
+        if not self.patient:
+            fh = self._take(0)
+            if fh is None:
+                self.busy = True
+                return False, f"{self.name} is writing another lesson"
+            self._give(fh)
         whys = []
         for url in self._urls():
             try:
@@ -1017,7 +1070,13 @@ class OllamaTower(Ollama):
             ok, why = self.probe()
             if not ok:
                 raise RuntimeError(why)
-        return super().transmit(wire, timeout)
+        fh = self._take(int(self.cfg.get("wait_seconds", TOWER_WAIT_SECONDS)) if self.patient else 5)
+        if fh is None:
+            raise RuntimeError(f"transient: {self.name} is still writing another lesson")
+        try:
+            return super().transmit(wire, timeout)
+        finally:
+            self._give(fh)
 
 
 class OpenAICompatible(Writer):
@@ -1251,7 +1310,7 @@ class CodexCli(Writer):
             raise RuntimeError("codex exec returned an empty message")
         return text, {}
 
-WRITER_KINDS = {c.kind: c for c in (CliLocal, CliSsh, Api, Ollama, OllamaTower, OpenAICompatible, Command,
+WRITER_KINDS = {c.kind: c for c in (CliLocal, CliSsh, Api, Ollama, OpenAICompatible, Command,
                                     GeminiApi, GeminiCli, OpenAIApi, CodexCli)}
 
 
@@ -1350,7 +1409,7 @@ def tower_writers(env):
     out = []
     for name, urls in TOWERS:
         given = [u.strip() for u in str(env.get("LESSON_" + name.upper().replace("-", "_")) or "").split(",") if u.strip()]
-        out.append({"name": name, "kind": "ollama-tower", "fallback": True, "urls": given or list(urls),
+        out.append({"name": name, "kind": "ollama", "fallback": True, "urls": given or list(urls),
                     "models": list(models), "options": dict(opts),
                     "hold_file": env.get("LESSON_STREAMING_HOLD_FILE", STREAMING_HOLD_FILE)})
     return out
@@ -1361,10 +1420,10 @@ def _with_fallback(configs, env):
     then the NAS's own model. Each is left out when the config already names
     one of its kind, or when its switch is off."""
     out = list(configs)
-    if not any(c.get("kind") == "ollama-tower" for c in out):
+    if not any(c.get("urls") for c in out):
         out += tower_writers(env)
     if not _off(env, "LESSON_SOVEREIGN_FALLBACK") and not any(
-            c.get("fallback") and c.get("kind") != "ollama-tower" for c in out):
+            c.get("fallback") and not c.get("urls") for c in out):
         out.append(sovereign_fallback(env))
     return out
 
@@ -1373,13 +1432,37 @@ def house_ladder(writers, prompt, timeout, fixes=None, teaching=""):
     """The house's writers ONE AT A TIME, in order, stopping at the first that
     returns a draft: a tower, then the other tower, then the NAS's own model.
     One draft, so a house-written build is never a two-version review, and the
-    slow NAS model is asked only when no tower wrote. Returns (results, tried)."""
-    results, tried = [], []
-    for w in writers:
+    slow NAS model is asked only when no tower wrote. A tower that is writing
+    another lesson is passed over for the other one; when every tower is busy
+    the build waits its turn on them before it asks anything slower.
+    Returns (results, tried)."""
+    results, tried, busy = [], [], []
+
+    def ask(w):
         r, t = fan_out([w], prompt, timeout, fixes=fixes, teaching=teaching)
-        results, tried = results + list(r), tried + list(t)
-        if any(x.get("ok") for x in r):
-            break
+        results.extend(r)
+        tried.extend(t)
+        return any(x.get("ok") for x in r)
+
+    def wait_on_the_busy():
+        for b in busy:
+            b.patient = True
+            try:
+                if ask(b):
+                    return True
+            finally:
+                b.patient = False
+        del busy[:]
+        return False
+
+    for w in writers:
+        if busy and not isinstance(w, OllamaTower) and wait_on_the_busy():
+            return results, tried
+        if ask(w):
+            return results, tried
+        if getattr(w, "busy", False):
+            busy.append(w)
+    wait_on_the_busy()
     return results, tried
 
 
@@ -1413,6 +1496,8 @@ def writers_from_configs(configs, env=None, extra_paths=None, **deps):
             problems.append({"writer": c.get("name") or c.get("kind"), "ok": False,
                              "why": "no adapter for kind {!r}".format(c.get("kind"))})
             continue
+        if cls is Ollama and c.get("urls"):
+            cls = OllamaTower
         out.append(cls(c, env=env, **deps))
     if out and not any(w.primary for w in out):
         firsts = [w for w in out if not w.fallback] or out
