@@ -227,12 +227,14 @@ export function judgeEntry(entry, git, reachable, id = null) {
 
 /**
  * Build the dates file from the catalog, git's scan, the committed file (kept
- * where still true), and the hand-recorded Living Lessons days.
+ * where still true), the hand-recorded Living Lessons days, and the days the
+ * per-file lessons of other courses carry in their own files (`perFile`,
+ * { id: 'YYYY-MM-DD' }, DR-1830).
  * catalog: [{ key, ids: [lessonId] }]. Returns { file, problems } — problems are
  * the entries of `previous` that git no longer supports (the drift the check
  * mode fails on).
  */
-export function buildDatesFile({ catalog, scan, reachable, previous = null, recorded = {}, today = null }) {
+export function buildDatesFile({ catalog, scan, reachable, previous = null, recorded = {}, perFile = {}, today = null }) {
   const courses = {};
   const undated = {};
   const disagreements = [];
@@ -254,6 +256,15 @@ export function buildDatesFile({ catalog, scan, reachable, previous = null, reco
         } else {
           undated[`${c.key}/${id}`] = `no line in ${handKept}`;
         }
+        continue;
+      }
+      // A week written as its own file carries its day in that file (ADDED,
+      // DR-1830): it is never written here, so a new week never edits this
+      // file. A day git disagrees with is reported, as Living Lessons' are.
+      if (isIsoDay(perFile[id])) {
+        dated += 1;
+        if (git.reason) disagreements.push({ course: c.key, id, recorded: perFile[id], git: null, why: git.reason });
+        else if (git.date !== perFile[id]) disagreements.push({ course: c.key, id, recorded: perFile[id], git: git.date, sha: git.sha });
         continue;
       }
       const prevRow = prevCourses[c.key] && prevCourses[c.key][id];
