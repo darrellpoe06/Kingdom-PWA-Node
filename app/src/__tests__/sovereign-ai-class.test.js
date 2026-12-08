@@ -191,6 +191,10 @@ describe('curriculum shape', () => {
     // #3009, #3010) were each written while the ones before it were open, and
     // each carried a hold for those. They land here together, so every hold
     // is deleted, recomputed from the merged tree: weeks 1 to 108, no gap.
+    // 109 WAS HELD and is DISCHARGED, 2026-12-08 (DR-1785). Week 110 (If his
+    // son ask bread) was written while 109 (#3034) was open and carried a hold
+    // for it. 109 landed first, so the entry was deleted in the merge that
+    // brought it in, recomputed from the merged tree: weeks 1 to 110, no gap.
     const HELD_IN_FLIGHT = [];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
