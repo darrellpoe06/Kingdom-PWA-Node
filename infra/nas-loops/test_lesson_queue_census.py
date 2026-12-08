@@ -1176,9 +1176,9 @@ class WhichWriterIsMissing(unittest.TestCase):
         here = os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(here, "..", "nas-lesson-builder", "lesson_writer.py"), encoding="utf-8") as fh:
             src = fh.read()
-        causes = re.search(r"^PROBE_CAUSES = \(([^)]*)\)", src, re.M)
+        causes = re.search(r"^PROBE_CAUSES = \(([^)]*)\)", src, re.MULTILINE)
         self.assertEqual(tuple(re.findall(r'"([a-z-]+)"', causes.group(1))), qc.WRITER_CAUSES)
-        towers = re.findall(r'^    \("(tower-[a-z]+)",', src, re.M)
+        towers = re.findall(r'^    \("(tower-[a-z]+)",', src, re.MULTILINE)
         self.assertEqual(tuple(towers) + ("house-model",), qc.WRITER_SEATS)
 
     def test_the_vendor_hold_rides_as_one_of_two_words(self):
@@ -1766,7 +1766,7 @@ class TheReceiptSaysWhyAHouseWriterIsSilent(unittest.TestCase):
 
     def test_the_receipt_publishes_its_own_word_never_the_rows(self):
         for word, decl in (("cause", "k_causes"), ("seat", "k_seats")):
-            self.assertIn("'%s', %s[array_position(%s, w ->> '%s')]" % (word, decl, decl, word), self.sql)
+            self.assertIn(f"'{word}', {decl}[array_position({decl}, w ->> '{word}')]", self.sql)
         self.assertIn("(s ->> k) = ANY(k_holds)", self.sql)
 
     def test_the_reader_has_a_sentence_for_every_word(self):
