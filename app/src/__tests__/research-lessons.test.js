@@ -11,9 +11,22 @@ const NOW = Date.parse('2026-12-08T17:00:00Z');
 const base = ['lesson', 'from-research'];
 const row = (extra, created = '2026-12-04T13:00:00Z') => ({ id: Math.random().toString(16).slice(2), created_at: created, tags: [...base, ...extra] });
 
-const RATE = row(['build:claimed@2026-12-04T13:47:41Z', 'build:failed@2026-12-04T13:47:59Z', 'build-failed', "build-reason:rate-limited: no version passed every gate (1 written): cli-local cli-local exit 1: HTTP 429 (success): You've hit your weekly limit"]);
-const OAUTH = row(['build:failed@2026-12-01T00:03:06Z', 'build-failed', 'build-reason:transient: no version passed every gate (1 written): cli-local cli-local exit 1: cli error (success): Failed to refresh OAuth token']);
-const GATES = row(['build:failed@2026-12-01T04:13:44Z', 'build-failed', 'build-reason:no version passed every gate (1 written): cli-local repo gates failed (fullLevels,talkTogether)']);
+const RATE = row([
+  'build:claimed@2026-12-04T13:47:41Z',
+  'build:failed@2026-12-04T13:47:59Z',
+  'build-failed',
+  "build-reason:rate-limited: no version passed every gate (1 written): cli-local cli-local exit 1: HTTP 429 (success): You've hit your weekly limit",
+]);
+const OAUTH = row([
+  'build:failed@2026-12-01T00:03:06Z',
+  'build-failed',
+  'build-reason:transient: no version passed every gate (1 written): cli-local cli-local exit 1: cli error (success): Failed to refresh OAuth token',
+]);
+const GATES = row([
+  'build:failed@2026-12-01T04:13:44Z',
+  'build-failed',
+  'build-reason:no version passed every gate (1 written): cli-local repo gates failed (fullLevels,talkTogether)',
+]);
 const UNTOUCHED = row(['build-requeue:DR-1710', 'build:requeued@2026-11-30T23:00:00Z'], '2026-10-22T10:00:00Z');
 const DEAD_CLAIM = row(['lesson-building', 'build:claimed@2026-10-27T02:24:57Z', 'build:writing@2026-10-27T02:25:08Z'], '2026-10-27T02:00:00Z');
 const LIVE_CLAIM = row(['lesson-building', 'cloud-claim@2026-12-08T16:50:00Z']);

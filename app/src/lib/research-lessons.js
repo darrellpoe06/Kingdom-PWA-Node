@@ -39,7 +39,11 @@ export function lessonRowState(row, now = Date.now()) {
     return { state: 'built', lessonId, pr: after(tags, 'lesson-pr:')[0] || '', published: tags.includes('lesson-published'), why: '' };
   }
   // A claim is live only while its newest stage is recent: an old claim is a dead one.
-  const stamps = tags.map((t) => /^(?:build:[a-z]+|cloud-claim)@(.+)$/.exec(t)).filter(Boolean).map((m) => Date.parse(m[1])).filter(Number.isFinite);
+  const stamps = tags
+    .map((t) => /^(?:build:[a-z]+|cloud-claim)@(.+)$/.exec(t))
+    .filter(Boolean)
+    .map((m) => Date.parse(m[1]))
+    .filter(Number.isFinite);
   const newest = stamps.length ? Math.max(...stamps) : 0;
   if (tags.includes('lesson-building') && newest && now - newest < FALLBACK_HOURS * 3600 * 1000) {
     return { state: 'building', lessonId: '', pr: '', published: false, why: '' };
