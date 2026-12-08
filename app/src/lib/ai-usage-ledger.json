@@ -6734,6 +6734,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "One-course readers keep the lessons (no strip). Proven to catch: the old first area fails two mounted cases."
+    },
+    {
+      "id": "the-lesson-opens-the-way-it-was-left",
+      "date": "2026-12-08",
+      "task": "A lesson opened in a mode written into each door, the voice and the page kept two places, the Read Aloud panel found no place to resume, and an update reloaded a playing lesson; each now follows what the reader last did",
+      "drs": [
+        "DR-1808"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "Eight causes read in the code. Proven to catch: 5 of the 6 new cases fail on the components before the change. Not seen on a phone."
     }
   ]
 }
