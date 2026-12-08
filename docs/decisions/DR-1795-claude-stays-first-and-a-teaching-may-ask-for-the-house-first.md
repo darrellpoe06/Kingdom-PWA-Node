@@ -29,6 +29,8 @@ Darrell asked how lessons keep being built when Claude is out of tokens. He firs
    - When house-first is asked and no house writer is configured, the build runs the default and says so in its report.
 3. **It is not an app setting yet.** `house-first` is kept out of `MODES`, which is what the 0243 CHECK lets the settings row hold. Widening that CHECK is a schema change with no screen that reads it today. `re-review: 2026-12-21`, when the trial's receipts say whether the mode is worth a switch in the app.
 4. **The build report carries the receipt:** `house_first` names who wrote, who passed, which draft was mended, how many faults it had, who mended it and whether the mend passed.
+5. **What it saves.** A house draft that passes costs no Claude tokens. A mend is not cheap: the repair prompt carries the standard and the whole draft, and the reply is the whole lesson, so a mend costs about what a fresh Claude write costs. The saving is the share of house drafts that pass alone, and that share is not known yet.
+6. **DR-0105.** DR-0105 (still `proposed`) says the local model is not the theology engine. This record does not overrule it. The house model's draft quotes only what the KJV corpus on disk confirms, and every gate judges it; the mode is opt-in per teaching so the drafts can be read and measured before anything is trusted wider.
 
 ## When Claude is down (added the same day)
 
@@ -47,14 +49,6 @@ Darrell, 2026-12-07: "What size model do we need to reproduce the lessons at thi
 - Read in `lesson_writer.py`: the house writer sent Ollama no `options`, so Ollama used its own default context window. The standard alone is 12,321 characters, and the lesson asked for is at least 2,000 words plus four bands of at least 1,000 words each, in JSON. As far as is known (not measured on the NAS), Ollama's default window is a few thousand tokens, too small to hold the prompt and the lesson together, whatever the model's size.
 - Now the house writer sends `num_ctx` 32768 and `num_predict` 16384. The NAS may set its own with `LESSON_SOVEREIGN_NUM_CTX` and `LESSON_SOVEREIGN_NUM_PREDICT`.
 - Not measured: whether the NAS has the memory and the speed for that window on CPU, and which model size passes the gates. The first house-written build report is the measurement. `re-review: 2026-12-14`.
-
-## What this does and does not save
-
-A house draft that passes costs no Claude tokens. A mend is not cheap: the repair prompt carries the standard and the whole draft, and the reply is the whole lesson, so a mend costs about what a fresh Claude write costs. The saving is the share of house drafts that pass alone, and that share is not known yet.
-
-## DR-0105
-
-DR-0105 (still `proposed`) says the local model is not the theology engine. This record does not overrule it. The house model's draft quotes only what the KJV corpus on disk confirms, and every gate judges it; the mode is opt-in per teaching so the drafts can be read and measured before anything is trusted wider.
 
 ## Verification
 
