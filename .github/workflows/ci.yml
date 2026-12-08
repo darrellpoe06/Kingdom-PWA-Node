@@ -712,7 +712,8 @@ jobs:
       # message that says nothing useful, and the failure surfaces only once the
       # stack is live. Proven-to-catch at its two real risks: a key signed by the
       # WRONG secret is rejected, and a payload escalated anon -> service_role is
-      # rejected. Stdlib-only on purpose — this NAS runs Python 3.8.15 and root
+      # rejected; and (DR-1799) the verifier, not the token, names the algorithm:
+      # alg none and a self-chosen HS512 are both refused. Stdlib-only on purpose — this NAS runs Python 3.8.15 and root
       # cannot import dpoe's site-packages, so an installer needing pip fails.
       - name: sovereign supabase key minter selftest
         working-directory: infra/nas-supabase

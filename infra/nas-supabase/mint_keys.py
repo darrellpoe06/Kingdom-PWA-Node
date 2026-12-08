@@ -165,6 +165,34 @@ def selftest():
     except ValueError:
         check("CATCHES a payload escalated anon -> service_role", True)
 
+    # PROVEN-TO-CATCH (DR-1799): the VERIFIER names the algorithm, never the
+    # token. verify_jwt does not read the header at all; HMAC-SHA256 under
+    # JWT_SECRET is the only road in. Two tokens that try to choose another road:
+    # (1) a header that says alg "none" with an empty signature -- an open
+    # letter, claims with no seal;
+    _head, pay, _sig = v["ANON_KEY"].split(".")
+    none_head = b64url(json.dumps({"alg": "none", "typ": "JWT"},
+                                  separators=(",", ":"), sort_keys=True).encode())
+    try:
+        verify_jwt(v["JWT_SECRET"], f"{none_head}.{pay}.")
+        check("CATCHES a token whose header claims alg none", False)
+    except ValueError:
+        check("CATCHES a token whose header claims alg none", True)
+
+    # (2) a token HONESTLY signed with the right secret, but under an algorithm
+    # the token itself names (HS512). The signature is genuine; the choice was
+    # the token's to make, so it is still refused.
+    hs512_head = b64url(json.dumps({"alg": "HS512", "typ": "JWT"},
+                                   separators=(",", ":"), sort_keys=True).encode())
+    hs512_input = f"{hs512_head}.{pay}".encode("ascii")
+    hs512_sig = b64url(hmac.new(v["JWT_SECRET"].encode("utf-8"), hs512_input,
+                                hashlib.sha512).digest())
+    try:
+        verify_jwt(v["JWT_SECRET"], f"{hs512_head}.{pay}.{hs512_sig}")
+        check("CATCHES a token that names its own algorithm (HS512)", False)
+    except ValueError:
+        check("CATCHES a token that names its own algorithm (HS512)", True)
+
     check("no '=' padding leaks into any segment",
           "=" not in v["ANON_KEY"] and "=" not in v["SERVICE_ROLE_KEY"])
     check("two mints never collide", mint_all(now)["JWT_SECRET"] != v["JWT_SECRET"])

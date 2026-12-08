@@ -611,6 +611,21 @@
       "notes": "Thread 1a208fb97b576d51. Outage and cause reported by one source; A.I. link denied, not established. Bands 0.53/0.63/0.66/0.75 after one pass of taught paragraphs."
     },
     {
+      "id": "lesson-1a24717b56e23709",
+      "date": "2026-12-08",
+      "task": "sov114 An open letter in his hand: the stricter default, the checker chooses how a token is checked; two proven-to-catch selftest checks added to the sovereign key minter",
+      "drs": [
+        "DR-1799"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "Thread 1a24717b56e23709. Week 114 while 104 to 113 are in flight."
+    },
+    {
       "id": "a-proof-of-a-removed-refusal",
       "date": "2026-11-05",
       "task": "Five stale proofs of a removed refusal re-pointed (another session's work, ledgered at merge)",
