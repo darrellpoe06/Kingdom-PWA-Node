@@ -4,3 +4,6 @@
 # Only the per-file target is set; every other setting stays ruff's default.
 [per-file-target-version]
 "infra/nas-*/**/*.py" = "py38"
+# The house-runner puller runs on the NAS too (DR-1810).
+"infra/house-runner/house_runner_pull.py" = "py38"
+"infra/house-runner/test_house_runner_pull.py" = "py38"

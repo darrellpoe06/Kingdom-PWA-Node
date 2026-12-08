@@ -61,12 +61,11 @@ class OnePass(unittest.TestCase):
                     return ans
             return 0, None
 
-        with (
-            tempfile.TemporaryDirectory() as home,
-            mock.patch.object(h, "call", fake_call),
-            mock.patch.object(h, "runners_up", lambda install: up),
-            mock.patch.object(h.subprocess, "run") as run,
-        ):
+        with tempfile.TemporaryDirectory() as home, mock.patch.object(
+            h, "call", fake_call
+        ), mock.patch.object(h, "runners_up", lambda install: up), mock.patch.object(
+            h.subprocess, "run"
+        ) as run:
             run.return_value = mock.Mock(returncode=0, stdout=b"")
             result = h.one_pass(home, "/x/install.sh", "tok", want=4, now=1000)
             stamped = os.path.exists(os.path.join(home, ".registered-at"))
