@@ -196,7 +196,10 @@ describe('curriculum shape', () => {
     // 109 to 112 are open as pull requests and 113 and 114 are reserved on
     // origin (reserve/sov113, reserve/sov114). Recomputed from the merged tree;
     // delete each entry in the merge that brings its week in, never widened.
-    const HELD_IN_FLIGHT = [109, 110, 111, 112, 113, 114];
+    // 109 DISCHARGED, 2026-12-08: week 109 (DR-1783) landed on main; this
+    // branch merged it, deleted the entry and recomputed: weeks 1 to 109 plus
+    // 115, held 110 to 114.
+    const HELD_IN_FLIGHT = [110, 111, 112, 113, 114];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
