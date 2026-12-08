@@ -4828,6 +4828,21 @@
       "notes": "No token meter in this session; tokens and cost are null."
     },
     {
+      "id": "the-search-index-is-built-not-committed",
+      "date": "2026-12-08",
+      "task": "The Learn search index leaves git so lesson PRs stop conflicting",
+      "drs": [
+        "DR-1813"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.75,
+      "estimateWithoutAiHours": 6,
+      "notes": "Pairwise merge measurement, ensure script, build/test/CI wiring, resolver transition, tests."
+    },
+    {
       "id": "shell-header-night-2026-11-13",
       "date": "2026-11-13",
       "task": "Phases A and B of the Love Corner shell redesign: the door's one compact header, the profile menu, the All Features sheet with search, Personalize My App, and the Night theme as the door's default, measured on the built app",

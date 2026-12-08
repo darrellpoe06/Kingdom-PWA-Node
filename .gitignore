@@ -145,3 +145,8 @@ e2e-shots/
 live-kids-walk/
 live-still/
 .house-gates/
+
+# The Learn search index is built before a build, a dev server and a test run,
+# never committed: committed, it conflicted between every two lesson PRs (DR-1813).
+app/src/lib/learn-discover-index.json
+app/src/lib/learn-discover-index.json.*.tmp

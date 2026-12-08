@@ -2,6 +2,10 @@
 // derive-learn-discover-index — writes app/src/lib/learn-discover-index.json,
 // the compact search index the Learning Zone discovery page reads
 // =============================================================================
+// BUILT, NEVER COMMITTED (DR-1813): the file is in .gitignore and
+// scripts/ensure-learn-discover-index.mjs writes it before a build, a dev
+// server and a test run. Committed, it conflicted between every two lesson PRs.
+//
 // WHY A FILE. The mounted catalog is ~44 MB of lesson text. A discovery page
 // that imported it would put that on a phone's first paint. This reads the SAME
 // mounted catalog Learn renders (learnInventory), keeps each lesson's id, titles,
@@ -14,7 +18,7 @@
 //
 // Zero recurring cost: plain JavaScript, no model, no service, no per-query call.
 // =============================================================================
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { learnInventory } from '../app/src/lib/learn-presentation/integrity.js';
@@ -133,7 +137,9 @@ if (CHECK) {
   }
   console.log('learn-discover-index.json is current.');
 } else {
-  writeFileSync(OUT, next);
+  // Written beside itself and moved into place, so a reader never sees half a file (DR-1813).
+  writeFileSync(`${OUT}.${process.pid}.tmp`, next);
+  renameSync(`${OUT}.${process.pid}.tmp`, OUT);
   const j = JSON.parse(next);
   console.log(
     `wrote ${OUT}: ${j.counts.lessons} lessons, ${j.counts.courses} courses, ${j.counts.departments} departments, ${(next.length / 1e6).toFixed(2)} MB`
