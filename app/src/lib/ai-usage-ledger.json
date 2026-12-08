@@ -4375,6 +4375,21 @@
       "notes": "Darrell asked whether Payhip was needed or the capability could be sovereign; built sovereign on the existing Stripe seam. payhip.com and the Acrobat document are outside the sandbox allowlist (both allows declined), so both were filed as research items for the NAS lane (7b4128a5, e8294305). Found along the way: the register and the format guard read only tracked files, so a new function or file must be git-added before either regenerates; and a guard read through a pipe reported the pipe's exit, which let a merge commit with conflict markers reach the branch once before the guards were re-run with their real exit codes."
     },
     {
+      "id": "lesson-ll372-a-good-name",
+      "date": "2026-12-08",
+      "task": "L372 A Good Name Is Rather to Be Chosen, built from one forwarded business newsletter (one teaching of several), Word first, figures tiered as reported",
+      "drs": [
+        "DR-1800"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "sov76-the-model-in-your-hand",
       "date": "2026-11-12",
       "task": "sov76, the model in your hand: the Sovereign A.I. week built from the ByteByteGo send Darrell forwarded on 2026-10-27 with one word above it, Lesson (Gmail thread 1a17e0a2846ca5b7), taught Word-first from Deuteronomy 30:11-14 in eight movements, with all four age bands, 204 quoted spans filled from the KJV corpus on disk, and a 44-case gate proven to catch five ways",
