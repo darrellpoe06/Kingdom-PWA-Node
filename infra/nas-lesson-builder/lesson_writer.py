@@ -1422,7 +1422,9 @@ def _with_fallback(configs, env):
     out = list(configs)
     if not any(c.get("urls") for c in out):
         out += tower_writers(env)
-    if not _off(env, "LESSON_SOVEREIGN_FALLBACK") and not any(
+    # The default is written here in full: a lesson's reality trace reads this line (dsi18).
+    sovereign_on = str(env.get("LESSON_SOVEREIGN_FALLBACK", "1")).strip().lower() not in ("0", "false", "no", "off")
+    if sovereign_on and not any(
             c.get("fallback") and not c.get("urls") for c in out):
         out.append(sovereign_fallback(env))
     return out
