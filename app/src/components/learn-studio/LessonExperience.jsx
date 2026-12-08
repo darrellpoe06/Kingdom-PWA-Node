@@ -948,7 +948,6 @@ const SCALES = [0.9, 1, 1.15, 1.3];
 
 const AUTO_TURN_KEY = 'poe-lesson-experience:auto-scroll';
 export const PIN_PICTURE_KEY = 'poe-lesson-experience:pin-picture';
-const PIN_BY_DEFAULT = ['child', 'youth'];
 
 function scrollToPara(el, instant = false) {
   try {
@@ -1026,10 +1025,13 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
   // pictures and words... sometimes we have to choose between the reader and pictures... can they
   // coexist properly"). MEASURED: the picture sits above the words, and Read Aloud scrolls the page
   // with the voice, so by the third sentence the picture was gone. While the voice reads, the picture
-  // now pins under the header and the words pass beneath it. On for the Child and Youth readings, off
-  // for the others; the Picture chip beside Auto-scroll changes it and the choice is kept on the device.
+  // now pins under the header and the words pass beneath it.
+  // OFF UNLESS THE READER TURNS IT ON (DR-1809, Darrell 2026-12-08: "the picture blocks the lessons
+  // now"). MEASURED on his screenshot: the pinned picture took 575 of 1932 pixels and left six lines of
+  // the lesson between it and the controls. It was on by itself for Child and Youth, and its switch sat
+  // in the lower bar, out of sight while the voice read. The Picture chip now sits beside Auto-scroll.
   const [pinChoice, setPinChoice] = useState(() => saved.get(PIN_PICTURE_KEY, ''));
-  const pinPicture = pinChoice === '1' || (pinChoice !== '0' && PIN_BY_DEFAULT.includes(level));
+  const pinPicture = pinChoice === '1';
   const togglePin = () => {
     const next = pinPicture ? '0' : '1';
     setPinChoice(next);
@@ -1310,6 +1312,11 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
             <button type="button" aria-pressed={autoTurn} className={`le-nchip ${autoTurn ? 'on' : ''} ${RING}`} onClick={toggleAutoTurn}>
               Auto-scroll
             </button>
+            {record && record.image && record.image.src && (
+              <button type="button" aria-pressed={pinPicture} className={`le-nchip ${pinPicture ? 'on' : ''} ${RING}`} onClick={togglePin} data-testid="le-pin-picture-dock">
+                Picture
+              </button>
+            )}
           </div>
         )}
         <div className="le-bookbar">

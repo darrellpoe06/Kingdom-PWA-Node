@@ -3102,6 +3102,21 @@
       "notes": "Proven to catch 5 ways; the no-code revert exposed a hole in this change's own first test. No live proof yet: re-review 2026-12-03."
     },
     {
+      "id": "the-picture-does-not-block-the-lesson",
+      "date": "2026-12-08",
+      "task": "The pinned picture covered 30% of a Child reading by itself; it now pins only when the reader turns it on, from a chip beside Auto-scroll",
+      "drs": [
+        "DR-1809"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "Measured on his screenshot. Three cases, all fail on the old components. Not seen on a device."
+    },
+    {
       "id": "dr-1415-every-property-and-the-asset",
       "date": "2026-11-10",
       "task": "Every property listed first even with no mortgage on file, figures saved to the record on one button, the asset pay-down view, and the calculator as one row of sub-tabs; measured in Chromium",
@@ -5570,6 +5585,21 @@
       "notes": "24 surfaces measured"
     },
     {
+      "id": "the-lesson-opens-the-way-it-was-left",
+      "date": "2026-12-08",
+      "task": "A lesson opened in a mode written into each door, the voice and the page kept two places, the Read Aloud panel found no place to resume, and an update reloaded a playing lesson; each now follows what the reader last did",
+      "drs": [
+        "DR-1808"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "Eight causes read in the code. Proven to catch: 5 of the 6 new cases fail on the components before the change. Not seen on a phone."
+    },
+    {
       "id": "record-lists-open-to-their-lessons",
       "date": "2026-11-13",
       "task": "The class record's Most studied and Most opportunities lists became closed folds per course, titled, opening onto their lessons oldest first, each one tap to its lesson",
@@ -6749,21 +6779,6 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "One-course readers keep the lessons (no strip). Proven to catch: the old first area fails two mounted cases."
-    },
-    {
-      "id": "the-lesson-opens-the-way-it-was-left",
-      "date": "2026-12-08",
-      "task": "A lesson opened in a mode written into each door, the voice and the page kept two places, the Read Aloud panel found no place to resume, and an update reloaded a playing lesson; each now follows what the reader last did",
-      "drs": [
-        "DR-1808"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 2.5,
-      "estimateWithoutAiHours": 10,
-      "notes": "Eight causes read in the code. Proven to catch: 5 of the 6 new cases fail on the components before the change. Not seen on a phone."
     }
   ]
 }
