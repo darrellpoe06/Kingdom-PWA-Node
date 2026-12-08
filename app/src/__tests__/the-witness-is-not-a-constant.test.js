@@ -409,3 +409,87 @@ describe('source pins — the workflow still does what this record claims', () =
     expect(wf).toContain('verdict_label: ${{ steps.verdict.outputs.run_name }}');
   });
 });
+
+// =============================================================================
+// UP and FRESH are two readings (2026-12-08)
+// =============================================================================
+// MEASURED on run 48075909105, the probe's own step summary:
+//
+//   - served build: **116c4ae** · main tip: **48a52e6**
+//   **UP.** **But STALE** — dispatching the deploy heal.
+//   site-health-verdict: UP — the probe found nothing wrong.
+//   run_name=UP · fresh
+//
+// The probe measured stale, dispatched the heal, and the run was still LABELLED
+// `fresh` — and the summary contradicted itself four lines apart. The verdict
+// step was never handed the one fact it needed. DR-1041's lesson on the other
+// axis: a reader who is misled by a label twice stops reading it.
+describe('a stale build is never called fresh', () => {
+  const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const wf = readFileSync(join(REPO_ROOT, '.github/workflows/site-health.yml'), 'utf8');
+
+  it('PROVEN TO CATCH: the real run 48075909105 shape no longer reads fresh', () => {
+    const r = classifyReasons('', { now: '2026-12-08T14:08:25Z', stale: true });
+    expect(r.runName).toBe('UP · stale');
+    expect(r.runName).not.toMatch(/fresh/i);
+    expect(r.headline).toMatch(/stale/i);
+    expect(r.headline).toMatch(/heal/i);
+  });
+
+  it('NO VERDICT MOVES: stale is still UP, still nothing new, so no incident is filed', () => {
+    const stale = classifyReasons('', { now: DURING, stale: true });
+    const fresh = classifyReasons('', { now: DURING, stale: false });
+    for (const r of [stale, fresh]) {
+      expect(r.verdict).toBe('UP');
+      expect(r.anyNew).toBe(false);
+      expect(r.broken).toBe(false);
+      expect(r.knownIds).toEqual([]);
+      expect(r.days).toBe(null);
+    }
+  });
+
+  it('the fresh wording is unchanged, byte for byte', () => {
+    const r = classifyReasons('', { now: DURING, stale: false });
+    expect(r.runName).toBe('UP · fresh');
+    expect(r.headline).toBe('the probe found nothing wrong.');
+  });
+
+  it('a missing or malformed flag can never INVENT staleness', () => {
+    // No option at all -- the pre-2026-12-08 call shape.
+    expect(classifyReasons('', { now: DURING }).runName).toBe('UP · fresh');
+    for (const bad of [undefined, null, '', 'TRUE', 'yes', '1', 0, 1, 'false']) {
+      expect(classifyReasons('', { now: DURING, stale: bad }).runName).toBe('UP · fresh');
+    }
+    // ...and BOTH shapes a real caller can hand over DO read as stale: the
+    // boolean from a test, and the string from the workflow's own output.
+    expect(classifyReasons('', { now: DURING, stale: true }).runName).toBe('UP · stale');
+    expect(classifyReasons('', { now: DURING, stale: 'true' }).runName).toBe('UP · stale');
+  });
+
+  it('staleness only reaches the wording of an UP run, never a failing one', () => {
+    // A real fault with stale also true: the fault still decides everything.
+    const r = classifyReasons(REAL_SIGNIN_REASON, { now: DURING, stale: true });
+    expect(r.verdict).not.toBe('UP');
+    expect(r.broken).toBe(true);
+    expect(r.runName).not.toMatch(/stale/i);
+  });
+
+  it('the workflow hands the verdict step the probe’s own stale reading', () => {
+    expect(wf).toContain('STALE: ${{ steps.probe.outputs.stale }}');
+  });
+
+  it('the UP summary line is chosen by that reading, not hardcoded', () => {
+    // The old single hardcoded sentence is gone; both are now reachable.
+    expect(wf).toContain('**UP. But STALE**');
+    expect(wf).toContain('**UP. Fresh.**');
+    expect(wf).toMatch(/if \[ "\$\{STALE:-\}" = "true" \]/);
+  });
+
+  it('an UP headline can never reach the incident ledger (the guard that makes this safe)', () => {
+    // This is why changing the UP wording cannot file an incident for a stale
+    // build: the incident step only runs when there are real fail reasons.
+    expect(wf).toMatch(
+      /Record the incident[\s\S]{0,200}?if: \$\{\{ always\(\) && \(steps\.probe\.outputs\.fail_reasons != '' \|\| steps\.probe\.outcome == 'failure'\) \}\}/,
+    );
+  });
+});
