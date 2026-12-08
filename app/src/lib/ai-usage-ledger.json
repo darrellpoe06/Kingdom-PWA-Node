@@ -150,6 +150,21 @@
       "notes": "17:15:13Z → 17:23:34Z."
     },
     {
+      "id": "lesson-ll370",
+      "date": "2026-12-07",
+      "task": "Living Lesson L370 from a forwarded personal thread: rejoice and be exceeding glad when falsely accused at work",
+      "drs": [
+        "DR-1790"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "church-calendar-office-add-upload",
       "date": "2026-11-19",
       "task": "Church calendar: office add form, CSV upload with preview, two-press remove, CSV download",
