@@ -195,11 +195,12 @@ describe('curriculum shape', () => {
     // 111 (Every great matter they shall bring unto thee) was built while weeks
     // 104 to 110 were open; 104 to 108 landed together in #3038 and their
     // entries were deleted in the merge that brought them in, recomputed from
-    // the merged tree. 109 (#3034) and 110 (#3036) are still open. DELETE each
-    // entry in the merge that brings its week in -- never take either side.
+    // the merged tree. 109 landed in #3034 and its entry was deleted in the
+    // merge that brought it in (2026-12-08). 110 (#3036) is still open. DELETE
+    // each entry in the merge that brings its week in -- never take either side.
     // Until then the strict-contiguity gates DR-1376 counted are red on this
     // branch by design, which keeps it from merging ahead of them.
-    const HELD_IN_FLIGHT = [109, 110];
+    const HELD_IN_FLIGHT = [110];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
