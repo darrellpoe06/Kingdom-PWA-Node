@@ -32,8 +32,8 @@ Two invented parables: a teenager's hand-lettered disclosure on a bike-shop door
 | what | measured |
 | --- | --- |
 | verses | 133 quoted spans, each filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 verse faults |
-| length | adult lesson 1,520 words with quotations, 1,296 of prose |
-| band shares | child 0.52, youth 0.64, teen 0.62, senior 0.64 (first build youth 0.58, teen 0.55; a taught section on what a disclosure sounds like was added to each) |
+| length | adult lesson 1,509 words with quotations, 1,285 of prose |
+| band shares | child 0.53, youth 0.64, teen 0.62, senior 0.64 (first build youth 0.58, teen 0.55; a taught section on what a disclosure sounds like was added to each) |
 | reading ladder | child 1.6, youth 3.7, teen 4.4, senior 8.2 |
 | band overlap | worst pair 0.01 (ceiling 0.5) |
 | NOT VERIFIED | the FTC Endorsement Guides (16 CFR Part 255): www.ecfr.gov gave no response from the sandbox, so the rule is named as not read back. `re-review: 2027-01-15` |
@@ -44,4 +44,4 @@ The congregation's Living Lessons gain the counselor's side of a paid recommenda
 
 ## Verification
 
-`living-lessons-ll373-the-wages-of-a-counsel-when-a-recommendation-is-paid-for.test.js` (13 cases): the shared gate with seven spine spans (2 Peter 2:15, Numbers 22:18, Exodus 23:8, Luke 10:7, 2 Corinthians 8:21, Matthew 10:8, John 10:13) in the adult lesson and every band; every quotation verbatim; our voice names Yahweh; three talk-together directions per place; shares, ladder, overlap; two parables, ten questions; UNCHECKED dated. Particular to this lesson: no company, link or address; the wage affirmed before the warning in every place; Numbers 22:7 before the email in every place; week 59 named. Suites in the commit body.
+`living-lessons-ll373-the-wages-of-a-counsel-when-a-recommendation-is-paid-for.test.js` (13 cases): the shared gate with seven spine spans (2 Peter 2:15, Numbers 22:18, Exodus 23:8, Luke 10:7, 2 Corinthians 8:21, Matthew 10:8, John 10:13) in the adult lesson and every band; every quotation verbatim; our voice names Yahweh; three talk-together directions per place; shares, ladder, overlap; two parables, ten questions; UNCHECKED dated; reader-facing fields carry no process language (DR-1689), the verification gaps live in UNCHECKED and here. Particular to this lesson: no company, link or address; the wage affirmed before the warning in every place; Numbers 22:7 before the email in every place; week 59 named. Suites in the commit body.
