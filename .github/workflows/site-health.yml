@@ -915,7 +915,7 @@ jobs:
           echo "incident_issue=$num" >> "$GITHUB_OUTPUT"
           # One invocation, read twice: once into the step outputs, once for
           # the summary. The script prints nothing but key=value lines.
-          REASONS="$REASONS" node scripts/site-health-verdict.mjs \
+          REASONS="$REASONS" STALE="${{ steps.probe.outputs.stale }}" node scripts/site-health-verdict.mjs \
             --last-known-at="$last" > "$RUNNER_TEMP/verdict.txt"
           cat "$RUNNER_TEMP/verdict.txt" >> "$GITHUB_OUTPUT"
           cat "$RUNNER_TEMP/verdict.txt"
@@ -927,7 +927,7 @@ jobs:
           # a reader's eye lands after the readings, and it states the
           # conclusion those readings add up to.
           case "$V" in
-            UP)    head="**UP. Fresh.**" ;;
+            UP)    head="**UP.**" ;;
             NEW)   head="### 🆕 NEW FAULT — not already on record" ;;
             *)     head="### Nothing new (still failing)" ;;
           esac
