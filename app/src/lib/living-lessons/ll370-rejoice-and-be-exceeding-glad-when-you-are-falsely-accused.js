@@ -26,7 +26,7 @@ export default {
   anchor: {
     ref: 'Matthew 5:10-12',
     theme:
-      'Blessed when falsely accused (Matthew 5:10-12; 2 Timothy 3:12); the Word explains the Word in Joseph, faithful at work and lied about, then raised (Genesis 39:3-4; Genesis 39:20-21; Genesis 40:15; Genesis 50:20; Romans 8:28) and in Daniel, in whom no fault was found (Daniel 6:4); the answer is not revenge (1 Peter 2:19-23; Romans 12:17-21; Matthew 5:44) and not silence but a truthful record (John 18:23; Acts 24:13; Exodus 23:1; Job 27:5-6; 1 Peter 3:15-16); then rejoice, on command (Acts 5:41; Acts 16:25; 1 Peter 4:12-14; Hebrews 12:2), working as unto Him (Colossians 3:23-24; Psalms 37:5-7).',
+      'An employee at work, faithful to his employer and blamed in writing for obeying it: blessed when falsely accused (Matthew 5:10-12; 2 Timothy 3:12); the Word explains the Word in Joseph, faithful at work and lied about, then raised (Genesis 39:3-4; Genesis 39:20-21; Genesis 40:15; Genesis 50:20; Romans 8:28) and in Daniel, in whom no fault was found (Daniel 6:4); the answer is not revenge (1 Peter 2:19-23; Romans 12:17-21; Matthew 5:44) and not silence but a truthful record (John 18:23; Acts 24:13; Exodus 23:1; Job 27:5-6; 1 Peter 3:15-16); then rejoice, on command (Acts 5:41; Acts 16:25; 1 Peter 4:12-14; Hebrews 12:2), working as unto Him (Colossians 3:23-24; Psalms 37:5-7).',
   },
   benefits: [
     'You learn whom Jesus calls blessed when the charge against them is false: "Blessed are they which are persecuted for righteousness’ sake: for theirs is the kingdom of heaven." (Matthew 5:10)',
