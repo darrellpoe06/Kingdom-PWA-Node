@@ -4098,6 +4098,21 @@
       "notes": "Darrell asked where checkout lives"
     },
     {
+      "id": "a-lesson-row-never-waits-on-a-writer-that-is-down",
+      "date": "2026-12-08",
+      "task": "Research links that never became lessons: measured, a second writer, and the page says the truth",
+      "drs": [
+        "DR-1814"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Row census from agent_inbox, hourly fallback with brakes, research-lessons lib and strip, tests."
+    },
+    {
       "id": "payments-firewall",
       "date": "2026-11-12",
       "task": "Payments firewall (only what the house made or tagged is recorded) and the map of every checkout; Square verified from its docs",
