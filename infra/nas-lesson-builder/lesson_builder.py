@@ -34,6 +34,8 @@ in-app "Your lessons" screen (DR-0668) reads:
 plus: lesson-building (held while a build owns the row), build-group:<id>,
 build-writer:<name>, build-prompt:<sha256 first 16>, build-lesson:L<n>,
 build-dr:DR-<n>, build-reason:<text> (why it failed / was deferred),
+build-code:<sha first 16> (the code that failed it, so a gate change can offer
+the row to the new gate once -- the same sha install.sh:49 restarts on),
 build-failed; and after the push SUCCEEDS: lesson-captured, lesson-published,
 lesson-id:<id>. Nothing is marked captured before the push.
 
@@ -59,6 +61,7 @@ import argparse
 import datetime
 import errno
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -106,14 +109,38 @@ WRITER_MAX_SECONDS = int(os.environ.get("LESSON_WRITER_MAX_SECONDS", "1500"))
 # "rate-limited after 6", so not one would ever be offered to the new gate: the
 # premise of the earlier measurement is gone, and it has to be re-taken.
 #
-# ONE attempt, not several, and the precise mechanism is deliberately NOT built
-# here: a row's failure tags are `build:failed@<ts>` and `build-reason:<text>`
-# and carry NO builder code, so "the gate changed, so try once more" cannot
-# reach a row that failed under the old code. Recording the code on each failure
-# would make that bounded retry possible for the NEXT gate change instead of a
-# blanket raise -- the recurring friction this is the second instance of
-# (DR-0075). `re-review: 2026-12-03`.
+# THAT re-review came due 2026-12-03 and is now DONE: the mechanism is built
+# below. It was the third instance of the same friction, and it had gone overdue
+# INVISIBLY -- this promise lived in a Python comment, and
+# re-review-ratchet-guard reads only `.(mjs|js|json)` for the key spelling
+# `reReview:`, so the house's own canonical spelling (`re-review:`, the one
+# CLAUDE.md tells us to write) in the entire Python half was watched by nothing.
+# Measured 2026-12-07.
+#
+# What is built: every failure now carries `build-code:<sha>` -- the sha of the
+# code that failed it, computed exactly as install.sh:49 computes the one it
+# restarts on (lesson_builder + lesson_writer + lesson_gates, sha256, first 16).
+# So when a gate is relaxed, a row that failed only under older code can be
+# offered to the NEW gate once, instead of a blanket MAX_ATTEMPTS raise. The
+# bound is the sha itself and needs no counter: the moment the row fails under
+# the current code it carries that code, so it is never offered for this reason
+# again until the code changes again. GATE_CHANGE_CEILING is the backstop so a
+# row cannot ride code change after code change forever.
+#
+# WHAT THIS DOES NOT DO, stated plainly because the comment above scopes it to
+# "the NEXT gate change": it does not clear the 110 rows waiting as of
+# 2026-12-07. Those failed under code that never stamped itself, so their code
+# is UNKNOWN, and unknown is not "a different code" (DR-0076 section 8) -- a
+# blanket release is precisely the move DR-1641 and DR-1676 already measured as
+# "extended the queue by one cycle without clearing it", and it would stampede
+# 110 rows into a pipeline whose dominant failure is already the model's rate
+# limit (64 of 110, census run 47929282652). The HOUSE's door for those rows is
+# the one DR-1710 already built: `build:requeued@<ts>`, a recorded decision per
+# row. From this code forward, the targeted retry needs no such decision.
 MAX_ATTEMPTS = int(os.environ.get("LESSON_BUILD_MAX_ATTEMPTS", "5"))
+# The absolute stop for the gate-change retry: beyond this many failures a row
+# is a person's however often the code changes.
+GATE_CHANGE_CEILING = int(os.environ.get("LESSON_BUILD_GATE_CHANGE_CEILING", "12"))
 PARALLEL = int(os.environ.get("LESSON_BUILD_PARALLEL", "3"))
 SIMILAR = float(os.environ.get("LESSON_SIMILAR", "0.5"))
 
@@ -202,6 +229,73 @@ def failed_attempts(tags):
         if m and (since is None or _epoch(m.group(1)) > since):
             n += 1
     return n
+
+
+# THE CODE THAT FAILED IT (the 2026-12-03 re-review, built). The sha is computed
+# over the same three files, in the same order, that install.sh:49 hashes to
+# decide whether to restart the service -- so the tag a row carries names the
+# very code the box was running, and `code: <sha>` in the queue census is the
+# same string. Verified 2026-12-07: both roads print 6f0d00bd2fec1499 for main.
+_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py")
+_CODE_TAG = re.compile(r"^build-code:([0-9a-f]{16})$")
+
+
+def code_sha(src_dir=None):
+    """The 16-hex sha of the builder's own code, or None when it cannot be read.
+
+    None rather than a guess: a row stamped with a made-up code would claim the
+    gate had changed when nothing had (DR-0076 section 8 -- unknown is not a
+    value). The caller stamps nothing in that case.
+    """
+    d = src_dir or os.path.dirname(os.path.abspath(__file__))
+    h = hashlib.sha256()
+    try:
+        for name in _CODE_FILES:
+            with open(os.path.join(d, name), "rb") as fh:
+                h.update(fh.read())
+    except OSError:
+        return None
+    return h.hexdigest()[:16]
+
+
+def code_tag(sha=None):
+    """`build-code:<sha>`, or None when the code cannot be read."""
+    s = code_sha() if sha is None else sha
+    return f"build-code:{s}" if s else None
+
+
+def codes_failed_under(tags):
+    """The builder codes this row has already failed under, in the live window.
+
+    Same window as failed_attempts: only tags after the newest requeue count, so
+    a requeue that buys a fresh attempt budget also forgets which codes failed
+    it -- otherwise a requeued row would be judged on history the house retired.
+    """
+    since, idx = requeued_at(tags)
+    out = set()
+    for i, t in enumerate(tags or []):
+        m = _CODE_TAG.match(str(t))
+        if m and (since is None or i > idx):
+            out.add(m.group(1))
+    return out
+
+
+def gate_changed_since_every_failure(tags, now_sha=None, ceiling=None):
+    """Has the code changed since every failure on this row?
+
+    True only when the row has actually recorded the code it failed under AND
+    none of those codes is the one running now AND it is under the ceiling. A
+    row with no recorded code returns False on purpose: its code is unknown, and
+    releasing on unknown is the blanket raise that was already measured twice
+    (DR-1641, DR-1676) as extending the queue without clearing it.
+    """
+    seen = codes_failed_under(tags)
+    if not seen:
+        return False
+    cur = code_sha() if now_sha is None else now_sha
+    if not cur or cur in seen:
+        return False
+    return failed_attempts(tags) < (GATE_CHANGE_CEILING if ceiling is None else ceiling)
 
 
 # A RATE LIMIT IS A WAIT, NOT A FAILED LESSON (DR-1202, measured 2026-10-22).
@@ -341,7 +435,7 @@ def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
         wait = (last + cooldown_seconds(fails) - (time.time() if now is None else now)) if last else 0
         if wait > 0:
             return False, "rate-limited: waiting out the model's limit, offered again in {} min".format(int(wait // 60) + 1)
-    elif fails >= max_attempts:
+    elif fails >= max_attempts and not gate_changed_since_every_failure(tags):
         return False, "failed {} times: left for the hourly Routine".format(fails)
     if "lesson-declined" in tags:
         return False, "declined by the Governor"
@@ -526,8 +620,47 @@ def compose_lesson(obj):
     return "\n\n".join([obj["lesson_intro"].strip()] + mv + [obj["lesson_close"].strip()])
 
 
+PRAYER_CLOSE = "In Jesus\u2019 Name, Amen."
+_PRAYER_CLOSES = re.compile(
+    r"in\s+(the\s+name\s+of\s+jesus|jesus[\u2019']?s?\s+name)[^.!]*[.!]?\s*amen[.!]?\s*$", re.IGNORECASE)
+_QUOTE_MARKS = ('"', "\u201c", "\u201d")
+
+
+def lesson_prayer(obj):
+    """The prayer a writer wrote with the lesson (Darrell 2026-12-07: "All
+    lessons should have a prayer in the end... In Jesus Name", "In context
+    prayer based on the lessons"), or '' when it may not be carried.
+
+    The prayer is NOT part of the composed lesson the verse gates read, so it
+    may hold no quotation at all: one with a quotation mark is left out, and
+    the app prays the house's prayer for that lesson instead
+    (app/src/lib/lesson-prayer.js). A prayer that forgot its close is given
+    it; nothing here refuses a build."""
+    p = obj.get("prayer") if isinstance(obj, dict) else None
+    if not isinstance(p, str) or not p.strip():
+        return ""
+    p = " ".join(p.split())
+    if any(q in p for q in _QUOTE_MARKS):
+        return ""
+    if _PRAYER_CLOSES.search(p):
+        return p
+    p = p.rstrip(" ,;:")
+    if p[-1:] not in ".!?":
+        p += "."
+    return p + " " + PRAYER_CLOSE
+
+
 def lesson_module(obj, ll):
-    """The committed lesson object, in the series' key order."""
+    """The committed lesson object, in the series' key order. A lesson whose
+    writer wrote a prayer carries it last; one without is prayed for by the app."""
+    module = _lesson_module_core(obj, ll)
+    prayer = lesson_prayer(obj)
+    if prayer:
+        module["prayer"] = prayer
+    return module
+
+
+def _lesson_module_core(obj, ll):
     q = [{"q": x["q"], "options": list(x["options"]), "answer": int(x["answer"]), "explain": x["explain"]}
          for x in obj["quiz"]["questions"]]
     return {
@@ -1183,6 +1316,13 @@ class Build:
         self.report["outcome"] = stage
         self.report["why"] = str(why)
         add = [stage_tag(stage, ts), reason_tag(why)] + (["build-failed"] if stage == "failed" else [])
+        # The code that failed it, so a later gate change can offer this row to
+        # the new gate once (the 2026-12-03 re-review). Only on a real failure:
+        # a deferral or a skip is not the gate refusing the words.
+        if stage == "failed":
+            ct = code_tag()
+            if ct and ct not in add:
+                add.append(ct)
         self.finish(add)
         release_numbers(self.numbers, self.build_id)
         self._drop_worktree()
@@ -1250,22 +1390,104 @@ class Build:
         sha = writer.sha256_text(prompt)
         first = [w for w in self.writers if not getattr(w, "fallback", False)]
         spare = [w for w in self.writers if getattr(w, "fallback", False)]
-        run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
+        # HOUSE FIRST (DR-1795), a mode a row or the config asks for; never the
+        # default. The house's own models write; the others wait to mend.
+        house = [w for w in self.writers if writer.is_tower(w)]
+        menders = [w for w in self.writers if not writer.is_tower(w)]
+        house_first = self.mode == writer.HOUSE_FIRST and bool(house)
+        if house_first:
+            run_writers = house
+            mode_note = "mode house-first: {} write; {} mend what the gates refuse".format(
+                ", ".join(w.name for w in house), ", ".join(w.name for w in menders) or "no one is here to")
+        else:
+            if self.mode == writer.HOUSE_FIRST:
+                self.mode = writer.DEFAULT_MODE
+                self.report["house_first"] = {"asked": True, "ran": False, "why": "no house writer is configured"}
+            run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
         self.report["mode"] = mode_note
         self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
-        results, tried = writer.fan_out(run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
-        if first and spare and not any(r.get("ok") for r in results):
+        results, tried = (writer.house_ladder if house_first else writer.fan_out)(
+            run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        if house_first:
+            self.report["house_first"] = {"asked": True, "ran": True, "wrote": [r["writer"] for r in results if r.get("ok")]}
+            if menders and not any(r.get("ok") for r in results):
+                # No house draft came back at all (the model is down): the
+                # lesson must not stall, so the others write it fresh.
+                more, more_tried = writer.fan_out(writer.select_writers(menders, "primary")[0], prompt,
+                                                  self.writer_timeout, fixes=self.fixes, teaching=teaching)
+                results, tried = list(results) + list(more), list(tried) + list(more_tried)
+                self.report["house_first"]["fell_through_to"] = [t["writer"] for t in more_tried]
+        elif first and spare and not any(r.get("ok") for r in results):
             # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
             # sign-in, a limit, nothing reachable), so the house's own writer
             # writes. The same prompt, and every gate below unchanged.
-            more, more_tried = writer.fan_out(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+            more, more_tried = writer.house_ladder(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
             results, tried = list(results) + list(more), list(tried) + list(more_tried)
-            self.report["fell_through_to"] = [w.name for w in spare]
+            self.report["fell_through_to"] = [t["writer"] for t in more_tried]
         self.report["writers_tried"] = tried
         if not results:
             raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))
         self.stage("written")
 
+        versions = self._gate_drafts(results, prompt, teaching, verses)
+        versions = self._mend_house_drafts(versions, menders, teaching, verses) if house_first else versions
+        self.stage("gated")
+        self.report["versions"] = [{"writer": v["writer"], "ok": v["ok"], "passed": v["gates"].get("passed"),
+                                    "verse": (v["gates"].get("verse") or {}).get("verbatim"),
+                                    "error": v.get("error", "")} for v in versions]
+
+        drafts = [v for v in versions if isinstance(v.get("body"), dict)]
+        verdicts = [v["body"].get("verdict") for v in drafts]
+        primary = writer.primary_name(self.writers)
+        if drafts and all(x in ("test-only", "not-a-lesson") for x in verdicts):
+            self._store(versions, None)
+            ts = self.now()
+            self.report["outcome"] = "skipped-test"
+            self.finish([stage_tag("skipped-test", ts), "lesson-captured", reason_tag("the writers read it as " + verdicts[0])],
+                        companions_add=["lesson-captured"], hosted_add=["lesson-captured"])
+            return self.report
+
+        lessons = [v for v in drafts if v["body"].get("verdict") == "lesson" and not v.get("mended_by")]
+        if self.mode != "primary" and len(lessons) > 1:
+            # MORE THAN ONE VERSION: Darrell decides (2026-09-29: "those end in
+            # PoeTech for me to review their and the decide on which one or merge
+            # 2 of them or all of them"). Nothing ships until his decision row.
+            self._store(versions, None)
+            ts = self.now()
+            self.report["outcome"] = "awaiting-review"
+            self.finish([stage_tag("awaiting-review", ts), "awaiting-review"],
+                        hosted_add=["awaiting-review"])
+            return self.report
+
+        chosen, why = gates.select_version(versions, primary)
+        if chosen is None:
+            self._store(versions, None)
+            detail = why + ": " + "; ".join(
+                "{} {}".format(v["writer"], v.get("error") or self._gate_summary(v["gates"])) for v in versions)
+            if self._waits_for_a_mender(versions):
+                # THE HOUSE DRAFT WAITS FOR ITS MENDER (DR-1795). The other
+                # writers were down, the house wrote, and the gates refused the
+                # draft. That is the machine's state, not the teaching's: the
+                # row is waited out (the transient class) and keeps its five
+                # attempts, and the stored draft is what the next build repairs.
+                self.report["waits_for_mender"] = True
+                raise BuildFailed("transient: the house draft waits for a mender; " + detail)
+            raise BuildFailed(detail)
+        chosen["selection_why"] = why
+        placement = chosen["body"].get("placement")
+        if placement != "living-lessons":
+            self._store(versions, None)
+            ts = self.now()
+            self.report["outcome"] = "deferred"
+            self.finish([stage_tag("deferred", ts), reason_tag(
+                "placement {} is built by the hourly Routine; this builder writes Living Lessons".format(placement))])
+            return self.report
+        self.stage("selected", ["build-writer:" + chosen["writer"]])
+        return self.ship(chosen, versions)
+
+    def _gate_drafts(self, results, prompt, teaching, verses):
+        """Each writer's reply: read, mended, edited, then every gate. One
+        version per reply, passed or not."""
         versions = []
         for r in results:
             v = dict(r)
@@ -1296,50 +1518,57 @@ class Build:
                 v["gates"] = dict(v["gates"], parity_fixes=v["parity_fixes"])
             v["family"] = r.get("family")
             versions.append(v)
-        self.stage("gated")
-        self.report["versions"] = [{"writer": v["writer"], "ok": v["ok"], "passed": v["gates"].get("passed"),
-                                    "verse": (v["gates"].get("verse") or {}).get("verbatim"),
-                                    "error": v.get("error", "")} for v in versions]
+        return versions
 
-        drafts = [v for v in versions if isinstance(v.get("body"), dict)]
-        verdicts = [v["body"].get("verdict") for v in drafts]
-        primary = writer.primary_name(self.writers)
-        if drafts and all(x in ("test-only", "not-a-lesson") for x in verdicts):
-            self._store(versions, None)
-            ts = self.now()
-            self.report["outcome"] = "skipped-test"
-            self.finish([stage_tag("skipped-test", ts), "lesson-captured", reason_tag("the writers read it as " + verdicts[0])],
-                        companions_add=["lesson-captured"], hosted_add=["lesson-captured"])
-            return self.report
+    def _waits_for_a_mender(self, versions):
+        """True when a house writer left a lesson draft the gates refused, and
+        every other configured writer returned nothing (signed out, limited,
+        unreachable). With no other writer configured there is no one to wait
+        for, and the failure is the teaching's as before."""
+        others = [w for w in self.writers if not writer.is_tower(w)]
+        if not others:
+            return False
+        house = [v for v in versions if writer.is_tower(v.get("family") or "")
+                 and isinstance(v.get("body"), dict) and v["body"].get("verdict") == "lesson"]
+        returned = [v for v in versions if not writer.is_tower(v.get("family") or "") and isinstance(v.get("body"), dict)]
+        return bool(house) and not returned
 
-        lessons = [v for v in drafts if v["body"].get("verdict") == "lesson"]
-        if self.mode != "primary" and len(lessons) > 1:
-            # MORE THAN ONE VERSION: Darrell decides (2026-09-29: "those end in
-            # PoeTech for me to review their and the decide on which one or merge
-            # 2 of them or all of them"). Nothing ships until his decision row.
-            self._store(versions, None)
-            ts = self.now()
-            self.report["outcome"] = "awaiting-review"
-            self.finish([stage_tag("awaiting-review", ts), "awaiting-review"],
-                        hosted_add=["awaiting-review"])
-            return self.report
-
-        chosen, why = gates.select_version(versions, primary)
-        if chosen is None:
-            self._store(versions, None)
-            raise BuildFailed(why + ": " + "; ".join(
-                "{} {}".format(v["writer"], v.get("error") or self._gate_summary(v["gates"])) for v in versions))
-        chosen["selection_why"] = why
-        placement = chosen["body"].get("placement")
-        if placement != "living-lessons":
-            self._store(versions, None)
-            ts = self.now()
-            self.report["outcome"] = "deferred"
-            self.finish([stage_tag("deferred", ts), reason_tag(
-                "placement {} is built by the hourly Routine; this builder writes Living Lessons".format(placement))])
-            return self.report
-        self.stage("selected", ["build-writer:" + chosen["writer"]])
-        return self.ship(chosen, versions)
+    def _mend_house_drafts(self, versions, menders, teaching, verses):
+        """HOUSE FIRST, the second half (DR-1795): when no house draft passed
+        every gate, the closest one is handed to the first of the other writers
+        as a REPAIR (DR-1696) -- the same lesson with only the named faults
+        fixed. A house draft that passed is left alone and no other writer is
+        called. The mended version meets every gate like any other."""
+        note = self.report.setdefault("house_first", {})
+        house = [v for v in versions if writer.is_tower(v.get("family") or "")]
+        note["passed"] = [v["writer"] for v in house if v["gates"].get("passed") and v["gates"].get("verse_passed")]
+        if note["passed"] or not house or not menders or any(
+                v["gates"].get("passed") and v["gates"].get("verse_passed") for v in versions):
+            return versions
+        best, faults = None, None
+        for v in house:
+            body = v.get("body")
+            if not isinstance(body, dict) or body.get("verdict") != "lesson":
+                continue
+            lines = failure_lines(v["gates"], limit=10 ** 6)
+            if lines and (faults is None or len(lines) < len(faults)):
+                best, faults = v, lines
+        if best is None:
+            note["mend"] = "no house draft was a lesson to repair"
+            return versions
+        prompt = writer.build_prompt(teaching, self.group, self.owners, verses,
+                                     feedback=faults[:30], previous_draft=best["body"])
+        results, tried = writer.fan_out(writer.select_writers(menders, "primary")[0], prompt,
+                                        self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        self.report["writers_tried"] = list(self.report.get("writers_tried") or []) + list(tried)
+        mended = self._gate_drafts(results, prompt, teaching, verses)
+        for v in mended:
+            v["mended_from"] = best["writer"]
+        if mended:
+            best["mended_by"] = [v["writer"] for v in mended]
+        note.update(mended_from=best["writer"], faults=len(faults), mended_by=[v["writer"] for v in mended],
+                    mend_passed=[v["writer"] for v in mended if v["gates"].get("passed") and v["gates"].get("verse_passed")])
+        return versions + mended
 
     def ship(self, chosen, versions, on_stored=None, store=None):
         """numbered -> files-written -> test-generated -> reconciled -> tested ->
@@ -2979,8 +3208,16 @@ class Service:
                     failed_why = "the build process crashed (exit {}): {}".format(res.get("code"), (res.get("stderr") or "")[-160:])
                 if failed_why and spec.get("mode") == "build":
                     ts = self.now()
+                    # The code that failed it, exactly as fail() stamps it: a
+                    # budget kill or a crash is still this code failing the row,
+                    # and a row stamped on one path and not the other would read
+                    # as "never failed under any code I can name".
+                    stamped = [stage_tag("failed", ts), "build-failed", reason_tag(failed_why)]
+                    ct = code_tag()
+                    if ct:
+                        stamped.append(ct)
                     for rid in keys:
-                        self.db.add_tags(rid, [stage_tag("failed", ts), "build-failed", reason_tag(failed_why)])
+                        self.db.add_tags(rid, stamped)
                         self.db.remove_tags(rid, ["lesson-building"])
                         self._ring_bell(("stage", rid))
                 elif failed_why and spec.get("mode") == "decide":

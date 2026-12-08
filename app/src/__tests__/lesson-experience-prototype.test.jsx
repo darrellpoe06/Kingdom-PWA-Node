@@ -796,6 +796,16 @@ describe('the new look keeps every classic lesson feature', () => {
 // Darrell 2026-11-25: both views for kids and adults; the Kids Zone promise
 // ("no profile, no chat") travels with a child into the new look.
 import { LessonConversation, YOUNG_LEVELS, kidsZoneHref } from '../components/learn-studio/LessonExperience.jsx';
+import { prayerParagraph } from '../lib/lesson-prayer.js';
+// The reading ends in prayer (Darrell 2026-12-07, lesson-prayer.js). What stood
+// last before it still stands last before it: this takes the prayer off, after
+// proving it is there, so each older claim is checked against the teaching.
+const beforePrayer = (text, m, lv) => {
+  const p = prayerParagraph(m, lv);
+  if (!p || !text.endsWith(p)) throw new Error(`the reading does not end in the lesson's prayer (${m && m.id}@${lv})`);
+  return text.slice(0, text.length - p.length).replace(/\n\n$/, '');
+};
+
 describe('kids in the new look; grown-ups into the Kids Zone', () => {
   const LESSON = { id: 'll1-x', title: 'T', lesson: 'Body.', stories: [{ title: 'A taught story', body: 'Once.', kind: 'parable' }] };
   it('at Child, Youth and Teen: the taught stories stay, no one else’s posts and no posting', () => {
@@ -833,15 +843,16 @@ describe("the lesson's stories are shown and read with the lesson", () => {
       expect(text).toMatch(st.kind === 'testimony' ? /A TRUE STORY/ : /A PARABLE|MORE ON THIS LESSON/);
     }
     expect(readingTextFor(REAL_LESSON, 'adult').startsWith(REAL_LESSON.lesson)).toBe(true);
-    expect(readingTextFor(REAL_LESSON, 'adult').endsWith(text)).toBe(true);
+    expect(beforePrayer(readingTextFor(REAL_LESSON, 'adult'), REAL_LESSON, 'adult').endsWith(text)).toBe(true);
   });
   it('a parable is never read as a record: its truth line follows it (DR-0811)', () => {
     const text = storiesTextFor({ stories: [{ kind: 'parable', title: 'The Lamp', body: 'A lamp was lit.' }] });
     expect(text).toBe(`A PARABLE: THE LAMP. A lamp was lit.\n\n${text.split('\n\n')[1]}`);
     expect(text.split('\n\n')[1]).toMatch(/^A parable, not a record/);
   });
-  it('a lesson with no stories reads exactly its teaching', () => {
-    expect(readingTextFor({ lesson: 'A' }, 'adult')).toBe('A');
+  it('a lesson with no stories reads exactly its teaching, then its prayer', () => {
+    expect(readingTextFor({ lesson: 'A' }, 'adult')).toBe(`A\n\n${prayerParagraph({ lesson: 'A' }, 'adult')}`);
+    expect(beforePrayer(readingTextFor({ lesson: 'A' }, 'adult'), { lesson: 'A' }, 'adult')).toBe('A');
     expect(storiesTextFor({ stories: [{ kind: 'parable', title: 'x', body: ' ' }] })).toBe('');
   });
   it('Read shows every story on the page, and the voice is given them too', () => {
@@ -1246,4 +1257,3 @@ describe('Ari is in the lesson screen', () => {
     expect(container.querySelector('[data-testid="le-ask-ari"]')).toBeTruthy();
   });
 });
-
