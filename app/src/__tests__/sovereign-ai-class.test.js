@@ -191,15 +191,15 @@ describe('curriculum shape', () => {
     // #3009, #3010) were each written while the ones before it were open, and
     // each carried a hold for those. They land here together, so every hold
     // is deleted, recomputed from the merged tree: weeks 1 to 108, no gap.
-    // 109 TO 113 HELD HERE, recorded 2026-12-08 (DR-1799). Sovereign A.I. week
+    // 110 TO 113 HELD HERE, recorded 2026-12-08 (DR-1799). Sovereign A.I. week
     // 114 (An open letter in his hand) was built while weeks 104 to 113 were
-    // each reserved on origin and open as pull requests; 104 to 108 have since
-    // landed (above), so their holds are deleted and the list recomputed from
-    // the merged tree. 109 to 112 are still open PRs and reserve/sov113 is held
+    // each reserved on origin and open as pull requests; 104 to 109 have since
+    // landed, so their holds are deleted and the list recomputed from the
+    // merged tree. 110 to 112 are still open PRs and reserve/sov113 is held
     // by the parallel encryption lesson. DELETE each entry in the merge that
     // brings its week in -- recompute, never take either side. Until they land,
     // the strict-contiguity gates are red on this branch by design.
-    const HELD_IN_FLIGHT = [109, 110, 111, 112, 113];
+    const HELD_IN_FLIGHT = [110, 111, 112, 113];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
