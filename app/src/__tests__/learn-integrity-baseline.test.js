@@ -14,6 +14,13 @@
 //   LEARN_BASELINE_WRITE=1 npx vitest run src/__tests__/learn-integrity-baseline.test.js
 // and commit the new baseline in its own commit that names the lesson changed.
 // The redesign itself must never need a re-baseline.
+//
+// A re-measure moves HASHES only. The anchor — counts + measuredAt — is the
+// Phase 1 measurement and is never re-measured: the last test in this file pins
+// it, and the catalog is only ever allowed to grow past it. The write path below
+// carries the anchor forward for that reason; written as a plain re-measure of
+// `now` it wrote today's counts and broke its own pin, so following the line
+// above left the build red (found 2026-12-07 re-measuring two edited lessons).
 // =============================================================================
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -28,9 +35,15 @@ const now = snapshotInventory(learnInventory(), sha);
 
 describe('Learn content integrity baseline', () => {
   if (process.env.LEARN_BASELINE_WRITE === '1') {
-    it('writes the baseline (explicit re-measure only)', () => {
-      writeFileSync(BASELINE, `${JSON.stringify({ measuredAt: new Date().toISOString(), ...now }, null, 1)}\n`);
-      expect(existsSync(BASELINE)).toBe(true);
+    it('writes the baseline, carrying the pinned anchor forward (explicit re-measure only)', () => {
+      const prior = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
+      const anchor = prior
+        ? { measuredAt: prior.measuredAt, counts: prior.counts }
+        : { measuredAt: new Date().toISOString(), counts: now.counts };
+      writeFileSync(BASELINE, `${JSON.stringify({ ...anchor, ...now, counts: anchor.counts }, null, 1)}\n`);
+      const written = JSON.parse(readFileSync(BASELINE, 'utf8'));
+      expect(written.counts).toEqual(anchor.counts);
+      expect(written.measuredAt).toBe(anchor.measuredAt);
     });
     return;
   }
