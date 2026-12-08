@@ -1,0 +1,48 @@
+# DR-1817: L377 — One Blood, Every Nation: The Christians of North Africa, the Law That Ranked by Color, and the Cross Where No Flesh Glories
+
+**Date:** 2026-12-08
+**Status:** Accepted
+**Tier:** A (one Living Lesson in its own file; content only, no schema, no shared line touched)
+**Type:** lesson
+**Area:** Living Lessons (`app/src/lib/living-lessons/ll377-one-blood-every-nation-the-christians-of-north-africa-the.js`, its own file per DR-1468), its gate test
+**Sent in by:** Darrell, by chat on 2026-12-08, with the direction to research first and then build. There is no inbox row and no thread.
+**Reserved:** `refs/heads/reserve/dr-1817` and `refs/heads/reserve/ll-377` on origin, before a word was written.
+**Pairs with:** DR-0610 (one teaching, one lesson), DR-0076, DR-0098, DR-0100, DR-0210, DR-0331, DR-1468 / DR-1477, DR-1689, DR-1493 (L315)
+
+## Context
+
+The material was an A.I. assistant's answer to Darrell's own question, rendered here for meaning: were there Christian Moors; America codified race by color; the Word shows no favoritism by ethnicity, yet government separated the cultures; we are equal and still distinct; some now claim a superior bloodline; we are equal at the cross; ranking by skin color is idolatry. The answer was treated as material to test, never as the authority. One teaching, one lesson: a search of `app/src/lib`, `docs/decisions` and the open `claude/lesson-*` branches found no lesson on the Mauri, the Mozarabs, the Moriscos or the Virginia act of 1667. The nearest neighbor is `ll315-of-one-blood` (DR-1493: Spain's purity-of-blood laws and the castes), which this lesson names and does not repeat; the Historical Truth course (`hist4`, `hist5`) is named for wages and weights. The curriculum weeks the material mentions are not in the repo under those labels. Placed in Living Lessons: a posture of the heart taught from the Word (INTAKE-AND-FIT).
+
+## Decision
+
+`ll377-one-blood-every-nation-the-christians-of-north-africa-the`, ORDER 377, ADDED 2026-12-08, Word first in every teaching place:
+
+1. **One blood, many nations, no rank** (Acts 17:26; Genesis 10:20, 10:32; Romans 2:11; Acts 10:34-35).
+2. **North Africans in the Word** (Mark 15:21; Acts 2:10; 11:20; 13:1; 8:27, 8:37), then the record of Mauretania, Carthage, Hippo, 711, the Mozarabs and the Moriscos.
+3. **The act of 1667 beside Philemon 1:16**, under 1 Timothy 6:10 and James 2:9; the color words traced act by act.
+4. **Distinct, not ranked** (Revelation 7:9; 5:9; 21:26; Galatians 3:28).
+5. **The root bears you** (Hebrews 7:14; Romans 11:18, 11:20; Matthew 3:9; Philippians 3:5, 3:7; Galatians 3:29); Genesis 9:25 read as written against the Scofield note.
+6. **Flesh as an idol, refused from every side** (Romans 1:25; 1 Corinthians 1:29; Jeremiah 9:24; Galatians 6:14).
+7. **The cross** (Galatians 2:12; Ephesians 2:14, 2:16; Romans 3:22-23; 1 Peter 1:19): Jesus, the Lamb of Yahweh (John 1:29), the Eternal Son (Hebrews 1:8).
+
+Corrected from the material: the 1667 act carries no color word; Scofield (1909/1917) and Dake (1963) are twentieth-century works; the Mozarabs were chiefly local Christians, not converts; John 1:47 does not carry the point and is not used. Two invented parables; ten questions.
+
+## What was measured
+
+| what | measured |
+| --- | --- |
+| verses | 167 quoted spans, each filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 verse faults |
+| band shares | child 0.51, youth 0.60, teen 0.61, senior 0.71 of a 1,641-word adult lesson (first build child 0.44, youth 0.49; taught sections were added to each) |
+| reading ladder | child 1.6, youth 3.9, teen 6.6, senior 10.7 |
+| band overlap | worst pair 0.02 (ceiling 0.5) |
+| DOCUMENTED (text read) | Virginia acts of 1662, 1667, 1670, 1682 (Hening vol. 2 on archive.org, noisy OCR; the 1667 clause agrees with Hurd 1858, vol. 1 p. 232); the Scofield note at Genesis 9:1 and its copyright dates |
+| REPORTED (a reference page or abstract read) | acts of 1691 and 1705 (Hurd's abstracts); all North African and Iberian history (en.wikipedia.org only; Britannica, New Advent, CCEL, Wikisource and Encyclopedia Virginia did not open) |
+| UNVERIFIED, left out | Mauri as meaning dark-skinned; any skin color for Tertullian, Cyprian or Augustine; those three as Moors; Ibn Hafsun as Amazigh or Arab; the Dake note's wording; 1691 as the first statutory use of white. `re-review: 2027-01-12` |
+
+## Impact
+
+The congregation gains a plain answer to a live question: the nations are Yahweh's work and stay distinct before His throne, none is ranked, and a boast of skin or bloodline from any side gives a creature His place. The history is taught at the tier the sources support, with no people spoken of bitterly.
+
+## Verification
+
+`living-lessons-ll377-one-blood-every-nation-the-christians-of-north-africa-the.test.js` (15 cases): the shared gate with nine spine spans in the adult lesson and every band; every quotation verbatim; our voice names Yahweh; three talk-together directions per place; shares, ladder, overlap; two parables, ten questions; UNCHECKED dated. Particular to this lesson: Acts 17:26 before the Moors and before Virginia in every place; no skin color assigned to the three teachers; 1667 under 1 Timothy 6:10 and James 2:9; the creature and the Creator in four places; L315 named; Dake and John 1:47 absent. Reader-facing fields carry no process language (DR-1689); the tiers live in UNCHECKED and here. Suites in the commit body.

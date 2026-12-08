@@ -904,6 +904,21 @@
       "notes": ""
     },
     {
+      "id": "ll377-one-blood-every-nation",
+      "date": "2026-12-08",
+      "task": "L377 One Blood, Every Nation: a chat teaching researched first (Moors and the North African church, the Virginia act of 1667, study-Bible notes), each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1817"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 12,
+      "notes": "Sources read: Hening vol. 2 and Hurd on archive.org, the Scofield scan, en.wikipedia.org. Most reference hosts did not open; tiers are in the record."
+    },
+    {
       "id": "subprocess-budget-tie-and-its-gate",
       "date": "2026-11-05",
       "task": "The subprocess budget tie: fixed in three cases across two test files, gated repo-wide, and the gate's own blind spot closed",

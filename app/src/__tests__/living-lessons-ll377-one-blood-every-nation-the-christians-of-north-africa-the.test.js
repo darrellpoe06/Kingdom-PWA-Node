@@ -1,0 +1,71 @@
+// L377 — the shared Living Lesson gate (helpers/living-lesson-gate.js, DR-1477):
+// on its own number and day, the spine in every band, every quotation verbatim,
+// our voice naming Yahweh, the three talk-together directions per band, real
+// band shares and no reworded copy, two parables and ten questions, and no
+// spoken word put in double quotes. Add below what is particular to this lesson.
+import lesson, { ORDER, ADDED, UNCHECKED } from '../lib/living-lessons/ll377-one-blood-every-nation-the-christians-of-north-africa-the.js';
+import { livingLessonGate } from './helpers/living-lesson-gate.js';
+
+livingLessonGate({
+  id: 'll377-one-blood-every-nation-the-christians-of-north-africa-the',
+  lesson,
+  ORDER,
+  ADDED,
+  UNCHECKED,
+  order: 377,
+  added: '2026-12-08',
+  // [reference, a span every text quotes]: at least five the lesson cannot teach without.
+  spine: [
+    ['Acts 17:26', 'hath made of one blood all nations of men'],
+    ['Romans 2:11', 'there is no respect of persons with God'],
+    ['Mark 15:21', 'one Simon a Cyrenian'],
+    ['Acts 8:37', 'If thou believest with all thine heart, thou mayest'],
+    ['James 2:9', 'if ye have respect to persons, ye commit sin'],
+    ['Revelation 7:9', 'of all nations, and kindreds, and people, and tongues'],
+    ['Galatians 3:28', 'for ye are all one in Christ Jesus'],
+    ['Romans 11:18', 'Boast not against the branches'],
+    ['Ephesians 2:14', 'hath broken down the middle wall of partition between us'],
+  ],
+});
+
+// What is particular to L377: the Word comes before the record, no skin color is
+// assigned to the North African teachers, the 1667 act is set beside Philemon, the
+// boast is refused from every side, and the neighbor lesson (L315) is named.
+import { describe as d2, it as i2, expect as e2 } from 'vitest';
+d2('L377 — particular to this lesson', () => {
+  const places = [lesson.lesson, ...Object.values(lesson.levels)];
+  i2('the Word (Acts 17:26) comes before the Moors and before Virginia in every teaching place', () => {
+    for (const t of places) {
+      const word = t.indexOf('hath made of one blood all nations of men');
+      e2(word).toBeGreaterThan(0);
+      e2(word).toBeLessThan(t.search(/Moors?\b/));
+      e2(word).toBeLessThan(t.indexOf('Virginia'));
+    }
+  });
+  i2('assigns no skin color to Tertullian, Cyprian or Augustine, and never says Mauri meant dark', () => {
+    const all = JSON.stringify(lesson);
+    e2(all).not.toMatch(/(Augustine|Tertullian|Cyprian)[^.]{0,80}\b(was|were) (Black|black|dark|brown|white)\b/);
+    e2(all).not.toMatch(/Mauri[^.]{0,60}\b(meant|means) (dark|black)/i);
+  });
+  i2('every teaching place sets the 1667 act under 1 Timothy 6:10 and James 2:9', () => {
+    for (const t of places) {
+      e2(t).toMatch(/1667/);
+      e2(t.indexOf('1667')).toBeLessThan(t.indexOf('if ye have respect to persons, ye commit sin'));
+      e2(t).toContain('the love of money is the root of all evil');
+    }
+  });
+  i2('the boast of bloodline is answered with the creature and the Creator in youth, teen, senior and adult', () => {
+    for (const t of [lesson.lesson, lesson.levels.youth, lesson.levels.teen, lesson.levels.senior]) {
+      e2(t).toContain('worshipped and served the creature more than the Creator');
+    }
+  });
+  i2('names its neighbor, Of One Blood, and carries no web address or living private person', () => {
+    e2(lesson.lesson).toMatch(/Of One Blood/);
+    e2(lesson.inApp).toMatch(/Of One Blood/);
+    e2(JSON.stringify(lesson)).not.toMatch(/https?:|www\.|Darrell/);
+  });
+  i2('Dake and John 1:47 are left out of the lesson', () => {
+    e2(JSON.stringify(lesson)).not.toMatch(/Dake|John 1:47|no guile/);
+  });
+});
+
