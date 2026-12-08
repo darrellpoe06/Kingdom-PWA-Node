@@ -2094,6 +2094,21 @@
       "notes": "From a run of Darrell's messages on 2026-11-10 after DR-1384 shipped."
     },
     {
+      "id": "lesson-ll371-bought-to-hold-given-away",
+      "date": "2026-12-08",
+      "task": "L371 Bought to Hold, Given Away: a forwarded daily digest's reported death of a long-hold investor taught from the Word (the slow way, contentment, Luke 12:20, 1 Timothy 6:17-19); 149 quotations from the corpus; shared gate 9/9",
+      "drs": [
+        "DR-1797"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1387-ll292-the-word-is-our-mirror",
       "date": "2026-11-10",
       "task": "L292 The Word Is Our Mirror, the teaching Darrell spoke line by line: no condemnation, only evaluation; accountable to Him now and after; the heart by the Word; heart to deed. Five bands, 36 KJV anchors, 50-case gate",
