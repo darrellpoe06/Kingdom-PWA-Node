@@ -934,6 +934,21 @@
       "notes": ""
     },
     {
+      "id": "ll377-one-blood-every-nation",
+      "date": "2026-12-08",
+      "task": "L377 One Blood, Every Nation: a chat teaching researched first (Moors and the North African church, the Virginia act of 1667, study-Bible notes), each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1817"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 12,
+      "notes": "Sources read: Hening vol. 2 and Hurd on archive.org, the Scofield scan, en.wikipedia.org. Most reference hosts did not open; tiers are in the record."
+    },
+    {
       "id": "subprocess-budget-tie-and-its-gate",
       "date": "2026-11-05",
       "task": "The subprocess budget tie: fixed in three cases across two test files, gated repo-wide, and the gate's own blind spot closed",
@@ -3115,6 +3130,21 @@
       "wallClockHours": 2,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell's word was one word: Lesson. The forward was mostly an advertisement; its one honest paragraph is the occasion and the Word is the content. Tokens and dollars stay null: no meter here exposes them."
+    },
+    {
+      "id": "sov111-every-great-matter-they-shall-bring-unto-thee",
+      "date": "2026-12-07",
+      "task": "Sovereign A.I. week 111 from a forwarded A.I. newsletter on people and agents in one shared project: the four things a teammate needs, preparation told from commitment, more agents not better, and the test that the people work better",
+      "drs": [
+        "DR-1791"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a1f0900a5a908e1. Wall clock is this session's own estimate from reservation to push; tokens and dollars null, no meter exposed."
     },
     {
       "id": "dr-1414-weigh-a-property",
