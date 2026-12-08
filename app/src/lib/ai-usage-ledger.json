@@ -688,6 +688,21 @@
       "notes": "One commit 18:41:24Z on claude/stale-proofs-of-a-removed-refusal, merged 18:55:21Z: only the commit-to-merge span is measurable. Estimate entered by the Ways session for 7 files, +110/-11, not the authoring session's own."
     },
     {
+      "id": "dr-1816-fallback-live-list",
+      "date": "2026-12-08",
+      "task": "Correct the cloud fallback to read the live waiting list",
+      "drs": [
+        "DR-1816"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": "First tick found the hosted copy was stale; sweep, live census read, task instruction corrected, record written."
+    },
+    {
       "id": "sov96-he-shall-order-the-lamps-continually",
       "date": "2026-11-19",
       "task": "Sovereign A.I. week 96 from one word over a forwarded system design newsletter (thread 1a1daf286df06d06): one idea of five, Kubernetes' declared desired state and its reconciling controllers; Word first on Exodus 25:40 and Leviticus 24:3-4, the inspection of Exodus 39:42-43 and the fresh copy of 2 Kings 22; four hand-written bands, every verse generator-filled from the KJV; the house measured from services.json, registry.json, services-sync.sh and DR-1119.",
