@@ -408,6 +408,12 @@ PROBLEM_KINDS = (
     # mechanical find-replace" arguably keeps available). lesson_gates.py now
     # names the shape; these are the words for it. The openings are DISJOINT
     # from the generic one, so order here is for the reader, not the matcher.
+    # The church's own legal name (2026-12-08, DR-1806). ALLOWED, like
+    # `God-of-a-name` above, so the gate emits nothing for it and this word
+    # cannot reach a receipt today -- it is here because the vocabulary must
+    # already be in step if that decision is ever reversed, which is what
+    # test_every_shape_clause_the_gate_HOLDS_still_has_a_word checks.
+    ('the "church of the living god" name', "church-of-the-Living-God-name"),
     ('"god of" a name construct', "God-of-a-name"),
     ('the possessive "god\'s"', "God-possessive"),
     ('"god the" a title construct', "God-the-a-title"),
