@@ -4173,6 +4173,21 @@
       "notes": "Video https://youtu.be/g_gRHW4SJtI sent with one word, Lesson; not watched (no YouTube from this session), built from his summary and said so in every band. Hany Farid and Estonia's AI Leap checked by web search; Karmen Kisel, India and cheating figures not checked and listed. 80 spans filled from the KJV corpus. The gate caught the teen band inverting the ladder (2.77 under youth 3.72); rejoined by hand to 5.42."
     },
     {
+      "id": "sov97-re-review-2026-12-08",
+      "date": "2026-12-08",
+      "task": "Run sov97's overdue re-review: read the ground-stop and provider findings again and bring every band's tiers current (DR-1826)",
+      "drs": [
+        "DR-1826"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Hosts still DNS-refused; search read again; preliminary finding added as reported in all five bands; final cause stays not verified; ratchet 80 to 79"
+    },
+    {
       "id": "ll327-let-there-be-search-made",
       "date": "2026-11-18",
       "task": "L327: let there be search made, from a forwarded workplace bulletin on federal comment periods (taught generically)",
