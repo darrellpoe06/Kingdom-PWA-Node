@@ -24,12 +24,6 @@
       "scope": "dev",
       "why": "vite 5 -> 8 is a migration, not a bump (DR-1262); the dev server the advisories name never runs in CI or on a device, only `vite build` does. Re-reviewed 2026-12-07: the only fix is still vite 8 (major); only `vite build` runs in CI and deploy.",
       "reReview": "2026-12-21"
-    },
-    {
-      "name": "tar",
-      "scope": "dev",
-      "why": "GHSA-25mm-r35j-6hgm (UnpackSync never completes after a failing entry) affects every tar release from 7.5.22 to before 8.0.0, so no 7.x patch exists yet, and 8 is outside @capacitor/cli's ^7.5.3. tar arrives only through @capacitor/cli, which calls the ASYNC tar.extract on its own bundled template in `cap add` (node_modules/@capacitor/cli/dist/util/template.js:8), never the sync unpacker the advisory names. Take the first fixed 7.x release. Re-reviewed 2026-12-08 (DR-1789): tar 7.5.23 and 7.5.24 shipped, but the advisories cover every release below 8.0.0, and the newest @capacitor/cli (9.1.1) still asks for tar ^7.5.3; still no 7.x fix.",
-      "reReview": "2026-12-21"
     }
   ]
 }
