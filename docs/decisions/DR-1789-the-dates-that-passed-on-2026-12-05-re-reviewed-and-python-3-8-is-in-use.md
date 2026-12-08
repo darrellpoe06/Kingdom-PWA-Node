@@ -13,6 +13,8 @@
 - **Python 3.8 is in use, a verified premise conflict.** The register said nothing of ours runs on DSM's interpreter. The repo's own records say otherwise: DR-0306 measured Python **3.8.15** on the NAS, and DR-1648 (2026-11-24) bound every `.py` under `infra/nas-*/` (144 files in 36 directories today) to run on it, enforced by the CI leg `app — NAS Python 3.8 guard`. Installers such as `ops_runner_install.sh` and `transcript_trickle_install.sh` call it directly. The use is a standing decision, not an accident; the register line was the only thing that was wrong.
 - **OpenSSL 1.1.1:** our long-running services hold their own TLS stacks (DR-1218); NAS install scripts still call the host binary for `openssl rand -hex 24` and `openssl base64 -d`, never for TLS.
 - **Builder queue:** `public.agent_inbox` read for all 15 held rows. Every one carries `build:requeued@2026-11-30T23:00:00Z` (DR-1710) and no `lesson-captured` tag, so all are still waiting on the builder.
+- **Passed while this PR ran (2026-12-08, UTC midnight):** the `tar` deferral (2026-12-08): 7.5.23 and 7.5.24 shipped, but the advisories cover every release below 8.0.0 and the newest @capacitor/cli (9.1.1) still asks for ^7.5.3. Three research holds (2026-12-07): the Darby row's PR #2958 merged 2026-12-01, so it closes as 14 `pv-darby-*` lessons; #2938 (leaders inventory) is still open; no Winship lesson exists yet.
+- **Two lessons teach the xlsx date as a live fact:** dsi17 (datasystems) and sov87 (Sovereign A.I.) name the deferral's review date in their bodies and pin it in their tests.
 - **A hole in the EOL judge:** a past-date, unpinned line with any status other than `retired-from-use` went unchecked.
 
 ## Decision
@@ -20,7 +22,8 @@
 1. Remove the nine picomatch-chain deferrals; re-date xlsx, vitest, tinypool and vite to **2027-01-07**, each with its re-read appended to its why.
 2. Give `eol-register.mjs` a second past-date status, **`in-use-moving`**: it requires a why, the move that ends the use, and a re-review that has not passed, and it **warns on every run**. An unknown status now fails. Python 3.8 carries it with DR-1218's move (the NAS Python services into containers with a maintained Python, then retire DR-1648's 3.8 leg). `re-review: 2026-12-21`.
 3. OpenSSL 1.1.1 stays `retired-from-use` with its why corrected to name the two host calls. `re-review: 2027-01-07`.
-4. The 15 holds are re-dated to **2026-12-14**, with the measured requeue named in each reason.
+4. The 15 builder holds are re-dated to **2026-12-14**, with the measured requeue named in each reason. `tar` moves to 2027-01-07; the Darby row closes as lessons; the leaders-inventory and Winship holds move to 2026-12-21.
+5. dsi17 and sov87 now name January 7, 2027 wherever they named the old date, and their tests are re-pinned to the new date with a dated comment, just as tight as before.
 
 ## Impact
 
