@@ -3192,6 +3192,21 @@
       "notes": "Darrell: We need our own mortgage calculator inside our PoeTech App where it makes sense"
     },
     {
+      "id": "dr-1824-writer-free-repair-pass",
+      "date": "2026-12-08",
+      "task": "The repair pass: stored refused drafts re-read by the editor and gates with no writer",
+      "drs": [
+        "DR-1824"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 2,
+      "notes": "Editor-first in every build plus a two-a-sweep repair pass; 12 cases, two mutations caught."
+    },
+    {
       "id": "ll329-what-mean-these-stones",
       "date": "2026-11-18",
       "task": "L329 What Mean These Stones, from one forwarded technology-podcast recap, all four age bands, shared gate plus tier, privacy and one-teaching checks",

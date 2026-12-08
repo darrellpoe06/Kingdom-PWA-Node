@@ -3112,6 +3112,163 @@ class TagsOpener:
         return R()
 
 
+class TheRepairPass(unittest.TestCase):
+    """DR-1824. A refused draft is re-read by today's editor and today's gates,
+    with no writer called and no attempt spent."""
+
+    FAILS = tuple(f"build:failed@2026-12-0{d}T0{h}:00:00Z" for d in (1, 2, 3) for h in (1, 2, 3, 4))
+
+    def _stored(self, body, tags=()):
+        """A row at the 12-failure ceiling whose refused draft is on the NAS."""
+        data = tempfile.mkdtemp()
+        os.makedirs(os.path.join(data, "versions"))
+        with open(os.path.join(data, "versions", "b1.json"), "w", encoding="utf-8") as f:
+            json.dump([{"body": body, "gate_results": {"passed": False, "voice": {"passed": False, "problems": ["x"]}}}], f)
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building", "build-group:b1", "build-failed"]
+                         + list(self.FAILS) + list(tags))])
+        return db, data
+
+    def _mendable(self):
+        # Refused before the editor existed: the generic name in our own voice.
+        body = make_lesson()
+        body["inApp"] = "God's people rest because our God keeps watch. Read Psalm 121 this week."
+        return body
+
+    def _run(self, body, repair_only=True):
+        db, data = self._stored(body)
+        w = ScriptedWriter("claude", make_lesson(), primary=True)
+        b = lb.Build(list(db.rows.values()), db, FakeGit(), [w], CORPUS, data_dir=data, today="2026-12-08",
+                     mode="primary", repair_only=repair_only)
+        return b.run(), w, db.rows["r1"]["tags"]
+
+    def test_PROVEN_TO_CATCH_a_draft_todays_editor_clears_ships_with_no_writer(self):
+        rep, w, tags = self._run(self._mendable())
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(w.received, [], "a writer was called for a draft the editor alone could clear")
+        self.assertIn("build-repaired:house-editor", tags)
+        self.assertIn("build-writer:house-editor", tags)
+        self.assertEqual(rep["repair"]["passed"], True)
+        self.assertEqual(len([t for t in tags if t.startswith("build:failed@")]), 12, "history was rewritten")
+
+    def test_PROVEN_TO_CATCH_a_draft_it_cannot_clear_costs_nothing(self):
+        rep, w, tags = self._run(make_lesson(drift="unfixable"))
+        self.assertEqual(rep["outcome"], "repair-left")
+        self.assertEqual(w.received, [])
+        self.assertIn("repair-left:verse", tags)
+        self.assertIn("repair-code:" + lb.code_sha(), tags)
+        self.assertNotIn("lesson-building", tags)
+        self.assertEqual(len([t for t in tags if t.startswith("build:failed@")]), 12, "a repair spent an attempt")
+        self.assertEqual([t for t in tags if t.startswith(("build:grouped@", "build-reason:", "build-code:"))], [])
+        self.assertEqual([t for t in tags if t.startswith("build-group:")], ["build-group:b1"])
+
+    def test_scripture_is_never_touched_by_the_repair(self):
+        body = self._mendable()
+        rep, _, _ = self._run(body)
+        self.assertEqual(rep["outcome"], "published")
+        edited, _ = gates.edit_draft(body, CORPUS)
+        self.assertIn(q("Psalms", 121, 4), edited["bigIdea"])
+        self.assertTrue(edited["inApp"].startswith("Yahweh's people rest because Yahweh keeps watch."))
+
+    def test_an_ordinary_build_reads_the_stored_draft_before_it_calls_a_writer(self):
+        rep, w, tags = self._run(self._mendable(), repair_only=False)
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(w.received, [])
+        self.assertIn("build-repaired:house-editor", tags)
+
+    def test_an_ordinary_build_still_writes_when_the_editor_cannot_clear_it(self):
+        rep, w, _ = self._run(make_lesson(drift="unfixable"), repair_only=False)
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(len(w.received), 1)
+        self.assertIn("THIS IS A REPAIR", w.received[0])
+
+    def test_a_row_with_no_stored_draft_is_stamped_and_left(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building", "build-group:gone"])])
+        b = lb.Build(list(db.rows.values()), db, FakeGit(), [], CORPUS, data_dir=tempfile.mkdtemp(),
+                     today="2026-12-08", repair_only=True)
+        self.assertEqual(b.run()["outcome"], "repair-left")
+        self.assertIn("repair-left:no-draft", db.rows["r1"]["tags"])
+
+    def test_the_switch_turns_it_off(self):
+        with unittest.mock.patch.dict(os.environ, {"LESSON_REPAIR": "off"}):
+            rep, w, _ = self._run(self._mendable(), repair_only=False)
+        self.assertEqual(len(w.received), 1)
+        self.assertEqual(rep["repair"], {"tried": False, "why": "off"})
+
+    def test_which_rows_the_pass_reads(self):
+        sha = "0123456789abcdef"
+        base = ["lesson", "build-group:b1", "build-failed", *self.FAILS]
+        self.assertFalse(lb.eligibility(row("r", TEACHING, base))[0], "the fixture is not past its ceiling")
+        self.assertTrue(lb.repair_candidate(row("r", TEACHING, base), sha))
+        self.assertTrue(lb.repair_candidate(row("r", TEACHING, base + ["repair-code:feedfeedfeedfeed"]), sha),
+                        "a new code must read the row again")
+        for why, tags in (("this code already read it", base + ["repair-code:" + sha]),
+                          ("never built, so nothing is stored", ["lesson"]),
+                          ("withdrawn", base + ["withdrawn"]),
+                          ("captured", base + ["lesson-captured"]),
+                          ("a build holds it", base + ["lesson-building"]),
+                          ("awaiting review", base + ["awaiting-review"])):
+            self.assertFalse(lb.repair_candidate(row("r", TEACHING, tags), sha), why)
+        self.assertFalse(lb.repair_candidate(row("r", TEACHING, base, who="someone-else"), sha))
+        self.assertFalse(lb.repair_candidate(row("r", TEACHING, base), ""), "an unreadable code must not release rows")
+
+    def _service(self, n=5, **kw):
+        tags = ["lesson", "build-group:b1", "build-failed", *self.FAILS]
+        db = FakeDb([row(f"r{i}", TEACHING + " " + str(i), tags) for i in range(n)])
+        specs = []
+
+        def spawn(spec):
+            specs.append(spec)
+            return {"code": 0, "stdout": "{}"}
+        svc = lb.Service(db, data_dir=tempfile.mkdtemp(), ready=lambda: (False, {"state": "waiting on a writer"}),
+                         kill=kw.pop("kill", lambda: (False, "")), spawn=spawn, log=lambda *_: None)
+        return svc, db, specs
+
+    def _sweep(self, svc, token=True):
+        tok = os.path.join(tempfile.mkdtemp(), "token")
+        if token:
+            with open(tok, "w") as f:
+                f.write("x")
+        with unittest.mock.patch.object(lb, "TOKEN_FILE", tok):
+            started = svc.consider(None)
+            for t in svc.threads:
+                t.join(5)
+        return started
+
+    def test_PROVEN_TO_CATCH_a_sweep_starts_two_and_needs_no_writer(self):
+        svc, _, specs = self._service()
+        self._sweep(svc)
+        self.assertEqual([s["mode"] for s in specs], ["repair", "repair"], "the per-sweep budget did not hold")
+        self.assertEqual([len(s["group"]) for s in specs], [1, 1])
+
+    def test_no_push_credential_no_repair(self):
+        svc, _, specs = self._service()
+        self._sweep(svc, token=False)
+        self.assertEqual(specs, [])
+
+    def test_the_kill_state_and_the_switch_both_stop_it(self):
+        svc, _, specs = self._service(kill=lambda: (True, "enabled:false"))
+        self._sweep(svc)
+        self.assertEqual(specs, [])
+        svc, _, specs = self._service()
+        with unittest.mock.patch.dict(os.environ, {"LESSON_REPAIR": "off"}):
+            self._sweep(svc)
+        self.assertEqual(specs, [])
+
+    def test_a_repair_that_dies_is_stamped_never_failed(self):
+        svc, db, _ = self._service(n=1)
+        svc.spawn = lambda spec: {"timed_out": True, "code": None}
+        self._sweep(svc)
+        tags = db.rows["r0"]["tags"]
+        self.assertIn("repair-left:crashed", tags)
+        self.assertIn("repair-code:" + lb.code_sha(), tags)
+        self.assertNotIn("lesson-building", tags)
+        self.assertEqual(len([t for t in tags if t.startswith("build:failed@")]), 12)
+        svc2, _, specs = self._service(n=0)
+        svc2.db = db
+        self._sweep(svc2)
+        self.assertEqual(specs, [], "the same code read the same row twice")
+
+
 class TheTowersWrite(unittest.TestCase):
     """DR-1796, Darrell 2026-12-07: "Let the builder reach the towers so they
     write the lessons." The towers are house writers, asked in order, before

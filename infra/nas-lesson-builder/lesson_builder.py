@@ -1290,6 +1290,66 @@ def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
 # `writers` and `hosted`, so the tests drive the whole road without a network.
 # =============================================================================
 
+# =============================================================================
+# THE REPAIR PASS (DR-1824) -- a refused draft is re-read by today's editor and
+# today's gates, with no writer at all.
+#
+# MEASURED 2026-12-08 on the house census: 26 rows wait as `gates`, 15 of them
+# at the 12-failure ceiling where nothing offers them again, and 64 more wait
+# out a vendor's limit. Every one of those builds stored its closest draft on
+# this NAS (versions/<build>.json). The editor that puts a verse back word for
+# word and says Yahweh in our voice (DR-1710) and the two allowances since
+# (DR-1672, DR-1806) all landed AFTER many of those drafts were refused -- and
+# the only door back to them was a fresh write by a writer at its limit.
+#
+# So: the closest stored draft goes through the editor and every gate again.
+# If it passes, it ships like any lesson. If it does not, the row is stamped
+# with the code that tried it and the gates still refusing it, and NOTHING is
+# spent: no writer, no attempt, no failure tag.
+#
+# BRAKES (the deterministic class, DR-0248). Budget: REPAIR_PER_SWEEP rows a
+# sweep, each row once per builder code, inside the child's wall-clock budget.
+# Lock: the same row lock and claim every build takes. Stop-paths: the
+# builder's own kill state, and LESSON_REPAIR=off in lesson-builder.env.
+# =============================================================================
+REPAIR_WRITER = "house-editor"
+REPAIR_PER_SWEEP = int(os.environ.get("LESSON_REPAIR_PER_SWEEP", "2"))
+REPAIR_GATES = ("structure", "verse", "quotation", "voice", "process", "depth")
+_REPAIR_CODE = "repair-code:"
+_REPAIR_LEFT = "repair-left:"
+
+
+def repair_on(env=None):
+    return str((os.environ if env is None else env).get("LESSON_REPAIR", "on")).strip().lower() != "off"
+
+
+def repair_left(gate_results):
+    """Which gates still refuse a draft, in this file's own words (never prose)."""
+    g = gate_results if isinstance(gate_results, dict) else {}
+    left = [k for k in REPAIR_GATES if isinstance(g.get(k), dict) and g[k].get("passed") is False]
+    rg = g.get("repo_gates") or {}
+    if isinstance(rg, dict) and rg.get("skipped") is None and rg and not rg.get("passed"):
+        left.append("bands")
+    return left or ["shape"]
+
+
+def repair_candidate(row, sha=None):
+    """Is this row one the repair pass should read under the code running now?
+
+    A lesson row that has been built before (it carries a build group, so a
+    draft may be stored), that every rule OTHER than the attempt count and the
+    cooldown would allow, and that this code has not already tried. The attempt
+    rules are set aside on purpose: the pass spends no attempt and no writer.
+    """
+    tags = [str(t) for t in (row.get("tags") or [])]
+    cur = code_sha() if sha is None else sha
+    if not cur or (_REPAIR_CODE + cur) in tags:
+        return False
+    if not any(t.startswith("build-group:") for t in tags):
+        return False
+    return eligibility(row, max_attempts=10 ** 9, now=float("inf"))[0]
+
+
 class BuildFailed(Exception):
     pass
 
@@ -1298,8 +1358,9 @@ class Build:
     def __init__(self, group, db, git, writers, corpus, data_dir=DATA, owners=OWNER_IDS, hosted=None,
                  band_gates=None, local_tests=None, today=None, build_id=None, now=utc_now,
                  writer_timeout=WRITER_MAX_SECONDS, mode=writer.DEFAULT_MODE, selected=(), fixes=None,
-                 previewer=None):
+                 previewer=None, repair_only=False):
         self.group, self.db, self.git, self.writers, self.corpus = group, db, git, writers, corpus
+        self.repair_only = repair_only  # DR-1824: the editor and the gates only; never a writer
         self.fixes = fixes  # the parity loop's fixes (DR-0671), tower writers only; None = not installed
         # previewer(worktree, course_key, lesson_id, branch) -> the DR-0677 gate's
         # verdict with the preview rows; None = no preview (the lesson still ships).
@@ -1407,6 +1468,15 @@ class Build:
         return []
 
     def _run(self):
+        if self.repair_only:
+            # Before any stage tag: a row the editor cannot clear must look
+            # exactly as it did, plus its stamp (DR-1824).
+            self.git.fetch()
+            teaching = teaching_of(self.group)
+            prior = best_previous_draft(self.group, self.data_dir, self.build_id)
+            kept = self._repair_without_a_writer(prior, teaching, gates.cited_references(teaching, self.corpus))
+            if kept is None:
+                return self._repair_left()
         self.stage("grouped", ["build-group:" + self.build_id])
         self.git.fetch()
         # One teaching, one lesson (DR-0610): already built -> compare, build nothing.
@@ -1431,50 +1501,16 @@ class Build:
         prompt = writer.build_prompt(teaching, self.group, self.owners, verses,
                                      feedback=feedback, previous_draft=prior)
         sha = writer.sha256_text(prompt)
-        first = [w for w in self.writers if not getattr(w, "fallback", False)]
-        spare = [w for w in self.writers if getattr(w, "fallback", False)]
-        # HOUSE FIRST (DR-1795), a mode a row or the config asks for; never the
-        # default. The house's own models write; the others wait to mend.
-        house = [w for w in self.writers if writer.is_tower(w)]
-        menders = [w for w in self.writers if not writer.is_tower(w)]
-        house_first = self.mode == writer.HOUSE_FIRST and bool(house)
-        if house_first:
-            run_writers = house
-            mode_note = "mode house-first: {} write; {} mend what the gates refuse".format(
-                ", ".join(w.name for w in house), ", ".join(w.name for w in menders) or "no one is here to")
+        # THE EDITOR FIRST (DR-1824): the closest stored draft, through today's
+        # editor and every gate. A draft that now passes ships with no writer
+        # called -- which is also how a row gets out from under a vendor's limit.
+        versions = self._repair_without_a_writer(prior, teaching, verses)
+        if versions is not None:
+            self.stage("gated", ["build-repaired:" + REPAIR_WRITER])
+        elif self.repair_only:
+            return self._repair_left()
         else:
-            if self.mode == writer.HOUSE_FIRST:
-                self.mode = writer.DEFAULT_MODE
-                self.report["house_first"] = {"asked": True, "ran": False, "why": "no house writer is configured"}
-            run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
-        self.report["mode"] = mode_note
-        self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
-        results, tried = (writer.house_ladder if house_first else writer.fan_out)(
-            run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
-        if house_first:
-            self.report["house_first"] = {"asked": True, "ran": True, "wrote": [r["writer"] for r in results if r.get("ok")]}
-            if menders and not any(r.get("ok") for r in results):
-                # No house draft came back at all (the model is down): the
-                # lesson must not stall, so the others write it fresh.
-                more, more_tried = writer.fan_out(writer.select_writers(menders, "primary")[0], prompt,
-                                                  self.writer_timeout, fixes=self.fixes, teaching=teaching)
-                results, tried = list(results) + list(more), list(tried) + list(more_tried)
-                self.report["house_first"]["fell_through_to"] = [t["writer"] for t in more_tried]
-        elif first and spare and not any(r.get("ok") for r in results):
-            # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
-            # sign-in, a limit, nothing reachable), so the house's own writer
-            # writes. The same prompt, and every gate below unchanged.
-            more, more_tried = writer.house_ladder(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
-            results, tried = list(results) + list(more), list(tried) + list(more_tried)
-            self.report["fell_through_to"] = [t["writer"] for t in more_tried]
-        self.report["writers_tried"] = tried
-        if not results:
-            raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))
-        self.stage("written")
-
-        versions = self._gate_drafts(results, prompt, teaching, verses)
-        versions = self._mend_house_drafts(versions, menders, teaching, verses) if house_first else versions
-        self.stage("gated")
+            versions = self._write_versions(prompt, sha, teaching, verses)
         self.report["versions"] = [{"writer": v["writer"], "ok": v["ok"], "passed": v["gates"].get("passed"),
                                     "verse": (v["gates"].get("verse") or {}).get("verbatim"),
                                     "error": v.get("error", "")} for v in versions]
@@ -1527,6 +1563,86 @@ class Build:
             return self.report
         self.stage("selected", ["build-writer:" + chosen["writer"]])
         return self.ship(chosen, versions)
+
+    def _write_versions(self, prompt, sha, teaching, verses):
+        """The writers write and every reply meets every gate. One version per reply."""
+        first = [w for w in self.writers if not getattr(w, "fallback", False)]
+        spare = [w for w in self.writers if getattr(w, "fallback", False)]
+        # HOUSE FIRST (DR-1795), a mode a row or the config asks for; never the
+        # default. The house's own models write; the others wait to mend.
+        house = [w for w in self.writers if writer.is_tower(w)]
+        menders = [w for w in self.writers if not writer.is_tower(w)]
+        house_first = self.mode == writer.HOUSE_FIRST and bool(house)
+        if house_first:
+            run_writers = house
+            mode_note = "mode house-first: {} write; {} mend what the gates refuse".format(
+                ", ".join(w.name for w in house), ", ".join(w.name for w in menders) or "no one is here to")
+        else:
+            if self.mode == writer.HOUSE_FIRST:
+                self.mode = writer.DEFAULT_MODE
+                self.report["house_first"] = {"asked": True, "ran": False, "why": "no house writer is configured"}
+            run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
+        self.report["mode"] = mode_note
+        self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
+        results, tried = (writer.house_ladder if house_first else writer.fan_out)(
+            run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        if house_first:
+            self.report["house_first"] = {"asked": True, "ran": True, "wrote": [r["writer"] for r in results if r.get("ok")]}
+            if menders and not any(r.get("ok") for r in results):
+                # No house draft came back at all (the model is down): the
+                # lesson must not stall, so the others write it fresh.
+                more, more_tried = writer.fan_out(writer.select_writers(menders, "primary")[0], prompt,
+                                                  self.writer_timeout, fixes=self.fixes, teaching=teaching)
+                results, tried = list(results) + list(more), list(tried) + list(more_tried)
+                self.report["house_first"]["fell_through_to"] = [t["writer"] for t in more_tried]
+        elif first and spare and not any(r.get("ok") for r in results):
+            # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
+            # sign-in, a limit, nothing reachable), so the house's own writer
+            # writes. The same prompt, and every gate below unchanged.
+            more, more_tried = writer.house_ladder(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+            results, tried = list(results) + list(more), list(tried) + list(more_tried)
+            self.report["fell_through_to"] = [t["writer"] for t in more_tried]
+        self.report["writers_tried"] = tried
+        if not results:
+            raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))
+        self.stage("written")
+
+        versions = self._gate_drafts(results, prompt, teaching, verses)
+        versions = self._mend_house_drafts(versions, menders, teaching, verses) if house_first else versions
+        self.stage("gated")
+        return versions
+
+    def _repair_without_a_writer(self, prior, teaching, verses):
+        """The closest stored draft through today's editor and gates, or None.
+
+        Returns a one-version list only when that version passes EVERY gate,
+        the verse gate included. Anything else answers None and says which
+        gates are left in the report -- the caller then writes as before, or
+        (repair only) stamps the row and stops."""
+        if not isinstance(prior, dict) or not repair_on():
+            self.report["repair"] = {"tried": False, "why": "off" if isinstance(prior, dict) else "no stored draft"}
+            return None
+        text = json.dumps(prior)
+        result = {"writer": REPAIR_WRITER, "family": "editor", "ok": True, "text": text,
+                  "prompt_sha256": writer.sha256_text(text), "elapsed_ms": 0}
+        versions = self._gate_drafts([result], "", teaching, verses)
+        g = versions[0].get("gates") or {}
+        passed = bool(g.get("passed") and g.get("verse_passed"))
+        self.report["repair"] = {"tried": True, "passed": passed, "left": [] if passed else repair_left(g),
+                                 "edits": len(versions[0].get("edited") or [])}
+        return versions if passed else None
+
+    def _repair_left(self):
+        """Repair only, and the editor could not clear it: stamp, release, spend nothing."""
+        note = self.report.get("repair") or {}
+        left = note.get("left") or ["no-draft"]
+        add = [_REPAIR_LEFT + "+".join(left)]
+        sha = code_sha()
+        if sha:
+            add.append(_REPAIR_CODE + sha)
+        self.report["outcome"] = "repair-left"
+        self.finish(add)
+        return self.report
 
     def _gate_drafts(self, results, prompt, teaching, verses):
         """Each writer's reply: read, mended, edited, then every gate. One
@@ -3131,6 +3247,7 @@ class Service:
                     started.append("backfill")
             if kind == "sweep":
                 self.release_stale(self.db.pending())
+                started.extend(self._start_repairs(self.db.pending()))
             if kind not in ("sweep", "row") or not ready:
                 return started
             pending = self.db.pending()
@@ -3167,6 +3284,31 @@ class Service:
                 builds += 1
         except Exception as e:  # noqa: BLE001
             self.log("lesson-builder: consider failed: {}".format(e))
+        return started
+
+    def _start_repairs(self, pending, per_sweep=None):
+        """THE REPAIR PASS (DR-1824): up to REPAIR_PER_SWEEP rows a sweep, each
+        once per builder code, with no writer and no attempt spent. Needs no
+        writer to be ready -- only the push credential a passing lesson ships with."""
+        started = []
+        cap = REPAIR_PER_SWEEP if per_sweep is None else per_sweep
+        if cap <= 0 or not repair_on() or not os.path.isfile(TOKEN_FILE):
+            return started
+        sha = code_sha()
+        for seed in pending:
+            if len(started) >= cap:
+                break
+            if not repair_candidate(seed, sha):
+                continue
+            with self.lock:
+                if seed["id"] in self.active or not acquire_row_lock(self.data_dir, seed["id"]):
+                    continue
+                if not self.db.claim(seed["id"], self.now()):
+                    release_row_lock(self.data_dir, seed["id"])
+                    continue
+                self.active.add(seed["id"])
+            self._start(self._run_job, [seed["id"]], {"mode": "repair", "group": [seed]})
+            started.append([seed["id"]])
         return started
 
     def sweep_stale(self, force=False):
@@ -3274,6 +3416,13 @@ class Service:
                         self.db.add_tags(rid, stamped)
                         self.db.remove_tags(rid, ["lesson-building"])
                         self._ring_bell(("stage", rid))
+                elif failed_why and spec.get("mode") == "repair":
+                    # DR-1824: a repair spends no attempt, even when it dies.
+                    # Stamped so this code does not read the same row again.
+                    sha = code_sha()
+                    for rid in keys:
+                        self.db.add_tags(rid, [_REPAIR_LEFT + "crashed"] + ([_REPAIR_CODE + sha] if sha else []))
+                        self.db.remove_tags(rid, ["lesson-building"])
                 elif failed_why and spec.get("mode") == "decide":
                     self.db.update_decision(spec["decision_id"], status="failed", gate_result={"passed": False, "why": failed_why})
                 self.log("lesson-builder: {} -> {}".format(keys, failed_why or (res.get("stdout") or "")[-300:]))
@@ -3411,7 +3560,7 @@ def child(spec, env=None):
                         mode=mode, selected=selected, band_gates=band, build_id=spec.get("build_id"), fixes=fixes).run()
     b = Build(spec["group"], db, git, ws, corpus, data_dir=data, hosted=hosted, band_gates=band,
               local_tests=local_tests, build_id=spec.get("build_id"), mode=mode, selected=selected, fixes=fixes,
-              previewer=node_preview)
+              previewer=node_preview, repair_only=spec["mode"] == "repair")
     b.report["primary"] = primary_note
     b.report["parity_fixes"] = "installed" if fixes is not None else "not installed"
     return b.run()
