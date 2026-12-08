@@ -52,3 +52,52 @@ describe('parseYoutubeFeed', () => {
     expect(youtubeThumb('XYZ')).toBe('https://i.ytimg.com/vi/XYZ/mqdefault.jpg');
   });
 });
+
+// One message, one entry (Darrell 2026-12-07). The two ids, titles and stamps
+// below are the channel's own feed as read that day.
+import { foldTwins, replacedIds } from '../lib/youtube-feed.js';
+import { withChannelRows } from '../lib/the-word-channel-rows.js';
+import { wordLatest } from '../lib/word-latest.js';
+
+describe('a message the church posted twice is one entry', () => {
+  const T = '"Different Season - Same God!" - Bishop Lloyd E. Gwin';
+  const upload = { videoId: 'xjzBSUYEYzc', title: T, published: '2026-12-07T06:41:00+00:00' };
+  const stream = { videoId: 'aRYQsQ7zyGY', title: T, published: '2026-12-06T20:22:00+00:00' };
+  const earlier = { videoId: '51M_XIVz6cU', title: '12- 2 -26 BISHOP LLOYD E. GWIN "A SECOND TOUCH OR ANOTHER TOUCH"', published: '2026-12-02T22:42:00+00:00' };
+
+  it('keeps the later posting and names the one it replaces', () => {
+    const out = foldTwins([upload, stream, earlier]);
+    expect(out.map((v) => v.videoId)).toEqual(['xjzBSUYEYzc', '51M_XIVz6cU']);
+    expect(out[0].replaces).toEqual(['aRYQsQ7zyGY']);
+    expect([...replacedIds(out)]).toEqual(['aRYQsQ7zyGY']);
+  });
+  it('keeps the later posting even when the feed arrives out of order', () => {
+    const out = foldTwins([stream, upload]);
+    expect(out.map((v) => v.videoId)).toEqual(['xjzBSUYEYzc']);
+    expect(out[0].replaces).toEqual(['aRYQsQ7zyGY']);
+  });
+  it('proven to catch: the same title weeks apart is two services, and a different title is never folded', () => {
+    const again = { ...stream, videoId: 'ZZZZZZZZZZZ', published: '2026-11-01T20:00:00+00:00' };
+    expect(foldTwins([upload, again]).length).toBe(2);
+    expect(foldTwins([upload, earlier]).length).toBe(2);
+    expect(
+      foldTwins([
+        { videoId: 'a1a1a1a', title: '', published: upload.published },
+        { videoId: 'b2b2b2b', title: '', published: upload.published },
+      ]).length
+    ).toBe(2);
+  });
+  it('the parser folds before it caps, so the twin never takes a slot', () => {
+    const entry = (v) =>
+      `<entry><yt:videoId>${v.videoId}</yt:videoId><title>${v.title.replace(/"/g, '&quot;')}</title><published>${v.published}</published></entry>`;
+    const xml = `<feed>${[upload, stream, earlier].map(entry).join('')}</feed>`;
+    expect(parseYoutubeFeed(xml, 2).map((v) => v.videoId)).toEqual(['xjzBSUYEYzc', '51M_XIVz6cU']);
+  });
+  it('The Word leads with the kept posting, and the library lists the message once even when the archive holds the stream', () => {
+    const feed = foldTwins([upload, stream, earlier]);
+    expect(wordLatest(feed).video.videoId).toBe('xjzBSUYEYzc');
+    const archive = [{ id: 'row-1', videoId: 'aRYQsQ7zyGY', title: 'Different Season - Same God!', serviceDate: '2026-12-06' }];
+    const rows = withChannelRows(archive, feed);
+    expect(rows.filter((r) => /different season/i.test(r.title)).map((r) => r.videoId)).toEqual(['xjzBSUYEYzc']);
+  });
+});

@@ -819,5 +819,12 @@
    "ea-gh-yahweh-gets-both": ["2026-08-09", "2cdde764"]
   }
  },
- "undated": {}
+ "undated": {
+  "sovereign-ai/sov104-he-stood-between-the-dead-and-the-living": "no commit ever added a line defining id: 'sov104-he-stood-between-the-dead-and-the-living'",
+  "sovereign-ai/sov105-describe-the-land-into-seven-parts": "no commit ever added a line defining id: 'sov105-describe-the-land-into-seven-parts'",
+  "sovereign-ai/sov106-when-the-gates-were-shut": "no commit ever added a line defining id: 'sov106-when-the-gates-were-shut'",
+  "sovereign-ai/sov107-better-not-to-vow-than-to-vow-and-not-pay": "no commit ever added a line defining id: 'sov107-better-not-to-vow-than-to-vow-and-not-pay'",
+  "sovereign-ai/sov108-he-sent-it-by-the-hand-of-uriah": "no commit ever added a line defining id: 'sov108-he-sent-it-by-the-hand-of-uriah'",
+  "development/dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time": "no commit ever added a line defining id: 'dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time'"
+ }
 }

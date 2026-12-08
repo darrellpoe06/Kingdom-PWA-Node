@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import threading
 import time
 import datetime
@@ -2848,9 +2849,288 @@ class SovereignWays(unittest.TestCase):
         self.assertTrue(last["model"])
         self.assertEqual(lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_MODEL="m1"))[-1]["model"], "m1")
         off = lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_FALLBACK="0"))
-        self.assertFalse(any(c.get("fallback") for c in off))
+        self.assertFalse(any(c.get("fallback") and not c.get("urls") for c in off))
         ws, _ = lw.writers_from_configs(lw.load_writer_configs(env=none), env=none)
         self.assertFalse([w for w in ws if w.fallback and w.primary], "a fallback is never the primary")
+
+
+class HouseFirst(unittest.TestCase):
+    """DR-1795, Darrell 2026-12-07: "keep claude as the first... or let's see
+    what it is like without and then maybe have claude fix them afterwards".
+    Claude stays first by default; a teaching tagged writer-mode:house-first is
+    written by the house's own model, and Claude is called only to mend."""
+
+    def run_tagged(self, writers, tags=("lesson", "lesson-building", "writer-mode:house-first")):
+        db = FakeDb([row("r1", TEACHING, list(tags))])
+        git = FakeGit()
+        _, rep = build(db, git, writers)
+        return db, git, rep
+
+    def test_PROVEN_TO_CATCH_claude_is_still_first_when_no_one_asks(self):
+        claude, house = ScriptedWriter("cli-local", make_lesson(), primary=True), sovereign(make_lesson())
+        _, _, rep = self.run_tagged([claude, house], tags=("lesson", "lesson-building"))
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"))
+        self.assertEqual(house.received, [])
+        self.assertNotIn("house_first", rep)
+
+    def test_PROVEN_TO_CATCH_a_house_draft_that_passes_ships_and_claude_is_never_called(self):
+        claude, house = ScriptedWriter("cli-local", make_lesson(), primary=True), sovereign(make_lesson())
+        db, _, rep = self.run_tagged([claude, house])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "sovereign-ollama"))
+        self.assertEqual(claude.received, [], "no Claude tokens are spent on a draft the gates accept")
+        self.assertEqual(rep["house_first"]["passed"], ["sovereign-ollama"])
+        self.assertIn("build-mode:house-first", db.rows["r1"]["tags"])
+
+    def test_PROVEN_TO_CATCH_a_refused_house_draft_is_mended_by_claude_as_a_repair(self):
+        claude = ScriptedWriter("cli-local", make_lesson(), primary=True)
+        house = sovereign(make_lesson(drift="unfixable"))
+        _, _, rep = self.run_tagged([claude, house])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"),
+                         "one mended lesson ships; it is not parked as two versions to review")
+        self.assertEqual(len(claude.received), 1)
+        self.assertIn("THIS IS A REPAIR, NOT A NEW LESSON", claude.received[0])
+        self.assertIn("The watchman on the wall never closes his eyes", claude.received[0],
+                      "Claude is handed the house draft itself, not a blank page")
+        hf = rep["house_first"]
+        self.assertEqual((hf["mended_from"], hf["mended_by"], hf["mend_passed"]),
+                         ("sovereign-ollama", ["cli-local"], ["cli-local"]))
+        self.assertGreater(hf["faults"], 0)
+
+    def test_PROVEN_TO_CATCH_a_mend_that_still_fails_ships_nothing(self):
+        claude = ScriptedWriter("cli-local", make_lesson(drift="unfixable"), primary=True)
+        _, git, rep = self.run_tagged([claude, sovereign(make_lesson(drift="unfixable"))])
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertEqual(git.pushed, [])
+
+    def test_the_house_model_down_does_not_stall_the_lesson(self):
+        claude = ScriptedWriter("cli-local", make_lesson(), primary=True)
+        house = sovereign(make_lesson())
+        house.reachable = False
+        _, _, rep = self.run_tagged([claude, house])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"))
+        self.assertNotIn("THIS IS A REPAIR", claude.received[0])
+        self.assertEqual(rep["house_first"]["fell_through_to"], ["cli-local"])
+
+    def test_asked_with_no_house_writer_runs_the_default_and_says_so(self):
+        _, _, rep = self.run_tagged([ScriptedWriter("cli-local", make_lesson(), primary=True)])
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(rep["house_first"], {"asked": True, "ran": False, "why": "no house writer is configured"})
+
+    def test_PROVEN_TO_CATCH_with_claude_down_a_refused_house_draft_waits_and_keeps_its_attempts(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, FakeGit(), [LapsedWriter("cli-local", make_lesson(), primary=True),
+                                       sovereign(make_lesson(drift="unfixable"))])
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertTrue(rep["waits_for_mender"])
+        tags = db.rows["r1"]["tags"]
+        self.assertTrue(any(str(t).startswith("build-reason:transient: the house draft waits for a mender") for t in tags), tags)
+        self.assertTrue(lb.rate_limited(tags), "waited out like a limit, not counted as a failed lesson")
+        fives = tags + [f"build:failed@2026-09-2{i}T00:00:00Z" for i in range(5)]
+        self.assertNotIn("left for the hourly Routine", lb.eligibility(dict(db.rows["r1"], tags=[
+            t for t in fives if t != "lesson-building"]))[1], "five such waits do not spend the teaching")
+
+    def test_PROVEN_TO_CATCH_when_claude_is_back_it_mends_the_draft_the_house_left(self):
+        data = tempfile.mkdtemp()
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        lb.Build(list(db.rows.values()), db, FakeGit(), [LapsedWriter("cli-local", make_lesson(), primary=True),
+                                                         sovereign(make_lesson(drift="unfixable"))],
+                 CORPUS, data_dir=data, today="2026-09-29").run()
+        db.rows["r1"]["tags"].append("lesson-building")
+        claude = ScriptedWriter("cli-local", make_lesson(), primary=True)
+        house = sovereign(make_lesson())
+        rep = lb.Build(list(db.rows.values()), db, FakeGit(), [claude, house], CORPUS, data_dir=data, today="2026-09-29").run()
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "cli-local"))
+        self.assertIn("THIS IS A REPAIR, NOT A NEW LESSON", claude.received[0])
+        self.assertIn("The watchman on the wall never closes his eyes", claude.received[0])
+        self.assertEqual(house.received, [])
+
+    def test_a_refused_draft_with_no_other_writer_configured_is_the_teachings_failure(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, FakeGit(), [sovereign(make_lesson(drift="unfixable"))])
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertNotIn("waits_for_mender", rep)
+        self.assertFalse(lb.rate_limited(db.rows["r1"]["tags"]))
+
+    def test_PROVEN_TO_CATCH_the_house_writer_is_sent_room_for_a_whole_lesson(self):
+        none = {"LESSON_WRITERS_FILE": "/nonexistent"}
+        cfg = lw.load_writer_configs(env=none)[-1]
+        self.assertGreaterEqual(cfg["options"]["num_ctx"], 32768)
+        self.assertGreaterEqual(cfg["options"]["num_predict"], 16384)
+        self.assertGreater(cfg["options"]["num_ctx"] * 3, len(lw.STANDARD), "the window holds the standard many times over")
+        opener = FakeOpener([{"message": {"content": "{}"}}])
+        w = lw.writers_from_configs([cfg], env=none, opener=opener)[0][0]
+        w.transmit("p", 5)
+        sent = json.loads(opener.requests[-1].data.decode("utf-8"))
+        self.assertEqual(sent["options"]["num_ctx"], cfg["options"]["num_ctx"], "the options reach the wire")
+        small = lw.load_writer_configs(env=dict(none, LESSON_SOVEREIGN_NUM_CTX="8192"))[-1]
+        self.assertEqual(small["options"]["num_ctx"], 8192, "the NAS may set its own")
+
+    def test_the_mode_is_a_row_tag_and_not_an_app_setting(self):
+        self.assertEqual(lw.mode_for_row(["writer-mode:house-first"], "primary")[0], "house-first")
+        self.assertNotIn(lw.HOUSE_FIRST, lw.MODES, "MODES is what the 0243 CHECK allows the settings row to hold")
+        self.assertEqual(lw.DEFAULT_MODE, "all-at-once")
+        self.assertEqual(lw.DEFAULT_WRITERS.split(",")[0], "cli-local", "Claude is the first writer by default")
+
+
+class TagsOpener:
+    """An Ollama that answers /api/tags per address and records every chat."""
+
+    def __init__(self, held, reply=None):
+        self.held, self.reply, self.asked, self.chats = held, reply or {"message": {"content": "{}"}}, [], []
+
+    def __call__(self, req, timeout=None):
+        url = req if isinstance(req, str) else req.full_url
+        base = url.split("/api/")[0]
+        if url.endswith("/api/tags"):
+            self.asked.append(base)
+            if base not in self.held:
+                raise OSError("no route to host")
+            body = {"models": self.held[base]}
+        else:
+            self.chats.append((base, json.loads(req.data.decode("utf-8"))))
+            body = self.reply
+
+        class R:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps(body).encode("utf-8")
+        return R()
+
+
+class TheTowersWrite(unittest.TestCase):
+    """DR-1796, Darrell 2026-12-07: "Let the builder reach the towers so they
+    write the lessons." The towers are house writers, asked in order, before
+    the NAS's own model."""
+    NONE = types.MappingProxyType({"LESSON_WRITERS_FILE": "/nonexistent", "LESSON_STREAMING_HOLD_FILE": "/nonexistent/HOLD"})
+    LAN, LEFT, LEFT2, RIGHT = ("http://192.168.1.75:11434", "http://100.69.19.13:11434",
+                               "http://tlcmediadpt.tail5a2f35.ts.net:11434", "http://100.72.5.90:11434")
+
+    def tower(self, held, env=None, which=0, **cfg):
+        c = dict(lw.tower_writers(dict(self.NONE, **(env or {})))[which], **dict({"lock_dir": tempfile.mkdtemp()}, **cfg))
+        op = TagsOpener(held)
+        return lw.writers_from_configs([c], env=self.NONE, opener=op)[0][0], op
+
+    def test_PROVEN_TO_CATCH_the_default_writers_end_with_both_towers_then_the_nas(self):
+        cfgs = lw.load_writer_configs(env=self.NONE)
+        self.assertEqual([c["name"] for c in cfgs][-3:], ["tower-left", "tower-right", "sovereign-ollama"])
+        self.assertTrue(all(c["fallback"] for c in cfgs[-3:]), "Claude stays first; the house writes when it does not")
+        self.assertEqual(cfgs[0]["kind"], "cli-local")
+        self.assertEqual(cfgs[-3]["urls"][:2], [self.LAN, self.LEFT],
+                         "the LAN first, with no third party in the path; then the road the voice and research lanes walk")
+        self.assertEqual({c["kind"] for c in cfgs[-3:]}, {"ollama"}, "the kind the census and the database already publish")
+        self.assertEqual(lw.load_writer_configs(env=dict(self.NONE, LESSON_TOWERS="0"))[-1]["name"], "sovereign-ollama")
+        self.assertFalse([c for c in lw.load_writer_configs(env=dict(self.NONE, LESSON_TOWERS="0")) if c.get("urls")])
+        ws, problems = lw.writers_from_configs(cfgs, env=self.NONE)
+        self.assertEqual([w.family for w in ws][-3:], ["ollama"] * 3)
+        self.assertTrue(all(lw.is_tower(w) for w in ws[-3:]))
+        self.assertEqual(problems, [])
+
+    def test_PROVEN_TO_CATCH_a_tower_is_asked_what_it_holds_and_no_model_is_assumed(self):
+        held = [{"name": "nomic-embed-text:latest", "size": 9}, {"name": "big-coder:14b", "size": 99},
+                {"name": "general:8b", "size": 5}, {"name": "general:14b", "size": 9}]
+        w, op = self.tower({self.LEFT: held})
+        ok, why = w.probe()
+        self.assertTrue(ok, why)
+        self.assertIn("general:14b", why, "the largest general model, never the embedding or the code model")
+        w.transmit("p", 5)
+        base, sent = op.chats[-1]
+        self.assertEqual((base, sent["model"], sent["keep_alive"]), (self.LEFT, "general:14b", 0),
+                         "the card is released when the reply ends (DR-0012)")
+        self.assertGreaterEqual(sent["options"]["num_ctx"], 16384)
+        w2, _ = self.tower({self.LEFT: held}, env={"LESSON_TOWER_MODELS": "general:8b"})
+        self.assertIn("general:8b", w2.probe()[1], "the NAS may name its own preference")
+
+    def test_PROVEN_TO_CATCH_the_second_address_is_tried_when_the_first_is_dark(self):
+        w, op = self.tower({self.LEFT2: [{"name": "general:14b", "size": 9}]})
+        ok, why = w.probe()
+        self.assertTrue(ok, why)
+        self.assertEqual(op.asked, [self.LAN, self.LEFT, self.LEFT2], "every road is tried, in order, on every build")
+        self.assertIn(self.LEFT2, why)
+
+    def test_PROVEN_TO_CATCH_a_dark_tower_is_skipped_with_its_reason(self):
+        w, op = self.tower({})
+        ok, why = w.probe()
+        self.assertFalse(ok)
+        self.assertIn("did not answer", why)
+        op.held[self.LEFT] = [{"name": "general:14b", "size": 9}]
+        self.assertTrue(w.probe()[0], "a tower that comes back is used again with no hand: every build asks afresh")
+        w2, _ = self.tower({self.LEFT: [{"name": "nomic-embed-text", "size": 1}]})
+        self.assertIn("holds no model that can write a lesson", w2.probe()[1])
+
+    def test_PROVEN_TO_CATCH_a_live_stream_owns_the_cards(self):
+        hold = os.path.join(tempfile.mkdtemp(), "STREAMING_HOLD")
+        with open(hold, "w", encoding="utf-8") as f:
+            f.write("streaming")
+        w, op = self.tower({self.RIGHT: [{"name": "general:14b", "size": 9}]}, which=1, hold_file=hold)
+        ok, why = w.probe()
+        self.assertFalse(ok)
+        self.assertIn("streaming hold", why)
+        self.assertEqual(op.asked, [], "the tower is not even asked")
+        os.remove(hold)
+        self.assertTrue(w.probe()[0])
+
+    def test_PROVEN_TO_CATCH_the_house_is_asked_one_at_a_time_and_stops_at_the_first_draft(self):
+        left = ScriptedWriter("tower-left", make_lesson(), family="ollama", reachable=False)
+        right = ScriptedWriter("tower-right", make_lesson(), family="ollama")
+        nas = sovereign(make_lesson())
+        left.fallback = right.fallback = True
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, FakeGit(), [LapsedWriter("cli-local", make_lesson(), primary=True), left, right, nas])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "tower-right"),
+                         "one house draft ships; it is not parked as several versions to review")
+        self.assertEqual(rep["fell_through_to"], ["tower-left", "tower-right"])
+        self.assertEqual(nas.received, [], "the NAS's slow model is asked only when no tower wrote")
+        self.assertEqual(len(right.received), 1)
+
+    def test_PROVEN_TO_CATCH_one_lesson_at_a_time_on_a_card_and_the_other_tower_takes_the_next(self):
+        held = [{"name": "general:14b", "size": 9}]
+        locks = tempfile.mkdtemp()
+        left, _ = self.tower({self.LEFT: held}, lock_dir=locks)
+        other, _ = self.tower({self.LEFT: held}, lock_dir=locks)   # another build, the same tower
+        fh = other._take(0)
+        self.assertTrue(fh)
+        ok, why = left.probe()
+        self.assertEqual((ok, left.busy), (False, True))
+        self.assertIn("is writing another lesson", why)
+        left.patient, left.cfg["wait_seconds"] = True, 0
+        self.assertTrue(left.probe()[0], "a patient build is not turned away at the door")
+        with self.assertRaisesRegex(RuntimeError, "^transient: tower-left is still writing another lesson"):
+            left.transmit("p", 5)
+        other._give(fh)
+        left.patient = False
+        self.assertTrue(left.probe()[0])
+        self.assertEqual(left.transmit("p", 5)[0], "{}")
+
+    def test_PROVEN_TO_CATCH_when_every_tower_is_busy_the_build_waits_before_it_asks_the_nas(self):
+        class Busy(ScriptedWriter, lw.OllamaTower):
+            """A tower that is busy until asked patiently."""
+
+            def probe(self):
+                self.busy = not self.patient
+                return (True, "ok") if self.patient else (False, "tower is writing another lesson")
+
+        left = Busy("tower-left", make_lesson(), family="ollama")
+        nas = sovereign(make_lesson())
+        _, tried = lw.house_ladder([left, nas], "p", 5)
+        self.assertEqual([t["writer"] for t in tried], ["tower-left", "tower-left"])
+        self.assertEqual(len(left.received), 1)
+        self.assertEqual(nas.received, [], "the slow NAS model is not asked while a tower can still take the turn")
+        self.assertFalse(left.patient)
+
+    def test_PROVEN_TO_CATCH_house_first_asks_the_left_tower_before_anything_else(self):
+        left = ScriptedWriter("tower-left", make_lesson(), family="ollama")
+        right = ScriptedWriter("tower-right", make_lesson(), family="ollama")
+        claude = ScriptedWriter("cli-local", make_lesson(), primary=True)
+        left.fallback = right.fallback = True
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building", "writer-mode:house-first"])])
+        _, rep = build(db, FakeGit(), [claude, left, right, sovereign(make_lesson())])
+        self.assertEqual((rep["outcome"], rep["writer"]), ("published", "tower-left"))
+        self.assertEqual((right.received, claude.received), ([], []))
 
 
 class TheRowSaysWhereItCrashed(unittest.TestCase):
@@ -2941,6 +3221,45 @@ class JustTheTeaching(unittest.TestCase):
         g = gates.gate_version(clean, module, CORPUS, lw.schema_problems)
         self.assertFalse(g["process"]["passed"])
         self.assertFalse(g["passed"])
+
+class LessonPrayer(unittest.TestCase):
+    """Every lesson ends in prayer, in Jesus' Name (Darrell 2026-12-07)."""
+
+    def test_the_writer_is_asked_for_this_lessons_prayer(self):
+        with open(lw.__file__, encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn('"prayer":', src)
+        self.assertIn("In Jesus' Name, Amen.", src)
+
+    def test_a_written_prayer_is_carried_last_in_the_module(self):
+        obj = make_lesson()
+        obj["prayer"] = "Father Yahweh, thank You for this lesson.\n  Help us to keep it. In Jesus' Name, Amen."
+        m = lb.lesson_module(obj, 196)
+        self.assertEqual(list(m)[-1], "prayer")
+        self.assertEqual(m["prayer"], "Father Yahweh, thank You for this lesson. Help us to keep it. In Jesus' Name, Amen.")
+
+    def test_a_prayer_without_its_close_is_given_it(self):
+        obj = make_lesson()
+        obj["prayer"] = "Father Yahweh, keep us in The Way"
+        self.assertEqual(lb.lesson_prayer(obj), "Father Yahweh, keep us in The Way. " + lb.PRAYER_CLOSE)
+        obj["prayer"] = "Father Yahweh, keep us. In the Name of Jesus. Amen."
+        self.assertEqual(lb.lesson_prayer(obj), "Father Yahweh, keep us. In the Name of Jesus. Amen.")
+
+    def test_proven_to_catch_a_quotation_is_never_carried_past_the_verse_gates(self):
+        obj = make_lesson()
+        for quoted in ('Father Yahweh, You said "ask and it shall be given." In Jesus\' Name, Amen.',
+                       "Father Yahweh, You said “ask.” In Jesus’ Name, Amen."):
+            obj["prayer"] = quoted
+            self.assertEqual(lb.lesson_prayer(obj), "")
+            self.assertNotIn("prayer", lb.lesson_module(obj, 196))
+
+    def test_no_prayer_is_no_key_and_never_a_refusal(self):
+        for missing in (None, "", "   ", 7):
+            obj = make_lesson()
+            if missing is not None:
+                obj["prayer"] = missing
+            self.assertNotIn("prayer", lb.lesson_module(obj, 196))
+        self.assertEqual(lw.schema_problems(make_lesson()), lw.schema_problems(dict(make_lesson(), prayer="Father Yahweh, keep us.")))
 
 
 # =============================================================================

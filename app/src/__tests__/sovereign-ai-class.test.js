@@ -187,17 +187,19 @@ describe('curriculum shape', () => {
     // yea be yea) was written while week 89 (DR-1546) was in flight; 89 landed
     // before 90 was committed, so the entry was deleted and the list
     // RECOMPUTED on the rebased tree: 90 modules, weeks 1..90, nothing missing.
-    // 104 TO 113 HELD HERE, recorded 2026-12-08 (DR-1799). Sovereign A.I. week
-    // 114 (An open letter in his hand) was built off an origin/main whose
-    // highest week was 103, while weeks 104 to 112 were each reserved on origin
-    // (reserve/sov104 .. reserve/sov112) and open as pull requests, and
-    // reserve/sov113 was held by the parallel encryption lesson. This branch
-    // claimed reserve/sov114 with an empty lease and took the next free week
-    // rather than one a sibling held. DELETE each entry in the merge that
-    // brings its week in -- recompute from the merged tree, never take either
-    // side. Until they land, the strict-contiguity gates DR-1376 counted are red
-    // on this branch by design, which keeps it from merging ahead of them.
-    const HELD_IN_FLIGHT = [104, 105, 106, 107, 108, 109, 110, 111, 112, 113];
+    // NOTHING IS HELD, 2026-12-07. Weeks 104 to 108 (#2994, #3006, #3007,
+    // #3009, #3010) were each written while the ones before it were open, and
+    // each carried a hold for those. They land here together, so every hold
+    // is deleted, recomputed from the merged tree: weeks 1 to 108, no gap.
+    // 109 TO 113 HELD HERE, recorded 2026-12-08 (DR-1799). Sovereign A.I. week
+    // 114 (An open letter in his hand) was built while weeks 104 to 113 were
+    // each reserved on origin and open as pull requests; 104 to 108 have since
+    // landed (above), so their holds are deleted and the list recomputed from
+    // the merged tree. 109 to 112 are still open PRs and reserve/sov113 is held
+    // by the parallel encryption lesson. DELETE each entry in the merge that
+    // brings its week in -- recompute, never take either side. Until they land,
+    // the strict-contiguity gates are red on this branch by design.
+    const HELD_IN_FLIGHT = [109, 110, 111, 112, 113];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
