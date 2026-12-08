@@ -120,7 +120,7 @@ export const REVIEWED = Object.freeze({
   purpose: ['ll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   money: ['ll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-'],
-  business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-'],
+  business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
