@@ -2208,6 +2208,13 @@ const NODES = [
     purpose: 'Speaks the pinned corpus of lesson pieces through /voice-lite, transcribes each clip back, and fails on a piece whose words do not come back.',
     reads: [{ res: 'http:voice-lite', token: 'voice-lite' }], writes: [], seeds: [],
   }),
+  // The house runners (DR-1805): registered over the tailnet, proven ON the
+  // house machine, and only then is the lane switched to them.
+  wf('house-runner-arm.yml', {
+    id: 'house-runner-arm', name: 'House runners: register, prove, switch the lane',
+    purpose: 'Mints a registration token, starts the runners on the NAS over the tailnet, proves a container step and a service container on the house machine, then sets CI_RUNS_ON.',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [], seeds: [],
+  }),
   // A QUOTE FROM A RECORDING IS HEARD TWICE (DR-1765). One public archive.org
   // recording per run, transcribed on the runner; a lesson quotes only where the
   // captions and this second hearing agree (DR-1712).

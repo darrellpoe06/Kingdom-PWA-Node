@@ -46,6 +46,19 @@ export function judge({ register, pins, today }) {
       if (!r.why || !r.reReview) failures.push(`${r.product} ${r.cycle} is retired-from-use without a why and a reReview`);
       else if (r.reReview <= today) failures.push(`${r.product} ${r.cycle} passed its re-review date ${r.reReview}`);
     }
+    // A runtime we still RUN on but cannot pin or bump ourselves (a host OS
+    // package, e.g. DSM's own Python). Saying "retired" about it would be
+    // false (measured 2026-12-07: the nas-loops run on DSM's Python 3.8.15,
+    // DR-1648), so it is named in use, with the why, the blocker that would
+    // move us off it, and a date the promise is revisited (DR-0075).
+    if (past && !r.pinned && r.status === 'in-use-past-eol') {
+      if (!r.why || !r.blocker || !r.reReview) failures.push(`${r.product} ${r.cycle} is in use past its end of life without a why, a blocker and a reReview`);
+      else if (r.reReview <= today) failures.push(`${r.product} ${r.cycle} is in use past its end of life and passed its re-review date ${r.reReview}`);
+    }
+    // A status this judge does not know is not a pass (DR-1789): until this line, an
+    // unpinned past-date line with a misspelled or invented status was never checked.
+    if (r.status && !['retired-from-use', 'in-use-past-eol'].includes(r.status))
+      failures.push(`${r.product} ${r.cycle} carries an unknown status "${r.status}"`);
   }
   const seen = new Set();
   for (const p of pins) {

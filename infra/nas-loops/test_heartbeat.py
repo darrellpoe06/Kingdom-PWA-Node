@@ -6,6 +6,7 @@
 import importlib.util
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -317,3 +318,73 @@ class CloneStateTest(unittest.TestCase):
         self.assertFalse(hb.service_enabled(reg, "voice-clone"))
         self.assertTrue(hb.service_enabled(reg, "x"))
         self.assertTrue(hb.service_enabled(os.path.join(self.tmp, "none.json"), "voice-clone"))
+
+
+class InstallerReceiptTest(unittest.TestCase):
+    """heartbeat-install.sh leaves a receipt on EVERY run (DR-1360, P66).
+
+    Measured 2026-12-07: agent_inbox held zero nas-heartbeat rows since DR-1360
+    shipped, and the installer's no-credential branch exited 0 after printing to
+    a stdout nobody keeps -- so "ran and found nothing" and "never ran at all"
+    were the same observation. These pin the receipt that tells them apart, the
+    pattern infra/nas-supabase/install.sh:379 already settled on.
+    """
+
+    INSTALLER = os.path.join(_HERE, "heartbeat-install.sh")
+
+    def setUp(self):
+        self._dir = tempfile.TemporaryDirectory()
+        self.tmp = self._dir.name
+        self.addCleanup(self._dir.cleanup)
+        self.status = os.path.join(self.tmp, "nas-heartbeat.status")
+
+    def _run(self, script=None, secrets=None, repo=None):
+        env = dict(os.environ)
+        env.pop("SUPABASE_SERVICE_KEY", None)
+        env["HEARTBEAT_STATUS"] = self.status
+        env["SUPABASE_SECRETS"] = secrets or os.path.join(self.tmp, "absent.json")
+        env["POETECH_REPO"] = repo or os.path.join(self.tmp, "no-such-repo")
+        done = subprocess.run(
+            ["sh", script or self.INSTALLER],
+            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        )
+        out = done.stdout.decode("utf-8", "replace")
+        receipt = None
+        if os.path.exists(self.status):
+            with open(self.status) as fh:
+                receipt = fh.read()
+        return done.returncode, out, receipt
+
+    def test_no_credential_still_leaves_a_receipt_and_still_exits_zero(self):
+        code, out, receipt = self._run()
+        self.assertEqual(code, 0, out)  # a credential-less box must not fail the cycle
+        self.assertIsNotNone(receipt, "the no-credential run left no receipt: " + out)
+        self.assertIn("no credential", receipt)
+        self.assertIn("at: ", receipt)
+
+    def test_a_credential_with_no_repo_says_the_clock_never_pulled_it(self):
+        secrets = os.path.join(self.tmp, "supabase.json")
+        with open(secrets, "w") as fh:
+            fh.write('{"service_key":"not-a-real-key"}')
+        code, out, receipt = self._run(secrets=secrets)
+        self.assertEqual(code, 0, out)
+        self.assertIsNotNone(receipt, "the repo-absent run left no receipt: " + out)
+        self.assertIn("repo absent", receipt)
+
+    def test_PROVEN_TO_CATCH_the_old_quiet_exit_leaves_nothing_behind(self):
+        # The shape that shipped with DR-1360: print, exit 0, no receipt. If
+        # these assertions can pass against it, they are not holding the fix.
+        old = os.path.join(self.tmp, "old-install.sh")
+        with open(old, "w") as fh:
+            fh.write(
+                '#!/bin/sh\n'
+                'SECRETS="${SUPABASE_SECRETS:-/nope}"\n'
+                'if [ ! -s "$SECRETS" ] && [ -z "$SUPABASE_SERVICE_KEY" ]; then\n'
+                '  echo "nas-heartbeat: no credential - quiet no-op"\n'
+                '  exit 0\n'
+                'fi\n'
+            )
+        code, out, receipt = self._run(script=old)
+        self.assertEqual(code, 0, out)
+        self.assertIn("no credential", out)        # it did say so, to nobody
+        self.assertIsNone(receipt)                 # and left no trace at all

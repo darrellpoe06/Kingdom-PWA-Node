@@ -18,7 +18,7 @@ export function youtubeThumb(videoId) {
   return id ? `https://i.ytimg.com/vi/${id}/mqdefault.jpg` : null;
 }
 
-// parseYoutubeFeed(xml, limit) -> [{ videoId, title, published, url, thumbnail }]
+// parseYoutubeFeed(xml, limit) -> [{ videoId, title, published, url, thumbnail, replaces? }]
 // newest-first (the feed's own order), at most `limit` entries. Returns [] on
 // empty/garbage input — the caller renders nothing rather than throwing. Pure.
 export function parseYoutubeFeed(xml, limit = 5) {
@@ -43,8 +43,62 @@ export function parseYoutubeFeed(xml, limit = 5) {
       url: `https://www.youtube.com/watch?v=${videoId}`,
       thumbnail: youtubeThumb(videoId),
     });
-    if (out.length >= cap) break;
   }
+  return foldTwins(out).slice(0, cap);
+}
+
+// ONE MESSAGE, ONE ENTRY (Darrell 2026-12-07: "We also have the livestream link
+// in as a latest word from the church and the actual one we want to see
+// there... why and how are there two?"). MEASURED on the channel's own feed
+// that day: "Different Season - Same God!" - Bishop Lloyd E. Gwin stood in it
+// TWICE, aRYQsQ7zyGY (published 2026-12-06 20:22Z, the Sunday livestream, 0
+// views) and xjzBSUYEYzc (published 2026-12-07 06:41Z, the message as the
+// church posts it every week, 270 views). The feed lists every video, and
+// every surface showed each one.
+//
+// THE RULE. Two entries with the same title, published within three days of
+// each other, are one message posted twice. The LATER posting is the one the
+// church means to stand (it is the weekly upload; the earlier is the stream it
+// was cut from), so the newer entry is kept and carries the older one's id in
+// `replaces`, and the older is left out. A title used again weeks later is a
+// different day's service and is kept.
+export const TWIN_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+const titleKey = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/** The feed with each twice-posted message folded into its newest entry. Pure; order kept. */
+export function foldTwins(items) {
+  const kept = [];
+  for (const v of Array.isArray(items) ? items : []) {
+    if (!v || !v.videoId) continue;
+    const key = titleKey(v.title);
+    const at = Date.parse(String(v.published || ''));
+    const twin = key
+      ? kept.find((k) => {
+          const kAt = Date.parse(String(k.published || ''));
+          return titleKey(k.title) === key && Number.isFinite(at) && Number.isFinite(kAt) && Math.abs(kAt - at) <= TWIN_WINDOW_MS;
+        })
+      : null;
+    if (twin) {
+      // The feed is newest first, so `twin` is the later posting. If a feed ever
+      // arrives out of order, the later one still stands.
+      const twinAt = Date.parse(String(twin.published || ''));
+      if (at > twinAt) {
+        const i = kept.indexOf(twin);
+        kept[i] = { ...v, replaces: [...(twin.replaces || []), twin.videoId] };
+      } else {
+        twin.replaces = [...(twin.replaces || []), v.videoId];
+      }
+      continue;
+    }
+    kept.push({ ...v });
+  }
+  return kept;
+}
+
+/** Every video id a folded feed left out, as a Set. */
+export function replacedIds(feed) {
+  const out = new Set();
+  for (const v of Array.isArray(feed) ? feed : []) for (const id of (v && v.replaces) || []) out.add(id);
   return out;
 }
 
