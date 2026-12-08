@@ -298,7 +298,8 @@
    "pm17-can-two-walk-together": ["2026-11-13", "e172128d"],
    "pm18-what-is-that-in-thine-hand": ["2026-11-13", "c552be44"],
    "pm19-let-these-also-first-be-proved": ["2026-11-13", "7bd3935e"],
-   "pm20-a-man-set-under-authority": ["2026-12-01", "c1587409"]
+   "pm20-a-man-set-under-authority": ["2026-12-01", "c1587409"],
+   "pm21-be-not-ye-called-rabbi": ["2026-12-08", "13fe1a4f"]
   },
   "software-project-management": {
    "spm1-requirements-are-a-vow": ["2026-09-18", "0023c5ac"],
@@ -818,7 +819,5 @@
    "ea-gh-yahweh-gets-both": ["2026-08-09", "2cdde764"]
   }
  },
- "undated": {
-  "project-management/pm21-be-not-ye-called-rabbi": "no commit ever added a line defining id: 'pm21-be-not-ye-called-rabbi'"
- }
+ "undated": {}
 }
