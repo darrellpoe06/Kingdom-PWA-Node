@@ -3262,5 +3262,110 @@ class LessonPrayer(unittest.TestCase):
         self.assertEqual(lw.schema_problems(make_lesson()), lw.schema_problems(dict(make_lesson(), prayer="Father Yahweh, keep us.")))
 
 
+# =============================================================================
+# the code that failed it (the 2026-12-03 re-review, built)
+# =============================================================================
+# A row's failure tags carried no builder code, so "the gate changed, so try
+# once more" could not reach a row that failed under the old code, and the
+# workaround was a blanket MAX_ATTEMPTS raise -- twice (DR-1641, DR-1676), each
+# measured as extending the queue without clearing it. The bound is the sha
+# itself: once the row fails under the current code it carries that code, so it
+# is never offered for this reason again until the code changes again.
+OLD_CODE = "0123456789abcdef"
+
+
+def spent(code=None, n=lb.MAX_ATTEMPTS, requeue=None):
+    """A row's tags: n counted failures, optionally stamped with a code."""
+    tags = ["lesson"]
+    if requeue:
+        tags.append("build:requeued@" + requeue)
+    for i in range(n):
+        tags.append(f"build:failed@2026-12-07T{i:02d}:00:00Z")
+    if code:
+        tags.append("build-code:" + code)
+    return tags
+
+
+class TheCodeThatFailedIt(unittest.TestCase):
+    def test_the_sha_is_the_one_install_sh_restarts_on(self):
+        """install.sh:49 hashes these three files, in this order, first 16."""
+        here = os.path.dirname(os.path.abspath(lb.__file__))
+        want = subprocess.run(
+            "cat lesson_builder.py lesson_writer.py lesson_gates.py | sha256sum | cut -c1-16",
+            shell=True, cwd=here, capture_output=True, text=True, check=True).stdout.strip()
+        self.assertRegex(want, r"^[0-9a-f]{16}$")
+        self.assertEqual(lb.code_sha(), want)
+
+    def test_an_unreadable_tree_stamps_nothing_rather_than_guessing(self):
+        """Unknown is not a value (DR-0076 section 8): a made-up sha would claim
+        the gate had changed when nothing had."""
+        self.assertIsNone(lb.code_sha(src_dir=tempfile.mkdtemp()))
+        self.assertIsNone(lb.code_sha(src_dir="/nonexistent"))
+        self.assertIsNone(lb.code_tag(sha=""))
+
+    def test_a_failure_carries_the_code_that_failed_it(self):
+        self.assertEqual(lb.code_tag(sha=OLD_CODE), "build-code:" + OLD_CODE)
+        self.assertEqual(lb.codes_failed_under(spent(OLD_CODE)), {OLD_CODE})
+
+    def test_a_requeue_forgets_the_codes_it_retired(self):
+        """Same window as failed_attempts: a requeue buys a fresh budget, so it
+        must also forget which codes failed the row, or the row would be judged
+        on history the house retired."""
+        tags = spent(OLD_CODE) + ["build:requeued@2026-12-07T05:00:00Z"]
+        self.assertEqual(lb.codes_failed_under(tags), set())
+
+    def test_the_gate_changed_so_the_row_is_offered_once_more(self):
+        tags = spent(OLD_CODE)
+        self.assertTrue(lb.gate_changed_since_every_failure(tags, now_sha="ffffffffffffffff"))
+        self.assertEqual(lb.eligibility(row("r", TEACHING, tags, OWNER))[0], True)
+
+    def test_it_is_offered_once_and_not_again_under_the_same_code(self):
+        """The bound needs no counter: the row now carries the current code."""
+        cur = "ffffffffffffffff"
+        self.assertFalse(lb.gate_changed_since_every_failure(spent(cur), now_sha=cur))
+
+    def test_a_row_that_failed_under_both_is_not_offered(self):
+        cur = "ffffffffffffffff"
+        tags = spent(OLD_CODE) + ["build-code:" + cur]
+        self.assertFalse(lb.gate_changed_since_every_failure(tags, now_sha=cur))
+
+    def test_the_ceiling_stops_a_row_riding_code_change_after_code_change(self):
+        tags = spent(OLD_CODE, n=lb.GATE_CHANGE_CEILING)
+        self.assertFalse(lb.gate_changed_since_every_failure(tags, now_sha="ffffffffffffffff"))
+
+    def test_an_unreadable_current_code_never_releases_a_row(self):
+        """Patched, not passed: now_sha=None is the "compute it" default, so the
+        only honest way to test an unreadable tree is to make the read fail --
+        which is what the box would actually do."""
+        with unittest.mock.patch.object(lb, "code_sha", return_value=None):
+            self.assertFalse(lb.gate_changed_since_every_failure(spent(OLD_CODE)))
+            self.assertIsNone(lb.code_tag())
+            self.assertFalse(lb.eligibility(row("r", TEACHING, spent(OLD_CODE), OWNER))[0])
+
+    def test_PROVEN_TO_CATCH_todays_waiting_rows_are_NOT_released(self):
+        """The 110 rows waiting on 2026-12-07 failed under code that never
+        stamped itself, so their code is UNKNOWN -- and unknown is not "a
+        different code". Releasing on unknown is the blanket raise DR-1641 and
+        DR-1676 already measured as extending the queue without clearing it, and
+        it would stampede 110 rows into a pipeline whose dominant failure is
+        already the model's rate limit. If this test ever goes green by itself,
+        someone has made unknown mean yes."""
+        unstamped = spent(code=None)
+        self.assertEqual(lb.codes_failed_under(unstamped), set())
+        self.assertFalse(lb.gate_changed_since_every_failure(unstamped, now_sha="ffffffffffffffff"))
+        ok, why = lb.eligibility(row("r", TEACHING, unstamped, OWNER))
+        self.assertFalse(ok)
+        self.assertIn("left for the hourly Routine", why)
+
+    def test_PROVEN_TO_CATCH_the_old_behaviour_left_the_row_parked(self):
+        """Before this, a spent row was parked whatever the code had done. With
+        the stamp removed from the row the lane closes again -- that is the break
+        this mechanism exists to fix, and it is what the row above measures."""
+        changed = spent(OLD_CODE)
+        self.assertTrue(lb.eligibility(row("r", TEACHING, changed, OWNER))[0])
+        without = [t for t in changed if not t.startswith("build-code:")]
+        self.assertFalse(lb.eligibility(row("r", TEACHING, without, OWNER))[0])
+
+
 if __name__ == "__main__":
     unittest.main()
