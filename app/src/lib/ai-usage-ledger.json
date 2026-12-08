@@ -4879,6 +4879,21 @@
       "notes": "No token meter in this session; tokens and cost are null."
     },
     {
+      "id": "lesson-ll367",
+      "date": "2026-12-07",
+      "task": "L367 A Just Weight Is His Delight: a Living Lesson from a forwarded markets newsletter (prediction-market insider trading)",
+      "drs": [
+        "DR-1784"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Thread 1a1eea9779aa80f1. Facts reported by one newsletter; lead story already L339. Gate 13/13 after quoting described verses and lengthening bands."
+    },
+    {
       "id": "dr-1462-ll302-standard-every-age",
       "date": "2026-11-13",
       "task": "L302 A Standard for Every Age: the elder's sentence answered Word first, the Catechism researched, the Burke saying held unverified",
