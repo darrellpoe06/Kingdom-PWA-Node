@@ -68,8 +68,8 @@
       "path": "docs/99-session-notes/2026-06-03-research-review-marketplace-conversational-space-youtube-1jByzKI.md",
       "lessonBound": true,
       "state": "hold",
-      "reason": "Parts A and B are marketplace and discussion-space architecture; Part C reviews Jamie Winship’s true-identity teaching, which is teachable and Word-aligned and has no lesson yet. One lesson is one file, one branch and one PR (DR-1468); it is the next lesson this ledger queues.",
-      "reReview": "2026-12-07"
+      "reason": "Parts A and B are marketplace and discussion-space architecture; Part C reviews Jamie Winship’s true-identity teaching, which is teachable and Word-aligned and has no lesson yet. One lesson is one file, one branch and one PR (DR-1468); it is the next lesson this ledger queues. Re-reviewed 2026-12-08: still no true-identity lesson on main or on an open lesson PR (no lesson file or decision record names it); it stays the next lesson this ledger queues.",
+      "reReview": "2026-12-21"
     },
     {
       "path": "docs/99-session-notes/2026-06-08-research-review-church-network-llm-eval-and-app-review.md",
@@ -308,8 +308,8 @@
       "path": "docs/99-session-notes/2026-11-26-leaders-lessons-inventory.md",
       "lessonBound": true,
       "state": "hold",
-      "reason": "92 leader lessons scanned; 81 are ABOUT-only or PARTIAL and queued to teach what each leader said. Work in progress: the Prophetic Voices stack (#2938 open; #2957 merged; #2958 held). Most of the rest need their captions fetched on the NAS’s own road (the NAS pulls its work, DR-1360).",
-      "reReview": "2026-12-07",
+      "reason": "92 leader lessons scanned; 81 are ABOUT-only or PARTIAL and queued to teach what each leader said. Work in progress: the Prophetic Voices stack (#2938 open; #2957 merged; #2958 held). Most of the rest need their captions fetched on the NAS’s own road (the NAS pulls its work, DR-1360). Re-reviewed 2026-12-08: the Darby fourteen are on main (#2958 merged 2026-12-01; the darby-sermons row is now a lesson row); #2938 (Munroe, Diop, Obenga, Williams) is still open and not updated since 2026-11-26, and the remaining ABOUT-only lessons still wait on captions fetched on the NAS's road.",
+      "reReview": "2026-12-21",
       "link": "https://github.com/darrellpoe06/kingdom-pwa-node/pull/2938"
     },
     {
@@ -347,10 +347,23 @@
     {
       "path": "docs/99-session-notes/sources/darby-sermons",
       "lessonBound": true,
-      "state": "hold",
-      "reason": "Fourteen Darby message lessons are built and held for Darrell on PR #2958 (hold label, his lessons go to him first). It waits on his two answers: (1) whether the two sermons with antisemitic content stay, corrected in place, or are left out; (2) whether the opener’s framing line means Michael Heiser (The Unseen Realm).",
-      "reReview": "2026-12-07",
-      "link": "https://github.com/darrellpoe06/kingdom-pwa-node/pull/2958"
+      "state": "lesson",
+      "lessons": [
+        "pv-darby-transference",
+        "pv-darby-debating-spirit-of-strife",
+        "pv-darby-seed-of-hate",
+        "pv-darby-emotional-witchcraft",
+        "pv-darby-pornography",
+        "pv-darby-media-agenda",
+        "pv-darby-grammys-idols-puppets",
+        "pv-darby-pied-pipers",
+        "pv-darby-new-world-order",
+        "pv-darby-effeminization",
+        "pv-darby-sisters-over-everything",
+        "pv-darby-nurtured-to-death",
+        "pv-darby-queen-of-the-coast",
+        "pv-darby-willie-lynch-syndrome"
+      ]
     },
     {
       "path": "docs/99-session-notes/sources/denis-noble-misled-about-biology",
