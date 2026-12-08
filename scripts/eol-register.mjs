@@ -55,6 +55,10 @@ export function judge({ register, pins, today }) {
       if (!r.why || !r.blocker || !r.reReview) failures.push(`${r.product} ${r.cycle} is in use past its end of life without a why, a blocker and a reReview`);
       else if (r.reReview <= today) failures.push(`${r.product} ${r.cycle} is in use past its end of life and passed its re-review date ${r.reReview}`);
     }
+    // A status this judge does not know is not a pass (DR-1789): until this line, an
+    // unpinned past-date line with a misspelled or invented status was never checked.
+    if (r.status && !['retired-from-use', 'in-use-past-eol'].includes(r.status))
+      failures.push(`${r.product} ${r.cycle} carries an unknown status "${r.status}"`);
   }
   const seen = new Set();
   for (const p of pins) {
