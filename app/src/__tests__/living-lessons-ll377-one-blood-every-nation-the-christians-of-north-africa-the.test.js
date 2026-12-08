@@ -68,4 +68,3 @@ d2('L377 — particular to this lesson', () => {
     e2(JSON.stringify(lesson)).not.toMatch(/Dake|John 1:47|no guile/);
   });
 });
-
