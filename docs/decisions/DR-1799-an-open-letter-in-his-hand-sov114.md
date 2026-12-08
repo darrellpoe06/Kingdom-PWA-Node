@@ -30,7 +30,7 @@ Word first on Nehemiah 6:5 (the open letter, no seal) and Daniel 6:8 (a writing 
 
 ## Decision
 
-1. The lesson lands as week 114. Weeks 104 to 109 landed while this was open, so the hold is now `HELD_IN_FLIGHT = [110..113]`; contiguity is red on this branch until those land, by design (DR-1791's pattern). Delete each entry in the merge that brings its week in. Course-band baseline 401 to 402 (total 567). `sovereign-ai-class.js` budget 18150 to 18331, measured.
+1. The lesson lands as week 114. Weeks 104 to 110 landed while this was open, so the hold is now `HELD_IN_FLIGHT = [111..113]`; contiguity is red on this branch until those land, by design (DR-1791's pattern). Delete each entry in the merge that brings its week in. Course-band baseline 402 to 403 (total 568). `sovereign-ai-class.js` budget 18334 to 18515, measured.
 2. **ADDED, not only taught.** `mint_keys.py --selftest` gains the two checks above; README and the `ci.yml` comment say 14 checks.
 3. **KEPT, with a why.** The stack keeps JWT: GoTrue issues it, and a PASETO move is not ours to make. Our own checker already fixes the algorithm, and the two doors defer to the issuer. `re-review: 2027-01-15`: read how GoTrue and PostgREST pin `alg`.
 
