@@ -287,12 +287,14 @@ describe('our own house: every claim the lesson makes is still true of the repos
     expect(entries.every((e) => typeof e.model === 'string' && e.model.trim())).toBe(true);
     const unrecorded = entries.filter((e) => e.model === 'unrecorded').length;
     expect(entries.length - unrecorded).toBeGreaterThanOrEqual(320);
-    // Exactly 94: if one is ever recovered, rebuild the lesson so it says so.
-    expect(unrecorded).toBe(94);
+    // 94 when built, 95 after DR-1789 (#3043) on 2026-12-08: other sessions
+    // add honest unrecorded lines, so the page says fewer than a hundred and
+    // this pin holds that ceiling; crossing it rebuilds the page.
+    expect(unrecorded).toBeLessThan(100);
     expect(String(j.models.unrecorded && j.models.unrecorded.note)).toMatch(/not on this record/);
     expect(MODULE.lesson).toMatch(/It holds more than four hundred lines, and every one has a model written on it/);
     expect(MODULE.lesson).toMatch(/More than three hundred name the exact model and version/);
-    expect(MODULE.lesson).toMatch(/Ninety-four say unrecorded, with the reason written down/);
+    expect(MODULE.lesson).toMatch(/Fewer than a hundred say unrecorded, with the reason written down/);
   });
 
   it('the house rule that A.I. commits carry a line naming the helper is still written in Layer 0', () => {

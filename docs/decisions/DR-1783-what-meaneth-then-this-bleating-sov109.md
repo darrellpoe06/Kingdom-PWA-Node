@@ -15,10 +15,10 @@ IT Brew, *After-action review* (2026-11-16), forwarded by Darrell into the lesso
 | A false flag imitates another's attack; a synthetic voice can sound natural; style, tools and language can be copied | ESTABLISHED (DR-0100) | stated plainly |
 | 59 agent incidents (Jul 2025 to Sep 2026); median 70 days to disclose; 24% full root cause; 12% exact model and version; 92% of core setup details not fully revealed | REPORTED (the newsletter, citing a security company's ledger) | not checked against the ledger, which sits behind a link; every place says so |
 | A.I. makes false flags cheaper; hoax callers use natural-sounding synthetic voices | REPORTED (practitioners quoted in the newsletter) | taught as their view |
-| `ai-usage-ledger.json`: 414 entries before this lesson's own line, every one with a model; 320 exact, 94 `unrecorded` with a written note | MEASURED | parsed in the test; the page says more than 400 / more than 300 so it does not go stale; `unrecorded` pinned at exactly 94 |
+| `ai-usage-ledger.json`: 414 entries before this lesson's own line, every one with a model; 320 exact, 94 `unrecorded` with a written note | MEASURED | parsed in the test; the page says more than 400 / more than 300 so it does not go stale; the page says fewer than a hundred `unrecorded`, pinned below 100 (95 after DR-1789) |
 | `LESSONS-LEARNED.md`: 37 dated incidents, 34 with **Root cause**, 19 with **Detection delay** | MEASURED | parsed per entry in the test |
 | Commits by an A.I. helper carry a line naming it | MEASURED (rule) | `CLAUDE.md` (DR-1348) |
-| The 18 older incidents' delays; whether the 94 unrecorded models can be recovered | NOT VERIFIED | not backfilled from memory |
+| The 18 older incidents' delays; whether the unrecorded models can be recovered | NOT VERIFIED | not backfilled from memory |
 
 Ladder: the first dry run left youth 0.55 and teen 0.52; each gained hand-written sections (why people hide, the borrowed phone; what a good disclosure contains, why teams stay quiet, why the wrong name hurts). Landed: adult 2,197 prose words; shares 0.513 / 0.620 / 0.628 / 0.672; FK 1.40 < 3.77 < 4.94 < 8.75; worst overlap 0.114. 20 anchor references.
 
@@ -30,7 +30,7 @@ Word first on 1 Samuel 15:14 (the evidence louder than the clean report) and 1 K
 
 1. The lesson lands as week 109 (`scripts/sov109-fill.mjs`). Course-band baseline allFour 393 to 394 (total 559, adultOnly 0). `sovereign-ai-class.js` ceiling 17045 to 17229, measured with `wc -l`. Weeks 104 to 108 are open PRs (#2994, #3006, #3007, #3009, #3010); until they land, the ten strict-contiguity gates DR-1376 counted are red here by design (DR-1500's convention), so this week cannot merge ahead of them.
 2. **FIXED, not only taught.** The house's own gap: 18 of 37 incidents never say how long the trouble ran before anyone knew. They are NOT backfilled (an unmeasured delay is a guess). Instead the lesson's test ratchets the log: any incident dated after 2026-12-07 without **Root cause** and **Detection delay** fails. PROVEN-TO-CATCH on a planted entry.
-3. FOUND, NOT CHANGED. 94 ledger lines say `unrecorded`; the ledger refuses a guess, and the test pins the count at 94 (a recovery rebuilds the page). `re-review: 2027-01-18`: whether any can be recovered from a session record.
+3. FOUND, NOT CHANGED. 94 ledger lines say `unrecorded`; the ledger refuses a guess, and the page says fewer than a hundred and the test holds that ceiling (94 at build, 95 after DR-1789). `re-review: 2027-01-18`: whether any can be recovered from a session record.
 4. The newsletter's figures stay REPORTED until checked against the source ledger. `re-review: 2027-01-18`.
 
 ## Verification
