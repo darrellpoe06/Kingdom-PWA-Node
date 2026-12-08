@@ -109,36 +109,28 @@ const plainHead = (t) => String(t || '').replace(IDIOM, ' ');
 
 const RESTORED = Symbol('learn-discover-index restored');
 
-// Catalog order from what a lesson's own line carries: course, then week, then the id in natural order
-// (ll99 before ll100). Measured 2026-12-08 to reproduce learnInventory's order in all 51 courses.
-const weekOf = (l) => {
-  const w = Number.parseFloat(l.u);
-  return Number.isFinite(w) ? w : Infinity;
-};
-// Natural order: digit runs compare as numbers, everything else by code unit (no locale, so it never drifts).
-const chunks = (s) => String(s).match(/\d+|\D+/g) || [];
-function naturalCompare(a, b) {
-  const x = chunks(a);
-  const y = chunks(b);
-  for (let k = 0; k < Math.min(x.length, y.length); k++) {
-    if (x[k] === y[k]) continue;
-    const nx = /^\d/.test(x[k]);
-    const ny = /^\d/.test(y[k]);
-    if (nx && ny) return Number(x[k]) - Number(y[k]) || (x[k] < y[k] ? -1 : 1);
-    return x[k] < y[k] ? -1 : 1;
-  }
-  return x.length - y.length;
-}
-export const catalogOrder = (a, b) => a.c - b.c || weekOf(a) - weekOf(b) || naturalCompare(a.i, b.i);
-
 /** The derived file as the page reads it (DR-1825). The file stores one lesson per line in the order of a hash
- *  of its id, with no catalog totals, so two lessons landing never touch the same line. This puts catalog order
- *  back (catalogOrder) and derives what the file no longer carries: each course's lesson count `n` and the
- *  `counts` line. Pure and idempotent; an older file (one that still carries `counts`) passes unchanged. */
+ *  of its id, catalog order in its own `order` section (one [course, id] per line), and no totals, so two lessons
+ *  landing never touch the same line. This puts catalog order back, numbers each lesson's week from its place in
+ *  its course (every course builds week = place + 1), and derives each course's lesson count `n` and the
+ *  `counts` line. Pure and idempotent; an older file (no `order`) passes unchanged. */
 export function restoreDiscoverIndex(data) {
   if (!data || data[RESTORED]) return data;
-  const raw = data.lessons || [];
-  const lessons = data.counts ? raw : [...raw].sort(catalogOrder);
+  let lessons = data.lessons || [];
+  if (Array.isArray(data.order)) {
+    const byId = new Map(lessons.map((l) => [l.i, l]));
+    const place = new Map();
+    lessons = [];
+    for (const [c, id] of data.order) {
+      const l = byId.get(id);
+      if (!l) continue;
+      const week = (place.get(c) || 0) + 1;
+      place.set(c, week);
+      lessons.push(l.u == null ? { ...l, u: String(week) } : l);
+      byId.delete(id);
+    }
+    lessons.push(...byId.values()); // a line the order does not name still searches, after the catalog
+  }
   const per = new Map();
   for (const l of lessons) per.set(l.c, (per.get(l.c) || 0) + 1);
   const courses = (data.courses || []).map((c, ci) => (c.n == null ? { ...c, n: per.get(ci) || 0 } : c));

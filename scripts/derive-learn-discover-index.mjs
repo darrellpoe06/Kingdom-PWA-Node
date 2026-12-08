@@ -20,20 +20,25 @@
 // each re-merge restarted an hour of CI. Measured 2026-12-08 on real trees: a
 // plain one-per-line split still conflicted 17 times, because a lesson's search
 // words were ranked by how rare each word is across the WHOLE catalog, so one
-// new lesson rewrote ~750 lines. Three things make a line its own lesson's alone:
+// new lesson rewrote ~750 lines. Four things make a lesson's line its own alone:
 //   1. the rarity table is a committed snapshot (scripts/learn-discover-weights.json),
 //      refreshed on purpose with --refresh-weights, not recomputed on every run;
 //      a word the snapshot has never seen counts as in one lesson, its true count;
 //   2. no catalog totals in the file (counts, a course's lesson count): the reader
 //      derives them (learn-discover-search.js restoreDiscoverIndex);
-//   3. lessons are stored in the order of a hash of their id, so two new lessons
-//      do not insert at the same spot; the reader puts catalog order back from what
-//      each line already carries (course, then week, then the id in natural order,
-//      which reproduces learnInventory's order for all 51 courses, measured). No
-//      stored position: a position shifts when a lesson lands mid-course, and two
-//      PRs making the same shift merge silently into a wrong file.
-// Proven on the real merges of 2026-12-08: 0 conflicts, and the merged file equal
-// byte-for-byte to a fresh regeneration from the merged tree.
+//   3. no position on a lesson line. A lesson's week IS its place in its course
+//      (every course builds week: i + 1; measured 1091 of 1091), and catalog order
+//      is hand-curated (ll61 before ll60), so no field of a lesson can carry it.
+//      A stored position shifts for every later lesson when one lands mid-course,
+//      and two PRs making the SAME shift merge silently into a WRONG file (measured
+//      on #3041 and #3048). Order lives in its own section, one `[course, id]` per
+//      line in catalog order: lessons landing in different places merge cleanly
+//      and correctly, two landing in the same place conflict for real (where the
+//      course's own source list conflicts too); the reader derives the week;
+//   4. lesson lines are stored in the order of a hash of the id, so two new lessons
+//      do not insert their lines at the same spot.
+// Proven on the real #3041 / #3048 merges of 2026-12-08: 0 conflicts, and the
+// merged file equal byte-for-byte to a fresh regeneration from the merged tree.
 //
 //   cd app && npx vite-node ../scripts/derive-learn-discover-index.mjs --refresh-weights   # re-rank (rewrites every line)
 // =============================================================================
@@ -129,7 +134,6 @@ export function buildIndex({ weights } = {}) {
       i: m.id,
       c: ci,
       t: String(m.title || ''),
-      u: m.week == null ? '' : String(m.week),
       r: String(m.anchor?.ref || ''),
       th: cut(m.anchor?.theme, 260),
       b: cut(m.bigIdea, 320),
@@ -147,6 +151,8 @@ export function buildIndex({ weights } = {}) {
     return row;
   });
 
+  // Catalog order, one [course, id] per line; the reader numbers the weeks from it.
+  const order = flat.map(({ ci, m }) => [ci, m.id]);
   const hash = (id) => createHash('sha1').update(String(id)).digest('hex');
   lessons.sort((a, b) => (hash(a.i) < hash(b.i) ? -1 : hash(a.i) > hash(b.i) ? 1 : 0));
   return {
@@ -159,14 +165,15 @@ export function buildIndex({ weights } = {}) {
       p: plainWordsFor(c.key),
       deep: c.source === 'eternal-algorithms' ? 1 : 0,
     })),
+    order,
     lessons,
   };
 }
 
-// One course per line, one lesson per line: git merges two lessons' lines without meeting.
+// One course per line, one catalog place per line, one lesson per line: git merges two lessons' lines without meeting.
 export function serializeIndex(ix) {
   const lines = (a) => a.map((x) => JSON.stringify(x)).join(',\n');
-  return `{"schema":${JSON.stringify(ix.schema)},"note":${JSON.stringify(ix.note)},"courses":[\n${lines(ix.courses)}\n],"lessons":[\n${lines(ix.lessons)}\n]}\n`;
+  return `{"schema":${JSON.stringify(ix.schema)},"note":${JSON.stringify(ix.note)},"courses":[\n${lines(ix.courses)}\n],"order":[\n${lines(ix.order)}\n],"lessons":[\n${lines(ix.lessons)}\n]}\n`;
 }
 
 function loadWeights() {
