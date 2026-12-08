@@ -144,6 +144,7 @@
    "sov106-when-the-gates-were-shut": ["2026-12-01", "e78a3a00"],
    "sov107-better-not-to-vow-than-to-vow-and-not-pay": ["2026-12-01", "1381eaf7"],
    "sov108-he-sent-it-by-the-hand-of-uriah": ["2026-12-01", "3ca9d349"],
+   "sov109-what-meaneth-then-this-bleating": ["2026-12-08", "d44a82a6"],
    "sov115-every-man-unto-his-own-house": ["2026-12-08", "a2a6719b"]
   },
   "ai-legal-blueprint": {
@@ -825,7 +826,5 @@
    "ea-gh-yahweh-gets-both": ["2026-08-09", "2cdde764"]
   }
  },
- "undated": {
-  "sovereign-ai/sov109-what-meaneth-then-this-bleating": "no commit ever added a line defining id: 'sov109-what-meaneth-then-this-bleating'"
- }
+ "undated": {}
 }
