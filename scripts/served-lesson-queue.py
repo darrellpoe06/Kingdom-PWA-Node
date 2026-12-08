@@ -161,6 +161,35 @@ def age_min(stamp, now=None):
     return max(0, int((ref - at).total_seconds() // 60))
 
 
+def writers_line(wr):
+    """One line on which kinds of writer answered the builder's last look."""
+    if not isinstance(wr, list) or not wr:
+        return ""
+    up, down, unset = [], [], []
+    for w in wr:
+        if not isinstance(w, dict):
+            continue
+        kind = str(w.get("kind") or "unknown")
+        if w.get("configured") is False:
+            unset.append(kind)
+        elif w.get("ok") is True:
+            up.append(kind)
+        else:
+            down.append(kind)
+
+    def tally(kinds):
+        return ", ".join(f"{k} x{kinds.count(k)}" if kinds.count(k) > 1 else k for k in sorted(set(kinds)))
+
+    bits = [f"answering: {tally(up) if up else 'none'}", f"set up and NOT answering: {tally(down) if down else 'none'}"]
+    if unset:
+        bits.append(f"never set up: {tally(unset)}")
+    line = "Its writers at that look -- " + "; ".join(bits) + "."
+    if up and "ollama" not in up:
+        line += (" No house writer (a tower or the NAS's own model) answered, so a vendor's limit "
+                 "stops every build until one does.")
+    return line
+
+
 def judge(receipt, why, now=None):
     """What the receipt entitles a reader to say.
 
@@ -379,6 +408,14 @@ def judge(receipt, why, now=None):
             # Said out loud so a short list never reads as a complete one.
             bits.append(f"{held} field(s) withheld by shape (free text never rides this road)")
         lines.append("The builder -- " + "; ".join(bits) + ".")
+        # EVERY WRITER'S REACH, EVERY TIME (DR-1818). This used to be said only
+        # when NO writer answered, so a builder whose one vendor writer was at
+        # its limit read as `ready` while both towers and the NAS's own model
+        # were silent, and nothing off the box could tell. Kinds only: a
+        # writer's name and a probe's own text never ride this road.
+        wl = writers_line(bl.get("writers"))
+        if wl:
+            lines.append(wl)
         # WHAT THE STATE MEANS, not only what it is (DR-1522). `state` is the
         # field that separates two causes with opposite fixes, so the reader
         # says which one it points at rather than leaving it sorted in beside

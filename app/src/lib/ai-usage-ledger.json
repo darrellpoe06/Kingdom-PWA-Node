@@ -6008,6 +6008,21 @@
       "notes": "Darrell 2026-11-18: fix it so we don't need anything. NAS speed measured on the box by the installer, not here (Hugging Face unreachable from the sandbox)."
     },
     {
+      "id": "dr-1818-mirror-window-and-writers-line",
+      "date": "2026-12-08",
+      "task": "Mirror carries every waiting lesson; census names which writers answer",
+      "drs": [
+        "DR-1818"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 4,
+      "notes": "Root cause of the stalled hosted copy found in the mirror read; fix, tests, census line, record."
+    },
+    {
       "id": "sov88-every-man-by-his-own-standard",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 88 built from one word over a forwarded ByteByteGo issue (EP232, six orchestration frameworks), all four age bands, 40-case gate",
