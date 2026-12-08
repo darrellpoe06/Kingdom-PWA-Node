@@ -3316,6 +3316,21 @@
       "notes": "0335's first live read named the gate and still could not decide the fix: the quotation gate refuses five different things calling for opposite work, and one of them is Darrell's call on how a lesson is written. Checked first that the prompt already states the rules and that previous_failures does reach attempt 2, so more retries was never the obvious answer. Proven to catch the adversary's name reaching the receipt."
     },
     {
+      "id": "two-spoken-teachings-l374-l375",
+      "date": "2026-12-08",
+      "task": "Two teachings Darrell spoke became Living Lessons L374 (the King first in pain) and L375 (kings in His narrative), each at five reading levels with every verse filled from the corpus",
+      "drs": [
+        "DR-1811"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 16,
+      "notes": "470 verses filled, 0 faults; both pass the shared gate 12 of 12. Not read on a phone."
+    },
+    {
       "id": "a-new-service-rings-the-bell",
       "date": "2026-11-19",
       "task": "Arrivals gains a new-service kind read from the church channel feed; a tap marks one item seen",
