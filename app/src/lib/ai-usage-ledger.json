@@ -594,6 +594,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "sov118-a-wise-man-scaleth-the-city-of-the-mighty",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 118 from one word over an engineering newsletter: why a small, well-trained model can beat a big one, extra tries need a real checker, the system's share of the win, and a fair comparison",
+      "drs": [
+        "DR-1821"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2,
+      "estimateWithoutAiHours": 10,
+      "notes": "Word first on Proverbs 21:22 and 24:5; 19 anchor references filled from the KJV on disk; house measured from the model register, router, advisory review and test count; the missing fair comparison named open."
+    },
+    {
       "id": "learn-never-hands-back-live-player-moves",
       "date": "2026-11-26",
       "task": "The new Learn never hands the reader back to the classic page (All Courses, department chips), the tools panel drops duplicated classic controls, and the small live player drags and closes from itself",
