@@ -139,6 +139,11 @@
    "sov101-a-little-leaven-leaveneth-the-whole-lump": ["2026-11-23", "77c66be2"],
    "sov102-he-shall-not-be-afraid-of-evil-tidings": ["2026-12-01", "0e845a8c"],
    "sov103-so-it-became-one-tabernacle": ["2026-12-01", "e08f4dc2"],
+   "sov104-he-stood-between-the-dead-and-the-living": ["2026-12-08", "44adfcff"],
+   "sov105-describe-the-land-into-seven-parts": ["2026-12-08", "44adfcff"],
+   "sov106-when-the-gates-were-shut": ["2026-12-08", "44adfcff"],
+   "sov107-better-not-to-vow-than-to-vow-and-not-pay": ["2026-12-08", "44adfcff"],
+   "sov108-he-sent-it-by-the-hand-of-uriah": ["2026-12-08", "44adfcff"],
    "sov114-an-open-letter-in-his-hand": ["2026-12-08", "6ff65e22"]
   },
   "ai-legal-blueprint": {
@@ -200,7 +205,8 @@
    "dev6-the-worker-that-broke-the-front-door": ["2026-09-17", "386ebe0c"],
    "dev7-shrink-only-debt-telling-the-truth-about-what-is-not-fixed": ["2026-09-17", "386ebe0c"],
    "dev8-write-the-vision-and-make-it-plain": ["2026-09-17", "386ebe0c"],
-   "dev9-search-out-a-matter-the-hidden-couplings-no-diagram-shows": ["2026-12-01", "1693bf5f"]
+   "dev9-search-out-a-matter-the-hidden-couplings-no-diagram-shows": ["2026-12-01", "1693bf5f"],
+   "dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time": ["2026-12-08", "44adfcff"]
   },
   "made-in-time": {
    "mit1-the-design-in-time": ["2026-07-16", "6bbfe05c"],
@@ -819,12 +825,5 @@
    "ea-gh-yahweh-gets-both": ["2026-08-09", "2cdde764"]
   }
  },
- "undated": {
-  "sovereign-ai/sov104-he-stood-between-the-dead-and-the-living": "no commit ever added a line defining id: 'sov104-he-stood-between-the-dead-and-the-living'",
-  "sovereign-ai/sov105-describe-the-land-into-seven-parts": "no commit ever added a line defining id: 'sov105-describe-the-land-into-seven-parts'",
-  "sovereign-ai/sov106-when-the-gates-were-shut": "no commit ever added a line defining id: 'sov106-when-the-gates-were-shut'",
-  "sovereign-ai/sov107-better-not-to-vow-than-to-vow-and-not-pay": "no commit ever added a line defining id: 'sov107-better-not-to-vow-than-to-vow-and-not-pay'",
-  "sovereign-ai/sov108-he-sent-it-by-the-hand-of-uriah": "no commit ever added a line defining id: 'sov108-he-sent-it-by-the-hand-of-uriah'",
-  "development/dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time": "no commit ever added a line defining id: 'dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time'"
- }
+ "undated": {}
 }
