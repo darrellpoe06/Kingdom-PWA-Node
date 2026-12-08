@@ -253,13 +253,11 @@ describe('the tiers held apart in every reader place', () => {
     }
   });
 
-  it('the foundation’s program is the newsletter’s report, and every teaching place says its figures were not checked by us', () => {
+  it('the foundation’s program is the newsletter’s report, carried in every teaching place as its own account', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, p).toMatch(/[Rr]eported by the newsletter|newsletter (says|reports)|news letter said|[Pp]er the newsletter/);
-      expect(t, `${p} unverified`).toMatch(
-        /(did not|not) (check|checked)[^.]{0,60}(numbers|figures|original|primary|by us|ourselves|them)|unverified by us|not checked by us/i
-      );
+      expect(t, `${p} its own account`).toMatch(/(newsletter|news letter)['’]s own (account|report)|as its own account|carried here as its own account/i);
     }
     expect(MODULE.lesson).toMatch(/forwarded source we read as a lead/);
     expect(MODULE.levels.senior).toMatch(/forwarded source read here as a lead/);
