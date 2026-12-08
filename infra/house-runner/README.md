@@ -20,6 +20,7 @@ machine. Delete the variable to move them back; that is the stop-path.
 - **Order of switching.** `CI_RUNS_ON` first; watch one lesson merge. Set
   `DEPLOY_RUNS_ON` only after a house-run deploy is watched end to end (DR-0107).
 
-Install on a house machine with Docker (the NAS): `install.sh up <token> [count]`.
-The token comes from the repository's Settings, Actions, Runners, "New
-self-hosted runner". Not yet run on any house machine.
+Dispatch `house-runner-arm.yml`: it mints the registration token, starts the
+runners on the NAS over the tailnet, proves them on the house machine, then
+sets `CI_RUNS_ON=house`. By hand instead: `install.sh up <token> [count]`.
+Not yet run on any house machine.

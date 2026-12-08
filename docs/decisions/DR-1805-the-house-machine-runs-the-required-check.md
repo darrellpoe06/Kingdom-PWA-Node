@@ -32,23 +32,25 @@ lint + vitest` and `n8n workflows — wf36 gatekeeper harness`; both are jobs in
    trigger, or a `pull_request` job without that condition.
 4. **Stop-path.** Delete the variable; jobs return to GitHub's runners.
 5. **The deploy switches second**, after a house-run deploy is watched (DR-0107).
-6. **`infra/house-runner/install.sh`** registers and starts the runners in
-   Docker. The registration token is used once and never stored.
+6. **`house-runner-arm.yml` walks the road itself (DR-1159).** It mints the
+   registration token with `LANE_PUSH_TOKEN`, runs `infra/house-runner/install.sh`
+   on the NAS over the tailnet, proves a container step and a service container
+   ON the house machine, and only then sets `CI_RUNS_ON=house`.
 
 ## Evidence
 
-- `python3 scripts/house-runner-guard.py --selftest`: 7 cases, the 4 that
-  must fail do. Over the repository: OK, 110 workflows read.
-- `python3 scripts/workflows-parse.py`: 110 workflow files parse.
+- `python3 scripts/house-runner-guard.py --selftest`: 10 cases, the 6 that
+  must fail do. Over the repository: OK, 111 workflows read and parsed.
+- The 99 test files that read the workflow files: 1,897 tests pass.
 - 32 `runs-on` lines changed; none still names a fixed machine in the five files.
 
 ## Not verified, and why
 
-- **A house runner taking a job.** It needs a registration token only Darrell
-  can mint, and this session has no road to the NAS. `re-review: 2026-12-09`.
-- **`install.sh` end to end.** No Docker daemon here; `bash -n` only. The
-  gate's service-container and container-image legs need the same-path mount
-  the script sets up; unproven until a real run. `re-review: 2026-12-09`.
+- **A house runner taking a job, and `install.sh` end to end.** No Docker
+  daemon here; `bash -n` only. The arm workflow can be dispatched only once it
+  is on `main`, and its `prove` job is the test. `re-review: 2026-12-09`.
+- **Whether `LANE_PUSH_TOKEN` may register a runner.** Unknown until the first
+  dispatch; the mint step names the missing permission if not.
 - **Speed.** One runner takes one job at a time; a commit is about 25 jobs.
   The NAS's measured rate is unknown. `re-review: 2026-12-09`.
 - **Offline runners.** GitHub has no automatic fallback: with the variable

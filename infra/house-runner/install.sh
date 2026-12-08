@@ -17,6 +17,14 @@ IMAGE="${HOUSE_RUNNER_IMAGE:-ghcr.io/actions/actions-runner:latest}"
 BASE="${HOUSE_RUNNER_DIR:-/volume1/PoeTech/house-runner}"
 LABEL="${HOUSE_RUNNER_LABEL:-house}"
 NAME="house-runner"
+# Over SSH the script arrives on stdin: the command, token and count then come by environment.
+CMD="${1:-${HOUSE_RUNNER_CMD:-}}"
+TOKEN="${2:-${REG_TOKEN:-}}"
+COUNT="${3:-${HOUSE_RUNNER_COUNT:-4}}"
+# Synology gives Docker to root: use it directly when allowed, else through sudo -n.
+if docker ps >/dev/null 2>&1; then docker() { command docker "$@"; }
+elif sudo -n docker ps >/dev/null 2>&1; then docker() { sudo -n docker "$@"; }
+else echo "house-runner: this user cannot run docker, directly or through sudo -n"; exit 3; fi
 
 names() { docker ps -a --filter "name=^${NAME}-[0-9]+$" --format '{{.Names}}' | sort; }
 
@@ -30,11 +38,10 @@ run_in() { # run_in <dir> <docker-run-flags...> -- <command>
     "$IMAGE" bash -c "$1"
 }
 
-case "${1:-}" in
+case "$CMD" in
   up)
-    token="${2:?give the registration token from Settings > Actions > Runners}"
-    count="${3:-4}"
-    for i in $(seq 1 "$count"); do
+    token="${TOKEN:?give the registration token}"
+    for i in $(seq 1 "$COUNT"); do
       dir="$BASE/$i"
       mkdir -p "$dir"
       if [ ! -f "$dir/.runner" ]; then
@@ -50,5 +57,5 @@ case "${1:-}" in
   start) names | xargs -r docker start ;;
   stop) names | xargs -r docker stop ;;
   status) docker ps -a --filter "name=^${NAME}-[0-9]+$" --format '{{.Names}}\t{{.Status}}' ;;
-  *) sed -n 2,8p "$0"; exit 2 ;;
+  *) echo "usage: install.sh up <registration-token> [count] | start | stop | status"; exit 2 ;;
 esac
