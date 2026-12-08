@@ -42,7 +42,7 @@
 // Matthew 18.
 //
 // FRESHNESS IS PINNED: 34 verses cited, ZERO shared with the department's
-// eleven other courses, ZERO shared with the rest of the catalog either, and
+// eleven other courses, ONE shared with the rest of the catalog (Isaiah 55:2, sov110, re-pinned 2026-12-07), and
 // TWO shared chapters named — both property-principle, both at other verses.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
@@ -434,7 +434,11 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
     expect(shared, `verse shared inside the department:\n${shared.join('\n')}`).toEqual([]);
   });
 
-  it('shares NOT ONE verse with the rest of the catalog either', () => {
+  // RE-PINNED 2026-12-07 (DR-1785), never loosened: Sovereign A.I. week 110 (If
+  // his son ask bread) opens on Isaiah 55:2, the verse this course closes on,
+  // for the same reason: money spent for that which is not bread. A genuine
+  // meeting, so the one shared verse is named exactly; any other share fails.
+  it('shares exactly ONE verse with the rest of the catalog, Isaiah 55:2 with sovereign-ai, and it is named', () => {
     const mine = versesCited(ROW);
     const outside = [];
     for (const c of LEARN_CATALOG) {
@@ -443,7 +447,7 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
       const theirs = versesCited(c);
       for (const v of mine) if (theirs.has(v)) outside.push(`${v} <- ${c.key}`);
     }
-    expect([...new Set(outside)].sort(), `verse shared outside the department:\n${outside.join('\n')}`).toEqual([]);
+    expect([...new Set(outside)].sort(), `verse shared outside the department:\n${outside.join('\n')}`).toEqual(['Isaiah 55:2 <- sovereign-ai']);
   });
 
   it('shares exactly TWO chapters, at different verses, and both are named', () => {
