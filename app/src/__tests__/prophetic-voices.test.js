@@ -157,3 +157,51 @@ describe('the inventions module + the game weave the whole road', () => {
     expect(`${beast.lens} ${beast.body} ${beast.scripture.ref}`).toMatch(/Revelation 13/);
   });
 });
+
+// A DEFERRAL IS NOT A PARDON (Darrell 2026-12-01, on the live lesson).
+// He read the Nurtured to Death senior band and caught it: "What did he
+// ultimately do?!!? Why contradicting Darby's point when the ultimately does
+// undermine... so at least end on the truth!!!!!!!!"
+//
+// The lesson answered Darby's "Yahweh hated Ahab" with Ahab's humbling and
+// STOPPED there, quoting only the opening question of 1 Kings 21:29 and
+// dropping the half that gives the terms: "I will not bring the evil in his
+// days: but in his son's days will I bring the evil upon his house." Ending on
+// the bow left the reader with a false impression and undercut a point Darby
+// had right, because Ahab did not stay bowed -- he hated the prophet who told
+// him the truth (1 Kings 22:8), jailed him (22:27), went to the war he was
+// warned against, and died under the word (22:34, 22:38).
+//
+// This is DR-0100: under-claiming a truth is as much a failure of truth as
+// over-claiming one. So wherever a voice lesson tells of Ahab humbling
+// himself, the end of the matter travels with it.
+describe('a deferral is not a pardon', () => {
+  const dir = new URL('../lib/prophetic-voices/', import.meta.url);
+  const files = readdirSync(dir).filter((f) => f.endsWith('.js'));
+
+  it('wherever Ahab humbles himself, what he ultimately did travels with it', () => {
+    let seen = 0;
+    for (const f of files) {
+      const src = readFileSync(new URL(f, dir), 'utf8');
+      const re = /Ahab humbleth himself/g;
+      let m;
+      while ((m = re.exec(src))) {
+        seen += 1;
+        const after = src.slice(m.index, m.index + 1600);
+        expect(after, `${f} @${m.index}: the humbling is told without the end of it`)
+          .toMatch(/1 Kings 22:/);
+      }
+    }
+    expect(seen, 'the Ahab passages are still present to be checked').toBeGreaterThan(0);
+  });
+
+  it('the terms of the deferral are quoted, not just the question', () => {
+    for (const f of files) {
+      const src = readFileSync(new URL(f, dir), 'utf8');
+      if (!src.includes('Ahab humbleth himself')) continue;
+      // Wherever 21:29 is quoted at length, it carries Yahweh's own terms.
+      expect(src, `${f}: 1 Kings 21:29 is quoted without its terms`)
+        .toMatch(/I will not bring the evil in his days/);
+    }
+  });
+});
