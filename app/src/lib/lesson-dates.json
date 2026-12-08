@@ -139,7 +139,11 @@
    "sov101-a-little-leaven-leaveneth-the-whole-lump": ["2026-11-23", "77c66be2"],
    "sov102-he-shall-not-be-afraid-of-evil-tidings": ["2026-12-01", "0e845a8c"],
    "sov103-so-it-became-one-tabernacle": ["2026-12-01", "e08f4dc2"],
-   "sov111-every-great-matter-they-shall-bring-unto-thee": ["2026-12-07", "a0b768ee"]
+   "sov104-he-stood-between-the-dead-and-the-living": ["2026-12-01", "342b8a01"],
+   "sov105-describe-the-land-into-seven-parts": ["2026-12-01", "cc624309"],
+   "sov106-when-the-gates-were-shut": ["2026-12-01", "e78a3a00"],
+   "sov107-better-not-to-vow-than-to-vow-and-not-pay": ["2026-12-01", "1381eaf7"],
+   "sov108-he-sent-it-by-the-hand-of-uriah": ["2026-12-01", "3ca9d349"]
   },
   "ai-legal-blueprint": {
    "aib1-the-one-rule": ["2026-06-24", "055416e3"],
@@ -200,7 +204,8 @@
    "dev6-the-worker-that-broke-the-front-door": ["2026-09-17", "386ebe0c"],
    "dev7-shrink-only-debt-telling-the-truth-about-what-is-not-fixed": ["2026-09-17", "386ebe0c"],
    "dev8-write-the-vision-and-make-it-plain": ["2026-09-17", "386ebe0c"],
-   "dev9-search-out-a-matter-the-hidden-couplings-no-diagram-shows": ["2026-12-01", "1693bf5f"]
+   "dev9-search-out-a-matter-the-hidden-couplings-no-diagram-shows": ["2026-12-01", "1693bf5f"],
+   "dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time": ["2026-12-01", "517f8c95"]
   },
   "made-in-time": {
    "mit1-the-design-in-time": ["2026-07-16", "6bbfe05c"],
@@ -299,7 +304,7 @@
    "pm18-what-is-that-in-thine-hand": ["2026-11-13", "c552be44"],
    "pm19-let-these-also-first-be-proved": ["2026-11-13", "7bd3935e"],
    "pm20-a-man-set-under-authority": ["2026-12-01", "c1587409"],
-   "pm21-be-not-ye-called-rabbi": ["2026-12-08", "13fe1a4f"]
+   "pm21-be-not-ye-called-rabbi": ["2026-12-07", "581cd6c0"]
   },
   "software-project-management": {
    "spm1-requirements-are-a-vow": ["2026-09-18", "0023c5ac"],
