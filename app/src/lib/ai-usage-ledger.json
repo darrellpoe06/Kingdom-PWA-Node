@@ -1632,6 +1632,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "dr-1822-left-tower-runner-installer",
+      "date": "2026-12-08",
+      "task": "Windows runner installer for the LEFT tower, tested live against Docker",
+      "drs": [
+        "DR-1822"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 4,
+      "notes": "Two defects found by the live run and fixed. Not run on the tower."
+    },
+    {
       "id": "a-forward-safe-case-may-not-name-the-number",
       "date": "2026-11-06",
       "task": "DR-1316's forward-safety pattern was written three times and twice NAMED the number it simulates; pm15 landing made pm14's literal 15 fail contiguity and blocked #2567, so a guard now reads it instead of a convention three sessions wrote down",
