@@ -815,6 +815,37 @@ def our_voice(text):
 # the span is still subtracted before the standalone check, so an allowed
 # construct cannot leave a bare "God" behind that nothing accounts for.
 GOD_SHAPES = (
+    # "The Church of the Living God" -- the PROPER NAME of a real congregation,
+    # not a way of naming Him. ALLOWED, and the second verdict this gate has
+    # ever moved (DR-1672 moved the first).
+    #
+    # MEASURED on main 2026-12-08, this gate's own god_shapes() against its own
+    # repair: `The Church of the Living God in Champaign, Illinois` is REFUSED
+    # as the standalone generic "God", and voice_text() LEAVES it untouched --
+    # `_GOD_KEEP_AFTER` declines every qualified "God" because converting one
+    # mechanically is the corruption CLAUDE.md forbids. Refused by the gate and
+    # unreachable by the repair is a row no number of attempts can clear.
+    #
+    # And the writer is INSTRUCTED to write it: lesson_writer.py says "This is
+    # BISHOP GWIN'S OWN MESSAGE, preached at The Church of the Living God in
+    # Champaign, Illinois". So a draft that obeys its own instruction could
+    # never pass. The church-video lessons are the rows that pay for it.
+    #
+    # Decided by the rule already in force, NOT a new ruling. DR-1672 allowed
+    # "the God of Abraham" because it is maximally identifying and cannot be
+    # converted mechanically at all. A congregation's legal name is the same
+    # category and stronger: "The Church of the Living Yahweh" does not name a
+    # clearer God, it names an institution that does not exist. CLAUDE.md's own
+    # test -- "the point is clarity of identity, not a mechanical
+    # find-replace" -- is satisfied by a proper noun on its face.
+    #
+    # SCOPED ON PURPOSE, to the NAME and not the phrase. "Living" must be
+    # capitalised, as a proper noun is, so the common phrase "the living God"
+    # stays REFUSED exactly as before. Whether that phrase may stand in our own
+    # voice is Darrell's open ruling (#3026 / DR-1782, on `hold`); this entry
+    # does not touch it, and the test below pins that it does not.
+    (re.compile(r"Church\s+of\s+the\s+Living\s+God\b"),
+     'the "Church of the Living God" name in our own voice (say Yahweh)', False),
     # "the God of Abraham" / "the God of Israel" -- names Him by covenant.
     # ALLOWED (DR-1672): identifying on its own, and unconvertible.
     (re.compile(r"\bGod\s+of\s+[A-Z]"),
