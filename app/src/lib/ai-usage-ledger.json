@@ -276,6 +276,21 @@
       "notes": "17:41:35Z → 17:47:50Z; proven on a local PostgreSQL 16 before CI."
     },
     {
+      "id": "l373-the-wages-of-a-counsel",
+      "date": "2026-12-08",
+      "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
+      "drs": [
+        "DR-1801"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 8,
+      "notes": "Tokens not metered in this session."
+    },
+    {
       "id": "d7-endpoint-register",
       "date": "2026-11-05",
       "task": "Generated endpoint + data-store register, --check guard, Admin tab with live sign-ins",
