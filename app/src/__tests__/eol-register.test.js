@@ -39,6 +39,17 @@ describe('eol-register: proven to catch', () => {
     );
     expect(judge({ register: reg([{ ...base, why: 'w', reReview: '2026-12-05' }]), pins: [], today: '2026-11-05' }).failures).toEqual([]);
   });
+  it('a runtime in use past its date needs a why, a blocker and a future re-review (2026-12-07)', () => {
+    const base = { product: 'python', cycle: '3.8', eol: '2024-10-07', pinned: false, status: 'in-use-past-eol' };
+    expect(judge({ register: reg([base]), pins: [], today: '2026-12-07' }).failures[0]).toMatch(/without a why, a blocker and a reReview/);
+    expect(judge({ register: reg([{ ...base, why: 'w', reReview: '2027-01-11' }]), pins: [], today: '2026-12-07' }).failures[0]).toMatch(
+      /without a why, a blocker/
+    );
+    expect(judge({ register: reg([{ ...base, why: 'w', blocker: 'b', reReview: '2026-12-05' }]), pins: [], today: '2026-12-07' }).failures[0]).toMatch(
+      /in use past its end of life and passed its re-review date 2026-12-05/
+    );
+    expect(judge({ register: reg([{ ...base, why: 'w', blocker: 'b', reReview: '2027-01-11' }]), pins: [], today: '2026-12-07' }).failures).toEqual([]);
+  });
   it('reads node, python and postgres pins', () => {
     expect(pinsIn("node-version: '22'\npython-version: '3.12'\nimage: postgres:16\nimage: supabase/postgres:15.8.1.060")).toEqual([
       { product: 'nodejs', cycle: '22' },
