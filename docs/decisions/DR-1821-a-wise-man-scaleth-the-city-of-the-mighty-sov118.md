@@ -22,17 +22,18 @@ An engineering newsletter, *How Can a Small LLM Outsmart a Bigger Model* (2026-1
 | A fair, held-out comparison of the local coder against a vendor model on the house's own tasks | NOT MADE | the page claims nothing; open |
 | The register's availability marks | DATED 2026-07-08 | not re-probed (the sandbox has no route to the church mesh) |
 
-Ladder: the first dry run had the adult at 3,027 words and teen at grade 8.0; the adult was cut and the teen rewritten in plain sentences. Landed: adult 2,521 prose words; shares 0.525 / 0.648 / 0.682 / 0.792; FK 1.77 < 4.32 < 5.58 < 9.66; worst overlap under 0.12. 19 anchor references, 98 referenced quotations.
+Ladder: the first dry run had the adult at 3,027 words and teen at grade 8.0; the adult was cut and the teen rewritten in plain sentences. Landed: adult 2,521 prose words; shares 0.525 / 0.648 / 0.682 / 0.792; FK 1.76 < 4.31 < 5.57 < 9.65; worst overlap under 0.12. 19 anchor references, 98 referenced quotations.
 
 ## Impact
 
-Word first on Proverbs 21:22 (the wise man who took the city of the mighty) and Proverbs 24:5 (knowledge increaseth strength), quoted before any word about models in every teaching place, with the plain statement that the verses are about people and a model has no wisdom. Isaiah 28:26-27 the farmer taught to fit the tool to the grain; 1 Chronicles 12:2 a band trained for one fight; Proverbs 25:4 and Jeremiah 6:29 the furnace (extra tries need a checker); 2 Corinthians 10:12 a model grading itself; Exodus 17:11-12 the stone and the two who held his hands (the system's share of the win); Ezekiel 45:10 the just balance; Isaiah 28:29 the bright line (the skill is a gift; safety is Yahweh's, not a model's). Jesus is confessed as the Lamb of Yahweh and the Eternal Son.
+Word first on Proverbs 21:22 (the wise man who took the city of the mighty) and Proverbs 24:5 (knowledge increaseth strength), quoted before any word about models in every teaching place, with the plain statement that the verses are about people and a model has no wisdom. Isaiah 28:26-27 the farmer taught to fit the tool to the grain; 1 Chronicles 12:2 a band trained for one fight; Proverbs 25:4 and Jeremiah 6:29 the furnace (extra tries need a checker); 2 Corinthians 10:12 a model grading itself; Exodus 17:11-12 the stone and the two who held his hands (the system's share of the win); Proverbs 16:11 the just weight and balance (Ezekiel 45:10 was the first choice and was swapped: the appraisal course holds it and shares no verse); Isaiah 28:29 the bright line (the skill is a gift; safety is Yahweh's, not a model's). Jesus is confessed as the Lamb of Yahweh and the Eternal Son.
 
 ## Decision
 
-1. The lesson lands as week 118 (`scripts/sov118-fill.mjs`); `HELD_IN_FLIGHT` holds `[110..117]` until those weeks land. Course-band baseline re-derived: allFour 402 (total 567, adultOnly 0). `sovereign-ai-class.js` ceiling 18150 to 18335, measured with `wc -l`.
+1. The lesson lands as week 118 (`scripts/sov118-fill.mjs`); `HELD_IN_FLIGHT` holds `[110..117]` until those weeks land. Course-band baseline re-derived: allFour 402 (total 567, adultOnly 0). `sovereign-ai-class.js` ceiling 18150 to 18336, measured with `wc -l`.
 2. FOUND, NOT CHANGED. The house has never weighed its code model against a vendor model on a fair, held-apart set of its own tasks, so the page does not claim that small beats big here. Building that comparison needs the church mesh, which this sandbox cannot reach. `re-review: 2027-01-19`.
 3. The newsletter's research stays REPORTED until read at its sources. `re-review: 2027-01-19`.
+4. FOUND, NOT CHANGED. Eleven per-lesson checks in sov52 to sov63 demand weeks 1..N with no gap and do not read `HELD_IN_FLIGHT`, so this branch is red on them until weeks 110 to 117 land (the same wait sov104 to sov109 had). They are not loosened here; teaching them the class test's holds would touch every in-flight sov branch. `re-review: 2027-01-19`.
 
 ## Verification
 

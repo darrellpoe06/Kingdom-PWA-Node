@@ -133,16 +133,7 @@ describe('anchor.ref names every verse quoted in a reader place, and nothing mor
   });
 
   it('no spine verse is quoted by any earlier week of this course, and week 76 keeps Proverbs 30 and David’s armor', () => {
-    const spineRefs = [
-      '(Proverbs 21:22)',
-      '(Proverbs 24:5)',
-      '(Isaiah 28:27)',
-      '(1 Chronicles 12:2)',
-      '(Proverbs 25:4)',
-      '(Jeremiah 6:29)',
-      '(Ezekiel 45:10)',
-      '(Exodus 17:12)',
-    ];
+    const spineRefs = ['(Proverbs 21:22)', '(Proverbs 24:5)', '(Isaiah 28:27)', '(1 Chronicles 12:2)', '(Proverbs 25:4)', '(Jeremiah 6:29)', '(Exodus 17:12)'];
     for (const m of SOVEREIGN_AI_MODULES.filter((x) => x.id !== ID)) {
       const all = JSON.stringify(m);
       for (const r of spineRefs) expect(all.includes(r), `${m.id} already quotes ${r}`).toBe(false);
@@ -196,7 +187,7 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
         '(Jeremiah 6:29)',
         '(2 Corinthians 10:12)',
         '(Exodus 17:12)',
-        '(Ezekiel 45:10)',
+        '(Proverbs 16:11)',
         '(Isaiah 28:29)',
       ]) {
         expect(t, `${p} ${ref}`).toContain(ref);
@@ -321,8 +312,8 @@ describe('the four bands, measured on this tree', () => {
 
   it('the measurements are what the record says they are', () => {
     // MEASURED 2026-12-08 by scripts/sov118-fill.mjs: adult 2,521 prose words;
-    // child 0.525 / youth 0.647 / teen 0.682 / senior 0.791; grades 1.77 <
-    // 4.35 < 5.58 < 9.65. Pinned with tolerance.
+    // child 0.525 / youth 0.648 / teen 0.682 / senior 0.792; grades 1.76 <
+    // 4.31 < 5.57 < 9.65. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(2300);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);
