@@ -10,6 +10,10 @@
 
 ## Context
 
+Lessons are written and then wait hours on machines the house does not own.
+
+## What was measured
+
 Measured 2026-12-07, 7:45 PM Central: 22 lesson pull requests open, 25 test
 runs queued on GitHub's shared runners and one running; the last lesson
 merged on 2026-12-01. The ruleset `main-lane` requires two checks, `app —
@@ -37,22 +41,20 @@ lint + vitest` and `n8n workflows — wf36 gatekeeper harness`; both are jobs in
    on the NAS over the tailnet, proves a container step and a service container
    ON the house machine, and only then sets `CI_RUNS_ON=house`.
 
-## Evidence
+## Verification
 
 - `python3 scripts/house-runner-guard.py --selftest`: 10 cases, the 6 that
   must fail do. Over the repository: OK, 111 workflows read and parsed.
 - The 99 test files that read the workflow files: 1,897 tests pass.
 - 32 `runs-on` lines changed; none still names a fixed machine in the five files.
 
-## Not verified, and why
+## Not done, and why
 
 - **A house runner taking a job, and `install.sh` end to end.** No Docker
   daemon here; `bash -n` only. The arm workflow can be dispatched only once it
   is on `main`, and its `prove` job is the test. `re-review: 2026-12-09`.
-- **Whether `LANE_PUSH_TOKEN` may register a runner.** Unknown until the first
-  dispatch; the mint step names the missing permission if not.
-- **Speed.** One runner takes one job at a time; a commit is about 25 jobs.
-  The NAS's measured rate is unknown. `re-review: 2026-12-09`.
+- **Whether `LANE_PUSH_TOKEN` may register a runner.** Unknown until dispatched.
+- **Speed.** One runner, one job; a commit is about 25. `re-review: 2026-12-09`.
 - **Offline runners.** GitHub has no automatic fallback: with the variable
   set and the runners down, jobs wait. A watcher that deletes the variable is
   not built. `re-review: 2026-12-15`.

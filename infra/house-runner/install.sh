@@ -21,19 +21,27 @@ NAME="house-runner"
 CMD="${1:-${HOUSE_RUNNER_CMD:-}}"
 TOKEN="${2:-${REG_TOKEN:-}}"
 COUNT="${3:-${HOUSE_RUNNER_COUNT:-4}}"
+# DSM does not put docker on a non-login shell's PATH: resolve the binary first.
+DOCKER_BIN=$(command -v docker 2>/dev/null || true)
+if [ -z "$DOCKER_BIN" ]; then
+  for c in /usr/local/bin/docker /usr/bin/docker; do
+    [ -x "$c" ] && DOCKER_BIN="$c" && break
+  done
+fi
+[ -n "$DOCKER_BIN" ] || { echo "house-runner: docker binary not found (PATH, /usr/local/bin, /usr/bin)"; exit 4; }
 # Synology gives Docker to root: use it directly when allowed, else through sudo -n.
-if docker ps >/dev/null 2>&1; then docker() { command docker "$@"; }
-elif sudo -n docker ps >/dev/null 2>&1; then docker() { sudo -n docker "$@"; }
+if "$DOCKER_BIN" ps >/dev/null 2>&1; then DOCKER=("$DOCKER_BIN")
+elif sudo -n "$DOCKER_BIN" ps >/dev/null 2>&1; then DOCKER=(sudo -n "$DOCKER_BIN")
 else echo "house-runner: this user cannot run docker, directly or through sudo -n"; exit 3; fi
 
-names() { docker ps -a --filter "name=^${NAME}-[0-9]+$" --format '{{.Names}}' | sort; }
+names() { "${DOCKER[@]}" ps -a --filter "name=^${NAME}-[0-9]+$" --format '{{.Names}}' | sort; }
 
 run_in() { # run_in <dir> <docker-run-flags...> -- <command>
   local dir="$1"; shift
   local flags=()
   while [ "$1" != "--" ]; do flags+=("$1"); shift; done
   shift
-  docker run "${flags[@]}" --user root -e RUNNER_ALLOW_RUNASROOT=1 \
+  "${DOCKER[@]}" run "${flags[@]}" --user root -e RUNNER_ALLOW_RUNASROOT=1 \
     -v /var/run/docker.sock:/var/run/docker.sock -v "$dir:$dir" -w "$dir" \
     "$IMAGE" bash -c "$1"
 }
@@ -49,13 +57,13 @@ case "$CMD" in
           "cp -a /home/runner/. . && ./config.sh --unattended --replace --url $REPO_URL \
              --token \"\$REG_TOKEN\" --name $NAME-$i --labels $LABEL --work _work"
       fi
-      docker rm -f "$NAME-$i" >/dev/null 2>&1 || true
+      "${DOCKER[@]}" rm -f "$NAME-$i" >/dev/null 2>&1 || true
       run_in "$dir" -d --name "$NAME-$i" --restart unless-stopped -- "./run.sh"
     done
     names
     ;;
-  start) names | xargs -r docker start ;;
-  stop) names | xargs -r docker stop ;;
-  status) docker ps -a --filter "name=^${NAME}-[0-9]+$" --format '{{.Names}}\t{{.Status}}' ;;
+  start) names | xargs -r "${DOCKER[@]}" start ;;
+  stop) names | xargs -r "${DOCKER[@]}" stop ;;
+  status) "${DOCKER[@]}" ps -a --filter "name=^${NAME}-[0-9]+$" --format '{{.Names}}\t{{.Status}}' ;;
   *) echo "usage: install.sh up <registration-token> [count] | start | stop | status"; exit 2 ;;
 esac

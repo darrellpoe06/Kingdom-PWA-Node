@@ -10,12 +10,14 @@
 
 ## Context
 
+Darrell asked for work proven on the house's machines and public only after.
+
+## What was measured
+
 On 2026-12-07 a commit pushed at 6:26 PM Central sat queued for more than an
 hour behind GitHub's shared runners (35 runs queued, about 25 jobs each).
-Every gate the house has runs on those machines, and work is pushed to the
-public repository BEFORE any gate has judged it. No workflow uses a
-self-hosted runner. So two things were true: the house could not prove its own
-work without GitHub, and unproven work was public first.
+Every gate runs there, work is public BEFORE any gate judges it, and no
+workflow uses a self-hosted runner: the house could not prove its own work.
 
 ## Decision
 
@@ -35,9 +37,9 @@ work without GitHub, and unproven work was public first.
    The push is never forced.
 5. **GitHub's gate stays the merge gate.** This adds a proof BEFORE publishing;
    it does not replace the required check (that is a lane change, DR-0107).
-6. **No clock.** The tool is run by a hand or a caller. Nothing is armed.
+   No clock: the tool is run by a hand or a caller, and nothing is armed.
 
-## Evidence
+## Verification
 
 - `infra/house-gates/test_house_gates.py`: 16 cases, each refusal shown
   refusing (a failing or unrun step, a later commit, a dirty tree, a skipped
@@ -46,15 +48,13 @@ work without GitHub, and unproven work was public first.
   to 56 commands. The first real run stopped at step 24: `record-length-guard`
   refused this record's own INDEX row (704 characters).
 
-## Not built here, and why
+## Not done, and why
 
-- **The vitest shards, the build and browser probes, the PostgreSQL legs.**
-  They need a matrix, a browser and service containers. Why: each needs its
-  own faithful local form, proven to catch. `re-review: 2026-12-15`.
+- **The vitest shards, the build and probes, the PostgreSQL legs.** Each needs
+  its own faithful local form, proven to catch. `re-review: 2026-12-15`.
 - **A house machine as the required check** (a self-hosted runner limited to
   this repository's own branches, GitHub's runners as the fallback). Why: it
   changes the merge lane, needs a registration token only Darrell can mint,
   and a public repository must never run a fork's code on a house machine.
   `re-review: 2026-12-15`.
-- **A run on the NAS or a tower.** Not verified: this session has no road to
-  either. `re-review: 2026-12-15`.
+- **A run on the NAS or a tower.** No road from this session. `re-review: 2026-12-15`.

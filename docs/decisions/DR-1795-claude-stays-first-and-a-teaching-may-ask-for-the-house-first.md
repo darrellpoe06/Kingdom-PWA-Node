@@ -52,7 +52,9 @@ Darrell, 2026-12-07: "What size model do we need to reproduce the lessons at thi
 
 ## Verification
 
-- `test_lesson_builder`: 190 pass (179 before), 11 new in `HouseFirst`.
+- `test_lesson_builder`: 190 pass (179 before), 11 new in `HouseFirst`. `ruff check infra`: 2364, the count before.
 - Proven to catch: Claude writes and the house waits when no one asks; a passing house draft ships and Claude receives nothing; a refused house draft reaches Claude as a repair holding the house draft's own words, and one lesson ships; a mend that still fails ships nothing; the house model down falls through to a fresh write; with Claude down a refused house draft is tagged transient and five such waits leave the row eligible; on the next build Claude receives that draft as a repair; with no other writer configured the failure is the teaching's as before.
-- `ruff check infra`: 2364, the count before.
-- **Not claimed:** no live run. No teaching has been built house-first on the NAS. The first tagged teaching's build report is the proof. `re-review: 2026-12-14`.
+
+## Not claimed
+
+- no live run. No teaching has been built house-first on the NAS. The first tagged teaching's build report is the proof. `re-review: 2026-12-14`.
