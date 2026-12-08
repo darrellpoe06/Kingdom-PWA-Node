@@ -75,7 +75,7 @@ permissions:
 jobs:
   enable-auto-merge:
     name: enable auto-merge (squash) on eligible PRs
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNS_ON && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && vars.CI_RUNS_ON || 'ubuntu-latest' }}
     # Supersede: only the newest enable-sweep matters; enabling is idempotent.
     concurrency:
       group: auto-merge-enable
@@ -165,7 +165,7 @@ jobs:
   # never holds the site on a stale build.
   heal-deploy:
     name: dispatch deploy for main's tip (GITHUB_TOKEN push gap)
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNS_ON && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && vars.CI_RUNS_ON || 'ubuntu-latest' }}
     # THE CEILING IS THE WORKFLOW'S, NOT A MYSTERY (2026-09-23): run 35796585068's
     # heal-deploy ended `failure` at exactly 48:00 with its only step still
     # `in_progress` and no log ever uploaded — killed from outside mid-poll.
@@ -386,7 +386,7 @@ jobs:
 
   heal-migrate:
     name: dispatch migrations for main's tip (GITHUB_TOKEN push gap)
-    runs-on: ubuntu-latest
+    runs-on: ${{ (vars.CI_RUNS_ON && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && vars.CI_RUNS_ON || 'ubuntu-latest' }}
     timeout-minutes: 75
     concurrency:
       group: auto-merge-heal-migrate

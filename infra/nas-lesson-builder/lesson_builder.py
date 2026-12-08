@@ -620,8 +620,47 @@ def compose_lesson(obj):
     return "\n\n".join([obj["lesson_intro"].strip()] + mv + [obj["lesson_close"].strip()])
 
 
+PRAYER_CLOSE = "In Jesus\u2019 Name, Amen."
+_PRAYER_CLOSES = re.compile(
+    r"in\s+(the\s+name\s+of\s+jesus|jesus[\u2019']?s?\s+name)[^.!]*[.!]?\s*amen[.!]?\s*$", re.IGNORECASE)
+_QUOTE_MARKS = ('"', "\u201c", "\u201d")
+
+
+def lesson_prayer(obj):
+    """The prayer a writer wrote with the lesson (Darrell 2026-12-07: "All
+    lessons should have a prayer in the end... In Jesus Name", "In context
+    prayer based on the lessons"), or '' when it may not be carried.
+
+    The prayer is NOT part of the composed lesson the verse gates read, so it
+    may hold no quotation at all: one with a quotation mark is left out, and
+    the app prays the house's prayer for that lesson instead
+    (app/src/lib/lesson-prayer.js). A prayer that forgot its close is given
+    it; nothing here refuses a build."""
+    p = obj.get("prayer") if isinstance(obj, dict) else None
+    if not isinstance(p, str) or not p.strip():
+        return ""
+    p = " ".join(p.split())
+    if any(q in p for q in _QUOTE_MARKS):
+        return ""
+    if _PRAYER_CLOSES.search(p):
+        return p
+    p = p.rstrip(" ,;:")
+    if p[-1:] not in ".!?":
+        p += "."
+    return p + " " + PRAYER_CLOSE
+
+
 def lesson_module(obj, ll):
-    """The committed lesson object, in the series' key order."""
+    """The committed lesson object, in the series' key order. A lesson whose
+    writer wrote a prayer carries it last; one without is prayed for by the app."""
+    module = _lesson_module_core(obj, ll)
+    prayer = lesson_prayer(obj)
+    if prayer:
+        module["prayer"] = prayer
+    return module
+
+
+def _lesson_module_core(obj, ll):
     q = [{"q": x["q"], "options": list(x["options"]), "answer": int(x["answer"]), "explain": x["explain"]}
          for x in obj["quiz"]["questions"]]
     return {
@@ -1351,22 +1390,104 @@ class Build:
         sha = writer.sha256_text(prompt)
         first = [w for w in self.writers if not getattr(w, "fallback", False)]
         spare = [w for w in self.writers if getattr(w, "fallback", False)]
-        run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
+        # HOUSE FIRST (DR-1795), a mode a row or the config asks for; never the
+        # default. The house's own models write; the others wait to mend.
+        house = [w for w in self.writers if writer.is_tower(w)]
+        menders = [w for w in self.writers if not writer.is_tower(w)]
+        house_first = self.mode == writer.HOUSE_FIRST and bool(house)
+        if house_first:
+            run_writers = house
+            mode_note = "mode house-first: {} write; {} mend what the gates refuse".format(
+                ", ".join(w.name for w in house), ", ".join(w.name for w in menders) or "no one is here to")
+        else:
+            if self.mode == writer.HOUSE_FIRST:
+                self.mode = writer.DEFAULT_MODE
+                self.report["house_first"] = {"asked": True, "ran": False, "why": "no house writer is configured"}
+            run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
         self.report["mode"] = mode_note
         self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
-        results, tried = writer.fan_out(run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
-        if first and spare and not any(r.get("ok") for r in results):
+        results, tried = (writer.house_ladder if house_first else writer.fan_out)(
+            run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        if house_first:
+            self.report["house_first"] = {"asked": True, "ran": True, "wrote": [r["writer"] for r in results if r.get("ok")]}
+            if menders and not any(r.get("ok") for r in results):
+                # No house draft came back at all (the model is down): the
+                # lesson must not stall, so the others write it fresh.
+                more, more_tried = writer.fan_out(writer.select_writers(menders, "primary")[0], prompt,
+                                                  self.writer_timeout, fixes=self.fixes, teaching=teaching)
+                results, tried = list(results) + list(more), list(tried) + list(more_tried)
+                self.report["house_first"]["fell_through_to"] = [t["writer"] for t in more_tried]
+        elif first and spare and not any(r.get("ok") for r in results):
             # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
             # sign-in, a limit, nothing reachable), so the house's own writer
             # writes. The same prompt, and every gate below unchanged.
-            more, more_tried = writer.fan_out(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+            more, more_tried = writer.house_ladder(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
             results, tried = list(results) + list(more), list(tried) + list(more_tried)
-            self.report["fell_through_to"] = [w.name for w in spare]
+            self.report["fell_through_to"] = [t["writer"] for t in more_tried]
         self.report["writers_tried"] = tried
         if not results:
             raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))
         self.stage("written")
 
+        versions = self._gate_drafts(results, prompt, teaching, verses)
+        versions = self._mend_house_drafts(versions, menders, teaching, verses) if house_first else versions
+        self.stage("gated")
+        self.report["versions"] = [{"writer": v["writer"], "ok": v["ok"], "passed": v["gates"].get("passed"),
+                                    "verse": (v["gates"].get("verse") or {}).get("verbatim"),
+                                    "error": v.get("error", "")} for v in versions]
+
+        drafts = [v for v in versions if isinstance(v.get("body"), dict)]
+        verdicts = [v["body"].get("verdict") for v in drafts]
+        primary = writer.primary_name(self.writers)
+        if drafts and all(x in ("test-only", "not-a-lesson") for x in verdicts):
+            self._store(versions, None)
+            ts = self.now()
+            self.report["outcome"] = "skipped-test"
+            self.finish([stage_tag("skipped-test", ts), "lesson-captured", reason_tag("the writers read it as " + verdicts[0])],
+                        companions_add=["lesson-captured"], hosted_add=["lesson-captured"])
+            return self.report
+
+        lessons = [v for v in drafts if v["body"].get("verdict") == "lesson" and not v.get("mended_by")]
+        if self.mode != "primary" and len(lessons) > 1:
+            # MORE THAN ONE VERSION: Darrell decides (2026-09-29: "those end in
+            # PoeTech for me to review their and the decide on which one or merge
+            # 2 of them or all of them"). Nothing ships until his decision row.
+            self._store(versions, None)
+            ts = self.now()
+            self.report["outcome"] = "awaiting-review"
+            self.finish([stage_tag("awaiting-review", ts), "awaiting-review"],
+                        hosted_add=["awaiting-review"])
+            return self.report
+
+        chosen, why = gates.select_version(versions, primary)
+        if chosen is None:
+            self._store(versions, None)
+            detail = why + ": " + "; ".join(
+                "{} {}".format(v["writer"], v.get("error") or self._gate_summary(v["gates"])) for v in versions)
+            if self._waits_for_a_mender(versions):
+                # THE HOUSE DRAFT WAITS FOR ITS MENDER (DR-1795). The other
+                # writers were down, the house wrote, and the gates refused the
+                # draft. That is the machine's state, not the teaching's: the
+                # row is waited out (the transient class) and keeps its five
+                # attempts, and the stored draft is what the next build repairs.
+                self.report["waits_for_mender"] = True
+                raise BuildFailed("transient: the house draft waits for a mender; " + detail)
+            raise BuildFailed(detail)
+        chosen["selection_why"] = why
+        placement = chosen["body"].get("placement")
+        if placement != "living-lessons":
+            self._store(versions, None)
+            ts = self.now()
+            self.report["outcome"] = "deferred"
+            self.finish([stage_tag("deferred", ts), reason_tag(
+                "placement {} is built by the hourly Routine; this builder writes Living Lessons".format(placement))])
+            return self.report
+        self.stage("selected", ["build-writer:" + chosen["writer"]])
+        return self.ship(chosen, versions)
+
+    def _gate_drafts(self, results, prompt, teaching, verses):
+        """Each writer's reply: read, mended, edited, then every gate. One
+        version per reply, passed or not."""
         versions = []
         for r in results:
             v = dict(r)
@@ -1397,50 +1518,57 @@ class Build:
                 v["gates"] = dict(v["gates"], parity_fixes=v["parity_fixes"])
             v["family"] = r.get("family")
             versions.append(v)
-        self.stage("gated")
-        self.report["versions"] = [{"writer": v["writer"], "ok": v["ok"], "passed": v["gates"].get("passed"),
-                                    "verse": (v["gates"].get("verse") or {}).get("verbatim"),
-                                    "error": v.get("error", "")} for v in versions]
+        return versions
 
-        drafts = [v for v in versions if isinstance(v.get("body"), dict)]
-        verdicts = [v["body"].get("verdict") for v in drafts]
-        primary = writer.primary_name(self.writers)
-        if drafts and all(x in ("test-only", "not-a-lesson") for x in verdicts):
-            self._store(versions, None)
-            ts = self.now()
-            self.report["outcome"] = "skipped-test"
-            self.finish([stage_tag("skipped-test", ts), "lesson-captured", reason_tag("the writers read it as " + verdicts[0])],
-                        companions_add=["lesson-captured"], hosted_add=["lesson-captured"])
-            return self.report
+    def _waits_for_a_mender(self, versions):
+        """True when a house writer left a lesson draft the gates refused, and
+        every other configured writer returned nothing (signed out, limited,
+        unreachable). With no other writer configured there is no one to wait
+        for, and the failure is the teaching's as before."""
+        others = [w for w in self.writers if not writer.is_tower(w)]
+        if not others:
+            return False
+        house = [v for v in versions if writer.is_tower(v.get("family") or "")
+                 and isinstance(v.get("body"), dict) and v["body"].get("verdict") == "lesson"]
+        returned = [v for v in versions if not writer.is_tower(v.get("family") or "") and isinstance(v.get("body"), dict)]
+        return bool(house) and not returned
 
-        lessons = [v for v in drafts if v["body"].get("verdict") == "lesson"]
-        if self.mode != "primary" and len(lessons) > 1:
-            # MORE THAN ONE VERSION: Darrell decides (2026-09-29: "those end in
-            # PoeTech for me to review their and the decide on which one or merge
-            # 2 of them or all of them"). Nothing ships until his decision row.
-            self._store(versions, None)
-            ts = self.now()
-            self.report["outcome"] = "awaiting-review"
-            self.finish([stage_tag("awaiting-review", ts), "awaiting-review"],
-                        hosted_add=["awaiting-review"])
-            return self.report
-
-        chosen, why = gates.select_version(versions, primary)
-        if chosen is None:
-            self._store(versions, None)
-            raise BuildFailed(why + ": " + "; ".join(
-                "{} {}".format(v["writer"], v.get("error") or self._gate_summary(v["gates"])) for v in versions))
-        chosen["selection_why"] = why
-        placement = chosen["body"].get("placement")
-        if placement != "living-lessons":
-            self._store(versions, None)
-            ts = self.now()
-            self.report["outcome"] = "deferred"
-            self.finish([stage_tag("deferred", ts), reason_tag(
-                "placement {} is built by the hourly Routine; this builder writes Living Lessons".format(placement))])
-            return self.report
-        self.stage("selected", ["build-writer:" + chosen["writer"]])
-        return self.ship(chosen, versions)
+    def _mend_house_drafts(self, versions, menders, teaching, verses):
+        """HOUSE FIRST, the second half (DR-1795): when no house draft passed
+        every gate, the closest one is handed to the first of the other writers
+        as a REPAIR (DR-1696) -- the same lesson with only the named faults
+        fixed. A house draft that passed is left alone and no other writer is
+        called. The mended version meets every gate like any other."""
+        note = self.report.setdefault("house_first", {})
+        house = [v for v in versions if writer.is_tower(v.get("family") or "")]
+        note["passed"] = [v["writer"] for v in house if v["gates"].get("passed") and v["gates"].get("verse_passed")]
+        if note["passed"] or not house or not menders or any(
+                v["gates"].get("passed") and v["gates"].get("verse_passed") for v in versions):
+            return versions
+        best, faults = None, None
+        for v in house:
+            body = v.get("body")
+            if not isinstance(body, dict) or body.get("verdict") != "lesson":
+                continue
+            lines = failure_lines(v["gates"], limit=10 ** 6)
+            if lines and (faults is None or len(lines) < len(faults)):
+                best, faults = v, lines
+        if best is None:
+            note["mend"] = "no house draft was a lesson to repair"
+            return versions
+        prompt = writer.build_prompt(teaching, self.group, self.owners, verses,
+                                     feedback=faults[:30], previous_draft=best["body"])
+        results, tried = writer.fan_out(writer.select_writers(menders, "primary")[0], prompt,
+                                        self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        self.report["writers_tried"] = list(self.report.get("writers_tried") or []) + list(tried)
+        mended = self._gate_drafts(results, prompt, teaching, verses)
+        for v in mended:
+            v["mended_from"] = best["writer"]
+        if mended:
+            best["mended_by"] = [v["writer"] for v in mended]
+        note.update(mended_from=best["writer"], faults=len(faults), mended_by=[v["writer"] for v in mended],
+                    mend_passed=[v["writer"] for v in mended if v["gates"].get("passed") and v["gates"].get("verse_passed")])
+        return versions + mended
 
     def ship(self, chosen, versions, on_stored=None, store=None):
         """numbered -> files-written -> test-generated -> reconciled -> tested ->
