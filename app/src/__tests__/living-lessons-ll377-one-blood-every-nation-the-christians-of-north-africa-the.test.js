@@ -32,6 +32,7 @@ livingLessonGate({
 // assigned to the North African teachers, the 1667 act is set beside Philemon, the
 // boast is refused from every side, and the neighbor lesson (L315) is named.
 import { describe as d2, it as i2, expect as e2 } from 'vitest';
+import { figureProblems } from '../lib/lesson-figures.js';
 d2('L377 — particular to this lesson', () => {
   const places = [lesson.lesson, ...Object.values(lesson.levels)];
   i2('the Word (Acts 17:26) comes before the Moors and before Virginia in every teaching place', () => {
@@ -63,6 +64,27 @@ d2('L377 — particular to this lesson', () => {
     e2(lesson.lesson).toMatch(/Of One Blood/);
     e2(lesson.inApp).toMatch(/Of One Blood/);
     e2(JSON.stringify(lesson)).not.toMatch(/https?:|www\.|Darrell/);
+  });
+  i2('the figures can render, the steps are in order, and every dated year stands in the lesson’s own text', () => {
+    e2(lesson.figures.length).toBe(2);
+    for (const f of lesson.figures) e2(figureProblems(f)).toEqual([]);
+    const steps = lesson.figures.find((f) => f.kind === 'sequence').steps;
+    const firstYear = (d) => Number(String(d).match(/\d+/)[0]);
+    const dated = steps.filter((s) => s.date);
+    e2(dated.length).toBeGreaterThanOrEqual(12);
+    for (let i = 1; i < dated.length; i += 1) e2(firstYear(dated[i].date)).toBeGreaterThan(firstYear(dated[i - 1].date));
+    e2(steps.findIndex((s) => s.date)).toBe(steps.filter((s) => !s.date).length);
+    for (const s of dated) for (const y of s.date.match(/\d+/g)) e2(lesson.lesson, `step year ${y}`).toContain(y);
+    for (const g of lesson.figures.find((f) => f.kind === 'span-chart').groups)
+      for (const r of g.rows) for (const y of [r.from, r.to]) e2(lesson.lesson, `span year ${y}`).toContain(String(y));
+  });
+  i2('the false reading of Genesis 9 is answered by the verse, and no blanket charge is made', () => {
+    for (const t of [lesson.lesson, lesson.levels.youth, lesson.levels.teen, lesson.levels.senior]) {
+      e2(t).toContain('Cursed be Canaan');
+      e2(t).toContain('searched the scriptures daily, whether those things were so');
+    }
+    e2(JSON.stringify(lesson)).not.toMatch(/\b(all|every) (schools?|seminar(y|ies)|teachers?) (lied|hid|knew)/i);
+    e2(JSON.stringify(lesson)).not.toMatch(/millions of (Christians|Mozarabs)/i);
   });
   i2('Dake and John 1:47 are left out of the lesson', () => {
     e2(JSON.stringify(lesson)).not.toMatch(/Dake|John 1:47|no guile/);
