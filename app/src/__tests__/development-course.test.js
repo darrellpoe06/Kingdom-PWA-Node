@@ -140,6 +140,13 @@ describe('NOTHING IN IT IS ILLUSTRATIVE — every cited artifact is real', () =>
     'app/src/lib/full-levels-baseline.json',
     'app/src/lib/reading-level-baseline.json',
     'app/src/lib/title-in-narrative-baseline.json',
+    // dev10 (2026-12-01, DR-1766): the lane, the lock and the landmark guards it teaches from.
+    '.github/workflows/deploy-cloudflare-pages.yml',
+    '.github/workflows/auto-merge.yml',
+    'scripts/new-lesson.mjs',
+    'scripts/lib/reserve-ref.mjs',
+    'scripts/re-review-ratchet-guard.mjs',
+    'app/src/__tests__/development-course.test.js',
   ];
 
   it('every path the course names EXISTS in this repository', () => {

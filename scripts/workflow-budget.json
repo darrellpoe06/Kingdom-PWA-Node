@@ -356,7 +356,21 @@
       "from": 23812,
       "to": 23830,
       "why": "ci.yml gains eleven guard steps the suite had delegated to no job: the derived search index drift check (DR-1707) and the ten --check modes that ran nowhere (DR-1716), where the RUNNER is load-bearing because each guards its entrypoint on argv[1] and under the wrong one passes forever. Plus 0347 named in the migrations job's title."
+    },
+    {
+      "date": "2026-12-08",
+      "from": 23830,
+      "to": 23837,
+      "dr": "DR-1805",
+      "reason": "ci.yml (+7) in the guards leg: house-runner-guard, its selftest and its real pass. The lane's jobs may now run on a house machine, and this step is what keeps a fork's code off it; a guard CI never runs is not a guard."
+    },
+    {
+      "date": "2026-12-08",
+      "from": 23837,
+      "to": 23947,
+      "dr": "DR-1805",
+      "reason": "house-runner-arm.yml (+110, a new dispatch-only workflow): Darrell 2026-12-08, \"Make the house machine the required check so lessons stop waiting.\" It mints the registration token, walks the tailnet to the NAS to start the runners, proves a container step and a service container ON the house machine, and only then sets CI_RUNS_ON. Without it the switch is a paste handed to Darrell (DR-1159)."
     }
   ],
-  "totalLines": 23830
+  "totalLines": 23947
 }
