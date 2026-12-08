@@ -421,10 +421,8 @@ describe('our own house is traced on its real record', () => {
     expect(x.why).toMatch(/no fixed release/);
     expect(x.why).toMatch(/moved off npm/);
     expect(x.why).toMatch(/the signed-in person chooses to upload/);
-    // Re-pinned 2026-12-07 (DR-1789): the xlsx deferral passed 2026-12-05, was re-read
-    // (npm latest still 0.18.5, no fix) and moved to 2027-01-07; the lesson's date moved with it.
-    expect(x.reReview).toBe('2027-01-07');
-    expect(at('lesson')).toMatch(/the seventh of January/);
+    expect(x.reReview).toBe('2026-12-21'); // re-dated 2026-12-07 from 2026-12-05: npm audit still shows no fixed release
+    expect(at('lesson')).toMatch(/the twenty-first of December/);
   });
 
   it('the registry figure, which cannot be read back offline, carries its date in every place that states it', () => {

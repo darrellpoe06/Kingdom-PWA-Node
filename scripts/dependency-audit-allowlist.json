@@ -4,32 +4,32 @@
     {
       "name": "xlsx",
       "scope": "prod",
-      "why": "SheetJS 0.18.5 on npm has no fixed release (the project moved off npm); the import is lazy and reads only a spreadsheet the signed-in person chooses to upload (lib/statement-import.js), never untrusted input. Replace with the vendor's own registry build or a different parser. Re-reviewed 2026-12-07 (DR-1789): npm's latest xlsx is still 0.18.5 and npm audit still offers no fix.",
-      "reReview": "2027-01-07"
+      "why": "SheetJS 0.18.5 on npm has no fixed release (the project moved off npm); the import is lazy and reads only a spreadsheet the signed-in person chooses to upload (lib/statement-import.js), never untrusted input. Replace with the vendor's own registry build or a different parser. Re-reviewed 2026-12-07: npm audit still reports no fixed release (fixAvailable: false); the lazy, upload-only import path is unchanged.",
+      "reReview": "2026-12-21"
     },
     {
       "name": "vitest",
       "scope": "dev",
-      "why": "vitest 2 -> 5 is a migration, not a bump (DR-1262: #2266 touched +147/-286); the UI server the advisory names is never run in CI or on a device. Re-reviewed 2026-12-07 (DR-1789): npm audit's only fix is still vitest 5.1.2, a semver major.",
-      "reReview": "2027-01-07"
+      "why": "vitest 2 -> 5 is a migration, not a bump (DR-1262: #2266 touched +147/-286); the UI server the advisory names is never run in CI or on a device. Re-reviewed 2026-12-07: the only fix is still vitest 5 (major); #2266 is still open as the migration, and the UI server is still never run.",
+      "reReview": "2026-12-21"
     },
     {
       "name": "tinypool",
       "scope": "dev",
-      "why": "rides vitest 2 (DR-1262); the worker-options gadget needs a hostile test config, which only this repo writes. Re-reviewed 2026-12-07 (DR-1789): its only fix still rides vitest 5.1.2, a semver major.",
-      "reReview": "2027-01-07"
+      "why": "rides vitest 2 (DR-1262); the worker-options gadget needs a hostile test config, which only this repo writes. Re-reviewed 2026-12-07: still reachable only through vitest 2; its fix is still vitest 5 (major).",
+      "reReview": "2026-12-21"
     },
     {
       "name": "vite",
       "scope": "dev",
-      "why": "vite 5 -> 8 is a migration, not a bump (DR-1262); the dev server the advisories name never runs in CI or on a device, only `vite build` does. Re-reviewed 2026-12-07 (DR-1789): npm audit's only fix is still vite 8.4.1, a semver major.",
-      "reReview": "2027-01-07"
+      "why": "vite 5 -> 8 is a migration, not a bump (DR-1262); the dev server the advisories name never runs in CI or on a device, only `vite build` does. Re-reviewed 2026-12-07: the only fix is still vite 8 (major); only `vite build` runs in CI and deploy.",
+      "reReview": "2026-12-21"
     },
     {
       "name": "tar",
       "scope": "dev",
       "why": "GHSA-25mm-r35j-6hgm (UnpackSync never completes after a failing entry) affects every tar release from 7.5.22 to before 8.0.0, so no 7.x patch exists yet, and 8 is outside @capacitor/cli's ^7.5.3. tar arrives only through @capacitor/cli, which calls the ASYNC tar.extract on its own bundled template in `cap add` (node_modules/@capacitor/cli/dist/util/template.js:8), never the sync unpacker the advisory names. Take the first fixed 7.x release. Re-reviewed 2026-12-08 (DR-1789): tar 7.5.23 and 7.5.24 shipped, but the advisories cover every release below 8.0.0, and the newest @capacitor/cli (9.1.1) still asks for tar ^7.5.3; still no 7.x fix.",
-      "reReview": "2027-01-07"
+      "reReview": "2026-12-21"
     }
   ]
 }

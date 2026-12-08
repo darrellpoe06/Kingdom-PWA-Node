@@ -412,7 +412,7 @@
         "filed": "2026-11-12",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
         "reReview": "2026-12-14"
       },
       {
@@ -420,7 +420,7 @@
         "filed": "2026-11-12",
         "shape": "build-failed/crashed",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
         "reReview": "2026-12-14"
       },
       {
@@ -428,15 +428,15 @@
         "filed": "2026-11-12",
         "shape": "build-failed/crashed",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "825019ca-969e-4f55-87a0-21bbcd15da2c",
         "filed": "2026-11-12",
         "shape": "build-failed/crashed",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
         "reReview": "2026-12-14"
       },
       {
@@ -444,7 +444,7 @@
         "filed": "2026-11-12",
         "shape": "build-failed/gates",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: still waiting in the 2026-12-01 23:05Z census (inbox-lessons-waiting.yml run 46766309828), build-failed. The builder-fix session stopped on 2026-12-02 at the account's weekly usage limit (status failed) without landing a fix; DR-1778 (#3022) since made the builder release dead claims on every wake. Next: re-run the census after that change has run on the box.",
         "reReview": "2026-12-14"
       },
       {
@@ -452,80 +452,80 @@
         "filed": "2026-11-17",
         "shape": "build-failed/gates",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "c671009b-04ee-4482-b5ef-921cb7f50d67",
         "filed": "2026-11-17",
         "shape": "build-failed/gates",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "84f74456-d0eb-4fc8-ac58-b4d70ef3ba33",
         "filed": "2026-11-19",
         "shape": "build-failed/rate-limited",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "41ef8fcc-6a54-48a3-b42c-4d292b2d0849",
         "filed": "2026-11-24",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "41f6dcbf-06da-4b89-a74c-fcb7fbc035ee",
         "filed": "2026-11-24",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "b103e4e2-bb25-4f0b-89ba-070f28d37859",
         "filed": "2026-11-27",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710, no lesson-captured tag since; still waiting on the builder.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "af39569d-e9d4-4252-b701-d9e046c876fb",
         "filed": "2026-11-29",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710 (build-requeue tag), no build attempt and no lesson-captured tag since. Still waiting on the builder. Flip this row to lesson, with its id, when it lands.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "63e3d25d-5799-426b-9f72-5109bf7395fd",
         "filed": "2026-11-29",
         "shape": "build-failed/transient",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710 (build-requeue tag), no build attempt and no lesson-captured tag since. Still waiting on the builder. Flip this row to lesson, with its id, when it lands.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "60d5ad86-de17-4942-a2ac-65bb693e547d",
         "filed": "2026-11-30",
         "shape": "build-failed/rate-limited",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710 (build-requeue tag), no build attempt and no lesson-captured tag since. Still waiting on the builder. Flip this row to lesson, with its id, when it lands.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       },
       {
         "row": "ed450231-2b78-49b1-8e6e-2daaeb677b84",
         "filed": "2026-11-30",
         "shape": "build-failed/rate-limited",
         "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. Re-read 2026-12-07 from public.agent_inbox (DR-1789): requeued 2026-11-30 under DR-1710 (build-requeue tag), no build attempt and no lesson-captured tag since. Still waiting on the builder. Flip this row to lesson, with its id, when it lands.",
-        "reReview": "2026-12-14"
+        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason.",
+        "reReview": "2026-12-10"
       }
     ]
   }
