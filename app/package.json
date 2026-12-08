@@ -63,6 +63,7 @@
     "vitest": "^2.1.5"
   },
   "overrides": {
-    "cross-spawn": "^8.0.0"
+    "cross-spawn": "^8.0.0",
+    "tar": "^8.1.5"
   }
 }
