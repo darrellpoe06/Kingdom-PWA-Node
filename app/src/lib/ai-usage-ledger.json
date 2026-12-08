@@ -799,6 +799,21 @@
       "notes": "Six kinds measured by path; four follow-ups dated, no system code changed; one overreach (53 infra directories) caught and corrected to 36 nas- directories."
     },
     {
+      "id": "re-review-2026-12-07",
+      "date": "2026-12-07",
+      "task": "Re-reviewed what came due after #3030: tar re-read and re-dated, three research holds (Darby closed as its 14 lessons), eol-register fails an unknown status; the parallel re-review that #3030 landed first was taken from main",
+      "drs": [
+        "DR-1789"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Found while landing pm21 (PR #3040, DR-1787)."
+    },
+    {
       "id": "app-does-what-it-advertises",
       "date": "2026-11-18",
       "task": "The app does what it advertises: an Aa text-size button on every screen in the Love Corner header; the church's giving channels with QR codes in the Give & Serve panel (one shared component with the Give popup); the Ask Ari card asks and opens the week's lesson with Ari answering; three tests",
@@ -5123,6 +5138,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 30,
       "notes": "Reserved L309 and DR-1479 on origin with new-lesson.mjs and claim-decision-number through intermittent 503s. 157 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Every personal detail of the source emails withheld; the second thread was not read back (session permission check), re-review 2026-11-27."
+    },
+    {
+      "id": "lesson-pm21-1a1f08b0a6ba3fec",
+      "date": "2026-12-07",
+      "task": "pm21 Be not ye called Rabbi: Project Management lesson from a Morning Brew forward (a company drops job titles; the dispute the twelve had with none), four bands, gate on the shared living-lesson checks",
+      "drs": [
+        "DR-1787"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a1f08b0a6ba3fec. One item of a many-story daily; every company claim taught as reported; re-review 2026-12-21."
     },
     {
       "id": "learn-tab-opens-its-front-page",
