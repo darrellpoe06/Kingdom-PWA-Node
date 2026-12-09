@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 375,
+   "lessons": 376,
    "source": "registry"
   },
   {
@@ -8113,12 +8113,27 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 375,
+   "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
+   "contentSha": "1d662235aae7d704905d49d5c297c7771f33249d0888af6601ea7819cf56af39",
+   "versions": {
+    "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
+    "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
+    "teen": "68257d7c49b301d6eed3084820867080b93a79e09abd584fa903133c69388352",
+    "adult": "3f4b2b2d84160477f4dfd27161c263b0b96df9e931802edf7c54b7a2d2e1527b",
+    "senior": "0107a692229122a118d080e888b901cdd3429f1bcb884e073fb5a2b7bd915e26"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "b40342054d54ce4812d56ec4339f4299ab2867963b7acef31ca86915f5e30276",
+   "contentSha": "11b0135a3362f2b69709645a92435c64a21e78e9321aa11e3415c77fe7f8313e",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
