@@ -56,8 +56,12 @@ import {
   FOUR_BAND_GAP_CEILING, fourBandGapFindings, buildCourseBandBaseline,
 } from '../../../scripts/course-band-coverage.mjs';
 import baseline from '../lib/course-band-coverage-baseline.json';
+import { SOVEREIGN_AI_PER_FILE_CATALOG } from '../lib/sovereign-ai-per-file.js';
 
-const OWNED = new Set(LIVING_LESSONS_MODULES.map((m) => m.id));
+// A Sovereign A.I. week written as its own file (DR-1830) is held to all four
+// bands at ZERO tolerance in sovereign-ai-per-file.test.js, outside these pinned
+// totals, so a new week never edits the baseline or the pin below.
+const OWNED = new Set([...LIVING_LESSONS_MODULES, ...SOVEREIGN_AI_PER_FILE_CATALOG].map((m) => m.id));
 const scan = scanCourseBands(LEARN_CATALOG, OWNED);
 
 describe('the measure reads the real catalog', () => {
