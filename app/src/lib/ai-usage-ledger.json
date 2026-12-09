@@ -5675,6 +5675,21 @@
       "notes": "Spoken teaching in three parts, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "lesson-sov119-row-2e7ef925",
+      "date": "2026-12-09",
+      "task": "Sovereign A.I. week 119 from app row 2e7ef925: Words easy to be understood, a beginner's coding video taught Word first, built as its own file",
+      "drs": [
+        "DR-1836"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov81-what-hast-thou-that-thou-didst-not-receive",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 81 built from one word over a forwarded IT Brew issue (Copyright, copyleft), all four age bands, 31-case gate",
