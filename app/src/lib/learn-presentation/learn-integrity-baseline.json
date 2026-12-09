@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 111,
+   "lessons": 112,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 375,
+   "lessons": 376,
    "source": "registry"
   },
   {
@@ -2460,6 +2460,21 @@
     "teen": "5fe7bffbe25c6f13c08456dc9049520980a3fdedc2a7b97e982f28e0c5de9d64",
     "adult": "8a37afbdcd7fd67ad3e4fb869614a0a06c85af1eefed070438e78f0fde7369a3",
     "senior": "46777cdfd9f3bc2900d1bdef18c6c959d27068ad3f6c45e2e2902147e7afb181"
+   }
+  },
+  {
+   "id": "sov112-bring-them-down-unto-the-water",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 112,
+   "title": "Bring them down unto the water - test an A.I. on the hard cases, against the lazy guess, and keep the test",
+   "contentSha": "18bf83afd454ebd6a0f54965528023f6609b3c21377145123b6e305c1fb3377f",
+   "versions": {
+    "child": "13057750dcbaabaf259b686e64d990558e019cc514eb7a80fc60246a5d5ad144",
+    "youth": "6febdeec286bd43eaf278fe7bf828b0a6e2713c504e2f8ac8619115df8a5e376",
+    "teen": "da0878409a532f0688d3ff5cfe9dcc4b73f50d9e07a93ffef7fa62f1f4dcd174",
+    "adult": "432af1b6e5c3714490adc818a9e1d27b3dc9c50ab06fb93d37f27d8d3b68c1e5",
+    "senior": "4a2e6ef67e8a03ce74e12de1730950c41220a464d420541c72982f4f56f50358"
    }
   },
   {
@@ -8110,6 +8125,21 @@
     "teen": "e4d84dffb7eb24974c50496bc29a1e7c4854e190e664ac82d5b846e867328f54",
     "adult": "3f8711f1c5a3eb7151ef71d8f5d6de6f4b068f6f378235c2bee0a0010f7cbad3",
     "senior": "0b1af04e562fa8f0fb5f46f8fe162d01da2909a5d859069e831ecaece81faa37"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
+   "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
+   "contentSha": "11b0135a3362f2b69709645a92435c64a21e78e9321aa11e3415c77fe7f8313e",
+   "versions": {
+    "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
+    "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
+    "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
+    "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
+    "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
    }
   },
   {
