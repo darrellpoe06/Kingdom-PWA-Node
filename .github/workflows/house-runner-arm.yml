@@ -5,12 +5,18 @@
 #   prove    runs ON the house machine: a container step and a service container,
 #            the two things the gate's legs need. Red here means the lane stays put.
 #   arm      sets CI_RUNS_ON=house only after `prove` is green.
+# The NAS can start this itself (infra/house-runner/house_runner_pull.py, DR-1810): it registers
+# its own runners, dispatches this with install=false and arm=false, and sets the variable after a green proof.
 # Stop-path: delete the CI_RUNS_ON variable; every job returns to GitHub's runners.
 name: house-runner-arm
 
 on:
   workflow_dispatch:
     inputs:
+      install:
+        description: 'Register runners from here over the tailnet (off when the NAS registered its own, DR-1810)'
+        type: boolean
+        default: true
       count:
         description: 'How many runners to start on the NAS'
         default: '4'
@@ -28,6 +34,7 @@ concurrency:
 
 jobs:
   install:
+    if: inputs.install
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -71,6 +78,8 @@ jobs:
 
   prove:
     needs: install
+    # The NAS registers its own runners and asks only for the proof (DR-1810): a skipped install is not a failed one.
+    if: always() && (needs.install.result == 'success' || needs.install.result == 'skipped')
     runs-on: house
     timeout-minutes: 15
     services:
@@ -95,7 +104,7 @@ jobs:
 
   arm:
     needs: prove
-    if: inputs.arm
+    if: always() && needs.prove.result == 'success' && inputs.arm
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

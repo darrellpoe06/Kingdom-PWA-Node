@@ -379,7 +379,7 @@ jobs:
         run: python3 scripts/nas-python38-guard.py
       - name: nas-loops unit tests on the NAS's Python
         working-directory: infra/nas-loops
-        run: python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog
+        run: python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog && (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower)
 
   # Python selftests, the repo-root guards, the real production build and the
   # browser probes that judge it (SW navigation, read-highlight, scripture).
@@ -443,6 +443,7 @@ jobs:
           python3 -m unittest test_bg_message_lessons -v
           python3 -m unittest test_learn_thumbs_pull -v  # DR-1360: the NAS pulls the paid pictures; token never to the blob host
           python3 -m unittest test_funnel_watchdog -v  # DR-1619: the public road, not the box's own name
+          (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower -v)  # DR-1810: the lane arms only on a green proof; the token never on a command line
       # Spoken-lesson Whisper loop proofs (DR-0611): the road (voice row ->
       # transcript row -> cloud copy removed), idempotency by the database, the
       # Whisper ladder order (tower first, NAS CPU last), multipart upload shape,

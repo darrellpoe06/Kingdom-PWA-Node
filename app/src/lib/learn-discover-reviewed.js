@@ -107,6 +107,10 @@ export const REVIEWED = Object.freeze({
     'll342-',
     // L368 (DR-1786, 2026-12-07): love in deed toward the stranger and Yahweh's guiding; devotional, no category's own words in its title.
     'll368-',
+    // L374 (DR-1811, 2026-12-08): the King first in pain, faith over feelings; devotional, no category's own words in its title.
+    'll374-',
+    // L375 (DR-1811, 2026-12-08): identity in the King's story, suffering before reigning; devotional. Its wealth movement is one of sixteen, not the lesson's subject.
+    'll375-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
   history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-'],
