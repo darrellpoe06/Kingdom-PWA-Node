@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 378,
+   "lessons": 379,
    "source": "registry"
   },
   {
@@ -8158,12 +8158,27 @@
    }
   },
   {
-   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "id": "ll395-how-to-study-the-word-pray-look-understand-go",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 378,
+   "title": "How to Study the Word: Pray, Look, Understand, Go — Every Page Testifies of Him",
+   "contentSha": "9895b760ee0efd247bf1d277a5e1ba5653120f2ae366bffc047ab25582620aff",
+   "versions": {
+    "child": "5d301e5b18a5f04df63a61959bb7e9e3e5eba5e5d4800a5aeab42c37f19047b8",
+    "youth": "4b9eaa3397eb956d6fc36d5976340595fb125be32e480a0c8d5f32a81fef29e7",
+    "teen": "5adee08c73f524e7008fdcda0ad8172508f6572355ab73f7139fc8769fba9e5c",
+    "adult": "0739f529a08e183847f35d3a529aa62802206a2bd1b2c1a32a82bca11eae7eda",
+    "senior": "d2881fe95fc12e97535c912602f169ea0e844e0037ad5a88ee9ad29d5189db3a"
+   }
+  },
+  {
+   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 379,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "69fb48eff93717eb861b1cb63187eee8d40c130b59a35476a08961b87f01e7ae",
+   "contentSha": "791c809fdaca135ffeaf520b3b12f3bafae97710514af28bcac29ccc30dd0075",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
