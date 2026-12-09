@@ -21,8 +21,7 @@ the only road, and that a hand is the last road, not the first.
   tunnel route `sb.poetech.us` was added and its token placed on 2026-11-25. Deploy run 48228113228
   built the live app with `VITE_SUPABASE_FALLBACK_URL: https://sb.poetech.us`. `sb-failover.js` sends a
   call there when the first road gives no answer or an edge gateway code.
-- **No witness reads it.** `sb.poetech.us` appears in no workflow but the deploy. Site-health asked
-  `poetech.us/sb` only, so its verdict was a statement about one road.
+- **No witness reads it.** `sb.poetech.us` is in no workflow but the deploy; site-health asked one road.
 - **The house was alive all night.** The NAS lesson builder sent eight `lesson-waiting` dispatches
   between 3:17 AM and 5:02 AM Central (runs 48269280698 to 48287257444); only the Funnel was dark.
 - **The watchdog said one thing and went quiet.** One `nas-funnel-report` arrived (7:33 PM): Tailscale
@@ -55,7 +54,7 @@ Whether sign-in was actually closed was never known.
   bundle reads `unmeasured`; a 404 on the first road is an answer and does not fail over.
 - `the-witness-measures-the-second-road.test.js`: 7 of 7. Proven to catch: dropping 530 from the
   probe's list fails the parity test.
-- Workflow length unchanged at the down-only ceiling (1185); the four existing witness suites pass.
+- Workflow length unchanged (1185, down-only); the four existing witness suites pass.
 
 **Open:** read run 48306304040 and say which verdict is true. If the second road is also dark, the
 tunnel rider's state on the NAS is the next reading. The watchdog's silence: `re-review: 2026-12-10`.
