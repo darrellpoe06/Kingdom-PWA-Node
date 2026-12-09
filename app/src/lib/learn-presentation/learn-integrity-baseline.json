@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 378,
+   "lessons": 379,
    "source": "registry"
   },
   {
@@ -8098,12 +8098,27 @@
    }
   },
   {
-   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "id": "ll380-whoso-findeth-a-wife-findeth-a-good-thing-letting-the",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 374,
+   "title": "Whoso Findeth a Wife Findeth a Good Thing — Let the Streets Go, and Hand Your Sons a Better Road",
+   "contentSha": "9eb5f5f2c3519f40fe60f03b0d426197d9da8135fa770218c0beb3eefb2990cb",
+   "versions": {
+    "child": "f62d9d09a1bfd575a96ed4117da172ba4b390809531039a69367f94d5d222c67",
+    "youth": "677298ec715cb7c0d96e87e110572808b0f083e390e4b4c3aaf43b4e495e6c88",
+    "teen": "80825e2e0dfdf9f1d7529ab57d1181ffeb30653fb033329e167fa7f4020d9d0d",
+    "adult": "ab997b9e1c687e9e6f2fc15cf281ae746622a6aefdeb772c075b57f8544a846c",
+    "senior": "acf586820369a804c931304cfbeab36ed2bacb316313d727e57f11f3ff8e73be"
+   }
+  },
+  {
+   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 375,
    "title": "They Shall Not Build, and Another Inhabit: The Freedom Towns and the Landmark",
-   "contentSha": "07b2d1fcea3e612cf04c284769d9012ca99cff9f310ea417292612a016e2274d",
+   "contentSha": "1d465a2ebda3e061b1f49eaf38bc6b2e64b6525a4851e3bb1b6a22f2dc5839d9",
    "versions": {
     "child": "642293f18b33ab71a43aadc2f4ddaed9955ceff62ae3b609f6b461de1b03e0e2",
     "youth": "8d760b63cfadbf49f1e68ca6fe362ef6ea18289fb3bca151337207fcab8638b1",
@@ -8116,9 +8131,9 @@
    "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 375,
+   "position": 376,
    "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
-   "contentSha": "1d662235aae7d704905d49d5c297c7771f33249d0888af6601ea7819cf56af39",
+   "contentSha": "827c4dab3f9c8d5b757401384236eb27ca5c000333eb1502850ad381830263df",
    "versions": {
     "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
     "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
@@ -8131,9 +8146,9 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 376,
+   "position": 377,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "a6482fe65aebff7d2195399250bf71706f92886f2a776249441e2a7a00b1566f",
+   "contentSha": "476514656332961cdbcce767135e657fb9b36962101a80530ad697ceaa13d297",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8146,9 +8161,9 @@
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 377,
+   "position": 378,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "4785bdb0a3d366ea690f9374d01aa7d1fa906dd973e2570a76ae351b2622f7ef",
+   "contentSha": "e8016153e39e42d4a3284e2709b2a9ccd0e9a59b258bc1eef944ec56de5bb2af",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8161,9 +8176,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "69fb48eff93717eb861b1cb63187eee8d40c130b59a35476a08961b87f01e7ae",
+   "contentSha": "791c809fdaca135ffeaf520b3b12f3bafae97710514af28bcac29ccc30dd0075",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
