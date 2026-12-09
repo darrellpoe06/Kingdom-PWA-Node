@@ -1645,7 +1645,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
     if (!target) return null;
     if (offersResume(bookmarkNow)) return { label: resumeLabel(bookmarkNow), opts: { startSentence: bookmarkNow.sentence } };
     let p;
-    try { p = getPlaceFor(null, target.owner); } catch (_) { p = null; }
+    try { p = getPlaceFor(null, target.lessonId || target.owner); } catch (_) { p = null; }
     if (p && !p.done && p.sentence > 0) {
       return { label: 'Resume where you left off', opts: { resumePlace: { sentence: p.sentence, sentenceKey: p.sentenceKey || '' } } };
     }
