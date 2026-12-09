@@ -3072,6 +3072,21 @@
       "notes": ""
     },
     {
+      "id": "ll386-not-after-the-tradition-of-men",
+      "date": "2026-12-09",
+      "task": "L386 Not After the Tradition of Men: an app lesson row (a video on the seven Noahide laws) tested against the Word, each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1841"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Row 7a79db92-f370-4a7a-830b-24e77caa4ace. Studied the NAS auto-caption transcript; sefaria, congress.gov and govinfo refused (proxy 403); tiers are in the record."
+    },
+    {
       "id": "open-header-less-space-2026-12-01",
       "date": "2026-12-01",
       "task": "The open header measured and shortened: voice and theme swatches behind one remembered button, wordmark and tagline on one line, build block on one line, padding halved",
