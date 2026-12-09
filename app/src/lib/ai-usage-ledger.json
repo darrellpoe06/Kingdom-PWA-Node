@@ -1626,6 +1626,21 @@
       "notes": "Measured from the first read of CLAUDE.md to the push of claude/sov71-the-silence-that-protects. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a 71st course lesson with five reader versions, two parables, 35 anchors fetched verbatim from app/public/bible/kjv before a word was written, a 44-case gate with ten markers proven to catch at every site, a trust-but-verify pass that REVERSED the draft's core assumption, three regenerated or ratcheted shared files, a decision record, a session note, and one coordinator-directed renumber off a collided number. Seven defects in my own work were caught by my own gate on its first run, two of them wrong premises in the gate rather than typos."
     },
     {
+      "id": "lesson-ll398",
+      "date": "2026-12-09",
+      "task": "L398 Mercy Rejoiceth Against Judgment: a Living Lesson from an app lesson row on a Just Life conversation about justice rooted in love, Word first, each speaker's beliefs credited and judged by the Word",
+      "drs": [
+        "DR-1854"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-ledger-unions-itself",
       "date": "2026-11-06",
       "task": "The usage ledger unions itself and has one serialization: the resolver owns a third file, unioned by task id and refusing a two-sided edit, and the writer's serialization is now the only one allowed on disk",
