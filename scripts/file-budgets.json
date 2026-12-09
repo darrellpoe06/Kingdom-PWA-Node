@@ -601,13 +601,20 @@
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 18518,
       "to": 18703,
+      "date": "2026-12-08",
+      "why": "sov112 (Bring them down unto the water, DR-1794) adds one lesson to this file on top of sov111 (#3044), re-spliced by scripts/sov112-fill.mjs onto the merged catalog. Same reason as every raise above it: the lesson corpus lives in JavaScript until DR-1339 lesson-content-out-of-JS re-review. Measured with wc -l on the spliced merged file, never by hand."
+    },
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 18703,
+      "to": 18888,
       "date": "2026-12-09",
-      "why": "sov113 (DR-1798) adds one lesson to this file after sov104 to sov111 landed, while week 112 is open on its own branch. Same reason as every earlier raise here: the lesson corpus lives in JavaScript until the lesson-content-out-of-JS work lands. Measured with wc -l on the merged, spliced file (18703), never by hand."
+      "why": "sov113 (Do nothing rashly, DR-1798) adds one lesson to this file on top of sov112 (#3045), re-spliced by scripts/sov113-fill.mjs onto the merged catalog. Same reason as every raise above it: the lesson corpus lives in JavaScript until DR-1339 lesson-content-out-of-JS re-review. Measured with wc -l on the spliced merged file (18888), never by hand."
     }
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 18703,
+    "app/src/lib/sovereign-ai-class.js": 18888,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6057,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
