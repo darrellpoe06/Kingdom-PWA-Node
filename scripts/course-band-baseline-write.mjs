@@ -22,6 +22,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LEARN_CATALOG } from '../app/src/lib/learn-catalog.js';
 import { LIVING_LESSONS_MODULES } from '../app/src/lib/living-lessons-class.js';
+import { SOVEREIGN_AI_PER_FILE_CATALOG } from '../app/src/lib/sovereign-ai-per-file.js';
 import {
   scanCourseBands, buildCourseBandBaseline, loadFourBandAllowlist, ratchetFourBands,
   shrinkFourBandAllowlist, serializeFourBandAllowlist, FOUR_BAND_ALLOWLIST_PATH,
@@ -31,7 +32,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const BASELINE = join(HERE, '..', 'app', 'src', 'lib', 'course-band-coverage-baseline.json');
 const check = process.argv.includes('--check');
 
-const owned = new Set(LIVING_LESSONS_MODULES.map((m) => m.id));
+// The per-file Sovereign A.I. weeks (DR-1830) are held to four bands at zero
+// tolerance by their own test, outside these totals, so a new week never moves them.
+const owned = new Set([...LIVING_LESSONS_MODULES, ...SOVEREIGN_AI_PER_FILE_CATALOG].map((m) => m.id));
 const scan = scanCourseBands(LEARN_CATALOG, owned);
 const oldBaseline = JSON.parse(readFileSync(BASELINE, 'utf8'));
 const allowlist = loadFourBandAllowlist();

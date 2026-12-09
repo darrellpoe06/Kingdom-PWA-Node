@@ -1,5 +1,5 @@
 // =============================================================================
-// sovereign-ai-class — "Sovereign A.I.: Why We Build Local"
+// sovereign-ai-class — "Sovereign A.I.: Why We Build Local". NEW WEEKS: sovereign-ai-lessons/<id>.js (DR-1830).
 // =============================================================================
 // The FOURTH PoeTech / COLG Learn course (sister to "Learning A.I. The Way",
 // "The Broadcast: How It All Works", and "The Infrastructure: How We Build It
@@ -18481,9 +18481,9 @@ export const SOVEREIGN_AI_MODULES = [
 // Course-specific helpers — thin wrappers over the GENERIC, tested helpers in
 // church-classes.js, so this course behaves identically to the other three.
 // ---------------------------------------------------------------------------
-import {
-  buildScheduleFor, progressSummaryFor, exportCurriculumMarkdownFor, resolveCohortGeneric,
-} from './church-classes.js';
+import { buildScheduleFor, progressSummaryFor, exportCurriculumMarkdownFor, resolveCohortGeneric } from './church-classes.js';
+import { joinPerFileWeeks, SOVEREIGN_AI_PER_FILE_CATALOG } from './sovereign-ai-per-file.js';
+joinPerFileWeeks(SOVEREIGN_AI_MODULES, SOVEREIGN_AI_PER_FILE_CATALOG); // a NEW week is its own file in sovereign-ai-lessons/, placed by its number (DR-1830)
 
 // Distinct interest + helper tags so the Governor's roster tells these sign-ups apart.
 export const SOVEREIGN_AI_INTEREST_TAG = '[Sovereign A.I. class interest]';
