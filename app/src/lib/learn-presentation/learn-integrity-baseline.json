@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 378,
+   "lessons": 379,
    "source": "registry"
   },
   {
@@ -8143,12 +8143,27 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 377,
+   "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
+   "contentSha": "476514656332961cdbcce767135e657fb9b36962101a80530ad697ceaa13d297",
+   "versions": {
+    "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
+    "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
+    "teen": "2b35451ffb996de08859147c350959b58c9b6bb7052d4edc58ad8dbeac6a8d12",
+    "adult": "842b57c9e4f971e09bcf8597d64fc64b10e5a27c30be2570eeaa4316854c3583",
+    "senior": "599d20b286bb66e2493c065225de0186f85afac176ec7c846ffe1e59ac0b3529"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 378,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "4785bdb0a3d366ea690f9374d01aa7d1fa906dd973e2570a76ae351b2622f7ef",
+   "contentSha": "e8016153e39e42d4a3284e2709b2a9ccd0e9a59b258bc1eef944ec56de5bb2af",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8161,9 +8176,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "69fb48eff93717eb861b1cb63187eee8d40c130b59a35476a08961b87f01e7ae",
+   "contentSha": "791c809fdaca135ffeaf520b3b12f3bafae97710514af28bcac29ccc30dd0075",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
