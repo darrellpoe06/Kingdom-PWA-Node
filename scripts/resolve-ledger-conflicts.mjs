@@ -1067,14 +1067,7 @@ export function resolveInTree(cwd, { log = console.log, err = console.error } = 
   }
 
   // 5. learn-discover-index.json — regenerated from the merged lesson sources, never merged as text (DR-1770).
-  // DR-1813: main no longer tracks the index (it is built, never committed). A branch
-  // that still changed it meets main's delete once: the answer is main's, the file leaves git.
-  const ignoreFile = join(cwd, '.gitignore');
-  const untrackedNow = existsSync(ignoreFile) && readFileSync(ignoreFile, 'utf8').split('\n').includes(LEARN_DISCOVER_INDEX);
-  if (unmerged.includes(LEARN_DISCOVER_INDEX) && untrackedNow) {
-    git(['rm', '-q', '-f', '--cached', '--', LEARN_DISCOVER_INDEX], { cwd });
-    log('learn-discover-index.json: main builds it and no longer tracks it; removed from git on this branch (DR-1813).');
-  } else if (unmerged.includes(LEARN_DISCOVER_INDEX)) {
+  if (unmerged.includes(LEARN_DISCOVER_INDEX)) {
     git(['checkout', '--theirs', '--', LEARN_DISCOVER_INDEX], { cwd });
     const r = regenerateDiscoverIndex(cwd, { log });
     if (!r.ok) {

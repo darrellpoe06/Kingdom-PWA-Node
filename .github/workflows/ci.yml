@@ -326,7 +326,7 @@ jobs:
       - run: npx vite-node ../scripts/one-teaching-one-lesson-guard.mjs
       # The suite lets a new lesson be missing from the derived search index and
       # delegates the drift report HERE, to nothing until now (DR-1707).
-      - run: node ../scripts/ensure-learn-discover-index.mjs --force # built, never committed (DR-1813)
+      - run: npx vite-node ../scripts/derive-learn-discover-index.mjs --check
       # The rest of the --check modes that ran in no job (DR-1716). The RUNNER is
       # load-bearing: these guard their entrypoint on argv[1], so under vite-node
       # the check silently never runs and passes forever. Each proven to catch.

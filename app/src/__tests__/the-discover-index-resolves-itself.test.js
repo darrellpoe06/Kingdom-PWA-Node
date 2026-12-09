@@ -29,7 +29,7 @@ const DERIVER = [
 ].join('\n');
 const index = (lessons) => JSON.stringify({ lessons }, null, 2) + '\n';
 
-function makeRepo({ deriver = DERIVER, mainUntracks = false } = {}) {
+function makeRepo({ deriver = DERIVER } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'discover-e2e-'));
   const g = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const w = (p, s) => {
@@ -61,14 +61,7 @@ function makeRepo({ deriver = DERIVER, mainUntracks = false } = {}) {
   g('commit', '-qm', 'pr');
   g('checkout', '-q', 'main');
   w('app/src/lessons/main.js', 'export default 3;\n');
-  if (mainUntracks) {
-    // DR-1813: main stops tracking the index and ignores it.
-    g('rm', '-q', '--cached', 'app/src/lib/learn-discover-index.json');
-    rmSync(join(dir, 'app/src/lib/learn-discover-index.json'));
-    w('.gitignore', 'app/src/lib/learn-discover-index.json\n');
-  } else {
-    w('app/src/lib/learn-discover-index.json', index(['a.js', 'main.js']));
-  }
+  w('app/src/lib/learn-discover-index.json', index(['a.js', 'main.js']));
   g('add', '-A');
   g('commit', '-qm', 'main');
   g('checkout', '-q', 'pr');
@@ -95,20 +88,6 @@ describe('the Learning Zone index resolves itself (DR-1770)', () => {
       expect(JSON.parse(text)).toEqual({ lessons: ['a.js', 'main.js', 'pr.js'] });
       expect(r.g('diff', '--name-only', '--diff-filter=U').trim()).toBe('');
       expect(r.g('diff', '--cached', '--name-only')).toContain(LEARN_DISCOVER_INDEX);
-    } finally {
-      r.cleanup();
-    }
-  });
-
-  it('main untracks the index (DR-1813): a branch that changed it resolves by leaving it out of git, with no deriver run', () => {
-    const r = makeRepo({ mainUntracks: true, deriver: "process.exit(3);\n" });
-    try {
-      expect(r.merge.stdout + r.merge.stderr).toMatch(/CONFLICT.*learn-discover-index\.json/);
-      const out = run(r.dir);
-      expect(out.status, out.stdout + out.stderr).toBe(0);
-      expect(out.stdout).toMatch(/no longer tracks it/);
-      expect(r.g('diff', '--name-only', '--diff-filter=U').trim()).toBe('');
-      expect(r.g('ls-files', 'app/src/lib/learn-discover-index.json').trim()).toBe('');
     } finally {
       r.cleanup();
     }

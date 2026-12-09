@@ -52,6 +52,7 @@ export const LIGHT = [
   /^docs\//,
   /^app\/src\/__tests__\//,
   /^app\/src\/lib\/living-lessons\/[^/]+\.js$/,
+  /^app\/src\/lib\/sovereign-ai-lessons\/[^/]+\.js$/,
   /^app\/src\/lib\/[a-z0-9-]+-class\.js$/,
   /^app\/src\/lib\/[a-z0-9-]+-course(-part\d+)?\.js$/,
   /^app\/src\/lib\/(ai-usage-ledger|lesson-dates)\.json$/,
@@ -80,7 +81,7 @@ export function pinnedCourses(root = ROOT) {
 /** True when a light path is part of a course the layout probe opens. */
 export function touchesPinnedCourse(path, courses) {
   const b = basename(path);
-  return courses.some((c) => b.startsWith(`${c}-`) || path.includes(`/lib/${c}/`));
+  return courses.some((c) => b.startsWith(`${c}-`) || path.includes(`/lib/${c}/`) || path.includes(`/lib/${c}-lessons/`));
 }
 
 /**

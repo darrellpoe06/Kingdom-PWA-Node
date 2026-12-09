@@ -12,9 +12,13 @@ import { createElement } from 'react';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import LearnDiscover from '../components/learn-discover/LearnDiscover.jsx';
-import INDEX from '../lib/learn-discover-index.json';
+import RAW_INDEX from '../lib/learn-discover-index.json';
+import { restoreDiscoverIndex } from '../lib/learn-discover-search.js';
 import { CATEGORIES } from '../lib/learn-discover-categories.js';
 import { WORD_COURSE_ORDER } from '../lib/learn-discover-word-first.js';
+
+// The file stores one lesson per line, hash-ordered, without totals (DR-1825); read it as the page does.
+const INDEX = restoreDiscoverIndex(RAW_INDEX);
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const kjv = { name: 'Matthew', chapters: Array.from({ length: 30 }, () => Array.from({ length: 60 }, (_, i) => `verse ${i + 1}`)) };

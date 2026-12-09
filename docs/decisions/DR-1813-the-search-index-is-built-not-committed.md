@@ -1,7 +1,7 @@
 # DR-1813: The Learn search index is built, never committed
 
 **Date:** 2026-12-08
-**Status:** Accepted
+**Status:** Superseded by DR-1825 (never merged: main keeps the index committed, one lesson per line; this branch took that road on merge, 2026-12-08)
 **Tier:** B (the app build now runs one more step; proven by a local build and by the deploy after merge)
 **Type:** lane
 **Area:** `scripts/ensure-learn-discover-index.mjs`, `scripts/derive-learn-discover-index.mjs`, `scripts/resolve-ledger-conflicts.mjs`, `app/package.json`, `app/vitest.config.js`, `.gitignore`, `.github/workflows/ci.yml`

@@ -57,11 +57,12 @@ async function mountedCatalog() {
   const { LEARN_CATALOG } = await import('../app/src/lib/learn-catalog.js');
   const { buildEternalProcessingCourses } = await import('../app/src/lib/eternal-algorithms-course.js');
   const { LIVING_LESSONS_ADDED } = await import('../app/src/lib/living-lessons-dates.js');
+  const { SOVEREIGN_AI_PER_FILE_ADDED } = await import('../app/src/lib/sovereign-ai-per-file.js');
   const catalog = [
     ...LEARN_CATALOG.map((e) => ({ key: e.key, ids: e.buildScheduleRows().map((m) => m.id) })),
     ...buildEternalProcessingCourses().map((c) => ({ key: c.key || c.meta.key, ids: c.schedule.map((m) => m.id) })),
   ];
-  return { catalog, recorded: LIVING_LESSONS_ADDED };
+  return { catalog, recorded: LIVING_LESSONS_ADDED, perFile: SOVEREIGN_AI_PER_FILE_ADDED };
 }
 
 async function scanHistory() {
@@ -89,12 +90,12 @@ async function main() {
     process.exit(2);
   }
   const t0 = Date.now();
-  const [{ catalog, recorded }, scan] = await Promise.all([mountedCatalog(), scanHistory()]);
+  const [{ catalog, recorded, perFile }, scan] = await Promise.all([mountedCatalog(), scanHistory()]);
   const reachable = new Set(git('rev-list', 'HEAD').split('\n').filter(Boolean).map((s) => s.slice(0, 8)));
   const committed = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
   const previous = committed ? JSON.parse(committed) : null;
   const today = new Date().toISOString().slice(0, 10);
-  const { file, report, problems } = buildDatesFile({ catalog, scan, reachable, previous, recorded, today: CHECK ? null : today });
+  const { file, report, problems } = buildDatesFile({ catalog, scan, reachable, previous, recorded, perFile, today: CHECK ? null : today });
   const text = `${JSON.stringify(file, null, 1).replace(/\[\n\s*("[^"]*"),\n\s*("[^"]*")\n\s*\]/g, '[$1, $2]')}\n`;
   const { totals } = report;
   const summary = `${totals.dated} of ${totals.lessons} lessons dated, ${totals.undated} undated, ${report.livingLessonsDisagreements.length} Living Lessons day(s) differ from git (${((Date.now() - t0) / 1000).toFixed(1)}s)`;
@@ -103,7 +104,7 @@ async function main() {
     for (const [k, why] of Object.entries(file.undated)) console.log(`  undated ${k}: ${why}`);
   }
   for (const d of report.livingLessonsDisagreements) {
-    console.log(`  Living Lessons ${d.id.split('-')[0]}: recorded ${d.recorded}, git ${d.git || `cannot trace (${d.why})`}${d.sha ? ` (${d.sha})` : ''} — the recorded day is kept`);
+    console.log(`  ${d.course === 'living-lessons' ? 'Living Lessons' : d.course} ${d.id.split('-')[0]}: recorded ${d.recorded}, git ${d.git || `cannot trace (${d.why})`}${d.sha ? ` (${d.sha})` : ''} — the recorded day is kept`);
   }
   if (CHECK) {
     const stale = committed !== text;
