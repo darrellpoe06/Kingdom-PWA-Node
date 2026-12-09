@@ -37,7 +37,7 @@ function readView() {
 const titleOf = (x) => String((x.p && x.p.displayTitle) || (x.lesson && x.lesson.title) || '');
 
 /** The course's items in the chosen order (the one sorter, DR-1775); each keeps its own place in the course as `n`. */
-export function orderCourseItems(items, order = DEFAULT_LESSON_ORDER, opened = null) {
+export function orderCourseItems(items, order = 'number', opened = null) {
   const rows = (Array.isArray(items) ? items : []).map((x, i) => ({ ...x, n: (x.p && x.p.number) || i + 1 }));
   const times = order === 'opened' ? opened || openedTimes() : null;
   return sortLessons(rows, order, {
