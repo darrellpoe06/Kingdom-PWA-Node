@@ -65,6 +65,7 @@ describe('on the real Learn tree: the months fold', () => {
 
   // THE MONTHS FOLD AND STAY AT THE TOP (DR-0732; Darrell 2026-10-01).
   it('a month heading folds its lessons on a tap, keeps its count, and stays sticky at the top of the scroll', () => {
+    window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ 'living-lessons': 'number' })); // this test is about number order; unpicked, the list opens newest first (DR-1808)
     mount();
     pick(/Living Lessons from the Word/);
     const list = () => nav().querySelector('[data-testid="course-lesson-list"]');
