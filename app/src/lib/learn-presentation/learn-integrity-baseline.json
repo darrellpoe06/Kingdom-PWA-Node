@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 375,
+   "lessons": 376,
    "source": "registry"
   },
   {
@@ -8125,6 +8125,21 @@
     "teen": "e4d84dffb7eb24974c50496bc29a1e7c4854e190e664ac82d5b846e867328f54",
     "adult": "3f8711f1c5a3eb7151ef71d8f5d6de6f4b068f6f378235c2bee0a0010f7cbad3",
     "senior": "0b1af04e562fa8f0fb5f46f8fe162d01da2909a5d859069e831ecaece81faa37"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
+   "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
+   "contentSha": "11b0135a3362f2b69709645a92435c64a21e78e9321aa11e3415c77fe7f8313e",
+   "versions": {
+    "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
+    "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
+    "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
+    "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
+    "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
    }
   },
   {
