@@ -21,7 +21,7 @@ import './learn-discover.css';
 import INDEX from '../../lib/learn-discover-index.json';
 import DATES from '../../lib/lesson-dates.json';
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
-import { prepareIndex, discoverSearch, correctQuery, situationsFor } from '../../lib/learn-discover-search.js';
+import { prepareIndex, restoreDiscoverIndex, discoverSearch, correctQuery, situationsFor } from '../../lib/learn-discover-search.js';
 import { CATEGORIES, categoryMembers, MIN_SHOWN } from '../../lib/learn-discover-categories.js';
 import {
   categoryPhotoRow,
@@ -194,9 +194,11 @@ export default function LearnDiscover({
   places,
   getBook = defaultGetBook,
   now,
-  index = INDEX,
+  index: given = INDEX,
   richLists = true,
 }) {
+  // Catalog order and the totals the file no longer stores (DR-1825).
+  const index = useMemo(() => restoreDiscoverIndex(given), [given]);
   const P = useMemo(() => prepareIndex(index), [index]);
   const members = useMemo(() => categoryMembers(P), [P]);
   const [query, setQuery] = useState('');
