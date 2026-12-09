@@ -4460,6 +4460,21 @@
       "notes": ""
     },
     {
+      "id": "l387-the-field-before-the-house",
+      "date": "2026-12-09",
+      "task": "L387 The Field Before the House: an app research row (a history video's machine captions on the first farming villages and the grain of Egypt) tested against the Word, each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1843"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Captions only; the papers the video names were not read. Ancestry claims and the charge of bias left unverified; tiers are in the record."
+    },
+    {
       "id": "re-review-ratchet",
       "date": "2026-11-12",
       "task": "A parked promise is checked against its own date: 54 of 73 re-review dates were past due and the gate only checked their shape",
