@@ -622,6 +622,21 @@
       "notes": ""
     },
     {
+      "id": "dr-1772-gate-allows-unreachable-phrase",
+      "date": "2026-12-01",
+      "task": "Diagnose why requeued teachings still failed after five fresh attempts, and close the repair/gate contradiction behind generic-God-not-Yahweh",
+      "drs": [
+        "DR-1782"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.1,
+      "estimateWithoutAiHours": 14,
+      "notes": "Row-id diff across four censuses proved the rows were retried under the editor, not stale; probe on the real code found 8 of 17 phrases unfixable by construction. Parked on hold: relaxing this gate is Darrell's call."
+    },
+    {
       "id": "seven-gates-not-two",
       "date": "2026-11-05",
       "task": "Seven lesson gates lose a frozen census; the class guard reads identifiers (another session's work, ledgered at the first merge after DR-1347)",
