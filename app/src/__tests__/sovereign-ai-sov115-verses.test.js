@@ -248,12 +248,11 @@ describe('the tiers held apart in every reader place', () => {
 describe('our own house: every claim the lesson makes is still true of the repository', () => {
   const resolver = src('scripts/resolve-ledger-conflicts.mjs');
 
-  it('the discovery index is one generated line of millions of characters, so any two lesson branches collide on it', () => {
+  it('the discovery index, once one line of millions of characters, now keeps one lesson to a line, and the lesson says both', () => {
     const idx = src('app/src/lib/learn-discover-index.json');
-    expect(idx.trimEnd().split('\n')).toHaveLength(1);
-    expect(idx.length).toBeGreaterThan(2_000_000);
-    expect(idx).toMatch(/Never hand-edit; run the script/);
-    expect(MODULE.lesson).toContain('about 2.7 million characters');
+    expect(idx.trimEnd().split('\n').length).toBeGreaterThan(1000);
+    expect(MODULE.lesson).toContain('was generated from every lesson and stored as one single line of about 2.7 million characters');
+    expect(MODULE.lesson).toContain('The index now keeps one lesson to a line');
   });
 
   it('the resolver settles the decision index, the file budgets and the discovery index, regenerating the index rather than picking a side', () => {
@@ -262,11 +261,13 @@ describe('our own house: every claim the lesson makes is still true of the repos
     expect(resolver).toMatch(/never merged as text: it is regenerated from the merged sources/);
   });
 
-  it('the three files the lesson calls still open are still outside the resolver (when this fails, the lesson must say so)', () => {
-    for (const f of ['lesson-dates.json', 'course-band-coverage-baseline.json', 'course-band-coverage.test.js']) {
-      expect(resolver, f).not.toContain(f);
+  it('this week is a file of its own, as the lesson says, and is not spliced into the class file (when this fails, the lesson must say so)', () => {
+    expect(existsSync(join(REPO, 'app', 'src', 'lib', 'sovereign-ai-lessons', `${ID}.js`))).toBe(true);
+    expect(src('app/src/lib/sovereign-ai-class.js')).not.toContain(ID);
+    expect(MODULE.lesson).toContain('This very lesson was moved into a file of its own');
+    for (const band of ['child', 'youth', 'teen', 'senior']) {
+      expect(MODULE.levels[band], band).not.toMatch(/three (still|now)|other three|eleven others/);
     }
-    expect(MODULE.lesson).toMatch(/The other three, the lesson dates, the course count and the test that pins it, still wait for a hand/);
   });
 
   it('a standing job merges main into live branches, and the course holds the weeks still in flight', () => {

@@ -196,15 +196,7 @@ describe('curriculum shape', () => {
     // son ask bread) was written while 109 (#3034) was open and carried a hold
     // for it. 109 landed first, so the entry was deleted in the merge that
     // brought it in, recomputed from the merged tree: weeks 1 to 110, no gap.
-    // 111 TO 114 ARE HELD, 2026-12-08 (DR-1802). Week 115 (Every man unto his
-    // own house) was merged with a main whose highest week is 110, while 111
-    // and 112 are open as pull requests and 113 and 114 are reserved on origin
-    // (reserve/sov113, reserve/sov114). Recomputed from the merged tree;
-    // delete each entry in the merge that brings its week in, never widened.
-    // 111 DISCHARGED, 2026-12-09: week 111 (DR-1791) landed on main; this
-    // branch merged it, deleted the entry and recomputed: weeks 1 to 111 plus
-    // 115, held 112 to 114.
-    const HELD_IN_FLIGHT = [112, 113, 114];
+    const HELD_IN_FLIGHT = [];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
