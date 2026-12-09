@@ -949,6 +949,21 @@
       "notes": ""
     },
     {
+      "id": "ll377-one-blood-every-nation",
+      "date": "2026-12-08",
+      "task": "L377 One Blood, Every Nation: a chat teaching researched first (Moors and the North African church, the Virginia act of 1667, study-Bible notes), each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1817"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 12,
+      "notes": "Sources read: Hening vol. 2 and Hurd on archive.org, the Scofield scan, en.wikipedia.org. Most reference hosts did not open; tiers are in the record."
+    },
+    {
       "id": "subprocess-budget-tie-and-its-gate",
       "date": "2026-11-05",
       "task": "The subprocess budget tie: fixed in three cases across two test files, gated repo-wide, and the gate's own blind spot closed",
@@ -1297,6 +1312,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 5,
       "notes": "The runner is part of the gate: three gates looked dead under vite-node because they guard their entrypoint on argv[1]. Each of the six proven to catch a semantic perturbation."
+    },
+    {
+      "id": "a-row-waits-for-a-trigger",
+      "date": "2026-12-08",
+      "task": "Lesson builder: house-wide limit pause and trigger-based retries, no stranding counters",
+      "drs": [
+        "DR-1829"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 16,
+      "notes": "Proven to catch: wake rule disabled re-offered a failed row; 222 builder tests pass"
     },
     {
       "id": "the-covenant-construct-was-always-allowed",
@@ -2062,6 +2092,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
       "notes": ""
+    },
+    {
+      "id": "we-do-not-need-tailscale",
+      "date": "2026-12-08",
+      "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
+      "drs": [
+        "DR-1828"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Guard rule plus test; old guard passed 2 of 4 sentences"
     },
     {
       "id": "the-lesson-lane-says-why-it-is-asleep",
@@ -2948,6 +2993,21 @@
       "notes": "Sixteen cases; not yet run on the NAS or a tower."
     },
     {
+      "id": "sovereign-ai-week-per-file",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. weeks one file per week so parallel weeks never conflict",
+      "drs": [
+        "DR-1830"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 24,
+      "notes": "Pairwise merge measured: 7 conflicted files before, 1 auto-regenerated after"
+    },
+    {
       "id": "the-house-machine-runs-the-required-check",
       "date": "2026-12-08",
       "task": "The merge and deploy lane's jobs choose their machine from a repository variable, a guard keeps outside code off a house machine, and an installer registers house runners in Docker",
@@ -3115,6 +3175,21 @@
       "wallClockHours": 2,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell's word was one word: Lesson. The forward was mostly an advertisement; its one honest paragraph is the occasion and the Word is the content. Tokens and dollars stay null: no meter here exposes them."
+    },
+    {
+      "id": "sov111-every-great-matter-they-shall-bring-unto-thee",
+      "date": "2026-12-07",
+      "task": "Sovereign A.I. week 111 from a forwarded A.I. newsletter on people and agents in one shared project: the four things a teammate needs, preparation told from commitment, more agents not better, and the test that the people work better",
+      "drs": [
+        "DR-1791"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Thread 1a1f0900a5a908e1. Wall clock is this session's own estimate from reservation to push; tokens and dollars null, no meter exposed."
     },
     {
       "id": "dr-1414-weigh-a-property",
@@ -5886,6 +5961,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "Found on PR #2775 shard 3, then on PR #2788 which adds no lesson, which showed main itself was red. Proven to catch by forcing the page to show the heading always. No product code changed."
+    },
+    {
+      "id": "lesson-pm22-65241324",
+      "date": "2026-12-08",
+      "task": "pm22 Draw it out: Project Management lesson from a lesson row (a tool meeting became a talk on learning delivery from inside it), four bands, gate on the shared living-lesson checks",
+      "drs": [
+        "DR-1827"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Row 65241324-4953-4336-a2cf-df3d9965add1. Personal work story taught generically; the other person's realization taught as a reading."
     },
     {
       "id": "no-outside-system-is-the-only-door",
