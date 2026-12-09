@@ -50,6 +50,21 @@
   ],
   "entries": [
     {
+      "id": "ll379-in-returning-and-rest",
+      "date": "2026-12-09",
+      "task": "L379 In Returning and Rest: a Living Lesson from a video compilation on a people who stayed home, Word first on Isaiah 30:15, claims tiered documented, reported or left out",
+      "drs": [
+        "DR-1833"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Row 7a3fe289. Five claims checked through search results naming their sources; four left out as unsupported; re-review 2027-03-09."
+    },
+    {
       "id": "ways-review-2026-11-05",
       "date": "2026-11-05",
       "task": "Ways review of the ITPF AI-development slides, report + proposed DR",
