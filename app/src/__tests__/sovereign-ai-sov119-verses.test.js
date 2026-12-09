@@ -269,7 +269,9 @@ describe('the tiers held apart in every reader place', () => {
       expect(t, p).toMatch(/twenty-two|\b22\b/);
     }
     for (const p of ['lesson', 'youth', 'teen', 'senior']) {
-      expect(place(MODULE, p), p).toMatch(/Reported by the video|REPORTED by the video|What the video reported|video (also )?claims|video further asserts|The video reports/i);
+      expect(place(MODULE, p), p).toMatch(
+        /Reported by the video|REPORTED by the video|What the video reported|video (also )?claims|video further asserts|The video reports/i
+      );
     }
   });
 });

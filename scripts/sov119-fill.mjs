@@ -369,17 +369,27 @@ He rebuilt the page that week. Now the phone only shows a total to be helpful. T
         q: 'What did the Levites do in Nehemiah 8:8 while the law was read?',
         options: ['They copied the scroll', 'They gave the sense and caused the people to understand the reading', 'They sent the people home'],
         answer: 1,
-        explain: 'The reading was not left as sound. They gave the sense. That is the job a programming language and its translator do between people and the machine.',
+        explain:
+          'The reading was not left as sound. They gave the sense. That is the job a programming language and its translator do between people and the machine.',
       },
       {
         q: 'Why were programming languages made?',
-        options: ['Because computers prefer them', 'So people can read and write instructions that a tool then turns into machine code', 'To make programs slower'],
+        options: [
+          'Because computers prefer them',
+          'So people can read and write instructions that a tool then turns into machine code',
+          'To make programs slower',
+        ],
         answer: 1,
-        explain: 'The processor runs only machine code. Languages are for the human; a compiler, interpreter or transpiler gives the sense to the machine, as 1 Corinthians 14:9 asks for words easy to be understood.',
+        explain:
+          'The processor runs only machine code. Languages are for the human; a compiler, interpreter or transpiler gives the sense to the machine, as 1 Corinthians 14:9 asks for words easy to be understood.',
       },
       {
         q: 'Why do payment systems often store a price as 450 instead of 4.50?',
-        options: ['Because floats cannot store every decimal exactly, and money needs a just weight', 'Because integers look nicer', 'Because 4.50 is too long'],
+        options: [
+          'Because floats cannot store every decimal exactly, and money needs a just weight',
+          'Because integers look nicer',
+          'Because 4.50 is too long',
+        ],
         answer: 0,
         explain: 'We measured 0.1 plus 0.2 coming out as 0.30000000000000004. Whole cents are exact. Deuteronomy 25:15 asks for a perfect and just weight.',
       },
@@ -399,7 +409,8 @@ He rebuilt the page that week. Now the phone only shows a total to be helpful. T
         q: 'In a function called calculate total, what are price and quantity?',
         options: ['Return values', 'Parameters, the empty slots the function needs', 'Arrays'],
         answer: 1,
-        explain: 'Parameters are the slots; the real values passed in, like 450 and 2, are the arguments; the answer that comes back is the return value. One pattern, followed every time (Exodus 25:9).',
+        explain:
+          'Parameters are the slots; the real values passed in, like 450 and 2, are the arguments; the answer that comes back is the return value. One pattern, followed every time (Exodus 25:9).',
       },
       {
         q: 'Two orders look exactly the same. If one is paid, what happens to the other?',
@@ -411,19 +422,26 @@ He rebuilt the page that week. Now the phone only shows a total to be helpful. T
         q: 'What does an array keep that a set of separate names does not?',
         options: ['Order, so the program can go through every item one at a time', 'Secrets', 'Colors'],
         answer: 0,
-        explain: 'An array keeps first, second and third without a separate name for each, and the program iterates through it. Let all things be done decently and in order (1 Corinthians 14:40).',
+        explain:
+          'An array keeps first, second and third without a separate name for each, and the program iterates through it. Let all things be done decently and in order (1 Corinthians 14:40).',
       },
       {
         q: 'What does our own app use to turn its JSX files into plain JavaScript?',
         options: ['A transpiler in its build step', 'An assembly language', 'Nothing; browsers read JSX'],
         answer: 0,
-        explain: 'We counted more than a thousand JSX files and no TypeScript in our app, and its build step transpiles them into JavaScript a browser can run.',
+        explain:
+          'We counted more than a thousand JSX files and no TypeScript in our app, and its build step transpiles them into JavaScript a browser can run.',
       },
       {
         q: 'Why must the server check the price itself instead of trusting the browser?',
-        options: ['Because servers are faster', 'Because anything sent to the client can be read and changed, so the client shows and the server decides', 'Because browsers cannot add'],
+        options: [
+          'Because servers are faster',
+          'Because anything sent to the client can be read and changed, so the client shows and the server decides',
+          'Because browsers cannot add',
+        ],
         answer: 1,
-        explain: 'Trust the browser and someone pays one cent, the false balance of Amos 8:5. The prudent man looketh well to his going (Proverbs 14:15), and secrets stay on the server (Proverbs 11:13).',
+        explain:
+          'Trust the browser and someone pays one cent, the false balance of Amos 8:5. The prudent man looketh well to his going (Proverbs 14:15), and secrets stay on the server (Proverbs 11:13).',
       },
     ],
   },
