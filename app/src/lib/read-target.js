@@ -89,6 +89,10 @@ export function setReadTarget(owner, target) {
     version: target && typeof target.version === 'string' && target.version ? target.version : null,
     setLevel: target && typeof target.setLevel === 'function' ? target.setLevel : null,
     open: text ? null : open,
+    // WHOSE PLACE (DR-1808): the lesson this reading belongs to, when the owner is not the lesson's
+    // own id (the new lesson screen registers as `lesson-experience:<id>`). The panel looks the saved
+    // place up under this, so its Resume button shows there too. null → the owner is the lesson id.
+    lessonId: target && typeof target.lessonId === 'string' && target.lessonId ? target.lessonId : null,
     // A DOWNLOADED LESSON WITH NO CONNECTION (DR-0722): speak `text` itself,
     // the reading whose voice pieces were saved, not the page's mapped text.
     preferText: !!(target && target.preferText && text),

@@ -56,7 +56,8 @@ describe('keep-prs-current — triggers and brakes (measured, not assumed)', () 
   });
 
   it('carries its brakes: budget, deadline, job timeout, and a non-cancelling lock', () => {
-    expect(KEEP).toMatch(/MAX_PRS: \$\{\{ inputs\.max_prs \|\| '6' \}\}/);
+    // 2, not 6 (DR-1819): six re-pushed branches at once queued 93 jobs behind 20 runners.
+    expect(KEEP).toMatch(/MAX_PRS: \$\{\{ inputs\.max_prs \|\| '2' \}\}/);
     expect(KEEP).toMatch(/DEADLINE_MIN: '15'/);
     expect(KEEP).toMatch(/timeout-minutes: 20/);
     expect(KEEP).toMatch(/concurrency:\s*\n\s*group: keep-prs-current\s*\n\s*cancel-in-progress: false/);

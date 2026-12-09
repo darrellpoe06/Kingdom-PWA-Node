@@ -1913,6 +1913,77 @@ class Brakes(unittest.TestCase):
         self.assertNotIn("lesson-building", tags)
         self.assertTrue(any(t.startswith("build-reason:budget") for t in tags))
 
+    # --- DR-1819: one probe, not a stampede, while the vendor's limit holds ---
+    LIMIT = "build-reason:rate-limited: no version passed every gate (1 written): cli-local exit 1: HTTP 429"
+
+    def limit_rows(self, failed_ago, n=3, now=1_800_000_000):
+        at = datetime.datetime.fromtimestamp(now - failed_ago, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        bodies = ["A teaching about the seed and the sower and the four soils of the heart.",
+                  "A teaching about the widow, the cruse of oil and the debt that was paid.",
+                  "A teaching about the wall, the trowel, the sword and the people with a mind to work."]
+        rows = [row(f"fresh-{i}", bodies[i]) for i in range(n)]
+        rows.append(row("hit", "A teaching about the harvest and the laborers who are few.",
+                        ["lesson", "build-failed", "build:failed@" + at, self.LIMIT]))
+        return rows, now
+
+    def started_under(self, rows, now, writers):
+        db = FakeDb(rows)
+        svc = lb.Service(db, data_dir=tempfile.mkdtemp(), ready=lambda: (True, {"state": "ready", "writers": writers}),
+                         kill=lambda: (False, ""), spawn=lambda spec: {"timed_out": False, "code": 0},
+                         log=lambda *_: None, clock=lambda: now)
+        svc.woke_at = now - 10 * lb.VENDOR_LIMIT_MEMORY_SECONDS  # no wake since the limit was hit (DR-1829)
+        started = svc.consider(None)
+        for t in svc.threads:
+            t.join(5)
+        return [x for x in started if isinstance(x, list)], svc.status.get("vendor_limit")
+
+    VENDOR_ONLY = [{"kind": "cli-local", "ok": True}, {"kind": "ollama", "ok": False}]
+
+    def test_a_fresh_limit_with_no_house_writer_offers_nothing(self):
+        rows, now = self.limit_rows(failed_ago=600)
+        builds, word = self.started_under(rows, now, self.VENDOR_ONLY)
+        self.assertEqual(builds, [])
+        self.assertEqual(word, "hold")
+
+    def test_after_the_hold_one_build_probes_the_limit(self):
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_HOLD_SECONDS + 60)
+        builds, word = self.started_under(rows, now, self.VENDOR_ONLY)
+        self.assertEqual(len(builds), 1)
+        self.assertEqual(word, "probe")
+
+    def test_a_house_writer_answering_ends_the_hold_at_once(self):
+        rows, now = self.limit_rows(failed_ago=600)
+        builds, word = self.started_under(rows, now, [{"kind": "cli-local", "ok": True}, {"kind": "ollama", "ok": True}])
+        self.assertEqual(len(builds), 3)
+        self.assertEqual(word, "")
+
+    def test_a_wake_ends_the_hold_and_the_house_pause_says_hold(self):
+        """DR-1829 reconciled: the wake is the trigger. A limit hit BEFORE the
+        newest wake holds nothing; the house pause writes the census word."""
+        rows, now = self.limit_rows(failed_ago=600)
+        self.assertEqual(lb.vendor_limit_hold(rows, {"writers": self.VENDOR_ONLY}, now, woke_at=now - 60), (None, ""))
+        self.assertEqual(lb.vendor_limit_hold(rows, {"writers": self.VENDOR_ONLY}, now, woke_at=now - 900), (0, "hold"))
+        data = tempfile.mkdtemp()
+        svc = lb.Service(FakeDb(rows), data_dir=data, ready=lambda: (True, {"state": "ready", "writers": self.VENDOR_ONLY}),
+                         kill=lambda: (False, ""), spawn=lambda spec: {"timed_out": False, "code": 0},
+                         log=lambda *_: None, clock=lambda: now)
+        lb.write_model_pause(data, "rate-limited: HTTP 429", now)
+        self.assertEqual([x for x in svc.consider(None) if isinstance(x, list)], [])
+        self.assertEqual(svc.status.get("vendor_limit"), "hold")
+
+    def test_an_old_limit_or_a_passing_moment_is_no_hold(self):
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
+        self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
+        rows, now = self.limit_rows(failed_ago=600)
+        rows[-1]["tags"][-1] = "build-reason:transient: Failed to refresh OAuth token"
+        self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
+
+    def test_a_requeued_row_no_longer_holds_the_queue(self):
+        rows, now = self.limit_rows(failed_ago=600)
+        at = datetime.datetime.fromtimestamp(now - 60, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        rows[-1]["tags"].append("build:requeued@" + at)
+        self.assertEqual(lb.vendor_limit_hold(rows, {"writers": self.VENDOR_ONLY}, now), (None, ""))
+
     def test_the_same_row_is_never_built_twice_concurrently(self):
         db = FakeDb([row("r1", TEACHING)])
         gate = threading.Event()
@@ -3061,6 +3132,165 @@ class TagsOpener:
         return R()
 
 
+class TheRepairPass(unittest.TestCase):
+    """DR-1824. A refused draft is re-read by today's editor and today's gates,
+    with no writer called and no attempt spent."""
+
+    FAILS = tuple(f"build:failed@2026-12-0{d}T0{h}:00:00Z" for d in (1, 2, 3) for h in (1, 2, 3, 4))
+
+    def _stored(self, body, tags=()):
+        """A row at the 12-failure ceiling whose refused draft is on the NAS."""
+        data = tempfile.mkdtemp()
+        os.makedirs(os.path.join(data, "versions"))
+        with open(os.path.join(data, "versions", "b1.json"), "w", encoding="utf-8") as f:
+            json.dump([{"body": body, "gate_results": {"passed": False, "voice": {"passed": False, "problems": ["x"]}}}], f)
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building", "build-group:b1", "build-failed"]
+                         + list(self.FAILS) + list(tags))])
+        return db, data
+
+    def _mendable(self):
+        # Refused before the editor existed: the generic name in our own voice.
+        body = make_lesson()
+        body["inApp"] = "God's people rest because our God keeps watch. Read Psalm 121 this week."
+        return body
+
+    def _run(self, body, repair_only=True):
+        db, data = self._stored(body)
+        w = ScriptedWriter("claude", make_lesson(), primary=True)
+        b = lb.Build(list(db.rows.values()), db, FakeGit(), [w], CORPUS, data_dir=data, today="2026-12-08",
+                     mode="primary", repair_only=repair_only)
+        return b.run(), w, db.rows["r1"]["tags"]
+
+    def test_PROVEN_TO_CATCH_a_draft_todays_editor_clears_ships_with_no_writer(self):
+        rep, w, tags = self._run(self._mendable())
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(w.received, [], "a writer was called for a draft the editor alone could clear")
+        self.assertIn("build-repaired:house-editor", tags)
+        self.assertIn("build-writer:house-editor", tags)
+        self.assertEqual(rep["repair"]["passed"], True)
+        self.assertEqual(len([t for t in tags if t.startswith("build:failed@")]), 12, "history was rewritten")
+
+    def test_PROVEN_TO_CATCH_a_draft_it_cannot_clear_costs_nothing(self):
+        rep, w, tags = self._run(make_lesson(drift="unfixable"))
+        self.assertEqual(rep["outcome"], "repair-left")
+        self.assertEqual(w.received, [])
+        self.assertIn("repair-left:verse", tags)
+        self.assertIn("repair-code:" + lb.code_sha(), tags)
+        self.assertNotIn("lesson-building", tags)
+        self.assertEqual(len([t for t in tags if t.startswith("build:failed@")]), 12, "a repair spent an attempt")
+        self.assertEqual([t for t in tags if t.startswith(("build:grouped@", "build-reason:", "build-code:"))], [])
+        self.assertEqual([t for t in tags if t.startswith("build-group:")], ["build-group:b1"])
+
+    def test_scripture_is_never_touched_by_the_repair(self):
+        body = self._mendable()
+        rep, _, _ = self._run(body)
+        self.assertEqual(rep["outcome"], "published")
+        edited, _ = gates.edit_draft(body, CORPUS)
+        self.assertIn(q("Psalms", 121, 4), edited["bigIdea"])
+        self.assertTrue(edited["inApp"].startswith("Yahweh's people rest because Yahweh keeps watch."))
+
+    def test_an_ordinary_build_reads_the_stored_draft_before_it_calls_a_writer(self):
+        rep, w, tags = self._run(self._mendable(), repair_only=False)
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(w.received, [])
+        self.assertIn("build-repaired:house-editor", tags)
+
+    def test_an_ordinary_build_still_writes_when_the_editor_cannot_clear_it(self):
+        rep, w, _ = self._run(make_lesson(drift="unfixable"), repair_only=False)
+        self.assertEqual(rep["outcome"], "published")
+        self.assertEqual(len(w.received), 1)
+        self.assertIn("THIS IS A REPAIR", w.received[0])
+
+    def test_a_row_with_no_stored_draft_is_stamped_and_left(self):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building", "build-group:gone"])])
+        b = lb.Build(list(db.rows.values()), db, FakeGit(), [], CORPUS, data_dir=tempfile.mkdtemp(),
+                     today="2026-12-08", repair_only=True)
+        self.assertEqual(b.run()["outcome"], "repair-left")
+        self.assertIn("repair-left:no-draft", db.rows["r1"]["tags"])
+
+    def test_the_switch_turns_it_off(self):
+        with unittest.mock.patch.dict(os.environ, {"LESSON_REPAIR": "off"}):
+            rep, w, _ = self._run(self._mendable(), repair_only=False)
+        self.assertEqual(len(w.received), 1)
+        self.assertEqual(rep["repair"], {"tried": False, "why": "off"})
+
+    def test_which_rows_the_pass_reads(self):
+        sha = "0123456789abcdef"
+        base = ["lesson", "build-group:b1", "build-failed", *self.FAILS]
+        stamped = [*base, "build-code:" + lb.code_sha()]
+        self.assertFalse(lb.eligibility(row("r", TEACHING, stamped))[0], "the fixture must be one the gates hold")
+        self.assertTrue(lb.repair_candidate(row("r", TEACHING, stamped), sha), "held by the gates, still read")
+        self.assertTrue(lb.repair_candidate(row("r", TEACHING, base), sha))
+        self.assertTrue(lb.repair_candidate(row("r", TEACHING, base + ["repair-code:feedfeedfeedfeed"]), sha),
+                        "a new code must read the row again")
+        for why, tags in (("this code already read it", base + ["repair-code:" + sha]),
+                          ("never built, so nothing is stored", ["lesson"]),
+                          ("withdrawn", base + ["withdrawn"]),
+                          ("captured", base + ["lesson-captured"]),
+                          ("a build holds it", base + ["lesson-building"]),
+                          ("awaiting review", base + ["awaiting-review"])):
+            self.assertFalse(lb.repair_candidate(row("r", TEACHING, tags), sha), why)
+        self.assertFalse(lb.repair_candidate(row("r", TEACHING, base, who="someone-else"), sha))
+        self.assertFalse(lb.repair_candidate(row("r", TEACHING, base), ""), "an unreadable code must not release rows")
+
+    def _service(self, n=5, **kw):
+        tags = ["lesson", "build-group:b1", "build-failed", *self.FAILS]
+        db = FakeDb([row(f"r{i}", TEACHING + " " + str(i), tags) for i in range(n)])
+        specs = []
+
+        def spawn(spec):
+            specs.append(spec)
+            return {"code": 0, "stdout": "{}"}
+        svc = lb.Service(db, data_dir=tempfile.mkdtemp(), ready=lambda: (False, {"state": "waiting on a writer"}),
+                         kill=kw.pop("kill", lambda: (False, "")), spawn=spawn, log=lambda *_: None)
+        return svc, db, specs
+
+    def _sweep(self, svc, token=True):
+        tok = os.path.join(tempfile.mkdtemp(), "token")
+        if token:
+            with open(tok, "w") as f:
+                f.write("x")
+        with unittest.mock.patch.object(lb, "TOKEN_FILE", tok):
+            started = svc.consider(None)
+            for t in svc.threads:
+                t.join(5)
+        return started
+
+    def test_PROVEN_TO_CATCH_a_sweep_starts_two_and_needs_no_writer(self):
+        svc, _, specs = self._service()
+        self._sweep(svc)
+        self.assertEqual([s["mode"] for s in specs], ["repair", "repair"], "the per-sweep budget did not hold")
+        self.assertEqual([len(s["group"]) for s in specs], [1, 1])
+
+    def test_no_push_credential_no_repair(self):
+        svc, _, specs = self._service()
+        self._sweep(svc, token=False)
+        self.assertEqual(specs, [])
+
+    def test_the_kill_state_and_the_switch_both_stop_it(self):
+        svc, _, specs = self._service(kill=lambda: (True, "enabled:false"))
+        self._sweep(svc)
+        self.assertEqual(specs, [])
+        svc, _, specs = self._service()
+        with unittest.mock.patch.dict(os.environ, {"LESSON_REPAIR": "off"}):
+            self._sweep(svc)
+        self.assertEqual(specs, [])
+
+    def test_a_repair_that_dies_is_stamped_never_failed(self):
+        svc, db, _ = self._service(n=1)
+        svc.spawn = lambda spec: {"timed_out": True, "code": None}
+        self._sweep(svc)
+        tags = db.rows["r0"]["tags"]
+        self.assertIn("repair-left:crashed", tags)
+        self.assertIn("repair-code:" + lb.code_sha(), tags)
+        self.assertNotIn("lesson-building", tags)
+        self.assertEqual(len([t for t in tags if t.startswith("build:failed@")]), 12)
+        svc2, _, specs = self._service(n=0)
+        svc2.db = db
+        self._sweep(svc2)
+        self.assertEqual(specs, [], "the same code read the same row twice")
+
+
 class TheTowersWrite(unittest.TestCase):
     """DR-1796, Darrell 2026-12-07: "Let the builder reach the towers so they
     write the lessons." The towers are house writers, asked in order, before
@@ -3120,6 +3350,53 @@ class TheTowersWrite(unittest.TestCase):
         self.assertTrue(w.probe()[0], "a tower that comes back is used again with no hand: every build asks afresh")
         w2, _ = self.tower({self.LEFT: [{"name": "nomic-embed-text", "size": 1}]})
         self.assertIn("holds no model that can write a lesson", w2.probe()[1])
+
+    def test_PROVEN_TO_CATCH_the_cause_is_one_word_and_the_sentence_stays_home(self):
+        """DR-1823: the census said three house writers were set up and not
+        answering, and the reason could only be read on the NAS."""
+        w, _ = self.tower({})
+        ok, why = w.probe()
+        self.assertEqual(lw.probe_cause(ok, why), "unreachable", why)
+        self.assertEqual(lw.probe_cause(True, "tower-left at http://x holds m"), "answering")
+        self.assertEqual(lw.probe_cause(False, lw.NOT_CONFIGURED + "no address set for this tower"), "not-set-up")
+        self.assertEqual(lw.probe_cause(False, "tower-left is writing another lesson"), "busy")
+        self.assertEqual(lw.probe_cause(False, "probe raised: boom"), "probe-crashed")
+        self.assertEqual(lw.probe_cause(False, "ollama at http://127.0.0.1:11434 does not hold the configured model"), "no-model")
+        self.assertEqual(lw.probe_cause(False, "something nobody wrote a word for"), "other")
+        for text, word in (("<urlopen error [Errno 111] Connection refused>", "refused"),
+                           ("<urlopen error timed out>", "timed-out"),
+                           ("<urlopen error [Errno 113] No route to host>", "unreachable"),
+                           ("<urlopen error [Errno -2] Name or service not known>", "name-not-found"),
+                           ("HTTP Error 502: Bad Gateway", "no-answer")):
+            self.assertEqual(lw.probe_cause(False, "http://192.168.1.75:11434 did not answer: " + text), word, text)
+        # Several addresses: the one that came closest to answering speaks.
+        mixed = ("http://192.168.1.75:11434 did not answer: timed out; "
+                 "http://100.69.19.13:11434 did not answer: [Errno 111] Connection refused; "
+                 "http://name:11434 did not answer: [Errno -2] Name or service not known")
+        self.assertEqual(lw.probe_cause(False, mixed), "refused")
+        self.assertEqual(lw.probe_cause(False, mixed + "; http://x holds no model that can write a lesson"), "no-model")
+        held, _ = self.tower({}, hold_file=__file__)
+        self.assertEqual(lw.probe_cause(*held.probe()), "stream-hold")
+        # Every word the function can return is on the published list.
+        with open(lw.__file__, encoding="utf-8") as fh:
+            src = fh.read()
+        body = src[src.index("def _address_cause"):src.index("def seat_of")]
+        self.assertEqual(set(re.findall(r'return "([a-z-]+)"', body)) - set(lw.PROBE_CAUSES), set())
+        self.assertEqual(set(lw._ADDRESS_ORDER) - set(lw.PROBE_CAUSES), set())
+
+    def test_PROVEN_TO_CATCH_readiness_names_the_seat_and_the_cause_of_each_house_writer(self):
+        ws, _ = lw.writers_from_configs(lw.load_writer_configs(env=self.NONE), env=self.NONE, opener=TagsOpener({}))
+        for w in ws:
+            if isinstance(w, lw.OllamaTower):
+                w.cfg["lock_dir"] = tempfile.mkdtemp()
+        _, status = lb.readiness(env=self.NONE, writers=ws, token_file="/nonexistent")
+        house = [(e.get("seat"), e["cause"]) for e in status["writers"] if e.get("seat")]
+        self.assertEqual(house, [("tower-left", "unreachable"), ("tower-right", "unreachable"), ("house-model", "unreachable")])
+        self.assertTrue(all("cause" in e for e in status["writers"]))
+        self.assertTrue(all(e["cause"] in lw.PROBE_CAUSES for e in status["writers"]))
+        self.assertFalse([e for e in status["writers"] if e["kind"] != "ollama" and e.get("seat")],
+                         "a vendor writer has no seat in the house")
+        self.assertEqual(lw.SEATS, ("tower-left", "tower-right", "house-model"))
 
     def test_PROVEN_TO_CATCH_a_live_stream_owns_the_cards(self):
         hold = os.path.join(tempfile.mkdtemp(), "STREAMING_HOLD")
