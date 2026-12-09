@@ -319,6 +319,21 @@
       "notes": "17:35:22Z → 17:40:37Z (D4's fixture fix landed in between)."
     },
     {
+      "id": "dr-1831-tailnet-road-only-shrinks",
+      "date": "2026-12-08",
+      "task": "Review of the tailnet estate and a down-only count",
+      "drs": [
+        "DR-1831"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 0.6,
+      "notes": "67 workflows measured by newest run; one vitest gate; plan of record for three replacement roads."
+    },
+    {
       "id": "l376-fitly-joined-together",
       "date": "2026-12-08",
       "task": "L376 Fitly Joined Together: a Living Lesson from an assistant's answer on joined graphics cards and a church plan, Word first on Ephesians 4:16, figures tiered documented or unverified",
