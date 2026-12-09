@@ -152,6 +152,12 @@ const LOOPS_ON_THE_WAY = {
   // heartbeat receipt, reds on its own last-run.json saying refused, and reads
   // that ledger (and whether the token file is there) in the diagnosis.
   'learn-thumbs-pull': { witness: 'loops-health.yml' },
+  // Born BY the Way (DR-1810, under DR-1360): the NAS registers its own CI
+  // runners after the road in from a GitHub runner had no token that may. The
+  // witness names it in its loops, its install path, its `house-runner-pull:`
+  // cron prefix, the heartbeat receipt, and reds on its own last-run.json
+  // saying refused, no-credential or proof-failed.
+  'house-runner-pull': { witness: 'loops-health.yml' },
   // The Funnel watchdog: a loop whose fruit is the public mounts; its witness
   // asks each one through the Funnel from outside (2026-10-20, the audit).
   funnel: { witness: 'funnel-health.yml' },
