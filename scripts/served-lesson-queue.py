@@ -58,6 +58,7 @@ first. If the answer is anything but a count, this is the wrong road.
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -615,8 +616,46 @@ def judge(receipt, why, now=None):
     return 0, "ok", total, lines
 
 
+_ROW_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+_ROW_AT = re.compile(r"^[0-9T:.+Z -]{10,40}$")
+_ROW_SRC = re.compile(r"^[A-Za-z0-9._:-]{1,60}$")
+
+
+def bell_rows(receipt):
+    """The receipt's waiting rows in the bell's own row shape (DR-1859).
+
+    One line per row: id|created_at|created_by|source|tags|body length, the
+    columns scripts/lesson-inbox-progress.sql prints, so lesson-inbox-bell.mjs
+    reads either road with one parser. The receipt carries no tags, no author
+    and no body, so tags is exactly ["lesson"] (the row reads as WAITING and
+    nothing more), created_by is unknown and the length is 0. A row whose id
+    is not uuid-shaped is dropped, never half-written.
+    """
+    out = []
+    rows = (receipt or {}).get("waiting")
+    for r in rows if isinstance(rows, list) else []:
+        if not isinstance(r, dict) or not _ROW_ID.match(str(r.get("id") or "")):
+            continue
+        at = str(r.get("created_at") or "")
+        src = str(r.get("source") or "")
+        out.append("|".join([
+            r["id"],
+            at if _ROW_AT.match(at) else "unknown",
+            "unknown",
+            src if _ROW_SRC.match(src) else "",
+            '["lesson"]',
+            "0",
+        ]))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--rows-out",
+        metavar="FILE",
+        help="write the waiting rows in the bell's row shape; only when the read is ok",
+    )
     ap.add_argument("--origin", default="https://poetech.us")
     ap.add_argument("--timeout", type=int, default=30)
     ap.add_argument("--second-origin", default=SECOND_ORIGIN)
@@ -652,6 +691,9 @@ def main(argv=None):
             )
 
     print("\n".join(lines))
+    if a.rows_out and read == "ok":
+        with open(a.rows_out, "w", encoding="utf-8") as fh:
+            fh.write("".join(line + "\n" for line in bell_rows(receipt)))
     if a.github_output:
         age = age_min((receipt or {}).get("at")) if receipt else None
         with open(a.github_output, "a", encoding="utf-8") as fh:

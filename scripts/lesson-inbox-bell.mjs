@@ -140,9 +140,19 @@ export function ringsToday(comments, now = Date.now()) {
   }).length;
 }
 
-export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now() } = {}) {
-  const keys = waitingKeys(rows);
+export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now(), road = 'nas' } = {}) {
   const last = lastRungKeys(comments);
+  let keys = waitingKeys(rows);
+  // THE SERVED ROAD KNOWS LESS (DR-1859). The house's census names a waiting
+  // row and nothing about how far its build got, so every key it yields is
+  // `<id>|waiting`. Read against a last comment written from the NAS road
+  // (`<id>|waiting#b1`), that would look like news for every handed-back row
+  // each time the roads alternate. So on this road a row the last comment
+  // already named keeps the key it had: only a row never named is news.
+  if (road === 'served' && last) {
+    const known = new Map(last.map((k) => [k.split('|')[0], k]));
+    keys = [...new Set(keys.map((k) => known.get(k.split('|')[0]) || k))].sort();
+  }
   const waiting = (rows || []).filter((r) => String(milestone(r.tags)).startsWith('waiting')).length;
   if (!keys.length) return { post: false, reason: 'nothing in flight', waiting: 0, keys };
   // A row that left the set (captured by the intake, aged out) is not news; a
@@ -307,7 +317,9 @@ export function formatComment(rows, keys, ctx = {}) {
   // call rebuilding a lesson that is already live (see shippedButUnmarked).
   const shipped = shippedButUnmarked(rows, ctx.records);
   const lines = [
-    `**Lesson inbox bell:** ${waiting} waiting for the intake${alarmed ? ` (${alarmed} past the stale alarm, DR-0771)` : ''} · ${count((p) => p.milestone === 'building' || p.milestone === 'gated')} building on the NAS · ${count((p) => p.milestone === 'awaiting-review')} awaiting review · ${count((p) => p.milestone === 'shipped')} shipped in the last day.`,
+    ctx.road === 'served'
+      ? `**Lesson inbox bell:** ${waiting} waiting for the intake · building, awaiting review and shipped: NOT READ on this road (unknown, not zero).`
+      : `**Lesson inbox bell:** ${waiting} waiting for the intake${alarmed ? ` (${alarmed} past the stale alarm, DR-0771)` : ''} · ${count((p) => p.milestone === 'building' || p.milestone === 'gated')} building on the NAS · ${count((p) => p.milestone === 'awaiting-review')} awaiting review · ${count((p) => p.milestone === 'shipped')} shipped in the last day.`,
     '',
     ...ps.map((p) => `- \`${p.id}\` by \`${p.created_by}\` at \`${STAMP.test(String(p.created_at)) ? p.created_at : 'unknown'}\` · ${progressLine(p)}`),
     '',
@@ -321,6 +333,10 @@ export function formatComment(rows, keys, ctx = {}) {
       ? 'Rows waiting for the intake: read the words with `inbox-lesson-body.yml`; mark a shipped lesson with `inbox-lesson-tag.yml` (DR-0725).'
       : "Nothing waits for the intake; this ring reports the NAS builder's progress (DR-0725).",
     '',
+    ...(ctx.road === 'served'
+      ? ["Read over the house's own census (the public road), because the tailnet did not join: it names waiting rows only. Who made a row and how far a build got (building, gated, shipped) are not carried on this road (DR-1859).",
+        '']
+      : []),
     `<!-- ${MARKER} keys=${keys.join(',')} -->`,
   ];
   return lines.join('\n');
@@ -415,6 +431,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     prs: parsePrs(readOr(arg('prs'), '[]')),
     records: readRecords(),
     now: Date.now(),
+    road: arg('road') === 'served' ? 'served' : 'nas',
   };
   if (process.argv.includes('--status')) {
     let service = null;
@@ -425,7 +442,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     let bodies = [];
     try { bodies = JSON.parse(readOr(arg('comments'), '[]')); } catch { bodies = []; }
     const cap = Number.parseInt(process.env.LESSON_BELL_MAX_PER_DAY || '', 10);
-    const d = decide(rows, bodies, { maxPerDay: Number.isFinite(cap) && cap > 0 ? cap : MAX_PER_DAY, now: ctx.now });
+    const d = decide(rows, bodies, { maxPerDay: Number.isFinite(cap) && cap > 0 ? cap : MAX_PER_DAY, now: ctx.now, road: ctx.road });
     if (d.post && arg('out')) fs.writeFileSync(arg('out'), formatComment(rows, d.keys, ctx));
     process.stdout.write(`${JSON.stringify(d)}\n`);
   }

@@ -302,7 +302,7 @@ describe('every lane that joins the tailnet either asks whether it worked, or ha
     }
   });
 
-  it('the seven exempt lanes are exempt for a stated reason, not by accident', () => {
+  it('the eight exempt lanes are exempt for a stated reason, not by accident', () => {
     const { secondRoad } = classify();
     // Each of these declares `continue-on-error` on the join because it has
     // another way to the same value or reports DEGRADED rather than dying.
@@ -330,6 +330,10 @@ describe('every lane that joins the tailnet either asks whether it worked, or ha
       // Measured cause: runs #500-#505 all died at this join while the queue
       // sat on a machine that was up.
       'inbox-lessons-waiting.yml',
+      // DR-1859: the bell's join may fail for the same reason and by the same
+      // road: 8 rings on 2026-12-09 died at this door while the NAS that rang
+      // them was up. Its closing step fails a ring whose rows no road read.
+      'lesson-inbox-bell.yml',
       // DR-1399: loops-health's join may fail because the witness has a second
       // road: the heartbeat the NAS writes itself, read over poetech.us/sb
       // (served-heartbeat-receipt.py). (It was once on this list by accident,

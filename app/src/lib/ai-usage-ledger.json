@@ -4580,6 +4580,21 @@
       "notes": ""
     },
     {
+      "id": "dr-1859-bell-second-road",
+      "date": "2026-12-09",
+      "task": "The lesson bell reads by the second road when the tailnet is shut",
+      "drs": [
+        "DR-1859"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": "8 rings died at the tailnet join; DR-1431 shape applied to the bell"
+    },
+    {
       "id": "sov91-know-the-state-of-thy-flocks",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 91 from one word over a forwarded ByteByteGo excerpt of Evals for AI Engineers (Shankar and Husain): Word first on Proverbs 27:23 and Lamentations 3:40, the three gulfs and the analyze-measure-improve cycle taught in our words, four hand-written bands, every verse generator-filled from the KJV, and the NAS lesson builder's own week read against the book (six silent days, four of seven on one problem, a rule already given, a count with no place, the checker checked).",

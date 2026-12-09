@@ -2150,5 +2150,35 @@ class TheReaderAsksTheSecondRoad(unittest.TestCase):
         self.assertIn(0, self.m.FAILOVER_CODES)
 
 
+class TheBellReadsTheReceiptToo(unittest.TestCase):
+    """DR-1859: the receipt's waiting rows in the bell's own row shape."""
+
+    A = "11111111-1111-4111-8111-111111111111"
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "served_lesson_queue_1859", os.path.join(_ROOT, "scripts", "served-lesson-queue.py"))
+        cls.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.m)
+
+    def test_a_row_is_written_in_the_six_columns_the_bell_parses(self):
+        rows = self.m.bell_rows({"waiting": [{"id": self.A, "created_at": "2026-12-09T09:17:01+00:00",
+                                              "source": "app", "shape": "typed"}]})
+        self.assertEqual(rows, [self.A + '|2026-12-09T09:17:01+00:00|unknown|app|["lesson"]|0'])
+
+    def test_a_row_with_no_usable_id_is_dropped_never_half_written(self):
+        rows = self.m.bell_rows({"waiting": [{"id": "x|y"}, "words", {"created_at": "2026"}, None]})
+        self.assertEqual(rows, [])
+
+    def test_a_field_that_could_shift_the_columns_is_refused(self):
+        rows = self.m.bell_rows({"waiting": [{"id": self.A, "created_at": "a|b", "source": "a|b\nc"}]})
+        self.assertEqual(rows, [self.A + '|unknown|unknown||["lesson"]|0'])
+
+    def test_no_receipt_is_no_rows(self):
+        self.assertEqual(self.m.bell_rows(None), [])
+        self.assertEqual(self.m.bell_rows({"waiting": "many"}), [])
+
+
 if __name__ == "__main__":
     unittest.main()
