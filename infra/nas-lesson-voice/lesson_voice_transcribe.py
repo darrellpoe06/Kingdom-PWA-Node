@@ -502,6 +502,9 @@ def load_hosted(path=SECRETS):
 # duplicate refusal), and the original is tagged `mirrored`. A raw `voice` row
 # is not copied: its words arrive as the transcript row.
 MAX_MIRROR_PER_RUN = int(os.environ.get("LESSON_MIRROR_MAX", "20"))
+# One read's page, and how many pages one run may read (its budget).
+MIRROR_PAGE = 100
+MIRROR_MAX_PAGES = 10
 
 
 def rows_to_mirror(rows):
@@ -676,9 +679,28 @@ class SupabaseIO:
         q = "select=id,instance_id,created_by,tags,created_at&tags=cs." + urllib.parse.quote('["voice"]') + "&order=created_at.asc&limit=50"
         return json.loads(self._req("GET", "/rest/v1/agent_inbox?" + q).decode("utf-8"))
 
+    def _not_tagged(self, tag):
+        return "&tags=not.cs." + urllib.parse.quote(json.dumps([tag]))
+
     def list_lesson_rows(self):
-        q = "select=id,instance_id,created_by,body,tags,source,created_at&tags=cs." + urllib.parse.quote('["lesson"]') + "&order=created_at.asc&limit=100"
-        return json.loads(self._req("GET", "/rest/v1/agent_inbox?" + q).decode("utf-8"))
+        # ONLY THE ROWS NOT YET CARRIED (DR-1818). This used to read the 100
+        # OLDEST lesson rows and drop the carried ones afterwards, so once the
+        # house held more than 100 lesson rows every newer one sat past the
+        # window and was never copied: measured 2026-12-08, the hosted copy's
+        # newest lesson row was four days old and 64 waiting teachings had no
+        # copy. The database now leaves the carried rows out, and the read
+        # pages on while a page is full of rows that cannot go yet (a raw voice
+        # row waiting for its words), so those can never fill the window either.
+        base = ("select=id,instance_id,created_by,body,tags,source,created_at&tags=cs."
+                + urllib.parse.quote('["lesson"]') + self._not_tagged("mirrored") + "&order=created_at.asc&limit="
+                + str(MIRROR_PAGE))
+        out = []
+        for page in range(MIRROR_MAX_PAGES):
+            rows = json.loads(self._req("GET", "/rest/v1/agent_inbox?" + base + "&offset=" + str(page * MIRROR_PAGE)).decode("utf-8"))
+            out.extend(rows)
+            if len(rows) < MIRROR_PAGE or len(rows_to_mirror(out)) >= MAX_MIRROR_PER_RUN:
+                break
+        return out
 
     def insert_mirror(self, row):
         # Same id on the hosted side: a second copy is refused as a duplicate,
@@ -689,12 +711,14 @@ class SupabaseIO:
     def list_reviewed_rows(self):
         out = []
         for tag in REVIEW_TAGS:
-            q = "select=id,tags&tags=cs." + urllib.parse.quote(json.dumps(["lesson", tag])) + "&order=created_at.asc&limit=100"
+            q = ("select=id,tags&tags=cs." + urllib.parse.quote(json.dumps(["lesson", tag]))
+                 + self._not_tagged("review-mirrored") + "&order=created_at.asc&limit=100")
             out.extend(json.loads(self._req("GET", "/rest/v1/agent_inbox?" + q).decode("utf-8")))
         return out
 
     def list_published_rows(self):
-        q = "select=id,tags&tags=cs." + urllib.parse.quote(json.dumps(["lesson", "lesson-published"])) + "&order=created_at.asc&limit=100"
+        q = ("select=id,tags&tags=cs." + urllib.parse.quote(json.dumps(["lesson", "lesson-published"]))
+             + self._not_tagged("published-returned") + "&order=created_at.asc&limit=100")
         return json.loads(self._req("GET", "/rest/v1/agent_inbox?" + q).decode("utf-8"))
 
     def list_progress_rows(self):
