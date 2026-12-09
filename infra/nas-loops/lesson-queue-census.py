@@ -107,7 +107,35 @@ SERVICE_WORDS = ("active", "inactive", "failed", "activating", "deactivating", "
 # Keys of status.json that may be published AT ALL, and only when their value
 # passes the shape test below. A key outside this set is counted, never named.
 STATUS_KEYS = ("at", "ok", "attempts", "built", "failed", "skipped", "cycle_seconds", "state",
-               "writers")
+               "writers", "vendor_limit", "house_runner", "house_runner_step")
+# The builder's hold at a vendor's limit (DR-1819): one of two words, or absent.
+VENDOR_HOLDS = ("hold", "probe")
+# WHERE THE HOUSE RUNNER STANDS (DR-1831). house_runner_pull.py writes its move,
+# or its refusal, to last-run.json; the only reader was loops-health, over the
+# tailnet road that has not opened since 2026-10-28. Two enumerated words ride:
+# the move, and (on a refusal) the step GitHub refused. Never the file's text.
+RUNNER_WORDS = ("register", "prove", "arm", "wait", "done", "proof-failed", "refused", "no-credential")
+RUNNER_STEPS = ("register", "arm", "read-the-proof", "ask-for-the-proof")
+_RUNNER_STEP_SAID = (("register:", "register"), ("arm:", "arm"), ("read the proof:", "read-the-proof"),
+                     ("ask for the proof:", "ask-for-the-proof"))
+
+
+def house_runner_words(raw):
+    """{house_runner, house_runner_step} from last-run.json, by identity only."""
+    out = {}
+    if not isinstance(raw, dict):
+        return out
+    what = [w for w in RUNNER_WORDS if w == raw.get("what")]
+    if not what:
+        return out
+    out["house_runner"] = what[0]
+    why = raw.get("why")
+    if what[0] == "refused" and isinstance(why, str):
+        for said, step in _RUNNER_STEP_SAID:
+            if why.startswith(said):
+                out["house_runner_step"] = step
+                break
+    return out
 # A git sha and an ISO stamp are STRUCTURE, not prose: neither can carry a
 # sentence, which is why these two are the only strings allowed through.
 HEX_SHA = re.compile(r"^[0-9a-f]{7,40}$")
@@ -140,6 +168,16 @@ BUILDER_STATES = ("ready", "waiting on a writer", "waiting on a push credential"
 WRITER_KINDS = ("api", "base", "cli-local", "cli-ssh", "codex-cli", "command",
                 "gemini-api", "gemini-cli", "ollama", "openai", "openai-api")
 WRITER_FLAGS = ("ok", "configured")
+# WHY a writer did not answer and WHICH house machine it is (DR-1823). Measured
+# 2026-12-08: "set up and NOT answering: ollama x3" was all this road could
+# say, and the reason had to be read by a person signing in to the NAS. Both
+# ride as ONE WORD from these lists, by identity, exactly as `kind` does: the
+# probe's own sentence (`why`) and the writer's name (`writer`) still never do.
+# The words are lesson_writer.py's PROBE_CAUSES and SEATS; a test holds them equal.
+WRITER_CAUSES = ("answering", "not-set-up", "stream-hold", "busy", "no-model", "refused",
+                 "timed-out", "unreachable", "name-not-found", "no-answer", "probe-crashed", "other")
+WRITER_SEATS = ("tower-left", "tower-right", "house-model")
+WRITER_WORDS = (("cause", WRITER_CAUSES), ("seat", WRITER_SEATS))
 
 
 def rest(url, key, method, path, body=None, extra_headers=None):
@@ -753,7 +791,8 @@ def _service_word(run):
 
 
 def _writer_entries(raw):
-    """(kept, lost) for readiness()'s `writers` list -- kind, ok, configured only.
+    """(kept, lost) for readiness()'s `writers` list -- kind, ok, configured,
+    and the two one-word fields of WRITER_WORDS (cause, seat).
 
     `kind` rides by IDENTITY against WRITER_KINDS and what is published is the
     census's OWN constant, the same discipline `state` uses. `ok` and
@@ -780,6 +819,10 @@ def _writer_entries(raw):
         for flag in WRITER_FLAGS:
             if isinstance(item.get(flag), bool):
                 entry[flag] = item[flag]
+        for word, vocabulary in WRITER_WORDS:
+            said = [w for w in vocabulary if w == item.get(word)]
+            if said:
+                entry[word] = said[0]
         kept.append(entry)
     return kept, lost
 
@@ -805,6 +848,19 @@ def _status_fields(raw):
             # checked here, ahead of the generic branches, so `state` has
             # exactly one way through this function and no other.
             match = [s for s in BUILDER_STATES if s == v]
+            if match:
+                fields[k] = match[0]
+            else:
+                dropped += 1
+        elif k == "vendor_limit":
+            # One of two words by identity; an empty value means no hold.
+            match = [h for h in VENDOR_HOLDS if h == v]
+            if match:
+                fields[k] = match[0]
+            elif v not in ("", None):
+                dropped += 1
+        elif k in ("house_runner", "house_runner_step"):
+            match = [w for w in (RUNNER_WORDS if k == "house_runner" else RUNNER_STEPS) if w == v]
             if match:
                 fields[k] = match[0]
             else:
@@ -892,6 +948,12 @@ def builder_state(home=BUILDER_HOME, run=None):
         with open(os.path.join(home, "status.json"), encoding="utf-8") as fh:
             raw = json.load(fh)
         fields, dropped = _status_fields(raw)
+        try:
+            runner_home = os.environ.get("HOUSE_RUNNER_HOME") or os.path.join(os.path.dirname(home.rstrip("/")), "house-runner")
+            with open(os.path.join(runner_home, "last-run.json"), encoding="utf-8") as fh:
+                fields.update(house_runner_words(json.load(fh)))
+        except (OSError, ValueError):
+            pass  # no file yet, or unreadable: the receipt simply does not say
         state["status"] = fields
         state["status_withheld"] = dropped
         state["read"]["status"] = True
