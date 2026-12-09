@@ -14,6 +14,14 @@
 
 ## Records
 
+### REV-0264 · Spec-conformance review - FOS Money resumed 2026-12-02: what the production code has, what Christina's real data has not yet proven
+- **Date:** 2026-12-07
+- **Surface:** main edf4fc5 (deployed 2026-12-02, site-health 2026-12-07 15:03 UTC success at the same build) · app/src/lib/books-intake-read.js · books-intake-extract.js · books-intake-pipeline.js · bulk-statement-import.js · statement-import.js · account-reconciliation.js · components/BooksUpload.jsx · components/money/BankReconcile.jsx · components/money/MoneyOverview.jsx
+- **Type:** orchestration (DR-0108 Ways review) · code-review (DR-0219 SHOULD/ARE/GAPS/CLOSE)
+- **Status:** logged (no change made; resolution of the carried items is not verified here)
+- **Findings:** CHRISTINA 2026-12-02: resume the existing FOS Money project; review the previous conversation, completed work, production code and outstanding tasks first. The request that was to follow arrived empty, so no build was started (DR-0111 carve-out: nothing directed to build). SHOULD (her words 2026-11-18/19): a Chase 7206 TSV is read as a transactions download; every row is new, already in the books, needs review or could not be read before anything is added; a stored file is read again without re-uploading; descriptions wrap on a phone; nothing in the books changes silently; Safe-to-Spend is reliable only after the books are reconciled to the bank. ARE (measured 2026-12-07): #2760, #2745, #2776 and #2781 are merged (a97d56f, 86a7b78, 37f8657, ffb8be5) and on main; the deploy for edf4fc5 succeeded and the outside-in probe reports UP at that build. GAPS: (1) every test of the import, the row review and the reconcile section used sample Chase data - the real Chase7206_Activity_20261118.tsv has not been seen opening on her phone; (2) whether a bill she has paid leaves the Safe-to-Spend list by itself is unverified; (3) #2735 (loans entered as bills reach Debts), #2727 (the house reports its backup and the books' schema) and #2725 (ledger migration, staged, not applied) are open on `hold` awaiting her approval; migrations need a verified backup first. CLOSE: nothing built this pass. #2727 is the recommended first step toward a verified backup. Her phone check of the Upload screen and Reconcile with the bank is the next piece of evidence `re-review: 2026-12-14`.
+- **Source:** .github/workflows/site-health.yml
+
 ### REV-0263 · Ways review — what members say and share never reached the office: 0 share rows ever, feedback last arrived 2026-08-19, no Feedback button on the church door
 - **Date:** 2026-11-26
 - **Surface:** live database (public.feedback, public.door_feedback, public.lesson_shares, public.lesson_share_opens, RLS on feedback) · app/src/lib/feedback-sync.js · app/src/components/shell/LoveCornerHeader.jsx · LoveCornerMenus.jsx · app/src/components/learn-studio/LearnStudio.jsx (LessonCover share)
