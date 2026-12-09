@@ -45,11 +45,13 @@ d2('L388 — particular to this lesson', () => {
   });
   i2('credit is given by name where the video gives it, and the channel is named in the adult text', () => {
     e2(lesson.lesson).toMatch(/Scripture Over Everything/);
-    for (const t of [lesson.lesson, lesson.levels.youth, lesson.levels.teen, lesson.levels.senior]) e2(t).toMatch(/names? as Pastor Philip Anthony Mitchell|identifies as Pastor Philip Anthony Mitchell/);
+    for (const t of [lesson.lesson, lesson.levels.youth, lesson.levels.teen, lesson.levels.senior])
+      e2(t).toMatch(/names? as Pastor Philip Anthony Mitchell|identifies as Pastor Philip Anthony Mitchell/);
   });
   i2('the charges against named people are not repeated, and the place says so', () => {
     const all = JSON.stringify(lesson);
-    for (const name of ['Robert Morris', 'Lamb who', 'Jakes', 'Lawson', 'Olsteen', 'Osteen', 'Doug Weiss', 'witch', 'Daystar', 'Day Star']) e2(all).not.toContain(name);
+    for (const name of ['Robert Morris', 'Lamb who', 'Jakes', 'Lawson', 'Olsteen', 'Osteen', 'Doug Weiss', 'witch', 'Daystar', 'Day Star'])
+      e2(all).not.toContain(name);
     for (const t of [lesson.lesson, lesson.levels.teen, lesson.levels.senior]) e2(t).toMatch(/not repeated here/);
   });
   i2('the documented harm is stated plainly, not hedged (DR-0100)', () => {
