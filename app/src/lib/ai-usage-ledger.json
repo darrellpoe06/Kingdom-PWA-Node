@@ -2559,6 +2559,21 @@
       "notes": "Darrell: Explain the before and after in a lesson."
     },
     {
+      "id": "lesson-ll394-steward-owns-nothing",
+      "date": "2026-12-09",
+      "task": "L394 The Steward Owns Nothing: an app lesson row (asset-protection episode) built into a Word-first Living Lesson on stewardship, counsel and the honest-debt line",
+      "drs": [
+        "DR-1850"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 8,
+      "notes": "Tokens not metered in this session."
+    },
+    {
       "id": "dr-1402-engine-and-reserve",
       "date": "2026-11-10",
       "task": "econ9, a Kingdom Economics session on what the African American community's labor has been worth to America, the honest limit of the counterfactual, and a community reserve the community owns; nine sources, four bands, verses verbatim",
