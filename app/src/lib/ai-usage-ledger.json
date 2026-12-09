@@ -2978,6 +2978,21 @@
       "notes": "Sixteen cases; not yet run on the NAS or a tower."
     },
     {
+      "id": "sovereign-ai-week-per-file",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. weeks one file per week so parallel weeks never conflict",
+      "drs": [
+        "DR-1830"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 24,
+      "notes": "Pairwise merge measured: 7 conflicted files before, 1 auto-regenerated after"
+    },
+    {
       "id": "the-house-machine-runs-the-required-check",
       "date": "2026-12-08",
       "task": "The merge and deploy lane's jobs choose their machine from a repository variable, a guard keeps outside code off a house machine, and an installer registers house runners in Docker",
@@ -5027,6 +5042,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 9,
       "notes": "Darrell, spoken: how can someone be good and do nothing at the same time?"
+    },
+    {
+      "id": "discover-index-one-lesson-per-line",
+      "date": "2026-12-08",
+      "task": "Split the discover index one lesson per line so lesson PRs stop conflicting on every landing; tested on real PRs before building (DR-1825)",
+      "drs": [
+        "DR-1825"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.25,
+      "estimateWithoutAiHours": 16,
+      "notes": "Wall measured first-to-last commit only; the earlier trial merges are not in commits. Plain split 17 conflicts; stored place merged clean but wrong; v3: 0 conflicts across #3041/#3048/#3060, index fresh, 5/7 new tests red on old file"
     },
     {
       "id": "lessons-first-on-learn-home",
