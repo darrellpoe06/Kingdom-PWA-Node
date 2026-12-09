@@ -2154,6 +2154,21 @@
       "notes": ""
     },
     {
+      "id": "we-do-not-need-tailscale",
+      "date": "2026-12-08",
+      "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
+      "drs": [
+        "DR-1828"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Guard rule plus test; old guard passed 2 of 4 sentences"
+    },
+    {
       "id": "the-lesson-lane-says-why-it-is-asleep",
       "date": "2026-11-10",
       "task": "Give two dormant lanes a voice: the lesson-mail watcher says what its dormancy costs, and the email door reports mail-password presence before the tailnet gate",
@@ -6096,6 +6111,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "Found on PR #2775 shard 3, then on PR #2788 which adds no lesson, which showed main itself was red. Proven to catch by forcing the page to show the heading always. No product code changed."
+    },
+    {
+      "id": "lesson-pm22-65241324",
+      "date": "2026-12-08",
+      "task": "pm22 Draw it out: Project Management lesson from a lesson row (a tool meeting became a talk on learning delivery from inside it), four bands, gate on the shared living-lesson checks",
+      "drs": [
+        "DR-1827"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Row 65241324-4953-4336-a2cf-df3d9965add1. Personal work story taught generically; the other person's realization taught as a reading."
     },
     {
       "id": "no-outside-system-is-the-only-door",

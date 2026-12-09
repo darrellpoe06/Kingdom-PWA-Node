@@ -548,6 +548,13 @@
       "why": "DR-1787: pm21 (Be not ye called Rabbi) spliced by scripts/pm21-fill.mjs, all four bands; every added line is the generated module literal. Raised to the measured size, not above it."
     },
     {
+      "file": "app/src/lib/project-management-course.js",
+      "from": 2305,
+      "to": 2488,
+      "date": "2026-12-08",
+      "why": "DR-1827: pm22 (Draw it out) spliced by scripts/pm22-fill.mjs, all four bands; every added line is the generated module literal. Raised to the measured size, not above it."
+    },
+    {
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 16861,
       "to": 17045,
@@ -608,7 +615,7 @@
     "app/src/components/Projects.jsx": 1939,
     "app/src/components/PracticeLearn.jsx": 1804,
     "app/src/lib/presentable.js": 1527,
-    "app/src/lib/project-management-course.js": 2305
+    "app/src/lib/project-management-course.js": 2488
   },
   "dirBudgets": {
     "app/src/lib/living-lessons/": 600
