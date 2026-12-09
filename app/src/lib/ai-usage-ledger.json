@@ -3072,6 +3072,21 @@
       "notes": ""
     },
     {
+      "id": "ll395-how-to-study-the-word",
+      "date": "2026-12-09",
+      "task": "L395 How to Study the Word: Pray, Look, Understand, Go: a Living Lesson from a podcast episode on Bible study, Word first on Luke 24:27, the five books of Moses read as Jesus read them",
+      "drs": [
+        "DR-1851"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 9,
+      "notes": "Row 29d2c703. Read as machine captions only; the host's points rendered for meaning; the Psalms 8:5 claim weighed by Hebrews 2:7."
+    },
+    {
       "id": "open-header-less-space-2026-12-01",
       "date": "2026-12-01",
       "task": "The open header measured and shortened: voice and theme swatches behind one remembered button, wordmark and tagline on one line, build block on one line, padding halved",
