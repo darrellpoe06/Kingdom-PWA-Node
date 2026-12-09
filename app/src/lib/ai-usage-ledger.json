@@ -1107,6 +1107,21 @@
       "notes": "Measured first commit 22:45:27Z (2026-11-05) to the last commit on claude/ll283-made-in-our-image; the reading of the forwarded letter, the duplicate and untaught-reference measurements across app/src and docs/decisions, the two primary-source roads attempted, and the authoring of five reader versions before that first commit are NOT on the record, so this figure understates the real elapsed time considerably. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a 283rd Living Lesson carrying five reader versions (adult 2433, child 1947, youth 2077, teen 2119, senior 2308 authored prose words), two parables, 56 references fetched verbatim from the in-repo KJV corpus across 290 quoted spans, a 62-case pinned gate with five proven-to-catch cases (two of which found defects in the gate itself), a decision record, a session note, and a trust-but-verify audit whose two primary hosts were refused by the session egress."
     },
     {
+      "id": "dr-1862-doctor-before-patient",
+      "date": "2026-12-09",
+      "task": "The NAS cycle runs its witnesses and healer first; a hung tailscale cannot spend it",
+      "drs": [
+        "DR-1862"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "heartbeat read over the tunnel: clock silent 758 min; 13 untimed tailscale calls ahead of the watchdog"
+    },
+    {
       "id": "a-status-read-is-filtered-at-the-source",
       "date": "2026-11-05",
       "task": "A status read is filtered at the source: a Ways review of this session's own GitHub instrument, the premise it believed, and the gate it measured and rejected",

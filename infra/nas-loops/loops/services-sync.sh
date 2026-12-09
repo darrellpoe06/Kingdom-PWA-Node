@@ -54,7 +54,71 @@ manifest, repo = sys.argv[1], sys.argv[2]
 doc = json.load(open(manifest, encoding="utf-8"))
 failed = []
 degraded = []
-for svc in doc.get("services", []):
+
+# THE WITNESSES AND THE HEALER RUN FIRST (2026-12-09, DR-1862). MEASURED: the
+# heartbeat, read over the tunnel by loops-health run 48316089542, said this
+# clock last finished a cycle at 2026-12-09T01:18:21Z and nothing for 758
+# minutes after, the same quarter hour Tailscale stopped answering. Thirteen
+# installers below ask `tailscale funnel` with no timeout; with the backend
+# hung the first one waits out its 480 s and the next is cut off by the
+# runner's 600 s budget, so the cycle never reached the funnel watchdog (the
+# healer), the tunnel rider, the heartbeat or the census, which sat behind
+# them in the manifest. The patient was blocking its own doctor. These four
+# need nothing from the installers, so they go first, in this order.
+FIRST = ("funnel", "cf-tunnel", "nas-heartbeat", "lesson-queue-census")
+
+
+def cycle_order(services):
+    """The manifest's order, with the FIRST names moved to the front."""
+    rank = {n: i for i, n in enumerate(FIRST)}
+    lead = sorted((s for s in services if s.get("name") in rank), key=lambda s: rank[s.get("name")])
+    return lead + [s for s in services if s.get("name") not in rank]
+
+
+def tailscale_hung(timeout=15, which=None, run=None):
+    """True only when tailscale is there and does not ANSWER in time.
+
+    A quick refusal (logged out, stopped) is an answer and is not hung: the
+    installers handle it. Only a call that never returns is held back."""
+    import shutil  # noqa: PLC0415
+    ts = (which or shutil.which)("tailscale") or "/var/packages/Tailscale/target/bin/tailscale"
+    if not os.access(ts, os.X_OK):
+        return False
+    try:
+        (run or subprocess.run)([ts, "status", "--json"], timeout=timeout,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return False
+    except subprocess.TimeoutExpired:
+        return True
+    except OSError:
+        return False
+
+
+def held_path(env=None):
+    """A PATH whose `tailscale` refuses at once, for a cycle where it is hung.
+
+    Every installer finds the binary with `command -v tailscale` first, so
+    this turns thirteen unbounded waits into thirteen immediate refusals each
+    installer already knows how to report. The watchdog is never given it."""
+    import tempfile  # noqa: PLC0415
+    d = tempfile.mkdtemp(prefix="poetech-ts-held-")
+    shim = os.path.join(d, "tailscale")
+    with open(shim, "w", encoding="utf-8") as fh:
+        fh.write("#!/bin/sh\necho 'tailscale: not answering this cycle; services-sync held the call (DR-1862)' >&2\nexit 1\n")
+    os.chmod(shim, 0o755)
+    e = dict(env if env is not None else os.environ)
+    e["PATH"] = d + os.pathsep + e.get("PATH", "")
+    return e
+
+
+HELD_ENV = None
+PROBE_S = int(os.environ.get("SERVICES_SYNC_TS_PROBE_SECONDS", "15") or 15)
+if tailscale_hung(timeout=PROBE_S):
+    HELD_ENV = held_path()
+    print(f"services-sync: tailscale did not answer in {PROBE_S} s; installers get an immediate refusal this cycle "
+          "(the watchdog still gets the real binary)", file=sys.stderr)
+
+for svc in cycle_order(doc.get("services", [])):
     if not svc.get("enabled"):
         print(f"services-sync: {svc.get('name')} disabled, skip")
         continue
@@ -73,6 +137,7 @@ for svc in doc.get("services", []):
     # a silent one (DR-0076).
     try:
         r = subprocess.run(["sh", path], timeout=480,
+                           env=None if svc.get("name") == "funnel" else HELD_ENV,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         out = (r.stdout or b"").decode("utf-8", "replace")
     except subprocess.TimeoutExpired as e:
