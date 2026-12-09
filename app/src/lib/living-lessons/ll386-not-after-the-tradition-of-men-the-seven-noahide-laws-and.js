@@ -147,7 +147,7 @@ export default {
     talkingPoints: [
       'Open Genesis 9 together and count what Yahweh said to Noah: food, blood, the life of man, the covenant and the rainbow. Let the room notice there is no list of seven (Genesis 9:3-6, 9:13).',
       'Separate the three questions: who defines the rules, who judges them, and what keeping them earns. Then let Mark 7:8, Colossians 2:8 and Acts 15:28 answer each one.',
-      "Hold the posture of 1 Timothy 2:5, Acts 5:29 and Romans 10:1 together: one Mediator, no fear of men, and love for the Jewish people. Name the documented (Public Law 102-14) and the reported (the Maimonides citations) plainly, and leave the video\'s news speculation out.",
+      "Hold the posture of 1 Timothy 2:5, Acts 5:29 and Romans 10:1 together: one Mediator, no fear of men, and love for the Jewish people. Name the documented (Public Law 102-14) and the reported (the Maimonides citations) plainly, and leave the video's news speculation out.",
     ],
     howToRun:
       'About 45 minutes. 10 minutes reading Genesis 9 aloud and counting. 10 minutes on what the code is and the three questions. 10 minutes on Acts 15 and 1 Timothy 2:5. 5 minutes on the public record, stated plainly. 10 minutes on courage and love, ending in prayer for Israel from Romans 10:1.',
