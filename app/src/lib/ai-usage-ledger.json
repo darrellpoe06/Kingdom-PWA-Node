@@ -5915,6 +5915,21 @@
       "notes": ""
     },
     {
+      "id": "sov120-the-word-is-very-nigh-unto-thee",
+      "date": "2026-12-09",
+      "task": "Sovereign A.I. week 120 from a video link sent through the Research page: where a giant mixture-of-experts model keeps the experts it is not using (three tiers by nearness, nothing pruned), the 512-token catch, and what the makers' own pages changed",
+      "drs": [
+        "DR-1842"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Row c671009b-04ee-4482-b5ef-921cb7f50d67. Primary sources read: the project's README, the bundle's model card and manifest, the base model's card. Wall clock is this session's own estimate; tokens and dollars null, no meter exposed."
+    },
+    {
       "id": "reader-keeps-the-voice-you-chose",
       "date": "2026-11-13",
       "task": "The reader keeps the chosen voice through a NAS hand-off and a rebuilt voice list, skips the end-of-lesson books list, and names what blocks my voice",
