@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 375,
+   "lessons": 376,
    "source": "registry"
   },
   {
@@ -8113,12 +8113,27 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll392-no-respect-of-persons-at-work-the-low-expectation-the-just",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 375,
+   "title": "No Respect of Persons at Work: The Low Expectation, the Just Weight, and the Threefold Cord",
+   "contentSha": "102d2717fd2b9cdf22acd12a014063d71b382727fb1c6f3686ae81eaf16887e3",
+   "versions": {
+    "child": "a00a8ccc62a2ba8aef1f4bef632f7b6dc2506cd8a934853b4c889b0b5beb691b",
+    "youth": "67ca51cfe4f3c0cc1d03426b77d22bf3190f62d2f0d03a577d385b1a3a6f8a08",
+    "teen": "f439a16eb35761af432956b680a5d6e9a059ad09cfb4acbdb55c4564da710807",
+    "adult": "6bd9a74a4de12c4facfce0ec8b463f6c098c41cecf9467e1aff4eadb0327ed0a",
+    "senior": "c236c7716ec42e7621a664a53391593a828e160c0b568f1b8acc481cd9dd76c7"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "b40342054d54ce4812d56ec4339f4299ab2867963b7acef31ca86915f5e30276",
+   "contentSha": "11b0135a3362f2b69709645a92435c64a21e78e9321aa11e3415c77fe7f8313e",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
