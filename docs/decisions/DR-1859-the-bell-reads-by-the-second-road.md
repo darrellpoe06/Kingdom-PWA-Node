@@ -46,7 +46,7 @@ need. It adds no timer, no model call and no new secret; the per-day cap of 24 c
    rows only. The comment states the road, prints build counts as NOT READ, and a row the last comment
    already named keeps its key so the weaker road never re-rings it.
 4. **A ring nobody read fails the run.** The last step exits 1 when neither road read the rows.
-5. **The heartbeat reader asks the tunnel too**: run 48308961969 read a census 12 h old over it.
+5. **The heartbeat reader asks the tunnel too** (run 48308961969 read a census 12 h old over it), and `cf-tunnel-reach-probe.sh` reads whether the repository's token can see the tunnel, for the camera road.
 
 ## Verification
 
