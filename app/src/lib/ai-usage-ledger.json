@@ -1329,6 +1329,21 @@
       "notes": "95/95 Learn, 83/83 Institute, layout probe exit 0 locally."
     },
     {
+      "id": "ll384-if-thou-sayest-behold-we-knew-it-not",
+      "date": "2026-12-09",
+      "task": "L384 If Thou Sayest, Behold, We Knew It Not: a Living Lesson from a news-criticism episode sent through the app research door (row 6e2c27fb)",
+      "drs": [
+        "DR-1839"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 8,
+      "notes": "Tokens not metered in this session."
+    },
+    {
       "id": "too-old-to-patch-spm11",
       "date": "2026-11-06",
       "task": "spm11, the eleventh lesson of Software Project Management: an unsupported version cannot be patched on the day the patch arrives, built from a forwarded cPanel advisory",
