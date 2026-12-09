@@ -75,9 +75,12 @@ import { planAbbreviationFixes, proseName } from '../../../scripts/fix-quote-abb
 // The rebuilt Living Lessons (lib/living-lessons-rebuilt/, DR-1713: L14, L124, L202
 // rebuilt from Bishop Gwin's own words, imported in place by the course file) are
 // stores too, at the default pin of zero.
+// New Sovereign A.I. weeks live one file per week (lib/sovereign-ai-lessons/,
+// DR-1830), stores at the default pin of zero with no line here to edit.
 const LOADERS = import.meta.glob([
   '../lib/*.js',
   '../lib/living-lessons/ll*.js',
+  '../lib/sovereign-ai-lessons/sov*.js',
   '../lib/living-lessons-rebuilt/ll*.js',
   '../lib/eternal-algorithms-teaching/part-*.js',
   '../lib/prophetic-voices/*.js',
