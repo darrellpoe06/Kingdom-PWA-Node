@@ -475,9 +475,10 @@
         "row": "41ef8fcc-6a54-48a3-b42c-4d292b2d0849",
         "filed": "2026-11-24",
         "shape": "build-failed/transient",
-        "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s.",
-        "reReview": "2026-12-10"
+        "state": "lesson",
+        "lessons": [
+          "ll385-the-africans-who-were-always-in-the-picture"
+        ]
       },
       {
         "row": "41f6dcbf-06da-4b89-a74c-fcb7fbc035ee",
