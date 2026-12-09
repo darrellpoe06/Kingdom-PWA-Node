@@ -4,7 +4,7 @@
 **Status:** Accepted
 **Tier:** A -- an existing read-only lane gains the fallback its sibling already has; no road, schema or secret changed
 **Type:** bug fix + ways
-**Area:** `.github/workflows/lesson-inbox-bell.yml`, `scripts/lesson-bell-served.sh` (new), `scripts/lesson-bell-diagnose.sh` (moved out of the YAML), `scripts/served-lesson-queue.py`, `scripts/lesson-inbox-bell.mjs`, `lesson-inbox-bell.test.js`, `a-tailnet-join-is-not-a-witness.test.js`, `infra/nas-loops/test_lesson_queue_census.py`
+**Area:** `.github/workflows/lesson-inbox-bell.yml`, `scripts/lesson-bell-served.sh` (new), `scripts/lesson-bell-diagnose.sh` (moved out of the YAML), `scripts/served-lesson-queue.py`, `scripts/served-heartbeat-receipt.py`, `scripts/lesson-inbox-bell.mjs`, `lesson-inbox-bell.test.js`, `a-tailnet-join-is-not-a-witness.test.js`, `infra/nas-loops/test_lesson_queue_census.py`
 **Sent in by:** Darrell, 2026-12-09: the fixes we need; read the records and the evidence before reporting; we do not need the tailnet
 **Pairs with:** DR-0725 (a saved lesson rings the bell), DR-1431 (the lesson intake reads by two roads), DR-1857 (the reader asks the tunnel), DR-1360 (the NAS opens every road), DR-1831, DR-0076
 
@@ -46,6 +46,7 @@ need. It adds no timer, no model call and no new secret; the per-day cap of 24 c
    rows only. The comment states the road, prints build counts as NOT READ, and a row the last comment
    already named keeps its key so the weaker road never re-rings it.
 4. **A ring nobody read fails the run.** The last step exits 1 when neither road read the rows.
+5. **The heartbeat reader asks the tunnel too**: run 48308961969 read a census 12 h old over it.
 
 ## Verification
 
