@@ -57,7 +57,8 @@ describe('every Continue door asks the reading to begin', () => {
     // chip — a reader who used the chip would otherwise still tap twice.
     const n = (LEARN.match(/onContinue=\{continueAndRead\}/g) || []).length;
     // ... and, since DR-1251, the Latest list's own Continue on each row.
-    expect(n, 'expected the offer, the card, the chip and the Latest list').toBe(4);
+    // ... and, since DR-1808, the same list under All Lessons.
+    expect(n, 'expected the offer, the card, the chip, the Latest list and All Lessons').toBe(5);
   });
 
   it('the handler resumes AND requests the read, in that order', () => {
