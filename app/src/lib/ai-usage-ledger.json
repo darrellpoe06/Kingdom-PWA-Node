@@ -3822,6 +3822,21 @@
       "notes": "Darrell: lessons in both still; access is what is paid for"
     },
     {
+      "id": "l390-not-after-the-flesh",
+      "date": "2026-12-09",
+      "task": "L390 Not After the Flesh: a Living Lesson from a video montage on bloodline claims, Word first on 2 Corinthians 5:16, claims tiered documented or held as claims",
+      "drs": [
+        "DR-1846"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Row b103e4e2. Khazar study, race essay and Arch of Titus read through search results; four claims held with no record shown; re-review 2027-01-20."
+    },
+    {
       "id": "dr-1431-queue-readable-without-the-key",
       "date": "2026-11-12",
       "task": "The lesson lane's second road: migration 0320 turns the NAS's own lesson-queue census outward as a public receipt, the lane reads it when the tailnet is shut, and a green run must mean the queue was read",
