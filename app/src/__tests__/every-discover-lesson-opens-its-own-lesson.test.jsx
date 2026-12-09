@@ -5,9 +5,13 @@
 // its catalog under that course, then the new look's opener opens it when the lesson has its own words. This pins both
 // lookups for EVERY lesson in the shipped discovery index, so no card can point at a lesson the catalog cannot open.
 import { describe, it, expect } from 'vitest';
-import INDEX from '../lib/learn-discover-index.json';
+import RAW_INDEX from '../lib/learn-discover-index.json';
+import { restoreDiscoverIndex } from '../lib/learn-discover-search.js';
 import { learnInventory } from '../lib/learn-presentation/integrity.js';
 import { textFor } from '../components/learn-studio/LessonExperience.jsx';
+
+// The file stores one lesson per line, hash-ordered, without totals (DR-1825); read it as the page does.
+const INDEX = restoreDiscoverIndex(RAW_INDEX);
 
 const inventory = learnInventory();
 // The index names a lesson's course by its place in INDEX.courses.
