@@ -114,10 +114,38 @@ SITE_JOBS = (
 )
 
 
-def ask(origin, key, timeout):
-    """One read of the receipt: (dict, '') or (None, why)."""
+# THE SECOND ROAD (DR-1857; the road itself is DR-1653). The app turns to the
+# Cloudflare Tunnel when the Funnel gives no answer or an edge gateway code.
+# On 2026-12-08/09 this reader asked the Funnel only and wrote UNKNOWN for
+# eleven hours. The codes are app/src/lib/sb-failover.js FAILOVER_STATUSES;
+# 0 is no answer at all. The tunnel reaches the gateway directly: no /sb prefix.
+SECOND_ORIGIN = "https://sb.poetech.us"
+FAILOVER_CODES = (0, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530)
+
+
+def ask_both(origin, key, timeout, second=SECOND_ORIGIN, ask_fn=None):
+    """The first road, then the second on a failover answer.
+    Returns (receipt, why, road): road is 'served' or 'served-second'."""
+    ask_fn = ask_fn or ask
+    receipt, why, code = ask_fn(origin, key, timeout, with_code=True)
+    if receipt is not None or code not in FAILOVER_CODES or not second:
+        return receipt, why, "served"
+    r2, why2, _ = ask_fn(second, key, timeout, prefix="", with_code=True)
+    if r2 is not None:
+        return r2, "", "served-second"
+    return None, why + "; the second road: " + why2, "served"
+
+
+def ask(origin, key, timeout, prefix="/sb", with_code=False):
+    """One read of the receipt: (dict, '') or (None, why); with_code adds the
+    HTTP code (0 = no answer) so the caller can tell a failover answer."""
+    out = _ask(origin, key, timeout, prefix)
+    return out if with_code else out[:2]
+
+
+def _ask(origin, key, timeout, prefix):
     req = urllib.request.Request(
-        origin.rstrip("/") + "/sb/rest/v1/rpc/lesson_queue_receipt",
+        origin.rstrip("/") + prefix + "/rest/v1/rpc/lesson_queue_receipt",
         data=b"{}",
         method="POST",
         headers={
@@ -135,13 +163,16 @@ def ask(origin, key, timeout):
             return (
                 None,
                 "the lesson-queue receipt (migration 0320) is not on the live database yet",
+                404,
             )
-        return None, f"the live database answered HTTP {e.code}"
-    except (urllib.error.URLError, OSError, ValueError) as e:
-        return None, f"the live database could not be reached ({e.__class__.__name__})"
+        return None, f"the live database answered HTTP {e.code}", e.code
+    except ValueError:
+        return None, "the answer was not a lesson-queue receipt", 200
+    except (urllib.error.URLError, OSError) as e:
+        return None, f"the live database could not be reached ({e.__class__.__name__})", 0
     if not isinstance(data, dict) or "seen" not in data:
-        return None, "the answer was not a lesson-queue receipt"
-    return data, ""
+        return None, "the answer was not a lesson-queue receipt", 200
+    return data, "", 200
 
 
 def age_min(stamp, now=None):
@@ -588,6 +619,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--origin", default="https://poetech.us")
     ap.add_argument("--timeout", type=int, default=30)
+    ap.add_argument("--second-origin", default=SECOND_ORIGIN)
     ap.add_argument(
         "--github-output",
         metavar="FILE",
@@ -609,10 +641,15 @@ def main(argv=None):
                 ),
             ],
         )
-        receipt = None
+        receipt, road = None, "served"
     else:
-        receipt, why = ask(a.origin, key, a.timeout)
+        receipt, why, road = ask_both(a.origin, key, a.timeout, a.second_origin)
         code, read, count, lines = judge(receipt, why)
+        if road == "served-second":
+            lines.append(
+                "Read over the second road (the tunnel): the first road, the "
+                "Funnel, gave no usable answer."
+            )
 
     print("\n".join(lines))
     if a.github_output:
@@ -620,7 +657,7 @@ def main(argv=None):
         with open(a.github_output, "a", encoding="utf-8") as fh:
             fh.write(f"read={read}\n")
             fh.write(f"count={count}\n")
-            fh.write("road=served\n")
+            fh.write(f"road={road}\n")
             fh.write(f"age_min={age if age is not None else 'unknown'}\n")
     return code
 
