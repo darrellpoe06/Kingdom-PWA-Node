@@ -869,7 +869,20 @@ const REPO = join(HERE, '..', '..', '..');
 // lessons now state what the record shows: dsi15, mgmt9, wm9, wm10 and pm-series
 // stopped admitting unchecked material (-5); wm9 gained publisher rows (EIA,
 // Food & Water Watch via Stateline, DOE, NEADA, Roll Call), so checked is 7.
-const GAP = 34;
+// 34 -> 35 on 2026-12-08 for sov114-an-open-letter-in-his-hand (DR-1799), by
+// the SECOND remedy. The admission is the child band's plain "We did not read
+// those": how the sign-in service (GoTrue) and the database's web layer
+// (PostgREST) treat a token's alg header inside their own code. That is
+// third-party code, not a publisher's figure, so there is nothing for the
+// witness to read back and no lesson-sources.json row was written (DR-0076
+// section 3). The newsletter's one claim (fixed, versioned algorithms cut
+// configuration mistakes) is carried as its report in every reader place; every
+// figure the lesson states is measured on our own repository and pinned in
+// sovereign-ai-sov114-verses.test.js. re-review: 2027-01-15 -- read how GoTrue
+// and PostgREST pin the algorithm; if both are read, replace the clause and
+// lower this pin. Weeks 104-113 are in flight and may move this pin too:
+// whichever lands later re-derives on the merged tree.
+const GAP = 35;
 const CHECKED_LESSONS = 7;
 
 describe('both sides of the honesty gap are counted', () => {

@@ -718,8 +718,8 @@ jobs:
       # a JWT signed by anything other than JWT_SECRET 401s every request with a
       # message that says nothing useful, and the failure surfaces only once the
       # stack is live. Proven-to-catch at its two real risks: a key signed by the
-      # WRONG secret is rejected, and a payload escalated anon -> service_role is
-      # rejected. Stdlib-only on purpose — this NAS runs Python 3.8.15 and root
+      # WRONG secret is rejected, an anon -> service_role payload is rejected, and
+      # (DR-1799) alg none and a token-chosen HS512 are refused. Stdlib-only on purpose — this NAS runs Python 3.8.15 and root
       # cannot import dpoe's site-packages, so an installer needing pip fails.
       - name: sovereign supabase key minter selftest
         working-directory: infra/nas-supabase
