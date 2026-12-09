@@ -49,7 +49,7 @@
 #
 # BRAKES (CLAUDE.md "three brakes", deterministic class per DR-0248: budget +
 # lock; stop-paths are the `hold` label per PR and disabling this workflow):
-#   Budget — at most MAX_PRS (default 6) merge attempts per run; a 15-minute
+#   Budget — at most MAX_PRS (default 2, was 6: DR-1819) merge attempts per run; a 15-minute
 #            in-script deadline checked before each PR; job timeout 20 minutes;
 #            every network git/gh call carries its own timeout.
 #   Lock   — concurrency group `keep-prs-current`, never cancelled in flight:
@@ -91,7 +91,7 @@ on:
       max_prs:
         description: 'Budget: at most this many merge attempts in this run'
         required: false
-        default: '6'
+        default: '2'
 
 permissions:
   contents: write
@@ -136,7 +136,7 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           HAS_PUSH_TOKEN: ${{ secrets.LANE_PUSH_TOKEN != '' }}
           ONLY_PR: ${{ inputs.pr || '' }}
-          MAX_PRS: ${{ inputs.max_prs || '6' }}
+          MAX_PRS: ${{ inputs.max_prs || '2' }}
           IDLE_HOURS: '72'
           DEADLINE_MIN: '15'
         run: |
