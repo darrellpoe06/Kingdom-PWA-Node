@@ -3237,6 +3237,21 @@
       "notes": "Ships with both variables unset; no house runner has taken a job yet."
     },
     {
+      "id": "dr-1857-witness-measures-second-road",
+      "date": "2026-12-09",
+      "task": "Site witness measures the second road (tunnel) before a sign-in verdict",
+      "drs": [
+        "DR-1857"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": "Probe script, parity test, record; after a night of unread records"
+    },
+    {
       "id": "ll337-not-far-from-the-kingdom",
       "date": "2026-11-19",
       "task": "L337 Not Far from the Kingdom, from summaries of a 1964 interview of Malcolm X and the question whether he moved toward Christ, all four age bands, shared gate",
