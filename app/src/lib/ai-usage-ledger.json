@@ -3832,6 +3832,21 @@
       "notes": "Darrell: Lesson (search note on Joel 2:28 and Acts 2:17)"
     },
     {
+      "id": "lesson-ll393",
+      "date": "2026-12-09",
+      "task": "L393 Living Lesson from app row a7df26ca: blame before the facts, Word first",
+      "drs": [
+        "DR-1849"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "both-views-kids-adults",
       "date": "2026-11-25",
       "task": "Kids may use the new look with no community posts at young levels; grown-ups get a Kids Zone link; age alignment is a standing test",
