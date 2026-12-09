@@ -56,8 +56,12 @@ import {
   FOUR_BAND_GAP_CEILING, fourBandGapFindings, buildCourseBandBaseline,
 } from '../../../scripts/course-band-coverage.mjs';
 import baseline from '../lib/course-band-coverage-baseline.json';
+import { SOVEREIGN_AI_PER_FILE_CATALOG } from '../lib/sovereign-ai-per-file.js';
 
-const OWNED = new Set(LIVING_LESSONS_MODULES.map((m) => m.id));
+// A Sovereign A.I. week written as its own file (DR-1830) is held to all four
+// bands at ZERO tolerance in sovereign-ai-per-file.test.js, outside these pinned
+// totals, so a new week never edits the baseline or the pin below.
+const OWNED = new Set([...LIVING_LESSONS_MODULES, ...SOVEREIGN_AI_PER_FILE_CATALOG].map((m) => m.id));
 const scan = scanCourseBands(LEARN_CATALOG, OWNED);
 
 describe('the measure reads the real catalog', () => {
@@ -109,7 +113,9 @@ describe('the debt, recorded as it actually is', () => {
     // have, and the shape this pin exists to prove: the total may grow, the
     // DEBT may not.
     // baseline.total is no longer pinned here (DR-0677): the total is derived above; the DEBT below is what may never grow.
-    expect(baseline.allFour).toBe(402); // 402 on 2026-12-08, MEASURED by `cd app && npx vite-node ../scripts/course-band-baseline-write.mjs` on the tree that merges sov110 (If his son ask bread, DR-1785) with main after #3034 landed sov109 (total 567, allFour 402, adultOnly 0): one four-band Sovereign A.I. week added; re-derived on the merged tree, never taken from either side.
+    expect(baseline.allFour).toBe(404); // 404 on 2026-12-08, MEASURED by `cd app && npx vite-node ../scripts/course-band-baseline-write.mjs` on the tree that holds pm22 (Draw it out, DR-1827) on main at 0855dac (total 569, allFour 404, adultOnly 0): one four-band Project Management week
+    // The 403 note this replaces, kept for the chain: 403 on 2026-12-08, MEASURED by `cd app && npx vite-node ../scripts/course-band-baseline-write.mjs` on the tree that merges sov111 (Every great matter they shall bring unto thee, DR-1791) with main at 2528982b6 after sov110 (#3036) landed (total 568, allFour 403, adultOnly 0): one four-band Sovereign A.I. week added; re-derived on the merged tree, never taken from either side.
+    // The 402 note this replaces, kept for the chain: 402 on 2026-12-08, MEASURED by `cd app && npx vite-node ../scripts/course-band-baseline-write.mjs` on the tree that merges sov110 (If his son ask bread, DR-1785) with main after #3034 landed sov109 (total 567, allFour 402, adultOnly 0): one four-band Sovereign A.I. week added; re-derived on the merged tree, never taken from either side.
     // The 401 note this replaces, kept for the chain: 401 on 2026-12-08, MEASURED by `cd app && npx vite-node ../scripts/course-band-baseline-write.mjs` on the tree that merges sov109 (What meaneth then this bleating, DR-1783) with main at #3038 (weeks 104 to 108 landed together) (total 566, allFour 401, adultOnly 0): one four-band Sovereign A.I. week added; re-derived on the merged tree, never taken from either side.
     // The 400 note this replaces, kept for the chain: 400 on 2026-12-07, MEASURED by `cd app && npx vite-node ../scripts/course-band-baseline-write.mjs` on the tree that merges main at pm21 (394) with sov104 to sov108, L365, L366 and dev10 (399): total 565, allFour 400, adultOnly 0.
     // The 399 note this replaces, kept for the chain: 399 on 2026-12-07, MEASURED by `cd app && npx vite-node ../scripts/course-band-baseline-write.mjs` on the tree that merges sov104 to sov108, L365, L366 and dev10 with main at dsi18: total 564, allFour 399, adultOnly 0, still pinned 165.
