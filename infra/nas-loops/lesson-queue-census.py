@@ -107,9 +107,35 @@ SERVICE_WORDS = ("active", "inactive", "failed", "activating", "deactivating", "
 # Keys of status.json that may be published AT ALL, and only when their value
 # passes the shape test below. A key outside this set is counted, never named.
 STATUS_KEYS = ("at", "ok", "attempts", "built", "failed", "skipped", "cycle_seconds", "state",
-               "writers", "vendor_limit")
+               "writers", "vendor_limit", "house_runner", "house_runner_step")
 # The builder's hold at a vendor's limit (DR-1819): one of two words, or absent.
 VENDOR_HOLDS = ("hold", "probe")
+# WHERE THE HOUSE RUNNER STANDS (DR-1831). house_runner_pull.py writes its move,
+# or its refusal, to last-run.json; the only reader was loops-health, over the
+# tailnet road that has not opened since 2026-10-28. Two enumerated words ride:
+# the move, and (on a refusal) the step GitHub refused. Never the file's text.
+RUNNER_WORDS = ("register", "prove", "arm", "wait", "done", "proof-failed", "refused", "no-credential")
+RUNNER_STEPS = ("register", "arm", "read-the-proof", "ask-for-the-proof")
+_RUNNER_STEP_SAID = (("register:", "register"), ("arm:", "arm"), ("read the proof:", "read-the-proof"),
+                     ("ask for the proof:", "ask-for-the-proof"))
+
+
+def house_runner_words(raw):
+    """{house_runner, house_runner_step} from last-run.json, by identity only."""
+    out = {}
+    if not isinstance(raw, dict):
+        return out
+    what = [w for w in RUNNER_WORDS if w == raw.get("what")]
+    if not what:
+        return out
+    out["house_runner"] = what[0]
+    why = raw.get("why")
+    if what[0] == "refused" and isinstance(why, str):
+        for said, step in _RUNNER_STEP_SAID:
+            if why.startswith(said):
+                out["house_runner_step"] = step
+                break
+    return out
 # A git sha and an ISO stamp are STRUCTURE, not prose: neither can carry a
 # sentence, which is why these two are the only strings allowed through.
 HEX_SHA = re.compile(r"^[0-9a-f]{7,40}$")
@@ -833,6 +859,12 @@ def _status_fields(raw):
                 fields[k] = match[0]
             elif v not in ("", None):
                 dropped += 1
+        elif k in ("house_runner", "house_runner_step"):
+            match = [w for w in (RUNNER_WORDS if k == "house_runner" else RUNNER_STEPS) if w == v]
+            if match:
+                fields[k] = match[0]
+            else:
+                dropped += 1
         elif k == "writers":
             # REBUILT ENTRY BY ENTRY, never passed through (DR-1524). Each kept
             # entry is a NEW dict holding at most three fields, so no sibling key
@@ -916,6 +948,12 @@ def builder_state(home=BUILDER_HOME, run=None):
         with open(os.path.join(home, "status.json"), encoding="utf-8") as fh:
             raw = json.load(fh)
         fields, dropped = _status_fields(raw)
+        try:
+            runner_home = os.environ.get("HOUSE_RUNNER_HOME") or os.path.join(os.path.dirname(home.rstrip("/")), "house-runner")
+            with open(os.path.join(runner_home, "last-run.json"), encoding="utf-8") as fh:
+                fields.update(house_runner_words(json.load(fh)))
+        except (OSError, ValueError):
+            pass  # no file yet, or unreadable: the receipt simply does not say
         state["status"] = fields
         state["status_withheld"] = dropped
         state["read"]["status"] = True

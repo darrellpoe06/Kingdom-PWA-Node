@@ -67,7 +67,7 @@ DECLARE
   -- ISO-shaped stamp. Free text is refused by shape, because a builder's error
   -- string can quote the teaching it failed on -- a person's own words -- and
   -- this function is granted to anon.
-  k_status  text[] := ARRAY['at','ok','attempts','built','failed','skipped','cycle_seconds','state','vendor_limit'];
+  k_status  text[] := ARRAY['at','ok','attempts','built','failed','skipped','cycle_seconds','state','vendor_limit','house_runner','house_runner_step'];
   -- `state` rides by an ALLOWLIST, not a shape, and that is the whole reason
   -- it may ride at all (DR-1522). A shape such as ^[a-z ]+$ is SATISFIED by
   -- 'waiting on a writer for Mary Smith'; an identity match is not. These are
@@ -85,6 +85,9 @@ DECLARE
   k_seats   text[] := ARRAY['tower-left','tower-right','house-model'];
   -- The builder's hold at a vendor's limit (DR-1819): one of two words.
   k_holds   text[] := ARRAY['hold','probe'];
+  -- Where the house runner stands (DR-1831): its move, and the step refused.
+  k_runner  text[] := ARRAY['register','prove','arm','wait','done','proof-failed','refused','no-credential'];
+  k_rsteps  text[] := ARRAY['register','arm','read-the-proof','ask-for-the-proof'];
   -- WHY a row still waits (0328). The census's own closed set; a verdict
   -- outside it is dropped rather than relayed, the same refusal every other
   -- list here performs.
@@ -348,6 +351,10 @@ BEGIN
                                AND (s ->> k) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}')
                            OR (k = 'vendor_limit' AND jsonb_typeof(s -> k) = 'string'
                                AND (s ->> k) = ANY(k_holds))
+                           OR (k = 'house_runner' AND jsonb_typeof(s -> k) = 'string'
+                               AND (s ->> k) = ANY(k_runner))
+                           OR (k = 'house_runner_step' AND jsonb_typeof(s -> k) = 'string'
+                               AND (s ->> k) = ANY(k_rsteps))
                            OR (k = 'state' AND jsonb_typeof(s -> k) = 'string'
                                AND (s ->> k) = ANY(k_states))))
          ) END

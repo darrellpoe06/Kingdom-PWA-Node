@@ -193,6 +193,39 @@ def house_writers_line(wr):
     return ("The house writers -- " + "; ".join(said) + ".") if said else ""
 
 
+# DR-1831: where the house's own CI runner stands, in the census's own words.
+RUNNER_SAYS = (
+    ("register", "is registering itself with the repository"),
+    ("prove", "is up and has asked for its proof run"),
+    ("arm", "passed its proof and is being switched on"),
+    ("wait", "is waiting on a proof run that has not finished"),
+    ("done", "is armed: CI jobs run on the house"),
+    ("proof-failed", "FAILED its proof run, so CI stays on GitHub's runners"),
+    ("refused", "was REFUSED by GitHub"),
+    ("no-credential", "has NO GitHub token on the NAS, so it cannot register"),
+)
+RUNNER_NEEDS = (
+    ("register", "registering a runner; the NAS token lacks the repository's Administration permission"),
+    ("arm", "setting CI_RUNS_ON; the NAS token lacks the repository's Variables permission"),
+    ("read-the-proof", "reading the proof run; the NAS token lacks Actions read"),
+    ("ask-for-the-proof", "asking for the proof run; the NAS token lacks Actions write"),
+)
+
+
+def house_runner_line(st):
+    """One line on the house runner, or '' when the receipt does not say."""
+    if not isinstance(st, dict):
+        return ""
+    said = dict(RUNNER_SAYS).get(st.get("house_runner"))
+    if not said:
+        return ""
+    line = "The house runner " + said
+    need = dict(RUNNER_NEEDS).get(st.get("house_runner_step"))
+    if st.get("house_runner") == "refused" and need:
+        line += " at " + need
+    return line + "."
+
+
 def writers_line(wr):
     """One line on which kinds of writer answered the builder's last look."""
     if not isinstance(wr, list) or not wr:
@@ -451,6 +484,9 @@ def judge(receipt, why, now=None):
         wl = writers_line(bl.get("writers"))
         if wl:
             lines.append(wl)
+        rl = house_runner_line(st)
+        if rl:
+            lines.append(rl)
         hold = st.get("vendor_limit") if isinstance(st, dict) else None
         if hold in ("hold", "probe"):
             # DR-1819: the builder stops spending attempts at a vendor's limit.

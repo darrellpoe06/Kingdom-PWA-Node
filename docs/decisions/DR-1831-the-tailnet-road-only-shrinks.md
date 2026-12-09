@@ -4,7 +4,7 @@
 **Status:** Accepted
 **Tier:** A -- one test and a plan of record; no road removed or added
 **Type:** ways
-**Area:** `app/src/__tests__/the-tailnet-road-only-shrinks.test.js`, `.github/workflows/` (counted, not changed)
+**Area:** `the-tailnet-road-only-shrinks.test.js`, `lesson-queue-census.py`, migration 0353, `served-lesson-queue.py`
 **Sent in by:** Darrell, 2026-12-08: a review of the whole process, since we do not need the tailnet any more; SSH and the CLI
 **Pairs with:** DR-1828 (we do not need Tailscale), DR-1360 (the NAS initiates every road), DR-1810 (the NAS registers its own runners), DR-1431 (the public road), DR-0108
 
@@ -46,7 +46,13 @@ number left is always a tested fact.
 3. Order: 2c's receipt, then the two lesson workflows, then the scheduled witnesses, then the rest.
    `re-review: 2026-12-12` for the first three; DR-1828's `2026-12-22` stands for the whole.
 
+4. Built in this change: the census carries where the house runner stands as two enumerated words
+   (`house_runner`, `house_runner_step`) through migration 0353 to `served-lesson-queue.py`.
+
 ## Verification
+
+- 0353 on PostgreSQL 16: `refused` and `register` rode the receipt; `refused for Mary` and a
+  token-shaped step were dropped.
 
 - The test passes at 67; with one more workflow added to the read set it counts 68 (proven to catch).
 - Not verified: whether the NAS-side `lesson-parity` loop already covers what `lessons-sync` did; the

@@ -1187,6 +1187,33 @@ class WhichWriterIsMissing(unittest.TestCase):
             f, dropped = qc._status_fields({"vendor_limit": said})
             self.assertEqual((f, dropped), (want, lost), repr(said))
 
+    def test_the_house_runner_rides_as_enumerated_words_only(self):
+        """DR-1831: the move and the refused step, never the file's own text."""
+        said = {"what": "refused", "why": "register: GitHub answered 403; the NAS token needs the repository's Administration permission"}
+        self.assertEqual(qc.house_runner_words(said), {"house_runner": "refused", "house_runner_step": "register"})
+        self.assertEqual(qc.house_runner_words({"what": "done"}), {"house_runner": "done"})
+        self.assertEqual(qc.house_runner_words({"what": "no-credential", "why": "no GitHub token at /volume1/x"}),
+                         {"house_runner": "no-credential"})
+        for hostile in ({"what": "refused for Mary"}, {"what": ["done"]}, {"why": "register: x"}, None, "done"):
+            self.assertEqual(qc.house_runner_words(hostile), {}, repr(hostile))
+        self.assertEqual(qc.house_runner_words({"what": "refused", "why": "a new step: 403"}), {"house_runner": "refused"})
+        f, dropped = qc._status_fields({"house_runner": "done", "house_runner_step": "the token ghp_x"})
+        self.assertEqual((f, dropped), ({"house_runner": "done"}, 1))
+
+    def test_the_reader_says_where_the_house_runner_stands(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "served_q", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "scripts", "served-lesson-queue.py"))
+        rd = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rd)
+        self.assertEqual(tuple(k for k, _ in rd.RUNNER_SAYS), qc.RUNNER_WORDS)
+        self.assertEqual(tuple(k for k, _ in rd.RUNNER_NEEDS), qc.RUNNER_STEPS)
+        line = rd.house_runner_line({"house_runner": "refused", "house_runner_step": "register"})
+        self.assertIn("REFUSED", line)
+        self.assertIn("Administration", line)
+        self.assertEqual(rd.house_runner_line({"house_runner": "anything else"}), "")
+        self.assertEqual(rd.house_runner_line(None), "")
+
     def test_an_unknown_kind_is_counted_never_named(self):
         kept, lost = qc._writer_entries([{"kind": "a-new-adapter", "ok": True, "configured": True}])
         self.assertEqual(kept, [])
@@ -1763,6 +1790,8 @@ class TheReceiptSaysWhyAHouseWriterIsSilent(unittest.TestCase):
         self.assertEqual(self._array("k_causes"), qc.WRITER_CAUSES)
         self.assertEqual(self._array("k_seats"), qc.WRITER_SEATS)
         self.assertEqual(self._array("k_holds"), qc.VENDOR_HOLDS)
+        self.assertEqual(self._array("k_runner"), qc.RUNNER_WORDS)
+        self.assertEqual(self._array("k_rsteps"), qc.RUNNER_STEPS)
 
     def test_the_receipt_publishes_its_own_word_never_the_rows(self):
         for word, decl in (("cause", "k_causes"), ("seat", "k_seats")):
