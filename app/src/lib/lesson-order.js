@@ -167,7 +167,12 @@ export const LESSON_ORDERS = [
   // DR-1775: the lesson-level twin of the course sort's "Recently opened by you" (DR-0686).
   { key: 'opened', label: 'Recently opened by you' },
 ];
-export const DEFAULT_LESSON_ORDER = 'number';
+// ALL LESSONS OPENS ON THE LATEST (DR-1808). Darrell 2026-12-08: "opening All Lessons should show the
+// latest list of All Lessons... in chronological order based on today's latest." A numbered course's
+// list opened oldest first, so the newest lesson was the last row of hundreds. The list a reader has
+// not ordered themself now opens newest first; a course with no numbers keeps its course order
+// (offeredOrder), a picked order is still kept per course, and Previous / Next still walk by number.
+export const DEFAULT_LESSON_ORDER = 'newest';
 
 /**
  * True when every lesson carries a recorded day and, in number order, the days
