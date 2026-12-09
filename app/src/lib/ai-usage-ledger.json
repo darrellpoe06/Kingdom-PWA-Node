@@ -2079,6 +2079,21 @@
       "notes": ""
     },
     {
+      "id": "we-do-not-need-tailscale",
+      "date": "2026-12-08",
+      "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
+      "drs": [
+        "DR-1828"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Guard rule plus test; old guard passed 2 of 4 sentences"
+    },
+    {
       "id": "the-lesson-lane-says-why-it-is-asleep",
       "date": "2026-11-10",
       "task": "Give two dormant lanes a voice: the lesson-mail watcher says what its dormancy costs, and the email door reports mail-password presence before the tailnet gate",
