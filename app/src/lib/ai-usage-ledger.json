@@ -5301,6 +5301,21 @@
       "notes": "Darrell, spoken in two parts: no moral standard survives every age? Word first, then research"
     },
     {
+      "id": "l391-who-only-hath-immortality",
+      "date": "2026-12-09",
+      "task": "L391 Who Only Hath Immortality: a Living Lesson from a video on a dispensational chart and a critic's answer, Word first on 1 Timothy 6:16, history tiered reported",
+      "drs": [
+        "DR-1847"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 9,
+      "notes": "Row becabb87. History checked on reference pages; britannica.com and dts.edu unreachable; dates reported, re-review 2027-01-20."
+    },
+    {
       "id": "dr-1463-ll303-what-good-is",
       "date": "2026-11-13",
       "task": "L303 What Good Is: being good and doing good are one (Psalms 119:68)",
