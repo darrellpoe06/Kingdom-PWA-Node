@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 378,
+   "lessons": 379,
    "source": "registry"
   },
   {
@@ -8128,12 +8128,27 @@
    }
   },
   {
-   "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
+   "id": "ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 376,
+   "title": "Not by Might, nor by Power: the Light the Young Are Leaving, the Love That Disciplines, and the Spirit’s Plan in Babylon",
+   "contentSha": "72308730150b904a855f62264d17065b7008fa92b50dc3d8a5355dd411200f31",
+   "versions": {
+    "child": "2767217540b1ff4d27b2380b1df914dc047369bc687eb535da35067f17407d67",
+    "youth": "3c462030b8f9430839f47fa5a6a6080b03e31c4305af6b0439b2e3d7f9356b95",
+    "teen": "2d44b638d2120b97ca7b33904ae8429090025288a517b36c964793aede31ba8b",
+    "adult": "fb0c4d4f82a04f8065533309e4a669155e8c16f406183ca6914c46a9e8e8c2fb",
+    "senior": "dc977adc76495309b97e5ab7d28e1360883ab4a84ecac7587903cacc1bd004b5"
+   }
+  },
+  {
+   "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 377,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "a6482fe65aebff7d2195399250bf71706f92886f2a776249441e2a7a00b1566f",
+   "contentSha": "476514656332961cdbcce767135e657fb9b36962101a80530ad697ceaa13d297",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8146,9 +8161,9 @@
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 377,
+   "position": 378,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "4785bdb0a3d366ea690f9374d01aa7d1fa906dd973e2570a76ae351b2622f7ef",
+   "contentSha": "e8016153e39e42d4a3284e2709b2a9ccd0e9a59b258bc1eef944ec56de5bb2af",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8161,9 +8176,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "69fb48eff93717eb861b1cb63187eee8d40c130b59a35476a08961b87f01e7ae",
+   "contentSha": "791c809fdaca135ffeaf520b3b12f3bafae97710514af28bcac29ccc30dd0075",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",

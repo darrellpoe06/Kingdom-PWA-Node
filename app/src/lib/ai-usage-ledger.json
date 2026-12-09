@@ -2139,6 +2139,21 @@
       "notes": "Darrell 2026-11-13 from the live door; five cases proven to catch"
     },
     {
+      "id": "l389-not-by-might-nor-by-power",
+      "date": "2026-12-09",
+      "task": "L389 Not by Might, nor by Power: an app lesson row (Pew's Faith Among Black Americans and a question of the sender's own), each figure tiered, then one Living Lesson in four bands with its gate test, building only what L289 does not teach",
+      "drs": [
+        "DR-1845"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Pew and AEI hosts refused (proxy 403); Pew figures taught as reported from the page text read on our own machine; the rest left out. Tiers are in the record."
+    },
+    {
       "id": "new-look-for-every-member",
       "date": "2026-11-26",
       "task": "The new Learn, Lesson Experience and Institute default on for every member, not two personas",
