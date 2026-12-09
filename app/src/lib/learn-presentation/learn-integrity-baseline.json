@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 376,
+   "lessons": 378,
    "source": "registry"
   },
   {
@@ -8128,18 +8128,48 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll392-no-respect-of-persons-at-work-the-low-expectation-the-just",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 376,
+   "title": "No Respect of Persons at Work: The Low Expectation, the Just Weight, and the Threefold Cord",
+   "contentSha": "eb9705c18f55fa147ac475c8b5422b877e8e4890c36056d75fd98b336448c255",
+   "versions": {
+    "child": "a00a8ccc62a2ba8aef1f4bef632f7b6dc2506cd8a934853b4c889b0b5beb691b",
+    "youth": "67ca51cfe4f3c0cc1d03426b77d22bf3190f62d2f0d03a577d385b1a3a6f8a08",
+    "teen": "f439a16eb35761af432956b680a5d6e9a059ad09cfb4acbdb55c4564da710807",
+    "adult": "6bd9a74a4de12c4facfce0ec8b463f6c098c41cecf9467e1aff4eadb0327ed0a",
+    "senior": "c236c7716ec42e7621a664a53391593a828e160c0b568f1b8acc481cd9dd76c7"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 377,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "11b0135a3362f2b69709645a92435c64a21e78e9321aa11e3415c77fe7f8313e",
+   "contentSha": "4785bdb0a3d366ea690f9374d01aa7d1fa906dd973e2570a76ae351b2622f7ef",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
     "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
     "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
     "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
+   }
+  },
+  {
+   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 378,
+   "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
+   "contentSha": "69fb48eff93717eb861b1cb63187eee8d40c130b59a35476a08961b87f01e7ae",
+   "versions": {
+    "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
+    "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
+    "teen": "418d58dcf39832a7f6eb4084bba8791ee3f82194a93b7f9e61b0e4ea5b5146d0",
+    "adult": "af99d831b91e647a3c373b5e19b5d4a38c7bb9eec5534b8e63a8d8ad39a500f3",
+    "senior": "77810fb7fb86c0c5d1cecd16d97259275711f8ac50989666f5fe98f4e0874288"
    }
   },
   {
