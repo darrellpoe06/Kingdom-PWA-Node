@@ -2978,6 +2978,21 @@
       "notes": "Sixteen cases; not yet run on the NAS or a tower."
     },
     {
+      "id": "lesson-ll396-ear-trieth-words",
+      "date": "2026-12-09",
+      "task": "L396 The Ear Trieth Words: a Living Lesson from an app lesson row on a commencement speaker withdrawn, Word first, each side's beliefs credited and judged by the Word, news claims tiered",
+      "drs": [
+        "DR-1852"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sovereign-ai-week-per-file",
       "date": "2026-12-08",
       "task": "Sovereign A.I. weeks one file per week so parallel weeks never conflict",
