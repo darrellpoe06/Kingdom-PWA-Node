@@ -195,14 +195,14 @@ describe('curriculum shape', () => {
     // son ask bread) was written while 109 (#3034) was open and carried a hold
     // for it. 109 landed first, so the entry was deleted in the merge that
     // brought it in, recomputed from the merged tree: weeks 1 to 110, no gap.
-    // 111 AND 112 HELD HERE, recomputed 2026-12-08 (DR-1798) on the merge that
-    // brought 110 in. Sovereign A.I. week 113 (Do nothing rashly) took the
-    // next free week while 111 and 112 were each reserved on origin by lanes
-    // still in flight. DELETE each entry in the merge that brings its week in --
+    // 112 HELD HERE, recomputed 2026-12-09 (DR-1798) on the merge that brought
+    // 111 in (after 110). Sovereign A.I. week 113 (Do nothing rashly) took the
+    // next free week while 112 was reserved on origin by a lane still in
+    // flight. DELETE each entry in the merge that brings its week in --
     // recompute from the merged tree, never take either side. Until they land,
     // the strict-contiguity gates are red on this branch by design, which keeps
     // it from merging ahead of them.
-    const HELD_IN_FLIGHT = [111, 112];
+    const HELD_IN_FLIGHT = [112];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
