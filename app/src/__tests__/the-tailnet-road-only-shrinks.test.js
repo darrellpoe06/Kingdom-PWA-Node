@@ -20,7 +20,9 @@ export function namesTheTailnetKey(text) {
 }
 
 export function onTheTailnetRoad(files) {
-  return Object.keys(files).filter((f) => namesTheTailnetKey(files[f])).sort();
+  return Object.keys(files)
+    .filter((f) => namesTheTailnetKey(files[f]))
+    .sort();
 }
 
 describe('the tailnet road only shrinks', () => {
