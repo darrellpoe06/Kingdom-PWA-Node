@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 101,
+   "lessons": 112,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 337,
+   "lessons": 378,
    "source": "registry"
   },
   {
@@ -135,7 +135,7 @@
    "key": "development",
    "title": "Development — Building Systems That Tell the Truth",
    "department": "Development",
-   "lessons": 8,
+   "lessons": 10,
    "source": "registry"
   },
   {
@@ -184,7 +184,7 @@
    "key": "project-management",
    "title": "Project Management: Count the Cost",
    "department": "Project Management",
-   "lessons": 19,
+   "lessons": 22,
    "source": "registry"
   },
   {
@@ -205,7 +205,7 @@
    "key": "datasystems",
    "title": "PoeTech Data Systems & Infrastructure",
    "department": "Serve the House",
-   "lessons": 17,
+   "lessons": 18,
    "source": "registry"
   },
   {
@@ -373,7 +373,7 @@
    "key": "prophetic-voices",
    "title": "Prophetic Voices: The Body’s Own on America’s Sins & the Church’s Account",
    "department": "The Word & The Way",
-   "lessons": 6,
+   "lessons": 58,
    "source": "registry"
   },
   {
@@ -2243,13 +2243,13 @@
    "department": "A.I. The Way",
    "position": 97,
    "title": "The staff of this broken reed - two outages in one week, and the second road",
-   "contentSha": "f66ba01dfe0925d7411c52f3fe693323a117e8ea6ceb70ddca4d3e63ce077b13",
+   "contentSha": "62f2d82b25de4fc9a79bc0682030164022ac1a84f427c6f85452b2dc7875d38d",
    "versions": {
-    "child": "4af69fcfa56d1c1a26d201301e35e9d8ddde8989eeb91881a43c51dd543b7771",
-    "youth": "d4c556a6d355b1f5f19d59679508a11b452fac35ae87c25df9dd629dae1796f8",
-    "teen": "42bdc0b54bf0a0cad4cfdd0b61769bf5396c36542d5ccbbe7a0734c77696a22c",
-    "adult": "15589f7d8f1338619153fb8b0d929daa21171e83c95aa11e0cf35e15c354e1cb",
-    "senior": "39fd668fc8d876170cf40deef7351093e4e69006c47fd0af666c5c12e07b58fb"
+    "child": "206fb963506e9339ae7fade2551cd1be69a1b02dd518ddaae719f6a5e09dd373",
+    "youth": "dbf67168ad518dbc7728eee87b3185a5422b70c83ce1b9253b070a97bfd3c165",
+    "teen": "04f369ba97555147fb6b776ef6a516a96ba65b7d7fd549d3a017d74d688ba561",
+    "adult": "860a9f1e05850c0eecb2bc476997658200ed2f642f1791f723c83d889ea24f7e",
+    "senior": "c9fc3c5cd4d7533271c097b45b06b79f957c08560eb7fe239fff969a1239b819"
    }
   },
   {
@@ -2310,6 +2310,171 @@
     "teen": "b1d66e6952d20e9d6965c72d4bd5c27043c050acfd71df6e9e81134545eaf0f9",
     "adult": "861e150ea821e2f50e96ee0e4d554480e349b634d679a1aafe11cf088f5e7d88",
     "senior": "0bece499379244b28834d383d0100dfb09061564c6b0a1243f9eb0d1986b782d"
+   }
+  },
+  {
+   "id": "sov102-he-shall-not-be-afraid-of-evil-tidings",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 102,
+   "title": "He shall not be afraid of evil tidings - the second report of the PHP flaw, the finder’s own headline, and the heart that is fixed",
+   "contentSha": "c1553847260de2fdf9028300abb5d0c78689e9784c653b794d0d8aaa23073001",
+   "versions": {
+    "child": "f35a5e4f18dcdd3455185d072cb757cf540d2a9d94c5b713e25684f6f0fa57a1",
+    "youth": "a3d51ed20f0b2300ecfa649cc75aff28aefaedfcb9c6f9ce688dc9290939dd4b",
+    "teen": "7a8e8504889b06d03ed437db1099d8bb7132ff583286b3237f99cafc11457d0e",
+    "adult": "30d630d2fda2590b6ab734d0941962b37f7f71f783e5bf9eb23c032ad0aff07a",
+    "senior": "c4c05531eaceb659b6210df976a85f26ea370ad782d5aa7928d1dfd24afd20c9"
+   }
+  },
+  {
+   "id": "sov103-so-it-became-one-tabernacle",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 103,
+   "title": "So it became one tabernacle - where a system draws its boundaries: the monolith, the modular monolith, microservices, and the distributed monolith",
+   "contentSha": "ce2a7a2c31bbe3d38ecc19aea10f850ce629b61debd0b5e13bb22b5ccaa064db",
+   "versions": {
+    "child": "c0dbc14af6b4ebc0cad6cdcffa3008b400320a790419dc4728adbaefb44ef123",
+    "youth": "e0c6a04be6dc65cc0a56e973212e26eb39923fd5ea35a5c9379e64ae65e00639",
+    "teen": "d8e8a60c13685c80f55895d7efb1263f9ad6ca2b65c3f54598fb4afe530f689c",
+    "adult": "d77403cfeaec4b74c2daa001af1255aa0ec44d3482b7f50f6ba170dfcd9dfdde",
+    "senior": "5decafb3eab4efcbc528a1c56172e92ae073c405c367928c8dddf688aa53a719"
+   }
+  },
+  {
+   "id": "sov104-he-stood-between-the-dead-and-the-living",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 104,
+   "title": "He stood between the dead and the living - the circuit breaker, failing fast, and keeping a small failure small",
+   "contentSha": "1e6fd05aeb6d6cb8444ea12651bc7c091a97e8d8efe519e245d9ed4d0f37f90a",
+   "versions": {
+    "child": "4122feabd2d37447f203b2fca25cb09d8bcbeffaeffa26c72998f4e1bd940170",
+    "youth": "df10f95c9124b435f10244c28ffb24082fe2cef6c71541e631e1c95378f48692",
+    "teen": "5303e8716ded5d394e8b1b3d8895d37d5323acc0e5ee7ae8b9404d6094d5751c",
+    "adult": "c8531b9abba601c4418fa70510efa9143373384424b490c7e63437e9011b562f",
+    "senior": "a6d876334797ed1df6b5ea5611f2540b47654fe782fb8d4ca53e20b0eebbf73e"
+   }
+  },
+  {
+   "id": "sov105-describe-the-land-into-seven-parts",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 105,
+   "title": "Describe the land into seven parts - database sharding, the key that spreads the load, and the simple things first",
+   "contentSha": "58b26bacaa01d0c28b5d54f6821d0010e19393b6975435fae55a4da121aded96",
+   "versions": {
+    "child": "cb2d7c1de6fb4d9858293093bd1582712f1754dc31cae266332a28692dd9e6f5",
+    "youth": "c41b4dc187ba29de07a886bc0d7360cfcf5951f2b1cb84756e5f2ceb0cd42d91",
+    "teen": "1d9c99e67f4db11e7b26da02cac22a30e6b25c60b30e4f07536f0bef19e7fbde",
+    "adult": "c604a0cc52e4569839ee94173f31175ddde0c892ae70842c2c46064b7b634cb4",
+    "senior": "8358faff02d24ebd575ae6801e4920d40c600186a0d3d9e5b8640f74eb1460ed"
+   }
+  },
+  {
+   "id": "sov106-when-the-gates-were-shut",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 106,
+   "title": "When the gates were shut - proving a local A.I. app is really local, the merchants who lodged at the wall, and the test that vouches only for what it touched",
+   "contentSha": "980db9354536b7dd4054e45e2ee3cfbcd995b774458a3db48869381f84ce2249",
+   "versions": {
+    "child": "b618cc191b56263f186dfa64ea8a8f1e2c62c063eeee2c97f1715d11f96789f9",
+    "youth": "62a787098c6faffc76e4a4e82906bf2f73b1ccb95765238826efd8a909524100",
+    "teen": "9001df5da9e82b40bd3f33f7d145f503015f17a68b7e6db44158b53133b59181",
+    "adult": "5908768afaf1eb95547ab51a98eb20bf827602c17564e1ac1b8b417ac8bd32de",
+    "senior": "07d9301fd9a41d77caff57a086c8fb7a08beeb28c067635921084942d43b4c68"
+   }
+  },
+  {
+   "id": "sov107-better-not-to-vow-than-to-vow-and-not-pay",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 107,
+   "title": "Better not to vow than to vow and not pay - SLI, SLO and SLA: what happened, what is good enough, and what was promised",
+   "contentSha": "2ee94889d5d46ef2f6997d2e0bc3c2b9942dce29e86cefac922e9a3ce2042103",
+   "versions": {
+    "child": "73c8eeccd7570e9992efbcbbbbae303bf516aeec43babba6e65ca0a2ca375ca3",
+    "youth": "4d18253464e0588e1782729f9b1cbde0e438215f1ac3026686a4fc01871e35cb",
+    "teen": "b0c96b75708ee12751eb760e7d847cdd375733ef42ca1fae8070db2614765256",
+    "adult": "c28d30627275f92a65eac145e3d91ac1995d0a8b15463dccac1410da64ed2c1a",
+    "senior": "6e494f1ddeedc4505fa03f0b5412764ba3d67e87f94e9ec0113815befb42e638"
+   }
+  },
+  {
+   "id": "sov108-he-sent-it-by-the-hand-of-uriah",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 108,
+   "title": "He sent it by the hand of Uriah - one compromised tool in an agent’s chain, the trusted tools it steers, and reviewing the chain, not the link",
+   "contentSha": "8adffcca8e353df791d04ff2d78e40485ae4748719e6c66516e0e0858a260e0b",
+   "versions": {
+    "child": "933e664c3f37500d932a68818a25b4c80d412eab28846a698f309dc766e6d857",
+    "youth": "c1a1b98370f922eea29d7ff940d3bbc08807ae17b0ee81ffff151460513f29b4",
+    "teen": "07268a18d07a9001c4fc57da4a6a3b590c9da74c03348a886acb8a1ae344b523",
+    "adult": "4fde69985a354787da76db5e7d722f0379ddb7c869a2219866edf398793a1aa2",
+    "senior": "a8454263e10763f0ed5f6fd4f46dcc80163a6712f8b6a7ba34e9cd8277c730be"
+   }
+  },
+  {
+   "id": "sov109-what-meaneth-then-this-bleating",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 109,
+   "title": "What meaneth then this bleating - what an incident report owes the people it touched, and the disguise only a true witness sees through",
+   "contentSha": "40e3aca1fc2adf114b9a4f4599829033e6f1fbf862d8c70c68ef29168d8b2eeb",
+   "versions": {
+    "child": "37dae409658f375f54cc607f20f68a140d06a7bc7606f439c698c4eb14525978",
+    "youth": "072a9696107c17643908b4babbf5bb407e0f6d515ccfbf274dd54c1d83b3980a",
+    "teen": "751a0c8476055fe942fb75312aa357d178b6903612c5caca66e1296f30f95440",
+    "adult": "a74a37f851ca0adae84f9a024a3d21a54959f5d180d4e47a14cb6cc1b3edef3f",
+    "senior": "a33eb6801970e7c942b64b24c7964b13e690c60fcf4d3bb9a1f9bc9054b80c2b"
+   }
+  },
+  {
+   "id": "sov110-if-his-son-ask-bread",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 110,
+   "title": "If his son ask bread - how a search learns what a shopper means, a large model teaching a small one, and whose errand the search runs",
+   "contentSha": "42655e77c6ffebe68e7d85470d2ce0094c69b16d68d83d0056b222b02bbf551f",
+   "versions": {
+    "child": "b4d0d63ddba41f7ca03f582ec373379e9e7f1048cf79a18ee8df1508bff42a9b",
+    "youth": "6eb9d467742af372a4268d404014e0c1070b723e1e14d7388540ebd56747801f",
+    "teen": "a34e0c8194e01832d2a530fe9a9b3fa940b24c2988fa72b5a6b9b074525bc8a1",
+    "adult": "3186c601a5915a535ef74993f084511fa4c55174547ab33ecb8463c126df4cec",
+    "senior": "66e8cb4a179e0fc4599e599100d678664c83e7b18f310f1a268cf39de1c1d64e"
+   }
+  },
+  {
+   "id": "sov111-every-great-matter-they-shall-bring-unto-thee",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 111,
+   "title": "Every great matter they shall bring unto thee - when agents join the team: shared context, an owner, bounded authority, a kept record, and a people at peace",
+   "contentSha": "a346cb19537b45b346a45bf319d038c3cb99ed4d6ffdc858457914680a8d9b7a",
+   "versions": {
+    "child": "c0b248719f46e1aff5022f5cd9cbdc3b70497e31d98edd3fe95966f8fd1631b8",
+    "youth": "6319ece8f4214acda8c6703c46fec92da4a10cb87c1304cb791338ac6c0222cc",
+    "teen": "5fe7bffbe25c6f13c08456dc9049520980a3fdedc2a7b97e982f28e0c5de9d64",
+    "adult": "8a37afbdcd7fd67ad3e4fb869614a0a06c85af1eefed070438e78f0fde7369a3",
+    "senior": "46777cdfd9f3bc2900d1bdef18c6c959d27068ad3f6c45e2e2902147e7afb181"
+   }
+  },
+  {
+   "id": "sov112-bring-them-down-unto-the-water",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 112,
+   "title": "Bring them down unto the water - test an A.I. on the hard cases, against the lazy guess, and keep the test",
+   "contentSha": "18bf83afd454ebd6a0f54965528023f6609b3c21377145123b6e305c1fb3377f",
+   "versions": {
+    "child": "13057750dcbaabaf259b686e64d990558e019cc514eb7a80fc60246a5d5ad144",
+    "youth": "6febdeec286bd43eaf278fe7bf828b0a6e2713c504e2f8ac8619115df8a5e376",
+    "teen": "da0878409a532f0688d3ff5cfe9dcc4b73f50d9e07a93ffef7fa62f1f4dcd174",
+    "adult": "432af1b6e5c3714490adc818a9e1d27b3dc9c50ab06fb93d37f27d8d3b68c1e5",
+    "senior": "4a2e6ef67e8a03ce74e12de1730950c41220a464d420541c72982f4f56f50358"
    }
   },
   {
@@ -7393,6 +7558,621 @@
    }
   },
   {
+   "id": "ll342-let-there-be-light-the-light-before-time",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 338,
+   "title": "Let There Be Light — The Light Before Time — He Let His Light Shine, and Sent His Son",
+   "contentSha": "e4357b7d1729575a290f67bbcf3a4e8678348ec81a693b8888b341b173bed305",
+   "versions": {
+    "child": "1b498c12f8cb8fbaf93970df8988101f7dd5e9047e6ea935d5bdf596d322dea0",
+    "youth": "6116821c7f9189990be3cb31fd4ff001489da6dacf8bf677667926821bb38443",
+    "teen": "00d3a846cef327dd94745e7bb2cb9d40b04696ab44384e42f3564f0edb812d68",
+    "adult": "d4b62421d0ca3f0c5bf2bc9d0c5a18d695d0e03d93e07e68bdd40c0690a5ae20",
+    "senior": "aed5be96a800170c4c8fa7749295942edd0cfb2d6d35611996b2889127da9634"
+   }
+  },
+  {
+   "id": "ll343-unbelievers-are-not-righteous",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 339,
+   "title": "Unbelievers Are Not Righteous — Believe Him, Then Do What He Says",
+   "contentSha": "2bf40149c540b1f206dec601c5ab0e4f7807a2e7ff48b6b39eabec1ed271951d",
+   "versions": {
+    "child": "c4e38a4568966a2f886a607074d9dda8da0b0a15a37cec1c2b6f327871941750",
+    "youth": "c21cbfd7cf81765b30266fd14fd66c17cbe5cf47b9ca9e325e0e33230f7e0f9e",
+    "teen": "9cb1f4dba73465a35d851a319be7cf81a9af1ade2cf57a817f29bdbea00156b6",
+    "adult": "0e53e88319b864bcdc8ed3f0e87691ab914f6530197578361dbd08468ffdcff5",
+    "senior": "3596020a435cd95e4e80943ef1e79d737b93b6740f8e9c7d6c3e9de151aeaf38"
+   }
+  },
+  {
+   "id": "ll344-how-relating-works-every-direction-measured-by-the-fruit-of",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 340,
+   "title": "How Relating Works: Every Direction, Measured by the Fruit of the Spirit — Inside First, So the One Relationship Can Be Full",
+   "contentSha": "2a49bba2e20a6b6dd30a2a7c39efc6fc3e281d7243586eaed540df54eb106611",
+   "versions": {
+    "child": "a0313e278a05fcc46ef6c0f7c80192af0f60851d7ea4d94493a17e20d94d3569",
+    "youth": "12d6a8c606950c07a4807401107c409630a676736431e1371cc402f739dddf5a",
+    "teen": "747c52f9dc91c857888536a77003d9ad7144ca593599250a2d0756fd2c7acdb7",
+    "adult": "5c6e6a5d88150aaef371f7e24a5897b728d46cd320b5e4cc6fea1a52debbe51e",
+    "senior": "2d0019059c780b0ba5da65d1429fe4ac73d0d1f4eab161cecbb9eb241306fd7f"
+   }
+  },
+  {
+   "id": "ll345-the-mirror-your-relationship-with-everything-you-touch",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 341,
+   "title": "The Mirror: Your Relationship With Everything You Touch — See Yourself in the Word, Serve Like a King, Keep It Quality Filled",
+   "contentSha": "8383e19a3718a78a619d4362d21397085fc7c558c77abd79501cf081521a49a0",
+   "versions": {
+    "child": "f32669b72dd8241bca499b5021b33485fa14b2dc9716d0ec1e93cbafdd51b443",
+    "youth": "e0aff56da8811c020bb8bb547d54550bab21e7a6aabe1243653af54ff765999d",
+    "teen": "90b46f6c244eac182e578f2d98e6b9820f1d412e08618463c2b7d6566ab30f4a",
+    "adult": "d6268404e5fff906151ef516fe27c72db97e62addd864543c3a25bb8478ba91e",
+    "senior": "013fc799be249a3085e4a006f020762fa93c875ede6ae7d587501b2c632fae54"
+   }
+  },
+  {
+   "id": "ll346-better-than-he-that-taketh-a-city-ruling-your-spirit-when",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 342,
+   "title": "Better Than He That Taketh a City — Ruling Your Spirit When the Word Is Twisted",
+   "contentSha": "28b5f0151a8004c2405cd3f6c8b2d906eb4461995d6a08cafb033a7368f928c7",
+   "versions": {
+    "child": "fd468db69649627df26b54acfe87d862b40a658db4d56e02aa71ae82b0e66e76",
+    "youth": "01403dddd8d5e7ee77392694692d343aac327d538ff81350486d303c71a14431",
+    "teen": "0569c403436d48a5683d1713a1a408947bd50288a0b76aa8270ecc9a235a69e9",
+    "adult": "b890f5df47c2aca75ff09f3321c28e235eb7851576111a122ceb31413ee1b6c8",
+    "senior": "595c471d7458445d2681711be27cb16e1b064bae02cc4a65a058ee2c2cdae392"
+   }
+  },
+  {
+   "id": "ll347-he-is-worth-the-rigor-growing-longsuffering-and-the-one",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 343,
+   "title": "He Is Worth the Rigor — Growing, Longsuffering, and the One Loyalty",
+   "contentSha": "4d6d07fd885588b83284ed3317e4117d08a8457181d89fedd0acf6d4134ff97c",
+   "versions": {
+    "child": "e560cd21f2d55bc58bf826f847f9aea5f0123d4cc9c1bbe0e30487f72ee8f175",
+    "youth": "b18451456ca199316ab7bceb71ecd52d08467eb7416308e1c87dd57736166353",
+    "teen": "c37d09356246d4d0a1fa59b45b8113bf1407f77c1565c8286a970e0a98f9af17",
+    "adult": "d0fbdb58e3defa4a991e78ab07cf8a20d7e0d5625a5b88c3b9ba347162a8a22e",
+    "senior": "bb93bc7b8ec0b11a33942fc0e0bb2b9e6f924b3c573bf39406ee304814c1a5d6"
+   }
+  },
+  {
+   "id": "ll348-both-to-will-and-to-do-his-will-our-way-and-the-brightness",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 344,
+   "title": "Both to Will and to Do — His Will, Our Way, and the Brightness of the Future",
+   "contentSha": "4f4ddc8f1bc26c8b0c7909bad9bf5890a9781231d51e1194562a59ca1c5ce0d7",
+   "versions": {
+    "child": "8faf815ebd53c156d20db9d52b77a442e4b5e2067d53595d449e5eda17d031c6",
+    "youth": "3d12afc78c541d4519b152c5a448ac94c56104de65373fd3f80ecbfed079672f",
+    "teen": "2151a1a8f6e2d0674ecade4d5b62c9b0affbf605146929347891750dd3f12c37",
+    "adult": "dbe74b1e5110ed384d6b0efaede73f22f09b4621d3abe14ba86815ad1e1b91a6",
+    "senior": "a4c413836679a110f217c7f70d8ebc1211e061c5a772527349ed5cceeec0bab1"
+   }
+  },
+  {
+   "id": "ll349-let-him-say-what-he-says-the-son-the-prophets-and-the-rigor",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 345,
+   "title": "Let Him Say What He Says — the Son, the Prophets, and the Rigor of the Word",
+   "contentSha": "7b3a6db77adad35703ca95081af670a4ffb0d6af5f9c04e17aed093eb6241769",
+   "versions": {
+    "child": "5ea18881d198137e2ece6bf2fd92de2c47069c2f6497b40dda29961a6d15d048",
+    "youth": "e06b4d8586d9e581b1ef38c97ef7d0af8333b58ddb6db28055bfdac924ba29fe",
+    "teen": "4811c6244c31418ecbdcebc1152be16ba219392c81d93139a522f8f0a8b07e8f",
+    "adult": "000fe8d6c86c6c8853ccc62c18f12a1773fbb776830d37fa261da67d6db7adc6",
+    "senior": "2b039695a20ab2e4a5b4f561a97d9fc23fa0c8601288a33733af987c9872f77a"
+   }
+  },
+  {
+   "id": "ll350-greater-within-than-around-the-treasure-in-earthen-vessels",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 346,
+   "title": "What Yahweh Placed Inside You Is Greater — Bishop Gwin on Treasure in Earthen Vessels",
+   "contentSha": "92ac75d0e46f1aa1430f6350fece5264cfb5b7bc7b7a5a3740bf1f64b6f4c403",
+   "versions": {
+    "child": "1dd4073c8a4188005ae9c1b47b12865e8eb53b79f3442598a51e4bafcabffec1",
+    "youth": "7c132956790aefbc3f7448a04c946b64a1cc23833b8cbc3a5accaff8112afba3",
+    "teen": "7433d27ce83f67087cf0d7c87d55fb8aa93635e800953735e99c19c566193bb6",
+    "adult": "226f9d0da84c216c1ef825b0a4403697f638a2e04d472e5f4a24731867aeb1c7",
+    "senior": "89296b782d9f7cd6790b009f82083fa60a47077e32fe46d684264dd9f31ce6d9"
+   }
+  },
+  {
+   "id": "ll351-even-as-thy-soul-prospereth-yahwehs-wealth-plan-for-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 347,
+   "title": "Even as Thy Soul Prospereth: Yahweh’s Wealth Plan for the Family — Faithful Stewards, Free Households, and an Inheritance for Children’s Children",
+   "contentSha": "6ed5c97301ab63fbeb2c26808c40dac3d8a2cf914dc4ba294e80425906a11753",
+   "versions": {
+    "child": "b9992b1aeb62ca18c6603f4c4a490b8126cea37182c50735e3be37467b3ea94e",
+    "youth": "f6b77a3d4592e281883622f6add5f6f8bc4f58e2c2ec93dd462c5c989b317495",
+    "teen": "53eec0da2261127cafab0d160d95cc0012252b337b9c83d1473b429950517a68",
+    "adult": "a7fbbf5452f1ef8fb8e8f645479307d8bee1d9e0643df2534638565a11782d26",
+    "senior": "221ffa8decada13ab5259eea9c03ef53fc06df6ca51b61e186fb358ab48a2f3b"
+   }
+  },
+  {
+   "id": "ll352-weve-got-to-help-somebody",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 348,
+   "title": "We’ve Got to Help Somebody — Bishop Gwin on the Good Samaritan, the Doer of the Word, and the Peacemaker",
+   "contentSha": "bcd860fc79eb0787a33f8da81f21152b2a53b707de56f84bf4ca4238a78ef818",
+   "versions": {
+    "child": "b9c02f27cf473f3d56a3808065b8ff8993e35eb9e5d9bc4962248bb943aeb032",
+    "youth": "a2561d6ebd13dd98217a245007d115df859332de4a684e3c74890b838bf2c1f1",
+    "teen": "21f691390b935bf508407f80076770a12a4cfd2ac4c6f7e6f4d7aebb08d2f247",
+    "adult": "fc249b5f03a19de5b4c1726fbe68bea283705d059c1daefa35e4be8adb106681",
+    "senior": "1c6b9baf57b77d6219d02d85d8d570883217024f5de663c6526b37aac385aac3"
+   }
+  },
+  {
+   "id": "ll353-i-can-do-all-things-through-christ",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 349,
+   "title": "I Can Do All Things Through Christ — Bishop Gwin on Limiting Beliefs, Wholeness, and a Changed Mind",
+   "contentSha": "962d41e841f8520f5d6b62a3bf10bb82fe73c7789a0679362674930dfff846dd",
+   "versions": {
+    "child": "8326dfae0c6823caa04dac22d6753aa438469d941efbf0d5a4417e98381cfc8a",
+    "youth": "44ce55d6e5df0666e7a38234e6e1806a81409fda74f9765270ad4abe123dd4ab",
+    "teen": "045c22a876f3394c13f0cae1de1ca3d9fd6a4e14bdf9bee841d8a93c55fb1ffd",
+    "adult": "15817efe0065455e922b9ea4a6022e3712a36ab245eb084fa2edeac32ce77bdd",
+    "senior": "bd9c6ab1b4b602c57e21301eabd3a9f6fc0f5218cdba42bea5147e7210e29e6f"
+   }
+  },
+  {
+   "id": "ll354-i-am-somebody",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 350,
+   "title": "I Am Somebody — Bishop Gwin at Eighty Years: Remember, Your Assignment, Your Appetite, the Best Yet to Come",
+   "contentSha": "0c12df493437a9ca66e026d5172159700dfd24e09591bea2e911c7b87816991b",
+   "versions": {
+    "child": "fd078f5966dc60a30e36d78f30fb9f3c2318fba8b72af66854ce1ae3258b80af",
+    "youth": "fda1dfa42d94a148d5c9f869910ca09c054ec1bb0534931d812c4949164adb13",
+    "teen": "27266986b4ecb2dca9c8442b988a10c7f128c9a5ba154885d0479c6bbb50c524",
+    "adult": "2a8757db40699055be0104f5788176ef45348da2ca2bcec2eef1d8163d6cdb67",
+    "senior": "6615c06b28c010d79215e0cd6bf69acb4e1201854ca3663ae186ffc568d9c9fa"
+   }
+  },
+  {
+   "id": "ll355-if-yahweh-said-i-can-do-it-i-can-do-it",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 351,
+   "title": "If Yahweh Said I Can Do It, I Can Do It — Bishop Gwin on Gideon",
+   "contentSha": "aecdad3de375931b769aaddc4cd1cf08ffccc3d0c2051de7a3c84460e1c97c4a",
+   "versions": {
+    "child": "4109bad4bbcf761449df3e2baabda67c78f347385b114bbde6d7e577d92eadc9",
+    "youth": "d461eb57ee2bd5ad31089e511be498d8c5f7b32030246c6440ed7d3adb2caf44",
+    "teen": "9ec723c090b4f60a500bd5cbd011afb7c1a0aecae46e7eed5fb6242f2b7882e3",
+    "adult": "b19b496c6efb89de51698cfe78e6ba617556166bef8f54227e1e51d96fadf703",
+    "senior": "f06bf77a2f6c0fac104be63a7c84a9f69cd0a9c9bfce14398ce57abbeb353fc2"
+   }
+  },
+  {
+   "id": "ll356-he-shall-and-i-will",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 352,
+   "title": "He Shall And I Will — Bishop Gwin on the Partnership of Philippians 4",
+   "contentSha": "7b4a3f56772befdbd3660fcc778095a96588003ae83762546aadefcb6e37f963",
+   "versions": {
+    "child": "da8f88b1d4490669d0bf96667c4346d3dbf423e555d542f18e0ff70b94f917f7",
+    "youth": "fd80e63613091448143906caccb62cfec657291be9e3336ce231e4f9e5fa9d01",
+    "teen": "fb46de78afcc03b7a6098a0009c72892b1cc6f58bcdd78c8af3fec9ac76281d8",
+    "adult": "1d7437fd68c39d3cbc6e2d9f9a40b426dadc0496312fb1206e265336ec0dd238",
+    "senior": "1d67c5a44f0cd45daa15d36c2ae56fffabdf6edf004162973510d851fd24d1e2"
+   }
+  },
+  {
+   "id": "ll357-help-him-help-you",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 353,
+   "title": "Help Him Help You — Bishop Gwin on the Lost Sheep, the Lost Coin and the Two Lost Sons",
+   "contentSha": "6a75391af2e7df5f7e017f610a5dc6ca4ffa4867115cbee29a922d3da3dc9992",
+   "versions": {
+    "child": "d5cf6656acf25e81d2a30850f639e602fee2260e8d80c148d4e1cadeabd83b56",
+    "youth": "02630cde2e538285224ca0f73e45d3a6c53076926c5fdec9b2fa14cdecf28e04",
+    "teen": "fef0847a348c5830826bfaf3f564c588202033f4a5cdb0de5c131e7922cf7f66",
+    "adult": "2f525f850de965e63596550a5c4316628e0c518dac2f7171a6c7d87785f878b7",
+    "senior": "70c9d20ff1a90940c1ae1637d2fc869446d99e2025d3984f9fea2c444884ec7f"
+   }
+  },
+  {
+   "id": "ll358-breathe-on-me",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 354,
+   "title": "Breathe On Me — Bishop Gwin in the Valley of Dry Bones",
+   "contentSha": "56df666a7ff680394c25b43fb8e79a1a7cf0b8147e41345b0136299978fbb097",
+   "versions": {
+    "child": "05365eb2b940a57a6c5e328dc9b3546a57093f1fbcf74adc4fe9b7f6599852fb",
+    "youth": "5db5e18e85882f3906556cf007f046ba63aecb4fac914bc65ef7523b5180e559",
+    "teen": "5a3bccf9e4d38e957226248075253685fbe5736a50e944f7e6b83f07046a161f",
+    "adult": "6e3fa2a5c119cad610dd9df7ebb32dcc700c597b0c4918d5d66825f9e416e6f7",
+    "senior": "a9ff2fd893022d110c771e0de89ab534d7efcccec07dd79c916aae945f2e17a0"
+   }
+  },
+  {
+   "id": "ll359-ill-go",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 355,
+   "title": "I’ll Go — Bishop Gwin on Isaiah’s Call: Shown, Cleaned, and Sent",
+   "contentSha": "7a0960d0f0307ed8d5d8c2058c37c6d88187afb06c4acbd6803cc81a65773445",
+   "versions": {
+    "child": "c369b4e4cc718580c2f95342c08d8fe9d6241499dfa87f9a4c1c27b78bcdddf9",
+    "youth": "c7d1d49b361ff8533dfdbda71f83e4d54c187eeff9f6e9f80e63758e7d6d49a4",
+    "teen": "cbb6f19815d9763ad12e1712ce0ffb018f07bc77c400977fe5e0e7cf6f3cffcb",
+    "adult": "2e18b9172c7c1dd30ed56902aa45d59681f2a169d13950c323f1fb7715e55416",
+    "senior": "7d039ddd2df67837d89cea6e50d37220bd26b3026cb7edecc07536798c5e03ee"
+   }
+  },
+  {
+   "id": "ll360-theres-always-another-way",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 356,
+   "title": "There’s Always Another Way — Bishop Gwin on Anger and the Village That Said No",
+   "contentSha": "da9907220845af0a6194f2df965eaa882ca9f319d353eccaac5a9e34c383a006",
+   "versions": {
+    "child": "edd5e67852481a2218b9f45d8eb54c118f7a13872abc742a40897a2d3dbe5e6c",
+    "youth": "95323ddb7afe409257840c58802f5206db566d84599f76f93f2bd32503e0a7e5",
+    "teen": "3ea7d18e184340edc79900e749be388dd8be923f7047a8030ae18e03deba230b",
+    "adult": "666638691d3c6978e9ad2270b9a523864eeebac5892af3c3deb7406f5371bfe3",
+    "senior": "fb4920ef3eece8fe5c0a2ed6556492653157211345ca1fc1138a09e453c2f4ba"
+   }
+  },
+  {
+   "id": "ll361-i-want-to-love-like-him",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 357,
+   "title": "I Want to Love Like Him — Bishop Gwin on Love Unlimited",
+   "contentSha": "7b5e5fb613d173fabd16c1e9d11b5c1f272b1b27c45224a8f94d3f3b60e14ce7",
+   "versions": {
+    "child": "ad4dcb6409f5379e9f694ae3a1b86f4a94ecaaf1d646f00c8e022e7ff04e5b92",
+    "youth": "e1180c2f554d68d1984e9fe9f6a2b0edb6a1c7d95c31e83b1707b267d7296be1",
+    "teen": "a254841b844a1a96836aedbe5200ebd0aa170a5eea9ab3a4404ab2a0dcd04bbf",
+    "adult": "6a1254d8db868c3af6478745eb5d15ad2905c4a1611f6e3cb6bdab36017aa827",
+    "senior": "1af23bbf09e037f30629ee15974d873ce0d589cf22cae266083fbff03bfec628"
+   }
+  },
+  {
+   "id": "ll362-malcolm-x-the-ballot-or-the-bullet-a-mans-vote-a-peoples",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 358,
+   "title": "Malcolm X — The Ballot or the Bullet: a man’s vote, a people’s voice, and Yahweh’s justice — what he said in Cleveland in 1964, weighed by the Word",
+   "contentSha": "639081d06f72601ba48aa89809b036232488cffc8e8c658f51a32681ace3b0cd",
+   "versions": {
+    "child": "1fd615553d7a25764a2f84b897bd6a20ccea6df915db972d9ae8a176da1e13a5",
+    "youth": "893e3f091c54e1cd405a1bda452763602d6dac061cbdaafb1e2756ac372d6f1e",
+    "teen": "b9d9a73ecd8ed9b50081a37604251da667846fa52cb4d9bfdf2af0a543a12bf2",
+    "adult": "99682586df6220439a1bff9e157318485137d4d8bbc55277903a9d2f337ef3dc",
+    "senior": "5a21c38d03bb6ee530487d79df2206455f30b93b83aac66b80990a3dcdf07e0f"
+   }
+  },
+  {
+   "id": "ll363-malcolm-x-the-letter-from-mecca-one-father-one-blood-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 359,
+   "title": "Malcolm X — The Letter from Mecca: one Father, one blood, and the brotherhood he saw — and the wall only the Lamb breaks down",
+   "contentSha": "4003d4cae6efcd63ebdb5af2980f4893e935b9da2807556d25a1fd01e2f0fb44",
+   "versions": {
+    "child": "b2e7d4426e765826050f39f972bd69bd171176c152f4a7539699c27f75c08a99",
+    "youth": "4e13eb5bd3847e986116dadb79ceae44c673888e84e3fab37825660014d1735c",
+    "teen": "3da996905b3d2c7f449afc5ac857abadcf81c0e3b464345ca7b468f92aaf5bd1",
+    "adult": "b06f632b9286a5af84867547448a1a0c21bdf1059d572a37beb46e861271a6b2",
+    "senior": "36de72187e6aa03ad9ff7db9a83bbead554a3e3ca6df5ae45270c82262f9eaeb"
+   }
+  },
+  {
+   "id": "ll364-malcolm-x-saved-in-a-cell-the-prayer-on-his-knees-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 360,
+   "title": "Malcolm X — Changed in a Cell: the prayer on his knees and the dictionary page by page — what he told of his conversion in prison, weighed by the Word",
+   "contentSha": "80bbab2f71c4d2b9145d358251b1ec74d4e804aa804fd322ce35034c295cc95e",
+   "versions": {
+    "child": "cb90516f08cd26276442d55c188c5a2b23b37d467a146acd59df76d0f3be1aa8",
+    "youth": "338eb9b824908c0ff1c7c091747d9e684e8601ab9d1ca3f87bcbeeff50cad9f6",
+    "teen": "f9c60b8309eca47663eb94ddc0824b3a142dd4439ab0e77a21b88a640af64138",
+    "adult": "60e6e47552258fdfd6e5b3545155b71f89e6323eff35b39fe8e186429f87f4e6",
+    "senior": "16ee6dee810ac5dcb104bdf16ca16fe526844e913858b102787319c987a6b4ae"
+   }
+  },
+  {
+   "id": "ll365-he-shall-direct-thy-paths",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 361,
+   "title": "He Shall Direct Thy Paths — trusting a machine by measure, and the Mind of Christ in every season",
+   "contentSha": "1fae6af95e0feb17a5d322c99a874d99e200c14bc6347513e8d6959be23a32fd",
+   "versions": {
+    "child": "8bc29cf56d976d0da6f80269e630ee79fe8160b87de9c7eb57174794d022bdbb",
+    "youth": "ed71671b8a5316fb975d1ee672266786331e3a3f8080548b7a49176dddfa9fd3",
+    "teen": "e52b229c6dd9d01e5661a3048b28ea57d0d572ec0089dc0e56e5caeb47b365a9",
+    "adult": "693773f600f492fb7952509b3eb9cb6c2c9a96973512bda62acd26151222a01b",
+    "senior": "1fd57e961e4e5f8023411f29e072bd9ba1d63d4da64e98be2d2e8af473064023"
+   }
+  },
+  {
+   "id": "ll366-an-altar-of-witness-why-institutions-lose-trust-and-how-it",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 362,
+   "title": "An Altar of Witness: Why Institutions Lose Trust and How It Is Won Back — Two Goods Pulling Apart, a Question Asked Before a War, and an Altar Named for What It Was",
+   "contentSha": "2f25c3aa45758e3db9e03fc18623ae270a8a64a0bc5c0758d32e2602000ce5dc",
+   "versions": {
+    "child": "ef6fefbce0b814c2d37db60cabf69973fdf5bc0a765040bbcfb375eded218625",
+    "youth": "0b6d20f93e96004bc7a219b0c73c003ada2f1b39f46d8efaa3d59fa6e90ed09b",
+    "teen": "4be98b2a957a847d53514b08903e18f8ad46831bc54c914ae64f3b33f7812f7b",
+    "adult": "ccfffab59e1bbf73a590dfb5b59ff5d89902e8224a994a832d5c710841ccc284",
+    "senior": "5a5c69b5c414594092495ff069601c1cd17b1e3092957e5f58d0ef7e2d327375"
+   }
+  },
+  {
+   "id": "ll367-a-just-weight-is-his-delight-trading-on-what-only-you-know",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 363,
+   "title": "A Just Weight Is His Delight — trading on what only you know",
+   "contentSha": "dcc0e57abd652ecdf122187c82a110b692ae7b7a87683b3427e7827740541361",
+   "versions": {
+    "child": "11abff60b4aacc6a873ecf0a6b9e5149f10759c54bdecc330e87ed7bd46dbb6e",
+    "youth": "b732cec84077141083b695c78f9a7e39829e815ff631ec804c8ed89d9bd074b3",
+    "teen": "2faeeb23315e0a6e4257a5f5487f42f68ec8ccfb1693d4216974e89637c5e4e3",
+    "adult": "70556c0baed7565f38fe42d56195f74348a006d69091c73baa09fc9452fa30f4",
+    "senior": "68c73614bc92800bcee821a07f65efab7bbe2952bc03211c2435758cb0e7cadb"
+   }
+  },
+  {
+   "id": "ll368-led-without-a-word",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 364,
+   "title": "Led Without a Word — Love in Deed Toward the Stranger",
+   "contentSha": "869e80d65245957181cfd04cbb4bc9fdfc9bad3216aaf909e963c96f9442a056",
+   "versions": {
+    "child": "74509cb5231666f80a07bfb5abf101468d7594ad197ca7641c1b903d0d0de670",
+    "youth": "c936bb3f4b88105d4e9d7362989a6796ece5a0eb5d380c5839e862e0b8b7d3a7",
+    "teen": "cbec035d2be3125b8992b1bebfcb72fe111ee20794af9bb4c74b53d6428d19ce",
+    "adult": "85c33d908c633f019fc0aed46f0229c1617577d17753c9914bcfb0ae63338363",
+    "senior": "9e6e714dec9e291f2d7124bb3ac505940abbb7a57bf084a039e6171c967f89c8"
+   }
+  },
+  {
+   "id": "ll369-the-chatbot-that-did-not-know-your-state",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 365,
+   "title": "The Chatbot That Did Not Know Your State — Counsel Near, Proved and Owned",
+   "contentSha": "e98191297a9a40dac57f495bdc3a6d57576605bdfca94f812c99fae8a7ca21a3",
+   "versions": {
+    "child": "9dd341e74603451923fe033429acf5705cc3dc937ae7c1a945b29db8a59c5090",
+    "youth": "0215f1bfd6dc15ddd07b1f4d937d24e40b14a1e9a8dcc79791e4773f81c05579",
+    "teen": "48065ffed95679c2898ee7fd622e04401a8e930b35eb12b47afddb4b2e52fd02",
+    "adult": "d57072f194c0b7a80553ee9085b60c4ea76aa1c85322b7115e446f2b3e2363de",
+    "senior": "d56d62a9054e28e7368a3cd42850e81e4c107a2ee5a32240aa2510711419be91"
+   }
+  },
+  {
+   "id": "ll370-rejoice-and-be-exceeding-glad-when-you-are-falsely-accused",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 366,
+   "title": "Rejoice and Be Exceeding Glad — When You Are Falsely Accused at Work",
+   "contentSha": "8c8ef1162917e5a1c986e3afc41c0161fdecb77bde9037bdc4033fb0024e12d1",
+   "versions": {
+    "child": "5b68d21a52cbaa84685f23c15988a229fb8c51df209c8f47b8ea9ce58e70aee7",
+    "youth": "116118ab60d1746998a14a5dcdd1cc1199ee4a1903f6c76704d135df47ede40c",
+    "teen": "d64461f2cf644927fcfe7e2abb45fb3c0344b596eddfa20de36153f1c951b5f3",
+    "adult": "3c126aa785c2de60566925aa002e4c72b454c3c5950cfd1e020f614731148caf",
+    "senior": "32fd972cca8662a55fb9fe2758737157025da7d3e327268b6716a81f7830f719"
+   }
+  },
+  {
+   "id": "ll371-bought-to-hold-given-away",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 367,
+   "title": "Bought to Hold, Given Away — the slow gathering, the humble house, and the question every fortune meets",
+   "contentSha": "794834cd7519495edb6823aa1e02ff3af4a416895245a2d3abb3d09385d9642c",
+   "versions": {
+    "child": "25dc2bbc88cc952a568a314e1916c13c1fd9691dcd5bbf3e0c5432bdcc009610",
+    "youth": "f6925506b63e692bce8e6b0020d2aa55ba11e358ac027d6665a1caf926adbc74",
+    "teen": "920f7efe0f7b65cf3c14efa7dde10bd4b4f45b099ec750332ade6936ba2ace3e",
+    "adult": "5d9aa43d4bea914afeb4f134995da07c75ebf3a487ee9c0ef3c917c637ea9c90",
+    "senior": "4423010f63baaecaf6b268253a56378c0308d3d69e3dab12aa42181a92376841"
+   }
+  },
+  {
+   "id": "ll372-a-good-name-is-rather-to-be-chosen-the-brand-pulled-back",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 368,
+   "title": "A Good Name Is Rather to Be Chosen — The Brand Pulled Back From the Discount Rack, and the Name We Carry",
+   "contentSha": "505422673af6c2f965ef2b3687272a8a72813c297174b73f2a166a1b6fc0b70c",
+   "versions": {
+    "child": "c7654e3052a384125f0d0a4fe1f5968b5a72ef2125de2e33aedcde71b298ffc5",
+    "youth": "cb9ec78c89454e8c1358360adfbfb377c2cf52b12e4a369969880072bb9fe512",
+    "teen": "0813e0a361a065575c0a52a34740ef0f261b3c12763b2a8768c6d58a472066d2",
+    "adult": "04bd82d0ed86c12302a5fc7b26565ffb6412dad4773f6904bb888f595d29a498",
+    "senior": "4430232a9686b750e207a082c3a41a056d9a28cf901bfe3c6424d32d99d5fd46"
+   }
+  },
+  {
+   "id": "ll373-the-wages-of-a-counsel-when-a-recommendation-is-paid-for",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 369,
+   "title": "The Wages of a Counsel: When a Recommendation Is Paid For — Balaam’s Hire and the Interest You Declare",
+   "contentSha": "63bfa7bdbcd335d59214b8e07492519a6ee8eb9fb03390175ac1d1d64e12b0bf",
+   "versions": {
+    "child": "0fb392d995351fc444291d5583c1c65202e77068cee98335537c919a526719c1",
+    "youth": "6afa1d957ef16d351f58694b520e2e8e2281a0517ebd3151e2debea24e1369ed",
+    "teen": "0f39d35088a6c472095267f88da056c327599645ede01f1d1365d95d9b5ec5e7",
+    "adult": "3420267eeec46d5fc40f80b4f66a7423a3b08553506f3878f69033b6bd0e0130",
+    "senior": "a524ac21596903bdeb1c88b467e0107cf40d79148b32cb862057e9a9c8d61666"
+   }
+  },
+  {
+   "id": "ll374-look-to-the-king-in-pain",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 370,
+   "title": "Look to the King in Pain — Faith, Not Feelings, in the Hardest Season",
+   "contentSha": "459be2e5f78095cfc4a37b431bb63c2530aabb53910280dc44bb5448ea48891c",
+   "versions": {
+    "child": "1b6e1e0221a63e35da7cbf256cd511c7c055c557f144f269a78d848e6d457a2b",
+    "youth": "9d04217ec078e8eefd5105c1f6aac1110b685921708ecc80a825a7c88e0eb18e",
+    "teen": "d5b3edd7f1d72445a15d17f9b88614ecf8e0435cf6fe87e712750d185736cb3d",
+    "adult": "516fc4e81c2e28b73335906f4cbb67122d92f0d892ba3cbabb9d18632884c137",
+    "senior": "ed94149504050582ea8eaa50f7d7afd1c9cd83329be35c0fea272585bbf1d4ce"
+   }
+  },
+  {
+   "id": "ll375-kings-in-his-narrative-suffer-now-reign-later",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 371,
+   "title": "Kings in His Narrative — Suffer Now, Reign Later",
+   "contentSha": "8c7b5682ef5c0aff5bbaee456fd96f16fb988d491b60c99209c3cd2f3b4aaf5c",
+   "versions": {
+    "child": "7e8a08ae02e6661bd1d87ddfac2bdef07bf4ffe698c5f970c756dfd6680eae28",
+    "youth": "33e379eeb6ae044cae73dbecae432988fb1b73013d1502ec2fbd9e84fc065e4b",
+    "teen": "9492761a164542f87a0dc365e6d24e661f30f0420ca5b5597d14389149615f98",
+    "adult": "bc46213ebd3bbb6a1b284bd3bf40183740efc013b9ba4109c9becd7b6c811c6d",
+    "senior": "7c21e948b280a7f8eecb528bff8b8f9a1d17678b9ab452af1a6deef52e513505"
+   }
+  },
+  {
+   "id": "ll376-fitly-joined-together",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 372,
+   "title": "Fitly Joined Together — Many Small Cards, One Body, and the Daily Work Given Back to the People",
+   "contentSha": "c41ab227123d087c65e1e30963810e0db3a308774294b5d8ec924894b6fe1bf5",
+   "versions": {
+    "child": "48c00d9f79d76a2b651b26de790d8a8bbddc6a400b0720daab4c769f7c33bf7d",
+    "youth": "18ff87d712d95eee3e0bbd70141341dea11812cba2fdf9f4583262228145f312",
+    "teen": "20eeaca2bb212d1c62f63c4d88c4828d51f780f1bb619cc79d686f4a82bee18d",
+    "adult": "5e2a53c9f7cffcd3c7f5301850be611f1dd017250e3b245153f8e8e98dca117a",
+    "senior": "fe1efcf74823ddbcbec5ace60a4b4c2587d4f05104a68c4c8a7974b0d33f2f34"
+   }
+  },
+  {
+   "id": "ll377-one-blood-every-nation-the-christians-of-north-africa-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 373,
+   "title": "One Blood, Every Nation: The Christians of North Africa, the Law That Ranked by Color, and the Cross Where No Flesh Glories",
+   "contentSha": "4641f3a1ab23e54de66a2d67c41a27f71a7c49a0d4f3e7774decfe979fe0b780",
+   "versions": {
+    "child": "a1520dec2839e5420d80b8dc0974edd1b61f58109d857e0217da60aeb24604c2",
+    "youth": "0cdb604b72fdf0d6d07c1a53f652425cb429dfa8cf4a1c1e92fafc7059c97381",
+    "teen": "3bf8d52f8273cb28bc4bd1194f9b97a06ef243974b2588427a5e48fc7f44d2e8",
+    "adult": "cc6906b8a95ff4012227afd3accbc470943b257f5dc78cc1680a265d0d4d1393",
+    "senior": "f9a54908ceb4fa476e54f119229b2d76469883308fe30e197056d39622814aa8"
+   }
+  },
+  {
+   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 374,
+   "title": "They Shall Not Build, and Another Inhabit: The Freedom Towns and the Landmark",
+   "contentSha": "07b2d1fcea3e612cf04c284769d9012ca99cff9f310ea417292612a016e2274d",
+   "versions": {
+    "child": "642293f18b33ab71a43aadc2f4ddaed9955ceff62ae3b609f6b461de1b03e0e2",
+    "youth": "8d760b63cfadbf49f1e68ca6fe362ef6ea18289fb3bca151337207fcab8638b1",
+    "teen": "e4d84dffb7eb24974c50496bc29a1e7c4854e190e664ac82d5b846e867328f54",
+    "adult": "3f8711f1c5a3eb7151ef71d8f5d6de6f4b068f6f378235c2bee0a0010f7cbad3",
+    "senior": "0b1af04e562fa8f0fb5f46f8fe162d01da2909a5d859069e831ecaece81faa37"
+   }
+  },
+  {
+   "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 375,
+   "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
+   "contentSha": "1d662235aae7d704905d49d5c297c7771f33249d0888af6601ea7819cf56af39",
+   "versions": {
+    "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
+    "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
+    "teen": "68257d7c49b301d6eed3084820867080b93a79e09abd584fa903133c69388352",
+    "adult": "3f4b2b2d84160477f4dfd27161c263b0b96df9e931802edf7c54b7a2d2e1527b",
+    "senior": "0107a692229122a118d080e888b901cdd3429f1bcb884e073fb5a2b7bd915e26"
+   }
+  },
+  {
+   "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
+   "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
+   "contentSha": "a6482fe65aebff7d2195399250bf71706f92886f2a776249441e2a7a00b1566f",
+   "versions": {
+    "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
+    "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
+    "teen": "2b35451ffb996de08859147c350959b58c9b6bb7052d4edc58ad8dbeac6a8d12",
+    "adult": "842b57c9e4f971e09bcf8597d64fc64b10e5a27c30be2570eeaa4316854c3583",
+    "senior": "599d20b286bb66e2493c065225de0186f85afac176ec7c846ffe1e59ac0b3529"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 377,
+   "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
+   "contentSha": "4785bdb0a3d366ea690f9374d01aa7d1fa906dd973e2570a76ae351b2622f7ef",
+   "versions": {
+    "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
+    "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
+    "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
+    "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
+    "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
+   }
+  },
+  {
+   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 378,
+   "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
+   "contentSha": "69fb48eff93717eb861b1cb63187eee8d40c130b59a35476a08961b87f01e7ae",
+   "versions": {
+    "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
+    "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
+    "teen": "418d58dcf39832a7f6eb4084bba8791ee3f82194a93b7f9e61b0e4ea5b5146d0",
+    "adult": "af99d831b91e647a3c373b5e19b5d4a38c7bb9eec5534b8e63a8d8ad39a500f3",
+    "senior": "77810fb7fb86c0c5d1cecd16d97259275711f8ac50989666f5fe98f4e0874288"
+   }
+  },
+  {
    "id": "lil1-a-is-for-adam-who-named-the-animals",
    "course": "little-learners",
    "department": "The Word & The Way",
@@ -8002,6 +8782,36 @@
     "teen": "391ed3d07eade2c4139af9b3cca6a33827845f3413f04ff0b9c0dd74a289fe93",
     "adult": "4195916a6a4ef6c252324130959c1e2035e5214005fe50b538aa82076db7741d",
     "senior": "5ef4cb738f993a99662654e0e41a295de56463095df73de9fe8fc20c7b55a73f"
+   }
+  },
+  {
+   "id": "dev9-search-out-a-matter-the-hidden-couplings-no-diagram-shows",
+   "course": "development",
+   "department": "Development",
+   "position": 9,
+   "title": "Search Out a Matter — The Hidden Couplings No Diagram Shows",
+   "contentSha": "355f4a07b8c35123b5830f703f5cf99d64b3d831259a9571d7de0b57af9f390f",
+   "versions": {
+    "child": "fc74282ea9f3f8951504888089d4b9b6d1b76e48914bb4863437860e05e1ccaf",
+    "youth": "101364f654ecd913396a39df93e192017773a4b0fbb7ed01e015d6482ae7438f",
+    "teen": "28099b3f7a79453ba3ec7fd954e6b239447f2c8b8315ce11c0e99d0ce10c3e4c",
+    "adult": "4223e3d7ecae4ef10cff46fbb82557cc6b8051d9905b1ef1fc28de0de75bcffd",
+    "senior": "bbf43c176ddadceeb083e18f722cb8e2e9f81e1b25f1d8b33ad2a9d5fccc5e9f"
+   }
+  },
+  {
+   "id": "dev10-line-upon-line-porting-a-live-system-one-piece-at-a-time",
+   "course": "development",
+   "department": "Development",
+   "position": 10,
+   "title": "Line Upon Line — Porting a Live System One Piece at a Time",
+   "contentSha": "76732045a4b6b695fb00dff9a7e34eb9fe2153d32a9b5b0f5da3609a212e0473",
+   "versions": {
+    "child": "beca88bbd020d8d309468448ddd3937082593a4db25861581fb35dad5b234b1a",
+    "youth": "9c09c96c00b41141527daf67f5559fda5cf22bbdbacfbc5c25f2594efcd58a31",
+    "teen": "8fee79db34a24b31f07f04bb18e91b5c2a74b01e399238781a77f519ee58baeb",
+    "adult": "702783a6d28a2ac6ded194edd6e4042d8558be7a4c6b90faa34b5267a546d5c9",
+    "senior": "a014ea74dabad6329f0811d03b5afb6a7c90e2974c368104e4c3dea9ec219552"
    }
   },
   {
@@ -9167,6 +9977,51 @@
    }
   },
   {
+   "id": "pm20-a-man-set-under-authority",
+   "course": "project-management",
+   "department": "Project Management",
+   "position": 20,
+   "title": "A man set under authority - the engineer who becomes a manager, the tower you stop building, and new wine in old bottles",
+   "contentSha": "3603619fccbeb3944be2b76f4d9a2f4671d22f64f5c7036ca0bd8c7439c2895d",
+   "versions": {
+    "child": "e17953e849087c197d76177edeab3389a958f881f89954273f5441e91fabd0e4",
+    "youth": "fe959a0e1d261c0c625e8eb85d4110cc83a6f34d23c794e55b8f1ca6a42e6754",
+    "teen": "eb6046aa7824c22ad8f3a672b417548ca4701f1211c8dc519222037f0e5cf73a",
+    "adult": "71d53edd2708f0b509d8b24f0b2148f11aaf836fe2452bc17b0ca8de7db219c9",
+    "senior": "7b38dcca847e3e3be66ea246cca7f2afe9389ef97162fc5be096e1cffbc42eac"
+   }
+  },
+  {
+   "id": "pm21-be-not-ye-called-rabbi",
+   "course": "project-management",
+   "department": "Project Management",
+   "position": 21,
+   "title": "Be not ye called Rabbi - when the titles go, and the dispute that needed none",
+   "contentSha": "b82511cf803ce1281885879bbe39d236e351070d7d82554e1535fc5d09c9ec6c",
+   "versions": {
+    "child": "945967ac28baf0cd6379b99c212699c6f2121055d2a67a7401998cd0b9702bc1",
+    "youth": "5d54c0732f00a176c55844a6bf1551f618a3e839385592050bd53afad513a8b2",
+    "teen": "ced607953f27a913919d3b3d2cdb2e2a5778f24d7c1b55e3c93eb2b9958222a1",
+    "adult": "3c0140e82c717999c5c27474673777214d25eb083e561aa9b1c1791a7dc2ac93",
+    "senior": "8cc8c60631bd7beacdbcfce11cf07bce501519259658f1887e277dfadd60a021"
+   }
+  },
+  {
+   "id": "pm22-draw-it-out-the-question-under-the-question",
+   "course": "project-management",
+   "department": "Project Management",
+   "position": 22,
+   "title": "Draw it out - the question under the question, and learning the work from inside it",
+   "contentSha": "7b6fbdcafb1655fd20b4fc0f364b560a9b06d842079b8de8d4ff1aef9561a0cc",
+   "versions": {
+    "child": "7fe69e8cf922eb74678d79133b4cb3028b5c484bcddca203cfc5c5456d7e5d74",
+    "youth": "359ce7bdd8c019627787c2fad12f7ba5eb56ec699e064ead036f7c41a6c4e1cc",
+    "teen": "509b91ab605be8e3f18aa82c23245d7d73619e7d0a82b4e9837e806ad47bde79",
+    "adult": "54d9909c0c67a04741ed5aa2251aef8c9976cb9bb63c9220d2b0dcbd98ea9af4",
+    "senior": "d3237c33d3df84d3a1b28b865678ebc72e109ac0adef00cd85b8190e49624315"
+   }
+  },
+  {
    "id": "spm1-requirements-are-a-vow",
    "course": "software-project-management",
    "department": "Project Management",
@@ -9869,6 +10724,21 @@
     "teen": "8b7a4c0f409e95255a4b3c880e5beb71dd6e61a7b1819773d2ed60580b060697",
     "adult": "0a24ad17cbcf00ef68ca23f86f9e5c71d3a0105977c31c57eaa898121b312c12",
     "senior": "7eb3d09bfd710c316e9f806e5dac6e1c46b072812174a8ab6fa5a47afac4b4a3"
+   }
+  },
+  {
+   "id": "dsi18-how-a-link-becomes-a-lesson",
+   "course": "datasystems",
+   "department": "Serve the House",
+   "position": 18,
+   "title": "How a link becomes a Word-first lesson",
+   "contentSha": "91e1c06bf3b6c4125adf01c9c81347c7cb1bc0f8ad7372dd2d5d768429ca4918",
+   "versions": {
+    "child": "d15ddd44b19024b326f59f6a6f9b51c7090f4ab24d47354e68786d8ccf65e4fe",
+    "youth": "87ad34ef43b8b6ef5867b19991cb9c6754cadf6ae94c2b47840008fa740dc028",
+    "teen": "291db1160307889d87146d4053449c177dd77314069c3c34df27926b1d212387",
+    "adult": "05f5552448f77a82dea677ebd0ec2575fe3c15d3b96879239f85f96c032b4d17",
+    "senior": "6ded19f43918b4f15bc1c141e3709b8ea5c3a82e3167d342c90e611f09ebda21"
    }
   },
   {
@@ -12534,6 +13404,186 @@
    }
   },
   {
+   "id": "pv-price-the-tape",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 2,
+   "title": "Dr. Frederick K.C. Price — The Tape: Forgiven at Once, Corrected in Public",
+   "contentSha": "a0d386483335b45f7bfabc517b8e09bb90314106502ba78c4b970a1eed90bff3",
+   "versions": {
+    "child": "a2fd245a19b907041e05fd286fef4a1679513dbce28dc5554a753c73e046759c",
+    "youth": "0aa48311fbc4344b1e7bed19babe0b1c0739d56e9c2d0e8b93495ec412afedec",
+    "teen": "58beb45e7670ed762b9d999fb360597622d65a56aba3ccb54dde0e3e95987a67",
+    "adult": "0eff2c446ecab2f8d9be90708e51fd4a64ca2390274031223190e554e9dada9a",
+    "senior": "d5cc9152c97a64b218b9169d6911128e98347cf9d6d8acfb246e7570b0b1fe03"
+   }
+  },
+  {
+   "id": "pv-price-naming-the-sin",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 3,
+   "title": "Dr. Frederick K.C. Price — Racism and Prejudice: Naming the Sin",
+   "contentSha": "357ee648b545dfc38bdc4eca5d12fc18181f7e5d52b103b5dc8c9999d56654fd",
+   "versions": {
+    "child": "67015eff3dea0cacdb0d0a8d4841bcfe23de02de29063c4f562d49e2484ef050",
+    "youth": "b10f49d44a90cf0be76ad6eecf8641ece8e5e3525fecb778d98643d3b7e54b2d",
+    "teen": "e2d18b9cd96fa8755b827184c1be8e635b86e2abc80209123dcafe5fe875d3eb",
+    "adult": "3f44e6a1f45fd320f97e2cc7265336fb14698bfd141954d2c24172df7beebf17",
+    "senior": "49a6cd793c72f6be340e81210fbb819c5efaf3f213dadbc0bdfcddd13ed76fcb"
+   }
+  },
+  {
+   "id": "pv-price-one-blood",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 4,
+   "title": "Dr. Frederick K.C. Price — One Blood, One Race: \"The Subject Is Dust\"",
+   "contentSha": "05319ad4dbe8dfaf1460b63ba4b69d90b692195a47bbb31d8ba723cdc6c83b9d",
+   "versions": {
+    "child": "98886cf751e71af955e6307421226064ec9b3c635efca739b391fb4730b50847",
+    "youth": "0b3b6b3d4e63a3af841b136bfe72a06aeaddf7f9662b26bf605adba67ea14de6",
+    "teen": "9b2cfc7456bbca5b5add484172845e0f05eea02de52c21a91a8634c37e0a0d3d",
+    "adult": "ce2cb37cbabad52eb850ab9d1a75e0517b4619c0d669ce062817eab9a868dc31",
+    "senior": "8ff44fed8c71c4d850fc65a926851f037fc40279cf8bf1359fc34f2a70b9b136"
+   }
+  },
+  {
+   "id": "pv-price-color-in-the-bible",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 5,
+   "title": "Dr. Frederick K.C. Price — Color in the Bible: Cush, Egypt and the Wife of Moses",
+   "contentSha": "ad620a67c1724b0099f2d90bf60beec60191c27d3fb589ef0c017487f91e16ae",
+   "versions": {
+    "child": "752a91825b78a52597fb8e571147686dc5ad9a0802a148b9cd73b31e46daf943",
+    "youth": "47a49996db447bc2b15061251bc4ff9154f7044dcfac4d3f950691b22be234d4",
+    "teen": "1b8c35404ebd16cfe88db0826d9db29ed2fd74789c68789c4003918b138fdd44",
+    "adult": "a21001f7d4fc3afc4b83991c224c2613329611eb2c80242fea60c7b1fa7e7b9e",
+    "senior": "73c60c8e45ab915a9be0cd4efd2963a54e764d4dd508ec3103e9f2eb0f43f023"
+   }
+  },
+  {
+   "id": "pv-price-curse-of-ham",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 6,
+   "title": "Dr. Frederick K.C. Price — The So-Called Curse of Ham: \"Noah Did the Cursing\"",
+   "contentSha": "d4bbcfd54e6fbe3dee4179390e12af19e464ac9f4fd06078dc0fe28975ca24a7",
+   "versions": {
+    "child": "cffd51038f8cd2a59a095edc57fe991bab61fb5714abb1aad5321dadf440304f",
+    "youth": "d0e483fcea164227ce43e6f9e32fe46f94614d36557519a136a72f7a88cb557a",
+    "teen": "278c9cda0ea82dc53f9123c19a5905b2fbce6730180b6eb56744234148346f88",
+    "adult": "4eeeeaa6a61458a986b67e6a82c8fe0bf765db2769bc39040ecc1534228d0586",
+    "senior": "70f1b05ef2dc64ac20d6cedb2d35ad9d0edf26ca1cae3dfd02e264013c9d68bb"
+   }
+  },
+  {
+   "id": "pv-price-testing-the-note",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 7,
+   "title": "Dr. Frederick K.C. Price — Testing the Note by the Text: Dake’s \"30 Reasons\"",
+   "contentSha": "7cbcdbd7db74450089484eac5501330f71c3dfd6389ec23379ec05781fd22f7d",
+   "versions": {
+    "child": "c4c9d1497fbe01f52254540daa5aecbe0e7da7441fb2079358d7e02a7a09dd1a",
+    "youth": "23abbae13dc698e793b30e8be4226ac763ab0bcf6e088484a27c6aa204d893d4",
+    "teen": "abc1294b9ce5f5ef96a828579188ce5ba494a8dfdfa908fd687ca82820f6f6a1",
+    "adult": "e4ea222ad44aa92acea1e69a4aa48d0ced858ec52e9e053d76c5a01366654939",
+    "senior": "63b6e116c39502befea50f01798c7def80080eb165040b1772a656125dd71bae"
+   }
+  },
+  {
+   "id": "pv-price-the-dake-letter",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 8,
+   "title": "Dr. Frederick K.C. Price — The source that tells on itself: the Dake family’s letter",
+   "contentSha": "2ce8307665ba946a2750c7d3d66275cbbf4d1c056b63d1b4b235f8aa9dd2390e",
+   "versions": {
+    "child": "ac5ccb7ad1c62180f75981498a17be90dad71a309c3cf8274ea014a4aa66298e",
+    "youth": "17733b6ee1341ed98f28bf30df9a23cf37e28350e903a91a6f19c58a6862c964",
+    "teen": "08230a119c1b4c3a838ee6034598b99bb40fce6566d7c48e0eb86ae977996ff2",
+    "adult": "e6b0ef28106d2cc883e21fd9a2508f1a9d4b28d3ed0d8a166980247335f4c11f",
+    "senior": "8d810a8706993ef563de7a9edd515e43d0c320f3eb5ec328044cf5df2b1ff6ed"
+   }
+  },
+  {
+   "id": "pv-price-the-only-restriction",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 9,
+   "title": "Dr. Frederick K.C. Price — The only restriction: marriage, the believer line, and the acid test",
+   "contentSha": "3b02b6f96457f7e60712b92ace14bf1ae92c381596fb486f6c8a1d5fd16b71ca",
+   "versions": {
+    "child": "ac1dedfba2b10e16ac02cff43ad2c389aeb99f52884c830632023892199e0a94",
+    "youth": "a7f4bcdbc5672f8560802314c14da492d7fbf5039886879411f56fe6c0c17b0a",
+    "teen": "24db36832fe5b705ade88547901fcb5eab2d8ec0c9cb4548e522eca7d7592ceb",
+    "adult": "849ee2bf7712e1da550fc881a357682b40b4b20de0553dc8d039d870882a6cf5",
+    "senior": "ca619c53721116e42e2e5f8114caed525240dd3701cf5b460056a0747d2e7f69"
+   }
+  },
+  {
+   "id": "pv-price-religion-and-slavery",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 10,
+   "title": "Dr. Frederick K.C. Price — When religion perverts the Gospel: slavery and the Church",
+   "contentSha": "80d01e3a5d13b930b8fa253da117c8bfc4621d57478b7712431a0ecc3fa44286",
+   "versions": {
+    "child": "c0ec5d5287574b06db2d6bce5676e3a90080fd88042f7c6b22e19203976e2d13",
+    "youth": "c04be6ec79278efbefa88fd9ec97c0814e6e0e64b0ab3943ec5f350de9f7f376",
+    "teen": "8709ca7f85e0825aecb2d7ce01c9a163569b99a9cc3186821e4ccda10771e842",
+    "adult": "7327dca4e13d7269731d681e5524b93e68a13e18ebda82ec28e9b99c29646fce",
+    "senior": "de1ddad3ddf3a17767afbda0f90a4754ec1d642d787c68392422ffc632a96140"
+   }
+  },
+  {
+   "id": "pv-price-the-color-of-jesus",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 11,
+   "title": "Dr. Frederick K.C. Price — \"I need a real Jesus\": the women in His genealogy",
+   "contentSha": "8364a214bedb519f8e3153cd2a62c6631d8fcceda74d4cc56579ea747bce72e1",
+   "versions": {
+    "child": "a1995119b166c041e8047db2b7cea96292fd26200e30aa4f37b8eccc3e6cbc43",
+    "youth": "a3279ea358e655ea76e7a11d193914defdf544bdf9a6bd7e140cb7068f4becac",
+    "teen": "509c58461dc586404f373eef421dacf3c44c28f3185d5be18bf8e3cb2dab45cd",
+    "adult": "d29f8591a6e4cd6a7409105d83104a2ad972af9144ae0708096a90964be7253f",
+    "senior": "c02b438ae825117c04835c9a38ba674c663be9a6e4c685e1fddc826314b4ff9b"
+   }
+  },
+  {
+   "id": "pv-price-not-the-white-mans-religion",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 12,
+   "title": "Dr. Frederick K.C. Price — \"This is not the white man’s religion\": answering the poison-book charge",
+   "contentSha": "63c21dfb2b9802d62c2039e48f341955a70896f389dc7be01ed712775daf43e3",
+   "versions": {
+    "child": "664cb28cc2674f4bf33b1c78555ff2e0b6b5aa21fba49ebb3c18a547ae124417",
+    "youth": "899b6b5949bd1129b308978f98017a236ad99846e38d29f01dd167c4ea73ca68",
+    "teen": "573f8ae2903d6f4b97eff966e2b6155d80d21ce477cc5245d3ab5f8aa95fa6a3",
+    "adult": "9496cfdf7762d51e4a4883e917692e38cefe87748fe910bc798a1c1d3f71ccbd",
+    "senior": "24c1cf0c1551c5bab48f2b8bc6f5e25eeceb0b2a0a1b6ae9ac636d9f006bd2d7"
+   }
+  },
+  {
+   "id": "pv-price-recognition",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 13,
+   "title": "Dr. Frederick K.C. Price — Not reconciliation but recognition: public sin, public correction, love throughout",
+   "contentSha": "b3768b9a794e983b58c4e7f0f86d40b105cabf5b6b2822b3db4325991fb2468d",
+   "versions": {
+    "child": "e1f978ba12c3350fa5c2ddb54894a6dedb5b4c4320169f26d1e8b801ae935785",
+    "youth": "bc9f73003d7628fcde689cd7e89de130f00686bec7ec79fdc92706c228afdf66",
+    "teen": "08897e06c0e3d21888fc6e7fb6a134c9af60ad0d10e7de56051833d80ab5908e",
+    "adult": "80876c997886b5870133d36ab3bed656ffe0c7b48325faa3567c2e80a7a337b3",
+    "senior": "45f56930d3549228ab88bff6c0bc81cba490acdfcc67babd63f7153a0c57319b"
+   }
+  },
+  {
    "id": "pv-darby",
    "course": "prophetic-voices",
    "department": "The Word & The Way",
@@ -12546,6 +13596,411 @@
     "teen": "f0795c59950a19a621846da3ffe60929dc9eeb844ca27376b1be5daafe725c6d",
     "adult": "509c86a68fc23ea7360d4e7309dd3c863b5d6f31b0cf46de215847aaa50ca94b",
     "senior": "63c19b04ad22bc565aa0fac8d360f8a6744cd8037d57a9815f72c61e2de2dfa8"
+   }
+  },
+  {
+   "id": "pv-darby-transference",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 15,
+   "title": "Pastor Darby — Transference: stop fighting the wrong fight",
+   "contentSha": "2091d6819f6196b9c6afff90e9de15885f43468e1b219c1c5661f521c7a3cfc9",
+   "versions": {
+    "child": "c541153bdba1faa77700f7ab7b3d1b5e904043855e4afcdac6e68f51b6443cd4",
+    "youth": "d0e12f7262d5efdf21d3cab393716a514bed844f9e973c05fcc2f2a9975cc5ac",
+    "teen": "14592789f9150eb66475d2f3b8851f843f530a0fc1c76b6e7adc25b1b2496a1c",
+    "adult": "65347d5d7ea3dd305ec1beecd388a198585bc8472ad51e6211bb93b38e87cbd4",
+    "senior": "389cb03f8450caa33d6600bacb7d4fb3938ca3f95e56a26fc065b53b55342f0f"
+   }
+  },
+  {
+   "id": "pv-darby-debating-spirit-of-strife",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 16,
+   "title": "Pastor Darby — The debating spirit of strife",
+   "contentSha": "66e0188fdc6b3bc4a029339ff436d7d7c50a08b4522815b81c1132eed2f2d7f8",
+   "versions": {
+    "child": "fcb302e737fa2dd00ba97f8c2b62b8b25cdf18a0111c9f03e5f5e811a99183a8",
+    "youth": "402bb60bf757522799f6b7e91fad35cb2b21618b3df03c8e78dc0e82c4b5881b",
+    "teen": "dcaee8c0745ca6827209cc1c02e27f0a5f143b478d902b4dac23122154a4babe",
+    "adult": "5ee70ba7468f1d3a307e65951007abb6fd67cec21b7daf9d563aaefe17f232db",
+    "senior": "01261332c78f0381e88309f26a992b464800f9e51c35021f079f798687ff7ac4"
+   }
+  },
+  {
+   "id": "pv-darby-seed-of-hate",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 17,
+   "title": "Pastor Darby — The seed of hate: when hurt turns to hate",
+   "contentSha": "59e60d2d51381a1b28aeee7d8ddd322637489998c3be7779a640f3919d1e48c8",
+   "versions": {
+    "child": "b4c612a81eff90ef69dff41d8e4f382001396b7618805b5e5ac0d3442e1e1744",
+    "youth": "27324273249e52d51528bca530126c8ff9b18c7e0c7480a539951b7f684dadfa",
+    "teen": "729d4a999b216a3a864a01842509009c6e2a271f480cba6060930fe6d1d6ac3c",
+    "adult": "2a8f6e4d31182c4ffacace4c3ad745914bfc9333123f2f4f28d5a774d8dd33aa",
+    "senior": "b3feeeba961f36ca132b1465fd67f4bd3846d1a5a7705f2edb45bcf47ed0e89e"
+   }
+  },
+  {
+   "id": "pv-darby-emotional-witchcraft",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 18,
+   "title": "Pastor Darby — Emotional witchcraft: victim psychology",
+   "contentSha": "93bf34ed2a53392567cfe1513c4ced5a783903a52c8f8d0a352aeeea5b7261d1",
+   "versions": {
+    "child": "4ecf774413e6325d71d913f854eab2aebd30970095f5b37a9fb53c580018fca1",
+    "youth": "8bd17335a7a44e7c3a1085686a6f158714c85b8eea11cb05c61c4e51aa93c650",
+    "teen": "eae2d8c2ef8d0ec12ce2d497d3e8d1d090f5d5548dbd91b3c1faf677f2cb9d19",
+    "adult": "8ed3260c9f1abd44d67c42574723550be516bab08bb8d9dcbbad2091e9a9723b",
+    "senior": "eb158f8f4bb307e559555615f86b853b6c46cf46701ffdd45fe671aa5a24886f"
+   }
+  },
+  {
+   "id": "pv-darby-pornography",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 19,
+   "title": "Pastor Darby — Pornography: the open door, the broken wall, and the renewed mind",
+   "contentSha": "c2476d7edbbd690af66b4e8b791c6500eb3c4ebe1f96af266ca39f661510bf1b",
+   "versions": {
+    "child": "98cc3421a3cfe3b79545e26da4cb70907d13c8b02c5577402589f5581fddede2",
+    "youth": "18ef9997e7e2e468992ca9dc9da6df0fb244f9292050c6cdeeb96c008ae8c502",
+    "teen": "04299140228f50263f7ada4cf67e01432752b31c8f75eaa2a3cf1ced6531fa5f",
+    "adult": "7148dec65db325867265da0b2167c69004d8e129e40195bd9fa1fa15e9006ebb",
+    "senior": "46d12e27bfa5c3123ae26094bf268a72c6ac67961a9e17aeb5bc554ce6cd9704"
+   }
+  },
+  {
+   "id": "pv-darby-media-agenda",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 20,
+   "title": "Pastor Darby — the media and the adversary’s agenda: know what you are watching",
+   "contentSha": "494c3a2b3e4ccb9d780d74a577203fbabcbba95262d5a609bdcd41be86fe5b54",
+   "versions": {
+    "child": "636c9caa9ba20b889de5f055467002a28de7cd4a71b39f4daee5353dcd8827f3",
+    "youth": "b00be603330eeeaad89cd763adc81f98dea3b5e924fd99fd4bd5f0bfaf7adf64",
+    "teen": "6e95334bf4b15132dd01da128a8c58bf10754f86ed044b795ae7a43be2d9908e",
+    "adult": "bfb8aeb45c5b66ee757e3838a986163f30ae1ead25c80cfa2a3cb4aa9192ff5b",
+    "senior": "41e6c689eb25a32a0b3758264cb35b71b72fda7f7e127f64f483795ea0968409"
+   }
+  },
+  {
+   "id": "pv-darby-grammys-idols-puppets",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 21,
+   "title": "Pastor Darby — the Grammys: idols and puppets, and the three who would not bow",
+   "contentSha": "d49dddece37ecb6f84d533a2381c8732303edcebeac01c04af330d0102482cf1",
+   "versions": {
+    "child": "cb0636298457029320255a68cfed886da5bdf0a2b695d2e9e9518f6314e8d583",
+    "youth": "9a62f569571c3a32800906ea6e80d5e718114f1612c923a01867e11f7acb51c3",
+    "teen": "02701c97f52056a79e12282bbdf46923722fa4aad65201549b6da39c9c74da7b",
+    "adult": "17735928b7d75fba17df854b79eb262d9dc89108aa4c6d735983b4b9f3ee3fbf",
+    "senior": "4c94c2a651eb449ec085d07c545e59f947542f8ccf1324cab5a0ffa20a0c538b"
+   }
+  },
+  {
+   "id": "pv-darby-pied-pipers",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 22,
+   "title": "Pastor Darby — beware of the pied pipers: celebrity in the house of God",
+   "contentSha": "adbbd52ec03370b9cf453a3340a12bd4a3d5324f2b6a73480e7c017ebb1e80f3",
+   "versions": {
+    "child": "13b192ce4155952ced6c984065797c8b2a542ae34b7c95fca478a4445a73a47e",
+    "youth": "2e2b5997360b69d2bce8dda5a992a45680eec421fa88ce6689fa144f0451c701",
+    "teen": "56b06ea02a406f180a75f246c6ccc96c3cec397f15c6cf5b9dc46e47c798ed28",
+    "adult": "0d7d0bcb65c930fcd225a02ef3fa6f2fc8c14b1f9faa16dd4d9a3a53260d808d",
+    "senior": "da114629df1a64a6233ccbb375a79edcf7cf50f8bf7fddf9ea84cb676bc2e859"
+   }
+  },
+  {
+   "id": "pv-darby-new-world-order",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 23,
+   "title": "Pastor Darby — the new world order in America: the war is spiritual, and the church must pray",
+   "contentSha": "4a7f5649ac481d8af329f265850f4d789582b3d119caea0edb9558ef7d2aa087",
+   "versions": {
+    "child": "b446b154ee0d00aac9fa73695b0f644e476056fece1261b09988bb227c9b0026",
+    "youth": "e8bbda038fde7f92a2a8bb937def5643d8c47d422012fc582d9cb715232440c6",
+    "teen": "f553b584b4547d4d4d2ab1c0a846e29f0c1e7135f43bf7d8455880d8c6b660d8",
+    "adult": "794c2ef41efb1241a21427dad3b9c7d29ca82ffef9f92a23fb34d9e7da324636",
+    "senior": "b8ecd93f94a2eb59990188055a08311f8d131938f77be545f348118e5098d7ec"
+   }
+  },
+  {
+   "id": "pv-darby-effeminization",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 24,
+   "title": "Pastor Darby — The Effeminization of Male Leadership: the Ahab in the house of God",
+   "contentSha": "b4bb3ecf063872fca7b14a716dc15a01fd0a7bf53430c1671b6371c7c37cf5fd",
+   "versions": {
+    "child": "d2b88eef25538c69438dc3dcc8243b51d6341fee0ad086ed778d923971cff8e9",
+    "youth": "b8a2febad17b18eb5e163a746c3f4daca3dec53f71689e6e90162ddba3184b34",
+    "teen": "1a02d1b2a7db648ef10a616b03ad5e8edbb571daf194f60933bcb123211e915d",
+    "adult": "48b9a0bb0715bf27186ac651c61c002c6f8325cce2a24140fe5b40e9c7c1fa7f",
+    "senior": "291b51f19f74c62ba3dd0f23ddca8a7f6e6433597bf81a4b264c89a565f07f30"
+   }
+  },
+  {
+   "id": "pv-darby-sisters-over-everything",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 25,
+   "title": "Pastor Darby — The New Christian Feminist: sisters over everything, or God over everything",
+   "contentSha": "ed5711697f29f130ac8083f21fce606d6396f62fa9caedd74113ad2a7ebfdccd",
+   "versions": {
+    "child": "2c0697ad3f138d859cabe23edda4a03f2b8eda90b824c4f6251fd2e5f8c7c4b4",
+    "youth": "b4d2a9fe2350d0ea18cf4ab6b1bedc1f3e492ef0d5790a62fdc73dbb67b96243",
+    "teen": "df7b660c66fd342dcaed098fa504672865a764580f9d3eef80394a839246b147",
+    "adult": "afff97d1d291d4cf818fdcf34adf8de802b39e8d5978611e93e4372354f7a44b",
+    "senior": "074ceffaf5ba1290a8d46bf874ebd1941db7dfcff20fc907fdc1a88d5c492680"
+   }
+  },
+  {
+   "id": "pv-darby-nurtured-to-death",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 26,
+   "title": "Pastor Darby — Nurtured to Death: the boy who was comforted but never corrected",
+   "contentSha": "c0c6b79a924ccb3b982159ff2636435b0f3e695937f664967dcc5a8ecd69df20",
+   "versions": {
+    "child": "96c10946496025af6f3e34e349fde2ad19ae2a5a1b5faa41f549f234b487547a",
+    "youth": "b7804919780c30ee1df96449208e712f1ebbfc08116b3e9e6eca9a93c0da759b",
+    "teen": "8b712f9ac0edebf375cb656fc9232032e49a820700814d2bccd1bb9a1c794083",
+    "adult": "837f6acba0664aaab6087afb1ee13542e6167bb1b2e67889624e6ffacc5d0958",
+    "senior": "c0663a7be8925d27bb35105d0f936b4bd81d8360d8a0dbfa4580c196cab8636e"
+   }
+  },
+  {
+   "id": "pv-darby-queen-of-the-coast",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 27,
+   "title": "Pastor Darby — Queen of the Coast: spiritual warfare and absurdity in small doses",
+   "contentSha": "21ace2b0c231cbb325456a7b9a284d6e201aaa0d2407b41f0d761b3eb8cc8537",
+   "versions": {
+    "child": "f1613deab3a8e9b41b38fa56b9c2b56fa8000375a2d29874b9956c259531c1f6",
+    "youth": "338d4815ba2cd84359c43d101e9ffc5288da96183f41eea58058c3b003e36e6b",
+    "teen": "fbb612fcaa5f4d6793703f9de18af78a45c565f2fe754ab47f9795c1fab90489",
+    "adult": "7927f473cd749556f1c0669ba346321a034c7f06be541cdf6fd9947112ba8213",
+    "senior": "997fcac6380047e38080147ac660282f0e4bb2c6413f77914b49e6da611e57d3"
+   }
+  },
+  {
+   "id": "pv-darby-willie-lynch-syndrome",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 28,
+   "title": "Pastor Darby — Willie Lynch Syndrome: a chain on the mind, and the truth that breaks it",
+   "contentSha": "0a1f68183ee3413ec55bb67879ec27929f4e31d3b916ada6b939e3c2a5bf611b",
+   "versions": {
+    "child": "6870a6caed066882ca2ca364f9880d6ce9620ea43a4703a03bcda37f81e81cc2",
+    "youth": "e6ff938e170015158be7ca4cca8285557791071e2b3e1e5f7f5390e3c88bce11",
+    "teen": "2ed6a4ae22f1bedf37e132af4d8f17330c798b521ca20df02093d5cbb581f724",
+    "adult": "cceb9e72fb5cfd0dc490f2722f61262c1340ba551de024d7cb0871a25d3b08a3",
+    "senior": "092ae095e5ce6df5549030df15e94e538b00910ac0018ce99ef0bf954767ff13"
+   }
+  },
+  {
+   "id": "pv-munroe",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 29,
+   "title": "Dr. Myles Munroe — the Bahamian who preached the Kingdom to the nations",
+   "contentSha": "f3dbec4947f34cb925c6944769ab6021b33fc763a1b68280e487bbad8eebc093",
+   "versions": {
+    "child": "888f9f1b04c3e8e1eea35225b6cd2dfcc5fdace7866691ea0ef56e67c88b3053",
+    "youth": "8e838a9b7a0f40dfcef97cfaa5c32db7e7bf4c09d679d409320425c4acf2636d",
+    "teen": "e08c947aa8bf14909948e17b5cd825adc6591cf59e38e2e805de223ab3339826",
+    "adult": "55ee63a4204515e21fe218b796a3e373f4676c467ad6e5275c4580fa35a47e77",
+    "senior": "ed22ab0ff6eaba1d6069b298957ce2a2bad3b9e7e032d845c4d2c280b6e6832b"
+   }
+  },
+  {
+   "id": "pv-munroe-kingdom-not-religion",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 30,
+   "title": "Dr. Myles Munroe — Rediscovering the Kingdom: the Kingdom, not a religion",
+   "contentSha": "0cc54e56e7ae42e507175c40dcaba5a18d4ad52a89adbf7dda42f86be1eda8a0",
+   "versions": {
+    "child": "c7cc8dea211530bfa30afa0e8559aec887b90d33d231fd5520b9bffc92cb0131",
+    "youth": "4539c4906c94cc06f24bd274f1ed2b5d0e6a50f0ef008ec9d610a6e880929067",
+    "teen": "cdee65c97004ec6360915fd3e2121065679ed58748e39ea84c5e3f7551f553dc",
+    "adult": "7179180c3bf623ded678ba8db447f6a8e9199a34ac7f492947cce0b9aafd56c8",
+    "senior": "62211bfcd18c679864797399bcf4493f08a456e842bc0970be1cc307b5687f70"
+   }
+  },
+  {
+   "id": "pv-munroe-how-a-kingdom-works",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 31,
+   "title": "Dr. Myles Munroe — Kingdom Principles: how a kingdom works",
+   "contentSha": "e26c33fdb05bc134d1ecedad432250e3514bc88e3f427354d3cba61808e1b563",
+   "versions": {
+    "child": "2c55751509f239aa1b383b9d0e8f6f4159079d27dcacd88b6c8728a76a8894af",
+    "youth": "d90bd4684ce8543afeab7ce33990e44709cabfa19d333aed4bb76ba196673a17",
+    "teen": "53173a5fdef872c936f2e687b6ff8cccf1e57f72c0da279fccb8b2a8d2e0230d",
+    "adult": "e0d2b76f6ebc9cea926f05921c9d2d7417989e4ebaa682b60de528aa2ded1daf",
+    "senior": "7de9c54c47490a16247584e92e1aa5e3629756a433b53d3219c8d45a6d7bbd18"
+   }
+  },
+  {
+   "id": "pv-munroe-colony-of-heaven",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 32,
+   "title": "Dr. Myles Munroe — God’s Big Idea: Earth a colony of Heaven, and what the governor took",
+   "contentSha": "c60a818a3aeaf6867ddb46cadd268682c25313b98b5eda6eaba3356870595e28",
+   "versions": {
+    "child": "6017dcd7efe6e2c0e1e2dfba200bc974288b0d92d9e9afb88bcf952b105efdfb",
+    "youth": "4a523801a7c7ec5d5250142e24618b1c22b5d9cfe9c63ce27ddd583ae8865de3",
+    "teen": "fdd1c9fc76a032ce9090b9051c4b102cf6ead3957530c06b0a79d6eccdf80e53",
+    "adult": "f8684aa6fb7e6289307ff12b04eac6cb7be14950eee4c755dbb0ad0acba2ff1c",
+    "senior": "bc9f97e3cb391c41041e835e3abf0e9826d8caa54da242251cea883c6c8a5203"
+   }
+  },
+  {
+   "id": "pv-munroe-the-governor",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 33,
+   "title": "Dr. Myles Munroe — The Holy Spirit, Governor of the Kingdom on earth",
+   "contentSha": "61f95ec123ebbd19d89e36486fc34eaff6f232e03158a42fc9052389a7a031ec",
+   "versions": {
+    "child": "15747ed97256d95d40072901248208a00b6d2deb4afe1411cd5df566f8efae73",
+    "youth": "0ed46f12ad2d74052624444e292b6eaf73d55c6bbe06830502ed2cc4a7c82a64",
+    "teen": "8b2db69d9b79e61bbc288a7ed1615902fefe8dca239c325ecd839d535d68fc4e",
+    "adult": "5997afc5d5b638af90fe23e6551adb2d82e2a32f85b8004e66916a1d83d9d174",
+    "senior": "74e3abae6c292161c07865a0a1d905a2826d420feba6ddb1d9285eb0bde3823b"
+   }
+  },
+  {
+   "id": "pv-munroe-forest-in-a-seed",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 34,
+   "title": "Dr. Myles Munroe — Understanding Your Potential: the forest in the seed, and the wealth of the graveyard",
+   "contentSha": "f022c4a69e774d05bb7c88c34ccea2f6d22ab5a1d8629f5fd7e368df222d1c90",
+   "versions": {
+    "child": "653e27226c6f7e66be061c44b4cb550c6153d03bffca4fb9a8e1dcf290d760cd",
+    "youth": "05af2131d12adb14634f7fb6237573ba2d24b67298ec9c08b763048390bdc427",
+    "teen": "ca3028eb0845a78e958d6b9139ccf7bb4161e8f20bf0a86bda6adc4746ff2693",
+    "adult": "b8c6f8f05b9de0d57b0c6025c4b94f7942508be4ceb37de10be2c799ba58d9ae",
+    "senior": "dba71b09db5aa7d5764d1c55602c16aa2ea9a579de5c95cd01022c57dff1a2ff"
+   }
+  },
+  {
+   "id": "pv-munroe-the-source",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 35,
+   "title": "Dr. Myles Munroe — The Source and the Manufacturer: remaining attached",
+   "contentSha": "ef3391cf48c099eb45dfdbf80e27ba7e1b0c1bb4a886f30b22a880c1681af2b6",
+   "versions": {
+    "child": "27aa86dcb9171bda7a56820e190a1526c98703059101b4f652ec53d3dc162504",
+    "youth": "8ca7c593a3f00479435546d7a183fcccf15d60eba5bca8e8d12193914b0637e0",
+    "teen": "c5b078aeae9b8524a9518bfaf9240fae7cf74322fda2bee37ab1bbf6ff70ff43",
+    "adult": "2ea297fe9c999794f93f80a26546e6a26a1d59126535fbefcdd3d7e922bf201d",
+    "senior": "cfffff5a96ba4d27ddf0c251a0e268b0ebbbdafa6e672da561676a44b7c1c2b1"
+   }
+  },
+  {
+   "id": "pv-munroe-die-empty",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 36,
+   "title": "Dr. Myles Munroe — Releasing and Maximizing Your Potential: work, faith, and dying empty",
+   "contentSha": "f18e2a040e56b6470edc3741721bf4418cd883f60e914d85e46a28780d135479",
+   "versions": {
+    "child": "4a8499957d4f7ccaf57dd7dc3841a4d18ca3a9c03f8e0f6a50963081c5e531e8",
+    "youth": "31e6ea9621430debe930ab9098e0c2f779534e3534fd7968113c498cb26fec1f",
+    "teen": "790a5e145291fe9503e1fa847a0daa7783302874ee7c0f757fe802f85cb9f6b7",
+    "adult": "1979d828c8cac2951018ee917dc1da6edc1357e695cc31614dfcca00a10110fb",
+    "senior": "4ff485a378d6776a3fb728be82f31eddf91e152d2bd5b16de79cb678972a50e5"
+   }
+  },
+  {
+   "id": "pv-munroe-purpose",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 37,
+   "title": "Dr. Myles Munroe — Purpose and priorities: ask the Manufacturer why you were made",
+   "contentSha": "c7fb70620b2fed859a75c5c6ed58df01e2edba3da130283bbf42075a61d8df05",
+   "versions": {
+    "child": "502e94aa9db74899d26a1678f87d4c9cf3d8d0ca3bfbc0d1b1193c7b87c70847",
+    "youth": "3b7d33d345b86013bd1bf9530e9ace7d93c341bc20fbcd2dfe90cdb187106b0c",
+    "teen": "77c397a1799c62d5d8355bcf7e31d3c9119de57f20bca716a4077e261530ed0b",
+    "adult": "11a3332c12aeb729c8548b2c80246d5ec435aa2eec3bacd4dc329177c5f22473",
+    "senior": "dc6a61f8f5a237f91f9813c400bf69bb05daa7003dc7644cc9940fbd40fecb87"
+   }
+  },
+  {
+   "id": "pv-munroe-burden-of-freedom",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 38,
+   "title": "Dr. Myles Munroe — The Burden of Freedom: delivered is not yet free",
+   "contentSha": "eeea679b46ae70170d8720d6c5ecb423ee33f89260806f2f0cf5b90c1c624c2c",
+   "versions": {
+    "child": "0700df6aab818416c8d5769979a0aaba3be325ebdd5e6612ec89584f99b9c3ae",
+    "youth": "283a8c9add7587a0aa201a07b7923c73b52d1df785a158f51aa924cf2842ec31",
+    "teen": "3cf088f7e4ece9cc56d3278c1891acb1e95007be87c1a3af5bfe05851ffa2e74",
+    "adult": "cf1bcf2b604b72cdf3dd123f8a108e2181239a038f6d267ba9477004b37f0460",
+    "senior": "94d9c423150fcaa12af907c5bd6a1bdd51a83f5728bf18fdd5172ca007dc625d"
+   }
+  },
+  {
+   "id": "pv-munroe-authority",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 39,
+   "title": "Dr. Myles Munroe — The Purpose and Power of Authority, and a Word to the Third World",
+   "contentSha": "f2403b99c31c7626e86e165124b06670be51dde9fbfb733f2c0fc0bdc0b5bb01",
+   "versions": {
+    "child": "0b32f8a7200a1bb9fef71098a85906c40b9b48f949ef7fc74aa8743e87a3dbbe",
+    "youth": "a83182271ef6c782685fab2b4f2711cb81ecd714420f791b083e5e838c69679f",
+    "teen": "e2f205135138796a3f3debb68fe007bd78cc9a85ad26030bbadd75c52e10ae85",
+    "adult": "f9b4099d861b2d2d16dd7ee970bb30cc4c744e2e49c5ce539998f4fe22266d57",
+    "senior": "1db48c085eac751b84060f6556244934717a89965b5955fee1bb4ca241b4c00b"
+   }
+  },
+  {
+   "id": "pv-munroe-overcoming-crisis",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 40,
+   "title": "Dr. Myles Munroe — Overcoming Crisis: the management mandate",
+   "contentSha": "8ac78a617419df2f33ac7309073ea6976592ebcab6b9121f08e4a37c277735ce",
+   "versions": {
+    "child": "e2a03350e92f34ec52c0d30ec168c8a1f26e332cb390018bbd57d48a58fd2c2a",
+    "youth": "ab99ffa53795a004926ab3be4e9b36f5aa87ef5f83570ef8ce65eaabba17e73f",
+    "teen": "d3d3fb82a4774e9466862fb5d7b66476764575969f8bae25fa590bd0a34fbd94",
+    "adult": "687025d4a7cdc16f3437e0abfe49bf190db1ad317af86ccdabb1af1b176c2b9d",
+    "senior": "0bbe063737bda4e2fab4e316f65f53155ac470fa121296e9d769985a45f6a3a9"
+   }
+  },
+  {
+   "id": "pv-munroe-praise-and-worship",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 41,
+   "title": "Dr. Myles Munroe — The Purpose and Power of Praise and Worship: bragging about Yahweh",
+   "contentSha": "9de47bf1983f24c37da498b9c24e135f3c0f14b2f96eb83893ff5d36895b5d31",
+   "versions": {
+    "child": "afd8326e2698dd274ec7e1c50a95d3da66b47cc2df6144381382c52ecf083c54",
+    "youth": "568c595098e12d15e85b242736932eb759c183b8f064e8c635fc79d0635cc7a6",
+    "teen": "af40c7356f9ca82f5ee79367d8026bc67934a1ca630bc228c50a263b2e52b6ce",
+    "adult": "157b01c7d3064cef2806a58d113cbf7555e80b242d9f0a34cc2556f52e9b8762",
+    "senior": "a5e9368d3deecaf6e04643f3157caf9fbd9195b7267d51baa53bcc33aadb3f5c"
    }
   },
   {
@@ -12564,6 +14019,81 @@
    }
   },
   {
+   "id": "pv-diop-african-origin",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 43,
+   "title": "Dr. Cheikh Anta Diop — Ancient Egypt was an African civilization: the thesis and the call",
+   "contentSha": "54a758eb4390cd29857d60cd38e3d032497acac0c94f7fa50fa8d47dbc499461",
+   "versions": {
+    "child": "9b0b1faa6cdfbc2abc8fa918878f7f4af98d68602d1052d39af5c106bd1cd862",
+    "youth": "a3bd6c753a7bf96573c71454500da06cfe3e4c961d5fa6a00c366f7705c457b2",
+    "teen": "6e04fe85ac55c1b56817bd7a38ba699f42806927d2769c341c839b4d8627df25",
+    "adult": "7f558a81de6a32f56b97e40db9947632d741e91f10d7a4d4508fdfae45f50f8d",
+    "senior": "aa205e4c88451ae1d8f154ccdd1ac3e93f8314f18be0c9b041d0b532c0c95005"
+   }
+  },
+  {
+   "id": "pv-diop-unesco-chapter",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 44,
+   "title": "Dr. Cheikh Anta Diop — Origin of the ancient Egyptians: the evidence, laid out for the world",
+   "contentSha": "3876869f70910ffa7d726934c328439c6f1083b77411e341a80d6f8fa087124c",
+   "versions": {
+    "child": "e3b4761432c3cee7db06ca16cc562496e436556979434d2912e108e1fc5ad444",
+    "youth": "738e22b2da5d461fca75c902e624ae16684bad8f0c91084f1690d31150d650d6",
+    "teen": "3ce890d2cddca438a0b21b64983d6cebf08d9f7998bbe5eae057f50d27d26881",
+    "adult": "82155dbdb4d5e84844e963a9b8aae63c3b0ec3bea4e01ecd28a5dc3ae2c3f754",
+    "senior": "b41e58d1e14fc4f352bae472ffd9953264465097f044d18f17b07aad9af3eb0c"
+   }
+  },
+  {
+   "id": "pv-diop-cairo-1974",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 45,
+   "title": "Dr. Cheikh Anta Diop — Cairo 1974: the meeting he asked for, and the report that told on itself",
+   "contentSha": "c0c93a1bd381eb189e98c9f36c729c18e31b1f8a8175fca701b685e6fda4cbd3",
+   "versions": {
+    "child": "0241f1d3065f81cce86eebb701e15ff8859b02413aaadafb8eb93a817c7388b4",
+    "youth": "ec1960140e7f82cc85c68d3d25ef6d73307a225728fd0edb084e7aa1ce5c7bab",
+    "teen": "64132231f3a4458c7d270937d7576f9faad510b5c1182c21afbbcac3a4921d5d",
+    "adult": "8af304dd5b0a916fa4091ede15630b5be173a5c180598aedd20971fd5909c547",
+    "senior": "c6bacd2bf3ec8da60fb25b049099e47e710c646e447282a209f8e9945680c01f"
+   }
+  },
+  {
+   "id": "pv-diop-two-cradles",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 46,
+   "title": "Dr. Cheikh Anta Diop — The two cradles: why patriarchy is not the measure of civilization",
+   "contentSha": "fb33cc21e6ee32c2d4dfb9c566047dfec9b80e202b838e8ccba156d42ebbcbb7",
+   "versions": {
+    "child": "0128dd8609f8448f7138f1138d1e255786b9478eed6b900a85b09f54ea99b360",
+    "youth": "97dba96f14617f9e5aaa3eac198f68f53f5cb59ed70ab56d511b9b54f8f532f0",
+    "teen": "b526addda4b6e9ff6078819c7ac80f0860e31028fa6f2fbe207cd5eed4c0284d",
+    "adult": "6f1f9bbd554e41cd3bb418877700951f9656543a1addbd3a08eaf6d90344fb7f",
+    "senior": "5410d4c532d81075603620987dd183ff3ff6790f95027e3655ba84f558b1a515"
+   }
+  },
+  {
+   "id": "pv-diop-precolonial-africa",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 47,
+   "title": "Dr. Cheikh Anta Diop — Precolonial Black Africa: kingdoms with constitutions, and his last word, Civilization or Barbarism",
+   "contentSha": "d19c2c630169cd217162fd31a9c281b7c59664cb5bd5c6b4093c731fdc53d10a",
+   "versions": {
+    "child": "6ac4332971a28b489caba7b6275e4a13cd6220cd0d62d43e37e9e19e0154a334",
+    "youth": "5fbba47fbea94574b14c64221db626bc9c5aa1b56df653bd64de0f112fc10911",
+    "teen": "a8dfa64a34ed12f882f20b61bb026fc8c10fec93a7b67548c32525d1ec55eea0",
+    "adult": "da13ba84db46e8a1fbe221d972dd50c3e8b83e7d8488379fa81f89ccbb07bc15",
+    "senior": "f7c0a81e95bac310174b63f2614a5c2db2fb5eaf826f0dd60f382aec2e79913a"
+   }
+  },
+  {
    "id": "pv-obenga",
    "course": "prophetic-voices",
    "department": "The Word & The Way",
@@ -12576,6 +14106,51 @@
     "teen": "edc63859f99031f24f1c9c0fcf3fbe4751ced95622d8170074a663b9917413ca",
     "adult": "4fcf506e212b4e8a522ab34117e3693daee0e8ed9b2726dd25b7c4c370277ce7",
     "senior": "bdeaaa73a22d078ebaaeff0d636798aebeb4ddbf0211b6ad29a6a7c910562f89"
+   }
+  },
+  {
+   "id": "pv-obenga-sound-laws",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 49,
+   "title": "Dr. Théophile Obenga — sound-laws, not look-alikes: his Cairo paper (1974)",
+   "contentSha": "dd73dd9199952c233e79043bd979044aa442a2298078765e70c16dbae0b6b426",
+   "versions": {
+    "child": "8af270b75a829e71d622c6f262117ac796d60f6ce695af0b3da481f86eb3163a",
+    "youth": "89cfc850dafc41bf335b25d698b828ace0a13e393293fb0cb668dbd5eb049878",
+    "teen": "336be780dd0bf6b2e8523fb6e686c4d3da866de1eefa8f2d095f9a2dabf848b3",
+    "adult": "8fe559653096e9c0340cfaafb0ae439c7aa6131acfe4f06bba4401fb5a2d4623",
+    "senior": "ed682ba8ed1ce3156e3475c6148c3836359c38ad60407fafedcce1f3b722a459"
+   }
+  },
+  {
+   "id": "pv-obenga-large-measure",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 50,
+   "title": "Dr. Théophile Obenga — a large measure of agreement: what the Cairo record itself says",
+   "contentSha": "5ebd2e26eba0aad1bf30d30d18bbf92fd63d1e8cfeada1ad89aa2159e84d9eee",
+   "versions": {
+    "child": "9044fbf00c7670009cc1ef55e631985de19b43c06cbeae450ec11bb3c8db16d0",
+    "youth": "f5640ff1314696b900b18b9e623453ec54b80d0cd814a6ea5c63bdf3246d79cb",
+    "teen": "371c01151515e19f5ff538be52a5760f83dceb11910d3a8f4e4418c0f6e0bf5b",
+    "adult": "7195d253d248738b0c2f2ec7bd5a29c5f33058a89adeecaa3bebdfef7b2892cc",
+    "senior": "915e5856b3ea3a48fdd0c013d8eb2e37d844ce5ca1b2a7a5904930fe1f1fec49"
+   }
+  },
+  {
+   "id": "pv-obenga-negro-egyptian",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 51,
+   "title": "Dr. Théophile Obenga — the Negro-Egyptian family and the wisdom of Egypt: his later work",
+   "contentSha": "cec50c3a961463a60d3d60abdd5cfc2b09609ea99020993e130479540dd13585",
+   "versions": {
+    "child": "f88cf09a1a3aa926110f53f3863cbb14bfb573fe4fd8c501fa961df70d4d652e",
+    "youth": "f5be4e77f32db8f11763ba9599373ad31296eeaccf72043c59880354d79551dc",
+    "teen": "fd7e4ec8473bd41951b625b7ee1902bb8c9009a3a46ae7999d9904454e44c452",
+    "adult": "5dc5c513877b160a17650c0bd80e392d0a3093c3334a6c47d55465f5ce61fcf2",
+    "senior": "bb8c7c715014678370d16ccb66487c5050a5d2d978acc650391e5214447c0ad2"
    }
   },
   {
@@ -12594,6 +14169,66 @@
    }
   },
   {
+   "id": "pv-williams-lost-their-history",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 53,
+   "title": "Dr. Chancellor Williams — They lost their history: the question, the method, and the race of nobodies",
+   "contentSha": "e48f2cad76e62732a2de67b65a0ac88d74a8e6e567271d80d8522af664577826",
+   "versions": {
+    "child": "8bc0a0816b122ae8d111a6f9d8a6b802eca3a194a36f374b69e9c952ed7cbe60",
+    "youth": "63e52b9d30b94ce1ad60da45c5d803e2579ed044d7caaa6be49e56696ec0dbcc",
+    "teen": "1958ac9187e1578db15140d392812f1f00c7f6db93c2f5a9423d57d04c5fc841",
+    "adult": "5bf268b95fe7138a2a7a3851ae5fc5763151db46afbe945eb04b717d462cc086",
+    "senior": "ca27e4137730a8920246e840fb274e6ef219406ba1726e536b15aa5f78a12c94"
+   }
+  },
+  {
+   "id": "pv-williams-ethiopias-oldest-daughter",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 54,
+   "title": "Dr. Chancellor Williams — Ethiopia’s Oldest Daughter: Egypt, and the great deception",
+   "contentSha": "7682bc79ccf6f8bdfa6a2dfc0d3b63ef891bbd66db2a21e5760466ee73a13ee7",
+   "versions": {
+    "child": "120696ff0befb9b1b71807928f9e7aa9061174c9d00be13bd003601359e05966",
+    "youth": "bb94e414ce99c0918f6b5eb1d32b857c9fbcfeb2e49ea2a3a2afc934de89de81",
+    "teen": "fcbac6508b5a372824e2c8f29dcae866df6a2302bcb10f01b8760f616d9fa6c2",
+    "adult": "7d8972f0d5105a2779e105fe76b0904369ed0d0d6a873ab9a15ca8b7f428cfdd",
+    "senior": "c6bb3d132e95db83ee29e2600d29bd498275b6323ddc06c433b642cc8776a1c4"
+   }
+  },
+  {
+   "id": "pv-williams-the-enemy-within",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 55,
+   "title": "Dr. Chancellor Williams — The principal internal factor: disunity, and the constitution of the villages",
+   "contentSha": "1e5a5878b813f9b058d313fb9fcbaad904d3c27150293bd64d23646eaa42a13b",
+   "versions": {
+    "child": "2954d076e685f66509be8c0dc483d7db89bc764f714df41dc3e260563f6f5133",
+    "youth": "e0f7d520313eeb53e0c75048356c642d56276eb28412ad0802d86c2488d4548a",
+    "teen": "550df2ca61b8e6d76c2ae10b746ee645d1f30392aa5338874201c1e529ea4afb",
+    "adult": "da63173a588797c0d3a8c26a93203a3360211eea6415eeec6d5d47bb284987ce",
+    "senior": "a5e90edc0d27d4b7908154eff006ac9d8881cdf336ed39ac3bad128635366981"
+   }
+  },
+  {
+   "id": "pv-williams-master-plan",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 56,
+   "title": "Dr. Chancellor Williams — The Master Plan: organize a scattered people, and know who the enemy is",
+   "contentSha": "937a65f2fa4bf33ebf061638ffac147f51be630f45850661b8c36a20a7d349df",
+   "versions": {
+    "child": "49d93e068dd11950f9ec0f95931e3f69da835f69602154756365d3b7a5e0234f",
+    "youth": "7403b517cf9a29560d02df0891a07e0198daf754e90177be25c3d1620fa80913",
+    "teen": "71c615f72fc58fe731b1d7449252f45651585a626f7269d577b22a997ad14f8a",
+    "adult": "34ec7b97aa2d1dc78a814caf22377152ca6175384587c7bf915bd7495d04bca5",
+    "senior": "5b55bbe85f16c50fb0570ac1201c47adac8d1440299a40d063644619a62178ee"
+   }
+  },
+  {
    "id": "pv-inventions",
    "course": "prophetic-voices",
    "department": "The Word & The Way",
@@ -12606,6 +14241,21 @@
     "teen": "fbe6e47b14eada5af4ab39ee2863251dde635630ae9052ce13dd9dd9f110b78b",
     "adult": "68fdcc9123a6552b18f28fe3bf3427dc76987cafd6203ceba8b359daa29a02f2",
     "senior": "25d6fe8309da8c372b778c4116f724afb8850bcf9e247f849404e92a42b9e5a9"
+   }
+  },
+  {
+   "id": "pv-unseen-realm-seen",
+   "course": "prophetic-voices",
+   "department": "The Word & The Way",
+   "position": 58,
+   "title": "The unseen realm, seen — subtle lies drawn fine under the truth, and the Truth who wins",
+   "contentSha": "6a4a27d260764e07c563d82b4f1fc02761a98ab1d4ed51dd48110ba619b2f8be",
+   "versions": {
+    "child": "61bf0f27cc7584d87a9914151840b28dee84f0d0f4ea864ac25d1b5b4fa77514",
+    "youth": "c0fb499fa7dbe384f689f80a6ed1039fb3bb2fc1bc1dbe330771f2d937f1a951",
+    "teen": "f51cf5efb9e9a8a5e12746eae9404b4f78edd96f9f9140179d41bc9dde2f20e2",
+    "adult": "b4ab2acbcbb2b9db58881bf36bd8a281388d01699ef129dd7eb6c8e93fed5b4c",
+    "senior": "a1c95dd4b832341c240ded7c4a274570e8eacb5275e53de38a0690d2ca14d8db"
    }
   },
   {
@@ -14946,216 +16596,6 @@
     "teen": "89ec754d1062cc160917b6efdaa0bbd686fecacb22515db37c9bdd05afac684b",
     "adult": "3b8b02fd329468de700006e5c68042a8567825083eb6eaaede5e0426dc0c5814",
     "senior": "07bc869526a0c2fc61670879e956983c9063c9ad6313183f16f2b5001c4f1b0b"
-   }
-  },
-  {
-   "id": "pv-darby-transference",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 15,
-   "title": "Pastor Darby — Transference: stop fighting the wrong fight",
-   "contentSha": "2091d6819f6196b9c6afff90e9de15885f43468e1b219c1c5661f521c7a3cfc9",
-   "versions": {
-    "child": "c541153bdba1faa77700f7ab7b3d1b5e904043855e4afcdac6e68f51b6443cd4",
-    "youth": "d0e12f7262d5efdf21d3cab393716a514bed844f9e973c05fcc2f2a9975cc5ac",
-    "teen": "14592789f9150eb66475d2f3b8851f843f530a0fc1c76b6e7adc25b1b2496a1c",
-    "adult": "65347d5d7ea3dd305ec1beecd388a198585bc8472ad51e6211bb93b38e87cbd4",
-    "senior": "389cb03f8450caa33d6600bacb7d4fb3938ca3f95e56a26fc065b53b55342f0f"
-   }
-  },
-  {
-   "id": "pv-darby-debating-spirit-of-strife",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 16,
-   "title": "Pastor Darby — The debating spirit of strife",
-   "contentSha": "66e0188fdc6b3bc4a029339ff436d7d7c50a08b4522815b81c1132eed2f2d7f8",
-   "versions": {
-    "child": "fcb302e737fa2dd00ba97f8c2b62b8b25cdf18a0111c9f03e5f5e811a99183a8",
-    "youth": "402bb60bf757522799f6b7e91fad35cb2b21618b3df03c8e78dc0e82c4b5881b",
-    "teen": "dcaee8c0745ca6827209cc1c02e27f0a5f143b478d902b4dac23122154a4babe",
-    "adult": "5ee70ba7468f1d3a307e65951007abb6fd67cec21b7daf9d563aaefe17f232db",
-    "senior": "01261332c78f0381e88309f26a992b464800f9e51c35021f079f798687ff7ac4"
-   }
-  },
-  {
-   "id": "pv-darby-seed-of-hate",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 17,
-   "title": "Pastor Darby — The seed of hate: when hurt turns to hate",
-   "contentSha": "59e60d2d51381a1b28aeee7d8ddd322637489998c3be7779a640f3919d1e48c8",
-   "versions": {
-    "child": "b4c612a81eff90ef69dff41d8e4f382001396b7618805b5e5ac0d3442e1e1744",
-    "youth": "27324273249e52d51528bca530126c8ff9b18c7e0c7480a539951b7f684dadfa",
-    "teen": "729d4a999b216a3a864a01842509009c6e2a271f480cba6060930fe6d1d6ac3c",
-    "adult": "2a8f6e4d31182c4ffacace4c3ad745914bfc9333123f2f4f28d5a774d8dd33aa",
-    "senior": "b3feeeba961f36ca132b1465fd67f4bd3846d1a5a7705f2edb45bcf47ed0e89e"
-   }
-  },
-  {
-   "id": "pv-darby-emotional-witchcraft",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 18,
-   "title": "Pastor Darby — Emotional witchcraft: victim psychology",
-   "contentSha": "93bf34ed2a53392567cfe1513c4ced5a783903a52c8f8d0a352aeeea5b7261d1",
-   "versions": {
-    "child": "4ecf774413e6325d71d913f854eab2aebd30970095f5b37a9fb53c580018fca1",
-    "youth": "8bd17335a7a44e7c3a1085686a6f158714c85b8eea11cb05c61c4e51aa93c650",
-    "teen": "eae2d8c2ef8d0ec12ce2d497d3e8d1d090f5d5548dbd91b3c1faf677f2cb9d19",
-    "adult": "8ed3260c9f1abd44d67c42574723550be516bab08bb8d9dcbbad2091e9a9723b",
-    "senior": "eb158f8f4bb307e559555615f86b853b6c46cf46701ffdd45fe671aa5a24886f"
-   }
-  },
-  {
-   "id": "pv-darby-pornography",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 19,
-   "title": "Pastor Darby — Pornography: the open door, the broken wall, and the renewed mind",
-   "contentSha": "c2476d7edbbd690af66b4e8b791c6500eb3c4ebe1f96af266ca39f661510bf1b",
-   "versions": {
-    "child": "98cc3421a3cfe3b79545e26da4cb70907d13c8b02c5577402589f5581fddede2",
-    "youth": "18ef9997e7e2e468992ca9dc9da6df0fb244f9292050c6cdeeb96c008ae8c502",
-    "teen": "04299140228f50263f7ada4cf67e01432752b31c8f75eaa2a3cf1ced6531fa5f",
-    "adult": "7148dec65db325867265da0b2167c69004d8e129e40195bd9fa1fa15e9006ebb",
-    "senior": "46d12e27bfa5c3123ae26094bf268a72c6ac67961a9e17aeb5bc554ce6cd9704"
-   }
-  },
-  {
-   "id": "pv-darby-media-agenda",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 20,
-   "title": "Pastor Darby — the media and the adversary’s agenda: know what you are watching",
-   "contentSha": "494c3a2b3e4ccb9d780d74a577203fbabcbba95262d5a609bdcd41be86fe5b54",
-   "versions": {
-    "child": "636c9caa9ba20b889de5f055467002a28de7cd4a71b39f4daee5353dcd8827f3",
-    "youth": "b00be603330eeeaad89cd763adc81f98dea3b5e924fd99fd4bd5f0bfaf7adf64",
-    "teen": "6e95334bf4b15132dd01da128a8c58bf10754f86ed044b795ae7a43be2d9908e",
-    "adult": "bfb8aeb45c5b66ee757e3838a986163f30ae1ead25c80cfa2a3cb4aa9192ff5b",
-    "senior": "41e6c689eb25a32a0b3758264cb35b71b72fda7f7e127f64f483795ea0968409"
-   }
-  },
-  {
-   "id": "pv-darby-grammys-idols-puppets",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 21,
-   "title": "Pastor Darby — the Grammys: idols and puppets, and the three who would not bow",
-   "contentSha": "d49dddece37ecb6f84d533a2381c8732303edcebeac01c04af330d0102482cf1",
-   "versions": {
-    "child": "cb0636298457029320255a68cfed886da5bdf0a2b695d2e9e9518f6314e8d583",
-    "youth": "9a62f569571c3a32800906ea6e80d5e718114f1612c923a01867e11f7acb51c3",
-    "teen": "02701c97f52056a79e12282bbdf46923722fa4aad65201549b6da39c9c74da7b",
-    "adult": "17735928b7d75fba17df854b79eb262d9dc89108aa4c6d735983b4b9f3ee3fbf",
-    "senior": "4c94c2a651eb449ec085d07c545e59f947542f8ccf1324cab5a0ffa20a0c538b"
-   }
-  },
-  {
-   "id": "pv-darby-pied-pipers",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 22,
-   "title": "Pastor Darby — beware of the pied pipers: celebrity in the house of God",
-   "contentSha": "adbbd52ec03370b9cf453a3340a12bd4a3d5324f2b6a73480e7c017ebb1e80f3",
-   "versions": {
-    "child": "13b192ce4155952ced6c984065797c8b2a542ae34b7c95fca478a4445a73a47e",
-    "youth": "2e2b5997360b69d2bce8dda5a992a45680eec421fa88ce6689fa144f0451c701",
-    "teen": "56b06ea02a406f180a75f246c6ccc96c3cec397f15c6cf5b9dc46e47c798ed28",
-    "adult": "0d7d0bcb65c930fcd225a02ef3fa6f2fc8c14b1f9faa16dd4d9a3a53260d808d",
-    "senior": "da114629df1a64a6233ccbb375a79edcf7cf50f8bf7fddf9ea84cb676bc2e859"
-   }
-  },
-  {
-   "id": "pv-darby-new-world-order",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 23,
-   "title": "Pastor Darby — the new world order in America: the war is spiritual, and the church must pray",
-   "contentSha": "4a7f5649ac481d8af329f265850f4d789582b3d119caea0edb9558ef7d2aa087",
-   "versions": {
-    "child": "b446b154ee0d00aac9fa73695b0f644e476056fece1261b09988bb227c9b0026",
-    "youth": "e8bbda038fde7f92a2a8bb937def5643d8c47d422012fc582d9cb715232440c6",
-    "teen": "f553b584b4547d4d4d2ab1c0a846e29f0c1e7135f43bf7d8455880d8c6b660d8",
-    "adult": "794c2ef41efb1241a21427dad3b9c7d29ca82ffef9f92a23fb34d9e7da324636",
-    "senior": "b8ecd93f94a2eb59990188055a08311f8d131938f77be545f348118e5098d7ec"
-   }
-  },
-  {
-   "id": "pv-darby-effeminization",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 24,
-   "title": "Pastor Darby — The Effeminization of Male Leadership: the Ahab in the house of God",
-   "contentSha": "b4bb3ecf063872fca7b14a716dc15a01fd0a7bf53430c1671b6371c7c37cf5fd",
-   "versions": {
-    "child": "d2b88eef25538c69438dc3dcc8243b51d6341fee0ad086ed778d923971cff8e9",
-    "youth": "b8a2febad17b18eb5e163a746c3f4daca3dec53f71689e6e90162ddba3184b34",
-    "teen": "1a02d1b2a7db648ef10a616b03ad5e8edbb571daf194f60933bcb123211e915d",
-    "adult": "48b9a0bb0715bf27186ac651c61c002c6f8325cce2a24140fe5b40e9c7c1fa7f",
-    "senior": "291b51f19f74c62ba3dd0f23ddca8a7f6e6433597bf81a4b264c89a565f07f30"
-   }
-  },
-  {
-   "id": "pv-darby-sisters-over-everything",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 25,
-   "title": "Pastor Darby — The New Christian Feminist: sisters over everything, or God over everything",
-   "contentSha": "ed5711697f29f130ac8083f21fce606d6396f62fa9caedd74113ad2a7ebfdccd",
-   "versions": {
-    "child": "2c0697ad3f138d859cabe23edda4a03f2b8eda90b824c4f6251fd2e5f8c7c4b4",
-    "youth": "b4d2a9fe2350d0ea18cf4ab6b1bedc1f3e492ef0d5790a62fdc73dbb67b96243",
-    "teen": "df7b660c66fd342dcaed098fa504672865a764580f9d3eef80394a839246b147",
-    "adult": "afff97d1d291d4cf818fdcf34adf8de802b39e8d5978611e93e4372354f7a44b",
-    "senior": "074ceffaf5ba1290a8d46bf874ebd1941db7dfcff20fc907fdc1a88d5c492680"
-   }
-  },
-  {
-   "id": "pv-darby-nurtured-to-death",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 26,
-   "title": "Pastor Darby — Nurtured to Death: the boy who was comforted but never corrected",
-   "contentSha": "c0c6b79a924ccb3b982159ff2636435b0f3e695937f664967dcc5a8ecd69df20",
-   "versions": {
-    "child": "96c10946496025af6f3e34e349fde2ad19ae2a5a1b5faa41f549f234b487547a",
-    "youth": "b7804919780c30ee1df96449208e712f1ebbfc08116b3e9e6eca9a93c0da759b",
-    "teen": "8b712f9ac0edebf375cb656fc9232032e49a820700814d2bccd1bb9a1c794083",
-    "adult": "837f6acba0664aaab6087afb1ee13542e6167bb1b2e67889624e6ffacc5d0958",
-    "senior": "c0663a7be8925d27bb35105d0f936b4bd81d8360d8a0dbfa4580c196cab8636e"
-   }
-  },
-  {
-   "id": "pv-darby-queen-of-the-coast",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 27,
-   "title": "Pastor Darby — Queen of the Coast: spiritual warfare and absurdity in small doses",
-   "contentSha": "21ace2b0c231cbb325456a7b9a284d6e201aaa0d2407b41f0d761b3eb8cc8537",
-   "versions": {
-    "child": "f1613deab3a8e9b41b38fa56b9c2b56fa8000375a2d29874b9956c259531c1f6",
-    "youth": "338d4815ba2cd84359c43d101e9ffc5288da96183f41eea58058c3b003e36e6b",
-    "teen": "fbb612fcaa5f4d6793703f9de18af78a45c565f2fe754ab47f9795c1fab90489",
-    "adult": "7927f473cd749556f1c0669ba346321a034c7f06be541cdf6fd9947112ba8213",
-    "senior": "997fcac6380047e38080147ac660282f0e4bb2c6413f77914b49e6da611e57d3"
-   }
-  },
-  {
-   "id": "pv-darby-willie-lynch-syndrome",
-   "course": "prophetic-voices",
-   "department": "The Word & The Way",
-   "position": 28,
-   "title": "Pastor Darby — Willie Lynch Syndrome: a chain on the mind, and the truth that breaks it",
-   "contentSha": "0a1f68183ee3413ec55bb67879ec27929f4e31d3b916ada6b939e3c2a5bf611b",
-   "versions": {
-    "child": "6870a6caed066882ca2ca364f9880d6ce9620ea43a4703a03bcda37f81e81cc2",
-    "youth": "e6ff938e170015158be7ca4cca8285557791071e2b3e1e5f7f5390e3c88bce11",
-    "teen": "2ed6a4ae22f1bedf37e132af4d8f17330c798b521ca20df02093d5cbb581f724",
-    "adult": "cceb9e72fb5cfd0dc490f2722f61262c1340ba551de024d7cb0871a25d3b08a3",
-    "senior": "092ae095e5ce6df5549030df15e94e538b00910ac0018ce99ef0bf954767ff13"
    }
   }
  ]

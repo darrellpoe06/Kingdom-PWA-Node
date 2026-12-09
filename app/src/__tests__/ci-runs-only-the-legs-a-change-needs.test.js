@@ -46,6 +46,27 @@ describe('the classifier (scripts/ci-legs.mjs)', () => {
     expect(r.skip).not.toContain('layout');
   });
 
+  // The real lesson PR #3048 (L371), file for file. Measured 2026-12-08: this
+  // list ran all 26 jobs, because the Learn search index was not a known path.
+  const L371 = [
+    'app/src/__tests__/living-lessons-ll371-bought-to-hold-given-away.test.js',
+    'app/src/lib/ai-usage-ledger.json',
+    'app/src/lib/learn-discover-index.json',
+    'app/src/lib/living-lessons/ll371-bought-to-hold-given-away.js',
+    'docs/decisions/DR-1797-bought-to-hold-given-away-l371.md',
+    'docs/decisions/INDEX.md',
+  ];
+
+  it('a lesson PR that regenerates the Learn search index (the real #3048 list) still skips the walls (DR-1812)', () => {
+    expect(branch(L371).skip).toEqual(WALL_LEGS);
+    expect(branch([...SOV98, 'app/src/lib/learn-discover-index.json', 'app/src/lib/learn-discover-reviewed.js']).skip).toEqual(SKIPPABLE);
+  });
+
+  it('the code that READS the index is not lesson content: it runs every leg', () => {
+    expect(branch([...L371, 'app/src/lib/learn-discover.js']).skip).toEqual([]);
+    expect(branch([...L371, 'app/src/lib/learn-discover-index.js']).skip).toEqual([]);
+  });
+
   it('one unrecognised path runs every leg (fail safe)', () => {
     expect(branch([...SOV98, 'app/src/components/ChurchHome.jsx']).skip).toEqual([]);
     expect(branch(['README.md']).skip).toEqual([]);

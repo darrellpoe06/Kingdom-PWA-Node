@@ -25,6 +25,7 @@ import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import APPROVED from '../../lib/learn-presentation/experience-approved.json';
 import { presentationIndex, presentLesson, VISIBLE_STATUSES } from '../../lib/learn-presentation/presentation.js';
 import { lessonVersions } from '../../lib/learn-organize.js';
+import { lastLessonMode } from '../../lib/learn-last-mode.js';
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
 const at = (s) => (typeof s === 'string' ? s.replace(/(^|, )learn-thumbs\//g, `$1${BASE}learn-thumbs/`) : s);
@@ -87,7 +88,7 @@ export default function LessonExperienceDoor({
   onOpen,
   onFullPage,
   lessonTools = null,
-  initialMode = 'watch',
+  initialMode = undefined, // unnamed: the way the reader last used a lesson (DR-1808)
   initialLevel = 'adult',
   onPresent = null,
 }) {
@@ -105,7 +106,7 @@ export default function LessonExperienceDoor({
         lesson={lesson}
         record={record}
         onExit={onExit}
-        initialMode={initialMode}
+        initialMode={initialMode || lastLessonMode('watch')}
         initialLevel={initialLevel}
         moreLessons={more}
         prevLesson={near.prev}

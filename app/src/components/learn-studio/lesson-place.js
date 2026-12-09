@@ -47,3 +47,20 @@ export function recordReadPlace({ lessonId, courseKey, segments, sentence }) {
   if (own && own.done) return;
   recordPlace({ courseKey: course, lessonId, sentence, sentenceKey: sentenceKeyOf(segments[sentence]) });
 }
+
+/**
+ * The sentence the shared place holds in THIS rendering, or -1 (no place, a finished
+ * reading, or a sentence this version does not carry). The voice starts here (DR-1808).
+ */
+export function placeSentence({ lessonId, courseKey, segments }) {
+  if (!lessonId || !segments || !segments.length) return -1;
+  const place = getPlaceFor(courseKey || null, lessonId) || (courseKey ? getPlaceFor(null, lessonId) : null);
+  if (!place || place.done === true || !place.sentenceKey) return -1;
+  return findSentence(segments, place).index;
+}
+
+/** The version (child..senior) the reader last had open for this lesson, or ''. */
+export function placeVersion(lessonId, courseKey) {
+  const place = lessonId ? getPlaceFor(courseKey || null, lessonId) || (courseKey ? getPlaceFor(null, lessonId) : null) : null;
+  return place && typeof place.version === 'string' ? place.version : '';
+}

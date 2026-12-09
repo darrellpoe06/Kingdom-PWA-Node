@@ -377,7 +377,7 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
       </p>
       {p.promoDescription && <p className="ls-cover-desc">{p.promoDescription}</p>}
       <div className="ls-cover-actions">
-        <button type="button" className={`ls-btn ls-btn--red ${RING}`} onClick={() => onRead(x)}>
+        <button type="button" className={`ls-btn ls-btn--red ${RING}`} onClick={() => onRead(x, 'read')}>
           Read Lesson
         </button>
         <button type="button" className={`ls-btn ls-btn--white ${RING}`} onClick={() => onListen(x)}>
