@@ -28,9 +28,16 @@ const NUMBER_AT = new RegExp(`(^|[\\s)\\]"”.?!])(?=(?:${NUM})\\. [A-Z][A-Z])`,
 const NUMBERED_LEAD = new RegExp(`^((?:${NUM})\\. [A-Z][A-Z0-9 ,'’"“”:;—–-]{2,160}?[.?!]["”]?)(?= |$)`);
 
 // Each paragraph withSectionBreaks starts at a heading -> that heading (bounded).
+// Over the bound, the OLDEST entry goes (a Map keeps insertion order), never the
+// whole cache: clearing it all could fire part-way through one lesson's own call
+// and drop the leads it had just stored, so that lesson lost its first chapters.
+// Measured 2026-12-09: adding one lesson moved the clear into ll140's call, which
+// then read 10 chapters, not 13 (lesson-sections.test.js).
+export const LEADS_MAX = 4000;
 const LEADS = new Map();
 const remember = (para, lead) => {
-  if (LEADS.size > 4000) LEADS.clear();
+  LEADS.delete(para);
+  if (LEADS.size >= LEADS_MAX) LEADS.delete(LEADS.keys().next().value);
   LEADS.set(para, lead);
 };
 
