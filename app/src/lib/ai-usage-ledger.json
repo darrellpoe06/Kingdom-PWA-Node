@@ -2799,6 +2799,21 @@
       "notes": "Reserved L333 and DR-1573 on origin with new-lesson.mjs. Verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The name and two lines are Darrell's; video not watched; re-review 2026-12-18."
     },
     {
+      "id": "lesson-ll401-they-did-work-wilily",
+      "date": "2026-12-09",
+      "task": "L401 They Did Work Wilily: a Living Lesson from four forwarded newsletters on A.I. servers moved to China through a front, Word first, the indictment taught as an accusation, claims tiered",
+      "drs": [
+        "DR-1861"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.9,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-progress-bars",
       "date": "2026-11-26",
       "task": "A how-far bar on every lesson card and row in Learn (new look and classic), from each lesson's own measured place; Closest to Finished by lesson across the catalog; the new-look Experience's no-op witnesses now write the place and credit the read on evidence",
