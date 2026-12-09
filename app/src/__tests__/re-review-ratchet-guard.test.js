@@ -70,8 +70,9 @@ describe('it passes on the real tree, and says what it measured', () => {
   it('green, with the counts in the message rather than a bare OK', () => {
     const { code, out } = run();
     expect(code, out).toBe(0);
-    expect(out).toMatch(/80 past due/);
-    expect(out).toMatch(/ceiling 80/);
+    // 80 -> 79, 2026-12-08 (DR-1826): sov97's re-review ran and its promise was re-dated, so the ceiling came down by one.
+    expect(out).toMatch(/79 past due/);
+    expect(out).toMatch(/ceiling 79/);
   });
 });
 
@@ -217,7 +218,7 @@ describe('RULE 2 — the ceiling cannot be raised to admit it', () => {
     const after = readBase();
     writeBase(JSON.parse(before));
     expect(code).toBe(0);
-    expect(after.maxOverdue, 'the ceiling must land on the measured total, never the inflated one').toBe(80);
+    expect(after.maxOverdue, 'the ceiling must land on the measured total, never the inflated one').toBe(79);
     expect(after.files.find((x) => x.where.endsWith('contrast-guard.mjs')).overdue).toBe(1);
   });
 });
@@ -245,7 +246,7 @@ describe('RULE 3 — a cleared promise comes off the list', () => {
     writeFileSync(p, src);
     writeBase(JSON.parse(b));
     expect(after.files.some((x) => x.where.endsWith('contrast-guard.mjs'))).toBe(false);
-    expect(after.maxOverdue).toBe(79);
+    expect(after.maxOverdue).toBe(78);
   });
 });
 
