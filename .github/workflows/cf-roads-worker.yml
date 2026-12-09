@@ -52,6 +52,7 @@ jobs:
       FUNNEL: https://poetech.tail5a2f35.ts.net
       APP_ORIGIN: https://poetech.us
     steps:
+      - uses: actions/checkout@v7
       - name: 1. What the token may do
         run: |
           set -uo pipefail
@@ -73,11 +74,10 @@ jobs:
             echo "=== Workers routes on the zone (needs Workers Routes:Read)"
             api "/zones/$ZID/workers/routes" | jq -r '"  success: \(.success)  routes: \((.result // []) | length)", ((.result // [])[] | "   - \(.pattern) -> \(.script // "(none)")"), (.errors[]? | "  error: \(.code) \(.message)")'
           fi
-          echo
+          bash scripts/cf-tunnel-reach-probe.sh || true # DR-1859: may this token see the tunnel?
           echo "How to read: a 'success: false' with error 10000/9109 on the zone, scripts or routes"
           echo "lines means the token is Pages-only. Deploying the Worker then needs a token with"
-          echo "Account > Workers Scripts:Edit and Zone > Workers Routes:Edit for poetech.us, saved"
-          echo "as the repository secret CLOUDFLARE_API_TOKEN (or a second secret this workflow reads)."
+          echo "Account > Workers Scripts:Edit and Zone > Workers Routes:Edit for poetech.us, saved as the repository secret CLOUDFLARE_API_TOKEN (or a second secret this workflow reads)."
 
       - name: 2. How the Funnel answers the app's own shape (timed, then a burst)
         run: |

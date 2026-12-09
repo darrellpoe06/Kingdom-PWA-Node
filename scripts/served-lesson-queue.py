@@ -58,6 +58,7 @@ first. If the answer is anything but a count, this is the wrong road.
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -114,10 +115,38 @@ SITE_JOBS = (
 )
 
 
-def ask(origin, key, timeout):
-    """One read of the receipt: (dict, '') or (None, why)."""
+# THE SECOND ROAD (DR-1857; the road itself is DR-1653). The app turns to the
+# Cloudflare Tunnel when the Funnel gives no answer or an edge gateway code.
+# On 2026-12-08/09 this reader asked the Funnel only and wrote UNKNOWN for
+# eleven hours. The codes are app/src/lib/sb-failover.js FAILOVER_STATUSES;
+# 0 is no answer at all. The tunnel reaches the gateway directly: no /sb prefix.
+SECOND_ORIGIN = "https://sb.poetech.us"
+FAILOVER_CODES = (0, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530)
+
+
+def ask_both(origin, key, timeout, second=SECOND_ORIGIN, ask_fn=None):
+    """The first road, then the second on a failover answer.
+    Returns (receipt, why, road): road is 'served' or 'served-second'."""
+    ask_fn = ask_fn or ask
+    receipt, why, code = ask_fn(origin, key, timeout, with_code=True)
+    if receipt is not None or code not in FAILOVER_CODES or not second:
+        return receipt, why, "served"
+    r2, why2, _ = ask_fn(second, key, timeout, prefix="", with_code=True)
+    if r2 is not None:
+        return r2, "", "served-second"
+    return None, why + "; the second road: " + why2, "served"
+
+
+def ask(origin, key, timeout, prefix="/sb", with_code=False):
+    """One read of the receipt: (dict, '') or (None, why); with_code adds the
+    HTTP code (0 = no answer) so the caller can tell a failover answer."""
+    out = _ask(origin, key, timeout, prefix)
+    return out if with_code else out[:2]
+
+
+def _ask(origin, key, timeout, prefix):
     req = urllib.request.Request(
-        origin.rstrip("/") + "/sb/rest/v1/rpc/lesson_queue_receipt",
+        origin.rstrip("/") + prefix + "/rest/v1/rpc/lesson_queue_receipt",
         data=b"{}",
         method="POST",
         headers={
@@ -135,13 +164,16 @@ def ask(origin, key, timeout):
             return (
                 None,
                 "the lesson-queue receipt (migration 0320) is not on the live database yet",
+                404,
             )
-        return None, f"the live database answered HTTP {e.code}"
-    except (urllib.error.URLError, OSError, ValueError) as e:
-        return None, f"the live database could not be reached ({e.__class__.__name__})"
+        return None, f"the live database answered HTTP {e.code}", e.code
+    except ValueError:
+        return None, "the answer was not a lesson-queue receipt", 200
+    except (urllib.error.URLError, OSError) as e:
+        return None, f"the live database could not be reached ({e.__class__.__name__})", 0
     if not isinstance(data, dict) or "seen" not in data:
-        return None, "the answer was not a lesson-queue receipt"
-    return data, ""
+        return None, "the answer was not a lesson-queue receipt", 200
+    return data, "", 200
 
 
 def age_min(stamp, now=None):
@@ -584,10 +616,49 @@ def judge(receipt, why, now=None):
     return 0, "ok", total, lines
 
 
+_ROW_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+_ROW_AT = re.compile(r"^[0-9T:.+Z -]{10,40}$")
+_ROW_SRC = re.compile(r"^[A-Za-z0-9._:-]{1,60}$")
+
+
+def bell_rows(receipt):
+    """The receipt's waiting rows in the bell's own row shape (DR-1859).
+
+    One line per row: id|created_at|created_by|source|tags|body length, the
+    columns scripts/lesson-inbox-progress.sql prints, so lesson-inbox-bell.mjs
+    reads either road with one parser. The receipt carries no tags, no author
+    and no body, so tags is exactly ["lesson"] (the row reads as WAITING and
+    nothing more), created_by is unknown and the length is 0. A row whose id
+    is not uuid-shaped is dropped, never half-written.
+    """
+    out = []
+    rows = (receipt or {}).get("waiting")
+    for r in rows if isinstance(rows, list) else []:
+        if not isinstance(r, dict) or not _ROW_ID.match(str(r.get("id") or "")):
+            continue
+        at = str(r.get("created_at") or "")
+        src = str(r.get("source") or "")
+        out.append("|".join([
+            r["id"],
+            at if _ROW_AT.match(at) else "unknown",
+            "unknown",
+            src if _ROW_SRC.match(src) else "",
+            '["lesson"]',
+            "0",
+        ]))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--rows-out",
+        metavar="FILE",
+        help="write the waiting rows in the bell's row shape; only when the read is ok",
+    )
     ap.add_argument("--origin", default="https://poetech.us")
     ap.add_argument("--timeout", type=int, default=30)
+    ap.add_argument("--second-origin", default=SECOND_ORIGIN)
     ap.add_argument(
         "--github-output",
         metavar="FILE",
@@ -609,18 +680,26 @@ def main(argv=None):
                 ),
             ],
         )
-        receipt = None
+        receipt, road = None, "served"
     else:
-        receipt, why = ask(a.origin, key, a.timeout)
+        receipt, why, road = ask_both(a.origin, key, a.timeout, a.second_origin)
         code, read, count, lines = judge(receipt, why)
+        if road == "served-second":
+            lines.append(
+                "Read over the second road (the tunnel): the first road, the "
+                "Funnel, gave no usable answer."
+            )
 
     print("\n".join(lines))
+    if a.rows_out and read == "ok":
+        with open(a.rows_out, "w", encoding="utf-8") as fh:
+            fh.write("".join(line + "\n" for line in bell_rows(receipt)))
     if a.github_output:
         age = age_min((receipt or {}).get("at")) if receipt else None
         with open(a.github_output, "a", encoding="utf-8") as fh:
             fh.write(f"read={read}\n")
             fh.write(f"count={count}\n")
-            fh.write("road=served\n")
+            fh.write(f"road={road}\n")
             fh.write(f"age_min={age if age is not None else 'unknown'}\n")
     return code
 

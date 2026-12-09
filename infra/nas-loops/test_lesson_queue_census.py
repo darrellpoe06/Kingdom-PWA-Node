@@ -2099,5 +2099,86 @@ class TheRequeueDoorIsMirrored(unittest.TestCase):
         self.assertEqual(qc.attempts_of({"tags": after}), 1)
 
 
+
+class TheReaderAsksTheSecondRoad(unittest.TestCase):
+    """DR-1857: on 2026-12-08/09 the reader asked the Funnel only and wrote
+    UNKNOWN for eleven hours while the app itself rode the tunnel."""
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "served_lesson_queue_1857", os.path.join(_ROOT, "scripts", "served-lesson-queue.py"))
+        cls.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.m)
+
+    def _roads(self, first, second):
+        calls = []
+
+        def ask_fn(origin, key, timeout, prefix="/sb", with_code=False):
+            calls.append((origin, prefix))
+            return first if len(calls) == 1 else second
+
+        return ask_fn, calls
+
+    def test_a_dark_first_road_is_read_over_the_second(self):
+        for code in (0, 502, 525, 530):
+            fn, calls = self._roads((None, "dark", code), ({"seen": 1}, "", 200))
+            r, why, road = self.m.ask_both("https://poetech.us", "k", 5, ask_fn=fn)
+            self.assertEqual((r, why, road), ({"seen": 1}, "", "served-second"), code)
+            self.assertEqual(calls[1], (self.m.SECOND_ORIGIN, ""))  # the tunnel has no /sb prefix
+
+    def test_an_answer_from_the_first_road_is_never_retried(self):
+        for code in (200, 401, 404, 500):
+            fn, calls = self._roads((None, "answered", code), ({"seen": 1}, "", 200))
+            r, _, road = self.m.ask_both("https://poetech.us", "k", 5, ask_fn=fn)
+            self.assertIsNone(r)
+            self.assertEqual((road, len(calls)), ("served", 1), code)
+
+    def test_both_dark_says_both_and_stays_unknown(self):
+        fn, _ = self._roads((None, "first dark", 0), (None, "second dark", 0))
+        r, why, road = self.m.ask_both("https://poetech.us", "k", 5, ask_fn=fn)
+        self.assertIsNone(r)
+        self.assertIn("first dark", why)
+        self.assertIn("the second road: second dark", why)
+        self.assertEqual(self.m.judge(None, why)[1], "failed")
+
+    def test_the_codes_are_the_apps_own(self):
+        js = open(os.path.join(_ROOT, "app", "src", "lib", "sb-failover.js"), encoding="utf-8").read()
+        inner = js.split("FAILOVER_STATUSES = Object.freeze([", 1)[1].split("]", 1)[0]
+        app_codes = sorted(int(x) for x in inner.split(","))
+        self.assertEqual(sorted(c for c in self.m.FAILOVER_CODES if c), app_codes)
+        self.assertIn(0, self.m.FAILOVER_CODES)
+
+
+class TheBellReadsTheReceiptToo(unittest.TestCase):
+    """DR-1859: the receipt's waiting rows in the bell's own row shape."""
+
+    A = "11111111-1111-4111-8111-111111111111"
+
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location(
+            "served_lesson_queue_1859", os.path.join(_ROOT, "scripts", "served-lesson-queue.py"))
+        cls.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.m)
+
+    def test_a_row_is_written_in_the_six_columns_the_bell_parses(self):
+        rows = self.m.bell_rows({"waiting": [{"id": self.A, "created_at": "2026-12-09T09:17:01+00:00",
+                                              "source": "app", "shape": "typed"}]})
+        self.assertEqual(rows, [self.A + '|2026-12-09T09:17:01+00:00|unknown|app|["lesson"]|0'])
+
+    def test_a_row_with_no_usable_id_is_dropped_never_half_written(self):
+        rows = self.m.bell_rows({"waiting": [{"id": "x|y"}, "words", {"created_at": "2026"}, None]})
+        self.assertEqual(rows, [])
+
+    def test_a_field_that_could_shift_the_columns_is_refused(self):
+        rows = self.m.bell_rows({"waiting": [{"id": self.A, "created_at": "a|b", "source": "a|b\nc"}]})
+        self.assertEqual(rows, [self.A + '|unknown|unknown||["lesson"]|0'])
+
+    def test_no_receipt_is_no_rows(self):
+        self.assertEqual(self.m.bell_rows(None), [])
+        self.assertEqual(self.m.bell_rows({"waiting": "many"}), [])
+
+
 if __name__ == "__main__":
     unittest.main()

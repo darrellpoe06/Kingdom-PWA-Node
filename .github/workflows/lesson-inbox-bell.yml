@@ -42,15 +42,9 @@
 #           (ARMED-BY-RECORD, services.json enabled:false) or LESSON_BELL=off
 #           in /volume1/PoeTech/secrets/lesson-builder.env
 #
-# workflow_dispatch extras (for proof and diagnosis, never needed day to day):
-#   diagnose  also report the live database's extensions, the 0243 trigger,
-#             and the NAS lesson builder's state and last bell lines
-#   proof     insert | delete one clearly labelled test row (tags lesson,
-#             canary, bell-proof, mirrored: the builder skips canary rows and
-#             the mirror skips mirrored ones). An insert ENDS its run there, so
-#             the comment that follows comes from the NAS's dispatch: the
-#             row's created_at to the comment's time is the measured
-#             insert-to-bell seconds. delete removes only rows tagged bell-proof
+# workflow_dispatch extras (proof and diagnosis): `diagnose` runs
+# scripts/lesson-bell-diagnose.sh; `proof` inserts or deletes one labelled
+# bell-proof test row, and an insert ENDS its run there (DR-0725).
 
 name: lesson-inbox-bell
 
@@ -99,34 +93,29 @@ jobs:
         with:
           node-version: '22'
       - name: Join the tailnet (to reach the live database)
+        continue-on-error: true
         uses: ./.github/actions/join-tailnet
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           authkey: ${{ secrets.TS_AUTHKEY }}
-      # THE JOIN STEP IS NOT A WITNESS OF THE JOIN (2026-10-29, DR-1284).
-      #
-      # MEASURED tonight on db-migrate run 40795511412: the action printed
-      # `backend error: invalid key` five times and `Tailscale up failed`, and
-      # its own step still closed `outcome=success; conclusion=success`. The
-      # failure then surfaced further down as an unrelated-looking error, so the
-      # step conclusions said the road was open while it was shut. 64 workflows
-      # in this repo join the tailnet and only 12 verified it; this is one of
-      # the four carrying Darrell's own lesson intake, so it verifies first and
-      # writes the outage to the fleet's one rolling entry (DR-1283).
+      # The join step is not a witness of the join (DR-1284): ask, and say which road is open.
       - name: Verify the tailnet actually joined
+        id: tailnet
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! tailscale status --peers=false > /tmp/ts-join.txt 2>&1; then
-            echo "::error::Tailnet join FAILED — TS_AUTHKEY invalid or consumed (needs Reusable + Ephemeral)."
+            echo "::warning::Tailnet join FAILED — TS_AUTHKEY invalid or consumed (needs Reusable + Ephemeral). Falling through to the public road (DR-1859)."
             node scripts/tailnet-key-incident.mjs \
               --workflow "lesson-inbox-bell (tailnet join)" \
               --run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
               --measured-file /tmp/ts-join.txt || true
-            exit 1
+            echo "up=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           tailscale status --peers=false
+          echo "up=true" >> "$GITHUB_OUTPUT"
       - name: What rang (row ids only)
         run: |
           echo "event: $GITHUB_EVENT_NAME at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -147,44 +136,55 @@ jobs:
           fi
           printf '%s' "$SQL" | bash scripts/live-sql.sh '|' || { echo "::error::proof $PROOF failed"; exit 1; }
       - name: Which lesson rows are in flight, and how far (never a body)
-        if: ${{ env.PROOF != 'insert' }}
+        id: nas
+        if: ${{ env.PROOF != 'insert' && steps.tailnet.outputs.up == 'true' }}
+        continue-on-error: true
         run: |
           set -uo pipefail
-          bash scripts/lesson-builder-status.sh bell || exit 1
+          bash scripts/lesson-builder-status.sh bell || { echo "read=failed" >> "$GITHUB_OUTPUT"; exit 1; }
           cut -d'|' -f1,2,5 bell/rows.txt
+          echo "read=ok" >> "$GITHUB_OUTPUT"
+      # DR-1859: the join above may fail; this second road reads the house's own census (WAITING rows only).
+      - name: When the tailnet is shut, read the house's own census
+        id: served
+        if: ${{ env.PROOF != 'insert' && steps.nas.outputs.read != 'ok' }}
+        continue-on-error: true
+        run: bash scripts/lesson-bell-served.sh bell
       - name: The bell's own last comments
-        if: ${{ env.PROOF != 'insert' }}
+        if: ${{ env.PROOF != 'insert' && (steps.nas.outputs.read == 'ok' || steps.served.outputs.read == 'ok') }}
         run: |
           set -uo pipefail
           gh api --paginate "repos/$REPO/issues/$BELL_PR/comments?per_page=100" \
             --jq '[.[] | select(.user.login == "github-actions[bot]") | {body, created_at}]' | jq -s 'add // []' > comments.json
           echo "bell comments so far: $(jq length comments.json)"
       - name: Ring only on change (and under the per-day cap)
-        if: ${{ env.PROOF != 'insert' }}
+        if: ${{ env.PROOF != 'insert' && (steps.nas.outputs.read == 'ok' || steps.served.outputs.read == 'ok') }}
+        env:
+          ROAD: ${{ steps.nas.outputs.read == 'ok' && 'nas' || 'served' }}
         run: |
           set -euo pipefail
           D=$(node scripts/lesson-inbox-bell.mjs --rows bell/rows.txt --versions bell/versions.txt --prs bell/prs.json \
-                --comments comments.json --out body.md)
+                --comments comments.json --out body.md --road "$ROAD")
           echo "$D"
           if [ "$(echo "$D" | jq -r .post)" = "true" ]; then
             gh api "repos/$REPO/issues/$BELL_PR/comments" -F body=@body.md --jq '.html_url'
           fi
           { echo "### Lesson inbox bell"; echo '```'; echo "$D"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: The builder's progress, printed (read-only)
-        if: ${{ env.PROOF != 'insert' }}
+        if: ${{ env.PROOF != 'insert' && (steps.nas.outputs.read == 'ok' || steps.served.outputs.read == 'ok') }}
         run: |
           node scripts/lesson-inbox-bell.mjs --status --rows bell/rows.txt --versions bell/versions.txt \
             --prs bell/prs.json --service bell/service.json
       - name: Diagnose (extensions, the trigger, the NAS bell)
-        if: ${{ env.DIAGNOSE == 'true' }}
+        if: ${{ env.DIAGNOSE == 'true' && steps.tailnet.outputs.up == 'true' }}
+        run: bash scripts/lesson-bell-diagnose.sh
+      - name: A ring whose rows were never read fails this run
+        if: ${{ always() && env.PROOF != 'insert' }}
+        env:
+          NAS_READ: ${{ steps.nas.outputs.read }}
+          SERVED_READ: ${{ steps.served.outputs.read }}
+          TAILNET: ${{ steps.tailnet.outputs.up }}
         run: |
-          set -uo pipefail
-          echo "== extensions on the live database =="
-          printf '%s' "SELECT extname, extversion FROM pg_extension ORDER BY 1;" | bash scripts/live-sql.sh '|' || true
-          echo "== the 0243 ring =="
-          printf '%s' "SELECT tgname, tgenabled FROM pg_trigger WHERE tgname = 'agent_inbox_lesson_notify';" | bash scripts/live-sql.sh '|' || true
-          echo "== the NAS lesson builder =="
-          K=$(mktemp); printf '%s\n' "$NAS_SSH_KEY" > "$K"; chmod 600 "$K"
-          ssh -i "$K" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR dpoe@poetech.tail5a2f35.ts.net \
-            'systemctl is-active poetech-lesson-builder; cat /volume1/PoeTech/lesson-builder/.code.sha 2>/dev/null; echo; grep -o "\"state\": *\"[^\"]*\"" /volume1/PoeTech/lesson-builder/status.json 2>/dev/null; python3 -c "import json; d=json.load(open(\"/volume1/PoeTech/lesson-builder/bell.json\")); print({k: d.get(k) for k in (\"at\", \"ok\", \"code\", \"rows\", \"rings_today\")}, len(d.get(\"rung\", [])), \"keys rung\")" 2>/dev/null; journalctl -u poetech-lesson-builder --since -2h --no-pager 2>/dev/null | grep lesson-bell | tail -5' || true
-          rm -f "$K"
+          if [ "${NAS_READ:-}" = "ok" ] || [ "${SERVED_READ:-}" = "ok" ]; then echo "the rows were read (nas=${NAS_READ:-skipped}, served=${SERVED_READ:-skipped})"; exit 0; fi
+          echo "::error::the lesson rows were NOT read by either road (tailnet up=${TAILNET:-unknown}, nas=${NAS_READ:-skipped}, served=${SERVED_READ:-skipped}). The bell did not ring; the rows are UNKNOWN, not absent."
+          exit 1

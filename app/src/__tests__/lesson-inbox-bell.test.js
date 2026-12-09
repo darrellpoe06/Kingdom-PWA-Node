@@ -251,7 +251,8 @@ describe('the bell workflow: triggers and brakes', () => {
     for (const step of ['Which lesson rows are in flight', "The bell's own last comments", 'Ring only on change']) {
       const at = y.indexOf(`- name: ${step}`);
       expect(at).toBeGreaterThan(0);
-      expect(y.slice(at, at + 200)).toContain("if: ${{ env.PROOF != 'insert' }}");
+      // DR-1859: the condition now also names which road read the rows.
+      expect(y.slice(at, at + 260)).toMatch(/if: \$\{\{ env\.PROOF != 'insert'( &&[^\n]*)? \}\}/);
     }
     expect(y).toContain("LESSON_BELL_MAX_PER_DAY: ${{ vars.LESSON_BELL_MAX_PER_DAY || '24' }}");
     expect(y).toContain('{body, created_at}');
@@ -460,5 +461,66 @@ describe('a shipped lesson does not go on waiting (DR-1250)', () => {
   it('with no records given, the comment is exactly what it was before', () => {
     const rows = [row(REAL[0][0], WAITING)];
     expect(formatComment(rows, [])).not.toMatch(/ALREADY SHIPPED/);
+  });
+});
+
+// DR-1859. MEASURED 2026-12-09: 8 rings between 3:17 and 5:02 AM Central
+// (runs 48269280698 to 48287257444) all ended at "Verify the tailnet actually
+// joined" while the NAS that sent them was up. The bell had one road in.
+describe('the bell reads by the second road when the tailnet is shut (DR-1859)', () => {
+  const y = WF('lesson-inbox-bell.yml');
+  const A = '11111111-1111-4111-8111-111111111111';
+  const B = '22222222-2222-4222-8222-222222222222';
+  const served = (id) => parseWaiting(`${id}|2026-12-09T09:17:01+00:00|unknown||["lesson"]|0\n`);
+  const marker = (keys) => `<!-- ${MARKER} keys=${keys.join(',')} -->`;
+
+  it('the join may fail, the verify says which road is open, and the run goes on', () => {
+    const join_ = y.slice(y.indexOf('- name: Join the tailnet'), y.indexOf('- name: Verify the tailnet'));
+    expect(join_).toContain('continue-on-error: true');
+    const verify = y.slice(y.indexOf('- name: Verify the tailnet'), y.indexOf('- name: What rang'));
+    expect(verify).toContain('id: tailnet');
+    expect(verify).toContain('echo "up=false" >> "$GITHUB_OUTPUT"');
+    expect(verify).not.toMatch(/exit 1/);
+  });
+
+  it('the served read runs only when the NAS road did not read, and writes the rows the bell parses', () => {
+    const step = y.slice(y.indexOf("- name: When the tailnet is shut"), y.indexOf("- name: The bell's own last comments"));
+    expect(step).toContain("steps.nas.outputs.read != 'ok'");
+    expect(step).toContain('bash scripts/lesson-bell-served.sh bell');
+    const sh = read('scripts/lesson-bell-served.sh');
+    expect(sh).toContain('--rows-out "$OUT/rows.txt"');
+    expect(sh).toContain('served-anon-key.py');
+    // The ids are read from the environment, never interpolated into a shell.
+    expect(sh).toContain('"${RANG_IDS:-null}"');
+    expect(step).not.toContain('github.event.client_payload');
+  });
+
+  it('PROVEN TO CATCH: the last step fails a ring whose rows neither road read', () => {
+    const gate = y.slice(y.lastIndexOf('- name: '));
+    expect(gate).toContain('always()');
+    expect(gate).toMatch(/NAS_READ:-\}" = "ok" \] \|\| \[ "\$\{SERVED_READ:-\}" = "ok"/);
+    expect(gate).toMatch(/exit 1\s*$/);
+  });
+
+  it('a row the last comment never named is news on the served road', () => {
+    const d = decide(served(A), [marker([`${B}|waiting`])], { road: 'served' });
+    expect(d).toMatchObject({ post: true, fresh: [`${A}|waiting`] });
+  });
+
+  it('PROVEN TO CATCH: a handed-back row the NAS road already named is not rung again by the road that knows less', () => {
+    const last = [marker([`${A}|waiting#b1`])];
+    expect(decide(served(A), last, { road: 'served' })).toMatchObject({ post: false, keys: [`${A}|waiting#b1`] });
+    // Without the road, the same rows read as news: that is the false ring.
+    expect(decide(served(A), last).post).toBe(true);
+  });
+
+  it('the comment says which road it was read by, and what that road does not carry', () => {
+    const out = formatComment(served(A), [`${A}|waiting`], { road: 'served' });
+    expect(out).toMatch(/house's own census/);
+    expect(out).toMatch(/not carried on this road/);
+    // An unread count never prints as 0 (DR-0076 section 8).
+    expect(out).toMatch(/NOT READ on this road \(unknown, not zero\)/);
+    expect(out).not.toMatch(/0 building on/);
+    expect(formatComment(served(A), [`${A}|waiting`], {})).not.toMatch(/house's own census/);
   });
 });
