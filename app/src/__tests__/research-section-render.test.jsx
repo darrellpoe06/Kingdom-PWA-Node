@@ -176,6 +176,29 @@ describe('the Research section on screen', () => {
     expect(text).not.toContain('answering with');
   });
 
+  // DR-1814: the page said every link becomes a lesson and could not say how many had.
+  it('says how many lessons were filed from his links, how many wait, how long and why', async () => {
+    const old = new Date(Date.now() - 10 * 86400000).toISOString();
+    store.rows = [
+      row({ id: 'l1', created_at: old, tags: ['lesson', 'from-research', 'build-failed', 'build:failed@2026-12-04T13:47:59Z', "build-reason:rate-limited: HTTP 429 You've hit your weekly limit"] }),
+      row({ id: 'l2', created_at: old, tags: ['lesson', 'from-research', 'lesson-captured', 'lesson-id:ll376'] }),
+    ];
+    await render();
+    const strip = container.querySelector('[data-testid="research-lessons"]');
+    expect(strip).toBeTruthy();
+    expect(strip.textContent).toContain('2 filed: 1 built, 0 being written, 1 waiting.');
+    expect(strip.textContent).toContain('The oldest has waited 10 days.');
+    expect(strip.textContent).toContain('1: The house writer was over its limit.');
+    expect(strip.textContent).toContain('second writer');
+    expect(container.textContent).not.toContain('and then becomes a lesson');
+  });
+
+  it('nothing filed from research: no lessons strip is drawn', async () => {
+    store.rows = [row({ id: 'r1', tags: ['research'], body: 'a question' })];
+    await render();
+    expect(container.querySelector('[data-testid="research-lessons"]')).toBeNull();
+  });
+
   it('sending writes one agent_inbox row tagged research', async () => {
     await render();
     const box = container.querySelector('#research-send');

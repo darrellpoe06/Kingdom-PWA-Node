@@ -1599,7 +1599,7 @@
 }
 
 /* THE PICTURE STAYS WITH THE WORDS (Read Aloud, DR-1729): pinned under the header while the voice
-   reads, at most 30% of the screen tall, so the picture and the sentence being read are seen together. */
+   reads, only when the reader turns it on (DR-1809), at most a fifth of the screen tall, so the picture and the sentence being read are seen together. */
 .le-read-hero--pinned {
   position: sticky;
   top: var(--le-chrome-top, 0px);
@@ -1609,8 +1609,8 @@
 }
 .le-read-hero--pinned .le-read-hero-img {
   aspect-ratio: auto;
-  height: min(56.25vw, 30vh);
-  max-height: 30vh;
+  height: min(56.25vw, 20vh);
+  max-height: 20vh;
 }
 
 /* NOTHING WIDER THAN THE PHONE (DR-1729). Measured at 390px with the reader on: the book's picture

@@ -1468,6 +1468,64 @@ def house_ladder(writers, prompt, timeout, fixes=None, teaching=""):
     return results, tried
 
 
+# WHY A WRITER DID NOT ANSWER, AS ONE WORD (DR-1823). A probe's own sentence
+# names addresses, paths and people's machines, so it stays on the box. The
+# census may carry a word from a fixed list, so the cause is turned into one
+# here, beside the sentences it is read from. Measured 2026-12-08: the census
+# said three house writers were set up and not answering, and the reason could
+# only be read by a person signing in to the NAS.
+PROBE_CAUSES = ("answering", "not-set-up", "stream-hold", "busy", "no-model", "refused",
+                "timed-out", "unreachable", "name-not-found", "no-answer", "probe-crashed", "other")
+# For a writer with several addresses: the address that came closest to
+# answering says most. A refusal means the machine is up and the service is not.
+_ADDRESS_ORDER = ("refused", "timed-out", "unreachable", "name-not-found", "no-answer")
+SEATS = tuple(name for name, _ in TOWERS) + ("house-model",)
+
+
+def _address_cause(text):
+    t = str(text).lower()
+    if "refused" in t:
+        return "refused"
+    if "timed out" in t or "timeout" in t:
+        return "timed-out"
+    if "no route" in t or "unreachable" in t:
+        return "unreachable"
+    if "name or service" in t or "name resolution" in t or "nodename" in t or "getaddrinfo" in t:
+        return "name-not-found"
+    return "no-answer"
+
+
+def probe_cause(ok, why):
+    """One word of PROBE_CAUSES for a probe's (ok, why)."""
+    if ok is True:
+        return "answering"
+    why = str(why or "")
+    if why.startswith(NOT_CONFIGURED):
+        return "not-set-up"
+    if why.startswith("the streaming hold"):
+        return "stream-hold"
+    if why.endswith("is writing another lesson"):
+        return "busy"
+    if why.startswith("probe raised"):
+        return "probe-crashed"
+    if "holds no model that can write" in why or "does not hold the configured model" in why:
+        return "no-model"
+    if "did not answer" in why:
+        seen = {_address_cause(part) for part in why.split("; ") if "did not answer" in part}
+        return next(c for c in _ADDRESS_ORDER if c in seen)
+    return "other"
+
+
+def seat_of(w):
+    """Which house machine a writer is: a tower's own name, 'house-model' for
+    the NAS's own model, '' for every other writer. From constants only."""
+    if isinstance(w, OllamaTower):
+        return w.name if w.name in SEATS else ""
+    if getattr(w, "kind", "") == "ollama" and getattr(w, "fallback", False):
+        return "house-model"
+    return ""
+
+
 def load_writer_configs(env=None, path=None):
     """The writer list from NAS config. lesson-writers.json is a JSON list (or
     {"writers": [...]}) of {name, kind, primary?, fallback?, enabled?, ...adapter keys}.
