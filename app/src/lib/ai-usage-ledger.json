@@ -827,6 +827,21 @@
       "notes": "Not the repair of a drift, which stays refused. Proven to catch: an unheld reference, a part not in its verse and an unreadable token each leave the token and fail the new token gate."
     },
     {
+      "id": "ll392-no-respect-of-persons-at-work",
+      "date": "2026-12-09",
+      "task": "L392 No Respect of Persons at Work: a video sent through the Research lesson door, researched first (Griggs, weathering, Katherine Johnson tiered), then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1848"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Read: YouTube oEmbed, en.wikipedia.org summary. law.cornell.edu, justia, oyez and pubmed gave no response; tiers are in the record."
+    },
+    {
       "id": "the-sorter-does-not-move",
       "date": "2026-12-01",
       "task": "The Pictures/List strip was rendered twice - above the list and below the picture grid - so the control you press to switch jumped across its own content",
