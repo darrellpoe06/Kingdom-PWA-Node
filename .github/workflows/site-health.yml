@@ -177,10 +177,14 @@ jobs:
           # Every referenced chunk is scanned, because the key/URL can land in
           # any of them (measured by nas-health, 2026-08-19).
           LIVE_SB="unknown"
+          # THE SECOND ROAD (DR-1653, armed 2026-11-25). The served build carries
+          # a fallback origin the app turns to when the first road is dark. Read
+          # it from the same bundle, never from configuration.
+          SB_ALT=""
           for A in $(grep -o '/poetech-app/assets/[^"]*\.js' "$SHELL_BODY" | sort -u | head -12 || true); do
             CHUNK=$(curl -sS -A "$UA" --max-time 30 "https://poetech.us$A" 2>/dev/null) || continue
             case "$CHUNK" in
-              *"poetech.us/sb"*) LIVE_SB="true"; break ;;
+              *"poetech.us/sb"*) LIVE_SB="true"; SB_ALT=$(printf '%s' "$CHUNK" | grep -oE 'https://sb\.poetech\.us' | head -1 || true); break ;;
               *".supabase.co"*)  LIVE_SB="false" ;;
             esac
           done
@@ -487,6 +491,39 @@ jobs:
               *) sleep 5; SB_SOV=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "https://poetech.us/sb/auth/v1/health" 2>/dev/null) || SB_SOV="000" ;;
             esac
             note "- \`GET poetech.us/sb/auth/v1/health\` (sovereign transport) -> **${SB_SOV:-000}**"
+            # THE SECOND ROAD IS MEASURED TOO (DR-1857). 2026-12-08/09: the Funnel
+            # was dark for eleven hours and this probe said "nobody can sign in"
+            # every run, while the served app carried a second road (the
+            # Cloudflare Tunnel, DR-1653) that no witness had ever asked. The
+            # verdict was a claim about a road, read as a claim about the family.
+            # Asked the way the app asks: only when the first road gives a
+            # failover answer (no answer, or an edge gateway code), a GET for
+            # liveness and the POST sign-in itself uses.
+            SB_ALT_CODE=""; SB_ALT_OK="unmeasured"
+            if [ -n "$SB_ALT" ]; then
+              SB_ALT_CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SB_ALT/auth/v1/health" 2>/dev/null) || SB_ALT_CODE="000"
+              case "${SB_ALT_CODE:-000}" in
+                200|401) : ;;
+                *) sleep 5; SB_ALT_CODE=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$SB_ALT/auth/v1/health" 2>/dev/null) || SB_ALT_CODE="000" ;;
+              esac
+              SB_ALT_POST=$(curl -sS --max-time 25 -X POST \
+                -H "apikey: ${SB_ANON:-}" -H 'Content-Type: application/json' \
+                -d '{"email":"site-health-probe@poetech.invalid","password":"not-a-real-password"}' \
+                "$SB_ALT/auth/v1/token?grant_type=password" 2>/dev/null || echo "")
+              case "${SB_ALT_CODE:-000}" in
+                200|401) if [ -n "$SB_ALT_POST" ]; then SB_ALT_OK="true"; else SB_ALT_OK="false"; fi ;;
+                *) SB_ALT_OK="false" ;;
+              esac
+              note "- \`GET ${SB_ALT#https://}/auth/v1/health\` (second road, the tunnel) -> **${SB_ALT_CODE:-000}** · POST sign-in -> **${#SB_ALT_POST} bytes** · carries sign-in: **${SB_ALT_OK}**"
+            else
+              note "- second road: **none in the served build** (no fallback origin found in the bundle)"
+            fi
+            # Does the app fail over on what the first road answered? The same
+            # list as app/src/lib/sb-failover.js FAILOVER_STATUSES, plus no answer.
+            SB_FAILS_OVER="false"
+            case "${SB_SOV:-000}" in
+              000|502|503|504|520|521|522|523|524|525|526|527|530) [ "$SB_ALT_OK" = "true" ] && SB_FAILS_OVER="true" ;;
+            esac
             # A 200 THAT IS THE APP SHELL IS NOT A HEALTHY BACKEND. Measured
             # 2026-10-09, the whole time Darrell and his wife were locked out:
             # this probe read 200 and the run concluded "UP", because EVERY
@@ -738,15 +775,17 @@ jobs:
             # One retry, so a single dropped connection is not an outage.
             [ -n "$SIGNIN_BODY" ] || { sleep 5; SIGNIN_BODY="$(SIGNIN_PROBE)"; }
             note "- \`POST poetech.us/sb/auth/v1/token\` (the verb sign-in actually uses) -> **${#SIGNIN_BODY} bytes**"
-            if [ "$LIVE_SB" != "false" ] && [ -z "$SIGNIN_BODY" ]; then
+            if [ "$LIVE_SB" != "false" ] && [ -z "$SIGNIN_BODY" ] && [ "$SB_FAILS_OVER" != "true" ]; then
               add_fail "SIGN-IN IS DOWN — a POST to the app's own auth road (poetech.us/sb/auth/v1/token) returned an EMPTY BODY twice. The browser calls .json() on that and fails with 'Unexpected end of JSON input', so nobody can sign in by email link or by phone PIN. Note that GET /sb/auth/v1/health can still answer 200 while this is broken: a GET is not a sign-in"
             fi
-            if [ "$LIVE_SB" != "false" ]; then
+            if [ "$LIVE_SB" != "false" ] && [ "$SB_FAILS_OVER" = "true" ]; then
+              add_fail "THE FIRST ROAD IS DARK, SIGN-IN RIDES THE SECOND — poetech.us/sb answered HTTP ${SB_SOV:-000} (the Funnel), and the tunnel road ${SB_ALT#https://} answered ${SB_ALT_CODE} with a real sign-in body, so the family can sign in and read data. What the second road does NOT carry: realtime, photos, cameras and the phone bell still ride the Funnel"
+            elif [ "$LIVE_SB" != "false" ]; then
               case "${SB_SOV:-000}" in
                 200|401) : ;; # answering; 401 means alive and gated
                 525|526) add_fail "SIGN-IN IS DOWN — the app's own backend (poetech.us/sb) returned HTTP $SB_SOV: Cloudflare cannot complete TLS to the Funnel, so every sign-in call gets an HTML error page instead of JSON. Nobody can sign in until the NAS/Funnel is back or the app is repointed (revert infra/nas-supabase/REPOINT-ARMED). CHECK THE DEVICE LEDGER FIRST — dispatch node-availability.yml: on 2026-09-03 it had already measured the NAS dark 64 minutes before anyone connected that to the outage" ;;
-                000) add_fail "SIGN-IN IS DOWN — the app's own backend (poetech.us/sb) did not answer in two attempts. Nobody can sign in" ;;
-                *) add_fail "SIGN-IN IS DOWN — the app's own backend (poetech.us/sb) returned HTTP $SB_SOV. Nobody can sign in" ;;
+                000) add_fail "SIGN-IN IS DOWN — the app's own backend (poetech.us/sb) did not answer in two attempts, and the second road (${SB_ALT:-none in the served build}) carries sign-in: ${SB_ALT_OK}. Nobody can sign in" ;;
+                *) add_fail "SIGN-IN IS DOWN — the app's own backend (poetech.us/sb) returned HTTP $SB_SOV, and the second road (${SB_ALT:-none in the served build}) carries sign-in: ${SB_ALT_OK}. Nobody can sign in" ;;
               esac
             fi
             violation=$(grep -oE 'exceed_[a-z_]+|restricted due to[^"]*' "$BODY_FILE" 2>/dev/null | head -1 || true)
