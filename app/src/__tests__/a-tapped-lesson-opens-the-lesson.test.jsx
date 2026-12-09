@@ -48,7 +48,8 @@ describe('a tapped lesson opens the lesson', () => {
     const resumeNow = vi.fn();
     requestOpenLesson({ lessonId: 'll2', courseKey: 'living-lessons' });
     render({ courses: [LOVE], viaStudio, resumeNow });
-    expect(viaStudio).toHaveBeenCalledWith('living-lessons', 'll2', { mode: 'read' });
+    // DR-1808: no mode is forced; the lesson opens the way the reader last used one.
+    expect(viaStudio).toHaveBeenCalledWith('living-lessons', 'll2');
     expect(resumeNow).not.toHaveBeenCalled();
   });
 
@@ -67,7 +68,7 @@ describe('a tapped lesson opens the lesson', () => {
     render({ courses: [], viaStudio, resumeNow: () => {} });
     expect(viaStudio).not.toHaveBeenCalled();
     render({ courses: [LOVE, WORD], viaStudio, resumeNow: () => {} });
-    expect(viaStudio).toHaveBeenCalledWith('eternal-gospels', 'g1', { mode: 'read' });
+    expect(viaStudio).toHaveBeenCalledWith('eternal-gospels', 'g1');
   });
 
   it('answers a request made while Learn is already on screen', () => {
@@ -77,6 +78,6 @@ describe('a tapped lesson opens the lesson', () => {
     act(() => {
       requestOpenLesson({ lessonId: 'll1', courseKey: 'living-lessons' });
     });
-    expect(viaStudio).toHaveBeenCalledWith('living-lessons', 'll1', { mode: 'read' });
+    expect(viaStudio).toHaveBeenCalledWith('living-lessons', 'll1');
   });
 });

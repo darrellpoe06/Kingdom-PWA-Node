@@ -45,7 +45,7 @@ const keyOf = (c) => (c && (c.key || (c.meta && c.meta.key))) || '';
 const titleOf = (c) => (c && c.meta && c.meta.title) || keyOf(c);
 
 /** The course's lessons in the chosen order, numbered by their place in the course. */
-export function orderedLessons(course, index, { order = DEFAULT_LESSON_ORDER, preview = false, opened = null } = {}) {
+export function orderedLessons(course, index, { order = 'number', preview = false, opened = null } = {}) {
   const rows = ((course && course.schedule) || [])
     .filter((l) => l && l.id)
     .map((l, i) => ({ lesson: l, course, n: i + 1, p: presentLesson(l, course, index, { preview }) }))
