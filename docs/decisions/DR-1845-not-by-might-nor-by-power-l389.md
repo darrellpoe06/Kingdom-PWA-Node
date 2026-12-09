@@ -43,3 +43,5 @@ The congregation gains a Word-first answer to a question many carry: why we stay
 ## Verification
 
 `living-lessons-ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving.test.js` (14 cases): the shared gate with seven spine spans in the adult lesson and every band; every quotation verbatim; our voice names Yahweh; three talk-together directions per place; shares, ladder, overlap; two parables, ten questions; UNCHECKED dated. Particular: Zechariah 4:6 before Pew in every place that names Pew; Zechariah 4:9 or Philippians 2:13 in every place; every Pew figure attributed and the unchecked figures absent; Exodus 21:16 in adult, teen and senior; L289 named. Suites in the commit body.
+
+Found while landing: `lesson-sections.js` cleared its 4000-entry heading cache inside a single text, so once L389 pushed the catalog past the bound, ll140 read 9 of its 13 chapters (`lesson-sections.test.js`, red on this branch, green on main). The cache now clears between texts only; red then green, 149/149 across the section suites.
