@@ -4792,6 +4792,21 @@
       "notes": "No token meter in this session, so tokens and cost are null. The build needed NODE_OPTIONS=--max-old-space-size=8192 when run beside the gate suite on a 16 GB box; alone at the default heap it had aborted once."
     },
     {
+      "id": "lesson-ll383",
+      "date": "2026-12-09",
+      "task": "L383 Not in Word, Neither in Tongue: Living Lesson from app research row ed450231 (1992 PBS race special caption), Word first",
+      "drs": [
+        "DR-1838"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "relationship-guided-tracks",
       "date": "2026-11-26",
       "task": "Relationships gets three free guided tracks (Couples six weeks, Parents, Repair) built from the shelf's own lessons: each why a span of the lesson's bigIdea, each talk prompt its own discussion prompt, progress from the saved place and read record, Start/Continue opens the Lesson Experience",
