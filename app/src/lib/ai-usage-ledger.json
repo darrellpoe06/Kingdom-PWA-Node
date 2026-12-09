@@ -1329,6 +1329,21 @@
       "notes": "95/95 Learn, 83/83 Institute, layout probe exit 0 locally."
     },
     {
+      "id": "ll384-if-thou-sayest-behold-we-knew-it-not",
+      "date": "2026-12-09",
+      "task": "L384 If Thou Sayest, Behold, We Knew It Not: a Living Lesson from a news-criticism episode sent through the app research door (row 6e2c27fb)",
+      "drs": [
+        "DR-1839"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 8,
+      "notes": "Tokens not metered in this session."
+    },
+    {
       "id": "too-old-to-patch-spm11",
       "date": "2026-11-06",
       "task": "spm11, the eleventh lesson of Software Project Management: an unsupported version cannot be patched on the day the patch arrives, built from a forwarded cPanel advisory",
@@ -2844,6 +2859,23 @@
       "notes": "Found by the next live receipt, not by review: every row still refused on span-without-reference also carried not-the-verse. Measured separation: misquote keeps a 5-7 word run, a speaker sentence 2-3."
     },
     {
+      "id": "sov112-bring-them-down-unto-the-water",
+      "date": "2026-12-07",
+      "task": "Sovereign A.I. week 112 from a forwarded A.I. newsletter: test a helper on hard cases, written first, against the lazy guess, judged from outside, and kept for every change",
+      "drs": [
+        "DR-1794"
+      ],
+      "prs": [
+        3045
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a236dd234c4583b. Re-anchored off Daniel 1:12 (week 25's opening) onto Judges 7:4. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and the maker's claim stated as fact."
+    },
+    {
       "id": "dr-1405-system-built-around-the-king",
       "date": "2026-11-10",
       "task": "rto8 stopped setting a system against the King: the King brings the balance, and a system built around Him carries it; pinned by a test",
@@ -3156,6 +3188,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 5,
       "notes": "Sixteen cases; not yet run on the NAS or a tower."
+    },
+    {
+      "id": "lesson-ll396-ear-trieth-words",
+      "date": "2026-12-09",
+      "task": "L396 The Ear Trieth Words: a Living Lesson from an app lesson row on a commencement speaker withdrawn, Word first, each side's beliefs credited and judged by the Word, news claims tiered",
+      "drs": [
+        "DR-1852"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "sovereign-ai-week-per-file",
@@ -3828,6 +3875,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: Lesson (search note on Joel 2:28 and Acts 2:17)"
+    },
+    {
+      "id": "lesson-ll393",
+      "date": "2026-12-09",
+      "task": "L393 Living Lesson from app row a7df26ca: blame before the facts, Word first",
+      "drs": [
+        "DR-1849"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "both-views-kids-adults",
@@ -5252,6 +5314,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 12,
       "notes": "Darrell, spoken in two parts: no moral standard survives every age? Word first, then research"
+    },
+    {
+      "id": "l391-who-only-hath-immortality",
+      "date": "2026-12-09",
+      "task": "L391 Who Only Hath Immortality: a Living Lesson from a video on a dispensational chart and a critic's answer, Word first on 1 Timothy 6:16, history tiered reported",
+      "drs": [
+        "DR-1847"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 9,
+      "notes": "Row becabb87. History checked on reference pages; britannica.com and dts.edu unreachable; dates reported, re-review 2027-01-20."
     },
     {
       "id": "dr-1463-ll303-what-good-is",

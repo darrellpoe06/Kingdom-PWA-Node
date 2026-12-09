@@ -11,7 +11,7 @@
 // telehealth hand-off names the platform and its steps and marks through the
 // seam; a member (not owner/admin) never sees the desk.
 // =============================================================================
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeAll, vi } from 'vitest';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { validateApplication, normalizeApplication, normalizeJob } from '../lib/tlc-hiring.js';
@@ -82,6 +82,15 @@ const type = (el, value) => act(async () => {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 });
 const inputByLabel = (re) => { const l = [...container.querySelectorAll('label')].find((x) => re.test(x.textContent)); return l && l.querySelector('input, textarea, select'); };
+// Load both pages once, before any test, under their own budget (2026-12-09). Each test
+// used to pay the cold import() of a whole page inside its own 5 s; with another file
+// running alongside, that load alone crossed 5 s, the first test timed out mid-render,
+// and the five after it failed on the state it left behind. Reproduced on main e9c09cc45
+// beside learn-integrity-baseline.test.js (6 of 7 failed); every test keeps its 5 s.
+beforeAll(async () => {
+  await import('../components/TlcPublicDoor.jsx');
+  await import('../components/TlcOnboarding.jsx');
+}, 60000);
 afterEach(async () => {
   if (root) await act(async () => root.unmount());
   if (container) container.remove();

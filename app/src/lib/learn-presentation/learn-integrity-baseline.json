@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 111,
+   "lessons": 112,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 375,
+   "lessons": 379,
    "source": "registry"
   },
   {
@@ -2460,6 +2460,21 @@
     "teen": "5fe7bffbe25c6f13c08456dc9049520980a3fdedc2a7b97e982f28e0c5de9d64",
     "adult": "8a37afbdcd7fd67ad3e4fb869614a0a06c85af1eefed070438e78f0fde7369a3",
     "senior": "46777cdfd9f3bc2900d1bdef18c6c959d27068ad3f6c45e2e2902147e7afb181"
+   }
+  },
+  {
+   "id": "sov112-bring-them-down-unto-the-water",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 112,
+   "title": "Bring them down unto the water - test an A.I. on the hard cases, against the lazy guess, and keep the test",
+   "contentSha": "18bf83afd454ebd6a0f54965528023f6609b3c21377145123b6e305c1fb3377f",
+   "versions": {
+    "child": "13057750dcbaabaf259b686e64d990558e019cc514eb7a80fc60246a5d5ad144",
+    "youth": "6febdeec286bd43eaf278fe7bf828b0a6e2713c504e2f8ac8619115df8a5e376",
+    "teen": "da0878409a532f0688d3ff5cfe9dcc4b73f50d9e07a93ffef7fa62f1f4dcd174",
+    "adult": "432af1b6e5c3714490adc818a9e1d27b3dc9c50ab06fb93d37f27d8d3b68c1e5",
+    "senior": "4a2e6ef67e8a03ce74e12de1730950c41220a464d420541c72982f4f56f50358"
    }
   },
   {
@@ -8098,18 +8113,78 @@
    }
   },
   {
-   "id": "ll386-not-after-the-tradition-of-men-the-seven-noahide-laws-and",
+   "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 375,
+   "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
+   "contentSha": "1d662235aae7d704905d49d5c297c7771f33249d0888af6601ea7819cf56af39",
+   "versions": {
+    "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
+    "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
+    "teen": "68257d7c49b301d6eed3084820867080b93a79e09abd584fa903133c69388352",
+    "adult": "3f4b2b2d84160477f4dfd27161c263b0b96df9e931802edf7c54b7a2d2e1527b",
+    "senior": "0107a692229122a118d080e888b901cdd3429f1bcb884e073fb5a2b7bd915e26"
+   }
+  },
+  {
+   "id": "ll386-not-after-the-tradition-of-men-the-seven-noahide-laws-and",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
    "title": "Not After the Tradition of Men: The Seven Noahide Laws and the One Mediator — A Code Tested by the Word",
-   "contentSha": "fd852d0d508706f10042729ca94a8995b8e3d5ee9706fda8bc1be9903fb1bc75",
+   "contentSha": "3ddcbd440b9174892cb82f2dcc4292e274058587fa86c05e118fb82cd8511fbc",
    "versions": {
     "child": "2917eb0eed7c24654c199a579a8ef3aa3c3446058ea348f4c0ad664b0e2a6603",
     "youth": "396cd5d97984cf4a67c20370360590267674e761be1e91ca7a04d3f761f7fb19",
     "teen": "3a47404f996f506c0b4a667272e0cc66786e1d808488262a8f3cdaf95c2b06b9",
     "adult": "4faf3e685e157768b2a0a5c92eab19691401986e0eb47bcd521dc102b6150a0a",
     "senior": "506dba1c2f1c2871e0365c5a7a3ee39887f2409af18a8995cea9592bf9ff48c1"
+   }
+  },
+  {
+   "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 377,
+   "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
+   "contentSha": "476514656332961cdbcce767135e657fb9b36962101a80530ad697ceaa13d297",
+   "versions": {
+    "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
+    "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
+    "teen": "2b35451ffb996de08859147c350959b58c9b6bb7052d4edc58ad8dbeac6a8d12",
+    "adult": "842b57c9e4f971e09bcf8597d64fc64b10e5a27c30be2570eeaa4316854c3583",
+    "senior": "599d20b286bb66e2493c065225de0186f85afac176ec7c846ffe1e59ac0b3529"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 378,
+   "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
+   "contentSha": "e8016153e39e42d4a3284e2709b2a9ccd0e9a59b258bc1eef944ec56de5bb2af",
+   "versions": {
+    "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
+    "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
+    "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
+    "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
+    "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
+   }
+  },
+  {
+   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 379,
+   "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
+   "contentSha": "791c809fdaca135ffeaf520b3b12f3bafae97710514af28bcac29ccc30dd0075",
+   "versions": {
+    "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
+    "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
+    "teen": "418d58dcf39832a7f6eb4084bba8791ee3f82194a93b7f9e61b0e4ea5b5146d0",
+    "adult": "af99d831b91e647a3c373b5e19b5d4a38c7bb9eec5534b8e63a8d8ad39a500f3",
+    "senior": "77810fb7fb86c0c5d1cecd16d97259275711f8ac50989666f5fe98f4e0874288"
    }
   },
   {
