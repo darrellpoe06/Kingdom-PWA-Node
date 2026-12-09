@@ -146,7 +146,7 @@
    "sov108-he-sent-it-by-the-hand-of-uriah": ["2026-12-01", "3ca9d349"],
    "sov109-what-meaneth-then-this-bleating": ["2026-12-07", "c31cfbd0"],
    "sov110-if-his-son-ask-bread": ["2026-12-07", "644647b1"],
-   "sov115-every-man-unto-his-own-house": ["2026-12-08", "a2a6719b"]
+   "sov111-every-great-matter-they-shall-bring-unto-thee": ["2026-12-07", "a0b768ee"]
   },
   "ai-legal-blueprint": {
    "aib1-the-one-rule": ["2026-06-24", "055416e3"],
@@ -307,7 +307,8 @@
    "pm18-what-is-that-in-thine-hand": ["2026-11-13", "c552be44"],
    "pm19-let-these-also-first-be-proved": ["2026-11-13", "7bd3935e"],
    "pm20-a-man-set-under-authority": ["2026-12-01", "c1587409"],
-   "pm21-be-not-ye-called-rabbi": ["2026-12-07", "581cd6c0"]
+   "pm21-be-not-ye-called-rabbi": ["2026-12-07", "581cd6c0"],
+   "pm22-draw-it-out-the-question-under-the-question": ["2026-12-08", "d5610e89"]
   },
   "software-project-management": {
    "spm1-requirements-are-a-vow": ["2026-09-18", "0023c5ac"],

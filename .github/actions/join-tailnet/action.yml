@@ -76,7 +76,7 @@ runs:
           echo "Ticket: OAuth client (does not expire)."
         elif [ -n "${AUTHKEY:-}" ]; then
           echo "credential=authkey" >> "$GITHUB_OUTPUT"
-          echo "Ticket: legacy auth key (EXPIRES — a fresh Reusable + Ephemeral key restores this witness; the road itself is reversed per DR-1360)."
+          echo "Ticket: legacy auth key (it expires; no new key is wanted: per DR-1360 and DR-1828 the NAS publishes what the work reads, and this inbound road is retired)."
         else
           echo "credential=none" >> "$GITHUB_OUTPUT"
           echo "::error::No tailnet credential at all: neither TS_OAUTH_CLIENT_ID nor TS_AUTHKEY is set."
@@ -109,7 +109,7 @@ runs:
           # proposal in Darrell's words -- "it changes which outside system the
           # house depends on, not whether it depends" -- and this message is read
           # at exactly the moment someone is looking for the permanent fix.
-          echo "::error::Tailnet join FAILED using the ${CRED} credential. An auth key expires; mint a fresh Reusable + Ephemeral key to restore THIS WITNESS. The permanent fix is not a longer-lived ticket into the house: per DR-1360 the NAS initiates the road and writes its result where the app reads it, and this runner road is retired as each is reversed."
+          echo "::error::Tailnet join FAILED using the ${CRED} credential. No key is needed and none is to be asked for (DR-1828): per DR-1360 the NAS initiates the road and writes its result where the app and the runners read it. Read the published road (the served census, the hosted mirror); this inbound road is retired as each workflow is reversed."
           sed -e 's/tskey-[A-Za-z0-9-]*/tskey-REDACTED/g' /tmp/ts-join.txt || true
           exit 1
         fi

@@ -6,7 +6,7 @@
 
 ## Context
 
-A system design newsletter post, *Git Branching Strategies Clearly Explained* (dated 2026-12-07), forwarded by Darrell into the lesson lane with **one word** above it: *Lesson*. Gmail thread `1a250720e00b0154`. Built 2026-12-08. Links, images, the byline, the sponsor block and the publisher's address were removed before it reached the lane. A technical forward, so a Sovereign A.I. week by sov101's route (`scripts/sov115-fill.mjs`). **One teaching** (DR-0610): the cost of a branch kept apart too long, the semantic conflict that merges cleanly and still breaks, integrating small and often, the shared line kept fit to ship, and fixing upstream first. `lesson-already-built.mjs --thread` found nothing; `--subject` matched only common terms; no lesson in `app/src/lib` teaches merge conflicts or drift. Neighbors named in the lesson, not re-taught: sov25 (DR-0619; deploying is not releasing, feature flags), sov103 (DR-1738; a system's boundaries), sov24 (changing a running system). **The number:** weeks 104 to 114 are each held on origin (`reserve/sov104`..`sov114`), so this is 115 and `HELD_IN_FLIGHT` records the weeks still open below it (111..114 once 110 landed).
+A system design newsletter post, *Git Branching Strategies Clearly Explained* (dated 2026-12-07), forwarded by Darrell into the lesson lane with **one word** above it: *Lesson*. Gmail thread `1a250720e00b0154`. Built 2026-12-08. Links, images, the byline, the sponsor block and the publisher's address were removed before it reached the lane. A technical forward, so a Sovereign A.I. week by sov101's route (`scripts/sov115-fill.mjs`). **One teaching** (DR-0610): the cost of a branch kept apart too long, the semantic conflict that merges cleanly and still breaks, integrating small and often, the shared line kept fit to ship, and fixing upstream first. `lesson-already-built.mjs --thread` found nothing; `--subject` matched only common terms; no lesson in `app/src/lib` teaches merge conflicts or drift. Neighbors named in the lesson, not re-taught: sov25 (DR-0619; deploying is not releasing, feature flags), sov103 (DR-1738; a system's boundaries), sov24 (changing a running system). **The number:** weeks 104 to 114 are each held on origin (`reserve/sov104`..`sov114`), so this is 115 and `HELD_IN_FLIGHT` records the weeks still open below it (112..114 once 111 landed).
 
 ## What was measured
 
@@ -29,7 +29,7 @@ Word first on Haggai 1:4 and Haggai 1:9 (the shared house lay waste while every 
 
 ## Decision
 
-1. The lesson lands as week 115. Course-band baseline +1 four-band lesson. `sovereign-ai-class.js` ceiling 18334 to 18519 (re-spliced after week 110 landed), measured with `wc -l`.
+1. The lesson lands as week 115. Course-band baseline +1 four-band lesson. `sovereign-ai-class.js` ceiling 18518 to 18703 (re-spliced after week 111 landed), measured with `wc -l`.
 2. **Named, not re-taught.** Feature flags and the deploy/release split stay with sov25; every teaching place names week twenty-five and none explains flags (pinned).
 3. STILL OPEN, dated: the three shared files the resolver does not settle. `re-review: 2027-01-15`; on that date, re-run the trial merge against a waiting lesson branch; if a resolver now covers them, edit `sov115-fill.mjs` with `--rebuild` (the test pinning the three outside the resolver fails first, by design).
 
