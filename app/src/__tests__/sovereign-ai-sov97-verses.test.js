@@ -49,7 +49,7 @@ const SPINE = [
   ['Isaiah 36:6', 'the staff of this broken reed'],
   ['Ezekiel 29:7', 'when they leaned upon thee, thou brakest'],
 ];
-const REVIEW = 're-review: 2026-12-03';
+const REVIEW = 're-review: 2027-03-08';
 
 // MEASURED 2026-11-19 on the spliced module (scripts/sov97-fill.mjs output):
 // 23 anchor references. Floor a little low; the anchor exact.
