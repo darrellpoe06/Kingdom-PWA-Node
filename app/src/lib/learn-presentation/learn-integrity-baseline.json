@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 110,
+   "lessons": 112,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 368,
+   "lessons": 375,
    "source": "registry"
   },
   {
@@ -184,7 +184,7 @@
    "key": "project-management",
    "title": "Project Management: Count the Cost",
    "department": "Project Management",
-   "lessons": 21,
+   "lessons": 22,
    "source": "registry"
   },
   {
@@ -2445,6 +2445,36 @@
     "teen": "a34e0c8194e01832d2a530fe9a9b3fa940b24c2988fa72b5a6b9b074525bc8a1",
     "adult": "3186c601a5915a535ef74993f084511fa4c55174547ab33ecb8463c126df4cec",
     "senior": "66e8cb4a179e0fc4599e599100d678664c83e7b18f310f1a268cf39de1c1d64e"
+   }
+  },
+  {
+   "id": "sov111-every-great-matter-they-shall-bring-unto-thee",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 111,
+   "title": "Every great matter they shall bring unto thee - when agents join the team: shared context, an owner, bounded authority, a kept record, and a people at peace",
+   "contentSha": "a346cb19537b45b346a45bf319d038c3cb99ed4d6ffdc858457914680a8d9b7a",
+   "versions": {
+    "child": "c0b248719f46e1aff5022f5cd9cbdc3b70497e31d98edd3fe95966f8fd1631b8",
+    "youth": "6319ece8f4214acda8c6703c46fec92da4a10cb87c1304cb791338ac6c0222cc",
+    "teen": "5fe7bffbe25c6f13c08456dc9049520980a3fdedc2a7b97e982f28e0c5de9d64",
+    "adult": "8a37afbdcd7fd67ad3e4fb869614a0a06c85af1eefed070438e78f0fde7369a3",
+    "senior": "46777cdfd9f3bc2900d1bdef18c6c959d27068ad3f6c45e2e2902147e7afb181"
+   }
+  },
+  {
+   "id": "sov112-bring-them-down-unto-the-water",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 112,
+   "title": "Bring them down unto the water - test an A.I. on the hard cases, against the lazy guess, and keep the test",
+   "contentSha": "18bf83afd454ebd6a0f54965528023f6609b3c21377145123b6e305c1fb3377f",
+   "versions": {
+    "child": "13057750dcbaabaf259b686e64d990558e019cc514eb7a80fc60246a5d5ad144",
+    "youth": "6febdeec286bd43eaf278fe7bf828b0a6e2713c504e2f8ac8619115df8a5e376",
+    "teen": "da0878409a532f0688d3ff5cfe9dcc4b73f50d9e07a93ffef7fa62f1f4dcd174",
+    "adult": "432af1b6e5c3714490adc818a9e1d27b3dc9c50ab06fb93d37f27d8d3b68c1e5",
+    "senior": "4a2e6ef67e8a03ce74e12de1730950c41220a464d420541c72982f4f56f50358"
    }
   },
   {
@@ -7933,12 +7963,27 @@
    }
   },
   {
-   "id": "ll370-rejoice-and-be-exceeding-glad-when-you-are-falsely-accused",
+   "id": "ll369-the-chatbot-that-did-not-know-your-state",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 365,
+   "title": "The Chatbot That Did Not Know Your State — Counsel Near, Proved and Owned",
+   "contentSha": "e98191297a9a40dac57f495bdc3a6d57576605bdfca94f812c99fae8a7ca21a3",
+   "versions": {
+    "child": "9dd341e74603451923fe033429acf5705cc3dc937ae7c1a945b29db8a59c5090",
+    "youth": "0215f1bfd6dc15ddd07b1f4d937d24e40b14a1e9a8dcc79791e4773f81c05579",
+    "teen": "48065ffed95679c2898ee7fd622e04401a8e930b35eb12b47afddb4b2e52fd02",
+    "adult": "d57072f194c0b7a80553ee9085b60c4ea76aa1c85322b7115e446f2b3e2363de",
+    "senior": "d56d62a9054e28e7368a3cd42850e81e4c107a2ee5a32240aa2510711419be91"
+   }
+  },
+  {
+   "id": "ll370-rejoice-and-be-exceeding-glad-when-you-are-falsely-accused",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 366,
    "title": "Rejoice and Be Exceeding Glad — When You Are Falsely Accused at Work",
-   "contentSha": "17e7bebfff27d53e5112ce7e1b017ca040230714ca7cf43da9873878e910838b",
+   "contentSha": "8c8ef1162917e5a1c986e3afc41c0161fdecb77bde9037bdc4033fb0024e12d1",
    "versions": {
     "child": "5b68d21a52cbaa84685f23c15988a229fb8c51df209c8f47b8ea9ce58e70aee7",
     "youth": "116118ab60d1746998a14a5dcdd1cc1199ee4a1903f6c76704d135df47ede40c",
@@ -7948,12 +7993,27 @@
    }
   },
   {
+   "id": "ll371-bought-to-hold-given-away",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 367,
+   "title": "Bought to Hold, Given Away — the slow gathering, the humble house, and the question every fortune meets",
+   "contentSha": "794834cd7519495edb6823aa1e02ff3af4a416895245a2d3abb3d09385d9642c",
+   "versions": {
+    "child": "25dc2bbc88cc952a568a314e1916c13c1fd9691dcd5bbf3e0c5432bdcc009610",
+    "youth": "f6925506b63e692bce8e6b0020d2aa55ba11e358ac027d6665a1caf926adbc74",
+    "teen": "920f7efe0f7b65cf3c14efa7dde10bd4b4f45b099ec750332ade6936ba2ace3e",
+    "adult": "5d9aa43d4bea914afeb4f134995da07c75ebf3a487ee9c0ef3c917c637ea9c90",
+    "senior": "4423010f63baaecaf6b268253a56378c0308d3d69e3dab12aa42181a92376841"
+   }
+  },
+  {
    "id": "ll372-a-good-name-is-rather-to-be-chosen-the-brand-pulled-back",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 366,
+   "position": 368,
    "title": "A Good Name Is Rather to Be Chosen — The Brand Pulled Back From the Discount Rack, and the Name We Carry",
-   "contentSha": "69d533f99b6f22014c277ec87d139a973688202b845aad84996106891ae20e8e",
+   "contentSha": "505422673af6c2f965ef2b3687272a8a72813c297174b73f2a166a1b6fc0b70c",
    "versions": {
     "child": "c7654e3052a384125f0d0a4fe1f5968b5a72ef2125de2e33aedcde71b298ffc5",
     "youth": "cb9ec78c89454e8c1358360adfbfb377c2cf52b12e4a369969880072bb9fe512",
@@ -7966,9 +8026,9 @@
    "id": "ll373-the-wages-of-a-counsel-when-a-recommendation-is-paid-for",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 367,
+   "position": 369,
    "title": "The Wages of a Counsel: When a Recommendation Is Paid For — Balaam’s Hire and the Interest You Declare",
-   "contentSha": "11de1f1a9c0e07e440e879a68f9e388af198ba4481979d77d7a0e20cd0e57c49",
+   "contentSha": "63bfa7bdbcd335d59214b8e07492519a6ee8eb9fb03390175ac1d1d64e12b0bf",
    "versions": {
     "child": "0fb392d995351fc444291d5583c1c65202e77068cee98335537c919a526719c1",
     "youth": "6afa1d957ef16d351f58694b520e2e8e2281a0517ebd3151e2debea24e1369ed",
@@ -7978,18 +8038,93 @@
    }
   },
   {
+   "id": "ll374-look-to-the-king-in-pain",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 370,
+   "title": "Look to the King in Pain — Faith, Not Feelings, in the Hardest Season",
+   "contentSha": "459be2e5f78095cfc4a37b431bb63c2530aabb53910280dc44bb5448ea48891c",
+   "versions": {
+    "child": "1b6e1e0221a63e35da7cbf256cd511c7c055c557f144f269a78d848e6d457a2b",
+    "youth": "9d04217ec078e8eefd5105c1f6aac1110b685921708ecc80a825a7c88e0eb18e",
+    "teen": "d5b3edd7f1d72445a15d17f9b88614ecf8e0435cf6fe87e712750d185736cb3d",
+    "adult": "516fc4e81c2e28b73335906f4cbb67122d92f0d892ba3cbabb9d18632884c137",
+    "senior": "ed94149504050582ea8eaa50f7d7afd1c9cd83329be35c0fea272585bbf1d4ce"
+   }
+  },
+  {
+   "id": "ll375-kings-in-his-narrative-suffer-now-reign-later",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 371,
+   "title": "Kings in His Narrative — Suffer Now, Reign Later",
+   "contentSha": "8c7b5682ef5c0aff5bbaee456fd96f16fb988d491b60c99209c3cd2f3b4aaf5c",
+   "versions": {
+    "child": "7e8a08ae02e6661bd1d87ddfac2bdef07bf4ffe698c5f970c756dfd6680eae28",
+    "youth": "33e379eeb6ae044cae73dbecae432988fb1b73013d1502ec2fbd9e84fc065e4b",
+    "teen": "9492761a164542f87a0dc365e6d24e661f30f0420ca5b5597d14389149615f98",
+    "adult": "bc46213ebd3bbb6a1b284bd3bf40183740efc013b9ba4109c9becd7b6c811c6d",
+    "senior": "7c21e948b280a7f8eecb528bff8b8f9a1d17678b9ab452af1a6deef52e513505"
+   }
+  },
+  {
    "id": "ll376-fitly-joined-together",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 368,
+   "position": 372,
    "title": "Fitly Joined Together — Many Small Cards, One Body, and the Daily Work Given Back to the People",
-   "contentSha": "4b42303fb09b54e92e86e478c0406c026df14a05e325d27dd46d9ce596cd7677",
+   "contentSha": "c41ab227123d087c65e1e30963810e0db3a308774294b5d8ec924894b6fe1bf5",
    "versions": {
     "child": "48c00d9f79d76a2b651b26de790d8a8bbddc6a400b0720daab4c769f7c33bf7d",
     "youth": "18ff87d712d95eee3e0bbd70141341dea11812cba2fdf9f4583262228145f312",
     "teen": "20eeaca2bb212d1c62f63c4d88c4828d51f780f1bb619cc79d686f4a82bee18d",
     "adult": "5e2a53c9f7cffcd3c7f5301850be611f1dd017250e3b245153f8e8e98dca117a",
     "senior": "fe1efcf74823ddbcbec5ace60a4b4c2587d4f05104a68c4c8a7974b0d33f2f34"
+   }
+  },
+  {
+   "id": "ll377-one-blood-every-nation-the-christians-of-north-africa-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 373,
+   "title": "One Blood, Every Nation: The Christians of North Africa, the Law That Ranked by Color, and the Cross Where No Flesh Glories",
+   "contentSha": "4641f3a1ab23e54de66a2d67c41a27f71a7c49a0d4f3e7774decfe979fe0b780",
+   "versions": {
+    "child": "a1520dec2839e5420d80b8dc0974edd1b61f58109d857e0217da60aeb24604c2",
+    "youth": "0cdb604b72fdf0d6d07c1a53f652425cb429dfa8cf4a1c1e92fafc7059c97381",
+    "teen": "3bf8d52f8273cb28bc4bd1194f9b97a06ef243974b2588427a5e48fc7f44d2e8",
+    "adult": "cc6906b8a95ff4012227afd3accbc470943b257f5dc78cc1680a265d0d4d1393",
+    "senior": "f9a54908ceb4fa476e54f119229b2d76469883308fe30e197056d39622814aa8"
+   }
+  },
+  {
+   "id": "ll380-whoso-findeth-a-wife-findeth-a-good-thing-letting-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 374,
+   "title": "Whoso Findeth a Wife Findeth a Good Thing — Let the Streets Go, and Hand Your Sons a Better Road",
+   "contentSha": "9eb5f5f2c3519f40fe60f03b0d426197d9da8135fa770218c0beb3eefb2990cb",
+   "versions": {
+    "child": "f62d9d09a1bfd575a96ed4117da172ba4b390809531039a69367f94d5d222c67",
+    "youth": "677298ec715cb7c0d96e87e110572808b0f083e390e4b4c3aaf43b4e495e6c88",
+    "teen": "80825e2e0dfdf9f1d7529ab57d1181ffeb30653fb033329e167fa7f4020d9d0d",
+    "adult": "ab997b9e1c687e9e6f2fc15cf281ae746622a6aefdeb772c075b57f8544a846c",
+    "senior": "acf586820369a804c931304cfbeab36ed2bacb316313d727e57f11f3ff8e73be"
+   }
+  },
+  {
+   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 375,
+   "title": "They Shall Not Build, and Another Inhabit: The Freedom Towns and the Landmark",
+   "contentSha": "1d465a2ebda3e061b1f49eaf38bc6b2e64b6525a4851e3bb1b6a22f2dc5839d9",
+   "versions": {
+    "child": "642293f18b33ab71a43aadc2f4ddaed9955ceff62ae3b609f6b461de1b03e0e2",
+    "youth": "8d760b63cfadbf49f1e68ca6fe362ef6ea18289fb3bca151337207fcab8638b1",
+    "teen": "e4d84dffb7eb24974c50496bc29a1e7c4854e190e664ac82d5b846e867328f54",
+    "adult": "3f8711f1c5a3eb7151ef71d8f5d6de6f4b068f6f378235c2bee0a0010f7cbad3",
+    "senior": "0b1af04e562fa8f0fb5f46f8fe162d01da2909a5d859069e831ecaece81faa37"
    }
   },
   {
@@ -9824,6 +9959,21 @@
     "teen": "ced607953f27a913919d3b3d2cdb2e2a5778f24d7c1b55e3c93eb2b9958222a1",
     "adult": "3c0140e82c717999c5c27474673777214d25eb083e561aa9b1c1791a7dc2ac93",
     "senior": "8cc8c60631bd7beacdbcfce11cf07bce501519259658f1887e277dfadd60a021"
+   }
+  },
+  {
+   "id": "pm22-draw-it-out-the-question-under-the-question",
+   "course": "project-management",
+   "department": "Project Management",
+   "position": 22,
+   "title": "Draw it out - the question under the question, and learning the work from inside it",
+   "contentSha": "7b6fbdcafb1655fd20b4fc0f364b560a9b06d842079b8de8d4ff1aef9561a0cc",
+   "versions": {
+    "child": "7fe69e8cf922eb74678d79133b4cb3028b5c484bcddca203cfc5c5456d7e5d74",
+    "youth": "359ce7bdd8c019627787c2fad12f7ba5eb56ec699e064ead036f7c41a6c4e1cc",
+    "teen": "509b91ab605be8e3f18aa82c23245d7d73619e7d0a82b4e9837e806ad47bde79",
+    "adult": "54d9909c0c67a04741ed5aa2251aef8c9976cb9bb63c9220d2b0dcbd98ea9af4",
+    "senior": "d3237c33d3df84d3a1b28b865678ebc72e109ac0adef00cd85b8190e49624315"
    }
   },
   {
