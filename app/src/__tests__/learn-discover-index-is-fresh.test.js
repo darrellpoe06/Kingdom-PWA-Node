@@ -6,8 +6,12 @@
 //   cd app && npx vite-node ../scripts/derive-learn-discover-index.mjs
 // is run and its output committed.
 import { describe, it, expect } from 'vitest';
-import INDEX from '../lib/learn-discover-index.json';
+import RAW_INDEX from '../lib/learn-discover-index.json';
+import { restoreDiscoverIndex } from '../lib/learn-discover-search.js';
 import { learnInventory } from '../lib/learn-presentation/integrity.js';
+
+// The file stores one lesson per line, hash-ordered, without totals (DR-1825); read it as the page does.
+const INDEX = restoreDiscoverIndex(RAW_INDEX);
 
 describe('the discovery index is the catalog, not an old copy of it', () => {
   it('holds exactly the lessons the catalog mounts', () => {

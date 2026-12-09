@@ -107,8 +107,44 @@ export const RESULT_LIMIT = 40;
 const IDIOM = /\bon purpose\b|\bfor the most part\b|\bas a matter of course\b/gi;
 const plainHead = (t) => String(t || '').replace(IDIOM, ' ');
 
+const RESTORED = Symbol('learn-discover-index restored');
+
+/** The derived file as the page reads it (DR-1825). The file stores one lesson per line in the order of a hash
+ *  of its id, catalog order in its own `order` section (one [course, id] per line), and no totals, so two lessons
+ *  landing never touch the same line. This puts catalog order back, numbers each lesson's week from its place in
+ *  its course (every course builds week = place + 1), and derives each course's lesson count `n` and the
+ *  `counts` line. Pure and idempotent; an older file (no `order`) passes unchanged. */
+export function restoreDiscoverIndex(data) {
+  if (!data || data[RESTORED]) return data;
+  let lessons = data.lessons || [];
+  if (Array.isArray(data.order)) {
+    const byId = new Map(lessons.map((l) => [l.i, l]));
+    const place = new Map();
+    lessons = [];
+    for (const [c, id] of data.order) {
+      const l = byId.get(id);
+      if (!l) continue;
+      const week = (place.get(c) || 0) + 1;
+      place.set(c, week);
+      lessons.push(l.u == null ? { ...l, u: String(week) } : l);
+      byId.delete(id);
+    }
+    lessons.push(...byId.values()); // a line the order does not name still searches, after the catalog
+  }
+  const per = new Map();
+  for (const l of lessons) per.set(l.c, (per.get(l.c) || 0) + 1);
+  const courses = (data.courses || []).map((c, ci) => (c.n == null ? { ...c, n: per.get(ci) || 0 } : c));
+  const counts = data.counts || {
+    courses: courses.length,
+    lessons: lessons.length,
+    departments: new Set(courses.map((c) => c.d)).size,
+  };
+  return Object.defineProperty({ ...data, counts, courses, lessons }, RESTORED, { value: true });
+}
+
 /** Prepare the derived file for searching. Pure; ~30 ms for 995 lessons. */
-export function prepareIndex(data) {
+export function prepareIndex(input) {
+  const data = restoreDiscoverIndex(input);
   const courses = data.courses || [];
   const lessons = (data.lessons || []).map((l, order) => {
     const c = courses[l.c] || {};
