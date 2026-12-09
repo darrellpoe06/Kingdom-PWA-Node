@@ -3524,6 +3524,21 @@
       "notes": "Darrell: Are the latest numbers always available when clicked on record? If not fix it"
     },
     {
+      "id": "lesson-ll388-row-0a154fb3",
+      "date": "2026-12-09",
+      "task": "L388 If It First Begin at Us: a Living Lesson from a commentary video row (DR-1844)",
+      "drs": [
+        "DR-1844"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "One lesson, one file; Word first on 1 Peter 4:17 and Luke 18:9-14; captions only, charges against named people not taught."
+    },
+    {
       "id": "dr-1418-row-says-read",
       "date": "2026-11-10",
       "task": "The lesson row says percent read instead of percent left",
