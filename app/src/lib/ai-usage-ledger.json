@@ -1299,6 +1299,21 @@
       "notes": "The runner is part of the gate: three gates looked dead under vite-node because they guard their entrypoint on argv[1]. Each of the six proven to catch a semantic perturbation."
     },
     {
+      "id": "a-row-waits-for-a-trigger",
+      "date": "2026-12-08",
+      "task": "Lesson builder: house-wide limit pause and trigger-based retries, no stranding counters",
+      "drs": [
+        "DR-1829"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 16,
+      "notes": "Proven to catch: wake rule disabled re-offered a failed row; 222 builder tests pass"
+    },
+    {
       "id": "the-covenant-construct-was-always-allowed",
       "date": "2026-11-26",
       "task": "DR-1670 parked the covenant construct as the Governor's question; the stop-hook caught it and the rule had already decided it",
@@ -2062,6 +2077,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
       "notes": ""
+    },
+    {
+      "id": "we-do-not-need-tailscale",
+      "date": "2026-12-08",
+      "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
+      "drs": [
+        "DR-1828"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Guard rule plus test; old guard passed 2 of 4 sentences"
     },
     {
       "id": "the-lesson-lane-says-why-it-is-asleep",
@@ -5916,6 +5946,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "Found on PR #2775 shard 3, then on PR #2788 which adds no lesson, which showed main itself was red. Proven to catch by forcing the page to show the heading always. No product code changed."
+    },
+    {
+      "id": "lesson-pm22-65241324",
+      "date": "2026-12-08",
+      "task": "pm22 Draw it out: Project Management lesson from a lesson row (a tool meeting became a talk on learning delivery from inside it), four bands, gate on the shared living-lesson checks",
+      "drs": [
+        "DR-1827"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 14,
+      "notes": "Row 65241324-4953-4336-a2cf-df3d9965add1. Personal work story taught generically; the other person's realization taught as a reading."
     },
     {
       "id": "no-outside-system-is-the-only-door",

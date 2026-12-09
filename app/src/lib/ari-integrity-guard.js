@@ -260,6 +260,38 @@ export function handAskedForNasValue(text) {
   return { ok: false, value: value[0], ask: ask[0] };
 }
 
+// =============================================================================
+// ASKED-FOR-A-TAILNET-KEY (DR-1828, 2026-12-08)
+// =============================================================================
+// Darrell, 2026-12-08, after this agent asked him (with a cited failing run, so
+// the check above let it through) to mint a fresh Tailscale key: "Why do we keep
+// thinking we need Tailscale?!!!!!!!!!!!!!!"
+//
+// Because our own text kept saying so. DR-1360 (2026-11-06) turned the roads
+// around: the NAS initiates every road and writes its result where the app and
+// the runners read it, so nothing outside the house has to reach in. But the
+// order above, CLAUDE.md and the join step's own error ("mint a fresh Reusable +
+// Ephemeral key") still named the inbound tailnet runner road ONE, and the
+// evidence rule above made a dead key look like a legitimate thing to hand
+// him. Measured 2026-12-08: run 48172344874's join failed ("API key does not
+// exist") and the same run still counted all 120 waiting rows over the public
+// road. The key was never what the work needed.
+//
+// So asking Darrell for a tailnet or Tailscale key is refused outright, cited
+// failure or not. A dead join is retired-road noise; the road is what the NAS
+// already publishes.
+const TAILNET_KEY = /\b(TS_AUTHKEY|TS_OAUTH_\w+|tailscale\b[^.\n]{0,60}\b(key|oauth|client|credential)s?|tailnet\b[^.\n]{0,30}\b(key|credential)s?|(key|oauth|auth key|client)\b[^.\n]{0,40}\btailscale)\b/i;
+const KEY_ASK = /\b(mint(ed|ing)?|only (you|darrell)|a value only|your (tailscale|admin console)|you (hold|can mint)|needs? (a )?(fresh|new)|(fresh|new) (key|oauth|ts_authkey|reusable|ephemeral|tailscale|auth))\b/i;
+
+/** A reply may never hand Darrell a tailnet key to mint: DR-1360 retired the inbound road. */
+export function askedForTailnetKey(text) {
+  const t = stripMentions(asStr(text));
+  const key = t.match(TAILNET_KEY);
+  const ask = t.match(KEY_ASK);
+  if (!key || !ask) return { ok: true, key: null, ask: null };
+  return { ok: false, key: key[0], ask: ask[0] };
+}
+
 // The one call Ari makes: is this draft safe to send, or does it undermine?
 // `context.lastUserText` — the Governor's most recent message, when available.
 export function checkAriIntegrity(text, context = {}) {
@@ -268,6 +300,7 @@ export function checkAriIntegrity(text, context = {}) {
   const c = comprehensiveReviewConformance(text);
   const r = reviewLandsAsDocumentation(text);
   const n = handAskedForNasValue(text);
+  const k = askedForTailnetKey(text);
 
   const revoked = governorRevoked(context.lastUserText);
   const flags = revoked ? u.flags.filter((f) => !PERMISSION_CLASS.includes(f.id)) : u.flags;
@@ -278,7 +311,8 @@ export function checkAriIntegrity(text, context = {}) {
     ...(d.ok ? [] : ['unverified-done: claims completion with no attached evidence (a test count, a run, a file:line — DR-0076)']),
     ...(c.ok ? [] : [`unstructured-comprehensive: claims a comprehensive review but shows only ${c.shown.length}/${REVIEW_DIMENSIONS.length} standard dimensions (${c.shown.join(', ') || 'none'}) — run all ${REVIEW_DIMENSIONS.length} of COMPREHENSIVE-REVIEW-STANDARD's dimensions, or don't call it comprehensive (DR-0239)`]),
     ...(r.ok ? [] : ['undocumented-review: presents a review that landed no Ways/documentation — name the REV record + DR/gate it produced (DR-0259; the chat reply is the briefing, the registry is the deliverable)']),
-    ...(n.ok ? [] : [`hand-asked-for-a-nas-value: “${n.ask}” about “${n.value}” with no evidence the road was walked — DR-1159 makes the runner over the tailnet (TS_AUTHKEY + NAS_SSH_KEY, 20 workflows walk it) road ONE and a hand road THREE. Dispatch it, then cite the failing run; a paste handed for a NAS-held value is a Ways finding, not a delivery`]),
+    ...(n.ok ? [] : [`hand-asked-for-a-nas-value: “${n.ask}” about “${n.value}” with no evidence the road was walked — road ONE is what the NAS already publishes (DR-1360: the served road, the hosted mirror, a NAS-pushed result), road TWO a runner that already reaches it, a hand road LAST. Walk it, then cite the failing run; a paste handed for a NAS-held value is a Ways finding, not a delivery`]),
+    ...(k.ok ? [] : [`asked-for-a-tailnet-key: “${k.ask}” about “${k.key}” — we do not need Tailscale (DR-1828): DR-1360 retired the inbound tailnet road, the NAS publishes what the work reads, and a dead join is noise, never a thing to hand Darrell. Read the published road instead`]),
   ];
   return {
     ok: problems.length === 0,
@@ -290,5 +324,6 @@ export function checkAriIntegrity(text, context = {}) {
     comprehensive: c,
     reviewDocs: r,
     nasValue: n,
+    tailnetKey: k,
   };
 }
