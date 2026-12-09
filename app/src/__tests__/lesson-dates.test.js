@@ -15,6 +15,7 @@ import { describe, it, expect } from 'vitest';
 import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 import { buildEternalProcessingCourses } from '../lib/eternal-algorithms-course.js';
 import { LIVING_LESSONS_ADDED } from '../lib/living-lessons-dates.js';
+import { SOVEREIGN_AI_PER_FILE_ADDED as PER_FILE_DAYS } from '../lib/sovereign-ai-per-file.js';
 import { buildLivingLessonsSchedule } from '../lib/living-lessons-class.js';
 import DATES from '../lib/lesson-dates.json';
 import { lessonCreatedDay, datedSchedule, withLessonDates, undatedReason } from '../lib/lesson-dates.js';
@@ -37,7 +38,8 @@ function lessonsWithoutDays(catalog, dates = DATES, recorded = LIVING_LESSONS_AD
   const out = [];
   for (const c of catalog) {
     for (const id of c.ids) {
-      const day = RECORDED_ELSEWHERE[c.key] ? recorded[id] : (dates.courses[c.key] && dates.courses[c.key][id] && dates.courses[c.key][id][0]);
+      // A week written as its own file carries its own day (DR-1830).
+      const day = RECORDED_ELSEWHERE[c.key] ? recorded[id] : PER_FILE_DAYS[id] || (dates.courses[c.key] && dates.courses[c.key][id] && dates.courses[c.key][id][0]);
       if (!ISO.test(day || '') && !dates.undated[`${c.key}/${id}`]) out.push(`${c.key}/${id}`);
     }
   }
@@ -52,7 +54,8 @@ describe('the generated days, on the real catalog', () => {
     expect(total).toBeGreaterThanOrEqual(748);
     const inFile = Object.values(DATES.courses).reduce((t, rows) => t + Object.keys(rows).length, 0);
     const recorded = RAW.filter((c) => RECORDED_ELSEWHERE[c.key]).reduce((t, c) => t + c.ids.filter((id) => ISO.test(LIVING_LESSONS_ADDED[id] || '')).length, 0);
-    expect(inFile + recorded).toBe(total);
+    const ownFile = RAW.filter((c) => !RECORDED_ELSEWHERE[c.key]).reduce((t, c) => t + c.ids.filter((id) => ISO.test(PER_FILE_DAYS[id] || '')).length, 0);
+    expect(inFile + recorded + ownFile).toBe(total);
     expect(DATES.undated).toEqual({});
   });
 
@@ -74,7 +77,7 @@ describe('the generated days, on the real catalog', () => {
     expect(stale).toEqual([]);
     for (const c of RAW) {
       if (RECORDED_ELSEWHERE[c.key]) continue;
-      expect(Object.keys(DATES.courses[c.key] || {}).length, c.key).toBe(c.ids.length);
+      expect(Object.keys(DATES.courses[c.key] || {}).length, c.key).toBe(c.ids.filter((id) => !PER_FILE_DAYS[id]).length);
     }
   });
 
