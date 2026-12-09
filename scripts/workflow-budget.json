@@ -370,7 +370,14 @@
       "to": 23947,
       "dr": "DR-1805",
       "reason": "house-runner-arm.yml (+110, a new dispatch-only workflow): Darrell 2026-12-08, \"Make the house machine the required check so lessons stop waiting.\" It mints the registration token, walks the tailnet to the NAS to start the runners, proves a container step and a service container ON the house machine, and only then sets CI_RUNS_ON. Without it the switch is a paste handed to Darrell (DR-1159)."
+    },
+    {
+      "date": "2026-12-08",
+      "from": 23947,
+      "to": 23964,
+      "dr": "DR-1810",
+      "reason": "The NAS registers its own CI runners: house-runner-arm.yml gains an install input and two conditions so the proof can run without the tailnet road (+10), loops-health.yml names house-runner-pull in its loops, ledger read, install path, cron prefix, red and diagnosis (+6), ci.yml runs its unit test (+1). Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 23947
+  "totalLines": 23964
 }
