@@ -3205,6 +3205,21 @@
       "notes": ""
     },
     {
+      "id": "l399-whose-servants-ye-are",
+      "date": "2026-12-09",
+      "task": "L399 Whose Servants Ye Are: a Living Lesson from an app lesson row, a caption on the sum of the laws you obey tested Word first, the creator's belief credited and judged by Romans 6:16 and grace",
+      "drs": [
+        "DR-1855"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "sovereign-ai-week-per-file",
       "date": "2026-12-08",
       "task": "Sovereign A.I. weeks one file per week so parallel weeks never conflict",
