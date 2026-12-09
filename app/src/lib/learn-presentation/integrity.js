@@ -117,6 +117,21 @@ export function compareSnapshots(base, now) {
   const key = (l) => `${l.course}::${l.id}`;
   const nowBy = new Map(now.lessons.map((l) => [key(l), l]));
   const baseBy = new Map(base.lessons.map((l) => [key(l), l]));
+  // Rank of each lesson among the lessons BOTH snapshots hold, per course.
+  const shared = (l) => nowBy.has(key(l)) && baseBy.has(key(l));
+  const ranks = (lessons) => {
+    const byCourse = new Map();
+    const r = new Map();
+    for (const l of [...lessons].filter(shared).sort((a, b) => a.position - b.position)) {
+      const k = byCourse.get(l.course) || 0;
+      r.set(key(l), k);
+      byCourse.set(l.course, k + 1);
+    }
+    return r;
+  };
+  const baseRank = ranks(base.lessons);
+  const nowRank = ranks(now.lessons);
+  const relRank = (r, l) => r.get(key(l));
   const out = {
     removed: [],
     retitled: [],
@@ -136,7 +151,14 @@ export function compareSnapshots(base, now) {
     }
     if (n.title !== b.title) out.retitled.push({ id: key(b), was: b.title, now: n.title });
     if (n.contentSha !== b.contentSha) out.rewritten.push(key(b));
-    if (n.position !== b.position || n.department !== b.department)
+    // MOVED is measured by ORDER AMONG THE BASELINE'S OWN LESSONS, not by raw
+    // index (DR-1856, 2026-12-09). A new lesson landing ahead of a baselined
+    // one shifts every raw index after it without moving anything, and
+    // lessons land out of number order every day; the raw-index check fired
+    // on each such landing, so every lesson PR re-measured this file and every
+    // sibling PR then conflicted on it. A real reorder of existing lessons, or
+    // a change of department, still fails exactly as before.
+    if (relRank(baseRank, b) !== relRank(nowRank, b) || n.department !== b.department)
       out.moved.push({ id: key(b), was: [b.department, b.position], now: [n.department, n.position] });
     for (const [v, sha] of Object.entries(b.versions || {})) {
       if (!(v in (n.versions || {}))) out.versionsLost.push(`${key(b)}#${v}`);
