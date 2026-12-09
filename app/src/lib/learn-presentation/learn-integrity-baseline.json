@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 376,
+   "lessons": 378,
    "source": "registry"
   },
   {
@@ -8128,18 +8128,48 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll387-the-field-before-the-house",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 376,
+   "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
+   "contentSha": "6139b8989a77fad94360ae9b9c40b008dc97ee344309361e280ad0d3e60c7b93",
+   "versions": {
+    "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
+    "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
+    "teen": "1e39fb48bda93594c8d36d79811e40e1b17c9cba46528e8b159f98f68ea17e21",
+    "adult": "1cc0e35cbb4fef749e75cea65f1604e845f12eec044531bbfd6e7a8762d2fac0",
+    "senior": "115ab7a2bf6838b782bcde45fb2d2db81f9b2e62488bd9d9a73d974a2e3ae686"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 377,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "11b0135a3362f2b69709645a92435c64a21e78e9321aa11e3415c77fe7f8313e",
+   "contentSha": "4785bdb0a3d366ea690f9374d01aa7d1fa906dd973e2570a76ae351b2622f7ef",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
     "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
     "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
     "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
+   }
+  },
+  {
+   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 378,
+   "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
+   "contentSha": "69fb48eff93717eb861b1cb63187eee8d40c130b59a35476a08961b87f01e7ae",
+   "versions": {
+    "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
+    "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
+    "teen": "418d58dcf39832a7f6eb4084bba8791ee3f82194a93b7f9e61b0e4ea5b5146d0",
+    "adult": "af99d831b91e647a3c373b5e19b5d4a38c7bb9eec5534b8e63a8d8ad39a500f3",
+    "senior": "77810fb7fb86c0c5d1cecd16d97259275711f8ac50989666f5fe98f4e0874288"
    }
   },
   {
