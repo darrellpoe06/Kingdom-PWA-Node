@@ -3937,6 +3937,21 @@
       "notes": "Darrell: the months are not populating in the next month (Migdal screenshot)"
     },
     {
+      "id": "lesson-ll385",
+      "date": "2026-12-09",
+      "task": "Build L385, The Africans Who Were Always in the Picture, from app row 41ef8fcc (DR-1840)",
+      "drs": [
+        "DR-1840"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "finished-product-not-a-prototype",
       "date": "2026-11-26",
       "task": "The new look as the finished product: shipped picture sizes, no prototype wording, quiz grades filed, verse spacing, resume after an ended pause, header garage button that stays put",
