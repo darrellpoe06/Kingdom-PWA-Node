@@ -617,7 +617,8 @@ def stall_of(row, found=None):
 # builder was `active`, `building now: 0`, its own record 14 minutes fresh --
 # and three teachings had waited five days. Reading
 # lesson_builder.eligibility() explained it: past LESSON_BUILD_MAX_ATTEMPTS a
-# row is "left for the hourly Routine" ON PURPOSE. The handoff works. Nothing
+# row was "left for the hourly Routine" ON PURPOSE (since DR-1829 it waits for
+# the builder's next code change instead, a trigger). The handoff worked. Nothing
 # on the public road said so, and four more rows read `plain`, which means only
 # "none of the special tags" -- so a row nobody has touched looked exactly like
 # one the builder had handed over and was waiting on. Those ask for different
@@ -1069,8 +1070,9 @@ def census_of(rows, now=None, builder=None, code_sha=None, empty_ids=(), gates=N
             if exc:
                 entry["exception"] = exc
         # WHY it waits, and how many tries it has had (DR-1515). `ready` means
-        # the builder should take it; `deferred` and an exhausted `failed` mean
-        # it was handed to the hourly Routine on purpose.
+        # the builder should take it; `rate-limited` waits for the house's next
+        # wake, and a spent `failed` for the builder's next code change -- a
+        # trigger, never a count that strands it (DR-1829).
         entry["why"] = why_of(r, empty_ids)
         entry["attempts"] = attempts_of(r)
         waiting.append(entry)

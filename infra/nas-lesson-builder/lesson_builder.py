@@ -281,21 +281,30 @@ def codes_failed_under(tags):
 
 
 def gate_changed_since_every_failure(tags, now_sha=None, ceiling=None):
-    """Has the code changed since every failure on this row?
+    """Has the code changed since every failure on this row? (the trigger)
 
-    True only when the row has actually recorded the code it failed under AND
-    none of those codes is the one running now AND it is under the ceiling. A
-    row with no recorded code returns False on purpose: its code is unknown, and
-    releasing on unknown is the blanket raise that was already measured twice
-    (DR-1641, DR-1676) as extending the queue without clearing it.
+    True when none of the codes the row failed under is the one running now.
+    A row with no recorded code failed before stamping existed, so under a
+    different code (DR-1829). No ceiling: each code change is one trigger and
+    bounds itself; `ceiling` is kept only for a caller that asks for one.
     """
     seen = codes_failed_under(tags)
-    if not seen:
-        return False
     cur = code_sha() if now_sha is None else now_sha
-    if not cur or cur in seen:
+    if not cur:
+        return False  # the code running now cannot be read: never a release on a guess
+    if not seen:
+        # DR-1829: every failure path stamps its code (fail(), _run_job), so a
+        # row with NO stamp failed under the code from before stamping existed --
+        # a different code from this one, by construction. It is offered once;
+        # that try stamps it, and the next offer waits for a real change. The
+        # stampede DR-1641/1676 feared is the model's limit, and one limit now
+        # pauses the whole house (DR-1829), so the queue waits, never thrashes.
+        return failed_attempts(tags) > 0
+    if cur in seen:
         return False
-    return failed_attempts(tags) < (GATE_CHANGE_CEILING if ceiling is None else ceiling)
+    if ceiling is None:
+        return True  # DR-1829: each code change is one trigger, so it bounds itself
+    return failed_attempts(tags) < ceiling
 
 
 # A RATE LIMIT IS A WAIT, NOT A FAILED LESSON (DR-1202, measured 2026-10-22).
@@ -352,6 +361,79 @@ def cooldown_seconds(fails):
     return min(RATE_LIMIT_COOLDOWN_SECONDS * (2 ** max(0, fails - 1)), RATE_LIMIT_COOLDOWN_MAX_SECONDS)
 
 
+# ONE LIMIT PAUSES THE HOUSE (DR-1829, measured 2026-12-08). The public census
+# counted 120 waiting rows, all build-failed at the retry ceiling, 64 on the
+# weekly model limit. The limit is the MACHINE's, one for every row, yet each
+# row waited it out alone -- so one shared limit spent thirteen tries on every
+# row it met, and they all fell off the end together. Now the first
+# rate-limited failure writes one pause for the whole house: until the limit
+# resets (the day the limit names, else the same doubling backoff), consider()
+# starts no build, so no row spends a try on a wall every row would hit. The
+# per-row bound above is unchanged; it now takes thirteen limit EPISODES to
+# reach, not one afternoon. A published build ends the pause. A torn or
+# missing file reads as no pause: the pause is a saving, never a stop-path.
+MODEL_PAUSE_FILE = "model-limited.json"
+_MONTHS = {m: i + 1 for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun",
+                                           "jul", "aug", "sep", "oct", "nov", "dec"))}
+_RESETS = re.compile(r"\bresets\s+(?:on\s+)?([A-Za-z]{3,9})\.?\s+(\d{1,2})\b")
+
+
+def limit_resets_at(why, now):
+    """The day a limit message names ("... resets Nov 23"), as epoch seconds at
+    00:00 UTC, or None. A month already past is next year's."""
+    m = _RESETS.search(str(why or ""))
+    if not m or m.group(1)[:3].lower() not in _MONTHS:
+        return None
+    year = datetime.datetime.fromtimestamp(now, datetime.timezone.utc).year
+    for y in (year, year + 1):
+        try:
+            at = datetime.datetime(y, _MONTHS[m.group(1)[:3].lower()], int(m.group(2)),
+                                   tzinfo=datetime.timezone.utc).timestamp()
+        except ValueError:
+            return None
+        if at + 86400 > now:
+            return at
+    return None
+
+
+def pause_until(why, episodes, now):
+    """When the house may build again after its n-th limit in a row."""
+    named = limit_resets_at(why, now)
+    return named if named and named > now else now + cooldown_seconds(episodes)
+
+
+def read_model_pause(data_dir):
+    """{until, episodes} or None. Unreadable reads as no pause."""
+    try:
+        with open(os.path.join(data_dir, MODEL_PAUSE_FILE), encoding="utf-8") as f:
+            p = json.load(f)
+        return {"until": float(p["until"]), "episodes": int(p.get("episodes") or 1)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def write_model_pause(data_dir, why, now):
+    """Record one more limit: the episode count grows until a build publishes."""
+    prior = read_model_pause(data_dir)
+    episodes = (prior["episodes"] + 1) if prior else 1
+    until = pause_until(why, episodes, now)
+    if prior and prior["until"] > until:
+        until = prior["until"]
+    os.makedirs(data_dir, exist_ok=True)
+    tmp = os.path.join(data_dir, MODEL_PAUSE_FILE + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"until": until, "episodes": episodes}, f)
+    os.replace(tmp, os.path.join(data_dir, MODEL_PAUSE_FILE))
+    return until
+
+
+def clear_model_pause(data_dir):
+    try:
+        os.remove(os.path.join(data_dir, MODEL_PAUSE_FILE))
+    except OSError:
+        pass
+
+
 def last_failed_at(tags):
     """The newest build:failed@ time, as epoch seconds, or None."""
     best = None
@@ -391,13 +473,16 @@ def house_writer_answers(status):
                for w in ((status or {}).get("writers") or []))
 
 
-def vendor_limit_hold(pending, status, now=None):
+def vendor_limit_hold(pending, status, now=None, woke_at=None):
     """(cap, word). cap None = no hold; 0 = offer nothing this look; 1 = one
     probe. The word is one of '', 'hold', 'probe' (an enumerated word, so it
-    may ride the public census)."""
+    may ride the public census). A wake (DR-1829: service start, the pause
+    ending, a publish) is the trigger that ends a hold: only a limit hit AT or
+    AFTER the newest wake counts, so the two brakes never disagree."""
     if house_writer_answers(status):
         return None, ""
-    hits = [at for at in (limit_failed_at(r.get("tags")) for r in pending or []) if at]
+    hits = [at for at in (limit_failed_at(r.get("tags")) for r in pending or [])
+            if at and (woke_at is None or at >= woke_at)]
     if not hits:
         return None, ""
     age = (time.time() if now is None else now) - max(hits)
@@ -439,7 +524,7 @@ def reason_tag(text):
 # pure: which rows are ours to build (the hourly Routine's rules, as code)
 # =============================================================================
 
-def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
+def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None, woke_at=None):
     """(ok, why). Mirrors the in-app Routine's rules (DR-0608/0610/0611/0635)."""
     tags = row.get("tags") or []
     if "lesson" not in tags:
@@ -470,16 +555,25 @@ def eligibility(row, owners=OWNER_IDS, max_attempts=MAX_ATTEMPTS, now=None):
         return False, "waiting for its words (the transcript row carries them)"
     if "build:deferred@" in " ".join(str(t) for t in tags) or any(str(t).startswith("build:deferred@") for t in tags):
         return False, "deferred to the hourly Routine"
+    # TRIGGERS, NOT COUNTERS (DR-1829, Darrell 2026-12-08: "Why should we need
+    # a counter that isn't continuously clearing the road?!" and "Trigger
+    # based?!"). A count that strands a row is a dead end, never a brake; the
+    # brakes are the build's budget, the row lock and the kill-switch. A row is
+    # offered again when something CHANGES: the machine's wait ends (woke_at,
+    # the service's newest wake: start, a pause ended, a lesson published), or
+    # the builder's code changes under a teaching the gates refused.
     fails = failed_attempts(tags)
     if fails and rate_limited(tags):
-        if fails >= max_attempts + RATE_LIMIT_RETRIES:
-            return False, "rate-limited {} times: left for the hourly Routine".format(fails)
         last = last_failed_at(tags)
-        wait = (last + cooldown_seconds(fails) - (time.time() if now is None else now)) if last else 0
-        if wait > 0:
-            return False, "rate-limited: waiting out the model's limit, offered again in {} min".format(int(wait // 60) + 1)
+        if woke_at is not None:
+            if last is not None and last >= woke_at:
+                return False, "waiting for the house's next wake (the model's limit, or the box's own moment)"
+        else:
+            wait = (last + cooldown_seconds(fails) - (time.time() if now is None else now)) if last else 0
+            if wait > 0:
+                return False, "rate-limited: waiting out the model's limit, offered again in {} min".format(int(wait // 60) + 1)
     elif fails >= max_attempts and not gate_changed_since_every_failure(tags):
-        return False, "failed {} times: left for the hourly Routine".format(fails)
+        return False, "refused {} times by the gates: offered again when the builder's code changes".format(fails)
     if "lesson-declined" in tags:
         return False, "declined by the Governor"
     if str(row.get("created_by") or "") not in owners and "lesson-approved" not in tags:
@@ -509,7 +603,7 @@ def similarity(a, b):
     return len(sa & sb) / float(min(len(sa), len(sb)))
 
 
-def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR):
+def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR, woke_at=None):
     """The seed row plus every other eligible pending row carrying the SAME
     teaching (a Whisper transcript and a typed copy; the same text sent twice).
     Sorted oldest first."""
@@ -517,7 +611,7 @@ def group_teaching(seed, pending, owners=OWNER_IDS, threshold=SIMILAR):
     for r in pending:
         if r.get("id") == seed.get("id"):
             continue
-        ok, _ = eligibility(r, owners)
+        ok, _ = eligibility(r, owners, woke_at=woke_at)
         if ok and similarity(seed.get("body", ""), r.get("body", "")) >= threshold:
             group.append(r)
     return sorted(group, key=lambda r: str(r.get("created_at") or ""))
@@ -1427,6 +1521,11 @@ class Build:
             ct = code_tag()
             if ct and ct not in add:
                 add.append(ct)
+            if _RATE_LIMITED.search(str(why)) or _TRANSIENT.search(str(why)):
+                try:  # DR-1829: the machine's limit pauses the house, once for every row
+                    write_model_pause(self.data_dir, why, _epoch(ts))
+                except (OSError, ValueError):
+                    pass
         self.finish(add)
         release_numbers(self.numbers, self.build_id)
         self._drop_worktree()
@@ -1772,6 +1871,7 @@ class Build:
         ts = self.now()
         self.report["further"] = file_further(self.db, self.group, chosen["body"], module["id"])
         self.report["outcome"] = "published"
+        clear_model_pause(self.data_dir)  # DR-1829: a lesson shipped, so the model answers
         self.report.update(lesson_id=module["id"], branch=branch, ll=ll, dr=dr, writer=chosen["writer"])
         add = [stage_tag("published", ts), "lesson-captured", "lesson-published", "lesson-id:" + module["id"]]
         # build-failed comes off here. It is a LIVE status flag, grouped with
@@ -3183,6 +3283,27 @@ class Service:
         self.active = set()
         self.status = {}
         self.threads = []
+        # DR-1829: the newest WAKE -- a row the machine failed is offered again on
+        # the first wake after its failure. Starting (a new code, a restart) is one;
+        # the machine's pause ending, or a published lesson clearing it, is another.
+        self.woke_at = self.clock()
+        self.paused = read_model_pause(data_dir) is not None
+
+    def wake_if_the_wait_ended(self):
+        """True once when the house's pause has ended (passed, or cleared by a
+        publish): the moment every row the machine failed is offered again."""
+        p = read_model_pause(self.data_dir)
+        active = p is not None and p["until"] > self.clock()
+        ended = self.paused and not active
+        self.paused = active
+        if ended:
+            self.woke_at = self.clock()
+            self.log("lesson-builder: the machine's wait ended; every row it held is offered again (DR-1829)")
+        return ended
+
+    def seconds_to_wake(self):
+        p = read_model_pause(self.data_dir)
+        return None if p is None else max(1, p["until"] - self.clock())
 
     def write_status(self, extra):
         self.status.update(extra, at=self.now())
@@ -3250,20 +3371,30 @@ class Service:
                 started.extend(self._start_repairs(self.db.pending()))
             if kind not in ("sweep", "row") or not ready:
                 return started
+            self.wake_if_the_wait_ended()
+            pause = read_model_pause(self.data_dir)
+            if pause and pause["until"] > self.clock():
+                until = datetime.datetime.fromtimestamp(pause["until"], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if self.status.get("model_limited_until") != until:
+                    self.log("lesson-builder: the model's limit holds until {}; no build starts (DR-1829)".format(until))
+                    self.write_status({"model_limited_until": until, "vendor_limit": "hold"})
+                return started
+            if self.status.get("model_limited_until"):
+                self.write_status({"model_limited_until": None})
             pending = self.db.pending()
-            cap, word = vendor_limit_hold(pending, st, self.clock())
+            cap, word = vendor_limit_hold(pending, st, self.clock(), self.woke_at)
             self.write_status({"vendor_limit": word})
             seeds = [r for r in pending if (ident is None or r["id"] == ident)]
             builds = 0
             for seed in seeds:
                 if cap is not None and builds >= cap:
                     break
-                if not eligibility(seed)[0]:
+                if not eligibility(seed, woke_at=self.woke_at)[0]:
                     continue
                 with self.lock:
                     if seed["id"] in self.active:
                         continue
-                    group = [r for r in group_teaching(seed, pending) if r["id"] not in self.active]
+                    group = [r for r in group_teaching(seed, pending, woke_at=self.woke_at) if r["id"] not in self.active]
                     held = [r for r in group if acquire_row_lock(self.data_dir, r["id"])]
                     ts = self.now()
                     claimed = [r for r in held if self.db.claim(r["id"], ts)]
@@ -3515,12 +3646,17 @@ class Service:
                         self.consider(None)
                     wait = self.bell.wait_seconds() if self.bell is not None else None
                     timeout = 300 if wait is None else min(300, max(1, wait))
+                    to_wake = self.seconds_to_wake()  # DR-1829: wake AT the pause's end, not after
+                    if to_wake is not None:
+                        timeout = min(timeout, to_wake)
                     if sock is not None:
                         select.select([sock], [], [], timeout)
                     else:
                         time.sleep(1)
                     for payload in db.drain():
                         self.consider(payload)
+                    if self.wake_if_the_wait_ended():
+                        sweep["now"] = True  # DR-1829: the wait ended, so the road clears now
                     self.sweep_stale()  # DR-0771: a row waiting too long is alarmed, on this wake
                     if self.bell is not None:
                         self.bell.flush()  # the trailing ring of a burst

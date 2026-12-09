@@ -1188,7 +1188,7 @@ class Stages(unittest.TestCase):
                    "build:failed@2026-09-29T02:00:00Z", "build:failed@2026-09-29T03:00:00Z"], OWNER, True),
                  (["lesson", "build:failed@2026-09-29T00:00:00Z", "build:failed@2026-09-29T01:00:00Z",
                    "build:failed@2026-09-29T02:00:00Z", "build:failed@2026-09-29T03:00:00Z",
-                   "build:failed@2026-09-29T04:00:00Z"], OWNER, False)]
+                   "build:failed@2026-09-29T04:00:00Z", lb.code_tag()], OWNER, False)]
         for tags, who, ok in cases:
             self.assertEqual(lb.eligibility(row("r", TEACHING, tags, who))[0], ok, tags)
 
@@ -1212,16 +1212,20 @@ class Stages(unittest.TestCase):
         self.assertIn("waiting out the model's limit", why)
         self.assertEqual(lb.eligibility(row("r", TEACHING, two, OWNER), now=at("02:30")), (True, "eligible"),
                          "after the cooldown it is offered again, though two attempts are spent")
-        # The bound is MAX_ATTEMPTS + RATE_LIMIT_RETRIES, so 13 since DR-1710
-        # (a weekly limit outlived, measured on row 84f74456). The literal is
-        # kept deliberately: a case that read the constants could not catch
-        # them being raised to a loop.
+        # NO COUNT STRANDS IT (DR-1829). The 13-try ceiling left 64 rows dead on
+        # 2026-12-08 with nothing wrong in their words. Thirteen machine-side
+        # failures are still the machine's: once the wait passes it is offered.
         spent = two + ["build:failed@2026-10-2{}T0{}:00:00Z".format(3 + h // 9, h % 9) for h in range(11)]
         self.assertEqual(lb.failed_attempts(spent), 13)
-        ok, why = lb.eligibility(row("r", TEACHING, spent, OWNER), now=at("09:00") + 30 * 86400)
-        self.assertFalse(ok, "PROVEN TO CATCH: the retries are bounded, never a loop")
-        self.assertIn("rate-limited 13 times", why)
-        self.assertEqual(lb.MAX_ATTEMPTS + lb.RATE_LIMIT_RETRIES, 13)
+        self.assertEqual(lb.eligibility(row("r", TEACHING, spent, OWNER), now=at("09:00") + 30 * 86400), (True, "eligible"))
+        # THE SERVICE'S RULE IS THE TRIGGER, and it is the brake against a loop:
+        # a row the machine failed waits for the house's next WAKE after that
+        # failure, so a failure can never re-offer itself.
+        last = lb.last_failed_at(spent)
+        ok, why = lb.eligibility(row("r", TEACHING, spent, OWNER), now=last + 10 ** 6, woke_at=last - 1)
+        self.assertFalse(ok, "PROVEN TO CATCH: no wake since its failure, so it waits however long it has been")
+        self.assertIn("next wake", why)
+        self.assertEqual(lb.eligibility(row("r", TEACHING, spent, OWNER), woke_at=last + 1), (True, "eligible"))
 
     def test_the_rate_limit_signal_survives_the_200_character_cut(self):
         """DR-1232, measured 2026-10-27 on fifteen rows (lesson_versions.error, read
@@ -1492,14 +1496,14 @@ class Stages(unittest.TestCase):
         reason = ("build-reason:no version passed every gate (1 written): "
                   "verse gate: Numbers 35:11 not verbatim")
         five = ["lesson"] + [f"build:failed@2026-10-22T0{h}:00:00Z"
-                             for h in (1, 2, 3, 4, 5)] + [reason]
+                             for h in (1, 2, 3, 4, 5)] + [reason, lb.code_tag()]
         self.assertFalse(lb.rate_limited(five))
         self.assertEqual(lb.eligibility(row("r", TEACHING, five, OWNER), now=10 ** 10),
-                         (False, "failed 5 times: left for the hourly Routine"))
+                         (False, "refused 5 times by the gates: offered again when the builder's code changes"))
         self.assertEqual(lb.MAX_ATTEMPTS, 5)
         # and the attempt before the last one is still offered
         four = ["lesson"] + [f"build:failed@2026-10-22T0{h}:00:00Z"
-                             for h in (1, 2, 3, 4)] + [reason]
+                             for h in (1, 2, 3, 4)] + [reason, lb.code_tag()]
         self.assertTrue(lb.eligibility(row("r", TEACHING, four, OWNER), now=10 ** 10)[0])
         # THE POINT OF THIS RAISE, pinned: the 33 rows stalled at "failed after
         # 4" are offered to the changed gate exactly once more (DR-1670/1672),
@@ -1927,6 +1931,7 @@ class Brakes(unittest.TestCase):
         svc = lb.Service(db, data_dir=tempfile.mkdtemp(), ready=lambda: (True, {"state": "ready", "writers": writers}),
                          kill=lambda: (False, ""), spawn=lambda spec: {"timed_out": False, "code": 0},
                          log=lambda *_: None, clock=lambda: now)
+        svc.woke_at = now - 10 * lb.VENDOR_LIMIT_MEMORY_SECONDS  # no wake since the limit was hit (DR-1829)
         started = svc.consider(None)
         for t in svc.threads:
             t.join(5)
@@ -1951,6 +1956,20 @@ class Brakes(unittest.TestCase):
         builds, word = self.started_under(rows, now, [{"kind": "cli-local", "ok": True}, {"kind": "ollama", "ok": True}])
         self.assertEqual(len(builds), 3)
         self.assertEqual(word, "")
+
+    def test_a_wake_ends_the_hold_and_the_house_pause_says_hold(self):
+        """DR-1829 reconciled: the wake is the trigger. A limit hit BEFORE the
+        newest wake holds nothing; the house pause writes the census word."""
+        rows, now = self.limit_rows(failed_ago=600)
+        self.assertEqual(lb.vendor_limit_hold(rows, {"writers": self.VENDOR_ONLY}, now, woke_at=now - 60), (None, ""))
+        self.assertEqual(lb.vendor_limit_hold(rows, {"writers": self.VENDOR_ONLY}, now, woke_at=now - 900), (0, "hold"))
+        data = tempfile.mkdtemp()
+        svc = lb.Service(FakeDb(rows), data_dir=data, ready=lambda: (True, {"state": "ready", "writers": self.VENDOR_ONLY}),
+                         kill=lambda: (False, ""), spawn=lambda spec: {"timed_out": False, "code": 0},
+                         log=lambda *_: None, clock=lambda: now)
+        lb.write_model_pause(data, "rate-limited: HTTP 429", now)
+        self.assertEqual([x for x in svc.consider(None) if isinstance(x, list)], [])
+        self.assertEqual(svc.status.get("vendor_limit"), "hold")
 
     def test_an_old_limit_or_a_passing_moment_is_no_hold(self):
         rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
@@ -2845,7 +2864,8 @@ class TheMachineIsNotTheTeaching(unittest.TestCase):
 
 class TheRequeueDoor(unittest.TestCase):
     SEVEN = ["lesson"] + ["build:failed@2026-11-12T12:{:02d}:00Z".format(m) for m in range(7)] + [
-        "build-reason:no version passed every gate (1 written): claude verse failed (not-the-verse Psalms 1:1)"]
+        "build-reason:no version passed every gate (1 written): claude verse failed (not-the-verse Psalms 1:1)",
+        lb.code_tag()]  # refused under the RUNNING code: only a door or a new code re-offers it (DR-1829)
     DOOR = ["build:requeued@2026-11-30T23:00:00Z", "build-requeue:DR-1710"]
 
     def test_PROVEN_TO_CATCH_an_exhausted_row_is_offered_again_only_through_the_door(self):
@@ -2858,10 +2878,10 @@ class TheRequeueDoor(unittest.TestCase):
         self.assertEqual(lb.eligibility(row("r", TEACHING, tags, OWNER), now=10 ** 10), (True, "eligible"))
 
     def test_PROVEN_TO_CATCH_the_door_buys_the_budget_once_not_a_loop(self):
-        after = self.SEVEN + self.DOOR + ["build:failed@2026-12-01T0{}:00:00Z".format(h) for h in range(5)]
+        after = self.SEVEN + self.DOOR + ["build:failed@2026-12-01T0{}:00:00Z".format(h) for h in range(5)] + [lb.code_tag()]
         self.assertEqual(lb.failed_attempts(after), 5)
         self.assertEqual(lb.eligibility(row("r", TEACHING, after, OWNER), now=10 ** 10),
-                         (False, "failed 5 times: left for the hourly Routine"))
+                         (False, "refused 5 times by the gates: offered again when the builder's code changes"))
 
     def test_requeued_is_a_stage_the_vocabulary_knows(self):
         self.assertEqual(lb.stage_tag("requeued", "2026-11-30T23:00:00Z"), self.DOOR[0])
@@ -3197,7 +3217,9 @@ class TheRepairPass(unittest.TestCase):
     def test_which_rows_the_pass_reads(self):
         sha = "0123456789abcdef"
         base = ["lesson", "build-group:b1", "build-failed", *self.FAILS]
-        self.assertFalse(lb.eligibility(row("r", TEACHING, base))[0], "the fixture is not past its ceiling")
+        stamped = [*base, "build-code:" + lb.code_sha()]
+        self.assertFalse(lb.eligibility(row("r", TEACHING, stamped))[0], "the fixture must be one the gates hold")
+        self.assertTrue(lb.repair_candidate(row("r", TEACHING, stamped), sha), "held by the gates, still read")
         self.assertTrue(lb.repair_candidate(row("r", TEACHING, base), sha))
         self.assertTrue(lb.repair_candidate(row("r", TEACHING, base + ["repair-code:feedfeedfeedfeed"]), sha),
                         "a new code must read the row again")
@@ -3643,9 +3665,14 @@ class TheCodeThatFailedIt(unittest.TestCase):
         tags = spent(OLD_CODE) + ["build-code:" + cur]
         self.assertFalse(lb.gate_changed_since_every_failure(tags, now_sha=cur))
 
-    def test_the_ceiling_stops_a_row_riding_code_change_after_code_change(self):
-        tags = spent(OLD_CODE, n=lb.GATE_CHANGE_CEILING)
-        self.assertFalse(lb.gate_changed_since_every_failure(tags, now_sha="ffffffffffffffff"))
+    def test_each_code_change_is_one_trigger_and_bounds_itself(self):
+        """DR-1829: no ceiling. Twelve failures under an old code are offered to
+        a new one; once the new code has failed it too, the row waits again."""
+        tags = spent(OLD_CODE, n=12)
+        self.assertTrue(lb.gate_changed_since_every_failure(tags, now_sha="ffffffffffffffff"))
+        tags = tags + ["build:failed@2026-12-08T01:00:00Z", "build-code:ffffffffffffffff"]
+        self.assertFalse(lb.gate_changed_since_every_failure(tags, now_sha="ffffffffffffffff"),
+                         "PROVEN TO CATCH: a failure under THIS code never re-offers itself")
 
     def test_an_unreadable_current_code_never_releases_a_row(self):
         """Patched, not passed: now_sha=None is the "compute it" default, so the
@@ -3656,20 +3683,21 @@ class TheCodeThatFailedIt(unittest.TestCase):
             self.assertIsNone(lb.code_tag())
             self.assertFalse(lb.eligibility(row("r", TEACHING, spent(OLD_CODE), OWNER))[0])
 
-    def test_PROVEN_TO_CATCH_todays_waiting_rows_are_NOT_released(self):
-        """The 110 rows waiting on 2026-12-07 failed under code that never
-        stamped itself, so their code is UNKNOWN -- and unknown is not "a
-        different code". Releasing on unknown is the blanket raise DR-1641 and
-        DR-1676 already measured as extending the queue without clearing it, and
-        it would stampede 110 rows into a pipeline whose dominant failure is
-        already the model's rate limit. If this test ever goes green by itself,
-        someone has made unknown mean yes."""
+    def test_the_rows_that_failed_before_stamping_are_offered_once(self):
+        """DR-1829 (Darrell 2026-12-08: "Why should we need a counter that isn't
+        continuously clearing the road?!"). The rows waiting since 2026-12-07
+        failed before stamping existed; every failure path stamps now, so their
+        code is a different one by construction. Offered once; the try stamps
+        them; the next offer waits for a real change. The stampede this case
+        once guarded against is the model's limit, which now pauses the house."""
         unstamped = spent(code=None)
         self.assertEqual(lb.codes_failed_under(unstamped), set())
-        self.assertFalse(lb.gate_changed_since_every_failure(unstamped, now_sha="ffffffffffffffff"))
-        ok, why = lb.eligibility(row("r", TEACHING, unstamped, OWNER))
-        self.assertFalse(ok)
-        self.assertIn("left for the hourly Routine", why)
+        self.assertTrue(lb.gate_changed_since_every_failure(unstamped, now_sha="ffffffffffffffff"))
+        self.assertEqual(lb.eligibility(row("r", TEACHING, unstamped, OWNER)), (True, "eligible"))
+        tried = unstamped + ["build:failed@2026-12-08T02:00:00Z", lb.code_tag()]
+        ok, why = lb.eligibility(row("r", TEACHING, tried, OWNER))
+        self.assertFalse(ok, "PROVEN TO CATCH: once tried under this code, it waits for the next change")
+        self.assertIn("builder's code changes", why)
 
     def test_PROVEN_TO_CATCH_the_old_behaviour_left_the_row_parked(self):
         """Before this, a spent row was parked whatever the code had done. With
@@ -3677,9 +3705,127 @@ class TheCodeThatFailedIt(unittest.TestCase):
         this mechanism exists to fix, and it is what the row above measures."""
         changed = spent(OLD_CODE)
         self.assertTrue(lb.eligibility(row("r", TEACHING, changed, OWNER))[0])
-        without = [t for t in changed if not t.startswith("build-code:")]
-        self.assertFalse(lb.eligibility(row("r", TEACHING, without, OWNER))[0])
+        here = changed + [lb.code_tag()]
+        self.assertFalse(lb.eligibility(row("r", TEACHING, here, OWNER))[0],
+                         "failed under the running code too: it waits for the next change")
 
+
+
+class OneLimitPausesTheHouse(unittest.TestCase):
+    """A RATE LIMIT IS THE MACHINE'S, SO THE MACHINE WAITS (DR-1829, measured
+    2026-12-08). The public census counted 120 waiting rows, every one
+    build-failed at the retry ceiling, 64 of them on the weekly model limit.
+    Each row waited out the limit ALONE, so one shared limit spent thirteen
+    tries on every row it met. Now the first rate-limited build pauses the
+    whole house until the limit resets: no build starts, no row spends a try,
+    and the per-row bound (13, pinned above) now has to be met across thirteen
+    limit episodes, not inside one."""
+
+    REAL = "rate-limited: cli-local exit 1: You've hit your weekly limit - resets Nov 23"
+    T0 = datetime.datetime(2026, 11, 19, 21, 2, 49, tzinfo=datetime.timezone.utc).timestamp()
+
+    def test_the_reset_day_the_limit_names_is_read(self):
+        at = lb.limit_resets_at(self.REAL, self.T0)
+        self.assertEqual(datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M"), "2026-11-23 00:00")
+        dec = datetime.datetime(2026, 12, 30, tzinfo=datetime.timezone.utc).timestamp()
+        nxt = lb.limit_resets_at("weekly limit - resets Jan 2", dec)
+        self.assertEqual(datetime.datetime.fromtimestamp(nxt, datetime.timezone.utc).strftime("%Y-%m-%d"), "2027-01-02",
+                         "a reset in a month already past is next year's")
+        self.assertIsNone(lb.limit_resets_at("rate-limited: HTTP 429", self.T0))
+
+    def test_without_a_named_reset_the_pause_backs_off(self):
+        self.assertEqual(lb.pause_until("rate-limited: HTTP 429", 1, self.T0), self.T0 + 1800)
+        self.assertEqual(lb.pause_until("rate-limited: HTTP 429", 3, self.T0), self.T0 + 7200)
+        self.assertEqual(lb.pause_until("rate-limited: HTTP 429", 40, self.T0), self.T0 + 86400, "capped at a day")
+
+    def test_PROVEN_TO_CATCH_a_rate_limited_failure_pauses_the_house_and_a_gate_refusal_does_not(self):
+        data = tempfile.mkdtemp()
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        b = lb.Build(list(db.rows.values()), db, FakeGit(), [], CORPUS, data_dir=data, today="2026-11-19",
+                     now=lambda: "2026-11-19T21:02:49Z")
+        b.fail("no version passed every gate (1 written): verse gate: Numbers 35:11 not verbatim")
+        self.assertIsNone(lb.read_model_pause(data), "the teaching's own failure is never the machine's pause")
+        b.fail(self.REAL)
+        p = lb.read_model_pause(data)
+        self.assertEqual(datetime.datetime.fromtimestamp(p["until"], datetime.timezone.utc).strftime("%Y-%m-%d"), "2026-11-23")
+        self.assertEqual(p["episodes"], 1)
+        b.fail("rate-limited: HTTP 429")
+        self.assertEqual(lb.read_model_pause(data)["episodes"], 2, "a second limit before any success is a longer wait")
+
+    def test_PROVEN_TO_CATCH_while_the_house_waits_no_row_spends_a_try(self):
+        data = tempfile.mkdtemp()
+        db = FakeDb([row("r1", TEACHING)])
+        calls = []
+        now = [self.T0]
+        svc = lb.Service(db, data_dir=data, ready=lambda: (True, {"state": "ready"}), kill=lambda: (False, ""),
+                         spawn=lambda spec: calls.append(spec) or {"timed_out": False, "code": 0},
+                         log=lambda *_: None, clock=lambda: now[0])
+        lb.write_model_pause(data, self.REAL, self.T0)
+        self.assertEqual(svc.consider("r1"), [])
+        self.assertEqual(calls, [])
+        self.assertNotIn("lesson-building", db.rows["r1"]["tags"], "nothing claimed while the house waits")
+        self.assertEqual(svc.status.get("model_limited_until"), "2026-11-23T00:00:00Z")
+        now[0] = lb.read_model_pause(data)["until"] + 1
+        self.assertEqual(svc.consider("r1"), [["r1"]], "the limit has reset: the row is built")
+        for t in svc.threads:
+            t.join(5)
+        self.assertEqual(len(calls), 1)
+        self.assertIsNone(svc.status.get("model_limited_until"))
+
+    def test_PROVEN_TO_CATCH_a_failure_never_re_offers_itself_only_a_wake_does(self):
+        """The row's own failure rings the lesson channel (the 0243 trigger on a
+        tag change). Without the wake rule that ring would rebuild it at once,
+        forever. It waits for the house's next wake: the pause ending."""
+        data = tempfile.mkdtemp()
+        now = [self.T0]
+        failed = datetime.datetime.fromtimestamp(self.T0 + 5, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        db = FakeDb([row("r1", TEACHING, ["lesson", "build:failed@" + failed, "build-reason:rate-limited: HTTP 429"])])
+        calls = []
+        svc = lb.Service(db, data_dir=data, ready=lambda: (True, {}), kill=lambda: (False, ""),
+                         spawn=lambda spec: calls.append(spec) or {"timed_out": False, "code": 0},
+                         log=lambda *_: None, clock=lambda: now[0])
+        now[0] = self.T0 + 10  # after its failure, no pause on file: its own ring arrives
+        self.assertEqual(svc.consider("r1"), [], "its own failure is not a wake")
+        lb.write_model_pause(data, "rate-limited: HTTP 429", self.T0 + 10)
+        self.assertFalse(svc.wake_if_the_wait_ended(), "the wait has not ended")
+        now[0] = lb.read_model_pause(data)["until"] + 1
+        self.assertTrue(svc.wake_if_the_wait_ended(), "the wait ended: that is the wake")
+        self.assertFalse(svc.wake_if_the_wait_ended(), "once, not on every tick")
+        self.assertEqual(svc.consider("r1"), [["r1"]])
+        for t in svc.threads:
+            t.join(5)
+        self.assertEqual(len(calls), 1)
+
+    def test_a_publish_that_clears_the_pause_is_a_wake(self):
+        data = tempfile.mkdtemp()
+        lb.write_model_pause(data, self.REAL, self.T0)
+        svc = lb.Service(FakeDb([]), data_dir=data, ready=lambda: (True, {}), kill=lambda: (False, ""),
+                         log=lambda *_: None, clock=lambda: self.T0 + 60)
+        lb.clear_model_pause(data)
+        self.assertTrue(svc.wake_if_the_wait_ended())
+        self.assertEqual(svc.woke_at, self.T0 + 60)
+
+    def test_the_listen_loop_wakes_at_the_pause_and_sweeps(self):
+        import inspect
+        src = inspect.getsource(lb.Service.listen_forever)
+        self.assertIn("self.seconds_to_wake()", src)
+        self.assertRegex(src, r"if self\.wake_if_the_wait_ended\(\):\s*\n\s*sweep\[\"now\"\] = True")
+
+    def test_a_published_build_ends_the_pause(self):
+        import inspect
+        data = tempfile.mkdtemp()
+        lb.write_model_pause(data, self.REAL, self.T0)
+        lb.clear_model_pause(data)
+        self.assertIsNone(lb.read_model_pause(data))
+        src = inspect.getsource(lb.Build)
+        pub = src[src.index('self.report["outcome"] = "published"'):]
+        self.assertIn("clear_model_pause(self.data_dir)", pub[:2500], "the success path clears the pause")
+
+    def test_a_torn_pause_file_never_stops_the_house(self):
+        data = tempfile.mkdtemp()
+        with open(os.path.join(data, lb.MODEL_PAUSE_FILE), "w") as f:
+            f.write("{not json")
+        self.assertIsNone(lb.read_model_pause(data))
 
 if __name__ == "__main__":
     unittest.main()

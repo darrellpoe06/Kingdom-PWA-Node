@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0352 -- the receipt says WHY a house writer is silent, and which one (DR-1823)
+-- 0353 -- the receipt says WHY a house writer is silent, and which one (DR-1823)
 -- =============================================================================
 -- THREE THINGS added to 0350, nothing else. Diff it against 0350 to see that.
 --
@@ -387,7 +387,7 @@ DECLARE r jsonb;
 BEGIN
   r := public.lesson_queue_receipt();
   IF r IS NULL OR NOT (r ? 'seen') THEN
-    RAISE EXCEPTION '0352: the lesson-queue receipt did not answer';
+    RAISE EXCEPTION '0353: the lesson-queue receipt did not answer';
   END IF;
 END
 $chk$;

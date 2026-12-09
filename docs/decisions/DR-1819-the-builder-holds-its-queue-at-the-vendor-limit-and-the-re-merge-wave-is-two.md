@@ -46,6 +46,8 @@ Two places where the pipeline spent its own budget on work that could not succee
 5. `keep-prs-current.yml` attempts 2 branches per run, not 6. The dispatch input still accepts a number.
 6. Cancelling the six queued lesson runs by hand was refused by this session's permissions and was not
    retried. They drain on their own once DR-1812 and DR-1813 merge.
+7. Reconciled with DR-1829 on merge: a wake ends the hold (only a limit hit at or after the newest
+   wake counts), and the house pause itself writes `vendor_limit: hold`. One brake, two readers.
 
 ## Verification
 
