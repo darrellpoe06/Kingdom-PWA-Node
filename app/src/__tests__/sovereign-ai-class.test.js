@@ -201,7 +201,11 @@ describe('curriculum shape', () => {
     // carried a hold for each. All eight landed first, the last (111, #3044)
     // the same afternoon, so every entry was deleted in the merges that brought
     // them in, recomputed from the merged tree: weeks 1 to 112, no gap.
-    const HELD_IN_FLIGHT = [];
+    // 2026-12-09: sov118 (A wise man scaleth the city of the mighty, DR-1821) is
+    // built while weeks 113 to 117 are reserved on origin for lessons still in
+    // flight (reserve/sov113 .. reserve/sov117), so it holds those five. Delete
+    // each entry as its week lands; never widen the list to match a new gap.
+    const HELD_IN_FLIGHT = [113, 114, 115, 116, 117];
     const weeks = SOVEREIGN_AI_MODULES.map((m) => Number(m.id.match(/^sov(\d+)-/)?.[1]));
     // Strictly ascending: a doubled or misfiled week still fails.
     expect(weeks.every((n, i) => i === 0 || n > weeks[i - 1]), `weeks ascend: ${weeks.join(',')}`).toBe(true);
