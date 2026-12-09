@@ -131,9 +131,24 @@ describe('join-tailnet — one door (DR-1374)', () => {
   // have silently broken 21 workflows, most of them health probes.
   it('every join site checks out the repo first, or it cannot read the door', () => {
     const sites = joinSites();
-    expect(sites.length, 'the door should be in use across the estate').toBeGreaterThanOrEqual(60);
+    expect(sites.length, 'the scan must still find the sites it checks').toBeGreaterThan(0);
     const blind = sites.filter((s) => !s.checkedOut).map((s) => `${s.file}:${s.job}`);
     expect(blind, `these join before any checkout, so ${DOOR} will not exist: ${blind.join(', ')}`).toEqual([]);
+  });
+
+  // THE ROAD ONLY SHRINKS (DR-1828, 2026-12-08). Darrell: "Why do we keep
+  // thinking we need Tailscale?!" DR-1360 retired the inbound road: the NAS
+  // publishes what the work reads. This case once asserted the door was in use
+  // at 60 or more sites, a floor that would have failed every reversal. It is
+  // now a CEILING, measured 2026-12-08 on main 0855dacc: 71 join sites in 67
+  // workflows, and 67 workflows naming TS_AUTHKEY. A new join fails here; a
+  // reversal passes untouched (<=, not ==, so two reversal branches never
+  // conflict on a pin). Lower the numbers when you like; never raise them.
+  it('the tailnet road only shrinks: no new join, no new TS_AUTHKEY reader', () => {
+    const sites = joinSites();
+    expect(sites.length, `${sites.length} join sites; the ceiling is 71 (DR-1828). Read the published road instead (DR-1360)`).toBeLessThanOrEqual(71);
+    const named = files.filter((f) => read(f).includes('TS_AUTHKEY'));
+    expect(named.length, `${named.length} workflows name TS_AUTHKEY; the ceiling is 67 (DR-1828)`).toBeLessThanOrEqual(67);
   });
 
   it('the door never prints either credential', () => {
