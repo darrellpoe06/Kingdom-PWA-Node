@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 112,
+   "lessons": 113,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 379,
+   "lessons": 380,
    "source": "registry"
   },
   {
@@ -2475,6 +2475,21 @@
     "teen": "da0878409a532f0688d3ff5cfe9dcc4b73f50d9e07a93ffef7fa62f1f4dcd174",
     "adult": "432af1b6e5c3714490adc818a9e1d27b3dc9c50ab06fb93d37f27d8d3b68c1e5",
     "senior": "4a2e6ef67e8a03ce74e12de1730950c41220a464d420541c72982f4f56f50358"
+   }
+  },
+  {
+   "id": "sov113-do-nothing-rashly",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 113,
+   "title": "Do nothing rashly - a rumor, a report and a measured fact in the encryption panic, and keys moved early without fear",
+   "contentSha": "535f212c131791db387b03ab2a28d82d8309eae19276cd8a2b8d07fac0fafff9",
+   "versions": {
+    "child": "7f8f2a05881da4c6ef917d87c7ebbaf190206a5de91278f141e83fc037fd3e06",
+    "youth": "ae0d7051e0798a149086fb85194f6bd1062b9aa68a6890b18619a847713b0319",
+    "teen": "ffcff37a66a5fd9589ef7b32ba464f4d57a413a9273624ad823d15c175fe916c",
+    "adult": "2062e4dbaa4e7682557187a711ad3012ab44401b727e08263f21c31dca3002ee",
+    "senior": "7530acbf194cc8f8029ddf23c96cf6200aef22339cae6340bf2a5b282c82b86d"
    }
   },
   {
@@ -8098,12 +8113,27 @@
    }
   },
   {
-   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "id": "ll378-unto-edifying-not-into-the-air",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 374,
+   "title": "Unto Edifying, Not Into the Air — Tongues, the Amen, and the Sign",
+   "contentSha": "3ba80a7cd5b0ebc2ca04ec40ea15dc8ce125f5fb16605821f60e2faad5d7b682",
+   "versions": {
+    "child": "56296bf8d50cdfbb3f77606f778574ee21a7000dda8e642a38991559656e2f35",
+    "youth": "370434087f768ac0e5d339d95e50a6587585425967277ca864a86e6aefab9637",
+    "teen": "a2c6e24c2ce18e00d13db2f4f7faf9b72794007688ec7e55ac3949c881ddac98",
+    "adult": "cb338795cfd16f440264c30ab8ff358c813c440ca655d373bfb07d92654e1992",
+    "senior": "ad8e6b1508aca3f19ddf2a375eac149a5e7026dcf78316bc1bcb001b2111e397"
+   }
+  },
+  {
+   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 375,
    "title": "They Shall Not Build, and Another Inhabit: The Freedom Towns and the Landmark",
-   "contentSha": "07b2d1fcea3e612cf04c284769d9012ca99cff9f310ea417292612a016e2274d",
+   "contentSha": "1d465a2ebda3e061b1f49eaf38bc6b2e64b6525a4851e3bb1b6a22f2dc5839d9",
    "versions": {
     "child": "642293f18b33ab71a43aadc2f4ddaed9955ceff62ae3b609f6b461de1b03e0e2",
     "youth": "8d760b63cfadbf49f1e68ca6fe362ef6ea18289fb3bca151337207fcab8638b1",
@@ -8116,9 +8146,9 @@
    "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 375,
+   "position": 376,
    "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
-   "contentSha": "1d662235aae7d704905d49d5c297c7771f33249d0888af6601ea7819cf56af39",
+   "contentSha": "827c4dab3f9c8d5b757401384236eb27ca5c000333eb1502850ad381830263df",
    "versions": {
     "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
     "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
@@ -8131,9 +8161,9 @@
    "id": "ll387-the-field-before-the-house",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 376,
+   "position": 377,
    "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
-   "contentSha": "6139b8989a77fad94360ae9b9c40b008dc97ee344309361e280ad0d3e60c7b93",
+   "contentSha": "57f4073c6fbac923657d20674d058af2f11cc53131fb39bf12853839692f8e41",
    "versions": {
     "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
     "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
@@ -8146,9 +8176,9 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 377,
+   "position": 378,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "476514656332961cdbcce767135e657fb9b36962101a80530ad697ceaa13d297",
+   "contentSha": "35ca45c936dcd72733e7045963317792ceb4e43227879999c329777fe93329c9",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8161,9 +8191,9 @@
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "e8016153e39e42d4a3284e2709b2a9ccd0e9a59b258bc1eef944ec56de5bb2af",
+   "contentSha": "55a287df35a604403b1ca9ef6b444800b89a9c2bea0a06894b683c1b73d814f3",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8176,9 +8206,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 379,
+   "position": 380,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "791c809fdaca135ffeaf520b3b12f3bafae97710514af28bcac29ccc30dd0075",
+   "contentSha": "3b94b6c3b4ea57478ffb54323007c5d51254329fc4a44942ef13d1cf5141125e",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
