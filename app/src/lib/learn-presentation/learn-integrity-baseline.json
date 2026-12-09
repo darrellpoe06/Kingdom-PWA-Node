@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 375,
+   "lessons": 376,
    "source": "registry"
   },
   {
@@ -8113,12 +8113,27 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 375,
+   "title": "Not by Might, nor by Power: the Light the Young Are Leaving, the Love That Disciplines, and the Spirit’s Plan in Babylon",
+   "contentSha": "c4cc991ae9aca0d556cd33ed875faf6a92431378be733020e94305b11f17c1ef",
+   "versions": {
+    "child": "2767217540b1ff4d27b2380b1df914dc047369bc687eb535da35067f17407d67",
+    "youth": "3c462030b8f9430839f47fa5a6a6080b03e31c4305af6b0439b2e3d7f9356b95",
+    "teen": "2d44b638d2120b97ca7b33904ae8429090025288a517b36c964793aede31ba8b",
+    "adult": "fb0c4d4f82a04f8065533309e4a669155e8c16f406183ca6914c46a9e8e8c2fb",
+    "senior": "dc977adc76495309b97e5ab7d28e1360883ab4a84ecac7587903cacc1bd004b5"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "b40342054d54ce4812d56ec4339f4299ab2867963b7acef31ca86915f5e30276",
+   "contentSha": "11b0135a3362f2b69709645a92435c64a21e78e9321aa11e3415c77fe7f8313e",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
