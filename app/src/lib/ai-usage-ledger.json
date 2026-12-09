@@ -6582,6 +6582,21 @@
       "notes": "Thread 1a1c626ac65d010a. House measured from site-health.yml and site-health.js; no target set, re-review 2027-01-15."
     },
     {
+      "id": "ll382-hatred-is-expensive",
+      "date": "2026-12-09",
+      "task": "L382 Hatred Is Expensive: an app research row (a video of many clips, machine captions) researched first, each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1837"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Sources read: the Fifth Circuit opinion and Encyclopedia of Alabama on Gilmore; news reports of McGhee's book; Snopes on the Johnson line. Tiers are in the record."
+    },
+    {
       "id": "auto-open-pr-adopts-a-raced-pr",
       "date": "2026-11-26",
       "task": "The merge lane filed its own correct state as a failure: auto-open-pr read the lagging search index, then GitHub refused the create because the PR already existed",
