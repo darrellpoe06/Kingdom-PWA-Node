@@ -2993,6 +2993,21 @@
       "notes": "Sixteen cases; not yet run on the NAS or a tower."
     },
     {
+      "id": "sovereign-ai-week-per-file",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. weeks one file per week so parallel weeks never conflict",
+      "drs": [
+        "DR-1830"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 24,
+      "notes": "Pairwise merge measured: 7 conflicted files before, 1 auto-regenerated after"
+    },
+    {
       "id": "the-house-machine-runs-the-required-check",
       "date": "2026-12-08",
       "task": "The merge and deploy lane's jobs choose their machine from a repository variable, a guard keeps outside code off a house machine, and an installer registers house runners in Docker",
