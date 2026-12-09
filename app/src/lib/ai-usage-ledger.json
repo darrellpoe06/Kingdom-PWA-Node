@@ -5059,6 +5059,21 @@
       "notes": "Darrell, spoken: how can someone be good and do nothing at the same time?"
     },
     {
+      "id": "discover-index-one-lesson-per-line",
+      "date": "2026-12-08",
+      "task": "Split the discover index one lesson per line so lesson PRs stop conflicting on every landing; tested on real PRs before building (DR-1825)",
+      "drs": [
+        "DR-1825"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.25,
+      "estimateWithoutAiHours": 16,
+      "notes": "Wall measured first-to-last commit only; the earlier trial merges are not in commits. Plain split 17 conflicts; stored place merged clean but wrong; v3: 0 conflicts across #3041/#3048/#3060, index fresh, 5/7 new tests red on old file"
+    },
+    {
       "id": "lessons-first-on-learn-home",
       "date": "2026-11-26",
       "task": "The new Learn home showed no lesson without scrolling; the lessons now list first, in order, one tap into the new look",
