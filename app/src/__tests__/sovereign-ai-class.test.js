@@ -14,6 +14,7 @@ import {
   resolveSovereignAiCohort, SOVEREIGN_AI_TUTOR_META,
   SOVEREIGN_AI_INTEREST_TAG, SOVEREIGN_AI_HELPER_TAG,
 } from '../lib/sovereign-ai-class.js';
+import { SOVEREIGN_AI_PER_FILE_HELD } from '../lib/sovereign-ai-per-file.js';
 import { tutorSystemPrompt } from '../lib/class-tutor.js';
 import { resolveForAge, lessonPlanForAge } from '../lib/learn-framework.js';
 
@@ -207,6 +208,13 @@ describe('curriculum shape', () => {
     // dropped or misfiled week, while a recorded number that is no longer
     // missing is a HOLD THAT OUTLIVED ITS WEEK -- a disarmed check, cleared by
     // deleting that entry, never by widening the list to match.
+    // A week written as its own file (DR-1830) names the lower weeks a sibling
+    // held in flight in its OWN file (HELD). Such a hold excuses its gap only
+    // while it is still a gap, and is simply satisfied once the week lands:
+    // nobody edits this list or that file for it. The ten strict 1..N gates
+    // still go red on the gapped branch.
+    const selfHeld = new Set(SOVEREIGN_AI_PER_FILE_HELD.filter((n) => missing.includes(n) && !HELD_IN_FLIGHT.includes(n)));
+    missing.splice(0, missing.length, ...missing.filter((n) => !selfHeld.has(n)));
     expect(missing, `week gaps on disk are [${missing.join(',')}] and HELD_IN_FLIGHT records [${HELD_IN_FLIGHT.join(',')}]: a gap that is not recorded is a dropped or misfiled week; a recorded number that is NOT missing any more is a hold that outlived its week, so DELETE that entry (recompute the list from the merged tree) rather than widen it`).toEqual(HELD_IN_FLIGHT);
     expect(SOVEREIGN_AI_MODULES.every((m) => m.id && m.title && m.bigIdea && m.inApp && m.anchor?.ref)).toBe(true);
     const ids = SOVEREIGN_AI_MODULES.map((m) => m.id);

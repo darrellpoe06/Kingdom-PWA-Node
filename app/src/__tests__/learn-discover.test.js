@@ -11,11 +11,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import INDEX from '../lib/learn-discover-index.json';
+import RAW_INDEX from '../lib/learn-discover-index.json';
 import { learnInventory } from '../lib/learn-presentation/integrity.js';
 import { buildLessonIndex } from '../lib/learn-organize.js';
 import { plainWordsFor, COURSE_PLAIN_WORDS } from '../lib/learn-plain-words.js';
-import { prepareIndex, discoverSearch, correctQuery, RESULT_LIMIT } from '../lib/learn-discover-search.js';
+import { prepareIndex, restoreDiscoverIndex, discoverSearch, correctQuery, RESULT_LIMIT } from '../lib/learn-discover-search.js';
 import { CATEGORIES, categoryMembers, MIN_SHOWN } from '../lib/learn-discover-categories.js';
 import { REVIEWED, UNPLACED } from '../lib/learn-discover-reviewed.js';
 import { SERIES } from '../lib/learn-discover-series.js';
@@ -24,6 +24,9 @@ import { RELATIONSHIP_LESSONS } from '../lib/learn-presentation/presentation.js'
 import { parsePassage, wordCandidates, todaysWord } from '../lib/learn-discover-word.js';
 import { stem, stems, queryStems, scriptureRefs } from '../lib/learn-discover-text.js';
 import { QUERIES } from './fixtures/learn-discover-queries.js';
+
+// The file stores one lesson per line, hash-ordered, without totals (DR-1825); read it as the page does.
+const INDEX = restoreDiscoverIndex(RAW_INDEX);
 
 const INV = learnInventory();
 const P = prepareIndex(INDEX);
