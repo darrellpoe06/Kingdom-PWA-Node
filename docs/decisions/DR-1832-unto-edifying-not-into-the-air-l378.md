@@ -35,6 +35,7 @@ Two invented parables: a boy's bugle that played every note (light, 14:8) and an
 | reading ladder | child 2.5, youth 3.6, teen 5.1, senior 8.4 |
 | band overlap | worst pair 0.04 (ceiling 0.5) |
 | caught while building | the lesson's own pin found the teen band naming Isaiah 28:11 without quoting it; the band now quotes it |
+| caught while landing | two shared-code fixes this lesson exposed, each proven to catch: the section-lead cache cleared itself mid-lesson, so ll140 read 10 chapters, not 13 (it now drops only its oldest entry); the shared `living-lessons` chunk built to 24.02 MiB, over the 24.00 MiB guard (DR-0595), so the per-file lessons now ride their own `living-lessons-files` chunk (20.07 and 3.95 MiB) |
 | what checking changed | the summary's claim that self-edification is misuse is not taught; 14:4 and 14:28 are |
 | NOT VERIFIED | the video itself (no link to it was sent), the hosts' names, every timestamp and wording attributed to them. `re-review: 2027-01-15` |
 
