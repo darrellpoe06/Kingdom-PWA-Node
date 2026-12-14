@@ -360,7 +360,11 @@ Measure the growth the Word's way - by the fruit, by the occasions, and by the d
       },
       {
         q: 'As the newsletter reports it, what happened to most older models when a successor arrived?',
-        options: ['They kept their share for years', 'About three in four lost at least half their share of spending within a month', 'They all shut down the same day'],
+        options: [
+          'They kept their share for years',
+          'About three in four lost at least half their share of spending within a month',
+          'They all shut down the same day',
+        ],
         answer: 1,
         explain: 'That figure is reported from a company’s own report, which we could not open ourselves. Its shape is Isaiah’s: grass.',
       },

@@ -190,7 +190,9 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
   it('every teaching place keeps the Word and private matters from ever being routed down', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
-      expect(t, `${p} no model writes a verse`).toMatch(/no (model|helper) (writes|composes) a (Bible )?verse|never let a model write a verse|never lets a model write a verse/i);
+      expect(t, `${p} no model writes a verse`).toMatch(
+        /no (model|helper) (writes|composes) a (Bible )?verse|never let a model write a verse|never lets a model write a verse/i
+      );
       expect(t, `${p} private stays home`).toMatch(/private/i);
     }
   });
