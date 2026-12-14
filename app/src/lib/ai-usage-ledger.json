@@ -2619,6 +2619,21 @@
       "notes": "No SQL or reader change: the allowlist already published both classes. Proven to catch 6 ways neutered, 2 on flipped precedence."
     },
     {
+      "id": "lesson-ll400-reconstruction",
+      "date": "2026-12-09",
+      "task": "L400 Liberty Proclaimed and Taken Back: an app lesson row (a video conversation on Reconstruction and its betrayal) researched first, claims tiered, then one Living Lesson in four bands under Jeremiah 34 with its gate test",
+      "drs": [
+        "DR-1856"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Video heard only as machine captions; facts read as search-indexed text; tiers are in UNCHECKED and the record."
+    },
+    {
       "id": "relationships-every-direction-2026-11-26",
       "date": "2026-11-26",
       "task": "Relationships defined (relating in every direction), L344 How Relating Works, L345 The Mirror",
@@ -4107,6 +4122,21 @@
       "wallClockHours": 0.25,
       "estimateWithoutAiHours": 1.5,
       "notes": "Darrell: lessons in both still; access is what is paid for"
+    },
+    {
+      "id": "l390-not-after-the-flesh",
+      "date": "2026-12-09",
+      "task": "L390 Not After the Flesh: a Living Lesson from a video montage on bloodline claims, Word first on 2 Corinthians 5:16, claims tiered documented or held as claims",
+      "drs": [
+        "DR-1846"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Row b103e4e2. Khazar study, race essay and Arch of Titus read through search results; four claims held with no record shown; re-review 2027-01-20."
     },
     {
       "id": "dr-1431-queue-readable-without-the-key",
