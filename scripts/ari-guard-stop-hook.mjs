@@ -21,10 +21,14 @@
 // never gag Claude. Respects `stop_hook_active` so it can never loop.
 // =============================================================================
 import { readFileSync, readdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// A bare Windows path (C:\\...) is not a valid ESM specifier: import() of one throws,
+// and every import here is wrapped fail-open, so on Windows the guard silently
+// never ran. Always import through a file:// URL.
+const importAt = (...parts) => import(pathToFileURL(join(...parts)).href);
 const done = () => process.exit(0);
 
 function readStdin() {
@@ -79,26 +83,34 @@ async function main() {
   let input;
   try { input = JSON.parse(readStdin() || '{}'); } catch { return done(); }
   if (input.stop_hook_active) return done();            // never loop
-  if (!input.transcript_path) return done();
+  // Harness-agnostic: Gemini CLI's AfterAgent hook hands the reply and the
+  // user's prompt directly (prompt_response / prompt) and its transcript is not
+  // JSONL; Claude Code's Stop hook hands only a JSONL transcript_path.
+  const direct = typeof input.prompt_response === 'string';
+  if (!direct && !input.transcript_path) return done();
 
-  const text = lastAssistantText(input.transcript_path);
+  const text = direct ? input.prompt_response : lastAssistantText(input.transcript_path);
   if (!text.trim()) return done();
 
   let checkAriIntegrity;
   try {
-    ({ checkAriIntegrity } = await import(
-      join(HERE, '..', 'app', 'src', 'lib', 'ari-integrity-guard.js')
+    ({ checkAriIntegrity } = await importAt(
+      HERE, '..', 'app', 'src', 'lib', 'ari-integrity-guard.js'
     ));
   } catch { return done(); }
 
-  const userText = lastUserText(input.transcript_path);
+  const userText = direct
+    ? String(input.prompt || '')
+    : lastUserText(input.transcript_path);
 
   // CITED-BUT-UNREAD (DR-0291): a citation is a claim that you consulted the
   // source. The transcript records every file this session opened, so the claim
   // is checkable — check it. Fail-open like everything else here.
-  try {
+  // Skipped in direct mode: the read evidence lives in a JSONL transcript this
+  // parser understands, and without it every citation would read as unread.
+  if (!direct) try {
     const { checkCitedButUnread, readEvidenceFromTranscript, citedButUnreadReason } =
-      await import(join(HERE, '..', 'app', 'src', 'lib', 'cited-but-unread.js'));
+      await importAt(HERE, '..', 'app', 'src', 'lib', 'cited-but-unread.js');
     const lines = readFileSync(input.transcript_path, 'utf8').trim().split('\n');
     const { paths, shell } = readEvidenceFromTranscript(lines);
     let knownDocs = [];
@@ -116,7 +128,7 @@ async function main() {
       const index = readFileSync(join(HERE, '..', 'docs', 'decisions', 'INDEX.md'), 'utf8');
       nextDrId = index.match(/^\*\*Next ID:\*\*\s*DR-(\d{4})/m)?.[1] ?? null;
       if (nextDrId === null) {
-        const { nextIdOnDisk } = await import(join(HERE, 'lib', 'decision-pointer.mjs'));
+        const { nextIdOnDisk } = await importAt(HERE, 'lib', 'decision-pointer.mjs');
         nextDrId = String(nextIdOnDisk(join(HERE, '..', 'docs', 'decisions'))).padStart(4, '0');
       }
     } catch { nextDrId = null; }

@@ -1,5 +1,44 @@
 {
   "context": {
-    "fileName": ["AGENTS.md"]
+    "fileName": [
+      "AGENTS.md",
+      "MEMORY.md"
+    ],
+    "includeDirectories": [
+      "~/.claude/projects/C--Users-dpoe-Kingdom-PWA-Node/memory"
+    ],
+    "loadMemoryFromIncludeDirectories": true
+  },
+  "hooks": {
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "ari-guard",
+            "type": "command",
+            "command": "node scripts/ari-guard-stop-hook.mjs"
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "read_file|run_shell_command",
+        "hooks": [
+          {
+            "name": "context-hygiene",
+            "type": "command",
+            "command": "node scripts/context-hygiene-pretool-hook.mjs"
+          }
+        ]
+      }
+    ]
+  },
+  "mcpServers": {
+    "supabase": {
+      "url": "https://mcp.supabase.com/mcp?project_ref=mjjlevhdufpaplypnqrv",
+      "type": "http",
+      "description": "Supabase cloud project (live backend)"
+    }
   }
 }
