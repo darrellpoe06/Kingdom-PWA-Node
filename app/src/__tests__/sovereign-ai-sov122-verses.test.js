@@ -211,7 +211,9 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, `${p} the workers`).toMatch(/workers|helpers/i);
-      expect(t, `${p} nothing changed`).toMatch(/did not change|Neither is (changed|altered)|not changed|No worker (was |is )?(changed|altered)|changed no worker|No worker changed/i);
+      expect(t, `${p} nothing changed`).toMatch(
+        /did not change|Neither is (changed|altered)|not changed|No worker (was |is )?(changed|altered)|changed no worker|No worker changed/i
+      );
     }
   });
 
