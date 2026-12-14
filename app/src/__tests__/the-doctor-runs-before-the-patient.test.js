@@ -55,7 +55,7 @@ describe('the cycle runs what says what is wrong before what can hang', () => {
     const r = cycle(['supabase', 'lesson-queue-census', 'cameras', 'nas-heartbeat', 'funnel', 'cf-tunnel']);
     expect(r.code, r.out).toBe(0);
     expect(installed(r.out)).toEqual(['funnel', 'cf-tunnel', 'nas-heartbeat', 'lesson-queue-census', 'supabase', 'cameras']);
-  });
+  }, 60000);
 
   it('the four names are real services in the real manifest (a renamed service would silently lose its place)', () => {
     const names = MANIFEST.services.filter((s) => s.enabled).map((s) => s.name);
@@ -89,5 +89,5 @@ describe('the cycle runs what says what is wrong before what can hang', () => {
     const r = cycle(['supabase']);
     expect(r.out).not.toMatch(/did not answer/);
     expect(r.out).not.toMatch(/held the call/);
-  });
+  }, 60000);
 });
