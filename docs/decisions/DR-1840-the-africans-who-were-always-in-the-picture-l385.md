@@ -32,6 +32,7 @@ Corrected from the material: the chess page shows a Black man and a white man, n
 | --- | --- |
 | verses | 124 quoted spans, each filled by `fill-verses.mjs` from `app/public/bible/kjv`; 0 verse faults |
 | adult length | 1,645 words after CI's reader-length gate (floor 1,500) named the first build at 1,350; two Word-taught sections were added, and each band grew with them |
+| built chunk | the one `living-lessons` chunk reached 24.02 MiB on the 2026-12-14 merge, over the 24.00 MiB asset-size guard (DR-0595); `app/vite.config.js` now gives the per-file lessons their own `living-lessons-files` chunk: 20.07 MiB + 3.95 MiB, guard PASS |
 | band shares | child 0.54, youth 0.64, teen 0.64, senior 0.72 |
 | reading ladder | child 1.7, youth 4.8, teen 5.9, senior 6.9 |
 | band overlap | worst pair 0.02 (ceiling 0.5) |
