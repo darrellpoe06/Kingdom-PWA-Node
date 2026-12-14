@@ -26,6 +26,8 @@ The row carried a machine-caption transcript (no timestamps) of a video stitched
 
 No politician of today and no creator is named; no color marking is used, so true red stays reserved (DR-0099).
 
+**Build chunk (2026-12-14):** with L382 the shared `living-lessons` chunk measured 24.02 MiB, over the 24 MiB guard (DR-0595). `app/vite.config.js` now routes the per-file lessons (`living-lessons/ll*.js`) to their own `living-lessons-files` chunk; the loader stays in `living-lessons`. Load order is unchanged: every static chunk is still modulepreloaded.
+
 ## What was measured
 
 | what | measured |
