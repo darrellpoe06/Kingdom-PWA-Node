@@ -86,10 +86,13 @@ async function main() {
   // Harness-agnostic: Gemini CLI's AfterAgent hook hands the reply and the
   // user's prompt directly (prompt_response / prompt) and its transcript is not
   // JSONL; Claude Code's Stop hook hands only a JSONL transcript_path.
-  const direct = typeof input.prompt_response === 'string';
+  // Codex CLI's Stop hook names the same thing last_assistant_message.
+  const reply = typeof input.prompt_response === 'string' ? input.prompt_response
+    : typeof input.last_assistant_message === 'string' ? input.last_assistant_message : null;
+  const direct = reply !== null;
   if (!direct && !input.transcript_path) return done();
 
-  const text = direct ? input.prompt_response : lastAssistantText(input.transcript_path);
+  const text = direct ? reply : lastAssistantText(input.transcript_path);
   if (!text.trim()) return done();
 
   let checkAriIntegrity;
