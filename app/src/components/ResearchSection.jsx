@@ -33,6 +33,8 @@ import { fetchMyResearch, UNVERIFIED_NOTE, LANDS } from '../lib/research-items.j
 // WHAT IT IS FOR, CHOSEN WHEN IT IS SENT (DR-1202).
 import { INTENTS, CREATE_TAG_PREFIX, intentsToSend } from '../lib/research-create.js';
 import { researchHealth } from '../lib/research.js';
+// WHAT BECAME OF THE LESSONS FILED FROM HIS LINKS (DR-1814).
+import { fetchMyResearchLessons, researchLessonSummary, FALLBACK_HOURS } from '../lib/research-lessons.js';
 import { relayThought } from '../lib/agent-inbox-sync.js';
 import { supabase } from '../lib/supabase.js';
 import { isReviewerStranger, reviewerLensLine } from '../lib/reviewer-lens.js';
@@ -264,6 +266,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
   const lens = stranger == null ? isReviewerStranger() : !!stranger;
   const [health, setHealth] = useState({ state: 'checking' });
   const [read, setRead] = useState({ state: 'loading', items: [], reason: '' });
+  const [lessons, setLessons] = useState({ state: 'loading', sum: null, reason: '' });
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(null);
@@ -273,6 +276,8 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
     if (lens) { setRead({ state: 'ok', items: [], reason: '' }); return; }
     const r = await fetchMyResearch({ supabase: client });
     setRead(r.ok ? { state: 'ok', items: r.items, reason: '' } : { state: 'error', items: [], reason: r.reason });
+    const l = await fetchMyResearchLessons({ supabase: client });
+    setLessons(l.ok ? { state: 'ok', sum: researchLessonSummary(l.rows), reason: '' } : { state: 'error', sum: null, reason: l.reason });
   }, [client, lens]);
 
   useEffect(() => {
@@ -315,6 +320,29 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           Nothing in this section is checked: every answer comes from a web search and our own
           model, and each one says so on its face.
         </p>
+        {/* THE LESSONS FILED FROM HIS LINKS, FROM THEIR OWN ROWS (DR-1814). The
+            page said every link becomes a lesson and had no place to say how
+            many had. A read that fails says so; it never reads as zero. */}
+        {lessons.state === 'error' && (
+          <p role="alert" className={`mt-2 ${noteCls}`} data-testid="research-lessons-unread">The lessons filed from your links could not be read: {lessons.reason}</p>
+        )}
+        {lessons.state === 'ok' && lessons.sum.filed > 0 && (
+          <div className="mt-2 border-t border-[#E8E4DC] pt-2 text-[0.75rem] text-[#1A1815]" data-testid="research-lessons">
+            <div className={labelCls}>Lessons from your links</div>
+            <p className="mt-1">
+              {`${lessons.sum.filed} filed: ${lessons.sum.built} built, ${lessons.sum.building} being written, ${lessons.sum.waiting} waiting.`}
+              {lessons.sum.waiting > 0 && lessons.sum.oldestWaitingDays > 0 ? ` The oldest has waited ${lessons.sum.oldestWaitingDays} day${lessons.sum.oldestWaitingDays === 1 ? '' : 's'}.` : ''}
+            </p>
+            {lessons.sum.reasons.length > 0 && (
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[#5A5751]">
+                {lessons.sum.reasons.map((r) => <li key={r.text}>{`${r.n}: ${r.text}`}</li>)}
+              </ul>
+            )}
+            {lessons.sum.waiting > 0 && (
+              <p className={`mt-1 ${noteCls}`}>{`A lesson the house machine has not written within ${FALLBACK_HOURS} hours is written by the second writer instead, two each hour, oldest first.`}</p>
+            )}
+          </div>
+        )}
         <div className="mt-2 flex flex-wrap gap-2 text-[0.6875rem]">
           <span className="border border-[#C9C2B6] px-2 py-0.5 text-[#1A1815]">
             {read.state === 'ok' ? `${items.length} item${items.length === 1 ? '' : 's'}` : 'items not read'}
@@ -344,7 +372,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           A link is fetched on our own machine at home and its words are written down: the
           captions when it has them, otherwise its audio through Whisper on our own machines. A
           question is searched and answered on the research road. Either way it lands here as an
-          item you can come back to. Every link is researched and then becomes a lesson, Word first.
+          item you can come back to. Every link is researched and then filed to become a lesson, Word first; the count above says how many have.
         </p>
         <form onSubmit={onSend} className="mt-2">
           <label htmlFor="research-send" className={labelCls}>A link, or a question</label>

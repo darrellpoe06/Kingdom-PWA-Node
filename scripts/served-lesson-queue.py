@@ -161,6 +161,103 @@ def age_min(stamp, now=None):
     return max(0, int((ref - at).total_seconds() // 60))
 
 
+# WHY a house writer is silent, in the words a person acts on (DR-1823). The
+# receipt carries one word per writer from a fixed list; the sentence is ours.
+CAUSE_WORDS = {
+    "answering": "answering",
+    "not-set-up": "never set up on the NAS",
+    "stream-hold": "held back for a live service (the streaming hold is on)",
+    "busy": "busy with other work",
+    "no-model": "reached, but it holds no model that can write a lesson",
+    "refused": "the machine is on, but its model service is not listening (connection refused)",
+    "timed-out": "no answer in time: the machine is off, asleep, or blocked",
+    "unreachable": "no route to it from the NAS: off, or off the network",
+    "name-not-found": "its name did not resolve from the NAS",
+    "no-answer": "did not answer the NAS",
+    "probe-crashed": "the builder's own check crashed",
+    "other": "a reason this road has no word for yet",
+}
+SEAT_WORDS = {"tower-left": "LEFT tower", "tower-right": "RIGHT tower", "house-model": "the NAS's own model"}
+
+
+def house_writers_line(wr):
+    """Each house writer by name with why it is or is not answering, or ''."""
+    said = []
+    for w in wr if isinstance(wr, list) else []:
+        if not isinstance(w, dict) or w.get("seat") not in SEAT_WORDS:
+            continue
+        cause = CAUSE_WORDS.get(w.get("cause"))
+        if cause is None:
+            cause = "answering" if w.get("ok") is True else "not answering, and the reason was not published"
+        said.append(f"{SEAT_WORDS[w['seat']]}: {cause}")
+    return ("The house writers -- " + "; ".join(said) + ".") if said else ""
+
+
+# DR-1831: where the house's own CI runner stands, in the census's own words.
+RUNNER_SAYS = (
+    ("register", "is registering itself with the repository"),
+    ("prove", "is up and has asked for its proof run"),
+    ("arm", "passed its proof and is being switched on"),
+    ("wait", "is waiting on a proof run that has not finished"),
+    ("done", "is armed: CI jobs run on the house"),
+    ("proof-failed", "FAILED its proof run, so CI stays on GitHub's runners"),
+    ("refused", "was REFUSED by GitHub"),
+    ("no-credential", "has NO GitHub token on the NAS, so it cannot register"),
+)
+RUNNER_NEEDS = (
+    ("register", "registering a runner; the NAS token lacks the repository's Administration permission"),
+    ("arm", "setting CI_RUNS_ON; the NAS token lacks the repository's Variables permission"),
+    ("read-the-proof", "reading the proof run; the NAS token lacks Actions read"),
+    ("ask-for-the-proof", "asking for the proof run; the NAS token lacks Actions write"),
+)
+
+
+def house_runner_line(st):
+    """One line on the house runner, or '' when the receipt does not say."""
+    if not isinstance(st, dict):
+        return ""
+    said = dict(RUNNER_SAYS).get(st.get("house_runner"))
+    if not said:
+        return ""
+    line = "The house runner " + said
+    need = dict(RUNNER_NEEDS).get(st.get("house_runner_step"))
+    if st.get("house_runner") == "refused" and need:
+        line += " at " + need
+    return line + "."
+
+
+def writers_line(wr):
+    """One line on which kinds of writer answered the builder's last look."""
+    if not isinstance(wr, list) or not wr:
+        return ""
+    up, down, unset = [], [], []
+    for w in wr:
+        if not isinstance(w, dict):
+            continue
+        kind = str(w.get("kind") or "unknown")
+        if w.get("configured") is False:
+            unset.append(kind)
+        elif w.get("ok") is True:
+            up.append(kind)
+        else:
+            down.append(kind)
+
+    def tally(kinds):
+        return ", ".join(f"{k} x{kinds.count(k)}" if kinds.count(k) > 1 else k for k in sorted(set(kinds)))
+
+    bits = [f"answering: {tally(up) if up else 'none'}", f"set up and NOT answering: {tally(down) if down else 'none'}"]
+    if unset:
+        bits.append(f"never set up: {tally(unset)}")
+    line = "Its writers at that look -- " + "; ".join(bits) + "."
+    house = house_writers_line(wr)
+    if house:
+        line += " " + house
+    if up and "ollama" not in up:
+        line += (" No house writer (a tower or the NAS's own model) answered, so a vendor's limit "
+                 "stops every build until one does.")
+    return line
+
+
 def judge(receipt, why, now=None):
     """What the receipt entitles a reader to say.
 
@@ -379,6 +476,24 @@ def judge(receipt, why, now=None):
             # Said out loud so a short list never reads as a complete one.
             bits.append(f"{held} field(s) withheld by shape (free text never rides this road)")
         lines.append("The builder -- " + "; ".join(bits) + ".")
+        # EVERY WRITER'S REACH, EVERY TIME (DR-1818). This used to be said only
+        # when NO writer answered, so a builder whose one vendor writer was at
+        # its limit read as `ready` while both towers and the NAS's own model
+        # were silent, and nothing off the box could tell. Kinds only: a
+        # writer's name and a probe's own text never ride this road.
+        wl = writers_line(bl.get("writers"))
+        if wl:
+            lines.append(wl)
+        rl = house_runner_line(st)
+        if rl:
+            lines.append(rl)
+        hold = st.get("vendor_limit") if isinstance(st, dict) else None
+        if hold in ("hold", "probe"):
+            # DR-1819: the builder stops spending attempts at a vendor's limit.
+            lines.append(
+                "The builder is HOLDING its queue at the vendor's limit: no row loses an attempt while it waits"
+                + (", and it is trying one row to see whether the limit has lifted." if hold == "probe" else ".")
+            )
         # WHAT THE STATE MEANS, not only what it is (DR-1522). `state` is the
         # field that separates two causes with opposite fixes, so the reader
         # says which one it points at rather than leaving it sorted in beside

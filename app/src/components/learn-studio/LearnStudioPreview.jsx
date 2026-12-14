@@ -26,6 +26,9 @@ export { isLearnStudioOn };
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import TOPICS from '../../lib/learn-presentation/presentation-topics.json';
 import LessonExperience, { LessonExperienceBoundary, textFor } from './LessonExperience.jsx';
+import { lastLessonMode, LESSON_MODES } from '../../lib/learn-last-mode.js';
+import { placeVersion } from './lesson-place.js';
+import { markLessonOpen, clearLessonOpen, lessonLeftOpen } from '../../lib/lesson-left-open.js';
 
 // The new look follows the chosen theme (DR-1679).
 ensureLearnTheme();
@@ -65,6 +68,8 @@ export class LearnStudioErrorBoundary extends React.Component {
 const NO_PLACES = Object.freeze([]);
 const NO_DONE = new Set();
 const NO_CTX = Object.freeze({ places: NO_PLACES, progress: {} });
+
+const LEVELS = ['child', 'youth', 'teen', 'adult', 'senior'];
 
 export default function LearnStudioPreview({
   lessonToolsFor = null,
@@ -165,21 +170,24 @@ export default function LearnStudioPreview({
     } catch {
       /* no storage */
     }
-    setExperienceLevel(level);
-    setExperienceMode(mode);
+    // A door that names no version opens the one this lesson was last read in, so its place is found (DR-1808).
+    const kept = level || placeVersion(lesson && lesson.id, courseKeyOf(course));
+    setExperienceLevel(LEVELS.includes(kept) ? kept : 'adult');
+    // A door that names no mode opens the way the reader last used a lesson (DR-1808).
+    setExperienceMode(LESSON_MODES.includes(mode) ? mode : lastLessonMode('read'));
     setActive({ lesson, course });
   };
   // Darrell, 2026-11-25: "I like the new look until a user chooses the play or
   // read button -- they should keep the new look of the system." Read / Watch
   // Video / Listen / an age chip open the Experience in the matching mode.
-  const openRead = (lesson, course, mode) => (opens(lesson) ? open(lesson, course, mode === 'video' ? 'watch' : 'read', 'adult') : toClassic(lesson, course));
-  const openListen = (lesson, course) => (opens(lesson) ? open(lesson, course, 'listen', 'adult') : toClassic(lesson, course));
+  const openRead = (lesson, course, mode) => (opens(lesson) ? open(lesson, course, mode === 'video' ? 'watch' : mode === 'read' ? 'read' : null, null) : toClassic(lesson, course));
+  const openListen = (lesson, course) => (opens(lesson) ? open(lesson, course, 'listen', null) : toClassic(lesson, course));
   const openVersion = (lesson, course, v) => (opens(lesson) ? open(lesson, course, 'read', v || 'adult') : toClassic(lesson, course));
   // A More Lessons row stays in the new look too; only a lesson with no text
   // of its own (or one not in this catalog) goes to the classic reader.
   const openOther = (courseKey, lessonId) => {
     const hit = catalog.find((x) => x.lesson.id === lessonId && courseKeyOf(x.course) === courseKey);
-    if (hit && opens(hit.lesson)) return open(hit.lesson, hit.course, 'watch', 'adult');
+    if (hit && opens(hit.lesson)) return open(hit.lesson, hit.course, null, null);
     closeLesson();
     return onOpenLesson(courseKey, lessonId);
   };
@@ -187,13 +195,26 @@ export default function LearnStudioPreview({
   // Record, Play...) opens in the Experience too. Returns false when it cannot
   // (not the owner device, or no words), so the classic path runs instead.
   const openerRef = useRef(null);
-  openerRef.current = (courseKey, lessonId, { mode = 'read', level = 'adult' } = {}) => {
+  openerRef.current = (courseKey, lessonId, { mode = null, level = null } = {}) => {
     const hit = catalog.find((x) => x.lesson.id === lessonId && courseKeyOf(x.course) === courseKey);
     if (!hit || !opens(hit.lesson)) return false;
-    const lv = ['child', 'youth', 'teen', 'adult', 'senior'].includes(level) ? level : 'adult';
-    open(hit.lesson, hit.course, mode === 'listen' ? 'listen' : mode === 'watch' ? 'watch' : 'read', lv);
+    open(hit.lesson, hit.course, mode, LEVELS.includes(level) ? level : null);
     return true;
   };
+  // A lesson a reload left open opens again on its place (DR-1808); closing it forgets it.
+  const reopened = useRef(false);
+  useEffect(() => {
+    if (reopened.current || !catalog.length) return;
+    reopened.current = true;
+    const left = lessonLeftOpen();
+    if (left && !active && !openerRef.current(left.courseKey, left.lessonId)) clearLessonOpen();
+  }, [catalog]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (active) markLessonOpen(activeCourseKey, active.lesson.id);
+    else if (reopened.current) clearLessonOpen();
+  }, [active, activeCourseKey]);
+  // Leaving Learn closes the lesson for good; only a reload (which runs no cleanup) leaves it marked.
+  useEffect(() => () => clearLessonOpen(), []);
   useEffect(() => {
     if (!registerOpener) return undefined;
     registerOpener((...a) => openerRef.current(...a));

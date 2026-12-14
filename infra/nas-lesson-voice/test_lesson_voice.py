@@ -1,6 +1,7 @@
 """Proofs for lesson_voice_transcribe.py (DR-0611). Stdlib unittest; no network.
 Each behavior is proven-to-catch: the road, the ladder order, the fallback,
 idempotency, the budget, the lock, and the honest failure after MAX_ATTEMPTS."""
+import json
 import os
 import tempfile
 import unittest
@@ -401,6 +402,59 @@ class TheMirror(unittest.TestCase):
 def note_row(i, extra=None):
     return {"id": f"note-{i}", "instance_id": INST, "created_by": UID,
             "tags": ["note", "voice", f"audio:{UID}/2026-n{i}.webm", f"note:nt-{i}", "consent:all-agreed"] + (extra or [])}
+
+
+class TheMirrorReadsPastTheHundredOldest(unittest.TestCase):
+    """DR-1818. Measured 2026-12-08: the mirror read the 100 OLDEST lesson rows
+    and dropped the carried ones afterwards, so with more than 100 lesson rows
+    in the house every newer one was never copied (64 teachings had no copy)."""
+
+    def io_over(self, table):
+        io = lv.SupabaseIO("http://nas", "k")
+        asked = []
+
+        def req(method, path, body=None, headers=None, timeout=60):
+            asked.append(path)
+            q = lv.urllib.parse.parse_qs(path.split("?", 1)[1])
+            rows = [r for r in table if "lesson" in r["tags"]]
+            for f in q.get("tags", []):
+                if f.startswith("not.cs."):
+                    gone = json.loads(f[len("not.cs."):])
+                    rows = [r for r in rows if not all(t in r["tags"] for t in gone)]
+            off, lim = int(q.get("offset", ["0"])[0]), int(q["limit"][0])
+            return json.dumps(rows[off:off + lim]).encode("utf-8")
+
+        io._req = req
+        return io, asked
+
+    def test_a_row_behind_a_hundred_carried_rows_is_still_carried(self):
+        table = [{"id": f"old-{i}", "tags": ["lesson", "mirrored"], "body": "x"} for i in range(150)]
+        table.append({"id": "new", "tags": ["lesson"], "body": "words"})
+        io, asked = self.io_over(table)
+        self.assertEqual([r["id"] for r in lv.rows_to_mirror(io.list_lesson_rows())], ["new"])
+        self.assertIn("not.cs.", asked[0])
+        # PROVEN TO CATCH: the read as it was (no exclusion) never reaches it.
+        old = [r for r in table if "lesson" in r["tags"]][:100]
+        self.assertEqual(lv.rows_to_mirror(old), [])
+
+    def test_raw_voice_rows_cannot_fill_the_window(self):
+        table = [{"id": f"v-{i}", "tags": ["lesson", "voice"], "body": ""} for i in range(250)]
+        table.append({"id": "typed", "tags": ["lesson"], "body": "words"})
+        io, asked = self.io_over(table)
+        self.assertEqual([r["id"] for r in lv.rows_to_mirror(io.list_lesson_rows())], ["typed"])
+        self.assertEqual(len(asked), 3)
+
+    def test_one_run_reads_a_bounded_number_of_pages(self):
+        table = [{"id": f"v-{i}", "tags": ["lesson", "voice"], "body": ""} for i in range(5000)]
+        io, asked = self.io_over(table)
+        io.list_lesson_rows()
+        self.assertEqual(len(asked), lv.MIRROR_MAX_PAGES)
+
+    def test_the_decision_and_published_reads_leave_the_carried_out_too(self):
+        io, asked = self.io_over([])
+        io.list_reviewed_rows()
+        io.list_published_rows()
+        self.assertTrue(all("not.cs." in a for a in asked), asked)
 
 
 class TheRecordedNote(unittest.TestCase):

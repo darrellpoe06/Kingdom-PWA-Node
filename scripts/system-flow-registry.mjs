@@ -452,6 +452,14 @@ const NODES = [
     writes: [{ res: 'nas:learn-thumbs', token: 'def place' }],
     seeds: [],
   }),
+  // DR-1810: the NAS registers its own CI runners and arms the lane after a green proof.
+  rider('service:house-runner-pull', 'infra/house-runner/house_runner_pull.py', {
+    id: 'house-runner-pull', name: 'The NAS registers its own CI runners',
+    purpose: 'On the services-sync clock the NAS counts its runners; with too few it mints a registration token with its own GitHub token and starts them, then asks for the proof that runs on the house machine, and sets CI_RUNS_ON=house only after that proof is green. Every refusal is named in its last-run.json.',
+    reads: [{ res: 'nas:clock', token: 'services-sync' }],
+    writes: [{ res: 'nas:house-runner', token: 'def register' }],
+    seeds: [],
+  }),
   rider('service:lesson-queue-census', 'infra/nas-loops/lesson-queue-census.py', {
     id: 'lesson-queue-census', name: 'Lesson queue census (the house counts its own queue)',
     purpose: 'One row per services-sync cycle, patched in place: how many lesson rows wait, by road and by shape, the oldest wait, and the exclusion list used — so the queue is readable with no runner reaching into the NAS and no tailnet key alive (DR-1360). Counts and tag shapes only, never a body.',
@@ -2582,6 +2590,7 @@ const RESOURCES = {
   'gh:artifact:learn-presentation-review': { label: 'the Learn thumbnail review package (records + composed images)', sink: 'The owner reviews it before approval; approved records are published to the Learn presentation store in a separate, approved step (migration 0343), never automatically.' },
   'http:api.anthropic.com': { label: 'Anthropic Messages API (lesson display titles)', source: 'An outside provider: writes the promotional title, headline and image prompt from the lesson text; every result is machine-validated and stays in review until a person approves.' },
   'nas:secret:cloudflared-token': { label: 'the Cloudflare Tunnel token on the NAS (DR-1653)', source: 'Minted only in Darrell’s own Cloudflare account (Zero Trust, Tunnels) and placed on the box by his hand; nothing in this repository can mint or write it, and its absence is the tunnel’s off switch.' },
+  'nas:house-runner': { label: 'the house CI runners and the pass\u2019s ledger (DR-1810)', sink: 'The running runners ARE the product: every CI job that reads CI_RUNS_ON=house runs on them; loops-health reads /volume1/PoeTech/house-runner/last-run.json so a refusal is seen by name.' },
   'nas:cf-tunnel': { label: 'the second road out: the cloudflared container and its ledger (DR-1653)', sink: 'The running tunnel IS the product: the app fails over to it (lib/sb-failover.js); loops-health reads /volume1/PoeTech/cf-tunnel/last-run.json so a down road is seen.' },
   'http:voice': { label: 'the reading voice studio', route: '/voice' },
   'http:voice-lite': { label: 'the NAS audio voice (Piper)', route: '/voice-lite' },

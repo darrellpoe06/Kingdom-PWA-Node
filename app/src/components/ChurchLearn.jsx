@@ -1812,7 +1812,7 @@ const LAZY_CARD_MIN_HEIGHT = '180rem'; // measured 2026-09-24: median full card 
 
 function lessonSequence(schedule, courseKey, picked) {
   const list = Array.isArray(schedule) ? schedule : [];
-  const order = picked || rememberedLessonOrder(courseKey) || DEFAULT_LESSON_ORDER;
+  const order = picked || rememberedLessonOrder(courseKey) || 'number'; // unpicked: Next is the next number, whatever the list opens on (DR-1808)
   if (order === 'title' || order === 'title-desc') return orderLessons(list, order); // DR-0686
   if (!isNumberedCourse(list)) return list;
   if (order === 'divisions' && wantsSections(list)) {
@@ -4819,7 +4819,7 @@ function ChurchLearn({
   // own "Show the text", pressed WHILE the reader is reading. Arming a read in
   // there would restart the reading that just asked to be shown.
   const continueAndRead = (place) => {
-    if (place && viaStudio(place.courseKey, place.lessonId, { mode: 'read' })) return;
+    if (place && viaStudio(place.courseKey, place.lessonId)) return; // the way the reader last used a lesson (DR-1808)
     resumeNow(place);
     if (place && place.lessonId) requestRead(place.lessonId);
   };
@@ -4879,7 +4879,7 @@ function ChurchLearn({
   // through the opener it registers; with none (classic view, or a lesson it cannot open) the classic path runs exactly as before.
   const studioOpenRef = React.useRef(null);
   const viaStudio = (courseKey, lessonId, opts) => !!(studioOpenRef.current && courseKey && lessonId && studioOpenRef.current(courseKey, lessonId, opts || {}));
-  const openLessonFromList = (k, id) => { if (!viaStudio(k, id, { mode: 'read' })) openLessonClassic(k, id); };
+  const openLessonFromList = (k, id) => { if (!viaStudio(k, id)) openLessonClassic(k, id); };
   const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); };
   // A TAPPED LESSON OPENS THE LESSON (2026-12-01): the new look's opener answers first; a request waits for the catalog.
   const answerOpen = useOpenLessonRequest({ courses, viaStudio, resumeNow });
@@ -5223,6 +5223,14 @@ function ChurchLearn({
             lib/learn-resume.js). Hidden only while a lesson is open. */}
         {/* LATEST LESSONS, EVERY COURSE — shown when the reader picks it in
             the sort above (DR-0686; why here: components/LatestLessons.jsx). */}
+        {/* ALL LESSONS SHOWS THE LESSONS, LATEST FIRST (DR-1808). Darrell 2026-12-08: "opening All Lessons
+            should show the latest list of All Lessons!" With no course chosen this area held the course
+            picker alone; the same list the Latest tool draws now follows it, every course, newest first. */}
+        {!courseOpen && !lessonFocus && learnArea === 'lessons' && !dept && courses.length > 1 && (
+          <div data-testid="all-lessons-latest">
+            <LatestLessons courses={courses} scope="every course" onOpen={openLessonFromList} onPlay={playLesson} onContinue={continueAndRead} recordFor={myRecordFor} onReadVersion={readVersion} ageBand={ageBand} />
+          </div>
+        )}
         {!lessonFocus && learnArea === 'browse' && <LearnSquares courses={courses} ctx={sortCtx} onOpenLesson={openLessonFromList} onOpenCourse={openCourseFromRecord} />}
         {!lessonFocus && learnArea === 'latest' && (
           <LatestLessons

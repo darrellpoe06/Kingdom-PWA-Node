@@ -121,7 +121,9 @@ describe('Vault', () => {
 describe('Research', () => {
   it('PROVEN-TO-CATCH: stranger OFF (lens off or SELF mode) reads his agent_inbox rows and lists them', async () => {
     await mount(ResearchSection, { stranger: false });
-    expect(seen('from.agent_inbox')).toBe(1);
+    // Two reads of his own rows: the research items, and the lessons filed
+    // from his links (DR-1814). Under the lens neither runs (the next case).
+    expect(seen('from.agent_inbox')).toBe(2);
     expect(container.textContent).toContain('Amarna');
     expect(container.querySelector('[data-testid="research-reviewer-lens"]')).toBeNull();
   });

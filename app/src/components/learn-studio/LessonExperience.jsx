@@ -49,7 +49,10 @@ import './lesson-experience.css';
 import { useLanding } from './landing-guard.js';
 import { ensureLearnTheme } from '../../lib/learn-theme.js';
 import { sectionLeadOf, withSectionBreaks } from './lesson-sections.js';
-import { placeParagraph, recordReadPlace } from './lesson-place.js';
+import { placeParagraph, placeSentence, recordReadPlace } from './lesson-place.js';
+import { rememberLessonMode } from '../../lib/learn-last-mode.js';
+import { useReadingHold } from '../../lib/update-while-reading.js';
+import { findSentence } from '../../lib/learn-resume.js';
 import ReadSections, { readSections } from './ReadSections.jsx';
 import AskAri from './AskAri.jsx';
 import { ARI } from '../../lib/ari.js';
@@ -284,6 +287,10 @@ export default function LessonExperience({
   onPresent = null,
 }) {
   const [mode, setMode] = useState(initialMode);
+  // The way this lesson is being used is the way the next one opens (DR-1808).
+  useEffect(() => {
+    rememberLessonMode(mode);
+  }, [mode]);
   // THE PAGE'S OWN LIGHT (Darrell 2026-11-25: "dark mode needs to respect the wishes of the dark
   // mode... why so much white?" and "the screen's brightness is what some people really want... at
   // least an option"). Both are kept: the cream page stays, and one press turns the page dark. The
@@ -424,10 +431,16 @@ export default function LessonExperience({
     giveSpeed(engine, rateRef.current);
     engine.load(text);
     engineRef.current = engine;
-    const resumeAt = Number(saved.get(PROGRESS_KEY(lesson.id, level), 0));
+    // ONE PLACE, WHICHEVER WAY IT WAS LEFT (DR-1808). Darrell 2026-12-08: "it will read... however it
+    // won't begin to read again where we leave off." The voice kept its own sentence per version
+    // while the page kept the lesson's shared place, so a lesson heard in Watch reopened in Read at
+    // an older paragraph and Read Aloud began there. The voice now starts at the shared place; its
+    // own older key is read only when the shared place has no sentence in this version.
+    const shared = placeSentence({ lessonId: lesson.id, courseKey: record && record.courseKey, segments });
+    const resumeAt = shared > 0 ? shared : Number(saved.get(PROGRESS_KEY(lesson.id, level), 0));
     if (resumeAt > 0 && resumeAt < segments.length) setResumedFrom(resumeAt);
     return () => engine.stop();
-  }, [text, lesson.id, level, segments.length, createNarrator, rateRef]);
+  }, [text, lesson.id, level, segments.length, createNarrator, rateRef]); // eslint-disable-line react-hooks/exhaustive-deps -- segments follow text; the record's course never changes for a lesson
 
   // OPENING A LESSON NEVER ERASES ITS PLACE (DR-1780). Darrell 2026-12-01, Pastor Darby at paragraph 19:
   // "Reader didn't let me pick up where I was..... why?!" This effect used to run on mount with idx 0
@@ -436,7 +449,9 @@ export default function LessonExperience({
   // Start over still writes 0 itself.
   useEffect(() => {
     if (idx > 0 || status !== 'idle') saved.set(PROGRESS_KEY(lesson.id, level), idx);
-  }, [idx, status, lesson.id, level]);
+    // The sentence the voice is on is the lesson's place for every mode (DR-1808).
+    if (status === 'playing') recordReadPlace({ lessonId: lesson.id, courseKey: record && record.courseKey, segments, sentence: idx });
+  }, [idx, status, lesson.id, level]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const browse = useCallback(() => {
     setBrowsing(true);
@@ -507,6 +522,10 @@ export default function LessonExperience({
   }, [segments, lesson.id, level]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pause = useCallback(() => engineRef.current && engineRef.current.pause(), []);
+  // AN UPDATE WAITS FOR THE READING (DR-1808). Darrell 2026-12-08: "updates don't respect the reader...
+  // it'll automatically just update. Then my reader will stop." Only the classic page's reader held
+  // the reload (DR-0748); this player held nothing, so a new build reloaded the page mid-sentence.
+  useReadingHold(status === 'playing', pause);
   const jumpTo = useCallback(
     (target) => {
       const engine = engineRef.current;
@@ -558,13 +577,24 @@ export default function LessonExperience({
     next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)),
     prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)),
     top: () => startOver(),
+    at: (n) => jumpTo(n),
   };
   useEffect(() => {
     const owner = `lesson-experience:${lesson.id}`;
     setReadTarget(owner, {
       label: 'this lesson',
       title,
-      open: () => playRef.current(),
+      lessonId: lesson.id,
+      // BOTH CHOICES DO WHAT THEY SAY (DR-1808). Darrell 2026-12-08, the panel open over this screen:
+      // "Used to do both." Start to finish begins at the first sentence; Resume begins at the saved
+      // sentence, found by its own words; a bare open plays on from the place as Play does.
+      open: (opts) => {
+        const r = remoteRef.current;
+        if (opts && opts.startSentence === 0) return r.top();
+        if (opts && opts.startSentence > 0) return r.at(opts.startSentence);
+        const at = opts && opts.resumePlace ? findSentence(segments, opts.resumePlace).index : -1;
+        return at > 0 ? r.at(at) : playRef.current();
+      },
       playing: isPlaying,
       status,
       stop: () => engineRef.current && engineRef.current.stop(),
@@ -575,7 +605,7 @@ export default function LessonExperience({
       top: () => remoteRef.current.top(),
     });
     return () => clearReadTarget(owner);
-  }, [lesson.id, title, isPlaying, status]);
+  }, [lesson.id, title, isPlaying, status, segments]);
 
   // Heard: each sentence the voice reaches (and the whole, at the end).
   const lastStatus = useRef(status);
@@ -670,6 +700,8 @@ export default function LessonExperience({
 
                 {mode === 'watch' && (
                   <section className="le-watch">
+                    {/* The four ways sit in the same place in every mode: first, above the lesson (DR-1808). */}
+                    <ModePills mode={mode} setMode={setMode} />
                     <div className="le-player">
                       <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace}>
                         <CoverImage image={record?.image} alt={record?.imageAlt} className="le-stage-img" animated />
@@ -735,7 +767,6 @@ export default function LessonExperience({
                       </div>
                     </div>
                     <p className="le-original">{lesson.title}</p>
-                    <ModePills mode={mode} setMode={setMode} />
                     {resumeNote}
                     <div className="le-subtabs" role="tablist" aria-label="Lesson details">
                       {[
@@ -917,7 +948,6 @@ const SCALES = [0.9, 1, 1.15, 1.3];
 
 const AUTO_TURN_KEY = 'poe-lesson-experience:auto-scroll';
 export const PIN_PICTURE_KEY = 'poe-lesson-experience:pin-picture';
-const PIN_BY_DEFAULT = ['child', 'youth'];
 
 function scrollToPara(el, instant = false) {
   try {
@@ -995,10 +1025,13 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
   // pictures and words... sometimes we have to choose between the reader and pictures... can they
   // coexist properly"). MEASURED: the picture sits above the words, and Read Aloud scrolls the page
   // with the voice, so by the third sentence the picture was gone. While the voice reads, the picture
-  // now pins under the header and the words pass beneath it. On for the Child and Youth readings, off
-  // for the others; the Picture chip beside Auto-scroll changes it and the choice is kept on the device.
+  // now pins under the header and the words pass beneath it.
+  // OFF UNLESS THE READER TURNS IT ON (DR-1809, Darrell 2026-12-08: "the picture blocks the lessons
+  // now"). MEASURED on his screenshot: the pinned picture took 575 of 1932 pixels and left six lines of
+  // the lesson between it and the controls. It was on by itself for Child and Youth, and its switch sat
+  // in the lower bar, out of sight while the voice read. The Picture chip now sits beside Auto-scroll.
   const [pinChoice, setPinChoice] = useState(() => saved.get(PIN_PICTURE_KEY, ''));
-  const pinPicture = pinChoice === '1' || (pinChoice !== '0' && PIN_BY_DEFAULT.includes(level));
+  const pinPicture = pinChoice === '1';
   const togglePin = () => {
     const next = pinPicture ? '0' : '1';
     setPinChoice(next);
@@ -1279,6 +1312,11 @@ function ReadMode({ lesson, record, title, number, paragraphs, level, setLevel, 
             <button type="button" aria-pressed={autoTurn} className={`le-nchip ${autoTurn ? 'on' : ''} ${RING}`} onClick={toggleAutoTurn}>
               Auto-scroll
             </button>
+            {record && record.image && record.image.src && (
+              <button type="button" aria-pressed={pinPicture} className={`le-nchip ${pinPicture ? 'on' : ''} ${RING}`} onClick={togglePin} data-testid="le-pin-picture-dock">
+                Picture
+              </button>
+            )}
           </div>
         )}
         <div className="le-bookbar">

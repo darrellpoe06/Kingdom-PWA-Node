@@ -51,7 +51,7 @@ describe('the lessons are first on the Learn home, in order (DR-1661, pictures f
     expect(za[0]).toBe(az[az.length - 1]);
   });
 
-  it('the pictures lead (DR-1686): the carousel, then the lessons, Living Lessons lesson 1 on top', () => {
+  it('the pictures lead (DR-1686): the carousel, then the lessons, the latest Living Lesson on top (DR-1808)', () => {
     act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice />));
     const list = container.querySelector('[data-testid="lessons-in-order"]');
     expect(list).toBeTruthy();
@@ -64,7 +64,8 @@ describe('the lessons are first on the Learn home, in order (DR-1661, pictures f
     expect(container.querySelector('[data-testid="inorder-course"]').value).toBe('living-lessons');
     const rows = container.querySelectorAll('.ls-inorder-row');
     expect(rows.length).toBe(FIRST_ROWS);
-    expect(rows[0].getAttribute('data-testid')).toBe(`inorder-${LIVING.schedule[0].id}`);
+    // Unpicked, the list opens on the latest lesson (DR-1808); lesson 1 is one pick away (In order).
+    expect(rows[0].getAttribute('data-testid')).toBe(`inorder-${LIVING.schedule[LIVING.schedule.length - 1].id}`);
     // DR-1669: the prototype banner is gone; nothing on the home calls the new look a prototype.
     expect(container.textContent).not.toMatch(/prototype/i);
   });
@@ -89,11 +90,11 @@ describe('the lessons are first on the Learn home, in order (DR-1661, pictures f
     expect(container.querySelector('.ls-inorder-row').getAttribute('data-testid')).toBe(last);
   });
 
-  it('a kept order a course does not offer falls back to In order, and a kept course that is gone falls back to the first', () => {
+  it('a kept order a course does not offer falls back to the default (newest first, DR-1808), and a kept course that is gone falls back to the first', () => {
     window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ 'living-lessons': 'no-such-order' }));
     window.localStorage.setItem('ls-view:lesson-course', 'no-such-course');
     act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice />));
-    expect(container.querySelector('[data-testid="inorder-order"]').value).toBe('number');
+    expect(container.querySelector('[data-testid="inorder-order"]').value).toBe('newest');
     expect(container.querySelector('[data-testid="inorder-course"]').value).toBe('living-lessons');
   });
 
@@ -117,6 +118,6 @@ describe('the lessons are first on the Learn home, in order (DR-1661, pictures f
     root = createRoot(container);
     act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={onOpenLesson} onExit={vi.fn()} ownerDevice={false} />));
     click(container.querySelector('.ls-inorder-row'));
-    expect(onOpenLesson).toHaveBeenCalledWith('living-lessons', LIVING.schedule[0].id);
+    expect(onOpenLesson).toHaveBeenCalledWith('living-lessons', LIVING.schedule[LIVING.schedule.length - 1].id);
   });
 });

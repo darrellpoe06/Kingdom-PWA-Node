@@ -24,3 +24,12 @@ Dispatch `house-runner-arm.yml`: it mints the registration token, starts the
 runners on the NAS over the tailnet, proves them on the house machine, then
 sets `CI_RUNS_ON=house`. By hand instead: `install.sh up <token> [count]`.
 Not yet run on any house machine.
+
+## The LEFT tower (DR-1822)
+
+`install-tower.ps1` does the same on the LEFT tower, a Windows machine whose
+Docker runs Linux containers: `prove`, `up [count]`, `start`, `stop`, `status`.
+It asks for the registration token at a hidden prompt (or reads `REG_TOKEN`),
+keeps each runner in a Docker volume, and registers nothing when `prove` fails.
+Hold a runner with `HOUSE_RUNNER_CPUS` and `HOUSE_RUNNER_MEMORY`. Not yet run
+on the tower.

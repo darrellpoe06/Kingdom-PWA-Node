@@ -324,7 +324,15 @@ describe('on the real Learn tree', () => {
   const rowNums = () => [...nav().querySelectorAll('[data-testid="course-lesson-list"] > li[data-lesson-id] [data-lesson-number]')].map((s) => Number(s.getAttribute('data-lesson-number')));
   const firstRow = () => nav().querySelector('[data-testid="course-lesson-list"] > li[data-lesson-id]');
 
-  it('opens by number, first to last: L1 first, every row shows its own number and day, no division headings', () => {
+  it('ALL LESSONS OPENS ON THE LATEST (DR-1808): unpicked, the newest lesson is the first row', () => {
+    mount();
+    pick(/Living Lessons from the Word/);
+    expect(container.querySelector('#learn-lesson-order').value).toBe('newest');
+    expect(rowNums()[0]).toBe(TOP);
+  });
+
+  it('by number, first to last: L1 first, every row shows its own number and day, no division headings', () => {
+    window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ 'living-lessons': 'number' })); // this test is about number order; unpicked, the list opens newest first (DR-1808)
     mount();
     pick(/Living Lessons from the Word/);
     const sel = container.querySelector('#learn-lesson-order');
@@ -366,6 +374,7 @@ describe('on the real Learn tree', () => {
     const short = extraCourses.find((c) => /^Made in Time/.test(c.meta?.title || ''));
     expect(short, 'made-in-time is registered').toBeTruthy();
     expect(short.schedule.length).toBeLessThan(SECTION_MIN_LESSONS);
+    window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ [short.key || short.meta.key]: 'number' }));
     mount();
     pick(/Made in Time/);
     const sel = container.querySelector('#learn-lesson-order');
