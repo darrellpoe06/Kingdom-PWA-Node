@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The roads router: one door, the Funnel's own rows, the prefix stripped (DR-1863)."""
+
 import http.client
 import importlib.util
 import json
@@ -28,8 +29,15 @@ class Echo(BaseHTTPRequestHandler):
     def _do(self):
         n = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(n) if n else b""
-        out = json.dumps({"method": self.command, "path": self.path, "len": len(body),
-                          "auth": self.headers.get("Authorization"), "host": self.headers.get("Host")}).encode()
+        out = json.dumps(
+            {
+                "method": self.command,
+                "path": self.path,
+                "len": len(body),
+                "auth": self.headers.get("Authorization"),
+                "host": self.headers.get("Host"),
+            }
+        ).encode()
         self.send_response(201 if self.command == "POST" else 200)
         self.send_header("Content-Type", "application/json")
         self.send_header("X-From-Upstream", "yes")
@@ -53,7 +61,9 @@ class Routing(unittest.TestCase):
         self.assertEqual(R.route_of("/cams"), (8773, "/"))
 
     def test_the_query_string_rides_along(self):
-        self.assertEqual(R.route_of("/cams/stream?ticket=abc&x=1"), (8773, "/stream?ticket=abc&x=1"))
+        self.assertEqual(
+            R.route_of("/cams/stream?ticket=abc&x=1"), (8773, "/stream?ticket=abc&x=1")
+        )
 
     def test_the_longest_prefix_wins(self):
         self.assertEqual(R.route_of("/voice-lite/speak"), (8772, "/speak"))
@@ -65,10 +75,16 @@ class Routing(unittest.TestCase):
         self.assertEqual(R.route_of("/camsx"), (None, None))
 
     def test_the_rows_are_the_funnels_own_rows(self):
-        wd = _load("funnel_watchdog_for_roads", os.path.join(HERE, "..", "nas-loops", "loops", "funnel_watchdog.py"))
+        wd = _load(
+            "funnel_watchdog_for_roads",
+            os.path.join(HERE, "..", "nas-loops", "loops", "funnel_watchdog.py"),
+        )
         funnel = sorted((p, int(b.rsplit(":", 1)[1])) for p, b in wd.SOVEREIGN_MOUNTS)
-        self.assertEqual(sorted(R.ROUTES), funnel,
-                         "a road mounted on the Funnel and missing here is dark the day the Funnel is")
+        self.assertEqual(
+            sorted(R.ROUTES),
+            funnel,
+            "a road mounted on the Funnel and missing here is dark the day the Funnel is",
+        )
         for _, backend in wd.SOVEREIGN_MOUNTS:
             self.assertTrue(backend.startswith("http://127.0.0.1:"), backend)
 
@@ -97,17 +113,28 @@ class ThroughTheDoor(unittest.TestCase):
         return r, raw
 
     def test_a_get_reaches_the_service_with_its_bearer_and_comes_back_signed(self):
-        r, raw = self.ask("GET", "/cams/list?a=1", headers={"Authorization": "Bearer t", "Host": "roads.example"})
+        r, raw = self.ask(
+            "GET",
+            "/cams/list?a=1",
+            headers={"Authorization": "Bearer t", "Host": "roads.example"},
+        )
         said = json.loads(raw)
         self.assertEqual(r.status, 200)
         self.assertEqual(said["path"], "/list?a=1")
         self.assertEqual(said["auth"], "Bearer t")
-        self.assertNotEqual(said["host"], "roads.example")   # Host is one hop's, never forwarded
+        self.assertNotEqual(
+            said["host"], "roads.example"
+        )  # Host is one hop's, never forwarded
         self.assertEqual(r.getheader("X-From-Upstream"), "yes")
         self.assertEqual(r.getheader(R.SIGN[0]), R.SIGN[1])
 
     def test_a_post_carries_its_body_and_the_services_own_status(self):
-        r, raw = self.ask("POST", "/cams/ticket", body=b"x" * 5000, headers={"Content-Type": "application/json"})
+        r, raw = self.ask(
+            "POST",
+            "/cams/ticket",
+            body=b"x" * 5000,
+            headers={"Content-Type": "application/json"},
+        )
         self.assertEqual(r.status, 201)
         self.assertEqual(json.loads(raw)["len"], 5000)
 

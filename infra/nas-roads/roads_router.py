@@ -21,6 +21,7 @@ It does not carry a WebSocket upgrade; the roads that ride it are plain HTTP.
 
 Stdlib only. One thread per request, a bounded body, a bounded wait.
 """
+
 import http.client
 import json
 import os
@@ -57,10 +58,20 @@ ROUTES = (
 )
 
 # Never forwarded in either direction: they describe ONE hop, not the request.
-HOP = frozenset((
-    "connection", "keep-alive", "proxy-authenticate", "proxy-authorization",
-    "te", "trailers", "transfer-encoding", "upgrade", "host", "content-length",
-))
+HOP = frozenset(
+    (
+        "connection",
+        "keep-alive",
+        "proxy-authenticate",
+        "proxy-authorization",
+        "te",
+        "trailers",
+        "transfer-encoding",
+        "upgrade",
+        "host",
+        "content-length",
+    )
+)
 
 
 def route_of(path):
@@ -72,7 +83,7 @@ def route_of(path):
     bare, sep, query = path.partition("?")
     for prefix, port in sorted(ROUTES, key=lambda r: -len(r[0])):
         if bare == prefix or bare.startswith(prefix + "/"):
-            rest = bare[len(prefix):] or "/"
+            rest = bare[len(prefix) :] or "/"
             return port, rest + (sep + query if sep else "")
     return None, None
 
@@ -82,7 +93,7 @@ class Door(BaseHTTPRequestHandler):
     server_version = "poetech-roads"
     sys_version = ""
 
-    def log_message(self, fmt, *args):  # noqa: A003
+    def log_message(self, fmt, *args):
         # The method, the prefix and the status only: never a query string
         # (a ticket can ride one) and never a header.
         return
@@ -99,16 +110,37 @@ class Door(BaseHTTPRequestHandler):
 
     def _handle(self):
         if self.path.split("?", 1)[0] in ("/health", "/healthz"):
-            return self._say(200, {"ok": True, "reason": "the roads door is up", "roads": [p for p, _ in ROUTES]})
+            return self._say(
+                200,
+                {
+                    "ok": True,
+                    "reason": "the roads door is up",
+                    "roads": [p for p, _ in ROUTES],
+                },
+            )
         port, rest = route_of(self.path)
         if port is None:
-            return self._say(404, {"reason": "no road is mounted at this path", "code": "no-road"})
+            return self._say(
+                404, {"reason": "no road is mounted at this path", "code": "no-road"}
+            )
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            return self._say(400, {"reason": "the content-length could not be read", "code": "bad-length"})
+            return self._say(
+                400,
+                {
+                    "reason": "the content-length could not be read",
+                    "code": "bad-length",
+                },
+            )
         if length > MAX_BODY:
-            return self._say(413, {"reason": "the body is larger than this door carries", "code": "too-large"})
+            return self._say(
+                413,
+                {
+                    "reason": "the body is larger than this door carries",
+                    "code": "too-large",
+                },
+            )
         body = self.rfile.read(length) if length else None
         headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
         started = time.time()
@@ -118,11 +150,24 @@ class Door(BaseHTTPRequestHandler):
             up = conn.getresponse()
         except (OSError, http.client.HTTPException) as e:
             conn.close()
-            print("roads: {} {} -> port {} DID NOT ANSWER ({}) after {:.1f}s".format(
-                self.command, self.path.split("?", 1)[0], port, type(e).__name__, time.time() - started),
-                file=sys.stderr, flush=True)
-            return self._say(502, {"reason": "the service behind this road did not answer",
-                                   "code": "upstream-unreachable"})
+            print(
+                "roads: {} {} -> port {} DID NOT ANSWER ({}) after {:.1f}s".format(
+                    self.command,
+                    self.path.split("?", 1)[0],
+                    port,
+                    type(e).__name__,
+                    time.time() - started,
+                ),
+                file=sys.stderr,
+                flush=True,
+            )
+            return self._say(
+                502,
+                {
+                    "reason": "the service behind this road did not answer",
+                    "code": "upstream-unreachable",
+                },
+            )
         try:
             self.send_response(up.status)
             for k, v in up.getheaders():
@@ -152,7 +197,10 @@ class Door(BaseHTTPRequestHandler):
 def main():
     srv = ThreadingHTTPServer((HOST, PORT), Door)
     srv.daemon_threads = True
-    print("roads: listening on {}:{} for {} roads".format(HOST, PORT, len(ROUTES)), flush=True)
+    print(
+        f"roads: listening on {HOST}:{PORT} for {len(ROUTES)} roads",
+        flush=True,
+    )
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

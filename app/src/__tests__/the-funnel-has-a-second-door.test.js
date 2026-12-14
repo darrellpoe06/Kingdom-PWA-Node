@@ -30,9 +30,19 @@ async function road({ funnel, second, method = 'GET', path = ['health'], prefix 
   const res = await onRequest({ request: new Request(`https://poetech.us${prefix}/${path.join('/')}?t=1`, init), params: { path }, env });
   return { res, asked };
 }
-const ok = (body = '{"ok":true}') => () => new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
-const status = (n, ctype = 'application/json') => () => new Response(ctype.includes('html') ? '<title>Error 1016</title>' : '{}', { status: n, headers: { 'content-type': ctype } });
-const noRoad = () => new Response('{"reason":"no road is mounted at this path","code":"no-road"}', { status: 404, headers: { 'content-type': 'application/json', 'x-poetech-road-second': 'nas-roads-router' } });
+const ok =
+  (body = '{"ok":true}') =>
+  () =>
+    new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
+const status =
+  (n, ctype = 'application/json') =>
+  () =>
+    new Response(ctype.includes('html') ? '<title>Error 1016</title>' : '{}', { status: n, headers: { 'content-type': ctype } });
+const noRoad = () =>
+  new Response('{"reason":"no road is mounted at this path","code":"no-road"}', {
+    status: 404,
+    headers: { 'content-type': 'application/json', 'x-poetech-road-second': 'nas-roads-router' },
+  });
 
 describe('the Pages proxy asks the second door when the Funnel does not answer', () => {
   it('a Funnel that answers is the only door asked', async () => {
