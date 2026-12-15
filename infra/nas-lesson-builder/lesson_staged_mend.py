@@ -86,6 +86,32 @@ def send_everyone(talk, title):
     return out, added
 
 
+def bank(sound, read, floor):
+    """A quiz reader that keeps the sound questions of every attempt, each once
+    (DR-1908: a build was lost to "3 questions; the standard is 6" on both asks).
+    `read(obj)` is the one-reply reader; once the kept questions reach the floor
+    the joined quiz is read, and until then the reply's own faults are named."""
+    kept = []
+
+    def clean(q):  # the strict check names no fault in this question alone
+        return sound(q) and not [
+            f for f in read({"questions": [q]})[1] if f.startswith("question 1 ")
+        ]
+
+    def reader(obj):
+        qs = obj.get("questions") if isinstance(obj, dict) else None
+        for q in qs if isinstance(qs, list) else []:
+            if clean(q) and (q["q"], q["options"]) not in [
+                (k["q"], k["options"]) for k in kept
+            ]:
+                kept.append(q)
+        if len(kept) >= floor:
+            return read({"questions": list(kept)})
+        return read(obj)
+
+    return reader
+
+
 ELLIPSIS = re.compile(r"\.{2,}|…")
 
 

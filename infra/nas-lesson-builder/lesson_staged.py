@@ -1459,7 +1459,9 @@ def write_lesson(
                 None,
                 as_json=True,
                 predict=1300,
-                read=lambda o: quiz_of(o, corpus),
+                read=mend.bank(
+                    _question_ok, lambda o: quiz_of(o, corpus), gates.FLOORS["quiz"]
+                ),
             )
             parts["short"] = run.part(
                 "short",

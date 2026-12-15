@@ -1266,6 +1266,27 @@ class TheJoinMendsInCode(unittest.TestCase):
         self.assertLessEqual(len(obj["levels"]["child"].split()), 2000)
         self.assertGreater(obj["_taken_out"]["child_sentences_cut_for_length"], 0)
 
+    def test_PROVEN_TO_CATCH_a_quiz_that_comes_three_at_a_time_is_joined_from_its_attempts(
+        self,
+    ):
+        """Measured on the box 2026-12-15 (build 11dafa85): "3 questions; the standard is
+        6" on both asks, and a lesson of 38 calls was lost to it."""
+        qs = GOOD["quiz"]["questions"]
+        self.assertEqual(ls.quiz_of({"questions": qs[:3]})[0], None)
+        read = mend.bank(ls._question_ok, ls.quiz_of, 6)
+        first, problems = read({"questions": qs[:3]})
+        self.assertEqual((first, problems), (None, ["3 questions; the standard is 6"]))
+        again, problems = read(
+            {"questions": qs[:3]}
+        )  # the same three: nothing is counted twice
+        self.assertEqual(again, None)
+        three_options = [dict(q, options=q["options"][:3]) for q in qs[3:6]]
+        self.assertIsNone(
+            read({"questions": three_options})[0]
+        )  # unsound: never banked
+        joined, problems = read({"questions": qs[3:6] + [{"q": "?"}]})
+        self.assertEqual((joined["questions"], problems), (qs[:6], []))
+
 
 class ABuildOutlivesTheQuarterHour(unittest.TestCase):
     """The installer hangs up on the listener every cycle; a build must not hear it (DR-1901)."""

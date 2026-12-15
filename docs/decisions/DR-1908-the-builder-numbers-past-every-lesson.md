@@ -27,6 +27,7 @@ After DR-1901, build `ee9ef6e9` was the first lesson the tower wrote in parts th
 2. **A lesson's record carries its usage line.** `ledger_with` writes it in the slot `scripts/ai-usage-ledger.mjs` would choose (the same hash, ported), with the measured clock and tokens. A tower lesson is `local`; a vendor's is `unrecorded`.
 3. **A run of dots is taken out at the join.** After a word it ends the sentence; alone it goes. Counted in the report.
 4. **A child's telling is cut to length at the join.** Whole sentences come off the end of the longest telling until the finished telling is at or under 1,950 words. A sentence carrying a verse is never taken; every telling keeps three sentences. Counted in the report.
+5. **A quiz is joined from its attempts.** Build `11dafa85` (38 calls, 735 s) was lost to "3 questions; the standard is 6" on both asks. The sound questions of every attempt are now kept, each once, and the quiz is read once they reach six.
 
 ## Impact
 
@@ -40,4 +41,4 @@ A lesson the builder passes can now pass the lane's own checks and merge with no
 
 ## Verification
 
-`python3 -m unittest test_lesson_builder test_lesson_staged`: 288 pass. New cases, each proven to catch: a real git repository with L306 in the one file and L401 in its own file gives 401; the ported slot equals `placementIndex` on four ids at three sizes, and a builder-made line passes the real `ai-usage-ledger --check`; the dots scrub, run on the published lesson's own closing part, turns the app's pacer from differing to the same; a child telling over the ceiling joins under 2,000 words.
+`python3 -m unittest test_lesson_builder test_lesson_staged`: 289 pass. New cases, each proven to catch: a real git repository with L306 in the one file and L401 in its own file gives 401; the ported slot equals `placementIndex` on four ids at three sizes, and a builder-made line passes the real `ai-usage-ledger --check`; the dots scrub, run on the published lesson's own closing part, turns the app's pacer from differing to the same; a child telling over the ceiling joins under 2,000 words.
