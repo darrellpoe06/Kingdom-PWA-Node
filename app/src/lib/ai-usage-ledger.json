@@ -4456,21 +4456,6 @@
       "notes": "Reserved L338 and DR-1584 on origin with new-lesson.mjs. 259 verse tokens filled from app/public/bible/kjv, none typed. The chart has no numbers and its replies are carried as its author's; first gate run caught a quiz question in the generic title, reworded; re-review 2026-12-19."
     },
     {
-      "id": "sov124-the-grass-withereth",
-      "date": "2026-12-14",
-      "task": "Sovereign A.I. week 124 from an A.I. newsletter (thread 1a274a0e4ffef8ea): generator, week file, gate test, DR",
-      "drs": [
-        "DR-1867"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 10,
-      "notes": "vercel.com, airbnb.tech, careersatdoordash.com, zapier.com refused by proxy; every figure taught as reported"
-    },
-    {
       "id": "a-message-posted-twice-is-one-entry",
       "date": "2026-12-07",
       "task": "Sunday's message stood in the app twice because the church channel holds the livestream and the weekly posting; the feed folds them into the later posting",
