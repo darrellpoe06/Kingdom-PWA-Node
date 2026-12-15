@@ -3405,6 +3405,21 @@
       "notes": "Darrell: Why don't Christina see the same page on the Big Picture"
     },
     {
+      "id": "tower-writes-in-parts",
+      "date": "2026-12-15",
+      "task": "The church tower writes a whole Living Lesson in parts with no vendor call: about 55 small calls inside an 8192 window, joined and mended in code, measured on the LEFT tower until a real teaching passed every gate",
+      "drs": [
+        "DR-1893"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 6,
+      "estimateWithoutAiHours": 40,
+      "notes": "Five real tower runs; each refused gate became a code mend with a proven-to-catch test."
+    },
+    {
       "id": "a-link-hands-over-where-it-goes",
       "date": "2026-12-01",
       "task": "Learning Zone links did not navigate: they polled the DOM for a card to click and expired in silence, landing the reader nowhere specific",
