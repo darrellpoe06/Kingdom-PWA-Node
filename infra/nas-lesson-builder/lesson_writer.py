@@ -1072,6 +1072,9 @@ class OllamaTower(Ollama):
                 raise RuntimeError(why)
         fh = self._take(int(self.cfg.get("wait_seconds", TOWER_WAIT_SECONDS)) if self.patient else 5)
         if fh is None:
+            # Lost the race between the probe and the lock: say so, so the
+            # ladder waits its turn instead of asking a vendor (DR-1901).
+            self.busy = True
             raise RuntimeError(f"transient: {self.name} is still writing another lesson")
         try:
             return super().transmit(wire, timeout)
@@ -1115,15 +1118,20 @@ class OllamaTower(Ollama):
             ok, why = self.probe()
             if not ok:
                 raise RuntimeError(why)
+        t0 = time.monotonic()
         fh = self._take(int(self.cfg.get("wait_seconds", TOWER_WAIT_SECONDS)) if self.patient else 5)
         if fh is None:
+            self.busy = True  # the ladder waits its turn (DR-1901)
             raise RuntimeError(f"transient: {self.name} is still writing another lesson")
+        # The wait came out of the build's own budget: write inside what is left of it.
+        left = _int_env(self.env, "LESSON_BUILD_MAX_SECONDS", 2700) - int(time.monotonic() - t0) - 300
         try:
             return lesson_staged.write_lesson(
                 self.ask_part, staged.get("teaching", ""), staged.get("rules", ""), staged["corpus"],
                 emailed=bool(staged.get("emailed")), bg_message=bool(staged.get("bg_message")),
                 title_hint=staged.get("title_hint", ""), held=self._stream_holds,
-                budget=_int_env(self.env, "LESSON_STAGED_SECONDS", max(int(timeout), lesson_staged.STAGED_SECONDS)))
+                budget=min(left, _int_env(self.env, "LESSON_STAGED_SECONDS",
+                                          max(int(timeout), lesson_staged.STAGED_SECONDS))))
         finally:
             self._give(fh)
 
