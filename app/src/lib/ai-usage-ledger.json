@@ -50,19 +50,19 @@
   ],
   "entries": [
     {
-      "id": "ll379-in-returning-and-rest",
+      "id": "ll395-how-to-study-the-word",
       "date": "2026-12-09",
-      "task": "L379 In Returning and Rest: a Living Lesson from a video compilation on a people who stayed home, Word first on Isaiah 30:15, claims tiered documented, reported or left out",
+      "task": "L395 How to Study the Word: Pray, Look, Understand, Go: a Living Lesson from a podcast episode on Bible study, Word first on Luke 24:27, the five books of Moses read as Jesus read them",
       "drs": [
-        "DR-1833"
+        "DR-1851"
       ],
       "prs": [],
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 0.8,
-      "estimateWithoutAiHours": 10,
-      "notes": "Row 7a3fe289. Five claims checked through search results naming their sources; four left out as unsupported; re-review 2027-03-09."
+      "estimateWithoutAiHours": 9,
+      "notes": "Row 29d2c703. Read as machine captions only; the host's points rendered for meaning; the Psalms 8:5 claim weighed by Hebrews 2:7."
     },
     {
       "id": "ways-review-2026-11-05",
@@ -165,6 +165,21 @@
       "notes": "17:15:13Z → 17:23:34Z."
     },
     {
+      "id": "lesson-sov119-row-2e7ef925",
+      "date": "2026-12-09",
+      "task": "Sovereign A.I. week 119 from app row 2e7ef925: Words easy to be understood, a beginner's coding video taught Word first, built as its own file",
+      "drs": [
+        "DR-1836"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-lesson-that-updates-the-search-index-skips-the-walls",
       "date": "2026-12-08",
       "task": "Runner backlog diagnosed; lesson PRs skip the wall legs again",
@@ -178,6 +193,36 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 4,
       "notes": "Measured the 20-job pool, the merge train and the classifier miss; fixed the classifier with a proven-to-catch case."
+    },
+    {
+      "id": "lesson-ll397-truth-shall-make-you-free",
+      "date": "2026-12-09",
+      "task": "L397 The Truth Shall Make You Free: a Living Lesson from an app lesson row on a feed of race claims, Word first, each belief credited and judged by the Word, the Neanderthal claim tested",
+      "drs": [
+        "DR-1853"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "dr-1873-writer-trial",
+      "date": "2026-12-15",
+      "task": "Record the Claude, Gemini, house writer trial and its review dates",
+      "drs": [
+        "DR-1873"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Gemini writer already exists in code"
     },
     {
       "id": "dr-1819-builder-hold-and-remerge-wave",
@@ -462,6 +507,21 @@
       "notes": "fb2343d push (18:10Z) to this push."
     },
     {
+      "id": "dr-1878-local-when",
+      "date": "2026-12-15",
+      "task": "Show stored times on the device clock",
+      "drs": [
+        "DR-1878"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 1,
+      "notes": "One helper, eleven sites, a sweep test"
+    },
+    {
       "id": "d11-three-closes",
       "date": "2026-11-05",
       "task": "Three small closes: constant-time token compare, no wildcard CORS, cross-origin writes refused at the proxy",
@@ -654,6 +714,21 @@
       "notes": "One squash commit 17:40:55Z, merged 17:53:17Z: only the commit-to-merge span is measurable. Estimate entered by the Ways session for 10 files, +333/-47, not the authoring session's own."
     },
     {
+      "id": "dr-1874-lessons-own-file",
+      "date": "2026-12-15",
+      "task": "Split per-file Living Lessons into their own chunk so lesson PRs pass the build",
+      "drs": [
+        "DR-1874"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "24.02 MiB to 20.07 + 3.91"
+    },
+    {
       "id": "lesson-ll365-he-shall-direct-thy-paths",
       "date": "2026-12-01",
       "task": "L365 He Shall Direct Thy Paths: a forwarded AI-trust teaser and Darrell's note, built Word first with tiered neuroscience and the Mind of Christ sequence (thread 1a182db4c26341f0)",
@@ -669,6 +744,21 @@
       "notes": "128 quotations filled from the KJV corpus; seven studies cited as reported (PubMed unreachable from the sandbox); teaser only."
     },
     {
+      "id": "ll380-whoso-findeth-a-wife",
+      "date": "2026-12-09",
+      "task": "L380 Whoso Findeth a Wife Findeth a Good Thing: an app lesson row (a public reel, caption only) built Word first into one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1834"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": "No speech heard and the link not opened; the caption is the whole of what was read. Tiers are in the record."
+    },
+    {
       "id": "l348-both-to-will-and-to-do",
       "date": "2026-11-26",
       "task": "L348 Both to Will and to Do: Darrell's spoken question on whether anyone can change the future, answered from the Word as a Living Lesson",
@@ -682,21 +772,6 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
-    },
-    {
-      "id": "sov118-a-wise-man-scaleth-the-city-of-the-mighty",
-      "date": "2026-12-08",
-      "task": "Sovereign A.I. week 118 from one word over an engineering newsletter: why a small, well-trained model can beat a big one, extra tries need a real checker, the system's share of the win, and a fair comparison",
-      "drs": [
-        "DR-1821"
-      ],
-      "prs": [],
-      "model": "claude-opus-5-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 2,
-      "estimateWithoutAiHours": 10,
-      "notes": "Word first on Proverbs 21:22 and 24:5; 19 anchor references filled from the KJV on disk; house measured from the model register, router, advisory review and test count; the missing fair comparison named open."
     },
     {
       "id": "learn-never-hands-back-live-player-moves",
@@ -1135,6 +1210,51 @@
       "notes": "Measured from main's previous push (3bae4cac1, pm14, 22:16:10Z) to this lesson's commit (22:44:55Z) = 0.48 h. THAT NUMBER SUBSTANTIALLY UNDERSTATES THE REAL WORK and the reason is on the record rather than smoothed over: everything before the first commit is not in it - reading the 8,924-character send, the duplicate scan across every course and class module, the 38-reference census over app/src and docs/decisions, three refused attempts at the maintainers' primary documentation, the repo-wide systemic measurement of 96 workflows and 6 NAS loops, four passes to settle the reading ladder, a hand rewrite of the senior band after a scripted substitution damaged it, and TWO container restarts that stopped the run mid-build. No per-task tokens or price are exposed by this harness, so tokens and cost stay null rather than being filled with a guess. Estimate is this session's own, for a 69th course lesson carrying five reader versions (child 1584, youth 2290, teen 2356, senior 2814, adult 2967 prose words), two authored parables, 38 references fetched verbatim from the KJV corpus and pinned in 39 spans, a 35-case gate proven to catch, a decision record, a session note, a trust-but-verify audit whose three primary roads were all refused, and a systemic architecture finding traced to named files."
     },
     {
+      "id": "dr-1877-lesson-train",
+      "date": "2026-12-15",
+      "task": "Carry 18 waiting lessons on one tested branch",
+      "drs": [
+        "DR-1877"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 1,
+      "notes": "Measured why one lesson merged a day; combined branch tested before push"
+    },
+    {
+      "id": "dr-1863-funnel-second-door",
+      "date": "2026-12-14",
+      "task": "A second door for every Funnel road: NAS roads router, Pages proxy fallback, Way gate, witness",
+      "drs": [
+        "DR-1863"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 6,
+      "notes": "Funnel dark since 2026-12-08; tunnel carried only the gateway"
+    },
+    {
+      "id": "l389-not-by-might-nor-by-power",
+      "date": "2026-12-09",
+      "task": "L389 Not by Might, nor by Power: an app lesson row (Pew's Faith Among Black Americans and a question of the sender's own), each figure tiered, then one Living Lesson in four bands with its gate test, building only what L289 does not teach",
+      "drs": [
+        "DR-1845"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Pew and AEI hosts refused (proxy 403); Pew figures taught as reported from the page text read on our own machine; the rest left out. Tiers are in the record."
+    },
+    {
       "id": "ll283-made-in-our-image",
       "date": "2026-11-05",
       "task": "Lesson ll283: Made In Our Image — the title is backwards, the heart that does not consider, and the ten perspectives named and not reproduced",
@@ -1150,6 +1270,21 @@
       "wallClockHours": 0.53,
       "estimateWithoutAiHours": 28,
       "notes": "Measured first commit 22:45:27Z (2026-11-05) to the last commit on claude/ll283-made-in-our-image; the reading of the forwarded letter, the duplicate and untaught-reference measurements across app/src and docs/decisions, the two primary-source roads attempted, and the authoring of five reader versions before that first commit are NOT on the record, so this figure understates the real elapsed time considerably. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a 283rd Living Lesson carrying five reader versions (adult 2433, child 1947, youth 2077, teen 2119, senior 2308 authored prose words), two parables, 56 references fetched verbatim from the in-repo KJV corpus across 290 quoted spans, a 62-case pinned gate with five proven-to-catch cases (two of which found defects in the gate itself), a decision record, a session note, and a trust-but-verify audit whose two primary hosts were refused by the session egress."
+    },
+    {
+      "id": "dr-1862-doctor-before-patient",
+      "date": "2026-12-09",
+      "task": "The NAS cycle runs its witnesses and healer first; a hung tailscale cannot spend it",
+      "drs": [
+        "DR-1862"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "heartbeat read over the tunnel: clock silent 758 min; 13 untimed tailscale calls ahead of the watchdog"
     },
     {
       "id": "a-status-read-is-filtered-at-the-source",
@@ -1464,6 +1599,21 @@
       "notes": "DR-0210 carries its own test and its own limit. God of a Name is named by covenant and cannot be converted without corrupting the text, so it was always allowed; the three near misses stay refused. Exactly one verdict moves, pinned."
     },
     {
+      "id": "lesson-ll394-steward-owns-nothing",
+      "date": "2026-12-09",
+      "task": "L394 The Steward Owns Nothing: an app lesson row (asset-protection episode) built into a Word-first Living Lesson on stewardship, counsel and the honest-debt line",
+      "drs": [
+        "DR-1850"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 8,
+      "notes": "Tokens not metered in this session."
+    },
+    {
       "id": "a-present-base-can-still-be-stale",
       "date": "2026-11-06",
       "task": "format-guard's ensureBase returned early on a present merge base, so a behind origin/main was never refreshed and the added-file set came back empty -- the guard formatted nothing and printed OK; the refresh is now first every run, at a measured cost under a second",
@@ -1686,21 +1836,6 @@
       "notes": "Measured from the first read of CLAUDE.md to the push of claude/sov71-the-silence-that-protects. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a 71st course lesson with five reader versions, two parables, 35 anchors fetched verbatim from app/public/bible/kjv before a word was written, a 44-case gate with ten markers proven to catch at every site, a trust-but-verify pass that REVERSED the draft's core assumption, three regenerated or ratcheted shared files, a decision record, a session note, and one coordinator-directed renumber off a collided number. Seven defects in my own work were caught by my own gate on its first run, two of them wrong premises in the gate rather than typos."
     },
     {
-      "id": "lesson-ll398",
-      "date": "2026-12-09",
-      "task": "L398 Mercy Rejoiceth Against Judgment: a Living Lesson from an app lesson row on a Just Life conversation about justice rooted in love, Word first, each speaker's beliefs credited and judged by the Word",
-      "drs": [
-        "DR-1854"
-      ],
-      "prs": [],
-      "model": "claude-opus-5-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 8,
-      "notes": ""
-    },
-    {
       "id": "the-ledger-unions-itself",
       "date": "2026-11-06",
       "task": "The usage ledger unions itself and has one serialization: the resolver owns a third file, unioned by task id and refusing a two-sided edit, and the writer's serialization is now the only one allowed on disk",
@@ -1812,21 +1947,6 @@
       "notes": "Two defects found by the live run and fixed. Not run on the tower."
     },
     {
-      "id": "sov121-a-battlement-for-thy-roof",
-      "date": "2026-12-14",
-      "task": "Sovereign A.I. week 121 A battlement for thy roof: a forwarded A.I. newsletter on a code-breaking ban and a call for law (thread 1a25aed881b833d1)",
-      "drs": [
-        "DR-1865"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 8,
-      "notes": "Tokens not metered in this session."
-    },
-    {
       "id": "a-forward-safe-case-may-not-name-the-number",
       "date": "2026-11-06",
       "task": "DR-1316's forward-safety pattern was written three times and twice NAMED the number it simulates; pm15 landing made pm14's literal 15 fail contiguity and blocked #2567, so a guard now reads it instead of a convention three sessions wrote down",
@@ -1842,21 +1962,6 @@
       "wallClockHours": 0.08,
       "estimateWithoutAiHours": 4,
       "notes": "Measured worktree creation (16:07:14Z, stat) to the commit (16:12:03Z, git %cI) on claude/a-forward-safe-case-may-not-name-the-number: 4m49s. NOT on that clock: the pm15 builder's own diagnosis of the blocker, the one-line fix proven separately and pushed to #2567, and the guard's first draft written in another worktree. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same by hand, not a measurement."
-    },
-    {
-      "id": "ll392-no-respect-of-persons-at-work",
-      "date": "2026-12-09",
-      "task": "L392 No Respect of Persons at Work: a video sent through the Research lesson door, researched first (Griggs, weathering, Katherine Johnson tiered), then one Living Lesson in four bands with its gate test",
-      "drs": [
-        "DR-1848"
-      ],
-      "prs": [],
-      "model": "claude-opus-5-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 10,
-      "notes": "Read: YouTube oEmbed, en.wikipedia.org summary. law.cornell.edu, justia, oyez and pubmed gave no response; tiers are in the record."
     },
     {
       "id": "darby-corrections-and-heiser",
@@ -2002,6 +2107,21 @@
       "notes": ""
     },
     {
+      "id": "sov122-saying-peace-when-there-is-no-peace",
+      "date": "2026-12-14",
+      "task": "Sovereign A.I. week 122 from a reliability engineering newsletter (thread 1a255da78a18ad6c): generator, week file, gate test, DR",
+      "drs": [
+        "DR-1864"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "Kubernetes probes page and Chaos Monkey README read at source; aws.amazon.com and sre.google blocked by proxy"
+    },
+    {
       "id": "one-lesson-sorter",
       "date": "2026-12-01",
       "task": "One sorter for every lesson list, the sorter on top, the lesson just read kept, a preacher's teaching shelved as faith",
@@ -2060,36 +2180,6 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L331 and DR-1569 on origin with new-lesson.mjs. 322 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Each cited passage read with the verse before it. Video not watched; re-review 2026-12-18."
-    },
-    {
-      "id": "sov122-saying-peace-when-there-is-no-peace",
-      "date": "2026-12-14",
-      "task": "Sovereign A.I. week 122 from a reliability engineering newsletter (thread 1a255da78a18ad6c): generator, week file, gate test, DR",
-      "drs": [
-        "DR-1864"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 10,
-      "notes": "Kubernetes probes page and Chaos Monkey README read at source; aws.amazon.com and sre.google blocked by proxy"
-    },
-    {
-      "id": "lesson-sov119-row-2e7ef925",
-      "date": "2026-12-09",
-      "task": "Sovereign A.I. week 119 from app row 2e7ef925: Words easy to be understood, a beginner's coding video taught Word first, built as its own file",
-      "drs": [
-        "DR-1836"
-      ],
-      "prs": [],
-      "model": "claude-opus-5-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.2,
-      "estimateWithoutAiHours": 8,
-      "notes": ""
     },
     {
       "id": "dr-1639-word-opens-on-latest",
@@ -2180,6 +2270,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 6,
       "notes": "Darrell's three messages and a screenshot; built across worker restarts."
+    },
+    {
+      "id": "dr-1872-near-cards",
+      "date": "2026-12-15",
+      "task": "Speed the slow Learn render tests with a test-only IntersectionObserver",
+      "drs": [
+        "DR-1872"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "the-title-stays-in-view 187s to 52s"
     },
     {
       "id": "bank10-the-watchman-who-went-quiet",
@@ -2287,21 +2392,6 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell 2026-11-13 from the live door; five cases proven to catch"
-    },
-    {
-      "id": "l389-not-by-might-nor-by-power",
-      "date": "2026-12-09",
-      "task": "L389 Not by Might, nor by Power: an app lesson row (Pew's Faith Among Black Americans and a question of the sender's own), each figure tiered, then one Living Lesson in four bands with its gate test, building only what L289 does not teach",
-      "drs": [
-        "DR-1845"
-      ],
-      "prs": [],
-      "model": "claude-opus-5-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 10,
-      "notes": "Pew and AEI hosts refused (proxy 403); Pew figures taught as reported from the page text read on our own machine; the rest left out. Tiers are in the record."
     },
     {
       "id": "new-look-for-every-member",
@@ -2559,6 +2649,21 @@
       "notes": "Spoken mid-build of DR-1386."
     },
     {
+      "id": "sov118-a-wise-man-scaleth-the-city-of-the-mighty",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 118 from one word over an engineering newsletter: why a small, well-trained model can beat a big one, extra tries need a real checker, the system's share of the win, and a fair comparison",
+      "drs": [
+        "DR-1821"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2,
+      "estimateWithoutAiHours": 10,
+      "notes": "Word first on Proverbs 21:22 and 24:5; 19 anchor references filled from the KJV on disk; house measured from the model register, router, advisory review and test count; the missing fair comparison named open."
+    },
+    {
       "id": "dr-1393-all-lessons-and-the-record",
       "date": "2026-11-10",
       "task": "All lessons lands at the top (two late scrolls removed), the Record opens on the record, a whose-record picker, stacked course rows, and each course names the lessons not on the record yet",
@@ -2724,21 +2829,6 @@
       "notes": "Personal money email generalized at intake; no name, lender, amount, rate or date. Built only what Banking bank2-bank4 do not: pledging one's own home for unsecured debt, and payment versus cost. 107 quotations filled from the corpus; gate 10/10."
     },
     {
-      "id": "lesson-ll397-truth-shall-make-you-free",
-      "date": "2026-12-09",
-      "task": "L397 The Truth Shall Make You Free: a Living Lesson from an app lesson row on a feed of race claims, Word first, each belief credited and judged by the Word, the Neanderthal claim tested",
-      "drs": [
-        "DR-1853"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 8,
-      "notes": ""
-    },
-    {
       "id": "dr-1395-lesson",
       "date": "2026-11-10",
       "task": "L297 Precept upon Precept, from Darrell's spoken thanksgiving of 2026-11-10: five bands, 30 KJV anchors, generated gate",
@@ -2752,21 +2842,6 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken the same day; built the same session."
-    },
-    {
-      "id": "sov117-set-a-watch-before-my-mouth",
-      "date": "2026-12-08",
-      "task": "Sovereign A.I. week 117 from a forwarded A.I. governance course advertisement: which tool is approved, what you leave out, and when a person steps in, decided before you hit send",
-      "drs": [
-        "DR-1820"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 12,
-      "notes": "Thread 1a256eb9352adbf8. Word first on Judges 16:17 and Genesis 42:23, unused by any earlier week. The advertiser's claims reported, unverified; no product named. House measured: the secret scan read 8,406 files on every push. Open: no written list of approved tools by kind of information. Proven to catch: an altered verse word, a bare-quoted advertisement line, the generic name, a capitalized adversary, a band that only says be careful."
     },
     {
       "id": "dr-1396-evidence-on-the-nas",
@@ -2917,21 +2992,6 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": "Darrell: Explain the before and after in a lesson."
-    },
-    {
-      "id": "lesson-ll394-steward-owns-nothing",
-      "date": "2026-12-09",
-      "task": "L394 The Steward Owns Nothing: an app lesson row (asset-protection episode) built into a Word-first Living Lesson on stewardship, counsel and the honest-debt line",
-      "drs": [
-        "DR-1850"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.8,
-      "estimateWithoutAiHours": 8,
-      "notes": "Tokens not metered in this session."
     },
     {
       "id": "dr-1402-engine-and-reserve",
@@ -3146,21 +3206,6 @@
       "notes": ""
     },
     {
-      "id": "sov116-therefore-watch-when-the-helper-leaves",
-      "date": "2026-12-08",
-      "task": "Sovereign A.I. week 116 from a forwarded daily A.I. newsletter's lead story: the field knower turns judgment into the tool's rules, including ask before advising, and the test comes after the helper leaves",
-      "drs": [
-        "DR-1803"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 12,
-      "notes": "Thread 1a2510d7c7611f3e. Word first on Acts 20:29 and 20:31, unused by any earlier week. Figures newsletter-reported, unverified. House measured: 2,221 test files; the adversary rule's check found twelve slips of one unlisted shape. Open: no recorded no-helper repair drill. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, a band that only praises experts."
-    },
-    {
       "id": "dr-1406-pace-and-depth-sustained",
       "date": "2026-11-10",
       "task": "Pace and depth stopped being overwritten by the household snapshot: device-personal, never pushed, stripped on pull; pinned by a test",
@@ -3221,6 +3266,36 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 10,
       "notes": "No token meter in this session; tokens and cost are null. The digest's claims are reported; the magazine article was not read; the tutor's two open edges are named; re-review 2027-02-01."
+    },
+    {
+      "id": "dr-1870-runner-minutes",
+      "date": "2026-12-15",
+      "task": "Measure Actions minutes before cutting; decline DR-1604 items 1-2",
+      "drs": [
+        "DR-1870"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "Public repo: minutes free; CI is 1336 of about 1500 runner minutes"
+    },
+    {
+      "id": "dr-1876-lesson-not-zombie",
+      "date": "2026-12-15",
+      "task": "Exempt lesson PRs from the keep-prs-current idle rule; freshen 14 lesson branches",
+      "drs": [
+        "DR-1876"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "8 of 26 lesson PRs were skipped as idle"
     },
     {
       "id": "research-to-lesson-ledger",
@@ -3460,21 +3535,6 @@
       "notes": ""
     },
     {
-      "id": "l399-whose-servants-ye-are",
-      "date": "2026-12-09",
-      "task": "L399 Whose Servants Ye Are: a Living Lesson from an app lesson row, a caption on the sum of the laws you obey tested Word first, the creator's belief credited and judged by Romans 6:16 and grace",
-      "drs": [
-        "DR-1855"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.6,
-      "estimateWithoutAiHours": 6,
-      "notes": ""
-    },
-    {
       "id": "sovereign-ai-week-per-file",
       "date": "2026-12-08",
       "task": "Sovereign A.I. weeks one file per week so parallel weeks never conflict",
@@ -3507,6 +3567,21 @@
       "notes": "Ships with both variables unset; no house runner has taken a job yet."
     },
     {
+      "id": "dr-1857-witness-measures-second-road",
+      "date": "2026-12-09",
+      "task": "Site witness measures the second road (tunnel) before a sign-in verdict",
+      "drs": [
+        "DR-1857"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": "Probe script, parity test, record; after a night of unread records"
+    },
+    {
       "id": "ll337-not-far-from-the-kingdom",
       "date": "2026-11-19",
       "task": "L337 Not Far from the Kingdom, from summaries of a 1964 interview of Malcolm X and the question whether he moved toward Christ, all four age bands, shared gate",
@@ -3520,6 +3595,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L337 and DR-1583 on origin with new-lesson.mjs. 272 verse tokens filled from app/public/bible/kjv, none typed. Video not watched; his claims named as his; his death and religion stated from general knowledge and listed in UNCHECKED; first gate run caught a quiz option in the generic name, reworded; re-review 2026-12-19."
+    },
+    {
+      "id": "sov121-a-battlement-for-thy-roof",
+      "date": "2026-12-14",
+      "task": "Sovereign A.I. week 121 A battlement for thy roof: a forwarded A.I. newsletter on a code-breaking ban and a call for law (thread 1a25aed881b833d1)",
+      "drs": [
+        "DR-1865"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Tokens not metered in this session."
     },
     {
       "id": "dr-1411-ll299-read-with-the-heart",
@@ -3584,6 +3674,21 @@
       "notes": "Row 7a79db92-f370-4a7a-830b-24e77caa4ace. Studied the NAS auto-caption transcript; sefaria, congress.gov and govinfo refused (proxy 403); tiers are in the record."
     },
     {
+      "id": "ll392-no-respect-of-persons-at-work",
+      "date": "2026-12-09",
+      "task": "L392 No Respect of Persons at Work: a video sent through the Research lesson door, researched first (Griggs, weathering, Katherine Johnson tiered), then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1848"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Read: YouTube oEmbed, en.wikipedia.org summary. law.cornell.edu, justia, oyez and pubmed gave no response; tiers are in the record."
+    },
+    {
       "id": "open-header-less-space-2026-12-01",
       "date": "2026-12-01",
       "task": "The open header measured and shortened: voice and theme swatches behind one remembered button, wordmark and tagline on one line, build block on one line, padding halved",
@@ -3612,6 +3717,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "Darrell: Fix it (Big Print screenshot of his record)"
+    },
+    {
+      "id": "sov124-the-grass-withereth",
+      "date": "2026-12-14",
+      "task": "Sovereign A.I. week 124 from an A.I. newsletter (thread 1a274a0e4ffef8ea): generator, week file, gate test, DR",
+      "drs": [
+        "DR-1867"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "vercel.com, airbnb.tech, careersatdoordash.com, zapier.com refused by proxy; every figure taught as reported"
     },
     {
       "id": "lesson-1a1e48e5d0add1ab",
@@ -3747,6 +3867,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 6,
       "notes": "Proven to catch 5 ways; the no-code revert exposed a hole in this change's own first test. No live proof yet: re-review 2026-12-03."
+    },
+    {
+      "id": "sov120-the-word-is-very-nigh-unto-thee",
+      "date": "2026-12-09",
+      "task": "Sovereign A.I. week 120 from a video link sent through the Research page: where a giant mixture-of-experts model keeps the experts it is not using (three tiers by nearness, nothing pruned), the 512-token catch, and what the makers' own pages changed",
+      "drs": [
+        "DR-1842"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Row c671009b-04ee-4482-b5ef-921cb7f50d67. Primary sources read: the project's README, the bundle's model card and manifest, the base model's card. Wall clock is this session's own estimate; tokens and dollars null, no meter exposed."
     },
     {
       "id": "dr-1415-every-property-and-the-asset",
@@ -4237,6 +4372,21 @@
       "notes": "each fix proven to catch"
     },
     {
+      "id": "ll379-in-returning-and-rest",
+      "date": "2026-12-09",
+      "task": "L379 In Returning and Rest: a Living Lesson from a video compilation on a people who stayed home, Word first on Isaiah 30:15, claims tiered documented, reported or left out",
+      "drs": [
+        "DR-1833"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Row 7a3fe289. Five claims checked through search results naming their sources; four left out as unsupported; re-review 2027-03-09."
+    },
+    {
       "id": "standing-load-proposed",
       "date": "2026-11-19",
       "task": "Measured the runner pool's standing load (39 scheduled workflows, the workflow_run heals, Auto-merge's poll) and proposed six Tier C trims",
@@ -4529,21 +4679,6 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L338 and DR-1584 on origin with new-lesson.mjs. 259 verse tokens filled from app/public/bible/kjv, none typed. The chart has no numbers and its replies are carried as its author's; first gate run caught a quiz question in the generic title, reworded; re-review 2026-12-19."
-    },
-    {
-      "id": "sov124-the-grass-withereth",
-      "date": "2026-12-14",
-      "task": "Sovereign A.I. week 124 from an A.I. newsletter (thread 1a274a0e4ffef8ea): generator, week file, gate test, DR",
-      "drs": [
-        "DR-1867"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 10,
-      "notes": "vercel.com, airbnb.tech, careersatdoordash.com, zapier.com refused by proxy; every figure taught as reported"
     },
     {
       "id": "a-message-posted-twice-is-one-entry",
@@ -4880,6 +5015,21 @@
       "notes": "Migration 0339 with a smoke proven to catch on PostgreSQL 16; a daily reader (Node collector on the app's own parser, Python keeper on the NAS over the tailnet) rehearsed end to end against a mock kong; archive surface and calendar wording tested with their presses."
     },
     {
+      "id": "a-timeout-does-not-kill-the-witness",
+      "date": "2026-12-15",
+      "task": "The site probe crashed on a curl timeout and filed 'the probe crashed before reporting' instead of the six-day-old sign-in outage it had already measured. Guarded both unguarded captures and gated the class.",
+      "drs": [
+        "DR-1875"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "The second unguarded capture (SB_HDRS) was found by the new gate, not by reading. Reason-preservation (writing reasons as they are measured) is deliberately deferred with a dated re-review."
+    },
+    {
       "id": "watchdog-asks-as-the-app",
       "date": "2026-11-24",
       "task": "The NAS watchdog probed poetech.us as Python-urllib, which Cloudflare refuses with 403, and read that as up; it now asks as a browser",
@@ -4895,19 +5045,19 @@
       "notes": ""
     },
     {
-      "id": "ll395-how-to-study-the-word",
+      "id": "dr-1859-bell-second-road",
       "date": "2026-12-09",
-      "task": "L395 How to Study the Word: Pray, Look, Understand, Go: a Living Lesson from a podcast episode on Bible study, Word first on Luke 24:27, the five books of Moses read as Jesus read them",
+      "task": "The lesson bell reads by the second road when the tailnet is shut",
       "drs": [
-        "DR-1851"
+        "DR-1859"
       ],
       "prs": [],
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 0.8,
-      "estimateWithoutAiHours": 9,
-      "notes": "Row 29d2c703. Read as machine captions only; the host's points rendered for meaning; the Psalms 8:5 claim weighed by Hebrews 2:7."
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": "8 rings died at the tailnet join; DR-1431 shape applied to the bell"
     },
     {
       "id": "sov91-know-the-state-of-thy-flocks",
@@ -5062,6 +5212,21 @@
       "notes": "Darrell reviewing as a new user on his phone: I can see all this as a new person with no record. Nothing was exposed (RLS; 0260 asserts it) -- the banner's global headline had a partial list"
     },
     {
+      "id": "lesson-1a25af58e06225b7-sov123",
+      "date": "2026-12-14",
+      "task": "Sovereign A.I. week 123 from a forwarded sponsored message: Divers weights in the bag, a voice that speaks for you is only as true as the records it reads",
+      "drs": [
+        "DR-1866"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 8,
+      "notes": "Gmail thread 1a25af58e06225b7; generator scripts/sov123-fill.mjs; HELD 114..122"
+    },
+    {
       "id": "the-box-was-alive-the-whole-time",
       "date": "2026-11-24",
       "task": "Measured the outage onset and that the NAS was online throughout; the watchdog now reports before it heals, bounds the heal, warns before its own tailnet key expires; own profile and picture kept on the device",
@@ -5090,6 +5255,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 10,
       "notes": "Captions only; the papers the video names were not read. Ancestry claims and the charge of bias left unverified; tiers are in the record."
+    },
+    {
+      "id": "dr-1879-subject-records",
+      "date": "2026-12-15",
+      "task": "Hold a reply about a house subject until its records were opened",
+      "drs": [
+        "DR-1879"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": "Stop-hook check, eleven subjects, fail-open"
     },
     {
       "id": "re-review-ratchet",
@@ -5212,6 +5392,21 @@
       "notes": "Darrell caught it on the live site. 1 Kings 21:29 was quoted half: the verse grants a delay, not a pardon. Four passages fixed on main's copy, every quotation checked verbatim against app/public/bible/kjv, guard proven to catch the old ending."
     },
     {
+      "id": "dr-1880-lesson-pace",
+      "date": "2026-12-15",
+      "task": "Lesson pace strip on the Ops board",
+      "drs": [
+        "DR-1880"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Summed from pull request reads the board already makes; 12 tests"
+    },
+    {
       "id": "church-calendar-event-records",
       "date": "2026-11-19",
       "task": "Church calendar as event records: week strip, month and year view, office rows read per church",
@@ -5300,6 +5495,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 30,
       "notes": "Darrell asked whether Payhip was needed or the capability could be sovereign; built sovereign on the existing Stripe seam. payhip.com and the Acrobat document are outside the sandbox allowlist (both allows declined), so both were filed as research items for the NAS lane (7b4128a5, e8294305). Found along the way: the register and the format guard read only tracked files, so a new function or file must be git-added before either regenerates; and a guard read through a pipe reported the pipe's exit, which let a merge commit with conflict markers reach the branch once before the guards were re-run with their real exit codes."
+    },
+    {
+      "id": "sov117-set-a-watch-before-my-mouth",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 117 from a forwarded A.I. governance course advertisement: which tool is approved, what you leave out, and when a person steps in, decided before you hit send",
+      "drs": [
+        "DR-1820"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a256eb9352adbf8. Word first on Judges 16:17 and Genesis 42:23, unused by any earlier week. The advertiser's claims reported, unverified; no product named. House measured: the secret scan read 8,406 files on every push. Open: no written list of approved tools by kind of information. Proven to catch: an altered verse word, a bare-quoted advertisement line, the generic name, a capitalized adversary, a band that only says be careful."
     },
     {
       "id": "lesson-ll372-a-good-name",
@@ -5405,21 +5615,6 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 3,
       "notes": ""
-    },
-    {
-      "id": "ll380-whoso-findeth-a-wife",
-      "date": "2026-12-09",
-      "task": "L380 Whoso Findeth a Wife Findeth a Good Thing: an app lesson row (a public reel, caption only) built Word first into one Living Lesson in four bands with its gate test",
-      "drs": [
-        "DR-1834"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.6,
-      "estimateWithoutAiHours": 6,
-      "notes": "No speech heard and the link not opened; the caption is the whole of what was read. Tiers are in the record."
     },
     {
       "id": "love-corner-front-door-2026-11-12",
@@ -5691,21 +5886,6 @@
       "notes": "Row becabb87. History checked on reference pages; britannica.com and dts.edu unreachable; dates reported, re-review 2027-01-20."
     },
     {
-      "id": "sov115-every-man-unto-his-own-house",
-      "date": "2026-12-08",
-      "task": "Sovereign A.I. week 115 from a forwarded Git branching newsletter: the cost of a branch kept apart too long, the semantic conflict, integrate small and often, keep main fit to ship, fix upstream first",
-      "drs": [
-        "DR-1802"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 12,
-      "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
-    },
-    {
       "id": "dr-1463-ll303-what-good-is",
       "date": "2026-11-13",
       "task": "L303 What Good Is: being good and doing good are one (Psalms 119:68)",
@@ -5749,6 +5929,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "111 of 111 across the Learn home suites."
+    },
+    {
+      "id": "l399-whose-servants-ye-are",
+      "date": "2026-12-09",
+      "task": "L399 Whose Servants Ye Are: a Living Lesson from an app lesson row, a caption on the sum of the laws you obey tested Word first, the creator's belief credited and judged by Romans 6:16 and grace",
+      "drs": [
+        "DR-1855"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "dr-1627-app-map",
@@ -5915,6 +6110,21 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 20,
       "notes": "No token meter in this session; tokens and cost are null. PR number recorded on merge."
+    },
+    {
+      "id": "sov116-therefore-watch-when-the-helper-leaves",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 116 from a forwarded daily A.I. newsletter's lead story: the field knower turns judgment into the tool's rules, including ask before advising, and the test comes after the helper leaves",
+      "drs": [
+        "DR-1803"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a2510d7c7611f3e. Word first on Acts 20:29 and 20:31, unused by any earlier week. Figures newsletter-reported, unverified. House measured: 2,221 test files; the adversary rule's check found twelve slips of one unlisted shape. Open: no recorded no-helper repair drill. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, a band that only praises experts."
     },
     {
       "id": "the-lesson-opens-the-way-it-was-left",
@@ -6352,21 +6562,6 @@
       "notes": "Reserved DR-1485 and reserve/pm18 on origin. 204 quoted spans filled from app/public/bible/kjv by scripts/pm18-fill.mjs, none typed. The email is a teaser; the rest of the column was never read and www.wtwco.com and www.shrm.org both failed to resolve, so no report figure is taught; re-review 2026-11-27. App skills-inventory gap named, re-review 2026-12-13."
     },
     {
-      "id": "lesson-1a25af58e06225b7-sov123",
-      "date": "2026-12-14",
-      "task": "Sovereign A.I. week 123 from a forwarded sponsored message: Divers weights in the bag, a voice that speaks for you is only as true as the records it reads",
-      "drs": [
-        "DR-1866"
-      ],
-      "prs": [],
-      "model": "claude-opus-5-5",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.2,
-      "estimateWithoutAiHours": 8,
-      "notes": "Gmail thread 1a25af58e06225b7; generator scripts/sov123-fill.mjs; HELD 114..122"
-    },
-    {
       "id": "pm19-let-these-also-first-be-proved",
       "date": "2026-11-13",
       "task": "pm19 Let these also first be proved: proof of readiness, the letter and the trial, and the apprentice down the hall; Project Management lesson 19 from a WGU LinkedIn digest forwarded twice under Lesson; all four age bands, lesson gate with tiered-figure check",
@@ -6440,21 +6635,6 @@
       "wallClockHours": 1.4,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1d0d054cd67ed2, forwarded 2026-11-12T17:31Z, built 2026-11-13 after the scheduled intake missed it. 45 anchor references, 162 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov81-fill.mjs and none typed. www.itbrew.com, www.copyright.gov and www.php.net refused (403 CONNECT), the law firm's newsroom ENOTFOUND; named in every teaching place with re-review 2026-11-27. Our own record measured: IP register 24 rows (11 human, 13 mixed, 0 generated); 1,895 of 2,980 commits on main carry a co-author line."
-    },
-    {
-      "id": "dr-1877-lesson-train",
-      "date": "2026-12-15",
-      "task": "Carry 18 waiting lessons on one tested branch",
-      "drs": [
-        "DR-1877"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 1,
-      "notes": "Measured why one lesson merged a day; combined branch tested before push"
     },
     {
       "id": "l330-he-healeth-the-broken-in-heart",
@@ -6652,6 +6832,21 @@
       "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
     },
     {
+      "id": "sov115-every-man-unto-his-own-house",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 115 from a forwarded Git branching newsletter: the cost of a branch kept apart too long, the semantic conflict, integrate small and often, keep main fit to ship, fix upstream first",
+      "drs": [
+        "DR-1802"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
+    },
+    {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 87 built from one word over a forwarded IT Brew issue (Site unseen), all four age bands, 44-case gate",
@@ -6680,21 +6875,6 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 8,
       "notes": ""
-    },
-    {
-      "id": "sov120-the-word-is-very-nigh-unto-thee",
-      "date": "2026-12-09",
-      "task": "Sovereign A.I. week 120 from a video link sent through the Research page: where a giant mixture-of-experts model keeps the experts it is not using (three tiers by nearness, nothing pruned), the 512-token catch, and what the makers' own pages changed",
-      "drs": [
-        "DR-1842"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 12,
-      "notes": "Row c671009b-04ee-4482-b5ef-921cb7f50d67. Primary sources read: the project's README, the bundle's model card and manifest, the base model's card. Wall clock is this session's own estimate; tokens and dollars null, no meter exposed."
     },
     {
       "id": "reader-keeps-the-voice-you-chose",
@@ -7045,6 +7225,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 8,
       "notes": "gate proven to catch"
+    },
+    {
+      "id": "lesson-ll398",
+      "date": "2026-12-09",
+      "task": "L398 Mercy Rejoiceth Against Judgment: a Living Lesson from an app lesson row on a Just Life conversation about justice rooted in love, Word first, each speaker's beliefs credited and judged by the Word",
+      "drs": [
+        "DR-1854"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "a-door-lands-on-what-it-names",

@@ -11,13 +11,14 @@ import React from 'react';
 import { assessLoops } from '../lib/loop-health.js';
 import { readLoopRuns } from '../lib/loop-runs.js';
 import { KpiDot } from './KpiDot.jsx';
+import { localWhen } from '../lib/local-when.js';
 
 // A loop that emits run-state (DR-0083) shows its last actual run — ran-when /
 // rows processed / status — straight from the real run record, never painted.
 const fmtRun = (l) => {
   const r = l && l.lastRun;
   if (!r) return null;
-  const when = String(r.at || '').slice(0, 16).replace('T', ' ');
+  const when = localWhen(r.at);
   const rows = `${r.processed || 0} row${(r.processed || 0) === 1 ? '' : 's'}`;
   return `last run ${when} · ${rows} · ${r.status || 'success'}`;
 };

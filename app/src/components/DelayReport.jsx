@@ -9,6 +9,7 @@
 // =============================================================================
 import React from 'react';
 import { loadDelayLedger, delayStats, entryOverrun, DELAY_CATEGORIES } from '../lib/delay-ledger.js';
+import { localWhen } from '../lib/local-when.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 
@@ -63,7 +64,7 @@ export default function DelayReport() {
               <div>
                 <div className="font-semibold text-[#1A1815]" style={SERIF}>{e.request}</div>
                 <div className="text-xs text-[#5A5751]">
-                  requested {String(e.requestedAt).replace('T', ' ').slice(0, 16)} · finished {String(e.finishedAt).replace('T', ' ').slice(0, 16)}
+                  requested {localWhen(e.requestedAt)} · finished {localWhen(e.finishedAt)}
                   {' '}· {e.category} · {e.model}
                 </div>
                 {e.notes && <div className="mt-1 text-xs text-[#5A5751]">{e.notes}</div>}
