@@ -6064,6 +6064,21 @@
       "notes": "No token meter in this session; tokens and cost are null."
     },
     {
+      "id": "lesson-ll405-weighed-in-the-balances",
+      "date": "2026-12-15",
+      "task": "L405 Weighed in the Balances: a Living Lesson from an app lesson row on altered bar exam scores, Word first, the court's order documented, the charge kept as a charge",
+      "drs": [
+        "DR-1900"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.75,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov77-prove-all-things",
       "date": "2026-11-12",
       "task": "Sovereign A.I. week 77 from the oldest uncaptured emailed teaching: Word-first lesson in four age bands, verse generator, pinned gate, decision record",
