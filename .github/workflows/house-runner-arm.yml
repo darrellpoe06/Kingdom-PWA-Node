@@ -122,14 +122,14 @@ jobs:
             knock tower-worker-lan 192.168.1.75 $p; knock tower-worker-tailnet 100.69.19.13 $p
             knock tower-presenter-lan 192.168.1.73 $p; knock tower-presenter-tailnet 100.72.5.90 $p
           done
-      - name: SSH into the NAS over the LAN with the key the lane already holds
+      - name: SSH into the NAS over the house's own tailnet address with the key the lane already holds
         env:
           NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
         run: |
           set -u
           k="$RUNNER_TEMP/k"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
           ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR \
-            dpoe@192.168.1.26 'echo "ssh=ok"; date -u +%FT%TZ; ls /volume1/PoeTech | wc -l' || echo "ssh=refused ($?)"
+            dpoe@100.70.190.47 'echo "ssh=ok"; date -u +%FT%TZ; ls /volume1/PoeTech | wc -l' || echo "ssh=refused ($?)"
           rm -f "$k"
 
   arm:
