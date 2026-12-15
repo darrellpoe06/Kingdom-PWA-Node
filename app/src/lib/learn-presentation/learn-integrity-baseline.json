@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 113,
+   "lessons": 114,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 385,
+   "lessons": 386,
    "source": "registry"
   },
   {
@@ -2490,6 +2490,21 @@
     "teen": "ffcff37a66a5fd9589ef7b32ba464f4d57a413a9273624ad823d15c175fe916c",
     "adult": "2062e4dbaa4e7682557187a711ad3012ab44401b727e08263f21c31dca3002ee",
     "senior": "7530acbf194cc8f8029ddf23c96cf6200aef22339cae6340bf2a5b282c82b86d"
+   }
+  },
+  {
+   "id": "sov114-an-open-letter-in-his-hand",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 114,
+   "title": "An open letter in his hand - the stricter default: the one who checks a token chooses how it is checked, never the token",
+   "contentSha": "1269c550190d02410df07e23676bd3461db3628ac7798f918b8fbf4ea894e9f0",
+   "versions": {
+    "child": "ade7822aca2b9158c78c5fadeb47a88092cfcb1c67f61423164deb1509ad54c7",
+    "youth": "72269f7c2a66405e1be04b10ee5bee5678d3bf872d242c812263238dfc2d9a09",
+    "teen": "2962730a073bbf2415a66918333d1be3f2408608e656b0dc4712ec79484c68f4",
+    "adult": "d61b5867d9e2149fed184af2b2c0adfea3918a4d31a1116c75b6bed8ba26605c",
+    "senior": "dd073a05de8c1f59368ce01cdc4262842905959f493a49297e20b5a4e31d8747"
    }
   },
   {
@@ -8233,12 +8248,27 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll392-no-respect-of-persons-at-work-the-low-expectation-the-just",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 382,
+   "title": "No Respect of Persons at Work: The Low Expectation, the Just Weight, and the Threefold Cord",
+   "contentSha": "a1995058f9d855eaa70a691374072453ed8579619ad588e1dd22a2d6f87fb6e0",
+   "versions": {
+    "child": "a00a8ccc62a2ba8aef1f4bef632f7b6dc2506cd8a934853b4c889b0b5beb691b",
+    "youth": "67ca51cfe4f3c0cc1d03426b77d22bf3190f62d2f0d03a577d385b1a3a6f8a08",
+    "teen": "f439a16eb35761af432956b680a5d6e9a059ad09cfb4acbdb55c4564da710807",
+    "adult": "6bd9a74a4de12c4facfce0ec8b463f6c098c41cecf9467e1aff4eadb0327ed0a",
+    "senior": "c236c7716ec42e7621a664a53391593a828e160c0b568f1b8acc481cd9dd76c7"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 383,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "62dc124ffe0ec9b8057b25672eb99e1e25a8c9ec83cc5808a8e67413e2bb2723",
+   "contentSha": "b1c392727b6f52df62a759b6182ccdfd9f687d46dfce5edb187ec8f1cd7ce04e",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8251,9 +8281,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 383,
+   "position": 384,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "5b8d34452079eaecce1f0b19cee48983267eeab07a52e5afc34ad24f9c31c49d",
+   "contentSha": "33a286c664811c4d77b2f1c4bf33756140c7dd5eaec4b6143f3c49172a04ccd7",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8266,9 +8296,9 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 384,
+   "position": 385,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "d2c7c5b98e8410b81293c4f2bd1635c2f0cbeaf3d4321980d39734e6c28c876d",
+   "contentSha": "5c09320564c6d9f77801fd4e90381d5ad52a294fb7f6e5d53aaa4c29caf13ed1",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8281,9 +8311,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 385,
+   "position": 386,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "1313d361c9398328356af4118add84e522cee20f79eb8741d5a429b7625d534e",
+   "contentSha": "2c033871bcfc6af71d44234ac66b610f63e960c17bbd1258d68bae966cb3910b",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
