@@ -36,7 +36,7 @@ One lesson can land per CI cycle, and each cycle spends a full CI run on every w
 
 ## Verification
 
-- 18 lesson branches carried; 8 held back for code conflicts (named in the PR).
+- 14 lessons carried: 12 Living Lessons and Sovereign A.I. weeks 114 and 115. 18 were carried first; the full local run then failed the ten week-order gates, because weeks 119 and 121 to 124 rode without 116, 117, 118 and 120. Those five came back off. A course that lands in week order needs its own train, in order.
 - The 20 test files the carried lessons add or change: 373 tests pass.
 - `eslint src --max-warnings 0`: clean. Record, format, citation and interconnect guards: pass.
 - `vite build`: passes. `asset-size-guard`: pass; `learn-courses` is 20.84 MiB of the 24 MiB limit.
