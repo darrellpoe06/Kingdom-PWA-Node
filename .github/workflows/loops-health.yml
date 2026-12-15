@@ -140,7 +140,8 @@ jobs:
           python3 - <<'PY'
           import json, os, re, time
           from datetime import datetime, timezone
-          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices"]          try:
+          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices"]
+          try:
               with open(os.environ["CRON_FILE"], encoding="utf-8", errors="replace") as fh: cron = fh.read().splitlines()
           except OSError: cron = []
           now = int(time.time())
