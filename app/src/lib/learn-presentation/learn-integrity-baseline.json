@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 386,
+   "lessons": 387,
    "source": "registry"
   },
   {
@@ -8263,12 +8263,27 @@
    }
   },
   {
-   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "id": "ll392-no-respect-of-persons-at-work-the-low-expectation-the-just",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 383,
+   "title": "No Respect of Persons at Work: The Low Expectation, the Just Weight, and the Threefold Cord",
+   "contentSha": "3c906bf43849e42a4eb9ef6d7e2c6ce0bd553495acbfb0f1437b021afa2a87c9",
+   "versions": {
+    "child": "a00a8ccc62a2ba8aef1f4bef632f7b6dc2506cd8a934853b4c889b0b5beb691b",
+    "youth": "67ca51cfe4f3c0cc1d03426b77d22bf3190f62d2f0d03a577d385b1a3a6f8a08",
+    "teen": "f439a16eb35761af432956b680a5d6e9a059ad09cfb4acbdb55c4564da710807",
+    "adult": "6bd9a74a4de12c4facfce0ec8b463f6c098c41cecf9467e1aff4eadb0327ed0a",
+    "senior": "c236c7716ec42e7621a664a53391593a828e160c0b568f1b8acc481cd9dd76c7"
+   }
+  },
+  {
+   "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 384,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "b1c392727b6f52df62a759b6182ccdfd9f687d46dfce5edb187ec8f1cd7ce04e",
+   "contentSha": "109016230ddcddc9d88e2f95092ac3d59359f98d930784c8e1c8753aee4d6625",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8281,9 +8296,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 384,
+   "position": 385,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "33a286c664811c4d77b2f1c4bf33756140c7dd5eaec4b6143f3c49172a04ccd7",
+   "contentSha": "70a634c8d8c11323c758b8d72f89f3f7c572685215291df14a4151aa5169cfdf",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8296,9 +8311,9 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 385,
+   "position": 386,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "5c09320564c6d9f77801fd4e90381d5ad52a294fb7f6e5d53aaa4c29caf13ed1",
+   "contentSha": "9f9ff404ac3e65f756f5b1666432c5aa942d8d2a835f704c4d7a062dc03babb6",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8311,9 +8326,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 386,
+   "position": 387,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "2c033871bcfc6af71d44234ac66b610f63e960c17bbd1258d68bae966cb3910b",
+   "contentSha": "2913eb5a28f11d8359a163296ef91805a8273f420ad5205a5a5d214868e7a5d0",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
