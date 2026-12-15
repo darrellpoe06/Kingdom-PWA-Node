@@ -47,7 +47,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_HOME = "/volume1/PoeTech/house-devices"
 DEFAULT_CONFIG = os.path.join(HERE, "house-devices.json")
 TAILSCALE = "/var/packages/Tailscale/target/bin/tailscale"
-NTFY_URL = os.environ.get("NTFY_URL", "http://127.0.0.1:8081") + "/darrell"  # the pinned family topic (DR-0156)
+NTFY_URL = (
+    os.environ.get("NTFY_URL", "http://127.0.0.1:8081") + "/darrell"
+)  # the pinned family topic (DR-0156)
 MAX_RINGS = 4
 NEVER = "0001-01-01"
 
@@ -68,7 +70,11 @@ def _epoch(iso):
     if not iso or str(iso).startswith(NEVER):
         return None
     try:
-        return datetime.strptime(str(iso)[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+        return (
+            datetime.strptime(str(iso)[:19], "%Y-%m-%dT%H:%M:%S")
+            .replace(tzinfo=timezone.utc)
+            .timestamp()
+        )
     except ValueError:
         return None
 
@@ -83,7 +89,13 @@ def devices_of(status):
         host = str(peer.get("HostName") or "").strip().lower()
         if not host:
             continue
-        out.append({"host": host, "online": bool(peer.get("Online")), "last_seen": _epoch(peer.get("LastSeen"))})
+        out.append(
+            {
+                "host": host,
+                "online": bool(peer.get("Online")),
+                "last_seen": _epoch(peer.get("LastSeen")),
+            }
+        )
     return sorted(out, key=lambda d: d["host"])
 
 
@@ -109,7 +121,13 @@ def judge(devices, expected, state, now):
             online, last_seen, listed = dev["online"], dev["last_seen"], True
         if online:
             if prior.get("rang"):
-                rings.append({"host": host, "kind": "back", "minutes": int((now - prior.get("dark_since", now)) // 60)})
+                rings.append(
+                    {
+                        "host": host,
+                        "kind": "back",
+                        "minutes": int((now - prior.get("dark_since", now)) // 60),
+                    }
+                )
             report.append({"host": host, "state": "up", "expected": bool(rule)})
             continue
         dark_since = prior.get("dark_since") or last_seen or now
@@ -117,31 +135,59 @@ def judge(devices, expected, state, now):
         entry = {"dark_since": dark_since, "rang": bool(prior.get("rang"))}
         limit = int((rule or {}).get("dark_after_minutes") or 0)
         if rule and limit > 0 and minutes >= limit and not entry["rang"]:
-            rings.append({"host": host, "kind": "dark", "minutes": minutes, "what": rule.get("what") or "",
-                          "listed": listed})
+            rings.append(
+                {
+                    "host": host,
+                    "kind": "dark",
+                    "minutes": minutes,
+                    "what": rule.get("what") or "",
+                    "listed": listed,
+                }
+            )
             entry["rang"] = True
         new[host] = entry
-        report.append({"host": host, "state": "dark", "minutes": minutes, "expected": bool(rule), "listed": listed})
+        report.append(
+            {
+                "host": host,
+                "state": "dark",
+                "minutes": minutes,
+                "expected": bool(rule),
+                "listed": listed,
+            }
+        )
     return new, rings, report
 
 
 def span(minutes):
     """Minutes as a person says them."""
     if minutes < 120:
-        return "{} min".format(minutes)
+        return f"{minutes} min"
     if minutes < 48 * 60:
-        return "{} hours".format(minutes // 60)
-    return "{} days".format(minutes // 1440)
+        return f"{minutes // 60} hours"
+    return f"{minutes // 1440} days"
 
 
 def bell_text(ring):
     """(title, message) for one ring. Names and times only."""
     if ring["kind"] == "back":
-        return ("{} is back".format(ring["host"]), "{} answers on the tailnet again after {}.".format(ring["host"], span(ring["minutes"])))
-    where = "" if ring.get("listed", True) else " It is no longer on the tailnet's list at all."
+        return (
+            "{} is back".format(ring["host"]),
+            "{} answers on the tailnet again after {}.".format(
+                ring["host"], span(ring["minutes"])
+            ),
+        )
+    where = (
+        ""
+        if ring.get("listed", True)
+        else " It is no longer on the tailnet's list at all."
+    )
     what = (" " + ring["what"].rstrip(".") + ".") if ring.get("what") else ""
-    return ("{} has been dark for {}".format(ring["host"], span(ring["minutes"])),
-            "The home NAS has not seen {} on the tailnet for {}.{}{}".format(ring["host"], span(ring["minutes"]), what, where))
+    return (
+        "{} has been dark for {}".format(ring["host"], span(ring["minutes"])),
+        "The home NAS has not seen {} on the tailnet for {}.{}{}".format(
+            ring["host"], span(ring["minutes"]), what, where
+        ),
+    )
 
 
 def probe_name(host, timeout=5, resolver=None):
@@ -152,7 +198,7 @@ def probe_name(host, timeout=5, resolver=None):
         (resolver or socket.gethostbyname)(host)
         return True, ""
     except OSError as e:
-        return False, "{}: {}".format(e.__class__.__name__, e)[:160]
+        return False, f"{e.__class__.__name__}: {e}"[:160]
     finally:
         socket.setdefaulttimeout(old)
 
@@ -162,9 +208,9 @@ def probe_http(url, timeout=5, opener=None):
     try:
         with (opener or urllib.request.urlopen)(url, timeout=timeout) as r:
             code = getattr(r, "status", 200)
-            return (200 <= code < 300), ("" if 200 <= code < 300 else "HTTP {}".format(code))
+            return (200 <= code < 300), ("" if 200 <= code < 300 else f"HTTP {code}")
     except (urllib.error.URLError, OSError, ValueError) as e:
-        return False, "{}: {}".format(e.__class__.__name__, e)[:160]
+        return False, f"{e.__class__.__name__}: {e}"[:160]
 
 
 def udp_sockets(path="/proc/net/sockstat"):
@@ -198,19 +244,32 @@ def judge_probes(results, state):
 
 def road_text(ring):
     if ring["kind"] == "road-back":
-        return ("The NAS road '{}' is back".format(ring["name"]), "The home NAS can use '{}' again.".format(ring["name"]))
-    return ("The NAS road '{}' is down".format(ring["name"]),
-            "The home NAS cannot use '{}': {}".format(ring["name"], ring.get("why") or "no answer"))
+        return (
+            "The NAS road '{}' is back".format(ring["name"]),
+            "The home NAS can use '{}' again.".format(ring["name"]),
+        )
+    return (
+        "The NAS road '{}' is down".format(ring["name"]),
+        "The home NAS cannot use '{}': {}".format(
+            ring["name"], ring.get("why") or "no answer"
+        ),
+    )
 
 
 def push(title, message, opener=None):
     """Ring the bell. (delivered, why). Never raises: the ledger is the record."""
-    req = urllib.request.Request(NTFY_URL, data=message[:900].encode("utf-8"), method="POST",
-                                 headers={"x-title": title[:120], "x-priority": "4", "x-tags": "satellite"})
+    req = urllib.request.Request(
+        NTFY_URL,
+        data=message[:900].encode("utf-8"),
+        method="POST",
+        headers={"x-title": title[:120], "x-priority": "4", "x-tags": "satellite"},
+    )
     try:
         with (opener or urllib.request.urlopen)(req, timeout=10) as r:
             code = getattr(r, "status", 200)
-            return (200 <= code < 300), ("" if 200 <= code < 300 else "ntfy HTTP {}".format(code))
+            return (200 <= code < 300), (
+                "" if 200 <= code < 300 else f"ntfy HTTP {code}"
+            )
     except (urllib.error.URLError, OSError, ValueError) as e:
         return False, str(e)[:160]
 
@@ -220,13 +279,15 @@ def read_status(binary=TAILSCALE, run=subprocess.run):
     try:
         p = run([binary, "status", "--json"], capture_output=True, timeout=20)
     except (OSError, subprocess.SubprocessError) as e:
-        return None, "{}: {}".format(e.__class__.__name__, e)[:200]
+        return None, f"{e.__class__.__name__}: {e}"[:200]
     if p.returncode != 0:
-        return None, "tailscale status exit {}: {}".format(p.returncode, (p.stderr or b"").decode("utf-8", "replace")[:160])
+        return None, "tailscale status exit {}: {}".format(
+            p.returncode, (p.stderr or b"").decode("utf-8", "replace")[:160]
+        )
     try:
         return json.loads(p.stdout.decode("utf-8", "replace")), ""
     except ValueError as e:
-        return None, "unreadable status: {}".format(e)[:160]
+        return None, f"unreadable status: {e}"[:160]
 
 
 def _load(path, default):
@@ -245,15 +306,30 @@ def _save(path, doc):
     os.replace(tmp, path)
 
 
-def one_pass(home, config, now=None, status_reader=read_status, bell=push, name_probe=probe_name,
-             http_probe=probe_http, socket_count=udp_sockets):
+def one_pass(
+    home,
+    config,
+    now=None,
+    status_reader=read_status,
+    bell=push,
+    name_probe=probe_name,
+    http_probe=probe_http,
+    socket_count=udp_sockets,
+):
     """One pass. Returns the ledger it wrote. Never raises."""
     now = time.time() if now is None else now
     os.makedirs(home, exist_ok=True)
     state_path = os.path.join(home, "state.json")
     state = _load(state_path, {})
-    ledger = {"at": datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "what": "ok"}
-    expected = {str(k).lower(): v for k, v in (config.get("expected") or {}).items() if isinstance(v, dict)}
+    ledger = {
+        "at": datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "what": "ok",
+    }
+    expected = {
+        str(k).lower(): v
+        for k, v in (config.get("expected") or {}).items()
+        if isinstance(v, dict)
+    }
 
     rings = []
     status, why = status_reader()
@@ -263,9 +339,14 @@ def one_pass(home, config, now=None, status_reader=read_status, bell=push, name_
         ledger.update(what="no-status", error=why)
         devices_state = state.get("devices") or {}
     else:
-        devices_state, dev_rings, report = judge(devices_of(status), expected, state.get("devices") or {}, now)
+        devices_state, dev_rings, report = judge(
+            devices_of(status), expected, state.get("devices") or {}, now
+        )
         rings += dev_rings
-        ledger.update(devices=report, dark=[r["host"] for r in report if r["state"] == "dark" and r["expected"]])
+        ledger.update(
+            devices=report,
+            dark=[r["host"] for r in report if r["state"] == "dark" and r["expected"]],
+        )
 
     probes = config.get("probes") or {}
     results = {}
@@ -280,8 +361,12 @@ def one_pass(home, config, now=None, status_reader=read_status, bell=push, name_
     count = socket_count() if limit > 0 else None
     if count is not None:
         ledger["udp_sockets"] = count
-        results["box:udp-sockets"] = (count <= limit, "" if count <= limit else
-                                      "{} UDP sockets in use, over the limit of {}; name lookups fail when they run out".format(count, limit))
+        results["box:udp-sockets"] = (
+            count <= limit,
+            ""
+            if count <= limit
+            else f"{count} UDP sockets in use, over the limit of {limit}; name lookups fail when they run out",
+        )
     roads_state, road_rings = judge_probes(results, state.get("roads") or {})
     ledger["roads"] = {k: ("ok" if v[0] else v[1]) for k, v in sorted(results.items())}
     if any(not v[0] for v in results.values()) and ledger["what"] == "ok":
@@ -289,7 +374,9 @@ def one_pass(home, config, now=None, status_reader=read_status, bell=push, name_
 
     sent, unsent = 0, []
     for ring in (rings + road_rings)[:MAX_RINGS]:
-        title, message = road_text(ring) if ring["kind"].startswith("road") else bell_text(ring)
+        title, message = (
+            road_text(ring) if ring["kind"].startswith("road") else bell_text(ring)
+        )
         ok, bell_why = bell(title, message)
         sent += 1 if ok else 0
         if not ok:
@@ -309,7 +396,7 @@ def one_pass(home, config, now=None, status_reader=read_status, bell=push, name_
         _save(state_path, {"devices": devices_state, "roads": roads_state})
         _save(os.path.join(home, "last-run.json"), ledger)
     except OSError as e:
-        ledger.update(what="error", error="could not write its home: {}".format(e)[:200])
+        ledger.update(what="error", error=f"could not write its home: {e}"[:200])
     return ledger
 
 
@@ -337,8 +424,14 @@ def main():
             os.rmdir(lock)
         except OSError:
             pass
-    print("house-devices: {} | dark: {} | rings: {} (delivered {})".format(
-        ledger.get("what"), ",".join(ledger.get("dark") or []) or "none", ledger.get("rings", 0), ledger.get("delivered", 0)))
+    print(
+        "house-devices: {} | dark: {} | rings: {} (delivered {})".format(
+            ledger.get("what"),
+            ",".join(ledger.get("dark") or []) or "none",
+            ledger.get("rings", 0),
+            ledger.get("delivered", 0),
+        )
+    )
     return 0 if ledger.get("what") in ("ok", "road-down", "no-status") else 1
 
 
