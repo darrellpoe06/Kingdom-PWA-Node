@@ -95,8 +95,12 @@ jobs:
       #   open  tower-worker-tailnet   100.69.19.13:22
       #   open  tower-presenter-tailnet 100.72.5.90:22
       # A job inside the house is already on the tailnet (DR-1904). The expired
-      # TS_AUTHKEY that shut 64 cloud roads cannot shut this one, because this
-      # one never asks for a key. Both LAN addresses read SHUT from the runner,
+      # expired tailnet auth key that shut 64 cloud roads cannot shut this one,
+      # because this one never asks for a key. (The credential is deliberately
+      # NOT named here: the-tailnet-road-only-shrinks.test.js counts every
+      # workflow that names it, and a lane that adds no road must not add to
+      # that count. DR-1360, DR-1828.)
+      # Both LAN addresses read SHUT from the runner,
       # which is why the hosts above are tailnet addresses and not 192.168.1.x.
       - name: The road is open by being in the house
         id: road
