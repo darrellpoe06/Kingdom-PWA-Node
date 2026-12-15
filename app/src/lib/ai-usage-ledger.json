@@ -7119,6 +7119,21 @@
       "notes": "Found by landing four lessons in parallel: each landing reddened every other lesson branch. LANE_PUSH_TOKEN left for Darrell, re-review 2026-11-26."
     },
     {
+      "id": "dr-1904-house-runner-on-tailnet-no-key",
+      "date": "2026-12-15",
+      "task": "Measure the dead runner join, prove the house runner reaches the NAS and towers with no key, teach the join door, move loops-health, fix its hidden syntax fault",
+      "drs": [
+        "DR-1904"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 3,
+      "notes": "Roads job green in 31 s; loops-health read 20 loops off the NAS."
+    },
+    {
       "id": "lesson-downloads-are-paid",
       "date": "2026-11-24",
       "task": "Every way of taking a lesson away (offline download, Copy lesson, curriculum export) now needs PoeTech+ or the one-time Download Pass on the existing one-off checkout; reading and Play stay free",
