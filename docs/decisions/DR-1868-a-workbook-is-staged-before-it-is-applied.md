@@ -26,6 +26,21 @@ The workbook is a staging package, not a ledger. Its own "Read Me" says so: stag
 
 The daily payment calendar with running balances and empty days, payment-move recommendations, the apply step, financial memory, the Ask conversation, voice in Money and the morning briefing. The last four need a model road; none is activated and no paid service is enabled.
 
+## What was measured
+
+Measured on this branch before the record was written; no real balance, payee or workbook row is quoted (this repository is public).
+
+| what | measured |
+| --- | --- |
+| New tests, synthetic fixtures only | 37 pass (32 staging, 5 render) |
+| Existing Money suites | 43 files, 526 tests pass |
+| Wider related run (books, money, intake, bulk-statement, setup, safe-to-spend, financial, cash-forecast) | 69 files, 914 tests pass |
+| Lint, `--max-warnings 0` | clean |
+| Production build | succeeds |
+| Staging invariants on the real workbook, run on the device only | 0 violations; the staged copy was not saved and no record left the device |
+| Writes to the live database, tables, migrations or sync keys | 0 |
+| Account-to-workbook mapping | proposed, unconfirmed; one low-confidence inference is labelled as such |
+
 ## Impact
 
 Money > Settings gains one section. No existing record, calculation, route or permission changes. The live database is never written. A staged copy never leaves the device.
