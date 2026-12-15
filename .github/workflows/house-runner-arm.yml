@@ -146,6 +146,9 @@ jobs:
           }
           ask tower-worker creed@100.69.19.13
           ask tower-presenter itdepartment@100.72.5.90
+          # The lane's key is refused: does the NAS's own key open the towers? Names of keys only, never a key.
+          ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
+            'echo "nas-keys=$(ls ~/.ssh 2>/dev/null | grep -c "\.pub$")"; for t in creed@100.69.19.13 itdepartment@100.72.5.90 poetech-svc@100.69.19.13 poetech-svc@100.72.5.90; do if ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR "$t" hostname 2>/dev/null; then echo "from-nas $t=ok"; else echo "from-nas $t=refused"; fi; done' || echo "nas-hop=refused ($?)"
           rm -f "$k"
 
   arm:

@@ -395,10 +395,10 @@
     {
       "date": "2026-12-15",
       "from": 24031,
-      "to": 24047,
+      "to": 24050,
       "dr": "DR-1904",
       "reason": "house-runner-arm.yml: the roads job gains one read-only step that asks each tower who may sign in, who is an administrator, how much disk is free and whether docker is there, so the tower account and the database copy are built on measured state. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24047
+  "totalLines": 24050
 }
