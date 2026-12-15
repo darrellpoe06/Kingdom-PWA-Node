@@ -39,7 +39,8 @@ concurrency:
 
 jobs:
   witness:
-    runs-on: ubuntu-latest
+    # DR-1899: runs inside the house, where the NAS answers with no tailnet key. Stop-path: ubuntu-latest.
+    runs-on: house
     timeout-minutes: 12
     steps:
       - name: Check secrets (no-op with instructions when absent)

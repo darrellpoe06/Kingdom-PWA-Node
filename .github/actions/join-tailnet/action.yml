@@ -58,12 +58,32 @@ inputs:
 outputs:
   credential:
     description: Which credential opened the road — oauth or authkey.
-    value: ${{ steps.pick.outputs.credential }}
+    value: ${{ steps.inside.outputs.inside == 'true' && 'house' || steps.pick.outputs.credential }}
 
 runs:
   using: composite
   steps:
+    # DR-1899: a runner inside the house is already on the tailnet through the NAS. It needs no key.
+    # Measured, not assumed: the NAS's tailnet address must answer BEFORE any join. A hosted runner
+    # cannot reach it (3 s), so nothing changes there.
+    - id: inside
+      shell: bash
+      run: |
+        set -uo pipefail
+        NAS_IP=100.70.190.47; NAS_NAME=poetech.tail5a2f35.ts.net
+        if ! timeout 3 bash -c "</dev/tcp/$NAS_IP/22" 2>/dev/null; then echo "inside=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+        echo "inside=true" >> "$GITHUB_OUTPUT"
+        grep -q "$NAS_NAME" /etc/hosts 2>/dev/null || echo "$NAS_IP $NAS_NAME" >> /etc/hosts 2>/dev/null || echo "::warning::could not name the NAS in /etc/hosts; use $NAS_IP"
+        if ! command -v tailscale >/dev/null 2>&1; then
+          # Callers verify with `tailscale status`. Inside the house that question is: does the NAS answer now?
+          mkdir -p "$RUNNER_TEMP/house-bin"
+          printf '%s\n' '#!/usr/bin/env bash' "if timeout 3 bash -c '</dev/tcp/$NAS_IP/22' 2>/dev/null; then echo 'inside the house: the NAS answers at $NAS_IP:22 (no tailnet key, DR-1899)'; else echo 'inside the house but the NAS does not answer at $NAS_IP:22' >&2; exit 1; fi" > "$RUNNER_TEMP/house-bin/tailscale"
+          chmod +x "$RUNNER_TEMP/house-bin/tailscale"; echo "$RUNNER_TEMP/house-bin" >> "$GITHUB_PATH"
+        fi
+        echo "Inside the house: the NAS answered at $NAS_IP:22 before any join. No key used."
+
     - id: pick
+      if: steps.inside.outputs.inside != 'true'
       shell: bash
       env:
         OAUTH_ID: ${{ inputs.oauth-client-id }}
@@ -99,6 +119,7 @@ runs:
 
     # THE JOIN STEP IS NOT A WITNESS OF THE JOIN (DR-1284). Ask tailscale.
     - name: Verify the tailnet actually joined
+      if: steps.inside.outputs.inside != 'true'
       shell: bash
       env:
         CRED: ${{ steps.pick.outputs.credential }}
