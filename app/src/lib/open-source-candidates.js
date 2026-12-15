@@ -232,8 +232,8 @@ export const OPEN_SOURCE_CANDIDATES = [
       'No commits since March 2026, and no tests.',
     ],
     nextStep:
-      'Place upscayl-bin and the Real-ESRGAN x4plus model on the left tower and write the batch job for the property photo folders. Re-reviewed 2026-11-16 (DR-1507): unchanged and still wanted, and it has not moved because its one step is a placement on dev-gpu-node-1 — a Vulkan GPU the NAS does not have — reached over the tailnet, which has been shut on a dead key since 2026-11-10. The batch script is writable here; the placement is not. Dated to the key, not to another month.',
-    reReview: '2026-12-14',
+      'Place upscayl-bin and the Real-ESRGAN x4plus model on the left tower and write the batch job for the property photo folders. Re-reviewed 2026-11-16 (DR-1507): unchanged and still wanted, and it has not moved because its one step is a placement on dev-gpu-node-1 — a Vulkan GPU the NAS does not have — reached over the tailnet, which has been shut on a dead key since 2026-11-10. The batch script is writable here; the placement is not. Dated to the key, not to another month. Re-reviewed 2026-12-15: still unchanged and still wanted, and the blocker is now named correctly. It was never the tailnet key: DR-1828 retired that join as a road, and a dead key is not a thing to hand Darrell. The real hand-step is the tower password, a value only he holds (DR-0721 Decision 5; DR-1538 says no road reaches the tower without it). Whether that secret is set could not be read from the cloud sandbox (the Actions secrets path is refused), so that is unverified. DR-1538 met the same wall for the voice by making it on the NAS; Upscayl cannot follow, because its engine needs a Vulkan GPU the NAS lacks. Dated a month out, to when the tower road is next read.',
+    reReview: '2027-01-15',
     gapRef: null,
     drRef: 'DR-1099',
   },
