@@ -508,9 +508,11 @@
         "row": "af39569d-e9d4-4252-b701-d9e046c876fb",
         "filed": "2026-11-29",
         "shape": "build-failed/transient",
-        "state": "hold",
-        "reason": "The research was done and the lesson was filed; the NAS lesson builder refused or failed it. The builder is being fixed in its own session (session_01Y64aULmJmBU7zAH7Q5uQSJ). Flip this row to lesson, with its id, when it lands. Re-reviewed 2026-12-07: this row is NOT in the 2026-12-01 23:05Z census of waiting rows (run 46766309828), so it left the waiting set by then. Which state it reached (awaiting-review, lesson-building, lesson-captured, not-a-lesson or withdrawn) is not measured from here. Next: read its state from the census, then flip it to lesson with its id or to not-a-lesson with the reason. Re-read again on a FRESHER census, inbox-lessons-waiting.yml run 47929282652 (2026-12-07T22:04:44Z): still not built. And the builder is NOT broken, which changes what to do about it: the census reads the builder’s own record on the box as service active, state ready, building now 0, with a writer and a push credential. So nothing is waiting on a builder fix. The measured cause on THIS row is rate-limited after 11 attempts, its ceiling — the builder has stopped retrying and the row is a person’s. Re-reviewed 2026-12-14: the census could NOT be re-read. inbox-lessons-waiting.yml run 49393419328 (2026-12-14T21:09Z) failed on both roads (tailnet join failed; the served read failed), so the queue is UNKNOWN, not empty, and nothing here is measured as changed. The 2026-12-07 reading above stands as the last known state. Re-dated three days, to be re-read as soon as a census road answers. Read again the same day from the repository rather than the census, since this row was handed to a cloud builder from the app mirror on 2026-12-09: the lesson is built as L378 (DR-1832) and open as PR #3072. Flip to lesson with its id when it lands.",
-        "reReview": "2026-12-17"
+        "state": "lesson",
+        "reason": "Built by hand on 2026-12-09 after the builder stopped at its retry ceiling: L378, Unto Edifying, Not Into the Air (DR-1832, PR #3072), from the research summary of a video study of 1 Corinthians 14. Built on ll81 and names it.",
+        "lessons": [
+          "ll378-unto-edifying-not-into-the-air"
+        ]
       },
       {
         "row": "63e3d25d-5799-426b-9f72-5109bf7395fd",
