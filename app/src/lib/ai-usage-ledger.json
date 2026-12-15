@@ -3764,6 +3764,21 @@
       "notes": "Probe script, parity test, record; after a night of unread records"
     },
     {
+      "id": "dr-1906-writer-told-the-rule",
+      "date": "2026-12-15",
+      "task": "Trace 33 days of talkTogether failures on both waiting lesson rows to a disagreement DR-0733 forbids: the gate counts three directions in six places, the writer's prompt described at most seven sentences and never named the adult band. Correct the prompt; make the agreement a test that runs the prompt's own examples through the gate's own patterns",
+      "drs": [
+        "DR-1906"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "the-probes-clock-is-not-a-clock",
       "date": "2026-12-15",
       "task": "Closed DR-1807's cadence re-review, due today, with the measurement the six-day outage finally provided: the site probe's scheduled runs were 11-21 hours apart against a ten-minute design, including 21h27m with none across the recovery.",

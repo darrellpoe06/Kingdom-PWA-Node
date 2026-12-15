@@ -133,9 +133,32 @@ TALK ABOUT IT TOGETHER (every lesson sends the reader to someone)
   Name the aim: so we all get healthy together, until we see that Yahweh has
   been right. Ground it in the Word (Deuteronomy 6:7; Malachi 4:6; Proverbs
   27:17; James 5:16, quoted verbatim).
-- Each band carries the same three sentences in its own register: the child,
-  youth and teen bands tell the young reader to ask a parent and tell a
-  friend; the senior band tells the elder to ask the children.
+- ALL THREE sentences go in EVERY place the reader reads: the full lesson AND
+  each band you ship (child, youth, teen, adult, senior). A reader reads ONE
+  band, so a band carrying two of the three sends that reader nowhere in the
+  third, and the gate refuses the whole draft. Two of three is a FAILED draft.
+- Write each direction in that band's own register, and name BOTH sides so the
+  sentence is unmistakable:
+    PARENTS -> CHILDREN   name the grown-up and the young one: "Parents, ask
+                          your children what this shows about Yahweh, and
+                          listen to the end before you teach." In the child,
+                          youth and teen bands this is still written: the young
+                          reader is told what to expect from a parent, or is
+                          told to read it WITH a parent. In the senior band
+                          name the elder: "Grandparents, sit with the children
+                          and read it with them," or address the elder
+                          directly: "Ask your grandchildren what this shows."
+    CHILDREN -> PARENTS   "Ask your mom, dad or grandparent what this means to
+                          them, listen all the way through, then tell them one
+                          thing you saw." In the adult and senior bands this is
+                          still written, aimed upward: "Ask your own parents,
+                          or an elder you trust, what this has meant in their
+                          life."
+    FRIEND -> FRIEND      "Tell one friend this week one thing this showed you,
+                          ask what they see, and pray one for another."
+- The words matter, not just the intent. A sentence that merely MENTIONS a
+  family counts for nothing; the sentence must TELL one side to ask, tell,
+  talk with, read with, sit with, share with, listen to or teach the other.
 
 PROVENANCE: ONE SHORT NOTE, THEN THE TEACHING (DR-1710; Darrell 2026-11-30:
 "a short source mention or a one-sentence note in a lesson is fine. Only
