@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 386,
+   "lessons": 387,
    "source": "registry"
   },
   {
@@ -8293,12 +8293,27 @@
    }
   },
   {
-   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "id": "ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 385,
+   "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
+   "contentSha": "a8711be1d4619e917fe832f677b8b120ba3590d5d2f89a0c023e5b42ff0e9ec7",
+   "versions": {
+    "child": "169966078fe7122cb9ab908b78db0bf5a5c07667430b63238d2f78303e667e6e",
+    "youth": "33bda6e4e7c0220fca7bcb464247dabc12c411a5535a7b1d88f96acbc6cda145",
+    "teen": "48918efe764ebc0b826d50095310a50baeeda65e0bd47a46516e26c718964a01",
+    "adult": "1a1b10b149e6fa1d9de9db5d7d90ba416531003df165184dc4777cd47d730808",
+    "senior": "43349adfca38fd7d0184ad6735277d6e1b85395e6904f8a527aadba029fec3e4"
+   }
+  },
+  {
+   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 386,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "5c09320564c6d9f77801fd4e90381d5ad52a294fb7f6e5d53aaa4c29caf13ed1",
+   "contentSha": "9f9ff404ac3e65f756f5b1666432c5aa942d8d2a835f704c4d7a062dc03babb6",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8311,9 +8326,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 386,
+   "position": 387,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "2c033871bcfc6af71d44234ac66b610f63e960c17bbd1258d68bae966cb3910b",
+   "contentSha": "2913eb5a28f11d8359a163296ef91805a8273f420ad5205a5a5d214868e7a5d0",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
