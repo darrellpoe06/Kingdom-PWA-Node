@@ -29,6 +29,16 @@ import { createRoot } from 'react-dom/client';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 // jsdom has no speech engine; the reader renders only when supported. The mock
 // reports a ready reader with two voices and the NAS voice, so every control
@@ -36,15 +46,30 @@ import { fileURLToPath } from 'node:url';
 const voice = { isReading: false, isPaused: false };
 vi.mock('../lib/use-read-aloud.js', () => ({
   useReadAloud: () => ({
-    supported: true, isReading: voice.isReading, isPaused: voice.isPaused, rate: 1,
-    read: () => {}, pause: () => {}, resume: () => {}, stop: () => {}, claimAudio: () => {}, setRate: () => {},
-    segmentIndex: 0, deviceRead: true, setSkipHandlers: () => {}, cloudProgress: 0,
-    usesNasVoice: true, saveForListening: async () => ({}), offline: null,
+    supported: true,
+    isReading: voice.isReading,
+    isPaused: voice.isPaused,
+    rate: 1,
+    read: () => {},
+    pause: () => {},
+    resume: () => {},
+    stop: () => {},
+    claimAudio: () => {},
+    setRate: () => {},
+    segmentIndex: 0,
+    deviceRead: true,
+    setSkipHandlers: () => {},
+    cloudProgress: 0,
+    usesNasVoice: true,
+    saveForListening: async () => ({}),
+    offline: null,
     catalog: [
       { id: 'sys', label: 'System voice', group: 'Default', usable: true },
       { id: 'dp', label: 'Darrell Poe', group: 'Your voices', usable: true, ai: true },
     ],
-    voiceId: 'sys', setVoiceId: () => {}, currentItem: { id: 'sys', ai: false },
+    voiceId: 'sys',
+    setVoiceId: () => {},
+    currentItem: { id: 'sys', ai: false },
   }),
 }));
 
@@ -89,15 +114,34 @@ function mount(el) {
 function unmountAll() {
   while (mounted.length) {
     const { root, host } = mounted.pop();
-    try { act(() => root.unmount()); } catch { /* already gone */ }
+    try {
+      act(() => root.unmount());
+    } catch {
+      /* already gone */
+    }
     host.remove();
   }
   document.body.innerHTML = '';
 }
-afterEach(() => { unmountAll(); voice.isReading = false; voice.isPaused = false; try { localStorage.clear(); } catch { /* ignore */ } });
+afterEach(() => {
+  unmountAll();
+  voice.isReading = false;
+  voice.isPaused = false;
+  try {
+    localStorage.clear();
+  } catch {
+    /* ignore */
+  }
+});
 
-const settle = (ms = 30) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
-const click = (el) => act(() => { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+const settle = (ms = 30) =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, ms));
+  });
+const click = (el) =>
+  act(() => {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
 const button = (root, re) => [...root.querySelectorAll('button')].find((b) => re.test((b.textContent || '').replace(/\s+/g, ' ').trim()));
 function choose(select, value) {
   act(() => {
@@ -108,8 +152,14 @@ function choose(select, value) {
 
 const learnProps = () => ({
   extraCourses: buildCatalogCourseDescriptors(),
-  progress: {}, toggleModule: () => {}, quizState: {}, recordQuiz: () => {},
-  learnLevel: 'auto', setLearnLevel: () => {}, ageBand: 'adult', setAgeBand: () => {},
+  progress: {},
+  toggleModule: () => {},
+  quizState: {},
+  recordQuiz: () => {},
+  learnLevel: 'auto',
+  setLearnLevel: () => {},
+  ageBand: 'adult',
+  setAgeBand: () => {},
   // DR-1655/1656: downloads ship switched off; the registry checks every
   // control exists, so it renders with the switch on.
   downloadsOpen: true,
@@ -150,7 +200,12 @@ const WALKS = {
     // Downloads each render only when their tab is open. A control behind a
     // tab is still a control a person reaches, so the walk opens every area.
     const areas = () => [...host.querySelectorAll('[id^="learn-area-tab-"]')];
-    const walkAreas = () => { for (const tab of areas()) { click(tab); look(host); } };
+    const walkAreas = () => {
+      for (const tab of areas()) {
+        click(tab);
+        look(host);
+      }
+    };
     walkAreas();
     click(host.querySelector('#learn-area-tab-lessons'));
     choose(host.querySelector('[data-testid="learn-course-sort"]'), 'latest');
@@ -211,26 +266,49 @@ const WALKS = {
     await settle();
     look(p);
     const smaller = p.querySelector('button[aria-label^="Collapse to the reading pill"]');
-    if (smaller) { click(smaller); await settle(); look(p); }
+    if (smaller) {
+      click(smaller);
+      await settle();
+      look(p);
+    }
     // The mini-player: reading, panel put away.
     act(() => panel.root.render(createElement(TTSControl, { view: 'church', churchView: 'learn', key: 'mini' })));
     await settle();
     look(p);
   },
   'app-header': async (look) => {
-    const { host } = mount(createElement('div', null,
-      createElement(ChurchGiveHeaderButton, { church: {}, floaterPresent: true }),
-      createElement(HeaderAuthButton),
-      createElement(HelpButton, { variant: 'header', view: 'church', churchView: 'learn', booksView: 'accounts', setView: () => {}, setChurchView: () => {}, setBooksView: () => {} }),
-      createElement(ArrivalsBell),
-      createElement(TextSizeControl, { variant: 'header' }),
-      createElement(ReadingVoiceControl, { variant: 'header' }),
-      // The header tucked away: the chevron, back / forward, and the way back out of big text.
-      createElement(TopNavRow, {
-        collapsed: true, onToggleHeader: () => {}, brandName: 'The Love Corner', brandTagline: 'The Church of the Living God',
-        hatch: createElement(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {} }),
-      }, createElement('button', { type: 'button' }, 'Learn')),
-    ));
+    const { host } = mount(
+      createElement(
+        'div',
+        null,
+        createElement(ChurchGiveHeaderButton, { church: {}, floaterPresent: true }),
+        createElement(HeaderAuthButton),
+        createElement(HelpButton, {
+          variant: 'header',
+          view: 'church',
+          churchView: 'learn',
+          booksView: 'accounts',
+          setView: () => {},
+          setChurchView: () => {},
+          setBooksView: () => {},
+        }),
+        createElement(ArrivalsBell),
+        createElement(TextSizeControl, { variant: 'header' }),
+        createElement(ReadingVoiceControl, { variant: 'header' }),
+        // The header tucked away: the chevron, back / forward, and the way back out of big text.
+        createElement(
+          TopNavRow,
+          {
+            collapsed: true,
+            onToggleHeader: () => {},
+            brandName: 'The Love Corner',
+            brandTagline: 'The Church of the Living God',
+            hatch: createElement(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {} }),
+          },
+          createElement('button', { type: 'button' }, 'Learn')
+        )
+      )
+    );
     await settle();
     look(host);
   },
@@ -247,11 +325,19 @@ const WALKS = {
     try {
       // Something has arrived, so the bar's arrivals button is drawn (DR-0741);
       // the launch-open mark is set so the walk does not open the list.
-      window.__ptArrivals = { count: 3, items: [
-        { kind: 'message', id: 'message:m1', at: '2026-10-01T12:00:00Z', title: 'New message', count: 2, screen: 'messages' },
-        { kind: 'lesson-published', id: 'lesson-published:r1', at: '2026-10-01T13:00:00Z', title: 'Your lesson is published', screen: 'your-lessons' },
-      ], all: [] };
-      try { sessionStorage.setItem('poetech:arrivals-opened-on-launch', '1'); } catch { /* no storage here */ }
+      window.__ptArrivals = {
+        count: 3,
+        items: [
+          { kind: 'message', id: 'message:m1', at: '2026-10-01T12:00:00Z', title: 'New message', count: 2, screen: 'messages' },
+          { kind: 'lesson-published', id: 'lesson-published:r1', at: '2026-10-01T13:00:00Z', title: 'Your lesson is published', screen: 'your-lessons' },
+        ],
+        all: [],
+      };
+      try {
+        sessionStorage.setItem('poetech:arrivals-opened-on-launch', '1');
+      } catch {
+        /* no storage here */
+      }
       const dock = () => createElement(ChromeDock, { onFeedback: () => {}, feedbackOpen: false, church: {}, showGive: true });
       const a = mount(dock());
       await settle();
@@ -263,14 +349,19 @@ const WALKS = {
       look(b.host);
     } finally {
       root.removeAttribute('data-lesson-space');
-      if (scrollWas) Object.defineProperty(window, 'scrollY', scrollWas); else Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+      if (scrollWas) Object.defineProperty(window, 'scrollY', scrollWas);
+      else Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
     }
   },
   books: async (look) => {
-    const { host } = mount(createElement('div', null,
-      createElement(BooksUploadButton),
-      createElement(BooksUploadMount, { hint: 'transactions', data: { accounts: [], entities: [] }, demo: true }),
-    ));
+    const { host } = mount(
+      createElement(
+        'div',
+        null,
+        createElement(BooksUploadButton),
+        createElement(BooksUploadMount, { hint: 'transactions', data: { accounts: [], entities: [] }, demo: true })
+      )
+    );
     look(host);
     click(host.querySelector('[data-testid="books-upload-button"]'));
     for (let i = 0; i < 80 && !document.querySelector('[data-testid="books-upload-panel"]'); i++) await settle(25);
@@ -283,9 +374,13 @@ const WALKS = {
     const { host } = mount(createElement(ContactsImport, { roster: [], nav }));
     look(host);
     const input = host.querySelector('[data-testid="contacts-upload-vcf"]');
-    const file = new File(['BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Sister Ann\r\nTEL;TYPE=CELL:217-555-0101\r\nEND:VCARD\r\n'], 'contacts.vcf', { type: 'text/vcard' });
+    const file = new File(['BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Sister Ann\r\nTEL;TYPE=CELL:217-555-0101\r\nEND:VCARD\r\n'], 'contacts.vcf', {
+      type: 'text/vcard',
+    });
     Object.defineProperty(input, 'files', { value: [file], configurable: true });
-    act(() => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    act(() => {
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     for (let i = 0; i < 80 && !host.querySelector('[data-testid="contacts-import-preview"]'); i++) await settle(25);
     look(host);
   },
@@ -294,15 +389,21 @@ const WALKS = {
     // answer Christina: Add photos on the address, and Remove on a photo this
     // address owns. They render standalone, which is why they live in their own
     // file instead of inside the 2,900-line Rentals shell.
-    const { host: adder } = mount(createElement(PropertyPhotoActions, {
-      dest: '1508HH', addressLabel: '1508 Holly Hill',
-    }));
+    const { host: adder } = mount(
+      createElement(PropertyPhotoActions, {
+        dest: '1508HH',
+        addressLabel: '1508 Holly Hill',
+      })
+    );
     look(adder);
-    const { host: remover } = mount(createElement(PhotoRemoveButton, {
-      photo: { id: 'kitchen-abc.jpg', kind: 'added', name: 'kitchen.jpg', date: '2026-10-06' },
-      dest: '1508HH', addressLabel: '1508 Holly Hill',
-      deps: { confirm: () => false, remove: async () => ({ ok: true }) },
-    }));
+    const { host: remover } = mount(
+      createElement(PhotoRemoveButton, {
+        photo: { id: 'kitchen-abc.jpg', kind: 'added', name: 'kitchen.jpg', date: '2026-10-06' },
+        dest: '1508HH',
+        addressLabel: '1508 Holly Hill',
+        deps: { confirm: () => false, remove: async () => ({ ok: true }) },
+      })
+    );
     look(remover);
   },
   'real-estate-door': async (look) => {
@@ -310,9 +411,33 @@ const WALKS = {
     // real-shaped rows: one door behind on rent, one standing empty, so both
     // bands are on screen, and focused so the way back out is too.
     const rentals = [
-      { id: 'p1', name: '1402 Maple St', rent: 1100, actual: 1100, status: 'paying', entityId: 'e-poeprops', mortgage: { balance: 88000, rate: 6.5, monthlyPI: 556, escrow: 180 } },
-      { id: 'p2', name: '1521 Oak Ave', rent: 1400, actual: 550, status: 'late', entityId: 'e-poeprops', mortgage: { balance: 110000, rate: 6.5, monthlyPI: 695, escrow: 220 } },
-      { id: 'p3', name: '312 Willow Ln', rent: 950, actual: 0, status: 'vacant', entityId: 'e-poeprops', mortgage: { balance: 80000, rate: 6.5, monthlyPI: 506, escrow: 170 } },
+      {
+        id: 'p1',
+        name: '1402 Maple St',
+        rent: 1100,
+        actual: 1100,
+        status: 'paying',
+        entityId: 'e-poeprops',
+        mortgage: { balance: 88000, rate: 6.5, monthlyPI: 556, escrow: 180 },
+      },
+      {
+        id: 'p2',
+        name: '1521 Oak Ave',
+        rent: 1400,
+        actual: 550,
+        status: 'late',
+        entityId: 'e-poeprops',
+        mortgage: { balance: 110000, rate: 6.5, monthlyPI: 695, escrow: 220 },
+      },
+      {
+        id: 'p3',
+        name: '312 Willow Ln',
+        rent: 950,
+        actual: 0,
+        status: 'vacant',
+        entityId: 'e-poeprops',
+        mortgage: { balance: 80000, rate: 6.5, monthlyPI: 506, escrow: 170 },
+      },
     ];
     const state = doorState({ rentals, entities: [{ id: 'e-poeprops', name: 'Steward Real Estate LLC' }] });
     const { host } = mount(createElement(RealEstateDoor, { state, focus: 'late', onFocus: () => {} }));
@@ -329,13 +454,24 @@ const WALKS = {
   feedback: async (look) => {
     // A person who has sent more than eight notes: the fold is shown closed,
     // then opened, so Show more under the list exists (DR-0740).
-    const notes = Array.from({ length: 9 }, (_, i) => ({ id: `fb${i}`, mine: true, createdAt: `2026-09-2${i}T05:00:00Z`, text: `Not working: typo ${i} on the bus page title`, triageStatus: 'new' }));
+    const notes = Array.from({ length: 9 }, (_, i) => ({
+      id: `fb${i}`,
+      mine: true,
+      createdAt: `2026-09-2${i}T05:00:00Z`,
+      text: `Not working: typo ${i} on the bus page title`,
+      triageStatus: 'new',
+    }));
     const deps = { fetchMine: async () => ({ ok: true, items: notes }), fetchDelivery: async () => ({ ok: false, merges: [] }) };
-    const { host } = mount(createElement(FeedbackModal, { onClose() {}, onSubmit: () => ({ id: 'x' }), currentView: 'church', myFeedback: [], outcomeDeps: deps }));
+    const { host } = mount(
+      createElement(FeedbackModal, { onClose() {}, onSubmit: () => ({ id: 'x' }), currentView: 'church', myFeedback: [], outcomeDeps: deps })
+    );
     await settle();
     look(host);
     const fold = host.querySelector('[data-testid="feedback-earlier"]');
-    act(() => { fold.open = true; fold.dispatchEvent(new Event('toggle')); });
+    act(() => {
+      fold.open = true;
+      fold.dispatchEvent(new Event('toggle'));
+    });
     await settle();
     look(host);
   },
@@ -365,13 +501,20 @@ describe('the feature registry is sound', () => {
 
   it('every surface in the registry has a walk, and every walk has entries', () => {
     for (const s of Object.keys(REGISTRY.surfaces)) expect(WALKS[s], `no walk renders surface "${s}"`).toBeTypeOf('function');
-    for (const s of Object.keys(WALKS)) expect(REGISTRY.features.some((f) => f.surface === s), `walk "${s}" guards nothing`).toBe(true);
+    for (const s of Object.keys(WALKS))
+      expect(
+        REGISTRY.features.some((f) => f.surface === s),
+        `walk "${s}" guards nothing`
+      ).toBe(true);
   });
 
   it('a removed feature names a Decision Record that exists', () => {
     const files = readdirSync(DECISIONS);
     for (const f of REGISTRY.removed) {
-      expect(files.some((n) => n.startsWith(`${f.dr}-`)), `${f.id}: ${f.dr} has no file in docs/decisions`).toBe(true);
+      expect(
+        files.some((n) => n.startsWith(`${f.dr}-`)),
+        `${f.id}: ${f.dr} has no file in docs/decisions`
+      ).toBe(true);
     }
   });
 
