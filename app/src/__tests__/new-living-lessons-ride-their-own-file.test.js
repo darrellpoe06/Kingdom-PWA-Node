@@ -1,4 +1,4 @@
-// DR-1874: the per-file Living Lessons ride their own built file.
+// DR-1837, pinned by DR-1874: the per-file Living Lessons ride their own built file.
 //
 // MEASURED 2026-12-15: the class file plus every per-file lesson built into one
 // file of 24.02 MiB, over the asset-size guard's 24 MiB, so every new Living
@@ -16,7 +16,7 @@ const chunkFor = (pattern) => {
 
 describe('new Living Lessons ride their own built file', () => {
   it("the per-file lessons are NOT in the class file's chunk", () => {
-    const files = chunkFor('living-lessons(-per-file');
+    const files = chunkFor('living-lessons[\\\\/]ll');
     const klass = chunkFor('living-lessons-class');
     expect(klass).toBe('living-lessons');
     expect(files).toBe('living-lessons-files');
