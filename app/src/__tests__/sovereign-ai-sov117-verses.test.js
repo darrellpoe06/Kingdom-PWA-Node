@@ -153,7 +153,11 @@ describe('anchor.ref names every verse quoted in a reader place, and nothing mor
   });
 
   it('no spine verse, nor Judges 16:18 or Proverbs 29:11, is quoted by any earlier week of this course', () => {
-    for (const m of SOVEREIGN_AI_MODULES.filter((x) => x.id !== ID)) {
+    // EARLIER weeks only, as the title says. A later week may open a verse this
+    // week opened first: week 119 teaches Genesis 42:23 again, and that is no
+    // fault of this week (DR-1877, found when 116 to 124 landed in order).
+    const week = (x) => Number(x.id.match(/^sov(\d+)-/)?.[1]);
+    for (const m of SOVEREIGN_AI_MODULES.filter((x) => week(x) < week(MODULE))) {
       const all = stringsOf(m).join(' ');
       for (const r of ['(Judges 16:17)', '(Judges 16:18)', '(Genesis 42:23)', '(Proverbs 29:11)']) expect(all, `${m.id} ${r}`).not.toContain(r);
     }

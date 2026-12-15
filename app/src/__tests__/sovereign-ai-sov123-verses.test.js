@@ -233,9 +233,13 @@ describe('the tiers held apart in every reader place', () => {
     }
   });
 
-  it('the survey is taught as reported or told to us, never as our measurement, and the full survey as unread', () => {
+  // The reader is told WHO counted and what that one sells, which is the
+  // knowledge. The writer's errand (what we did or did not read) is kept out of
+  // the lesson by the house gate, lessons-carry-no-process-language (DR-1877).
+  it('the survey is taught as reported or told to us, never as our measurement, and as the count of the one who sells the fix', () => {
     for (const p of TEACHING_PLACES) expect(place(MODULE, p), p).toMatch(/REPORTED|Reported|only told to us|reported/);
-    for (const p of ['lesson', 'youth', 'teen', 'senior']) expect(place(MODULE, p), p).toMatch(/did not read the (full|whole) (survey|report)/);
+    for (const p of ['lesson', 'youth', 'teen', 'senior'])
+      expect(place(MODULE, p), p).toMatch(/seller['’]s own count|that ran the survey sells the (fix|remedy)/);
   });
 
   it('our own measured figures are carried in every teaching place', () => {
