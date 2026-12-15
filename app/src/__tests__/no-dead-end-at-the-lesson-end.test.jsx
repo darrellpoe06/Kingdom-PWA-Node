@@ -26,6 +26,16 @@ import ChurchLearn from '../components/ChurchLearn.jsx';
 import LessonNeighbors from '../components/LessonNeighbors.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { getPlace } from '../lib/learn-resume.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -167,7 +177,10 @@ describe('an open lesson ends with Previous and Next, and never a dead end', () 
       paint();
       expect(cards().length).toBeGreaterThan(4);
       expect(landed, 'All lessons lands at the top of the list').toContain('learn-all-lessons-top');
-      expect(landed.filter((x) => String(x).startsWith('learn-lesson-')), 'and nothing scrolls back down to the lesson just left').toEqual([]);
+      expect(
+        landed.filter((x) => String(x).startsWith('learn-lesson-')),
+        'and nothing scrolls back down to the lesson just left'
+      ).toEqual([]);
       expect(landed[landed.length - 1]).toBe('learn-all-lessons-top');
       // The lessons bar's own All lands the same way.
       click(byText('Bodybuilding Christ'));
@@ -176,7 +189,10 @@ describe('an open lesson ends with Previous and Next, and never a dead end', () 
       paint();
       await act(() => new Promise((r) => setTimeout(r, 120)));
       paint();
-      expect(landed.filter((x) => String(x).startsWith('learn-lesson-')), 'the bar’s All never scrolls back down either').toEqual([]);
+      expect(
+        landed.filter((x) => String(x).startsWith('learn-lesson-')),
+        'the bar’s All never scrolls back down either'
+      ).toEqual([]);
       expect(landed[landed.length - 1]).toBe('learn-all-lessons-top');
     } finally {
       window.requestAnimationFrame = raf;
