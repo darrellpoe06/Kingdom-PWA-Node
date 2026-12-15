@@ -61,3 +61,21 @@ ssh dpoe@192.168.1.26 "sudo crontab -l | grep -iE 'services-sync|nas-loops'; ech
 ## Verified
 
 17 cases (21 → 38), all offline against a fake `gh`. Proven to catch twice by breaking it: dropping the walk from `steps` reddens one case; letting a cut-short walk answer `clean` reddens six. Proven on the real artifact: `faults 49553161214` prints both failures a `steps` read called success.
+
+## Addendum, same day, 18:00Z: the instrument's own false green
+
+The first live use of `faults` after #3133 merged was the deploy run it merged on, `49605786439`. It reported nothing and exited 0. Read by hand, that run carried **two** failure annotations — `Process completed with exit code 1.` and the same `Tailnet join FAILED using the authkey credential` line this record was written about.
+
+The code was never wrong. The copy was. To run the merged version against a live run, the file had been pulled out of the commit into the scratchpad as `gh-read-main.mjs`, and the entry guard asked the FILENAME whether to run `main()`:
+
+```
+const invokedDirectly = process.argv[1] && process.argv[1].endsWith('gh-read.mjs');
+```
+
+Under any other name it loaded, matched nothing, ran nothing, printed nothing, exited 0. Silence plus a zero is indistinguishable from "walked the run, found no faults" — the DR-0975 shape this very record is about, in the instrument written to catch it. An absent witness at least does not answer CLEAN.
+
+Fixed by asking the module its identity instead of its name: `pathToFileURL(resolve(process.argv[1])).href === import.meta.url`.
+
+### Verified
+
+4 cases (38 → 42). Three spawn the real file under names it cannot recognise and require it to still speak; one pins the guard's shape. Proven to catch by restoring the filename test: 3 red, and the control — the same file under its own name — stays green, which is why the old guard looked fine. Proven on the real artifact: the exact renamed copy that reported nothing at 17:43Z reports both faults at 18:05Z.

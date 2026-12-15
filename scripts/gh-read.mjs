@@ -68,6 +68,8 @@
 // answer is UNPROVABLE and exit 2 -- never silence, which reads as clean
 // (DR-1881: an unknown from a stale ledger is not an answer).
 import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 export const REPO = 'darrellpoe06/Kingdom-PWA-Node';
 
@@ -213,7 +215,20 @@ export function main(argv, { run = ghRun, write = (s) => process.stdout.write(s)
   return 0;
 }
 
-const invokedDirectly = process.argv[1] && process.argv[1].endsWith('gh-read.mjs');
+// A RENAMED INSTRUMENT SAID NOTHING AND EXITED 0 (measured 2026-12-15, same day
+// as DR-1891, caught on DR-1891's own first live use). The guard used to test
+// whether argv[1] ENDED WITH this file's own basename. A copy of this very file
+// saved under any other name -- a scratch copy pulled out of a commit to run it
+// against a live run, which is exactly how an agent checks a build -- loaded,
+// matched nothing, ran no main(), printed NOTHING and exited 0. Silence plus a
+// zero is indistinguishable from "walked the run, found no faults." That is the
+// DR-0975 shape the day's whole DR was about: a saturated witness is more
+// dangerous than an absent one, because an absent one does not answer CLEAN.
+// Measured that morning: the deploy run for #3133 carried two real failure
+// annotations; the renamed copy reported none; the same code under its own name
+// reported both. The identity test is the file, not its filename.
+const entry = process.argv[1];
+const invokedDirectly = Boolean(entry) && pathToFileURL(resolve(entry)).href === import.meta.url;
 if (invokedDirectly) {
   try {
     process.exit(main(process.argv.slice(2)));

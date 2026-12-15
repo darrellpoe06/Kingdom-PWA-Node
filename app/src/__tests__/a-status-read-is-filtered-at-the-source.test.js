@@ -9,7 +9,9 @@
 // calls gh, none touches the network. A test that needed a live token would be
 // skipped in CI, which is the same as not existing.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { READS, argvFor, isFilteredAtSource, REPO, faultsFor, faultLines, main } from '../../../scripts/gh-read.mjs';
@@ -212,5 +214,43 @@ describe('the measurement that justifies the file is written down', () => {
     expect(src).toContain('49553161214');
     expect(src).toContain('"conclusion":"success"');
     expect(src).toContain('Tailnet join FAILED using the authkey credential');
+  });
+});
+
+describe('the instrument answers under any filename, or it is silent and green', () => {
+  // Measured 2026-12-15, on DR-1891's own first live use: a copy of this file
+  // saved under another name printed NOTHING and exited 0, which reads exactly
+  // like "walked the run, found no faults." The old guard asked the FILENAME
+  // whether to run. These cases spawn the real file under a name it cannot
+  // recognise and require it to still speak. Offline: `--help` needs no gh.
+  const runCopy = (basename) => {
+    const dir = mkdtempSync(join(tmpdir(), 'gh-read-rename-'));
+    const copy = join(dir, basename);
+    writeFileSync(copy, readFileSync(SOURCE, 'utf8'));
+    try {
+      return execFileSync(process.execPath, [copy, '--help'], { encoding: 'utf8' });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it('prints its usage when run under its own name', () => {
+    expect(runCopy('gh-read.mjs')).toContain('faults <a workflow run id>');
+  });
+
+  it('still prints its usage when run under a different name', () => {
+    // This is the case that was red before the fix: silence and exit 0.
+    expect(runCopy('gh-read-main.mjs')).toContain('faults <a workflow run id>');
+  });
+
+  it('names every read under a different name too, so nothing is quietly dropped', () => {
+    const out = runCopy('status.mjs');
+    for (const name of Object.keys(READS)) expect(out).toContain(`gh-read.mjs ${name} <`);
+  });
+
+  it('the guard compares the module identity, not the filename', () => {
+    const src = readFileSync(SOURCE, 'utf8');
+    expect(src).toContain('import.meta.url');
+    expect(src).not.toContain("endsWith('gh-read.mjs')");
   });
 });
