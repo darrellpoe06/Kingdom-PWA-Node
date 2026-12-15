@@ -1906,6 +1906,21 @@
       "notes": "Measured worktree creation (16:07:14Z, stat) to the commit (16:12:03Z, git %cI) on claude/a-forward-safe-case-may-not-name-the-number: 4m49s. NOT on that clock: the pm15 builder's own diagnosis of the blocker, the one-line fix proven separately and pushed to #2567, and the guard's first draft written in another worktree. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same by hand, not a measurement."
     },
     {
+      "id": "ll395-how-to-study-the-word",
+      "date": "2026-12-09",
+      "task": "L395 How to Study the Word: Pray, Look, Understand, Go: a Living Lesson from a podcast episode on Bible study, Word first on Luke 24:27, the five books of Moses read as Jesus read them",
+      "drs": [
+        "DR-1851"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 9,
+      "notes": "Row 29d2c703. Read as machine captions only; the host's points rendered for meaning; the Psalms 8:5 claim weighed by Hebrews 2:7."
+    },
+    {
       "id": "darby-corrections-and-heiser",
       "date": "2026-11-30",
       "task": "Darby: record Darrell's answers (keep the corrections; Heiser), open each recording at its moment, regenerate the export, merge main",
