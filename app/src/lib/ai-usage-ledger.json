@@ -456,6 +456,21 @@
       "notes": "17:41:35Z → 17:47:50Z; proven on a local PostgreSQL 16 before CI."
     },
     {
+      "id": "ll407-they-shall-still-bring-forth-fruit-in-old-age-five-part-time",
+      "date": "2026-12-15",
+      "task": "L407 They Shall Still Bring Forth Fruit in Old Age: a Living Lesson from an app lesson row on five part-time jobs that hire after fifty, Word first, the AARP figure documented, the pay reported",
+      "drs": [
+        "DR-1919"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
