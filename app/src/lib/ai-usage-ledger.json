@@ -4445,21 +4445,6 @@
       "notes": ""
     },
     {
-      "id": "dr-1871-living-lessons-files-chunk",
-      "date": "2026-12-15",
-      "task": "Per-file Living Lessons get their own build chunk; asset-size guard green (DR-1871)",
-      "drs": [
-        "DR-1871"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 0.5,
-      "estimateWithoutAiHours": 2,
-      "notes": "living-lessons chunk 24.03 MiB over the 24.00 guard on L388."
-    },
-    {
       "id": "cloudflare-tunnel-road",
       "date": "2026-11-25",
       "task": "The NAS had one road out (the Tailscale Funnel); built the second, a Cloudflare Tunnel the NAS dials, plus app failover, off until armed",
@@ -6640,6 +6625,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 10,
       "notes": "Thread 1a1c626ac65d010a. House measured from site-health.yml and site-health.js; no target set, re-review 2027-01-15."
+    },
+    {
+      "id": "ll382-hatred-is-expensive",
+      "date": "2026-12-09",
+      "task": "L382 Hatred Is Expensive: an app research row (a video of many clips, machine captions) researched first, each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1837"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": "Sources read: the Fifth Circuit opinion and Encyclopedia of Alabama on Gilmore; news reports of McGhee's book; Snopes on the Johnson line. Tiers are in the record."
     },
     {
       "id": "auto-open-pr-adopts-a-raced-pr",
