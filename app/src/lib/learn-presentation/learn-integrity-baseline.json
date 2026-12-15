@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 382,
+   "lessons": 383,
    "source": "registry"
   },
   {
@@ -8113,12 +8113,27 @@
    }
   },
   {
-   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "id": "ll378-unto-edifying-not-into-the-air",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 374,
+   "title": "Unto Edifying, Not Into the Air — Tongues, the Amen, and the Sign",
+   "contentSha": "3ba80a7cd5b0ebc2ca04ec40ea15dc8ce125f5fb16605821f60e2faad5d7b682",
+   "versions": {
+    "child": "56296bf8d50cdfbb3f77606f778574ee21a7000dda8e642a38991559656e2f35",
+    "youth": "370434087f768ac0e5d339d95e50a6587585425967277ca864a86e6aefab9637",
+    "teen": "a2c6e24c2ce18e00d13db2f4f7faf9b72794007688ec7e55ac3949c881ddac98",
+    "adult": "cb338795cfd16f440264c30ab8ff358c813c440ca655d373bfb07d92654e1992",
+    "senior": "ad8e6b1508aca3f19ddf2a375eac149a5e7026dcf78316bc1bcb001b2111e397"
+   }
+  },
+  {
+   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 375,
    "title": "They Shall Not Build, and Another Inhabit: The Freedom Towns and the Landmark",
-   "contentSha": "07b2d1fcea3e612cf04c284769d9012ca99cff9f310ea417292612a016e2274d",
+   "contentSha": "1d465a2ebda3e061b1f49eaf38bc6b2e64b6525a4851e3bb1b6a22f2dc5839d9",
    "versions": {
     "child": "642293f18b33ab71a43aadc2f4ddaed9955ceff62ae3b609f6b461de1b03e0e2",
     "youth": "8d760b63cfadbf49f1e68ca6fe362ef6ea18289fb3bca151337207fcab8638b1",
@@ -8131,9 +8146,9 @@
    "id": "ll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 375,
+   "position": 376,
    "title": "Hatred Is Expensive: Haman’s Ten Thousand Talents, the Drained Pool, and the Table Where Everyone Eats",
-   "contentSha": "c909107de4f02f773b852255f1a07d32f6bf417351ceda9cb18c005701beb829",
+   "contentSha": "ce021e3a9733290e8e234400e3d36dc7a29e6fc6d79c4b573ded465614fc3c4b",
    "versions": {
     "child": "04c273b6fa31b08ebc14d99b9ce097a0a5f4ac3f956fd378e4ef07991282ae64",
     "youth": "18abb07ad756685697169559a705bbfaa0bb3eed0c2e74fdda8a7d0456ade798",
@@ -8146,9 +8161,9 @@
    "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 376,
+   "position": 377,
    "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
-   "contentSha": "827c4dab3f9c8d5b757401384236eb27ca5c000333eb1502850ad381830263df",
+   "contentSha": "619ad44522dfa00705ab1c30d692f722508b66b3f6c78d316ca7e945810dc082",
    "versions": {
     "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
     "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
@@ -8161,9 +8176,9 @@
    "id": "ll387-the-field-before-the-house",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 377,
+   "position": 378,
    "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
-   "contentSha": "57f4073c6fbac923657d20674d058af2f11cc53131fb39bf12853839692f8e41",
+   "contentSha": "8c3409e1f5d312dd152bb02fc54866298e1ecd065de850b926f892fb44ad2f60",
    "versions": {
     "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
     "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
@@ -8176,9 +8191,9 @@
    "id": "ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "Not After the Flesh: the Mark of Cain, the Painted Jesus, and Who Is Chosen — One Video, Many Bloodlines, and the Word That Judges Them All",
-   "contentSha": "2f52530d1bc5863e550e26876fb9b55128566a063f4d09da44b7b31d83266d82",
+   "contentSha": "c8980dc14680db8c39df98bd7026121a62ff48bb8120d282c5a6bf8d065ef9bb",
    "versions": {
     "child": "af56be11f94ed91b35e029c46169c11691827a14e148ccc6106fd2bc96501155",
     "youth": "0d5b318a2c1baa29e66a7ca8c08c27e2dcfab1fca40a47f52156cd1f3c9b6f29",
@@ -8191,9 +8206,9 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 379,
+   "position": 380,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "b017b7758bbc55a546fdfc65ae159c566272ec26e7d60dd422eeb2371b45e5e9",
+   "contentSha": "85f24ba12aed0a19fdefc38b1bf81b88f13a8f08f36b156f3c729c7fa5ad5b46",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8206,9 +8221,9 @@
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 380,
+   "position": 381,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "d735e3e7d39dca168d8d9e8ca7f4a223556822a9100f3808ab90de6dadfc1aa8",
+   "contentSha": "f31f639c568d8a4d619687924906c8e04c41ea1efc5fac6f4ad42808380f4045",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8221,9 +8236,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 381,
+   "position": 382,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "85ecf43f85ef624502b75e970aa394058c62002efdbd1a65fbfb65f7fd3c30f7",
+   "contentSha": "872066c08dc5162ca22f5548b47de94b8c40e94983ae53fef75de2ce1e6ee66c",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8236,9 +8251,9 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 382,
+   "position": 383,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "2b880a1b7133fed4ec321343ce96ef7e1f61c19ffc14bbdee8ecdbe8019a1828",
+   "contentSha": "5653170596dd05877c33c407eab6736f00ffea8c54ff8d42bdcf843fcdba640a",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
