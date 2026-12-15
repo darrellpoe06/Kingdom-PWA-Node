@@ -63,6 +63,34 @@ describe('verdictOf — one sha, three outcomes', () => {
     }
   });
 
+  it('PROVEN-TO-CATCH: a cancelled twin beside a green run of the SAME sha is PROVED (DR-1888)', () => {
+    // Measured 2026-12-15 on 5d3c25ad4 (#3126): the push deploy 49520686540
+    // succeeded with its boot check, the dispatched twin 49520688222 was
+    // cancelled by the lock, and the API listed the twin first. The tool said
+    // FAILED, which invites a deploy nobody needs.
+    const twin = run({ conclusion: 'cancelled' });
+    expect(verdictOf([twin, run()], SHA).verdict, 'twin listed first').toBe(PROVED);
+    expect(verdictOf([run(), twin], SHA).verdict, 'twin listed second').toBe(PROVED);
+    expect(verdictOf([twin, run()], SHA).why).toMatch(/1 other run\(s\) of it on this sha did not decide it/);
+  });
+
+  it('PROVEN-TO-CATCH: a cancelled run beside one still going is UNKNOWN, not FAILED', () => {
+    const v = verdictOf([run({ conclusion: 'cancelled' }), run({ status: 'in_progress', conclusion: null })], SHA);
+    expect(v.verdict, 'the live run may yet succeed').toBe(UNKNOWN);
+    expect(v.why).toMatch(/is in_progress, not completed/);
+  });
+
+  it('every run of the sha ended and none succeeded is FAILED, naming each way it ended', () => {
+    const v = verdictOf([run({ conclusion: 'cancelled' }), run({ conclusion: 'failure' })], SHA);
+    expect(v.verdict).toBe(FAILED);
+    expect(v.why).toMatch(/ended cancelled, failure, which is not a success/);
+  });
+
+  it('a green twin of ANOTHER sha still proves nothing, beside a cancelled run of this one', () => {
+    const v = verdictOf([run({ conclusion: 'cancelled' }), run({ head_sha: OTHER })], SHA);
+    expect(v.verdict).toBe(FAILED);
+  });
+
   it('other workflows on the same sha are not the deploy', () => {
     // CI being green says nothing about the site having advanced (DR-0054:
     // merge = deploy, and the deploy is a separate run that can silently stop).
