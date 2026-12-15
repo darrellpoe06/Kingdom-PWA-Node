@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 390,
+   "lessons": 391,
    "source": "registry"
   },
   {
@@ -8338,12 +8338,27 @@
    }
   },
   {
-   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "id": "ll395-how-to-study-the-word-pray-look-understand-go",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 386,
+   "title": "How to Study the Word: Pray, Look, Understand, Go — Every Page Testifies of Him",
+   "contentSha": "173e85a75e95d725f2e14bbc94a4bdb842141c5e7a55e80c06dda8effadaad43",
+   "versions": {
+    "child": "5d301e5b18a5f04df63a61959bb7e9e3e5eba5e5d4800a5aeab42c37f19047b8",
+    "youth": "4b9eaa3397eb956d6fc36d5976340595fb125be32e480a0c8d5f32a81fef29e7",
+    "teen": "5adee08c73f524e7008fdcda0ad8172508f6572355ab73f7139fc8769fba9e5c",
+    "adult": "0739f529a08e183847f35d3a529aa62802206a2bd1b2c1a32a82bca11eae7eda",
+    "senior": "d2881fe95fc12e97535c912602f169ea0e844e0037ad5a88ee9ad29d5189db3a"
+   }
+  },
+  {
+   "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 387,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "bd9806b9d13c7a582221146cedd673596aa2de371728cce8ef1d012d027da6f8",
+   "contentSha": "adaeb953d722d7e1f998b6c138c70d697c84106942b1fcd6a91a81f76fa7484a",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8356,9 +8371,9 @@
    "id": "ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 387,
+   "position": 388,
    "title": "The Truth Shall Make You Free: A Feed of Race Claims Tested by the Word",
-   "contentSha": "0bbe1356605172c5679b47fd21c888775c3c545a039985433dbbe1f04d8999b6",
+   "contentSha": "981d059c6eb00a002912d9988ee549ab7caf54012f3951bf88bc01f9023c662f",
    "versions": {
     "child": "d2f86d14d0135b2e61aa8500d32af1c4cdebcd872e7a95f0f5c4c9cbb72565f2",
     "youth": "a476aa0098855b9bd71b12be31b81e8eaccff2f8838972aa2cc4ad81f17995b2",
@@ -8371,9 +8386,9 @@
    "id": "ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 388,
+   "position": 389,
    "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
-   "contentSha": "dc9be3dcfc87843810f18ebcb01f02b208aabeb3bc99b22632d3af4f025f5452",
+   "contentSha": "cb609b1ba6f0665813585c5e7421583ad7de2ef0cbc4b90358256c916fe8b51a",
    "versions": {
     "child": "169966078fe7122cb9ab908b78db0bf5a5c07667430b63238d2f78303e667e6e",
     "youth": "33bda6e4e7c0220fca7bcb464247dabc12c411a5535a7b1d88f96acbc6cda145",
@@ -8386,9 +8401,9 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 389,
+   "position": 390,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "bb6bfe1a77c6c218432cbcabe5e72728d9649283094069d3d26483340932c293",
+   "contentSha": "4c4ced2da851056dd13274d475008ce907a3ec6e704066c6639bfa5089a8f560",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8401,9 +8416,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 390,
+   "position": 391,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "c7fe088d371a4611286915f2e60fb04a97d7ece01ef522f4acda17749dc7f1bf",
+   "contentSha": "8204d68b4d934f08364e7216d097f634486b69a11e6989e4462c28ac65b9061e",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
