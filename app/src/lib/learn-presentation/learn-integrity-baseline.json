@@ -8143,27 +8143,12 @@
    }
   },
   {
-   "id": "ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race",
-   "course": "living-lessons",
-   "department": "Living Lessons",
-   "position": 376,
-   "title": "Not in Word, Neither in Tongue — Thirty Years of Talk on Race, and the Love the Word Puts Into Deed",
-   "contentSha": "54f9c80e43c3c99c1818e0779de06bc96ef07cf446ba5f51a3b6ee07746fdf6f",
-   "versions": {
-    "child": "bff7c5bb65f72dad377d052a0b3b6e25063e6777a491ac1b473f0cea78375540",
-    "youth": "bb7edf0e36bbefed64da1647790cc6ca3f0b50e41500f3a16ce31b18447ac9ca",
-    "teen": "9e6fefe6ba66a217db65748d744263a658709c19809ad140a1bfa50ac061af74",
-    "adult": "961f007fe82f79633dc1b3ebd42521c1b295edf76ed3e497d7303ed6af5f8007",
-    "senior": "e5ce1f962b48750246d4c2b07146b522a8bab91dcbc28184aefc3fdb647dedca"
-   }
-  },
-  {
    "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 377,
+   "position": 376,
    "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
-   "contentSha": "619ad44522dfa00705ab1c30d692f722508b66b3f6c78d316ca7e945810dc082",
+   "contentSha": "827c4dab3f9c8d5b757401384236eb27ca5c000333eb1502850ad381830263df",
    "versions": {
     "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
     "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
@@ -8176,9 +8161,9 @@
    "id": "ll386-not-after-the-tradition-of-men-the-seven-noahide-laws-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 377,
    "title": "Not After the Tradition of Men: The Seven Noahide Laws and the One Mediator — A Code Tested by the Word",
-   "contentSha": "4d6f7e53be2e3957a2ce48ddfa73d630eb9eeec1308877a711759b4e1b456d7d",
+   "contentSha": "40ece4dc45081dbc267189e8b01cfaf2ea0282a286883e1e1b7df35f9dccfe37",
    "versions": {
     "child": "2917eb0eed7c24654c199a579a8ef3aa3c3446058ea348f4c0ad664b0e2a6603",
     "youth": "396cd5d97984cf4a67c20370360590267674e761be1e91ca7a04d3f761f7fb19",
@@ -8191,15 +8176,30 @@
    "id": "ll387-the-field-before-the-house",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 379,
+   "position": 378,
    "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
-   "contentSha": "6b9366c3b897b45f143852144730014825126460609796bf38785ad8f2150531",
+   "contentSha": "8c3409e1f5d312dd152bb02fc54866298e1ecd065de850b926f892fb44ad2f60",
    "versions": {
     "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
     "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
     "teen": "1e39fb48bda93594c8d36d79811e40e1b17c9cba46528e8b159f98f68ea17e21",
     "adult": "1cc0e35cbb4fef749e75cea65f1604e845f12eec044531bbfd6e7a8762d2fac0",
     "senior": "115ab7a2bf6838b782bcde45fb2d2db81f9b2e62488bd9d9a73d974a2e3ae686"
+   }
+  },
+  {
+   "id": "ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 379,
+   "title": "If It First Begin at Us — Two Prayers in the Temple and the Reproach That Comes From Within",
+   "contentSha": "e45cf71b815df47c680ec5de240163ec3641ff8eb786e91e23dbdc0f3004b041",
+   "versions": {
+    "child": "d8ac993c35032f560aaa9d9beda80cfe75e860f95a5b794aa78275c593df2105",
+    "youth": "fe4e6d2d8777dedee9decd1ed9ee164b60b6f54fad24ef82ed240750714fcd10",
+    "teen": "bba2e7702c5a31aa863945c8333f372474577e0acd5502bf5ff78794cb94cc76",
+    "adult": "9d8bc3cac61924035c7131bff99b7f096ef8229642abfb06673d18541f4f8713",
+    "senior": "f686d9ef7ab8e1433cf1ff034def1b57222c434b5af8cd0ed555c1d489ade361"
    }
   },
   {

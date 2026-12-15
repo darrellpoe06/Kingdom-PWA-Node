@@ -38,7 +38,7 @@ export const LAYER_RULES = [
   // for cf-roads-worker, beside it): church-media-golive, voice-studio, n8n...
   { layer: 'nas', test: (p) => /^infra\//.test(p) },
   { layer: 'transport', test: (p) => /^app\/functions\//.test(p) || p === 'app/public/_routes.json' || p === 'app/public/_redirects' },
-  { layer: 'factory', test: (p) => /^\.github\//.test(p) || /^scripts\//.test(p) || /^\.claude\//.test(p) },
+  { layer: 'factory', test: (p) => /^\.github\//.test(p) || /^scripts\//.test(p) || /^\.(claude|codex|gemini)\//.test(p) }, // every agent harness's project config is factory tooling
   { layer: 'content', test: (p) => /^app\/public\/bible\//.test(p) || /^app\/src\/lib\/(living-lessons|.*-course|.*-class|learn-|lesson-)/.test(p) },
   { layer: 'tests', test: (p) => /^app\/src\/__tests__\//.test(p) },
   { layer: 'app', test: (p) => /^app\//.test(p) },
