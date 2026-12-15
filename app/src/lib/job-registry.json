@@ -1,7 +1,7 @@
 {
   "derivedFrom": ".github/workflows",
   "derivedBy": "scripts/derive-job-registry.mjs",
-  "scheduled": 39,
+  "scheduled": 40,
   "jobs": [
     {
       "file": "announce-health.yml",
@@ -253,6 +253,13 @@
       "name": "tax-upload-health",
       "crons": [
         "51 13 * * *"
+      ]
+    },
+    {
+      "file": "towers-stay-up.yml",
+      "name": "Towers stay up",
+      "crons": [
+        "41 */6 * * *"
       ]
     },
     {

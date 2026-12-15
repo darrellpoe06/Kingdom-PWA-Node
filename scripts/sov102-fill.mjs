@@ -61,7 +61,14 @@
 // infra/, and no image named for PHP or a common PHP application. NOT
 // VERIFIED: the primary advisories; whether any image we did not build, the
 // home server's own management pages, or our network gear runs PHP inside.
-// re-review: 2026-12-15.
+// RE-REVIEWED 2026-12-15 against PHP's own change log (php.net/ChangeLog-8.php,
+// read directly): the releases dated 22 Oct 2026 (8.3.36, 8.4.27, 8.5.12)
+// each open with "Fixed GHSA-w8hw-w9fx-j79w, GHSA-6wmf-4rv5-p3rp (Avoid state
+// corruption via bailout)". ESTABLISHED by that primary source: TWO advisories,
+// fixed in releases dated 22 October. STILL NOT VERIFIED: the two advisory
+// pages themselves, who found them, the finder's ranking, the 69.3 percent,
+// and whether anything in the house we did not build runs PHP inside.
+// re-review: 2026-12-22.
 //
 // THE BANDS WERE WRITTEN BY HAND, NEVER BY A SCRIPT ON PROSE (DR-1306).
 import { readFileSync, writeFileSync } from 'node:fs';

@@ -44,7 +44,11 @@
 //     upgrades, migrations and licensing changes. Not opened.
 //   REPORTED QUOTE: a Gartner analyst, via CIO Dive, that vendors want AI
 //     agents used everywhere to sell more. Not opened.
-//   re-review: 2026-12-15 for every road that was shut.
+//   RE-REVIEWED 2026-12-15: itbrew.com, theregister.com and ciodive.com were
+//     allowed on the environment and each answered 200. The three articles,
+//     the survey and the quote are still NOT OPENED: the forward gave no
+//     links, so each must be found by title first. Nothing above changes tier.
+//   re-review: 2026-12-22 for the articles, the survey and the quote.
 //
 // THE HOUSE'S OWN WITNESS, measured rather than invented: the same-origin
 // route app/functions/n8n/[[path]].js still fronts the older webhooks while
