@@ -21,7 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
-import { sweep, anyShipped, readLedger, MIN_ID, DECISIONS } from '../../../scripts/lesson-row-shipped-sweep.mjs';
+import { sweep, anyShipped, readLedger, MIN_ID, DECISIONS, ledgerFreshness, ledgerFromGit } from '../../../scripts/lesson-row-shipped-sweep.mjs';
 
 const REPO = resolve(import.meta.dirname, '../../..');
 const TOOL = join(REPO, 'scripts', 'lesson-row-shipped-sweep.mjs');
@@ -197,5 +197,90 @@ describe('the sweep says what a ledger hit proves, and what it does not', () => 
     expect(r.status, 'relabelling must not turn a refusal into a pass').toBe(1);
     expect(r.stderr).toMatch(/ALREADY SHIPPED -- do not build them/);
     expect(r.stderr, 'the stderr line carries the same qualifier').toMatch(/named in the ledger/);
+  });
+});
+
+// ── AN UNKNOWN FROM A STALE LEDGER IS NOT AN ANSWER (DR-1881) ───────────────
+// MEASURED 2026-12-15: this sweep was run over 64 waiting rows from a checkout
+// on a branch that predated seven shipped records, and answered `unknown` for
+// all seven. `c5fc2e13` is named in DR-1852 in plain sight; its lesson (L396)
+// was merged and live. That is DR-1270 §37's FALSE UNKNOWN by a third route --
+// a correct search of the wrong tree -- and it permits rebuilding a live
+// lesson, which DR-0610 forbids and DR-1250 measured the cost of.
+//
+// The real end-to-end proof is recorded in DR-1881 rather than re-staged here,
+// because staging it needs a second checkout at an older commit: run from the
+// stale tree, the guarded CLI exits 2 on that exact id instead of answering.
+// These cases pin the logic that decides it, and that the live repo reads
+// current so the gate cannot sit permanently refusing.
+describe('an unknown from a stale ledger is not an answer (DR-1881)', () => {
+  const listing = (names) => ({ ok: true, out: names.join('\n'), detail: '' });
+  const bad = (detail) => ({ ok: false, out: '', detail });
+  const MAIN = ['DR-1852-the-ear-trieth-words-l396.md', 'DR-1835-they-shall-not-build.md'];
+
+  it('a checkout holding every record main has reads current, with nothing missing', () => {
+    const f = ledgerFreshness({ run: () => listing(MAIN), onDisk: [...MAIN] });
+    expect(f.state).toBe('current');
+    expect(f.missing).toEqual([]);
+  });
+
+  it('AHEAD IS NOT STALE: a branch that ADDS a record is still current', () => {
+    // The first version compared tree hashes and called any difference stale,
+    // so it refused on every branch that adds a record -- including the branch
+    // that introduced it. A record this tree adds can hide nothing.
+    const f = ledgerFreshness({ run: () => listing(MAIN), onDisk: [...MAIN, 'DR-1881-an-unknown.md'] });
+    expect(f.state).toBe('current');
+  });
+
+  it('PROVEN-TO-CATCH: a record main has and this tree lacks reads stale, and NAMES it', () => {
+    const f = ledgerFreshness({ run: () => listing(MAIN), onDisk: ['DR-1835-they-shall-not-build.md'] });
+    expect(f.state).toBe('stale');
+    expect(f.missing).toEqual(['DR-1852-the-ear-trieth-words-l396.md']);
+  });
+
+  it('an unresolvable origin/main is UNPROVABLE, never current (DR-0125: unknown freshness is not fresh)', () => {
+    const f = ledgerFreshness({ run: () => bad("fatal: ambiguous argument 'origin/main'") });
+    expect(f.state).toBe('unprovable');
+    expect(f.state).not.toBe('current');
+  });
+
+  it('a missing git is UNPROVABLE rather than an exception', () => {
+    expect(ledgerFreshness({ run: () => bad('spawnSync git ENOENT') }).state).toBe('unprovable');
+  });
+
+  it('an empty listing is UNPROVABLE, not vacuously current', () => {
+    // Zero missing of zero wanted would read as current and pass the whole
+    // gate on a broken git read. git ls-tree run from a subdirectory does
+    // exactly that -- it scopes to the cwd and lists nothing.
+    expect(ledgerFreshness({ run: () => listing([]), onDisk: [] }).state).toBe('unprovable');
+  });
+
+  it('the gap is READ, so a behind branch gets an answer rather than a refusal', () => {
+    const text = 'app lesson row `c5fc2e13-4f64-4683-a285-2953b8cf7928`';
+    const g = ledgerFromGit(['DR-1852-the-ear-trieth-words-l396.md'], { run: () => ({ ok: true, out: text, detail: '' }) });
+    expect(g.ok).toBe(true);
+    expect(g.ledger).toHaveLength(1);
+    expect(g.ledger[0].dr).toBe('DR-1852');
+  });
+
+  it('PROVEN-TO-CATCH: an id unknown here is found in the record only main has', () => {
+    // The real case. From a checkout 63 records behind, c5fc2e13 read unknown
+    // while DR-1852 names it and L396 is live. Sweeping the gap finds it.
+    const gap = [{ dr: 'DR-1852', file: 'DR-1852-the-ear-trieth-words-l396.md', text: 'app lesson row `c5fc2e13-4f64-4683-a285-2953b8cf7928`' }];
+    const late = sweep(['c5fc2e13-4f64-4683-a285-2953b8cf7928'], gap);
+    expect([...late.values()][0].drs).toEqual(['DR-1852']);
+  });
+
+  it('a gap that cannot be read is a refusal, not an unknown', () => {
+    const g = ledgerFromGit(['DR-1852-the-ear-trieth-words-l396.md'], { run: () => bad('fatal: path does not exist') });
+    expect(g.ok).toBe(false);
+    expect(g.detail).toMatch(/could not read/);
+  });
+
+  it('the live repository can always be judged: never UNPROVABLE in a real checkout', () => {
+    // Deliberately not asserting `current`: main moves hourly here, so a
+    // branch is routinely behind by a record or two and that is not a fault.
+    // What must always hold is that the reading is POSSIBLE.
+    expect(ledgerFreshness().state).not.toBe('unprovable');
   });
 });
