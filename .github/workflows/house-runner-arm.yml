@@ -24,6 +24,10 @@ on:
         description: 'After the proof passes, set CI_RUNS_ON=house'
         type: boolean
         default: true
+      roads:
+        description: 'Measure which roads a house job has with no tailnet key (DR-1899)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -101,6 +105,32 @@ jobs:
         run: |
           for _ in $(seq 1 30); do docker exec "${{ job.services.db.id }}" pg_isready -U postgres && exit 0; sleep 2; done
           exit 1
+
+  # DR-1899: a job inside the house needs no tailnet key. This measures it: no join step, no key.
+  roads:
+    if: inputs.roads
+    runs-on: house
+    timeout-minutes: 5
+    steps:
+      - name: Which doors open from inside the house (TCP only, 4 s each)
+        run: |
+          knock() { if timeout 4 bash -c "</dev/tcp/$2/$3" 2>/dev/null; then echo "open  $1 $2:$3"; else echo "shut  $1 $2:$3"; fi; }
+          knock nas-lan 192.168.1.26 22
+          knock nas-tailnet 100.70.190.47 22
+          knock nas-tailnet-name poetech.tail5a2f35.ts.net 22
+          for p in 22 11434; do
+            knock tower-worker-lan 192.168.1.75 $p; knock tower-worker-tailnet 100.69.19.13 $p
+            knock tower-presenter-lan 192.168.1.73 $p; knock tower-presenter-tailnet 100.72.5.90 $p
+          done
+      - name: SSH into the NAS over the LAN with the key the lane already holds
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          set -u
+          k="$RUNNER_TEMP/k"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
+          ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR \
+            dpoe@192.168.1.26 'echo "ssh=ok"; date -u +%FT%TZ; ls /volume1/PoeTech | wc -l' || echo "ssh=refused ($?)"
+          rm -f "$k"
 
   arm:
     needs: prove
