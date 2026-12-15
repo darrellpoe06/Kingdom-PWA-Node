@@ -809,3 +809,12 @@ relying on it; memories reflect what was true when written.
   reserved atomically on origin (`node scripts/new-lesson.mjs --title ... --anchor ...`,
   which reserves `reserve/ll-NNN` and `reserve/dr-NNNN` and writes
   `app/src/lib/living-lessons/<id>.js`). Never type a verse: `{{kjv:Ref}}` + fill-verses.
+- **feedback_teach_the_earliest_record_plainly** — when the record gives an
+  earliest documented case, teach it as "the earliest on record", plainly; do
+  not park it as "could not establish" or argue side points that do not change
+  the teaching (declared 2026-12-15 on L377, DR-1817: the earliest known use
+  of "white" in Virginia law, the name Mauri). A point need not be proven first
+  to explain the conditions around it. Still never invent a source or a quote
+  (DR-0076); this is DR-0100 applied to dates and firsts. Interpretation mine:
+  reports to Darrell should lead with what the record gives, not a list of
+  what it does not.
