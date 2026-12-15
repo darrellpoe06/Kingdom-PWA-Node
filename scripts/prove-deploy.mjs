@@ -79,14 +79,26 @@ export function verdictOf(runs, sha) {
         + (others ? ` — ${others} run(s) of it exist for OTHER commits, which prove nothing about this one` : ''),
     };
   }
-  const done = mine.find((r) => r.status === 'completed');
-  if (!done) {
-    return { verdict: UNKNOWN, why: `the deploy for ${sha} is ${mine[0].status}, not completed` };
+  // One merge can fire TWO deploys of the same sha: the push and the lane's own
+  // dispatch (DR-0107). The deploy job's lock (DR-1603) then cancels whichever
+  // waits, so a cancelled twin sits beside a green run of the SAME commit. The
+  // verdict reads every run of this sha, never the first the API happens to
+  // list (DR-1888): any success is the proof; a run still going is UNKNOWN; only
+  // when every run has ended and none succeeded is it FAILED.
+  if (mine.some((r) => r.status === 'completed' && r.conclusion === 'success')) {
+    const others = mine.length - 1;
+    return {
+      verdict: PROVED,
+      why: `${DEPLOY_WORKFLOW} completed successfully on ${sha}`
+        + (others ? ` (${others} other run(s) of it on this sha did not decide it)` : ''),
+    };
   }
-  if (done.conclusion === 'success') {
-    return { verdict: PROVED, why: `${DEPLOY_WORKFLOW} completed successfully on ${sha}` };
+  const going = mine.find((r) => r.status !== 'completed');
+  if (going) {
+    return { verdict: UNKNOWN, why: `the deploy for ${sha} is ${going.status}, not completed` };
   }
-  return { verdict: FAILED, why: `the deploy for ${sha} ended ${done.conclusion}, which is not a success` };
+  const ended = [...new Set(mine.map((r) => r.conclusion))].join(', ');
+  return { verdict: FAILED, why: `the deploy for ${sha} ended ${ended}, which is not a success` };
 }
 
 /**
