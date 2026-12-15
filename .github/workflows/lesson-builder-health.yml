@@ -307,7 +307,7 @@ jobs:
           echo "repo checkout: $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || sudo -n git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
           DATA=/volume1/PoeTech/lesson-builder
           SRC="$REPO/infra/nas-lesson-builder"
-          echo "builder running code: $(rd "$DATA/.code.sha" || echo none) / repo code: $(cat "$SRC/lesson_builder.py" "$SRC/lesson_writer.py" "$SRC/lesson_gates.py" 2>/dev/null | sha256sum | cut -c1-16)"
+          echo "builder running code: $(rd "$DATA/.code.sha" || echo none) / repo code: $(cat "$SRC/lesson_builder.py" "$SRC/lesson_writer.py" "$SRC/lesson_gates.py" "$SRC/lesson_staged.py" "$SRC/lesson_staged_mend.py" 2>/dev/null | sha256sum | cut -c1-16)"
           echo "unit: $(systemctl is-active poetech-lesson-builder 2>/dev/null || echo unknown)"
           HOME_DIR=$(getent passwd dpoe 2>/dev/null | cut -d: -f6); [ -n "$HOME_DIR" ] || HOME_DIR=/var/services/homes/dpoe
           if [ -x "$HOME_DIR/.local/bin/claude" ]; then echo "claude CLI: present ($("$HOME_DIR/.local/bin/claude" --version 2>&1 | head -1))"; else echo "claude CLI: ABSENT -- the installer tries once a day (log: $DATA/cli-install.log)"; fi
