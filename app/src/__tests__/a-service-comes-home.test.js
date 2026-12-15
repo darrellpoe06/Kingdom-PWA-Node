@@ -66,6 +66,9 @@ const ON_THE_WAY = {
   // Born by the Way (DR-1649): Ari's road. The server existed for four months
   // with no installer; the house's own readout named the gap.
   llm: { door: 'infra/nas-llm/llm_server.py', witness: 'llm-road-probe.yml' },
+  // The Funnel's second door (DR-1863): its witness is the Funnel's, which
+  // asks every door from the box, 8806 among them.
+  roads: { door: 'infra/nas-roads/roads_router.py', witness: 'funnel-health.yml' },
 };
 
 /** Loops born by the Way: no door of their own (their "says why" is the ledger

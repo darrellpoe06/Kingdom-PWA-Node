@@ -440,6 +440,16 @@ const NODES = [
     writes: [{ res: 'nas:cf-tunnel', token: 'def start' }],
     seeds: [],
   }),
+  // DR-1863: the Funnel's second door. One loopback router on 8806 carries the
+  // same 13 prefixes the Funnel serves, so the Pages proxy can ask it when the
+  // Funnel is dark. It reads the NAS's own loopback services; it asks Tailscale nothing.
+  rider('service:roads', 'infra/nas-roads/roads_router.py', {
+    id: 'roads', name: 'The Funnel\'s second door (roads router)',
+    purpose: 'A loopback door on 8806 that forwards each of the Funnel\'s 13 prefixes to the same NAS service, signed x-poetech-road-second, so poetech.us reaches the house by the Cloudflare road when the Funnel is dark; every refusal says why.',
+    reads: [{ res: 'nas:clock', file: 'infra/nas-roads/install.sh', token: 'roads_router.py' }],
+    writes: [{ res: 'nas:roads', token: 'x-poetech-road-second' }],
+    seeds: [],
+  }),
   // DR-1360: the NAS pulls each learn-presentation review artifact before it
   // expires and keeps the paid pictures; no runner pushes into the house.
   rider('service:learn-thumbs-pull', 'infra/nas-loops/learn-thumbs-pull.py', {
@@ -2616,6 +2626,7 @@ const RESOURCES = {
   'http:taxes': { label: 'the tax archive on the NAS', route: '/taxes' },
   'http:taxes-upload': { label: 'a tax document uploaded', route: '/taxes' },
   'nas:mirror': { label: 'the NAS repo mirror' },
+  'nas:roads': { label: 'the Funnel\'s second door on 8806 (DR-1863)', sink: 'The running door IS the product: poetech.us asks it through the Cloudflare road when the Funnel is dark (functions/_lib/funnel-proxy.js); funnel-health probes 8806 so a down door is seen.' },
   'nas:clock': { label: 'the NAS loop clock' },
   'nas:services': { label: 'installed NAS services' },
   'nas:reel': { label: 'the NAS event reel' },
