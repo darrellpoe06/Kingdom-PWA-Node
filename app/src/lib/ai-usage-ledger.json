@@ -5736,21 +5736,6 @@
       "notes": "Wall measured first-to-last commit only; the earlier trial merges are not in commits. Plain split 17 conflicts; stored place merged clean but wrong; v3: 0 conflicts across #3041/#3048/#3060, index fresh, 5/7 new tests red on old file"
     },
     {
-      "id": "ll386-not-after-the-tradition-of-men",
-      "date": "2026-12-09",
-      "task": "L386 Not After the Tradition of Men: an app lesson row (a video on the seven Noahide laws) tested against the Word, each claim tiered, then one Living Lesson in four bands with its gate test",
-      "drs": [
-        "DR-1841"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 10,
-      "notes": "Row 7a79db92-f370-4a7a-830b-24e77caa4ace. Studied the NAS auto-caption transcript; sefaria, congress.gov and govinfo refused (proxy 403); tiers are in the record."
-    },
-    {
       "id": "lessons-first-on-learn-home",
       "date": "2026-11-26",
       "task": "The new Learn home showed no lesson without scrolling; the lessons now list first, in order, one tap into the new look",
