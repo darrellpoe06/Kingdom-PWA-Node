@@ -146,6 +146,9 @@ SIMILAR = float(os.environ.get("LESSON_SIMILAR", "0.5"))
 
 LIVING = "app/src/lib/living-lessons-class.js"
 DATES = "app/src/lib/living-lessons-dates.js"
+# One file per lesson since DR-1468 (L307 on). The builder numbers past these too (DR-1908).
+PER_FILE = "app/src/lib/living-lessons/"
+LEDGER = "app/src/lib/ai-usage-ledger.json"
 SESSIONS = "app/src/lib/bible-study-session.js"
 CROSSLIST = "app/src/__tests__/learn-crosslist.test.js"
 INDEX = "docs/decisions/INDEX.md"
@@ -666,6 +669,58 @@ DR_NUM = re.compile(r"DR-(\d{4})")
 
 def max_ll(texts):
     return max([int(m) for t in texts for m in LL_ID.findall(t or "")] or [0])
+
+
+def max_per_file(names):
+    """The highest lesson number among app/src/lib/living-lessons/ll<N>-….js names."""
+    return max([int(m) for m in re.findall(r"(?:^|/)ll(\d+)-[^/\n]*\.js", names or "", re.M)] or [0])
+
+
+def ledger_slot(entry_id, length, guard=40):
+    """Where scripts/ai-usage-ledger.mjs --add puts an entry (placementIndex,
+    DR-1536/DR-1757), so a line the builder writes sits where the script would
+    put it and never among the guarded tail."""
+    if length <= guard:
+        return length
+    h = 0x811C9DC5
+    for ch in str(entry_id):
+        h ^= ord(ch)
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    h ^= h >> 16
+    h = (h * 0x85EBCA6B) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 0xC2B2AE35) & 0xFFFFFFFF
+    h ^= h >> 16
+    return h % (length - guard + 1)
+
+
+def ledger_with(text, dr, ll, title, version, rows, date, build_id):
+    """The usage ledger with this lesson's line (DR-1347: every record has one).
+    Measured 2026-12-15: the first lesson the builder pushed after that rule
+    had none, and `ai-usage-ledger --check` refused its pull request."""
+    ledger = json.loads(text)
+    staged = (version.get("usage") or {}).get("staged") or {}
+    hours = round(max(int(version.get("elapsed_ms") or 0), 36000) / 3600000.0, 2)
+    tokens = None
+    if staged.get("input_tokens") is not None:
+        tokens = {"in": int(staged["input_tokens"]), "out": int(staged.get("output_tokens") or 0)}
+    entry = {
+        "id": "lesson-ll{}-nas-{}".format(ll, str(build_id)[:8]),
+        "date": date,
+        "task": "L{} {}: a Living Lesson built on the NAS by the lesson builder from row(s) {}, written by {}".format(
+            ll, title, ", ".join(str(r["id"])[:8] for r in rows), version.get("writer")),
+        "drs": ["DR-{:04d}".format(dr)],
+        "prs": [],
+        "model": "local" if version.get("family") == "ollama" else "unrecorded",
+        "tokens": tokens,
+        "costUsd": None,
+        "wallClockHours": int(hours) if hours == int(hours) else hours,
+        "estimateWithoutAiHours": 8,
+        "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand.",
+    }
+    at = ledger_slot(entry["id"], len(ledger["entries"]))
+    ledger["entries"].insert(at, entry)
+    return json.dumps(ledger, indent=2, ensure_ascii=False) + "\n"
 
 
 def max_dr(texts):
@@ -1998,6 +2053,8 @@ class Build:
         fname = dr_filename(dr, chosen["body"]["slug"])
         self.git.write(wt, "docs/decisions/" + fname,
                        dr_markdown(dr, ll, module, chosen, versions, self.group, self.today, provenance_text(self.group, self.owners)))
+        self.git.write(wt, LEDGER, ledger_with(self.git.read(wt, LEDGER), dr, ll, module["title"], chosen,
+                                               self.group, self.today, self.build_id))
         self.git.write(wt, INDEX, update_index(self.git.read(wt, INDEX),
                                                index_row(dr, fname, ll, module["title"], chosen["body"].get("dr_summary", "")),
                                                dr, chosen["body"]["slug"], self.today))
@@ -2247,6 +2304,10 @@ class Git:
             except RuntimeError:
                 hits = ""
             ll = max(ll, max_ll([hits]))
+            try:
+                ll = max(ll, max_per_file(self.g("ls-tree", "--name-only", ref, "--", PER_FILE, timeout=120)))
+            except RuntimeError:
+                pass
             try:
                 names = self.g("ls-tree", "--name-only", ref, "docs/decisions/", timeout=120)
             except RuntimeError:

@@ -86,6 +86,36 @@ def send_everyone(talk, title):
     return out, added
 
 
+ELLIPSIS = re.compile(r"\.{2,}|…")
+
+
+def trim_to(
+    tellings, count, ceiling, counts=None, key="child_sentences_cut_for_length"
+):
+    """The tellings with whole sentences taken from the end of the longest one
+    until `count(tellings)` (the words of the finished telling) is at or under
+    `ceiling`. A sentence carrying a verse tag is never taken, and every
+    telling keeps three sentences. Returns the list unchanged when it fits."""
+    out, cut = [str(t or "") for t in tellings], 0
+    for _ in range(600):
+        if count(out) <= ceiling:
+            break
+        order = sorted(range(len(out)), key=lambda i: -len(out[i].split()))
+        for i in order:
+            pieces = [x for x in SENTENCE.split(out[i]) if x.strip()]
+            spare = [j for j in range(len(pieces) - 1, 2, -1) if "[[" not in pieces[j]]
+            if spare:
+                del pieces[spare[0]]
+                out[i] = " ".join(pieces)
+                cut += 1
+                break
+        else:
+            break
+    if cut and counts is not None:
+        counts[key] = counts.get(key, 0) + cut
+    return out
+
+
 def scrub(text, counts=None):
     """The model's own words with what it must never type taken out: every
     double quotation mark (the join alone quotes, and only Scripture), and any
@@ -95,6 +125,12 @@ def scrub(text, counts=None):
     marks = sum(t.count(q) for q in DOUBLE_QUOTES)
     for q in DOUBLE_QUOTES:
         t = t.replace(q, "")
+    # A run of dots the app's pacer drops (measured 2026-12-15: "TOGETHER. ... Parents"
+    # failed the repo's pacing test). After a word it ends the sentence; alone it goes.
+    dots = len(ELLIPSIS.findall(t))
+    t = re.sub(r"(?<=[A-Za-z0-9\]])[ \t]*(?:\.{2,}|…)", ".", t)
+    t = re.sub(r"[ \t]*(?:\.{2,}|…)[ \t]*", " ", t)
+    t = re.sub(r"\.[ \t]*\.(?=\s|$)", ".", t)
     t = gates.voice_text(gates.BRACKETED_TIME.sub("", t), [])
     kept, cut, named = [], 0, 0
     for block in t.split("\n"):
@@ -109,6 +145,10 @@ def scrub(text, counts=None):
                 line.append(s)
         kept.append(" ".join(line))
     if counts is not None:
+        if dots:
+            counts["runs_of_dots_removed"] = (
+                counts.get("runs_of_dots_removed", 0) + dots
+            )
         if named:
             counts["sentences_cut_for_the_generic_name"] = (
                 counts.get("sentences_cut_for_the_generic_name", 0) + named
