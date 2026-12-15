@@ -4269,6 +4269,21 @@
       "notes": "Darrell: Lesson (search note on Joel 2:28 and Acts 2:17)"
     },
     {
+      "id": "nas-clock-guard-dr-1892",
+      "date": "2026-12-15",
+      "task": "The NAS puts its own sync clock and tailnet interface back after a DSM update: a systemd guard, its tests and record",
+      "drs": [
+        "DR-1892"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "Built after the clock was found wiped for a week and the NAS could not reach the tower. Proven on the box by removing the clock and firing the guard."
+    },
+    {
       "id": "lesson-ll393",
       "date": "2026-12-09",
       "task": "L393 Living Lesson from app row a7df26ca: blame before the facts, Word first",
