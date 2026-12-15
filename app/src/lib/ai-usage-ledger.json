@@ -2004,6 +2004,21 @@
       "notes": "From two screenshots: The Word tab and the Church tab"
     },
     {
+      "id": "money-daily-plan-2026-12-15",
+      "date": "2026-12-15",
+      "task": "Money: day-by-day payment plan over the engine timeline",
+      "drs": [
+        "DR-1884"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll289-why-the-oppressed-still-call-on-him",
       "date": "2026-11-06",
       "task": "ll289: the fourth send of the evening, Garrison Hayes on why Black Americans still call themselves Christians; research pass, the Word asking the question first and answering it; a 55-case gate; a research row and three further rows filed for the lane",

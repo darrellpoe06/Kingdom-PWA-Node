@@ -169,3 +169,7 @@ Money > Settings now has an encrypted copy of the money records THIS DEVICE hold
 ## References
 
 - PR #2532, PR #2537 (merged). This handoff: branch `ccr-055dea31-qi5vfm`.
+
+## Day by day plan (2026-12-15; DR-1884)
+
+Money > Bills > "Day by day". Every day for 30, 60 or 90 days with each payment or deposit, its account, confirmed or estimate, and the balance after the day; flags for days below the cushion or below zero; weekly and monthly views. Reads the Safe to Spend engine's own per-entity timeline (`lib/daily-payment-plan.js`), so it cannot disagree with the Overview. "Payments you could move" is a proposal only: never a mortgage, no creditor assumed to agree, the original due date stays visible. Status reads "Unverified" while balances need reconciling. Read-only; nothing is written.
