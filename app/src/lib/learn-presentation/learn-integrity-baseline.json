@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 115,
+   "lessons": 124,
    "source": "registry"
   },
   {
@@ -2520,6 +2520,141 @@
     "teen": "076621e7072b93af61d66eacc1df0826c15c24e6e663d48528b4e8cad0ddd939",
     "adult": "87def815999da81a3d1fbb5ec7b911c3227a9d1b1ceb5748f739113d29fa1e9e",
     "senior": "97c6f32874ea2ca0b628792f6d9a911a8d0671c92d83cf749af6a88cfdb617b7"
+   }
+  },
+  {
+   "id": "sov116-therefore-watch-when-the-helper-leaves",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 116,
+   "title": "Therefore watch - when the helper leaves, the people who know the work must keep the tool and catch the new mistake",
+   "contentSha": "5720daaae084c496ecf4f73cf112bf426a5bd1ed613c210d7781cfbd494c37f2",
+   "versions": {
+    "child": "9a20ae9a8509820c39dec667bf5742ea1f11f204b11d4ef52cc49e6bf5fe5a6e",
+    "youth": "691dbc3de054e2a6d8cf24b540f22f8d732afc012964a2f819d84c6b43fffd98",
+    "teen": "c21dadd14316be473c7d56e6a86822b87b23c5881c15ebc03556539d21d7f2d7",
+    "adult": "ccbaac9936464d237739e92380ec5976dd19d1a9a8e875b25e70d6a092d5c97f",
+    "senior": "84eeebd23d016c141f467e01e1a347d6a4bd1e857b783094479b69e9fc62c396"
+   }
+  },
+  {
+   "id": "sov117-set-a-watch-before-my-mouth",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 117,
+   "title": "Set a watch before my mouth - which tool, what you leave out, and when a person steps in, decided before you hit send",
+   "contentSha": "d58cd94509bb235d7dc3ec363cbbeaca06d998d6f7f9c236a710732e629ace47",
+   "versions": {
+    "child": "604bcc9ec41719515d25cb05b6505aad034fc5984897d8fa0bd9d8b4d4062161",
+    "youth": "c08d80e63c3ccc0a7c431277ae58048ec9445c9fa5aee63f6a1cc4f0cbc2987c",
+    "teen": "32fc175e60d6d29fd07155d3484c266551868e270f0200a61995b7a699c64fcd",
+    "adult": "bd1491b94e400a8a39aa901b9ad123f04b0c259eccfdc81743edce7c79dcf945",
+    "senior": "dce90615737cace356eab5ef0d2c381232582c3110bf90d0c1f2cc1be3791f65"
+   }
+  },
+  {
+   "id": "sov118-a-wise-man-scaleth-the-city-of-the-mighty",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 118,
+   "title": "A wise man scaleth the city of the mighty - why a small, well-trained model can beat a big one, and why the checker and the fair scale decide it",
+   "contentSha": "b0d56a527730b7e67b2fda877b2be0cd02324a4b250e58152e90ab263736a099",
+   "versions": {
+    "child": "a95681fd6135e3fc72375a31c184ba0dc3fd3676b65afa2fb35959f4688e7f92",
+    "youth": "79e44cb5b701fa49604a7c159c440b73554beb14fc003d9ae538c83606c80635",
+    "teen": "c2717e31e8072b24aff0ccb916fb82ea32a9c63f4dce7179d412c46231fe2b81",
+    "adult": "09e62c50ee1b925e34b33489d0314f9a8489ffadb367cec9d6506eb95ef82ca3",
+    "senior": "1d2cf1c1e45a81531ab809237fce411745034cc312b1bd7c66e58f17125c8158"
+   }
+  },
+  {
+   "id": "sov119-words-easy-to-be-understood",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 119,
+   "title": "Words easy to be understood - how code is built, one coffee order at a time, from the data to the server that decides",
+   "contentSha": "cd678b6e4a066f6b826a3bd2755ea25e207dcb78c660e21fe41888f129285591",
+   "versions": {
+    "child": "64d9b6729efef6b9caa055af29182e9fc88c9d64080c95f4f41a7a0a8a31139e",
+    "youth": "5ecb7fac745e332b5bbc3fb07bd006ce5c605c8f0445125332e767f51c30130d",
+    "teen": "93164f8e8445527bfbdb455d6d56e5e4bb9dec0873ad511c1718a06590b38e29",
+    "adult": "eb09b40cc1e0e61f638e4208fa2a783a3e571325217f499fdab826827a8b858a",
+    "senior": "4d0fa4635207bf87d786103a23f9e4e278a52c9b279e3ae140551de73ab47676"
+   }
+  },
+  {
+   "id": "sov120-the-word-is-very-nigh-unto-thee",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 120,
+   "title": "The word is very nigh unto thee - keep near what is needed now, lay up the rest in the cities, and read the catch before the claim",
+   "contentSha": "10f22301aef06587cbdf0d93bc232ab49d1f1aa847b85f7d87362df4ac1b848b",
+   "versions": {
+    "child": "2a3febacf90c71b63349f2d4c42fe7a77e854a25b4a6a6c68a8e24595244a5ad",
+    "youth": "bfbcf2a176cf1860b4c4127c009bdaa29965957d55b70418a927433ce8425ace",
+    "teen": "a70caca4231fefa7e113e4fdc83ac140470b8c4e767d4db501feffaa9fc5cdee",
+    "adult": "4fc7c450e5c4877bb7d22b8277a058c04b509e9a752ad14b345d01a56df372b5",
+    "senior": "90f606204ed8b5f1e64ae24441e2825d94839d98bc6c4d16a93588e74d041f58"
+   }
+  },
+  {
+   "id": "sov121-a-battlement-for-thy-roof",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 121,
+   "title": "A battlement for thy roof - a builder fences one use of its own tool, asks for a law above the rulebook, and owns that no wall stops every thief",
+   "contentSha": "462e1570528e8ca1b8e097cedc63396a6f70ec99256d8942345f4a7c1a27f662",
+   "versions": {
+    "child": "b7a21f094678e1c9d8be45d9b0f4e6fb5ff130f631c9153dc7b98444579efa1b",
+    "youth": "9bab8b3da9c76adb22f1f8965f70a987b9c8878e14c71092c49eef3530282ffa",
+    "teen": "ca1dd6cb7d8b447b10ad06c976d6d287b252cfcdbffd95f3ae2b09da29dbeb02",
+    "adult": "a93fd50715c7a068b272b86dd61823886764c22dc93238b181d2c473b27dc822",
+    "senior": "a085de831cc4a917023b3c2ee090cc636e69e9c0e969c89f0ca048acc5eee5d3"
+   }
+  },
+  {
+   "id": "sov122-saying-peace-when-there-is-no-peace",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 122,
+   "title": "Saying peace when there is no peace - the green light that is wrong, the one thing kept under load, and the rescue proved before the day",
+   "contentSha": "1159d60dff815b2848d7b8ed37cf1d2b046d6e1bfa3da3900863d089749307f5",
+   "versions": {
+    "child": "43827600405215ea64761ad9bca065a1f8764f2a7c55e50557524d635ec97095",
+    "youth": "ae429a10e2017ae4e61c8403d3eae311aeff4cac0aa501346afd9ceca2e8b631",
+    "teen": "de8b61b7cca3288ce424917b14f6047b03d3ff5ab9d94b8f269270855675904b",
+    "adult": "738f9402c9268b0629e1e65413501200357f30135dc6ac315878a69d554cff37",
+    "senior": "67175044f541a2d39f4776afaeb39c4c66a234374b341858d4cabe1360f1a66f"
+   }
+  },
+  {
+   "id": "sov123-divers-weights-in-the-bag",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 123,
+   "title": "Divers weights in the bag - a voice that speaks for you is only as true as the records it reads",
+   "contentSha": "b12b5e788a1e76bb12020ae28d37dad08c394812c3ccfd5a41449d66db02c03d",
+   "versions": {
+    "child": "63f57859f5265841c75d9b9f615cacd0c9052896aa543e398d86da9d21175ee2",
+    "youth": "62fb44dc9a9de7e15986f1037cf8434e7995f40afbe6a06ba77a64bbd17d446b",
+    "teen": "cb141577c41df6135dd9f9be556c5ad8e745815993ce9fd380cf900070787c9f",
+    "adult": "32cdef4c0280b7f8f97d30dafcafaceeccf7a119b7129431896562845be82de0",
+    "senior": "86d2c968071b38cbf4838028b0499f6f06d4d94cd41e9b183e8e9c2025b86281"
+   }
+  },
+  {
+   "id": "sov124-the-grass-withereth-the-book-remains",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 124,
+   "title": "The grass withereth, the book remains - small matters to the small model, the hard cases kept for the next one",
+   "contentSha": "9dd3c4bd1e7cf493ce5b76da64af8371765185c821cb971325520bef65d9360f",
+   "versions": {
+    "child": "f674040672d6b515594c459260d24d39078c38285fdb4f6b08002de1e57d3545",
+    "youth": "8ed27665a4e1c936caf33db96eaf3e64fe7e596775c998a957753ca3f9b25725",
+    "teen": "53738713812b5823cda7b963b41c02c470d264baf91e1a9d44d551ef2fdb3364",
+    "adult": "ac2028cd8e1ac52f5e023e2355353784f05698ac2dae430d37fa2c0e0dc2bf44",
+    "senior": "1476c12412b13bff973b7a7d63186710c2e056bf47edbc166ee222bb68d9b6f2"
    }
   },
   {
