@@ -12,7 +12,7 @@ Darrell sent a lesson row through the Research page door: machine captions of th
 ## Decision
 
 1. Week 127, its own file (DR-1830), nothing held. Word first on Proverbs 25:2 and 18:13.
-2. An audit as a comparison (1 Thessalonians 5:21); looks right is not is right (Proverbs 18:17; James 2:10); the gates (Nehemiah 7:3; Proverbs 27:12); correction in order (1 Corinthians 14:40; 2 Timothy 4:2); evidence and the watchman (2 Corinthians 13:1; Habakkuk 2:2; Ezekiel 33:6); the day of small things (Zechariah 4:10).
+2. An audit as a comparison (1 Thessalonians 5:21); looks right is not is right (Proverbs 18:17; James 2:10); the gates (Nehemiah 7:3; Proverbs 27:12); correction in order (1 Corinthians 14:40; 2 Timothy 4:2); evidence and the watchman (2 Corinthians 13:1; Jeremiah 32:14; Habakkuk 2:2; Ezekiel 33:6); the day of small things (Zechariah 4:10).
 3. The paid pitch is stripped and never promoted; requirement numbers are taught only where documented.
 
 ## What was measured
@@ -23,7 +23,9 @@ Darrell sent a lesson row through the Research page door: machine captions of th
 | The firewall, its grayed-out lockout, its seven-character minimum; change control under requirement 6 | REPORTED | the coach's own walkthrough; section number not traced by us |
 | Every change to the live app goes through a branch, a PR and CI gates | MEASURED | `.github/workflows/ci.yml`, `auto-open-pr.yml`, `auto-merge.yml` |
 
-Ladder: adult 1,076 prose words; shares 0.51 / 0.61 / 0.61 / 0.66; FK 1.9 < 4.3 < 4.9 < 8.5. 21 anchor references. `re-review: 2027-03-15`.
+Ladder: adult 1,076 prose words; shares 0.51 / 0.61 / 0.61 / 0.66; FK 1.9 < 4.2 < 5.0 < 8.7. 22 anchor references. `re-review: 2027-03-15`.
+
+Whole-Word retrieval (DR-1913, landed mid-train, run after the build as a back-check): `verse_retrieval.py` returned 40 candidates; it surfaced Jeremiah 32:14 (the deed kept sealed and open, to continue many days), which was weighed and ADDED to the lesson, teen and senior on evidence. 22 anchor references after.
 
 ## Impact
 

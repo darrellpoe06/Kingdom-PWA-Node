@@ -25,6 +25,8 @@ Darrell forwarded a college-news digest with one word, Lessons. Its lead story (
 
 Ladder: adult 1,038 prose words; shares 0.54 / 0.62 / 0.64 / 0.77; FK 2.4 < 4.0 < 4.3 < 8.6. 29 anchor references. `re-review: 2027-03-15`, for a second source on the degree and the review's outcome.
 
+Whole-Word retrieval (DR-1913, landed mid-train, run after the build as a back-check): `verse_retrieval.py` on the material returned 40 candidates; the lesson teaches 2 Timothy 2:15 of them. The rest were keyword noise (degree, course, prompt); none displaced a chosen verse.
+
 ## Impact
 
 Readers learn to use a tool to learn, never to stand in for the learning or pass as themselves, and to say plainly where they had help.

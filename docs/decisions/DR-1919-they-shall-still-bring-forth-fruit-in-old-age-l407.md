@@ -32,6 +32,8 @@ The row held machine captions of a public career video (YouTube `6Vspb8J7frM`, r
 | REPORTED | every pay figure, the driver shortage figures, notary costs and fees, the census posting range, the tax course hours |
 | NOT TAUGHT | any figure as fact on our authority; the creator's name. `re-review: 2027-03-15` |
 
+Whole-Word retrieval (DR-1913, landed mid-train, run after the build as a back-check): `verse_retrieval.py` on the material returned 40 candidates; the lesson teaches Isaiah 46:4 of them. The rest were keyword noise; none displaced a chosen verse.
+
 ## Impact
 
 Readers over fifty see their years as fruit, not a liability, and leave with five concrete doors and one honest question; younger readers learn to honor them.

@@ -32,6 +32,8 @@ The row held machine captions of a public academic-scholarship podcast, Data Ove
 | REPORTED | Xmas from about the 1100s; JHC on vestments; the swaddled-lamb story's recent first appearance |
 | WORD CORRECTS | Isaiah 9:6 as a king of Isaiah's day only; the nativity as crafted. `re-review: 2027-03-15` |
 
+Whole-Word retrieval (DR-1913, landed mid-train, run after the build as a back-check): `verse_retrieval.py` on the material returned 47 candidates; the lesson teaches nine of them: Isaiah 9:6, 7:14; Matthew 1:1, 1:17, 1:23; Luke 2:7, 2:11, 3:23; Jeremiah 10:4.
+
 ## Impact
 
 Readers can sort the December claims by the record and the Word, keep the day or not unto the Lord, and tell the true account.

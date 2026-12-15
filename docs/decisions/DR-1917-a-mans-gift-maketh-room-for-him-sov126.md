@@ -26,6 +26,8 @@ Darrell sent a lesson row through the Research page door: machine captions of a 
 
 Ladder: adult 1,048 prose words; shares 0.51 / 0.61 / 0.62 / 0.67; FK 2.0 < 3.9 < 5.0 < 8.9. 22 anchor references. `re-review: 2027-03-15`.
 
+Whole-Word retrieval (DR-1913, landed mid-train, run after the build as a back-check): `verse_retrieval.py` on the material returned 40 candidates, all keyword matches on hire and company (Zechariah 8:10, Micah 1:7); none taught, none fit better than the chosen verses.
+
 ## Impact
 
 Readers see their own gifts (explaining, balancing, troubleshooting) as the door into guarding other people's trust, and learn to weigh any career pitch before buying it.
