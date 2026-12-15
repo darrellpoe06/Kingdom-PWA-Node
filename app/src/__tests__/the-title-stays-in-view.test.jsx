@@ -36,6 +36,7 @@ import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildSlideForScene, lessonPresentable } from '../lib/presentable.js';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
+import { installNearCards } from './helpers/near-cards.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -144,6 +145,10 @@ describe('the presentation shows the lesson title above the part', () => {
 // The in-app reader: the title rides the sticky block.
 // -----------------------------------------------------------------------------
 describe('the in-app reader keeps the title at the top while you read', () => {
+  // The list as a browser draws it: only the lesson the reader scrolls to fills in (DR-1872).
+  let unNear = () => {};
+  beforeEach(() => { unNear = installNearCards(['Bodybuilding Christ']); });
+  afterEach(() => { unNear(); });
   const extraCourses = buildCatalogCourseDescriptors();
   const mount = (props = {}) =>
     act(() => root.render(createElement(ChurchLearn, {

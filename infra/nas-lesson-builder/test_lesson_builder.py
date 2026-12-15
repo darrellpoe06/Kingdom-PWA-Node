@@ -1971,6 +1971,30 @@ class Brakes(unittest.TestCase):
         self.assertEqual([x for x in svc.consider(None) if isinstance(x, list)], [])
         self.assertEqual(svc.status.get("vendor_limit"), "hold")
 
+    def test_PROVEN_TO_CATCH_the_vendor_pause_never_stops_a_house_writer_that_answers(self):
+        """2026-12-15: the vendor's limit paused every build for a day while
+        tower-left answered and was never asked. The pause is the vendor's: a
+        house writer that answers writes through it, house first; with no
+        house writer the same pause still starts nothing."""
+        def under(writers):
+            rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
+            data, specs = tempfile.mkdtemp(), []
+            svc = lb.Service(FakeDb(rows), data_dir=data, ready=lambda: (True, {"state": "ready", "writers": writers}),
+                             kill=lambda: (False, ""), spawn=lambda spec: specs.append(spec) or {"timed_out": False, "code": 0},
+                             log=lambda *_: None, clock=lambda: now)
+            lb.write_model_pause(data, "rate-limited: HTTP 429", now)
+            started = [x for x in svc.consider(None) if isinstance(x, list)]
+            for t in svc.threads:
+                t.join(5)
+            return started, specs, svc.status
+        started, specs, status = under(self.VENDOR_ONLY)
+        self.assertEqual((started, specs, status.get("vendor_limit")), ([], [], "hold"))
+        started, specs, status = under([{"kind": "cli-local", "ok": True}, {"kind": "ollama", "ok": True}])
+        self.assertGreaterEqual(len(started), 1, "a house writer answers: the road is open")
+        self.assertTrue(specs and all(s.get("writer_mode") == lw.HOUSE_FIRST for s in specs), "and the house writes first")
+        self.assertEqual(status.get("vendor_limit"), "", "no hold is told, in a word the census already takes")
+        self.assertTrue(status.get("model_limited_until"), "the vendor's pause is still told, not hidden")
+
     def test_an_old_limit_or_a_passing_moment_is_no_hold(self):
         rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
         self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
