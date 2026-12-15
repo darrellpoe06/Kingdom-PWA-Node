@@ -1,0 +1,12 @@
+[Unit]
+Description=Check the PoeTech services-sync clock every 10 minutes (survives DSM rewriting /etc/crontab)
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=10min
+AccuracySec=30s
+Persistent=true
+Unit=poetech-clock-guard.service
+
+[Install]
+WantedBy=timers.target

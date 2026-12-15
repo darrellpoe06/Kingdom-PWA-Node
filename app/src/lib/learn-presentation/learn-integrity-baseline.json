@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 116,
+   "lessons": 124,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 391,
+   "lessons": 396,
    "source": "registry"
   },
   {
@@ -2535,6 +2535,126 @@
     "teen": "c21dadd14316be473c7d56e6a86822b87b23c5881c15ebc03556539d21d7f2d7",
     "adult": "ccbaac9936464d237739e92380ec5976dd19d1a9a8e875b25e70d6a092d5c97f",
     "senior": "84eeebd23d016c141f467e01e1a347d6a4bd1e857b783094479b69e9fc62c396"
+   }
+  },
+  {
+   "id": "sov117-set-a-watch-before-my-mouth",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 117,
+   "title": "Set a watch before my mouth - which tool, what you leave out, and when a person steps in, decided before you hit send",
+   "contentSha": "d58cd94509bb235d7dc3ec363cbbeaca06d998d6f7f9c236a710732e629ace47",
+   "versions": {
+    "child": "604bcc9ec41719515d25cb05b6505aad034fc5984897d8fa0bd9d8b4d4062161",
+    "youth": "c08d80e63c3ccc0a7c431277ae58048ec9445c9fa5aee63f6a1cc4f0cbc2987c",
+    "teen": "32fc175e60d6d29fd07155d3484c266551868e270f0200a61995b7a699c64fcd",
+    "adult": "bd1491b94e400a8a39aa901b9ad123f04b0c259eccfdc81743edce7c79dcf945",
+    "senior": "dce90615737cace356eab5ef0d2c381232582c3110bf90d0c1f2cc1be3791f65"
+   }
+  },
+  {
+   "id": "sov118-a-wise-man-scaleth-the-city-of-the-mighty",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 118,
+   "title": "A wise man scaleth the city of the mighty - why a small, well-trained model can beat a big one, and why the checker and the fair scale decide it",
+   "contentSha": "b0d56a527730b7e67b2fda877b2be0cd02324a4b250e58152e90ab263736a099",
+   "versions": {
+    "child": "a95681fd6135e3fc72375a31c184ba0dc3fd3676b65afa2fb35959f4688e7f92",
+    "youth": "79e44cb5b701fa49604a7c159c440b73554beb14fc003d9ae538c83606c80635",
+    "teen": "c2717e31e8072b24aff0ccb916fb82ea32a9c63f4dce7179d412c46231fe2b81",
+    "adult": "09e62c50ee1b925e34b33489d0314f9a8489ffadb367cec9d6506eb95ef82ca3",
+    "senior": "1d2cf1c1e45a81531ab809237fce411745034cc312b1bd7c66e58f17125c8158"
+   }
+  },
+  {
+   "id": "sov119-words-easy-to-be-understood",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 119,
+   "title": "Words easy to be understood - how code is built, one coffee order at a time, from the data to the server that decides",
+   "contentSha": "cd678b6e4a066f6b826a3bd2755ea25e207dcb78c660e21fe41888f129285591",
+   "versions": {
+    "child": "64d9b6729efef6b9caa055af29182e9fc88c9d64080c95f4f41a7a0a8a31139e",
+    "youth": "5ecb7fac745e332b5bbc3fb07bd006ce5c605c8f0445125332e767f51c30130d",
+    "teen": "93164f8e8445527bfbdb455d6d56e5e4bb9dec0873ad511c1718a06590b38e29",
+    "adult": "eb09b40cc1e0e61f638e4208fa2a783a3e571325217f499fdab826827a8b858a",
+    "senior": "4d0fa4635207bf87d786103a23f9e4e278a52c9b279e3ae140551de73ab47676"
+   }
+  },
+  {
+   "id": "sov120-the-word-is-very-nigh-unto-thee",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 120,
+   "title": "The word is very nigh unto thee - keep near what is needed now, lay up the rest in the cities, and read the catch before the claim",
+   "contentSha": "10f22301aef06587cbdf0d93bc232ab49d1f1aa847b85f7d87362df4ac1b848b",
+   "versions": {
+    "child": "2a3febacf90c71b63349f2d4c42fe7a77e854a25b4a6a6c68a8e24595244a5ad",
+    "youth": "bfbcf2a176cf1860b4c4127c009bdaa29965957d55b70418a927433ce8425ace",
+    "teen": "a70caca4231fefa7e113e4fdc83ac140470b8c4e767d4db501feffaa9fc5cdee",
+    "adult": "4fc7c450e5c4877bb7d22b8277a058c04b509e9a752ad14b345d01a56df372b5",
+    "senior": "90f606204ed8b5f1e64ae24441e2825d94839d98bc6c4d16a93588e74d041f58"
+   }
+  },
+  {
+   "id": "sov121-a-battlement-for-thy-roof",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 121,
+   "title": "A battlement for thy roof - a builder fences one use of its own tool, asks for a law above the rulebook, and owns that no wall stops every thief",
+   "contentSha": "462e1570528e8ca1b8e097cedc63396a6f70ec99256d8942345f4a7c1a27f662",
+   "versions": {
+    "child": "b7a21f094678e1c9d8be45d9b0f4e6fb5ff130f631c9153dc7b98444579efa1b",
+    "youth": "9bab8b3da9c76adb22f1f8965f70a987b9c8878e14c71092c49eef3530282ffa",
+    "teen": "ca1dd6cb7d8b447b10ad06c976d6d287b252cfcdbffd95f3ae2b09da29dbeb02",
+    "adult": "a93fd50715c7a068b272b86dd61823886764c22dc93238b181d2c473b27dc822",
+    "senior": "a085de831cc4a917023b3c2ee090cc636e69e9c0e969c89f0ca048acc5eee5d3"
+   }
+  },
+  {
+   "id": "sov122-saying-peace-when-there-is-no-peace",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 122,
+   "title": "Saying peace when there is no peace - the green light that is wrong, the one thing kept under load, and the rescue proved before the day",
+   "contentSha": "1159d60dff815b2848d7b8ed37cf1d2b046d6e1bfa3da3900863d089749307f5",
+   "versions": {
+    "child": "43827600405215ea64761ad9bca065a1f8764f2a7c55e50557524d635ec97095",
+    "youth": "ae429a10e2017ae4e61c8403d3eae311aeff4cac0aa501346afd9ceca2e8b631",
+    "teen": "de8b61b7cca3288ce424917b14f6047b03d3ff5ab9d94b8f269270855675904b",
+    "adult": "738f9402c9268b0629e1e65413501200357f30135dc6ac315878a69d554cff37",
+    "senior": "67175044f541a2d39f4776afaeb39c4c66a234374b341858d4cabe1360f1a66f"
+   }
+  },
+  {
+   "id": "sov123-divers-weights-in-the-bag",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 123,
+   "title": "Divers weights in the bag - a voice that speaks for you is only as true as the records it reads",
+   "contentSha": "10ad7be2447626fbe40e6d5adc2d99832f1e4b30458f3213924e38e522db15de",
+   "versions": {
+    "child": "63f57859f5265841c75d9b9f615cacd0c9052896aa543e398d86da9d21175ee2",
+    "youth": "1315c60169b792208f12b2b148f6644e4ceb8677416a62c501b5e426cc96e024",
+    "teen": "4fe8696cad55f54b97deac9a2f8989838765a0768ee6ca0365001487a4aba776",
+    "adult": "1c23adc8faf72428efcb7bd5bfc57bb8b3c5069b99357b5f3ffa4494d401585a",
+    "senior": "cf57ba834670372be3fb582e8d26c990ef841d675ebb437720c86cb1dd054b37"
+   }
+  },
+  {
+   "id": "sov124-the-grass-withereth-the-book-remains",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 124,
+   "title": "The grass withereth, the book remains - small matters to the small model, the hard cases kept for the next one",
+   "contentSha": "9dd3c4bd1e7cf493ce5b76da64af8371765185c821cb971325520bef65d9360f",
+   "versions": {
+    "child": "f674040672d6b515594c459260d24d39078c38285fdb4f6b08002de1e57d3545",
+    "youth": "8ed27665a4e1c936caf33db96eaf3e64fe7e596775c998a957753ca3f9b25725",
+    "teen": "53738713812b5823cda7b963b41c02c470d264baf91e1a9d44d551ef2fdb3364",
+    "adult": "ac2028cd8e1ac52f5e023e2355353784f05698ac2dae430d37fa2c0e0dc2bf44",
+    "senior": "1476c12412b13bff973b7a7d63186710c2e056bf47edbc166ee222bb68d9b6f2"
    }
   },
   {
@@ -8158,12 +8278,42 @@
    }
   },
   {
-   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "id": "ll379-in-returning-and-rest-a-people-who-stayed-home-the-burden",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 374,
+   "title": "In Returning and Rest — A People Who Stayed Home, the Burden Shared, and the Peace of the City",
+   "contentSha": "d87affe1867ad1b1f2b58574fb500d66df7dbe739761ce0bd310b55bff7ebdb2",
+   "versions": {
+    "child": "af0726effe6ee64c7db0d87edb48d553b5d3153b5b5189c39122adeb86cee9cc",
+    "youth": "44c161a12156a0bd922297ea1f993723b45bd69e194ca9c5f33d3f0e7a4c60fd",
+    "teen": "afd1ea0bedc2b9ded3dcb10ccecea5513e514c5a8ac147e9cd72d3c88d79ac73",
+    "adult": "0c7f09e8cfe1557d443b297f18836fc9593c99b2a8349adde131e54e7a794fa3",
+    "senior": "b860f27c4b50ec192c0ca3dce667e2818d49a4e36208224d30d9e48e3b72ce5e"
+   }
+  },
+  {
+   "id": "ll380-whoso-findeth-a-wife-findeth-a-good-thing-letting-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 375,
+   "title": "Whoso Findeth a Wife Findeth a Good Thing — Let the Streets Go, and Hand Your Sons a Better Road",
+   "contentSha": "651168b3c74ecf82a99200e3b3eeb083a084a10660c587bf018bcef54b53284b",
+   "versions": {
+    "child": "f62d9d09a1bfd575a96ed4117da172ba4b390809531039a69367f94d5d222c67",
+    "youth": "677298ec715cb7c0d96e87e110572808b0f083e390e4b4c3aaf43b4e495e6c88",
+    "teen": "80825e2e0dfdf9f1d7529ab57d1181ffeb30653fb033329e167fa7f4020d9d0d",
+    "adult": "ab997b9e1c687e9e6f2fc15cf281ae746622a6aefdeb772c075b57f8544a846c",
+    "senior": "acf586820369a804c931304cfbeab36ed2bacb316313d727e57f11f3ff8e73be"
+   }
+  },
+  {
+   "id": "ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
    "title": "They Shall Not Build, and Another Inhabit: The Freedom Towns and the Landmark",
-   "contentSha": "07b2d1fcea3e612cf04c284769d9012ca99cff9f310ea417292612a016e2274d",
+   "contentSha": "de916268492b6125eabb7c827fc3fba864efa7621be3e04b4282e4d95a6b6d2d",
    "versions": {
     "child": "642293f18b33ab71a43aadc2f4ddaed9955ceff62ae3b609f6b461de1b03e0e2",
     "youth": "8d760b63cfadbf49f1e68ca6fe362ef6ea18289fb3bca151337207fcab8638b1",
@@ -8176,9 +8326,9 @@
    "id": "ll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 375,
+   "position": 377,
    "title": "Hatred Is Expensive: Haman’s Ten Thousand Talents, the Drained Pool, and the Table Where Everyone Eats",
-   "contentSha": "c909107de4f02f773b852255f1a07d32f6bf417351ceda9cb18c005701beb829",
+   "contentSha": "5bc40ae22cf36f0061d69b2ecdcef0f69385c1ee0f5653a2b081c5cb1750c351",
    "versions": {
     "child": "04c273b6fa31b08ebc14d99b9ce097a0a5f4ac3f956fd378e4ef07991282ae64",
     "youth": "18abb07ad756685697169559a705bbfaa0bb3eed0c2e74fdda8a7d0456ade798",
@@ -8191,9 +8341,9 @@
    "id": "ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 376,
+   "position": 378,
    "title": "Not in Word, Neither in Tongue — Thirty Years of Talk on Race, and the Love the Word Puts Into Deed",
-   "contentSha": "54f9c80e43c3c99c1818e0779de06bc96ef07cf446ba5f51a3b6ee07746fdf6f",
+   "contentSha": "ba20ae9fc5ddd677373b0efe869e5b7987e70220c576fb871f889f674403ef7e",
    "versions": {
     "child": "bff7c5bb65f72dad377d052a0b3b6e25063e6777a491ac1b473f0cea78375540",
     "youth": "bb7edf0e36bbefed64da1647790cc6ca3f0b50e41500f3a16ce31b18447ac9ca",
@@ -8206,9 +8356,9 @@
    "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 377,
+   "position": 379,
    "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
-   "contentSha": "619ad44522dfa00705ab1c30d692f722508b66b3f6c78d316ca7e945810dc082",
+   "contentSha": "2d4cc660d9771726515b66cfbb7221fe7c36fc418f276014eb505b4cf59b38d0",
    "versions": {
     "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
     "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
@@ -8221,9 +8371,9 @@
    "id": "ll385-the-africans-who-were-always-in-the-picture",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 380,
    "title": "The Africans Who Were Always in the Picture",
-   "contentSha": "a2acd1a14006eeab86602981c690207a8f0d9e8dc80ded925402bb5c66a5eb0c",
+   "contentSha": "5472592a6d5c1c0dbec72374d9c50d34d5760571c7184d5db202d8c86556784f",
    "versions": {
     "child": "dc3ba714945a0f31a8be2efc28016b74b1d38dbc1712c76f35d1fd0e095a13d0",
     "youth": "fdd8a8d40d38fe5c205d167d82a4e18c95dbaf37f72d889c5a7609df4a7c4047",
@@ -8236,9 +8386,9 @@
    "id": "ll386-not-after-the-tradition-of-men-the-seven-noahide-laws-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 379,
+   "position": 381,
    "title": "Not After the Tradition of Men: The Seven Noahide Laws and the One Mediator — A Code Tested by the Word",
-   "contentSha": "efae583fdee54a3abc3da6a766d51a7310f56c7626beaa97051b8ebf3f8e642c",
+   "contentSha": "f241e826fb0266addbd22dcbd1cf9fb000750edec2630b80a6cbac84652a7344",
    "versions": {
     "child": "2917eb0eed7c24654c199a579a8ef3aa3c3446058ea348f4c0ad664b0e2a6603",
     "youth": "396cd5d97984cf4a67c20370360590267674e761be1e91ca7a04d3f761f7fb19",
@@ -8251,9 +8401,9 @@
    "id": "ll387-the-field-before-the-house",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 380,
+   "position": 382,
    "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
-   "contentSha": "b3de0b433fcff7b2e3de8c83f27db6dd13c11b70c813a0fc04f5b737473dc99b",
+   "contentSha": "bdb749e54f9402878f0fd1e927716325fe47a4505c5d83a578b23ee0716ff362",
    "versions": {
     "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
     "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
@@ -8266,9 +8416,9 @@
    "id": "ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 381,
+   "position": 383,
    "title": "If It First Begin at Us — Two Prayers in the Temple and the Reproach That Comes From Within",
-   "contentSha": "aee158279404a761ee2a52c1d0ac669d0affbcb81c2c5597bed8236c266de88d",
+   "contentSha": "cde8485623e963e6399d1c2bb9c61b4ad97ee7973680c7d7dc2a5991a72d4c6e",
    "versions": {
     "child": "d8ac993c35032f560aaa9d9beda80cfe75e860f95a5b794aa78275c593df2105",
     "youth": "fe4e6d2d8777dedee9decd1ed9ee164b60b6f54fad24ef82ed240750714fcd10",
@@ -8281,9 +8431,9 @@
    "id": "ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 382,
+   "position": 384,
    "title": "Not by Might, nor by Power: the Light the Young Are Leaving, the Love That Disciplines, and the Spirit’s Plan in Babylon",
-   "contentSha": "5a382b1836cbc1728a9c0f717cda46a71cb58be3b6828f65d4c0e4357166749e",
+   "contentSha": "6d4f7e5eebcc3d1061e3ccf1b126519ffdeb4f039c43259fb619e4faa2a9594d",
    "versions": {
     "child": "2767217540b1ff4d27b2380b1df914dc047369bc687eb535da35067f17407d67",
     "youth": "3c462030b8f9430839f47fa5a6a6080b03e31c4305af6b0439b2e3d7f9356b95",
@@ -8296,9 +8446,9 @@
    "id": "ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 383,
+   "position": 385,
    "title": "Not After the Flesh: the Mark of Cain, the Painted Jesus, and Who Is Chosen — One Video, Many Bloodlines, and the Word That Judges Them All",
-   "contentSha": "3f11dcd85f3fa023bfbf623cdccaaf9a79e9c5b4282f6dc7be6af47f568b0665",
+   "contentSha": "a5b959cb452ea1ace1b8508b57ecb515f6bac60d36f86a51fee4130bbefafabc",
    "versions": {
     "child": "af56be11f94ed91b35e029c46169c11691827a14e148ccc6106fd2bc96501155",
     "youth": "0d5b318a2c1baa29e66a7ca8c08c27e2dcfab1fca40a47f52156cd1f3c9b6f29",
@@ -8311,9 +8461,9 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 384,
+   "position": 386,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "9bd92506a64543b6e9aebb4667b5e7be4d0e8b4ce0a1a21122905d18b6c7ebdb",
+   "contentSha": "480a61cc7cebab7b4fab72add28ce312eed21ab6461dd1c68e4771f52cebb1d5",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8323,12 +8473,27 @@
    }
   },
   {
+   "id": "ll392-no-respect-of-persons-at-work-the-low-expectation-the-just",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 387,
+   "title": "No Respect of Persons at Work: The Low Expectation, the Just Weight, and the Threefold Cord",
+   "contentSha": "dc5171e2c9a7cb77a6b270f9ae2679a231d2dd61f099a0b2a2c6eaa792b6447f",
+   "versions": {
+    "child": "a00a8ccc62a2ba8aef1f4bef632f7b6dc2506cd8a934853b4c889b0b5beb691b",
+    "youth": "67ca51cfe4f3c0cc1d03426b77d22bf3190f62d2f0d03a577d385b1a3a6f8a08",
+    "teen": "f439a16eb35761af432956b680a5d6e9a059ad09cfb4acbdb55c4564da710807",
+    "adult": "6bd9a74a4de12c4facfce0ec8b463f6c098c41cecf9467e1aff4eadb0327ed0a",
+    "senior": "c236c7716ec42e7621a664a53391593a828e160c0b568f1b8acc481cd9dd76c7"
+   }
+  },
+  {
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 385,
+   "position": 388,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "e764c59bc88653d198c085cf4cc87d76075598f926a650f393baf3da996334bf",
+   "contentSha": "2c6a49ccd7f241bd1bf9143b75e508c5a78ec2655e5777fd477cc8efb77f2994",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8338,12 +8503,27 @@
    }
   },
   {
+   "id": "ll394-the-steward-owns-nothing-trusts-counsel-and-the-heir-under",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 389,
+   "title": "The Steward Owns Nothing: Trusts, Counsel, and the Heir Under Tutors — Faithful Structures, Honest Debts, and an Inheritance That Fades Not",
+   "contentSha": "8126a3b2a5b48a50491d3634928bef54571f2939a1d0a38254ec519cc552a4ac",
+   "versions": {
+    "child": "27a83abb4df633d46a1e58d0a45b1039de003070ab852c22d74340fd437e3e49",
+    "youth": "c57d24aa7c07458b11de67a14ab7d3191f33d0c630bd65e30e2e67a5e2ade5ff",
+    "teen": "97da0729448184f8ab2af19a396aa85875880a607189b8809335ef05c7f1b567",
+    "adult": "db9cc48683e238bf2914b37f2321e81e70ca69790d31fbe36bfa1d989243b64f",
+    "senior": "452c11db616cfef2a95c4bd0f9bd9dad38d32a07cb3e0c4718e1423bcfa9a2f8"
+   }
+  },
+  {
    "id": "ll395-how-to-study-the-word-pray-look-understand-go",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 386,
+   "position": 390,
    "title": "How to Study the Word: Pray, Look, Understand, Go — Every Page Testifies of Him",
-   "contentSha": "173e85a75e95d725f2e14bbc94a4bdb842141c5e7a55e80c06dda8effadaad43",
+   "contentSha": "004799236fcf0e7c17e110967f99684c09420004991b838117b73c799f543fba",
    "versions": {
     "child": "5d301e5b18a5f04df63a61959bb7e9e3e5eba5e5d4800a5aeab42c37f19047b8",
     "youth": "4b9eaa3397eb956d6fc36d5976340595fb125be32e480a0c8d5f32a81fef29e7",
@@ -8356,9 +8536,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 387,
+   "position": 391,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "adaeb953d722d7e1f998b6c138c70d697c84106942b1fcd6a91a81f76fa7484a",
+   "contentSha": "d49190b20856dc3314aa2764612fb8e585f3d5d74406f9f26ad214d606b34865",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8371,9 +8551,9 @@
    "id": "ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 388,
+   "position": 392,
    "title": "The Truth Shall Make You Free: A Feed of Race Claims Tested by the Word",
-   "contentSha": "981d059c6eb00a002912d9988ee549ab7caf54012f3951bf88bc01f9023c662f",
+   "contentSha": "693950afabaeabd4644c54694010b20046ecf58330a19be4f4f0f9053f417eda",
    "versions": {
     "child": "d2f86d14d0135b2e61aa8500d32af1c4cdebcd872e7a95f0f5c4c9cbb72565f2",
     "youth": "a476aa0098855b9bd71b12be31b81e8eaccff2f8838972aa2cc4ad81f17995b2",
@@ -8386,9 +8566,9 @@
    "id": "ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 389,
+   "position": 393,
    "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
-   "contentSha": "cb609b1ba6f0665813585c5e7421583ad7de2ef0cbc4b90358256c916fe8b51a",
+   "contentSha": "3335b5356cd59d6df9833fc4771c6bb640cff9d7abda3da99e1e2e9d4c7bd4f0",
    "versions": {
     "child": "169966078fe7122cb9ab908b78db0bf5a5c07667430b63238d2f78303e667e6e",
     "youth": "33bda6e4e7c0220fca7bcb464247dabc12c411a5535a7b1d88f96acbc6cda145",
@@ -8398,12 +8578,27 @@
    }
   },
   {
+   "id": "ll399-whose-servants-ye-are-the-sum-of-the-laws-you-obey",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 394,
+   "title": "Whose Servants Ye Are: The Sum of the Laws You Obey — A Caption Tested by the Word",
+   "contentSha": "ff499aea40d58fea0fd24206aa62ee2d3fbfe5d0d40c36e4b3001f01b4d257c7",
+   "versions": {
+    "child": "e87e337fc6086170cd0c1ace8f3119d401f98ed7c9b9631de5fa5012a336d4a9",
+    "youth": "4ef35b9a53d29871e8406716a53f2e8334836e671317adb8805e9f4039d425f5",
+    "teen": "c610d348f80d89d8f55e8ad077ab683b16554f3e0fc516a22627a9b980612485",
+    "adult": "7f468318a7d2abbc615b1766fabf21cbbb4fc983b841ca1163b1224fcde8b02c",
+    "senior": "29fb17b0e766d50a7f4e80070fd0e3371ad172e7862842dbb600a644c98fa39e"
+   }
+  },
+  {
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 390,
+   "position": 395,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "4c4ced2da851056dd13274d475008ce907a3ec6e704066c6639bfa5089a8f560",
+   "contentSha": "661a93eb9f1bc83ba49f402520bc36176ca675873205e0222e9816960bb83d8a",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8416,9 +8611,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 391,
+   "position": 396,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "8204d68b4d934f08364e7216d097f634486b69a11e6989e4462c28ac65b9061e",
+   "contentSha": "be46c99cc70eeb1189a5f252fe9dc77fe5f3aae7793ca0332ea02ac2fda061be",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",

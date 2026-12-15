@@ -623,12 +623,26 @@
       "from": 19069,
       "to": 19254,
       "date": "2026-12-15",
-      "why": "sov116 (Therefore watch, DR-1803) adds one lesson to this file on top of sov114 (#3052), re-spliced by scripts/sov116-fill.mjs onto the merged catalog. Same reason as every raise above it: the lesson corpus lives in JavaScript until DR-1339 lesson-content-out-of-JS re-review. Measured with wc -l on the spliced merged file (19254), never by hand."
+      "why": "sov116 (Therefore watch, DR-1803) adds one lesson to this file on top of sov115, re-spliced by scripts/sov116-fill.mjs onto the merged catalog on the week-order train (DR-1877). Week 116 is at or below DR-1830's class-file ceiling (118). Measured with wc -l on the spliced merged file (19254), never by hand."
+    },
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 19254,
+      "to": 19437,
+      "date": "2026-12-15",
+      "why": "sov117 (Set a watch before my mouth, DR-1820) adds one lesson to this file on top of sov116, re-spliced by scripts/sov117-fill.mjs onto the merged catalog on the week-order train (DR-1877). Week 117 is at or below DR-1830's class-file ceiling (118). Measured with wc -l on the spliced merged file (19437), never by hand."
+    },
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 19437,
+      "to": 19622,
+      "date": "2026-12-15",
+      "why": "sov118 (A wise man scaleth the city of the mighty, DR-1821) adds one lesson to this file on top of sov117, re-spliced by scripts/sov118-fill.mjs onto the merged catalog on the week-order train (DR-1877). Week 118 is at or below DR-1830's class-file ceiling (118). Measured with wc -l on the spliced merged file (19622), never by hand."
     }
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 19254,
+    "app/src/lib/sovereign-ai-class.js": 19622,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6057,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
