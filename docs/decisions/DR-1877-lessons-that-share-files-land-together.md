@@ -36,7 +36,7 @@ One lesson can land per CI cycle, and each cycle spends a full CI run on every w
 
 ## Verification
 
-- 14 lessons carried: 12 Living Lessons and Sovereign A.I. weeks 114 and 115. 18 were carried first; the full local run then failed the ten week-order gates, because weeks 119 and 121 to 124 rode without 116, 117, 118 and 120. Those five came back off. A course that lands in week order needs its own train, in order.
+- 23 lessons carried: 12 Living Lessons and Sovereign A.I. weeks 114 to 124. 18 were carried first; the full local run then failed the ten week-order gates, because weeks 119 and 121 to 124 rode without 116, 117, 118 and 120. Those five came off, then all eleven weeks went on in week order (Darrell 2026-12-15: land 116 to 124 in order). Two disagreements surfaced and were settled: week 123 told the reader what the writer left unread, against the house gate, and now names who counted; week 117's verse check is scoped to earlier weeks, as its title says.
 - The 20 test files the carried lessons add or change: 373 tests pass.
 - `eslint src --max-warnings 0`: clean. Record, format, citation and interconnect guards: pass.
 - `vite build`: passes. `asset-size-guard`: pass; `learn-courses` is 20.84 MiB of the 24 MiB limit.
