@@ -1086,6 +1086,21 @@
       "notes": "Six kinds measured by path; four follow-ups dated, no system code changed; one overreach (53 infra directories) caught and corrected to 36 nas- directories."
     },
     {
+      "id": "dr-1898-tailnet-stays-until-proven",
+      "date": "2026-12-15",
+      "task": "Record that the tailnet road stays until a sovereign road is proven, then is the backup; bell failures traced",
+      "drs": [
+        "DR-1898"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 2,
+      "notes": "A reorder of two workflows was withdrawn before commit."
+    },
+    {
       "id": "re-review-2026-12-07",
       "date": "2026-12-07",
       "task": "Re-reviewed what came due after #3030: tar re-read and re-dated, three research holds (Darby closed as its 14 lessons), eol-register fails an unknown status; the parallel re-review that #3030 landed first was taken from main",
@@ -5255,6 +5270,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Hosts still DNS-refused; search read again; preliminary finding added as reported in all five bands; final cause stays not verified; ratchet 80 to 79"
+    },
+    {
+      "id": "dr-1897-research-door-default",
+      "date": "2026-12-15",
+      "task": "Record the Research door as the default road in, with the two email exceptions, and the builder brief line",
+      "drs": [
+        "DR-1897"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Code facts read on main; file upload not confirmed."
     },
     {
       "id": "ll327-let-there-be-search-made",
