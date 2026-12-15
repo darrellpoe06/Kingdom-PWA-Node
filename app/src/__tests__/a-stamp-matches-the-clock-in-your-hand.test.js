@@ -40,7 +40,9 @@ describe('no screen prints the first sixteen characters of a stored moment', () 
   // and one of them is the signer's own device time. re-review: 2026-12-22 (DR-1878).
   const SIGNING = new Set(['TlcDocumentAcknowledge.jsx', 'TlcOnboardingForm.jsx', 'TlcOnboardingReadout.jsx']);
   it('across every component', () => {
-    const hits = readdirSync(dir).filter((f) => f.endsWith('.jsx') && !SIGNING.has(f)).filter((f) => RAW.test(readFileSync(join(dir, f), 'utf8')));
+    const hits = readdirSync(dir)
+      .filter((f) => f.endsWith('.jsx') && !SIGNING.has(f))
+      .filter((f) => RAW.test(readFileSync(join(dir, f), 'utf8')));
     expect(hits).toEqual([]);
   });
 });

@@ -33,7 +33,13 @@ export function localWhen(value, opts = {}) {
   let parts;
   try {
     parts = new Intl.DateTimeFormat('en-US', {
-      timeZone: opts.zone, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true,
+      timeZone: opts.zone,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
     }).formatToParts(d);
   } catch (_) {
     return raw.slice(0, 16).replace('T', ' ');
