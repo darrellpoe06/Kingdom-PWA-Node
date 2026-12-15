@@ -1797,21 +1797,6 @@
       "notes": "Two defects found by the live run and fixed. Not run on the tower."
     },
     {
-      "id": "sov121-a-battlement-for-thy-roof",
-      "date": "2026-12-14",
-      "task": "Sovereign A.I. week 121 A battlement for thy roof: a forwarded A.I. newsletter on a code-breaking ban and a call for law (thread 1a25aed881b833d1)",
-      "drs": [
-        "DR-1865"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1,
-      "estimateWithoutAiHours": 8,
-      "notes": "Tokens not metered in this session."
-    },
-    {
       "id": "a-forward-safe-case-may-not-name-the-number",
       "date": "2026-11-06",
       "task": "DR-1316's forward-safety pattern was written three times and twice NAMED the number it simulates; pm15 landing made pm14's literal 15 fail contiguity and blocked #2567, so a guard now reads it instead of a convention three sessions wrote down",
