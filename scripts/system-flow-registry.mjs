@@ -452,6 +452,14 @@ const NODES = [
     writes: [{ res: 'nas:learn-thumbs', token: 'def place' }],
     seeds: [],
   }),
+  // DR-1882: the house says which of its machines it can still reach, and rings once.
+  rider('service:house-devices', 'infra/nas-loops/house-devices.py', {
+    id: 'house-devices', name: 'The house says which machines it can still reach',
+    purpose: 'Each services-sync cycle the NAS asks its own tailscaled which machines it sees, keeps when each went dark, and rings the family bell once when a machine it expects has been dark past its limit and once when it returns. It also checks that the NAS itself can look up a name and reach the tower.',
+    reads: [{ res: 'nas:clock', token: 'services-sync' }],
+    writes: [{ res: 'nas:house-devices', token: 'def one_pass' }],
+    seeds: [],
+  }),
   // DR-1810: the NAS registers its own CI runners and arms the lane after a green proof.
   rider('service:house-runner-pull', 'infra/house-runner/house_runner_pull.py', {
     id: 'house-runner-pull', name: 'The NAS registers its own CI runners',
@@ -2586,6 +2594,7 @@ const RESOURCES = {
   'hosted:db': { label: 'the retired hosted database' },
   'http:nas-photos': { label: 'photo server on the NAS', route: '/nas-photos' },
   'http:api.bfl.ai': { label: 'Black Forest Labs image API (FLUX), prepaid credits', source: 'An outside paid provider: generates the text-free thumbnail masters for the Learn presentation pipeline; the workflow spends at most its per-run cap (DR-0076 budget brake).' },
+  'nas:house-devices': { label: 'which machines the house can still reach (last-run.json and state.json on the NAS)', sink: 'A ledger and a bell: the family is rung once on the ntfy topic and loops-health.yml reads last-run.json over SSH, which this graph does not model as a read (DR-1882).' },
   'nas:learn-thumbs': { label: 'the paid Learn pictures kept on the NAS (masters + each run\u2019s ledger)', sink: 'The durable copy of pictures already paid for, kept because the GitHub artifact expires and the runner cache evicts in 7 days; a person reads it at /volume1/PoeTech/learn-thumbs, and a later publish or re-compose step reads the masters from here rather than paying again.' },
   'gh:artifact:learn-presentation-review': { label: 'the Learn thumbnail review package (records + composed images)', sink: 'The owner reviews it before approval; approved records are published to the Learn presentation store in a separate, approved step (migration 0343), never automatically.' },
   'http:api.anthropic.com': { label: 'Anthropic Messages API (lesson display titles)', source: 'An outside provider: writes the promotional title, headline and image prompt from the lesson text; every result is machine-validated and stays in review until a person approves.' },

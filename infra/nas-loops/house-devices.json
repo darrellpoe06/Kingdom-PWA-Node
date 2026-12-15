@@ -1,0 +1,26 @@
+{
+  "_comment": "Which machines the house expects to be up, and how long each may be dark before the family's bell rings once. A machine not named here is listed in the ledger and never rung about (a phone, a laptop). Names are tailnet host names, lower case. Change a limit here; the rider reads this file each pass.",
+  "expected": {
+    "tlcmediadpt": {
+      "dark_after_minutes": 60,
+      "what": "It is the LEFT tower at the church, which writes lessons when the vendor's writer is over its limit"
+    },
+    "livestream-main-pc": {
+      "dark_after_minutes": 180,
+      "what": "It is the RIGHT tower at the church, which feeds the livestream"
+    },
+    "tlcrackstation": {
+      "dark_after_minutes": 1440,
+      "what": "It is the church NAS, the house's second copy site"
+    }
+  },
+  "probes": {
+    "udp_sockets_max": 8000,
+    "names": {
+      "github": "github.com"
+    },
+    "roads": {
+      "tower-left-models": "http://100.69.19.13:11434/api/version"
+    }
+  }
+}
