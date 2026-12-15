@@ -13,7 +13,8 @@
 // LlmHealth live-status pattern and the shared KpiDot palette.
 import React, { useEffect, useState, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
-import { fetchOps, landOrder, GITHUB_SLUG } from '../lib/github-ops.js';
+import { fetchOps, fetchDeliveryRecord, landOrder, GITHUB_SLUG } from '../lib/github-ops.js';
+import LessonPaceStrip from './LessonPaceStrip.jsx';
 import { fetchSiteHealth } from '../lib/site-health.js';
 import { fetchNasHeartbeat, heartbeatStatus, lastCycleLine } from '../lib/nas-heartbeat.js';
 import { fetchLessonQueueCensus, censusStatus } from '../lib/lesson-queue-census.js';
@@ -28,6 +29,7 @@ import JobsLedgerStrip from './JobsLedgerStrip.jsx';
 import DataIntegrityReport from './DataIntegrityReport.jsx';
 import ExposureStrip from './ExposureStrip.jsx';
 import { REPEATABLE_GOVERNANCE } from '../lib/purpose.js';
+import { localWhen } from '../lib/local-when.js';
 
 function laneBadge(lane) {
   if (lane === 'parallel-safe') return { status: 'good', label: 'parallel-safe' };
@@ -237,7 +239,7 @@ export function OpenclawTowerStrip({ tower }) {
         Model: {t.model && t.model.name ? <span className="font-mono">{t.model.name}</span> : 'unknown'}
         {t.model && t.model.present === false ? ' (not pulled)' : ''}.{' '}
         Last run: {run && run.at
-          ? <>{run.role || 'run'} {run.verdict || ''} {String(run.at).slice(0, 16).replace('T', ' ')} UTC{run.reason ? ` — ${run.reason}` : ''}.{' '}</>
+          ? <>{run.role || 'run'} {run.verdict || ''} {localWhen(run.at)}{run.reason ? ` — ${run.reason}` : ''}.{' '}</>
           : <>none recorded.{' '}</>}
         Brakes — budget {brakeWord(t.brakes.budget)}, lock {brakeWord(t.brakes.lock)}, kill {t.brakes.kill === true ? 'armed (every role live by record)' : t.brakes.kill === false ? `holding: ${t.brakes.killReason}` : 'unknown'}.{' '}
         The chat-ops pilot is report-only; the family agent is under evaluation with no channel paired.{' '}
@@ -332,10 +334,11 @@ export default function OpsBoard() {
   const [tower, setTower] = useState(null);
   const [fleet, setFleet] = useState(null);
   const [jobs, setJobs] = useState(null);
+  const [delivery, setDelivery] = useState(null);
 
   const load = useCallback(async () => {
     setState((s) => ({ phase: 'loading', data: s.data }));
-    const [data, sh, hh, oc, fc, jl, hb, qc] = await Promise.all([
+    const [data, sh, hh, oc, fc, jl, hb, qc, dl] = await Promise.all([
       fetchOps(),
       fetchSiteHealth().catch(() => null),
       fetchHarvestHealth().catch(() => null),
@@ -348,6 +351,8 @@ export default function OpsBoard() {
       // read becomes a NAMED reason, never a silent null that would render as
       // an empty queue (DR-1186).
       fetchLessonQueueCensus({ supabase }).catch((e) => ({ row: null, reason: String(e && e.message ? e.message : e) })),
+      // DR-1880: the merged record the lesson pace is summed from.
+      fetchDeliveryRecord().catch((e) => ({ ok: false, merges: [], notice: String(e && e.message ? e.message : e) })),
     ]);
     setState({ phase: 'ready', data });
     setHealth(sh);
@@ -357,6 +362,7 @@ export default function OpsBoard() {
     setTower(oc);
     setFleet(fc);
     setJobs(jl);
+    setDelivery(dl);
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -417,6 +423,7 @@ export default function OpsBoard() {
       <UptimeStrip health={health} />
       <HeartbeatStrip heart={heart} />
       <QueueCensusStrip census={census} />
+      {delivery && <LessonPaceStrip open={state.data && state.data.ok ? state.data.pulls : null} delivery={delivery} />}
       <HarvestStrip harvest={harvest} />
       <OpenclawTowerStrip tower={tower} />
       {/* The fleet's own line — jobs, enabled, and how many have ever run (DR-1148). */}

@@ -19,6 +19,16 @@ import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { getPlace, clearPlace } from '../lib/learn-resume.js';
 import { openLessonsArea } from './helpers/learn-areas.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -31,23 +41,31 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
 });
-afterEach(() => { act(() => root.unmount()); container.remove(); window.localStorage.clear(); });
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  window.localStorage.clear();
+});
 
 const extraCourses = buildCatalogCourseDescriptors();
 
 const mountRaw = (props = {}) =>
-  act(() => root.render(createElement(ChurchLearn, {
-    extraCourses,
-    progress: {},
-    toggleModule: () => {},
-    quizState: {},
-    recordQuiz: () => {},
-    learnLevel: 'auto',
-    setLearnLevel: () => {},
-    ageBand: 'adult',
-    setAgeBand: () => {},
-    ...props,
-  })));
+  act(() =>
+    root.render(
+      createElement(ChurchLearn, {
+        extraCourses,
+        progress: {},
+        toggleModule: () => {},
+        quizState: {},
+        recordQuiz: () => {},
+        learnLevel: 'auto',
+        setLearnLevel: () => {},
+        ageBand: 'adult',
+        setAgeBand: () => {},
+        ...props,
+      })
+    )
+  );
 // Learn opens on Latest (DR-1606): the reader's first tap is the Lessons tab.
 const mount = (...args) => {
   const out = mountRaw(...args);
@@ -55,19 +73,26 @@ const mount = (...args) => {
   return out;
 };
 
-
 // THE AREAS ARE SUB-TABS (DR-1190): what used to sit under the picker now lives
 // one tap away in its area (Continue, Latest, Find, Record, Downloads). These
 // helpers make the tap a reader makes before the lookup, so each case still
 // pins what it always pinned, reached the way it is reached.
 const openArea = (id) => {
   const tab = container.querySelector(`#learn-area-tab-${id}`);
-  if (tab && tab.getAttribute('aria-selected') !== 'true') act(() => { tab.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  if (tab && tab.getAttribute('aria-selected') !== 'true')
+    act(() => {
+      tab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
 };
-const mountOnContinue = (props = {}) => { mount(props); openArea('continue'); };
-const click = (btn) => act(() => { btn.click(); });
-const buttonByText = (text) =>
-  [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes(text));
+const mountOnContinue = (props = {}) => {
+  mount(props);
+  openArea('continue');
+};
+const click = (btn) =>
+  act(() => {
+    btn.click();
+  });
+const buttonByText = (text) => [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes(text));
 
 // A real Living Lessons lesson (self-paced — the exact surface of the report).
 const savedPlace = { courseKey: 'living-lessons', lessonId: 'll3-bodybuilding-christ', stage: 1, step: 2, at: 1 };
@@ -146,8 +171,9 @@ describe('Learn resume-your-place', () => {
     // course is CHOSEN here -- the same tap a reader makes. This test is about
     // RESUME, so it asserts the place recorded matches the course actually on
     // screen rather than pinning whichever course happens to be the default.
-    const row = [...container.querySelectorAll('[data-testid="course-choice-list"] button[data-course]')]
-      .find((b) => (b.textContent || '').includes('Living Lessons'));
+    const row = [...container.querySelectorAll('[data-testid="course-choice-list"] button[data-course]')].find((b) =>
+      (b.textContent || '').includes('Living Lessons')
+    );
     expect(row, 'the one list must offer Living Lessons').toBeTruthy();
     act(() => row.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     const openCourse = container.querySelector('#learn-h').textContent;
