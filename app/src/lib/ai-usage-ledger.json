@@ -680,6 +680,21 @@
       "notes": "Built on three runner probes of the site's real markup; 21 tests; the live read is the re-review."
     },
     {
+      "id": "lesson-ll403-let-him-that-glorieth-glory",
+      "date": "2026-12-15",
+      "task": "L403 Let Him That Glorieth Glory in This: a Living Lesson from an app lesson row on borrowed glory and the slander that answers it, Word first",
+      "drs": [
+        "DR-1896"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.75,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov94-a-bag-with-holes",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 94 from one word over a forwarded ByteByteGo roundup (thread 1a1cb80997812109): Word first on Haggai 1:6 and 2 Chronicles 24:13; throughput without a defect rate as the one new teaching, the newsletter's figures as reported and the filing left out; four hand-written bands, every verse generator-filled from the KJV; the house examined by its own git history (429 merges in 30 days, 0 reverts, and why that zero measures nothing in a house that repairs forward). Stacked on sov93 for contiguous weeks.",
@@ -2362,6 +2377,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 6,
       "notes": "Darrell's three messages and a screenshot; built across worker restarts."
+    },
+    {
+      "id": "lesson-ll402-i-was-sick-and-ye-visited-me",
+      "date": "2026-12-15",
+      "task": "L402 I Was Sick and Ye Visited Me: a Living Lesson from an app lesson row on health care and race, Word first, the 1896 record taught plainly, contested points named once",
+      "drs": [
+        "DR-1895"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1872-near-cards",
@@ -6109,6 +6139,21 @@
       "notes": "No token meter in this session; tokens and cost are null."
     },
     {
+      "id": "lesson-ll405-weighed-in-the-balances",
+      "date": "2026-12-15",
+      "task": "L405 Weighed in the Balances: a Living Lesson from an app lesson row on altered bar exam scores, Word first, the court's order documented, the charge kept as a charge",
+      "drs": [
+        "DR-1900"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.75,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov77-prove-all-things",
       "date": "2026-11-12",
       "task": "Sovereign A.I. week 77 from the oldest uncaptured emailed teaching: Word-first lesson in four age bands, verse generator, pinned gate, decision record",
@@ -7360,6 +7405,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 16,
       "notes": "Darrell 2026-11-18: fix it so we don't need anything. NAS speed measured on the box by the installer, not here (Hugging Face unreachable from the sandbox)."
+    },
+    {
+      "id": "lesson-ll404-remove-not-the-ancient-landmark",
+      "date": "2026-12-15",
+      "task": "L404 Remove Not the Ancient Landmark: a Living Lesson from an app lesson row on the Tuscaloosa reel, Word first, the 1540 record taught plainly, five contested points named once",
+      "drs": [
+        "DR-1899"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.75,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "two-spoken-teachings-l374-l375",
