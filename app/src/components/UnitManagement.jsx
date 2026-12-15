@@ -38,6 +38,7 @@ import {
   savePropertyNote, deletePropertyNote, sendTenantMessage,
   fileServiceRequest, transitionServiceRequest, assignServiceRequest,
 } from '../lib/relationships-sync.js';
+import { localWhen } from '../lib/local-when.js';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const ROLE_LABEL = { tenant: 'Tenant', landlord: 'Owner', manager: 'Property manager' };
@@ -322,7 +323,7 @@ export default function UnitManagement({ rental, updateRental }) {
               <div className="border border-[#E8E4DC] bg-white divide-y divide-[#E8E4DC] mb-2 max-h-64 overflow-y-auto">
                 {messages.map((m) => (
                   <div key={m.id} className="px-3 py-2">
-                    <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{ROLE_LABEL[m.from_role] || m.from_role} · {String(m.sent_at || '').slice(0, 16).replace('T', ' ')}</div>
+                    <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{ROLE_LABEL[m.from_role] || m.from_role} · {localWhen(m.sent_at)}</div>
                     <div className="text-xs mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>{m.body}</div>
                   </div>
                 ))}
