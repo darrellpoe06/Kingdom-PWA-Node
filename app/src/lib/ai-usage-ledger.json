@@ -3554,6 +3554,21 @@
       "notes": "Probe script, parity test, record; after a night of unread records"
     },
     {
+      "id": "the-probes-clock-is-not-a-clock",
+      "date": "2026-12-15",
+      "task": "Closed DR-1807's cadence re-review, due today, with the measurement the six-day outage finally provided: the site probe's scheduled runs were 11-21 hours apart against a ten-minute design, including 21h27m with none across the recovery.",
+      "drs": [
+        "DR-1887"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "No fix shipped: the obvious second clock costs workflow lines and the register sits exactly at its down-only ceiling. Dated to the line budget rather than the cadence."
+    },
+    {
       "id": "ll337-not-far-from-the-kingdom",
       "date": "2026-11-19",
       "task": "L337 Not Far from the Kingdom, from summaries of a 1964 interview of Malcolm X and the question whether he moved toward Christ, all four age bands, shared gate",
