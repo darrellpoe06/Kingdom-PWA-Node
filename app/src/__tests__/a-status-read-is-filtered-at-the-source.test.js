@@ -12,14 +12,16 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { READS, argvFor, isFilteredAtSource, REPO } from '../../../scripts/gh-read.mjs';
+import { READS, argvFor, isFilteredAtSource, REPO, faultsFor, faultLines, main } from '../../../scripts/gh-read.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SOURCE = join(HERE, '..', '..', '..', 'scripts', 'gh-read.mjs');
 
 describe('every read carries its filter', () => {
-  it('names at least the three reads an agent needs to drive a PR', () => {
-    expect(Object.keys(READS).sort()).toEqual(['checks', 'runs', 'steps']);
+  it('names the reads an agent needs to drive a PR, and the fault walk', () => {
+    expect(Object.keys(READS).sort()).toEqual([
+      'annotations', 'checks', 'runs', 'steps', 'suite', 'suiteChecks',
+    ]);
   });
 
   for (const [kind, read] of Object.entries(READS)) {
@@ -82,6 +84,110 @@ describe('the read stays a read', () => {
   });
 });
 
+// A TOLERATED FAILURE READS AS SUCCESS (DR-1891).
+// =============================================================================
+// Measured on deploy run 49553161214, 2026-12-15: the step "Join the tailnet
+// (repoint armed only)" logged ##[error] Tailnet join FAILED, and the jobs API
+// returned conclusion "success" for it, because the step carries
+// continue-on-error. Nothing on the step, the job or the run distinguishes it.
+// Reading conclusions alone, this session concluded the tailnet road worked on
+// a day it was dead -- a false GREEN, which DR-0975 names as worse than an
+// absent witness. These cases pin the walk that finds the truth, offline.
+const fakeGh = (table) => (argv) => {
+  const path = argv[1];
+  for (const [needle, reply] of table) if (path.includes(needle)) return reply;
+  return { ok: false, out: '', detail: `the test wrote no fake for ${path}` };
+};
+const ok = (out) => ({ ok: true, out, detail: '' });
+const failed = (detail) => ({ ok: false, out: '', detail });
+
+// The real shape of run 49553161214, as the API really answered it.
+const THE_REAL_RUN = [
+  ['/annotations', ok('Process completed with exit code 1.\nTailnet join FAILED using the authkey credential.')],
+  ['check-suites/', ok('152572597549\tbuild + deploy to Cloudflare Pages')],
+  ['actions/runs/', ok('133950929911')],
+];
+
+describe('a step conclusion is not an answer about a tolerated failure', () => {
+  it('finds the failure the step reported as success', () => {
+    const found = faultsFor('49553161214', { run: fakeGh(THE_REAL_RUN) });
+    expect(found.state).toBe('faults');
+    expect(found.faults.map((f) => f.message)).toEqual([
+      'Process completed with exit code 1.',
+      'Tailnet join FAILED using the authkey credential.',
+    ]);
+    expect(found.faults[0].check).toBe('build + deploy to Cloudflare Pages');
+  });
+
+  it('says clean only when it really walked every check run and found none', () => {
+    const found = faultsFor('1', {
+      run: fakeGh([
+        ['/annotations', ok('')],
+        ['check-suites/', ok('11\tone check\n12\tanother check')],
+        ['actions/runs/', ok('99')],
+      ]),
+    });
+    expect(found.state).toBe('clean');
+    expect(found.detail).toContain('2 check run(s)');
+  });
+
+  // Every way the walk can be cut short answers UNPROVABLE, never clean.
+  // Silence would read as "nothing failed", which is the defect, not the fix.
+  const cutShort = [
+    ['the run cannot be read', [['actions/runs/', failed('gh: Not Found (HTTP 404)')]]],
+    ['the run names no check suite', [['actions/runs/', ok('')]]],
+    ['the check runs cannot be listed', [['check-suites/', failed('gh: 403')], ['actions/runs/', ok('99')]]],
+    ['the check-run list comes back empty', [['check-suites/', ok('')], ['actions/runs/', ok('99')]]],
+    ['the annotations cannot be read', [
+      ['/annotations', failed('gh: 500')],
+      ['check-suites/', ok('11\tone check')],
+      ['actions/runs/', ok('99')],
+    ]],
+  ];
+  for (const [why, table] of cutShort) {
+    it(`answers unprovable, not clean, when ${why}`, () => {
+      const found = faultsFor('1', { run: fakeGh(table) });
+      expect(found.state, `${why} must not read as clean`).toBe('unprovable');
+      expect(found.faults).toEqual([]);
+      expect(found.detail.length).toBeGreaterThan(10);
+    });
+  }
+
+  it('refuses to walk with no run to walk', () => {
+    expect(() => faultsFor(undefined, { run: fakeGh([]) })).toThrow(/needs a workflow run id/);
+    expect(() => faultsFor('', { run: fakeGh([]) })).toThrow(/needs a workflow run id/);
+  });
+});
+
+describe('the walk is never silent, and steps carries it', () => {
+  it('prints a line in all three states, so silence can never read as clean', () => {
+    expect(faultLines(faultsFor('49553161214', { run: fakeGh(THE_REAL_RUN) }))).toHaveLength(2);
+    expect(faultLines({ state: 'clean', faults: [], detail: 'none on 3 check run(s)' })[0]).toMatch(/^FAULTS none/);
+    expect(faultLines({ state: 'unprovable', faults: [], detail: 'gh: 404' })[0]).toMatch(/^FAULT-READ UNPROVABLE/);
+  });
+
+  it('steps prints the steps AND the faults its conclusions hid', () => {
+    let out = '';
+    const code = main(['steps', '49553161214'], {
+      run: fakeGh([['jobs?per_page=100', ok('JOB success\tbuild + deploy\n    success\tJoin the tailnet')], ...THE_REAL_RUN]),
+      write: (s) => { out += s; },
+    });
+    expect(code).toBe(0);
+    expect(out).toContain('success\tJoin the tailnet');
+    expect(out, 'a steps read that shows only conclusions is the defect').toContain('Tailnet join FAILED');
+  });
+
+  it('exits 2 when the walk could not be proved, so a script cannot read it as clean', () => {
+    let out = '';
+    const code = main(['faults', '1'], {
+      run: fakeGh([['actions/runs/', failed('gh: Not Found (HTTP 404)')]]),
+      write: (s) => { out += s; },
+    });
+    expect(code).toBe(2);
+    expect(out).toContain('UNPROVABLE');
+  });
+});
+
 describe('the measurement that justifies the file is written down', () => {
   // DR-0076 section 4: a quantitative claim comes from a measurement on the
   // real artifact. These numbers were measured against PR #2559's head and the
@@ -99,5 +205,12 @@ describe('the measurement that justifies the file is written down', () => {
   it('the header records that a guard was measured and rejected, not forgotten', () => {
     const src = readFileSync(SOURCE, 'utf8');
     expect(src).toContain('37 already filter at the source');
+  });
+
+  it('the header keeps the run and the exact answer that proved a conclusion lies', () => {
+    const src = readFileSync(SOURCE, 'utf8');
+    expect(src).toContain('49553161214');
+    expect(src).toContain('"conclusion":"success"');
+    expect(src).toContain('Tailnet join FAILED using the authkey credential');
   });
 });

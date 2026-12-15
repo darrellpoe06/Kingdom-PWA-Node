@@ -3131,6 +3131,21 @@
       "notes": "Darrell's spoken teaching, 2026-11-10."
     },
     {
+      "id": "dr-1891-faults-walk",
+      "date": "2026-12-15",
+      "task": "The status read now carries the faults a step conclusion hides (gh-read faults walk)",
+      "drs": [
+        "DR-1891"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "dr-1404-every-lesson-has-a-test",
       "date": "2026-11-10",
       "task": "171 lessons had no test; built honest tests from each lesson's own words, fixed a misshaped quiz, and added a guard over every mounted course with a falling ratchet for thin tests",
