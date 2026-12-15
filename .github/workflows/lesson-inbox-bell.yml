@@ -154,8 +154,21 @@ jobs:
         if: ${{ env.PROOF != 'insert' && (steps.nas.outputs.read == 'ok' || steps.served.outputs.read == 'ok') }}
         run: |
           set -uo pipefail
-          gh api --paginate "repos/$REPO/issues/$BELL_PR/comments?per_page=100" \
-            --jq '[.[] | select(.user.login == "github-actions[bot]") | {body, created_at}]' | jq -s 'add // []' > comments.json
+          # curl, NOT gh: the house runners have no GitHub CLI, and a tolerated
+          # call there stays green while the witness goes silent (DR-1916,
+          # measured on run 49647194311). curl works on both runner kinds.
+          api() { curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$@"; }
+          : > comments.raw
+          page=1
+          while :; do
+            got=$(api "https://api.github.com/repos/$REPO/issues/$BELL_PR/comments?per_page=100&page=$page") || break
+            n=$(printf '%s' "$got" | jq 'length')
+            [ "${n:-0}" = "0" ] && break
+            printf '%s\n' "$got" >> comments.raw
+            [ "$n" -lt 100 ] && break
+            page=$((page + 1))
+          done
+          jq -s 'add // [] | [.[] | select(.user.login == "github-actions[bot]") | {body, created_at}]' comments.raw > comments.json
           echo "bell comments so far: $(jq length comments.json)"
       - name: Ring only on change (and under the per-day cap)
         if: ${{ env.PROOF != 'insert' && (steps.nas.outputs.read == 'ok' || steps.served.outputs.read == 'ok') }}
@@ -167,7 +180,9 @@ jobs:
                 --comments comments.json --out body.md --road "$ROAD")
           echo "$D"
           if [ "$(echo "$D" | jq -r .post)" = "true" ]; then
-            gh api "repos/$REPO/issues/$BELL_PR/comments" -F body=@body.md --jq '.html_url'
+            jq -Rs '{body: .}' < body.md > body.json
+            curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+              -X POST -d @body.json "https://api.github.com/repos/$REPO/issues/$BELL_PR/comments" | jq -r '.html_url'
           fi
           { echo "### Lesson inbox bell"; echo '```'; echo "$D"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: The builder's progress, printed (read-only)
