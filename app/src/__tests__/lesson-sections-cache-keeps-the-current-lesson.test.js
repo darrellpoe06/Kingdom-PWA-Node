@@ -5,12 +5,14 @@
 // bounded. It used to CLEAR itself on overflow, and a clear that fired part-way
 // through one lesson's call wiped the leads that lesson had just stored: on
 // 2026-12-09 one added lesson moved the clear into ll140's call, which then read
-// 10 chapters instead of 13 (lesson-sections.test.js). Now only the oldest entry
-// goes. This test fills the cache to its bound with other text, then cuts a
+// 10 chapters instead of 13 (lesson-sections.test.js). The fix that landed on
+// main with L389 (DR-1845) clears only BETWEEN texts, at the start of a call, so a
+// lesson's own leads are never dropped mid-cut; merged 2026-12-15, this test now
+// pins that fix (LEADS_BOUND). This test fills the cache to its bound with other text, then cuts a
 // lesson whose headings end in "?" (which the fallback pattern in sectionLeadOf
 // cannot read), so every lead must come from the cache.
 import { describe, it, expect } from 'vitest';
-import { withSectionBreaks, sectionLeadOf, LEADS_MAX } from '../components/learn-studio/lesson-sections.js';
+import { withSectionBreaks, sectionLeadOf, LEADS_BOUND } from '../components/learn-studio/lesson-sections.js';
 
 const WORDS = ['ALPHA', 'BRAVO', 'CHARLIE', 'DELTA', 'ECHO', 'FOXTROT', 'GOLF', 'HOTEL', 'INDIA', 'JULIET'];
 const filler = (i) => {
@@ -23,7 +25,9 @@ const filler = (i) => {
 
 describe('the section-lead cache keeps the lesson it is filling (lesson-sections.js)', () => {
   it('a lesson cut right at the bound keeps every one of its chapter leads', () => {
-    for (let i = 0; i < LEADS_MAX; i += 1) withSectionBreaks(filler(i));
+    // One short of the bound, so the bound is crossed INSIDE the lesson's own cut:
+    // the place a mid-text clear would drop the leads it had just stored.
+    for (let i = 0; i < LEADS_BOUND - 1; i += 1) withSectionBreaks(filler(i));
     const lesson =
       'ONE. WHO BUILDS THE HOUSE? The Word answers first. TWO. WHY DOES ORDER MATTER? Because of who He is. THREE. WHAT DO WE BRING? Every one of us has something.';
     const paras = withSectionBreaks(lesson).split(/\n\n+/);

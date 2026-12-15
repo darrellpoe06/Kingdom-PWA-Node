@@ -28,22 +28,20 @@ const NUMBER_AT = new RegExp(`(^|[\\s)\\]"”.?!])(?=(?:${NUM})\\. [A-Z][A-Z])`,
 const NUMBERED_LEAD = new RegExp(`^((?:${NUM})\\. [A-Z][A-Z0-9 ,'’"“”:;—–-]{2,160}?[.?!]["”]?)(?= |$)`);
 
 // Each paragraph withSectionBreaks starts at a heading -> that heading (bounded).
-// Over the bound, the OLDEST entry goes (a Map keeps insertion order), never the
-// whole cache: clearing it all could fire part-way through one lesson's own call
-// and drop the leads it had just stored, so that lesson lost its first chapters.
-// Measured 2026-12-09: adding one lesson moved the clear into ll140's call, which
-// then read 10 chapters, not 13 (lesson-sections.test.js).
-export const LEADS_MAX = 4000;
+// The bound is enforced BETWEEN texts, never inside one: clearing mid-text dropped the
+// leads already remembered for that same text, so its early chapters lost their headings
+// once the catalog grew past the bound (measured 2026-12-09: ll140 read 9 of 13 chapters
+// after L389 landed; lesson-sections.test.js caught it).
 const LEADS = new Map();
+export const LEADS_BOUND = 4000;
 const remember = (para, lead) => {
-  LEADS.delete(para);
-  if (LEADS.size >= LEADS_MAX) LEADS.delete(LEADS.keys().next().value);
   LEADS.set(para, lead);
 };
 
 /** Starts a new paragraph at every section heading the lesson's plan finds. Only whitespace changes. */
 export function withSectionBreaks(text) {
   if (typeof text !== 'string' || !text.trim()) return text;
+  if (LEADS.size > LEADS_BOUND) LEADS.clear();
   // A number stored with no space before it ("is fixed.SIX. THE OLD PRIEST") gets the space it lost.
   text = text.replace(SPACELESS_NUMBER, '$1 ');
   const heads = lessonSectionPlan(text).headings.map((h) => h.text);
