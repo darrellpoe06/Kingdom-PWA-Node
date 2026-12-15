@@ -35,10 +35,34 @@ from datetime import datetime
 UA = "poetech-heartbeat-receipt/1 (DR-1399)"
 
 
-def ask(origin, key, timeout):
+# THE SECOND ROAD (DR-1859, the DR-1857 move repeated for the heartbeat). On
+# 2026-12-08/09 the Funnel was dark for twelve hours and this reader asked it
+# alone, so the loops witness could not say whether the house's clock was
+# running while the tunnel (DR-1653) answered the whole time. The tunnel points
+# at the gateway itself, so its path carries no /sb prefix.
+SECOND_ORIGIN = "https://sb.poetech.us"
+
+
+def ask_both(origin, key, timeout, second=SECOND_ORIGIN, ask_fn=None):
+    """Ask the Funnel, then the tunnel: (receipt, why, road).
+
+    The second road is asked only when the first gave no receipt and did not
+    answer 404 (a 404 is the database saying the function is absent, which the
+    other road to the same database would only repeat)."""
+    ask_fn = ask_fn or ask
+    receipt, why = ask_fn(origin, key, timeout)
+    if receipt is not None or not second or "migration 0318" in why:
+        return receipt, why, "served"
+    receipt2, why2 = ask_fn(second, key, timeout, prefix="")
+    if receipt2 is not None:
+        return receipt2, "", "served-second"
+    return None, f"{why}; the second road: {why2}", "served"
+
+
+def ask(origin, key, timeout, prefix="/sb"):
     """One read of the receipt: (dict, '') or (None, why)."""
     req = urllib.request.Request(
-        origin.rstrip("/") + "/sb/rest/v1/rpc/nas_heartbeat_receipt",
+        origin.rstrip("/") + prefix + "/rest/v1/rpc/nas_heartbeat_receipt",
         data=b"{}",
         method="POST",
         headers={
@@ -174,7 +198,9 @@ def main(argv=None):
     if not key:
         receipt, why = None, "no anon key (the served site gave none); nothing asked"
     else:
-        receipt, why = ask(a.origin, key, a.timeout)
+        receipt, why, road = ask_both(a.origin, key, a.timeout)
+        if road == "served-second":
+            print("heartbeat receipt read over the second road (the tunnel)", file=sys.stderr)
     print(json.dumps(witness(receipt, why, loops, int(time.time()))))
     return 0
 

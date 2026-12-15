@@ -24,6 +24,16 @@ import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { recordPlace, getPlaceFor, finishPlace } from '../lib/learn-resume.js';
 import { openLessonsArea } from './helpers/learn-areas.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -43,24 +53,32 @@ afterEach(() => {
 });
 
 const extraCourses = buildCatalogCourseDescriptors();
-const mountRaw = () => act(() => root.render(createElement(ChurchLearn, {
-  extraCourses,
-  progress: {},
-  toggleModule: () => {},
-  quizState: {},
-  recordQuiz: () => {},
-  learnLevel: 'auto',
-  setLearnLevel: () => {},
-  ageBand: 'adult',
-  setAgeBand: () => {},
-})));
+const mountRaw = () =>
+  act(() =>
+    root.render(
+      createElement(ChurchLearn, {
+        extraCourses,
+        progress: {},
+        toggleModule: () => {},
+        quizState: {},
+        recordQuiz: () => {},
+        learnLevel: 'auto',
+        setLearnLevel: () => {},
+        ageBand: 'adult',
+        setAgeBand: () => {},
+      })
+    )
+  );
 // Learn opens on Latest (DR-1606): the reader's first tap is the Lessons tab.
 const mount = (...args) => {
   const out = mountRaw(...args);
   openLessonsArea();
   return out;
 };
-const click = (el) => act(() => { el.click(); });
+const click = (el) =>
+  act(() => {
+    el.click();
+  });
 
 // THE AREAS ARE SUB-TABS (DR-1190): what used to sit under the picker now lives
 // one tap away in its area (Continue, Latest, Find, Record, Downloads). These
@@ -68,13 +86,26 @@ const click = (el) => act(() => { el.click(); });
 // pins what it always pinned, reached the way it is reached.
 const openArea = (id) => {
   const tab = container.querySelector(`#learn-area-tab-${id}`);
-  if (tab && tab.getAttribute('aria-selected') !== 'true') act(() => { tab.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  if (tab && tab.getAttribute('aria-selected') !== 'true')
+    act(() => {
+      tab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
 };
-const AREA_OF_TESTID = [['continue-', 'continue'], ['learn-latest', 'latest'], ['lesson-browse-all', 'find'], ['learn-class-record', 'record'], ['download-', 'downloads'], ['learn-download', 'downloads']];
+const AREA_OF_TESTID = [
+  ['continue-', 'continue'],
+  ['learn-latest', 'latest'],
+  ['lesson-browse-all', 'find'],
+  ['learn-class-record', 'record'],
+  ['download-', 'downloads'],
+  ['learn-download', 'downloads'],
+];
 const areaFor = (id) => (AREA_OF_TESTID.find(([k]) => id.startsWith(k)) || [])[1];
 const byTestId = (id) => {
   let el = container.querySelector(`[data-testid="${id}"]`);
-  if (!el && areaFor(id)) { openArea(areaFor(id)); el = container.querySelector(`[data-testid="${id}"]`); }
+  if (!el && areaFor(id)) {
+    openArea(areaFor(id));
+    el = container.querySelector(`[data-testid="${id}"]`);
+  }
   return el;
 };
 const isBefore = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -126,7 +157,7 @@ describe('every lesson begun is one tap away', () => {
     // The part pager reads "2 / N" — the saved stage, not part one.
     expect(panel.textContent).toMatch(/[^\d]2 \/ \d+ · ~/);
     // ...and the paced step inside it is the saved step, not step one.
-    expect(panel.textContent).toContain("Step 3 of");
+    expect(panel.textContent).toContain('Step 3 of');
     // And the place it resumed is still the older lesson's own.
     expect(getPlaceFor(OLDER.courseKey, OLDER.lessonId)).toMatchObject({ stage: 1, step: 2 });
   });
@@ -148,7 +179,9 @@ describe('the course and the list carry their own Continue', () => {
     const row = (id) => container.querySelector(`[data-testid="course-lesson-list"] li[data-lesson-id="${id}"]`);
     expect(row(NEWER.lessonId).querySelector('[data-testid="row-continue"]')).toBeTruthy();
     const list = byTestId('course-lesson-list');
-    const untouched = [...list.querySelectorAll('li[data-lesson-id]')].find((li) => ![NEWER.lessonId, 'wk2-good-questions'].includes(li.getAttribute('data-lesson-id')));
+    const untouched = [...list.querySelectorAll('li[data-lesson-id]')].find(
+      (li) => ![NEWER.lessonId, 'wk2-good-questions'].includes(li.getAttribute('data-lesson-id'))
+    );
     expect(untouched.querySelector('[data-testid="row-continue"], [data-testid="row-finished"]')).toBeNull();
   });
 
