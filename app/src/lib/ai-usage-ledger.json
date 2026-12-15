@@ -462,6 +462,21 @@
       "notes": "fb2343d push (18:10Z) to this push."
     },
     {
+      "id": "dr-1878-local-when",
+      "date": "2026-12-15",
+      "task": "Show stored times on the device clock",
+      "drs": [
+        "DR-1878"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 1,
+      "notes": "One helper, eleven sites, a sweep test"
+    },
+    {
       "id": "d11-three-closes",
       "date": "2026-11-05",
       "task": "Three small closes: constant-time token compare, no wildcard CORS, cross-origin writes refused at the proxy",

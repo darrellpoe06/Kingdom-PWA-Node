@@ -28,6 +28,7 @@ import JobsLedgerStrip from './JobsLedgerStrip.jsx';
 import DataIntegrityReport from './DataIntegrityReport.jsx';
 import ExposureStrip from './ExposureStrip.jsx';
 import { REPEATABLE_GOVERNANCE } from '../lib/purpose.js';
+import { localWhen } from '../lib/local-when.js';
 
 function laneBadge(lane) {
   if (lane === 'parallel-safe') return { status: 'good', label: 'parallel-safe' };
@@ -237,7 +238,7 @@ export function OpenclawTowerStrip({ tower }) {
         Model: {t.model && t.model.name ? <span className="font-mono">{t.model.name}</span> : 'unknown'}
         {t.model && t.model.present === false ? ' (not pulled)' : ''}.{' '}
         Last run: {run && run.at
-          ? <>{run.role || 'run'} {run.verdict || ''} {String(run.at).slice(0, 16).replace('T', ' ')} UTC{run.reason ? ` — ${run.reason}` : ''}.{' '}</>
+          ? <>{run.role || 'run'} {run.verdict || ''} {localWhen(run.at)}{run.reason ? ` — ${run.reason}` : ''}.{' '}</>
           : <>none recorded.{' '}</>}
         Brakes — budget {brakeWord(t.brakes.budget)}, lock {brakeWord(t.brakes.lock)}, kill {t.brakes.kill === true ? 'armed (every role live by record)' : t.brakes.kill === false ? `holding: ${t.brakes.killReason}` : 'unknown'}.{' '}
         The chat-ops pilot is report-only; the family agent is under evaluation with no channel paired.{' '}
