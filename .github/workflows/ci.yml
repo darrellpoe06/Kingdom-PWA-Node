@@ -379,7 +379,7 @@ jobs:
         run: python3 scripts/nas-python38-guard.py
       - name: nas-loops unit tests on the NAS's Python
         working-directory: infra/nas-loops
-        run: python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog && (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower)
+        run: python3 -m unittest test_heartbeat test_lesson_queue_census test_bg_message_lessons test_funnel_watchdog && (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower) && (cd ../nas-roads && python3 -m unittest test_roads_router)
 
   # Python selftests, the repo-root guards, the real production build and the
   # browser probes that judge it (SW navigation, read-highlight, scripture).
@@ -443,7 +443,7 @@ jobs:
           python3 -m unittest test_bg_message_lessons -v
           python3 -m unittest test_learn_thumbs_pull -v  # DR-1360: the NAS pulls the paid pictures; token never to the blob host
           python3 -m unittest test_funnel_watchdog -v  # DR-1619: the public road, not the box's own name
-          (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower -v)  # DR-1810: the lane arms only on a green proof; the token never on a command line
+          (cd ../house-runner && python3 -m unittest test_house_runner_pull test_install_tower -v) && (cd ../nas-roads && python3 -m unittest test_roads_router -v)  # DR-1863 the second door; DR-1810: the lane arms only on a green proof; the token never on a command line
       # Spoken-lesson Whisper loop proofs (DR-0611): the road (voice row ->
       # transcript row -> cloud copy removed), idempotency by the database, the
       # Whisper ladder order (tower first, NAS CPU last), multipart upload shape,
@@ -719,8 +719,8 @@ jobs:
       # a JWT signed by anything other than JWT_SECRET 401s every request with a
       # message that says nothing useful, and the failure surfaces only once the
       # stack is live. Proven-to-catch at its two real risks: a key signed by the
-      # WRONG secret is rejected, and a payload escalated anon -> service_role is
-      # rejected. Stdlib-only on purpose — this NAS runs Python 3.8.15 and root
+      # WRONG secret is rejected, an anon -> service_role payload is rejected, and
+      # (DR-1799) alg none and a token-chosen HS512 are refused. Stdlib-only on purpose — this NAS runs Python 3.8.15 and root
       # cannot import dpoe's site-packages, so an installer needing pip fails.
       - name: sovereign supabase key minter selftest
         working-directory: infra/nas-supabase

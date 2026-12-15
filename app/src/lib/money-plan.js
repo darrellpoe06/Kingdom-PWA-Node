@@ -21,6 +21,8 @@
 // Pure: no React, no storage calls (the marker is passed in), no shell.
 // =============================================================================
 
+import { localWhen } from './local-when.js';
+
 export const MONEY_PLAN_VERSION = 1;
 
 export function emptyMoneyPlan() {
@@ -71,7 +73,7 @@ export function moneySettings(data) {
 export function syncStatus({ cloud = false, marker = null, updatedAt = null } = {}) {
   if (!cloud) return { state: 'local', label: 'Saved on this device', detail: 'Sign in to synchronize across devices.' };
   if (!updatedAt) return { state: 'synced', label: 'Nothing to synchronize yet', detail: 'No Money settings have been entered.' };
-  if (marker && new Date(marker).getTime() >= new Date(updatedAt).getTime()) return { state: 'synced', label: 'Synchronized', detail: `Last pushed ${marker.slice(0, 16).replace('T', ' ')}.` };
+  if (marker && new Date(marker).getTime() >= new Date(updatedAt).getTime()) return { state: 'synced', label: 'Synchronized', detail: `Last pushed ${localWhen(marker)}.` };
   return { state: 'pending', label: 'Pending synchronization', detail: 'Saved on this device; the family snapshot publishes within a few seconds of a change once the books hold a real obligation, event or capital item.' };
 }
 

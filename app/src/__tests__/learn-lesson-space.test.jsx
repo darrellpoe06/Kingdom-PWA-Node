@@ -20,6 +20,16 @@ import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { getPlace } from '../lib/learn-resume.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -32,34 +42,46 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
 });
-afterEach(() => { act(() => root.unmount()); container.remove(); window.localStorage.clear(); });
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  window.localStorage.clear();
+});
 
 const extraCourses = buildCatalogCourseDescriptors();
 
 const mount = (props = {}) =>
-  act(() => root.render(createElement(ChurchLearn, {
-    extraCourses,
-    progress: {},
-    toggleModule: () => {},
-    quizState: {},
-    recordQuiz: () => {},
-    learnLevel: 'auto',
-    setLearnLevel: () => {},
-    ageBand: 'adult',
-    setAgeBand: () => {},
-    ...props,
-  })));
-
+  act(() =>
+    root.render(
+      createElement(ChurchLearn, {
+        extraCourses,
+        progress: {},
+        toggleModule: () => {},
+        quizState: {},
+        recordQuiz: () => {},
+        learnLevel: 'auto',
+        setLearnLevel: () => {},
+        ageBand: 'adult',
+        setAgeBand: () => {},
+        ...props,
+      })
+    )
+  );
 
 // THE AREAS ARE SUB-TABS (DR-1190): the Continue offer lives one tap away in
 // its area; this makes the tap a reader makes before the lookup.
 const openArea = (id) => {
   const tab = container.querySelector(`#learn-area-tab-${id}`);
-  if (tab && tab.getAttribute('aria-selected') !== 'true') act(() => { tab.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  if (tab && tab.getAttribute('aria-selected') !== 'true')
+    act(() => {
+      tab.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
 };
-const click = (btn) => act(() => { btn.click(); });
-const buttonByText = (text) =>
-  [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes(text));
+const click = (btn) =>
+  act(() => {
+    btn.click();
+  });
+const buttonByText = (text) => [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes(text));
 const lessonCards = () => container.querySelectorAll('li[id^="learn-lesson-"]');
 
 function openLivingLessons() {
@@ -71,7 +93,7 @@ function openLivingLessons() {
   });
 }
 
-describe('the lesson\'s own space — no more losing your place', () => {
+describe("the lesson's own space — no more losing your place", () => {
   it('tapping a title opens THAT lesson alone, with the space bar, and records the place', () => {
     mount();
     openLivingLessons();
@@ -127,7 +149,7 @@ describe('the lesson\'s own space — no more losing your place', () => {
     expect(container.textContent).toMatch(/pick a lesson by title/i);
   });
 
-  it('one lesson, ONE copy — opening the guide removes the card\'s duplicate preview (Darrell 2026-08-03)', () => {
+  it("one lesson, ONE copy — opening the guide removes the card's duplicate preview (Darrell 2026-08-03)", () => {
     // Reported from the phone: "each page is a duplicate on the same page" —
     // the card's big idea / benefits / hands-on / anchor stayed rendered ABOVE
     // the open guide, whose Open/Apply/Send-off stages render the SAME four
@@ -158,7 +180,7 @@ describe('the lesson\'s own space — no more losing your place', () => {
     expect(count(m.bigIdea)).toBe(1);
   });
 
-  it('Continue from the offer lands IN the lesson\'s own space with its guide open', () => {
+  it("Continue from the offer lands IN the lesson's own space with its guide open", () => {
     window.localStorage.setItem(PLACE_KEY, JSON.stringify({ courseKey: 'living-lessons', lessonId: 'll3-bodybuilding-christ', stage: 1, step: 2, at: 1 }));
     mount();
     openArea('continue'); // the offer is the Continue area's (DR-1190)

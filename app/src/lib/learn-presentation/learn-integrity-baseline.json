@@ -8188,12 +8188,27 @@
    }
   },
   {
-   "id": "ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and",
+   "id": "ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 379,
+   "title": "If It First Begin at Us — Two Prayers in the Temple and the Reproach That Comes From Within",
+   "contentSha": "e45cf71b815df47c680ec5de240163ec3641ff8eb786e91e23dbdc0f3004b041",
+   "versions": {
+    "child": "d8ac993c35032f560aaa9d9beda80cfe75e860f95a5b794aa78275c593df2105",
+    "youth": "fe4e6d2d8777dedee9decd1ed9ee164b60b6f54fad24ef82ed240750714fcd10",
+    "teen": "bba2e7702c5a31aa863945c8333f372474577e0acd5502bf5ff78794cb94cc76",
+    "adult": "9d8bc3cac61924035c7131bff99b7f096ef8229642abfb06673d18541f4f8713",
+    "senior": "f686d9ef7ab8e1433cf1ff034def1b57222c434b5af8cd0ed555c1d489ade361"
+   }
+  },
+  {
+   "id": "ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 380,
    "title": "Not After the Flesh: the Mark of Cain, the Painted Jesus, and Who Is Chosen — One Video, Many Bloodlines, and the Word That Judges Them All",
-   "contentSha": "c8980dc14680db8c39df98bd7026121a62ff48bb8120d282c5a6bf8d065ef9bb",
+   "contentSha": "a8945b2697eae6ee3df90d6768bb025daa2449bff758cd9db7ece8a468cb60fc",
    "versions": {
     "child": "af56be11f94ed91b35e029c46169c11691827a14e148ccc6106fd2bc96501155",
     "youth": "0d5b318a2c1baa29e66a7ca8c08c27e2dcfab1fca40a47f52156cd1f3c9b6f29",
@@ -8206,30 +8221,15 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 380,
+   "position": 381,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "85f24ba12aed0a19fdefc38b1bf81b88f13a8f08f36b156f3c729c7fa5ad5b46",
+   "contentSha": "8c8855e09b890ec1eec50c7700aa9d9dcfdb11abf170244c4a323d0939c01ba6",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
     "teen": "2b35451ffb996de08859147c350959b58c9b6bb7052d4edc58ad8dbeac6a8d12",
     "adult": "842b57c9e4f971e09bcf8597d64fc64b10e5a27c30be2570eeaa4316854c3583",
     "senior": "599d20b286bb66e2493c065225de0186f85afac176ec7c846ffe1e59ac0b3529"
-   }
-  },
-  {
-   "id": "ll392-no-respect-of-persons-at-work-the-low-expectation-the-just",
-   "course": "living-lessons",
-   "department": "Living Lessons",
-   "position": 381,
-   "title": "No Respect of Persons at Work: The Low Expectation, the Just Weight, and the Threefold Cord",
-   "contentSha": "6816a7f3d854675251ff4eac6f437c66a760e609c24a788a00dc1b93719a7149",
-   "versions": {
-    "child": "a00a8ccc62a2ba8aef1f4bef632f7b6dc2506cd8a934853b4c889b0b5beb691b",
-    "youth": "67ca51cfe4f3c0cc1d03426b77d22bf3190f62d2f0d03a577d385b1a3a6f8a08",
-    "teen": "f439a16eb35761af432956b680a5d6e9a059ad09cfb4acbdb55c4564da710807",
-    "adult": "6bd9a74a4de12c4facfce0ec8b463f6c098c41cecf9467e1aff4eadb0327ed0a",
-    "senior": "c236c7716ec42e7621a664a53391593a828e160c0b568f1b8acc481cd9dd76c7"
    }
   },
   {
