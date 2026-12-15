@@ -17,6 +17,16 @@ import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { BUSINESS_RESEARCH_MODULES } from '../lib/business-research-course.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 import { firstAnchorBook, divisionOf, sectionLessons, wantsSections, sectionHolding, SECTION_MIN_LESSONS, LESSON_DIVISIONS } from '../lib/lesson-sections.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -50,8 +60,10 @@ describe('the helper reads the lesson’s own anchor, never a typed theme', () =
 
   it('keeps course order inside a section and canonical order across sections', () => {
     const sections = sectionLessons([
-      { id: 'r', anchor: { ref: 'Revelation 1:1' } }, { id: 'g1', anchor: { ref: 'Genesis 1:1' } },
-      { id: 'j', anchor: { ref: 'John 1:1' } }, { id: 'g2', anchor: { ref: 'Exodus 3:14' } },
+      { id: 'r', anchor: { ref: 'Revelation 1:1' } },
+      { id: 'g1', anchor: { ref: 'Genesis 1:1' } },
+      { id: 'j', anchor: { ref: 'John 1:1' } },
+      { id: 'g2', anchor: { ref: 'Exodus 3:14' } },
     ]);
     expect(sections.map((s) => s.key)).toEqual(['law', 'gospels', 'revelation']);
     expect(sections[0].lessons.map((m) => m.id)).toEqual(['g1', 'g2']);
@@ -88,12 +100,28 @@ describe('on the real Learn tree', () => {
     document.body.appendChild(container);
     root = createRoot(container);
   });
-  afterEach(() => { act(() => root.unmount()); container.remove(); window.localStorage.clear(); });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+    window.localStorage.clear();
+  });
   const extraCourses = buildCatalogCourseDescriptors();
-  const mount = () => act(() => root.render(createElement(ChurchLearn, {
-    extraCourses, progress: {}, toggleModule: () => {}, quizState: {}, recordQuiz: () => {},
-    learnLevel: 'auto', setLearnLevel: () => {}, ageBand: 'adult', setAgeBand: () => {},
-  })));
+  const mount = () =>
+    act(() =>
+      root.render(
+        createElement(ChurchLearn, {
+          extraCourses,
+          progress: {},
+          toggleModule: () => {},
+          quizState: {},
+          recordQuiz: () => {},
+          learnLevel: 'auto',
+          setLearnLevel: () => {},
+          ageBand: 'adult',
+          setAgeBand: () => {},
+        })
+      )
+    );
   const pick = (titleRe) => {
     const sel = container.querySelector('#learn-course-pick');
     const opt = [...sel.querySelectorAll('option')].find((o) => titleRe.test(o.textContent || ''));
@@ -114,11 +142,12 @@ describe('on the real Learn tree', () => {
   const shelfSelect = () => container.querySelector('#learn-lesson-shelf');
   const rows = (nav) => nav.querySelectorAll('[data-testid="course-lesson-list"] > li[data-lesson-id]');
   const headings = (nav) => [...nav.querySelectorAll('[data-testid="course-lesson-list"] > li[data-shelf-heading]')];
-  const choose = (sel, value) => act(() => {
-    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-    setter.call(sel, value);
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  const choose = (sel, value) =>
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+      setter.call(sel, value);
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
 
   it('Living Lessons renders the whole course as ONE flat list by default — nothing folded, no <details>', () => {
     mount();
@@ -149,7 +178,7 @@ describe('on the real Learn tree', () => {
     expect(all.slice(firstLaw + 1, firstHistory).every((li) => li.hasAttribute('data-lesson-id'))).toBe(true);
     expect(all.slice(firstLaw + 1, firstHistory).length).toBe(sectionLessons(LIVING_LESSONS_MODULES)[0].lessons.length);
     // The stated count on the heading still matches the course.
-    expect((nav.textContent || '')).toMatch(new RegExp(`by title · ${LIVING_LESSONS_MODULES.length}`));
+    expect(nav.textContent || '').toMatch(new RegExp(`by title · ${LIVING_LESSONS_MODULES.length}`));
   });
 
   it('the shelf select offers the whole course first, then the Word’s divisions with counts that add up to the course', () => {
@@ -185,15 +214,20 @@ describe('on the real Learn tree', () => {
     expect(offers.querySelector('h3').textContent).toMatch(/Living Lessons from the Word/);
     expect(offers.textContent).toMatch(/For /);
     // the course's own completeness, counted from its lessons (lib/lesson-completeness.js)
-    expect(offers.querySelector('[data-testid="course-offers-completeness"]').textContent)
-      .toMatch(new RegExp(`^Two stories in all ${LIVING_LESSONS_MODULES.length} lessons · the verses quoted inside (all |\\d+ of )${LIVING_LESSONS_MODULES.length}$`));
+    expect(offers.querySelector('[data-testid="course-offers-completeness"]').textContent).toMatch(
+      new RegExp(`^Two stories in all ${LIVING_LESSONS_MODULES.length} lessons · the verses quoted inside (all |\\d+ of )${LIVING_LESSONS_MODULES.length}$`)
+    );
     const law = sectionLessons(LIVING_LESSONS_MODULES)[0];
     const chip = offers.querySelector(`[data-testid="course-offers-part-${law.key}"]`);
     expect(chip.textContent).toBe(`${law.label} · ${law.lessons.length}`);
-    act(() => { chip.click(); });
+    act(() => {
+      chip.click();
+    });
     expect(rows(nav).length).toBe(law.lessons.length);
     expect(chip.getAttribute('aria-pressed')).toBe('true');
-    act(() => { offers.querySelector('[data-testid="course-offers-part-all"]').click(); });
+    act(() => {
+      offers.querySelector('[data-testid="course-offers-part-all"]').click();
+    });
     expect(rows(nav).length).toBe(LIVING_LESSONS_MODULES.length);
   });
 

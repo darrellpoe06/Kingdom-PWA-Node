@@ -41,6 +41,7 @@ import { financePresets } from '../../lib/finance-reports.js';
 import { isTransferTxn, isBalanceAdjustment } from '../../lib/imported-view.js';
 import { fmt } from '../../lib/format.js';
 import MoneyBillReview from './MoneyBillReview.jsx';
+import MoneyDailyPlan from './MoneyDailyPlan.jsx';
 import MoneyHomeMortgage from './MoneyHomeMortgage.jsx';
 import MoneyLoanCalculator from './MoneyLoanCalculator.jsx';
 import MoneyArrangements from './MoneyArrangements.jsx';
@@ -239,12 +240,14 @@ export function MoneyBills({ money }) {
           <button type="button" data-testid="bills-view-review" onClick={() => setView('review')} aria-pressed={view === 'review'} className={`${CHIP} ${view === 'review' ? CHIP_ON : CHIP_OFF}`}>Review &amp; confirm</button>
           <button type="button" onClick={() => setView('list')} aria-pressed={view === 'list'} className={`${CHIP} ${view === 'list' ? CHIP_ON : CHIP_OFF}`}>List</button>
           <button type="button" onClick={() => setView('calendar')} aria-pressed={view === 'calendar'} className={`${CHIP} ${view === 'calendar' ? CHIP_ON : CHIP_OFF}`}>Calendar</button>
+          <button type="button" data-testid="bills-view-daily" onClick={() => setView('daily')} aria-pressed={view === 'daily'} className={`${CHIP} ${view === 'daily' ? CHIP_ON : CHIP_OFF}`}>Day by day</button>
         </div>
       </div>
-      {view !== 'review' && (<p className="text-[0.8125rem] text-[#5A5751] leading-relaxed">The next 60 days, every entity. <strong className="text-[#1A1815]">Confirmed</strong> items come from your recurring obligations, debt minimums, mortgages and the tax calendar; <strong className="text-[#1A1815]">inferred</strong> items are rhythms detected in the ledger and stay labeled until you confirm them on the Calendar. A mortgage or utility is never filed as a subscription. {inferredCount ? `${inferredCount} inferred.` : ''}</p>)}
+      {view !== 'review' && view !== 'daily' && (<p className="text-[0.8125rem] text-[#5A5751] leading-relaxed">The next 60 days, every entity. <strong className="text-[#1A1815]">Confirmed</strong> items come from your recurring obligations, debt minimums, mortgages and the tax calendar; <strong className="text-[#1A1815]">inferred</strong> items are rhythms detected in the ledger and stay labeled until you confirm them on the Calendar. A mortgage or utility is never filed as a subscription. {inferredCount ? `${inferredCount} inferred.` : ''}</p>)}
       {view === 'review' && <MoneyBillReview money={money} />}
-      {view !== 'review' && items.length === 0 && <p className={`${CARD} text-[0.8125rem] text-[#5A5751]`}>Nothing is due in the next 60 days from what the books hold. Add recurring obligations on the Calendar tab, or set due days in Settings so debt minimums land on their day.</p>}
-      {view === 'review' ? null : view === 'list' ? byGroup.map(([id, label, list]) => (
+      {view === 'daily' && <MoneyDailyPlan money={money} />}
+      {view !== 'review' && view !== 'daily' && items.length === 0 && <p className={`${CARD} text-[0.8125rem] text-[#5A5751]`}>Nothing is due in the next 60 days from what the books hold. Add recurring obligations on the Calendar tab, or set due days in Settings so debt minimums land on their day.</p>}
+      {view === 'review' || view === 'daily' ? null : view === 'list' ? byGroup.map(([id, label, list]) => (
         <section key={id} aria-labelledby={`bills-${id}`} className={CARD}>
           <h3 id={`bills-${id}`} className={EYEBROW}>{label} <span aria-hidden="true">·</span> {fmt(list.reduce((s, it) => s + Math.abs(it.amount), 0))}</h3>
           <ul className="mt-2 divide-y divide-[#E8E4DC]">

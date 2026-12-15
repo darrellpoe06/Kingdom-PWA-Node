@@ -23,6 +23,16 @@ import { getPlaceFor, clearAllPlaces, recordPlace } from '../lib/learn-resume.js
 import { READ_FLOOR } from '../lib/test-integrity.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 import { buildLessonArc } from '../lib/lesson-flow.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
