@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 383,
+   "lessons": 385,
    "source": "registry"
   },
   {
@@ -8158,12 +8158,27 @@
    }
   },
   {
-   "id": "ll387-the-field-before-the-house",
+   "id": "ll386-not-after-the-tradition-of-men-the-seven-noahide-laws-and",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 377,
+   "title": "Not After the Tradition of Men: The Seven Noahide Laws and the One Mediator — A Code Tested by the Word",
+   "contentSha": "40ece4dc45081dbc267189e8b01cfaf2ea0282a286883e1e1b7df35f9dccfe37",
+   "versions": {
+    "child": "2917eb0eed7c24654c199a579a8ef3aa3c3446058ea348f4c0ad664b0e2a6603",
+    "youth": "396cd5d97984cf4a67c20370360590267674e761be1e91ca7a04d3f761f7fb19",
+    "teen": "3a47404f996f506c0b4a667272e0cc66786e1d808488262a8f3cdaf95c2b06b9",
+    "adult": "4faf3e685e157768b2a0a5c92eab19691401986e0eb47bcd521dc102b6150a0a",
+    "senior": "506dba1c2f1c2871e0365c5a7a3ee39887f2409af18a8995cea9592bf9ff48c1"
+   }
+  },
+  {
+   "id": "ll387-the-field-before-the-house",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 378,
    "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
-   "contentSha": "57f4073c6fbac923657d20674d058af2f11cc53131fb39bf12853839692f8e41",
+   "contentSha": "8c3409e1f5d312dd152bb02fc54866298e1ecd065de850b926f892fb44ad2f60",
    "versions": {
     "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
     "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
@@ -8176,9 +8191,9 @@
    "id": "ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "Not After the Flesh: the Mark of Cain, the Painted Jesus, and Who Is Chosen — One Video, Many Bloodlines, and the Word That Judges Them All",
-   "contentSha": "2f52530d1bc5863e550e26876fb9b55128566a063f4d09da44b7b31d83266d82",
+   "contentSha": "c8980dc14680db8c39df98bd7026121a62ff48bb8120d282c5a6bf8d065ef9bb",
    "versions": {
     "child": "af56be11f94ed91b35e029c46169c11691827a14e148ccc6106fd2bc96501155",
     "youth": "0d5b318a2c1baa29e66a7ca8c08c27e2dcfab1fca40a47f52156cd1f3c9b6f29",
@@ -8191,9 +8206,9 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 379,
+   "position": 380,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "b017b7758bbc55a546fdfc65ae159c566272ec26e7d60dd422eeb2371b45e5e9",
+   "contentSha": "85f24ba12aed0a19fdefc38b1bf81b88f13a8f08f36b156f3c729c7fa5ad5b46",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8206,9 +8221,9 @@
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 380,
+   "position": 381,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "d735e3e7d39dca168d8d9e8ca7f4a223556822a9100f3808ab90de6dadfc1aa8",
+   "contentSha": "f31f639c568d8a4d619687924906c8e04c41ea1efc5fac6f4ad42808380f4045",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8221,9 +8236,9 @@
    "id": "ll395-how-to-study-the-word-pray-look-understand-go",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 381,
+   "position": 382,
    "title": "How to Study the Word: Pray, Look, Understand, Go — Every Page Testifies of Him",
-   "contentSha": "664c4cc27b611ff5f019ae88d0a71f0b603da5762561153ebf5604ec48be6716",
+   "contentSha": "f8ffa8ccbe740c2a352ff47cfb58b971e5784edfcc874916e3a33c6efc1bad6d",
    "versions": {
     "child": "5d301e5b18a5f04df63a61959bb7e9e3e5eba5e5d4800a5aeab42c37f19047b8",
     "youth": "4b9eaa3397eb956d6fc36d5976340595fb125be32e480a0c8d5f32a81fef29e7",
@@ -8236,9 +8251,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 382,
+   "position": 383,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "872066c08dc5162ca22f5548b47de94b8c40e94983ae53fef75de2ce1e6ee66c",
+   "contentSha": "5b8d34452079eaecce1f0b19cee48983267eeab07a52e5afc34ad24f9c31c49d",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8251,15 +8266,30 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 383,
+   "position": 384,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "5653170596dd05877c33c407eab6736f00ffea8c54ff8d42bdcf843fcdba640a",
+   "contentSha": "d2c7c5b98e8410b81293c4f2bd1635c2f0cbeaf3d4321980d39734e6c28c876d",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
     "teen": "cef9c39b4ce35ba54a11832f3a6342b0d1b2a0604d41ad86c2c72d64bc76ba80",
     "adult": "0b84d8ea6bdd17d8844ece07c2d6bcf16e7871a49ff91beccc04721d3cb4c7ec",
     "senior": "e2444d166d8bae3ce8aebae57b0f2c16b47f98c8268d53da7510459f9824cb80"
+   }
+  },
+  {
+   "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 385,
+   "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
+   "contentSha": "1313d361c9398328356af4118add84e522cee20f79eb8741d5a429b7625d534e",
+   "versions": {
+    "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
+    "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
+    "teen": "2d6fda6b7598a7380988047b3482f35cd8a3dcd817589ae8dc6b31ee1dc63579",
+    "adult": "9b2556ed40b8b0cdf88d32a21c9841c19df0e6b530615cee45a57fdfb2d02f96",
+    "senior": "b8770e52e0f33e63d2c1a05b17be70d17310951236ceb73d8f91b3b16a579ce9"
    }
   },
   {
