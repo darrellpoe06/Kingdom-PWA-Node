@@ -79,3 +79,24 @@ Fixed by asking the module its identity instead of its name: `pathToFileURL(reso
 ### Verified
 
 4 cases (38 → 42). Three spawn the real file under names it cannot recognise and require it to still speak; one pins the guard's shape. Proven to catch by restoring the filename test: 3 red, and the control — the same file under its own name — stays green, which is why the old guard looked fine. Proven on the real artifact: the exact renamed copy that reported nothing at 17:43Z reports both faults at 18:05Z.
+
+## And the other direction: a passing test was already shouting into that window
+
+With the walk working, the second read was a fully GREEN `ci.yml` run, `49609123509`. It reported **two** faults:
+
+```
+FAULT	app — vitest shard 2/4	GitHub says a PR already exists for claude/a-branch but none could be read back.
+FAULT	app — vitest shard 2/4	gh pr create failed for claude/a-branch (exit 1).
+```
+
+`claude/a-branch` does not exist. It is the fixture branch in `app/src/__tests__/pr-open-or-adopt.test.js`, and those are the two refusal lines `scripts/pr-open-or-adopt.sh` prints when the lane cannot open a PR. The test drives both refusals on purpose and passes. But vitest runs on the runner, the script spawned with `...process.env`, and `::error::` is a **workflow command** — so a passing proven-to-catch case wrote two failure annotations onto every green CI run.
+
+Nothing was broken before DR-1891, because nobody read annotations. Now they are the one place a tolerated failure can be seen, and they arrived pre-filled with noise naming a branch that does not exist. That is the DR-0975 saturation a layer down: a witness that always says FAULT teaches the reader to stop reading it.
+
+The prefix is now emitted only when the lane itself is speaking — `GITHUB_ACTIONS` non-empty — and the test spawns with it empty. The words are unchanged; only the workflow-command prefix is withheld, and only under test.
+
+### Verified
+
+3 cases (8 → 11 in that file). Proven to catch in **both** directions: making the prefix unconditional again reddens the two silence cases; withholding it always reddens the case that requires the real runner to still get its annotation. So neither the noise nor the loss of a genuine lane failure can pass.
+
+Earlier in this session I read those same two lines on a cancelled run and wrote them down as evidence the lane's PR-opener was broken. It is not. They are a passing test, and `claude/a-branch` is a fixture, not a truncated branch name. That reading was wrong and is withdrawn here.

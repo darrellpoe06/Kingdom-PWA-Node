@@ -25,6 +25,24 @@
 # reset connection is NEVER adopted as "it must already exist".
 set -euo pipefail
 
+# A PASSING TEST MUST NOT SHOUT ::error:: (measured 2026-12-15, run 49609123509).
+# These two lines are driven under vitest by a stub gh, on the runner, where
+# ::error:: is a WORKFLOW COMMAND -- so every GREEN `app -- lint + vitest` run
+# carried two failure ANNOTATIONS naming claude/a-branch, a fixture branch that
+# does not exist. DR-1891 made a run's annotations the ONE place a tolerated
+# failure can be seen; filling them from a passing test blinds the only honest
+# witness there is. That is the DR-0975 saturation one layer down: a witness
+# that always says FAULT teaches the reader to stop reading it. The prefix is
+# emitted only when the lane itself is speaking; the test spawns with
+# GITHUB_ACTIONS empty and reads the same words, plainly.
+err() {
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    printf '::error::%s\n' "$1" >&2
+  else
+    printf '%s\n' "$1" >&2
+  fi
+}
+
 GH="${GH:-gh}"
 SLEEP="${SLEEP:-sleep}"
 RETRIES="${RETRIES:-5}"
@@ -72,7 +90,7 @@ case "${1-}" in
         done
         if [ -z "$num" ]; then
           printf '%s\n' "$created" >&2
-          echo "::error::GitHub says a PR already exists for $BRANCH but none could be read back." >&2
+          err "GitHub says a PR already exists for $BRANCH but none could be read back."
           exit 1
         fi
         echo "A PR for $BRANCH was opened concurrently; adopting #$num. Not an error." >&2
@@ -80,7 +98,7 @@ case "${1-}" in
         ;;
       *)
         printf '%s\n' "$created" >&2
-        echo "::error::gh pr create failed for $BRANCH (exit $rc)." >&2
+        err "gh pr create failed for $BRANCH (exit $rc)."
         exit 1
         ;;
     esac
