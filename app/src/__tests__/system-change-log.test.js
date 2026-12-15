@@ -22,6 +22,8 @@ describe('every path lands in exactly one named layer', () => {
     expect(layerOf('infra/supabase/migrations-auto/0300-x.sql')).toBe('data');
     expect(layerOf('.github/workflows/site-health.yml')).toBe('factory');
     expect(layerOf('scripts/ops-announce.mjs')).toBe('factory');
+    expect(layerOf('.codex/config.toml')).toBe('factory');
+    expect(layerOf('.gemini/settings.json')).toBe('factory');
     expect(layerOf('app/src/lib/car-research-course.js')).toBe('content');
     expect(layerOf('app/src/lib/living-lessons-class.js')).toBe('content');
     expect(layerOf('app/public/bible/kjv/John.json')).toBe('content');
