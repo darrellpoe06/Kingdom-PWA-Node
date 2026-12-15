@@ -67,6 +67,20 @@ describe('the classifier (scripts/ci-legs.mjs)', () => {
     expect(branch([...L371, 'app/src/lib/learn-discover-index.js']).skip).toEqual([]);
   });
 
+  // The real re-measure commit c224537409 on #3076 (L392), measured 2026-12-15:
+  // its one file ran every leg, about 25 jobs and two hours, longer than main
+  // stood still, so the PR conflicted again before its run finished (DR-1885).
+  it('a re-measure of the Learn integrity baseline is lesson-only (DR-1885)', () => {
+    const remeasure = ['app/src/lib/learn-presentation/learn-integrity-baseline.json'];
+    expect(branch(remeasure).skip).toEqual(SKIPPABLE);
+    expect(branch([...L371, ...remeasure]).skip).toEqual(WALL_LEGS);
+  });
+
+  it('the rest of learn-presentation stays heavy: only the baseline file is light', () => {
+    expect(branch(['app/src/lib/learn-presentation/learn-integrity.js']).skip).toEqual([]);
+    expect(branch(['app/src/lib/learn-presentation/other-baseline.json']).skip).toEqual([]);
+  });
+
   it('one unrecognised path runs every leg (fail safe)', () => {
     expect(branch([...SOV98, 'app/src/components/ChurchHome.jsx']).skip).toEqual([]);
     expect(branch(['README.md']).skip).toEqual([]);

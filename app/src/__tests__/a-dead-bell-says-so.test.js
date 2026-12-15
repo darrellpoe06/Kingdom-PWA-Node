@@ -194,3 +194,38 @@ describe('ring — the thin shell around the decision', () => {
     expect(r.reason).toMatch(/could not be reached/);
   });
 });
+
+// ── THE BELL RIDES THE ROAD IT REPORTS (DR-1858) ────────────────────────────
+// MEASURED 2026-12-09 through 2026-12-14: the public Funnel went dark at 01:44
+// UTC (#3070) and the app's own auth backend answered HTTP 502 from then on.
+// Over the five days that followed, the outside-in probe filed SIGN-IN IS DOWN
+// on #3081 FOURTEEN times, and fourteen times the bell could not ring. Every
+// one of those receipts was identical, verbatim:
+//
+//   ⚠️ **The phone alarm did not ring.** the announce relay could not be
+//   reached (fetch failed).
+//
+// The detector was right; it said exactly what happened. The point these cases
+// pin is what it proved: the bell's ONE road is the same Funnel that carries
+// every surface the probe watches, so the fault class that matters most — the
+// whole public road dark — is the one the phone alarm can never report. They
+// fail the day a second road is added, so the record is updated with it.
+describe('the bell rides the road it reports (DR-1858)', () => {
+  it('the bell has exactly one road, and it is the Funnel the surfaces ride', () => {
+    expect(new URL(RELAY_URL).host, 'the bell left the Funnel — DR-1858 must be re-measured').toBe('poetech.tail5a2f35.ts.net');
+  });
+
+  it('PROVEN-TO-CATCH: ring() makes one request and has no second road', async () => {
+    const fetchImpl = vi.fn(async () => { throw new Error('fetch failed'); });
+    const r = await ring({ title: 't', message: 'm', token: 'tok', fetchImpl });
+    expect(fetchImpl, 'a fallback road appeared: DR-1858 item 3 is now a decision, not a recommendation').toHaveBeenCalledTimes(1);
+    expect(fetchImpl.mock.calls[0][0]).toBe(RELAY_URL);
+    expect(r.rang).toBe(false);
+    expect(r.dead).toBe(true);
+  });
+
+  it("reproduces today's receipt verbatim from the measured transport failure", async () => {
+    const r = await ring({ title: 't', message: 'm', token: 'tok', fetchImpl: async () => { throw new Error('fetch failed'); } });
+    expect(ledgerLine(r)).toBe('⚠️ **The phone alarm did not ring.** the announce relay could not be reached (fetch failed).');
+  });
+});
