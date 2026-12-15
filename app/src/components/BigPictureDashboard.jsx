@@ -37,6 +37,7 @@ import {
   URGENCY_BANDS, URGENCY_INDEX, dueDateFor,
   capacitySnapshot, capacityDecisionForNewProject,
 } from '../lib/opportunity-capacity.js';
+import { localWhen } from '../lib/local-when.js';
 
 // Urgency accents as CLASSES (not inline hex) so the per-theme remap keeps the
 // band chips legible in midnight/dark (legibility-guard; inline style hex can't
@@ -523,7 +524,7 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
                               <ol className="space-y-1.5">
                                 {lifecycleLog.map((entry, idx) => (
                                   <li key={idx} className="text-xs text-[#1A1815] flex flex-wrap items-baseline gap-x-2" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
-                                    <span className="text-[0.625rem] text-[#5A5751]">{(entry.at || '').slice(0, 16).replace('T', ' ')}</span>
+                                    <span className="text-[0.625rem] text-[#5A5751]">{localWhen(entry.at)}</span>
                                     <span className="text-[0.625rem]">
                                       {entry.fromPhase ? <><span className="text-[#5A5751]">{entry.fromPhase}</span><span className="text-[#5A5751]"> → </span></> : null}
                                       <span className="font-semibold" style={{ color: band.accent }}>{entry.toPhase}</span>

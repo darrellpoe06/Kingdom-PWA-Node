@@ -168,9 +168,13 @@ needs `pip install PyJWT` fails on this box.
 live stack signs out every user at once. Same discipline as
 nas-property-photos: *token kept, never regenerated over a live one.*
 
-Selftest: `python3 mint_keys.py --selftest` — 12 checks, gating merge in
-`ci.yml`, including two proven-to-catch cases: a key signed by the **wrong
-secret** is rejected, and a payload escalated `anon → service_role` is rejected.
+Selftest: `python3 mint_keys.py --selftest` — 14 checks, gating merge in
+`ci.yml`, including four proven-to-catch cases: a key signed by the **wrong
+secret** is rejected, a payload escalated `anon → service_role` is rejected,
+and (DR-1799) a token cannot choose how it is checked: a header claiming
+`alg: none` with no signature is rejected, and so is a token honestly signed
+with the right secret under an algorithm the token itself names (`HS512`).
+`verify_jwt` never reads the header; HMAC-SHA256 is fixed by the verifier.
 
 ## Verification
 

@@ -66,6 +66,9 @@ const ON_THE_WAY = {
   // Born by the Way (DR-1649): Ari's road. The server existed for four months
   // with no installer; the house's own readout named the gap.
   llm: { door: 'infra/nas-llm/llm_server.py', witness: 'llm-road-probe.yml' },
+  // The Funnel's second door (DR-1863): its witness is the Funnel's, which
+  // asks every door from the box, 8806 among them.
+  roads: { door: 'infra/nas-roads/roads_router.py', witness: 'funnel-health.yml' },
 };
 
 /** Loops born by the Way: no door of their own (their "says why" is the ledger
@@ -158,6 +161,12 @@ const LOOPS_ON_THE_WAY = {
   // cron prefix, the heartbeat receipt, and reds on its own last-run.json
   // saying refused, no-credential or proof-failed.
   'house-runner-pull': { witness: 'loops-health.yml' },
+  // Born BY the Way (DR-1882, under DR-1360 and DR-0277): the house says which
+  // of its machines it can still reach and rings once when one goes dark. The
+  // witness names it in its loops, its install path, its `house-devices:` cron
+  // prefix, the heartbeat receipt, and reds when its own last-run.json names a
+  // road of this box that is down or a device list it could not read.
+  'house-devices': { witness: 'loops-health.yml' },
   // The Funnel watchdog: a loop whose fruit is the public mounts; its witness
   // asks each one through the Funnel from outside (2026-10-20, the audit).
   funnel: { witness: 'funnel-health.yml' },

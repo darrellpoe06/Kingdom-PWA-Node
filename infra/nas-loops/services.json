@@ -124,6 +124,12 @@
       "description": "The NAS's SECOND road out, a Cloudflare Tunnel the NAS dials (DR-1653, decided in DR-1622 'No outside system is the only door'). On 2026-11-23 and 2026-11-24 the box ran the whole time but its Tailscale login lapsed, the Funnel closed, and sign-in, The Word, photos and cameras went dark together because the Funnel was the only road. cf_tunnel.py keeps ONE pinned cloudflared container (poetech-cf-tunnel, host network, reaching the sovereign gateway at 127.0.0.1:8800) running from /volume1/PoeTech/secrets/cloudflared-token.txt. NO TOKEN = a quiet no-op: that file is the off switch, and only Darrell's Cloudflare account can mint it. Brakes: every docker call capped at 60 s and the pass at 240 s (under the 480 s rider), a flock so a second fire skips, the token never on a command line (0600 env file). Ledger: /volume1/PoeTech/cf-tunnel/last-run.json (history in ledger.jsonl). The app's half is app/src/lib/sb-failover.js, off until VITE_SUPABASE_FALLBACK_URL is built in."
     },
     {
+      "name": "roads",
+      "install": "infra/nas-roads/install.sh",
+      "enabled": true,
+      "description": "The roads router (roads_router.py, poetech-roads.service on 127.0.0.1:8806; DR-1863): ONE loopback door that routes by path prefix to the same loopback services the Funnel mounts, with the prefix stripped as the Funnel strips it, so the Cloudflare Tunnel (DR-1653) can carry every road with one hostname. Born 2026-12-09: the Funnel went dark at 7:33 PM Central on 12-08 and its name stopped resolving, and the tunnel carried only the database, so cameras, photos, the phone bell, the voices, Scribe and the tax upload were dark with nothing wrong on this machine. It adds no reach (every service behind it is already public through the Funnel and keeps its own lock), holds no secret, reads no body and logs no query string. Its rows are pinned equal to the watchdog's SOVEREIGN_MOUNTS by test_roads_router.py. Brakes: a service, not a loop, so it spawns nothing on a clock; a bounded body (16 MB) and a bounded wait (120 s) per request; stop by setting enabled false here or systemctl stop poetech-roads. The installer proves one road end to end (/sb/auth/v1/health through the door equals the gateway asked directly) before it reports done."
+    },
+    {
       "name": "choir-dates",
       "install": "infra/church-media-golive/choir_dates_install.sh",
       "enabled": true,
@@ -228,6 +234,12 @@
       "install": "infra/house-runner/pull-install.sh",
       "enabled": true,
       "description": "The NAS registers its own CI runners and arms the lane (DR-1810; DR-1805 built the runners, DR-1360 says the NAS starts every road). The first road walked into the house from a GitHub runner and never arrived: it had no token that may register a runner. This pass runs on the NAS with the NAS's own GitHub token: fewer runners up than wanted -> mint a registration token and run infra/house-runner/install.sh; runners up and unproven -> dispatch house-runner-arm.yml for the proof that runs ON the house machine; proof green -> set CI_RUNS_ON=house; proof red -> say so and leave the lane on GitHub's runners. Every refusal is named in /volume1/PoeTech/house-runner/last-run.json with the permission the token lacks. Brakes (DR-0248, deterministic class): stamp-gated to one pass per 14 minutes until armed and one a day after, a lockdir, 30 s per API call, 300 s on the installer, timeout 420 around the pass. Stop: enabled false here; delete the CI_RUNS_ON variable to return every job to GitHub's runners."
+    },
+    {
+      "name": "house-devices",
+      "install": "infra/nas-loops/house-devices-install.sh",
+      "enabled": true,
+      "description": "The house says which of its machines it can still reach (DR-1882, under DR-1360 and DR-0277). Rides the ALREADY-ARMED services-sync clock (the nas-heartbeat pattern, zero new DSM entries): each cycle house-devices.py asks this box's own tailscaled which machines it sees, keeps when each was first seen dark (state.json), and rings the family's bell (ntfy topic darrell, DR-0156) ONCE when a machine named in house-devices.json has been dark past its limit and once when it returns. It also checks that this box can still look up a name and reach the LEFT tower's model server, because on 2026-12-14 this NAS had been unable to look up any name for five days and nothing rang. It restarts nothing and changes nothing on any machine. Measured the same night: the church NAS 187 days dark and nothing had ever rung. Brakes (DR-0248): one local command (20 s), two probes (5 s each), at most four bells a pass, a lockdir, no retry loop. This box cannot ring about its own death: that is nas-heartbeat's row going stale and loops-health reading this ledger. Counts as working only when a real cycle leaves last-run.json and a real bell reaches a phone (P66)."
     },
     {
       "name": "home-accounts",

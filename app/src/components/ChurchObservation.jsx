@@ -28,6 +28,7 @@ import {
   CAMERA_BRANDS, brandLabel, classifyStreamUrl, makeCamera, camerasOf,
   upsertCamera, removeCamera, streamStatus, pickLiveView,
 } from '../lib/observation-cameras.js';
+import { localWhen } from '../lib/local-when.js';
 
 // Real building, from Darrell: the 600-person main worship area, a large foyer,
 // 7 rooms, and a bathroom at each corner (NE/NW/SE/SW). Names + the set are
@@ -349,7 +350,7 @@ function SpaceTile({ space, photos, onAddPhotos, onRemovePhoto, onSetCover, onMo
         </div>
 
         {space.updatedAt && (
-          <p className="text-[0.5625rem] text-[#5A5751]" style={{ fontFamily: '"JetBrains Mono", monospace' }}>Updated {space.updatedAt.slice(0, 16).replace('T', ' ')}</p>
+          <p className="text-[0.5625rem] text-[#5A5751]" style={{ fontFamily: '"JetBrains Mono", monospace' }}>Updated {localWhen(space.updatedAt)}</p>
         )}
       </div>
     </div>
