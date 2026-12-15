@@ -624,11 +624,18 @@
       "to": 19254,
       "date": "2026-12-15",
       "why": "sov116 (Therefore watch, DR-1803) adds one lesson to this file on top of sov115, re-spliced by scripts/sov116-fill.mjs onto the merged catalog on the week-order train (DR-1877). Week 116 is at or below DR-1830's class-file ceiling (118). Measured with wc -l on the spliced merged file (19254), never by hand."
+    },
+    {
+      "file": "app/src/lib/sovereign-ai-class.js",
+      "from": 19254,
+      "to": 19437,
+      "date": "2026-12-15",
+      "why": "sov117 (Set a watch before my mouth, DR-1820) adds one lesson to this file on top of sov116, re-spliced by scripts/sov117-fill.mjs onto the merged catalog on the week-order train (DR-1877). Week 117 is at or below DR-1830's class-file ceiling (118). Measured with wc -l on the spliced merged file (19437), never by hand."
     }
   ],
   "budgets": {
     "app/src/lib/living-lessons-class.js": 33072,
-    "app/src/lib/sovereign-ai-class.js": 19254,
+    "app/src/lib/sovereign-ai-class.js": 19437,
     "app/src/lib/world-issues-class.js": 6825,
     "app/src/components/ChurchLearn.jsx": 6057,
     "app/src/modules/properties/DoorTabs.jsx": 3352,
