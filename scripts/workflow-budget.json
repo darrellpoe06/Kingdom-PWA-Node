@@ -398,7 +398,14 @@
       "to": 24252,
       "dr": "DR-1903",
       "reason": "One NEW workflow, towers-stay-up.yml (221 lines): from a runner inside the house, with no tailnet key (DR-1904's road), it READS what each 4070 tower is actually set to and measures the writer port, because a tower that is up while 11434 is shut cannot take a lesson build. It does not apply -- measured 2026-12-15, an SSH session into Windows is never elevated, so the applying is the box's own SYSTEM task (infra/device-availability/stay-up.ps1). It carries the DR-0012 limit in code: never reboots, never blocks a shutdown, never pins the GPU, and a dark RIGHT tower is reported, never failed. It also carries a DISPATCH-ONLY step that starts a silent writer with OLLAMA_KEEP_ALIVE=0, because DR-0012 solves the creative-CUDA conflict by preemption rather than by keeping Ollama off the box; never on the schedule. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 24252,
+      "to": 24266,
+      "dr": "DR-1916",
+      "reason": "inbox-lessons-waiting.yml gains 14 lines: its three `gh issue` calls become REST calls over curl, because the house runners have no GitHub CLI (measured, run 49647194311: `gh: command not found` while the step still reported success, so the rolling run log silently stopped). The added lines are the curl helper, the two jq payload builds and the comment carrying the measurement. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24252
+  "totalLines": 24266
 }
