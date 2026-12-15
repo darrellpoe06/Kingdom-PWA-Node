@@ -59,8 +59,29 @@ exit 9
 const run = (args, gh) =>
   execFileSync('bash', [SCRIPT, ...args], {
     encoding: 'utf8',
-    env: { ...process.env, REPO, BRANCH, GH: gh, SLEEP: 'true', RETRIES: '3' },
+    // GITHUB_ACTIONS empty on purpose: under vitest ON the runner it is set,
+    // and the script's ::error:: lines became real failure ANNOTATIONS on a
+    // GREEN run (measured 2026-12-15, run 49609123509, two of them naming this
+    // fixture branch). Annotations are where DR-1891 reads a tolerated failure,
+    // so a passing test must not write there. The words are unchanged; only
+    // the workflow-command prefix is withheld.
+    env: { ...process.env, GITHUB_ACTIONS: '', REPO, BRANCH, GH: gh, SLEEP: 'true', RETRIES: '3' },
   });
+
+// Captures stderr instead of letting it through to the parent, so a case can
+// assert on the words the lane prints when it refuses.
+const runCapturingStderr = (args, gh, env = {}) => {
+  try {
+    execFileSync('bash', [SCRIPT, ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GITHUB_ACTIONS: '', REPO, BRANCH, GH: gh, SLEEP: 'true', RETRIES: '3', ...env },
+    });
+    return { status: 0, stderr: '' };
+  } catch (err) {
+    return { status: err.status, stderr: String(err.stderr ?? '') };
+  }
+};
 
 const apiCalls = () => (existsSync(join(dir, 'calls')) ? readFileSync(join(dir, 'calls'), 'utf8') : '').split('\n').filter((l) => l.startsWith('api ')).length;
 
@@ -115,5 +136,36 @@ describe('pr-open-or-adopt -- the lane resolves a PR without calling a correct s
 
   it('refuses an unknown mode rather than guessing one', () => {
     expect(() => run(['--whatever'], stubGh({}))).toThrow();
+  });
+});
+
+describe('a refusal under test does not write a workflow annotation', () => {
+  // Measured 2026-12-15 on run 49609123509, an entirely GREEN ci.yml run: the
+  // faults walk (DR-1891) reported two failure annotations, both of them these
+  // lines, both naming claude/a-branch -- a branch that exists only in this
+  // file. Annotations are the one place a tolerated failure shows, so a
+  // passing test writing there makes the witness useless noise (DR-0975).
+  it('PROVEN TO CATCH: a reset connection still says why, with no ::error:: prefix', () => {
+    const gh = stubGh({ pullsAnswers: ['2921'], createOut: RESET, createRc: 1 });
+    const { status, stderr } = runCapturingStderr(['--open', 'A title', 'A body'], gh);
+    expect(status).not.toBe(0);
+    expect(stderr).toContain('gh pr create failed for claude/a-branch');
+    expect(stderr).not.toContain('::error::');
+  });
+
+  it('PROVEN TO CATCH: an unreadable adopt still says why, with no ::error:: prefix', () => {
+    const gh = stubGh({ pullsAnswers: ['', '', ''], createOut: EXISTS_GRAPHQL, createRc: 1 });
+    const { status, stderr } = runCapturingStderr(['--open', 'A title', 'A body'], gh);
+    expect(status).not.toBe(0);
+    expect(stderr).toContain('none could be read back');
+    expect(stderr).not.toContain('::error::');
+  });
+
+  it('the lane itself still gets the annotation: GITHUB_ACTIONS set restores the prefix', () => {
+    // The prefix is withheld from the test, never from the real runner -- a
+    // genuine lane failure must still land on the run where a reader sees it.
+    const gh = stubGh({ pullsAnswers: ['2921'], createOut: RESET, createRc: 1 });
+    const { stderr } = runCapturingStderr(['--open', 'A title', 'A body'], gh, { GITHUB_ACTIONS: 'true' });
+    expect(stderr).toContain('::error::gh pr create failed for claude/a-branch');
   });
 });

@@ -1101,6 +1101,21 @@
       "notes": "Six kinds measured by path; four follow-ups dated, no system code changed; one overreach (53 infra directories) caught and corrected to 36 nas- directories."
     },
     {
+      "id": "dr-1898-tailnet-stays-until-proven",
+      "date": "2026-12-15",
+      "task": "Record that the tailnet road stays until a sovereign road is proven, then is the backup; bell failures traced",
+      "drs": [
+        "DR-1898"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 2,
+      "notes": "A reorder of two workflows was withdrawn before commit."
+    },
+    {
       "id": "re-review-2026-12-07",
       "date": "2026-12-07",
       "task": "Re-reviewed what came due after #3030: tar re-read and re-dated, three research holds (Darby closed as its 14 lessons), eol-register fails an unknown status; the parallel re-review that #3030 landed first was taken from main",
@@ -4569,6 +4584,21 @@
       "notes": "Gmail thread 1a17ed862dc396be, one line over the forward: Lesson and research and implementation of the research. Seam measured against pm14/pm12/pm15. Deuteronomy 25:13-14 is the anchor: two weights, one in the bag and one in the house. Carries the house's own Love Corner failure as a first-party witness rather than the vendor's survey. Five findings, all caught by gates: the sweep fired on prose in quotes; the course reserves double quotes for Scripture; an ellipsis inside a quotation; a decision record recited at the reader; no industry term named. Teen band moved by hand in both directions, overshooting twice."
     },
     {
+      "id": "dr-1902-intake-way-into-the-repo",
+      "date": "2026-12-15",
+      "task": "Move the hourly lesson-intake Routine's 11,500-character standing prompt into docs/templates/lesson-intake-way.md, point the Routine at it, add the cheap-first-read gate, and pin all 18 non-negotiables plus the gate in 28 offline cases",
+      "drs": [
+        "DR-1902"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.1,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "dr-1427-the-word-months-fill",
       "date": "2026-11-11",
       "task": "The Word's month list fills from the channel the day a service posts; the NAS carries the archive itself every 6h (content-sync rider) after the runner lane failed on an expired tailnet key",
@@ -5045,6 +5075,21 @@
       "notes": "No token meter in this session; tokens and cost are null. Both outages documented by several reports read through search (article hosts refused by this session's network); the newsletter's country count, dollar figure and the ground stop's root cause are reported or unverified; re-review 2026-12-03."
     },
     {
+      "id": "a-build-outlives-the-quarter-hour",
+      "date": "2026-12-15",
+      "task": "The first live tower run found every build hung up on each 15 minutes and two of three builds sent to a vendor; the hang-up now reaches the listener only and a build waits its turn for the tower",
+      "drs": [
+        "DR-1901"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Found by reading the box's own journal after DR-1893 merged."
+    },
+    {
       "id": "dr-1435-money-reserve-trace-day-boundary",
       "date": "2026-11-11",
       "task": "FOS Money go-live pass stacked on PR #2609: the $10,000 emergency reserve as a GOAL with money set aside tracked apart (designations, one pool for reserve and extra debt), the per-row balance trace under each account, and the calendar-day clearing fix; a forecast and 30-day windows built first, then dropped for #2609's",
@@ -5285,6 +5330,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Hosts still DNS-refused; search read again; preliminary finding added as reported in all five bands; final cause stays not verified; ratchet 80 to 79"
+    },
+    {
+      "id": "dr-1897-research-door-default",
+      "date": "2026-12-15",
+      "task": "Record the Research door as the default road in, with the two email exceptions, and the builder brief line",
+      "drs": [
+        "DR-1897"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Code facts read on main; file upload not confirmed."
     },
     {
       "id": "ll327-let-there-be-search-made",
@@ -7102,6 +7162,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 5,
       "notes": "Found by landing four lessons in parallel: each landing reddened every other lesson branch. LANE_PUSH_TOKEN left for Darrell, re-review 2026-11-26."
+    },
+    {
+      "id": "dr-1904-house-runner-on-tailnet-no-key",
+      "date": "2026-12-15",
+      "task": "Measure the dead runner join, prove the house runner reaches the NAS and towers with no key, teach the join door, move loops-health, fix its hidden syntax fault",
+      "drs": [
+        "DR-1904"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 3,
+      "notes": "Roads job green in 31 s; loops-health read 20 loops off the NAS."
     },
     {
       "id": "lesson-downloads-are-paid",

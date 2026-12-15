@@ -384,7 +384,14 @@
       "to": 23997,
       "dr": "DR-1889",
       "reason": "One NEW workflow, learn-baseline-catch-up.yml (33 lines): the single writer that takes new lessons into the Learn integrity baseline on main, so no lesson branch re-measures the file. Measured 2026-12-15: 7 of 15 lesson pull requests landed in turn collided in that file. ci.yml nets zero (three lines replaced by three)."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 23997,
+      "to": 24031,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml gains a dispatch-only roads job (+31: the measurement that a house job reaches the NAS and both towers with no tailnet key), and loops-health.yml gains three lines: two joined lines of its NAS-side reader split back into four, a syntax error the dead join had hidden for six weeks, and one comment. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 23997
+  "totalLines": 24031
 }

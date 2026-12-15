@@ -859,6 +859,45 @@ class TheTowerWritesInParts(unittest.TestCase):
         self.assertEqual(op.chats, [])
         other._give(fh)
 
+    def test_PROVEN_TO_CATCH_a_build_that_loses_the_race_for_the_card_waits_its_turn_and_no_vendor_is_asked(
+        self,
+    ):
+        """Three builds start together, all probe a free tower, one takes it (measured
+        on the box 2026-12-15: the other two went straight to a vendor)."""
+        locks = tempfile.mkdtemp()
+        other, _ = self.tower(lock_dir=locks)
+        t, _op = self.tower(lock_dir=locks)
+        probe, held = t.probe, []
+
+        def raced():
+            answer = probe()
+            if not held:
+                held.append(other._take(0))  # taken between this probe and this lock
+            elif held[0]:
+                other._give(held[0])  # the other lesson ends while this one waits
+                held[0] = None
+            return answer
+
+        t.probe = raced
+        vendor = tlb.ScriptedWriter("cli-local", tlb.make_lesson(), primary=True)
+        results, _ = lw.house_ladder(
+            [t, vendor], "the one prompt", 30, staged=self.staged()
+        )
+        self.assertTrue(
+            results[0]["error"].startswith("transient: tower-left is still writing")
+        )
+        self.assertTrue(
+            results[-1]["ok"] and results[-1]["staged"], results[-1]["error"]
+        )
+        self.assertEqual(vendor.received, [])
+
+    def test_PROVEN_TO_CATCH_the_parts_are_written_inside_what_the_build_has_left(self):
+        t, op = self.tower(env={"LESSON_BUILD_MAX_SECONDS": "300"})
+        (rec,), _ = lw.staged_out(t, "p", 30, self.staged())
+        self.assertFalse(rec["ok"])
+        self.assertIn("reached its budget", rec["error"])
+        self.assertEqual(op.chats, [])
+
     def test_PROVEN_TO_CATCH_the_ladder_sends_a_tower_parts_and_every_other_writer_the_one_prompt(
         self,
     ):
@@ -1135,6 +1174,68 @@ class TheJoinMendsInCode(unittest.TestCase):
         self.assertIn("child-1", rep["failed"])
         self.assertGreater(rep["taken_out_in_code"]["child_sentences_cut_in_two"], 0)
         self.assertNotIn(", and they asked", obj["levels"]["child"])
+
+    def test_PROVEN_TO_CATCH_a_childs_telling_still_over_its_ceiling_says_long_words_the_short_way(
+        self,
+    ):
+        """Measured on the first live tower lesson (2026-12-15): 18 cuts and the child
+        telling still read at 5.6 against 5.0. The words were the weight."""
+        hard = (
+            "Everyone must understand something important. It is especially difficult sometimes. "
+            "He said [[Proverbs 11:1]]. "
+        ) * 6
+        said, n = mend.simpler_words(hard)
+        self.assertEqual(n, 42)
+        self.assertIn("All people must know a thing key.", said)
+        self.assertEqual(said.count("[[Proverbs 11:1]]"), 6)
+        counts = {}
+        out = mend.for_a_child(hard, ls.grade, 4.8, counts)
+        self.assertEqual(counts, {"child_long_words_said_short": 42})
+        self.assertLess(ls.grade(out), ls.grade(hard))
+        # Cutting alone is tried first, and where it is enough no word is changed.
+        long = (
+            "The people came to the gate early in the morning, and they asked the judge to hear them "
+            "because the scale in the market was not honest. "
+        )
+        counts = {}
+        out = mend.for_a_child(
+            long * 4, ls.grade, ls.grade(mend.short_sentences(long * 4)[0]), counts
+        )
+        self.assertEqual(list(counts), ["child_sentences_cut_in_two"])
+        # A joining word with no comma is cut only where a new clause plainly starts.
+        self.assertEqual(
+            mend.short_sentences(
+                "The people brought bread and wine to the gate and they asked him to stay.",
+                9,
+            )[0],
+            "The people brought bread and wine to the gate. They asked him to stay.",
+        )
+
+
+class ABuildOutlivesTheQuarterHour(unittest.TestCase):
+    """The installer hangs up on the listener every cycle; a build must not hear it (DR-1901)."""
+
+    def test_PROVEN_TO_CATCH_the_installers_hang_up_reaches_the_listener_only(self):
+        with open(os.path.join(HERE, "install.sh"), encoding="utf-8") as fh:
+            calls = [
+                ln.strip()
+                for ln in fh
+                if ln.strip().startswith("systemctl kill") and "HUP" in ln
+            ]
+        self.assertEqual(len(calls), 1)
+        self.assertIn("--kill-who=main", calls[0])
+
+    def test_PROVEN_TO_CATCH_a_build_ignores_a_hang_up(self):
+        import signal
+
+        before = signal.getsignal(signal.SIGHUP)
+        try:
+            signal.signal(signal.SIGHUP, signal.SIG_DFL)
+            with self.assertRaises(KeyError):
+                lb.child({})  # no spec: it stops at the first thing it reads
+            self.assertIs(signal.getsignal(signal.SIGHUP), signal.SIG_IGN)
+        finally:
+            signal.signal(signal.SIGHUP, before)
 
 
 if __name__ == "__main__":

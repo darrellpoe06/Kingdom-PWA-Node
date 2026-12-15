@@ -39,7 +39,8 @@ concurrency:
 
 jobs:
   witness:
-    runs-on: ubuntu-latest
+    # DR-1904: runs inside the house, where the NAS answers with no tailnet key. Stop-path: ubuntu-latest.
+    runs-on: house
     timeout-minutes: 12
     steps:
       - name: Check secrets (no-op with instructions when absent)
@@ -139,7 +140,8 @@ jobs:
           python3 - <<'PY'
           import json, os, re, time
           from datetime import datetime, timezone
-          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices"]          try:
+          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices"]
+          try:
               with open(os.environ["CRON_FILE"], encoding="utf-8", errors="replace") as fh: cron = fh.read().splitlines()
           except OSError: cron = []
           now = int(time.time())
@@ -192,7 +194,8 @@ jobs:
                   "worship-song-harvest": "infra/church-media-golive/worship_song_harvest_install.sh",
                   "nas-heartbeat": "infra/nas-loops/heartbeat-install.sh",
                   "lesson-queue-census": "infra/nas-loops/lesson-queue-census-install.sh",
-                  "content-sync": "infra/nas-supabase/content_sync_install.sh", "bg-message-lessons": "infra/nas-loops/bg-message-lessons-install.sh", "learn-thumbs-pull": "infra/nas-loops/learn-thumbs-pull-install.sh", "church-archive": "infra/nas-church-archive/install.sh", "cf-tunnel": "infra/nas-loops/loops/cf-tunnel.sh", "house-runner-pull": "infra/house-runner/pull-install.sh", "house-devices": "infra/nas-loops/house-devices-install.sh"}[name]))}              f, d = named_in(failed_sec, name), named_in(degraded_sec, name)
+                  "content-sync": "infra/nas-supabase/content_sync_install.sh", "bg-message-lessons": "infra/nas-loops/bg-message-lessons-install.sh", "learn-thumbs-pull": "infra/nas-loops/learn-thumbs-pull-install.sh", "church-archive": "infra/nas-church-archive/install.sh", "cf-tunnel": "infra/nas-loops/loops/cf-tunnel.sh", "house-runner-pull": "infra/house-runner/pull-install.sh", "house-devices": "infra/nas-loops/house-devices-install.sh"}[name]))}
+              f, d = named_in(failed_sec, name), named_in(degraded_sec, name)
               if not isinstance(ev, dict):
                   e["last_run"] = "unknown"; e["why"] = "no services-sync run is recorded in the runner's events.jsonl (or it could not be read)"
               elif f:
@@ -211,7 +214,8 @@ jobs:
               prefixes = {"family-key": "family-key:", "agent-consumer": "agent-consumer:", "church-mail": "church-mail:", "lesson-mail": "lesson-mail", "db-backup": "db-backup:", "sovereign-replay": "sovereign-replay:",
                           "worship-song-harvest": "worship-song-harvest", "lesson-voice": "lesson-voice", "lesson-parity": "lesson-parity",
                           "choir-dates": "choir", "stream-length": "stream-length", "nas-heartbeat": "nas-heartbeat:",
-                          "lesson-queue-census": "lesson-queue-census:", "content-sync": "content-sync:", "bg-message-lessons": "bg-message-lessons:", "learn-thumbs-pull": "learn-thumbs-pull:", "church-archive": "church-archive:", "cf-tunnel": "cf-tunnel:", "house-runner-pull": "house-runner-pull:", "house-devices": "house-devices:"}              own = [l[:240] for l in cron if l.startswith(prefixes[name])]
+                          "lesson-queue-census": "lesson-queue-census:", "content-sync": "content-sync:", "bg-message-lessons": "bg-message-lessons:", "learn-thumbs-pull": "learn-thumbs-pull:", "church-archive": "church-archive:", "cf-tunnel": "cf-tunnel:", "house-runner-pull": "house-runner-pull:", "house-devices": "house-devices:"}
+              own = [l[:240] for l in cron if l.startswith(prefixes[name])]
               e["own_lines"] = own[-3:]
               if name in ledgers:
                   e["ledger"], e["ledger_age_s"] = ledgers[name]

@@ -53,7 +53,11 @@ service_follows_code() {
     systemctl is-active --quiet poetech-lesson-builder || systemctl restart poetech-lesson-builder
     # The per-cycle safety sweep: a notification missed while it was down is
     # picked up now (the LISTEN itself is instant; this is the backstop).
-    systemctl kill -s HUP poetech-lesson-builder 2>/dev/null || true
+    # --kill-who=main (DR-1901): the listener ONLY. Without it systemd signals
+    # every process in the unit, so each build in flight was hung up on every
+    # 15 minutes (measured 2026-12-15, 12:46 and 13:16) and no build longer
+    # than the gap to the next cycle could ever finish.
+    systemctl kill --kill-who=main -s HUP poetech-lesson-builder 2>/dev/null || true
   fi
   return 0
 }
