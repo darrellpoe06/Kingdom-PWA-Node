@@ -33,7 +33,7 @@ const NUMBERED_LEAD = new RegExp(`^((?:${NUM})\\. [A-Z][A-Z0-9 ,'’"“”:;—
 // once the catalog grew past the bound (measured 2026-12-09: ll140 read 9 of 13 chapters
 // after L389 landed; lesson-sections.test.js caught it).
 const LEADS = new Map();
-export const LEADS_BOUND = 4000;
+const LEADS_BOUND = 4000;
 const remember = (para, lead) => {
   LEADS.set(para, lead);
 };

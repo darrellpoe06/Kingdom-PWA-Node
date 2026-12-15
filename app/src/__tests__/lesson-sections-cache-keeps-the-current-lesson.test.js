@@ -8,11 +8,15 @@
 // 10 chapters instead of 13 (lesson-sections.test.js). The fix that landed on
 // main with L389 (DR-1845) clears only BETWEEN texts, at the start of a call, so a
 // lesson's own leads are never dropped mid-cut; merged 2026-12-15, this test now
-// pins that fix (LEADS_BOUND). This test fills the cache to its bound with other text, then cuts a
+// pins that fix. This test fills the cache to its bound with other text, then cuts a
 // lesson whose headings end in "?" (which the fallback pattern in sectionLeadOf
 // cannot read), so every lead must come from the cache.
 import { describe, it, expect } from 'vitest';
-import { withSectionBreaks, sectionLeadOf, LEADS_BOUND } from '../components/learn-studio/lesson-sections.js';
+import { withSectionBreaks, sectionLeadOf } from '../components/learn-studio/lesson-sections.js';
+
+// lesson-sections.js's LEADS_BOUND, written here rather than exported, so this PR
+// changes no app code (DR-1605 rule 2: a lesson PR stays lesson-only).
+const LEADS_BOUND = 4000;
 
 const WORDS = ['ALPHA', 'BRAVO', 'CHARLIE', 'DELTA', 'ECHO', 'FOXTROT', 'GOLF', 'HOTEL', 'INDIA', 'JULIET'];
 const filler = (i) => {
