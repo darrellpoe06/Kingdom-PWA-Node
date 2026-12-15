@@ -2349,6 +2349,21 @@
       "notes": "Darrell's three messages and a screenshot; built across worker restarts."
     },
     {
+      "id": "lesson-ll402-i-was-sick-and-ye-visited-me",
+      "date": "2026-12-15",
+      "task": "L402 I Was Sick and Ye Visited Me: a Living Lesson from an app lesson row on health care and race, Word first, the 1896 record taught plainly, contested points named once",
+      "drs": [
+        "DR-1895"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1872-near-cards",
       "date": "2026-12-15",
       "task": "Speed the slow Learn render tests with a test-only IntersectionObserver",
