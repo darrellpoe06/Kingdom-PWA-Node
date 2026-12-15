@@ -165,6 +165,11 @@ BREAKS = (
 )
 
 
+CLAUSE = re.compile(
+    r" (and|but|so) (?=(?:they|he|she|we|it|you|the|this|that|his|her|their|our|your|Yahweh|Jesus)\b)"
+)
+
+
 def _halve(sentence, limit):
     words = sentence.split()
     if len(words) <= limit:
@@ -178,6 +183,19 @@ def _halve(sentence, limit):
             continue
         b = lead + (b if lead else b[:1].upper() + b[1:])
         return _halve(a + ".", limit) + _halve(b, limit)
+    # A joining word with no comma, cut only where a new clause plainly starts.
+    m = CLAUSE.search(sentence, len(sentence) // 4)
+    if m:
+        a, b = sentence[: m.start()].strip(), sentence[m.end() :].strip()
+        if (
+            len(a.split()) >= 4
+            and len(b.split()) >= 4
+            and a.count("[[") == a.count("]]")
+        ):
+            lead = {"but": "But ", "so": "So "}.get(m.group(1).lower(), "")
+            return _halve(a + ".", limit) + _halve(
+                lead + (b if lead else b[:1].upper() + b[1:]), limit
+            )
     return [sentence]
 
 
@@ -195,15 +213,85 @@ def short_sentences(text, limit=12):
     return "\n".join(out), cuts
 
 
+# A long word a child's telling can say in a short one, meaning kept. Whole words only.
+SIMPLER = {
+    "understand": "know",
+    "understands": "knows",
+    "understood": "knew",
+    "important": "key",
+    "everyone": "all people",
+    "everybody": "all people",
+    "everything": "all things",
+    "something": "a thing",
+    "sometimes": "at times",
+    "different": "not the same",
+    "however": "but",
+    "therefore": "so",
+    "especially": "most of all",
+    "difficult": "hard",
+    "carefully": "with care",
+    "completely": "fully",
+    "immediately": "at once",
+    "beautiful": "lovely",
+    "actually": "really",
+    "remember": "keep in mind",
+    "another": "one more",
+    "example": "case",
+    "decided": "chose",
+    "believing": "trusting",
+    "instead of": "not",
+    "understanding": "knowing",
+    "correctly": "right",
+    "properly": "right",
+    "exactly": "just",
+    "nowadays": "now",
+    "according to": "by",
+    "everywhere": "in all places",
+    "probably": "likely",
+    "finally": "at last",
+    "usually": "most times",
+}
+_SIMPLER = re.compile(
+    r"\b(" + "|".join(sorted(SIMPLER, key=len, reverse=True)) + r")\b", re.IGNORECASE
+)
+
+
+def simpler_words(text):
+    """(text, swaps): each long word in SIMPLER said the short way, outside tags."""
+    swaps = [0]
+
+    def swap(m):
+        swaps[0] += 1
+        new = SIMPLER[m.group(1).lower()]
+        return new[:1].upper() + new[1:] if m.group(1)[:1].isupper() else new
+
+    out = "".join(
+        piece if piece.startswith("[[") else _SIMPLER.sub(swap, piece)
+        for piece in re.split(r"(\[\[[^\]]*\]\])", str(text or ""))
+    )
+    return out, swaps[0]
+
+
 def for_a_child(text, measure, ceiling, counts=None):
-    """The telling as written while it reads at or under the ceiling; cut into
-    shorter sentences when it does not. `measure(text)` is the reading grade."""
+    """The telling as written while it reads at or under the ceiling. Over it,
+    the long sentences are cut at joining words, more tightly each pass, and
+    last the long words are said the short way; the first form that reads
+    under the ceiling is kept. `measure(text)` is the reading grade."""
     g = measure(text)
     if not text or g is None or g <= ceiling:
         return text
-    cut, n = short_sentences(text)
-    if n and counts is not None:
-        counts["child_sentences_cut_in_two"] = (
-            counts.get("child_sentences_cut_in_two", 0) + n
-        )
-    return cut if n else text
+    best, cuts, swaps = text, 0, 0
+    for limit in (12, 9, 7, 5):
+        best, cuts = short_sentences(text, limit)
+        if measure(best) <= ceiling:
+            break
+    else:
+        best, swaps = simpler_words(best)
+    if counts is not None:
+        for key, n in (
+            ("child_sentences_cut_in_two", cuts),
+            ("child_long_words_said_short", swaps),
+        ):
+            if n:
+                counts[key] = counts.get(key, 0) + n
+    return best

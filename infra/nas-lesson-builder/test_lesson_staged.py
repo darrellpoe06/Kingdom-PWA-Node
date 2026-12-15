@@ -1175,6 +1175,42 @@ class TheJoinMendsInCode(unittest.TestCase):
         self.assertGreater(rep["taken_out_in_code"]["child_sentences_cut_in_two"], 0)
         self.assertNotIn(", and they asked", obj["levels"]["child"])
 
+    def test_PROVEN_TO_CATCH_a_childs_telling_still_over_its_ceiling_says_long_words_the_short_way(
+        self,
+    ):
+        """Measured on the first live tower lesson (2026-12-15): 18 cuts and the child
+        telling still read at 5.6 against 5.0. The words were the weight."""
+        hard = (
+            "Everyone must understand something important. It is especially difficult sometimes. "
+            "He said [[Proverbs 11:1]]. "
+        ) * 6
+        said, n = mend.simpler_words(hard)
+        self.assertEqual(n, 42)
+        self.assertIn("All people must know a thing key.", said)
+        self.assertEqual(said.count("[[Proverbs 11:1]]"), 6)
+        counts = {}
+        out = mend.for_a_child(hard, ls.grade, 4.8, counts)
+        self.assertEqual(counts, {"child_long_words_said_short": 42})
+        self.assertLess(ls.grade(out), ls.grade(hard))
+        # Cutting alone is tried first, and where it is enough no word is changed.
+        long = (
+            "The people came to the gate early in the morning, and they asked the judge to hear them "
+            "because the scale in the market was not honest. "
+        )
+        counts = {}
+        out = mend.for_a_child(
+            long * 4, ls.grade, ls.grade(mend.short_sentences(long * 4)[0]), counts
+        )
+        self.assertEqual(list(counts), ["child_sentences_cut_in_two"])
+        # A joining word with no comma is cut only where a new clause plainly starts.
+        self.assertEqual(
+            mend.short_sentences(
+                "The people brought bread and wine to the gate and they asked him to stay.",
+                9,
+            )[0],
+            "The people brought bread and wine to the gate. They asked him to stay.",
+        )
+
 
 class ABuildOutlivesTheQuarterHour(unittest.TestCase):
     """The installer hangs up on the listener every cycle; a build must not hear it (DR-1901)."""
