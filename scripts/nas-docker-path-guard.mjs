@@ -54,6 +54,11 @@ export const SCAN_DIRS = ['infra', 'scripts'];
 // Named exceptions, each with the reason it legitimately assumes the PATH.
 // The list IS the argument (DR-0314 §3). Empty is the honest state today.
 export const PATH_IS_FINE = {
+  'infra/ai-orchestrator/portable/bootstrap.sh':
+    'It does not ASSUME the PATH: its first prerequisite line is `command -v docker ... || die`, so it ' +
+    'stops loudly before any docker call. It is a hand-run bootstrap for a portable host, not a ' +
+    'script the NAS clock runs. Seen only once the guard read commands behind `if` (DR-1907). ' +
+    're-review: 2027-01-15.',
   'infra/n8n/scripts/pull-deepseek-r1.sh':
     'It does not ASSUME the PATH — its pre-flight `command -v docker` fails loudly ' +
     '("docker not on PATH; cannot reach the Ollama container") before any docker call, ' +
@@ -93,7 +98,10 @@ export function stripComments(text) {
 // after a pipe/semicolon/&&/(, or inside $( ), optionally behind sudo), with a
 // following space. `/usr/local/bin/docker`, `$DOCKER`, `"$DOCKER_BIN"` and
 // `command -v docker` all fail this pattern, which is the point.
-const BARE_DOCKER = /(^|[|;&(]|\$\()[ \t]*(?:sudo(?:[ \t]+-[A-Za-z]+)*[ \t]+)?docker[ \t]/;
+// DR-1907: a bare docker behind `if`, `!`, `then`, `elif`, `while`, `until`, `do` or `else` is still a bare
+// docker. The first pattern saw only a command at the start of a line or after `| ; & (`, so
+// `if ! docker ps` in infra/nas-supabase/install.sh passed for 15 weeks.
+const BARE_DOCKER = /(^|[|;&(!]|\$\(|\b(?:if|then|elif|else|while|until|do)\b)[ \t]*(?:sudo(?:[ \t]+-[A-Za-z]+)*[ \t]+)?docker[ \t]/;
 
 /** Findings for one shell source. `path` is repo-relative. */
 export function scanSource(path, text) {

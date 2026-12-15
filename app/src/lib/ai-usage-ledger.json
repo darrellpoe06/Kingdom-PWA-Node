@@ -6759,6 +6759,21 @@
       "notes": "Reserved L308 and DR-1476 on origin with new-lesson.mjs, skipping L307 and DR-1475 held for claude/lesson-ll307. 229 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. www.irs.gov refused direct fetch (ENOTFOUND); Publication 527 read through a search restricted to irs.gov, re-review 2026-12-13."
     },
     {
+      "id": "dr-1907-supabase-installer-docker-path",
+      "date": "2026-12-15",
+      "task": "Trace services-sync FAILED: supabase to a bare docker call, fix the installer, close the hole in the docker path guard",
+      "drs": [
+        "DR-1907"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": "Guard now reads commands behind if and !; proof is the next NAS read."
+    },
+    {
       "id": "pm17-can-two-walk-together",
       "date": "2026-11-13",
       "task": "Project Management lesson 17 built from one word over a forwarded trade newsletter, all four age bands, 42-case gate",
