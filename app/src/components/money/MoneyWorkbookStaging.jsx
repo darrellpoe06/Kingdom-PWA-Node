@@ -135,7 +135,7 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
         </p>
       )}
       {error && (
-        <p role="alert" data-testid="staging-error" className="text-[0.8125rem] text-[#8A2B1F]">
+        <p role="alert" data-testid="staging-error" className="text-[0.8125rem] text-[#991B1B]">
           {error}
         </p>
       )}
@@ -149,7 +149,7 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
         <div data-testid="staging-summary" className="space-y-4">
           <p className="text-[0.75rem] text-[#5A5751]">
             {summary.fileName || 'Staged workbook'} · integrity:{' '}
-            <strong data-testid="staging-violations" className={summary.violations.length ? 'text-[#8A2B1F]' : 'text-[#5A6E3D]'}>
+            <strong data-testid="staging-violations" className={summary.violations.length ? 'text-[#991B1B]' : 'text-[#5A6E3D]'}>
               {summary.violations.length ? `${summary.violations.length} rule violation(s)` : 'every workbook rule holds'}
             </strong>{' '}
             · applied: <strong>no</strong>
