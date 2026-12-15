@@ -130,6 +130,9 @@ jobs:
           k="$RUNNER_TEMP/k"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
           ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR \
             dpoe@100.70.190.47 'echo "ssh=ok"; date -u +%FT%TZ; ls /volume1/PoeTech | wc -l' || echo "ssh=refused ($?)"
+          # The lesson queue census the NAS wrote itself (counts and reasons, no row text).
+          ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
+            'f=$(ls -t /volume1/PoeTech/lesson-queue-census/*.json 2>/dev/null | head -1); echo "census-file=$f"; head -c 6000 "$f"; echo' || true
           rm -f "$k"
       # DR-1904: what each tower says of itself, read-only, with the key the lane already holds.
       - name: Ask each tower who may sign in and what room it has (read-only)
