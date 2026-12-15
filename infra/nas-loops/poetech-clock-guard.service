@@ -1,0 +1,7 @@
+[Unit]
+Description=PoeTech clock guard: put back the services-sync clock and the Tailscale interface when a DSM update drops them (DR-1892)
+
+[Service]
+Type=oneshot
+TimeoutStartSec=120
+ExecStart=/bin/sh /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-loops/clock-guard.sh

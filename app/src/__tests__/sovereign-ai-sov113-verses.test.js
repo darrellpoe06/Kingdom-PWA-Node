@@ -307,7 +307,11 @@ describe('our own house: every claim the lesson makes about our keys is still tr
 
   it('no post-quantum algorithm is named anywhere in the app source', () => {
     const hits = filesUnder(join(REPO, 'app', 'src'), /\.(js|jsx|mjs)$/)
-      .filter((p) => !/-class\.js$|-course(-part\d+)?\.js$|living-lessons/.test(p))
+      // 2026-12-14 (DR-1865): sov121 is the first per-file week (DR-1830) to teach
+      // post-quantum in its prose. A week file is lesson text, as the class file it
+      // replaces is, so sovereign-ai-lessons/ joins the lesson-text exclusions; the
+      // claim about the app's CODE is unchanged (sov121 pins dm-encryption.js itself).
+      .filter((p) => !/-class\.js$|-course(-part\d+)?\.js$|living-lessons|sovereign-ai-lessons/.test(p))
       .filter((p) => /ML-KEM|ML-DSA|SLH-DSA|Kyber|Dilithium|X25519MLKEM|post-quantum/i.test(readFileSync(p, 'utf8')));
     expect(hits).toEqual([]);
     expect(MODULE.lesson).toMatch(/no post-quantum method is named anywhere in the app/);
