@@ -6,7 +6,7 @@
 
 ## Context
 
-An A.I. newsletter, issue of 2026-12-09, forwarded by Darrell under one word: Lessons. Gmail thread `1a25aed881b833d1`. The second hand-off: the first builder reserved week 121 and stopped before pushing, so this build took 121 rather than leave a gap. `lesson-already-built.mjs --thread` found nothing. Technical, so Sovereign A.I. by INTAKE-AND-FIT. One teaching, one lesson (DR-0610): week 113 (DR-1798) owns the encryption scare and the house's keys, week 102 (DR-1739) the fixed heart, week 19 (DR-0411) the servant under authority and Deuteronomy 17; each is NAMED, not re-taught. L401 (open lane `claude/lesson-ll401`) owns the chip-indictment line. New here: a builder fencing one use of its own tool, a law above the rulebook, and the honest limit. Digest items with no tie to this teaching were left out.
+An A.I. newsletter, issue of 2026-12-09, forwarded by Darrell under one word: Lessons. Gmail thread `1a25aed881b833d1`. The second hand-off: the first builder reserved week 121 and stopped before pushing, so this build took 121 rather than leave a gap. `lesson-already-built.mjs --thread` found nothing. Technical, so Sovereign A.I. by INTAKE-AND-FIT. One teaching, one lesson (DR-0610): week 113 (DR-1798) owns the encryption scare and the house's keys, week 102 (DR-1739) the fixed heart, week 19 (DR-0411) the servant under authority and Deuteronomy 17; each is NAMED, not re-taught. L401 (DR-1861) owns the chip-indictment line. New here: a builder fencing one use of its own tool, a law above the rulebook, and the honest limit. Digest items with no tie to this teaching were left out.
 
 ## What was measured
 

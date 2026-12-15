@@ -28,7 +28,7 @@
 // keys; week 102 (DR-1739) owns the fixed heart before a reported flaw; week 19
 // (DR-0411) owns who keeps powerful A.I. under control - the servant under
 // authority and the king under a law he did not write (Deuteronomy 17). L401
-// (open lane claude/lesson-ll401) owns the newsletter's chip-indictment line. NEW HERE: a builder
+// (DR-1861) owns the newsletter's chip-indictment line. NEW HERE: a builder
 // fencing off one use of its own tool (the battlement), the call for a law
 // above any one company's rulebook with the judge who hears the small and the
 // gift that blinds, and the honest limit that neither step stops every
