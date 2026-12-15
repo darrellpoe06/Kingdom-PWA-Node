@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 114,
+   "lessons": 115,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 387,
+   "lessons": 388,
    "source": "registry"
   },
   {
@@ -2505,6 +2505,21 @@
     "teen": "2962730a073bbf2415a66918333d1be3f2408608e656b0dc4712ec79484c68f4",
     "adult": "d61b5867d9e2149fed184af2b2c0adfea3918a4d31a1116c75b6bed8ba26605c",
     "senior": "dd073a05de8c1f59368ce01cdc4262842905959f493a49297e20b5a4e31d8747"
+   }
+  },
+  {
+   "id": "sov115-every-man-unto-his-own-house",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 115,
+   "title": "Every man unto his own house - the cost of a branch kept apart too long, the conflict that merges cleanly and still breaks, and the shared line kept fit to ship",
+   "contentSha": "44a0a1a07eda7f6fc7c602e5f367b4a8228e751c328df960b26eff061d03b427",
+   "versions": {
+    "child": "2b09ae63a3a89e86d773bb60bcec1f9d6e05dc43d84faa0443529f6562fcaef6",
+    "youth": "cc45b475f685ceeb93d30fc54fe6f85c7d4959aa26f807a87242e716fad4849f",
+    "teen": "076621e7072b93af61d66eacc1df0826c15c24e6e663d48528b4e8cad0ddd939",
+    "adult": "87def815999da81a3d1fbb5ec7b911c3227a9d1b1ceb5748f739113d29fa1e9e",
+    "senior": "97c6f32874ea2ca0b628792f6d9a911a8d0671c92d83cf749af6a88cfdb617b7"
    }
   },
   {
@@ -8308,12 +8323,27 @@
    }
   },
   {
-   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "id": "ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 386,
+   "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
+   "contentSha": "2fea22d626a68d0cae1239c19619f96f0b4dc01f6a29570e20fdc881205201f1",
+   "versions": {
+    "child": "169966078fe7122cb9ab908b78db0bf5a5c07667430b63238d2f78303e667e6e",
+    "youth": "33bda6e4e7c0220fca7bcb464247dabc12c411a5535a7b1d88f96acbc6cda145",
+    "teen": "48918efe764ebc0b826d50095310a50baeeda65e0bd47a46516e26c718964a01",
+    "adult": "1a1b10b149e6fa1d9de9db5d7d90ba416531003df165184dc4777cd47d730808",
+    "senior": "43349adfca38fd7d0184ad6735277d6e1b85395e6904f8a527aadba029fec3e4"
+   }
+  },
+  {
+   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 387,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "9f9ff404ac3e65f756f5b1666432c5aa942d8d2a835f704c4d7a062dc03babb6",
+   "contentSha": "8757406aecb118fb6740f76968f90635f0972a787005b83459d8f427f726a032",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8326,9 +8356,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 387,
+   "position": 388,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "2913eb5a28f11d8359a163296ef91805a8273f420ad5205a5a5d214868e7a5d0",
+   "contentSha": "8834dfbf526f8feaa5e9f03269e5507cabb5f66a478dbaa597c72e7b64e179ac",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
