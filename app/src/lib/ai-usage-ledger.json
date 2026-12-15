@@ -3088,6 +3088,21 @@
       "notes": "Public repo: minutes free; CI is 1336 of about 1500 runner minutes"
     },
     {
+      "id": "dr-1876-lesson-not-zombie",
+      "date": "2026-12-15",
+      "task": "Exempt lesson PRs from the keep-prs-current idle rule; freshen 14 lesson branches",
+      "drs": [
+        "DR-1876"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "8 of 26 lesson PRs were skipped as idle"
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",
