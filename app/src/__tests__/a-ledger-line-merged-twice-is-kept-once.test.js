@@ -53,14 +53,20 @@ describe('a ledger line that reaches one tree by two branches is kept once (DR-1
     try {
       expect(git('diff', '--name-only', '--diff-filter=U').trim(), 'git reports no conflict at all').toBe('');
       const before = readFileSync(join(dir, USAGE_LEDGER), 'utf8');
-      expect(ids(before).filter((i) => i === 'lesson-x'), 'the line stands twice').toHaveLength(2);
+      expect(
+        ids(before).filter((i) => i === 'lesson-x'),
+        'the line stands twice'
+      ).toHaveLength(2);
 
       const said = [];
       // The exit code is not read: this bare repo holds none of the house guards
       // the resolver runs last, so it ends in FAIL after the drop is done.
       resolveInTree(dir, { log: (m) => said.push(m), err: (m) => said.push(m) });
       const after = readFileSync(join(dir, USAGE_LEDGER), 'utf8');
-      expect(ids(after).filter((i) => i === 'lesson-x'), 'one is kept').toHaveLength(1);
+      expect(
+        ids(after).filter((i) => i === 'lesson-x'),
+        'one is kept'
+      ).toHaveLength(1);
       expect(ids(after), 'nothing else is lost').toHaveLength(13);
       expect(said.join('\n')).toMatch(/stood twice with the same content, one kept \(entries\/lesson-x\)/);
       expect(git('diff', '--name-only').trim(), 'the kept ledger is staged, so the merge commit carries it').toBe('');
