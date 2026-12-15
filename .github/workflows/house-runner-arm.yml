@@ -135,7 +135,9 @@ jobs:
             echo "builder-service=$(systemctl is-active poetech-lesson-builder 2>&1)"
             for u in http://127.0.0.1:11434 http://192.168.1.75:11434 http://100.69.19.13:11434 http://192.168.1.73:11434 http://100.72.5.90:11434; do
               echo "ollama $u -> $(curl -s -m 6 $u/api/tags | python3 -c "import json,sys; print(\",\".join(m[\"name\"] for m in json.load(sys.stdin).get(\"models\",[])))" 2>/dev/null || echo no-answer)"; done
-            ls /volume1/PoeTech/lesson-builder 2>/dev/null | head -30
+            D=/volume1/PoeTech/lesson-builder; echo "now=$(date -u +%FT%TZ) builder-code=$(cat $R/lesson_builder.py $R/lesson_writer.py $R/lesson_gates.py $R/lesson_staged.py $R/lesson_staged_mend.py | sha256sum | cut -c1-16)"
+            echo "status.json: $(head -c 1500 $D/status.json 2>/dev/null)"; echo "model-limited.json: $(head -c 600 $D/model-limited.json 2>/dev/null)"
+            echo "newest version records:"; ls -lt --time-style=+%FT%T $D/versions 2>/dev/null | head -14 | cut -c30-120; echo "records today: $(find $D/versions -name "*.json" -newermt "$(date +%F)" | wc -l)"
             python3 $R/why_the_builds_failed.py 2>&1 | tail -n 70 | cut -c1-400' || true
           # The lesson queue census the NAS wrote itself (counts and reasons, no row text).
           ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
