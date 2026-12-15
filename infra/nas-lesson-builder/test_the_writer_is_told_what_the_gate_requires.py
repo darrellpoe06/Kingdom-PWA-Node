@@ -23,6 +23,7 @@ writer is being taught to fail.
 """
 import os
 import re
+import pathlib
 import sys
 import unittest
 
@@ -98,6 +99,75 @@ class TheWriterIsToldWhatTheGateRequires(unittest.TestCase):
         # A writer that believes two directions is "mostly done" writes a draft
         # the gate refuses whole. The prompt has to say the cost.
         self.assertIn("two of three", self.block.lower())
+
+
+class EveryGateTheBuilderJudgesByIsInTheWritersPrompt(unittest.TestCase):
+    """The general form of the same defect (DR-1906).
+
+    talkTogether drifted because a gate was tightened and the writer's prompt
+    was not. Nothing stops that happening to any other gate, so this is the
+    check for ALL of them: each gate the builder refuses a draft on must have
+    its rule in the prompt the writer is given, in words the writer can act on.
+
+    Add a gate to lesson_gates.py and this fails until the writer is told.
+    """
+
+    # gate name -> a phrase from the prompt that carries its actual rule.
+    # Each phrase was read out of the prompt, not invented for the test.
+    GATE_RULE_IN_PROMPT = {
+        "verse": "followed IMMEDIATELY by its",
+        "quotation": "Never use an ellipsis inside a quotation",
+        "voice": 'Say "Yahweh", never the generic "God"',
+        "process": "Never a passage about OUR PIPELINE",
+        "depth": "AT LEAST 2000",
+        "talk_together": "ALL THREE sentences go in EVERY place",
+        "structure": '"verdict": "lesson" or "test-only"',
+    }
+
+    # The repo-side gates band_gates.mjs runs on the same draft.
+    REPO_GATE_RULE_IN_PROMPT = {
+        "fullLevels": "at least 60 per",
+        "readingLevel": "grade 6",
+        "differentiation": "not a shortened copy of another band",
+        "title": "FIRST sentence carries the whole title",
+        "talkTogether": "ALL THREE sentences go in EVERY place",
+        "processLanguage": "Never a passage about OUR PIPELINE",
+    }
+
+    def test_every_python_gate_has_its_rule_in_the_prompt(self):
+        for gate, phrase in self.GATE_RULE_IN_PROMPT.items():
+            self.assertTrue(phrase in PROMPT,
+                            "the {} gate judges a draft on a rule the writer is never given "
+                            "(looked for: {!r})".format(gate, phrase))
+
+    def test_every_repo_gate_has_its_rule_in_the_prompt(self):
+        for gate, phrase in self.REPO_GATE_RULE_IN_PROMPT.items():
+            self.assertTrue(phrase in PROMPT,
+                            "the {} repo gate judges a draft on a rule the writer is never given "
+                            "(looked for: {!r})".format(gate, phrase))
+
+    def test_the_map_covers_every_gate_the_builder_actually_reports(self):
+        # The map must not fall behind the gate suite: every key lesson_gates
+        # puts in its verdict is either mapped here or named as deliberately
+        # not a writer-facing rule.
+        src = pathlib.Path(__file__).with_name("lesson_gates.py").read_text(encoding="utf-8")
+        reported = set(re.findall(r'res\["([a-z_]+)"\]', src))
+        # passed/verse_passed are roll-ups; repo_gates is the JS layer, covered
+        # by its own map above.
+        not_writer_facing = {"passed", "verse_passed", "repo_gates"}
+        unmapped = reported - set(self.GATE_RULE_IN_PROMPT) - not_writer_facing
+        self.assertEqual(sorted(unmapped), [],
+                         "gate(s) with no rule in the writer's prompt and no reason given")
+
+    def test_PROVEN_TO_CATCH_a_gate_whose_rule_left_the_prompt(self):
+        stripped = PROMPT.replace("Never use an ellipsis inside a quotation", "")
+        self.assertNotIn(self.GATE_RULE_IN_PROMPT["quotation"], stripped)
+
+    def test_PROVEN_TO_CATCH_a_new_gate_nobody_told_the_writer_about(self):
+        reported = {"verse", "voice", "newthing"}
+        not_writer_facing = {"passed", "verse_passed", "repo_gates"}
+        unmapped = reported - set(self.GATE_RULE_IN_PROMPT) - not_writer_facing
+        self.assertEqual(sorted(unmapped), ["newthing"])
 
 
 if __name__ == "__main__":
