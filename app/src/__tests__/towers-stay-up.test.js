@@ -19,6 +19,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const LANE = join(ROOT, '.github', 'workflows', 'towers-stay-up.yml');
 const src = () => readFileSync(LANE, 'utf8');
+// Everything below the `jobs:` key: what the lane DOES. The header above it
+// EXPLAINS the lane, quoting hosts, ports and error strings -- so an assertion
+// over the whole file can pass on its own commentary. That is the DR-1891
+// shape, and it let two broken roads through this very suite before it was
+// scoped. Assert about behaviour against this, never against src().
+const body = () => src().slice(src().indexOf('\njobs:'));
 
 describe('the lane exists and reaches both towers', () => {
   it('the workflow is on disk', () => {
@@ -26,16 +32,14 @@ describe('the lane exists and reaches both towers', () => {
   });
 
   it('carries the LEFT tower with its real host and user', () => {
-    const s = src();
-    expect(s).toContain('tlcmediadpt.tail5a2f35.ts.net');
-    expect(s).toContain('creed');
+    expect(body()).toContain('100.69.19.13');
+    expect(body()).toContain('creed');
   });
 
   it('carries the RIGHT tower with its real host and user', () => {
     // "On both towers!!!!!!" -- the RIGHT one is the one he asked for first.
-    const s = src();
-    expect(s).toContain('livestream-main-pc.tail5a2f35.ts.net');
-    expect(s).toContain('itdepartment');
+    expect(body()).toContain('100.72.5.90');
+    expect(body()).toContain('itdepartment');
   });
 
   it('runs on a schedule, because keeping up is a re-assertion', () => {
@@ -85,44 +89,126 @@ describe('the line we do not cross (DR-0012) holds in the lane itself', () => {
 });
 
 describe('the lane does not trust a conclusion it was handed', () => {
-  it('judges the tailnet join by its state, not its conclusion (DR-1891)', () => {
-    // The join carries continue-on-error, so its conclusion says nothing. The
-    // whole point of DR-1891 is that this is invisible unless asked directly.
-    const s = src();
-    expect(s).toContain('continue-on-error: true');
-    expect(s).toContain("steps.join.outcome");
+  it('asks for no tailnet key at all, because a house job needs none', () => {
+    // DR-1904, measured on run 49636137474: a job inside the house reached the
+    // NAS and BOTH towers on their tailnet addresses with no join and no key.
+    // A lane that joins with the dead key is a lane that is red for nothing.
+    const b = body();
+    expect(b).toContain('runs-on: house');
+    expect(b).not.toContain('ubuntu-latest');
+    expect(b).not.toContain('uses: ./.github/actions/join-tailnet');
+    expect(b).not.toContain('secrets.TS_AUTHKEY');
   });
 
-  it('names the expired key as the hand, and names whose', () => {
-    const s = src();
-    expect(s).toContain('TS_AUTHKEY');
-    expect(s).toContain('expired or consumed');
+  it('reaches the towers by tailnet address, because the LAN read shut', () => {
+    const b = body();
+    expect(b).toContain('100.69.19.13');
+    expect(b).toContain('100.72.5.90');
+    expect(b).not.toContain('192.168.1.75');
+    expect(b).not.toContain('192.168.1.73');
   });
 
-  it('does not propose the OAuth client as the fix (DR-1360 refused it)', () => {
-    expect(src()).toContain('DR-1360');
+  it('measures the writer port, the thing that actually stopped the builds', () => {
+    // The RIGHT tower was UP and SSH-reachable while 11434 was shut, which is
+    // the whole reason "no house writer answered" and 164 rows waited.
+    // The PROBE, not the words around it: the echo lines name 11434 too, so a
+    // looser assertion passed while the probe itself had been moved to :22.
+    expect(body()).toContain('/dev/tcp/${{ matrix.host }}/11434');
+  });
+
+  it('records the measurement that proved the key was never the blocker', () => {
+    expect(src()).toContain('49636137474');
   });
 });
 
-describe('every setting is read back, not claimed (DR-0076)', () => {
-  const PAIRS = [
-    ['sleep and hibernate timeouts', 'standby-timeout-ac 0', 'SUB_SLEEP'],
-    ['Fast Startup', 'HiberbootEnabled', 'HiberbootEnabled'],
-    ['Windows Update active hours', 'ActiveHoursStart', 'ActiveHoursStart'],
-    ['the network adapters', 'Disable-NetAdapterPowerManagement', 'Format-Table Name,Status,LinkSpeed'],
-    ['the Tailscale service', 'Set-Service -Name Tailscale', 'Get-Service -Name Tailscale'],
-  ];
+describe('the lane reports, because it measured that it cannot apply (DR-0076)', () => {
+  // Darrell ran the apply-over-SSH version on 2026-12-15 and Windows refused
+  // every write: "This command requires administrator privileges", "Requested
+  // registry access is not allowed", "Access is denied". A Windows OpenSSH
+  // session is never elevated. A lane that cannot do a thing must not pretend
+  // to, so this one reads the state -- which needs no rights at all.
+  it('does not try to write settings over a session that cannot', () => {
+    // Scoped to the steps: the file's header QUOTES the refusals, and an
+    // assertion over the whole file matched its own explanation. That was a
+    // bug in this test, not in the lane.
+    const steps = src().split('    steps:')[1];
+    expect(steps).not.toContain('powercfg /change');
+    expect(steps).not.toContain('Set-ItemProperty -Path');
+  });
 
-  for (const [what, written, readBack] of PAIRS) {
-    it(`${what}: written and read back`, () => {
-      const s = src();
-      expect(s).toContain(written);
-      expect(s).toContain(readBack);
+  it('runs the script in report mode instead', () => {
+    expect(src()).toContain('-Report');
+  });
+
+  it('ships the script to the tower rather than inlining PowerShell', () => {
+    // Inlined PowerShell inside nested SSH quoting is what produced the wall
+    // of Select-String binding errors. A file has no escaping to get wrong.
+    const s = src();
+    expect(s).toContain('infra/device-availability/stay-up.ps1');
+    expect(s).toContain('scp');
+  });
+
+  it('flags a tower where the self-keeping task was never installed', () => {
+    expect(src()).toContain('stay_up_task: not registered');
+  });
+
+  it('records why the session cannot write, in its own words', () => {
+    expect(src()).toContain('is NOT elevated');
+  });
+});
+
+describe('the script the towers run keeps them up with no road at all', () => {
+  const PS = join(ROOT, 'infra', 'device-availability', 'stay-up.ps1');
+  const ps = () => readFileSync(PS, 'utf8');
+
+  it('is on disk', () => {
+    expect(existsSync(PS)).toBe(true);
+  });
+
+  it('registers itself as a SYSTEM task, so no SSH or tailnet is needed', () => {
+    const s = ps();
+    expect(s).toContain('Register-ScheduledTask');
+    expect(s).toContain("UserId 'SYSTEM'");
+  });
+
+  it('re-applies at boot and on a repeating interval', () => {
+    const s = ps();
+    expect(s).toContain('New-ScheduledTaskTrigger -AtStartup');
+    expect(s).toContain('RepetitionInterval');
+  });
+
+  it('has a report mode that needs no admin', () => {
+    expect(ps()).toContain('[switch]$Report');
+  });
+
+  it('says what it could NOT set, never silently', () => {
+    const s = ps();
+    expect(s).toContain('Note-Refusal');
+    expect(s).toContain('NOT set, and why (never silent)');
+  });
+
+  it('captures powercfg output before filtering it', () => {
+    // The original piped powercfg straight into Select-String inside nested
+    // quoting and every line failed to bind. Capture first, then filter.
+    const s = ps();
+    expect(s).toContain('$sleep = (& powercfg /query');
+    expect(s).toContain('Where-Object');
+  });
+
+  const FORBIDDEN_PS = [
+    ['never reboots the tower', 'Restart-Computer'],
+    ['never powers it down', 'Stop-Computer'],
+    ['never blocks a shutdown', 'ShutdownWithoutLogon'],
+  ];
+  for (const [lost, needle] of FORBIDDEN_PS) {
+    it(`${lost} (${needle})`, () => {
+      expect(ps()).not.toContain(needle);
     });
   }
 
-  it('wakes on a magic packet so a reboot does not need a walk to the church', () => {
-    expect(src()).toContain('WakeOnMagicPacket');
+  it('is ASCII only, because a .ps1 with a smart quote fails at the keyboard', () => {
+    const nonAscii = [...ps()].filter((c) => c.codePointAt(0) > 127);
+    expect(nonAscii).toEqual([]);
   });
 });
 
@@ -133,10 +219,22 @@ describe('the record that built it', () => {
     expect(existsSync(DR)).toBe(true);
   });
 
-  it('keeps the measurement that names the real blocker', () => {
+  it('keeps the measurement that disproved the blocker it first named', () => {
     const s = readFileSync(DR, 'utf8');
-    expect(s).toContain('64 workflows');
-    expect(s).toContain('invalid or consumed');
+    expect(s).toContain('49636137474');
+    expect(s).toContain('31 seconds');
+  });
+
+  it('keeps the RIGHT tower measurement: up, but its writer silent', () => {
+    const s = readFileSync(DR, 'utf8');
+    expect(s).toContain('100.72.5.90:11434');
+    expect(s).toContain('not off');
+  });
+
+  it('records the premise failure rather than quietly fixing it', () => {
+    // DR-0076 section 8: honest uncertainty and provenance. A record that
+    // silently drops a wrong claim teaches nobody why it was wrong.
+    expect(readFileSync(DR, 'utf8')).toContain('unverified premise');
   });
 
   it('keeps the finding about the runbook naming its own channel and not building it', () => {

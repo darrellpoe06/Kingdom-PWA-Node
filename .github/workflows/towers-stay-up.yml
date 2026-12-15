@@ -20,16 +20,22 @@
 # BEHAVIOUR, never an incident. So nothing here blocks a shutdown, pins the GPU,
 # or holds a session -- and a tower that is simply OFF is reported, never failed.
 #
-# WHY IT MAY NOT RUN YET, AND WHOSE HAND THAT IS. Every road from CI to these
-# towers crosses the tailnet, and the tailnet's auth key EXPIRES by design (90
-# days at most). Measured 2026-12-15 on three separate runs -- the deploy, the
-# lesson-inbox bell and inbox-lessons-waiting -- the join reports "TS_AUTHKEY
-# invalid or consumed". That credential is the RUNNER's ticket: it lives in
-# Tailscale's control plane and GitHub's secret store, and NOTHING on the NAS or
-# either tower holds it, so no SSH and no ConnectBot reaches it (join-tailnet's
-# own header says exactly this). Only Darrell can mint a new key and set
-# TS_AUTHKEY. DR-1360 already refused the OAuth client as the fix, in his words,
-# so this lane does not propose it. The moment the key is good, this runs itself.
+# THE ROAD, AND THE PREMISE THAT WAS WRONG. This lane first read three logs
+# saying the tailnet join failed with an expired key, concluded every road to
+# the towers was shut, and handed the one open item back to Darrell: mint a new
+# key. That was wrong, and the record says so (DR-1903, DR-1904). MEASURED the
+# same afternoon on run 49636137474: a job on a runner INSIDE THE HOUSE, with
+# no join step and no key, reached the NAS and BOTH towers on their tailnet
+# addresses in 31 seconds. The key is the CLOUD runner's ticket; a house job is
+# already on the tailnet. DR-0108 says a stated "can't" is an unverified
+# premise to challenge, and this one went unchallenged until another session
+# challenged it. So this lane is BORN on the house runner rather than joining
+# the 38 workflows still red on the dead join.
+#
+# AND THE TOWER WAS NEVER OFF. The same probe read 100.72.5.90:22 OPEN -- the
+# RIGHT tower answers SSH -- while 100.72.5.90:11434 read SHUT. The box is up;
+# its WRITER is not listening. That, not a dark machine, is why no house writer
+# answered and 164 rows waited. The lane measures 11434 for that reason.
 # =============================================================================
 name: Towers stay up
 
@@ -56,7 +62,7 @@ concurrency:
 
 jobs:
   tower:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -64,14 +70,14 @@ jobs:
         include:
           - side: LEFT
             slug: tlcmediadpt
-            host: tlcmediadpt.tail5a2f35.ts.net
+            host: 100.69.19.13
             user: creed
             # The designated AI worker (DR-0012 role separation). Declared
             # expected_always_on:true -- dark here IS a fault worth reporting.
             always_on: 'true'
           - side: RIGHT
             slug: livestream-main-pc
-            host: livestream-main-pc.tail5a2f35.ts.net
+            host: 100.72.5.90
             user: itdepartment
             # Feeds the wall. Declared expected_always_on:false on purpose.
             # Dark is not a fault; it is an operator doing the right thing.
@@ -79,27 +85,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Join the tailnet
-        id: join
-        continue-on-error: true
-        uses: ./.github/actions/join-tailnet
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          authkey: ${{ secrets.TS_AUTHKEY }}
-
-      # A TOLERATED FAILURE READS AS SUCCESS (DR-1891). The join above carries
-      # continue-on-error, so its own conclusion says nothing. Ask the state.
-      - name: Did the road actually open?
+      # NO TAILNET JOIN. MEASURED 2026-12-15 from a house runner, run 49636137474,
+      # with no join step and no key at all:
+      #   open  nas-tailnet            100.70.190.47:22
+      #   open  tower-worker-tailnet   100.69.19.13:22
+      #   open  tower-presenter-tailnet 100.72.5.90:22
+      # A job inside the house is already on the tailnet (DR-1904). The expired
+      # TS_AUTHKEY that shut 64 cloud roads cannot shut this one, because this
+      # one never asks for a key. Both LAN addresses read SHUT from the runner,
+      # which is why the hosts above are tailnet addresses and not 192.168.1.x.
+      - name: The road is open by being in the house
         id: road
-        run: |
-          if [ "${{ steps.join.outcome }}" != "success" ]; then
-            echo "open=false" >> "$GITHUB_OUTPUT"
-            echo "why=the tailnet join failed -- TS_AUTHKEY is expired or consumed. Only Darrell can mint a new key (DR-1360: the key is the phone's door; no SSH reaches it)." >> "$GITHUB_OUTPUT"
-            echo "::warning::tailnet shut; ${{ matrix.slug }} not reached. This is the expired-key hand, not a tower fault."
-            exit 0
-          fi
-          echo "open=true" >> "$GITHUB_OUTPUT"
+        run: echo "open=true" >> "$GITHUB_OUTPUT"
 
       - name: Write the key
         if: steps.road.outputs.open == 'true'
@@ -126,38 +123,40 @@ jobs:
             fi
           fi
 
-      # The runbook's Layers 3 and 4, verbatim in intent, idempotent, and each
-      # one READ BACK afterwards so the step proves what it set rather than
-      # claiming it (DR-0076: measure, do not claim).
-      - name: Apply the stay-up settings
-        if: steps.reach.outputs.up == 'true' && inputs.apply != 'false'
+      # MEASURED 2026-12-15 on Darrell's own run: an SSH session into Windows
+      # is NOT elevated, and every write here needs admin --
+      #   "This command requires administrator privileges"
+      #   "Set-ItemProperty : Requested registry access is not allowed"
+      #   "Set-Service : ... Access is denied"
+      # So this lane does NOT apply. It REPORTS. The applying is done by
+      # infra/device-availability/stay-up.ps1, installed once elevated at each
+      # tower, which registers itself as a SYSTEM task that re-applies at every
+      # boot and every 6 hours -- with no SSH, no tailnet and no runner. A lane
+      # that cannot do a thing must not pretend to (DR-0076); its job here is to
+      # notice when a tower has drifted, which needs no rights at all.
+      - name: Read what the tower is actually set to
+        if: steps.reach.outputs.up == 'true'
         run: |
+          scp -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              infra/device-availability/stay-up.ps1 \
+              "${{ matrix.user }}@${{ matrix.host }}:stay-up.ps1"
           ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-              "${{ matrix.user }}@${{ matrix.host }}" powershell -NoProfile -Command "
-            \$ErrorActionPreference = 'Continue';
-            Write-Output '--- Layer 3: the box must not put itself to sleep ---';
-            powercfg /change standby-timeout-ac 0;
-            powercfg /change hibernate-timeout-ac 0;
-            powercfg /change disk-timeout-ac 0;
-            powercfg /change monitor-timeout-ac 15;
-            powercfg /hibernate off;
-            Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name 'HiberbootEnabled' -Value 0;
-            Get-NetAdapter -Physical | ForEach-Object { Disable-NetAdapterPowerManagement -Name \$_.Name -ErrorAction SilentlyContinue };
-            Write-Output '--- Layer 4: come back by itself ---';
-            Get-NetAdapter -Physical | ForEach-Object { Enable-NetAdapterPowerManagement -Name \$_.Name -WakeOnMagicPacket -ErrorAction SilentlyContinue };
-            New-Item -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Force | Out-Null;
-            New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name 'ActiveHoursStart' -Value 7 -PropertyType DWord -Force | Out-Null;
-            New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name 'ActiveHoursEnd' -Value 22 -PropertyType DWord -Force | Out-Null;
-            Set-Service -Name Tailscale -StartupType Automatic -ErrorAction SilentlyContinue;
-            if ((Get-Service -Name Tailscale -ErrorAction SilentlyContinue).Status -ne 'Running') { Start-Service -Name Tailscale -ErrorAction SilentlyContinue };
-            Write-Output '--- read back ---';
-            powercfg /query SCHEME_CURRENT SUB_SLEEP | Select-String -Pattern 'Current AC Power Setting';
-            Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name 'HiberbootEnabled' | Select-Object HiberbootEnabled;
-            Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' | Select-Object ActiveHoursStart,ActiveHoursEnd;
-            Get-NetAdapter -Physical | Format-Table Name,Status,LinkSpeed;
-            Get-Service -Name Tailscale -ErrorAction SilentlyContinue | Format-Table Name,Status,StartType;
-            Write-Output '--- NOT touched, on purpose (DR-0012): shutdown rights, GPU pinning, the operator session ---'
-          "
+              "${{ matrix.user }}@${{ matrix.host }}" \
+              powershell -NoProfile -ExecutionPolicy Bypass -File stay-up.ps1 -Report \
+              | tee /tmp/state.txt
+          # MEASURED 2026-12-15, run 49636137474: the LEFT tower answered on
+          # 11434 and the RIGHT tower did NOT, which is why "no house writer
+          # answered" and 164 rows waited. A tower that is up but whose writer
+          # is not listening is not keeping up, so the lane says so.
+          if timeout 4 bash -c "</dev/tcp/${{ matrix.host }}/11434" 2>/dev/null; then
+            echo "  writer: Ollama answering on 11434"
+          else
+            echo "  writer: NOT answering on 11434 -- this tower cannot write a lesson"
+            echo "::warning::${{ matrix.slug }} is up but Ollama is not listening on 11434; it cannot take a lesson build."
+          fi
+          if grep -q 'stay_up_task: not registered' /tmp/state.txt; then
+            echo "::warning::${{ matrix.slug }} has no PoeTech-StayUp task -- stay-up.ps1 has not been installed there yet (one elevated run, at the machine)."
+          fi
 
       - name: Say what this tower answered
         if: always()
