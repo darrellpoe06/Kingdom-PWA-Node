@@ -1456,6 +1456,13 @@ const NODES = [
     ],
     seeds: [],
   }),
+  wf('learn-baseline-catch-up.yml', {
+    id: 'learn-baseline-catch-up', name: 'Learn baseline catch-up',
+    purpose: 'The one writer that takes new lessons on main into the Learn integrity baseline, daily, so no lesson branch re-measures the file (DR-1889). Refuses while any baselined lesson differs.',
+    reads: [{ res: 'code:lessons', file: 'app/src/lib/learn-presentation/integrity.js', token: 'LEARN_CATALOG' }],
+    writes: [{ res: 'gh:pr', token: 'gh pr create' }],
+    seeds: [],
+  }),
   wf('live-link-probe.yml', {
     id: 'live-link-probe', name: 'Live link probe', purpose: 'A real browser opens a shared lesson link.',
     reads: [{ res: 'site:poetech.us', token: 'poetech.us' }], writes: [], seeds: [],
