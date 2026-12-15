@@ -129,6 +129,23 @@ async function main() {
     }
   } catch { /* fail-open: a broken guard must never gag Claude */ }
 
+  // SUBJECT-RECORDS-UNREAD (DR-1879): a reply about a house subject is held
+  // until this session opened a decision record filed under it. Fail-open.
+  try {
+    const { checkSubjectRecordsUnread, subjectRecordsUnreadReason } =
+      await import(join(HERE, '..', 'app', 'src', 'lib', 'subject-records-unread.js'));
+    const { readEvidenceFromTranscript } =
+      await import(join(HERE, '..', 'app', 'src', 'lib', 'cited-but-unread.js'));
+    const lines = readFileSync(input.transcript_path, 'utf8').trim().split('\n');
+    const { paths, shell } = readEvidenceFromTranscript(lines);
+    const indexText = readFileSync(join(HERE, '..', 'docs', 'decisions', 'INDEX.md'), 'utf8');
+    const subj = checkSubjectRecordsUnread({ claimText: text, indexText, readPaths: paths, shellText: shell });
+    if (subj && !subj.ok) {
+      process.stdout.write(JSON.stringify({ decision: 'block', reason: subjectRecordsUnreadReason(subj.unread) }));
+      return done();
+    }
+  } catch { /* fail-open: a broken guard must never gag Claude */ }
+
   let verdict;
   try { verdict = checkAriIntegrity(text, { lastUserText: userText }); } catch { return done(); }
   if (!verdict || verdict.ok) return done();
