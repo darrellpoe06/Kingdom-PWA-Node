@@ -476,8 +476,11 @@ export default defineConfig({
           // DR-1214: the build-time manifests ride in their own file, once.
           if (/[\\/]src[\\/]lib[\\/]build-manifests\.js$/.test(id)) return 'build-manifests';
           if (/[\\/]src[\\/]lib[\\/]living-lessons-class\.js$/.test(id)) return 'living-lessons';
-          // DR-1462: a new Living Lesson is its own file; it rides the same chunk.
-          if (/[\\/]src[\\/]lib[\\/]living-lessons(-per-file\.js|[\\/]ll[^\\/]*\.js)$/.test(id)) return 'living-lessons';
+          // DR-1462: a new Living Lesson is its own file. DR-1871: those files ride
+          // their OWN chunk, because the shared one reached 24.03 MiB (over the
+          // 24.00 MiB guard line) the day L388 landed; one chunk for every lesson
+          // would cross the cap again with each new lesson.
+          if (/[\\/]src[\\/]lib[\\/]living-lessons(-per-file\.js|[\\/]ll[^\\/]*\.js)$/.test(id)) return 'living-lessons-files';
           if (/[\\/]src[\\/]lib[\\/][a-z0-9-]+-(course|class|study)\.js$/.test(id)) return 'learn-courses';
           return undefined;
         },
