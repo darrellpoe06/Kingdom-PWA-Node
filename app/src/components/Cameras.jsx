@@ -1779,9 +1779,9 @@ export default function Cameras() {
           <div className={labelCls}>The camera road is not answering</div>
           <p className="text-sm mt-1">
             {list.networkError ? 'This device could not reach poetech.us/cams at all.' : `The road answered HTTP ${list.status}.`}
-            {' '}The NAS may be off, the restreamer may not have started yet, or the Funnel mount is missing. The installer runs every services-sync cycle (15 min) and mounts /cams only when both pieces answer.
+            {' '}The NAS may be off, the restreamer may not have started yet, or both doors out of the house are dark (the Funnel, and the second door behind the Cloudflare Tunnel). The installer runs every services-sync cycle (15 min) and mounts /cams only when both pieces answer.
           </p>
-          <p className="text-xs text-[#5A5751] mt-2">Verify on the NAS: <code>curl -s http://127.0.0.1:8773/health</code> and <code>journalctl -u poetech-cams -n 50</code>.</p>
+          <p className="text-xs text-[#5A5751] mt-2">Nothing for you to run here: the house&apos;s camera witness checks this road on its own clock.</p>
         </div>
       )}
 
