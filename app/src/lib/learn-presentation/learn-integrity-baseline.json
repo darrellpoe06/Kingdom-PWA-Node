@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 115,
+   "lessons": 116,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 389,
+   "lessons": 390,
    "source": "registry"
   },
   {
@@ -2520,6 +2520,21 @@
     "teen": "076621e7072b93af61d66eacc1df0826c15c24e6e663d48528b4e8cad0ddd939",
     "adult": "87def815999da81a3d1fbb5ec7b911c3227a9d1b1ceb5748f739113d29fa1e9e",
     "senior": "97c6f32874ea2ca0b628792f6d9a911a8d0671c92d83cf749af6a88cfdb617b7"
+   }
+  },
+  {
+   "id": "sov116-therefore-watch-when-the-helper-leaves",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 116,
+   "title": "Therefore watch - when the helper leaves, the people who know the work must keep the tool and catch the new mistake",
+   "contentSha": "5720daaae084c496ecf4f73cf112bf426a5bd1ed613c210d7781cfbd494c37f2",
+   "versions": {
+    "child": "9a20ae9a8509820c39dec667bf5742ea1f11f204b11d4ef52cc49e6bf5fe5a6e",
+    "youth": "691dbc3de054e2a6d8cf24b540f22f8d732afc012964a2f819d84c6b43fffd98",
+    "teen": "c21dadd14316be473c7d56e6a86822b87b23c5881c15ebc03556539d21d7f2d7",
+    "adult": "ccbaac9936464d237739e92380ec5976dd19d1a9a8e875b25e70d6a092d5c97f",
+    "senior": "84eeebd23d016c141f467e01e1a347d6a4bd1e857b783094479b69e9fc62c396"
    }
   },
   {
@@ -8338,12 +8353,27 @@
    }
   },
   {
-   "id": "ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier",
+   "id": "ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 387,
+   "title": "The Truth Shall Make You Free: A Feed of Race Claims Tested by the Word",
+   "contentSha": "0bbe1356605172c5679b47fd21c888775c3c545a039985433dbbe1f04d8999b6",
+   "versions": {
+    "child": "d2f86d14d0135b2e61aa8500d32af1c4cdebcd872e7a95f0f5c4c9cbb72565f2",
+    "youth": "a476aa0098855b9bd71b12be31b81e8eaccff2f8838972aa2cc4ad81f17995b2",
+    "teen": "7e4e117e696bd32ef12241d2fee142eb706ebe27abbe78fec709bb4f948d2ee2",
+    "adult": "d81e84b332f164386e4c98ac5b36e9aa3c2247d6fafbc09fb64e904bc80d8eb6",
+    "senior": "75dcef5bd52f50961867839a8e1fc84dbc32aaab248f39e27fd436cea3e77609"
+   }
+  },
+  {
+   "id": "ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 388,
    "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
-   "contentSha": "a922f2da3223126d6aa12c4b667cba1e7890a031f81d1a45ab1f635813cf67ec",
+   "contentSha": "dc9be3dcfc87843810f18ebcb01f02b208aabeb3bc99b22632d3af4f025f5452",
    "versions": {
     "child": "169966078fe7122cb9ab908b78db0bf5a5c07667430b63238d2f78303e667e6e",
     "youth": "33bda6e4e7c0220fca7bcb464247dabc12c411a5535a7b1d88f96acbc6cda145",
@@ -8356,9 +8386,9 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 388,
+   "position": 389,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "b3ce32c500d1686cc68f8ce85e36b82337e0651baa0c28a8aab2d58dea6ad445",
+   "contentSha": "bb6bfe1a77c6c218432cbcabe5e72728d9649283094069d3d26483340932c293",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8371,9 +8401,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 389,
+   "position": 390,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "f331313403d6037189cbc829a16403fc99093cbf89f2bf57578fffaf8963c2bb",
+   "contentSha": "c7fe088d371a4611286915f2e60fb04a97d7ece01ef522f4acda17749dc7f1bf",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
