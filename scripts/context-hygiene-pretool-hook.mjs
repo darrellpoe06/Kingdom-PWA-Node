@@ -44,10 +44,12 @@ const SMALL_OUTPUT_BYTES = 16 * 1024;
 export function classifyTranscriptImport({ toolName, toolInput, sizeOf } = {}) {
   const inp = toolInput || {};
   let target = '';
-  if (toolName === 'Read') {
-    target = String(inp.file_path || '');
+  // Claude Code names its tools Read/Bash; Gemini CLI names the same two
+  // read_file/run_shell_command. One guard, both harnesses.
+  if (toolName === 'Read' || toolName === 'read_file') {
+    target = String(inp.file_path || inp.absolute_path || inp.path || '');
     if (!TRANSCRIPT_PATH.test(target)) return { block: false };
-  } else if (toolName === 'Bash') {
+  } else if (toolName === 'Bash' || toolName === 'run_shell_command') {
     const cmd = String(inp.command || '');
     if (!TRANSCRIPT_PATH.test(cmd) || !READS_FILE.test(cmd)) return { block: false };
     target = cmd;
