@@ -1,0 +1,21 @@
+# Codex CLI project config (loaded once this project is trusted).
+# Rules come from AGENTS.md, generated from CLAUDE.md by scripts/llm-rules-sync.mjs.
+
+# AGENTS.md is ~57 KB; Codex's default cap is 32 KiB and it stops reading at the
+# cap, which would silently drop the back half of the binding rules.
+project_doc_max_bytes = 131072
+
+# Safe defaults, stated so they cannot drift: edits stay inside the workspace,
+# and anything beyond that asks first.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+developer_instructions = """
+Project memory (decisions and standing corrections from earlier sessions) lives outside the repo at
+~/.claude/projects/C--Users-dpoe-Kingdom-PWA-Node/memory/MEMORY.md (an index; each line links a file beside it).
+Read MEMORY.md at the start of a session before substantive work, and read the linked file before relying on a line.
+Never commit or push on a branch that carries unrelated staged files; say so and stop.
+"""
+
+[mcp_servers.supabase]
+url = "https://mcp.supabase.com/mcp?project_ref=mjjlevhdufpaplypnqrv"
