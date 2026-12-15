@@ -213,7 +213,7 @@ class FakeDb:
 
 class FakeGit:
     """A worktree made of COPIES of the real repo files a lesson touches."""
-    FILES = [lb.LIVING, lb.DATES, lb.CROSSLIST, lb.INDEX] + [p for p, _ in lb.BASELINES]
+    FILES = [lb.LIVING, lb.DATES, lb.CROSSLIST, lb.INDEX, lb.LEDGER] + [p for p, _ in lb.BASELINES]
 
     def __init__(self, push_fails=False, forbid=False):
         self.tmp = tempfile.mkdtemp(prefix="fakegit-")
@@ -3850,6 +3850,77 @@ class OneLimitPausesTheHouse(unittest.TestCase):
         with open(os.path.join(data, lb.MODEL_PAUSE_FILE), "w") as f:
             f.write("{not json")
         self.assertIsNone(lb.read_model_pause(data))
+
+class TheBuilderNumbersPastEveryLesson(unittest.TestCase):
+    """DR-1908. Measured 2026-12-15: the first tower lesson to pass every gate was
+    numbered L307 while the shelf stood at L401, and its record had no usage line."""
+
+    def repo(self):
+        import subprocess
+
+        d = tempfile.mkdtemp()
+        clone = os.path.join(d, "repo")
+        os.makedirs(os.path.join(clone, lb.PER_FILE))
+        os.makedirs(os.path.join(clone, "docs/decisions"))
+        with open(os.path.join(clone, lb.LIVING), "w") as f:
+            f.write("export const M = [{ id: 'll306-the-last-in-the-one-file' }];\n")
+        with open(os.path.join(clone, lb.PER_FILE, "ll401-they-did-work-wilily.js"), "w") as f:
+            f.write("export const ORDER = 401;\n")
+        with open(os.path.join(clone, "docs/decisions/DR-1861-x.md"), "w") as f:
+            f.write("x\n")
+        with open(os.path.join(clone, lb.INDEX), "w") as f:
+            f.write("| DR-1861 |\n")
+        for argv in (
+            ["init", "-q"],
+            ["add", "-A"],
+            ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"],
+            ["update-ref", "refs/remotes/origin/main", "HEAD"],
+        ):
+            subprocess.run(["git", "-C", clone, *argv], check=True, capture_output=True)
+        return d
+
+    def test_PROVEN_TO_CATCH_the_next_number_is_past_the_lessons_kept_one_to_a_file(self):
+        self.assertEqual(lb.Git(self.repo()).max_numbers(), (401, 1861))
+        self.assertEqual(lb.max_per_file("app/src/lib/living-lessons/ll307-a.js\napp/src/lib/living-lessons/ll99-b.js"), 307)
+        self.assertEqual(lb.max_per_file("app/src/lib/living-lessons/README.md\n"), 0)
+
+    def test_PROVEN_TO_CATCH_the_lessons_record_has_its_usage_line_where_the_script_would_put_it(self):
+        # The slots scripts/ai-usage-ledger.mjs placementIndex gives (read from it 2026-12-15).
+        for entry_id, at538, at3000, at12 in (
+            ("lesson-ll402-nas-ee9ef6e9", 294, 2050, 12),
+            ("x-1744", 349, 2066, 12),
+            ("x-1745", 493, 783, 12),
+            ("a", 280, 189, 12),
+        ):
+            self.assertEqual(
+                (lb.ledger_slot(entry_id, 538), lb.ledger_slot(entry_id, 3000), lb.ledger_slot(entry_id, 12)),
+                (at538, at3000, at12),
+            )
+        with open(os.path.join(REPO, lb.LEDGER), encoding="utf-8", newline="") as f:
+            before = f.read()
+        self.assertEqual(json.dumps(json.loads(before), indent=2, ensure_ascii=False) + "\n", before)
+        version = {
+            "writer": "tower-left",
+            "family": "ollama",
+            "elapsed_ms": 1278182,
+            "usage": {"staged": {"input_tokens": 114652, "output_tokens": 28098}},
+        }
+        rows = [{"id": "7a79db92-f370-4a7a-830b-24e77caa4ace"}]
+        after = json.loads(lb.ledger_with(before, 9999, 402, "A Title", version, rows, "2026-12-15", "ee9ef6e9-1542"))
+        n = len(json.loads(before)["entries"])
+        (line,) = [e for e in after["entries"] if e["drs"] == ["DR-9999"]]
+        self.assertEqual(len(after["entries"]), n + 1)
+        self.assertLessEqual(after["entries"].index(line), n - 40)
+        self.assertEqual(
+            (line["model"], line["tokens"], line["wallClockHours"], line["estimateWithoutAiHours"]),
+            ("local", {"in": 114652, "out": 28098}, 0.36, 8),
+        )
+        self.assertIn("7a79db92", line["task"])
+        # A vendor's lesson says so; a build with no clock still gets a positive figure.
+        vendor = json.loads(lb.ledger_with(before, 9998, 403, "T", {"writer": "gemini", "family": "gemini"}, rows, "2026-12-15", "b"))
+        (line,) = [e for e in vendor["entries"] if e["drs"] == ["DR-9998"]]
+        self.assertEqual((line["model"], line["tokens"], line["wallClockHours"]), ("unrecorded", None, 0.01))
+
 
 if __name__ == "__main__":
     unittest.main()
