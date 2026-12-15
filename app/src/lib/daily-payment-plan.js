@@ -48,7 +48,16 @@ export function dailyPaymentPlan(data, opts = {}) {
   });
   const pockets = result.byEntity && result.byEntity.length ? result.byEntity : result.status === 'unavailable' ? [] : [result];
   if (!pockets.length || !pockets.some((p) => (p.timeline || []).length)) {
-    return { status: 'unavailable', reasons: ['No balances or dated items are on file yet, so no day-by-day plan can be built.'], asOf: isoDay(asOf), rows: [], weeks: [], months: [], moves: [], accounts: [] };
+    return {
+      status: 'unavailable',
+      reasons: ['No balances or dated items are on file yet, so no day-by-day plan can be built.'],
+      asOf: isoDay(asOf),
+      rows: [],
+      weeks: [],
+      months: [],
+      moves: [],
+      accounts: [],
+    };
   }
 
   const entities = opts.visibleEntities || data?.entities || [];
@@ -58,7 +67,19 @@ export function dailyPaymentPlan(data, opts = {}) {
   const dayIso = pockets[0].timeline.map((t) => t.date);
   const rows = dayIso.map((date) => {
     const [y, m, d] = date.split('-').map(Number);
-    return { date, weekday: WEEKDAYS[new Date(y, m - 1, d).getDay()], items: [], in: 0, out: 0, accrued: 0, balance: 0, pockets: [], accountBalances: {}, belowCushion: false, overdraft: false };
+    return {
+      date,
+      weekday: WEEKDAYS[new Date(y, m - 1, d).getDay()],
+      items: [],
+      in: 0,
+      out: 0,
+      accrued: 0,
+      balance: 0,
+      pockets: [],
+      accountBalances: {},
+      belowCushion: false,
+      overdraft: false,
+    };
   });
   const idx = new Map(dayIso.map((d, i) => [d, i]));
   const unverified = [];
@@ -72,13 +93,20 @@ export function dailyPaymentPlan(data, opts = {}) {
     const primary = mine.find((a) => a.isPrimary) || (mine.length === 1 ? mine[0] : null);
     const fallbackId = primary ? primary.id : `pocket:${pid}`;
     const cushion = round2(Number(pocket.lines && pocket.lines.minCushion) || 0);
-    const rec = (id, name, balance) => { if (!acct.has(id)) acct.set(id, { id, name, pocket: pocket.scope.label, balance: round2(balance), running: round2(balance) }); return acct.get(id); };
+    const rec = (id, name, balance) => {
+      if (!acct.has(id)) acct.set(id, { id, name, pocket: pocket.scope.label, balance: round2(balance), running: round2(balance) });
+      return acct.get(id);
+    };
     for (const a of mine) rec(a.id, a.name, (sources.get(a.id) || {}).counted === false ? 0 : Number((sources.get(a.id) || {}).balance) || 0);
     if (!primary) rec(fallbackId, `${pocket.scope.label}: items not yet on an account`, 0);
     if (pocket.reconciliationRequired) unverified.push(`${pocket.scope.label}: balances need reconciling`);
     if (pocket.status === 'estimate') unverified.push(`${pocket.scope.label}: projection uses estimates`);
 
-    const dailyAccrual = ((Number(pocket.monthly && pocket.monthly.living) || 0) + (Number(pocket.monthly && pocket.monthly.tax) || 0) + (Number(pocket.monthly && pocket.monthly.savings) || 0)) / DAYS_PER_MONTH;
+    const dailyAccrual =
+      ((Number(pocket.monthly && pocket.monthly.living) || 0) +
+        (Number(pocket.monthly && pocket.monthly.tax) || 0) +
+        (Number(pocket.monthly && pocket.monthly.savings) || 0)) /
+      DAYS_PER_MONTH;
     const accountIds = [...acct.values()].filter((a) => a.pocket === pocket.scope.label).map((a) => a.id);
     const tl = pocket.timeline;
     for (let i = 0; i < tl.length && i < rows.length; i++) {
@@ -89,8 +117,15 @@ export function dailyPaymentPlan(data, opts = {}) {
         const target = it.accountId && mine.some((a) => a.id === it.accountId) ? it.accountId : fallbackId;
         acct.get(target).running = round2(acct.get(target).running + amount);
         row.items.push({
-          date: it.date, label: it.label, amount: round2(amount), kind: it.kind || (amount > 0 ? 'income' : 'bill'), estimate: isEstimate(it),
-          accountId: target.startsWith('pocket:') ? null : target, accountName: accountName.get(target) || 'Not yet on an account', pocket: pocket.scope.label, pocketId: pid,
+          date: it.date,
+          label: it.label,
+          amount: round2(amount),
+          kind: it.kind || (amount > 0 ? 'income' : 'bill'),
+          estimate: isEstimate(it),
+          accountId: target.startsWith('pocket:') ? null : target,
+          accountName: accountName.get(target) || 'Not yet on an account',
+          pocket: pocket.scope.label,
+          pocketId: pid,
         });
       }
       if (i > 0 && dailyAccrual) acct.get(fallbackId).running = round2(acct.get(fallbackId).running - dailyAccrual);
@@ -125,12 +160,20 @@ export function dailyPaymentPlan(data, opts = {}) {
       const k = keyOf(r.date);
       if (!m.has(k)) m.set(k, { key: k, label: labelOf(k), from: r.date, to: r.date, in: 0, out: 0, accrued: 0, endBalance: r.balance, lowest: r.balance });
       const b = m.get(k);
-      b.to = r.date; b.in = round2(b.in + r.in); b.out = round2(b.out + r.out); b.accrued = round2(b.accrued + r.accrued); b.endBalance = r.balance; b.lowest = Math.min(b.lowest, r.balance);
+      b.to = r.date;
+      b.in = round2(b.in + r.in);
+      b.out = round2(b.out + r.out);
+      b.accrued = round2(b.accrued + r.accrued);
+      b.endBalance = r.balance;
+      b.lowest = Math.min(b.lowest, r.balance);
     }
     return [...m.values()];
   };
   const weeks = bucket(weekStart, (k) => `Week of ${k}`);
-  const months = bucket((d) => d.slice(0, 7), (k) => k);
+  const months = bucket(
+    (d) => d.slice(0, 7),
+    (k) => k
+  );
 
   // Proposed moves: for each pocket going below its cushion, the movable,
   // non-mortgage payments up to the low day, latest first, until the shortfall
@@ -144,15 +187,33 @@ export function dailyPaymentPlan(data, opts = {}) {
     if (!low || low.cash >= cushion) continue;
     const shortfall = round2(cushion - low.cash);
     const lowIdx = idx.get(low.date);
-    const income = tl.slice(lowIdx).flatMap((t) => (t.items || []).filter((it) => it.amount > 0 && !isEstimate(it)).map((it) => ({ ...it, date: t.date }))).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
-    const candidates = tl.slice(0, lowIdx + 1).flatMap((t) => (t.items || []).filter((it) => it.amount < 0 && MOVABLE.has(it.kind) && !NEVER_MOVE.has(it.kind)).map((it) => ({ ...it, date: t.date }))).sort((a, b) => b.date.localeCompare(a.date));
-    const picks = []; let covered = 0;
-    for (const c of candidates) { if (covered >= shortfall) break; picks.push(c); covered = round2(covered + Math.abs(c.amount)); }
+    const income =
+      tl
+        .slice(lowIdx)
+        .flatMap((t) => (t.items || []).filter((it) => it.amount > 0 && !isEstimate(it)).map((it) => ({ ...it, date: t.date })))
+        .sort((a, b) => a.date.localeCompare(b.date))[0] || null;
+    const candidates = tl
+      .slice(0, lowIdx + 1)
+      .flatMap((t) => (t.items || []).filter((it) => it.amount < 0 && MOVABLE.has(it.kind) && !NEVER_MOVE.has(it.kind)).map((it) => ({ ...it, date: t.date })))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    const picks = [];
+    let covered = 0;
+    for (const c of candidates) {
+      if (covered >= shortfall) break;
+      picks.push(c);
+      covered = round2(covered + Math.abs(c.amount));
+    }
     moves.push({
-      pocket: pocket.scope.label, lowDate: low.date, lowBalance: low.cash, cushion, shortfall, overdraft: low.cash < 0,
+      pocket: pocket.scope.label,
+      lowDate: low.date,
+      lowBalance: low.cash,
+      cushion,
+      shortfall,
+      overdraft: low.cash < 0,
       proposedDate: income ? isoDay(addDays(new Date(`${income.date}T00:00:00`), 1)) : null,
       incomeAnchor: income ? { label: income.label, date: income.date, amount: income.amount } : null,
-      covers: round2(covered), fullyCovered: covered >= shortfall,
+      covers: round2(covered),
+      fullyCovered: covered >= shortfall,
       payments: picks.map((p) => ({ label: p.label, amount: Math.abs(p.amount), originalDate: p.date, kind: p.kind })),
       note: 'Proposal only. Mortgages are never moved. No creditor has agreed to any change; each payment stays visible on its original date until you confirm it was moved.',
     });
@@ -161,9 +222,18 @@ export function dailyPaymentPlan(data, opts = {}) {
   const reasons = [...new Set([...unverified, ...((result.confidence && result.confidence.reasons) || [])])];
   const status = result.reconciliationRequired || unverified.length ? 'unverified' : result.status;
   return {
-    status, reasons, asOf: isoDay(asOf), days, rows, weeks, months, moves,
+    status,
+    reasons,
+    asOf: isoDay(asOf),
+    days,
+    rows,
+    weeks,
+    months,
+    moves,
     accounts: [...acct.values()].map((a) => ({ id: a.id, name: a.name, pocket: a.pocket, startBalance: a.balance })),
-    lowest: { date: lowest.date, balance: lowest.balance }, overdraftDate, selfCheckOk,
+    lowest: { date: lowest.date, balance: lowest.balance },
+    overdraftDate,
+    selfCheckOk,
     totals: { in: round2(rows.reduce((s, r) => s + r.in, 0)), out: round2(rows.reduce((s, r) => s + r.out, 0)), endBalance: rows[rows.length - 1].balance },
   };
 }

@@ -25,8 +25,29 @@ function household(balance = 3183.1) {
       { id: 'sched', date: '2026-11-20', accountId: 'a-2', amount: -300, description: 'Water (scheduled)', category: 'utilities' },
     ],
     recurringObligations: [
-      { id: 'ob-1', name: 'Family support', group: 'family', type: 'regular', amount: 750, frequency: 'biweekly', nextDue: '2026-11-18', entityId: 'e-personal', enabled: true },
-      { id: 'ob-2', name: 'Insurance', group: 'rental', type: 'regular', amount: 210, frequency: 'monthly', nextDue: '2026-11-25', entityId: 'e-props', accountId: 'a-2', enabled: true },
+      {
+        id: 'ob-1',
+        name: 'Family support',
+        group: 'family',
+        type: 'regular',
+        amount: 750,
+        frequency: 'biweekly',
+        nextDue: '2026-11-18',
+        entityId: 'e-personal',
+        enabled: true,
+      },
+      {
+        id: 'ob-2',
+        name: 'Insurance',
+        group: 'rental',
+        type: 'regular',
+        amount: 210,
+        frequency: 'monthly',
+        nextDue: '2026-11-25',
+        entityId: 'e-props',
+        accountId: 'a-2',
+        enabled: true,
+      },
     ],
     inflows: { salaries: [], rentals: [] },
     moneyPlan: { settings: { reserveByEntity: { personal: 10000 }, rentDueDay: 1, includeInferredBills: false } },
@@ -38,7 +59,13 @@ describe('daily payment plan', () => {
     const p = dailyPaymentPlan(household(), { currentDate: NOV11, days: 45 });
     expect(p.rows).toHaveLength(46);
     expect(p.rows.some((r) => r.items.length === 0)).toBe(true);
-    const eng = buildSafeToSpend(household(), { currentDate: NOV11, period: 'custom', customEnd: '2026-12-26', scope: 'consolidated', settings: household().moneyPlan.settings });
+    const eng = buildSafeToSpend(household(), {
+      currentDate: NOV11,
+      period: 'custom',
+      customEnd: '2026-12-26',
+      scope: 'consolidated',
+      settings: household().moneyPlan.settings,
+    });
     const sum = (i) => Math.round(eng.byEntity.reduce((s, e) => s + e.timeline[i].cash, 0) * 100) / 100;
     for (const i of [0, 10, 20, 45]) expect(p.rows[i].balance).toBe(sum(i));
     expect(p.selfCheckOk).toBe(true);
@@ -62,12 +89,25 @@ describe('daily payment plan', () => {
 
   it('proposes moves only for non-mortgage payments, never claims a creditor agreed, and keeps the original date', () => {
     const d = household(900);
-    d.recurringObligations.push({ id: 'ob-m', name: 'Mortgage', group: 'mortgage', type: 'regular', amount: 600, frequency: 'monthly', nextDue: '2026-11-15', entityId: 'e-personal', enabled: true });
+    d.recurringObligations.push({
+      id: 'ob-m',
+      name: 'Mortgage',
+      group: 'mortgage',
+      type: 'regular',
+      amount: 600,
+      frequency: 'monthly',
+      nextDue: '2026-11-15',
+      entityId: 'e-personal',
+      enabled: true,
+    });
     const p = dailyPaymentPlan(d, { currentDate: NOV11, days: 30 });
     expect(p.moves.length).toBeGreaterThan(0);
     for (const mv of p.moves) {
       expect(mv.note).toMatch(/No creditor has agreed/);
-      for (const pay of mv.payments) { expect(pay.kind).not.toBe('mortgage'); expect(pay.originalDate).toBeTruthy(); }
+      for (const pay of mv.payments) {
+        expect(pay.kind).not.toBe('mortgage');
+        expect(pay.originalDate).toBeTruthy();
+      }
     }
   });
 

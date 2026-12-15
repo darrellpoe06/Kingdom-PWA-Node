@@ -10,14 +10,24 @@ const data = {
   entities: [{ id: 'e-p', name: 'Personal', type: 'personal' }],
   accounts: [{ id: 'a-1', name: 'Checking A', type: 'checking', entityId: 'e-p', balance: 0, isPrimary: true }],
   transactions: [{ id: 'cp', ...balanceCheckpointRow('a-1', 900, '2026-11-11', { basis: 'available', source: 'synthetic' }) }],
-  recurringObligations: [{ id: 'o1', name: 'Test bill', group: 'family', type: 'regular', amount: 400, frequency: 'monthly', nextDue: '2026-11-15', entityId: 'e-p', enabled: true }],
+  recurringObligations: [
+    { id: 'o1', name: 'Test bill', group: 'family', type: 'regular', amount: 400, frequency: 'monthly', nextDue: '2026-11-15', entityId: 'e-p', enabled: true },
+  ],
   inflows: { salaries: [], rentals: [] },
   moneyPlan: { settings: { reserveByEntity: { personal: 10000 }, includeInferredBills: false } },
 };
-let root; let host;
-afterEach(() => { if (root) act(() => root.unmount()); if (host) host.remove(); root = null; host = null; });
+let root;
+let host;
+afterEach(() => {
+  if (root) act(() => root.unmount());
+  if (host) host.remove();
+  root = null;
+  host = null;
+});
 function mount(money) {
-  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
   act(() => root.render(createElement(MoneyDailyPlan, { money })));
 }
 const q = (id) => host.querySelector(`[data-testid="${id}"]`);
