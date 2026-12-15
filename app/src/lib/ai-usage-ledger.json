@@ -731,6 +731,21 @@
       "notes": "Thread 1a208fb97b576d51. Outage and cause reported by one source; A.I. link denied, not established. Bands 0.53/0.63/0.66/0.75 after one pass of taught paragraphs."
     },
     {
+      "id": "lesson-1a24717b56e23709",
+      "date": "2026-12-08",
+      "task": "sov114 An open letter in his hand: the stricter default, the checker chooses how a token is checked; two proven-to-catch selftest checks added to the sovereign key minter",
+      "drs": [
+        "DR-1799"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "Thread 1a24717b56e23709. Week 114 while 104 to 113 are in flight."
+    },
+    {
       "id": "a-proof-of-a-removed-refusal",
       "date": "2026-11-05",
       "task": "Five stale proofs of a removed refusal re-pointed (another session's work, ledgered at merge)",
@@ -2844,6 +2859,21 @@
       "notes": "Reserved L333 and DR-1573 on origin with new-lesson.mjs. Verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The name and two lines are Darrell's; video not watched; re-review 2026-12-18."
     },
     {
+      "id": "lesson-ll401-they-did-work-wilily",
+      "date": "2026-12-09",
+      "task": "L401 They Did Work Wilily: a Living Lesson from four forwarded newsletters on A.I. servers moved to China through a front, Word first, the indictment taught as an accusation, claims tiered",
+      "drs": [
+        "DR-1861"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.9,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-progress-bars",
       "date": "2026-11-26",
       "task": "A how-far bar on every lesson card and row in Learn (new look and classic), from each lesson's own measured place; Closest to Finished by lesson across the catalog; the new-look Experience's no-op witnesses now write the place and credit the read on evidence",
@@ -3342,6 +3372,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": ""
+    },
+    {
+      "id": "ll386-not-after-the-tradition-of-men",
+      "date": "2026-12-09",
+      "task": "L386 Not After the Tradition of Men: an app lesson row (a video on the seven Noahide laws) tested against the Word, each claim tiered, then one Living Lesson in four bands with its gate test",
+      "drs": [
+        "DR-1841"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": "Row 7a79db92-f370-4a7a-830b-24e77caa4ace. Studied the NAS auto-caption transcript; sefaria, congress.gov and govinfo refused (proxy 403); tiers are in the record."
     },
     {
       "id": "open-header-less-space-2026-12-01",
@@ -5900,6 +5945,21 @@
       "wallClockHours": 1.4,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1837bf55922f04, forwarded 2026-10-28T17:08Z, built 2026-11-13; sixteen days kept on the record. He typed Lesson. and lifted one item above the forward: 6 Steps to Better CFO-CPO Alignment. 49 anchor references, 206 quoted spans across 21 books, every verse filled from app/public/bible/kjv by scripts/pm17-fill.mjs and none typed. THE ARTICLE WAS NEVER READ: endeavor.omeclk.com would not resolve (getaddrinfo ENOTFOUND) and www.supplychainconnect.com and www.sourcetoday.com were refused by the proxy CONNECT tunnel with 403; named in every reader place with re-review 2026-11-27, and not one of the six steps is taught."
+    },
+    {
+      "id": "the-bell-rides-the-road-it-reports",
+      "date": "2026-12-09",
+      "task": "Measured why the phone alarm was silent for every one of five SIGN-IN IS DOWN alarms during the Funnel outage: the bell's one road is the Funnel it reports on. Recorded the shared fate and pinned it by test.",
+      "drs": [
+        "DR-1858"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "No fallback road built: a non-sovereign bell is the Governor's call, and the Cloudflare push candidate rests on a Pages env value unreadable while the site is down."
     },
     {
       "id": "dr-1477-lessons-land-in-any-order",
