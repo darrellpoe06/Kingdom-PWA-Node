@@ -1078,6 +1078,55 @@ class OllamaTower(Ollama):
         finally:
             self._give(fh)
 
+    # THE TOWER WRITES IN PARTS (DR-1893). Measured 2026-12-15: one call cannot
+    # carry a lesson in or out on this card (lesson_staged.py). So a tower
+    # writes the lesson as a sequence of small calls inside one window that
+    # stays on the card, under the SAME lock for the whole lesson, and every
+    # call still sends keep_alive 0. LESSON_TOWER_STAGED=0, or "staged": false
+    # on the writer, asks for the one-call way instead.
+    def writes_in_parts(self):
+        return self.cfg.get("staged", True) is not False and not _off(self.env, "LESSON_TOWER_STAGED")
+
+    def ask_part(self, system, prompt, as_json, predict, timeout):
+        import lesson_staged
+        payload = {"model": self.cfg["model"], "stream": False, "keep_alive": 0,
+                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                   "options": {"num_ctx": _int_env(self.env, "LESSON_STAGED_NUM_CTX", lesson_staged.STAGED_NUM_CTX),
+                               "num_predict": int(predict), "temperature": lesson_staged.STAGED_TEMPERATURE}}
+        if as_json:
+            payload["format"] = "json"
+        data = _post_json(self.opener, self._url() + "/api/chat", payload, {}, timeout)
+        text = ((data.get("message") or {}).get("content") or "")
+        if not text.strip():
+            raise RuntimeError("ollama returned no text")
+        return text, {"input_tokens": data.get("prompt_eval_count"), "output_tokens": data.get("eval_count"),
+                      "done_reason": data.get("done_reason")}
+
+    def _stream_holds(self):
+        hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
+        return "transient: the streaming hold is engaged: the towers are the stream's (DR-0012)" \
+            if hold and os.path.exists(hold) else ""
+
+    def write_in_parts(self, staged, timeout):
+        """(the lesson object or None, the staged report). The tower's lock is
+        held from the first part to the last: one lesson at a time on a card."""
+        import lesson_staged
+        if not self._picked:
+            ok, why = self.probe()
+            if not ok:
+                raise RuntimeError(why)
+        fh = self._take(int(self.cfg.get("wait_seconds", TOWER_WAIT_SECONDS)) if self.patient else 5)
+        if fh is None:
+            raise RuntimeError(f"transient: {self.name} is still writing another lesson")
+        try:
+            return lesson_staged.write_lesson(
+                self.ask_part, staged.get("teaching", ""), staged.get("rules", ""), staged["corpus"],
+                emailed=bool(staged.get("emailed")), bg_message=bool(staged.get("bg_message")),
+                title_hint=staged.get("title_hint", ""), held=self._stream_holds,
+                budget=_int_env(self.env, "LESSON_STAGED_SECONDS", max(int(timeout), lesson_staged.STAGED_SECONDS)))
+        finally:
+            self._give(fh)
+
 
 class OpenAICompatible(Writer):
     kind = "openai"
@@ -1430,18 +1479,57 @@ def _with_fallback(configs, env):
     return out
 
 
-def house_ladder(writers, prompt, timeout, fixes=None, teaching=""):
+def staged_out(w, prompt, timeout, staged, clock=time.monotonic):
+    """One house writer writes the lesson IN PARTS (DR-1893). The same
+    (results, tried) fan_out returns, so the gates meet the joined lesson
+    exactly as they meet any other draft. `usage.staged` carries the report:
+    each part's name, tries, tokens, seconds and faults -- never its words."""
+    try:
+        ok, why = w.probe()
+    except Exception as e:  # noqa: BLE001
+        ok, why = False, "probe raised: {}".format(e)
+    tried = [{"writer": w.name, "kind": w.kind, "family": w.family, "ok": bool(ok), "why": why,
+              "configured": not str(why).startswith(NOT_CONFIGURED)}]
+    if not ok:
+        return [], tried
+    rec = {"writer": w.name, "kind": w.kind, "family": w.family, "model_label": w.label, "primary": w.primary,
+           "prompt_sha256": sha256_text(prompt), "ok": False, "text": "", "usage": {}, "error": "",
+           "sent_sha256": "", "identical_prompt": None, "staged": True}
+    t0 = clock()
+    try:
+        obj, rep = w.write_in_parts(staged, timeout)
+        rec["usage"] = {"input_tokens": rep.get("input_tokens"), "output_tokens": rep.get("output_tokens"), "staged": rep}
+        rec["sent_sha256"] = rep.get("sent_sha256", "")
+        if obj is None:
+            rec["error"] = rep.get("stopped") or ("staged: the lesson could not be joined; missing part(s): "
+                                                  + ", ".join(rep.get("missing") or ["unknown"]))[:600]
+        else:
+            rec.update(ok=True, text=json.dumps(obj, ensure_ascii=False))
+    except Exception as e:  # noqa: BLE001 -- every failure is kept, with its reason
+        rec["error"] = str(e)[:600]
+    rec["elapsed_ms"] = int((clock() - t0) * 1000)
+    return [rec], tried
+
+
+def house_ladder(writers, prompt, timeout, fixes=None, teaching="", staged=None):
     """The house's writers ONE AT A TIME, in order, stopping at the first that
     returns a draft: a tower, then the other tower, then the NAS's own model.
     One draft, so a house-written build is never a two-version review, and the
     slow NAS model is asked only when no tower wrote. A tower that is writing
     another lesson is passed over for the other one; when every tower is busy
     the build waits its turn on them before it asks anything slower.
+    With `staged` (the teaching, its row rules and the corpus), a writer that
+    writes in parts does so (DR-1893); every other writer is sent the one
+    prompt as before.
     Returns (results, tried)."""
     results, tried, busy = [], [], []
 
     def ask(w):
-        r, t = fan_out([w], prompt, timeout, fixes=fixes, teaching=teaching)
+        in_parts = getattr(w, "writes_in_parts", None)
+        if staged is not None and callable(in_parts) and in_parts():
+            r, t = staged_out(w, prompt, timeout, staged)
+        else:
+            r, t = fan_out([w], prompt, timeout, fixes=fixes, teaching=teaching)
         results.extend(r)
         tried.extend(t)
         return any(x.get("ok") for x in r)

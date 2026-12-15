@@ -1086,6 +1086,21 @@
       "notes": "Six kinds measured by path; four follow-ups dated, no system code changed; one overreach (53 infra directories) caught and corrected to 36 nas- directories."
     },
     {
+      "id": "dr-1898-tailnet-stays-until-proven",
+      "date": "2026-12-15",
+      "task": "Record that the tailnet road stays until a sovereign road is proven, then is the backup; bell failures traced",
+      "drs": [
+        "DR-1898"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 2,
+      "notes": "A reorder of two workflows was withdrawn before commit."
+    },
+    {
       "id": "re-review-2026-12-07",
       "date": "2026-12-07",
       "task": "Re-reviewed what came due after #3030: tar re-read and re-dated, three research holds (Darby closed as its 14 lessons), eol-register fails an unknown status; the parallel re-review that #3030 landed first was taken from main",
@@ -3375,6 +3390,21 @@
       "notes": "Darrell: Why don't Christina see the same page on the Big Picture"
     },
     {
+      "id": "tower-writes-in-parts",
+      "date": "2026-12-15",
+      "task": "The church tower writes a whole Living Lesson in parts with no vendor call: about 55 small calls inside an 8192 window, joined and mended in code, measured on the LEFT tower until a real teaching passed every gate",
+      "drs": [
+        "DR-1893"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 6,
+      "estimateWithoutAiHours": 40,
+      "notes": "Five real tower runs; each refused gate became a code mend with a proven-to-catch test."
+    },
+    {
       "id": "a-link-hands-over-where-it-goes",
       "date": "2026-12-01",
       "task": "Learning Zone links did not navigate: they polled the DOM for a card to click and expired in silence, landing the reader nowhere specific",
@@ -5242,6 +5272,21 @@
       "notes": "Hosts still DNS-refused; search read again; preliminary finding added as reported in all five bands; final cause stays not verified; ratchet 80 to 79"
     },
     {
+      "id": "dr-1897-research-door-default",
+      "date": "2026-12-15",
+      "task": "Record the Research door as the default road in, with the two email exceptions, and the builder brief line",
+      "drs": [
+        "DR-1897"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Code facts read on main; file upload not confirmed."
+    },
+    {
       "id": "ll327-let-there-be-search-made",
       "date": "2026-11-18",
       "task": "L327: let there be search made, from a forwarded workplace bulletin on federal comment periods (taught generically)",
@@ -6577,6 +6622,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 2,
       "notes": "Root cause from both run logs; PyAV 19 fails and 15.1.0 works, measured with no ffmpeg on PATH."
+    },
+    {
+      "id": "history-in-a-lesson-rule",
+      "date": "2026-12-15",
+      "task": "The standing rule for history in a lesson (earliest record plainly, contentions named, close on the heart of Yahweh), written into the lesson scaffold with a proven-to-catch test",
+      "drs": [
+        "DR-1894"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
     },
     {
       "id": "bg-words-reach-the-builders",
