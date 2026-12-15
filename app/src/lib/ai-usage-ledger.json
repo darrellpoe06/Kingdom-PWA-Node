@@ -1267,6 +1267,21 @@
       "notes": "Found by watching the number climb 17 to 24 with zero attempt-count movement, then reading acquire_row_lock. Same class as DR-1610: a surface contradicting itself. Caught 3 ways."
     },
     {
+      "id": "dr-1869-upscayl-re-review",
+      "date": "2026-12-15",
+      "task": "Upscayl candidate re-reviewed; main's re-review ratchet green again (DR-1869)",
+      "drs": [
+        "DR-1869"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Lapsed 2026-12-14 date turned every PR's guards red."
+    },
+    {
       "id": "sov99-the-song-that-goes-with-you",
       "date": "2026-11-19",
       "task": "Sovereign A.I. week 99 rebuilt from Darrell's spoken teaching of 2026-09-24 (PR #1814, original DR-0634, never landed): Word first on Proverbs 6:22 and Exodus 33:14; the song in the night, the faithful servant, the Word unbound; bright line that no tool is the presence of Yahweh; four hand-written bands, every verse generator-filled from the KJV corpus; house pinned to tts.js and TTSControl.jsx",
