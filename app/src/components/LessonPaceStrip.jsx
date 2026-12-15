@@ -16,11 +16,12 @@ export default function LessonPaceStrip({ open, delivery, now, zone }) {
   }
   const pace = lessonPace({ open, merges, now, zone });
   const waiting = pace.openNow;
-  const kpi = waiting == null
-    ? { status: 'idle', label: 'open count not read' }
-    : waiting === 0
-      ? { status: 'good', label: 'none waiting to merge' }
-      : { status: waiting > 5 ? 'attention' : 'good', label: `${waiting}${pace.openMayBeCut ? '+' : ''} waiting to merge` };
+  const kpi =
+    waiting == null
+      ? { status: 'idle', label: 'open count not read' }
+      : waiting === 0
+        ? { status: 'good', label: 'none waiting to merge' }
+        : { status: waiting > 5 ? 'attention' : 'good', label: `${waiting}${pace.openMayBeCut ? '+' : ''} waiting to merge` };
   return (
     <div className="border border-[#E8E4DC] bg-[#FAF8F4] p-2 mb-3 text-[0.6875rem]" data-testid="lesson-pace">
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -30,8 +31,7 @@ export default function LessonPaceStrip({ open, delivery, now, zone }) {
       <p className="text-[0.625rem] text-[#5A5751] mt-1">
         {pace.mergesKnown ? (
           <>
-            Landed in the last 24 hours: {pace.mergedLast24h}. A lesson typically waits{' '}
-            {plainHours(pace.typicalHoursToMerge)} from opened to merged
+            Landed in the last 24 hours: {pace.mergedLast24h}. A lesson typically waits {plainHours(pace.typicalHoursToMerge)} from opened to merged
             {pace.longestHoursToMerge != null ? <> (longest {plainHours(pace.longestHoursToMerge)})</> : null}
             {pace.mergedInWindow ? <>, over {pace.mergedInWindow} lessons</> : null}
             {pace.windowStart ? <> since {localDay(pace.windowStart, zone)}</> : null}.

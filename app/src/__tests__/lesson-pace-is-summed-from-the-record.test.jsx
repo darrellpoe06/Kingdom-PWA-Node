@@ -37,7 +37,10 @@ describe('lessonPace', () => {
 
   it("files a merge under the reader's own day, not the UTC day", () => {
     const p = lessonPace({ open: [], merges: MERGES, now: NOW, zone: ZONE });
-    expect(p.days).toEqual([{ day: '2026-12-14', count: 1 }, { day: '2026-12-09', count: 2 }]);
+    expect(p.days).toEqual([
+      { day: '2026-12-14', count: 1 },
+      { day: '2026-12-09', count: 2 },
+    ]);
     expect(localDay('2026-12-15T00:30:00Z', 'UTC')).toBe('2026-12-15');
   });
 
@@ -46,7 +49,12 @@ describe('lessonPace', () => {
   });
 
   it('counts the lessons still open and the age of the oldest', () => {
-    const p = lessonPace({ open: [opened(9, '2026-12-13T02:30:00Z'), opened(8, '2026-12-14T02:30:00Z'), opened(7, '2026-12-01T00:00:00Z', 'feat/x')], merges: [], now: NOW, zone: ZONE });
+    const p = lessonPace({
+      open: [opened(9, '2026-12-13T02:30:00Z'), opened(8, '2026-12-14T02:30:00Z'), opened(7, '2026-12-01T00:00:00Z', 'feat/x')],
+      merges: [],
+      now: NOW,
+      zone: ZONE,
+    });
     expect(p.openNow).toBe(2);
     expect(p.oldestOpenHours).toBe(48);
     expect(p.openMayBeCut).toBe(false);
@@ -76,8 +84,15 @@ describe('lessonPace', () => {
 describe('LessonPaceStrip', () => {
   let container;
   let root;
-  beforeEach(() => { container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container); });
-  afterEach(() => { act(() => root.unmount()); container.remove(); });
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
   const render = (props) => act(() => root.render(<LessonPaceStrip now={NOW} zone={ZONE} {...props} />));
 
   it('shows what landed, what waits and how long one waits', () => {

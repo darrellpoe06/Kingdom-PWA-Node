@@ -43,9 +43,7 @@ export function lessonPace({ open, merges, now = Date.now(), zone } = {}) {
   const openLessons = openKnown ? open.filter((p) => isLessonBranch(p.branch)) : [];
   const merged = mergesKnown ? merges.filter((p) => isLessonBranch(p.branch) && p.mergedAt && p.createdAt) : [];
 
-  const waits = merged
-    .map((p) => (new Date(p.mergedAt) - new Date(p.createdAt)) / HOUR)
-    .filter((h) => Number.isFinite(h) && h >= 0);
+  const waits = merged.map((p) => (new Date(p.mergedAt) - new Date(p.createdAt)) / HOUR).filter((h) => Number.isFinite(h) && h >= 0);
   const byDay = new Map();
   for (const p of merged) {
     const day = localDay(p.mergedAt, zone);
@@ -55,14 +53,16 @@ export function lessonPace({ open, merges, now = Date.now(), zone } = {}) {
     .map(([day, count]) => ({ day, count }))
     .sort((a, b) => (a.day < b.day ? 1 : -1))
     .slice(0, DAYS_SHOWN);
-  const openAges = openLessons
-    .map((p) => (p.createdAt ? (now - new Date(p.createdAt)) / HOUR : NaN))
-    .filter((h) => Number.isFinite(h) && h >= 0);
+  const openAges = openLessons.map((p) => (p.createdAt ? (now - new Date(p.createdAt)) / HOUR : NaN)).filter((h) => Number.isFinite(h) && h >= 0);
   // The closed read is "the 100 most recently updated", so its true window is
   // the oldest merge of ANY kind in it, not the oldest lesson merge.
-  const windowStart = mergesKnown && merges.length
-    ? merges.map((p) => p.mergedAt).filter(Boolean).sort()[0] || null
-    : null;
+  const windowStart =
+    mergesKnown && merges.length
+      ? merges
+          .map((p) => p.mergedAt)
+          .filter(Boolean)
+          .sort()[0] || null
+      : null;
 
   return {
     openKnown,
