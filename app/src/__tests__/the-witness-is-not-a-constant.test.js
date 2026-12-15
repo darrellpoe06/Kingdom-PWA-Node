@@ -504,3 +504,55 @@ describe('a stale build is never called fresh', () => {
     );
   });
 });
+
+// ── A TIMEOUT MUST NOT KILL THE WITNESS (DR-1875) ───────────────────────────
+// MEASURED, run 49423054132 at 2026-12-15T00:08Z, the sixth day of the sign-in
+// outage. The probe read every road, printed them, reached
+//
+//   - `GET poetech.us/sb/auth/v1/health` (sovereign transport) -> **000**
+//
+// and then, exactly one --max-time 20 later, died:
+//
+//   ##[error]Process completed with exit code 28
+//
+// 28 is curl's "operation timed out". The probe step runs under GitHub's
+// default `bash -e {0}` AND sets `-o pipefail`, so a timeout inside a captured
+// PIPELINE takes the whole step down. The next step received `REASONS:` empty
+// and `OUTCOME: failure`, so the verdict said, correctly and uselessly, "the
+// probe crashed before reporting" -- and SIGN-IN IS DOWN, true for six days
+// and already measured moments earlier, never reached the ledger at all.
+//
+// This is the DR-0975 failure in its purest form: the witness did not lie, it
+// died, and a dead witness reports a crash instead of the outage it had in
+// hand. The fix is one `||` fallback, like every neighbouring call already
+// has. These cases pin the WHOLE class, not the one line that bit.
+describe('a timeout must not kill the witness (DR-1875)', () => {
+  const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const probeWf = readFileSync(join(ROOT, '.github/workflows/site-health.yml'), 'utf8');
+  const after = probeWf.indexOf('id: verdict');
+  const probeStep = probeWf.slice(probeWf.indexOf('id: probe'), after > 0 ? after : undefined);
+
+  it('the probe step is still the strict shell that makes a bare timeout fatal', () => {
+    // If this ever stops being true the gate below is theatre, so it is read
+    // rather than assumed.
+    expect(probeStep).toContain('set -uo pipefail');
+  });
+
+  it('PROVEN-TO-CATCH: every captured curl in the probe survives a non-zero exit', () => {
+    // A capture can span lines with a trailing backslash, so the statements
+    // are rejoined before they are judged -- a line-by-line reading calls a
+    // guarded multi-line call unguarded, which is how a gate starts lying.
+    const statements = probeStep.replace(/\\\n\s*/g, ' ').split('\n');
+    const unguarded = statements
+      .filter((line) => /^\s*[A-Z_][A-Z0-9_]*=\$\(curl /.test(line))
+      .filter((line) => !/\)\s*\|\|\s*(\S+=|continue|true|:)/.test(line));
+    expect(
+      unguarded.map((line) => line.trim().slice(0, 90)),
+      'a captured curl with no || fallback: a timeout here kills the probe and loses every reason it already measured (run 49423054132)',
+    ).toEqual([]);
+  });
+
+  it('the road that actually bit is guarded by name', () => {
+    expect(probeStep).toMatch(/FN_HDRS=\$\(curl[^\n]*automation-status[^\n]*\|\| FN_HDRS=""/);
+  });
+});

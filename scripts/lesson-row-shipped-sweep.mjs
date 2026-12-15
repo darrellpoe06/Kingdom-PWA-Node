@@ -29,6 +29,7 @@
 // This check asks the repository instead, which is the one witness both roads
 // share.
 import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -277,6 +278,98 @@ export function sweepSubject(subject, ledger = readLedger(), opts = {}) {
 }
 
 /** True when any id is already named in the ledger, by full id or by prefix. */
+// ── AN UNKNOWN FROM A STALE LEDGER IS NOT AN ANSWER (DR-1881) ───────────────
+// MEASURED 2026-12-15. This sweep was run over 64 waiting rows from a checkout
+// sitting on a branch that predated seven shipped records, and it answered
+// `unknown` for all seven. One of them, `c5fc2e13`, is named in DR-1852 in
+// plain sight -- the lesson was built, merged and live. Re-run against current
+// main, the same ids came back SHIPPED, naming DR-1835, DR-1839, DR-1846,
+// DR-1847, DR-1849, DR-1852 and DR-1856.
+//
+// This is the FALSE UNKNOWN that DR-1270 §37 calls the dangerous direction,
+// reached by a third route: not a full-uuid-only match, not a missing prefix,
+// but a correct search of the wrong tree. The tool cannot see the difference,
+// because `docs/decisions/` on disk is exactly as readable when it is stale.
+//
+// So the freshness of the ledger is now part of the reading, and an UNKNOWN
+// that cannot prove its ledger is current REFUSES instead of answering
+// (DR-0076: unknown must never read as a clean result; DR-1249; DR-0125 §21).
+// A SHIPPED verdict is left alone on purpose -- a hit from a stale tree is a
+// record that exists, and refusing to build on it stays the safe direction.
+//
+// No network: this compares two local trees. `git fetch` is the caller's job,
+// and a checkout whose `origin/main` ref is itself old is reported as such
+// rather than trusted.
+
+/**
+ * How current is the ledger this sweep just read? Pure apart from `run`.
+ * @returns {{state: 'current'|'stale'|'unprovable', detail: string}}
+ */
+export function ledgerFreshness({ dir = DECISIONS, run = gitRun, onDisk = null, root = join(HERE, '..') } = {}) {
+  const rel = 'docs/decisions';
+  // AHEAD IS NOT STALE. The first version compared the two tree hashes and
+  // called any difference stale -- which made the guard refuse on every branch
+  // that ADDS a record, i.e. every lesson branch and this one. Its own case
+  // ("the gate is not permanently refusing") caught that. What causes a false
+  // unknown is a record main has and this tree LACKS; a record this tree adds
+  // cannot hide anything. So the reading asks only that: is anything missing?
+  const base = run(['ls-tree', '--name-only', `origin/main:${rel}`], root);
+  if (!base.ok) {
+    return { state: 'unprovable', missing: [], detail: `could not list origin/main's ${rel} (${base.detail})` };
+  }
+  const wanted = base.out.split('\n').map((n) => n.trim()).filter((n) => n.endsWith('.md'));
+  if (!wanted.length) {
+    return { state: 'unprovable', missing: [], detail: `origin/main's ${rel} listed no records, which cannot be right` };
+  }
+  let here;
+  try {
+    here = new Set(onDisk ? onDisk : readdirSync(dir));
+  } catch (err) {
+    return { state: 'unprovable', missing: [], detail: `could not read ${dir} (${err && err.message ? err.message : 'unreadable'})` };
+  }
+  const missing = wanted.filter((n) => !here.has(n));
+  if (!missing.length) {
+    return { state: 'current', missing: [], detail: `every one of origin/main's ${wanted.length} record(s) is present here` };
+  }
+  const shown = missing.slice(0, 3).join(', ');
+  return {
+    state: 'stale',
+    missing,
+    detail: `${missing.length} record(s) on origin/main are missing from this checkout (${shown}${missing.length > 3 ? ', ...' : ''})`,
+  };
+}
+
+/**
+ * The records main has and this tree lacks, read FROM GIT as a ledger the
+ * sweep can search. This is why a behind-by-a-few-records branch gets an
+ * ANSWER rather than a refusal: the only unknowns a stale tree can get wrong
+ * are those named in the records it is missing, and those are readable.
+ * @returns {{ok: boolean, ledger: Array<{dr: string, file: string, text: string}>, detail: string}}
+ */
+export function ledgerFromGit(names, { root = join(HERE, '..'), run = gitRun } = {}) {
+  const ledger = [];
+  for (const name of names) {
+    const m = DR_IN_NAME.exec(name);
+    if (!m) continue;
+    const got = run(['show', `origin/main:docs/decisions/${name}`], root);
+    if (!got.ok) return { ok: false, ledger: [], detail: `could not read ${name} from origin/main (${got.detail})` };
+    ledger.push({ dr: m[1], file: name, text: got.out });
+  }
+  return { ok: true, ledger, detail: `${ledger.length} record(s) read from origin/main` };
+}
+
+/** One git read, never throwing. Separated so a test can drive it. */
+export function gitRun(args, cwd) {
+  try {
+    const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    if (r.error) return { ok: false, out: '', detail: r.error.message };
+    if (r.status !== 0) return { ok: false, out: '', detail: (r.stderr || '').trim().split('\n')[0] || `git exit ${r.status}` };
+    return { ok: true, out: (r.stdout || '').trim(), detail: '' };
+  } catch (err) {
+    return { ok: false, out: '', detail: err && err.message ? err.message : 'git could not be run' };
+  }
+}
+
 export function anyShipped(found) {
   for (const hit of found.values()) if (hit.drs.length) return true;
   return false;
@@ -362,5 +455,48 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error('that, and a whole lesson was written against it before anything noticed (DR-1288).');
     process.exit(1);
   }
-  if (ids.length) console.error(`\nnone of ${found.size} row(s) is named in a decision record.`);
+  // An UNKNOWN is only as good as the ledger it was read from (DR-1881).
+  const unknowns = [...found.entries()].filter(([, h]) => !h.drs.length).map(([id]) => id);
+  if (unknowns.length) {
+    const fresh = ledgerFreshness();
+    if (fresh.state === 'unprovable') {
+      console.error('');
+      console.error(`REFUSED: ${unknowns.length} row(s) came back unknown, and this ledger cannot be shown to be current.`);
+      console.error(`  ${fresh.detail}`);
+      console.error('  An unknown from a tree that may be missing records is the FALSE UNKNOWN of');
+      console.error('  DR-1270 §37: it permits rebuilding a lesson that is already live. Measured');
+      console.error('  2026-12-15: seven shipped rows read as unknown from a checkout 63 records behind.');
+      console.error('  Fix: git fetch origin main, then run this from a checkout that has it.');
+      process.exit(2);
+    }
+    // BEHIND IS NOT A REFUSAL WHEN THE GAP IS READABLE. The only unknowns a
+    // stale tree can get wrong are those named in the records it is missing,
+    // and git can hand those over. So the gap is swept too, and the answer
+    // stands on its own rather than on where the caller happened to be sitting.
+    // Refusing on any behind-by-anything branch would redden every PR in a
+    // repository whose main moves hourly -- the cry-wolf cost P53 names.
+    if (fresh.state === 'stale') {
+      const gap = ledgerFromGit(fresh.missing);
+      if (!gap.ok) {
+        console.error('');
+        console.error(`REFUSED: ${unknowns.length} row(s) came back unknown and the gap could not be read.`);
+        console.error(`  ${fresh.detail}`);
+        console.error(`  ${gap.detail}`);
+        process.exit(2);
+      }
+      const late = sweep(unknowns, gap.ledger);
+      const promoted = [...late.entries()].filter(([, h]) => h.drs.length);
+      for (const [id, { drs }] of promoted) {
+        console.log(`SHIPPED   ${id}  ->  named in ${drs.join(', ')}  (found only on origin/main -- this checkout lacks that record)`);
+      }
+      if (promoted.length) {
+        console.error(`\n${promoted.length} row(s) are ALREADY SHIPPED in records this checkout does not have -- do not build them.`);
+        console.error(`  ${fresh.detail}`);
+        process.exit(1);
+      }
+      console.error(`\nnone of ${found.size} row(s) is named in a decision record, here or in the ${fresh.missing.length} record(s) only origin/main has.`);
+      process.exit(0);
+    }
+    console.error(`\nnone of ${found.size} row(s) is named in a decision record (${fresh.detail}).`);
+  }
 }
