@@ -58,7 +58,11 @@
 // again; the voice service's own header says nothing leaves the network. NOT
 // VERIFIED: whether those folders on the tower are already filled; whether
 // either library sends usage reports; no network-off run of either image has
-// been made; the vendor's figures. re-review: 2026-12-15.
+// been made; the vendor's figures.
+// RE-REVIEWED 2026-12-15: none of the three was measured. What changed is the
+// road: a job on the house runner reached the worker tower with no key that
+// day (DR-1904), so the folders and a network-off run can now be measured
+// from the lane. re-review: 2026-12-22.
 //
 // THE BANDS WERE WRITTEN BY HAND, NEVER BY A SCRIPT ON PROSE (DR-1306).
 import { readFileSync, writeFileSync } from 'node:fs';
