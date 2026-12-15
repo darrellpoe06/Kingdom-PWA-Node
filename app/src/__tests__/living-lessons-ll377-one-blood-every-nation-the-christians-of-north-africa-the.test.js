@@ -31,6 +31,7 @@ livingLessonGate({
 // What is particular to L377: the Word comes before the record, no skin color is
 // assigned to the North African teachers, the 1667 act is set beside Philemon, the
 // boast is refused from every side, and the neighbor lesson (L315) is named.
+// Amended 2026-12-15: the contested points are named, not left out.
 import { describe as d2, it as i2, expect as e2 } from 'vitest';
 import { figureProblems } from '../lib/lesson-figures.js';
 d2('L377 — particular to this lesson', () => {
@@ -84,9 +85,29 @@ d2('L377 — particular to this lesson', () => {
       e2(t).toContain('searched the scriptures daily, whether those things were so');
     }
     e2(JSON.stringify(lesson)).not.toMatch(/\b(all|every) (schools?|seminar(y|ies)|teachers?) (lied|hid|knew)/i);
-    e2(JSON.stringify(lesson)).not.toMatch(/millions of (Christians|Mozarabs)/i);
   });
-  i2('Dake and John 1:47 are left out of the lesson', () => {
-    e2(JSON.stringify(lesson)).not.toMatch(/Dake|John 1:47|no guile/);
+  i2('every teaching place ends on enemies made family: Romans 5:10, Luke 9:23 and Matthew 5:44, after the contested points', () => {
+    for (const t of places) {
+      e2(t).toContain('when we were enemies, we were reconciled to God by the death of his Son');
+      e2(t).toContain('let him deny himself, and take up his cross daily, and follow me');
+      e2(t).toContain('Love your enemies');
+    }
+    // In the child band the family comes first and the arguments after; everywhere else the contested points lead into it.
+    for (const t of [lesson.lesson, lesson.levels.youth, lesson.levels.teen]) {
+      e2(t.indexOf('when we were enemies')).toBeGreaterThan(t.indexOf('He that is first in his own cause seemeth just'));
+    }
+  });
+  i2('the contested points are named in every teaching place, under Proverbs 18:17, and none is turned against the Word', () => {
+    for (const t of places) {
+      e2(t).toContain('He that is first in his own cause seemeth just');
+      e2(t).toMatch(/Were the Moors Black|whether the Moors were Black/i);
+    }
+    for (const t of [lesson.lesson, lesson.levels.teen, lesson.levels.senior]) {
+      e2(t).toMatch(/Dake/);
+      e2(t).toMatch(/Umar ibn Hafsun/);
+      e2(t).toMatch(/millions/);
+    }
+    e2(lesson.lesson).toContain('Behold an Israelite indeed, in whom is no guile');
+    e2(lesson.lesson).toMatch(/earliest Virginia law on record/);
   });
 });
