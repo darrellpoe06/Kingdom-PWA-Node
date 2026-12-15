@@ -234,6 +234,49 @@ class LastCycleTest(unittest.TestCase):
         self.assertIn("nas-heartbeat", real)
 
 
+class TheHeartbeatReaderAsksTheSecondRoad(unittest.TestCase):
+    """DR-1859: twelve hours of a dark Funnel left the clock's state unread
+    while the tunnel answered."""
+
+    @classmethod
+    def setUpClass(cls):
+        here = os.path.dirname(os.path.abspath(__file__))
+        spec = importlib.util.spec_from_file_location(
+            "served_heartbeat_1859", os.path.join(here, "..", "..", "scripts", "served-heartbeat-receipt.py"))
+        cls.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.m)
+
+    def _fn(self, first, second):
+        calls = []
+
+        def ask_fn(origin, key, timeout, prefix="/sb"):
+            calls.append((origin, prefix))
+            return first if len(calls) == 1 else second
+        return ask_fn, calls
+
+    def test_a_receipt_from_the_funnel_never_asks_the_tunnel(self):
+        fn, calls = self._fn(({"seen": True}, ""), (None, "x"))
+        self.assertEqual(self.m.ask_both("https://poetech.us", "k", 5, ask_fn=fn), ({"seen": True}, "", "served"))
+        self.assertEqual(len(calls), 1)
+
+    def test_a_dark_funnel_asks_the_tunnel_with_no_sb_prefix(self):
+        fn, calls = self._fn((None, "the live database answered HTTP 502"), ({"seen": True}, ""))
+        self.assertEqual(self.m.ask_both("https://poetech.us", "k", 5, ask_fn=fn), ({"seen": True}, "", "served-second"))
+        self.assertEqual(calls[1], ("https://sb.poetech.us", ""))
+
+    def test_both_dark_names_both_reasons(self):
+        fn, _ = self._fn((None, "HTTP 502"), (None, "could not be reached"))
+        receipt, why, road = self.m.ask_both("https://poetech.us", "k", 5, ask_fn=fn)
+        self.assertIsNone(receipt)
+        self.assertIn("HTTP 502", why)
+        self.assertIn("the second road: could not be reached", why)
+
+    def test_an_absent_function_is_not_asked_twice(self):
+        fn, calls = self._fn((None, "the heartbeat receipt (migration 0318) is not on the live database yet"), ({"seen": True}, ""))
+        self.assertIsNone(self.m.ask_both("https://poetech.us", "k", 5, ask_fn=fn)[0])
+        self.assertEqual(len(calls), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
 

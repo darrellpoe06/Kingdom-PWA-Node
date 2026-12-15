@@ -41,6 +41,7 @@ import { isReviewerStranger, reviewerLensLine } from '../lib/reviewer-lens.js';
 import ResearchTry from './ResearchTry.jsx';
 // ONE PRESS FROM AN ANSWER TO WHAT IT BECOMES (DR-1200).
 import CreateFromWords from './CreateFromWords.jsx';
+import { localWhen } from '../lib/local-when.js';
 
 const card = 'bg-white border border-[#E8E4DC] p-4 sm:p-5';
 const labelCls = 'text-[0.5625rem] uppercase tracking-wider text-[#5A5751]';
@@ -160,7 +161,7 @@ function Item({ item }) {
         <span className={`${labelCls} ${STATE_COLOR[item.state]}`}>{item.label}</span>
         <span className="text-[0.6875rem] text-[#5A5751]">
           {item.kind === 'link' ? 'A link you sent' : 'A question you asked'}
-          {item.createdAt ? ` · ${String(item.createdAt).slice(0, 16).replace('T', ' ')}` : ''}
+          {item.createdAt ? ` · ${localWhen(item.createdAt)}` : ''}
         </span>
       </div>
       <p className="mt-1 whitespace-pre-wrap break-words text-[0.8125rem] text-[#1A1815]">{item.body}</p>

@@ -1,0 +1,12 @@
+[Unit]
+Description=PoeTech roads router: every Funnel road behind one loopback door (DR-1863)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-roads/roads_router.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
