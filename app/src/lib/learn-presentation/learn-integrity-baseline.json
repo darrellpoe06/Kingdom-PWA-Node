@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 386,
+   "lessons": 387,
    "source": "registry"
   },
   {
@@ -8173,12 +8173,27 @@
    }
   },
   {
-   "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
+   "id": "ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 377,
+   "title": "Not in Word, Neither in Tongue — Thirty Years of Talk on Race, and the Love the Word Puts Into Deed",
+   "contentSha": "8ca653084b9d0da9fc14463d3986e5c4e89bd686b1b99bfb9ec1c587b32b2ad7",
+   "versions": {
+    "child": "bff7c5bb65f72dad377d052a0b3b6e25063e6777a491ac1b473f0cea78375540",
+    "youth": "bb7edf0e36bbefed64da1647790cc6ca3f0b50e41500f3a16ce31b18447ac9ca",
+    "teen": "9e6fefe6ba66a217db65748d744263a658709c19809ad140a1bfa50ac061af74",
+    "adult": "961f007fe82f79633dc1b3ebd42521c1b295edf76ed3e497d7303ed6af5f8007",
+    "senior": "e5ce1f962b48750246d4c2b07146b522a8bab91dcbc28184aefc3fdb647dedca"
+   }
+  },
+  {
+   "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 378,
    "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
-   "contentSha": "619ad44522dfa00705ab1c30d692f722508b66b3f6c78d316ca7e945810dc082",
+   "contentSha": "2d60690632e01e2a2ac86324acddcdc46823e55b21a3f2acd29e395819b66102",
    "versions": {
     "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
     "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
@@ -8191,9 +8206,9 @@
    "id": "ll386-not-after-the-tradition-of-men-the-seven-noahide-laws-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "Not After the Tradition of Men: The Seven Noahide Laws and the One Mediator — A Code Tested by the Word",
-   "contentSha": "4d6f7e53be2e3957a2ce48ddfa73d630eb9eeec1308877a711759b4e1b456d7d",
+   "contentSha": "efae583fdee54a3abc3da6a766d51a7310f56c7626beaa97051b8ebf3f8e642c",
    "versions": {
     "child": "2917eb0eed7c24654c199a579a8ef3aa3c3446058ea348f4c0ad664b0e2a6603",
     "youth": "396cd5d97984cf4a67c20370360590267674e761be1e91ca7a04d3f761f7fb19",
@@ -8206,9 +8221,9 @@
    "id": "ll387-the-field-before-the-house",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 379,
+   "position": 380,
    "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
-   "contentSha": "6b9366c3b897b45f143852144730014825126460609796bf38785ad8f2150531",
+   "contentSha": "b3de0b433fcff7b2e3de8c83f27db6dd13c11b70c813a0fc04f5b737473dc99b",
    "versions": {
     "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
     "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
@@ -8221,9 +8236,9 @@
    "id": "ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 380,
+   "position": 381,
    "title": "If It First Begin at Us — Two Prayers in the Temple and the Reproach That Comes From Within",
-   "contentSha": "d2603d10b19a817e3670804cf344d2aace9d9619ec4fa170565209acf5e8692f",
+   "contentSha": "aee158279404a761ee2a52c1d0ac669d0affbcb81c2c5597bed8236c266de88d",
    "versions": {
     "child": "d8ac993c35032f560aaa9d9beda80cfe75e860f95a5b794aa78275c593df2105",
     "youth": "fe4e6d2d8777dedee9decd1ed9ee164b60b6f54fad24ef82ed240750714fcd10",
@@ -8236,9 +8251,9 @@
    "id": "ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 381,
+   "position": 382,
    "title": "Not After the Flesh: the Mark of Cain, the Painted Jesus, and Who Is Chosen — One Video, Many Bloodlines, and the Word That Judges Them All",
-   "contentSha": "03f2867af7e26e6641e39e353c9e1fa0b11947f2bea5d9b47e4d60685371c0f5",
+   "contentSha": "a5497e50d8bed9d2ab8cf85845507313383358ef9b7274c478ac08ec53849731",
    "versions": {
     "child": "af56be11f94ed91b35e029c46169c11691827a14e148ccc6106fd2bc96501155",
     "youth": "0d5b318a2c1baa29e66a7ca8c08c27e2dcfab1fca40a47f52156cd1f3c9b6f29",
@@ -8251,9 +8266,9 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 382,
+   "position": 383,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "ca9f74f28ac069a323af36ea52b8a99209aceb58b17099434a24587fa35a154c",
+   "contentSha": "212f2c8815c76554f55ea3861e586d841a96170309dacd1d90c23e81aa64087b",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8266,9 +8281,9 @@
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 383,
+   "position": 384,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "b1c392727b6f52df62a759b6182ccdfd9f687d46dfce5edb187ec8f1cd7ce04e",
+   "contentSha": "109016230ddcddc9d88e2f95092ac3d59359f98d930784c8e1c8753aee4d6625",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8281,9 +8296,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 384,
+   "position": 385,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "33a286c664811c4d77b2f1c4bf33756140c7dd5eaec4b6143f3c49172a04ccd7",
+   "contentSha": "70a634c8d8c11323c758b8d72f89f3f7c572685215291df14a4151aa5169cfdf",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8296,9 +8311,9 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 385,
+   "position": 386,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "5c09320564c6d9f77801fd4e90381d5ad52a294fb7f6e5d53aaa4c29caf13ed1",
+   "contentSha": "9f9ff404ac3e65f756f5b1666432c5aa942d8d2a835f704c4d7a062dc03babb6",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
@@ -8311,9 +8326,9 @@
    "id": "ll401-they-did-work-wilily-the-front-company-and-the-question",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 386,
+   "position": 387,
    "title": "They Did Work Wilily — The Front Company and the Question Nobody Asked",
-   "contentSha": "2c033871bcfc6af71d44234ac66b610f63e960c17bbd1258d68bae966cb3910b",
+   "contentSha": "2913eb5a28f11d8359a163296ef91805a8273f420ad5205a5a5d214868e7a5d0",
    "versions": {
     "child": "d40baac72f36d8e05c0a1d5eafebc0356340f75794da080ab004f43bdf23877f",
     "youth": "de73baed2b6f2e9e65f912b974bacf869deca0796806ca63c4cb3be7765dfc27",
