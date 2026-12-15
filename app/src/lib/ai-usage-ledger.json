@@ -2289,6 +2289,21 @@
       "notes": "From two screenshots: The Word tab and the Church tab"
     },
     {
+      "id": "dr-1903-towers-stay-up",
+      "date": "2026-12-15",
+      "task": "Build towers-stay-up.yml: apply RUNBOOK Layers 3 and 4 to BOTH towers over SSH on a schedule, with the DR-0012 limit pinned in code and every setting read back; name the expired TS_AUTHKEY as the single human item",
+      "drs": [
+        "DR-1903"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.9,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "money-daily-plan-2026-12-15",
       "date": "2026-12-15",
       "task": "Money: day-by-day payment plan over the engine timeline",

@@ -2126,6 +2126,13 @@ const NODES = [
     writes: [{ res: 'http:push-send', file: 'scripts/push-outbox-drain-over-tailnet.sh', token: 'push-send' }, { res: 'db:push_outbox#sent', file: 'scripts/push-outbox-drain-over-tailnet.sh', token: 'sent_at' }],
     seeds: ['push-send'],
   }),
+  wf('towers-stay-up.yml', {
+    id: 'towers-stay-up', name: 'Both towers stay up (DR-1903)',
+    purpose: 'From a runner inside the house, with no tailnet key, reads what each 4070 tower is actually set to -- sleep, Fast Startup, update hours, the Tailscale service, and whether its PoeTech-StayUp task was ever installed -- and measures the writer port, because a tower that is up while 11434 is shut cannot take a lesson build. It reports; the applying is the box\'s own SYSTEM task, since an SSH session into Windows is never elevated.',
+    reads: [{ res: 'tower:stay-up', token: 'stay-up.ps1 -Report' }, { res: 'tower:writer', token: '/11434' }],
+    writes: [{ res: 'gh:step-summary', token: 'GITHUB_STEP_SUMMARY' }],
+    seeds: [],
+  }),
   wf('node-availability.yml', {
     id: 'node-availability', name: 'Pipeline device availability', purpose: 'Is every always-on node actually up?',
     reads: [{ res: 'tailnet:nodes', token: 'tailscale' }], writes: [{ res: 'gh:incident', token: 'incident' }], seeds: ['ops-surface'],
@@ -2531,6 +2538,9 @@ const RESOURCES = {
   'db:agent_inbox#lesson-published': { label: 'members\u2019 lessons published', proof: { ts: 'created_at', fresh: 30, where: "tags ? 'lesson-published'", consumed: "tags ? 'messaged:published'" } },
   'gh:repo:poetech-learn-originals': { label: 'the private repository of paid Learn picture originals', sink: 'Permanent storage the owner approved 2026-11-25; the storage gate in the same workflow reads its verdict.json back before any paid picture, and a person restores from it.' },
   'gh:branch:kids-episode-media': { label: 'Episode narration lines (media branch)', sink: 'A session fetches the branch to mix the episode (the sandbox cannot reach Actions artifacts); nothing else reads it, and each run replaces it.' },
+  'gh:step-summary': { label: 'the run summary a person reads on the Actions page', sink: 'A person reads it: each tower\'s line says reached-and-set, dark-and-declared-so, or off-and-correct (DR-0012). It is deliberately not a rolling issue -- a lane that reports drift on two boxes every 6 hours would file an issue per run, and a witness nobody reads is worse than none (DR-0975).' },
+  'tower:stay-up': { label: 'what a 4070 tower is actually set to (sleep, Fast Startup, update hours, the Tailscale service, the PoeTech-StayUp task)', source: 'Written by the tower itself, never by us: infra/device-availability/stay-up.ps1 runs there as a SYSTEM scheduled task at every boot and every 6 hours. It cannot be written from CI because an SSH session into Windows is never elevated (measured 2026-12-15: "This command requires administrator privileges"), which is exactly why the box keeps itself and the lane only reads.' },
+  'tower:writer': { label: 'whether a tower\'s Ollama is listening on 11434', source: 'Written by Ollama on the tower when a person or its own service starts it. Measured 2026-12-15 on run 49636137474: the LEFT tower answered and the RIGHT tower did not, which is why no house writer answered and 164 lesson rows waited. The lane reads the port; starting it is a DR-0012 role question for the Governor, since the RIGHT tower feeds the wall.' },
   'file:kids-episode-script': { label: 'Bible Adventures episode script', source: 'Written by hand into the repo (scripts/kids-episode/<id>.episode.json); every KJV line in it is copied from app/public/bible/kjv by the episode builder, never typed.' },
   'db:church_site_archive': { label: 'the church office\u2019s calendars, letters and flyers, kept', sink: 'Members of the church read it in the archive under Times, by year and month (DR-1596).' },
   'db:church_calendar_leads': { label: 'the unit leaders the church office names', sink: 'A named leader may add events for their unit; the office reads and changes the list under Times (DR-1644).' },
