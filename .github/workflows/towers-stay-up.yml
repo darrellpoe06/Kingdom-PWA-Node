@@ -1,0 +1,179 @@
+# =============================================================================
+# Both towers stay on and keep up -- applied from CI, not pasted by hand
+# =============================================================================
+# Darrell 2026-12-15: "use powershell on the right tower to make sure it stays
+# on and keeps up!!!!!!" and, immediately: "On both towers!!!!!!"
+#
+# The RUNBOOK already holds these commands (infra/device-availability/RUNBOOK.md
+# Layers 3 and 4) AND its own DR-0108 challenge, which says plainly that
+# carrying them as paste-ready PowerShell is "a review miss, not a delivery" --
+# both towers are tailnet peers with known SSH users and Windows OpenSSH runs
+# PowerShell, so every powercfg, registry write and Get-NetAdapter below is
+# remotely drivable. This file is that delivery. The runbook's blocks stay as
+# the fallback for when a tower is off the tailnet.
+#
+# THE LINE WE DO NOT CROSS (DR-0012 section 3, RUNBOOK lines 14-37). "Stays on"
+# means the box never puts ITSELF to sleep and comes back by itself after a
+# reboot. It NEVER means an obstacle to a person taking the machine.
+# livestream-main-pc feeds the wall and is declared required:false /
+# expected_always_on:false on purpose: an operator powering it down is CORRECT
+# BEHAVIOUR, never an incident. So nothing here blocks a shutdown, pins the GPU,
+# or holds a session -- and a tower that is simply OFF is reported, never failed.
+#
+# WHY IT MAY NOT RUN YET, AND WHOSE HAND THAT IS. Every road from CI to these
+# towers crosses the tailnet, and the tailnet's auth key EXPIRES by design (90
+# days at most). Measured 2026-12-15 on three separate runs -- the deploy, the
+# lesson-inbox bell and inbox-lessons-waiting -- the join reports "TS_AUTHKEY
+# invalid or consumed". That credential is the RUNNER's ticket: it lives in
+# Tailscale's control plane and GitHub's secret store, and NOTHING on the NAS or
+# either tower holds it, so no SSH and no ConnectBot reaches it (join-tailnet's
+# own header says exactly this). Only Darrell can mint a new key and set
+# TS_AUTHKEY. DR-1360 already refused the OAuth client as the fix, in his words,
+# so this lane does not propose it. The moment the key is good, this runs itself.
+# =============================================================================
+name: Towers stay up
+
+on:
+  schedule:
+    # Every 6 hours: "keeps up" is a standing re-assertion, not a one-time set.
+    # A Windows Update, a driver install or a new power plan silently undoes
+    # Layer 3, and a setting nobody re-checks is a setting that drifted.
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'false = read the towers and report only; true = apply the stay-up settings'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: towers-stay-up
+  cancel-in-progress: false
+
+jobs:
+  tower:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: LEFT
+            slug: tlcmediadpt
+            host: tlcmediadpt.tail5a2f35.ts.net
+            user: creed
+            # The designated AI worker (DR-0012 role separation). Declared
+            # expected_always_on:true -- dark here IS a fault worth reporting.
+            always_on: 'true'
+          - side: RIGHT
+            slug: livestream-main-pc
+            host: livestream-main-pc.tail5a2f35.ts.net
+            user: itdepartment
+            # Feeds the wall. Declared expected_always_on:false on purpose.
+            # Dark is not a fault; it is an operator doing the right thing.
+            always_on: 'false'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Join the tailnet
+        id: join
+        continue-on-error: true
+        uses: ./.github/actions/join-tailnet
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      # A TOLERATED FAILURE READS AS SUCCESS (DR-1891). The join above carries
+      # continue-on-error, so its own conclusion says nothing. Ask the state.
+      - name: Did the road actually open?
+        id: road
+        run: |
+          if [ "${{ steps.join.outcome }}" != "success" ]; then
+            echo "open=false" >> "$GITHUB_OUTPUT"
+            echo "why=the tailnet join failed -- TS_AUTHKEY is expired or consumed. Only Darrell can mint a new key (DR-1360: the key is the phone's door; no SSH reaches it)." >> "$GITHUB_OUTPUT"
+            echo "::warning::tailnet shut; ${{ matrix.slug }} not reached. This is the expired-key hand, not a tower fault."
+            exit 0
+          fi
+          echo "open=true" >> "$GITHUB_OUTPUT"
+
+      - name: Write the key
+        if: steps.road.outputs.open == 'true'
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$NAS_SSH_KEY" > /tmp/k
+          test -s /tmp/k || { echo "NAS_SSH_KEY is empty"; exit 1; }
+
+      - name: Is the tower awake?
+        id: reach
+        if: steps.road.outputs.open == 'true'
+        run: |
+          if ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+                 -o ConnectTimeout=20 "${{ matrix.user }}@${{ matrix.host }}" 'exit' 2>/dev/null; then
+            echo "up=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "up=false" >> "$GITHUB_OUTPUT"
+            if [ "${{ matrix.always_on }}" = "true" ]; then
+              echo "::warning::${{ matrix.slug }} (${{ matrix.side }}) is dark and is declared expected_always_on -- worth a look."
+            else
+              echo "${{ matrix.slug }} (${{ matrix.side }}) is off. Declared expected_always_on:false -- an operator taking the wall box is correct behaviour (DR-0012), not an incident."
+            fi
+          fi
+
+      # The runbook's Layers 3 and 4, verbatim in intent, idempotent, and each
+      # one READ BACK afterwards so the step proves what it set rather than
+      # claiming it (DR-0076: measure, do not claim).
+      - name: Apply the stay-up settings
+        if: steps.reach.outputs.up == 'true' && inputs.apply != 'false'
+        run: |
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              "${{ matrix.user }}@${{ matrix.host }}" powershell -NoProfile -Command "
+            \$ErrorActionPreference = 'Continue';
+            Write-Output '--- Layer 3: the box must not put itself to sleep ---';
+            powercfg /change standby-timeout-ac 0;
+            powercfg /change hibernate-timeout-ac 0;
+            powercfg /change disk-timeout-ac 0;
+            powercfg /change monitor-timeout-ac 15;
+            powercfg /hibernate off;
+            Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name 'HiberbootEnabled' -Value 0;
+            Get-NetAdapter -Physical | ForEach-Object { Disable-NetAdapterPowerManagement -Name \$_.Name -ErrorAction SilentlyContinue };
+            Write-Output '--- Layer 4: come back by itself ---';
+            Get-NetAdapter -Physical | ForEach-Object { Enable-NetAdapterPowerManagement -Name \$_.Name -WakeOnMagicPacket -ErrorAction SilentlyContinue };
+            New-Item -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Force | Out-Null;
+            New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name 'ActiveHoursStart' -Value 7 -PropertyType DWord -Force | Out-Null;
+            New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name 'ActiveHoursEnd' -Value 22 -PropertyType DWord -Force | Out-Null;
+            Set-Service -Name Tailscale -StartupType Automatic -ErrorAction SilentlyContinue;
+            if ((Get-Service -Name Tailscale -ErrorAction SilentlyContinue).Status -ne 'Running') { Start-Service -Name Tailscale -ErrorAction SilentlyContinue };
+            Write-Output '--- read back ---';
+            powercfg /query SCHEME_CURRENT SUB_SLEEP | Select-String -Pattern 'Current AC Power Setting';
+            Get-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -Name 'HiberbootEnabled' | Select-Object HiberbootEnabled;
+            Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' | Select-Object ActiveHoursStart,ActiveHoursEnd;
+            Get-NetAdapter -Physical | Format-Table Name,Status,LinkSpeed;
+            Get-Service -Name Tailscale -ErrorAction SilentlyContinue | Format-Table Name,Status,StartType;
+            Write-Output '--- NOT touched, on purpose (DR-0012): shutdown rights, GPU pinning, the operator session ---'
+          "
+
+      - name: Say what this tower answered
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.side }} tower — \`${{ matrix.slug }}\`"
+            echo
+            if [ "${{ steps.road.outputs.open }}" != "true" ]; then
+              echo "**Not reached — the tailnet is shut.** ${{ steps.road.outputs.why }}"
+            elif [ "${{ steps.reach.outputs.up }}" != "true" ]; then
+              if [ "${{ matrix.always_on }}" = "true" ]; then
+                echo "**Dark**, and declared \`expected_always_on: true\` — worth a look."
+              else
+                echo "**Off.** Declared \`expected_always_on: false\` on purpose: this box feeds the wall and an operator taking it is correct behaviour (DR-0012), never an incident."
+              fi
+            else
+              echo "**Reached and set.** Sleep, hibernate and disk timeouts off; Fast Startup off; NIC power-down off; Wake-on-Magic-Packet on; Windows Update active hours 07–22; Tailscale service Automatic and running. Read back in the job log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

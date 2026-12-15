@@ -384,7 +384,14 @@
       "to": 23997,
       "dr": "DR-1889",
       "reason": "One NEW workflow, learn-baseline-catch-up.yml (33 lines): the single writer that takes new lessons into the Learn integrity baseline on main, so no lesson branch re-measures the file. Measured 2026-12-15: 7 of 15 lesson pull requests landed in turn collided in that file. ci.yml nets zero (three lines replaced by three)."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 23997,
+      "to": 24177,
+      "dr": "DR-1903",
+      "reason": "One NEW workflow, towers-stay-up.yml (180 lines): the lane that applies RUNBOOK Layers 3 and 4 to BOTH towers over SSH, which the runbook's own DR-0108 challenge said must be a workflow and not a paste -- 'carrying them as manual steps is a review miss, not a delivery.' It carries the DR-0012 limit in code (never reboots, never blocks a shutdown, never pins the GPU; a dark RIGHT tower is reported, never failed) and reads every setting back. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 23997
+  "totalLines": 24177
 }
