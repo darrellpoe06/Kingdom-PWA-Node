@@ -131,6 +131,22 @@ jobs:
           ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR \
             dpoe@100.70.190.47 'echo "ssh=ok"; date -u +%FT%TZ; ls /volume1/PoeTech | wc -l' || echo "ssh=refused ($?)"
           rm -f "$k"
+      # DR-1904: what each tower says of itself, read-only, with the key the lane already holds.
+      - name: Ask each tower who may sign in and what room it has (read-only)
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          set -u
+          k="$RUNNER_TEMP/k"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
+          ask() { # ask <label> <user@ip>
+            echo "== $1 ($2)"
+            ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR "$2" \
+              "powershell -NoProfile -Command \"\$a=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); 'signed-in-as-admin=' + \$a; 'local-users=' + ((Get-LocalUser | Where-Object Enabled | ForEach-Object Name) -join ','); 'admins=' + ((Get-LocalGroupMember Administrators | ForEach-Object Name) -join ','); Get-PSDrive -PSProvider FileSystem | ForEach-Object { 'drive=' + \$_.Name + ' free-gb=' + [math]::Round(\$_.Free/1GB) }; 'docker=' + [bool](Get-Command docker -ErrorAction SilentlyContinue); 'wsl=' + [bool](Get-Command wsl -ErrorAction SilentlyContinue); 'sshd=' + (Get-Service sshd).Status + '/' + (Get-Service sshd).StartType\"" \
+              || echo "ssh=refused ($?)"
+          }
+          ask tower-worker creed@100.69.19.13
+          ask tower-presenter itdepartment@100.72.5.90
+          rm -f "$k"
 
   arm:
     needs: prove

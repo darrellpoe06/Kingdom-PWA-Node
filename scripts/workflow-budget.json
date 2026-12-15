@@ -391,7 +391,14 @@
       "to": 24031,
       "dr": "DR-1904",
       "reason": "house-runner-arm.yml gains a dispatch-only roads job (+31: the measurement that a house job reaches the NAS and both towers with no tailnet key), and loops-health.yml gains three lines: two joined lines of its NAS-side reader split back into four, a syntax error the dead join had hidden for six weeks, and one comment. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 24031,
+      "to": 24047,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml: the roads job gains one read-only step that asks each tower who may sign in, who is an administrator, how much disk is free and whether docker is there, so the tower account and the database copy are built on measured state. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24031
+  "totalLines": 24047
 }
