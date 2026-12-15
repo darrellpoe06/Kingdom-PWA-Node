@@ -150,6 +150,29 @@ jobs:
           ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
             'echo "nas-keys=$(ls ~/.ssh 2>/dev/null | grep -c "\.pub$")"; for t in creed@100.69.19.13 itdepartment@100.72.5.90 poetech-svc@100.69.19.13 poetech-svc@100.72.5.90; do if ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR "$t" hostname 2>/dev/null; then echo "from-nas $t=ok"; else echo "from-nas $t=refused"; fi; done' || echo "nas-hop=refused ($?)"
           rm -f "$k"
+      # The passwords the lane was given for the towers (never printed): is each set, and does it still open the door?
+      - name: Does a stored tower password still sign in (read-only)
+        env:
+          P_CREED_A: ${{ secrets.TOWER_CREED_PASSWORD }}
+          P_CREED_B: ${{ secrets.CREED_PASSWORD }}
+          P_CREED_C: ${{ secrets.TLCMEDIADPT_PASSWORD }}
+          P_TOWER: ${{ secrets.TOWER_PASSWORD }}
+        run: |
+          set -u
+          ap="$RUNNER_TEMP/ap"; printf '#!/bin/sh\nprintf "%%s\\n" "$TP"\n' > "$ap"; chmod 700 "$ap"
+          PS="powershell -NoProfile -Command \"'who=' + \$env:USERNAME; 'admin=' + ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); 'local-users=' + ((Get-LocalUser | Where-Object Enabled | ForEach-Object Name) -join ','); Get-PSDrive -PSProvider FileSystem | ForEach-Object { 'drive=' + \$_.Name + ' free-gb=' + [math]::Round(\$_.Free/1GB) }; 'docker=' + [bool](Get-Command docker -ErrorAction SilentlyContinue); 'wsl=' + [bool](Get-Command wsl -ErrorAction SilentlyContinue)\""
+          try() { # try <secret-label> <password> <user@ip>
+            if [ -z "$2" ]; then echo "$1: not set"; return; fi
+            echo "== $1 -> $3"
+            TP="$2" SSH_ASKPASS="$ap" SSH_ASKPASS_REQUIRE=force DISPLAY=x setsid -w ssh -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
+              -o NumberOfPasswordPrompts=1 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o LogLevel=ERROR "$3" "$PS" 2>&1 | sed 's/Permission denied.*/sign-in=refused/' || true
+          }
+          try TOWER_CREED_PASSWORD "$P_CREED_A" creed@100.69.19.13
+          try CREED_PASSWORD "$P_CREED_B" creed@100.69.19.13
+          try TLCMEDIADPT_PASSWORD "$P_CREED_C" creed@100.69.19.13
+          try TOWER_PASSWORD "$P_TOWER" itdepartment@100.72.5.90
+          try TOWER_PASSWORD "$P_TOWER" creed@100.69.19.13
+          rm -f "$ap"
 
   arm:
     needs: prove
