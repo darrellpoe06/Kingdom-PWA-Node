@@ -232,8 +232,8 @@ export const OPEN_SOURCE_CANDIDATES = [
       'No commits since March 2026, and no tests.',
     ],
     nextStep:
-      'Place upscayl-bin and the Real-ESRGAN x4plus model on the left tower and write the batch job for the property photo folders. Re-reviewed 2026-11-16 (DR-1507): unchanged and still wanted, and it has not moved because its one step is a placement on dev-gpu-node-1 — a Vulkan GPU the NAS does not have — reached over the tailnet, which has been shut on a dead key since 2026-11-10. The batch script is writable here; the placement is not. Dated to the key, not to another month.',
-    reReview: '2026-12-14',
+      'Place upscayl-bin and the Real-ESRGAN x4plus model on the left tower and write the batch job for the property photo folders. Re-reviewed 2026-12-15 (DR-1869): still wanted, verdict unchanged. The reason it waited moved: the 2026-11-16 record tied it to the dead tailnet key, and DR-1828 settled that no work waits on that key. The real gap is that no published road reaches dev-gpu-node-1: the house runner (DR-1805) runs on the NAS, which has no Vulkan GPU, so a placement on the Windows tower needs a road to that tower or a hand at it. Upstream activity was not re-read (this session reaches only this repository), so the no-commits constraint stands as last measured.',
+    reReview: '2027-01-12',
     gapRef: null,
     drRef: 'DR-1099',
   },
