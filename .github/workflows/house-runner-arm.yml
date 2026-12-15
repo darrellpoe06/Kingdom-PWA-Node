@@ -130,6 +130,13 @@ jobs:
           k="$RUNNER_TEMP/k"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
           ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR \
             dpoe@100.70.190.47 'echo "ssh=ok"; date -u +%FT%TZ; ls /volume1/PoeTech | wc -l' || echo "ssh=refused ($?)"
+          # The builder's own records (DR-1537's box read: ids, writers, error strings, gate names; never a body).
+          ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 'R=/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-lesson-builder
+            echo "builder-service=$(systemctl is-active poetech-lesson-builder 2>&1)"
+            for u in http://127.0.0.1:11434 http://192.168.1.75:11434 http://100.69.19.13:11434 http://192.168.1.73:11434 http://100.72.5.90:11434; do
+              echo "ollama $u -> $(curl -s -m 6 $u/api/tags | python3 -c "import json,sys; print(\",\".join(m[\"name\"] for m in json.load(sys.stdin).get(\"models\",[])))" 2>/dev/null || echo no-answer)"; done
+            ls /volume1/PoeTech/lesson-builder 2>/dev/null | head -30
+            python3 $R/why_the_builds_failed.py 2>&1 | tail -n 70 | cut -c1-400' || true
           # The lesson queue census the NAS wrote itself (counts and reasons, no row text).
           ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
             'f=$(ls -t /volume1/PoeTech/lesson-queue-census/*.json 2>/dev/null | head -1); echo "census-file=$f"; head -c 6000 "$f"; echo' || true
