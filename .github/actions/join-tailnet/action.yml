@@ -63,7 +63,7 @@ outputs:
 runs:
   using: composite
   steps:
-    # DR-1899: a runner inside the house is already on the tailnet through the NAS. It needs no key.
+    # DR-1904: a runner inside the house is already on the tailnet through the NAS. It needs no key.
     # Measured, not assumed: the NAS's tailnet address must answer BEFORE any join. A hosted runner
     # cannot reach it (3 s), so nothing changes there.
     - id: inside
@@ -77,7 +77,7 @@ runs:
         if ! command -v tailscale >/dev/null 2>&1; then
           # Callers verify with `tailscale status`. Inside the house that question is: does the NAS answer now?
           mkdir -p "$RUNNER_TEMP/house-bin"
-          printf '%s\n' '#!/usr/bin/env bash' "if timeout 3 bash -c '</dev/tcp/$NAS_IP/22' 2>/dev/null; then echo 'inside the house: the NAS answers at $NAS_IP:22 (no tailnet key, DR-1899)'; else echo 'inside the house but the NAS does not answer at $NAS_IP:22' >&2; exit 1; fi" > "$RUNNER_TEMP/house-bin/tailscale"
+          printf '%s\n' '#!/usr/bin/env bash' "if timeout 3 bash -c '</dev/tcp/$NAS_IP/22' 2>/dev/null; then echo 'inside the house: the NAS answers at $NAS_IP:22 (no tailnet key, DR-1904)'; else echo 'inside the house but the NAS does not answer at $NAS_IP:22' >&2; exit 1; fi" > "$RUNNER_TEMP/house-bin/tailscale"
           chmod +x "$RUNNER_TEMP/house-bin/tailscale"; echo "$RUNNER_TEMP/house-bin" >> "$GITHUB_PATH"
         fi
         echo "Inside the house: the NAS answered at $NAS_IP:22 before any join. No key used."

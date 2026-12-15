@@ -25,7 +25,7 @@ on:
         type: boolean
         default: true
       roads:
-        description: 'Measure which roads a house job has with no tailnet key (DR-1899)'
+        description: 'Measure which roads a house job has with no tailnet key (DR-1904)'
         type: boolean
         default: false
 
@@ -106,7 +106,7 @@ jobs:
           for _ in $(seq 1 30); do docker exec "${{ job.services.db.id }}" pg_isready -U postgres && exit 0; sleep 2; done
           exit 1
 
-  # DR-1899: a job inside the house needs no tailnet key. This measures it: no join step, no key.
+  # DR-1904: a job inside the house needs no tailnet key. This measures it: no join step, no key.
   roads:
     if: inputs.roads
     runs-on: house

@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   witness:
-    # DR-1899: runs inside the house, where the NAS answers with no tailnet key. Stop-path: ubuntu-latest.
+    # DR-1904: runs inside the house, where the NAS answers with no tailnet key. Stop-path: ubuntu-latest.
     runs-on: house
     timeout-minutes: 12
     steps:
