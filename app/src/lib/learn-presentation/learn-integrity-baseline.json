@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 382,
+   "lessons": 383,
    "source": "registry"
   },
   {
@@ -8233,12 +8233,27 @@
    }
   },
   {
-   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "id": "ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 382,
+   "title": "The Truth Shall Make You Free: A Feed of Race Claims Tested by the Word",
+   "contentSha": "92d46100522dee2f12338af94a89fccf54fae81b61d3658139bbb99d96b671e9",
+   "versions": {
+    "child": "d2f86d14d0135b2e61aa8500d32af1c4cdebcd872e7a95f0f5c4c9cbb72565f2",
+    "youth": "a476aa0098855b9bd71b12be31b81e8eaccff2f8838972aa2cc4ad81f17995b2",
+    "teen": "7e4e117e696bd32ef12241d2fee142eb706ebe27abbe78fec709bb4f948d2ee2",
+    "adult": "d81e84b332f164386e4c98ac5b36e9aa3c2247d6fafbc09fb64e904bc80d8eb6",
+    "senior": "75dcef5bd52f50961867839a8e1fc84dbc32aaab248f39e27fd436cea3e77609"
+   }
+  },
+  {
+   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 383,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "2b880a1b7133fed4ec321343ce96ef7e1f61c19ffc14bbdee8ecdbe8019a1828",
+   "contentSha": "5653170596dd05877c33c407eab6736f00ffea8c54ff8d42bdcf843fcdba640a",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
