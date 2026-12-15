@@ -4640,6 +4640,21 @@
       "notes": "Migration 0339 with a smoke proven to catch on PostgreSQL 16; a daily reader (Node collector on the app's own parser, Python keeper on the NAS over the tailnet) rehearsed end to end against a mock kong; archive surface and calendar wording tested with their presses."
     },
     {
+      "id": "a-timeout-does-not-kill-the-witness",
+      "date": "2026-12-15",
+      "task": "The site probe crashed on a curl timeout and filed 'the probe crashed before reporting' instead of the six-day-old sign-in outage it had already measured. Guarded both unguarded captures and gated the class.",
+      "drs": [
+        "DR-1875"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "The second unguarded capture (SB_HDRS) was found by the new gate, not by reading. Reason-preservation (writing reasons as they are measured) is deliberately deferred with a dated re-review."
+    },
+    {
       "id": "watchdog-asks-as-the-app",
       "date": "2026-11-24",
       "task": "The NAS watchdog probed poetech.us as Python-urllib, which Cloudflare refuses with 403, and read that as up; it now asks as a browser",

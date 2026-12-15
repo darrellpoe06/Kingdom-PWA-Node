@@ -543,7 +543,7 @@ jobs:
             # shell is the outage; unsigned and something else is an old build
             # or an upstream page, and says so without crying wolf.
             FN_BODY=$(mktemp)
-            FN_HDRS=$(curl -sS -o "$FN_BODY" -D - -A "$UA" --max-time 20 "https://poetech.us/automation-status" 2>/dev/null | tr -d '\r')
+            FN_HDRS=$(curl -sS -o "$FN_BODY" -D - -A "$UA" --max-time 20 "https://poetech.us/automation-status" 2>/dev/null | tr -d '\r') || FN_HDRS=""
             FN_ROAD=$(printf '%s' "$FN_HDRS" | awk -F': ' 'tolower($1)=="x-poetech-road"{print $2}' | tail -1)
             FN_CT=$(printf '%s' "$FN_HDRS" | awk -F': ' 'tolower($1)=="content-type"{print $2}' | tail -1)
             # The STATUS was never written down, and it is the reading that
@@ -668,7 +668,7 @@ jobs:
             # signed BUT html means the road is fine and the NAS answered HTML,
             # which is a real fault with a different owner and a different fix.
             SB_BODY=$(mktemp)
-            SB_HDRS=$(curl -sS -o "$SB_BODY" -D - -A "$UA" --max-time 20 "https://poetech.us/sb/auth/v1/health" 2>/dev/null | tr -d '\r')
+            SB_HDRS=$(curl -sS -o "$SB_BODY" -D - -A "$UA" --max-time 20 "https://poetech.us/sb/auth/v1/health" 2>/dev/null | tr -d '\r') || SB_HDRS=""
             SB_ROAD=$(printf '%s' "$SB_HDRS" | awk -F': ' 'tolower($1)=="x-poetech-road"{print $2}' | tail -1)
             SB_SOV_CT=$(printf '%s' "$SB_HDRS" | awk -F': ' 'tolower($1)=="content-type"{print $2}' | tail -1)
             # Same two-key rule as /automation-status above: our own shell is
