@@ -232,8 +232,8 @@ export const OPEN_SOURCE_CANDIDATES = [
       'No commits since March 2026, and no tests.',
     ],
     nextStep:
-      'Place upscayl-bin and the Real-ESRGAN x4plus model on the left tower and write the batch job for the property photo folders. Re-reviewed 2026-11-16 (DR-1507): unchanged and still wanted, and it has not moved because its one step is a placement on dev-gpu-node-1 — a Vulkan GPU the NAS does not have — reached over the tailnet, which has been shut on a dead key since 2026-11-10. The batch script is writable here; the placement is not. Dated to the key, not to another month.',
-    reReview: '2026-12-14',
+      'Place upscayl-bin and the Real-ESRGAN x4plus model on the left tower and write the batch job for the property photo folders. Re-reviewed 2026-11-16 (DR-1507): unchanged and still wanted, and it has not moved because its one step is a placement on dev-gpu-node-1 — a Vulkan GPU the NAS does not have — reached over the tailnet, which has been shut on a dead key since 2026-11-10. The batch script is writable here; the placement is not. Dated to the key, not to another month. Re-reviewed 2026-12-15 (sov123 lane, PR #3110): still wanted and still unplaced, but the key is no longer what it waits on — DR-1828 retires the tailnet join, so the placement rides the road the NAS initiates (DR-1360) to the GPU tower, which this cloud session cannot open. Dated to that road being built, checked again in a month.',
+    reReview: '2027-01-15',
     gapRef: null,
     drRef: 'DR-1099',
   },
