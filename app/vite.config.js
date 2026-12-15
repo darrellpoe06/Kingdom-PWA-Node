@@ -476,15 +476,11 @@ export default defineConfig({
           // DR-1214: the build-time manifests ride in their own file, once.
           if (/[\\/]src[\\/]lib[\\/]build-manifests\.js$/.test(id)) return 'build-manifests';
           if (/[\\/]src[\\/]lib[\\/]living-lessons-class\.js$/.test(id)) return 'living-lessons';
-          // DR-1462: a new Living Lesson is its own file. Those files and their
-          // loader ride a chunk of their own, NOT the catalog's: measured
-          // 2026-12-14, the shared 'living-lessons' chunk reached 24.02 MiB
-          // with L378 and the asset-size guard refused it (limit 24.00 MiB).
-          // The lesson files import nothing, and the loader imports only
-          // living-lessons-dates.js, so this chunk depends on no lesson chunk
-          // and no cycle forms. Every per-file lesson now grows this chunk, not
-          // the 11 MB catalog's.
-          if (/[\\/]src[\\/]lib[\\/]living-lessons(-per-file\.js|[\\/]ll[^\\/]*\.js)$/.test(id)) return 'living-lessons-files';
+          // DR-1462: a new Living Lesson is its own file. DR-1837 (2026-12-14):
+          // with L382 the shared chunk measured 24.02 MiB, over the 24 MiB guard,
+          // so the per-file lessons ride their own chunk and the loader stays here.
+          if (/[\\/]src[\\/]lib[\\/]living-lessons-per-file\.js$/.test(id)) return 'living-lessons';
+          if (/[\\/]src[\\/]lib[\\/]living-lessons[\\/]ll[^\\/]*\.js$/.test(id)) return 'living-lessons-files';
           if (/[\\/]src[\\/]lib[\\/][a-z0-9-]+-(course|class|study)\.js$/.test(id)) return 'learn-courses';
           return undefined;
         },

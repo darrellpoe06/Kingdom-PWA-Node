@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 382,
+   "lessons": 383,
    "source": "registry"
   },
   {
@@ -8128,12 +8128,27 @@
    }
   },
   {
-   "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
+   "id": "ll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 375,
+   "title": "Hatred Is Expensive: Haman’s Ten Thousand Talents, the Drained Pool, and the Table Where Everyone Eats",
+   "contentSha": "c909107de4f02f773b852255f1a07d32f6bf417351ceda9cb18c005701beb829",
+   "versions": {
+    "child": "04c273b6fa31b08ebc14d99b9ce097a0a5f4ac3f956fd378e4ef07991282ae64",
+    "youth": "18abb07ad756685697169559a705bbfaa0bb3eed0c2e74fdda8a7d0456ade798",
+    "teen": "7a5d624cdbb4b6082c8a2203952b5ceb67b8de978281e71c8c34dcbbd851f2bf",
+    "adult": "19b9038615711157b4544675b3674a8e4a8af8f532964ceb5ac6140fb099f4f5",
+    "senior": "66d6a62a7fac41ca7760a76f011ad77377256fca3991ea7c58b18827a52bb2bf"
+   }
+  },
+  {
+   "id": "ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 376,
    "title": "If Thou Sayest, Behold, We Knew It Not — When the Cameras Turn Away — One Measure for Every Wrong, and the Eyes That Never Look Away",
-   "contentSha": "1d662235aae7d704905d49d5c297c7771f33249d0888af6601ea7819cf56af39",
+   "contentSha": "827c4dab3f9c8d5b757401384236eb27ca5c000333eb1502850ad381830263df",
    "versions": {
     "child": "2107841d9c795fe8871c28236015d2224aac7271a335f944aa3170156471150a",
     "youth": "20bec47c08c8e7cb14064db281b96387c34747ebfb18a35aa0b0037a74ad6db2",
@@ -8146,9 +8161,9 @@
    "id": "ll386-not-after-the-tradition-of-men-the-seven-noahide-laws-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 376,
+   "position": 377,
    "title": "Not After the Tradition of Men: The Seven Noahide Laws and the One Mediator — A Code Tested by the Word",
-   "contentSha": "3ddcbd440b9174892cb82f2dcc4292e274058587fa86c05e118fb82cd8511fbc",
+   "contentSha": "40ece4dc45081dbc267189e8b01cfaf2ea0282a286883e1e1b7df35f9dccfe37",
    "versions": {
     "child": "2917eb0eed7c24654c199a579a8ef3aa3c3446058ea348f4c0ad664b0e2a6603",
     "youth": "396cd5d97984cf4a67c20370360590267674e761be1e91ca7a04d3f761f7fb19",
@@ -8161,9 +8176,9 @@
    "id": "ll387-the-field-before-the-house",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 377,
+   "position": 378,
    "title": "The Field Before the House — The First Villages, the Grain of Egypt, and Who Gave the Seed",
-   "contentSha": "57f4073c6fbac923657d20674d058af2f11cc53131fb39bf12853839692f8e41",
+   "contentSha": "8c3409e1f5d312dd152bb02fc54866298e1ecd065de850b926f892fb44ad2f60",
    "versions": {
     "child": "0a823198fa76d8eac1aa4b075bea01021abb34b6614d429c53344a0008d8dd8e",
     "youth": "eec92344eca6337acc3c0d59d08d24077275577578139e8ec134905f489067e3",
@@ -8176,9 +8191,9 @@
    "id": "ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 378,
+   "position": 379,
    "title": "Not After the Flesh: the Mark of Cain, the Painted Jesus, and Who Is Chosen — One Video, Many Bloodlines, and the Word That Judges Them All",
-   "contentSha": "2f52530d1bc5863e550e26876fb9b55128566a063f4d09da44b7b31d83266d82",
+   "contentSha": "c8980dc14680db8c39df98bd7026121a62ff48bb8120d282c5a6bf8d065ef9bb",
    "versions": {
     "child": "af56be11f94ed91b35e029c46169c11691827a14e148ccc6106fd2bc96501155",
     "youth": "0d5b318a2c1baa29e66a7ca8c08c27e2dcfab1fca40a47f52156cd1f3c9b6f29",
@@ -8191,9 +8206,9 @@
    "id": "ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 379,
+   "position": 380,
    "title": "Who Only Hath Immortality — Where a Prophecy Chart Came From and What the Text Says",
-   "contentSha": "b017b7758bbc55a546fdfc65ae159c566272ec26e7d60dd422eeb2371b45e5e9",
+   "contentSha": "85f24ba12aed0a19fdefc38b1bf81b88f13a8f08f36b156f3c729c7fa5ad5b46",
    "versions": {
     "child": "2e7c6e13092492873c90efc2212b9af95be1277fcfb581106b05b4065c2e48f0",
     "youth": "374af78c9584c0a7459727c94423dd58a736dd85aea798af233ed39f5c4e1e05",
@@ -8206,9 +8221,9 @@
    "id": "ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 380,
+   "position": 381,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "d735e3e7d39dca168d8d9e8ca7f4a223556822a9100f3808ab90de6dadfc1aa8",
+   "contentSha": "f31f639c568d8a4d619687924906c8e04c41ea1efc5fac6f4ad42808380f4045",
    "versions": {
     "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
     "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
@@ -8221,9 +8236,9 @@
    "id": "ll396-the-ear-trieth-words-the-speaker-who-was-uninvited",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 381,
+   "position": 382,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "85ecf43f85ef624502b75e970aa394058c62002efdbd1a65fbfb65f7fd3c30f7",
+   "contentSha": "872066c08dc5162ca22f5548b47de94b8c40e94983ae53fef75de2ce1e6ee66c",
    "versions": {
     "child": "7173a875087161660247f389414ecba3c55477db1bb332751785df3534c99a3c",
     "youth": "07718bba9b8a20db04ff8335f8369164c16b915aac803291ee0f108af2d3dc45",
@@ -8236,9 +8251,9 @@
    "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
    "course": "living-lessons",
    "department": "Living Lessons",
-   "position": 382,
+   "position": 383,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "2b880a1b7133fed4ec321343ce96ef7e1f61c19ffc14bbdee8ecdbe8019a1828",
+   "contentSha": "5653170596dd05877c33c407eab6736f00ffea8c54ff8d42bdcf843fcdba640a",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
