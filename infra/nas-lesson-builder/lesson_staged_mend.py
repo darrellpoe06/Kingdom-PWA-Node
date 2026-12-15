@@ -112,6 +112,7 @@ def bank(sound, read, floor):
     return reader
 
 
+FIGURE = re.compile(r"\d\s*%|DR-\d{4}")
 ELLIPSIS = re.compile(r"\.{2,}|…")
 
 
@@ -158,12 +159,16 @@ def scrub(text, counts=None):
     t = re.sub(r"[ \t]*(?:\.{2,}|…)[ \t]*", " ", t)
     t = re.sub(r"\.[ \t]*\.(?=\s|$)", ".", t)
     t = gates.voice_text(gates.BRACKETED_TIME.sub("", t), [])
-    kept, cut, named = [], 0, 0
+    kept, cut, named, figures = [], 0, 0, 0
     for block in t.split("\n"):
         line = []
         for s in SENTENCE.split(block):
             if s.strip() and gates.clutter_words(TAG.sub("", s)):
                 cut += 1
+            elif FIGURE.search(TAG.sub("", s)):
+                # The quotation gate refuses a stated percentage or a record id
+                # (measured 2026-12-15, build d0ddff23: four tellings, one figure).
+                figures += 1
             elif s.strip() and gates.god_shapes(TAG.sub("", s)):
                 # The generic name the voice repair will not convert: the sentence goes.
                 named += 1
@@ -171,6 +176,10 @@ def scrub(text, counts=None):
                 line.append(s)
         kept.append(" ".join(line))
     if counts is not None:
+        if figures:
+            counts["sentences_cut_for_a_percentage"] = (
+                counts.get("sentences_cut_for_a_percentage", 0) + figures
+            )
         if dots:
             counts["runs_of_dots_removed"] = (
                 counts.get("runs_of_dots_removed", 0) + dots
