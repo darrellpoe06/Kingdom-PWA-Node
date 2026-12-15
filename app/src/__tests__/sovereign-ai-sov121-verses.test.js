@@ -173,12 +173,12 @@ describe('the Word frames the hour, the teaching is whole, and the bright line i
     for (const p of TEACHING_PLACES) expect(place(MODULE, p), p).toMatch(/helped write this lesson|assisted in writing this lesson/);
   });
 
-  it('every teaching place carries the call for law as reported, because its page was not reached', () => {
+  it('every teaching place carries the call for law as reported, never as the research errand (DR-1689)', () => {
     for (const p of TEACHING_PLACES) {
       const t = place(MODULE, p);
       expect(t, `${p} a law`).toMatch(/\blaw\b/);
       expect(t, `${p} reported`).toMatch(/reported|news (told|outlets)|what the news told/i);
-      expect(t, `${p} not reached`).toMatch(/could not (open|be reached)|would not (load|open)/i);
+      expect(t, `${p} no research errand`).not.toMatch(/could not (open|be reached)|would not (load|open)|not read at the source|from here/i);
     }
   });
 
@@ -292,9 +292,9 @@ describe('the four bands, measured on this tree', () => {
   });
 
   it('the measurements are what the record says they are', () => {
-    // MEASURED 2026-12-14 by scripts/sov121-fill.mjs: adult 1,828 prose words;
-    // child 0.514 / youth 0.621 / teen 0.700 / senior 0.848; grades 2.71 <
-    // 3.66 < 4.57 < 9.52; worst overlap 0.122. Pinned with tolerance.
+    // MEASURED 2026-12-15 by scripts/sov121-fill.mjs: adult 1,809 prose words;
+    // child 0.510 / youth 0.617 / teen 0.699 / senior 0.847; grades 2.70 <
+    // 3.67 < 4.60 < 9.51; worst overlap 0.122. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(1700);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);

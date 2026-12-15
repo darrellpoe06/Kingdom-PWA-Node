@@ -21,7 +21,7 @@ An A.I. newsletter, issue of 2026-12-09, forwarded by Darrell under one word: Le
 | Message keys ECDH P-256 and AES-256-GCM, no post-quantum; DR-1798's `re-review: 2027-01-15` stands; written budget and lock on automation | MEASURED | `app/src/lib/dm-encryption.js`, DR-1798, CLAUDE.md |
 | Whether any fence delays anyone; whether a law passes | STILL OPEN | not measurable here |
 
-Ladder, no faults after a teen and child pass by hand (DR-1306): adult 1,828 prose words; shares 0.514 / 0.621 / 0.700 / 0.848; FK 2.71 < 3.66 < 4.57 < 9.52; worst overlap 0.122. 19 anchor references.
+Ladder, no faults after a teen and child pass by hand (DR-1306): adult 1,809 prose words; shares 0.510 / 0.617 / 0.699 / 0.847; FK 2.70 < 3.67 < 4.60 < 9.51; worst overlap 0.122. 19 anchor references.
 
 ## Impact
 
@@ -33,5 +33,7 @@ Word first on Deuteronomy 22:8 (the battlement) and Exodus 21:33-34 (the owner o
 2. No code changes: the keys' move remains DR-1798's to open. `re-review: 2027-01-15` — read the company's own post from a runner, and whether a bill exists.
 
 ## Verification
+
+Revised 2026-12-15 on CI: the lessons-carry-no-process-language gate (DR-1689) caught three sentences telling the reader a page could not be reached. Every such sentence left every band; the proposals stay labeled reported, by the news.
 
 `app/src/__tests__/sovereign-ai-sov121-verses.test.js`, 28 cases: the shared gate empty (five spine spans); anchor exact both ways; the Word before the machines everywhere; forbid, allow and no pass; disclosure; law as reported; the judge, the gift, the honest limit; weeks 113 and 19 named; the house re-read from its files. PROVEN-TO-CATCH: `ML-KEM` planted in `dm-encryption.js` turned the house pin red, then reverted; an altered verse word, a bare-quoted policy line, the generic name in our voice and a capitalized adversary each caught.
