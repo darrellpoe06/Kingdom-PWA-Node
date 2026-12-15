@@ -6609,6 +6609,24 @@
       "notes": "No token meter in this session; tokens and cost are null. PR number recorded on merge."
     },
     {
+      "id": "lesson-ll406-nas-2479c8d1",
+      "date": "2026-12-15",
+      "task": "L406 Revisiting Historical Narratives — Challenging Preconceived Notions of Medieval Europe: a Living Lesson built on the NAS by the lesson builder from row(s) 41ef8fcc, written by tower-left",
+      "drs": [
+        "DR-1917"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 104861,
+        "out": 21791
+      },
+      "costUsd": null,
+      "wallClockHours": 0.37,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-lesson-opens-the-way-it-was-left",
       "date": "2026-12-08",
       "task": "A lesson opened in a mode written into each door, the voice and the page kept two places, the Read Aloud panel found no place to resume, and an update reloaded a playing lesson; each now follows what the reader last did",
