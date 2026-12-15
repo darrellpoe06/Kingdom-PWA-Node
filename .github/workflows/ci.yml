@@ -505,7 +505,7 @@ jobs:
       # a published lesson. Gates merge.
       - name: lesson-builder proofs
         working-directory: infra/nas-lesson-builder
-        run: python3 -m unittest test_lesson_builder -v
+        run: python3 -m unittest test_lesson_builder test_lesson_staged -v
       # The box's own read of WHY a build failed (DR-1537). 0334 named seven
       # failure sites and six waiting rows matched none, so the next read is the
       # builder's stored records -- which hold the drafted lesson and the prompt

@@ -232,11 +232,11 @@ def failed_attempts(tags):
 
 
 # THE CODE THAT FAILED IT (the 2026-12-03 re-review, built). The sha is computed
-# over the same three files, in the same order, that install.sh:49 hashes to
+# over the same five files, in the same order, that install.sh:49 hashes to
 # decide whether to restart the service -- so the tag a row carries names the
 # very code the box was running, and `code: <sha>` in the queue census is the
 # same string. Verified 2026-12-07: both roads print 6f0d00bd2fec1499 for main.
-_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py")
+_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py", "lesson_staged.py", "lesson_staged_mend.py")
 _CODE_TAG = re.compile(r"^build-code:([0-9a-f]{16})$")
 
 
@@ -1683,8 +1683,16 @@ class Build:
             run_writers, mode_note = writer.select_writers(first or self.writers, self.mode, self.selected)
         self.report["mode"] = mode_note
         self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
-        results, tried = (writer.house_ladder if house_first else writer.fan_out)(
-            run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+        # What a house writer that writes IN PARTS is handed (DR-1893): the
+        # teaching, this row's rules and the corpus, instead of the one prompt.
+        staged = {"teaching": teaching, "rules": writer.row_rules(self.group, self.owners), "corpus": self.corpus,
+                  "emailed": any(writer.is_emailed(r.get("tags")) for r in self.group),
+                  "bg_message": any("bg-message" in (r.get("tags") or []) for r in self.group)}
+        if house_first:
+            results, tried = writer.house_ladder(run_writers, prompt, self.writer_timeout, fixes=self.fixes,
+                                                 teaching=teaching, staged=staged)
+        else:
+            results, tried = writer.fan_out(run_writers, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
         if house_first:
             self.report["house_first"] = {"asked": True, "ran": True, "wrote": [r["writer"] for r in results if r.get("ok")]}
             if menders and not any(r.get("ok") for r in results):
@@ -1698,10 +1706,16 @@ class Build:
             # SOVEREIGN WAYS (DR-1710): no vendor draft came back (a lapsed
             # sign-in, a limit, nothing reachable), so the house's own writer
             # writes. The same prompt, and every gate below unchanged.
-            more, more_tried = writer.house_ladder(spare, prompt, self.writer_timeout, fixes=self.fixes, teaching=teaching)
+            more, more_tried = writer.house_ladder(spare, prompt, self.writer_timeout, fixes=self.fixes,
+                                                   teaching=teaching, staged=staged)
             results, tried = list(results) + list(more), list(tried) + list(more_tried)
             self.report["fell_through_to"] = [t["writer"] for t in more_tried]
         self.report["writers_tried"] = tried
+        in_parts = [{"writer": r["writer"], "calls": s.get("calls"), "seconds": s.get("seconds"),
+                     "failed": s.get("failed"), "missing": s.get("missing"), "stopped": s.get("stopped", "")}
+                    for r in results for s in [(r.get("usage") or {}).get("staged")] if isinstance(s, dict)]
+        if in_parts:
+            self.report["staged"] = in_parts
         if not results:
             raise BuildFailed("no writer reachable: " + "; ".join("{} ({})".format(t["writer"], t["why"]) for t in tried))
         self.stage("written")
