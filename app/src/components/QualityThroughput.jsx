@@ -39,6 +39,7 @@ import { subscribeOpsCommands } from '../lib/ops-commands.js';
 import { fetchLedger } from '../lib/harvest-ledger.js';
 import { normalizeInterconnect, interconnectHeadline } from '../lib/interconnect-loops.js';
 import { readErrorJournal, errorJournalSummary, healJournalSummary } from '../lib/error-journal.js';
+import { localWhen } from '../lib/local-when.js';
 
 const CENSUS = normalizeCensus(typeof __TEST_CENSUS__ !== 'undefined' ? __TEST_CENSUS__ : null);
 const LESSONS = normalizeLessons(typeof __LESSONS_PRINCIPLES__ !== 'undefined' ? __LESSONS_PRINCIPLES__ : null);
@@ -217,7 +218,7 @@ export default function QualityThroughput() {
           name="Runtime errors (this device)"
           value={errs.total === 0
             ? 'None recorded — every surface is boundary-contained, and any catch would land here.'
-            : `${errs.total} recorded (${errs.distinct} distinct) · last: ${errs.last ? `${(errs.last.at || '').slice(0, 16).replace('T', ' ')} · ${errs.last.source} — ${errs.last.message.slice(0, 80)}` : '—'}`}
+            : `${errs.total} recorded (${errs.distinct} distinct) · last: ${errs.last ? `${localWhen(errs.last.at)} · ${errs.last.source} — ${errs.last.message.slice(0, 80)}` : '—'}`}
           status={errs.status}
           label={errs.label}
           source="poe-error-journal (localStorage, device-local — boundaries + window capture)"
@@ -227,7 +228,7 @@ export default function QualityThroughput() {
           name="Self-heals (this device)"
           value={heals.total === 0
             ? 'None needed yet — a stale chunk, a failed boot, or a landed update would be counted here.'
-            : `Healed itself ${heals.total} time${heals.total === 1 ? '' : 's'} · last: ${heals.last ? `${(heals.last.at || '').slice(0, 16).replace('T', ' ')} · ${heals.last.source} — ${heals.last.message.slice(0, 80)}` : '—'}`}
+            : `Healed itself ${heals.total} time${heals.total === 1 ? '' : 's'} · last: ${heals.last ? `${localWhen(heals.last.at)} · ${heals.last.source} — ${heals.last.message.slice(0, 80)}` : '—'}`}
           status={heals.status}
           label={heals.label}
           source="poe-error-journal kind='heal' (chunk-heal · boot-heal ladder · sw-update) — DR-0139"

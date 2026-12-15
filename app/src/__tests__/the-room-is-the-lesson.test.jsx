@@ -28,9 +28,31 @@ import { createRoot } from 'react-dom/client';
 import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import {
-  nextChromeState, stepScrollTop, stepInView, readFlowMode, writeFlowMode, landStep, announceStep, chromeAfterLanding, chromePinned,
-  FLOW_KEY, FLOW_WORDS, CHROME_HIDE_AFTER, CHROME_DELTA, LANDED_EVENT,
+  nextChromeState,
+  stepScrollTop,
+  stepInView,
+  readFlowMode,
+  writeFlowMode,
+  landStep,
+  announceStep,
+  chromeAfterLanding,
+  chromePinned,
+  FLOW_KEY,
+  FLOW_WORDS,
+  CHROME_HIDE_AFTER,
+  CHROME_DELTA,
+  LANDED_EVENT,
 } from '../lib/lesson-room.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -54,7 +76,8 @@ describe('a step lands under the chrome', () => {
     expect(stepScrollTop({ elTop: 10, scrollY: 0, chromeHeight: 200 })).toBe(0);
   });
   it('landStep puts the step at the top of the screen with the chrome aside, says where it landed, and counts the chrome only near the page top', () => {
-    const calls = []; const said = [];
+    const calls = [];
+    const said = [];
     const win = { scrollY: 500, scrollTo: (o) => calls.push(o), dispatchEvent: (e) => said.push(e) };
     const el = { getBoundingClientRect: () => ({ top: 300 }) };
     const chrome = { getBoundingClientRect: () => ({ height: 90 }) };
@@ -94,8 +117,11 @@ describe('a step lands under the chrome', () => {
   });
 });
 
-describe('step by step, or scroll it all: the reader\'s choice, kept', () => {
-  const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
+describe("step by step, or scroll it all: the reader's choice, kept", () => {
+  const mem = () => {
+    const m = new Map();
+    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) };
+  };
   it('defaults to steps; keeps a real choice; ignores a bad one', () => {
     const s = mem();
     expect(readFlowMode(s)).toBe('steps');
@@ -115,22 +141,41 @@ describe('step by step, or scroll it all: the reader\'s choice, kept', () => {
 
 // ── 2. THE ROOM, RENDERED ───────────────────────────────────────────────────
 describe('inside a lesson, the room is the lesson', () => {
-  let container; let root;
+  let container;
+  let root;
   const extraCourses = buildCatalogCourseDescriptors();
   beforeEach(() => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
-    try { window.localStorage.clear(); window.sessionStorage.clear(); } catch (_) { /* ignore */ }
+    try {
+      window.localStorage.clear();
+      window.sessionStorage.clear();
+    } catch (_) {
+      /* ignore */
+    }
   });
   afterEach(() => {
     act(() => root.unmount());
     container.remove();
   });
-  const mount = (props = {}) => act(() => root.render(createElement(ChurchLearn, {
-    extraCourses, progress: {}, toggleModule: () => {}, quizState: {}, recordQuiz: () => {},
-    learnLevel: 'auto', setLearnLevel: () => {}, ageBand: 'adult', setAgeBand: () => {}, ...props,
-  })));
+  const mount = (props = {}) =>
+    act(() =>
+      root.render(
+        createElement(ChurchLearn, {
+          extraCourses,
+          progress: {},
+          toggleModule: () => {},
+          quizState: {},
+          recordQuiz: () => {},
+          learnLevel: 'auto',
+          setLearnLevel: () => {},
+          ageBand: 'adult',
+          setAgeBand: () => {},
+          ...props,
+        })
+      )
+    );
   const byText = (text) => [...container.querySelectorAll('button')].find((b) => (b.textContent || '').includes(text));
   const openLivingLessons = () => {
     const sel = container.querySelector('#learn-course-pick');
@@ -140,17 +185,30 @@ describe('inside a lesson, the room is the lesson', () => {
       sel.dispatchEvent(new Event('change', { bubbles: true }));
     });
   };
-  const openALesson = () => { mount(); openLivingLessons(); act(() => { byText('Bodybuilding Christ').click(); }); };
-  const start = () => act(() => { byText('Start this lesson').click(); });
-  const stepNext = () => [...container.querySelectorAll('button')]
-    .filter((b) => /Next\s*→/.test(b.textContent || ''))
-    .find((b) => !b.closest('[data-testid="lesson-space-sticky"]'));
+  const openALesson = () => {
+    mount();
+    openLivingLessons();
+    act(() => {
+      byText('Bodybuilding Christ').click();
+    });
+  };
+  const start = () =>
+    act(() => {
+      byText('Start this lesson').click();
+    });
+  const stepNext = () =>
+    [...container.querySelectorAll('button')]
+      .filter((b) => /Next\s*→/.test(b.textContent || ''))
+      .find((b) => !b.closest('[data-testid="lesson-space-sticky"]'));
 
-  it('PROVEN-TO-CATCH: the course\'s schedule furniture waits while a lesson is open; the course header stays', () => {
-    mount(); openLivingLessons();
+  it("PROVEN-TO-CATCH: the course's schedule furniture waits while a lesson is open; the course header stays", () => {
+    mount();
+    openLivingLessons();
     expect(container.textContent).toMatch(/The \d+ lessons/);
     expect(container.textContent).toContain('Word-first');
-    act(() => { byText('Bodybuilding Christ').click(); });
+    act(() => {
+      byText('Bodybuilding Christ').click();
+    });
     expect(container.textContent).not.toMatch(/The \d+ lessons/);
     expect(container.textContent).not.toMatch(/Cohort 1|Self-paced/);
     // Darrell 2026-10-02: "I want the course header!!!" — the course's name
@@ -183,13 +241,17 @@ describe('inside a lesson, the room is the lesson', () => {
     // The timeline line waits for the guide to close.
     expect(container.textContent).not.toContain('On the timeline:');
     // More opens the rest in place.
-    act(() => { container.querySelector('[data-testid="lesson-head-more"]').click(); });
+    act(() => {
+      container.querySelector('[data-testid="lesson-head-more"]').click();
+    });
     const opened = container.querySelector('[data-testid="lesson-head-row"]');
     expect(opened.getAttribute('data-folded')).toBe('false');
     expect(opened.textContent).toContain('Copy link');
     expect(opened.textContent).toContain('Present');
     // Close the guide: the full row and the timeline come back.
-    act(() => { container.querySelector('[data-testid="lesson-close-guide"]').click(); });
+    act(() => {
+      container.querySelector('[data-testid="lesson-close-guide"]').click();
+    });
     expect(container.querySelector('[data-testid="lesson-head-row"]').textContent).toContain('Start this lesson');
   });
 
@@ -213,46 +275,74 @@ describe('inside a lesson, the room is the lesson', () => {
     expect(title.getAttribute('style') || '').toMatch(/2\.8em/);
     expect(title.className).toContain('text-[0.875rem]');
     // The reader scrolls down past the top: the chrome hides.
-    const scrollTo = (y) => { Object.defineProperty(window, 'scrollY', { configurable: true, value: y }); act(() => { window.dispatchEvent(new Event('scroll')); }); };
+    const scrollTo = (y) => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: y });
+      act(() => {
+        window.dispatchEvent(new Event('scroll'));
+      });
+    };
     const rafs = [];
     const oldRaf = window.requestAnimationFrame;
-    window.requestAnimationFrame = (cb) => { rafs.push(cb); return rafs.length; };
+    window.requestAnimationFrame = (cb) => {
+      rafs.push(cb);
+      return rafs.length;
+    };
     try {
       scrollTo(400);
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
       expect(sticky().getAttribute('data-chrome')).toBe('hidden');
       // A flick up brings it back.
       scrollTo(300);
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
       expect(sticky().getAttribute('data-chrome')).toBe('shown');
       // Down again, hidden; a flick up, shown; then a tapped step deep in the
       // page lands the words at the top of the screen and the chrome steps
       // aside for them.
       scrollTo(900);
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
       expect(sticky().getAttribute('data-chrome')).toBe('hidden');
       scrollTo(860);
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
       expect(sticky().getAttribute('data-chrome')).toBe('shown');
-      act(() => { byText('Teach').click(); });
+      act(() => {
+        byText('Teach').click();
+      });
       const scrolls = [];
       window.scrollTo = (o) => scrolls.push(o);
       const next = stepNext();
       expect(next, 'the teach stage should be paced').toBeTruthy();
-      act(() => { next.click(); });
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
+      act(() => {
+        next.click();
+      });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
       expect(scrolls.length, 'the step must be landed').toBeGreaterThan(0);
       // jsdom measures every rect as 0: the step lands at scrollY - gap, deep in the page.
       expect(scrolls[scrolls.length - 1].top).toBe(860 - 8);
       expect(sticky().getAttribute('data-chrome'), 'the chrome steps aside for the landed words').toBe('hidden');
       // The landing's own scroll is not the reader's: arriving changes nothing.
       scrollTo(852);
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
       expect(sticky().getAttribute('data-chrome')).toBe('hidden');
       // The reader's next flick up brings the chrome back as before.
       scrollTo(800);
-      act(() => { rafs.splice(0).forEach((cb) => cb()); });
+      act(() => {
+        rafs.splice(0).forEach((cb) => cb());
+      });
       expect(sticky().getAttribute('data-chrome')).toBe('shown');
     } finally {
       window.requestAnimationFrame = oldRaf;
@@ -268,19 +358,27 @@ describe('inside a lesson, the room is the lesson', () => {
     const stepsBtn = modeRow.querySelector('[data-flow="steps"]');
     const scrollBtn = modeRow.querySelector('[data-flow="scroll"]');
     expect(stepsBtn.getAttribute('aria-pressed')).toBe('true');
-    act(() => { byText('Teach').click(); });
+    act(() => {
+      byText('Teach').click();
+    });
     expect(container.querySelectorAll('[data-step-index]').length).toBe(0);
     expect(stepNext()).toBeTruthy();
-    act(() => { scrollBtn.click(); });
+    act(() => {
+      scrollBtn.click();
+    });
     expect(window.localStorage.getItem(FLOW_KEY)).toBe('scroll');
     expect(container.querySelector('[data-flow="scroll"]').getAttribute('aria-pressed')).toBe('true');
     const steps = container.querySelectorAll('[data-step-index]');
     expect(steps.length, 'every step of the core should be on the page').toBeGreaterThan(1);
     expect(container.textContent).toContain('Reading the whole lesson');
     expect(stepNext()).toBeFalsy();
-    act(() => { container.querySelector('[data-flow="steps"]').click(); });
+    act(() => {
+      container.querySelector('[data-flow="steps"]').click();
+    });
     expect(window.localStorage.getItem(FLOW_KEY)).toBe('steps');
-    act(() => { byText('Teach').click(); });
+    act(() => {
+      byText('Teach').click();
+    });
     // The pager is back, opened at the step the eye was on while scrolling
     // (the place followed the reading); in this DOM without layout that is
     // the last step, so the pager's Back control is the sure sign of it.

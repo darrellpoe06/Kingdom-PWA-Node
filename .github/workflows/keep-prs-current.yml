@@ -209,7 +209,7 @@ jobs:
               # the log to a file, then read the file whole.
               git log -n 200 --format='%ct %an' "origin/$b" > "$RUNNER_TEMP/authors.txt"
               last_human=$(awk '$2 !~ /^github-actions/ { if (!t) t = $1 } END { print t }' "$RUNNER_TEMP/authors.txt")
-              if [ -n "$last_human" ] && [ $(( now - last_human )) -gt $(( IDLE_HOURS * 3600 )) ]; then
+              if [ -n "$last_human" ] && [ $(( now - last_human )) -gt $(( IDLE_HOURS * 3600 )) ] && [[ "$b" != claude/lesson-* ]]; then # a waiting lesson is not a zombie (DR-1876)
                 note "$n" "$b" "idle > ${IDLE_HOURS}h; left for its owner / pr-janitor"; continue
               fi
             fi
