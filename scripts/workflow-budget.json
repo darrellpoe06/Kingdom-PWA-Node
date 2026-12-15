@@ -377,7 +377,14 @@
       "to": 23964,
       "dr": "DR-1810",
       "reason": "The NAS registers its own CI runners: house-runner-arm.yml gains an install input and two conditions so the proof can run without the tailnet road (+10), loops-health.yml names house-runner-pull in its loops, ledger read, install path, cron prefix, red and diagnosis (+6), ci.yml runs its unit test (+1). Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 23964,
+      "to": 23997,
+      "dr": "DR-1889",
+      "reason": "One NEW workflow, learn-baseline-catch-up.yml (33 lines): the single writer that takes new lessons into the Learn integrity baseline on main, so no lesson branch re-measures the file. Measured 2026-12-15: 7 of 15 lesson pull requests landed in turn collided in that file. ci.yml nets zero (three lines replaced by three)."
     }
   ],
-  "totalLines": 23964
+  "totalLines": 23997
 }

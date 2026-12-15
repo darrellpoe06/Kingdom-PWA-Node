@@ -1,15 +1,16 @@
 // =============================================================================
-// The Learning Zone index resolves itself in a merge (DR-1770)
+// The Learning Zone index leaves a branch that still carries it (DR-1770, DR-1889)
 // =============================================================================
-// app/src/lib/learn-discover-index.json is generated from the lesson sources, so
-// two lesson PRs always conflict on it. The resolver regenerates it from the
-// merged lessons instead of calling it "the owner's call". Built here in a real
-// throwaway git repo, with a stand-in deriver run through the app's vite-node
-// path, the same way keep-prs-current runs the resolver. Proven to catch: a
-// deriver that fails makes the resolver fail loudly (exit 1), never stage a
-// stale index.
+// app/src/lib/learn-discover-index.json is generated from the lesson sources.
+// DR-1770 had the resolver regenerate it when two lesson PRs conflicted on it.
+// DR-1889 stopped committing it at all: it is derived wherever the app is
+// built, tested or run. So main no longer holds the file, and a branch written
+// before that still does. The two meet in a modify/delete conflict, and the
+// resolver answers it the only way there is: the file leaves the branch.
+// Built here in a real throwaway git repo, the way keep-prs-current runs the
+// resolver. Proven to catch: the conflict is shown to be there first.
 import { describe, it, expect } from 'vitest';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, rmSync, chmodSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, rmSync, chmodSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -53,15 +54,17 @@ function makeRepo({ deriver = DERIVER } = {}) {
   w('app/src/lib/learn-discover-index.json', index(['a.js']));
   g('add', '-A');
   g('commit', '-qm', 'base');
-  // Two lesson PRs, each adding a lesson and its own regenerated index.
+  // A lesson PR written before DR-1889: it adds a lesson and its own index.
   g('checkout', '-qb', 'pr');
   w('app/src/lessons/pr.js', 'export default 2;\n');
   w('app/src/lib/learn-discover-index.json', index(['a.js', 'pr.js']));
   g('add', '-A');
   g('commit', '-qm', 'pr');
+  // Main after DR-1889: another lesson landed, and the index is no longer kept.
   g('checkout', '-q', 'main');
   w('app/src/lessons/main.js', 'export default 3;\n');
-  w('app/src/lib/learn-discover-index.json', index(['a.js', 'main.js']));
+  g('rm', '-q', 'app/src/lib/learn-discover-index.json');
+  w('.gitignore', 'app/src/lib/learn-discover-index.json\n');
   g('add', '-A');
   g('commit', '-qm', 'main');
   g('checkout', '-q', 'pr');
@@ -71,37 +74,32 @@ function makeRepo({ deriver = DERIVER } = {}) {
 
 const run = (dir) => spawnSync(process.execPath, [RESOLVER], { cwd: dir, encoding: 'utf8' });
 
-describe('the Learning Zone index resolves itself (DR-1770)', () => {
+describe('the Learning Zone index leaves a branch that still carries it (DR-1770, DR-1889)', () => {
   it('the resolver owns the file', () => {
     expect(LEARN_DISCOVER_INDEX).toBe('app/src/lib/learn-discover-index.json');
     expect(RESOLVED_FILES).toContain(LEARN_DISCOVER_INDEX);
   });
 
-  it('two lesson PRs conflict on the index -> regenerated from the merged lessons, staged, zero markers', () => {
+  it('a branch that still carries the index meets main -> the file leaves the branch, nothing left unmerged', () => {
     const r = makeRepo();
     try {
-      expect(r.merge.stdout + r.merge.stderr).toMatch(/CONFLICT.*learn-discover-index\.json/);
+      expect(r.merge.stdout + r.merge.stderr, 'the conflict is really there first').toMatch(/CONFLICT.*learn-discover-index\.json/);
+      expect(r.g('diff', '--name-only', '--diff-filter=U')).toContain(LEARN_DISCOVER_INDEX);
       const out = run(r.dir);
       expect(out.status, out.stdout + out.stderr).toBe(0);
-      expect(out.stdout).toMatch(/learn-discover-index\.json: regenerated from the merged lessons \(wrote 3 lessons\)/);
-      const text = readFileSync(join(r.dir, LEARN_DISCOVER_INDEX), 'utf8');
-      expect(JSON.parse(text)).toEqual({ lessons: ['a.js', 'main.js', 'pr.js'] });
+      expect(out.stdout).toMatch(/learn-discover-index\.json: derived, not committed \(DR-1889\); removed from this branch/);
       expect(r.g('diff', '--name-only', '--diff-filter=U').trim()).toBe('');
-      expect(r.g('diff', '--cached', '--name-only')).toContain(LEARN_DISCOVER_INDEX);
+      expect(r.g('ls-files', '--', LEARN_DISCOVER_INDEX).trim(), 'the branch no longer tracks it').toBe('');
+      expect(existsSync(join(r.dir, LEARN_DISCOVER_INDEX)), 'the stale working copy is gone, so the next run derives it').toBe(false);
+      expect(existsSync(join(r.dir, 'app/src/lessons/pr.js')) && existsSync(join(r.dir, 'app/src/lessons/main.js')), 'both lessons are kept').toBe(true);
     } finally {
       r.cleanup();
     }
   });
 
-  it('PROVEN TO CATCH: a deriver that fails stops the resolution (exit 1), and nothing stale is staged as resolved', () => {
-    const r = makeRepo({ deriver: "console.error('lesson module failed to import'); process.exit(3);\n" });
-    try {
-      const out = run(r.dir);
-      expect(out.status).toBe(1);
-      expect(out.stderr).toMatch(/learn-discover-index\.json could not be regenerated/);
-      expect(out.stderr).toMatch(/lesson module failed to import/);
-    } finally {
-      r.cleanup();
-    }
+  it('the repository does not track the index, and names it as ignored', () => {
+    const tracked = execFileSync('git', ['ls-files', '--', LEARN_DISCOVER_INDEX], { cwd: REPO, encoding: 'utf8' }).trim();
+    expect(tracked, 'a committed index is what made lessons collide').toBe('');
+    expect(readFileSync(join(REPO, '.gitignore'), 'utf8').split('\n')).toContain(LEARN_DISCOVER_INDEX);
   });
 });

@@ -145,3 +145,7 @@ e2e-shots/
 live-kids-walk/
 live-still/
 .house-gates/
+
+# Derived from the lesson sources wherever the app is built, tested or run;
+# never committed (DR-1889, scripts/ensure-learn-discover-index.mjs).
+app/src/lib/learn-discover-index.json

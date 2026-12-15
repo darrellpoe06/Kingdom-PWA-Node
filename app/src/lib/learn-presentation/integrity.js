@@ -16,7 +16,9 @@
 //                           object, and a hash per age version.
 //   compareSnapshots(base, now)
 //                           what was removed, retitled, rewritten, moved or lost
-//                           an age version. Additions are reported, never
+//                           an age version. "Moved" is a change of department
+//                           or of ORDER within a course, never of the absolute
+//                           place a new lesson shifts (DR-1889). Additions are reported, never
 //                           failed: the author keeps writing (LL338–LL341 landed
 //                           this month) and a new lesson is not a regression.
 //
@@ -112,6 +114,82 @@ export function snapshotInventory(inventory, hash) {
   };
 }
 
+/**
+ * Which baselined lessons changed ORDER within their course (DR-1889).
+ *
+ * A lesson's absolute position is not the author's: a new lesson written into
+ * the middle of a course pushes every later one down a place without anyone
+ * touching them. Comparing absolute positions therefore failed every later
+ * lesson and forced a whole re-measure on each new lesson's branch, and two
+ * such branches always met in the baseline (7 of 15 measured, 2026-12-15).
+ * What IS the author's is the order: a lesson is moved when the baselined
+ * lesson before it in its course is no longer the baselined lesson before it.
+ */
+function reordered(baseLessons, nowBy, key) {
+  const byCourse = new Map();
+  for (const b of baseLessons) {
+    const n = nowBy.get(key(b));
+    if (!n) continue;
+    if (!byCourse.has(b.course)) byCourse.set(b.course, []);
+    byCourse.get(b.course).push({ k: key(b), was: b.position, now: n.position });
+  }
+  const moved = new Set();
+  for (const rows of byCourse.values()) {
+    const before = (field) => {
+      const sorted = [...rows].sort((x, y) => x[field] - y[field]);
+      return new Map(sorted.map((r, i) => [r.k, i ? sorted[i - 1].k : null]));
+    };
+    const was = before('was');
+    const now = before('now');
+    for (const r of rows) if (was.get(r.k) !== now.get(r.k)) moved.add(r.k);
+  }
+  return moved;
+}
+
+/**
+ * The baseline to write for a deliberate re-measure (DR-1889). Three modes:
+ *
+ *   'edits'  (LEARN_BASELINE_WRITE=1, a lesson branch) the author edited a
+ *            lesson already in the baseline: only THAT lesson's title and
+ *            hashes move. Nothing is added, renumbered or recounted, so two
+ *            branches change different lines and never meet.
+ *   'new'    (LEARN_BASELINE_WRITE=new, the one writer on main) new lessons are
+ *            taken into the baseline. Refused unless every baselined lesson is
+ *            exactly as measured, so it can never write over an edit unseen.
+ *   'all'    (LEARN_BASELINE_WRITE=all, a hand) a whole re-measure, for a
+ *            deliberate removal or move.
+ *
+ * The anchor (measuredAt + counts) is the Phase 1 measurement and is carried
+ * forward in every mode.
+ */
+export function remeasure(base, now, mode = 'edits') {
+  if (!base) return { ...now, measuredAt: new Date().toISOString() };
+  const anchor = { measuredAt: base.measuredAt, counts: base.counts };
+  const whole = { ...anchor, ...now, counts: anchor.counts };
+  if (mode === 'all') return whole;
+  if (mode === 'new') {
+    const diff = compareSnapshots(base, now);
+    if (!diff.clean) {
+      const what = Object.entries(diff)
+        .filter(([k, v]) => Array.isArray(v) && v.length && k !== 'added')
+        .map(([k, v]) => `${k}: ${v.length}`)
+        .join(', ');
+      throw new Error(`new lessons are not taken into the baseline while a baselined lesson differs (${what})`);
+    }
+    return whole;
+  }
+  if (mode !== 'edits') throw new Error(`unknown re-measure mode "${mode}" (edits, new or all)`);
+  const key = (l) => `${l.course}::${l.id}`;
+  const nowBy = new Map(now.lessons.map((l) => [key(l), l]));
+  return {
+    ...base,
+    lessons: base.lessons.map((b) => {
+      const n = nowBy.get(key(b));
+      return n ? { ...b, title: n.title, contentSha: n.contentSha, versions: n.versions } : b;
+    }),
+  };
+}
+
 /** Compare a committed baseline to the catalog as it stands now. */
 export function compareSnapshots(base, now) {
   const key = (l) => `${l.course}::${l.id}`;
@@ -128,6 +206,7 @@ export function compareSnapshots(base, now) {
     coursesRemoved: [],
     coursesRedepartmented: [],
   };
+  const movedKeys = reordered(base.lessons, nowBy, key);
   for (const b of base.lessons) {
     const n = nowBy.get(key(b));
     if (!n) {
@@ -136,7 +215,7 @@ export function compareSnapshots(base, now) {
     }
     if (n.title !== b.title) out.retitled.push({ id: key(b), was: b.title, now: n.title });
     if (n.contentSha !== b.contentSha) out.rewritten.push(key(b));
-    if (n.position !== b.position || n.department !== b.department)
+    if (n.department !== b.department || movedKeys.has(key(b)))
       out.moved.push({ id: key(b), was: [b.department, b.position], now: [n.department, n.position] });
     for (const [v, sha] of Object.entries(b.versions || {})) {
       if (!(v in (n.versions || {}))) out.versionsLost.push(`${key(b)}#${v}`);

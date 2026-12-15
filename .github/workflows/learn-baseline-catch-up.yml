@@ -1,0 +1,32 @@
+# Learn baseline catch-up: the ONE writer that takes new lessons into the Learn integrity baseline (DR-1889).
+# A new lesson passes as "added" and needs no re-measure on its branch; until it is in the baseline nothing guards it
+# against a later edit. Once a day, on main, this re-measures in the "new" mode (integrity.js remeasure), which REFUSES
+# while any baselined lesson differs, so it can only add. One writer means two lesson branches never meet in the file.
+# BRAKES (deterministic class, DR-0248): budget = 15-minute job, one re-measure, one pull request; lock = the
+# concurrency group, never cancelled in flight. It goes through the lane (claude/* branch + PR); never a push to main.
+name: Learn baseline catch-up
+on:
+  schedule: [{ cron: '23 9 * * *' }] # 3:23 AM Central (4:23 in summer)
+  workflow_dispatch:
+permissions: { contents: write, pull-requests: write, actions: write } # actions: dispatch CI when the push is the workflow token's
+concurrency:
+  group: learn-baseline-catch-up
+  cancel-in-progress: false
+jobs:
+  catch-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: { GH_TOKEN: '${{ github.token }}', LANE: "${{ secrets.LANE_PUSH_TOKEN != '' && 'yes' || 'no' }}", BR: 'claude/learn-baseline-${{ github.run_id }}', FILE: app/src/lib/learn-presentation/learn-integrity-baseline.json }
+    steps:
+      - { uses: actions/checkout@v7, with: { ref: main, token: '${{ secrets.LANE_PUSH_TOKEN || github.token }}' } }
+      - { uses: actions/setup-node@v7, with: { node-version: 22 } }
+      - { working-directory: app, run: npm ci --ignore-scripts --no-audit --no-fund }
+      - { name: Take new lessons in (refused while a baselined lesson differs), working-directory: app, run: LEARN_BASELINE_WRITE=new npx vitest run src/__tests__/learn-integrity-baseline.test.js }
+      - { name: The baseline it wrote passes its own check, working-directory: app, run: npx vitest run src/__tests__/learn-integrity-baseline.test.js }
+      - name: Open the pull request when new lessons were taken in
+        run: |
+          set -euo pipefail; if git diff --quiet -- "$FILE"; then echo "no new lessons since the last catch-up"; exit 0; fi
+          git add "$FILE" && git -c user.name=learn-baseline -c user.email=actions@users.noreply.github.com commit -qm "Learn baseline: take new lessons in (run ${GITHUB_RUN_ID}, DR-1889)" && git push -q origin "HEAD:refs/heads/$BR"
+          gh pr create --base main --head "$BR" --title "Learn baseline: take new lessons in (run ${GITHUB_RUN_ID})" --body "New lessons on main, added to the Learn integrity baseline by its one writer (DR-1889). No existing lesson's line changes: the re-measure refuses while any baselined lesson differs." || echo "::notice::the lane opened the pull request first"
+          if [ "$LANE" = no ]; then gh workflow run ci.yml --ref "$BR"; fi # the workflow token's push fires no CI of its own
+          gh pr merge "$BR" --auto --squash || echo "::warning::auto-merge not armed; auto-merge.yml's sweep picks it up"

@@ -13,6 +13,12 @@
 // When the AUTHOR deliberately edits a lesson, re-measure on purpose:
 //   LEARN_BASELINE_WRITE=1 npx vitest run src/__tests__/learn-integrity-baseline.test.js
 // and commit the new baseline in its own commit that names the lesson changed.
+// That moves ONLY the edited lesson's lines (DR-1889). A NEW lesson needs no
+// re-measure at all: it passes as "added", and the one writer on main
+// (.github/workflows/learn-baseline-catch-up.yml, LEARN_BASELINE_WRITE=new)
+// takes it into the baseline. LEARN_BASELINE_WRITE=all is a whole re-measure,
+// for a deliberate removal or move. Never re-measure on a new lesson's branch:
+// that is what made every two lesson branches meet in this file.
 // The redesign itself must never need a re-baseline.
 //
 // A re-measure moves HASHES only. The anchor — counts + measuredAt — is the
@@ -26,7 +32,7 @@ import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { learnInventory, snapshotInventory, compareSnapshots } from '../lib/learn-presentation/integrity.js';
+import { learnInventory, snapshotInventory, compareSnapshots, remeasure } from '../lib/learn-presentation/integrity.js';
 
 const sha = (s) => createHash('sha256').update(String(s), 'utf8').digest('hex');
 const BASELINE = join(process.cwd(), 'src/lib/learn-presentation/learn-integrity-baseline.json');
@@ -34,16 +40,19 @@ const BASELINE = join(process.cwd(), 'src/lib/learn-presentation/learn-integrity
 const now = snapshotInventory(learnInventory(), sha);
 
 describe('Learn content integrity baseline', () => {
-  if (process.env.LEARN_BASELINE_WRITE === '1') {
-    it('writes the baseline, carrying the pinned anchor forward (explicit re-measure only)', () => {
+  const WRITE = { 1: 'edits', new: 'new', all: 'all' }[process.env.LEARN_BASELINE_WRITE];
+  if (process.env.LEARN_BASELINE_WRITE && !WRITE)
+    throw new Error('LEARN_BASELINE_WRITE is 1 (an edited lesson), new (the writer on main) or all (a whole re-measure)');
+  if (WRITE) {
+    it(`writes the baseline (${WRITE}), carrying the pinned anchor forward (explicit re-measure only)`, () => {
       const prior = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
-      const anchor = prior
-        ? { measuredAt: prior.measuredAt, counts: prior.counts }
-        : { measuredAt: new Date().toISOString(), counts: now.counts };
-      writeFileSync(BASELINE, `${JSON.stringify({ ...anchor, ...now, counts: anchor.counts }, null, 1)}\n`);
+      const anchor = prior ? { measuredAt: prior.measuredAt, counts: prior.counts } : null;
+      writeFileSync(BASELINE, `${JSON.stringify(remeasure(prior, now, WRITE), null, 1)}\n`);
       const written = JSON.parse(readFileSync(BASELINE, 'utf8'));
-      expect(written.counts).toEqual(anchor.counts);
-      expect(written.measuredAt).toBe(anchor.measuredAt);
+      if (anchor) {
+        expect(written.counts).toEqual(anchor.counts);
+        expect(written.measuredAt).toBe(anchor.measuredAt);
+      }
     });
     return;
   }
@@ -54,7 +63,7 @@ describe('Learn content integrity baseline', () => {
   it('no lesson was removed', () => expect(diff.removed).toEqual([]));
   it('no original title changed by a single character', () => expect(diff.retitled).toEqual([]));
   it('no lesson content changed', () => expect(diff.rewritten).toEqual([]));
-  it('no lesson moved course, department or position', () => expect(diff.moved).toEqual([]));
+  it('no lesson moved course or department, or changed order within its course', () => expect(diff.moved).toEqual([]));
   it('no age version was lost or altered', () => {
     expect(diff.versionsLost).toEqual([]);
     expect(diff.versionsChanged).toEqual([]);

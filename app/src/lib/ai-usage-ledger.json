@@ -195,6 +195,21 @@
       "notes": "Gemini writer already exists in code"
     },
     {
+      "id": "dr-1889-shared-lesson-files-made-on-main",
+      "date": "2026-12-15",
+      "task": "Stop committing the Discover index, compare the Learn baseline by order, one writer on main for new lessons",
+      "drs": [
+        "DR-1889"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.5,
+      "estimateWithoutAiHours": 6,
+      "notes": "Measured collision map of 15 lesson pull requests first; tests proven to catch; clean-state build."
+    },
+    {
       "id": "dr-1819-builder-hold-and-remerge-wave",
       "date": "2026-12-08",
       "task": "Builder holds its queue at the vendor limit; re-merge wave lowered from six to two",

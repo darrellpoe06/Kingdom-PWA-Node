@@ -18,7 +18,9 @@ export default defineConfig({
     // One shared machine, many sessions (P65, DR-0697): outside CI a run
     // waits for one of two slots and uses at most two workers, so parallel
     // builders queue instead of filling memory. CI shards are unchanged.
-    globalSetup: ['./vitest.local-slot.js'],
+    // The Discover index is derived, never committed (DR-1889): made here when
+    // it is missing or older than the lessons, before any test file loads.
+    globalSetup: ['./vitest.local-slot.js', '../scripts/ensure-learn-discover-index.mjs'],
     ...(process.env.CI ? {} : { maxWorkers: Number(process.env.LOCAL_VITEST_WORKERS || 2), minWorkers: 1 }),
     globals: false,
     // Stub Supabase env so the suite runs on a clean checkout (CI, remote
