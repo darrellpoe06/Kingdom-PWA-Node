@@ -1211,6 +1211,82 @@ class TheJoinMendsInCode(unittest.TestCase):
             "The people brought bread and wine to the gate. They asked him to stay.",
         )
 
+    def test_PROVEN_TO_CATCH_a_run_of_dots_is_taken_out_and_a_long_childs_telling_is_cut_to_length(
+        self,
+    ):
+        """Both measured on the first tower lesson the box published (2026-12-15): the
+        app's pacing test refused "TOGETHER. ... Parents", and its length test refused
+        a child telling of 2,072 words against 2,000."""
+        counts = {}
+        self.assertEqual(
+            mend.scrub(
+                "Put it together. ... Parents, ask them. He waited... Then he went… home.",
+                counts,
+            ),
+            "Put it together. Parents, ask them. He waited. Then he went. home.",
+        )
+        self.assertEqual(counts, {"runs_of_dots_removed": 3})
+        self.assertEqual(
+            mend.scrub("He said [[John 3:16]]. Then he left."),
+            "He said [[John 3:16]]. Then he left.",
+        )
+        tellings = [
+            "One a b. Two a b. Three a b. Four a b. He said [[John 3:16]]. Six a b c d.",
+            "One a b. Two a b. Three a b.",
+        ]
+        count = lambda ts: sum(len(t.split()) for t in ts)
+        counts = {}
+        out = mend.trim_to(tellings, count, 24, counts)
+        self.assertEqual(
+            out,
+            [
+                "One a b. Two a b. Three a b. He said [[John 3:16]].",
+                "One a b. Two a b. Three a b.",
+            ],
+        )
+        self.assertEqual(counts, {"child_sentences_cut_for_length": 2})
+        # Under the ceiling nothing is touched; and three sentences are always kept.
+        self.assertEqual(mend.trim_to(tellings, count, 500), tellings)
+        self.assertEqual(mend.trim_to(tellings, count, 1)[1], tellings[1])
+        # On the join: a child telling over the app's ceiling comes out under it.
+        parts = {
+            "outline": ls.outline_of(OUTLINE, CORPUS)[0],
+            "movements": [movement(i) for i in range(6)],
+            "bands": {b: [band_part(b, i) for i in range(6)] for b in ls.BANDS},
+            **{
+                k: GOOD[k] for k in ("intro", "close", "talk", "lists", "quiz", "short")
+            },
+        }
+        parts["bands"]["child"] = [
+            t + " " + "The boy ran to the gate and he sat down. " * 30
+            for t in parts["bands"]["child"]
+        ]
+        obj, missing = ls.assemble(parts, CORPUS)
+        self.assertEqual(missing, [])
+        self.assertLessEqual(len(obj["levels"]["child"].split()), 2000)
+        self.assertGreater(obj["_taken_out"]["child_sentences_cut_for_length"], 0)
+
+    def test_PROVEN_TO_CATCH_a_quiz_that_comes_three_at_a_time_is_joined_from_its_attempts(
+        self,
+    ):
+        """Measured on the box 2026-12-15 (build 11dafa85): "3 questions; the standard is
+        6" on both asks, and a lesson of 38 calls was lost to it."""
+        qs = GOOD["quiz"]["questions"]
+        self.assertEqual(ls.quiz_of({"questions": qs[:3]})[0], None)
+        read = mend.bank(ls._question_ok, ls.quiz_of, 6)
+        first, problems = read({"questions": qs[:3]})
+        self.assertEqual((first, problems), (None, ["3 questions; the standard is 6"]))
+        again, problems = read(
+            {"questions": qs[:3]}
+        )  # the same three: nothing is counted twice
+        self.assertEqual(again, None)
+        three_options = [dict(q, options=q["options"][:3]) for q in qs[3:6]]
+        self.assertIsNone(
+            read({"questions": three_options})[0]
+        )  # unsound: never banked
+        joined, problems = read({"questions": qs[3:6] + [{"q": "?"}]})
+        self.assertEqual((joined["questions"], problems), (qs[:6], []))
+
 
 class ABuildOutlivesTheQuarterHour(unittest.TestCase):
     """The installer hangs up on the listener every cycle; a build must not hear it (DR-1901)."""

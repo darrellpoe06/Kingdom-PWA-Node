@@ -683,6 +683,9 @@ def missing_parts(parts):
     return out
 
 
+CHILD_WORDS = 1950
+
+
 def assemble(parts, corpus):
     """(the lesson object, what was missing). The object is None when any part
     it needs is missing: a lesson is never joined around a hole.
@@ -734,19 +737,23 @@ def assemble(parts, corpus):
         ]
     )
     levels = {}
-    for b in BANDS:
-        told = [
-            "{}. {}".format(o["movements"][i]["title"].upper(), r(parts["bands"][b][i]))
-            for i in range(n)
-        ]
-        levels[b] = "\n\n".join(
-            [band_opening(title)]
-            + told
-            + [
-                f"{TALK_HEADING}. {r(talk[b])} {BAND_TALK_LEAD[b]} {quote(corpus, BAND_TALK_VERSE[b])}",
-                lw.CLOSING_LINE,
-            ]
+
+    def level(b, tellings, rr=r):
+        heads = [m["title"].upper() for m in o["movements"]]
+        end = f"{TALK_HEADING}. {rr(talk[b])} {BAND_TALK_LEAD[b]} {quote(corpus, BAND_TALK_VERSE[b])}"
+        told = [f"{heads[i]}. {rr(tellings[i])}" for i in range(n)]
+        return "\n\n".join([band_opening(title), *told, end, lw.CLOSING_LINE])
+
+    def child_words(ts):  # measured without touching the run's own counts
+        return len(
+            level("child", ts, lambda t: render(mend.scrub(t), corpus, [])).split()
         )
+
+    for b in BANDS:
+        tellings = list(parts["bands"][b][:n])
+        if b == "child":  # the app keeps a child's telling to 2,000 words
+            tellings = mend.trim_to(tellings, child_words, CHILD_WORDS, taken)
+        levels[b] = level(b, tellings)
     short = parts["short"]
     quiz = [
         {
@@ -1452,7 +1459,9 @@ def write_lesson(
                 None,
                 as_json=True,
                 predict=1300,
-                read=lambda o: quiz_of(o, corpus),
+                read=mend.bank(
+                    _question_ok, lambda o: quiz_of(o, corpus), gates.FLOORS["quiz"]
+                ),
             )
             parts["short"] = run.part(
                 "short",
