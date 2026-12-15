@@ -588,4 +588,5 @@ export const LIVING_LESSONS_ADDED = {
   'll304-what-righteousness-is': '2026-11-13',
   'll305-search-me-and-know-my-heart': '2026-11-13',
   'll306-the-path-of-the-just-shineth': '2026-11-13',
+  'll309-the-foundations-of-civilization-a-biblical-perspective': '2026-12-15', // added with the lesson on the NAS (DR-1909)
 };
