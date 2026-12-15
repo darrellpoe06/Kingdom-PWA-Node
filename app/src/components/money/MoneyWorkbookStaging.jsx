@@ -11,6 +11,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { readWorkbookSheets, stageWorkbook, reconcileWithExisting, summarizeStaged } from '../../lib/money-workbook-staging.js';
 import { idbStagingStore } from '../../lib/money-staging-store.js';
+import { buildApprovalSummary, approvalLines, buildReviewReport } from '../../lib/money-review-report.js';
 import { isoDay } from '../../lib/money-dates.js';
 import { fmt } from '../../lib/format.js';
 
@@ -65,6 +66,7 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
     [pkg, data.accounts, data.transactions]
   );
   const summary = useMemo(() => (pkg ? summarizeStaged(pkg, recon) : null), [pkg, recon]);
+  const approval = useMemo(() => (pkg ? buildApprovalSummary(pkg, recon, { debts: data.debts || [] }) : null), [pkg, recon, data.debts]);
   const queue = useMemo(() => {
     const all = pkg ? pkg.review.concat(recon ? recon.review : []) : [];
     const by = {};
@@ -107,6 +109,15 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
     } catch {
       setError('The staged copy could not be removed.');
     }
+  };
+  const downloadReview = () => {
+    const text = buildReviewReport(pkg, recon, { debts: data.debts || [] });
+    const blob = new Blob([text], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'poe-fos-staged-review-private.md';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   const download = () => {
     const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json' });
@@ -154,6 +165,26 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
             </strong>{' '}
             · applied: <strong>no</strong>
           </p>
+
+          {approval && (
+            <div data-testid="staging-approval" className="rounded-xl border border-[#E8E4DC] p-3 space-y-1">
+              <h4 className="text-[0.8125rem] font-semibold text-[#1A1815]">For your approval: nothing is applied</h4>
+              <ul className="list-disc pl-4 text-[0.75rem] text-[#1A1815] space-y-0.5">
+                {approvalLines(approval).map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+              <p className="text-[0.75rem] text-[#991B1B]">Not ready to apply:</p>
+              <ul className="list-disc pl-4 text-[0.75rem] text-[#5A5751]" data-testid="staging-blockers">
+                {approval.blockers.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+              <button type="button" onClick={downloadReview} className={BTN} data-testid="staging-download-review">
+                Download the full review (private, from this device)
+              </button>
+            </div>
+          )}
 
           <ul data-testid="staging-counts" className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[0.75rem]">
             {[

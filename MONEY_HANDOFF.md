@@ -162,6 +162,10 @@ Darrell's `Poe_FOS_Money_Consolidated_Staging_1.xlsx` (20 sheets) is staged, nev
 
 **Public repository:** fixtures are synthetic. The real workbook and any staged copy never go into the repo, a PR, an issue or a workflow log.
 
+### Records copy and approval summary (2026-12-15; DR-1883)
+
+Money > Settings now has an encrypted copy of the money records THIS DEVICE holds (`lib/money-records-export.js`, `components/money/MoneyRecordsBackup.jsx`): PBKDF2-SHA-256 into AES-256-GCM, verified by reopening before it is offered, restored in two steps (check, then a ticked confirmation) with an undo copy on the device (`lib/money-undo-store.js`). It is NOT a database backup: the NAS dump (`scripts/money-backup.sh`) is still the only complete one, and the card says so. The staging screen now shows one summary for approval (`lib/money-review-report.js`) and downloads the full review from the device. Nothing is applied from the workbook; applying still needs a confirmed backup that covers what it would change.
+
 ## References
 
 - PR #2532, PR #2537 (merged). This handoff: branch `ccr-055dea31-qi5vfm`.

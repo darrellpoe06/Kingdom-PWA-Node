@@ -26,6 +26,7 @@ import HelpButton from '../HelpButton.jsx';
 import { moneySettings, patchMoneyPlan, setupSteps, syncStatus } from '../../lib/money-plan.js';
 import { INCOME_FREQUENCIES, perPaycheck, taxAmount } from '../../lib/safe-to-spend.js';
 import { fmt } from '../../lib/format.js';
+import MoneyRecordsBackup from './MoneyRecordsBackup.jsx';
 import MoneyWorkbookStaging from './MoneyWorkbookStaging.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -233,6 +234,7 @@ export default function MoneySetup({ money }) {
         </label>
       </Step>
 
+      <MoneyRecordsBackup money={money} />
       <MoneyWorkbookStaging money={money} />
     </div>
   );

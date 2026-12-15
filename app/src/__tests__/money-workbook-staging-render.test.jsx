@@ -68,6 +68,14 @@ describe('the staged import screen', () => {
     expect(labels.some((l) => /apply|commit|import now|write to books/i.test(l))).toBe(false);
     expect(labels).toEqual(expect.arrayContaining(['Save staged copy on this device', 'Remove staged copy']));
   });
+  it('shows one summary for approval, says it is not ready to apply, and offers the full review as a download', async () => {
+    const el = await mount({ money: { data }, initialPackage: pkgFixture(), store: memoryStagingStore() });
+    const box = el.querySelector('[data-testid="staging-approval"]');
+    expect(box.textContent).toContain('nothing is applied');
+    expect(box.textContent).toMatch(/Transactions \(2 in the workbook\)/);
+    expect(el.querySelector('[data-testid="staging-blockers"]').textContent).toMatch(/verified backup/);
+    expect(el.querySelector('[data-testid="staging-download-review"]').textContent).toMatch(/Download the full review/);
+  });
   it('opens a queue group to show its items with their sheet and row', async () => {
     const el = await mount({ money: { data }, initialPackage: pkgFixture(), store: memoryStagingStore() });
     const btn = [...el.querySelectorAll('[data-testid="staging-queue"] button')].find((b) => /Unclassified/.test(b.textContent));
