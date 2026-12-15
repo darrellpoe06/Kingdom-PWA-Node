@@ -152,6 +152,16 @@ records changed by this thread.
 
 Christina's 14-task brief, plan, approved decisions, per-PR change logs and the morning report: `docs/99-session-notes/2026-11-17-fos-money-assessment-and-plan.md`. Stacked PRs, merge in order: #2704 (1.1 income: every deposit named, unconfirmed income never counted as cash), #2705 (1.2 bills: store purchases are spending, no invented due dates, six bill groups; `lib/money-dates.js`, `lib/bill-classes.js` split out of the engine), #2706 (1.3a import: `lib/snapshot-rows.js`, signs never guessed, hold holds), #2707 (1.3b review: `lib/intake-row-review.js`, per-row add/leave out/category). Next: Phase 1.4 (outstanding checks, reimbursement links, pending vs posted, document links) needs additive DB columns and waits for database access, a confirmed backup and a tested migration.
 
+## Workbook staging (2026-12-14; DR-1868; held PR `money/workbook-staging`)
+
+Darrell's `Poe_FOS_Money_Consolidated_Staging_1.xlsx` (20 sheets) is staged, never imported as it stands. `lib/money-workbook-staging.js` (pure) reads the sheets into account snapshots, actual rows, pending, projected (December, Jan-Mar, deferred), rent, debts, goals, scenario days and evidence, each with its description, notes, source sheet/row and a stable id (the workbook's Record ID, else a content hash plus occurrence). `validateStaged` pins the workbook's rules; `reconcileWithExisting` compares with `data.accounts` / `data.transactions` on the device, read only; `summarizeStaged` is the summary shown before anything is applied. `lib/money-staging-store.js` keeps one staged copy in its own IndexedDB database (`poe-money-staging`), outside `data`, the table sync and the snapshot push. `components/money/MoneyWorkbookStaging.jsx` (end of Money -> Settings) is review only: it has no Apply.
+
+**Not built yet (owed, in this order):** the apply step (needs the backup below, a confirmed account mapping and approval); the daily payment calendar with a running balance per account and empty days; payment-move recommendations; financial memory; the Ask conversation; voice in Money; the morning briefing. The last four need a model road (D-7 in the 2026-11-17 plan); none is activated and no paid service is on.
+
+**Backup before any apply:** `scripts/money-backup.sh`, run on the NAS. It writes one `pg_dump` custom-format file to a private folder on the NAS, prints a counts-and-names-only RESULT SUMMARY (safe to paste), and changes nothing in the database. Read-only census: `scripts/money-census.sh` (unchanged, rounded output, stays on the screen). A restore rehearsal into a scratch database is a separate step that needs approval.
+
+**Public repository:** fixtures are synthetic. The real workbook and any staged copy never go into the repo, a PR, an issue or a workflow log.
+
 ## References
 
 - PR #2532, PR #2537 (merged). This handoff: branch `ccr-055dea31-qi5vfm`.
