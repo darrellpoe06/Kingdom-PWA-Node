@@ -18,6 +18,16 @@ import { segmentText } from '../lib/tts.js';
 import { isExperienceLesson, experienceRecord } from '../components/learn-studio/LessonExperienceDoor.jsx';
 import RECORDS from '../lib/learn-presentation/presentation-records.json';
 import REAL_LESSON from '../lib/living-lessons/ll338-not-with-eyeservice.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const inventory = learnInventory();

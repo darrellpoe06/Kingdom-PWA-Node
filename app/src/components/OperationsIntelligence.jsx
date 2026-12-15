@@ -16,6 +16,7 @@ import { STALL_DAYS } from '../lib/decision-intelligence.js';
 import { fetchSiteHealth } from '../lib/site-health.js';
 import { fetchFlowProof, flowEscalations, normalizeGraph } from '../lib/system-flow.js';
 import supabase from '../lib/supabase.js';
+import { localWhen } from '../lib/local-when.js';
 
 const LEDGER = (typeof __DR_LEDGER__ !== 'undefined') ? __DR_LEDGER__ : { ok: false, count: 0, items: [] };
 const SERIF = { fontFamily: '"Fraunces", serif' };
@@ -68,7 +69,7 @@ export default function OperationsIntelligence({ loopData = null, loopEnv = {}, 
         {!health.ok && <p className="text-[0.6875rem] text-[#B85838] mt-1" style={SERIF} data-testid="ops-incidents-unread">Incidents not read: {health.notice}. The other signals still show.</p>}
         <p className="text-[0.6875rem] text-[#5A5751] mt-1" style={SERIF} data-testid="ops-flow-proof">
           {proof.ok
-            ? `System flow proof, measured on the live database ${String(proof.measuredAt || '').slice(0, 16).replace('T', ' ')} UTC: ${flows.length} connection(s) broken, gone quiet or open appear under Escalation.`
+            ? `System flow proof, measured on the live database ${localWhen(proof.measuredAt)}: ${flows.length} connection(s) broken, gone quiet or open appear under Escalation.`
             : `System flow proof not read (${proof.reason}); no connection is counted as healthy.`}
         </p>
         <p className="text-[0.625rem] text-[#5A5751] mt-1" style={MONO}>
