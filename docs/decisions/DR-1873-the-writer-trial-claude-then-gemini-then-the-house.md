@@ -22,6 +22,10 @@ Read in the repository on 2026-12-15:
 - Every writer receives the identical prompt. Its sha256 is checked, and a mismatched draft can never ship.
 - Not measured: whether the NAS's `lesson-writers.json` enables Gemini or the house model today. It lives on the NAS only.
 
+## Impact
+
+No code changes with this record. It fixes the order the three writers are proven in, so a writer never takes over lessons before it has shipped one that passed every gate and Darrell has read.
+
 ## Decision
 
 The trial runs in three phases. Each phase starts only when the one before it has shipped a proven lesson:
