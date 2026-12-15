@@ -236,6 +236,12 @@
       "description": "The NAS registers its own CI runners and arms the lane (DR-1810; DR-1805 built the runners, DR-1360 says the NAS starts every road). The first road walked into the house from a GitHub runner and never arrived: it had no token that may register a runner. This pass runs on the NAS with the NAS's own GitHub token: fewer runners up than wanted -> mint a registration token and run infra/house-runner/install.sh; runners up and unproven -> dispatch house-runner-arm.yml for the proof that runs ON the house machine; proof green -> set CI_RUNS_ON=house; proof red -> say so and leave the lane on GitHub's runners. Every refusal is named in /volume1/PoeTech/house-runner/last-run.json with the permission the token lacks. Brakes (DR-0248, deterministic class): stamp-gated to one pass per 14 minutes until armed and one a day after, a lockdir, 30 s per API call, 300 s on the installer, timeout 420 around the pass. Stop: enabled false here; delete the CI_RUNS_ON variable to return every job to GitHub's runners."
     },
     {
+      "name": "house-devices",
+      "install": "infra/nas-loops/house-devices-install.sh",
+      "enabled": true,
+      "description": "The house says which of its machines it can still reach (DR-1882, under DR-1360 and DR-0277). Rides the ALREADY-ARMED services-sync clock (the nas-heartbeat pattern, zero new DSM entries): each cycle house-devices.py asks this box's own tailscaled which machines it sees, keeps when each was first seen dark (state.json), and rings the family's bell (ntfy topic darrell, DR-0156) ONCE when a machine named in house-devices.json has been dark past its limit and once when it returns. It also checks that this box can still look up a name and reach the LEFT tower's model server, because on 2026-12-14 this NAS had been unable to look up any name for five days and nothing rang. It restarts nothing and changes nothing on any machine. Measured the same night: the church NAS 187 days dark and nothing had ever rung. Brakes (DR-0248): one local command (20 s), two probes (5 s each), at most four bells a pass, a lockdir, no retry loop. This box cannot ring about its own death: that is nas-heartbeat's row going stale and loops-health reading this ledger. Counts as working only when a real cycle leaves last-run.json and a real bell reaches a phone (P66)."
+    },
+    {
       "name": "home-accounts",
       "install": "infra/nas-home-accounts/install.sh",
       "enabled": true,
