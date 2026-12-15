@@ -144,7 +144,7 @@ WHERE HE BECOMES WHAT HE ATTACKS. Then he flips. He mocks poor white people’s 
 
 THE TONGUE TEST. "Therewith bless we God, even the Father; and therewith curse we men, which are made after the similitude of God" (James 3:9) Every person you are tempted to roast carries Yahweh’s image. "Out of the same mouth proceedeth blessing and cursing. My brethren, these things ought not so to be" (James 3:10)
 
-BREAKING THE CYCLE. You can name a real wrong without inventing new ones. Call partiality partiality. Call pride pride. Then stop. "overcome evil with good" (Romans 12:21) In Christ the categories that fuel these fights lose their force: "ye are all one in Christ Jesus" (Galatians 3:28)
+BREAKING THE CYCLE. You can name a real wrong without inventing new ones. Name partiality for what it is. Name pride for what it is. Then stop. "overcome evil with good" (Romans 12:21) In Christ the categories that fuel these fights lose their force: "ye are all one in Christ Jesus" (Galatians 3:28)
 
 THE HEART OF IT. Jesus, the Lamb of Yahweh, had all glory and gave it up to serve. The people who follow Him are known by one mark, and it is not a culture: "By this shall all men know that ye are my disciples, if ye have love one to another" (John 13:35)
 
