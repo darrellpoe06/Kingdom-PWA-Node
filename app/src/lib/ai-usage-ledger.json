@@ -4334,6 +4334,21 @@
       "notes": "Root cause of the resurrected draft measured from the code: content_sync.py re-inserts every hosted row sovereign lacks, so a delete on sovereign was undone within six hours."
     },
     {
+      "id": "dr-1885-integrity-baseline-is-light",
+      "date": "2026-12-15",
+      "task": "A re-measured Learn integrity baseline is lesson-only in the CI classifier, so a lower-numbered lesson's re-measure stops running every leg (DR-1885)",
+      "drs": [
+        "DR-1885"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "Reported by the L392 builder; reader trace kept legibility-health.json heavy."
+    },
+    {
       "id": "sov104-he-stood-between-the-dead-and-the-living",
       "date": "2026-12-01",
       "task": "Sovereign A.I. week 104 from a forwarded system design newsletter on circuit breakers and failure containment; the reading voice's own rest-after-a-miss measured and its uncounted rests named",
@@ -4683,6 +4698,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 3,
       "notes": "Darrell asked whether this is his to do later or automated"
+    },
+    {
+      "id": "sov115-every-man-unto-his-own-house",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 115 from a forwarded Git branching newsletter: the cost of a branch kept apart too long, the semantic conflict, integrate small and often, keep main fit to ship, fix upstream first",
+      "drs": [
+        "DR-1802"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
     },
     {
       "id": "aris-road-comes-home",
