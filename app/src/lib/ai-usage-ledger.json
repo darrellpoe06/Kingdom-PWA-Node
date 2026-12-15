@@ -7741,6 +7741,21 @@
       "notes": "No token meter in this session; tokens and cost are null. Every figure in the newsletter is the maker's own claim; whether the tower's models folders are filled, whether either library reports usage, and behavior with the network off are not verified; re-review 2026-12-15."
     },
     {
+      "id": "lessons-one-channel",
+      "date": "2026-12-15",
+      "task": "Recorded the lesson train Way: every train rides one standing lesson session, not a new session per train",
+      "drs": [
+        "DR-1910"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Darrell asked whether lessons were in one channel and where the DR was; none existed."
+    },
+    {
       "id": "ll311-every-man-presseth-into-it",
       "date": "2026-11-13",
       "task": "L311 Every Man Presseth Into It, from the video on Matthew 11:12 Darrell sent with his summary under one word, Lesson; all four age bands, 16-case gate with five checks proven to catch",
