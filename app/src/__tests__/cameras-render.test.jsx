@@ -126,13 +126,14 @@ describe('Cameras surface', () => {
     expect(container.textContent).toMatch(/HTTP 401/);
   });
 
-  it('a dark road (502) and a network failure both read as unreachable, naming the verify commands', async () => {
+  it('a dark road (502) and a network failure both read as unreachable, handing the person no command to run (DR-1863)', async () => {
     const a = makeFetch({ listStatus: 502, healthStatus: 502, health: { ok: false, error: 'go2rtc-unreachable' } });
     vi.stubGlobal('fetch', a.fetchImpl);
     await mount();
     expect(container.textContent).toMatch(/camera road is not answering/);
     expect(container.textContent).toMatch(/restreamer dark/);
-    expect(container.textContent).toMatch(/curl -s http:\/\/127\.0\.0\.1:8773\/health/);
+    expect(container.textContent).toMatch(/Nothing for you to run here/);
+    expect(container.textContent).not.toMatch(/curl|journalctl/);
     act(() => root.unmount()); container.remove();
     container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container);
     const b = makeFetch({ listThrows: true });
