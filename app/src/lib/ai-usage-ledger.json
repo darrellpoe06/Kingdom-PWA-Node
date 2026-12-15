@@ -6922,21 +6922,6 @@
       "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
     },
     {
-      "id": "sov115-every-man-unto-his-own-house",
-      "date": "2026-12-08",
-      "task": "Sovereign A.I. week 115 from a forwarded Git branching newsletter: the cost of a branch kept apart too long, the semantic conflict, integrate small and often, keep main fit to ship, fix upstream first",
-      "drs": [
-        "DR-1802"
-      ],
-      "prs": [],
-      "model": "unrecorded",
-      "tokens": null,
-      "costUsd": null,
-      "wallClockHours": 1.5,
-      "estimateWithoutAiHours": 12,
-      "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
-    },
-    {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 87 built from one word over a forwarded IT Brew issue (Site unseen), all four age bands, 44-case gate",
