@@ -52,9 +52,9 @@ function CountsTable({ rows }) {
     <table className="w-full text-[0.75rem] text-[#1A1815]">
       <thead>
         <tr className="text-left text-[#5A5751]">
-          <th className="font-medium py-0.5">Collection</th>
-          <th className="font-medium py-0.5 text-right">In the file</th>
-          <th className="font-medium py-0.5 text-right">On this device now</th>
+          <th scope="col" className="font-medium py-0.5">Collection</th>
+          <th scope="col" className="font-medium py-0.5 text-right">In the file</th>
+          <th scope="col" className="font-medium py-0.5 text-right">On this device now</th>
         </tr>
       </thead>
       <tbody>
