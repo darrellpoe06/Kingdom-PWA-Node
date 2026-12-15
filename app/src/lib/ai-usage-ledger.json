@@ -1708,6 +1708,21 @@
       "notes": "Measured worktree creation (16:31:16Z, stat) to the commit (16:54:18Z, git %cI) on claude/a-present-base-can-still-be-stale: 23m02s, which includes the three timed fetches (776/808/965 ms) that replaced my own asserted cost argument with a number, and correcting three DR-1363 citations to DR-1365 after the renumber cascade moved my number. NOT on that clock: #2571's red that exposed it, and the renumber of #2571 off DR-1360 after another session landed that number. Tokens and dollars null: no meter exposed. Estimate is this session's own, not a measurement."
     },
     {
+      "id": "dr-1912-describer-vs-judge",
+      "date": "2026-12-15",
+      "task": "Name the defect class behind six separate failures in one session -- a renamed tool, a passing test's annotations, a test read against its own header twice, a writer prompt disagreeing with its gate, and a census count read as a queue -- and record the four rules that catch it, each already shipped with a proven-to-catch case",
+      "drs": [
+        "DR-1912"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "every-event-lives-on-its-day",
       "date": "2026-11-24",
       "task": "Church calendar: office pictures read onto their days once, perpetual; unit leaders; Use again; upload from before; dark-theme headings",
