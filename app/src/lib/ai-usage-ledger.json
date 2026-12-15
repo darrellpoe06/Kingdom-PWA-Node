@@ -5015,6 +5015,21 @@
       "notes": "No token meter in this session; tokens and cost are null. Both outages documented by several reports read through search (article hosts refused by this session's network); the newsletter's country count, dollar figure and the ground stop's root cause are reported or unverified; re-review 2026-12-03."
     },
     {
+      "id": "a-build-outlives-the-quarter-hour",
+      "date": "2026-12-15",
+      "task": "The first live tower run found every build hung up on each 15 minutes and two of three builds sent to a vendor; the hang-up now reaches the listener only and a build waits its turn for the tower",
+      "drs": [
+        "DR-1901"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Found by reading the box's own journal after DR-1893 merged."
+    },
+    {
       "id": "dr-1435-money-reserve-trace-day-boundary",
       "date": "2026-11-11",
       "task": "FOS Money go-live pass stacked on PR #2609: the $10,000 emergency reserve as a GOAL with money set aside tracked apart (designations, one pool for reserve and extra debt), the per-row balance trace under each account, and the calendar-day clearing fix; a forecast and 30-day windows built first, then dropped for #2609's",
