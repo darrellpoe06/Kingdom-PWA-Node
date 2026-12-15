@@ -11,6 +11,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { fetchScribeSessions, fetchScribeWords, SCRIBE_STATES } from '../lib/workflow-scribe.js';
 import { bridgeToken } from '../lib/nas-photos.js';
+import { localWhen } from '../lib/local-when.js';
 
 const box = 'rounded-xl border border-[#E5E0D8] bg-white p-4';
 const BTN = 'text-xs font-semibold px-3 min-h-[44px] rounded-lg border border-[#1A1815] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -49,7 +50,7 @@ export default function ScribeRecordings({ refreshKey = 0, deps = LIVE }) {
           const hasWords = s.state === 'transcribed' || s.state === 'minuted';
           return (
             <li key={s.sessionId} className="border border-[#E5E0D8] rounded-lg p-2" data-testid="scribe-recording">
-              <p className="text-xs text-[#5A5751]">{s.kind || 'recording'} · {String(s.createdAt || '').slice(0, 16).replace('T', ' ')}</p>
+              <p className="text-xs text-[#5A5751]">{s.kind || 'recording'} · {localWhen(s.createdAt)}</p>
               <p className="text-sm font-semibold text-[#1A1815]" data-testid="scribe-state">{SCRIBE_STATES[s.state] || s.state}</p>
               {hasWords && !w && <button type="button" className={`${BTN} mt-1`} onClick={() => read(s.sessionId)}>Read what was said</button>}
               {w && w.loading && <p className="text-xs text-[#5A5751] mt-1">Reading…</p>}

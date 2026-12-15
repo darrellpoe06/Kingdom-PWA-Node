@@ -52,6 +52,29 @@
 
 const FUNNEL_ORIGIN = 'https://poetech.tail5a2f35.ts.net';
 
+// THE SECOND DOOR (DR-1863). On 2026-12-08 at 7:33 PM Central the Funnel went
+// dark and its name stopped resolving, and every road in this file went dark
+// with it while the house itself was up. The NAS now runs one loopback door
+// (infra/nas-roads/roads_router.py) that carries the same mounts by the same
+// path prefixes, published by the Cloudflare Tunnel under ONE hostname. When
+// the Funnel does not answer, the same path is asked there. The env var
+// ROADS_SECOND_ORIGIN overrides the default; an empty one turns it off.
+export const SECOND_ORIGIN = 'https://roads.poetech.us';
+export const SECOND_VIA = 'x-poetech-road-via';
+// A Funnel answer that means the request never reached the house: the edge
+// could not find or open the origin (1016 is a 530). Any method may ride again.
+const NEVER_REACHED = new Set([520, 521, 522, 523, 525, 526, 527, 530]);
+// A gateway answer that MAY have reached it: only a read is asked again, so a
+// write is never done twice.
+const MAYBE_REACHED = new Set([502, 503, 504, 524]);
+
+/** May the same request be asked of the second door after this first answer?
+ *  `status` is null when the Funnel fetch threw (it never connected). */
+export function mayAskSecond(status, method) {
+  if (status === null || NEVER_REACHED.has(status)) return true;
+  return MAYBE_REACHED.has(status) && (method === 'GET' || method === 'HEAD');
+}
+
 // The signature every answer from this factory carries. A probe that reads it
 // knows a Function ran; its ABSENCE is what a dark road looks like.
 export const ROAD_HEADER = 'x-poetech-road';
@@ -64,9 +87,11 @@ export const ROAD_VALUE = 'pages-function';
 //                    shape every sovereign route uses (NAS Caddy routes by path)
 // label: names the route in the 502 error body so a failure says which
 //   feature's transport is down, not just "upstream unreachable".
-export function makeFunnelProxy({ upstreamPrefix, label }) {
+export function makeFunnelProxy({ upstreamPrefix, label, fetchImpl }) {
   return async function onRequest(context) {
-    const { request, params } = context;
+    const { request, params, env } = context;
+    const go = fetchImpl || fetch;
+    const second = env && typeof env.ROADS_SECOND_ORIGIN === 'string' ? env.ROADS_SECOND_ORIGIN : SECOND_ORIGIN;
     const url = new URL(request.url);
 
     // A WRITE FROM ANOTHER ORIGIN IS REFUSED AT THE DOOR (DR-1340, DR-1330
@@ -88,7 +113,7 @@ export function makeFunnelProxy({ upstreamPrefix, label }) {
     // entirely for single-path routes like /property-history).
     const segments = Array.isArray(params?.path) ? params.path : (params?.path ? [params.path] : []);
     const path = segments.join('/');
-    const target = FUNNEL_ORIGIN + upstreamPrefix + (path ? '/' + path : '') + url.search;
+    const rest = upstreamPrefix + (path ? '/' + path : '') + url.search;
 
     // Copy request headers but drop Host so fetch sets the correct Funnel host.
     const headers = new Headers(request.headers);
@@ -96,19 +121,35 @@ export function makeFunnelProxy({ upstreamPrefix, label }) {
 
     const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
 
+    // Buffered once, so the same body can ride the second door. Bounded: the
+    // largest body any route sends is a phone-backup media chunk at
+    // CHUNK_BYTES (6 MB, app/src/lib/media-backup.js), well under the Pages
+    // request cap; every other payload is a small JSON family write.
+    const body = hasBody ? await request.arrayBuffer() : undefined;
+    const ask = (origin) => go(origin + rest, { method: request.method, headers, body, redirect: 'manual' });
+
     let upstream;
+    let via = 'funnel';
     try {
-      upstream = await fetch(target, {
-        method: request.method,
-        headers,
-        // Buffer the body so we never depend on streaming-body `duplex`
-        // support across runtime versions. Bounded: the largest body any
-        // route sends is a phone-backup media chunk at CHUNK_BYTES (6 MB,
-        // app/src/lib/media-backup.js), well under the Pages request cap;
-        // every other payload is a small JSON family write.
-        body: hasBody ? await request.arrayBuffer() : undefined,
-        redirect: 'manual',
-      });
+      try {
+        upstream = await ask(FUNNEL_ORIGIN);
+      } catch (first) {
+        if (!second) throw first;
+        upstream = null;
+      }
+      if (second && mayAskSecond(upstream ? upstream.status : null, request.method)) {
+        const firstAnswer = upstream;
+        try {
+          const answer = await ask(second);
+          // The second door mounts the sovereign prefixes only; a path it does
+          // not carry (its own signed 404) leaves the first answer standing.
+          const noRoad = answer.status === 404 && answer.headers.get('x-poetech-road-second');
+          if (!noRoad || !firstAnswer) { upstream = answer; via = 'second'; }
+        } catch (err) {
+          if (!firstAnswer) throw err;
+          upstream = firstAnswer; // the second door is dark too: say what the first said
+        }
+      }
     } catch (err) {
       // Funnel unreachable (NAS down / Tailscale blip). Fail with a clear 502
       // so the client surfaces a real error instead of an opaque/CORS fail.
@@ -161,6 +202,7 @@ export function makeFunnelProxy({ upstreamPrefix, label }) {
     // a road that was working keeps behaving exactly as it did.
     const out = new Headers(upstream.headers);
     out.set(ROAD_HEADER, ROAD_VALUE);
+    if (via === 'second') out.set(SECOND_VIA, 'second');
     return new Response(upstream.body, {
       status: upstream.status,
       statusText: upstream.statusText,
