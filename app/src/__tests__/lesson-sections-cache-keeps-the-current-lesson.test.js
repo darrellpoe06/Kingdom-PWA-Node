@@ -5,12 +5,16 @@
 // bounded. It used to CLEAR itself on overflow, and a clear that fired part-way
 // through one lesson's call wiped the leads that lesson had just stored: on
 // 2026-12-09 one added lesson moved the clear into ll140's call, which then read
-// 10 chapters instead of 13 (lesson-sections.test.js). Now only the oldest entry
-// goes. This test fills the cache to its bound with other text, then cuts a
+// 10 chapters instead of 13 (lesson-sections.test.js). DR-1845 (#3086) moved the
+// clear to the start of withSectionBreaks, between texts and never inside one.
+// This test pins that: it fills the cache to its bound with other text, then cuts a
 // lesson whose headings end in "?" (which the fallback pattern in sectionLeadOf
 // cannot read), so every lead must come from the cache.
 import { describe, it, expect } from 'vitest';
-import { withSectionBreaks, sectionLeadOf, LEADS_MAX } from '../components/learn-studio/lesson-sections.js';
+import { withSectionBreaks, sectionLeadOf } from '../components/learn-studio/lesson-sections.js';
+
+// The cache's bound in lesson-sections.js (LEADS_BOUND, not exported).
+const LEADS_MAX = 4000;
 
 const WORDS = ['ALPHA', 'BRAVO', 'CHARLIE', 'DELTA', 'ECHO', 'FOXTROT', 'GOLF', 'HOTEL', 'INDIA', 'JULIET'];
 const filler = (i) => {
