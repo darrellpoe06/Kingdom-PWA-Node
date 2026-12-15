@@ -2998,6 +2998,21 @@
       "notes": "No token meter in this session; tokens and cost are null. The digest's claims are reported; the magazine article was not read; the tutor's two open edges are named; re-review 2027-02-01."
     },
     {
+      "id": "dr-1870-runner-minutes",
+      "date": "2026-12-15",
+      "task": "Measure Actions minutes before cutting; decline DR-1604 items 1-2",
+      "drs": [
+        "DR-1870"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "Public repo: minutes free; CI is 1336 of about 1500 runner minutes"
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",
