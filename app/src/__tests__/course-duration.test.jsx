@@ -36,13 +36,20 @@ import { createRoot } from 'react-dom/client';
 import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
-import {
-  courseDuration, lessonDuration, spokenMinutes, formatDuration,
-  offeredRates, HEADLINE_RATES,
-} from '../lib/course-duration.js';
+import { courseDuration, lessonDuration, spokenMinutes, formatDuration, offeredRates, HEADLINE_RATES } from '../lib/course-duration.js';
 import { RATE_STEPS } from '../lib/tts.js';
 import { SPOKEN_WPM } from '../lib/lesson-flow.js';
 import { openLessonsArea } from './helpers/learn-areas.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 describe('the speeds come FROM the app’s own rate control', () => {
   it('offers exactly the two he asked for, and they are real steps', () => {
@@ -164,13 +171,33 @@ describe('a real course, measured', () => {
 // ---------------------------------------------------------------------------
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let container, root;
-beforeEach(() => { container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container); });
-afterEach(() => { act(() => root.unmount()); container.remove(); });
+beforeEach(() => {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
 const extraCourses = buildCatalogCourseDescriptors();
-const renderRaw = (props = {}) => act(() => root.render(createElement(ChurchLearn, {
-  extraCourses, progress: {}, toggleModule: () => {}, quizState: {}, recordQuiz: () => {},
-  learnLevel: 'auto', setLearnLevel: () => {}, ageBand: 'adult', setAgeBand: () => {}, ...props,
-})));
+const renderRaw = (props = {}) =>
+  act(() =>
+    root.render(
+      createElement(ChurchLearn, {
+        extraCourses,
+        progress: {},
+        toggleModule: () => {},
+        quizState: {},
+        recordQuiz: () => {},
+        learnLevel: 'auto',
+        setLearnLevel: () => {},
+        ageBand: 'adult',
+        setAgeBand: () => {},
+        ...props,
+      })
+    )
+  );
 // Learn opens on Latest (DR-1606): the reader's first tap is the Lessons tab.
 const render = (...args) => {
   const out = renderRaw(...args);
@@ -191,7 +218,10 @@ const openFirstCourse = (match = null) => {
   if (!row) throw new Error(`course not offered: ${match}`);
   act(() => row.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 };
-const mount = (props = {}) => { render(props); openFirstCourse('Living Lessons'); };
+const mount = (props = {}) => {
+  render(props);
+  openFirstCourse('Living Lessons');
+};
 const panel = (id) => container.querySelector(`[data-testid="${id}"]`);
 const flat = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
 
@@ -231,11 +261,7 @@ describe('the course door shows the time, before the decision', () => {
     const text = flat(panel('course-duration'));
     const d = courseDuration(LIVING_LESSONS_MODULES, { ageBand: 'adult' });
     expect(text).not.toMatch(/to read|reading time|time to read/i);
-    for (const candidate of [
-      formatDuration(d.slotMinutes),
-      String(Math.round(d.slotMinutes)),
-      String(Math.round(d.slotMinutes / 60)),
-    ]) {
+    for (const candidate of [formatDuration(d.slotMinutes), String(Math.round(d.slotMinutes)), String(Math.round(d.slotMinutes / 60))]) {
       expect(text, `the slot budget (${candidate}) leaked onto the learner-facing panel`).not.toContain(candidate);
     }
   });
@@ -245,8 +271,7 @@ describe('the course door shows the time, before the decision', () => {
     // The lessons as read, the same pipeline as above (the title answers add spoken words, DR-1687).
     const asRead = withSideStories(withWordQuotes(withTitleAnswers([{ key: 'living-lessons', schedule: LIVING_LESSONS_MODULES }])))[0].schedule;
     const d = courseDuration(asRead, { ageBand: 'adult' });
-    expect(flat(panel('course-duration')))
-      .toContain(formatDuration(d.listen[0].minutes / d.lessons));
+    expect(flat(panel('course-duration'))).toContain(formatDuration(d.listen[0].minutes / d.lessons));
   });
 
   it('is shown to a reader who is NOT signed in, because that is when it is needed', () => {
@@ -268,8 +293,7 @@ describe('the progress panel, and the absence that used to look like a break', (
 
   it('signed OUT: no bar, but the absence EXPLAINS ITSELF', () => {
     mount({ toggleModule: null });
-    expect(container.querySelector('[aria-label="Class progress"]'),
-      'a progress bar was drawn with no person to own it').toBe(null);
+    expect(container.querySelector('[aria-label="Class progress"]'), 'a progress bar was drawn with no person to own it').toBe(null);
     const note = panel('progress-needs-signin');
     expect(note, 'signed out, the progress panel vanished with no explanation').toBeTruthy();
     expect(flat(note)).toMatch(/Your progress/);
@@ -293,10 +317,8 @@ describe('the progress panel, and the absence that used to look like a break', (
     expect(tabs.length).toBeGreaterThan(3);
     for (const t of tabs) {
       act(() => t.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-      expect(container.querySelector('[aria-label="Class progress"]'),
-        `the progress bar is missing on the "${t.textContent.trim()}" tab`).toBeTruthy();
-      expect(panel('course-duration'),
-        `the duration panel is missing on the "${t.textContent.trim()}" tab`).toBeTruthy();
+      expect(container.querySelector('[aria-label="Class progress"]'), `the progress bar is missing on the "${t.textContent.trim()}" tab`).toBeTruthy();
+      expect(panel('course-duration'), `the duration panel is missing on the "${t.textContent.trim()}" tab`).toBeTruthy();
     }
   });
 });

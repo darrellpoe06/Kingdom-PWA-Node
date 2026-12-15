@@ -165,6 +165,21 @@
       "notes": "Measured the 20-job pool, the merge train and the classifier miss; fixed the classifier with a proven-to-catch case."
     },
     {
+      "id": "dr-1873-writer-trial",
+      "date": "2026-12-15",
+      "task": "Record the Claude, Gemini, house writer trial and its review dates",
+      "drs": [
+        "DR-1873"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Gemini writer already exists in code"
+    },
+    {
       "id": "dr-1819-builder-hold-and-remerge-wave",
       "date": "2026-12-08",
       "task": "Builder holds its queue at the vendor limit; re-merge wave lowered from six to two",
@@ -447,6 +462,21 @@
       "notes": "fb2343d push (18:10Z) to this push."
     },
     {
+      "id": "dr-1878-local-when",
+      "date": "2026-12-15",
+      "task": "Show stored times on the device clock",
+      "drs": [
+        "DR-1878"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 1,
+      "notes": "One helper, eleven sites, a sweep test"
+    },
+    {
       "id": "d11-three-closes",
       "date": "2026-11-05",
       "task": "Three small closes: constant-time token compare, no wildcard CORS, cross-origin writes refused at the proxy",
@@ -639,6 +669,21 @@
       "notes": "One squash commit 17:40:55Z, merged 17:53:17Z: only the commit-to-merge span is measurable. Estimate entered by the Ways session for 10 files, +333/-47, not the authoring session's own."
     },
     {
+      "id": "dr-1874-lessons-own-file",
+      "date": "2026-12-15",
+      "task": "Split per-file Living Lessons into their own chunk so lesson PRs pass the build",
+      "drs": [
+        "DR-1874"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "24.02 MiB to 20.07 + 3.91"
+    },
+    {
       "id": "lesson-ll365-he-shall-direct-thy-paths",
       "date": "2026-12-01",
       "task": "L365 He Shall Direct Thy Paths: a forwarded AI-trust teaser and Darrell's note, built Word first with tiered neuroscience and the Mind of Christ sequence (thread 1a182db4c26341f0)",
@@ -729,6 +774,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 10,
       "notes": "Thread 1a208fb97b576d51. Outage and cause reported by one source; A.I. link denied, not established. Bands 0.53/0.63/0.66/0.75 after one pass of taught paragraphs."
+    },
+    {
+      "id": "lesson-1a24717b56e23709",
+      "date": "2026-12-08",
+      "task": "sov114 An open letter in his hand: the stricter default, the checker chooses how a token is checked; two proven-to-catch selftest checks added to the sovereign key minter",
+      "drs": [
+        "DR-1799"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 10,
+      "notes": "Thread 1a24717b56e23709. Week 114 while 104 to 113 are in flight."
     },
     {
       "id": "a-proof-of-a-removed-refusal",
@@ -1090,6 +1150,21 @@
       "notes": "Measured from main's previous push (3bae4cac1, pm14, 22:16:10Z) to this lesson's commit (22:44:55Z) = 0.48 h. THAT NUMBER SUBSTANTIALLY UNDERSTATES THE REAL WORK and the reason is on the record rather than smoothed over: everything before the first commit is not in it - reading the 8,924-character send, the duplicate scan across every course and class module, the 38-reference census over app/src and docs/decisions, three refused attempts at the maintainers' primary documentation, the repo-wide systemic measurement of 96 workflows and 6 NAS loops, four passes to settle the reading ladder, a hand rewrite of the senior band after a scripted substitution damaged it, and TWO container restarts that stopped the run mid-build. No per-task tokens or price are exposed by this harness, so tokens and cost stay null rather than being filled with a guess. Estimate is this session's own, for a 69th course lesson carrying five reader versions (child 1584, youth 2290, teen 2356, senior 2814, adult 2967 prose words), two authored parables, 38 references fetched verbatim from the KJV corpus and pinned in 39 spans, a 35-case gate proven to catch, a decision record, a session note, a trust-but-verify audit whose three primary roads were all refused, and a systemic architecture finding traced to named files."
     },
     {
+      "id": "dr-1863-funnel-second-door",
+      "date": "2026-12-14",
+      "task": "A second door for every Funnel road: NAS roads router, Pages proxy fallback, Way gate, witness",
+      "drs": [
+        "DR-1863"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 6,
+      "notes": "Funnel dark since 2026-12-08; tunnel carried only the gateway"
+    },
+    {
       "id": "ll283-made-in-our-image",
       "date": "2026-11-05",
       "task": "Lesson ll283: Made In Our Image — the title is backwards, the heart that does not consider, and the ten perspectives named and not reproduced",
@@ -1105,6 +1180,21 @@
       "wallClockHours": 0.53,
       "estimateWithoutAiHours": 28,
       "notes": "Measured first commit 22:45:27Z (2026-11-05) to the last commit on claude/ll283-made-in-our-image; the reading of the forwarded letter, the duplicate and untaught-reference measurements across app/src and docs/decisions, the two primary-source roads attempted, and the authoring of five reader versions before that first commit are NOT on the record, so this figure understates the real elapsed time considerably. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a 283rd Living Lesson carrying five reader versions (adult 2433, child 1947, youth 2077, teen 2119, senior 2308 authored prose words), two parables, 56 references fetched verbatim from the in-repo KJV corpus across 290 quoted spans, a 62-case pinned gate with five proven-to-catch cases (two of which found defects in the gate itself), a decision record, a session note, and a trust-but-verify audit whose two primary hosts were refused by the session egress."
+    },
+    {
+      "id": "dr-1862-doctor-before-patient",
+      "date": "2026-12-09",
+      "task": "The NAS cycle runs its witnesses and healer first; a hung tailscale cannot spend it",
+      "drs": [
+        "DR-1862"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "heartbeat read over the tunnel: clock silent 758 min; 13 untimed tailscale calls ahead of the watchdog"
     },
     {
       "id": "a-status-read-is-filtered-at-the-source",
@@ -2060,6 +2150,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 6,
       "notes": "Darrell's three messages and a screenshot; built across worker restarts."
+    },
+    {
+      "id": "dr-1872-near-cards",
+      "date": "2026-12-15",
+      "task": "Speed the slow Learn render tests with a test-only IntersectionObserver",
+      "drs": [
+        "DR-1872"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "the-title-stays-in-view 187s to 52s"
     },
     {
       "id": "bank10-the-watchman-who-went-quiet",
@@ -3043,6 +3148,36 @@
       "notes": "No token meter in this session; tokens and cost are null. The digest's claims are reported; the magazine article was not read; the tutor's two open edges are named; re-review 2027-02-01."
     },
     {
+      "id": "dr-1870-runner-minutes",
+      "date": "2026-12-15",
+      "task": "Measure Actions minutes before cutting; decline DR-1604 items 1-2",
+      "drs": [
+        "DR-1870"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "Public repo: minutes free; CI is 1336 of about 1500 runner minutes"
+    },
+    {
+      "id": "dr-1876-lesson-not-zombie",
+      "date": "2026-12-15",
+      "task": "Exempt lesson PRs from the keep-prs-current idle rule; freshen 14 lesson branches",
+      "drs": [
+        "DR-1876"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": "8 of 26 lesson PRs were skipped as idle"
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",
@@ -3310,6 +3445,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 6,
       "notes": "Ships with both variables unset; no house runner has taken a job yet."
+    },
+    {
+      "id": "dr-1857-witness-measures-second-road",
+      "date": "2026-12-09",
+      "task": "Site witness measures the second road (tunnel) before a sign-in verdict",
+      "drs": [
+        "DR-1857"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": "Probe script, parity test, record; after a night of unread records"
     },
     {
       "id": "ll337-not-far-from-the-kingdom",
@@ -3612,6 +3762,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell: Are the latest numbers always available when clicked on record? If not fix it"
+    },
+    {
+      "id": "lesson-ll388-row-0a154fb3",
+      "date": "2026-12-09",
+      "task": "L388 If It First Begin at Us: a Living Lesson from a commentary video row (DR-1844)",
+      "drs": [
+        "DR-1844"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "One lesson, one file; Word first on 1 Peter 4:17 and Luke 18:9-14; captions only, charges against named people not taught."
     },
     {
       "id": "dr-1418-row-says-read",
@@ -4655,6 +4820,21 @@
       "notes": "Migration 0339 with a smoke proven to catch on PostgreSQL 16; a daily reader (Node collector on the app's own parser, Python keeper on the NAS over the tailnet) rehearsed end to end against a mock kong; archive surface and calendar wording tested with their presses."
     },
     {
+      "id": "a-timeout-does-not-kill-the-witness",
+      "date": "2026-12-15",
+      "task": "The site probe crashed on a curl timeout and filed 'the probe crashed before reporting' instead of the six-day-old sign-in outage it had already measured. Guarded both unguarded captures and gated the class.",
+      "drs": [
+        "DR-1875"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "The second unguarded capture (SB_HDRS) was found by the new gate, not by reading. Reason-preservation (writing reasons as they are measured) is deliberately deferred with a dated re-review."
+    },
+    {
       "id": "watchdog-asks-as-the-app",
       "date": "2026-11-24",
       "task": "The NAS watchdog probed poetech.us as Python-urllib, which Cloudflare refuses with 403, and read that as up; it now asks as a browser",
@@ -4668,6 +4848,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": ""
+    },
+    {
+      "id": "dr-1859-bell-second-road",
+      "date": "2026-12-09",
+      "task": "The lesson bell reads by the second road when the tailnet is shut",
+      "drs": [
+        "DR-1859"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": "8 rings died at the tailnet join; DR-1431 shape applied to the bell"
     },
     {
       "id": "sov91-know-the-state-of-thy-flocks",
@@ -4852,6 +5047,21 @@
       "notes": "Captions only; the papers the video names were not read. Ancestry claims and the charge of bias left unverified; tiers are in the record."
     },
     {
+      "id": "dr-1879-subject-records",
+      "date": "2026-12-15",
+      "task": "Hold a reply about a house subject until its records were opened",
+      "drs": [
+        "DR-1879"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 2,
+      "notes": "Stop-hook check, eleven subjects, fail-open"
+    },
+    {
       "id": "re-review-ratchet",
       "date": "2026-11-12",
       "task": "A parked promise is checked against its own date: 54 of 73 re-review dates were past due and the gate only checked their shape",
@@ -4970,6 +5180,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell caught it on the live site. 1 Kings 21:29 was quoted half: the verse grants a delay, not a pardon. Four passages fixed on main's copy, every quotation checked verbatim against app/public/bible/kjv, guard proven to catch the old ending."
+    },
+    {
+      "id": "dr-1880-lesson-pace",
+      "date": "2026-12-15",
+      "task": "Lesson pace strip on the Ops board",
+      "drs": [
+        "DR-1880"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Summed from pull request reads the board already makes; 12 tests"
     },
     {
       "id": "church-calendar-event-records",
@@ -5930,6 +6155,21 @@
       "wallClockHours": 1.4,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1837bf55922f04, forwarded 2026-10-28T17:08Z, built 2026-11-13; sixteen days kept on the record. He typed Lesson. and lifted one item above the forward: 6 Steps to Better CFO-CPO Alignment. 49 anchor references, 206 quoted spans across 21 books, every verse filled from app/public/bible/kjv by scripts/pm17-fill.mjs and none typed. THE ARTICLE WAS NEVER READ: endeavor.omeclk.com would not resolve (getaddrinfo ENOTFOUND) and www.supplychainconnect.com and www.sourcetoday.com were refused by the proxy CONNECT tunnel with 403; named in every reader place with re-review 2026-11-27, and not one of the six steps is taught."
+    },
+    {
+      "id": "the-bell-rides-the-road-it-reports",
+      "date": "2026-12-09",
+      "task": "Measured why the phone alarm was silent for every one of five SIGN-IN IS DOWN alarms during the Funnel outage: the bell's one road is the Funnel it reports on. Recorded the shared fate and pinned it by test.",
+      "drs": [
+        "DR-1858"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "No fallback road built: a non-sovereign bell is the Governor's call, and the Cloudflare push candidate rests on a Pages env value unreadable while the site is down."
     },
     {
       "id": "dr-1477-lessons-land-in-any-order",

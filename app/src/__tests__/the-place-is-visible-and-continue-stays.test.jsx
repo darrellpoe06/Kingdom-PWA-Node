@@ -32,28 +32,68 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const ra = {
-  supported: true, isReading: false, isPaused: false, rate: 1,
-  read: vi.fn(), pause: vi.fn(), resume: vi.fn(), stop: vi.fn(), claimAudio: vi.fn(), setRate: () => {},
+  supported: true,
+  isReading: false,
+  isPaused: false,
+  rate: 1,
+  read: vi.fn(),
+  pause: vi.fn(),
+  resume: vi.fn(),
+  stop: vi.fn(),
+  claimAudio: vi.fn(),
+  setRate: () => {},
   catalog: [{ id: 'sys', label: 'System voice', group: 'Default', usable: true }],
-  voiceId: 'sys', setVoiceId: () => {}, currentItem: { id: 'sys', ai: false },
-  segmentIndex: 0, setBoundaryHandler: () => {}, deviceRead: true, cloudProgress: null,
+  voiceId: 'sys',
+  setVoiceId: () => {},
+  currentItem: { id: 'sys', ai: false },
+  segmentIndex: 0,
+  setBoundaryHandler: () => {},
+  deviceRead: true,
+  cloudProgress: null,
 };
 vi.mock('../lib/use-read-aloud.js', () => ({ useReadAloud: () => ({ ...ra }) }));
 
 import TTSControl, { INTERRUPT_GRACE_MS, RESUME_CONFIRM_MS } from '../components/TTSControl.jsx';
 import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
+import { beforeEach as nearBefore, afterEach as nearAfter } from 'vitest';
+import { installNearCards } from './helpers/near-cards.js';
+// The lesson list as a browser draws it: light cards past the first few (DR-1871).
+let unNearCards = () => {};
+nearBefore(() => {
+  unNearCards = installNearCards();
+});
+nearAfter(() => {
+  unNearCards();
+});
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 let container, root, vis, sentinels, requestSpy;
-const setVisibility = (v) => { vis = v; act(() => { document.dispatchEvent(new Event('visibilitychange')); }); };
+const setVisibility = (v) => {
+  vis = v;
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
 function installWakeLock() {
   sentinels = [];
-  requestSpy = vi.fn(async () => { const w = { released: false, release: vi.fn(async () => { w.released = true; }), addEventListener: () => {} }; sentinels.push(w); return w; });
+  requestSpy = vi.fn(async () => {
+    const w = {
+      released: false,
+      release: vi.fn(async () => {
+        w.released = true;
+      }),
+      addEventListener: () => {},
+    };
+    sentinels.push(w);
+    return w;
+  });
   Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: requestSpy } });
 }
-function removeWakeLock() { Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: undefined }); }
+function removeWakeLock() {
+  Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: undefined });
+}
 const renderReader = () => act(() => root.render(createElement(TTSControl, { view: 'church' })));
 
 beforeEach(() => {
@@ -82,11 +122,15 @@ const byText = (text) => [...container.querySelectorAll('button')].find((b) => (
 describe('the ▶ Continue offer does not flash away', () => {
   const raiseOffer = () => {
     installWakeLock();
-    ra.isReading = true; renderReader();
-    setVisibility('hidden');       // hid while a reading was live
-    ra.isReading = false; renderReader();
-    setVisibility('visible');      // back, and the reading did not survive
-    act(() => { vi.advanceTimersByTime(INTERRUPT_GRACE_MS + 50); });
+    ra.isReading = true;
+    renderReader();
+    setVisibility('hidden'); // hid while a reading was live
+    ra.isReading = false;
+    renderReader();
+    setVisibility('visible'); // back, and the reading did not survive
+    act(() => {
+      vi.advanceTimersByTime(INTERRUPT_GRACE_MS + 50);
+    });
   };
 
   it('the confirm window exists and is a real, positive delay', () => {
@@ -101,14 +145,20 @@ describe('the ▶ Continue offer does not flash away', () => {
     expect(container.querySelector('[data-testid="reading-interrupted"]'), 'the offer should be up').toBeTruthy();
 
     // The engine flickers alive for less than the confirm window, then dies.
-    ra.isReading = true; renderReader();
-    act(() => { vi.advanceTimersByTime(Math.max(1, Math.floor(RESUME_CONFIRM_MS / 3))); });
-    ra.isReading = false; renderReader();
-    act(() => { vi.advanceTimersByTime(RESUME_CONFIRM_MS * 3); });
+    ra.isReading = true;
+    renderReader();
+    act(() => {
+      vi.advanceTimersByTime(Math.max(1, Math.floor(RESUME_CONFIRM_MS / 3)));
+    });
+    ra.isReading = false;
+    renderReader();
+    act(() => {
+      vi.advanceTimersByTime(RESUME_CONFIRM_MS * 3);
+    });
 
     expect(
       container.querySelector('[data-testid="reading-interrupted"]'),
-      'a flicker dismissed the offer — the reader is left with no reading and no way back',
+      'a flicker dismissed the offer — the reader is left with no reading and no way back'
     ).toBeTruthy();
   });
 
@@ -118,8 +168,11 @@ describe('the ▶ Continue offer does not flash away', () => {
     raiseOffer();
     expect(container.querySelector('[data-testid="reading-interrupted"]')).toBeTruthy();
 
-    ra.isReading = true; renderReader();
-    act(() => { vi.advanceTimersByTime(RESUME_CONFIRM_MS + 100); });
+    ra.isReading = true;
+    renderReader();
+    act(() => {
+      vi.advanceTimersByTime(RESUME_CONFIRM_MS + 100);
+    });
 
     expect(container.querySelector('[data-testid="reading-interrupted"]')).toBeNull();
   });
@@ -127,12 +180,16 @@ describe('the ▶ Continue offer does not flash away', () => {
   it('once up, nothing takes it down on its own — only the reader does', () => {
     vi.useFakeTimers();
     raiseOffer();
-    act(() => { vi.advanceTimersByTime(60000); });
+    act(() => {
+      vi.advanceTimersByTime(60000);
+    });
     expect(container.querySelector('[data-testid="reading-interrupted"]'), 'the offer expired by itself').toBeTruthy();
 
     const dismiss = [...container.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === 'Dismiss');
     expect(dismiss, 'the reader needs a way to dismiss it').toBeTruthy();
-    act(() => { dismiss.click(); });
+    act(() => {
+      dismiss.click();
+    });
     expect(container.querySelector('[data-testid="reading-interrupted"]')).toBeNull();
   });
 });
@@ -142,17 +199,22 @@ describe('the ▶ Continue offer does not flash away', () => {
 // -----------------------------------------------------------------------------
 describe('how far through is visible where it cannot scroll away', () => {
   const extraCourses = buildCatalogCourseDescriptors();
-  const mount = () => act(() => root.render(createElement(ChurchLearn, {
-    extraCourses,
-    progress: {},
-    toggleModule: () => {},
-    quizState: {},
-    recordQuiz: () => {},
-    learnLevel: 'auto',
-    setLearnLevel: () => {},
-    ageBand: 'adult',
-    setAgeBand: () => {},
-  })));
+  const mount = () =>
+    act(() =>
+      root.render(
+        createElement(ChurchLearn, {
+          extraCourses,
+          progress: {},
+          toggleModule: () => {},
+          quizState: {},
+          recordQuiz: () => {},
+          learnLevel: 'auto',
+          setLearnLevel: () => {},
+          ageBand: 'adult',
+          setAgeBand: () => {},
+        })
+      )
+    );
   const openLivingLessons = () => {
     const sel = container.querySelector('#learn-course-pick');
     act(() => {
@@ -170,16 +232,23 @@ describe('how far through is visible where it cannot scroll away', () => {
   const openALesson = () => {
     mount();
     openLivingLessons();
-    act(() => { byText('Bodybuilding Christ').click(); });
+    act(() => {
+      byText('Bodybuilding Christ').click();
+    });
   };
   const startAndTeach = () => {
-    act(() => { byText('Start this lesson').click(); });
-    act(() => { byText('Teach').click(); });
+    act(() => {
+      byText('Start this lesson').click();
+    });
+    act(() => {
+      byText('Teach').click();
+    });
   };
   // The step control, never the sticky bar's next-lesson control.
-  const stepNext = () => [...container.querySelectorAll('button')]
-    .filter((b) => /Next\s*→/.test(b.textContent || ''))
-    .find((b) => !b.closest('[data-testid="lesson-space-sticky"]'));
+  const stepNext = () =>
+    [...container.querySelectorAll('button')]
+      .filter((b) => /Next\s*→/.test(b.textContent || ''))
+      .find((b) => !b.closest('[data-testid="lesson-space-sticky"]'));
 
   it('NOTHING is painted before a real step is reported', () => {
     // A bar showing a position nobody has reached is exactly the painted number
@@ -194,7 +263,9 @@ describe('how far through is visible where it cannot scroll away', () => {
     startAndTeach();
     const next = stepNext();
     expect(next, 'the teach stage should be paced into steps').toBeTruthy();
-    act(() => { next.click(); });
+    act(() => {
+      next.click();
+    });
 
     const bar = container.querySelector('[data-testid="lesson-space-progress"]');
     expect(bar, 'the place indicator never reached the sticky block').toBeTruthy();
@@ -202,16 +273,15 @@ describe('how far through is visible where it cannot scroll away', () => {
     const sticky = container.querySelector('[data-testid="lesson-space-sticky"]');
     expect(sticky).toBeTruthy();
     expect(sticky.className).toContain('sticky');
-    expect(
-      sticky.contains(bar),
-      'the bar is on the page but not in the sticky block — it will scroll away again',
-    ).toBe(true);
+    expect(sticky.contains(bar), 'the bar is on the page but not in the sticky block — it will scroll away again').toBe(true);
   });
 
   it('it reports the REAL position and distance to the end, from the live step', () => {
     openALesson();
     startAndTeach();
-    act(() => { stepNext().click(); });
+    act(() => {
+      stepNext().click();
+    });
     const bar = container.querySelector('[data-testid="lesson-space-progress"]');
     const meter = bar.querySelector('[role="progressbar"]');
     expect(meter, 'there must be a real progressbar, not just text').toBeTruthy();
@@ -236,14 +306,13 @@ describe('how far through is visible where it cannot scroll away', () => {
     const firstWidth = fill.style.width;
     const more = stepNext();
     if (more) {
-      act(() => { more.click(); });
+      act(() => {
+        more.click();
+      });
       const after = container.querySelector('[data-testid="lesson-space-progress"] [role="progressbar"]');
       const afterNow = Number(after.getAttribute('aria-valuenow'));
       expect(afterNow, 'the step did not advance').toBeGreaterThan(now);
-      expect(
-        after.querySelector('div').style.width,
-        'the fill did not move when the step did — it is decorative, not proportional',
-      ).not.toBe(firstWidth);
+      expect(after.querySelector('div').style.width, 'the fill did not move when the step did — it is decorative, not proportional').not.toBe(firstWidth);
     }
   });
 
@@ -252,7 +321,9 @@ describe('how far through is visible where it cannot scroll away', () => {
     // to be readable without being looked for, which was the actual complaint.
     openALesson();
     startAndTeach();
-    act(() => { stepNext().click(); });
+    act(() => {
+      stepNext().click();
+    });
     const meter = container.querySelector('[data-testid="lesson-space-progress"] [role="progressbar"]');
     expect(meter.className, 'the sticky bar must not be the narrow inline one').not.toContain('w-24');
     expect(meter.className).toMatch(/h-2/);
@@ -263,23 +334,28 @@ describe('how far through is visible where it cannot scroll away', () => {
     // segment begins. Two views of the same real state is the intent.
     openALesson();
     startAndTeach();
-    act(() => { stepNext().click(); });
+    act(() => {
+      stepNext().click();
+    });
     expect(container.textContent).toMatch(/Step \d+ of \d+/);
-    const inline = [...container.querySelectorAll('[role="progressbar"]')]
-      .filter((el) => el.getAttribute('aria-label') === 'Lesson step');
+    const inline = [...container.querySelectorAll('[role="progressbar"]')].filter((el) => el.getAttribute('aria-label') === 'Lesson step');
     expect(inline.length, 'the inline indicator was removed rather than supplemented').toBeGreaterThan(0);
   });
 
   it('leaving for the index takes it away', () => {
     openALesson();
     startAndTeach();
-    act(() => { stepNext().click(); });
+    act(() => {
+      stepNext().click();
+    });
     expect(container.querySelector('[data-testid="lesson-space-progress"]')).toBeTruthy();
-    act(() => { byText('All lesson').click(); }); // back to the index
+    act(() => {
+      byText('All lesson').click();
+    }); // back to the index
     expect(container.querySelector('[data-testid="lesson-space-progress"]')).toBeNull();
   });
 
-  it('and moving to ANOTHER lesson never shows the previous one\'s position', () => {
+  it("and moving to ANOTHER lesson never shows the previous one's position", () => {
     // This is where the lessonId guard actually earns its keep, and the first
     // version of this test missed it: going back to the INDEX unmounts the whole
     // sticky block regardless, so removing the guard stayed green. Moving from
@@ -287,7 +363,9 @@ describe('how far through is visible where it cannot scroll away', () => {
     // B's bar is a confidently wrong number, which is worse than none at all.
     openALesson();
     startAndTeach();
-    act(() => { stepNext().click(); });
+    act(() => {
+      stepNext().click();
+    });
     const before = container.querySelector('[data-testid="lesson-space-progress"]');
     expect(before, 'lesson A should be showing its own position').toBeTruthy();
 
@@ -296,12 +374,11 @@ describe('how far through is visible where it cannot scroll away', () => {
       .filter((b) => /Next\s*→/.test(b.textContent || ''))
       .find((b) => b.closest('[data-testid="lesson-space-sticky"]'));
     expect(nextLesson, 'the sticky bar should offer the next lesson').toBeTruthy();
-    act(() => { nextLesson.click(); });
+    act(() => {
+      nextLesson.click();
+    });
 
     // Lesson B has reported no step, so there is nothing honest to show.
-    expect(
-      container.querySelector('[data-testid="lesson-space-progress"]'),
-      "the previous lesson's position is being shown on this one",
-    ).toBeNull();
+    expect(container.querySelector('[data-testid="lesson-space-progress"]'), "the previous lesson's position is being shown on this one").toBeNull();
   });
 });
