@@ -32,12 +32,22 @@ SRC="$REPO/infra/nas-supabase"
 DATA="${SUPABASE_DATA:-/volume1/docker/supabase}"
 ENV_FILE="$DATA/.env"
 
-DOCKER="docker"
-if ! docker ps >/dev/null 2>&1; then
-  if sudo -n docker ps >/dev/null 2>&1; then
-    DOCKER="sudo -n docker"
+# RESOLVE DOCKER BEFORE CALLING IT (DR-1907). DSM does not put docker on cron's PATH, so the old
+# probe here could only fail command-not-found, plain and through sudo, and every services-sync
+# cycle read "docker unreachable" while the daemon was up. Same Way as replay_migrations.sh.
+DOCKER_BIN="${DOCKER_BIN:-$(command -v docker 2>/dev/null || true)}"
+if [ -z "$DOCKER_BIN" ]; then
+  for c in /usr/local/bin/docker /usr/bin/docker; do
+    if [ -x "$c" ]; then DOCKER_BIN="$c"; break; fi
+  done
+fi
+[ -n "$DOCKER_BIN" ] || { echo "nas-supabase: docker binary not found (PATH, /usr/local/bin, /usr/bin) - cannot install" >&2; exit 1; }
+DOCKER="$DOCKER_BIN"
+if ! "$DOCKER_BIN" ps >/dev/null 2>&1; then
+  if sudo -n "$DOCKER_BIN" ps >/dev/null 2>&1; then
+    DOCKER="sudo -n $DOCKER_BIN"
   else
-    echo "nas-supabase: docker unreachable (neither direct nor sudo -n) - cannot install" >&2
+    echo "nas-supabase: docker at $DOCKER_BIN does not answer (neither direct nor sudo -n) - cannot install" >&2
     exit 1
   fi
 fi
