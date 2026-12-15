@@ -212,6 +212,42 @@ describe('the script the towers run keeps them up with no road at all', () => {
   });
 });
 
+describe('the writer can be started, and only when a person asks', () => {
+  // The first version of this lane withheld this on a reading of DR-0012 as
+  // role separation. Read properly, DR-0012 says the RTX 4070 "lives in
+  // Darrell's creative workstation", is "shared with creative production", and
+  // the conflict is solved by PREEMPTION: "the reasoner yields GPU the moment
+  // creative apps are active ... frees VRAM (OLLAMA_KEEP_ALIVE=0) within ~1 s".
+  // So a writer that yields is the design; one that cannot be preempted is the
+  // violation. These cases pin both halves.
+  it('offers a dispatch input to start it', () => {
+    expect(body()).toContain('start_writer');
+  });
+
+  it('never starts it on the schedule, only when asked', () => {
+    const step = body().split('Start the writer')[1].split('- name:')[0];
+    expect(step).toContain("inputs.start_writer == 'true'");
+  });
+
+  it('PROVEN TO CATCH: it sets OLLAMA_KEEP_ALIVE=0, or it is the DR-0012 violation', () => {
+    // Without this the model squats on 12 GB after its last call -- the exact
+    // frustration the runbook says makes an operator kill the box.
+    const step = body().split('Start the writer')[1].split('- name:')[0];
+    expect(step).toContain('OLLAMA_KEEP_ALIVE');
+    expect(step).toContain("'0'");
+  });
+
+  it('does nothing when the port already answers', () => {
+    const step = body().split('Start the writer')[1].split('- name:')[0];
+    expect(step).toContain('already answers on 11434');
+  });
+
+  it('says plainly when the start did not take', () => {
+    const step = body().split('Start the writer')[1].split('- name:')[0];
+    expect(step).toContain('still does not answer');
+  });
+});
+
 describe('the record that built it', () => {
   const DR = join(ROOT, 'docs', 'decisions', 'DR-1903-both-towers-stay-up-from-ci-not-from-a-paste.md');
 

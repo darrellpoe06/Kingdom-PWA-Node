@@ -51,6 +51,10 @@ on:
         description: 'false = read the towers and report only; true = apply the stay-up settings'
         required: false
         default: 'true'
+      start_writer:
+        description: 'Start Ollama on a tower whose 11434 is shut. Dispatch only, never on the schedule.'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -156,6 +160,40 @@ jobs:
           fi
           if grep -q 'stay_up_task: not registered' /tmp/state.txt; then
             echo "::warning::${{ matrix.slug }} has no PoeTech-StayUp task -- stay-up.ps1 has not been installed there yet (one elevated run, at the machine)."
+          fi
+
+      # DR-0012 SAYS RUN IT, NOT BAN IT. This lane first withheld this step on a
+      # reading of DR-0012 as role separation -- heavy AI on the LEFT tower,
+      # never the presenter. Read properly, DR-0012 says the opposite: the RTX
+      # 4070 "lives in Darrell's creative workstation", is "shared with creative
+      # production", and the conflict is solved by PREEMPTION, not by keeping
+      # Ollama off the box -- "the reasoner yields GPU the moment creative apps
+      # are active ... frees VRAM (OLLAMA_KEEP_ALIVE=0) within ~1 s". A writer
+      # that cannot be preempted is the violation; a writer that yields is the
+      # design. KEEP_ALIVE=0 below is therefore not a nicety, it is the rule.
+      #
+      # DISPATCH ONLY, never on the 6-hourly schedule: starting a process on the
+      # box that feeds the wall is a thing a person asks for, in the moment, and
+      # the schedule must never do it unasked.
+      - name: Start the writer, if asked and if it is shut
+        if: steps.reach.outputs.up == 'true' && inputs.start_writer == 'true'
+        run: |
+          if timeout 4 bash -c "</dev/tcp/${{ matrix.host }}/11434" 2>/dev/null; then
+            echo "${{ matrix.slug }} already answers on 11434; nothing to start."
+            exit 0
+          fi
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              "${{ matrix.user }}@${{ matrix.host }}" powershell -NoProfile -Command \
+              "[Environment]::SetEnvironmentVariable('OLLAMA_KEEP_ALIVE','0','Machine'); \
+               \$env:OLLAMA_KEEP_ALIVE='0'; \
+               if (-not (Get-Process ollama -ErrorAction SilentlyContinue)) { Start-Process ollama -ArgumentList 'serve' -WindowStyle Hidden }; \
+               Start-Sleep -Seconds 3; \
+               Get-Process ollama -ErrorAction SilentlyContinue | Format-Table Name,Id"
+          sleep 3
+          if timeout 4 bash -c "</dev/tcp/${{ matrix.host }}/11434" 2>/dev/null; then
+            echo "${{ matrix.slug }} now answers on 11434, with OLLAMA_KEEP_ALIVE=0 so it yields to creative CUDA within ~1s (DR-0012)."
+          else
+            echo "::warning::${{ matrix.slug }} still does not answer on 11434 after the start attempt."
           fi
 
       - name: Say what this tower answered
