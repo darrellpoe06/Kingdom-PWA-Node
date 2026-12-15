@@ -656,6 +656,47 @@ export function unionById(theirs = [], ours = [], key = 'id') {
 }
 
 /**
+ * Pure. Drop an entry that stands TWICE with the same content (DR-1886).
+ *
+ * A lesson rides two branches: its own pull request and a branch that carries
+ * it with others. Each places its ledger line at the slot read from the id, but
+ * the table is a different length on each side, so the slots differ. When the
+ * lesson merges on its own and main is then merged into the carrying branch,
+ * git sees two different insertions and merges the file CLEANLY as text: no
+ * conflict, so step 3 never runs, and the entry stands twice. `--check` then
+ * fails on "duplicate id" and a full CI cycle is spent learning it. MEASURED
+ * 2026-12-15 on #3120: L386, L388 and L398, one cycle each.
+ *
+ * The same id with the same content is one fact written twice: the first is
+ * kept. The same id with DIFFERENT content is two claims, and no rule can pick
+ * (see unionById), so it is left in place and named in `differ`.
+ */
+export function dropDoubledUsageEntries(text) {
+  const ledger = JSON.parse(text);
+  const dropped = [];
+  const differ = [];
+  for (const field of USAGE_ID_LISTS) {
+    if (!Array.isArray(ledger[field])) continue;
+    const seen = new Map();
+    const kept = [];
+    for (const e of ledger[field]) {
+      const first = seen.get(e.id);
+      if (first === undefined) {
+        seen.set(e.id, e);
+        kept.push(e);
+      } else if (JSON.stringify(first) === JSON.stringify(e)) {
+        dropped.push(`${field}/${e.id}`);
+      } else {
+        differ.push(`${field}/${e.id}`);
+        kept.push(e);
+      }
+    }
+    ledger[field] = kept;
+  }
+  return { text: dropped.length ? `${JSON.stringify(ledger, null, 2)}\n` : text, dropped, differ };
+}
+
+/**
  * Pure. Union two usage ledgers. Returns `{ text, added, differ }` on success,
  * or `{ differ }` with entries in it when the sides disagree about something
  * that already existed — the caller refuses on a non-empty `differ`.
@@ -996,6 +1037,25 @@ export function resolveInTree(cwd, { log = console.log, err = console.error } = 
     git(['add', '--', USAGE_LEDGER], { cwd });
     log(`ai-usage-ledger.json: unioned by id — ${r.added.length} of ours appended` +
       (r.added.length ? ` (${r.added.join(', ')})` : '') + '.');
+  }
+
+  // 3b. The same ledger, merged CLEANLY as text, can hold one entry twice
+  //     (DR-1886). Nothing above ran for it, because git reported no conflict.
+  if (!unmerged.includes(USAGE_LEDGER) && existsSync(join(cwd, USAGE_LEDGER))) {
+    let d = null;
+    try {
+      d = dropDoubledUsageEntries(readFileSync(join(cwd, USAGE_LEDGER), 'utf8'));
+    } catch {
+      // Not JSON: the ledger's own --check below says so, in its own words.
+    }
+    if (d && d.dropped.length) {
+      writeFileSync(join(cwd, USAGE_LEDGER), d.text);
+      git(['add', '--', USAGE_LEDGER], { cwd });
+      log(`ai-usage-ledger.json: ${d.dropped.length} entry(ies) stood twice with the same content, one kept (${d.dropped.join(', ')}).`);
+    }
+    if (d && d.differ.length) {
+      err(`resolve-ledger-conflicts: ${USAGE_LEDGER} holds an id twice with DIFFERENT content (${d.differ.join(', ')}); left for a hand.`);
+    }
   }
 
   // 4. The two budget ratchets — history unioned and re-based here, the CEILING

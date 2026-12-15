@@ -26,6 +26,8 @@ import HelpButton from '../HelpButton.jsx';
 import { moneySettings, patchMoneyPlan, setupSteps, syncStatus } from '../../lib/money-plan.js';
 import { INCOME_FREQUENCIES, perPaycheck, taxAmount } from '../../lib/safe-to-spend.js';
 import { fmt } from '../../lib/format.js';
+import MoneyRecordsBackup from './MoneyRecordsBackup.jsx';
+import MoneyWorkbookStaging from './MoneyWorkbookStaging.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 const CARD = 'bg-white border border-[#E8E4DC] rounded-2xl p-4 sm:p-5';
@@ -231,6 +233,9 @@ export default function MoneySetup({ money }) {
           <span className="block mt-1 text-[0.6875rem]">days without a new entry, after which Safe to Spend is labeled an estimate.</span>
         </label>
       </Step>
+
+      <MoneyRecordsBackup money={money} />
+      <MoneyWorkbookStaging money={money} />
     </div>
   );
 }
