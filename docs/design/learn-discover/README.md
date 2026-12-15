@@ -22,8 +22,8 @@ The page is an additive entrance: The Word / Learning Zone, then **this page**, 
 
 | File | Purpose |
 |---|---|
-| `scripts/derive-learn-discover-index.mjs` | Reads the mounted catalog and writes the compact search index. `--check` fails on drift. |
-| `app/src/lib/learn-discover-index.json` | Derived index: 995 lessons, 2.5 MB (about 0.85 MB gzipped), loaded only with the page. |
+| `scripts/derive-learn-discover-index.mjs` | Reads the mounted catalog and writes the compact search index. Run by `scripts/ensure-learn-discover-index.mjs` before dev, build and tests, and in CI (DR-1889). |
+| `app/src/lib/learn-discover-index.json` | Derived index, NOT committed (DR-1889): made from the lessons wherever the app is run, built or tested. About 2.9 MB, loaded only with the page. |
 | `learn-discover-text.js`, `-concepts.js`, `-search.js` | The tokenizer and stemmer, the everyday-concept bridge, and the search (reuses Learn's own finder for its seat guarantees). |
 | `learn-discover-categories.js`, `-reviewed.js` | The 12 categories as rules, plus the lessons placed by hand. |
 | `learn-discover-series.js`, `-photos.js`, `-home.js`, `-word.js`, `-nav.js` | Featured Series, existing photograph picks, Continue / Newest / Featured / Relationships builders, Today's Word, routes into Learn. |

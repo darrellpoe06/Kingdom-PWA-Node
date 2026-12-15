@@ -153,35 +153,16 @@ export const BUDGET_SPECS = Object.freeze({
  * lesson PR changes it, every lesson landing on main conflicts every other open
  * lesson PR on it, and keep-prs-current called it "the owner's call". Measured
  * that day: two fully green lesson PRs (#2930, #2981) each lost several CI
- * rounds of about two hours to this one file. Like legibility-health.json it is
- * never merged as text: it is regenerated from the merged sources, and
- * learn-discover-index-is-fresh.test.js proves the result in CI.
+ * rounds of about two hours to this one file. Regenerating it on conflict was
+ * not enough: every lesson branch still COMMITTED its own copy, so six of
+ * fifteen landing in turn met there again (measured 2026-12-15). Since DR-1889
+ * it is not committed at all (scripts/ensure-learn-discover-index.mjs makes it
+ * wherever the app is run, built or tested). It stays in RESOLVED_FILES for the
+ * branches cut before that: their copy is dropped, never merged.
  */
 export const LEARN_DISCOVER_INDEX = 'app/src/lib/learn-discover-index.json';
 export const DISCOVER_DERIVER = 'scripts/derive-learn-discover-index.mjs';
 export const RESOLVED_FILES = [...LEDGER_FILES, USAGE_LEDGER, WORKFLOW_BUDGET, FILE_BUDGETS, LEARN_DISCOVER_INDEX];
-
-/**
- * Regenerate the Learning Zone index from the merged lesson sources. The deriver
- * imports lesson modules, so it runs under the app's own vite-node; on a runner
- * with no app dependencies (keep-prs-current) they are installed the first time
- * they are needed, and only then. Returns { ok, why }.
- */
-export function regenerateDiscoverIndex(cwd, { log = console.log } = {}) {
-  const app = join(cwd, 'app');
-  if (!existsSync(join(cwd, DISCOVER_DERIVER))) return { ok: false, why: `${DISCOVER_DERIVER} is missing` };
-  const viteNode = join(app, 'node_modules', '.bin', 'vite-node');
-  if (!existsSync(viteNode)) {
-    log('learn-discover-index.json: the app has no dependencies here; installing them once (npm ci).');
-    const ci = spawnSync('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: app, encoding: 'utf8', timeout: 15 * 60 * 1000 });
-    if (ci.status !== 0 || !existsSync(viteNode)) {
-      return { ok: false, why: `npm ci in app/ exited ${ci.status}\n${(ci.stdout || '').slice(-800)}${(ci.stderr || '').slice(-800)}` };
-    }
-  }
-  const r = spawnSync(viteNode, [join('..', DISCOVER_DERIVER)], { cwd: app, encoding: 'utf8', timeout: 10 * 60 * 1000 });
-  if (r.status !== 0) return { ok: false, why: `${DISCOVER_DERIVER} exited ${r.status}\n${r.stdout}${r.stderr}` };
-  return { ok: true, why: (r.stdout || '').trim().split('\n').pop() };
-}
 
 const ROW_RE = /^\| \[DR-(\d{4})\]\(([^)]*)\)/;
 const NEXT_RE = /^\*\*Next ID:\*\*/;
@@ -1126,16 +1107,16 @@ export function resolveInTree(cwd, { log = console.log, err = console.error } = 
     }
   }
 
-  // 5. learn-discover-index.json — regenerated from the merged lesson sources, never merged as text (DR-1770).
+  // 5. learn-discover-index.json — DERIVED, no longer committed (DR-1889). Main
+  //    removed it, so a branch that still carries its own copy meets main in a
+  //    modify/delete conflict. The answer is always main's: the file leaves the
+  //    branch, and the next build, test or dev run derives it from the merged
+  //    lessons (scripts/ensure-learn-discover-index.mjs). The working copy goes
+  //    too: it was derived from the branch's lessons alone and is stale now.
   if (unmerged.includes(LEARN_DISCOVER_INDEX)) {
-    git(['checkout', '--theirs', '--', LEARN_DISCOVER_INDEX], { cwd });
-    const r = regenerateDiscoverIndex(cwd, { log });
-    if (!r.ok) {
-      err(`resolve-ledger-conflicts: FAIL — ${LEARN_DISCOVER_INDEX} could not be regenerated: ${r.why}`);
-      return { code: 1 };
-    }
-    git(['add', '--', LEARN_DISCOVER_INDEX], { cwd });
-    log(`learn-discover-index.json: regenerated from the merged lessons (${r.why}).`);
+    git(['rm', '-q', '--cached', '--ignore-unmatch', '--', LEARN_DISCOVER_INDEX], { cwd });
+    rmSync(join(cwd, LEARN_DISCOVER_INDEX), { force: true });
+    log('learn-discover-index.json: derived, not committed (DR-1889); removed from this branch.');
   }
 
   // 6. Verify, loudly.

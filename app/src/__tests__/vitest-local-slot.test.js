@@ -31,7 +31,7 @@ describe('local vitest slots', () => {
 
   it('the config wires the slot in and caps local workers', () => {
     const cfg = fs.readFileSync(path.join(__dirname, '..', '..', 'vitest.config.js'), 'utf8');
-    expect(cfg).toContain("globalSetup: ['./vitest.local-slot.js']");
+    expect(cfg).toMatch(/globalSetup: \['\.\/vitest\.local-slot\.js'[,\]]/); // first, so the slot is held before anything else is set up (DR-1889 adds the index step after it)
     expect(cfg).toMatch(/maxWorkers: Number\(process\.env\.LOCAL_VITEST_WORKERS \|\| 2\)/);
   });
 });

@@ -255,10 +255,10 @@ describe('our own house: every claim the lesson makes is still true of the repos
     expect(MODULE.lesson).toContain('The index now keeps one lesson to a line');
   });
 
-  it('the resolver settles the decision index, the file budgets and the discovery index, regenerating the index rather than picking a side', () => {
+  it('the resolver settles the decision index, the file budgets and the discovery index, dropping a branch’s copy of the index rather than picking a side', () => {
     expect(resolver).toMatch(/export const RESOLVED_FILES = \[\.\.\.LEDGER_FILES, USAGE_LEDGER, WORKFLOW_BUDGET, FILE_BUDGETS, LEARN_DISCOVER_INDEX\]/);
     expect(resolver).toMatch(/LEDGER_INDEX = 'docs\/decisions\/INDEX\.md'/);
-    expect(resolver).toMatch(/never merged as text: it is regenerated from the merged sources/);
+    expect(resolver).toMatch(/their copy is dropped, never merged/); // since DR-1889 the index is not committed at all
   });
 
   it('this week is a file of its own, as the lesson says, and is not spliced into the class file (when this fails, the lesson must say so)', () => {
