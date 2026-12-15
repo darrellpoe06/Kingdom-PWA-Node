@@ -4201,6 +4201,21 @@
       "notes": "Darrell: Understanding is Mastered when the test and lessons are read in full 100%; black lions; taken-after is not understanding"
     },
     {
+      "id": "sov127-the-honour-of-kings-is-to-search-out-a-matter",
+      "date": "2026-12-15",
+      "task": "Sovereign A.I. week 127 from an app lesson row (0d659ae2-e1f8-4ca7-992f-1e07839d23ec): a live firewall audit against PCI DSS, Word first, four bands, verse generator, pinned gate, decision record",
+      "drs": [
+        "DR-1918"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1417-record-read-again",
       "date": "2026-11-10",
       "task": "The class record is read again on opening, save, focus and reconnect, keeps the screen on a failed read, and says when it was read",
