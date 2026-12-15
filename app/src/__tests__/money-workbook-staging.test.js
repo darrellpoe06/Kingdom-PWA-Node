@@ -5,16 +5,17 @@
 // own "Read Me" contract; the figures are made up.
 import { describe, it, expect } from 'vitest';
 import * as XLSX from 'xlsx';
-import {
-  readWorkbookSheets, stageWorkbook, validateStaged, reconcileWithExisting, summarizeStaged, EVIDENCE_SHEETS,
-} from '../lib/money-workbook-staging.js';
+import { readWorkbookSheets, stageWorkbook, validateStaged, reconcileWithExisting, summarizeStaged, EVIDENCE_SHEETS } from '../lib/money-workbook-staging.js';
 import { memoryStagingStore, idbStagingStore } from '../lib/money-staging-store.js';
 
 const TODAY = '2026-12-14';
 const sheet = (rows) => XLSX.utils.aoa_to_sheet(rows);
 function book(over = {}) {
   const S = {
-    'Read Me for Claude': [['Worksheet / rule', 'Meaning / implementation'], ['Purpose', 'Staging package only.']],
+    'Read Me for Claude': [
+      ['Worksheet / rule', 'Meaning / implementation'],
+      ['Purpose', 'Staging package only.'],
+    ],
     Accounts: [
       ['Account', 'Entity', 'Available balance', 'As of', 'Status', 'Source / note'],
       ['Alpha Checking', 'Personal', 1000, '2026-12-14 05:25', 'Screenshot reported', 'Conversation'],
@@ -23,27 +24,189 @@ function book(over = {}) {
       ['Reserve savings', 'Personal', null, null, 'Current unknown', 'Historical only'],
     ],
     'Actual bank activity': [
-      ['Record ID', 'Posting date', 'Account', 'Entity', 'Description', 'Category', 'Signed amount', 'Bank running balance', 'Budget month', 'Status', 'Source', 'Source row', 'Import review'],
+      [
+        'Record ID',
+        'Posting date',
+        'Account',
+        'Entity',
+        'Description',
+        'Category',
+        'Signed amount',
+        'Bank running balance',
+        'Budget month',
+        'Status',
+        'Source',
+        'Source row',
+        'Import review',
+      ],
       ['rec-001', '2026-11-05', 'Alpha Checking', 'Personal', 'Payroll deposit', 'Payroll', 2000, 3000, '2026-11', 'Posted', 'statement.pdf', 10, 'Review'],
       ['rec-002', '2026-11-06', 'Alpha Checking', 'Personal', 'Coffee shop', 'Food / review', -5, 2995, '2026-11', 'Posted', 'statement.pdf', 11, 'Review'],
-      ['rec-003', '2026-11-06', 'Alpha Checking', 'Personal', 'Cash App*Tenant One', 'Cash App – confirm rental / transfer', 450, null, '2026-11', 'Posted', 'statement.pdf', 12, 'Review'],
-      ['rec-004', '2026-11-07', 'Alpha Checking', 'Personal', 'Mystery deposit', 'Unclassified – review', 75, null, '2026-11', 'Posted', 'statement.pdf', 13, 'Match obligation before import'],
-      ['rec-005', '2026-11-08', 'Alpha Checking', 'Personal', 'Online transfer to CHK 2222', 'Internal transfer – confirm pair', -700, null, '2026-11', 'Posted', 'statement.pdf', 14, 'Review'],
-      ['rec-006', '2026-11-08', 'Beta Business', 'Poe Properties', 'Online transfer from CHK 1111', 'Internal transfer – confirm pair', 700, null, '2026-11', 'Posted', 'statement.pdf', 15, 'Review'],
-      ['rec-007', '2026-11-09', 'Alpha Checking', 'Personal', 'Online transfer to savings', 'Internal transfer – confirm pair', -40, null, '2026-11', 'Posted', 'statement.pdf', 16, 'Review'],
+      [
+        'rec-003',
+        '2026-11-06',
+        'Alpha Checking',
+        'Personal',
+        'Cash App*Tenant One',
+        'Cash App – confirm rental / transfer',
+        450,
+        null,
+        '2026-11',
+        'Posted',
+        'statement.pdf',
+        12,
+        'Review',
+      ],
+      [
+        'rec-004',
+        '2026-11-07',
+        'Alpha Checking',
+        'Personal',
+        'Mystery deposit',
+        'Unclassified – review',
+        75,
+        null,
+        '2026-11',
+        'Posted',
+        'statement.pdf',
+        13,
+        'Match obligation before import',
+      ],
+      [
+        'rec-005',
+        '2026-11-08',
+        'Alpha Checking',
+        'Personal',
+        'Online transfer to CHK 2222',
+        'Internal transfer – confirm pair',
+        -700,
+        null,
+        '2026-11',
+        'Posted',
+        'statement.pdf',
+        14,
+        'Review',
+      ],
+      [
+        'rec-006',
+        '2026-11-08',
+        'Beta Business',
+        'Poe Properties',
+        'Online transfer from CHK 1111',
+        'Internal transfer – confirm pair',
+        700,
+        null,
+        '2026-11',
+        'Posted',
+        'statement.pdf',
+        15,
+        'Review',
+      ],
+      [
+        'rec-007',
+        '2026-11-09',
+        'Alpha Checking',
+        'Personal',
+        'Online transfer to savings',
+        'Internal transfer – confirm pair',
+        -40,
+        null,
+        '2026-11',
+        'Posted',
+        'statement.pdf',
+        16,
+        'Review',
+      ],
       ['rec-008', '2026-11-10', 'Beta Business', 'Poe Properties', 'Lawn service', 'Utilities', -60, null, '2026-11', 'Posted', 'statement.pdf', 17, 'Review'],
       ['rec-009', '2026-11-10', 'Beta Business', 'Poe Properties', 'Lawn service', 'Utilities', -60, null, '2026-11', 'Posted', 'statement.pdf', 18, 'Review'],
     ],
     'Pending activity': [
       ['Date observed', 'Account', 'Entity', 'Description', 'Category', 'Signed amount', 'Status', 'Source', 'Budget month'],
-      ['2026-12-14', 'Alpha Checking', 'Personal', 'State payroll', 'Payroll', 2900, 'Pending; included in available balance; do not deduct again', 'screenshot', '2026-12'],
+      [
+        '2026-12-14',
+        'Alpha Checking',
+        'Personal',
+        'State payroll',
+        'Payroll',
+        2900,
+        'Pending; included in available balance; do not deduct again',
+        'screenshot',
+        '2026-12',
+      ],
       ['2026-12-14', 'Alpha Checking', 'Personal', 'Some store', 'Unclassified – review', -20, 'Pending', 'screenshot', '2026-12'],
     ],
     'December calendar': [
-      ['Record ID', 'Proposed date', 'Account', 'Entity', 'Description', 'Category', 'Inflow', 'Outflow', 'Flow type', 'Status', 'Notes', 'Budget month', 'Source', 'Alpha Checking', 'Beta Business', 'Combined balance'],
-      ['DEC-001', '2026-12-15', 'Alpha Checking', 'Personal', 'SPS', 'Mortgage', 0, 300, 'External', 'Projected / conditional', 'Planned | External', '2026-12', 'plan.xlsx', 700, 500, 1200],
-      ['DEC-002', '2026-12-17', 'Beta Business', 'Poe Properties', 'Transfer to personal', 'Internal transfer – confirm pair', 0, 700, 'Internal', 'Projected / conditional', 'Conditional', '2026-12', 'plan.xlsx', 700, -200, 500],
-      ['DEC-003', '2026-12-17', 'Alpha Checking', 'Personal', 'Transfer from Beta', 'Internal transfer – confirm pair', 700, 0, 'Internal', 'Projected / conditional', 'Conditional', '2026-12', 'plan.xlsx', 1400, -200, 1200],
+      [
+        'Record ID',
+        'Proposed date',
+        'Account',
+        'Entity',
+        'Description',
+        'Category',
+        'Inflow',
+        'Outflow',
+        'Flow type',
+        'Status',
+        'Notes',
+        'Budget month',
+        'Source',
+        'Alpha Checking',
+        'Beta Business',
+        'Combined balance',
+      ],
+      [
+        'DEC-001',
+        '2026-12-15',
+        'Alpha Checking',
+        'Personal',
+        'SPS',
+        'Mortgage',
+        0,
+        300,
+        'External',
+        'Projected / conditional',
+        'Planned | External',
+        '2026-12',
+        'plan.xlsx',
+        700,
+        500,
+        1200,
+      ],
+      [
+        'DEC-002',
+        '2026-12-17',
+        'Beta Business',
+        'Poe Properties',
+        'Transfer to personal',
+        'Internal transfer – confirm pair',
+        0,
+        700,
+        'Internal',
+        'Projected / conditional',
+        'Conditional',
+        '2026-12',
+        'plan.xlsx',
+        700,
+        -200,
+        500,
+      ],
+      [
+        'DEC-003',
+        '2026-12-17',
+        'Alpha Checking',
+        'Personal',
+        'Transfer from Beta',
+        'Internal transfer – confirm pair',
+        700,
+        0,
+        'Internal',
+        'Projected / conditional',
+        'Conditional',
+        '2026-12',
+        'plan.xlsx',
+        1400,
+        -200,
+        1200,
+      ],
     ],
     'Daily projection': [
       ['Date', 'External income $', 'External expense $', 'Alpha Checking', 'Combined balance', 'Personal cushion gap', 'Status'],
@@ -88,7 +251,10 @@ function book(over = {}) {
       ['Sheet1', 1, '["DEBIT","2026-10-29","x",-5]', 'old.xlsx!Sheet1:2'],
       ['Sheet1', 2, '["DEBIT","2026-10-29","x",-5]', 'old.xlsx!Sheet1:3'],
     ],
-    'Source inventory': [['File', 'Type', 'Rows read', 'Status'], ['old.xlsx', 'Workbook evidence', 2, 'Read']],
+    'Source inventory': [
+      ['File', 'Type', 'Rows read', 'Status'],
+      ['old.xlsx', 'Workbook evidence', 2, 'Read'],
+    ],
     ...over,
   };
   const wb = XLSX.utils.book_new();
@@ -110,7 +276,7 @@ describe('identity, notes and sources are kept', () => {
     expect(pkg.rent[1].notes).toBe('Section 8 split provisional');
     expect(pkg.debts[0].notes).toBe('Personal funding');
   });
-  it('keeps the workbook\'s own Needs Review rows as open, blocking review items', () => {
+  it("keeps the workbook's own Needs Review rows as open, blocking review items", () => {
     const wb = pkg.review.filter((i) => i.kind === 'workbook-review' && i.sheet === 'Needs Review');
     expect(wb).toHaveLength(1);
     expect(wb[0]).toMatchObject({ severity: 'blocking', status: 'open', title: 'Current cash', proposed: 'Refresh before payment' });
@@ -131,7 +297,7 @@ describe('what a number is', () => {
     expect(pkg.debts[1]).toMatchObject({ balance: null, minimumPayment: null, apr: null });
     expect(pkg.accounts.find((a) => a.account === 'Reserve savings').balance).toBeNull();
   });
-  it('balances are dated snapshots: today\'s report is not live, yesterday\'s is outdated, none is verified', () => {
+  it("balances are dated snapshots: today's report is not live, yesterday's is outdated, none is verified", () => {
     const by = Object.fromEntries(pkg.accounts.map((a) => [a.account, a]));
     expect(by['Alpha Checking'].freshness).toBe('same-day-report');
     expect(by['Beta Business'].freshness).toBe('outdated');
@@ -154,7 +320,7 @@ describe('entities', () => {
     expect(sps).toMatchObject({ fundingEntity: 'Personal', economicEntity: 'Poe Properties' });
     expect(pkg.review.some((i) => i.kind === 'entity-differs' && i.refId === 'DEC-001')).toBe(true);
   });
-  it('an actual row\'s economic owner stays unknown (null), not assumed equal to its funding account', () => {
+  it("an actual row's economic owner stays unknown (null), not assumed equal to its funding account", () => {
     expect(pkg.actual.every((r) => r.economicEntity === null)).toBe(true);
   });
 });
@@ -195,7 +361,21 @@ describe('repeats and duplicate ids', () => {
   });
   it('identical rows with NO Record ID get distinct, stable ids (a legitimate repeat survives)', () => {
     const rows = [
-      ['Record ID', 'Posting date', 'Account', 'Entity', 'Description', 'Category', 'Signed amount', 'Bank running balance', 'Budget month', 'Status', 'Source', 'Source row', 'Import review'],
+      [
+        'Record ID',
+        'Posting date',
+        'Account',
+        'Entity',
+        'Description',
+        'Category',
+        'Signed amount',
+        'Bank running balance',
+        'Budget month',
+        'Status',
+        'Source',
+        'Source row',
+        'Import review',
+      ],
       [null, '2026-11-10', 'Alpha Checking', 'Personal', 'Bus fare', 'Other', -2, null, '2026-11', 'Posted', 's', 1, 'Review'],
       [null, '2026-11-10', 'Alpha Checking', 'Personal', 'Bus fare', 'Other', -2, null, '2026-11', 'Posted', 's', 2, 'Review'],
     ];
@@ -254,7 +434,15 @@ describe('the invariants are proven to catch', () => {
     p.evidence['Statement evidence'][0].amount = 5;
     p.actual.find((r) => r.stageId === 'rec-003').incomeStatus = 'candidate';
     const v = validateStaged(p).join('\n');
-    for (const needle of ['is marked paid', 'deducted again', 'excluded but counted', 'goal as cash', 'top-level amount', 'counts as income before it is matched']) expect(v).toContain(needle);
+    for (const needle of [
+      'is marked paid',
+      'deducted again',
+      'excluded but counted',
+      'goal as cash',
+      'top-level amount',
+      'counts as income before it is matched',
+    ])
+      expect(v).toContain(needle);
   });
 });
 
@@ -296,7 +484,10 @@ describe('comparing with the books already on the device (read only)', () => {
   it('one existing row answers for one workbook row, so a genuine twin is not swallowed', () => {
     const txns = [{ id: 'l1', accountId: 'a-beta', date: '2026-11-10', amount: -60, description: 'Lawn service' }];
     const r = reconcileWithExisting(pkg, { accounts, transactions: txns });
-    const lawn = r.rows.filter((x) => x.stageId === 'rec-008' || x.stageId === 'rec-009').map((x) => x.match).sort();
+    const lawn = r.rows
+      .filter((x) => x.stageId === 'rec-008' || x.stageId === 'rec-009')
+      .map((x) => x.match)
+      .sort();
     expect(lawn).toEqual(['duplicate', 'new']);
   });
   it('an account with no single match on this device is asked about once, and its rows are not compared', () => {
@@ -323,7 +514,17 @@ describe('the summary shown before anything is applied', () => {
     const pkg = stage();
     const s = summarizeStaged(pkg, reconcileWithExisting(pkg, { accounts: [], transactions: [] }));
     expect(s.applied).toBe(false);
-    expect(s.counts).toMatchObject({ accountSnapshots: 4, actualRows: 9, pendingRows: 2, projectedDecember: 3, projectedRecurring: 1, deferred: 1, rentRows: 2, debts: 2, goals: 1 });
+    expect(s.counts).toMatchObject({
+      accountSnapshots: 4,
+      actualRows: 9,
+      pendingRows: 2,
+      projectedDecember: 3,
+      projectedRecurring: 1,
+      deferred: 1,
+      rentRows: 2,
+      debts: 2,
+      goals: 1,
+    });
     expect(s.counts.evidenceTotal).toBe(1 + 1 + 2 + 1);
     expect(s.internalProjectedLegs).toBe(2);
     expect(s.transfersPaired).toBe(1);

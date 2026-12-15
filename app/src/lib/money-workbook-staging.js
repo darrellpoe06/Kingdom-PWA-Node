@@ -79,8 +79,17 @@ const day = (v) => {
 };
 const cents = (n) => Math.round((Number(n) || 0) * 100);
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const tokens = (s) => new Set(norm(s).split(' ').filter((t) => t.length >= 3));
+const norm = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+const tokens = (s) =>
+  new Set(
+    norm(s)
+      .split(' ')
+      .filter((t) => t.length >= 3)
+  );
 
 // cyrb53: a small stable hash, so ids do not depend on row order or a clock.
 export function stableHash(str) {
@@ -115,14 +124,19 @@ export function readWorkbookSheets(XLSX, workbook) {
   for (const name of workbook.SheetNames || []) {
     const aoa = XLSX.utils.sheet_to_json(workbook.Sheets[name], { header: 1, raw: true, defval: null, blankrows: true });
     const hi = aoa.findIndex((r) => r.some((c) => c != null && String(c).trim() !== ''));
-    if (hi < 0) { out[name] = { headers: [], rows: [] }; continue; }
+    if (hi < 0) {
+      out[name] = { headers: [], rows: [] };
+      continue;
+    }
     const headers = aoa[hi].map((h) => (h == null ? '' : String(h).trim()));
     const rows = [];
     for (let i = hi + 1; i < aoa.length; i++) {
       const r = aoa[i];
       if (!r.some((c) => c != null && String(c).trim() !== '')) continue;
       const v = {};
-      headers.forEach((h, c) => { if (h && !(h in v)) v[h] = r[c] == null ? null : r[c]; });
+      headers.forEach((h, c) => {
+        if (h && !(h in v)) v[h] = r[c] == null ? null : r[c];
+      });
       rows.push({ n: i + 1, v });
     }
     out[name] = { headers, rows };
@@ -155,16 +169,42 @@ const sourceRef = (sheet, n, extra) => ({ sheet, row: n, ...(extra || {}) });
 // The projection sheets end in one balance column per account plus a combined
 // one. They are read by exclusion, so a workbook with other accounts keeps its
 // own columns instead of losing them.
-const DECEMBER_BASE_COLUMNS = new Set(['Record ID', 'Proposed date', 'Account', 'Entity', 'Description', 'Category', 'Inflow', 'Outflow', 'Flow type', 'Status', 'Notes', 'Budget month', 'Source']);
+const DECEMBER_BASE_COLUMNS = new Set([
+  'Record ID',
+  'Proposed date',
+  'Account',
+  'Entity',
+  'Description',
+  'Category',
+  'Inflow',
+  'Outflow',
+  'Flow type',
+  'Status',
+  'Notes',
+  'Budget month',
+  'Source',
+]);
 const DAILY_BASE_COLUMNS = new Set(['Date', 'External income $', 'External expense $', 'Personal cushion gap', 'Status']);
-const otherColumns = (v, base) => Object.fromEntries(Object.keys(v).filter((k) => !base.has(k)).map((k) => [k, num(v[k])]));
+const otherColumns = (v, base) =>
+  Object.fromEntries(
+    Object.keys(v)
+      .filter((k) => !base.has(k))
+      .map((k) => [k, num(v[k])])
+  );
 
 // ── stage the workbook ──────────────────────────────────────────────────────
 export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
   const review = reviewList();
   const need = (name) => {
     const s = sheets[name];
-    if (!s) review.add({ kind: 'missing-sheet', severity: 'blocking', title: `The worksheet "${name}" is not in this file`, detail: 'Nothing was staged from it.', sheet: name });
+    if (!s)
+      review.add({
+        kind: 'missing-sheet',
+        severity: 'blocking',
+        title: `The worksheet "${name}" is not in this file`,
+        detail: 'Nothing was staged from it.',
+        sheet: name,
+      });
     return s ? s.rows : [];
   };
 
@@ -190,10 +230,25 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
       sourceRef: sourceRef(SHEET.debts, n),
     };
     if (/entity verify|verify entity/i.test(notes || '')) {
-      review.add({ kind: 'entity-unverified', refId: rec.stageId, sheet: SHEET.debts, sourceRow: n, title: `${creditor}: which entity owes this?`, detail: notes });
+      review.add({
+        kind: 'entity-unverified',
+        refId: rec.stageId,
+        sheet: SHEET.debts,
+        sourceRow: n,
+        title: `${creditor}: which entity owes this?`,
+        detail: notes,
+      });
     }
     if (/conflict|differ|uncertain|verify/i.test(notes || '') && !/entity verify|verify entity/i.test(notes || '')) {
-      review.add({ kind: 'workbook-review', severity: 'info', refId: rec.stageId, sheet: SHEET.debts, sourceRow: n, title: `${creditor}: ${notes}`, detail: txt(v['Status']) });
+      review.add({
+        kind: 'workbook-review',
+        severity: 'info',
+        refId: rec.stageId,
+        sheet: SHEET.debts,
+        sourceRow: n,
+        title: `${creditor}: ${notes}`,
+        detail: txt(v['Status']),
+      });
     }
     return rec;
   });
@@ -211,7 +266,15 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
     if (debt && debt.entity && rec.fundingEntity && debt.entity !== rec.fundingEntity) {
       rec.economicEntity = debt.entity;
       rec.economicEntityBasis = `Debt register: ${debt.creditor} belongs to ${debt.entity}`;
-      review.add({ kind: 'entity-differs', refId: rec.stageId, sheet, sourceRow: n, title: `${rec.description}: paid from ${rec.fundingEntity} funds, belongs to ${debt.entity}`, detail: rec.economicEntityBasis, proposed: { economicEntity: debt.entity } });
+      review.add({
+        kind: 'entity-differs',
+        refId: rec.stageId,
+        sheet,
+        sourceRow: n,
+        title: `${rec.description}: paid from ${rec.fundingEntity} funds, belongs to ${debt.entity}`,
+        detail: rec.economicEntityBasis,
+        proposed: { economicEntity: debt.entity },
+      });
     }
     return rec;
   };
@@ -240,9 +303,26 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
       countsTowardHouseholdCash: !excluded && balance != null,
       sourceRef: sourceRef(SHEET.accounts, n),
     };
-    if (excluded) rec.exclusionNote = 'Christiana\'s money is never part of available household funds.';
-    if (!excluded && balance == null) review.add({ kind: 'balance-unknown', refId: rec.stageId, sheet: SHEET.accounts, sourceRow: n, title: `${name}: no current balance on file`, detail: rec.statusNote });
-    if (freshness === 'outdated') review.add({ kind: 'balance-outdated', severity: 'info', refId: rec.stageId, sheet: SHEET.accounts, sourceRow: n, title: `${name}: balance is from ${asOf}`, detail: rec.statusNote || 'Refresh before use.' });
+    if (excluded) rec.exclusionNote = "Christiana's money is never part of available household funds.";
+    if (!excluded && balance == null)
+      review.add({
+        kind: 'balance-unknown',
+        refId: rec.stageId,
+        sheet: SHEET.accounts,
+        sourceRow: n,
+        title: `${name}: no current balance on file`,
+        detail: rec.statusNote,
+      });
+    if (freshness === 'outdated')
+      review.add({
+        kind: 'balance-outdated',
+        severity: 'info',
+        refId: rec.stageId,
+        sheet: SHEET.accounts,
+        sourceRow: n,
+        title: `${name}: balance is from ${asOf}`,
+        detail: rec.statusNote || 'Refresh before use.',
+      });
     return rec;
   });
 
@@ -250,7 +330,10 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
   const evidence = {};
   for (const sheetName of EVIDENCE_SHEETS) {
     const s = sheets[sheetName];
-    if (!s) { evidence[sheetName] = []; continue; }
+    if (!s) {
+      evidence[sheetName] = [];
+      continue;
+    }
     const mint = idMinter();
     evidence[sheetName] = s.rows.map(({ n, v }) => ({
       stageId: mint('EVD', `${sheetName}|${JSON.stringify(v)}`),
@@ -275,7 +358,15 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
     const account = txt(v['Account']);
     let stageId = recordId || actMint('ACT', [account, date, amount, description].join('|'));
     if (recordId && seenRecordIds.has(recordId)) {
-      review.add({ kind: 'duplicate-record-id', severity: 'blocking', refId: recordId, sheet: SHEET.actual, sourceRow: n, title: `Record ID ${recordId} appears more than once`, detail: 'Both rows kept; the second is suffixed until you decide.' });
+      review.add({
+        kind: 'duplicate-record-id',
+        severity: 'blocking',
+        refId: recordId,
+        sheet: SHEET.actual,
+        sourceRow: n,
+        title: `Record ID ${recordId} appears more than once`,
+        detail: 'Both rows kept; the second is suffixed until you decide.',
+      });
       stageId = `${recordId}#row${n}`;
     }
     if (recordId) seenRecordIds.add(recordId);
@@ -309,19 +400,52 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
       importReview,
       flags,
       // income only when it is not a Cash App row, a transfer or unclassified
-      incomeStatus: amount == null ? 'unknown'
-        : amount > 0 ? (isCashApp || isTransfer || unclassified ? 'excluded-until-matched' : 'candidate')
-        : 'not-income',
+      incomeStatus: amount == null ? 'unknown' : amount > 0 ? (isCashApp || isTransfer || unclassified ? 'excluded-until-matched' : 'candidate') : 'not-income',
       pairId: null,
     };
     for (const f of flags) {
-      if (f === 'bad-date' || f === 'no-amount') review.add({ kind: 'bad-field', severity: 'blocking', refId: stageId, sheet: SHEET.actual, sourceRow: n, title: `Row ${n}: ${f === 'bad-date' ? 'date not understood' : 'amount missing'}`, detail: description });
+      if (f === 'bad-date' || f === 'no-amount')
+        review.add({
+          kind: 'bad-field',
+          severity: 'blocking',
+          refId: stageId,
+          sheet: SHEET.actual,
+          sourceRow: n,
+          title: `Row ${n}: ${f === 'bad-date' ? 'date not understood' : 'amount missing'}`,
+          detail: description,
+        });
     }
-    if (unclassified) review.add({ kind: 'classification', refId: stageId, sheet: SHEET.actual, sourceRow: n, title: description || '(no description)', detail: `${amount == null ? '' : amount} on ${date || '?'}`, proposed: null });
-    if (flags.includes('match-obligation')) review.add({ kind: 'match-obligation', severity: 'info', refId: stageId, sheet: SHEET.actual, sourceRow: n, title: description || '(no description)', detail: 'The workbook marks this "match obligation before import".' });
+    if (unclassified)
+      review.add({
+        kind: 'classification',
+        refId: stageId,
+        sheet: SHEET.actual,
+        sourceRow: n,
+        title: description || '(no description)',
+        detail: `${amount == null ? '' : amount} on ${date || '?'}`,
+        proposed: null,
+      });
+    if (flags.includes('match-obligation'))
+      review.add({
+        kind: 'match-obligation',
+        severity: 'info',
+        refId: stageId,
+        sheet: SHEET.actual,
+        sourceRow: n,
+        title: description || '(no description)',
+        detail: 'The workbook marks this "match obligation before import".',
+      });
     if (isCashApp) {
       const cand = amount != null ? receipts.filter((e) => Math.abs(num(e.fields['Amount $']) || 0) === Math.abs(amount)).map((e) => e.stageId) : [];
-      review.add({ kind: 'cash-app', refId: stageId, sheet: SHEET.actual, sourceRow: n, title: description || '(no description)', detail: `Cash App ${amount} on ${date}: not income, rent or an expense until matched to a tenant receipt or a bank transfer.`, candidates: cand.length ? cand : null });
+      review.add({
+        kind: 'cash-app',
+        refId: stageId,
+        sheet: SHEET.actual,
+        sourceRow: n,
+        title: description || '(no description)',
+        detail: `Cash App ${amount} on ${date}: not income, rent or an expense until matched to a tenant receipt or a bank transfer.`,
+        candidates: cand.length ? cand : null,
+      });
     }
     return economic(rec, SHEET.actual, n);
   });
@@ -332,15 +456,30 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
   const used = new Set();
   for (const a of transfers) {
     if (used.has(a.stageId) || a.amount >= 0) continue;
-    const mate = transfers.find((b) => !used.has(b.stageId) && b !== a && b.account !== a.account
-      && cents(b.amount) === -cents(a.amount) && Math.abs(Date.parse(b.date) - Date.parse(a.date)) <= 3 * 86400000);
+    const mate = transfers.find(
+      (b) =>
+        !used.has(b.stageId) &&
+        b !== a &&
+        b.account !== a.account &&
+        cents(b.amount) === -cents(a.amount) &&
+        Math.abs(Date.parse(b.date) - Date.parse(a.date)) <= 3 * 86400000
+    );
     if (mate) {
-      used.add(a.stageId); used.add(mate.stageId);
+      used.add(a.stageId);
+      used.add(mate.stageId);
       a.pairId = mate.pairId = `PAIR-${stableHash([a.stageId, mate.stageId].sort().join('|'))}`;
     }
   }
   for (const t of transfers) {
-    if (!t.pairId) review.add({ kind: 'transfer-unpaired', refId: t.stageId, sheet: SHEET.actual, sourceRow: t.sourceRef.row, title: t.description || '(no description)', detail: `${t.amount} on ${t.date} from ${t.account}: no equal and opposite row in another account within three days. It may be paired with an account this workbook does not cover.` });
+    if (!t.pairId)
+      review.add({
+        kind: 'transfer-unpaired',
+        refId: t.stageId,
+        sheet: SHEET.actual,
+        sourceRow: t.sourceRef.row,
+        title: t.description || '(no description)',
+        detail: `${t.amount} on ${t.date} from ${t.account}: no equal and opposite row in another account within three days. It may be paired with an account this workbook does not cover.`,
+      });
   }
 
   // identical rows in the workbook are kept (legitimate repeats), and named
@@ -350,7 +489,15 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
     sameKey.set(k, (sameKey.get(k) || []).concat(r.stageId));
   }
   for (const ids of sameKey.values()) {
-    if (ids.length > 1) review.add({ kind: 'repeat', severity: 'info', refId: ids[0], title: `${ids.length} identical rows kept (same account, day, amount and description)`, detail: ids.join(', '), candidates: ids });
+    if (ids.length > 1)
+      review.add({
+        kind: 'repeat',
+        severity: 'info',
+        refId: ids[0],
+        title: `${ids.length} identical rows kept (same account, day, amount and description)`,
+        detail: ids.join(', '),
+        candidates: ids,
+      });
   }
 
   // ── pending: already inside the available balance ──
@@ -374,8 +521,24 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
       source: txt(v['Source']),
       sourceRef: sourceRef(SHEET.pending, n),
     };
-    if (!included) review.add({ kind: 'pending-unconfirmed', refId: rec.stageId, sheet: SHEET.pending, sourceRow: n, title: `${rec.description}: is it already in the balance?`, detail: status });
-    if (/^unclassified/i.test(rec.category || '')) review.add({ kind: 'classification', refId: rec.stageId, sheet: SHEET.pending, sourceRow: n, title: rec.description || '(no description)', detail: `pending ${rec.amount}` });
+    if (!included)
+      review.add({
+        kind: 'pending-unconfirmed',
+        refId: rec.stageId,
+        sheet: SHEET.pending,
+        sourceRow: n,
+        title: `${rec.description}: is it already in the balance?`,
+        detail: status,
+      });
+    if (/^unclassified/i.test(rec.category || ''))
+      review.add({
+        kind: 'classification',
+        refId: rec.stageId,
+        sheet: SHEET.pending,
+        sourceRow: n,
+        title: rec.description || '(no description)',
+        detail: `pending ${rec.amount}`,
+      });
     return rec;
   });
 
@@ -407,8 +570,25 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
       scenario: otherColumns(v, DECEMBER_BASE_COLUMNS),
       sourceRef: sourceRef(SHEET.december, n),
     };
-    if (/^unclassified/i.test(rec.category || '')) review.add({ kind: 'classification', refId: rec.stageId, sheet: SHEET.december, sourceRow: n, title: `${rec.description} (planned ${rec.proposedDate})`, detail: `outflow ${rec.outflow ?? ''}${rec.notes ? ` · ${rec.notes}` : ''}` });
-    if (/unconfirmed|not approved|requires|verify|not received|not shown/i.test(`${rec.notes} ${rec.status}`)) review.add({ kind: 'provisional', severity: 'info', refId: rec.stageId, sheet: SHEET.december, sourceRow: n, title: `${rec.description} (${rec.proposedDate})`, detail: rec.notes });
+    if (/^unclassified/i.test(rec.category || ''))
+      review.add({
+        kind: 'classification',
+        refId: rec.stageId,
+        sheet: SHEET.december,
+        sourceRow: n,
+        title: `${rec.description} (planned ${rec.proposedDate})`,
+        detail: `outflow ${rec.outflow ?? ''}${rec.notes ? ` · ${rec.notes}` : ''}`,
+      });
+    if (/unconfirmed|not approved|requires|verify|not received|not shown/i.test(`${rec.notes} ${rec.status}`))
+      review.add({
+        kind: 'provisional',
+        severity: 'info',
+        refId: rec.stageId,
+        sheet: SHEET.december,
+        sourceRow: n,
+        title: `${rec.description} (${rec.proposedDate})`,
+        detail: rec.notes,
+      });
     projected.push(economic(rec, SHEET.december, n));
   }
   for (const { n, v } of need(SHEET.recurring)) {
@@ -478,8 +658,24 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
       source: txt(v['Source']),
       sourceRef: sourceRef(SHEET.rent, n),
     };
-    if (!rec.tenant || /^(unknown)$/i.test(rec.tenant)) review.add({ kind: 'unknown-tenant', refId: rec.stageId, sheet: SHEET.rent, sourceRow: n, title: `${rec.property}: tenant name not on file`, detail: rec.notes });
-    if (/provisional/i.test(rec.notes || '')) review.add({ kind: 'provisional', refId: rec.stageId, sheet: SHEET.rent, sourceRow: n, title: `${rec.property}: ${rec.notes}`, detail: 'The Section 8 / tenant split is provisional.' });
+    if (!rec.tenant || /^(unknown)$/i.test(rec.tenant))
+      review.add({
+        kind: 'unknown-tenant',
+        refId: rec.stageId,
+        sheet: SHEET.rent,
+        sourceRow: n,
+        title: `${rec.property}: tenant name not on file`,
+        detail: rec.notes,
+      });
+    if (/provisional/i.test(rec.notes || ''))
+      review.add({
+        kind: 'provisional',
+        refId: rec.stageId,
+        sheet: SHEET.rent,
+        sourceRow: n,
+        title: `${rec.property}: ${rec.notes}`,
+        detail: 'The Section 8 / tenant split is provisional.',
+      });
     return rec;
   });
 
@@ -511,18 +707,40 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
 
   // the workbook's own Needs Review rows, verbatim
   for (const { n, v } of need(SHEET.needsReview)) {
-    review.add({ kind: 'workbook-review', severity: 'blocking', refId: `WBR-${stableHash(String(v['Issue']))}`, sheet: SHEET.needsReview, sourceRow: n, title: txt(v['Issue']) || '(untitled)', detail: txt(v['Conflicting or missing detail']), proposed: txt(v['Resolution required']) });
+    review.add({
+      kind: 'workbook-review',
+      severity: 'blocking',
+      refId: `WBR-${stableHash(String(v['Issue']))}`,
+      sheet: SHEET.needsReview,
+      sourceRow: n,
+      title: txt(v['Issue']) || '(untitled)',
+      detail: txt(v['Conflicting or missing detail']),
+      proposed: txt(v['Resolution required']),
+    });
   }
 
   const readMe = sheets[SHEET.readMe]
-    ? sheets[SHEET.readMe].rows.map(({ n, v }) => ({ rule: txt(Object.values(v)[0]), meaning: txt(Object.values(v)[1]), sourceRef: sourceRef(SHEET.readMe, n) }))
+    ? sheets[SHEET.readMe].rows.map(({ n, v }) => ({
+        rule: txt(Object.values(v)[0]),
+        meaning: txt(Object.values(v)[1]),
+        sourceRef: sourceRef(SHEET.readMe, n),
+      }))
     : [];
 
   return {
     version: STAGING_VERSION,
     fileName,
     today,
-    accounts, actual, pending, projected, deferred, rent, debts, goals, scenarioDaily, evidence,
+    accounts,
+    actual,
+    pending,
+    projected,
+    deferred,
+    rent,
+    debts,
+    goals,
+    scenarioDaily,
+    evidence,
     review: review.items,
     readMe,
   };
@@ -532,8 +750,18 @@ export function stageWorkbook(sheets, { fileName = null, today = null } = {}) {
 export function validateStaged(pkg) {
   const bad = [];
   const ids = new Set();
-  const all = [...pkg.accounts, ...pkg.actual, ...pkg.pending, ...pkg.projected, ...pkg.deferred, ...pkg.rent, ...pkg.debts, ...pkg.goals, ...pkg.scenarioDaily,
-    ...Object.values(pkg.evidence).flat()];
+  const all = [
+    ...pkg.accounts,
+    ...pkg.actual,
+    ...pkg.pending,
+    ...pkg.projected,
+    ...pkg.deferred,
+    ...pkg.rent,
+    ...pkg.debts,
+    ...pkg.goals,
+    ...pkg.scenarioDaily,
+    ...Object.values(pkg.evidence).flat(),
+  ];
   for (const r of all) {
     if (!r.stageId) bad.push(`a ${r.kind} record has no stable id`);
     else if (ids.has(r.stageId)) bad.push(`stage id ${r.stageId} is used twice`);
@@ -548,16 +776,29 @@ export function validateStaged(pkg) {
     for (const k of ['amount', 'date', 'signedAmount']) if (k in r) bad.push(`${r.stageId} (evidence) carries a top-level ${k}`);
   }
   for (const r of pkg.actual) {
-    if (r.incomeStatus === 'candidate' && (r.flags.includes('cash-app') || r.flags.includes('transfer') || r.flags.includes('unclassified'))) bad.push(`${r.stageId} counts as income before it is matched`);
+    if (r.incomeStatus === 'candidate' && (r.flags.includes('cash-app') || r.flags.includes('transfer') || r.flags.includes('unclassified')))
+      bad.push(`${r.stageId} counts as income before it is matched`);
   }
   return bad;
 }
 
 // ── compare with the books already on this device (no writes) ───────────────
 const ACCOUNT_HINTS = {
-  'Personal Chase': { last4: '7206', confidence: 'documented', basis: 'The workbook\'s source inventory lists Chase7206_Activity_20261029.xlsx for this account.' },
-  'Poe Properties Chase': { last4: '3322', confidence: 'documented', basis: 'MONEY_HANDOFF.md: Chase 3322 is Poe Properties business checking (Darrell, 2026-11-05).' },
-  'TLC Chase': { last4: '8168', confidence: 'inferred', basis: 'MONEY_HANDOFF.md names TLC Therapy Solutions 8168; whether that is "TLC Chase" or "TLC Mercury" is not stated.' },
+  'Personal Chase': {
+    last4: '7206',
+    confidence: 'documented',
+    basis: "The workbook's source inventory lists Chase7206_Activity_20261029.xlsx for this account.",
+  },
+  'Poe Properties Chase': {
+    last4: '3322',
+    confidence: 'documented',
+    basis: 'MONEY_HANDOFF.md: Chase 3322 is Poe Properties business checking (Darrell, 2026-11-05).',
+  },
+  'TLC Chase': {
+    last4: '8168',
+    confidence: 'inferred',
+    basis: 'MONEY_HANDOFF.md names TLC Therapy Solutions 8168; whether that is "TLC Chase" or "TLC Mercury" is not stated.',
+  },
 };
 const last4Of = (a) => {
   const f = String((a && a.fragment) || '').match(/\d{4}$/);
@@ -580,7 +821,14 @@ export function reconcileWithExisting(pkg, existing = {}, { accountMap = null } 
     const byDigits = hint ? accts.filter((a) => last4Of(a) === hint.last4) : [];
     if (byDigits.length === 1) return { workbookAccount: name, accountId: byDigits[0].id, confirmed: false, confidence: hint.confidence, basis: hint.basis };
     const byName = accts.filter((a) => norm(a.name || a.displayName).includes(norm(name)));
-    if (byName.length === 1) return { workbookAccount: name, accountId: byName[0].id, confirmed: false, confidence: 'name', basis: 'The account\'s name contains the workbook\'s account name.' };
+    if (byName.length === 1)
+      return {
+        workbookAccount: name,
+        accountId: byName[0].id,
+        confirmed: false,
+        confidence: 'name',
+        basis: "The account's name contains the workbook's account name.",
+      };
     return { workbookAccount: name, accountId: null, confirmed: false, basis: 'No single account on this device matches.' };
   });
   const acctFor = Object.fromEntries(map.map((m) => [m.workbookAccount, m.accountId]));
@@ -604,29 +852,60 @@ export function reconcileWithExisting(pkg, existing = {}, { accountMap = null } 
   const rows = [];
   const unmapped = new Map();
   for (const r of pkg.actual) {
-    if (!r.date || r.amount == null) { rows.push({ stageId: r.stageId, match: 'unreadable' }); continue; }
+    if (!r.date || r.amount == null) {
+      rows.push({ stageId: r.stageId, match: 'unreadable' });
+      continue;
+    }
     const accountId = acctFor[r.account];
-    if (!accountId) { unmapped.set(r.account, (unmapped.get(r.account) || 0) + 1); rows.push({ stageId: r.stageId, match: 'unmapped-account' }); continue; }
+    if (!accountId) {
+      unmapped.set(r.account, (unmapped.get(r.account) || 0) + 1);
+      rows.push({ stageId: r.stageId, match: 'unmapped-account' });
+      continue;
+    }
     const list = (pool.get(`${accountId}|${cents(r.amount)}`) || []).filter((e) => !e.used);
     const tok = tokens(r.description);
     const sameDay = list.filter((e) => e.date === r.date);
     let hit = sameDay.find((e) => similar(tok, e.tok));
     let match = hit ? 'duplicate' : null;
-    if (!hit && sameDay.length) { hit = sameDay[0]; match = 'probable-duplicate'; }
+    if (!hit && sameDay.length) {
+      hit = sameDay[0];
+      match = 'probable-duplicate';
+    }
     if (!hit) {
       const near = list.filter((e) => dayGap(e.date, r.date) <= 2 && similar(tok, e.tok));
-      if (near.length) { hit = near[0]; match = 'probable-duplicate'; }
+      if (near.length) {
+        hit = near[0];
+        match = 'probable-duplicate';
+      }
     }
     if (hit) {
       hit.used = true; // one existing row answers for one workbook row
       rows.push({ stageId: r.stageId, match, existingId: hit.id });
-      if (match === 'probable-duplicate') review.add({ kind: 'probable-duplicate', refId: r.stageId, sheet: SHEET.actual, sourceRow: r.sourceRef.row, title: `${r.description} (${r.amount} on ${r.date})`, detail: `Same account and amount as an existing row ${hit.id}, but the day or the wording differs.`, candidates: [hit.id] });
+      if (match === 'probable-duplicate')
+        review.add({
+          kind: 'probable-duplicate',
+          refId: r.stageId,
+          sheet: SHEET.actual,
+          sourceRow: r.sourceRef.row,
+          title: `${r.description} (${r.amount} on ${r.date})`,
+          detail: `Same account and amount as an existing row ${hit.id}, but the day or the wording differs.`,
+          candidates: [hit.id],
+        });
     } else rows.push({ stageId: r.stageId, match: 'new' });
   }
   for (const [name, count] of unmapped) {
-    review.add({ kind: 'account-unmapped', severity: 'blocking', refId: `MAP-${stableHash(name)}`, title: `Which account on this device is "${name}"?`, detail: `${count} workbook rows cannot be compared until it is chosen.` });
+    review.add({
+      kind: 'account-unmapped',
+      severity: 'blocking',
+      refId: `MAP-${stableHash(name)}`,
+      title: `Which account on this device is "${name}"?`,
+      detail: `${count} workbook rows cannot be compared until it is chosen.`,
+    });
   }
-  const counts = rows.reduce((o, r) => { o[r.match] = (o[r.match] || 0) + 1; return o; }, {});
+  const counts = rows.reduce((o, r) => {
+    o[r.match] = (o[r.match] || 0) + 1;
+    return o;
+  }, {});
   return { accountMap: map, rows, counts, review: review.items };
 }
 
@@ -643,9 +922,15 @@ export function summarizeStaged(pkg, recon = null) {
   const reviewByKind = {};
   const all = pkg.review.concat(recon ? recon.review : []);
   for (const i of all) reviewByKind[i.kind] = (reviewByKind[i.kind] || 0) + 1;
-  const bySeverity = all.reduce((o, i) => { o[i.severity] = (o[i.severity] || 0) + 1; return o; }, {});
+  const bySeverity = all.reduce((o, i) => {
+    o[i.severity] = (o[i.severity] || 0) + 1;
+    return o;
+  }, {});
   const evidenceRows = Object.fromEntries(Object.entries(pkg.evidence).map(([k, v]) => [k, v.length]));
-  const dates = pkg.projected.map((p) => p.proposedDate).filter(Boolean).sort();
+  const dates = pkg.projected
+    .map((p) => p.proposedDate)
+    .filter(Boolean)
+    .sort();
   return {
     fileName: pkg.fileName,
     counts: {
@@ -666,8 +951,19 @@ export function summarizeStaged(pkg, recon = null) {
     projectedRange: dates.length ? { from: dates[0], to: dates[dates.length - 1] } : null,
     internalProjectedLegs: pkg.projected.filter((p) => p.flow === 'internal').length,
     transfersPaired: new Set(pkg.actual.map((r) => r.pairId).filter(Boolean)).size,
-    incomeStatus: pkg.actual.reduce((o, r) => { o[r.incomeStatus] = (o[r.incomeStatus] || 0) + 1; return o; }, {}),
-    balances: pkg.accounts.map((a) => ({ account: a.account, entity: a.entity, balance: a.balance, asOf: a.asOf, freshness: a.freshness, verification: a.verification, excluded: a.excluded })),
+    incomeStatus: pkg.actual.reduce((o, r) => {
+      o[r.incomeStatus] = (o[r.incomeStatus] || 0) + 1;
+      return o;
+    }, {}),
+    balances: pkg.accounts.map((a) => ({
+      account: a.account,
+      entity: a.entity,
+      balance: a.balance,
+      asOf: a.asOf,
+      freshness: a.freshness,
+      verification: a.verification,
+      excluded: a.excluded,
+    })),
     review: { total: all.length, byKind: reviewByKind, bySeverity },
     reconcile: recon ? { counts: recon.counts, accountMap: recon.accountMap } : null,
     violations: validateStaged(pkg),

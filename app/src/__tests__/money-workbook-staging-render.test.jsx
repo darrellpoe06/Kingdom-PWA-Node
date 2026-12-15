@@ -14,7 +14,11 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 function pkgFixture() {
   const wb = XLSX.utils.book_new();
   const add = (n, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), n);
-  add('Accounts', [['Account', 'Entity', 'Available balance', 'As of', 'Status', 'Source / note'], ['Alpha Checking', 'Personal', 1000, '2026-12-13 06:00', 'Prior-day screenshot', 'x'], ['Gamma', 'Excluded', null, null, 'Unknown', 'x']]);
+  add('Accounts', [
+    ['Account', 'Entity', 'Available balance', 'As of', 'Status', 'Source / note'],
+    ['Alpha Checking', 'Personal', 1000, '2026-12-13 06:00', 'Prior-day screenshot', 'x'],
+    ['Gamma', 'Excluded', null, null, 'Unknown', 'x'],
+  ]);
   add('Actual bank activity', [
     ['Record ID', 'Posting date', 'Account', 'Entity', 'Description', 'Category', 'Signed amount'],
     ['r1', '2026-11-05', 'Alpha Checking', 'Personal', 'Mystery', 'Unclassified – review', -10],
@@ -23,15 +27,27 @@ function pkgFixture() {
   return stageWorkbook(readWorkbookSheets(XLSX, wb), { fileName: 'fixture.xlsx', today: '2026-12-14' });
 }
 
-let root; let host;
-afterEach(() => { if (root) act(() => root.unmount()); host?.remove(); root = null; host = null; });
+let root;
+let host;
+afterEach(() => {
+  if (root) act(() => root.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+});
 async function mount(props) {
-  host = document.createElement('div'); document.body.appendChild(host);
+  host = document.createElement('div');
+  document.body.appendChild(host);
   root = createRoot(host);
-  await act(async () => { root.render(createElement(MoneyWorkbookStaging, props)); });
+  await act(async () => {
+    root.render(createElement(MoneyWorkbookStaging, props));
+  });
   return host;
 }
-const data = { accounts: [{ id: 'a1', name: 'Alpha Checking' }], transactions: [{ id: 't1', accountId: 'a1', date: '2026-11-05', amount: -10, description: 'Mystery' }] };
+const data = {
+  accounts: [{ id: 'a1', name: 'Alpha Checking' }],
+  transactions: [{ id: 't1', accountId: 'a1', date: '2026-11-05', amount: -10, description: 'Mystery' }],
+};
 
 describe('the staged import screen', () => {
   it('shows the summary, the comparison and the queue, and says it changes nothing', async () => {
@@ -55,13 +71,20 @@ describe('the staged import screen', () => {
   it('opens a queue group to show its items with their sheet and row', async () => {
     const el = await mount({ money: { data }, initialPackage: pkgFixture(), store: memoryStagingStore() });
     const btn = [...el.querySelectorAll('[data-testid="staging-queue"] button')].find((b) => /Unclassified/.test(b.textContent));
-    await act(async () => { btn.click(); });
+    await act(async () => {
+      btn.click();
+    });
     expect(el.querySelector('[data-testid="staging-queue"]').textContent).toContain('Actual bank activity row 2');
   });
   it('save and remove touch only the staging store, and say so', async () => {
     const store = memoryStagingStore();
     const el = await mount({ money: { data }, initialPackage: pkgFixture(), store });
-    const click = async (re) => { const b = [...el.querySelectorAll('button')].find((x) => re.test(x.textContent)); await act(async () => { b.click(); }); };
+    const click = async (re) => {
+      const b = [...el.querySelectorAll('button')].find((x) => re.test(x.textContent));
+      await act(async () => {
+        b.click();
+      });
+    };
     await click(/Save staged copy/);
     expect(await store.load()).not.toBeNull();
     expect(el.querySelector('[data-testid="staging-note"]').textContent).toContain('Your books are unchanged');
