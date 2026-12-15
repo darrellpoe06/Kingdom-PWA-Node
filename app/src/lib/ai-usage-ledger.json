@@ -6564,6 +6564,21 @@
       "notes": "Root cause from both run logs; PyAV 19 fails and 15.1.0 works, measured with no ffmpeg on PATH."
     },
     {
+      "id": "history-in-a-lesson-rule",
+      "date": "2026-12-15",
+      "task": "The standing rule for history in a lesson (earliest record plainly, contentions named, close on the heart of Yahweh), written into the lesson scaffold with a proven-to-catch test",
+      "drs": [
+        "DR-1894"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-1",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "bg-words-reach-the-builders",
       "date": "2026-11-18",
       "task": "Bishop Gwin's transcripts mirrored from the NAS to the hosted project so a session can build his lessons without the tailnet",

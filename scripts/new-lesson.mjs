@@ -137,6 +137,10 @@ export const ADDED = '${added}';
 // UNCHECKED: fill this in, or DELETE these lines if every claim was read back
 // from its source. Name what was not checked, the hosts that refused you, and
 // a date to look again, e.g. 'www.example.gov refused (proxy 403); re-review: 2026-12-01'.
+// HISTORY IN A LESSON (DR-1894): teach the earliest and best record as "the
+// earliest on record", plainly; name each contested point once, with what is
+// said and what the record gives, under the Word; close on the heart of Yahweh.
+// The reader never meets our research errand (DR-1689): that lives here.
 export const UNCHECKED = '${W('what was not read back, which hosts refused, and re-review: YYYY-MM-DD; or delete this export')}';
 
 export default {
@@ -170,7 +174,7 @@ export default {
       verse: '${ref}',
     },
   ],
-  lesson: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the adult lesson: sections in CAPITALS, each taught from the Word')} ${k}',
+  lesson: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the adult lesson: sections in CAPITALS, each taught from the Word; where it carries history, the earliest record stated plainly, one short section naming the contested points with what is said and what the record gives, and a close on the heart of Yahweh, no longer than the teaching needs (DR-1894)')} ${k}',
   levels: {
     child: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the child band: short sentences, under grade 5')} ${k}',
     youth: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the youth band')} ${k}',
