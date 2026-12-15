@@ -339,6 +339,11 @@ describe('our own house: every claim the lesson makes is still true of the code'
       .flatMap(codeFiles)
       .filter((p) => !self.test(p))
       .filter((p) => !/sovereign-ai-class\.js$/.test(p))
+      // 2026-12-14 (DR-1864): weeks from 119 on are written as their own files
+      // under sovereign-ai-lessons/ (DR-1830), so the course's lesson prose now
+      // lives there too. sov122 teaches the SLO by name, as this week does; it
+      // is lesson prose like the class file above, not a house target.
+      .filter((p) => !/app\/src\/lib\/sovereign-ai-lessons\/sov\d+-[a-z0-9-]+\.js$/.test(p))
       .filter((p) => /\bSLO\b|\bSLA\b|error[ _-]?budget|burn[ _-]?rate|service level (objective|agreement)/i.test(readFileSync(p, 'utf8')))
       .map((p) => p.slice(REPO.length + 1));
     // When this fails, a target or a promise has been written into the house:
