@@ -3373,13 +3373,24 @@ class Service:
                 return started
             self.wake_if_the_wait_ended()
             pause = read_model_pause(self.data_dir)
+            house_through_pause = False
             if pause and pause["until"] > self.clock():
                 until = datetime.datetime.fromtimestamp(pause["until"], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                # The pause is the VENDOR's limit. A house writer that answers
+                # (a tower, the NAS's own model) is not under it, so the road
+                # stays open and the house writes first (DR-1795's ladder). On
+                # 2026-12-15 the vendor's limit paused every build for a day
+                # while tower-left answered and was never asked.
+                house_through_pause = house_writer_answers(st)
                 if self.status.get("model_limited_until") != until:
-                    self.log("lesson-builder: the model's limit holds until {}; no build starts (DR-1829)".format(until))
-                    self.write_status({"model_limited_until": until, "vendor_limit": "hold"})
-                return started
-            if self.status.get("model_limited_until"):
+                    self.log("lesson-builder: the model's limit holds until {}; {} (DR-1829)".format(
+                        until, "the house's own writer answers, so it writes" if house_through_pause else "no build starts"))
+                    # '' and not a new word: the census and the receipt take only '', 'hold', 'probe'.
+                    self.write_status({"model_limited_until": until,
+                                       "vendor_limit": "" if house_through_pause else "hold"})
+                if not house_through_pause:
+                    return started
+            elif self.status.get("model_limited_until"):
                 self.write_status({"model_limited_until": None})
             pending = self.db.pending()
             cap, word = vendor_limit_hold(pending, st, self.clock(), self.woke_at)
@@ -3410,7 +3421,10 @@ class Service:
                         self.active.add(r["id"])
                 for r in claimed:  # the "building" milestone (DR-0725)
                     self._ring_bell(("stage", r["id"]))
-                self._start(self._run_job, [r["id"] for r in claimed], {"mode": "build", "group": claimed})
+                spec = {"mode": "build", "group": claimed}
+                if house_through_pause:
+                    spec["writer_mode"] = writer.HOUSE_FIRST  # the vendor is paused: the house writes first
+                self._start(self._run_job, [r["id"] for r in claimed], spec)
                 started.append([r["id"] for r in claimed])
                 builds += 1
         except Exception as e:  # noqa: BLE001
