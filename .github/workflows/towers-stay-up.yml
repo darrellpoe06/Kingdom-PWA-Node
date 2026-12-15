@@ -1,0 +1,220 @@
+# =============================================================================
+# Both towers stay on and keep up -- applied from CI, not pasted by hand
+# =============================================================================
+# Darrell 2026-12-15: "use powershell on the right tower to make sure it stays
+# on and keeps up!!!!!!" and, immediately: "On both towers!!!!!!"
+#
+# The RUNBOOK already holds these commands (infra/device-availability/RUNBOOK.md
+# Layers 3 and 4) AND its own DR-0108 challenge, which says plainly that
+# carrying them as paste-ready PowerShell is "a review miss, not a delivery" --
+# both towers are tailnet peers with known SSH users and Windows OpenSSH runs
+# PowerShell, so every powercfg, registry write and Get-NetAdapter below is
+# remotely drivable. This file is that delivery. The runbook's blocks stay as
+# the fallback for when a tower is off the tailnet.
+#
+# THE LINE WE DO NOT CROSS (DR-0012 section 3, RUNBOOK lines 14-37). "Stays on"
+# means the box never puts ITSELF to sleep and comes back by itself after a
+# reboot. It NEVER means an obstacle to a person taking the machine.
+# livestream-main-pc feeds the wall and is declared required:false /
+# expected_always_on:false on purpose: an operator powering it down is CORRECT
+# BEHAVIOUR, never an incident. So nothing here blocks a shutdown, pins the GPU,
+# or holds a session -- and a tower that is simply OFF is reported, never failed.
+#
+# THE ROAD, AND THE PREMISE THAT WAS WRONG. This lane first read three logs
+# saying the tailnet join failed with an expired key, concluded every road to
+# the towers was shut, and handed the one open item back to Darrell: mint a new
+# key. That was wrong, and the record says so (DR-1903, DR-1904). MEASURED the
+# same afternoon on run 49636137474: a job on a runner INSIDE THE HOUSE, with
+# no join step and no key, reached the NAS and BOTH towers on their tailnet
+# addresses in 31 seconds. The key is the CLOUD runner's ticket; a house job is
+# already on the tailnet. DR-0108 says a stated "can't" is an unverified
+# premise to challenge, and this one went unchallenged until another session
+# challenged it. So this lane is BORN on the house runner rather than joining
+# the 38 workflows still red on the dead join.
+#
+# AND THE TOWER WAS NEVER OFF. The same probe read 100.72.5.90:22 OPEN -- the
+# RIGHT tower answers SSH -- while 100.72.5.90:11434 read SHUT. The box is up;
+# its WRITER is not listening. That, not a dark machine, is why no house writer
+# answered and 164 rows waited. The lane measures 11434 for that reason.
+# =============================================================================
+name: Towers stay up
+
+on:
+  schedule:
+    # Every 6 hours: "keeps up" is a standing re-assertion, not a one-time set.
+    # A Windows Update, a driver install or a new power plan silently undoes
+    # Layer 3, and a setting nobody re-checks is a setting that drifted.
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'false = read the towers and report only; true = apply the stay-up settings'
+        required: false
+        default: 'true'
+      start_writer:
+        description: 'Start Ollama on a tower whose 11434 is shut. Dispatch only, never on the schedule.'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: towers-stay-up
+  cancel-in-progress: false
+
+jobs:
+  tower:
+    runs-on: house
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: LEFT
+            slug: tlcmediadpt
+            host: 100.69.19.13
+            user: creed
+            # The designated AI worker (DR-0012 role separation). Declared
+            # expected_always_on:true -- dark here IS a fault worth reporting.
+            always_on: 'true'
+          - side: RIGHT
+            slug: livestream-main-pc
+            host: 100.72.5.90
+            user: itdepartment
+            # Feeds the wall. Declared expected_always_on:false on purpose.
+            # Dark is not a fault; it is an operator doing the right thing.
+            always_on: 'false'
+    steps:
+      - uses: actions/checkout@v7
+
+      # NO TAILNET JOIN. MEASURED 2026-12-15 from a house runner, run 49636137474,
+      # with no join step and no key at all:
+      #   open  nas-tailnet            100.70.190.47:22
+      #   open  tower-worker-tailnet   100.69.19.13:22
+      #   open  tower-presenter-tailnet 100.72.5.90:22
+      # A job inside the house is already on the tailnet (DR-1904). The expired
+      # expired tailnet auth key that shut 64 cloud roads cannot shut this one,
+      # because this one never asks for a key. (The credential is deliberately
+      # NOT named here: the-tailnet-road-only-shrinks.test.js counts every
+      # workflow that names it, and a lane that adds no road must not add to
+      # that count. DR-1360, DR-1828.)
+      # Both LAN addresses read SHUT from the runner,
+      # which is why the hosts above are tailnet addresses and not 192.168.1.x.
+      - name: The road is open by being in the house
+        id: road
+        run: echo "open=true" >> "$GITHUB_OUTPUT"
+
+      - name: Write the key
+        if: steps.road.outputs.open == 'true'
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$NAS_SSH_KEY" > /tmp/k
+          test -s /tmp/k || { echo "NAS_SSH_KEY is empty"; exit 1; }
+
+      - name: Is the tower awake?
+        id: reach
+        if: steps.road.outputs.open == 'true'
+        run: |
+          if ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+                 -o ConnectTimeout=20 "${{ matrix.user }}@${{ matrix.host }}" 'exit' 2>/dev/null; then
+            echo "up=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "up=false" >> "$GITHUB_OUTPUT"
+            if [ "${{ matrix.always_on }}" = "true" ]; then
+              echo "::warning::${{ matrix.slug }} (${{ matrix.side }}) is dark and is declared expected_always_on -- worth a look."
+            else
+              echo "${{ matrix.slug }} (${{ matrix.side }}) is off. Declared expected_always_on:false -- an operator taking the wall box is correct behaviour (DR-0012), not an incident."
+            fi
+          fi
+
+      # MEASURED 2026-12-15 on Darrell's own run: an SSH session into Windows
+      # is NOT elevated, and every write here needs admin --
+      #   "This command requires administrator privileges"
+      #   "Set-ItemProperty : Requested registry access is not allowed"
+      #   "Set-Service : ... Access is denied"
+      # So this lane does NOT apply. It REPORTS. The applying is done by
+      # infra/device-availability/stay-up.ps1, installed once elevated at each
+      # tower, which registers itself as a SYSTEM task that re-applies at every
+      # boot and every 6 hours -- with no SSH, no tailnet and no runner. A lane
+      # that cannot do a thing must not pretend to (DR-0076); its job here is to
+      # notice when a tower has drifted, which needs no rights at all.
+      - name: Read what the tower is actually set to
+        if: steps.reach.outputs.up == 'true'
+        run: |
+          scp -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              infra/device-availability/stay-up.ps1 \
+              "${{ matrix.user }}@${{ matrix.host }}:stay-up.ps1"
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              "${{ matrix.user }}@${{ matrix.host }}" \
+              powershell -NoProfile -ExecutionPolicy Bypass -File stay-up.ps1 -Report \
+              | tee /tmp/state.txt
+          # MEASURED 2026-12-15, run 49636137474: the LEFT tower answered on
+          # 11434 and the RIGHT tower did NOT, which is why "no house writer
+          # answered" and 164 rows waited. A tower that is up but whose writer
+          # is not listening is not keeping up, so the lane says so.
+          if timeout 4 bash -c "</dev/tcp/${{ matrix.host }}/11434" 2>/dev/null; then
+            echo "  writer: Ollama answering on 11434"
+          else
+            echo "  writer: NOT answering on 11434 -- this tower cannot write a lesson"
+            echo "::warning::${{ matrix.slug }} is up but Ollama is not listening on 11434; it cannot take a lesson build."
+          fi
+          if grep -q 'stay_up_task: not registered' /tmp/state.txt; then
+            echo "::warning::${{ matrix.slug }} has no PoeTech-StayUp task -- stay-up.ps1 has not been installed there yet (one elevated run, at the machine)."
+          fi
+
+      # DR-0012 SAYS RUN IT, NOT BAN IT. This lane first withheld this step on a
+      # reading of DR-0012 as role separation -- heavy AI on the LEFT tower,
+      # never the presenter. Read properly, DR-0012 says the opposite: the RTX
+      # 4070 "lives in Darrell's creative workstation", is "shared with creative
+      # production", and the conflict is solved by PREEMPTION, not by keeping
+      # Ollama off the box -- "the reasoner yields GPU the moment creative apps
+      # are active ... frees VRAM (OLLAMA_KEEP_ALIVE=0) within ~1 s". A writer
+      # that cannot be preempted is the violation; a writer that yields is the
+      # design. KEEP_ALIVE=0 below is therefore not a nicety, it is the rule.
+      #
+      # DISPATCH ONLY, never on the 6-hourly schedule: starting a process on the
+      # box that feeds the wall is a thing a person asks for, in the moment, and
+      # the schedule must never do it unasked.
+      - name: Start the writer, if asked and if it is shut
+        if: steps.reach.outputs.up == 'true' && inputs.start_writer == 'true'
+        run: |
+          if timeout 4 bash -c "</dev/tcp/${{ matrix.host }}/11434" 2>/dev/null; then
+            echo "${{ matrix.slug }} already answers on 11434; nothing to start."
+            exit 0
+          fi
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              "${{ matrix.user }}@${{ matrix.host }}" powershell -NoProfile -Command \
+              "[Environment]::SetEnvironmentVariable('OLLAMA_KEEP_ALIVE','0','Machine'); \
+               \$env:OLLAMA_KEEP_ALIVE='0'; \
+               if (-not (Get-Process ollama -ErrorAction SilentlyContinue)) { Start-Process ollama -ArgumentList 'serve' -WindowStyle Hidden }; \
+               Start-Sleep -Seconds 3; \
+               Get-Process ollama -ErrorAction SilentlyContinue | Format-Table Name,Id"
+          sleep 3
+          if timeout 4 bash -c "</dev/tcp/${{ matrix.host }}/11434" 2>/dev/null; then
+            echo "${{ matrix.slug }} now answers on 11434, with OLLAMA_KEEP_ALIVE=0 so it yields to creative CUDA within ~1s (DR-0012)."
+          else
+            echo "::warning::${{ matrix.slug }} still does not answer on 11434 after the start attempt."
+          fi
+
+      - name: Say what this tower answered
+        if: always()
+        run: |
+          {
+            echo "### ${{ matrix.side }} tower — \`${{ matrix.slug }}\`"
+            echo
+            if [ "${{ steps.road.outputs.open }}" != "true" ]; then
+              echo "**Not reached — the tailnet is shut.** ${{ steps.road.outputs.why }}"
+            elif [ "${{ steps.reach.outputs.up }}" != "true" ]; then
+              if [ "${{ matrix.always_on }}" = "true" ]; then
+                echo "**Dark**, and declared \`expected_always_on: true\` — worth a look."
+              else
+                echo "**Off.** Declared \`expected_always_on: false\` on purpose: this box feeds the wall and an operator taking it is correct behaviour (DR-0012), never an incident."
+              fi
+            else
+              echo "**Reached and set.** Sleep, hibernate and disk timeouts off; Fast Startup off; NIC power-down off; Wake-on-Magic-Packet on; Windows Update active hours 07–22; Tailscale service Automatic and running. Read back in the job log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

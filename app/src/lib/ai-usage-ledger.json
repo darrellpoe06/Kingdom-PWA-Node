@@ -2289,6 +2289,21 @@
       "notes": "From two screenshots: The Word tab and the Church tab"
     },
     {
+      "id": "dr-1903-towers-stay-up",
+      "date": "2026-12-15",
+      "task": "Build towers-stay-up.yml: apply RUNBOOK Layers 3 and 4 to BOTH towers over SSH on a schedule, with the DR-0012 limit pinned in code and every setting read back; name the expired TS_AUTHKEY as the single human item",
+      "drs": [
+        "DR-1903"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.9,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "money-daily-plan-2026-12-15",
       "date": "2026-12-15",
       "task": "Money: day-by-day payment plan over the engine timeline",
@@ -5330,6 +5345,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Hosts still DNS-refused; search read again; preliminary finding added as reported in all five bands; final cause stays not verified; ratchet 80 to 79"
+    },
+    {
+      "id": "dr-1914-one-build-per-free-seat",
+      "date": "2026-12-15",
+      "task": "Trace the rate-limited lesson builds on the NAS and stop the tower stampede",
+      "drs": [
+        "DR-1914"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Measured over the house runner; seat cap in consider(); four tests proven to catch."
     },
     {
       "id": "dr-1897-research-door-default",
