@@ -75,7 +75,7 @@ permissions:
 jobs:
   ring:
     if: ${{ vars.LESSON_BELL != 'off' }}
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
