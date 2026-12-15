@@ -3056,6 +3056,21 @@
       "notes": "feature inventory; each fix proven to catch"
     },
     {
+      "id": "a-dead-service-on-the-box-has-no-road-home",
+      "date": "2026-12-15",
+      "task": "Walked all three roads to a loop fleet whose clock had been dark 6d10h and recorded the measured gap: the lane can read everything the box publishes and start nothing on it, because every automated road to the fleet terminates at the credential DR-1828 retired.",
+      "drs": [
+        "DR-1890"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "A finding, not an argument against DR-1828: no key is asked for. Direct evidence for its own re-review on 2026-12-22, which promises the 67 TS_AUTHKEY workflows are reversed; this says the readers reverse easily and the starters do not."
+    },
+    {
       "id": "dr-1401-house-reports-itself-lesson",
       "date": "2026-11-10",
       "task": "dsi16, a Data Systems module teaching the before and after of the migration lane and the loops witness: what, where, when, how and why, four bands, verses verbatim, reality-traced gate",
