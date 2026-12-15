@@ -2786,6 +2786,21 @@
       "notes": "Personal money email generalized at intake; no name, lender, amount, rate or date. Built only what Banking bank2-bank4 do not: pledging one's own home for unsecured debt, and payment versus cost. 107 quotations filled from the corpus; gate 10/10."
     },
     {
+      "id": "lesson-ll397-truth-shall-make-you-free",
+      "date": "2026-12-09",
+      "task": "L397 The Truth Shall Make You Free: a Living Lesson from an app lesson row on a feed of race claims, Word first, each belief credited and judged by the Word, the Neanderthal claim tested",
+      "drs": [
+        "DR-1853"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1395-lesson",
       "date": "2026-11-10",
       "task": "L297 Precept upon Precept, from Darrell's spoken thanksgiving of 2026-11-10: five bands, 30 KJV anchors, generated gate",
@@ -3161,6 +3176,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": ""
+    },
+    {
+      "id": "sov116-therefore-watch-when-the-helper-leaves",
+      "date": "2026-12-08",
+      "task": "Sovereign A.I. week 116 from a forwarded daily A.I. newsletter's lead story: the field knower turns judgment into the tool's rules, including ask before advising, and the test comes after the helper leaves",
+      "drs": [
+        "DR-1803"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Thread 1a2510d7c7611f3e. Word first on Acts 20:29 and 20:31, unused by any earlier week. Figures newsletter-reported, unverified. House measured: 2,221 test files; the adversary rule's check found twelve slips of one unlisted shape. Open: no recorded no-helper repair drill. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, a band that only praises experts."
     },
     {
       "id": "dr-1406-pace-and-depth-sustained",
@@ -3552,6 +3582,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 2,
       "notes": "Probe script, parity test, record; after a night of unread records"
+    },
+    {
+      "id": "the-probes-clock-is-not-a-clock",
+      "date": "2026-12-15",
+      "task": "Closed DR-1807's cadence re-review, due today, with the measurement the six-day outage finally provided: the site probe's scheduled runs were 11-21 hours apart against a ten-minute design, including 21h27m with none across the recovery.",
+      "drs": [
+        "DR-1887"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "No fix shipped: the obvious second clock costs workflow lines and the register sits exactly at its down-only ceiling. Dated to the line budget rather than the cadence."
     },
     {
       "id": "ll337-not-far-from-the-kingdom",
@@ -4379,6 +4424,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Root cause of the resurrected draft measured from the code: content_sync.py re-inserts every hosted row sovereign lacks, so a delete on sovereign was undone within six hours."
+    },
+    {
+      "id": "dr-1888-cancelled-twin-is-not-failed",
+      "date": "2026-12-15",
+      "task": "The deploy proof reads every run of a sha, so a cancelled twin beside a green deploy no longer reads FAILED (DR-1888)",
+      "drs": [
+        "DR-1888"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Found proving #3126's merge with prove-deploy."
     },
     {
       "id": "dr-1885-integrity-baseline-is-light",
