@@ -61,3 +61,42 @@ ssh dpoe@192.168.1.26 "sudo crontab -l | grep -iE 'services-sync|nas-loops'; ech
 ## Verified
 
 17 cases (21 → 38), all offline against a fake `gh`. Proven to catch twice by breaking it: dropping the walk from `steps` reddens one case; letting a cut-short walk answer `clean` reddens six. Proven on the real artifact: `faults 49553161214` prints both failures a `steps` read called success.
+
+## Addendum, same day, 18:00Z: the instrument's own false green
+
+The first live use of `faults` after #3133 merged was the deploy run it merged on, `49605786439`. It reported nothing and exited 0. Read by hand, that run carried **two** failure annotations — `Process completed with exit code 1.` and the same `Tailnet join FAILED using the authkey credential` line this record was written about.
+
+The code was never wrong. The copy was. To run the merged version against a live run, the file had been pulled out of the commit into the scratchpad as `gh-read-main.mjs`, and the entry guard asked the FILENAME whether to run `main()`:
+
+```
+const invokedDirectly = process.argv[1] && process.argv[1].endsWith('gh-read.mjs');
+```
+
+Under any other name it loaded, matched nothing, ran nothing, printed nothing, exited 0. Silence plus a zero is indistinguishable from "walked the run, found no faults" — the DR-0975 shape this very record is about, in the instrument written to catch it. An absent witness at least does not answer CLEAN.
+
+Fixed by asking the module its identity instead of its name: `pathToFileURL(resolve(process.argv[1])).href === import.meta.url`.
+
+### Verified
+
+4 cases (38 → 42). Three spawn the real file under names it cannot recognise and require it to still speak; one pins the guard's shape. Proven to catch by restoring the filename test: 3 red, and the control — the same file under its own name — stays green, which is why the old guard looked fine. Proven on the real artifact: the exact renamed copy that reported nothing at 17:43Z reports both faults at 18:05Z.
+
+## And the other direction: a passing test was already shouting into that window
+
+With the walk working, the second read was a fully GREEN `ci.yml` run, `49609123509`. It reported **two** faults:
+
+```
+FAULT	app — vitest shard 2/4	GitHub says a PR already exists for claude/a-branch but none could be read back.
+FAULT	app — vitest shard 2/4	gh pr create failed for claude/a-branch (exit 1).
+```
+
+`claude/a-branch` does not exist. It is the fixture branch in `app/src/__tests__/pr-open-or-adopt.test.js`, and those are the two refusal lines `scripts/pr-open-or-adopt.sh` prints when the lane cannot open a PR. The test drives both refusals on purpose and passes. But vitest runs on the runner, the script spawned with `...process.env`, and `::error::` is a **workflow command** — so a passing proven-to-catch case wrote two failure annotations onto every green CI run.
+
+Nothing was broken before DR-1891, because nobody read annotations. Now they are the one place a tolerated failure can be seen, and they arrived pre-filled with noise naming a branch that does not exist. That is the DR-0975 saturation a layer down: a witness that always says FAULT teaches the reader to stop reading it.
+
+The prefix is now emitted only when the lane itself is speaking — `GITHUB_ACTIONS` non-empty — and the test spawns with it empty. The words are unchanged; only the workflow-command prefix is withheld, and only under test.
+
+### Verified
+
+3 cases (8 → 11 in that file). Proven to catch in **both** directions: making the prefix unconditional again reddens the two silence cases; withholding it always reddens the case that requires the real runner to still get its annotation. So neither the noise nor the loss of a genuine lane failure can pass.
+
+Earlier in this session I read those same two lines on a cancelled run and wrote them down as evidence the lane's PR-opener was broken. It is not. They are a passing test, and `claude/a-branch` is a fixture, not a truncated branch name. That reading was wrong and is withdrawn here.
