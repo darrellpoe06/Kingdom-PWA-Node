@@ -161,6 +161,12 @@ const LOOPS_ON_THE_WAY = {
   // cron prefix, the heartbeat receipt, and reds on its own last-run.json
   // saying refused, no-credential or proof-failed.
   'house-runner-pull': { witness: 'loops-health.yml' },
+  // Born BY the Way (DR-1882, under DR-1360 and DR-0277): the house says which
+  // of its machines it can still reach and rings once when one goes dark. The
+  // witness names it in its loops, its install path, its `house-devices:` cron
+  // prefix, the heartbeat receipt, and reds when its own last-run.json names a
+  // road of this box that is down or a device list it could not read.
+  'house-devices': { witness: 'loops-health.yml' },
   // The Funnel watchdog: a loop whose fruit is the public mounts; its witness
   // asks each one through the Funnel from outside (2026-10-20, the audit).
   funnel: { witness: 'funnel-health.yml' },
