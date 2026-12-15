@@ -12,7 +12,7 @@ Darrell forwarded a CIO newsletter with **one word** above it: *Lesson*. Gmail t
 
 | claim | tier | how |
 | --- | --- | --- |
-| 29% fully confident; 79% scaling or integrated; 150 North American leaders; weak spots contact and address data; outdated, incomplete, unmatched records | REPORTED, unverified | the vendor's sponsored message; the full survey was not read; the vendor sells the remedy |
+| 29% fully confident; 79% scaling or integrated; 150 North American leaders; weak spots contact and address data; outdated, incomplete, unmatched records | REPORTED, unverified | the vendor's sponsored message; the figures come from the vendor alone (DR-1689: no research errand in reader text); the vendor sells the remedy |
 | A voice that answers from records can only repeat what they hold | ESTABLISHED | how every such system works; stated plainly (DR-0100) |
 | 1% wrong across 10,000 answers a day is about 100 | ARITHMETIC | taught as arithmetic, not a measurement |
 | The quotation gate's first run read 25,192 spans and found 18 that were not the verse they named, all repaired | MEASURED | `app/src/__tests__/quoted-verse-is-the-verse.test.js` header |
@@ -20,7 +20,7 @@ Darrell forwarded a CIO newsletter with **one word** above it: *Lesson*. Gmail t
 | A remembered file is verified before it is relied on; unknown freshness never reads as fresh | MEASURED | `CLAUDE.md` (Layer 0; DR-0125) |
 | Whether every place the app speaks from a stored contact or address record has been checked | STILL OPEN | not audited |
 
-Ladder, no faults: adult 1,572 prose words; shares 0.513 / 0.622 / 0.669 / 0.911; FK 2.32 < 4.31 < 4.98 < 7.83; worst overlap 0.147. 17 anchor references.
+Ladder, no faults: adult 1,567 prose words; shares 0.515 / 0.623 / 0.668 / 0.912; FK 2.37 < 4.34 < 5.01 < 7.85; worst overlap 0.147. 17 anchor references.
 
 ## Impact
 

@@ -233,9 +233,9 @@ describe('the tiers held apart in every reader place', () => {
     }
   });
 
-  it('the survey is taught as reported or told to us, never as our measurement, and the full survey as unread', () => {
+  it('the survey is taught as reported or told to us, never as our measurement, and as coming from the seller alone', () => {
     for (const p of TEACHING_PLACES) expect(place(MODULE, p), p).toMatch(/REPORTED|Reported|only told to us|reported/);
-    for (const p of ['lesson', 'youth', 'teen', 'senior']) expect(place(MODULE, p), p).toMatch(/did not read the (full|whole) (survey|report)/);
+    for (const p of ['lesson', 'youth', 'teen', 'senior']) expect(place(MODULE, p), p).toMatch(/(figures|numbers) come from the (seller|vendor|company) alone/);
   });
 
   it('our own measured figures are carried in every teaching place', () => {
@@ -288,9 +288,9 @@ describe('the four bands, measured on this tree', () => {
   });
 
   it('the measurements are what the record says they are', () => {
-    // MEASURED 2026-12-14 by scripts/sov123-fill.mjs: adult 1,572 prose words;
-    // child 0.513 / youth 0.622 / teen 0.669 / senior 0.911; grades 2.32 <
-    // 4.31 < 4.98 < 7.83; worst overlap 0.147. Pinned with tolerance.
+    // MEASURED 2026-12-15 by scripts/sov123-fill.mjs: adult 1,567 prose words;
+    // child 0.515 / youth 0.623 / teen 0.668 / senior 0.912; grades 2.37 <
+    // 4.34 < 5.01 < 7.85; worst overlap 0.147. Pinned with tolerance.
     expect(words(MODULE.lesson)).toBeGreaterThanOrEqual(1450);
     const g = Object.fromEntries(FOUR_BANDS.map((b) => [b, fk(MODULE.levels[b])]));
     expect(g.child).toBeLessThanOrEqual(5.0);
