@@ -388,10 +388,17 @@
     {
       "date": "2026-12-15",
       "from": 23997,
-      "to": 24177,
+      "to": 24031,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml gains a dispatch-only roads job (+31: the measurement that a house job reaches the NAS and both towers with no tailnet key), and loops-health.yml gains three lines: two joined lines of its NAS-side reader split back into four, a syntax error the dead join had hidden for six weeks, and one comment. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 24031,
+      "to": 24210,
       "dr": "DR-1903",
-      "reason": "One NEW workflow, towers-stay-up.yml (180 lines): the lane that applies RUNBOOK Layers 3 and 4 to BOTH towers over SSH, which the runbook's own DR-0108 challenge said must be a workflow and not a paste -- 'carrying them as manual steps is a review miss, not a delivery.' It carries the DR-0012 limit in code (never reboots, never blocks a shutdown, never pins the GPU; a dark RIGHT tower is reported, never failed) and reads every setting back. Raised to the measured total, not above it."
+      "reason": "One NEW workflow, towers-stay-up.yml (179 lines): from a runner inside the house, with no tailnet key (DR-1904's road), it READS what each 4070 tower is actually set to and measures the writer port, because a tower that is up while 11434 is shut cannot take a lesson build. It does not apply -- measured 2026-12-15, an SSH session into Windows is never elevated, so the applying is the box's own SYSTEM task (infra/device-availability/stay-up.ps1). It carries the DR-0012 limit in code: never reboots, never blocks a shutdown, never pins the GPU, and a dark RIGHT tower is reported, never failed. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24177
+  "totalLines": 24210
 }
