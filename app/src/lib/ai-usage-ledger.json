@@ -5317,6 +5317,21 @@
       "notes": "Proven to catch: pressing View all puts every card in the grid; on the real largest topic one press draws all."
     },
     {
+      "id": "dr-1886-ledger-line-kept-once",
+      "date": "2026-12-15",
+      "task": "Resolver drops a usage-ledger entry that a clean text merge doubled",
+      "drs": [
+        "DR-1886"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Found on #3120 after three lessons merged alone; real-git reproduction in the test."
+    },
+    {
       "id": "bishop-gwin-lessons-his-words",
       "date": "2026-12-01",
       "task": "Bishop Gwin's lessons teach what he said: four rebuilt and ten new from his recorded messages, his lines held to the house's transcripts, his portrait on each",
