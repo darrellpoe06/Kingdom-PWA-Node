@@ -2786,6 +2786,21 @@
       "notes": "Personal money email generalized at intake; no name, lender, amount, rate or date. Built only what Banking bank2-bank4 do not: pledging one's own home for unsecured debt, and payment versus cost. 107 quotations filled from the corpus; gate 10/10."
     },
     {
+      "id": "lesson-ll397-truth-shall-make-you-free",
+      "date": "2026-12-09",
+      "task": "L397 The Truth Shall Make You Free: a Living Lesson from an app lesson row on a feed of race claims, Word first, each belief credited and judged by the Word, the Neanderthal claim tested",
+      "drs": [
+        "DR-1853"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1395-lesson",
       "date": "2026-11-10",
       "task": "L297 Precept upon Precept, from Darrell's spoken thanksgiving of 2026-11-10: five bands, 30 KJV anchors, generated gate",
@@ -4424,6 +4439,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Root cause of the resurrected draft measured from the code: content_sync.py re-inserts every hosted row sovereign lacks, so a delete on sovereign was undone within six hours."
+    },
+    {
+      "id": "dr-1888-cancelled-twin-is-not-failed",
+      "date": "2026-12-15",
+      "task": "The deploy proof reads every run of a sha, so a cancelled twin beside a green deploy no longer reads FAILED (DR-1888)",
+      "drs": [
+        "DR-1888"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Found proving #3126's merge with prove-deploy."
     },
     {
       "id": "dr-1885-integrity-baseline-is-light",
