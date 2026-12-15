@@ -3700,6 +3700,11 @@ class Service:
 
 def child(spec, env=None):
     """--child: one job, as the signed-in user, inside the budget."""
+    # A hang-up is the listener's cue to sweep, never a build's to die (DR-1901).
+    try:
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    except (AttributeError, ValueError, OSError):
+        pass
     env = env if env is not None else os.environ
     data = env.get("LESSON_BUILDER_DATA", DATA)
     db = Db(spec["db"])
