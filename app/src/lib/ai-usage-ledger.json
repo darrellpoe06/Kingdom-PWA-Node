@@ -1413,6 +1413,21 @@
       "notes": "Measured worktree creation to the single commit on claude/the-lesson-lock-has-a-road. What is NOT on that record: the two refused label attempts that exposed the problem, the survey of nine mail workflows that found GMAIL_WATCH_APP_PASSWORD already reaching this mailbox, and the ledger-sweep measurement of 7 already-shipped threads among the 28 -- all earlier in the session. Tokens and dollars null: no meter exposed. Estimate is this session's own for a dispatch-only workflow, a pure helper, an 18-case offline suite proven to catch the BigInt rounding, a record, a session note, and two self-inflicted test defects found and fixed rather than shipped. CORRECTED by DR-1355: the clause \"found GMAIL_WATCH_APP_PASSWORD already reaching this mailbox\" above is FALSE and is left standing rather than deleted so the error is met with its correction. That survey read the workflows' CODE; the secret has never been set, and every lesson-mail-watch.yml run is a green no-op. DR-1355 corrected three prose places and two file headers and missed this one. The measurement of this task's own hours is unaffected."
     },
     {
+      "id": "lessons-whole-word-first",
+      "date": "2026-12-15",
+      "task": "Every lesson train lesson now runs the whole-KJV verse retrieval before choosing verses",
+      "drs": [
+        "DR-1913"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "verse_retrieval.py measured at 0.3 s for 24 candidates; it was used by neither lesson builder."
+    },
+    {
       "id": "which-shape-of-god-refused-the-draft",
       "date": "2026-11-26",
       "task": "generic-God-not-Yahweh refused 25 of the 33 waiting teachings and one word could not say whether the writer was wrong or the gate stricter than its own rule",
@@ -7784,6 +7799,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "No token meter in this session; tokens and cost are null. Every figure in the newsletter is the maker's own claim; whether the tower's models folders are filled, whether either library reports usage, and behavior with the network off are not verified; re-review 2026-12-15."
+    },
+    {
+      "id": "lessons-one-channel",
+      "date": "2026-12-15",
+      "task": "Recorded the lesson train Way: every train rides one standing lesson session, not a new session per train",
+      "drs": [
+        "DR-1910"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Darrell asked whether lessons were in one channel and where the DR was; none existed."
     },
     {
       "id": "ll311-every-man-presseth-into-it",
