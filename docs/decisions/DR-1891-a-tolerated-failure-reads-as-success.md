@@ -24,6 +24,7 @@
 | where the truth is | the run's annotations: `failure  Process completed with exit code 1.` and `failure  Tailnet join FAILED...`, reachable only via run → check suite → check runs → annotations |
 | which road the deploy really took | `anon key: the NAS did not answer over the tailnet (0 bytes)` → `anon key road: served-site` — the second road, every time, invisibly |
 | blast radius | every workflow step in this repository that carries `continue-on-error`, read through the team's own status tool |
+| the fleet itself, checked | **not affected, measured:** 0 workflows read `steps.*.conclusion`; all 22 such reads use `.outcome`, which is the pre-forgiveness field. The defect was only in the agent-facing read, which is the one with no `.outcome` to ask for |
 
 ## Decision
 
