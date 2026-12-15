@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 382,
+   "lessons": 383,
    "source": "registry"
   },
   {
@@ -8233,12 +8233,27 @@
    }
   },
   {
-   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "id": "ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier",
    "course": "living-lessons",
    "department": "Living Lessons",
    "position": 382,
+   "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
+   "contentSha": "2a78490e154c8d90d829988ecc2b61f00f04837ad32976de3564b17b665fe2e3",
+   "versions": {
+    "child": "169966078fe7122cb9ab908b78db0bf5a5c07667430b63238d2f78303e667e6e",
+    "youth": "33bda6e4e7c0220fca7bcb464247dabc12c411a5535a7b1d88f96acbc6cda145",
+    "teen": "48918efe764ebc0b826d50095310a50baeeda65e0bd47a46516e26c718964a01",
+    "adult": "1a1b10b149e6fa1d9de9db5d7d90ba416531003df165184dc4777cd47d730808",
+    "senior": "43349adfca38fd7d0184ad6735277d6e1b85395e6904f8a527aadba029fec3e4"
+   }
+  },
+  {
+   "id": "ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 383,
    "title": "Liberty Proclaimed and Taken Back: Reconstruction and the Broken Covenant — what Jeremiah 34 shows about 1865 to 1877",
-   "contentSha": "2b880a1b7133fed4ec321343ce96ef7e1f61c19ffc14bbdee8ecdbe8019a1828",
+   "contentSha": "5653170596dd05877c33c407eab6736f00ffea8c54ff8d42bdcf843fcdba640a",
    "versions": {
     "child": "cc96baeaf5c32d249a5dbc5d7f7cced62f41f4700e5f2acaeb6d97a5559a966a",
     "youth": "f4fce6dad4b009a0652a383b6c275cf4269597b6568d3e98205e292e3b706a6a",
