@@ -84,6 +84,21 @@
       "notes": "Ratified ~16:37Z, pushed 17:00:31Z. Includes a full 136-case browser sweep run (469 s) and two selftest misses fixed."
     },
     {
+      "id": "house-devices-watch-dr-1882",
+      "date": "2026-12-15",
+      "task": "The house says which machines it can still reach: a NAS rider that rings once when an expected machine goes dark, with its tests, witness and record",
+      "drs": [
+        "DR-1882"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Built after the home NAS lost name lookup for five days unseen and the church NAS was found 187 days dark. Not yet proven on the box."
+    },
+    {
       "id": "ll335-not-done-in-a-corner",
       "date": "2026-11-19",
       "task": "L335 Not Done in a Corner, from summaries of a lecture on the historical data for the Resurrection, taught from the Word's own witnesses, all four age bands, shared gate",
@@ -5407,6 +5422,21 @@
       "wallClockHours": 2.5,
       "estimateWithoutAiHours": 40,
       "notes": "No token meter in this session, so tokens and cost are null. The build needed NODE_OPTIONS=--max-old-space-size=8192 when run beside the gate suite on a 16 GB box; alone at the default heap it had aborted once."
+    },
+    {
+      "id": "lesson-ll383",
+      "date": "2026-12-09",
+      "task": "L383 Not in Word, Neither in Tongue: Living Lesson from app research row ed450231 (1992 PBS race special caption), Word first",
+      "drs": [
+        "DR-1838"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "relationship-guided-tracks",
