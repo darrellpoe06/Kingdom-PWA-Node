@@ -988,6 +988,24 @@
       "notes": "Thread 1a24717b56e23709. Week 114 while 104 to 113 are in flight."
     },
     {
+      "id": "lesson-ll420-nas-60c24129",
+      "date": "2026-12-16",
+      "task": "L420 Seeking Yahweh's Face and Embracing His Faithfulness: a Living Lesson built on the NAS by the lesson builder from row(s) fca46f41, written by tower-left",
+      "drs": [
+        "DR-1953"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 143213,
+        "out": 29101
+      },
+      "costUsd": null,
+      "wallClockHours": 0.44,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "a-proof-of-a-removed-refusal",
       "date": "2026-11-05",
       "task": "Five stale proofs of a removed refusal re-pointed (another session's work, ledgered at merge)",
