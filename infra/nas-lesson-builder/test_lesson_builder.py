@@ -1995,6 +1995,75 @@ class Brakes(unittest.TestCase):
         self.assertEqual(status.get("vendor_limit"), "", "no hold is told, in a word the census already takes")
         self.assertTrue(status.get("model_limited_until"), "the vendor's pause is still told, not hidden")
 
+    TOWER = {"writer": "tower-left", "kind": "ollama", "seat": "tower-left", "ok": True, "cause": "answering"}
+    RIGHT = {"writer": "tower-right", "kind": "ollama", "seat": "tower-right", "ok": True, "cause": "answering"}
+    VENDOR = {"writer": "gemini", "kind": "gemini-api", "ok": True, "cause": "answering"}
+
+    def seated(self, writers, locked=(), paused=False, house_first=None, hold=None):
+        """(svc, specs): three waiting rows, these writers, these seats held."""
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
+        data, specs = tempfile.mkdtemp(), []
+
+        def spawn(spec):
+            specs.append(spec)
+            if hold is not None:
+                hold.wait(10)
+            return {"timed_out": False, "code": 0}
+        svc = lb.Service(FakeDb(rows), data_dir=data, ready=lambda: (True, {"state": "ready", "writers": writers}),
+                         kill=lambda: (False, ""), spawn=spawn, log=lambda *_: None, clock=lambda: now,
+                         seat_locked=lambda _d, name: name in locked, house_first=house_first)
+        if paused:
+            lb.write_model_pause(data, "rate-limited: HTTP 429", now)
+        return svc, specs
+
+    def test_PROVEN_TO_CATCH_one_free_tower_and_three_waiting_rows_start_one_build_and_no_row_is_marked(self):
+        """2026-12-15, measured: three builds started for one tower; two waited
+        1,200 s, lost and called the vendor. One seat starts one build."""
+        import threading
+        for paused in (False, True):
+            hold = threading.Event()
+            svc, specs = self.seated([self.VENDOR, self.TOWER], paused=paused, hold=hold)
+            started = [x for x in svc.consider(None) if isinstance(x, list)]
+            self.assertEqual(len(started), 1, "one seat, one build (vendor paused: {})".format(paused))
+            again = [x for x in svc.consider(None) if isinstance(x, list)]
+            self.assertEqual(again, [], "the build in flight holds the only seat, lock taken or not yet")
+            hold.set()
+            for t in svc.threads:
+                t.join(5)
+            self.assertEqual([s.get("writer_mode") for s in specs], [lw.HOUSE_FIRST])
+            waiting = [r for r in svc.db.rows.values() if r["id"] not in started[0]]
+            self.assertEqual(len(waiting), 3)
+            for r in waiting:
+                self.assertNotIn("lesson-building", r["tags"], "a row with no seat is not claimed")
+                self.assertEqual([t for t in r["tags"] if t.startswith("build-stage:failed")][1:], [],
+                                 "and gets no new failure mark")
+            self.assertTrue(svc.seat_freed, "the build's end is the trigger for the next row")
+            nxt = [x for x in svc.consider(None) if isinstance(x, list)]
+            self.assertEqual(len(nxt), 1, "the freed seat takes the next row")
+            for t in svc.threads:
+                t.join(5)
+
+    def test_seats_are_counted_per_writer_and_a_held_seat_starts_nothing(self):
+        svc, _ = self.seated([self.VENDOR, self.TOWER, self.RIGHT])
+        self.assertEqual(len([x for x in svc.consider(None) if isinstance(x, list)]), 2, "two free towers start two")
+        busy = dict(self.TOWER, ok=False, cause="busy")
+        svc, specs = self.seated([self.VENDOR, busy], locked=("tower-left",))
+        self.assertEqual([x for x in svc.consider(None) if isinstance(x, list)], [],
+                         "the tower is writing (a build or a trial holds it): the rows wait for it")
+        self.assertEqual(specs, [], "and no vendor is called in its place")
+        self.assertEqual(lb.house_seats({"writers": [self.VENDOR, busy, dict(self.RIGHT, ok=False, cause="timed-out")]}),
+                         ["tower-left"], "a tower that does not answer is no seat")
+
+    def test_with_no_tower_here_or_the_switch_off_the_governors_mode_runs_as_before(self):
+        gone = dict(self.TOWER, ok=False, cause="timed-out")
+        for writers, flag in (([self.VENDOR, gone], None), ([self.VENDOR, self.TOWER], False)):
+            svc, specs = self.seated(writers, house_first=flag)
+            started = [x for x in svc.consider(None) if isinstance(x, list)]
+            for t in svc.threads:
+                t.join(5)
+            self.assertEqual(len(started), 4)
+            self.assertTrue(all("writer_mode" not in s for s in specs))
+
     def test_an_old_limit_or_a_passing_moment_is_no_hold(self):
         rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
         self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
