@@ -121,7 +121,11 @@ export function buildJubilees(xml, opts = {}) {
       const whole = c.rows[0].text.replace(/^V1\.\s/, '');
       const cut = whole.indexOf(SIX_ONE_ENDS);
       if (cut < 0) throw new Error('Jubilees 6: the end of verse 1 is not where the second copy sets it');
-      c.rows = [{ n: 1, text: whole.slice(0, cut + SIX_ONE_ENDS.length).trim() }, { n: 2, text: whole.slice(cut + SIX_ONE_ENDS.length).trim() }, ...c.rows.slice(1)];
+      c.rows = [
+        { n: 1, text: whole.slice(0, cut + SIX_ONE_ENDS.length).trim() },
+        { n: 2, text: whole.slice(cut + SIX_ONE_ENDS.length).trim() },
+        ...c.rows.slice(1),
+      ];
     }
     const rows = c.rows.map((r, k) => {
       if (r.n !== k + 1) throw new Error(`Jubilees ${c.n}: verse ${k + 1} is missing or out of order and no rule places it`);
