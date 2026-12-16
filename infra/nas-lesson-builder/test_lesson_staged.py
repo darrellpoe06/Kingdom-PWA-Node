@@ -1069,6 +1069,23 @@ class TheJoinSendsEveryReaderSomewhere(unittest.TestCase):
         self.assertEqual(mend.send_everyone(GOOD["talk"], "x")[1], [])
 
 
+class ALessonKeepsToSixMovements(unittest.TestCase):
+    """DR-1924: more movements than six and the child's telling cannot be both
+    half the adult lesson and under the app's 2,000 words."""
+
+    def test_PROVEN_TO_CATCH_an_outline_of_eight_is_read_as_its_first_six(self):
+        eight = dict(OUTLINE, movements=OUTLINE["movements"] + OUTLINE["movements"][:2])
+        outline, problems = ls.outline_of(eight, CORPUS)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(outline["movements"]), 6)
+        self.assertEqual(ls.MOVEMENTS_MAX, 6)
+        _, _, model = write()
+        asked = next(c[2] for c in model.calls if c[0] == "outline")
+        self.assertIn(
+            '"movements": [exactly 6,', asked, "and the tower is told the number"
+        )
+
+
 class TheTowerWritesTheStories(unittest.TestCase):
     """DR-1922: two parables to a lesson, each written by the tower as its own part."""
 
