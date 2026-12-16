@@ -1428,6 +1428,21 @@
       "notes": "Measured why one lesson merged a day; combined branch tested before push"
     },
     {
+      "id": "money-screenshot-verification-2026-12-16",
+      "date": "2026-12-16",
+      "task": "End-to-end screenshot workflow proof; existing accounts offered first",
+      "drs": [
+        "DR-1968"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1863-funnel-second-door",
       "date": "2026-12-14",
       "task": "A second door for every Funnel road: NAS roads router, Pages proxy fallback, Way gate, witness",
