@@ -154,6 +154,13 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     evidence:
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
   }),
+  Object.freeze({
+    id: 'll408-ezekiels-valley-of-dry-bones-overcoming-despair-through-yahwehs-power',
+    file: 'living-lessons-class.js',
+    date: '2026-09-16',
+    teacher: 'BG',
+    evidence: 'its source: Bishop Lloyd E. Gwin\'s own Wednesday Bible Study, video 5JuI-6uS3VU, which the church\'s archive and channel name him as preaching; filed by bg-message-lessons on the NAS (1927, DR-1433)',
+  }),
 ]);
 
 export const BIBLE_STUDY_SESSION_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.map((l) => l.id));
