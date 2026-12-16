@@ -2279,6 +2279,21 @@
       "notes": "Wall clock measured from the first read of the blocked PRs to the commit at 21:13:15Z; the fix itself was minutes, the diagnosis was the hour. Two of my own measurements were wrong first and only surfaced because they contradicted each other: a hardcoded stale SHA reported both legs success (keep-prs-current had moved the heads on 2026-11-07), and a heredoc inside a loop ate the loop's stdin so every iteration printed the same numbers. Estimate without AI assumes a person reading four unrelated red PRs and finding the shared cause. Proven to catch: the literal restored fails today. Tokens and dollars null: no meter exposed."
     },
     {
+      "id": "the-other-half-named",
+      "date": "2026-12-16",
+      "task": "The first production rollup put 69 of its hand-backs in 'other'; five classes added from the measured live strings, including no-writer-reachable which is a capacity reading and never the lesson",
+      "drs": [
+        "DR-1992"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 4,
+      "notes": "Counted by leading shape off the bell's own run log; the cloud mirror could not see these at all. Two of the strings are produced NAS-side by code not in this repo and are matched as observed."
+    },
+    {
       "id": "l346-better-than-he-that-taketh-a-city",
       "date": "2026-11-26",
       "task": "L346 Better Than He That Taketh a City: Darrell's spoken teaching on ruling your spirit when the Word is twisted, built as a Living Lesson, plus its Relationships shelf entry",
