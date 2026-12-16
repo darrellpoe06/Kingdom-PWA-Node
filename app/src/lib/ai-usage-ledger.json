@@ -958,6 +958,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll417-nas-fa9f477b",
+      "date": "2026-12-16",
+      "task": "L417 Remembering Yahweh’s Faithfulness and Mighty Hand — An 80-Year Celebration: a Living Lesson built on the NAS by the lesson builder from row(s) 3b8d106b, written by tower-left",
+      "drs": [
+        "DR-1950"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129539,
+        "out": 28146
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll341-whoso-removeth-stones",
       "date": "2026-11-23",
       "task": "L341 Whoso Removeth Stones: one Living Lesson from a forwarded newsletter on the air traffic outage, testing before change and business continuity",
@@ -3105,6 +3123,24 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Five messages and a Big Print screenshot."
+    },
+    {
+      "id": "lesson-ll427-nas-03e0e888",
+      "date": "2026-12-16",
+      "task": "L427 The Importance of Biblical Integrity and Spiritual Preparedness: a Living Lesson built on the NAS by the lesson builder from row(s) 0a154fb3, written by tower-right",
+      "drs": [
+        "DR-1961"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 75413,
+        "out": 15675
+      },
+      "costUsd": null,
+      "wallClockHours": 0.42,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "dr-1394-lesson",
