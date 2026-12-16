@@ -7704,6 +7704,24 @@
       "notes": "Reserved DR-1485 and reserve/pm18 on origin. 204 quoted spans filled from app/public/bible/kjv by scripts/pm18-fill.mjs, none typed. The email is a teaser; the rest of the column was never read and www.wtwco.com and www.shrm.org both failed to resolve, so no report figure is taught; re-review 2026-11-27. App skills-inventory gap named, re-review 2026-12-13."
     },
     {
+      "id": "lesson-ll436-nas-fe5ed761",
+      "date": "2026-12-16",
+      "task": "L436 Pursuing Justice with Unconditional Love: a Living Lesson built on the NAS by the lesson builder from row(s) 7f38006f, written by tower-right",
+      "drs": [
+        "DR-1974"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 119515,
+        "out": 21919
+      },
+      "costUsd": null,
+      "wallClockHours": 0.58,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "pm19-let-these-also-first-be-proved",
       "date": "2026-11-13",
       "task": "pm19 Let these also first be proved: proof of readiness, the letter and the trial, and the apprentice down the hall; Project Management lesson 19 from a WGU LinkedIn digest forwarded twice under Lesson; all four age bands, lesson gate with tiered-figure check",
