@@ -7,10 +7,10 @@
   ],
   "summary": {
     "pages": 486,
-    "passing": 473,
+    "passing": 472,
     "trackedDebtPages": 13,
-    "regressionPages": 0,
-    "regressions": 0,
+    "regressionPages": 1,
+    "regressions": 2,
     "debtViolations": 86
   },
   "pages": [
@@ -66,6 +66,15 @@
       "regressions": 0,
       "kinds": [
         "inline-dark-text"
+      ]
+    },
+    {
+      "page": "components/Debts.jsx",
+      "status": "REGRESSION",
+      "violations": 2,
+      "regressions": 2,
+      "kinds": [
+        "token-light-on-light"
       ]
     },
     {
