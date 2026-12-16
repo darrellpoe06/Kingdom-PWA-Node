@@ -81,6 +81,9 @@ def make_lesson(drift=False, title="The Keeper Never Sleeps — the Watch, the S
         "inApp": "Yahweh keeps watch while we sleep. Read Psalm 121 this week.",
         "anchor": {"ref": "Psalms 121:4; Proverbs 20:10; 1 Thessalonians 5:21", "theme": "Yahweh keeps, weighs and proves."},
         "benefits": ["Rest in the Keeper."] * 6,
+        "stories": [{"kind": "parable", "tone": t, "title": "The Night Watchman " + t,
+                     "body": "This is an openly made-up story. " + "Samuel walked the wall all night and he did not sleep. " * 8,
+                     "verse": "Psalms 121:4"} for t in ("light", "solemn")],
         "levels": {"child": band("Child.", "Jesus loves you."), "youth": band("Youth.", "Trust Him."),
                    "teen": band("Teen.", "Hold fast."), "senior": band("Senior.", "Keep watch.")},
         "quiz": {"questions": [{"q": "Who never sleeps?", "options": ["Yahweh", "A guard"], "answer": 0,
@@ -219,6 +222,7 @@ class FakeGit:
         self.tmp = tempfile.mkdtemp(prefix="fakegit-")
         self.pushed, self.committed, self.push_fails, self.forbid = [], [], push_fails, forbid
         self.catalog = []
+        self.on_origin, self.refused, self.given_back = {"ll": set(), "dr": set()}, set(), []
 
     def fetch(self):
         pass
@@ -228,6 +232,22 @@ class FakeGit:
 
     def max_numbers(self):
         return 195, 669
+
+    def main_ll(self):
+        return 195
+
+    def reserved(self, kind):
+        return set(self.on_origin[kind])
+
+    def reserve(self, kind, n, who):
+        if (kind, n) in self.refused:
+            return False
+        self.on_origin[kind].add(n)
+        return True
+
+    def unreserve(self, kind, n):
+        self.on_origin[kind].discard(n)
+        self.given_back.append((kind, n))
 
     def worktree_add(self, branch, build_id):
         if self.forbid:
@@ -1612,6 +1632,136 @@ class Stages(unittest.TestCase):
 # the road, end to end with fakes
 # =============================================================================
 
+class ALessonNumberLeavesNoHole(unittest.TestCase):
+    """DR-1926: the app refuses a lesson whose number leaves an unreserved hole
+    below it. Pull requests 3165 and 3166 were numbered past a branch that never
+    landed and failed on that alone."""
+
+    def test_PROVEN_TO_CATCH_the_number_is_the_lowest_free_above_main_and_is_reserved(self):
+        with tempfile.TemporaryDirectory() as d:
+            state, won = os.path.join(d, "n.json"), []
+
+            def claim(kind, n):
+                won.append((kind, n))
+                return (kind, n) != ("ll", 198)
+
+            # main holds 195; 196 is reserved on origin; a build here holds 197; 198 is lost in the race.
+            self.assertEqual(lb.reserve_numbers(state, 195, 669, "a"), (196, 670))
+            lb.release_numbers(state, "a")
+            lb.reserve_numbers(state, 196, 669, "b")  # holds 197
+            ll, dr = lb.reserve_numbers(state, 195, 700, "c", held_ll={196}, held_dr={705}, claim=claim)
+            self.assertEqual((ll, dr), (199, 706))
+            self.assertEqual(won, [("ll", 198), ("ll", 199), ("dr", 706)])
+
+    def test_a_shipped_lesson_keeps_its_reservations_and_a_refused_one_gives_them_back(self):
+        git = FakeGit()
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, git, [ScriptedWriter("claude", make_lesson(), primary=True)], mode="primary")
+        self.assertEqual(rep["outcome"], "published", rep)
+        self.assertEqual((git.on_origin["ll"], git.on_origin["dr"]), ({196}, {670}))
+        self.assertEqual(git.given_back, [])
+        git = FakeGit(push_fails=True)
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, git, [ScriptedWriter("claude", make_lesson(), primary=True)], mode="primary")
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertEqual(sorted(git.given_back), [("dr", 670), ("ll", 196)])
+        self.assertEqual(git.on_origin, {"ll": set(), "dr": set()})
+
+
+class TheBuilderPublishesWhatTheAppRequires(unittest.TestCase):
+    """DR-1922. Measured 2026-12-15 on pull request 3158 (L406, written by
+    tower-left, every builder gate passed): the app's CI refused it for a lesson
+    with no stories, a lesson appended to the one shared file, and headings the
+    presenter could not find. Each is held here, where the build can still fail."""
+
+    def publish(self, lesson=None):
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        git = FakeGit()
+        b, rep = build(db, git, [ScriptedWriter("claude", lesson or make_lesson(), primary=True)], mode="primary")
+        return git, b, rep
+
+    def test_PROVEN_TO_CATCH_the_lesson_is_its_own_file_and_the_shared_files_are_not_touched(self):
+        git, b, rep = self.publish()
+        self.assertEqual(rep["outcome"], "published", rep)
+        wt, lid = os.path.join(git.tmp, os.listdir(git.tmp)[0]), rep["lesson_id"]
+        src = git.read(wt, lb.PER_FILE + lid + ".js")
+        n = int(re.match(r"ll(\d+)-", lid).group(1))
+        self.assertIn("export const ORDER = {};".format(n), src)
+        self.assertIn("export const ADDED = '2026-09-29';", src)
+        self.assertIn("export default {\n  id: '" + lid + "',", src)
+        self.assertIn("  stories: [\n    {\n      kind: 'parable',\n      tone: 'light',", src)
+        for shared in (lb.LIVING, lb.DATES):
+            with open(os.path.join(REPO, shared), encoding="utf-8") as f:
+                self.assertEqual(git.read(wt, shared), f.read(), shared + " is not edited by a new lesson")
+
+    def test_PROVEN_TO_CATCH_a_lesson_short_of_its_stories_is_refused_on_the_nas(self):
+        two = make_lesson()["stories"]
+        self.assertEqual(gates.stories_problems({"stories": two}), [])
+        for stories, word in (
+            ([], "0 stories; the standard is 2"),
+            (two[:1], "1 stories; the standard is 2"),
+            ([two[0], dict(two[1], body="Too short to be a scene.")], "story 2 is 6 words"),
+            ([two[0], dict(two[1], kind="note")], "story 2 is not a parable or a true story"),
+            ([two[0], dict(two[1], title=" ")], "story 2 has no title"),
+            ([two[0], dict(two[1], body=two[1]["body"] + ' He said "go" to them.')], "double quotation mark"),
+            ([two[0], dict(two[1], body=two[1]["body"] + " Darrell came by.")], "real name of this house"),
+            ([two[0], dict(two[1], kind="testimony")], "true story with no source"),
+        ):
+            got = gates.stories_problems({"stories": stories})
+            self.assertTrue(any(word in g for g in got), (word, got))
+        lesson = make_lesson()
+        lesson["stories"] = two[:1]
+        self.assertIn("stories must be at least two {kind, title, body} objects", lw.schema_problems(lesson))
+        git, _, rep = self.publish(lesson)
+        self.assertNotEqual(rep["outcome"], "published", "the build fails here, not in the app's CI")
+        self.assertEqual(git.pushed, [])
+
+    def test_PROVEN_TO_CATCH_a_movement_heading_is_one_the_presenter_can_find(self):
+        body = dict(make_lesson(), movements=[
+            {"title": "The Keeper.", "text": "The Keeper\n\nYahweh keeps His people."},
+            {"title": "What is the scale?", "text": "One weight for all."}])
+        text = lb.compose_lesson(body)
+        self.assertIn("\n\n1. THE KEEPER. Yahweh keeps His people.", text, "capitals, and its own heading not said twice")
+        self.assertIn("\n\n2. WHAT IS THE SCALE. One weight for all.", text)
+
+    def test_PROVEN_TO_CATCH_the_files_are_laid_out_the_way_the_formatter_lays_them(self):
+        long = "x" * 170
+        self.assertEqual(lb.js_value(["a", "b"], 2, 10), "['a', 'b']", "a list that fits is one line")
+        self.assertIn("\n", lb.js_value([long, "b"], 2, 10), "a list that does not fit is one value to a line")
+        self.assertEqual(lb.js_pair("theme", long, 4, ": "), "theme:\n      '" + long + "'", "a long quoted string goes under its key")
+        self.assertEqual(lb.js_pair("body", long, 4, ": "), "body: '" + long + "'", "but not under a key of four letters")
+        self.assertEqual(lb.js_pair("lesson", long + "'s", 4, ": "), "lesson: `" + long + "'s`", "and never a template literal")
+        self.assertEqual(lb.js_pair("const A", long, 0, " = "), "const A =\n  '" + long + "'")
+        prettier = os.path.join(REPO, "app", "node_modules", "prettier", "bin", "prettier.cjs")
+        if not (shutil.which("node") and os.path.isfile(prettier)):
+            self.skipTest("node or app/node_modules is not here: the layout is checked against prettier where they are")
+        module = lb.lesson_module(make_lesson(), 9001)
+        module["anchor"]["theme"] = "The Keeper watches and the scale is honest. " * 6
+        version, rows = {"writer": "tower-left", "family": "ollama"}, [{"id": "r1"}]
+        files = {"ll9001.js": lb.lesson_file_js(module, 9001, 9001, "2026-12-15", rows, version),
+                 "l9001.test.js": lb.verse_test_js(module, 9001, 9001, "2026-12-15", rows, version)}
+        tmp = tempfile.mkdtemp(dir=os.path.join(REPO, "app", "src"))
+        try:
+            for name, text in files.items():
+                with open(os.path.join(tmp, name), "w", encoding="utf-8", newline="\n") as f:
+                    f.write(text)
+            r = subprocess.run(["node", prettier, "--check"] + [os.path.join(tmp, n) for n in files],
+                               cwd=os.path.join(REPO, "app"), capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-600:])
+            with open(os.path.join(tmp, "ll9001.js"), "a", encoding="utf-8") as f:
+                f.write("const  x = 1\n")
+            r = subprocess.run(["node", prettier, "--check", os.path.join(tmp, "ll9001.js")],
+                               cwd=os.path.join(REPO, "app"), capture_output=True, text=True, timeout=120)
+            self.assertNotEqual(r.returncode, 0, "the check itself refuses a badly laid out file")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_a_string_with_an_apostrophe_is_written_the_way_the_formatter_keeps_it(self):
+        self.assertEqual(lb.js_str("plain"), "'plain'")
+        self.assertEqual(lb.js_str("Yahweh's Word"), "`Yahweh's Word`")
+        self.assertEqual(lb.js_str("a `tick` and ${x} and Jesus' Name"), "`a \\`tick\\` and \\${x} and Jesus' Name`")
+
+
 class Road(unittest.TestCase):
     def test_one_writer_builds_pushes_then_marks_the_row(self):
         db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
@@ -1995,6 +2145,75 @@ class Brakes(unittest.TestCase):
         self.assertEqual(status.get("vendor_limit"), "", "no hold is told, in a word the census already takes")
         self.assertTrue(status.get("model_limited_until"), "the vendor's pause is still told, not hidden")
 
+    TOWER = {"writer": "tower-left", "kind": "ollama", "seat": "tower-left", "ok": True, "cause": "answering"}
+    RIGHT = {"writer": "tower-right", "kind": "ollama", "seat": "tower-right", "ok": True, "cause": "answering"}
+    VENDOR = {"writer": "gemini", "kind": "gemini-api", "ok": True, "cause": "answering"}
+
+    def seated(self, writers, locked=(), paused=False, house_first=None, hold=None):
+        """(svc, specs): three waiting rows, these writers, these seats held."""
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
+        data, specs = tempfile.mkdtemp(), []
+
+        def spawn(spec):
+            specs.append(spec)
+            if hold is not None:
+                hold.wait(10)
+            return {"timed_out": False, "code": 0}
+        svc = lb.Service(FakeDb(rows), data_dir=data, ready=lambda: (True, {"state": "ready", "writers": writers}),
+                         kill=lambda: (False, ""), spawn=spawn, log=lambda *_: None, clock=lambda: now,
+                         seat_locked=lambda _d, name: name in locked, house_first=house_first)
+        if paused:
+            lb.write_model_pause(data, "rate-limited: HTTP 429", now)
+        return svc, specs
+
+    def test_PROVEN_TO_CATCH_one_free_tower_and_three_waiting_rows_start_one_build_and_no_row_is_marked(self):
+        """2026-12-15, measured: three builds started for one tower; two waited
+        1,200 s, lost and called the vendor. One seat starts one build."""
+        import threading
+        for paused in (False, True):
+            hold = threading.Event()
+            svc, specs = self.seated([self.VENDOR, self.TOWER], paused=paused, hold=hold)
+            started = [x for x in svc.consider(None) if isinstance(x, list)]
+            self.assertEqual(len(started), 1, "one seat, one build (vendor paused: {})".format(paused))
+            again = [x for x in svc.consider(None) if isinstance(x, list)]
+            self.assertEqual(again, [], "the build in flight holds the only seat, lock taken or not yet")
+            hold.set()
+            for t in svc.threads:
+                t.join(5)
+            self.assertEqual([s.get("writer_mode") for s in specs], [lw.HOUSE_FIRST])
+            waiting = [r for r in svc.db.rows.values() if r["id"] not in started[0]]
+            self.assertEqual(len(waiting), 3)
+            for r in waiting:
+                self.assertNotIn("lesson-building", r["tags"], "a row with no seat is not claimed")
+                self.assertEqual([t for t in r["tags"] if t.startswith("build-stage:failed")][1:], [],
+                                 "and gets no new failure mark")
+            self.assertTrue(svc.seat_freed, "the build's end is the trigger for the next row")
+            nxt = [x for x in svc.consider(None) if isinstance(x, list)]
+            self.assertEqual(len(nxt), 1, "the freed seat takes the next row")
+            for t in svc.threads:
+                t.join(5)
+
+    def test_seats_are_counted_per_writer_and_a_held_seat_starts_nothing(self):
+        svc, _ = self.seated([self.VENDOR, self.TOWER, self.RIGHT])
+        self.assertEqual(len([x for x in svc.consider(None) if isinstance(x, list)]), 2, "two free towers start two")
+        busy = dict(self.TOWER, ok=False, cause="busy")
+        svc, specs = self.seated([self.VENDOR, busy], locked=("tower-left",))
+        self.assertEqual([x for x in svc.consider(None) if isinstance(x, list)], [],
+                         "the tower is writing (a build or a trial holds it): the rows wait for it")
+        self.assertEqual(specs, [], "and no vendor is called in its place")
+        self.assertEqual(lb.house_seats({"writers": [self.VENDOR, busy, dict(self.RIGHT, ok=False, cause="timed-out")]}),
+                         ["tower-left"], "a tower that does not answer is no seat")
+
+    def test_with_no_tower_here_or_the_switch_off_the_governors_mode_runs_as_before(self):
+        gone = dict(self.TOWER, ok=False, cause="timed-out")
+        for writers, flag in (([self.VENDOR, gone], None), ([self.VENDOR, self.TOWER], False)):
+            svc, specs = self.seated(writers, house_first=flag)
+            started = [x for x in svc.consider(None) if isinstance(x, list)]
+            for t in svc.threads:
+                t.join(5)
+            self.assertEqual(len(started), 4)
+            self.assertTrue(all("writer_mode" not in s for s in specs))
+
     def test_an_old_limit_or_a_passing_moment_is_no_hold(self):
         rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
         self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
@@ -2111,7 +2330,7 @@ class Decisions(unittest.TestCase):
         body, src = lb.assemble({"version_id": "claude", "merge_map": {"movements.1": "gemini", "title": "claude"}}, self.versions)
         self.assertEqual(body["movements"][1]["title"], "The honest scale")
         self.assertEqual(src["movements.1"], "gemini")
-        self.assertIn("\n\n2. The honest scale. ", lb.compose_lesson(body))
+        self.assertIn("\n\n2. THE HONEST SCALE. ", lb.compose_lesson(body))
 
     def test_PROVEN_TO_CATCH_an_edit_may_not_touch_quoted_Scripture(self):
         old = self.versions["claude"]["body"]["lesson_intro"]
@@ -3920,6 +4139,18 @@ class TheBuilderNumbersPastEveryLesson(unittest.TestCase):
         vendor = json.loads(lb.ledger_with(before, 9998, 403, "T", {"writer": "gemini", "family": "gemini"}, rows, "2026-12-15", "b"))
         (line,) = [e for e in vendor["entries"] if e["drs"] == ["DR-9998"]]
         self.assertEqual((line["model"], line["tokens"], line["wallClockHours"]), ("unrecorded", None, 0.01))
+
+    def test_PROVEN_TO_CATCH_the_lessons_index_row_fits_the_ratchet(self):
+        title = "Revisiting Historical Narratives: Challenging Preconceived Notions of Medieval Europe"
+        fname = lb.dr_filename(1917, "-".join(["revisiting", "historical", "narratives"] * 6))
+        row = lb.index_row(1917, fname, 406, title, "A long summary of the lesson in many words. " * 20)
+        self.assertLessEqual(len(row), 700)
+        self.assertGreater(len(row), 640)
+        self.assertTrue(row.endswith("| accepted | B | Living Lessons | WORD-FIRST, VERIFICATION-DOCTRINE |"))
+        kept = row.split("(DR-0669). ")[1].split(" | accepted")[0]
+        self.assertTrue(("A long summary of the lesson in many words. " * 20).startswith(kept + " "))  # whole words
+        short = lb.index_row(1917, "DR-1917-x.md", 406, "A Title", "One line.")
+        self.assertIn("(DR-0669). One line. | accepted", short)
 
 
 if __name__ == "__main__":

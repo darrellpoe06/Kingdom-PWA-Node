@@ -409,10 +409,17 @@
     {
       "date": "2026-12-15",
       "from": 24306,
-      "to": 24320,
+      "to": 24382,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml: the roads job counts today's lesson records by writer, and gains one read-only step that reads the house network as the NAS sees it (gateway, name service, link, throughput, neighbours), because a phone on the house Wi-Fi had no internet. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24382,
+      "to": 24396,
       "dr": "DR-1916",
       "reason": "inbox-lessons-waiting.yml gains 14 lines: its three `gh issue` calls become REST calls over curl, because the house runners have no GitHub CLI (measured, run 49647194311: `gh: command not found` while the step still reported success, so the rolling run log silently stopped). The added lines are the curl helper, the two jq payload builds and the comment carrying the measurement. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24320
+  "totalLines": 24396
 }
