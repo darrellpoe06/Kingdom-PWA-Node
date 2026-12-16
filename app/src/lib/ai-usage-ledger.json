@@ -4876,6 +4876,21 @@
       "notes": "Thread 1a187e4e35ab686b. Proven to catch: a planted proxy timeout and a removed 503 exemption each turned a house pin red."
     },
     {
+      "id": "lesson-ll409-nas-9020dd1f",
+      "date": "2026-12-15",
+      "task": "L409 Help Him Help You — Lost, Looked For, and Brought Home: a Living Lesson built on the NAS by the lesson builder from row(s) 81889981, written by gemini",
+      "drs": [
+        "DR-1923"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.01,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "l334-this-i-recall-to-my-mind",
       "date": "2026-11-19",
       "task": "L334 This I Recall to My Mind, from further summaries of one conversation, on time, memory and a hard past, all four age bands, shared gate",
