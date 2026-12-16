@@ -27,6 +27,7 @@ import { queueSummary } from '../lib/books-intake-questions.js';
 import { DOC_TYPE_LABEL, TAB_HINTS } from '../lib/books-intake-extract.js';
 import { buildTimeline } from '../lib/books-intake-reconcile.js';
 import { reportBooksUploadCount } from './BooksUploadButton.jsx';
+import { splitWorkbooks, holdWorkbook, requestMoneySection } from '../lib/money-workbook-handoff.js';
 import { resolveBridgeBearer } from '../lib/bridge-auth.js';
 import { getLedgerEditor, learnImportRules } from '../lib/ledger-edit.js';
 import { recheckScreenshotImports } from '../lib/screenshot-import-recheck.js';
@@ -318,6 +319,7 @@ export default function BooksUpload({ hint = null, data = {}, debts = [], demo =
   const [teach, setTeach] = useState([]);
   const [filter, setFilter] = useState('all');
   const [busy, setBusy] = useState('');
+  const [workbookNotice, setWorkbookNotice] = useState(null);
   const today = new Date().toISOString().slice(0, 10);
 
   const known = useMemo(() => ({
@@ -357,7 +359,14 @@ export default function BooksUpload({ hint = null, data = {}, debts = [], demo =
   useEffect(() => { refresh(); }, [refresh]);
 
   const onFiles = async (list) => {
-    const files = Array.from(list || []);
+    const picked = Array.from(list || []);
+    if (!picked.length) return;
+    // A multi-sheet workbook is never read as one account's download: it goes to the review-only screen.
+    const { workbooks, rest: files } = await splitWorkbooks(picked);
+    if (workbooks.length) {
+      holdWorkbook(workbooks[0].file);
+      setWorkbookNotice({ name: workbooks[0].file.name, sheets: workbooks[0].sheets });
+    }
     if (!files.length) return;
     setBusy(`Keeping ${files.length} file${files.length === 1 ? '' : 's'} safe, then reading…`);
     try { await intakeFiles(files, ctx); } finally { setBusy(''); await refresh(); }
@@ -421,6 +430,15 @@ export default function BooksUpload({ hint = null, data = {}, debts = [], demo =
           </p>
           {hinted && <p className="text-[0.6875rem] text-[#5A5751]">{hinted}</p>}
           <PastScreenshotCheck docs={docs} transactions={known.transactions} />
+          {workbookNotice && (
+            <div data-testid="upload-workbook-notice" role="status" className="text-sm border border-[#8B6F47] bg-[#FAF8F4] p-3 text-[#1A1815] space-y-2">
+              <p>{`"${workbookNotice.name}" has ${workbookNotice.sheets} sheets, with several accounts and entities. It was not kept or read here, because this panel files a download under one account. Nothing was added to your books.`}</p>
+              <button type="button" data-testid="upload-workbook-open-review" onClick={() => { requestMoneySection('settings'); onClose && onClose(); }}
+                className="inline-flex items-center min-h-[44px] px-4 text-xs uppercase tracking-wider border-2 border-[#1A1815] bg-[#1A1815] text-white hover:bg-[#B85838] hover:border-[#B85838]">
+                Open the workbook review
+              </button>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => inputRef.current && inputRef.current.click()} disabled={!!busy}
               className="inline-flex items-center gap-2 text-xs uppercase tracking-wider px-4 min-h-[44px] border-2 border-[#1A1815] bg-[#1A1815] text-white hover:bg-[#B85838] hover:border-[#B85838] disabled:opacity-50">
