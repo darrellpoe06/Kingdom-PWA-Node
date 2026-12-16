@@ -29,6 +29,8 @@ export const REVIEWED = Object.freeze({
     'pv-darby-seed-of-hate',
     // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
     'll422-',
+    // ll431 The Sovereignty of Yahweh in Current Events (DR-1965): He sets up kings and removes them (Daniel 2:21); His kingdom cannot be shaken (Hebrews 12:28); faith teaching.
+    'll431-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
@@ -124,7 +126,7 @@ export const REVIEWED = Object.freeze({
   purpose: ['ll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   money: ['ll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-'],
-  business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
