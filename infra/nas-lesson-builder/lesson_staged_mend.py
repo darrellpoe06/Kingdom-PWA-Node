@@ -86,6 +86,182 @@ def send_everyone(talk, title):
     return out, added
 
 
+STORY_OPENING = "This is an openly made-up story."
+STORY_PART_WORDS = (
+    110  # asked for 130 to 180; the app's own floor is 60 (gates.STORY_WORDS)
+)
+STORY_SCENES = (
+    (
+        "light",
+        "an everyday scene close to home: a school, a kitchen, a shop, a ball field",
+    ),
+    (
+        "solemn",
+        "a scene in another country or culture, a market, a village, a harbour, told with dignity",
+    ),
+)
+_STORY_RULES = (
+    "The story is openly made up, the way Jesus taught in parables: it pictures what this lesson teaches and never "
+    "explains it. Invent the people and give them ordinary first names. Never name Darrell, Poe, a real person, a "
+    "real company or a real church. Tell what happened, in order, in plain sentences: who they were, what was at "
+    "stake, what they chose, what came of it. Type no quotation mark at all: say what a person said without quoting "
+    "it. Place no tag inside the story."
+)
+_STORY_SHAPE = re.compile(
+    r"TITLE:\s*(.*?)\s*VERSE:\s*(.*?)\s*STORY:\s*(.*)", re.DOTALL | re.IGNORECASE
+)
+
+
+def story_prompt(i, title, lines, verses, taken=""):
+    """One story to a call, in plain text: asked for as JSON two at a time the
+    tower wrote 41 to 56 words each, twice (trial 2479c8d1, 2026-12-16)."""
+    tone, scene = STORY_SCENES[i]
+    return "\n\n".join(
+        [
+            f"TASK: STORY {i + 1} OF 2 for the lesson '{title}'. A {tone} story: {scene}.",
+            "THE MOVEMENTS\n" + lines,
+            "VERSES THE STORY MAY NAME\n" + verses,
+            (
+                "Reply in exactly this shape, three labels and nothing else:\nTITLE: a short title\nVERSE: one tag "
+                "from the table, like [[Proverbs 11:1]]\nSTORY: the story, 130 to 180 words, nine to twelve sentences"
+            ),
+            _STORY_RULES
+            + (
+                f" The other story is called '{taken}': write a different scene and other people."
+                if taken
+                else ""
+            ),
+        ]
+    )
+
+
+def story_more_prompt(i, title, told, need):
+    return "\n\n".join(
+        [
+            f"TASK: CARRY ON STORY {i + 1} OF 2 for the lesson '{title}'.",
+            "THE STORY SO FAR (do not repeat it)\n" + told,
+            (
+                f"Write {need + 20} to {need + 60} MORE words that carry the same story on from its last sentence to "
+                "its end: what the person did next and what came of it. New sentences only, no label, no heading."
+            ),
+            _STORY_RULES,
+        ]
+    )
+
+
+def _story_words(text):
+    return re.sub(
+        r"\s+", " ", scrub(TAG.sub("", str(text or "")).replace("\n", " "))
+    ).strip()
+
+
+def story_of(text, canon, i=0):
+    """(entry or None, faults) for one story as the tower typed it: its words
+    scrubbed in code, opened as openly made up, its verse the corpus's own."""
+    m = _STORY_SHAPE.search(str(text or ""))
+    if not m:
+        return None, [f"story {i + 1} is not in the TITLE / VERSE / STORY shape"]
+    title = re.sub(r"[\"“”*#]", "", m.group(1)).strip().rstrip(".")
+    said = re.sub(r"^\s*\[\[\s*|\s*\]\]\s*$", "", m.group(2).strip())
+    body = _story_words(m.group(3))
+    if body.startswith(STORY_OPENING):
+        body = body[len(STORY_OPENING) :].strip()
+    entry = {
+        "kind": "parable",
+        "tone": STORY_SCENES[i][0],
+        "title": title,
+        "body": f"{STORY_OPENING} {body}",
+    }
+    got = canon(said) if said else None  # (the KJV's own reference, the verse) or None
+    entry["verse"] = got[0] if got else ""
+    faults = [
+        f for f in gates.story_problems(entry, i) if "words; the standard" not in f
+    ]
+    if not entry["verse"]:
+        faults.append(f"story {i + 1} names no verse from the table")
+    return entry, faults
+
+
+def story_short(entry):
+    """How many words a story is short of what was asked (0 when it is long enough)."""
+    return max(0, STORY_PART_WORDS - len(entry["body"].split()))
+
+
+def stories_part(run, outline, lines, table, canon):
+    """The lesson's two parables: each its own part, carried on once when it is
+    short, and None unless BOTH are sound (a lesson is not joined around one)."""
+    refs = list(outline["anchor"]) + [
+        m["refs"][0] for m in outline["movements"] if m["refs"]
+    ]
+    out = []
+    for i in range(gates.STORIES_MIN):
+        taken = out[0]["title"] if out else ""
+
+        def read(text, i=i):
+            entry, faults = story_of(text, canon, i)
+            if entry and not faults and story_short(entry) > 40:
+                faults = [
+                    f"story {i + 1} is {len(entry['body'].split())} words; write 130 to 180"
+                ]
+            return entry, faults
+
+        entry = run.part(
+            f"story-{i + 1}",
+            story_prompt(i, outline["title"], lines, table(refs[:12]), taken),
+            None,
+            predict=600,
+            read=read,
+        )
+        if not entry:
+            return None
+        need = story_short(entry)
+        if need:
+            more = run.part(
+                f"story-{i + 1}-more",
+                story_more_prompt(i, outline["title"], entry["body"], need),
+                lambda t, need=need: (
+                    []
+                    if len(_story_words(t).split()) >= need
+                    else [f"{len(_story_words(t).split())} more words; at least {need}"]
+                ),
+                predict=400,
+                tries=1,
+            )
+            if more:
+                entry = dict(entry, body=entry["body"] + " " + _story_words(more))
+        if (
+            gates.story_problems(entry, i)
+            or not entry["verse"]
+            or (taken and entry["title"] == taken)
+        ):
+            return None
+        out.append(entry)
+    return {"stories": out}
+
+
+def quiz_prompt(outline, lines, table):
+    refs = []
+    for m in outline["movements"]:
+        refs += [x for x in m["refs"][:3] if x not in refs]
+    return "\n\n".join(
+        [
+            "TASK: THE QUIZ for the lesson '{}', as ONE JSON object and nothing else.".format(
+                outline["title"]
+            ),
+            "THE MOVEMENTS\n" + lines,
+            "VERSES YOU MAY PLACE IN AN EXPLANATION\n" + table(refs[:18]),
+            (
+                '{"questions": [exactly 6: {"q": "the question", "options": [4 different short answers], '
+                '"answer": the number 0 to 3 of the right option, "explain": "one or two sentences"}]}'
+            ),
+            (
+                "One question to a movement, on what the Word shows there. Put the right answer in a different place each "
+                "time. An explanation says why from the Word and may place ONE tag."
+            ),
+        ]
+    )
+
+
 def bank(sound, read, floor):
     """A quiz reader that keeps the sound questions of every attempt, each once
     (DR-1908: a build was lost to "3 questions; the standard is 6" on both asks).

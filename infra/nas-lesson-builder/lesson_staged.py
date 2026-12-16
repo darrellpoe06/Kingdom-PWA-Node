@@ -653,7 +653,7 @@ def band_opening(title):
     return f"{main.strip()}: {sub.strip()}." if sub.strip() else main.strip() + "."
 
 
-REQUIRED = ("outline", "intro", "close", "talk", "lists", "quiz", "short")
+REQUIRED = ("outline", "intro", "close", "talk", "lists", "quiz", "stories", "short")
 
 
 def missing_parts(parts):
@@ -775,6 +775,7 @@ def assemble(parts, corpus):
         "benefits": [r(x) for x in parts["lists"]["benefits"]],
         "levels": levels,
         "quiz": {"questions": quiz},
+        "stories": parts["stories"]["stories"],
         "facilitator": {
             "talkingPoints": [r(x) for x in parts["lists"]["talkingPoints"]]
         },
@@ -1075,29 +1076,6 @@ def lists_prompt(outline):
                 "A benefit is one thing the reader gains from this lesson, 8 to 20 words. A talking point is one thing a "
                 "facilitator says or asks to open the room on this lesson, 14 to 35 words, each on a different movement or "
                 "verse. Place no tags."
-            ),
-        ]
-    )
-
-
-def quiz_prompt(outline, corpus):
-    refs = []
-    for m in outline["movements"]:
-        refs += [x for x in m["refs"][:3] if x not in refs]
-    return "\n\n".join(
-        [
-            "TASK: THE QUIZ for the lesson '{}', as ONE JSON object and nothing else.".format(
-                outline["title"]
-            ),
-            "THE MOVEMENTS\n" + _outline_lines(outline),
-            "VERSES YOU MAY PLACE IN AN EXPLANATION\n" + verse_table(refs[:18], corpus),
-            (
-                '{"questions": [exactly 6: {"q": "the question", "options": [4 different short answers], '
-                '"answer": the number 0 to 3 of the right option, "explain": "one or two sentences"}]}'
-            ),
-            (
-                "One question to a movement, on what the Word shows there. Put the right answer in a different place each "
-                "time. An explanation says why from the Word and may place ONE tag."
             ),
         ]
     )
@@ -1455,13 +1433,22 @@ def write_lesson(
             )
             parts["quiz"] = run.part(
                 "quiz",
-                quiz_prompt(outline, corpus),
+                mend.quiz_prompt(
+                    outline, _outline_lines(outline), lambda r: verse_table(r, corpus)
+                ),
                 None,
                 as_json=True,
                 predict=1300,
                 read=mend.bank(
                     _question_ok, lambda o: quiz_of(o, corpus), gates.FLOORS["quiz"]
                 ),
+            )
+            parts["stories"] = mend.stories_part(
+                run,
+                outline,
+                _outline_lines(outline),
+                lambda r: verse_table(r, corpus),
+                lambda t: canon_ref(corpus, t),
             )
             parts["short"] = run.part(
                 "short",

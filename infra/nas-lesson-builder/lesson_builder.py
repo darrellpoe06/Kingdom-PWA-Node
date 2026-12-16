@@ -476,6 +476,41 @@ def house_writer_answers(status):
                for w in ((status or {}).get("writers") or []))
 
 
+# THE HOUSE WRITES FIRST, ONE BUILD TO A SEAT (DR-1914, DR-1920). Darrell
+# 2026-12-15: the tower writes lessons first, not Claude. Measured that day:
+# every eligible row was started at once, one build took tower-left, and the
+# others waited 1,200 s, lost ("is still writing another lesson") and called the
+# vendor -- nine of the newest build records. A row with no seat is now not
+# started at all: it keeps its place in the queue, gets no failure mark and
+# costs no vendor call. LESSON_HOUSE_FIRST=0 on the NAS is the stop-path back
+# to the Governor's mode outside a vendor pause.
+HOUSE_FIRST_STANDING = os.environ.get("LESSON_HOUSE_FIRST", "1") != "0"
+SEAT_LOOK_SECONDS = 15  # how soon the listen loop looks again while a house build runs
+
+
+def house_seats(status):
+    """The house writers that are HERE to write: answering, or busy writing a
+    lesson. Each is one seat (its writer name is its lock's name)."""
+    return [w["writer"] for w in ((status or {}).get("writers") or [])
+            if isinstance(w, dict) and w.get("seat") and w.get("kind") in HOUSE_WRITER_KINDS
+            and (w.get("ok") is True or w.get("cause") == "busy")]
+
+
+def seat_locked(data_dir, name):
+    """True when a build (or a trial) holds this seat's lock right now."""
+    try:
+        import fcntl
+        with open(os.path.join(data_dir, name + ".lock"), "a+") as fh:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return True
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except Exception:  # noqa: BLE001 -- no fcntl, no dir: nothing holds it
+        return False
+    return False
+
+
 def vendor_limit_hold(pending, status, now=None, woke_at=None):
     """(cap, word). cap None = no hold; 0 = offer nothing this look; 1 = one
     probe. The word is one of '', 'hold', 'probe' (an enumerated word, so it
@@ -778,11 +813,30 @@ def release_numbers(state_path, build_id):
 def js_str(s):
     s = str(s).replace("\\", "\\\\").replace("'", "\\'").replace("\r", "").replace("\n", "\\n")
     s = s.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    if "\\'" in s:
+        # A string with an apostrophe is written as a template literal, the way the
+        # hand-built lessons are: prettier (format-guard, every added app file)
+        # would otherwise re-quote it and refuse the file.
+        return "`" + s.replace("\\'", "'").replace("`", "\\`").replace("${", "\\${") + "`"
     return "'" + s + "'"
 
 
-def js_value(v, indent):
+# THE FORMATTER'S OWN LAYOUT (DR-1922). format-guard runs prettier on every file a
+# pull request adds, and the NAS has no node to run it, so the builder writes the
+# layout prettier would (app/.prettierrc: 160 columns, 2 spaces): a list of plain
+# values on one line when it fits; a quoted string too long for its line moved
+# under its key, unless the key is shorter than five characters or the string is a
+# template literal (prettier never breaks before those). test_lesson_builder
+# checks the result with prettier itself wherever node is present.
+JS_WIDTH = 160
+JS_SHORT_KEY = 5
+
+
+def js_value(v, indent, lead=None, trail=1):
+    """`lead` is how many columns the value's own line already holds (indent, key
+    and colon); `trail` the mark that follows it (a comma or a semicolon)."""
     pad, inner = " " * indent, " " * (indent + 2)
+    lead = indent if lead is None else lead
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, (int, float)):
@@ -792,10 +846,25 @@ def js_value(v, indent):
     if isinstance(v, list):
         if not v:
             return "[]"
+        if all(isinstance(x, (str, int, float, bool)) for x in v):
+            flat = "[" + ", ".join(js_value(x, 0) for x in v) + "]"
+            if "\n" not in flat and lead + len(flat) + trail <= JS_WIDTH:
+                return flat
         return "[\n" + "".join(inner + js_value(x, indent + 2) + ",\n" for x in v) + pad + "]"
     if isinstance(v, dict):
-        return "{\n" + "".join("{}{}: {},\n".format(inner, k, js_value(x, indent + 2)) for k, x in v.items()) + pad + "}"
+        return "{\n" + "".join(inner + js_pair(k, x, indent + 2, ": ") + ",\n" for k, x in v.items()) + pad + "}"
     raise TypeError("cannot write {!r} as JS".format(type(v)))
+
+
+def js_pair(key, v, indent, join):
+    """`key: value` (join ': ') or `const NAME = value` (join ' = ') on a line
+    that starts at `indent`, broken after the key where prettier breaks it."""
+    lead = indent + len(key) + len(join)
+    text = js_value(v, indent, lead)
+    short = join == ": " and len(key) < JS_SHORT_KEY
+    if isinstance(v, str) and text.startswith("'") and not short and lead + len(text) + 1 > JS_WIDTH:
+        return key + join.rstrip() + "\n" + " " * (indent + 2) + text
+    return key + join + text
 
 
 def lesson_id(ll, slug):
@@ -803,11 +872,42 @@ def lesson_id(ll, slug):
     return "ll{}-{}".format(ll, slug)
 
 
+def _heading(title):
+    """A movement's heading as the app's reader and presenter find it: capitals,
+    and no mark that ends a sentence (measured 2026-12-15: "1. Title Case. ..."
+    gave lessonPoints() 0 points on a real lesson and "1. TITLE. ..." gave 4,
+    and presenter-notes-carry-the-lesson refused the lesson)."""
+    return re.sub(r"[.!?:;\s]+$", "", str(title).strip()).upper()
+
+
+def _under(title, text):
+    """The movement's text without its own heading said again as its first line."""
+    t = str(text).strip()
+    first, _, rest = t.partition("\n")
+    same = re.sub(r"\W+", "", first).lower() == re.sub(r"\W+", "", str(title)).lower()
+    return rest.strip() if (same and rest.strip()) else t
+
+
+def story_entries(obj):
+    """The lesson's stories as the app carries them (kind, tone, title, body, verse)."""
+    out = []
+    for i, st in enumerate(obj.get("stories") or []):
+        if not isinstance(st, dict):
+            continue
+        e = {"kind": st.get("kind") or "parable", "tone": st.get("tone") or ("light" if i == 0 else "solemn"),
+             "title": str(st.get("title") or "").strip(), "body": str(st.get("body") or "").strip()}
+        for k in ("verse", "source"):
+            if str(st.get(k) or "").strip():
+                e[k] = str(st[k]).strip()
+        out.append(e)
+    return out
+
+
 def compose_lesson(obj):
     """The full lesson string from its parts: intro, the numbered movements
     (numbered HERE, so a merge of movements from different writers still reads
     1, 2, 3...), and the close."""
-    mv = ["{}. {}. {}".format(i, m["title"].strip().rstrip("."), m["text"].strip())
+    mv = ["{}. {}. {}".format(i, _heading(m["title"]), _under(m["title"], m["text"]))
           for i, m in enumerate(obj["movements"], 1)]
     return "\n\n".join([obj["lesson_intro"].strip()] + mv + [obj["lesson_close"].strip()])
 
@@ -862,11 +962,32 @@ def _lesson_module_core(obj, ll):
         "inApp": obj["inApp"],
         "anchor": {"ref": obj["anchor"]["ref"], "theme": obj["anchor"]["theme"]},
         "benefits": list(obj["benefits"]),
+        "stories": story_entries(obj),
         "levels": {b: obj["levels"][b] for b in gates.FULL_BANDS},
         "quiz": {"questions": q},
         "facilitator": {"talkingPoints": list(obj["facilitator"]["talkingPoints"])},
         "lesson": compose_lesson(obj),
     }
+
+
+def lesson_file_js(module, ll, dr, date, rows, version):
+    """app/src/lib/living-lessons/<id>.js as living-lessons-per-file.js requires it:
+    ORDER is the number in the id, ADDED the day, the default export the lesson."""
+    head = [
+        "// L{} — {} (DR-{:04d}).".format(ll, module["title"], dr),
+        "// Built on the NAS by the lesson builder (DR-0669) from agent_inbox row(s)",
+        "// {}.".format(", ".join(str(r["id"]) for r in rows)),
+        "// Written by {} ({}). Every quoted span was read against the in-repo KJV".format(
+            version["writer"], version.get("family", "")),
+        "// (app/public/bible/kjv) before the push; its own test pins each one.",
+        "",
+        "export const ORDER = {};".format(int(ll)),
+        "export const ADDED = {};".format(js_str(date)),
+        "",
+        "export default " + js_value(module, 0) + ";",
+        "",
+    ]
+    return "\n".join(head)
 
 
 def module_js(module):
@@ -988,8 +1109,8 @@ def dr_markdown(dr, ll, module, version, versions, group, date, provenance):
         "- **Tier:** B",
         "- **Type:** word",
         "- **Date:** {}".format(date),
-        "- **Scope:** `{}` (L{}, `{}`); `{}`; `app/src/__tests__/living-lessons-l{}-verses.test.js` (new); the counts a new lesson moves (`learn-crosslist.test.js` and the six baselines).".format(
-            LIVING, ll, module["id"], DATES, ll),
+        "- **Scope:** `{}{}.js` (L{}, new, one file to a lesson); `app/src/__tests__/living-lessons-l{}-verses.test.js` (new).".format(
+            PER_FILE, module["id"], ll, ll),
         "- **Principles:** WORD-FIRST, VERIFICATION-DOCTRINE, SPOKEN-TEACHINGS-ARE-BUILD-INPUT, DECISION-RECORDS",
         "- **Grounds:** DR-0669 (the NAS lesson builder), DR-0610 (one teaching, one lesson), DR-0611 (spoken lessons), DR-0076 (every verse verbatim, proven-to-catch).",
         "",
@@ -1094,11 +1215,10 @@ def verse_test_js(module, ll, dr, date, rows, version):
         raise ValueError("no quoted span to prove the gate with")
     field, span, mutated = catch
     if field == "lesson":
-        broken = "{ ...L(), lesson: L().lesson.replace(%s, %s) }" % (js_str(span), js_str(mutated))
+        broken = "{ ...L(), lesson: L().lesson.replace(CATCH_FROM, CATCH_TO) }"
     else:
         band = field.split(".")[1]
-        broken = "{ ...L(), levels: { ...L().levels, %s: L().levels.%s.replace(%s, %s) } }" % (
-            band, band, js_str(span), js_str(mutated))
+        broken = "{ ...L(), levels: { ...L().levels, %s: L().levels.%s.replace(CATCH_FROM, CATCH_TO) } }" % (band, band)
     head = [
         "// @vitest-environment node",
         "// =============================================================================",
@@ -1125,8 +1245,13 @@ def verse_test_js(module, ll, dr, date, rows, version):
         "  expect(m, 'L{} must be in the series').toBeTruthy();".format(ll),
         "  return m;",
         "};",
-        "const ALL = () => quotedTexts(L()).map(([, t]) => t).join(' ');",
-        "const SPANS = " + js_value(spans, 0) + ";",
+        "const ALL = () =>",
+        "  quotedTexts(L())",
+        "    .map(([, t]) => t)",
+        "    .join(' ');",
+        js_pair("const SPANS", spans, 0, " = ") + ";",
+        js_pair("const CATCH_FROM", span, 0, " = ") + ";",
+        js_pair("const CATCH_TO", mutated, 0, " = ") + ";",
         "",
         "describe('L{} is really in the series', () => {{".format(ll),
         "  it('carries all the fields and four authored bands', () => {",
@@ -2037,11 +2162,12 @@ class Build:
 
     def _write_files(self, module, ll, dr, chosen, versions):
         wt = self.worktree
-        src = self.git.read(wt, LIVING)
-        src = insert_module(src, module_js(module))
-        src, _ = bump_weeks(src, ll, module["title"], self.today)
-        self.git.write(wt, LIVING, src)
-        self.git.write(wt, DATES, insert_date(self.git.read(wt, DATES), module["id"], self.today, dr))
+        # ONE FILE TO A LESSON (DR-1468, DR-1922). The lesson is a new file, so it
+        # joins the catalog after every lesson already there: the Learn integrity
+        # baseline takes it as "added", the voice corpus leaves it out by design,
+        # and two lessons in flight never meet in one file.
+        self.git.write(wt, PER_FILE + module["id"] + ".js",
+                       lesson_file_js(module, ll, dr, self.today, self.group, chosen))
         bg = bg_wednesday(self.group)
         if bg:
             # DR-1433: a Wednesday Bible Study lesson from Bishop Gwin's own
@@ -3340,8 +3466,12 @@ class Service:
                  now=utc_now, log=print, budget=None, bell=None, clock=time.time,
                  stale_first_hours=STALE_FIRST_HOURS, stale_repeat_hours=STALE_REPEAT_HOURS,
                  stale_sweep_seconds=STALE_SWEEP_SECONDS, dead_claim_minutes=DEAD_CLAIM_MINUTES,
-                 dead_claim_max=DEAD_CLAIM_MAX):
+                 dead_claim_max=DEAD_CLAIM_MAX, seat_locked=seat_locked, house_first=None):
         self.db, self.data_dir, self.parallel = db, data_dir, parallel
+        self.seat_locked = seat_locked
+        self.house_first = HOUSE_FIRST_STANDING if house_first is None else house_first
+        self.house_builds = set()   # the first row id of each house-first build in flight
+        self.seat_freed = False     # a house build ended: the next look offers its seat
         self.bell = bell
         self.clock = clock
         self.stale_first_hours, self.stale_repeat_hours = stale_first_hours, stale_repeat_hours
@@ -3402,6 +3532,15 @@ class Service:
         ready, st = self.ready()
         self._ready_cache = (ready, st, now)
         return ready, st
+
+    def house_seats_free(self, st):
+        """How many house-first builds may start now: the seats nobody holds,
+        less the house builds already started that hold no seat yet."""
+        seats = house_seats(st)
+        held = [n for n in seats if self.seat_locked(self.data_dir, n)]
+        with self.lock:
+            unseated = max(0, len(self.house_builds) - len(held))
+        return max(0, len(seats) - len(held) - unseated)
 
     def _start(self, target, *args):
         t = threading.Thread(target=target, args=args, daemon=True)
@@ -3467,6 +3606,10 @@ class Service:
                     return started
             elif self.status.get("model_limited_until"):
                 self.write_status({"model_limited_until": None})
+            # A seat is a trigger, not a counter (DR-1829): it opens when the tower is free.
+            seated = bool(house_seats(st))
+            house_first = house_through_pause or (self.house_first and seated)
+            seats = self.house_seats_free(st) if seated else 0
             pending = self.db.pending()
             cap, word = vendor_limit_hold(pending, st, self.clock(), self.woke_at)
             self.write_status({"vendor_limit": word})
@@ -3475,6 +3618,8 @@ class Service:
             for seed in seeds:
                 if cap is not None and builds >= cap:
                     break
+                if house_first and seated and builds >= seats:
+                    break  # no seat: the row is not started and not marked; the next look takes it
                 if not eligibility(seed, woke_at=self.woke_at)[0]:
                     continue
                 with self.lock:
@@ -3497,8 +3642,10 @@ class Service:
                 for r in claimed:  # the "building" milestone (DR-0725)
                     self._ring_bell(("stage", r["id"]))
                 spec = {"mode": "build", "group": claimed}
-                if house_through_pause:
-                    spec["writer_mode"] = writer.HOUSE_FIRST  # the vendor is paused: the house writes first
+                if house_first:
+                    spec["writer_mode"] = writer.HOUSE_FIRST  # the house writes first; the others only mend
+                    with self.lock:
+                        self.house_builds.add(claimed[0]["id"])
                 self._start(self._run_job, [r["id"] for r in claimed], spec)
                 started.append([r["id"] for r in claimed])
                 builds += 1
@@ -3653,6 +3800,9 @@ class Service:
                 with self.lock:
                     for k in keys:
                         self.active.discard(k)
+                        if k in self.house_builds:
+                            self.house_builds.discard(k)
+                            self.seat_freed = True
 
     def backfill_plan(self, living_src, dr_texts, scope="all"):
         """[(lesson_id, title, source, source_ref)], [skipped {lesson_id, why}]."""
@@ -3730,14 +3880,16 @@ class Service:
                 sweep["now"] = True
                 sock = db.socket()
                 while True:
-                    if sweep["now"]:
-                        sweep["now"] = False
+                    if sweep["now"] or self.seat_freed:
+                        sweep["now"], self.seat_freed = False, False
                         self.consider(None)
                     wait = self.bell.wait_seconds() if self.bell is not None else None
                     timeout = 300 if wait is None else min(300, max(1, wait))
                     to_wake = self.seconds_to_wake()  # DR-1829: wake AT the pause's end, not after
                     if to_wake is not None:
                         timeout = min(timeout, to_wake)
+                    if self.house_builds:
+                        timeout = min(timeout, SEAT_LOOK_SECONDS)  # a seat that frees is offered within seconds
                     if sock is not None:
                         select.select([sock], [], [], timeout)
                     else:

@@ -5482,6 +5482,21 @@
       "notes": ""
     },
     {
+      "id": "the-builder-publishes-what-the-app-requires",
+      "date": "2026-12-15",
+      "task": "A tower-written lesson passed the builder and was refused by the app's CI; the builder now publishes one file to a lesson in the formatter's layout, with two tower-written parables held by a gate.",
+      "drs": [
+        "DR-1922"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2.5,
+      "estimateWithoutAiHours": 12,
+      "notes": "Two tower trials; the app's own tests run on a builder-written lesson before the push."
+    },
+    {
       "id": "dr-1859-bell-second-road",
       "date": "2026-12-09",
       "task": "The lesson bell reads by the second road when the tailnet is shut",
