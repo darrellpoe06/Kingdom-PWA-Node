@@ -2,7 +2,7 @@
 // =============================================================================
 // L432 — The Truth About Black Success and Self-Expression
 // =============================================================================
-// Built on the NAS by the lesson builder (DR-0669; this lesson DR-1924) from
+// Built on the NAS by the lesson builder (DR-0669; this lesson DR-1966) from
 // agent_inbox row(s) 0c40eb0a-9b95-4985-9b4b-3614af9f78d2.
 // Written by tower-left (ollama); every quoted span was re-verified against the in-repo
 // KJV (app/public/bible/kjv) before the push. Every span is pinned below so a

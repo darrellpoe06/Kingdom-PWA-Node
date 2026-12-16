@@ -1,4 +1,4 @@
-# DR-1924 — L432: The Truth About Black Success and Self-Expression
+# DR-1966 — L432: The Truth About Black Success and Self-Expression
 
 - **Status:** accepted
 - **Tier:** B
