@@ -33,6 +33,14 @@ A box that publishes five lessons overnight is not dark. The lane was reporting 
 
 **5. The unmeasured cause is deleted.** `the tailnet is shut` is gone; nothing in the summary names a cause the lane did not probe (DR-0076 §4).
 
+## Impact
+
+**What it cost while it was wrong.** The lane ran once and reported both towers dark. Acted on at face value it sends someone to the garage for two machines that are up — one of which wrote five lessons that night — while the fault it could not name (our key) stays untouched. And the `11434` reading, the one fact that decides whether a tower can take a lesson build at all, was never taken. A false reading is not a smaller version of no reading; it points the work the wrong way.
+
+**What this obligates.** Any lane that reports on a box must separate *is it there* from *will it let us in*, because the first needs no credential and the second is about us. A step that gates later measurements on a sign-in has to justify why each one truly needs the key — the `11434` probe never did.
+
+**What it does not fix.** Nothing here makes a tower stay on. The applying is still the box's own `PoeTech-StayUp` task; this lane only notices drift, which needs no rights.
+
 ## Proven to catch
 
 Each defect was re-broken on the fixed lane and caught by exactly one test in `app/src/__tests__/towers-stay-up.test.js` (53 green):

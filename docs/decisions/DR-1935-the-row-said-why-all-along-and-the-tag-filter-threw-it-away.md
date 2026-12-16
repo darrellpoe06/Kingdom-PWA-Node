@@ -35,25 +35,23 @@ That is a person's words, under a lane whose own contract reads *never a body*.
 
 ## The decision
 
-**1. The reason gets one narrow path.** `rawReason(tags)` reads past `safeTags` deliberately, and what it returns goes ONLY to an extractor — never to a printable variable.
+**1. One narrow path.** `rawReason(tags)` reads past `safeTags` deliberately, and what it returns goes ONLY to an extractor — never to a printable variable.
 
-**2. An allowlist, not a scrub.** `PRINTABLE_GATES` is a closed list of gate names. The extractor returns members of that list plus a COUNT, so only words already written in our own source can reach a comment. A scrub can leak what it failed to anticipate; an allowlist cannot leak by construction.
+**2. An allowlist, not a scrub.** `PRINTABLE_GATES` is a closed list of gate names; the extractor returns members of it plus a COUNT, so only words already written in our own source can reach a comment. A scrub leaks what it failed to anticipate; an allowlist cannot leak by construction. An unlisted gate prints as `+N not on the printable list`, because an allowlist that drops in silence is the blind witness this night was about (DR-0975).
 
-**3. An unlisted gate is counted, never swallowed.** A new gate name prints as `+N not on the printable list`. An allowlist that drops in silence is the blind witness this night was about (DR-0975).
+**3. The causes roll up.** One line counts the hand-backs by kind and names the gates among them, so the queue reports its shape and not only its size — withheld on the blind public road, where the count would be zero presented as a fact.
 
-**4. The causes roll up.** One line counts the hand-backs by kind and names the gates among them, so the queue reports its own shape instead of only its size — and it is withheld on the blind public road, where the count would be zero presented as a fact.
+## Impact
+
+**What it cost while the reason was invisible.** The queue reported its SIZE every hour for weeks and never its CAUSE, so the obvious reading — 164 waiting, therefore the lessons are failing their content gates — was wrong, and the measurement that showed it wrong took a hand query. With 13 rows held by an OAuth refresh race against 2 by `talkTogether`, effort aimed at the writer was aimed at the smaller problem by a factor of six.
+
+**What this obligates.** A witness that reports a count must also report the cause when the row already carries one; and where the cause cannot be shown safely, the safe part is extracted rather than the whole thing dropped. Dropping it is what happened here, silently, because a tag filter written for ids met a tag that is prose.
+
+**What it does not fix.** The OAuth refresh race itself is untouched — this only makes it visible and countable. Nor does it make `safeTags` safer; it routes around it for exactly one tag, and any future reader of that tag inherits the same obligation to extract rather than print.
 
 ## Proven to catch
 
-The three leak tests **passed vacuously at first** — a wrong fixture meant no row was recognised and `not.toContain` was trivially true. The positive assertions caught that, which is why they sit beside every negative one. Re-broken properly, by printing `rawReason` in place of the gate names, all three fail:
-
-| | |
-| --- | --- |
-| prints the gate name but not one word the reason quoted | caught |
-| does not leak the voice gate's quoted phrase either | caught |
-| never prints the raw build-reason text, whatever it is | caught |
-
-52 green on `lesson-inbox-bell.test.js`.
+The three leak tests **passed vacuously at first** — a wrong fixture meant no row was recognised and `not.toContain` was trivially true. The positive assertions caught that, which is why one sits beside every negative one. Re-broken properly, by printing `rawReason` in place of the gate names, all three fail: *prints the gate name but not one word the reason quoted* · *does not leak the voice gate's quoted phrase either* · *never prints the raw build-reason text, whatever it is*. 55 green on `lesson-inbox-bell.test.js`.
 
 ## What this answers, and what it does not
 
