@@ -3344,6 +3344,21 @@
       "notes": "Darrell: Why can't we do it another way, we designed it. Applies DR-1360."
     },
     {
+      "id": "money-workbook-routing-2026-12-16",
+      "date": "2026-12-16",
+      "task": "Route multi-sheet workbooks from the Upload panel to the review screen",
+      "drs": [
+        "DR-1954"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "dr-1399-house-says-how-its-clock-ran",
       "date": "2026-11-10",
       "task": "The NAS heartbeat carries the last cycle's failed and degraded service names; migration 0318 publishes them names-only; the OpsBoard shows them; loops-health reads them over poetech.us when the tailnet key is dead",

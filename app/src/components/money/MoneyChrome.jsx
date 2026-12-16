@@ -31,9 +31,10 @@
 // lib/theme-css.js, so contrast-guard and the legibility guard police this
 // file like any other. The rail is chrome (.ts-chrome-region, DR-0438).
 // =============================================================================
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import UiIcon from '../UiIcon.jsx';
 import { MONEY_SECTIONS, sectionFor, sectionTabs } from '../../lib/money-nav.js';
+import { OPEN_SECTION_EVENT } from '../../lib/money-workbook-handoff.js';
 import { isIsolatedPreview, PREVIEW_STORAGE_KEY } from '../../lib/preview-isolation.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -144,6 +145,11 @@ export function MoneyTabRow({ booksView = 'overview', setBooksView, importedAllo
  *  mounted exactly as before. */
 export default function MoneyLayout({ booksView = 'overview', setBooksView, importedAllowed = true, children }) {
   const current = sectionFor(booksView) || MONEY_SECTIONS[0];
+  useEffect(() => {
+    const on = (e) => { if (setBooksView && MONEY_SECTIONS.some((s) => s.id === e.detail)) setBooksView(e.detail); };
+    window.addEventListener(OPEN_SECTION_EVENT, on);
+    return () => window.removeEventListener(OPEN_SECTION_EVENT, on);
+  }, [setBooksView]);
   return (
     <div data-testid="money-layout" data-section={current.id} className="flex items-start w-full">
       <MoneySideNav booksView={booksView} setBooksView={setBooksView} />
