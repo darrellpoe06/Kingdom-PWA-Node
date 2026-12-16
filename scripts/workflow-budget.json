@@ -405,7 +405,14 @@
       "to": 24306,
       "dr": "DR-1904",
       "reason": "house-runner-arm.yml: the roads job gains one read-only step that asks each tower who may sign in, who is an administrator, how much disk is free and whether docker is there, so the tower account and the database copy are built on measured state. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 24306,
+      "to": 24382,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml: the roads job counts today's lesson records by writer, and gains one read-only step that reads the house network as the NAS sees it (gateway, name service, link, throughput, neighbours), because a phone on the house Wi-Fi had no internet. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24306
+  "totalLines": 24382
 }
