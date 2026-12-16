@@ -813,11 +813,30 @@ def release_numbers(state_path, build_id):
 def js_str(s):
     s = str(s).replace("\\", "\\\\").replace("'", "\\'").replace("\r", "").replace("\n", "\\n")
     s = s.replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    if "\\'" in s:
+        # A string with an apostrophe is written as a template literal, the way the
+        # hand-built lessons are: prettier (format-guard, every added app file)
+        # would otherwise re-quote it and refuse the file.
+        return "`" + s.replace("\\'", "'").replace("`", "\\`").replace("${", "\\${") + "`"
     return "'" + s + "'"
 
 
-def js_value(v, indent):
+# THE FORMATTER'S OWN LAYOUT (DR-1922). format-guard runs prettier on every file a
+# pull request adds, and the NAS has no node to run it, so the builder writes the
+# layout prettier would (app/.prettierrc: 160 columns, 2 spaces): a list of plain
+# values on one line when it fits; a quoted string too long for its line moved
+# under its key, unless the key is shorter than five characters or the string is a
+# template literal (prettier never breaks before those). test_lesson_builder
+# checks the result with prettier itself wherever node is present.
+JS_WIDTH = 160
+JS_SHORT_KEY = 5
+
+
+def js_value(v, indent, lead=None, trail=1):
+    """`lead` is how many columns the value's own line already holds (indent, key
+    and colon); `trail` the mark that follows it (a comma or a semicolon)."""
     pad, inner = " " * indent, " " * (indent + 2)
+    lead = indent if lead is None else lead
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, (int, float)):
@@ -827,10 +846,25 @@ def js_value(v, indent):
     if isinstance(v, list):
         if not v:
             return "[]"
+        if all(isinstance(x, (str, int, float, bool)) for x in v):
+            flat = "[" + ", ".join(js_value(x, 0) for x in v) + "]"
+            if "\n" not in flat and lead + len(flat) + trail <= JS_WIDTH:
+                return flat
         return "[\n" + "".join(inner + js_value(x, indent + 2) + ",\n" for x in v) + pad + "]"
     if isinstance(v, dict):
-        return "{\n" + "".join("{}{}: {},\n".format(inner, k, js_value(x, indent + 2)) for k, x in v.items()) + pad + "}"
+        return "{\n" + "".join(inner + js_pair(k, x, indent + 2, ": ") + ",\n" for k, x in v.items()) + pad + "}"
     raise TypeError("cannot write {!r} as JS".format(type(v)))
+
+
+def js_pair(key, v, indent, join):
+    """`key: value` (join ': ') or `const NAME = value` (join ' = ') on a line
+    that starts at `indent`, broken after the key where prettier breaks it."""
+    lead = indent + len(key) + len(join)
+    text = js_value(v, indent, lead)
+    short = join == ": " and len(key) < JS_SHORT_KEY
+    if isinstance(v, str) and text.startswith("'") and not short and lead + len(text) + 1 > JS_WIDTH:
+        return key + join.rstrip() + "\n" + " " * (indent + 2) + text
+    return key + join + text
 
 
 def lesson_id(ll, slug):
@@ -838,11 +872,42 @@ def lesson_id(ll, slug):
     return "ll{}-{}".format(ll, slug)
 
 
+def _heading(title):
+    """A movement's heading as the app's reader and presenter find it: capitals,
+    and no mark that ends a sentence (measured 2026-12-15: "1. Title Case. ..."
+    gave lessonPoints() 0 points on a real lesson and "1. TITLE. ..." gave 4,
+    and presenter-notes-carry-the-lesson refused the lesson)."""
+    return re.sub(r"[.!?:;\s]+$", "", str(title).strip()).upper()
+
+
+def _under(title, text):
+    """The movement's text without its own heading said again as its first line."""
+    t = str(text).strip()
+    first, _, rest = t.partition("\n")
+    same = re.sub(r"\W+", "", first).lower() == re.sub(r"\W+", "", str(title)).lower()
+    return rest.strip() if (same and rest.strip()) else t
+
+
+def story_entries(obj):
+    """The lesson's stories as the app carries them (kind, tone, title, body, verse)."""
+    out = []
+    for i, st in enumerate(obj.get("stories") or []):
+        if not isinstance(st, dict):
+            continue
+        e = {"kind": st.get("kind") or "parable", "tone": st.get("tone") or ("light" if i == 0 else "solemn"),
+             "title": str(st.get("title") or "").strip(), "body": str(st.get("body") or "").strip()}
+        for k in ("verse", "source"):
+            if str(st.get(k) or "").strip():
+                e[k] = str(st[k]).strip()
+        out.append(e)
+    return out
+
+
 def compose_lesson(obj):
     """The full lesson string from its parts: intro, the numbered movements
     (numbered HERE, so a merge of movements from different writers still reads
     1, 2, 3...), and the close."""
-    mv = ["{}. {}. {}".format(i, m["title"].strip().rstrip("."), m["text"].strip())
+    mv = ["{}. {}. {}".format(i, _heading(m["title"]), _under(m["title"], m["text"]))
           for i, m in enumerate(obj["movements"], 1)]
     return "\n\n".join([obj["lesson_intro"].strip()] + mv + [obj["lesson_close"].strip()])
 
@@ -897,11 +962,32 @@ def _lesson_module_core(obj, ll):
         "inApp": obj["inApp"],
         "anchor": {"ref": obj["anchor"]["ref"], "theme": obj["anchor"]["theme"]},
         "benefits": list(obj["benefits"]),
+        "stories": story_entries(obj),
         "levels": {b: obj["levels"][b] for b in gates.FULL_BANDS},
         "quiz": {"questions": q},
         "facilitator": {"talkingPoints": list(obj["facilitator"]["talkingPoints"])},
         "lesson": compose_lesson(obj),
     }
+
+
+def lesson_file_js(module, ll, dr, date, rows, version):
+    """app/src/lib/living-lessons/<id>.js as living-lessons-per-file.js requires it:
+    ORDER is the number in the id, ADDED the day, the default export the lesson."""
+    head = [
+        "// L{} — {} (DR-{:04d}).".format(ll, module["title"], dr),
+        "// Built on the NAS by the lesson builder (DR-0669) from agent_inbox row(s)",
+        "// {}.".format(", ".join(str(r["id"]) for r in rows)),
+        "// Written by {} ({}). Every quoted span was read against the in-repo KJV".format(
+            version["writer"], version.get("family", "")),
+        "// (app/public/bible/kjv) before the push; its own test pins each one.",
+        "",
+        "export const ORDER = {};".format(int(ll)),
+        "export const ADDED = {};".format(js_str(date)),
+        "",
+        "export default " + js_value(module, 0) + ";",
+        "",
+    ]
+    return "\n".join(head)
 
 
 def module_js(module):
@@ -1023,8 +1109,8 @@ def dr_markdown(dr, ll, module, version, versions, group, date, provenance):
         "- **Tier:** B",
         "- **Type:** word",
         "- **Date:** {}".format(date),
-        "- **Scope:** `{}` (L{}, `{}`); `{}`; `app/src/__tests__/living-lessons-l{}-verses.test.js` (new); the counts a new lesson moves (`learn-crosslist.test.js` and the six baselines).".format(
-            LIVING, ll, module["id"], DATES, ll),
+        "- **Scope:** `{}{}.js` (L{}, new, one file to a lesson); `app/src/__tests__/living-lessons-l{}-verses.test.js` (new).".format(
+            PER_FILE, module["id"], ll, ll),
         "- **Principles:** WORD-FIRST, VERIFICATION-DOCTRINE, SPOKEN-TEACHINGS-ARE-BUILD-INPUT, DECISION-RECORDS",
         "- **Grounds:** DR-0669 (the NAS lesson builder), DR-0610 (one teaching, one lesson), DR-0611 (spoken lessons), DR-0076 (every verse verbatim, proven-to-catch).",
         "",
@@ -1140,11 +1226,10 @@ def verse_test_js(module, ll, dr, date, rows, version):
         raise ValueError("no quoted span to prove the gate with")
     field, span, mutated = catch
     if field == "lesson":
-        broken = "{ ...L(), lesson: L().lesson.replace(%s, %s) }" % (js_str(span), js_str(mutated))
+        broken = "{ ...L(), lesson: L().lesson.replace(CATCH_FROM, CATCH_TO) }"
     else:
         band = field.split(".")[1]
-        broken = "{ ...L(), levels: { ...L().levels, %s: L().levels.%s.replace(%s, %s) } }" % (
-            band, band, js_str(span), js_str(mutated))
+        broken = "{ ...L(), levels: { ...L().levels, %s: L().levels.%s.replace(CATCH_FROM, CATCH_TO) } }" % (band, band)
     head = [
         "// @vitest-environment node",
         "// =============================================================================",
@@ -1171,8 +1256,13 @@ def verse_test_js(module, ll, dr, date, rows, version):
         "  expect(m, 'L{} must be in the series').toBeTruthy();".format(ll),
         "  return m;",
         "};",
-        "const ALL = () => quotedTexts(L()).map(([, t]) => t).join(' ');",
-        "const SPANS = " + js_value(spans, 0) + ";",
+        "const ALL = () =>",
+        "  quotedTexts(L())",
+        "    .map(([, t]) => t)",
+        "    .join(' ');",
+        js_pair("const SPANS", spans, 0, " = ") + ";",
+        js_pair("const CATCH_FROM", span, 0, " = ") + ";",
+        js_pair("const CATCH_TO", mutated, 0, " = ") + ";",
         "",
         "describe('L{} is really in the series', () => {{".format(ll),
         "  it('carries all the fields and four authored bands', () => {",
@@ -2083,11 +2173,12 @@ class Build:
 
     def _write_files(self, module, ll, dr, chosen, versions):
         wt = self.worktree
-        src = self.git.read(wt, LIVING)
-        src = insert_module(src, module_js(module))
-        src, _ = bump_weeks(src, ll, module["title"], self.today)
-        self.git.write(wt, LIVING, src)
-        self.git.write(wt, DATES, insert_date(self.git.read(wt, DATES), module["id"], self.today, dr))
+        # ONE FILE TO A LESSON (DR-1468, DR-1922). The lesson is a new file, so it
+        # joins the catalog after every lesson already there: the Learn integrity
+        # baseline takes it as "added", the voice corpus leaves it out by design,
+        # and two lessons in flight never meet in one file.
+        self.git.write(wt, PER_FILE + module["id"] + ".js",
+                       lesson_file_js(module, ll, dr, self.today, self.group, chosen))
         bg = bg_wednesday(self.group)
         if bg:
             # DR-1433: a Wednesday Bible Study lesson from Bishop Gwin's own

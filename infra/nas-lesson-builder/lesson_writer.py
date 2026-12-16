@@ -243,6 +243,12 @@ SHAPE -- return ONE JSON object and nothing else (no prose, no code fence):
   "inApp": "what to do in the app this week, with provenance",
   "anchor": {"ref": "the anchor references, ; separated", "theme": "one paragraph"},
   "benefits": [12 short strings],
+  "stories": [exactly 2: {"kind": "parable", "tone": "light" for the first and
+              "solemn" for the second, "title": "...", "body": "an openly
+              made-up story of 120 to 200 words that pictures this lesson: its
+              first sentence is exactly 'This is an openly made-up story.',
+              invented people with ordinary first names, never Darrell or Poe,
+              no quotation marks at all", "verse": "one reference, Book 1:1"}],
   "levels": {
     "child":  "a child's band (grade 1-3 words, short sentences)",
     "youth":  "a youth band (about grade 6)",
@@ -499,7 +505,7 @@ def schema_problems(obj):
         # full lesson object with a bad word shows every expected key.
         # NEVER a value from any other field (DR-0669: never a body).
         shown = repr(verdict[:40]) if isinstance(verdict, str) else repr(verdict)
-        keys = sorted(k for k in obj.keys() if isinstance(k, str))[:14]
+        keys = sorted(k for k in obj.keys() if isinstance(k, str))[:18]
         p.append("verdict must be lesson | test-only | not-a-lesson, got {} "
                  "(object carried {} key(s): {})".format(shown, len(obj), ", ".join(keys)))
     if verdict != "lesson":
@@ -509,6 +515,11 @@ def schema_problems(obj):
             p.append("missing text field: " + f)
     if not re.match(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", str(obj.get("slug") or "")):
         p.append("slug must be lowercase words joined by hyphens")
+    sts = obj.get("stories")
+    if not (isinstance(sts, list) and len(sts) >= 2 and all(
+            isinstance(x, dict) and all(isinstance(x.get(k), str) and x.get(k).strip() for k in ("kind", "title", "body"))
+            for x in sts)):
+        p.append("stories must be at least two {kind, title, body} objects")
     a = obj.get("anchor") or {}
     if not (isinstance(a, dict) and isinstance(a.get("ref"), str) and isinstance(a.get("theme"), str)):
         p.append("anchor must carry ref and theme")

@@ -161,10 +161,26 @@ GOOD = {
     * 7,
     "history": "He tells how the house began on a small street and grew as the people gave.",
 }
+STORY_BODY = (
+    "Maria kept a small shop by the road and weighed every bag of rice with one scale. "
+)
+for _i in range(2):
+    GOOD[f"story-{_i + 1}"] = (
+        f"TITLE: The Honest Scale {_i + 1}\nVERSE: [[{MOVES[_i][1][0]}]]\nSTORY: "
+        + STORY_BODY * 9
+    )
 for _i in range(6):
     GOOD[f"movement-{_i + 1}"] = movement(_i)
     for _b in ls.BANDS:
         GOOD[f"{_b}-{_i + 1}"] = band_part(_b, _i)
+
+
+STORIES = {
+    "stories": [
+        mend.story_of(GOOD[f"story-{i + 1}"], lambda t: ls.canon_ref(CORPUS, t), i)[0]
+        for i in range(2)
+    ]
+}
 
 
 def part_name(prompt):
@@ -187,6 +203,9 @@ def part_name(prompt):
     )
     if m:
         return f"{READERS[m.group(2)]}-{m.group(1)}"
+    m = re.match(r"TASK: (CARRY ON )?STORY (\d) OF 2", head)
+    if m:
+        return f"story-{m.group(2)}" + ("-more" if m.group(1) else "")
     for words, name in (
         ("THE OUTLINE", "outline"),
         ("THE OPENING", "intro"),
@@ -309,9 +328,9 @@ class TheJoin(unittest.TestCase):
                 "benefits": 12,
             },
         )
-        # 37 parts for six movements, each asked once.
-        self.assertEqual(len(model.calls), 1 + 6 + 1 + 1 + 1 + 24 + 3)
-        self.assertEqual(len(model.calls), 37)
+        # 39 parts for six movements, each asked once.
+        self.assertEqual(len(model.calls), 1 + 6 + 1 + 1 + 1 + 24 + 5)
+        self.assertEqual(len(model.calls), 39)
         self.assertEqual(rep["calls"], len(model.calls))
         # Proven to catch: the same object with one band cut short is refused by the same gates.
         thin = json.loads(json.dumps(obj))
@@ -385,6 +404,7 @@ class TheJoin(unittest.TestCase):
             "talk": GOOD["talk"],
             "lists": GOOD["lists"],
             "quiz": GOOD["quiz"],
+            "stories": STORIES,
             "short": GOOD["short"],
         }
         obj, missing = ls.assemble(parts, CORPUS)
@@ -808,7 +828,7 @@ class TheTowerWritesInParts(unittest.TestCase):
         t, op = self.tower()
         (rec,), _tried = lw.staged_out(t, "the one prompt", 30, self.staged())
         self.assertTrue(rec["ok"], rec["error"])
-        self.assertEqual(len(op.chats), 37)
+        self.assertEqual(len(op.chats), 39)
         for _, sent in op.chats:
             self.assertEqual(
                 sent["keep_alive"],
@@ -828,7 +848,7 @@ class TheTowerWritesInParts(unittest.TestCase):
             (rec["staged"], rec["prompt_sha256"]),
             (True, lw.sha256_text("the one prompt")),
         )
-        self.assertEqual(rec["usage"]["staged"]["calls"], 37)
+        self.assertEqual(rec["usage"]["staged"]["calls"], 39)
         self.assertEqual(
             rec["usage"]["input_tokens"], rec["usage"]["staged"]["input_tokens"]
         )
@@ -843,7 +863,7 @@ class TheTowerWritesInParts(unittest.TestCase):
         (rec,), _ = lw.staged_out(t, "p", 30, self.staged())
         self.assertTrue(rec["ok"], rec["error"])
         self.assertEqual(
-            seen, [None] * 37, "no other build can take the card between two parts"
+            seen, [None] * 39, "no other build can take the card between two parts"
         )
         fh = other._take(0)
         self.assertTrue(fh, "and the lesson's end gives the tower back")
@@ -977,7 +997,7 @@ class TheBuildShipsATowerLesson(unittest.TestCase):
             [
                 {
                     "writer": "tower-left",
-                    "calls": 37,
+                    "calls": 39,
                     "seconds": rep["staged"][0]["seconds"],
                     "failed": [],
                     "missing": [],
@@ -1047,6 +1067,74 @@ class TheJoinSendsEveryReaderSomewhere(unittest.TestCase):
         self.assertEqual(len(mend.send_everyone(short, "x")[1]), 4)
         self.assertEqual(mend.send_everyone(None, "x"), (None, []))
         self.assertEqual(mend.send_everyone(GOOD["talk"], "x")[1], [])
+
+
+class TheTowerWritesTheStories(unittest.TestCase):
+    """DR-1922: two parables to a lesson, each written by the tower as its own part."""
+
+    def test_PROVEN_TO_CATCH_a_short_story_is_carried_on_and_both_arrive_sound(self):
+        short = GOOD["story-2"].replace(
+            STORY_BODY * 9, STORY_BODY * 5
+        )  # 80 words: sound, and short of what was asked
+        obj, rep, model = write(
+            model=Model(
+                good={
+                    "story-2": short,
+                    "story-2-more": "Then she set the weight down and gave him the rest. "
+                    * 5,
+                }
+            )
+        )
+        self.assertEqual(rep["missing"], [])
+        self.assertEqual(
+            [n for n in model.names() if n.startswith("story")],
+            ["story-1", "story-2", "story-2-more"],
+        )
+        self.assertEqual(
+            [(s["kind"], s["tone"]) for s in obj["stories"]],
+            [("parable", "light"), ("parable", "solemn")],
+        )
+        for st in obj["stories"]:
+            self.assertTrue(
+                st["body"].startswith(mend.STORY_OPENING), "each says it is made up"
+            )
+            self.assertGreaterEqual(len(st["body"].split()), mend.STORY_PART_WORDS)
+            self.assertRegex(
+                st["verse"],
+                r"^[A-Z1-3][A-Za-z ]+ \d+:\d+$",
+                "the reference alone, as the KJV names it",
+            )
+        self.assertEqual(gates.stories_problems(lb.lesson_module(obj, 0)), [])
+
+    def test_PROVEN_TO_CATCH_a_lesson_is_never_joined_without_two_sound_stories(self):
+        named = GOOD["story-2"] + " Darrell came by the shop."
+        obj, _, model = write(bad={"story-2": [named, named]})
+        self.assertIsNone(obj)
+        self.assertEqual(
+            model.names().count("story-2"), 2, "asked again with the fault named"
+        )
+        tiny = "TITLE: The Scale\nVERSE: [[Psalms 121:4]]\nSTORY: A man had a scale."
+        obj, _, _ = write(
+            model=Model(good={"story-1": tiny, "story-1-more": "He kept it."})
+        )
+        self.assertIsNone(
+            obj,
+            "41 to 56 words is what the tower wrote on 2026-12-16; under the app's 60 is no story",
+        )
+        canon = lambda t: ls.canon_ref(CORPUS, t)
+        for text, word in (
+            (
+                GOOD["story-1"].replace("[[Psalms 121:4]]", "[[Hezekiah 4:4]]"),
+                "names no verse",
+            ),
+            (
+                GOOD["story-1"].replace("TITLE: The Honest Scale 1", "TITLE:"),
+                "no title",
+            ),
+            ("Once there was a shop.", "TITLE / VERSE / STORY"),
+        ):
+            _, faults = mend.story_of(text, canon)
+            self.assertTrue(any(word in f for f in faults), (word, faults))
 
 
 class TheJoinMendsInCode(unittest.TestCase):
@@ -1256,6 +1344,7 @@ class TheJoinMendsInCode(unittest.TestCase):
             **{
                 k: GOOD[k] for k in ("intro", "close", "talk", "lists", "quiz", "short")
             },
+            "stories": STORIES,
         }
         parts["bands"]["child"] = [
             t + " " + "The boy ran to the gate and he sat down. " * 30

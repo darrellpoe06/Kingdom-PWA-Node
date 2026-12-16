@@ -258,6 +258,10 @@ def quoted_texts(module):
         for j, o in enumerate(q.get("options") or []):
             if isinstance(o, str):
                 out.append(("quiz[{}].options[{}]".format(i, j), o))
+    for i, st in enumerate(module.get("stories") or []):
+        for k in ("title", "body"):
+            if isinstance(st, dict) and isinstance(st.get(k), str):
+                out.append(("stories[{}].{}".format(i, k), st[k]))
     for i, x in enumerate(((module.get("facilitator") or {}).get("talkingPoints")) or []):
         if isinstance(x, str):
             out.append(("talkingPoints[{}]".format(i), x))
@@ -929,6 +933,49 @@ def depth_problems(module, spans, floors=None):
             out.append("{} {}; the standard is {}".format(n, key, f[key]))
     if len(module.get("benefits") or []) < f["benefits"]:
         out.append("{} benefits; the standard is {}".format(len(module.get("benefits") or []), f["benefits"]))
+    return out + stories_problems(module)
+
+
+# TWO STORIES TO A LESSON. The app refuses a lesson with fewer
+# (app/src/__tests__/living-lessons-stories.test.js: two entries, each a parable
+# or a true story, titled, 60 words; a true story names whose it is), and no
+# parable may use a real name of this house (app/src/lib/story-truth.js). Measured
+# 2026-12-15 on pull request 3158: the builder's lesson had none, passed every
+# gate here, and was refused in CI. The rule is held HERE so it fails on the NAS.
+STORIES_MIN, STORY_WORDS = 2, 60
+STORY_KINDS = ("parable", "testimony")
+REAL_NAMES = ("Poe", "PoeTech", "Darrell")
+_REAL_NAME = re.compile(r"\b(?:{})\b".format("|".join(REAL_NAMES)))
+
+
+def story_problems(st, i=0):
+    """What is wrong with one story, as the app's own tests would find it."""
+    where = "story {}".format(i + 1)
+    if not isinstance(st, dict) or st.get("kind") not in STORY_KINDS:
+        return ["{} is not a parable or a true story".format(where)]
+    out = []
+    title, body = str(st.get("title") or "").strip(), str(st.get("body") or "").strip()
+    if not title:
+        out.append("{} has no title".format(where))
+    if len(body.split()) < STORY_WORDS:
+        out.append("{} is {} words; the standard is at least {}".format(where, len(body.split()), STORY_WORDS))
+    if '"' in body or "\u201c" in body or "\u201d" in body:
+        out.append("{} carries a double quotation mark (only Scripture is quoted)".format(where))
+    if st["kind"] == "testimony" and not str(st.get("source") or "").strip():
+        out.append("{} is a true story with no source".format(where))
+    if st["kind"] == "parable" and _REAL_NAME.search(title + " " + body):
+        out.append("{} is a parable that uses a real name of this house".format(where))
+    return out
+
+
+def stories_problems(module):
+    sts = module.get("stories")
+    sts = sts if isinstance(sts, list) else []
+    out = []
+    if len(sts) < STORIES_MIN:
+        out.append("{} stories; the standard is {}".format(len(sts), STORIES_MIN))
+    for i, st in enumerate(sts):
+        out += story_problems(st, i)
     return out
 
 
