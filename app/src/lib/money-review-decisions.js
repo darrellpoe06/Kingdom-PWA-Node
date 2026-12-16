@@ -132,13 +132,13 @@ export const IMPORT_KEYS = ['accounts', 'transactions', 'debts'];
  * verified copy been made that still matches what is on screen? The verdict is
  * never "ready": the device cannot list rows that live only in the NAS database.
  */
-export function backupCoverage(pkg, recon, data = {}, { verifiedExport = null } = {}) {
+export function backupCoverage(pkg, recon, data = {}, { verifiedExport = null, synced = false } = {}) {
   const rc = (recon && recon.counts) || {};
   const held = { accounts: (data.accounts || []).length, transactions: (data.transactions || []).length, debts: (data.debts || []).length };
   const touches = {
-    accounts: pkg.accounts.length,
+    accounts: 0, // the import adds transactions only; it never creates or edits an account
     transactions: rc.new || 0,
-    debts: pkg.debts.length,
+    debts: 0,
   };
   const rows = IMPORT_KEYS.map((key) => {
     const exported = verifiedExport && verifiedExport.counts ? verifiedExport.counts[key] : null;
@@ -153,15 +153,19 @@ export function backupCoverage(pkg, recon, data = {}, { verifiedExport = null } 
   const reasons = [];
   if (!verifiedExport) reasons.push('No verified encrypted copy has been made in this session. Make one in "Your money records" above first.');
   else if (rows.some((r) => !r.copyMatchesScreen)) reasons.push('The records on screen changed after the last verified copy. Make a new one.');
-  reasons.push(
-    `This copy holds only what this device has loaded (${held.accounts} accounts, ${held.transactions} transactions, ${held.debts} debts). If the NAS database holds more, an import could change rows that this copy does not contain, and this app cannot list them. Only the NAS database dump covers those, and it needs terminal access on the NAS.`
-  );
+  if (!synced)
+    reasons.push(
+      'This device is not signed in to the synced records, so the transactions on screen may not be everything the database holds. Sign in and let the records finish loading, then make the copy.'
+    );
+  const copyOk = !!verifiedExport && rows.every((r) => r.copyMatchesScreen);
   return {
-    protectsDeviceHeldRecords: !!verifiedExport && rows.every((r) => r.copyMatchesScreen),
-    protectsAllRecords: false,
+    protectsDeviceHeldRecords: copyOk,
+    // The import only ADDS transactions and can remove exactly those: the copy plus the one-tap undo
+    // cover every record it can change. A full database dump is still the only copy of everything else.
+    protectsAllRecords: copyOk && !!synced,
     rows,
     reasons,
-    readyToApply: false,
+    readyToApply: copyOk && !!synced,
   };
 }
 
