@@ -6300,6 +6300,24 @@
       "notes": "Darrell caught it on the live site. 1 Kings 21:29 was quoted half: the verse grants a delay, not a pardon. Four passages fixed on main's copy, every quotation checked verbatim against app/public/bible/kjv, guard proven to catch the old ending."
     },
     {
+      "id": "lesson-ll422-nas-bb30c577",
+      "date": "2026-12-16",
+      "task": "L422 Enduring Darkness with Light — Embracing Yahweh’s Guidance: a Living Lesson built on the NAS by the lesson builder from row(s) a981daa4, written by tower-left",
+      "drs": [
+        "DR-1956"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 132748,
+        "out": 27962
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1880-lesson-pace",
       "date": "2026-12-15",
       "task": "Lesson pace strip on the Ops board",

@@ -27,6 +27,8 @@ export const REVIEWED = Object.freeze({
     'll417-',
     'pv-darby-debating-spirit-of-strife',
     'pv-darby-seed-of-hate',
+    // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
+    'll422-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
