@@ -3365,6 +3365,24 @@
       "notes": "six parallel readers audited the catalog for DR-1694; one fork wrote L345"
     },
     {
+      "id": "lesson-ll435-nas-a204f6f4",
+      "date": "2026-12-16",
+      "task": "L435 The Healing Touch — Overcoming Spiritual Blindness: a Living Lesson built on the NAS by the lesson builder from row(s) 3d1d4875, written by tower-left",
+      "drs": [
+        "DR-1973"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 125152,
+        "out": 25654
+      },
+      "costUsd": null,
+      "wallClockHours": 0.39,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1397-title-never-crushed",
       "date": "2026-11-10",
       "task": "A lesson row's title keeps a 12rem floor in the Latest and course lists, so Continue and Play wrap below it at large text sizes instead of crushing it",
