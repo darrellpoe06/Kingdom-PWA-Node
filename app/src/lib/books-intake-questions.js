@@ -64,9 +64,9 @@ export function questionsFor(doc, { extraction: x, matched = {}, recon = null, h
     const cands = (matched.account.candidates || []).map((c) => ({ value: `account:${c.id}`, label: `${c.name} (${c.reason === 'last-4' ? 'same last 4' : 'same bank'})` }));
     const rest = (accounts || []).filter((a) => a && a.id && !cands.some((c) => c.value === `account:${a.id}`)).slice(0, 6)
       .map((a) => ({ value: `account:${a.id}`, label: a.name }));
-    const create = matched.proposedAccount ? [{ value: 'create', label: `Create a new account: ${matched.proposedAccount.name}` }] : [];
+    const create = matched.proposedAccount ? [{ value: 'create', label: `None of these: create a new account (${matched.proposedAccount.name})` }] : [];
     out.push(q(id, 'account', `Which account is this${x.account_hint.last4 ? ` (ending ${x.account_hint.last4})` : ''}?`,
-      [...cands, ...create, ...rest],
+      [...cands, ...rest, ...create], // an existing account is always offered before a new one
       { why: x.account_hint.last4 ? 'No account on file ends in those four digits.' : 'The document does not show which account it is.' }));
     // A new account must land in the right pocket: a Poe Properties screenshot
     // created with no entity would ride Personal and count business cash as
