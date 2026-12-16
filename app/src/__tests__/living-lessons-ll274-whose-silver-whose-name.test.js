@@ -158,7 +158,13 @@ const CONFESSION_CHAPTERS = ['John 1', 'Titus 2'];
 // for itself). Named rather than silently allowed, so a new share shows in a diff.
 //   2 Samuel 18:18, ll314: Absalom's pillar as the name a man raised for himself;
 //   ll274 teaches it as whose name finishes on a trust. Two landings, one verse.
-const SHARED_BY_LATER_SIBLINGS = { '2 Samuel 18:18': 'll314-will-my-work-live-on' };
+// Re-pinned 2026-12-16 (DR-1941): ll411 teaches Deuteronomy 23:23 as the public promise a company made to a
+// people, kept or walked back; ll274 teaches it as the vow on a gift and what forbearing costs. One verse, two
+// landings, named here so a further share is visible in a diff.
+const SHARED_BY_LATER_SIBLINGS = {
+  '2 Samuel 18:18': 'll314-will-my-work-live-on',
+  'Deuteronomy 23:23': 'll411-that-which-is-gone-out-of-thy-lips-promises-to-a-people-the',
+};
 
 // The spine, pinned by literal text so a later edit cannot quietly soften it.
 // Every one was fetched from the corpus on disk before it was written.
