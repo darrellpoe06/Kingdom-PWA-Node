@@ -7656,6 +7656,24 @@
       "notes": "Found by being misled by the instrument while reading it for a DR-0107 deploy answer. Verdict, exit codes and ledger writes unchanged; only the run label and closing sentence. The cadence defect it surfaced (runs 9-11 h apart against ~10 min) is left recorded with a date, not fixed."
     },
     {
+      "id": "lesson-ll414-nas-dbea1e8c",
+      "date": "2026-12-16",
+      "task": "L414 Yahweh's Provision and Victory — Overcoming Adversaries Through Faith: a Living Lesson built on the NAS by the lesson builder from row(s) f3ea2eb5, written by tower-left",
+      "drs": [
+        "DR-1947"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 142788,
+        "out": 29160
+      },
+      "costUsd": null,
+      "wallClockHours": 0.39,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-house-reads-aris-road",
       "date": "2026-11-24",
       "task": "The NAS watchdog reports when /llm is dark, with a read-only readout of what listens and answers; the probe's reading and a correction to DR-1643",
