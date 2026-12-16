@@ -1614,6 +1614,21 @@
       "notes": "No token meter in this session; tokens and cost are null. His phone test of leaving a tab and switching apps is not verified; re-review 2026-12-03."
     },
     {
+      "id": "dr-1939-jasher-and-foot-of-page-turn",
+      "date": "2026-12-16",
+      "task": "Jasher on the older-books shelf, Jubilees measured and held back, next chapter at the foot of both readers",
+      "drs": [
+        "DR-1939"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 3,
+      "notes": "Thirty other writings in the source counted for numbering faults"
+    },
+    {
       "id": "the-nas-registers-its-own-runners",
       "date": "2026-12-08",
       "task": "The house runners could not be registered from a GitHub runner (no token, a failing tailnet road); the NAS now registers its own, asks for the proof and arms the lane only when it is green",

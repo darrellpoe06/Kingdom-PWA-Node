@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { houseCase } from './fetch-kjv-apocrypha.mjs';
+import { upsertIndex } from './fetch-jasher.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = resolve(HERE, '../app/public/bible/older-writings');
@@ -103,8 +104,7 @@ async function main() {
   const book = buildEnoch(xml);
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(resolve(OUT_DIR, '1Enoch.json'), JSON.stringify(book) + '\n');
-  const index = [{ name: book.name, file: '1Enoch', firstChapter: 1, chapterLabels: book.chapterLabels, chapters: book.chapters.map((c) => c.length) }];
-  writeFileSync(INDEX, JSON.stringify(index) + '\n');
+  upsertIndex(INDEX, { name: book.name, file: '1Enoch', firstChapter: 1, chapterLabels: book.chapterLabels, chapters: book.chapters.map((c) => c.length) });
   console.log(`fetch-1enoch: ${book.chapters.length} sections, ${book.chapters.reduce((n, c) => n + c.length, 0)} verses`);
 }
 

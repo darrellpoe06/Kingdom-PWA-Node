@@ -9,6 +9,7 @@ import { EDITIONS } from '../lib/bible-editions.js';
 import { EDITIONS_ON_DISK, loadBook, verseText, __setBibleFetcher } from '../lib/bible-kjv.js';
 import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, OLDER_NOTES, olderNote, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, OLDER_LIGHT, __setOlderBooksFetcher } from '../lib/older-books.js';
 import { buildEnoch, parseEnoch } from '../../../scripts/fetch-1enoch.mjs';
+import { buildJasher } from '../../../scripts/fetch-jasher.mjs';
 import { BOOKS_1611, buildBook, parseOsisBook, houseCase } from '../../../scripts/fetch-kjv-apocrypha.mjs';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -53,7 +54,7 @@ describe('the shelf says what it is', () => {
     expect(s.partOfThe66).toBe(false);
     expect(s.line).toMatch(/not part of the 66/);
     expect(s.license.free && s.license.redistribute && s.license.commercial).toBe(true);
-    expect(OLDER_BOOK_COUNT).toBe(15);
+    expect(OLDER_BOOK_COUNT).toBe(16);
     expect(s.books.map((b) => b.file)).toEqual(BOOKS_1611.map((b) => b.file));
   });
   it('never calls itself the Word or Scripture', () => {
@@ -169,8 +170,8 @@ describe('First Enoch is held to its source and measured by the Word', () => {
     const s = OLDER_SHELVES[1];
     expect(s.id).toBe('older-writings');
     expect(s.partOfThe66).toBe(false);
-    expect(s.line).toMatch(/not in the 1611 and is not part of the 66/);
-    expect(s.books.map((b) => b.file)).toEqual(['1Enoch']);
+    expect(s.line).toMatch(/not in the 1611 and are not part of the 66/);
+    expect(s.books.map((b) => b.file)).toEqual(['1Enoch', 'Jasher']);
     expect(KJV_INDEX.some((b) => /enoch/i.test(b.name))).toBe(false);
     expect(olderBookMeta('1Enoch')).toBe(null);
     expect(olderCite('1Enoch', 92, 18, 'older-writings')).toBe('1 Enoch 91:18 (Never in an English Bible; not part of the 66)');
@@ -201,5 +202,31 @@ describe('First Enoch is held to its source and measured by the Word', () => {
     expect(buildEnoch(whole).chapters.length).toBe(108);
     expect(() => buildEnoch(whole.replace(ch(57), ''))).toThrow(/chapter 57 is missing/);
     expect(parseEnoch(ch(1).replace('Text 1.', '<hi type="bold" TEIform="hi">E</hi>'))[0].rows).toEqual([]);
+  });
+});
+
+// DR-1939: Jasher joins only because its source measured whole.
+describe('Jasher is held to its source and to what the 66 say of that name', () => {
+  const disk = (dir, file) => JSON.parse(readFileSync(resolve(__dirname, `../../public/bible/${dir}/${file}.json`), 'utf8'));
+  it('holds 91 chapters and 3910 verses, none empty, with the house case', () => {
+    const j = disk('older-writings', 'Jasher');
+    expect(j.chapters.length).toBe(91);
+    expect(j.chapters.reduce((n, c) => n + c.length, 0)).toBe(3910);
+    expect(j.chapters.every((c) => c.every((t) => typeof t === 'string' && t.trim() && !/[<>]/.test(t)))).toBe(true);
+    expect(JSON.stringify(j)).not.toMatch(/\bSatan\b|\bBaal\b|\bBaalim\b/);
+    expect(j.chapters[0][0]).toBe('And God said, Let us make man in our image, after our likeness, and God created man in his own image.');
+  });
+  it('rests its line on the two places the 66 name a book of Jasher', () => {
+    expect(disk('kjv', 'Joshua').chapters[9][12]).toMatch(/Is not this written in the book of Jasher\?/);
+    expect(disk('kjv', '2Samuel').chapters[0][17]).toMatch(/it is written in the book of Jasher/);
+    expect(olderNote('Jasher').note).toMatch(/not shown to be that book/);
+    expect(olderCite('Jasher', 1, 1, 'older-writings')).toBe('Jasher 1:1 (Never in an English Bible; not part of the 66)');
+  });
+  it('refuses a source with a verse or a chapter gone (proven to catch)', () => {
+    const ch = (n, vs = [1, 2]) => `<div canonical="true" type="chapter" osisID="Jasher.${n}" TEIform="div">${vs.map((v) => `<verse canonical="true" osisID="Jasher.${n}.${v}">Text.</verse>`).join('')}</div>`;
+    const whole = Array.from({ length: 91 }, (_, i) => ch(i + 1)).join('');
+    expect(buildJasher(whole).chapters.length).toBe(91);
+    expect(() => buildJasher(whole.replace(ch(40), ''))).toThrow(/chapter 40 is missing/);
+    expect(() => buildJasher(whole.replace(ch(7), ch(7, [1, 3])))).toThrow(/Jasher 7: verse 2 is missing/);
   });
 });

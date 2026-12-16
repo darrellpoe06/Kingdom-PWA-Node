@@ -34,10 +34,15 @@ export const OLDER_SHELVES = [
   {
     id: 'older-writings',
     label: 'Never in an English Bible',
-    line: 'First Enoch, in the translation of R. H. Charles. It was not in the 1611 and is not part of the 66. Read it beside the Word, by the Word.',
+    line: 'Writings much talked about that were not in the 1611 and are not part of the 66. Read each beside the Word, by the Word.',
     year: 1913,
     license: LICENSE.PUBLIC_DOMAIN,
-    source: 'The Book of Enoch, translated by R. H. Charles, Clarendon Press, 1913, public domain (open-canon/open-canon-site, 1-enoch.xml)',
+    source: 'Public-domain printings, each named on its book (open-canon/open-canon-site)',
+    sources: {
+      '1Enoch': 'The Book of Enoch, translated by R. H. Charles, Clarendon Press, 1913, public domain (open-canon/open-canon-site, 1-enoch.xml)',
+      Jasher: 'The Book of Jasher, J. H. Parry & Company, Salt Lake City, 1887, public domain (open-canon/open-canon-site, jasher.xml)',
+    },
+    legendFor: '1Enoch',
     partOfThe66: false,
     books: WRITINGS,
     // The edition's own key to its marks, from its page of abbreviations.
@@ -85,6 +90,11 @@ export const OLDER_NOTES = {
     basis: 'text',
     note: 'It speaks in the name of Enoch. The 66 say of Enoch himself only a little (Genesis 5:21-24; Hebrews 11:5). Jude 14-15 gives a prophecy of Enoch, and words like it stand here at 1:9. Honoring that prophecy does not make this book the Word.',
   },
+  Jasher: {
+    kind: 'borrowed',
+    basis: 'text',
+    note: 'The 66 name a book of Jasher twice (Joshua 10:13; 2 Samuel 1:18). This writing carries that name and is not shown to be that book: it is the 1887 English printing of a Hebrew book first printed in 1613. It retells Genesis to Joshua with much added.',
+  },
 };
 
 // The Word is the measure (Darrell 2026-12-16: see the other text in the light
@@ -92,6 +102,7 @@ export const OLDER_NOTES = {
 // a book, the places are named so the reader opens them first.
 export const OLDER_LIGHT = {
   '1Enoch': ['Genesis 5:21-24', 'Hebrews 11:5', 'Jude 1:14-15'],
+  Jasher: ['Joshua 10:13', '2 Samuel 1:18', 'Genesis 1'],
   '1Maccabees': ['John 10:22'],
   Judith: ['2 Kings 24:1'],
   PrayerOfManasses: ['2 Chronicles 33:12-19'],

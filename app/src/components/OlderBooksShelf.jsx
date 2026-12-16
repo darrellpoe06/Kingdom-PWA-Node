@@ -8,7 +8,7 @@
 // wears the Word's header, colors or study tools, and it says on its face that
 // these books are not part of the 66 (the house position, DR-1234). Each book
 // is sorted by what it is and carries a line saying so (DR-1934).
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, olderNote, olderLight, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
 import VerseHighlighter from './VerseHighlighter.jsx';
 import { loadHighlights, saveHighlights, getMark, setMark, cssForHighlight } from '../lib/scripture-highlights.js';
@@ -52,6 +52,16 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
     const next = setMark(loadHighlights(email), markRef(v), key);
     saveHighlights(email, next);
     setMarks(next);
+  };
+  // Turning from the foot of the page lands the reader at the chapter's head.
+  const head = useRef(null);
+  const turn = (d) => {
+    setChapter((c) => c + d);
+    try {
+      if (head.current && head.current.scrollIntoView) head.current.scrollIntoView({ block: 'start' });
+    } catch {
+      /* scrolling is a comfort, never a failure */
+    }
   };
   const pick = (b, id = first.id) => {
     setShelfId(id);
@@ -139,7 +149,7 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
           {book && (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h3 className="text-lg text-[#1A1815]" style={{ ...serif, fontWeight: 600 }} data-testid="older-books-heading">
+                <h3 ref={head} className="text-lg text-[#1A1815] scroll-mt-24" style={{ ...serif, fontWeight: 600 }} data-testid="older-books-heading">
                   {book.name} {shown}
                 </h3>
                 <div className="flex items-center gap-1.5">
@@ -176,7 +186,7 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
                   Open the Word first: {olderLight(book.file).join(' · ')}
                 </p>
               )}
-              {shelf.legend && (
+              {shelf.legend && shelf.legendFor === book.file && (
                 <details className="mb-2 border border-[#E8E4DC]">
                   <summary className="cursor-pointer px-2 min-h-[44px] flex items-center text-[0.6875rem] uppercase tracking-wider text-[#5A5751]" style={mono}>
                     The translator&rsquo;s marks
@@ -217,8 +227,28 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
                       <VerseHighlighter value={getMark(marks, markRef(v))} onPick={(k) => color(v, k)} refLabel={`${book.name} ${shown}:${v}`} />
                     </div>
                   ))}
+                  <div className="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-[#E8E4DC]" data-testid="older-books-foot">
+                    <button
+                      type="button"
+                      disabled={chapter <= book.firstChapter}
+                      onClick={() => turn(-1)}
+                      className={`${btn} border-[#E8E4DC] text-[#5A5751] disabled:opacity-40`}
+                      aria-label="Previous chapter, from the foot of the page"
+                    >
+                      Prev chapter
+                    </button>
+                    <button
+                      type="button"
+                      disabled={chapter >= last}
+                      onClick={() => turn(1)}
+                      className={`${btn} border-[#1A1815] text-[#1A1815] disabled:opacity-40`}
+                      aria-label="Next chapter, from the foot of the page"
+                    >
+                      Next chapter
+                    </button>
+                  </div>
                   <p className="text-[0.625rem] text-[#5A5751] mt-2" style={mono}>
-                    {shelf.source}
+                    {(shelf.sources && shelf.sources[book.file]) || shelf.source}
                   </p>
                 </div>
               )}
