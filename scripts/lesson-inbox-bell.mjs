@@ -177,9 +177,6 @@ export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now
     return { post: false, reason: 'nothing changed since the last ring', waiting, keys };
   }
   const today = ringsToday(comments, now);
-  if (today >= maxPerDay) {
-    return { post: false, reason: `the per-day cap of ${maxPerDay} rings is reached`, waiting, keys, fresh, today };
-  }
   // A DAILY TOTAL IS NOT A RATE (DR-1940). MEASURED 2026-12-16: 20 of the 24
   // rings were spent in the trailing day and the last FIVE inside 39 minutes,
   // because this lane is event-driven (repository_dispatch from the builder,
@@ -214,6 +211,37 @@ export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now
       reason: `only re-counted waiting rows; rang ${Math.round((now - since) / 60000)} min ago and the floor is ${Math.round(gapMs / 60000)} min (${maxPerDay}/day spread), ${waitMin} min to go`,
       waiting, keys, fresh, today, churnOnly,
     };
+  }
+  // THE CAP MUST NOT SILENCE THE NEWS (DR-1970). MEASURED, the day DR-1940
+  // landed: the bell spent all 24 rings by 06:32 and then said nothing for
+  // 8 h 44 min, while THIRTY lessons shipped and the waiting count fell from
+  // 164 to 134. The run log is unambiguous --
+  //   {"post":false,"reason":"the per-day cap of 24 rings is reached","waiting":136}
+  // -- and the lane ran fifteen times in that window and withheld every one.
+  // DR-1940 wrote this outcome down in advance and landed 45 minutes too late
+  // to stop it: a floor bounds how FAST a budget is spent, never what happens
+  // once it is gone. Churn had eaten the whole day, so the shipping could not
+  // be reported at all. That is DR-0975's absent witness, reached through its
+  // saturated one.
+  //
+  // So the cap learns the distinction the floor already makes. Churn may spend
+  // only a SHARE of the budget; the remainder is held for rows that actually
+  // reach a stage, and churn can never eat it. Derived from maxPerDay, never
+  // guessed, so the two cannot drift: two thirds to churn, one third reserved.
+  // On the measured day that would have stopped churn at 16 and left 8 rings
+  // for the news that went untold.
+  const churnBudget = Math.max(1, Math.floor((maxPerDay * 2) / 3));
+  if (churnOnly && today >= churnBudget) {
+    return {
+      post: false,
+      reason: `only re-counted waiting rows and churn has used ${today} of its ${churnBudget} (of ${maxPerDay}/day); the rest is held for rows that reach a stage`,
+      waiting, keys, fresh, today, churnOnly, churnBudget,
+    };
+  }
+  // The whole-day ceiling still holds, for news as well as churn: a gate that
+  // can ring without limit is no gate. News simply gets the headroom first.
+  if (today >= maxPerDay) {
+    return { post: false, reason: `the per-day cap of ${maxPerDay} rings is reached`, waiting, keys, fresh, today, churnOnly };
   }
   return { post: true, reason: last ? 'a row reached a new milestone' : 'first ring', waiting, keys, fresh, today };
 }

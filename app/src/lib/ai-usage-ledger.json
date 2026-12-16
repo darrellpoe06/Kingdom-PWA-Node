@@ -6587,6 +6587,21 @@
       "notes": "Read from the CI log of the first tower lesson to pass lint and guards"
     },
     {
+      "id": "the-cap-must-not-silence-the-news",
+      "date": "2026-12-16",
+      "task": "The bell spent all 24 daily rings by 06:32 and went silent 8h44m while 30 lessons shipped; churn now gets two thirds of the budget and the rest is reserved for rows that reach a stage",
+      "drs": [
+        "DR-1970"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "DR-1940 predicted this outcome in writing and landed 45 minutes too late to stop it. Found from the bell's own run log, not from a report."
+    },
+    {
       "id": "lesson-ll383",
       "date": "2026-12-09",
       "task": "L383 Not in Word, Neither in Tongue: Living Lesson from app research row ed450231 (1992 PBS race special caption), Word first",

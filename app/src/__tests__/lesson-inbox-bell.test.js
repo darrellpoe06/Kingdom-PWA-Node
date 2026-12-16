@@ -838,10 +838,97 @@ describe('the bell spreads its budget instead of spending it by mid morning', ()
     expect(lastRingAt([other])).toBe(null);
   });
 
-  it('the cap still wins when it is reached, floor or no floor', () => {
+  it('a budget that is spent still stops churn -- now at its SHARE (DR-1970)', () => {
+    // This asserted 'per-day cap' until DR-1970 gave churn two thirds of the
+    // budget and reserved the rest for rows that reach a stage. Churn spending
+    // 24 now trips the SHARE first, so the message is the sharper one. The
+    // whole-day ceiling it was really protecting is still proven, on a SHIPPED
+    // row, in `churn cannot eat the budget the news needs`.
     const many = Array.from({ length: 24 }, (_, i) => rang(`2026-12-16T0${i % 10}:00:00Z`, 2));
     const d = decide(churned(3), many, { now: at('2026-12-16T23:00:00Z') });
     expect(d.post).toBe(false);
+    expect(d.reason).toContain('held for rows that reach a stage');
+  });
+});
+
+// =============================================================================
+// THE CAP MUST NOT SILENCE THE NEWS -- DR-1970
+// =============================================================================
+// MEASURED the same day DR-1940 landed. The bell spent all 24 rings by 06:32,
+// then said nothing for 8 h 44 min while THIRTY lessons shipped and the waiting
+// count fell 164 -> 134. From the run log, verbatim:
+//   {"post":false,"reason":"the per-day cap of 24 rings is reached","waiting":136}
+// The lane ran FIFTEEN times in that window and withheld every one. A floor
+// bounds how fast a budget is spent; it does nothing once the budget is gone.
+describe('churn cannot eat the budget the news needs', () => {
+  const ID = '65241324-4953-4336-a2cf-df3d9965add1';
+  const at = (iso) => Date.parse(iso);
+  const rang = (iso, n = 2) => ({ body: `r <!-- lesson-bell:v1 keys=${ID}|waiting#b2#s${n} -->`, created_at: iso });
+  // `n` rings today, all long enough ago that the FLOOR is not what holds them.
+  // Every ring INSIDE the 24 h window -- ringsToday() counts only those, and an
+  // hourly fixture put the older ones outside it, which is how this very test
+  // first lied to me. Newest is 90 min back so the DR-1940 floor is not what holds,
+  // and #s1 keeps the last ring's key different from the row's current one.
+  const ringsToday = (n) => Array.from({ length: n }, (_, i) => rang(new Date(at('2026-12-16T15:00:00Z') - (90 + i * 30) * 60000).toISOString(), 1));
+  const churning = [
+    {
+      id: ID,
+      created_by: 'x',
+      created_at: '2026-11-12T12:17:12Z',
+      tags: [
+        'lesson',
+        'build:claimed@2026-12-16T01:06:48Z',
+        'build:failed@2026-12-16T01:07:52Z',
+        'stale-alarm@2026-12-16T01:21:00Z',
+        'stale-alarm@2026-12-16T05:05:55Z',
+      ],
+    },
+  ];
+  const shipped = [
+    {
+      id: ID,
+      created_by: 'x',
+      created_at: '2026-11-12T12:17:12Z',
+      tags: ['lesson', 'lesson-published', 'build:claimed@2026-12-16T01:06:48Z', 'build:published@2026-12-16T14:41:30Z'],
+    },
+  ];
+  const NOW = at('2026-12-16T15:00:00Z');
+
+  it('churn is stopped at two thirds of the budget, not at the whole of it', () => {
+    const d = decide(churning, ringsToday(16), { now: NOW });
+    expect(d.post).toBe(false);
+    expect(d.reason).toContain('held for rows that reach a stage');
+    expect(d.churnBudget).toBe(16);
+  });
+
+  it('churn still rings below its share', () => {
+    expect(decide(churning, ringsToday(15), { now: NOW }).post).toBe(true);
+  });
+
+  it('PROVEN TO CATCH: a row that SHIPPED still rings at 22 of 24, the measured case', () => {
+    // 22 rings spent on churn by 06:32 was the real state. Before this change a
+    // shipped row at that point was silenced; now it is not.
+    expect(decide(shipped, ringsToday(22), { now: NOW }).post).toBe(true);
+  });
+
+  it('and the whole-day ceiling still holds, for news as well', () => {
+    // A gate that can ring without limit is no gate.
+    const d = decide(shipped, ringsToday(24), { now: NOW });
+    expect(d.post).toBe(false);
     expect(d.reason).toContain('per-day cap');
+  });
+
+  it('the churn share is DERIVED, so it moves with the budget', () => {
+    expect(decide(churning, ringsToday(8), { now: NOW, maxPerDay: 12 }).post).toBe(false); // 12 -> 8
+    expect(decide(churning, ringsToday(7), { now: NOW, maxPerDay: 12 }).post).toBe(true);
+    expect(decide(churning, ringsToday(31), { now: NOW, maxPerDay: 48 }).post).toBe(true); // 48 -> 32
+  });
+
+  it('the floor still comes first, so a fresh burst is still a burst', () => {
+    // Under its share AND recently rung: the DR-1940 floor must still hold it,
+    // or this change would have quietly undone that one.
+    const d = decide(churning, [rang('2026-12-16T14:50:00Z', 1)], { now: NOW });
+    expect(d.post).toBe(false);
+    expect(d.reason).toContain('the floor is');
   });
 });
