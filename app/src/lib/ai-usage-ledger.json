@@ -650,6 +650,21 @@
       "notes": "Shared window with D13's push."
     },
     {
+      "id": "capitals-are-the-joins",
+      "date": "2026-12-16",
+      "task": "A run of capitals in the tower's prose is put in title case",
+      "drs": [
+        "DR-1936"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "Read from the CI log of L410 and the parity measure on the lesson itself"
+    },
+    {
       "id": "our-voice-is-mended-never-scripture",
       "date": "2026-12-01",
       "task": "45 teachings waiting, all at their attempt ceiling; 29 refused on generic-God-not-Yahweh though the rule is already written to the writer, with no post-write repair installed on the writer that actually builds",
