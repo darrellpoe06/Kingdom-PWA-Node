@@ -3662,6 +3662,24 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "lesson-ll451-nas-d8bdbefd",
+      "date": "2026-12-16",
+      "task": "L451 The Consequences of Unethical Behavior — Lessons from Elon Musk and Others: a Living Lesson built on the NAS by the lesson builder from row(s) 7fca7661, written by tower-right",
+      "drs": [
+        "DR-1995"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 105025,
+        "out": 18440
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll401-they-did-work-wilily",
       "date": "2026-12-09",
       "task": "L401 They Did Work Wilily: a Living Lesson from four forwarded newsletters on A.I. servers moved to China through a front, Word first, the indictment taught as an accusation, claims tiered",
