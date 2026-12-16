@@ -392,6 +392,31 @@ export function handbackCause(reason) {
   if (/passed its wall-clock budget/.test(why)) return { kind: 'budget', what: 'it passed its wall-clock budget' };
   if (/build process crashed/.test(why)) return { kind: 'crash', what: 'the build process crashed' };
   if (/placement .* is built by the hourly Routine/.test(why)) return { kind: 'placement', what: 'it is not a Living Lesson; the hourly Routine builds it' };
+  // THE OTHER HALF, NAMED (DR-1992). The first rollup to reach production read
+  // `69 other · 40 transient · 9 gates · 6 infrastructure · 2 crash`, so the
+  // largest bucket by far was "a reason the bell does not classify" -- a witness
+  // answering "I don't know" for more than half of what it reports.
+  //
+  // These four come from MEASURING the live reasons, counted by leading shape
+  // off the bell's own run: released 176, held-and-never-finished 149,
+  // RuntimeError/git 125, no-writer-reachable 118. Two of those strings are NOT
+  // in this repository -- they are produced NAS-side by code that is not checked
+  // in -- so they are matched as OBSERVED in the data and said to be, rather
+  // than quoted from a source file nobody here can open.
+  //
+  // `no writer reachable` is the one worth having. It is not a fault in the
+  // lesson or the builder at all: each tower holds one seat (DR-1920), so a row
+  // can wait purely because both writers are busy. That is a capacity reading,
+  // and it was invisible while it sat in "other".
+  if (/no writer reachable/.test(why)) return { kind: 'no-writer', what: 'no writer was free; every seat was taken (DR-1920)' };
+  if (/held-and-never-finished|the claim was released/.test(why)) return { kind: 'stuck-claim', what: 'a claim was taken and never finished' };
+  if (/the build that held it was gone; released/.test(why)) return { kind: 'released', what: 'the build holding it disappeared and it was released' };
+  if (/waits for a mender/.test(why)) return { kind: 'mending', what: 'a house draft is waiting for a mender' };
+  // An exception from the builder, named as a build error rather than left as
+  // "other" -- the message after the class can quote anything, so only the
+  // class is reported.
+  const err = /^(?:build-reason:)?([A-Za-z]*(?:Error|Exception)):/.exec(why);
+  if (err) return { kind: 'build-error', what: `the builder raised ${err[1]}` };
   const { gates, unlisted } = gatesFailedIn(why);
   if (gates.length || unlisted) {
     return {
