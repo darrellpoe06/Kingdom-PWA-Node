@@ -7,7 +7,13 @@ import { intakeFiles, answer, commitDoc, canWrite } from '../lib/books-intake-pi
 import { buildSafeToSpend } from '../lib/safe-to-spend.js';
 import { dailyPaymentPlan } from '../lib/daily-payment-plan.js';
 
-const fakeFile = (name, type, body) => ({ name, type, size: body.length, text: async () => body, arrayBuffer: async () => new TextEncoder().encode(body).buffer });
+const fakeFile = (name, type, body) => ({
+  name,
+  type,
+  size: body.length,
+  text: async () => body,
+  arrayBuffer: async () => new TextEncoder().encode(body).buffer,
+});
 const SHOT = [
   'Chase',
   'TOTAL CHECKING (...7206)',
@@ -27,16 +33,34 @@ const ACCOUNTS = [
   { id: 'a-7206', name: 'Chase 7206', fragment: '7206', type: 'checking', entityId: 'e-personal', balance: 0 },
   { id: 'a-3322', name: 'Chase 3322', fragment: '3322', type: 'checking', entityId: 'e-poeprops', balance: 0 },
 ];
-const ENTITIES = [{ id: 'e-personal', name: 'Personal', type: 'personal' }, { id: 'e-poeprops', name: 'Poe Properties LLC', type: 'business' }];
+const ENTITIES = [
+  { id: 'e-personal', name: 'Personal', type: 'personal' },
+  { id: 'e-poeprops', name: 'Poe Properties LLC', type: 'business' },
+];
 const ctx = (store, transactions = []) => ({
-  store, hint: 'overview', known: { accounts: ACCOUNTS, entities: ENTITIES, transactions },
+  store,
+  hint: 'overview',
+  known: { accounts: ACCOUNTS, entities: ENTITIES, transactions },
   reader: async (f) => ({ text: await f.text(), method: 'text' }),
 });
 const at = (y, m, d) => new Date(y, m - 1, d, 12);
 function ledgerSinks(ledger, addAccount = vi.fn()) {
-  return { addAccount, commitImportedRows: async (rows) => { rows.forEach((r) => ledger.push({ id: `t-${ledger.length}`, ...r })); return { saved: rows.length }; } };
+  return {
+    addAccount,
+    commitImportedRows: async (rows) => {
+      rows.forEach((r) => ledger.push({ id: `t-${ledger.length}`, ...r }));
+      return { saved: rows.length };
+    },
+  };
 }
-const dataOf = (ledger) => ({ entities: ENTITIES, accounts: ACCOUNTS, transactions: ledger, recurringObligations: [], inflows: { salaries: [], rentals: [] }, moneyPlan: { settings: { reserveByEntity: { personal: 1000 } } } });
+const dataOf = (ledger) => ({
+  entities: ENTITIES,
+  accounts: ACCOUNTS,
+  transactions: ledger,
+  recurringObligations: [],
+  inflows: { salaries: [], rentals: [] },
+  moneyPlan: { settings: { reserveByEntity: { personal: 1000 } } },
+});
 
 describe('screenshot workflow, end to end', () => {
   it('matches the existing account by its last four even though the label differs, and creates nothing', async () => {
