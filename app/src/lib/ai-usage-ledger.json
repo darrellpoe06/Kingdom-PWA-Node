@@ -6513,8 +6513,8 @@
       "model": "claude-fable-5-2",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 20,
-      "estimateWithoutAiHours": 60000,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
       "notes": "Found from one live build record; prompt and limit change with a test"
     },
     {
