@@ -12,6 +12,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { readWorkbookSheets, stageWorkbook, reconcileWithExisting, summarizeStaged } from '../../lib/money-workbook-staging.js';
 import { idbStagingStore } from '../../lib/money-staging-store.js';
 import { buildApprovalSummary, approvalLines, buildReviewReport } from '../../lib/money-review-report.js';
+import { takeWorkbook, readBuffer } from '../../lib/money-workbook-handoff.js';
 import { isoDay } from '../../lib/money-dates.js';
 import { fmt } from '../../lib/format.js';
 
@@ -74,15 +75,13 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
     return Object.entries(by).sort((a, b) => b[1].length - a[1].length);
   }, [pkg, recon]);
 
-  const onFile = async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
+  const stageFile = async (file) => {
     setBusy(true);
     setError('');
     setNote('');
     try {
       const XLSX = await (loadXlsx ? loadXlsx() : import('xlsx'));
-      const buf = await file.arrayBuffer();
+      const buf = await readBuffer(file);
       const wb = XLSX.read(buf, { type: 'array' });
       setPkg(stageWorkbook(readWorkbookSheets(XLSX, wb), { fileName: file.name, today: isoDay(new Date()) }));
       setNote('Staged on screen only. Nothing was saved or changed.');
@@ -90,9 +89,24 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
       setError(`That file could not be read as a workbook (${(err && err.message) || 'unknown error'}). Nothing was changed.`);
     } finally {
       setBusy(false);
-      e.target.value = '';
     }
   };
+  const onFile = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    await stageFile(file);
+    e.target.value = '';
+  };
+  // A workbook sent here from the Upload panel is staged on arrival, so it is never chosen twice.
+  useEffect(() => {
+    const handed = takeWorkbook();
+    if (handed) {
+      stageFile(handed);
+      const card = document.querySelector('[data-testid="money-workbook-staging"]');
+      if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const save = async () => {
     try {
       await st.save(pkg);
