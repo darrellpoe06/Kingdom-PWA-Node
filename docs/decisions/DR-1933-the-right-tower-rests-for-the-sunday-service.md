@@ -32,7 +32,8 @@ service.
 3. Outside the window it is a seat like the left tower. `keep_alive` stays 0 and the streaming hold stands.
 4. Chicago's clock is computed in code from the United States daylight rule (second Sunday of March to first
    Sunday of November).
-5. The status says `service-rest` as the cause.
+5. The status reports it under the existing cause `stream-hold`, which the census, the database and the app
+   already carry as held back for a live service.
 
 ## Verification
 

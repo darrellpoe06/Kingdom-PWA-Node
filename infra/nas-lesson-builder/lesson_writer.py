@@ -1647,7 +1647,7 @@ def house_ladder(writers, prompt, timeout, fixes=None, teaching="", staged=None)
 # here, beside the sentences it is read from. Measured 2026-12-08: the census
 # said three house writers were set up and not answering, and the reason could
 # only be read by a person signing in to the NAS.
-PROBE_CAUSES = ("answering", "not-set-up", "stream-hold", "service-rest", "busy", "no-model", "refused",
+PROBE_CAUSES = ("answering", "not-set-up", "stream-hold", "busy", "no-model", "refused",
                 "timed-out", "unreachable", "name-not-found", "no-answer", "probe-crashed", "other")
 # For a writer with several addresses: the address that came closest to
 # answering says most. A refusal means the machine is up and the service is not.
@@ -1678,7 +1678,7 @@ def probe_cause(ok, why):
     if why.startswith("the streaming hold"):
         return "stream-hold"
     if why.startswith(SERVICE_REST_SAYS):
-        return "service-rest"
+        return "stream-hold"  # the same cause the census, the database and the app already carry
     if why.endswith("is writing another lesson"):
         return "busy"
     if why.startswith("probe raised"):

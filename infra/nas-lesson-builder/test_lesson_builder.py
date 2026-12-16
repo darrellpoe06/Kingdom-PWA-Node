@@ -3683,7 +3683,7 @@ class TheTowersWrite(unittest.TestCase):
         with mock.patch.object(lw, "REST_CLOCK", lambda: inside[0]):
             ok, why = w.probe()
             self.assertFalse(ok)
-            self.assertEqual(lw.probe_cause(ok, why), "service-rest")
+            self.assertEqual(lw.probe_cause(ok, why), "stream-hold")
             self.assertEqual(op.asked, [], "the tower is not even asked")
             self.assertTrue(w._stream_holds().startswith("transient: "), "a lesson in progress stops at its next part")
         with mock.patch.object(lw, "REST_CLOCK", lambda: outside[1]):
