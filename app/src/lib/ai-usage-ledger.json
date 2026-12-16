@@ -3569,6 +3569,24 @@
       "notes": "Darrell: Explain the before and after in a lesson."
     },
     {
+      "id": "lesson-ll454-nas-b5cd7901",
+      "date": "2026-12-16",
+      "task": "L454 Economic Security and Justice — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 522f755c, written by tower-left",
+      "drs": [
+        "DR-1999"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 109887,
+        "out": 24451
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1402-engine-and-reserve",
       "date": "2026-11-10",
       "task": "econ9, a Kingdom Economics session on what the African American community's labor has been worth to America, the honest limit of the counterfactual, and a community reserve the community owns; nine sources, four bands, verses verbatim",
