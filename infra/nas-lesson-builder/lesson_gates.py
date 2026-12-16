@@ -933,7 +933,7 @@ def depth_problems(module, spans, floors=None):
             out.append("{} {}; the standard is {}".format(n, key, f[key]))
     if len(module.get("benefits") or []) < f["benefits"]:
         out.append("{} benefits; the standard is {}".format(len(module.get("benefits") or []), f["benefits"]))
-    return out + stories_problems(module)
+    return out + stories_problems(module) + quiz_unexplained(module)
 
 
 # TWO STORIES TO A LESSON. The app refuses a lesson with fewer
@@ -966,6 +966,14 @@ def story_problems(st, i=0):
     if st["kind"] == "parable" and _REAL_NAME.search(title + " " + body):
         out.append("{} is a parable that uses a real name of this house".format(where))
     return out
+
+
+def quiz_unexplained(module):
+    """The app counts a test with a question that has no explanation as weak,
+    and that count may only fall (every-lesson-has-a-test, ceiling 15)."""
+    qs = ((module.get("quiz") or {}).get("questions")) or []
+    return ["quiz question {} has no explanation".format(i + 1) for i, q in enumerate(qs)
+            if not str((q or {}).get("explain") or "").strip()]
 
 
 def stories_problems(module):

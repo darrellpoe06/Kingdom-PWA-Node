@@ -239,6 +239,13 @@ def stories_part(run, outline, lines, table, canon):
     return {"stories": out}
 
 
+# AN EXPLANATION THE JOIN LEAVES STANDING (DR-1929). scrub() takes out a sentence
+# that carries a percentage, a record id or the generic name. Measured 2026-12-16,
+# build 13d56e83 (L408, pull request 3171): four of six explanations were cut to
+# nothing and the app refused the lesson for a test with no explanation.
+EXPLAIN_WORDS = 3
+
+
 def quiz_prompt(outline, lines, table):
     refs = []
     for m in outline["movements"]:
@@ -256,7 +263,8 @@ def quiz_prompt(outline, lines, table):
             ),
             (
                 "One question to a movement, on what the Word shows there. Put the right answer in a different place each "
-                "time. An explanation says why from the Word and may place ONE tag."
+                "time. An explanation says why from the Word and may place ONE tag. Write no percentage in an explanation, "
+                "and name Him Yahweh there, never by the generic name."
             ),
         ]
     )

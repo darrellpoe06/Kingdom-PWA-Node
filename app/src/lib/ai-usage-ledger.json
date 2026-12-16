@@ -6236,6 +6236,21 @@
       "notes": "No token meter in this session, so tokens and cost are null. The build needed NODE_OPTIONS=--max-old-space-size=8192 when run beside the gate suite on a 16 GB box; alone at the default heap it had aborted once."
     },
     {
+      "id": "the-builder-refuses-what-its-own-test-would",
+      "date": "2026-12-15",
+      "task": "Quiz explanations survive the join and the generated voice test matches the voice gate",
+      "drs": [
+        "DR-1929"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Read from the CI log of the first tower lesson to pass lint and guards"
+    },
+    {
       "id": "lesson-ll383",
       "date": "2026-12-09",
       "task": "L383 Not in Word, Neither in Tongue: Living Lesson from app research row ed450231 (1992 PBS race special caption), Word first",
