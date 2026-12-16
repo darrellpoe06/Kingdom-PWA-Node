@@ -143,6 +143,39 @@ jobs:
           ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
             'f=$(ls -t /volume1/PoeTech/lesson-queue-census/*.json 2>/dev/null | head -1); echo "census-file=$f"; head -c 6000 "$f"; echo' || true
           rm -f "$k"
+      # DR-1904: the house network as the NAS sees it, read-only (a phone on house Wi-Fi had no internet).
+      - name: Read the house network from the NAS (read-only)
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          set +e
+          k="$RUNNER_TEMP/kn"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
+          ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 'PATH=$PATH:/sbin:/usr/sbin:/usr/local/bin
+          echo "== time"; date; uptime
+          echo "== routes"; ip route | head -n 12
+          gw=$(ip route | sed -n "s/^default via \([0-9.]*\).*/\1/p" | head -n 1); echo "gateway=$gw"
+          echo "== resolv"; cat /etc/resolv.conf
+          echo "== ping gateway"; ping -c 5 -W 2 "$gw" | tail -n 3
+          echo "== ping 1.1.1.1"; ping -c 5 -W 2 1.1.1.1 | tail -n 3
+          echo "== ping 8.8.8.8"; ping -c 5 -W 2 8.8.8.8 | tail -n 3
+          for srv in "$gw" 1.1.1.1 8.8.8.8; do for n in www.youtube.com www.google.com; do
+            t0=$(date +%s%N); r=$(nslookup "$n" "$srv" 2>&1 | grep -c "^Address"); t1=$(date +%s%N)
+            echo "dns $n via $srv -> answers=$r ms=$(( (t1-t0)/1000000 ))"; done; done
+          for u in https://www.youtube.com https://www.google.com/generate_204 https://connectivitycheck.gstatic.com/generate_204; do
+            curl -s -o /dev/null -m 10 -w "http $u -> %{http_code} dns=%{time_namelookup}s total=%{time_total}s\n" "$u"; done
+          echo "== link"; for i in $(ls /sys/class/net | grep -E "^(eth|ovs_eth|bond)"); do
+            echo "$i state=$(cat /sys/class/net/$i/operstate) speed=$(cat /sys/class/net/$i/speed 2>/dev/null) rx_err=$(cat /sys/class/net/$i/statistics/rx_errors) tx_err=$(cat /sys/class/net/$i/statistics/tx_errors) drop=$(cat /sys/class/net/$i/statistics/rx_dropped)"; done
+          echo "== throughput over 5 s"; a=$(cat /proc/net/dev); sleep 5; b=$(cat /proc/net/dev)
+          echo "$a" | awk -F"[: ]+" "NR>2{print \$2, \$3, \$11}" > /tmp/.na; echo "$b" | awk -F"[: ]+" "NR>2{print \$2, \$3, \$11}" > /tmp/.nb
+          paste /tmp/.na /tmp/.nb | awk "{rx=(\$5-\$2)*8/5/1e6; tx=(\$6-\$3)*8/5/1e6; if (rx>0.05||tx>0.05) printf \"%s rx=%.2f Mbit/s tx=%.2f Mbit/s\n\", \$1, rx, tx}"; rm -f /tmp/.na /tmp/.nb
+          echo "== neighbours"; ip neigh | awk "{print \$NF}" | sort | uniq -c; ip neigh | awk "{print \$1}" | sort | uniq -d | sed "s/^/duplicate-ip /"
+          echo "== does the NAS serve DNS or DHCP"; (netstat -lnup 2>/dev/null || ss -lnup) | grep -E ":(53|67) " | awk "{print \$1, \$4, \$NF}"
+          synopkg status DNSServer 2>&1 | head -c 200; echo; synopkg status DhcpServer 2>&1 | head -c 200; echo
+          echo "== tailnet prefs (read-only)"; ts=$(command -v tailscale || ls /var/packages/Tailscale/target/bin/tailscale 2>/dev/null)
+          [ -n "$ts" ] && { $ts status 2>&1 | awk "{print \$2, \$4, \$5, \$6, \$7, \$8}" | head -n 20; $ts debug prefs 2>/dev/null | grep -E "AdvertiseRoutes|ExitNode|CorpDNS|RouteAll|AdvertiseTags" -A3 | head -n 30; }
+          echo "== kernel network lines, newest"; dmesg 2>/dev/null | grep -iE "link is|eth[0-9].*(up|down)|conntrack|nf_|martian|duplicate" | tail -n 15
+          echo "== system log network lines, newest"; grep -iE "link (up|down)|dhcp|lost|duplicate|ip conflict" /var/log/messages 2>/dev/null | tail -n 15' 2>&1 | head -c 9000
+          rm -f "$k"
       # DR-1904: what each tower says of itself, read-only, with the key the lane already holds.
       - name: Ask each tower who may sign in and what room it has (read-only)
         env:
