@@ -24,7 +24,7 @@ Source: open-canon/open-canon-site, pinned to one commit.
   labels are plain misprints (3:23 as 32, 25:10 as 19). Chapter 16 ends with
   four verses that repeat the numbers 15 to 18. 35 "paragraph continues" marks
   are left in the text. A cite into it could name the wrong chapter.
-- Of 30 other writings in the source, 21 show no numbering fault by the same
+- Of 31 other writings in the source, 24 show no numbering fault by the same
   count. That count is not yet a reading of each text.
 - Joshua 10:13 and 2 Samuel 1:18 on disk name a book of Jasher.
 
@@ -42,7 +42,9 @@ would cite wrongly. The reader turns the chapter where the reading ends.
 3. The bar for any writing: every chapter present and in order, every verse
    numbered without a gap or a named exception, no scrape marks, a public-domain
    printing named, a kind, a line, and the Word's places first.
-4. Both readers, the Bible and the older books, carry Prev and Next chapter at
+4. The 1611 shelf carries a key to its Greek name spellings (Nabuchodonosor
+   is Nebuchadnezzar); they are the printing's own, not misprints.
+5. Both readers, the Bible and the older books, carry Prev and Next chapter at
    the foot of the page; a turn lands at the chapter's head.
 
 ## Verification
@@ -52,4 +54,4 @@ would cite wrongly. The reader turns the chapter where the reading ends.
 - `older-books-shelf-render.test.jsx`: the foot of the page turns Jasher 1 to 2;
   the Bible reader carries the same control.
 
-re-review: 2026-12-19 — Jubilees placed right, and the 21 candidates read.
+re-review: 2026-12-19 — Jubilees placed right, and the 24 candidates read.

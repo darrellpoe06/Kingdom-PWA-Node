@@ -25,7 +25,7 @@ const clean = (s) =>
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
-      .replace(/\bBaalim\b/g, 'baalim'),
+      .replace(/\bBaalim\b/g, 'baalim')
   );
 
 // Every chapter 1 to 91 in order, every verse numbered 1..n with no gap, no

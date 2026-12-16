@@ -230,3 +230,12 @@ describe('Jasher is held to its source and to what the 66 say of that name', () 
     expect(() => buildJasher(whole.replace(ch(7), ch(7, [1, 3])))).toThrow(/Jasher 7: verse 2 is missing/);
   });
 });
+
+// The old spellings are the printing's own; each one named is really in the text.
+describe('the names key names only spellings the printed texts hold', () => {
+  it('finds every old spelling on disk', () => {
+    const all = ['apocrypha-kjv', 'kjv'].map((d) => readdirSync(resolve(__dirname, `../../public/bible/${d}`)).map((f) => readFileSync(resolve(__dirname, `../../public/bible/${d}/${f}`), 'utf8')).join(' ')).join(' ');
+    for (const [old] of OLDER_SHELVES[0].names) expect(all.includes(old)).toBe(true);
+    expect(OLDER_SHELVES[0].names[0]).toEqual(['Nabuchodonosor', 'Nebuchadnezzar']);
+  });
+});

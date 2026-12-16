@@ -186,6 +186,23 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
                   Open the Word first: {olderLight(book.file).join(' · ')}
                 </p>
               )}
+              {shelf.names && (
+                <details className="mb-2 border border-[#E8E4DC]" data-testid="older-books-names">
+                  <summary className="cursor-pointer px-2 min-h-[44px] flex items-center text-[0.6875rem] uppercase tracking-wider text-[#5A5751]" style={mono}>
+                    Names as the 1611 spells them
+                  </summary>
+                  <p className="px-3 text-[0.8125rem] text-[#5A5751]" style={serif}>
+                    The spellings are the printing&rsquo;s own, from the Greek. They are not misprints.
+                  </p>
+                  <ul className="px-3 pb-2 text-[0.8125rem] text-[#1A1815]" style={serif}>
+                    {shelf.names.map(([old, now]) => (
+                      <li key={old}>
+                        {old} is {now}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               {shelf.legend && shelf.legendFor === book.file && (
                 <details className="mb-2 border border-[#E8E4DC]">
                   <summary className="cursor-pointer px-2 min-h-[44px] flex items-center text-[0.6875rem] uppercase tracking-wider text-[#5A5751]" style={mono}>

@@ -30,6 +30,18 @@ export const OLDER_SHELVES = [
     source: 'King James Version with Apocrypha, public domain (seven1m/open-bibles, eng-kjv.osis.xml)',
     partOfThe66: false,
     books: INDEX,
+    // The 1611 spells many names in their Greek form. These are not misprints
+    // (Darrell 2026-12-16, on Nabuchodonosor: misspelled?). The New Testament of
+    // the same Bible does the same: Elias, Esaias, Jeremy.
+    names: [
+      ['Nabuchodonosor', 'Nebuchadnezzar'],
+      ['Esdras', 'Ezra'],
+      ['Mardocheus', 'Mordecai'],
+      ['Manasses', 'Manasseh'],
+      ['Jeremy', 'Jeremiah'],
+      ['Elias', 'Elijah'],
+      ['Esaias', 'Isaiah'],
+    ],
   },
   {
     id: 'older-writings',
