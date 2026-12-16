@@ -665,6 +665,21 @@
       "notes": "Shared window with D13's push."
     },
     {
+      "id": "capitals-are-the-joins",
+      "date": "2026-12-16",
+      "task": "A run of capitals in the tower's prose is put in title case",
+      "drs": [
+        "DR-1936"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "Read from the CI log of L410 and the parity measure on the lesson itself"
+    },
+    {
       "id": "our-voice-is-mended-never-scripture",
       "date": "2026-12-01",
       "task": "45 teachings waiting, all at their attempt ceiling; 29 refused on generic-God-not-Yahweh though the rule is already written to the writer, with no post-write repair installed on the writer that actually builds",
@@ -6970,6 +6985,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 8,
       "notes": ""
+    },
+    {
+      "id": "the-right-tower-rests-for-the-sunday-service",
+      "date": "2026-12-15",
+      "task": "The builder does not ask the right tower during the Sunday service",
+      "drs": [
+        "DR-1933"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Window given by Darrell; clock computed without a zone database"
     },
     {
       "id": "sov89-take-thee-again-another-roll",

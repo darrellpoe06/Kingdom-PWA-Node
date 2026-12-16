@@ -337,6 +337,31 @@ def trim_to(
     return out
 
 
+# CAPITALS ARE THE JOIN'S (DR-1936). The app and the parity measure both read a
+# run of words in capitals as a movement heading. Measured 2026-12-16, build
+# 2587b3f6 (L410, pull request 3176): the tower wrote three phrases in capitals
+# inside its prose, the lesson read as ten movements, and one of them matched
+# nothing, so the lesson scored 0.99 against itself and CI refused it.
+SHOUT = re.compile(r"\b[A-Z][A-Z'\u2019]+(?:[ \t]+[A-Z][A-Z'\u2019]*)+\b")
+
+
+def unshout(text, counts=None):
+    """A run of two or more words in capitals, put in title case. One word alone
+    (the LORD, KJV) is left as written."""
+    runs = []
+
+    def title(m):
+        runs.append(1)
+        return " ".join(w[0] + w[1:].lower() for w in m.group(0).split())
+
+    out = SHOUT.sub(title, str(text or ""))
+    if runs and counts is not None:
+        counts["runs_of_capitals_put_in_title_case"] = counts.get(
+            "runs_of_capitals_put_in_title_case", 0
+        ) + len(runs)
+    return out
+
+
 def scrub(text, counts=None):
     """The model's own words with what it must never type taken out: every
     double quotation mark (the join alone quotes, and only Scripture), and any
@@ -352,7 +377,7 @@ def scrub(text, counts=None):
     t = re.sub(r"(?<=[A-Za-z0-9\]])[ \t]*(?:\.{2,}|…)", ".", t)
     t = re.sub(r"[ \t]*(?:\.{2,}|…)[ \t]*", " ", t)
     t = re.sub(r"\.[ \t]*\.(?=\s|$)", ".", t)
-    t = gates.voice_text(gates.BRACKETED_TIME.sub("", t), [])
+    t = gates.voice_text(gates.BRACKETED_TIME.sub("", unshout(t, counts)), [])
     kept, cut, named, figures = [], 0, 0, 0
     for block in t.split("\n"):
         line = []
