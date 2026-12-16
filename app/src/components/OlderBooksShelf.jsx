@@ -3,20 +3,21 @@
 // their own shelf (DR-1925; Darrell 2026-12-15: keep them separate so they can
 // be compared inside our own house).
 // =============================================================================
-// It sits below the Bible reader, closed until the reader opens it on purpose.
+// It has its own tab in Scripture, beside the Bible reader and never under it.
 // It has its own heading, its own book list and its own plain text. It never
 // wears the Word's header, colors or study tools, and it says on its face that
-// these books are not part of the 66 (the house position, DR-1234).
+// these books are not part of the 66 (the house position, DR-1234). Each book
+// is sorted by what it is and carries a line saying so (DR-1934).
 import React, { useEffect, useState } from 'react';
-import { OLDER_SHELVES, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
+import { OLDER_SHELVES, OLDER_KINDS, olderNote, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
 
 const serif = { fontFamily: 'Georgia, "Times New Roman", serif' };
 const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
 const btn = 'min-h-[44px] px-3 text-[0.6875rem] border focus:outline focus:outline-2 focus:outline-[#B85838]';
 
-export default function OlderBooksShelf() {
+export default function OlderBooksShelf({ startOpen = false }) {
   const shelf = OLDER_SHELVES[0];
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!startOpen);
   const [book, setBook] = useState(null); // index row
   const [chapter, setChapter] = useState(null);
   const [verses, setVerses] = useState([]);
@@ -69,20 +70,32 @@ export default function OlderBooksShelf() {
           <p className="text-[0.8125rem] text-[#5A5751] mb-2" style={serif}>
             Doctrine here rests on the 66. These are set beside them to be read and compared, word for word as the 1611 printed them.
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 mb-3">
-            {shelf.books.map((b) => (
-              <button
-                key={b.file}
-                type="button"
-                onClick={() => pick(b)}
-                aria-pressed={!!book && b.file === book.file}
-                className={`${btn} text-left ${book && b.file === book.file ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:border-[#1A1815]'}`}
-                style={serif}
-              >
-                {b.name}
-              </button>
-            ))}
-          </div>
+          {OLDER_KINDS.map((k) => (
+            <div key={k.id} className="mb-3" data-older-kind={k.id}>
+              <p className="text-[0.6875rem] uppercase tracking-[0.15em] text-[#1A1815] font-semibold" style={mono}>
+                {k.label}
+              </p>
+              <p className="text-[0.8125rem] text-[#5A5751] mb-1" style={serif}>
+                {k.line}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+                {shelf.books
+                  .filter((b) => (olderNote(b.file) || {}).kind === k.id)
+                  .map((b) => (
+                    <button
+                      key={b.file}
+                      type="button"
+                      onClick={() => pick(b)}
+                      aria-pressed={!!book && b.file === book.file}
+                      className={`${btn} text-left ${book && b.file === book.file ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:border-[#1A1815]'}`}
+                      style={serif}
+                    >
+                      {b.name}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
           {book && (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -113,6 +126,11 @@ export default function OlderBooksShelf() {
                   </button>
                 </div>
               </div>
+              {olderNote(book.file) && (
+                <p className="text-[0.8125rem] text-[#1A1815] border-l-2 border-[#1A1815] pl-2 mb-2" style={serif} data-testid="older-books-note">
+                  {olderNote(book.file).note}
+                </p>
+              )}
               {state === 'loading' && (
                 <p className="text-sm text-[#5A5751]" role="status" style={serif}>
                   Opening {book.name} {chapter}…

@@ -7,7 +7,7 @@ import KJV_INDEX from '../lib/bible-kjv-index.json';
 import OLDER_INDEX from '../lib/older-books-index.json';
 import { EDITIONS } from '../lib/bible-editions.js';
 import { EDITIONS_ON_DISK, loadBook, verseText, __setBibleFetcher } from '../lib/bible-kjv.js';
-import { OLDER_SHELVES, OLDER_BOOK_COUNT, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, __setOlderBooksFetcher } from '../lib/older-books.js';
+import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, OLDER_NOTES, olderNote, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, __setOlderBooksFetcher } from '../lib/older-books.js';
 import { BOOKS_1611, buildBook, parseOsisBook, houseCase } from '../../../scripts/fetch-kjv-apocrypha.mjs';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -128,5 +128,34 @@ describe('the builder refuses a broken source (proven to catch)', () => {
     expect(() => buildBook(book('Tob', v('Tob', 1, 1, 'a') + v('Tob', 3, 1, 'c')), one)).toThrow(/chapter 3 out of sequence/);
     expect(() => buildBook(book('Tob', v('Tob', 1, 1, ' ')), one)).toThrow(/is empty/);
     expect(() => buildBook(book('Jdt', v('Jdt', 1, 1, 'a')), one)).toThrow(/not found/);
+  });
+});
+
+// DR-1934: every book says what it is, and a line marked 'text' is in the text.
+describe('each book explains itself, the Word first', () => {
+  const disk = (dir, file) => JSON.parse(readFileSync(resolve(__dirname, `../../public/bible/${dir}/${file}.json`), 'utf8'));
+  it('gives every book on the shelf a kind and a note, and no stray notes', () => {
+    const kinds = OLDER_KINDS.map((k) => k.id);
+    expect(Object.keys(OLDER_NOTES).sort()).toEqual(OLDER_INDEX.map((b) => b.file).sort());
+    for (const b of OLDER_INDEX) {
+      const n = olderNote(b.file);
+      expect(kinds).toContain(n.kind);
+      expect(['text', 'general']).toContain(n.basis);
+      expect(n.note.length).toBeGreaterThan(20);
+    }
+    for (const k of kinds) expect(OLDER_INDEX.some((b) => olderNote(b.file).kind === k)).toBe(true);
+  });
+  it('holds the lines marked text to the words on disk', () => {
+    expect(disk('apocrypha-kjv', 'Judith').chapters[0][0]).toMatch(/Nabuchodonosor, who reigned in Nineve/);
+    expect(disk('kjv', '2Kings').chapters[23][0]).toMatch(/Nebuchadnezzar king of Babylon/);
+    expect(disk('apocrypha-kjv', '2Maccabees').chapters[1][22]).toMatch(/Jason of Cyrene in five books/);
+    expect(disk('apocrypha-kjv', '1Maccabees').chapters[15][23]).toMatch(/chronicles/);
+    expect(disk('apocrypha-kjv', 'Susanna').preface.join(' ')).toMatch(/not in the Hebrew/);
+    expect(disk('apocrypha-kjv', 'BelAndTheDragon').preface.join(' ')).toMatch(/[Cc]ut off from the end of Daniel/);
+    expect(disk('apocrypha-kjv', 'Ecclesiasticus').preface.join(' ')).toMatch(/Sirach/);
+    expect(disk('kjv', '2Chronicles').chapters[32][17]).toMatch(/his prayer unto his God/);
+  });
+  it('never calls a book of this shelf the Word', () => {
+    for (const n of Object.values(OLDER_NOTES)) expect(n.note).not.toMatch(/the Word|Scripture says/);
   });
 });

@@ -48,6 +48,7 @@ import { loadStudy, saveStudy, addSeedToStudy } from '../lib/study-space.js';
 import VerseHighlighter from './VerseHighlighter.jsx';
 import { loadHighlights, saveHighlights, getMark, setMark, cssForHighlight } from '../lib/scripture-highlights.js';
 import BibleReader from './BibleReader.jsx';
+import OlderBooksShelf from './OlderBooksShelf.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import VerseChips from './VerseChips.jsx';
 import ShowTheWordToggle from './ShowTheWordToggle.jsx';
@@ -623,6 +624,15 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
       label: 'The Word · Full Bible KJV',
       icon: 'book',
       render: () => <BibleReader email={email} />,
+    },
+    {
+      // Not the Word: the books earlier Bibles printed beside the 66, in a room
+      // of their own, never under the Bible reader (DR-1925, DR-1934; Darrell
+      // 2026-12-16: another tab, not at the bottom).
+      id: 'older',
+      label: 'Older books · not the 66',
+      icon: 'bookOpen',
+      render: () => <OlderBooksShelf startOpen />,
     },
     {
       id: 'study',

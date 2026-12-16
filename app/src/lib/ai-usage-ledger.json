@@ -7152,6 +7152,21 @@
       "notes": "No fallback road built: a non-sovereign bell is the Governor's call, and the Cloudflare push candidate rests on a Pages env value unreadable while the site is down."
     },
     {
+      "id": "dr-1934-older-books-say-what-they-are",
+      "date": "2026-12-16",
+      "task": "Sort the older books by what they are, one line each, in their own Scripture tab",
+      "drs": [
+        "DR-1934"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 1,
+      "notes": "Lines marked text are tested against the words on disk"
+    },
+    {
       "id": "dr-1477-lessons-land-in-any-order",
       "date": "2026-11-13",
       "task": "The parallel lesson pipeline without hand steps: gap gates read reserve/ll-* as in flight, the INDEX pointer derived, new-lesson complete (preflight, ten questions, UNCHECKED slot, Prettier, a shared test gate), the ledger's PR optional",

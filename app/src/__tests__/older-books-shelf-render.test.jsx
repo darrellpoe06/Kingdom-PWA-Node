@@ -86,4 +86,18 @@ describe('the older books shelf', () => {
     await click(button(/^Next$/));
     expect(container.textContent).not.toMatch(/A Prologue made by an uncertain Author/);
   });
+  it('sorts the books by what they are and shows each its own line (DR-1934)', async () => {
+    await mount();
+    await click(button(/Open the 14 books/));
+    expect([...container.querySelectorAll('[data-older-kind]')].map((n) => n.getAttribute('data-older-kind'))).toEqual(['history', 'addition', 'borrowed', 'tale']);
+    expect(container.querySelector('[data-older-kind="history"]').textContent).toMatch(/1 Maccabees/);
+    expect(container.querySelector('[data-older-kind="tale"]').textContent).toMatch(/Judith/);
+    await click(button(/^Judith$/));
+    expect(container.querySelector('[data-testid="older-books-note"]').textContent).toMatch(/king of Babylon \(2 Kings 24:1\)/);
+  });
+  it('has a room of its own and is not under the Bible reader', () => {
+    const src = (f) => readFileSync(join(HERE, '../components', f), 'utf8');
+    expect(src('BibleReader.jsx')).not.toMatch(/OlderBooksShelf/);
+    expect(src('ScriptureLibrary.jsx')).toMatch(/id: 'older'[\s\S]{0,160}<OlderBooksShelf startOpen \/>/);
+  });
 });
