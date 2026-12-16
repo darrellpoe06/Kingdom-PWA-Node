@@ -32692,7 +32692,7 @@ export const LIVING_LESSONS_MODULES = [
     },
   },
   {
-    id: 'll410-the-truth-about-black-success-and-self-expression',
+    id: 'll432-the-truth-about-black-success-and-self-expression',
     title: 'The Truth About Black Success and Self-Expression',
     bigIdea: 'THE TRUTH ABOUT BLACK SUCCESS AND SELF-EXPRESSION. Booker T. Washington emphasized practical business activities and entrepreneurship as keys to black success rather than relying solely on intellectual organizations. The lesson highlights the negative outcomes of prioritizing racial identity over faith and integrity, and underscores the importance of divine providence in black history. Pride in heritage is encouraged while avoiding manipulation from others.',
     inApp: 'Discuss with your family how practical actions can lead to success. Encourage them to prioritize their faith and integrity over racial identity alone. Read "And we know that all things work together for good to them that love God, to them who are the called according to his purpose." (Romans 8:28) together and reflect on its meaning for your lives this week. This lesson comes from Darrell’s teaching on black success and self-expression.',

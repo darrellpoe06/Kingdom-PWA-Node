@@ -1,6 +1,6 @@
 // @vitest-environment node
 // =============================================================================
-// L410 — The Truth About Black Success and Self-Expression
+// L432 — The Truth About Black Success and Self-Expression
 // =============================================================================
 // Built on the NAS by the lesson builder (DR-0669; this lesson DR-1924) from
 // agent_inbox row(s) 0c40eb0a-9b95-4985-9b4b-3614af9f78d2.
@@ -17,10 +17,10 @@ import { measureLesson, isInverted, breachesChildCeiling, NEW_LESSON_CHILD_CEILI
 import { measureDifferentiation, DIFF_CEILING } from '../../../scripts/band-differentiation.mjs';
 import { namesItsLesson } from '../../../scripts/title-in-narrative.mjs';
 
-const ID = 'll410-the-truth-about-black-success-and-self-expression';
+const ID = 'll432-the-truth-about-black-success-and-self-expression';
 const L = () => {
   const m = LIVING_LESSONS_MODULES.find((x) => x.id === ID);
-  expect(m, 'L410 must be in the series').toBeTruthy();
+  expect(m, 'L432 must be in the series').toBeTruthy();
   return m;
 };
 const ALL = () => quotedTexts(L()).map(([, t]) => t).join(' ');
@@ -37,7 +37,7 @@ const SPANS = [
   'A man’s heart deviseth his way: but the LORD directeth his steps.',
 ];
 
-describe('L410 is really in the series', () => {
+describe('L432 is really in the series', () => {
   it('carries all the fields and four authored bands', () => {
     const m = L();
     expect(m.title).toBe('The Truth About Black Success and Self-Expression');
