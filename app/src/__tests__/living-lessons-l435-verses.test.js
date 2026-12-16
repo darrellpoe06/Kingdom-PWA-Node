@@ -2,7 +2,7 @@
 // =============================================================================
 // L435 — The Healing Touch — Overcoming Spiritual Blindness
 // =============================================================================
-// Built on the NAS by the lesson builder (DR-0669; this lesson DR-1973) from
+// Built on the NAS by the lesson builder (DR-0669; this lesson DR-1985) from
 // agent_inbox row(s) 3d1d4875-bebd-4fa3-a943-b537b6e3262f.
 // Written by tower-left (ollama); every quoted span was re-verified against the in-repo
 // KJV (app/public/bible/kjv) before the push. Every span is pinned below so a

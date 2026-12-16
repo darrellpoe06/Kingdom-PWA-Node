@@ -1,4 +1,4 @@
-// L435 — The Healing Touch — Overcoming Spiritual Blindness (DR-1973).
+// L435 — The Healing Touch — Overcoming Spiritual Blindness (DR-1985).
 // Built on the NAS by the lesson builder (DR-0669) from agent_inbox row(s)
 // 3d1d4875-bebd-4fa3-a943-b537b6e3262f.
 // Written by tower-left (ollama). Every quoted span was read against the in-repo KJV

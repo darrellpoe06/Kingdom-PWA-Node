@@ -1,4 +1,4 @@
-# DR-1973 — L435: The Healing Touch — Overcoming Spiritual Blindness
+# DR-1985 — L435: The Healing Touch — Overcoming Spiritual Blindness
 
 - **Status:** accepted
 - **Tier:** B
