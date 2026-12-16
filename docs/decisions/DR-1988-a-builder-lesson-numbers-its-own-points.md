@@ -21,6 +21,10 @@ The share text lost the author's numbers the same way. L437 (#3209) failed the s
 | first attempt: any `N. Capital` as a marker | ll383 fell from **13 headings to 3**, and ll407 numbered "1. School bus driver." Rejected |
 | this change | ll383 keeps all **13** headings with nothing dangling; ll407 is byte-identical; every builder lesson numbers 1..k from the author's own digits |
 
+## Impact
+
+Readers and speakers of the 18 builder lessons see the author's own point numbers, starting at 1 on the first real point. The lesson title is no longer counted as a point, and no stray number hangs at the end of a line. The shared and copied text keeps the author's numbers too, so L437's share check passes. ll383 and ll407 render as before. Nothing in any other lesson moves.
+
 ## The decision
 
 1. **`1.` stays with its title.** `sentences()` no longer cuts a fragment that is only a one- or two-digit number with its period. This matches the rule for spelled numbers (DR-0712) and roman numerals.
