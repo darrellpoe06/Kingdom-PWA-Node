@@ -958,6 +958,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll417-nas-fa9f477b",
+      "date": "2026-12-16",
+      "task": "L417 Remembering Yahweh’s Faithfulness and Mighty Hand — An 80-Year Celebration: a Living Lesson built on the NAS by the lesson builder from row(s) 3b8d106b, written by tower-left",
+      "drs": [
+        "DR-1950"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129539,
+        "out": 28146
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll341-whoso-removeth-stones",
       "date": "2026-11-23",
       "task": "L341 Whoso Removeth Stones: one Living Lesson from a forwarded newsletter on the air traffic outage, testing before change and business continuity",
@@ -3089,6 +3107,24 @@
       "notes": "Five messages and a Big Print screenshot."
     },
     {
+      "id": "lesson-ll427-nas-03e0e888",
+      "date": "2026-12-16",
+      "task": "L427 The Importance of Biblical Integrity and Spiritual Preparedness: a Living Lesson built on the NAS by the lesson builder from row(s) 0a154fb3, written by tower-right",
+      "drs": [
+        "DR-1961"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 75413,
+        "out": 15675
+      },
+      "costUsd": null,
+      "wallClockHours": 0.42,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1394-lesson",
       "date": "2026-11-10",
       "task": "Living Lesson from Darrell's spoken teaching of 2026-11-10 (DR-1394): five bands, KJV anchors fetched on disk, generated gate",
@@ -3342,6 +3378,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Darrell: Why can't we do it another way, we designed it. Applies DR-1360."
+    },
+    {
+      "id": "money-workbook-routing-2026-12-16",
+      "date": "2026-12-16",
+      "task": "Route multi-sheet workbooks from the Upload panel to the review screen",
+      "drs": [
+        "DR-1954"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
     },
     {
       "id": "dr-1399-house-says-how-its-clock-ran",
@@ -6694,6 +6745,24 @@
       "notes": "Thread 1a17edb181a9c1f6, forwarded 2026-10-27 19:34Z, built 2026-11-12 — sixteen days. Independent checking corrected four of the digest's load-bearing figures and confirmed two. No primary host reachable (openai.com, arxiv.org, sec.gov); re-review 2026-11-26."
     },
     {
+      "id": "lesson-ll423-nas-a54443be",
+      "date": "2026-12-16",
+      "task": "L423 Understanding True Biblical Prophecies and Identity — Part One: The Original Israelites: a Living Lesson built on the NAS by the lesson builder from row(s) b103e4e2, d8cad893, 4bd1acea, a7681a3f, 4862bbcd, 796294e5, e5a43cce, a69c4f3f, 76eeaacf, 3a778c4a, written by tower-left",
+      "drs": [
+        "DR-1957"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 106438,
+        "out": 21591
+      },
+      "costUsd": null,
+      "wallClockHours": 0.31,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "institute-slice-b-2026-11-13",
       "date": "2026-11-13",
       "task": "Slice B of the Institute (Phase 5 of the Love Corner redesign): migration 0325 with four tables under RLS and three RPCs, the ten-assertion walls smoke proven on a real PostgreSQL 16, the institute-walls CI job, the church-institute-sync seam, and the landing's Apply, My standing, Certificates with verify, and the Office desk",
@@ -7765,6 +7834,24 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
       "notes": "Found by being misled by the instrument while reading it for a DR-0107 deploy answer. Verdict, exit codes and ledger writes unchanged; only the run label and closing sentence. The cadence defect it surfaced (runs 9-11 h apart against ~10 min) is left recorded with a date, not fixed."
+    },
+    {
+      "id": "lesson-ll414-nas-dbea1e8c",
+      "date": "2026-12-16",
+      "task": "L414 Yahweh's Provision and Victory — Overcoming Adversaries Through Faith: a Living Lesson built on the NAS by the lesson builder from row(s) f3ea2eb5, written by tower-left",
+      "drs": [
+        "DR-1947"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 142788,
+        "out": 29160
+      },
+      "costUsd": null,
+      "wallClockHours": 0.39,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "the-house-reads-aris-road",
