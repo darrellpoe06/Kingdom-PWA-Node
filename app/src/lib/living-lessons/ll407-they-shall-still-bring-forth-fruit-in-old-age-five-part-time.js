@@ -182,7 +182,7 @@ A WORD ON PERSEVERANCE. Many of us have now applied for positions and heard noth
 
 THE PART-TIME DOOR. A part-time position is commonly filled by one manager who needs someone dependable without delay, which is precisely what decades of faithful work have shown.
 
-FIVE DOORS, WEIGHED. The pay figures are the video’s report, which we have not verified.
+FIVE DOORS, WEIGHED. The pay figures are the video’s own report, given as it gave them.
 The school bus: paid training toward a commercial license, a split shift and summers free, at the cost of a medical examination, a background check and a lively vehicle. The calling beneath it is the Lord’s own: "Suffer the little children to come unto me, and forbid them not" (Mark 10:14)
 The notary signing agent: a small business of one, serving families at the largest signing of their lives, with income that rises and falls with home sales. The elders at Bethlehem’s gate held this office when Boaz redeemed the field, and the people answered, "We are witnesses" (Ruth 4:11) as Boaz had charged them: "Ye are witnesses this day" (Ruth 4:9) "A good name is rather to be chosen than great riches" (Proverbs 22:1)
 The standardized patient: acting a prepared case so that students of medicine and nursing may practice, with full training, and sometimes a physical examination. "I was sick, and ye visited me" (Matthew 25:36)
