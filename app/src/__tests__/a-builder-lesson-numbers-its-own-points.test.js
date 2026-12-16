@@ -31,12 +31,18 @@ const BUILDER = [
 
 // ll383's shape: thirteen caps headings, two of them carrying a short numbered pair.
 const CAPS_WITH_A_PAIR = [
-  'THE WORD FIRST.', 'We start where the Word starts.',
-  'WHAT WAS SENT.', 'A friend sent a long message about it.',
-  'TRUST BUT VERIFY.', 'We checked every claim it made.',
-  '1. WHAT PEOPLE BELIEVE, AND WHY.', 'Many hold this view for real reasons.',
-  '2. WHAT THE WORD SAYS, WHICH IS HIGHER.', 'The Word answers it plainly.',
-  'THIS WEEK.', 'Talk with one person you would usually avoid.',
+  'THE WORD FIRST.',
+  'We start where the Word starts.',
+  'WHAT WAS SENT.',
+  'A friend sent a long message about it.',
+  'TRUST BUT VERIFY.',
+  'We checked every claim it made.',
+  '1. WHAT PEOPLE BELIEVE, AND WHY.',
+  'Many hold this view for real reasons.',
+  '2. WHAT THE WORD SAYS, WHICH IS HIGHER.',
+  'The Word answers it plainly.',
+  'THIS WEEK.',
+  'Talk with one person you would usually avoid.',
 ].join(' ');
 
 const headings = (text) => formatLessonText(text).items.filter((i) => i.kind === 'heading');
@@ -57,7 +63,7 @@ function danglingMarkers(text) {
 }
 
 describe('a builder lesson numbers its own points (DR-1988)', () => {
-  it('the points carry the author\'s numbers, and the title is not point 1', () => {
+  it("the points carry the author's numbers, and the title is not point 1", () => {
     const hs = headings(BUILDER);
     expect(hs.map((h) => h.n)).toEqual([1, 2, 3]);
     expect(hs[0].text).toBe('1. BEWARE OF FALSE PROPHETS.');
@@ -69,10 +75,17 @@ describe('a builder lesson numbers its own points (DR-1988)', () => {
   });
 
   it('not one character is altered, and the share text keeps every word', () => {
-    const joined = formatLessonText(BUILDER).items.map((i) => i.text).join(' ');
+    const joined = formatLessonText(BUILDER)
+      .items.map((i) => i.text)
+      .join(' ');
     expect(joined).toBe(BUILDER);
     const share = lessonShareText(BUILDER);
-    expect(share.replace(/^\d+\.\s/gm, '').replace(/\s+/g, ' ').trim()).toBe(BUILDER);
+    expect(
+      share
+        .replace(/^\d+\.\s/gm, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    ).toBe(BUILDER);
   });
 
   it('a short numbered pair inside a caps-headed lesson leaves its headings alone', () => {
