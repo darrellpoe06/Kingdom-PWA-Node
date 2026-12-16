@@ -55,7 +55,13 @@ const click = (el) => act(async () => el.click());
 
 describe('review answers', () => {
   it('withholds the comparison when the saved records are empty or not loaded', async () => {
-    for (const money of [{ data: {} }, { data: { accounts: [{ id: 'a1', name: 'Alpha Checking' }], transactions: [{ id: 't', date: '2026-11-05', accountId: 'a1', amount: 1 }] }, booksLoaded: false }]) {
+    for (const money of [
+      { data: {} },
+      {
+        data: { accounts: [{ id: 'a1', name: 'Alpha Checking' }], transactions: [{ id: 't', date: '2026-11-05', accountId: 'a1', amount: 1 }] },
+        booksLoaded: false,
+      },
+    ]) {
       const el = await mount({ money, initialPackage: pkgFixture(), store: memoryStagingStore(), decisionStore: memoryDecisionStore() });
       expect(el.querySelector('[data-testid="staging-no-compare"]').textContent).toMatch(/withheld/);
       expect(el.querySelector('[data-testid="staging-reconcile"]')).toBeNull();
@@ -70,7 +76,10 @@ describe('review answers', () => {
   it('confirms an account, answers a blocking item, saves on the device, and applies nothing', async () => {
     const decisionStore = memoryDecisionStore();
     const data = {
-      accounts: [{ id: 'a1', name: 'Alpha Checking', last4: '1111' }, { id: 'a2', name: 'Other' }],
+      accounts: [
+        { id: 'a1', name: 'Alpha Checking', last4: '1111' },
+        { id: 'a2', name: 'Other' },
+      ],
       transactions: [{ id: 't1', accountId: 'a1', date: '2026-11-05', amount: -10, description: 'Mystery' }],
     };
     const before = JSON.stringify(data);

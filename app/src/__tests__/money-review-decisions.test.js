@@ -1,7 +1,15 @@
 // The checks behind the review answers (synthetic data only).
 import { describe, it, expect } from 'vitest';
 import {
-  assessBooks, buildDecisionItems, decisionStatus, emptyDecisions, setAnswer, setAccount, isAnswered, backupCoverage, memoryDecisionStore,
+  assessBooks,
+  buildDecisionItems,
+  decisionStatus,
+  emptyDecisions,
+  setAnswer,
+  setAccount,
+  isAnswered,
+  backupCoverage,
+  memoryDecisionStore,
 } from '../lib/money-review-decisions.js';
 
 const pkg = {
@@ -25,7 +33,12 @@ describe('assessBooks: "0 already in your books" is not proof of new', () => {
     expect(assessBooks(data, { loaded: false }).canCompare).toBe(false);
     expect(assessBooks(data, { loaded: false }).state).toBe('not-loaded');
     expect(assessBooks(data, { demo: true }).state).toBe('demo');
-    for (const d of [{}, { accounts: [], transactions: [] }, { accounts: [{ id: 'a' }], transactions: [] }, { accounts: [], transactions: [{ id: 't', date: '2026-01-01' }] }]) {
+    for (const d of [
+      {},
+      { accounts: [], transactions: [] },
+      { accounts: [{ id: 'a' }], transactions: [] },
+      { accounts: [], transactions: [{ id: 't', date: '2026-01-01' }] },
+    ]) {
       const r = assessBooks(d, { loaded: true });
       expect(r.state).toBe('empty');
       expect(r.canCompare).toBe(false);

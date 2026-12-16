@@ -14,7 +14,8 @@ import { fmt } from '../../lib/format.js';
 
 const BTN =
   'min-h-[44px] px-4 rounded-lg border border-[#C9C3B6] text-[0.8125rem] text-[#1A1815] bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5A6E3D] disabled:opacity-50';
-const FIELD = 'min-h-[44px] w-full rounded-lg border border-[#C9C3B6] bg-white px-2 text-[0.8125rem] text-[#1A1815] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5A6E3D]';
+const FIELD =
+  'min-h-[44px] w-full rounded-lg border border-[#C9C3B6] bg-white px-2 text-[0.8125rem] text-[#1A1815] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5A6E3D]';
 
 function Choice({ name, value, checked, onChange, children }) {
   return (
@@ -75,7 +76,13 @@ export default function MoneyReviewDecisions({ items, decisions, onChange, onSav
                   {a.workbookAccount}
                   <span className="block text-[0.6875rem] text-[#5A5751]">{a.proposed ? `Proposed: ${a.basis}` : a.basis}</span>
                 </label>
-                <select id={fid} className={FIELD} value={chosen} disabled={!books.canCompare} onChange={(e) => onChange(setAccount(decisions, a.workbookAccount, e.target.value))}>
+                <select
+                  id={fid}
+                  className={FIELD}
+                  value={chosen}
+                  disabled={!books.canCompare}
+                  onChange={(e) => onChange(setAccount(decisions, a.workbookAccount, e.target.value))}
+                >
                   <option value="">{a.proposed ? 'Choose to confirm…' : 'Choose an account…'}</option>
                   {accounts.map((x) => (
                     <option key={x.id} value={x.id}>
@@ -100,7 +107,13 @@ export default function MoneyReviewDecisions({ items, decisions, onChange, onSav
                 {d.existing ? `Already saved: ${d.existing.date} · ${fmt(d.existing.amount)} · ${d.existing.description || d.existing.desc || ''}` : d.detail}
               </p>
               {DUPLICATE_CHOICES.map(([v, label]) => (
-                <Choice key={v} name={`${uid}-${d.id}`} value={v} checked={(decisions.answers[d.id] || {}).choice === v} onChange={(c) => set(d.id, { choice: c })}>
+                <Choice
+                  key={v}
+                  name={`${uid}-${d.id}`}
+                  value={v}
+                  checked={(decisions.answers[d.id] || {}).choice === v}
+                  onChange={(c) => set(d.id, { choice: c })}
+                >
                   {label}
                 </Choice>
               ))}

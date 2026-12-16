@@ -27,7 +27,13 @@ export function assessBooks(data, { loaded = true, demo = false, today = null } 
   const newest = dates[dates.length - 1] || null;
   const base = { accounts, transactions: txns.length, oldest, newest, warnings: [] };
   if (demo) return { ...base, state: 'demo', canCompare: false, headline: 'These are demo records, not yours. Nothing can be compared.' };
-  if (!loaded) return { ...base, state: 'not-loaded', canCompare: false, headline: 'Your saved records have not finished loading. Nothing can be compared yet; "0 already in your books" would mean nothing.' };
+  if (!loaded)
+    return {
+      ...base,
+      state: 'not-loaded',
+      canCompare: false,
+      headline: 'Your saved records have not finished loading. Nothing can be compared yet; "0 already in your books" would mean nothing.',
+    };
   if (!accounts || !txns.length)
     return {
       ...base,
@@ -37,7 +43,9 @@ export function assessBooks(data, { loaded = true, demo = false, today = null } 
     };
   const warnings = [];
   if (today && newest && daysBetween(newest, today) > STALE_DAYS)
-    warnings.push(`Your saved records end on ${newest}, ${daysBetween(newest, today)} days before today. Newer workbook rows cannot already be in them, so a "new" result for those rows is not proof they are missing elsewhere.`);
+    warnings.push(
+      `Your saved records end on ${newest}, ${daysBetween(newest, today)} days before today. Newer workbook rows cannot already be in them, so a "new" result for those rows is not proof they are missing elsewhere.`
+    );
   return {
     ...base,
     warnings,
@@ -51,7 +59,12 @@ export function assessBooks(data, { loaded = true, demo = false, today = null } 
 export function buildDecisionItems(pkg, recon, data = {}) {
   const txById = new Map((data.transactions || []).map((t) => [t.id, t]));
   const actualByStage = new Map(pkg.actual.map((r) => [r.stageId, r]));
-  const accounts = ((recon && recon.accountMap) || []).map((m) => ({ id: `acct:${m.workbookAccount}`, workbookAccount: m.workbookAccount, proposed: m.accountId, basis: m.basis }));
+  const accounts = ((recon && recon.accountMap) || []).map((m) => ({
+    id: `acct:${m.workbookAccount}`,
+    workbookAccount: m.workbookAccount,
+    proposed: m.accountId,
+    basis: m.basis,
+  }));
   const duplicates = ((recon && recon.review) || [])
     .concat(pkg.review)
     .filter((i) => i.kind === 'probable-duplicate')
@@ -60,7 +73,9 @@ export function buildDecisionItems(pkg, recon, data = {}) {
       const hit = (i.candidates || []).map((id) => txById.get(id)).find(Boolean) || null;
       return { id: i.id, title: i.title, detail: i.detail, row, existing: hit };
     });
-  const blocking = pkg.review.filter((i) => i.severity === 'blocking').map((i) => ({ id: i.id, title: i.title, detail: i.detail, sheet: i.sheet, sourceRow: i.sourceRow }));
+  const blocking = pkg.review
+    .filter((i) => i.severity === 'blocking')
+    .map((i) => ({ id: i.id, title: i.title, detail: i.detail, sheet: i.sheet, sourceRow: i.sourceRow }));
   return { accounts, duplicates, blocking };
 }
 
@@ -127,7 +142,13 @@ export function backupCoverage(pkg, recon, data = {}, { verifiedExport = null } 
   };
   const rows = IMPORT_KEYS.map((key) => {
     const exported = verifiedExport && verifiedExport.counts ? verifiedExport.counts[key] : null;
-    return { key, wouldChange: touches[key], deviceHolds: held[key], inDeviceCopy: exported != null, copyMatchesScreen: exported != null && exported === held[key] };
+    return {
+      key,
+      wouldChange: touches[key],
+      deviceHolds: held[key],
+      inDeviceCopy: exported != null,
+      copyMatchesScreen: exported != null && exported === held[key],
+    };
   });
   const reasons = [];
   if (!verifiedExport) reasons.push('No verified encrypted copy has been made in this session. Make one in "Your money records" above first.');
