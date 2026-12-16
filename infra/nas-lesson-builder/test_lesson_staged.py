@@ -1087,6 +1087,35 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
         self.assertEqual(mend.TAG.sub("", mend.scrub(cut["explain"])).split(), [])
 
 
+class CapitalsAreTheJoins(unittest.TestCase):
+    """DR-1936: L410 read as ten movements because the tower shouted three phrases."""
+
+    def test_PROVEN_TO_CATCH_a_run_of_capitals_in_the_towers_words_is_put_in_title_case(
+        self,
+    ):
+        counts = {}
+        said = mend.scrub(
+            "We sang NOT ANOTHER NIGHT and ALL OF US HAVE a part. The LORD keeps us [[Psalms 121:4]].",
+            counts,
+        )
+        self.assertEqual(
+            said,
+            "We sang Not Another Night and All Of Us Have a part. The LORD keeps us [[Psalms 121:4]].",
+        )
+        self.assertEqual(counts["runs_of_capitals_put_in_title_case"], 2)
+        self.assertEqual(
+            mend.unshout("YAHWEH'S FAITHFUL SERVANTS"), "Yahweh's Faithful Servants"
+        )
+        self.assertEqual(
+            mend.unshout("Read the KJV. I AM is His name."),
+            "Read the KJV. I AM is His name.",
+        )
+        shouting = dict(GOOD)
+        shouting["movement-2"] = GOOD["movement-2"] + " NOT ANOTHER NIGHT of it."
+        obj, _, _ = write(model=Model(good=shouting))
+        self.assertIsNone(mend.SHOUT.search(obj["movements"][1]["text"]))
+
+
 class TheAdultLessonIsHeldToTheChildsShare(unittest.TestCase):
     """DR-1930: three live builds were written whole and refused because the
     child's telling was under half the adult lesson's own words."""
