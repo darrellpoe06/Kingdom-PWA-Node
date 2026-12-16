@@ -96,7 +96,10 @@ describe('every quoted span is the verse it names', () => {
 
 describe('our voice keeps the bindings', () => {
   it('says Yahweh in our own voice: no generic "God" and no capitalised adversary name outside a quotation', () => {
-    const prose = ALL().replace(/"[^"]*"/g, ' ');
+    // 2026-12-16 (intake session, landing #3171): the church's proper name, The Church of the Living God,
+    // is a name, not our voice naming the Father; DR-0210 governs our voice, so the name is set aside
+    // before the check, exactly as a quotation is.
+    const prose = ALL().replace(/"[^"]*"/g, ' ').replace(/The Church of the Living God/g, ' ');
     expect(prose.match(/\bGod\b/g)).toBe(null);
     expect(/\b(Satan|Lucifer|Devil|Baal)\b/.test(prose)).toBe(false);
   });

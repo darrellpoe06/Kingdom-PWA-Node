@@ -59,7 +59,8 @@ export default {
         q: `According to Bishop Gwin's teaching, why does Yahweh lead us into difficult places like the valley of dry bones?`,
         options: ['To punish us', 'For spiritual growth', 'To test our faith', 'To give us rest'],
         answer: 1,
-        explain: '',
+        explain:
+          'The lesson teaches that the valley stands for despair and loss, and that Yahweh carried Ezekiel there on purpose: trials are opportunities for spiritual growth and maturity, a means to reach the outcome Yahweh desires, not a punishment and not a rest.',
       },
       {
         q: 'What does James teach about trials?',
@@ -89,19 +90,22 @@ export default {
           'Avoiding difficult situations',
         ],
         answer: 1,
-        explain: '',
+        explain:
+          'Yahweh told Ezekiel to speak words of life and hope over the bones. The lesson teaches that prophecy is bringing hope and guidance to people in desperate need, rather than simply foretelling the future.',
       },
       {
         q: 'What mandate does Bishop Gwin emphasize for the church?',
         options: ['To gather more funds', 'To preach the gospel to all nations', 'To focus on miracles alone', 'To avoid difficult places'],
         answer: 1,
-        explain: '',
+        explain:
+          'The lesson names the church’s mandate as preaching the gospel: because we fall short of the commandments, Jesus came and gave Himself, and every believer, leaders first, is charged to carry that good news to those who need it, even through rejection or difficulty.',
       },
       {
         q: 'What long-term impact can consistent outreach efforts have, according to Bishop Gwin?',
         options: ['Immediate financial success', 'Long-term spiritual growth and church membership', 'Short-term popularity', 'No significant impact'],
         answer: 1,
-        explain: '',
+        explain:
+          'The lesson’s example is a church bus that picked up college students: a seed planted then led a student to join the church years later. As in Ezekiel’s valley, the bones came together before there was breath; faithful outreach lays the groundwork, and Yahweh gives the life and the increase.',
       },
     ],
   },
