@@ -2454,6 +2454,21 @@
       "notes": ""
     },
     {
+      "id": "dr-1944-older-books-on-the-timeline",
+      "date": "2026-12-16",
+      "task": "Jubilees years under their verses and a timeline place for every older book",
+      "drs": [
+        "DR-1944"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 0.7,
+      "notes": "Years from the 1913 copy; count set beside the count of the Word"
+    },
+    {
       "id": "ll289-why-the-oppressed-still-call-on-him",
       "date": "2026-11-06",
       "task": "ll289: the fourth send of the evening, Garrison Hayes on why Black Americans still call themselves Christians; research pass, the Word asking the question first and answering it; a 55-case gate; a research row and three further rows filed for the lane",

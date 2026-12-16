@@ -290,3 +290,74 @@ describe('Jubilees is mended only by rules its own text proves', () => {
     expect(() => buildJubilees(make({ 4: v(4, 1) + v(4, 2) + v(4, 3) + v(4, 2) }), L)).toThrow(/out of order and no rule places it/);
   });
 });
+
+// ---- DR-1944: every older book sits on the timeline; Jubilees shows its years ----
+import { OLDER_TIMELINE as TL, jubileesBesideTheWord, jubileesYears, olderFilesForEpoch } from '../lib/older-writings-timeline.js';
+import { buildDates, LAST_YEAR } from '../../../scripts/fetch-jubilees-dates.mjs';
+import { TIMELINE_EPOCHS } from '../lib/biblical-timeline.js';
+import { OLDER_SHELVES as SHELVES_TL } from '../lib/older-books.js';
+import { readFileSync as rf, existsSync as ex } from 'node:fs';
+import { resolve as rs } from 'node:path';
+
+describe('older books on the timeline (DR-1944)', () => {
+  const root = rs(__dirname, '../../public/bible');
+  const all = SHELVES_TL.flatMap((sh) => sh.books.map((b) => ({ ...b, dir: sh.id })));
+  const rows = (f, dir) => JSON.parse(rf(rs(root, dir, `${f}.json`), 'utf8')).chapters;
+  const flat = (r) => (Array.isArray(r) ? r[1] : r).replace(/\s+/g, ' ');
+
+  it('refuses a book that joined the shelves without a place on the timeline', () => {
+    expect(all.length).toBe(17);
+    for (const b of all) expect(TL[b.file], `${b.file} has no timeline place`).toBeTruthy();
+    expect(Object.keys(TL).sort()).toEqual(all.map((b) => b.file).sort());
+  });
+
+  it('places each book by its own words on disk, in a real epoch, with real places in the Word', () => {
+    const epochIds = new Set(TIMELINE_EPOCHS.map((e) => e.id));
+    for (const b of all) {
+      const t = TL[b.file];
+      for (const e of t.epochs) expect(epochIds.has(e), `${b.file}: ${e}`).toBe(true);
+      if (t.proof) {
+        const ch = rows(b.file, b.dir)[t.proof.chapter - 1].map(flat).join(' ');
+        expect(ch.includes(t.proof.has), `${b.file}: its words are not in chapter ${t.proof.chapter}`).toBe(true);
+      }
+      expect(t.refs.length).toBeGreaterThan(0);
+      for (const ref of t.refs) {
+        const m = ref.match(/^(.+) (\d+):(\d+)(?:-(\d+))?$/);
+        expect(m, ref).toBeTruthy();
+        const file = rs(root, 'kjv', `${m[1].replace(/ /g, '')}.json`);
+        expect(ex(file), ref).toBe(true);
+        const chap = JSON.parse(rf(file, 'utf8')).chapters[Number(m[2]) - 1];
+        expect(chap && chap.length >= Number(m[4] || m[3]), ref).toBe(true);
+      }
+    }
+    expect(TL.PrayerOfManasses.basis).toBe('general');
+    expect(olderFilesForEpoch('genesis-6')).toEqual(['1Enoch', 'Jasher', 'Jubilees']);
+  });
+
+  it('carries the Jubilees years beside the right verses and never past the book’s last year', () => {
+    expect(jubileesYears(1, 1)).toEqual(['2450']);
+    expect(jubileesYears(5, 23)).toEqual(['1308']);
+    expect(jubileesYears(2, 1)).toEqual([]);
+    const text = rows('Jubilees', 'older-writings');
+    expect(text[4][22]).toMatch(/he entered in the sixth \(year\) thereof/);
+    expect(text.flat().join(' ')).not.toMatch(/A\.M\./);
+  });
+
+  it('sets Jubilees’ count beside the Word’s and shows where they part', () => {
+    const by = Object.fromEntries(jubileesBesideTheWord().map((r) => [r.event, r]));
+    expect(by['Seth born']).toMatchObject({ word: 130, jubilees: 130, apart: 0 });
+    expect(by['The flood']).toMatchObject({ word: 1656, jubilees: 1308, apart: -348 });
+    expect(by['Jared born'].apart).toBe(1);
+  });
+
+  it('the dates builder refuses a copy whose verses do not line up, and leaves out an impossible year', () => {
+    const ours = { chapters: [['a', 'b'], ['c']] };
+    expect(() => buildDates({ chapters: [['a'], ['c']] }, ours)).toThrow(/chapter 1 holds 1 verses/);
+    expect(() => buildDates({ chapters: [['a', 'b']] }, ours)).toThrow(/same chapters/);
+    expect(() => buildDates({ chapters: [['a', 'b'], ['c']] }, ours)).toThrow(/no dates/);
+    const out = buildDates({ chapters: [['x [130 A.M.] y [3992 A.M.]', 'b [see note]'], ['c [1-7 A.M]']] }, ours);
+    expect(out.dates).toEqual({ '1:1': ['130'], '2:1': ['1-7'] });
+    expect(out.omitted).toEqual([{ ref: '1:1', raw: '3992 A.M.' }]);
+    expect(LAST_YEAR).toBe(2450);
+  });
+});

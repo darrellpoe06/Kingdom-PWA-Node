@@ -10,6 +10,7 @@
 // is sorted by what it is and carries a line saying so (DR-1934).
 import React, { useEffect, useRef, useState } from 'react';
 import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, olderNote, olderLight, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
+import { olderTimeline, jubileesYears } from '../lib/older-writings-timeline.js';
 import VerseHighlighter from './VerseHighlighter.jsx';
 import { loadHighlights, saveHighlights, getMark, setMark, cssForHighlight } from '../lib/scripture-highlights.js';
 
@@ -186,6 +187,13 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
                   Open the Word first: {olderLight(book.file).join(' · ')}
                 </p>
               )}
+              {olderTimeline(book.file) && (
+                <p className="text-[0.8125rem] text-[#5A5751] mb-2" style={serif} data-testid="older-books-timeline">
+                  <strong className="text-[#1A1815]">On the timeline:</strong> {olderTimeline(book.file).when}. <strong className="text-[#1A1815]">Where:</strong>{' '}
+                  {olderTimeline(book.file).where}. <strong className="text-[#1A1815]">The Word on that time:</strong> {olderTimeline(book.file).refs.join('; ')}.
+                  {book.file === 'Jubilees' && ' The small years under its verses are its translator’s reckoning of its own count, not the Word’s.'}
+                </p>
+              )}
               {shelf.names && (
                 <details className="mb-2 border border-[#E8E4DC]" data-testid="older-books-names">
                   <summary className="cursor-pointer px-2 min-h-[44px] flex items-center text-[0.6875rem] uppercase tracking-wider text-[#5A5751]" style={mono}>
@@ -240,6 +248,11 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
                       </span>
                       <p className="text-sm text-[#1A1815] leading-relaxed flex-1 whitespace-pre-line" style={{ ...serif, ...cssForHighlight(getMark(marks, markRef(v))) }}>
                         {text}
+                        {book.file === 'Jubilees' && jubileesYears(shown, v).length > 0 && (
+                          <span className="block text-[0.6875rem] text-[#5A5751] mt-0.5" style={mono} data-testid="older-books-year">
+                            Year from creation, by this book’s own count: {jubileesYears(shown, v).join(' · ')}
+                          </span>
+                        )}
                       </p>
                       <VerseHighlighter value={getMark(marks, markRef(v))} onPick={(k) => color(v, k)} refLabel={`${book.name} ${shown}:${v}`} />
                     </div>

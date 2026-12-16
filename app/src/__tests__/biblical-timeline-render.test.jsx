@@ -44,4 +44,17 @@ describe('BiblicalTimeline — renders the spine', () => {
     expect(txt).toContain('During Time');
     expect(txt).toContain('The End of Time');
   });
+
+  it('shows the older books under the time they tell of, and Jubilees’ count beside the Word’s (DR-1944)', () => {
+    act(() => root.render(createElement(BiblicalTimeline)));
+    const count = container.querySelector('[data-testid="timeline-jubilees-count"]').textContent;
+    expect(count).toContain('The flood: the Word 1656 (Genesis 7:6) · Jubilees 1308 (5:23) · 348 fewer in Jubilees');
+    expect(count).toContain('Seth born: the Word 130 (Genesis 5:3) · Jubilees 130 (4:7) · the same');
+    const flood = [...container.querySelectorAll('button[aria-expanded]')].find((b) => /flood|Noah|Genesis 6/i.test(b.textContent));
+    act(() => flood.click());
+    const block = container.querySelector('[data-testid="timeline-older-books"]').textContent;
+    expect(block).toContain('not the 66');
+    expect(block).toContain('Mount Hermon');
+    expect(block).toContain('Jude 1:14-15');
+  });
 });
