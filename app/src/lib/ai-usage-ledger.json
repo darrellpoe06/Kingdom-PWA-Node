@@ -6927,6 +6927,21 @@
       "notes": ""
     },
     {
+      "id": "the-right-tower-rests-for-the-sunday-service",
+      "date": "2026-12-15",
+      "task": "The builder does not ask the right tower during the Sunday service",
+      "drs": [
+        "DR-1933"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": "Window given by Darrell; clock computed without a zone database"
+    },
+    {
       "id": "sov89-take-thee-again-another-roll",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 89 built from one word over a forwarded Level Up Coding issue (Redis vs Memcached), all four age bands, 25-case gate",

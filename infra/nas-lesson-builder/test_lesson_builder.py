@@ -9,6 +9,7 @@ brake, the verse re-verification, the identical-prompt rule, the modes, the
 never-auto-replace rule for backfill and the decision stage are each FIRED by
 a test, and each has a proven-to-catch case (DR-0076 s3).
 """
+import calendar
 import json
 import re
 import os
@@ -22,6 +23,7 @@ import threading
 import time
 import datetime
 import unittest
+from unittest import mock
 import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +33,8 @@ sys.path.insert(0, HERE)
 import lesson_builder as lb  # noqa: E402
 import lesson_gates as gates  # noqa: E402
 import lesson_writer as lw  # noqa: E402
+
+lw.REST_CLOCK = lambda: 1766016000  # a Thursday (2025-12-18 UTC): the service-rest test sets its own
 
 CORPUS = gates.Corpus(REPO)
 # The fixtures below are small on purpose; the depth floors are proven on
@@ -3661,6 +3665,30 @@ class TheTowersWrite(unittest.TestCase):
         self.assertFalse([e for e in status["writers"] if e["kind"] != "ollama" and e.get("seat")],
                          "a vendor writer has no seat in the house")
         self.assertEqual(lw.SEATS, ("tower-left", "tower-right", "house-model"))
+
+    def test_PROVEN_TO_CATCH_the_right_tower_is_not_asked_during_the_sunday_service(self):
+        # DR-1933. 2026-12-20 is a Sunday in standard time (UTC-6); 2026-06-21 a Sunday in daylight time (UTC-5).
+        at = lambda *a: calendar.timegm(datetime.datetime(*a).timetuple())  # noqa: E731
+        inside = [at(2026, 12, 20, 16, 0), at(2026, 12, 20, 18, 59), at(2026, 6, 21, 15, 0), at(2026, 6, 21, 17, 59)]
+        outside = [at(2026, 12, 20, 15, 59), at(2026, 12, 20, 19, 0), at(2026, 6, 21, 14, 59), at(2026, 6, 21, 18, 0),
+                   at(2026, 12, 19, 17, 0), at(2026, 12, 21, 17, 0)]
+        for t in inside:
+            self.assertTrue(lw.service_rest("tower-right", t), t)
+            self.assertEqual(lw.service_rest("tower-left", t), "", "the left tower writes through the service")
+        for t in outside:
+            self.assertEqual(lw.service_rest("tower-right", t), "", t)
+        self.assertEqual(lw.chicago(at(2026, 3, 8, 8, 0)).hour, 3, "daylight time begins at 2:00 on the second Sunday of March")
+        self.assertEqual(lw.chicago(at(2026, 11, 1, 7, 0)).hour, 1, "and ends at 2:00 on the first Sunday of November")
+        w, op = self.tower({self.RIGHT: [{"name": "general:14b", "size": 9}]}, which=1)
+        with mock.patch.object(lw, "REST_CLOCK", lambda: inside[0]):
+            ok, why = w.probe()
+            self.assertFalse(ok)
+            self.assertEqual(lw.probe_cause(ok, why), "service-rest")
+            self.assertEqual(op.asked, [], "the tower is not even asked")
+            self.assertTrue(w._stream_holds().startswith("transient: "), "a lesson in progress stops at its next part")
+        with mock.patch.object(lw, "REST_CLOCK", lambda: outside[1]):
+            self.assertTrue(w.probe()[0])
+            self.assertEqual(w._stream_holds(), "")
 
     def test_PROVEN_TO_CATCH_a_live_stream_owns_the_cards(self):
         hold = os.path.join(tempfile.mkdtemp(), "STREAMING_HOLD")
