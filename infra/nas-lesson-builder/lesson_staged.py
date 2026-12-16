@@ -559,6 +559,8 @@ def quiz_problems(obj, corpus=None):
             canon_ref(corpus, t) is None for t in tags_in(blob)
         ):
             p.append(f"question {i + 1} placed a tag the corpus does not hold")
+        if len(mend.TAG.sub("", mend.scrub(q["explain"])).split()) < mend.EXPLAIN_WORDS:
+            p.append(f"question {i + 1} explains in words the join cuts away")
     return p
 
 

@@ -1632,6 +1632,27 @@ class Stages(unittest.TestCase):
 # the road, end to end with fakes
 # =============================================================================
 
+class TheBuilderRefusesWhatItsOwnTestWould(unittest.TestCase):
+    """DR-1929. L408 (pull request 3171) passed every builder gate and failed two
+    tests: its own generated voice test, and the app's count of tests with an
+    unexplained question."""
+
+    def test_PROVEN_TO_CATCH_a_question_with_no_explanation_fails_the_depth_gate(self):
+        obj = make_lesson()
+        module = lb.lesson_module(obj, 196)
+        self.assertEqual(gates.quiz_unexplained(module), [])
+        module["quiz"]["questions"][1]["explain"] = " "
+        self.assertEqual(gates.quiz_unexplained(module), ["quiz question 2 has no explanation"])
+        self.assertIn("quiz question 2 has no explanation", gates.depth_problems(module, 99))
+
+    def test_the_generated_voice_test_lets_stand_the_names_the_voice_gate_lets_stand(self):
+        js = lb.verse_test_js(lb.lesson_module(make_lesson(), 196), 196, 670, "2026-12-15", [{"id": "r1"}], {"writer": "tower-left", "family": "ollama"})
+        self.assertIn(".replace(/Church\\s+of\\s+the\\s+Living\\s+God\\b/g, ' ')", js)
+        self.assertIn(".replace(/\\bGod\\s+of\\s+[A-Z]/g, ' ');", js)
+        for name in ("The Church of the Living God in Champaign", "the God of Abraham"):
+            self.assertEqual(gates.god_shapes(name), [], name)
+
+
 class ALessonNumberLeavesNoHole(unittest.TestCase):
     """DR-1926: the app refuses a lesson whose number leaves an unreserved hole
     below it. Pull requests 3165 and 3166 were numbered past a branch that never

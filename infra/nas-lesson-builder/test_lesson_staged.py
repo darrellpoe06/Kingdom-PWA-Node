@@ -1069,6 +1069,23 @@ class TheJoinSendsEveryReaderSomewhere(unittest.TestCase):
         self.assertEqual(mend.send_everyone(GOOD["talk"], "x")[1], [])
 
 
+class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
+    """DR-1929: L408 shipped four explanations the join had cut to nothing."""
+
+    def test_PROVEN_TO_CATCH_a_question_whose_explanation_is_cut_away_is_not_sound(
+        self,
+    ):
+        good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
+        stands = dict(good, explain="Yahweh keeps His people and He does not sleep.")
+        cut = dict(good, explain="The living God keeps Israel.")
+        self.assertEqual(ls.quiz_problems({"questions": [stands] * 6}, None), [])
+        self.assertIn(
+            "question 1 explains in words the join cuts away",
+            ls.quiz_problems({"questions": [cut] + [stands] * 5}, None),
+        )
+        self.assertEqual(mend.TAG.sub("", mend.scrub(cut["explain"])).split(), [])
+
+
 class ALessonKeepsToSixMovements(unittest.TestCase):
     """DR-1924: more movements than six and the child's telling cannot be both
     half the adult lesson and under the app's 2,000 words."""
