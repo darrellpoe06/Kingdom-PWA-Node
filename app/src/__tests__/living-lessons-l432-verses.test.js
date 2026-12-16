@@ -49,7 +49,8 @@ describe('L432 is really in the series', () => {
 
   it('the week count equals the module count, and the lesson carries its day', () => {
     expect(LIVING_LESSONS_META.weeks).toBe(LIVING_LESSONS_MODULES.length);
-    expect(LIVING_LESSONS_ADDED[ID]).toBe('2026-12-15');
+    // RE-PINNED 2026-12-16 (DR-1966): renumbered L410 -> L432, it lands a day after it was built, so its day is the landing day and By number stays oldest first.
+    expect(LIVING_LESSONS_ADDED[ID]).toBe('2026-12-16');
   });
 });
 
