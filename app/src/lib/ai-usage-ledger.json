@@ -681,6 +681,24 @@
       "notes": "7b58a63 push to this push."
     },
     {
+      "id": "lesson-ll440-nas-315d3f7f",
+      "date": "2026-12-16",
+      "task": "L440 Transforming Faith in a Predatory Industry: a Living Lesson built on the NAS by the lesson builder from row(s) 54f0b1ce, written by tower-right",
+      "drs": [
+        "DR-1978"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 75086,
+        "out": 16441
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d10-format-ratchet",
       "date": "2026-11-05",
       "task": "Prettier and ruff as a ratchet on files added since main; 28 of this session's files formatted",
