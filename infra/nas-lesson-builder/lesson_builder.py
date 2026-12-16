@@ -476,6 +476,41 @@ def house_writer_answers(status):
                for w in ((status or {}).get("writers") or []))
 
 
+# THE HOUSE WRITES FIRST, ONE BUILD TO A SEAT (DR-1914, DR-1920). Darrell
+# 2026-12-15: the tower writes lessons first, not Claude. Measured that day:
+# every eligible row was started at once, one build took tower-left, and the
+# others waited 1,200 s, lost ("is still writing another lesson") and called the
+# vendor -- nine of the newest build records. A row with no seat is now not
+# started at all: it keeps its place in the queue, gets no failure mark and
+# costs no vendor call. LESSON_HOUSE_FIRST=0 on the NAS is the stop-path back
+# to the Governor's mode outside a vendor pause.
+HOUSE_FIRST_STANDING = os.environ.get("LESSON_HOUSE_FIRST", "1") != "0"
+SEAT_LOOK_SECONDS = 15  # how soon the listen loop looks again while a house build runs
+
+
+def house_seats(status):
+    """The house writers that are HERE to write: answering, or busy writing a
+    lesson. Each is one seat (its writer name is its lock's name)."""
+    return [w["writer"] for w in ((status or {}).get("writers") or [])
+            if isinstance(w, dict) and w.get("seat") and w.get("kind") in HOUSE_WRITER_KINDS
+            and (w.get("ok") is True or w.get("cause") == "busy")]
+
+
+def seat_locked(data_dir, name):
+    """True when a build (or a trial) holds this seat's lock right now."""
+    try:
+        import fcntl
+        with open(os.path.join(data_dir, name + ".lock"), "a+") as fh:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                return True
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+    except Exception:  # noqa: BLE001 -- no fcntl, no dir: nothing holds it
+        return False
+    return False
+
+
 def vendor_limit_hold(pending, status, now=None, woke_at=None):
     """(cap, word). cap None = no hold; 0 = offer nothing this look; 1 = one
     probe. The word is one of '', 'hold', 'probe' (an enumerated word, so it
@@ -3340,8 +3375,12 @@ class Service:
                  now=utc_now, log=print, budget=None, bell=None, clock=time.time,
                  stale_first_hours=STALE_FIRST_HOURS, stale_repeat_hours=STALE_REPEAT_HOURS,
                  stale_sweep_seconds=STALE_SWEEP_SECONDS, dead_claim_minutes=DEAD_CLAIM_MINUTES,
-                 dead_claim_max=DEAD_CLAIM_MAX):
+                 dead_claim_max=DEAD_CLAIM_MAX, seat_locked=seat_locked, house_first=None):
         self.db, self.data_dir, self.parallel = db, data_dir, parallel
+        self.seat_locked = seat_locked
+        self.house_first = HOUSE_FIRST_STANDING if house_first is None else house_first
+        self.house_builds = set()   # the first row id of each house-first build in flight
+        self.seat_freed = False     # a house build ended: the next look offers its seat
         self.bell = bell
         self.clock = clock
         self.stale_first_hours, self.stale_repeat_hours = stale_first_hours, stale_repeat_hours
@@ -3402,6 +3441,15 @@ class Service:
         ready, st = self.ready()
         self._ready_cache = (ready, st, now)
         return ready, st
+
+    def house_seats_free(self, st):
+        """How many house-first builds may start now: the seats nobody holds,
+        less the house builds already started that hold no seat yet."""
+        seats = house_seats(st)
+        held = [n for n in seats if self.seat_locked(self.data_dir, n)]
+        with self.lock:
+            unseated = max(0, len(self.house_builds) - len(held))
+        return max(0, len(seats) - len(held) - unseated)
 
     def _start(self, target, *args):
         t = threading.Thread(target=target, args=args, daemon=True)
@@ -3467,6 +3515,10 @@ class Service:
                     return started
             elif self.status.get("model_limited_until"):
                 self.write_status({"model_limited_until": None})
+            # A seat is a trigger, not a counter (DR-1829): it opens when the tower is free.
+            seated = bool(house_seats(st))
+            house_first = house_through_pause or (self.house_first and seated)
+            seats = self.house_seats_free(st) if seated else 0
             pending = self.db.pending()
             cap, word = vendor_limit_hold(pending, st, self.clock(), self.woke_at)
             self.write_status({"vendor_limit": word})
@@ -3475,6 +3527,8 @@ class Service:
             for seed in seeds:
                 if cap is not None and builds >= cap:
                     break
+                if house_first and seated and builds >= seats:
+                    break  # no seat: the row is not started and not marked; the next look takes it
                 if not eligibility(seed, woke_at=self.woke_at)[0]:
                     continue
                 with self.lock:
@@ -3497,8 +3551,10 @@ class Service:
                 for r in claimed:  # the "building" milestone (DR-0725)
                     self._ring_bell(("stage", r["id"]))
                 spec = {"mode": "build", "group": claimed}
-                if house_through_pause:
-                    spec["writer_mode"] = writer.HOUSE_FIRST  # the vendor is paused: the house writes first
+                if house_first:
+                    spec["writer_mode"] = writer.HOUSE_FIRST  # the house writes first; the others only mend
+                    with self.lock:
+                        self.house_builds.add(claimed[0]["id"])
                 self._start(self._run_job, [r["id"] for r in claimed], spec)
                 started.append([r["id"] for r in claimed])
                 builds += 1
@@ -3653,6 +3709,9 @@ class Service:
                 with self.lock:
                     for k in keys:
                         self.active.discard(k)
+                        if k in self.house_builds:
+                            self.house_builds.discard(k)
+                            self.seat_freed = True
 
     def backfill_plan(self, living_src, dr_texts, scope="all"):
         """[(lesson_id, title, source, source_ref)], [skipped {lesson_id, why}]."""
@@ -3730,14 +3789,16 @@ class Service:
                 sweep["now"] = True
                 sock = db.socket()
                 while True:
-                    if sweep["now"]:
-                        sweep["now"] = False
+                    if sweep["now"] or self.seat_freed:
+                        sweep["now"], self.seat_freed = False, False
                         self.consider(None)
                     wait = self.bell.wait_seconds() if self.bell is not None else None
                     timeout = 300 if wait is None else min(300, max(1, wait))
                     to_wake = self.seconds_to_wake()  # DR-1829: wake AT the pause's end, not after
                     if to_wake is not None:
                         timeout = min(timeout, to_wake)
+                    if self.house_builds:
+                        timeout = min(timeout, SEAT_LOOK_SECONDS)  # a seat that frees is offered within seconds
                     if sock is not None:
                         select.select([sock], [], [], timeout)
                     else:
