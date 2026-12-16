@@ -63,7 +63,11 @@ export function jobsOf(text) {
       continue;
     }
     // Anything back at column 0 has left the jobs block.
-    if (current && /^\S/.test(line)) { out.push(current); current = null; continue; }
+    if (current && /^\S/.test(line)) {
+      out.push(current);
+      current = null;
+      continue;
+    }
     if (current) current.text += line + '\n';
   }
   if (current) out.push(current);
@@ -77,9 +81,10 @@ export function runsInTheHouse(jobText) {
 
 /** The absent tools this ONE job calls, ignoring comment lines. */
 export function absentToolsCalled(jobText) {
-  return ABSENT_IN_THE_HOUSE.filter(({ pattern }) =>
-    jobText.split('\n').some((line) => !/^\s*#/.test(line) && pattern.test(line)),
-  ).map(({ tool, proof }) => ({ tool, proof }));
+  return ABSENT_IN_THE_HOUSE.filter(({ pattern }) => jobText.split('\n').some((line) => !/^\s*#/.test(line) && pattern.test(line))).map(({ tool, proof }) => ({
+    tool,
+    proof,
+  }));
 }
 
 export function scan(dir = DIR) {
@@ -91,11 +96,11 @@ export function scan(dir = DIR) {
       if (!runsInTheHouse(job.text)) continue;
       inHouse += 1;
       for (const { tool, proof } of absentToolsCalled(job.text)) {
-      findings.push(
-        `${file} job \`${job.name}\` runs in the house and calls \`${tool}\`, which the house runners do not have (${proof}). ` +
-          'Use the REST API over curl with GITHUB_TOKEN; it works on both runner kinds. ' +
-          'A tolerated call here stays GREEN while its witness goes silent (DR-1891, DR-1912).',
-      );
+        findings.push(
+          `${file} job \`${job.name}\` runs in the house and calls \`${tool}\`, which the house runners do not have (${proof}). ` +
+            'Use the REST API over curl with GITHUB_TOKEN; it works on both runner kinds. ' +
+            'A tolerated call here stays GREEN while its witness goes silent (DR-1891, DR-1912).'
+        );
       }
     }
   }
@@ -112,7 +117,5 @@ if (entry && pathToFileURL(resolve(entry)).href === import.meta.url) {
     for (const f of findings) process.stdout.write(`\n  - ${f}\n`);
     process.exit(1);
   }
-  process.stdout.write(
-    `✓ house-lane-tools-guard: ${inHouse} lane(s) run in the house; none calls a tool the house lacks.\n`,
-  );
+  process.stdout.write(`✓ house-lane-tools-guard: ${inHouse} lane(s) run in the house; none calls a tool the house lacks.\n`);
 }

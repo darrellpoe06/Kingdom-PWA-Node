@@ -19,9 +19,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  scan, jobsOf, runsInTheHouse, absentToolsCalled, ABSENT_IN_THE_HOUSE,
-} from '../../../scripts/house-lane-tools-guard.mjs';
+import { scan, jobsOf, runsInTheHouse, absentToolsCalled, ABSENT_IN_THE_HOUSE } from '../../../scripts/house-lane-tools-guard.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const WF = join(ROOT, '.github', 'workflows');

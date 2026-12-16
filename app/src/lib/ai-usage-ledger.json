@@ -6594,6 +6594,21 @@
       "notes": "Darrell, spoken: little foxes, a ram in the bush, no vengeance; a friend unnamed"
     },
     {
+      "id": "dr-1923-compose-converge",
+      "date": "2026-12-16",
+      "task": "Answer a dated gate that came due: teach restartOnEveryPath to read a top-level compose converge as the restart it is, read 'every path' more strictly for it than for a function, refuse an echo that only mentions it, and replace the old why with the honest one — both remaining entries now lack a door a third-party product does not offer",
+      "drs": [
+        "DR-1923"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "a-lesson-claim-that-died-is-released",
       "date": "2026-12-01",
       "task": "27 lesson rows were claimed and abandoned, held an average of 244.7 hours, because the lane had an alarm that excludes held rows and a release that only runs at start-up",
