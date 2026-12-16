@@ -1287,6 +1287,26 @@ class TheJoinMendsInCode(unittest.TestCase):
         joined, problems = read({"questions": qs[3:6] + [{"q": "?"}]})
         self.assertEqual((joined["questions"], problems), (qs[:6], []))
 
+    def test_PROVEN_TO_CATCH_a_sentence_stating_a_percentage_is_cut_at_the_join(self):
+        """Measured on the box 2026-12-15 (build d0ddff23, 78 calls): the quotation gate
+        refused "states a percentage" in the lesson and three tellings."""
+        counts = {}
+        said = mend.scrub(
+            "The Word is sure. About 40 % of them left. He said [[John 3:16]]. Nearly 7% stayed.",
+            counts,
+        )
+        self.assertEqual(said, "The Word is sure. He said [[John 3:16]].")
+        self.assertEqual(counts, {"sentences_cut_for_a_percentage": 2})
+        module = {"lesson": "The Word is sure. " + said, "levels": {}}
+        self.assertEqual(
+            [p for p in gates.quotation_gate(module)["problems"] if "percentage" in p],
+            [],
+        )
+        module["lesson"] = "About 40 % of them left."
+        self.assertIn(
+            "lesson: states a percentage", gates.quotation_gate(module)["problems"]
+        )
+
 
 class ABuildOutlivesTheQuarterHour(unittest.TestCase):
     """The installer hangs up on the listener every cycle; a build must not hear it (DR-1901)."""

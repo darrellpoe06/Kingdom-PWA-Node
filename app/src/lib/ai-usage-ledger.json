@@ -2334,6 +2334,21 @@
       "notes": ""
     },
     {
+      "id": "dr-1916-house-lane-tools",
+      "date": "2026-12-15",
+      "task": "Find that the merged intake read lost its rolling run log on the house runner because gh is absent and its calls are tolerated; convert the three calls to the REST API over curl, and add a per-job ratchet that fails any house job calling a tool proven missing, before the other 29 gh-calling workflows move",
+      "drs": [
+        "DR-1916"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "money-daily-plan-2026-12-15",
       "date": "2026-12-15",
       "task": "Money: day-by-day payment plan over the engine timeline",
@@ -5392,6 +5407,21 @@
       "notes": "Hosts still DNS-refused; search read again; preliminary finding added as reported in all five bands; final cause stays not verified; ratchet 80 to 79"
     },
     {
+      "id": "dr-1914-one-build-per-free-seat",
+      "date": "2026-12-15",
+      "task": "Trace the rate-limited lesson builds on the NAS and stop the tower stampede",
+      "drs": [
+        "DR-1914"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Measured over the house runner; seat cap in consider(); four tests proven to catch."
+    },
+    {
       "id": "dr-1897-research-door-default",
       "date": "2026-12-15",
       "task": "Record the Research door as the default road in, with the two email exceptions, and the builder brief line",
@@ -6562,6 +6592,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 9,
       "notes": "Darrell, spoken: little foxes, a ram in the bush, no vengeance; a friend unnamed"
+    },
+    {
+      "id": "dr-1923-compose-converge",
+      "date": "2026-12-16",
+      "task": "Answer a dated gate that came due: teach restartOnEveryPath to read a top-level compose converge as the restart it is, read 'every path' more strictly for it than for a function, refuse an echo that only mentions it, and replace the old why with the honest one — both remaining entries now lack a door a third-party product does not offer",
+      "drs": [
+        "DR-1923"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "a-lesson-claim-that-died-is-released",

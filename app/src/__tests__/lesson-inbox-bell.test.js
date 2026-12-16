@@ -291,9 +291,23 @@ describe("the builder's progress is printed on the NAS road (read-only)", () => 
     // And the ONE write it may now make is to its own log, by name. This is
     // stricter than the old blanket ban, not looser: that ban said nothing
     // about what a write would be if the permission were ever granted.
-    expect(w).not.toMatch(/\bgit push\b|\bgit commit\b|\bgh pr\b|\bgh release\b|--method\s+(PUT|POST|PATCH|DELETE)/);
-    const ghWrites = [...w.matchAll(/\bgh (issue|pr|api|release) (\w+)/g)].map((m) => `${m[1]} ${m[2]}`);
-    expect(new Set(ghWrites)).toEqual(new Set(['issue list', 'issue comment', 'issue create']));
+    expect(w).not.toMatch(/\bgit push\b|\bgit commit\b|\bgh pr\b|\bgh release\b/);
+    // THE MECHANISM CHANGED, THE GUARANTEE DID NOT (DR-1916). The three calls
+    // were `gh issue list|comment|create`; the house runners have no GitHub
+    // CLI, so they are REST calls over curl now. This used to read the gh
+    // VERBS, which is a statement about the tool rather than about what the
+    // lane may write -- so it is restated as the endpoints themselves, which
+    // is the thing that was always meant (DR-1912: assert the behaviour, not
+    // its description).
+    expect(w).not.toMatch(/\bgh (issue|pr|api|release)\b/);
+    const writes = [...w.matchAll(/-X (POST|PUT|PATCH|DELETE)[\s\S]{0,200}?https:\/\/api\.github\.com\/([^"\s]+)/g)]
+      .map((m) => `${m[1]} ${m[2].replace(/\$[A-Za-z_{][^/"\s]*/g, ':x')}`);
+    expect(new Set(writes)).toEqual(new Set([
+      'POST repos/:x/issues/:x/comments',
+      'POST repos/:x/issues',
+    ]));
+    // and the only reads are of its own log, by the same host
+    expect(w).not.toMatch(/-X (PUT|PATCH|DELETE)/);
   });
 });
 

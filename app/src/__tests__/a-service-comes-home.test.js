@@ -201,13 +201,44 @@ const LOOPS_ON_THE_WAY = {
 // and the date is sized to the reader change rather than to the whole list.
 // NOT a licence to drift: if 2026-12-15 passes with the reader unchanged, this
 // gate goes red again and the next session owes a why, not another month.
-const AUDIT_BY = '2026-12-15';
+//
+// 2026-12-16, the date came due and the gate went red, exactly as written.
+// THE READER CHANGE IS DONE (DR-1923): restartOnEveryPath now reads a
+// top-level `compose up -d` as the restart it is, and reads "on every path"
+// MORE strictly for it than for a function -- a straight-line statement at
+// column 0 runs on every path that reaches it, where a function only earns it
+// by a call count. So the one genuinely actionable piece is closed.
+//
+// It did NOT move supabase to ON_THE_WAY, and that is the honest finding the
+// old note did not foresee. ON_THE_WAY requires a `door` of our own that
+// answers with a reason in words (DR-1000). supabase has no such file: its
+// door is the stack's own gateway `/auth/v1/health`, which answers with a
+// code. So BOTH remaining entries now lack the same one thing, and it is the
+// same KIND of thing in both -- a door a third-party product does not offer:
+//   supabase — the Supabase gateway's health route is Supabase's, not ours
+//   ytzero   — the app exposes no health route at all (TCP connect only)
+// Writing a door for either means wrapping someone else's product to satisfy
+// our own gate, which would make the ledger read better and the system no
+// truer. That is not work being deferred; it is work that should not be done.
+//
+// So the new date is NOT another month on the reader. It is a QUARTERLY
+// re-ask of one question: has either product grown a door of its own? That is
+// outside our hands, moves on their clock, and is worth asking rarely. If a
+// third entry ever appears here, the date comes back to weeks, because a new
+// member of this list means the Way was skipped at birth and that IS ours.
+const AUDIT_BY = '2027-03-16';
 const BORN_BEFORE_THE_WAY = {
   // 2026-10-20: lacks none of the readable parts (the stack stamps the code it
   // converged on; nas-health is its witness and says where the install stands).
   // It stays here, not on ON_THE_WAY, because its restart is `compose up -d`,
   // a compose stack's own idempotent converge, not a systemd function the
   // restart-on-every-path reader can count.
+  // 2026-12-16 (DR-1923): the reader item is CLOSED -- its `compose up -d` is
+  // now read as the restart it is. It stays here for ONE remaining reason, a
+  // different one: it has no door of OUR writing that answers with a reason;
+  // its door is the Supabase gateway's own /auth/v1/health, which answers
+  // with a code. Wrapping a third-party gateway to satisfy our gate would
+  // make this ledger read better and the system no truer.
   supabase: { lacks: [] },
   // 2026-10-20: the stack stamps the code it converged on and nas-health is its
   // witness and says where it stands; it still lacks a door that says why,
@@ -264,6 +295,37 @@ export function restartOnEveryPath(installText) {
     const calls = installText.split('\n').filter((l) => new RegExp(`^\\s*${name}\\s*$`).test(l)).length;
     if (calls >= 2) return name;
   }
+  return composeConverge(installText);
+}
+
+/** A COMPOSE CONVERGE IS THE RESTART, AND A STRAIGHT LINE IS EVERY PATH
+ *  (DR-1923; the item the 2026-11-16 note left open and dated 2026-12-15).
+ *  `compose up -d` converges every container on the compose file, which is
+ *  what `systemctl restart` does for a unit -- so a stack whose installer runs
+ *  it is on the Way, and only the READER was short.
+ *
+ *  "On every path" is read differently and more strictly here. A function
+ *  earns it by being CALLED twice, which is a proxy. A statement at the top
+ *  level of the script earns it by construction: straight-line shell runs on
+ *  every path that reaches it. So the converge must be at column 0 -- inside
+ *  a function, or indented under an `if`/`case`/loop, it is exactly the
+ *  conditional restart this gate exists to refuse, and is not counted. */
+export function composeConverge(installText) {
+  const lines = installText.split('\n');
+  let depth = 0;
+  for (const line of lines) {
+    if (/^[a-z_][\w]*\(\)\s*\{/.test(line)) { depth += 1; continue; }
+    if (depth > 0) { if (/^\}/.test(line)) depth -= 1; continue; }
+    // Top level only, and the line must INVOKE compose, not talk about it.
+    // The first version matched any column-0 line carrying both words, which
+    // the installer's own `echo "nas-supabase: docker compose up -d (no-op
+    // ...)"` satisfies -- so it answered correctly for the wrong reason, and
+    // would have answered correctly for a script that only printed advice.
+    // That is DR-1912 inside this reader: prose is not behaviour.
+    if (!/^\S/.test(line)) continue;
+    const invokes = /^(?:\$\{?[A-Za-z_][\w]*\}?|docker[- ]compose|podman[- ]compose)\b/.test(line);
+    if (invokes && /\bup -d\b/.test(line) && /compose|COMPOSE/i.test(line)) return 'compose up -d';
+  }
   return null;
 }
 
@@ -309,6 +371,36 @@ describe('a service comes home by one Way (DR-1119)', () => {
       expect(s, name).toBeTruthy();
       expect(lacksOf(s, entry.witness), `${name}: the ledger must say what the files say`).toEqual([...entry.lacks].sort());
     }
+  });
+
+  // DR-1923. The reader used to count only a systemd function called twice, so
+  // a compose stack could never pass however correct it was. These pin the new
+  // reading AND its limit: a straight-line converge earns "every path", a
+  // conditional one does not.
+  it('reads a top-level compose converge as the restart it is', () => {
+    const real = read(SERVICES.find((x) => x.name === 'supabase').install);
+    expect(composeConverge(real)).toBe('compose up -d');
+    expect(restartOnEveryPath(real)).toBeTruthy();
+  });
+
+  it('PROVEN TO CATCH: a converge inside a function is not on every path', () => {
+    const inFn = ['bring_up() {', '  $COMPOSE up -d', '}', 'bring_up'].join('\n');
+    expect(composeConverge(inFn)).toBeNull();
+  });
+
+  it('PROVEN TO CATCH: a converge indented under a condition is not on every path', () => {
+    const guarded = ['if [ -n "$X" ]; then', '  $COMPOSE up -d', 'fi'].join('\n');
+    expect(composeConverge(guarded)).toBeNull();
+  });
+
+  it('a line that merely mentions compose is not a converge', () => {
+    expect(composeConverge('echo "run docker compose up -d by hand"\n')).toBeNull();
+  });
+
+  it('PROVEN TO CATCH: an echo that only talks about the converge is not one', () => {
+    // The installer itself prints `docker compose up -d` at column 0 before
+    // running it, so a reader that matched words alone was right by accident.
+    expect(composeConverge('echo "nas-supabase: docker compose up -d (no-op)"\n')).toBeNull();
   });
 
   it('a new service joins the Way at birth: every enabled service is on one list, and no listed service is gone', () => {
