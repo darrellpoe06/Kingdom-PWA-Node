@@ -123,6 +123,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
   }),
   Object.freeze({
+    id: 'll416-forgiveness-and-renewal',
+    file: 'living-lessons/ll416-forgiveness-and-renewal.js',
+    date: '2026-11-24',
+    teacher: 'BG',
+    evidence:
+      'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row ee6bbb9e (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1949, DR-1433)',
+  }),
+  Object.freeze({
     id: 'll359-ill-go',
     file: 'living-lessons/ll359-ill-go.js',
     date: '2026-09-09',
