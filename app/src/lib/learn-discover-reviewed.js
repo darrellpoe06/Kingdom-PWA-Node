@@ -23,8 +23,12 @@ export const REVIEWED = Object.freeze({
     // Pastor Darby's and Dr. Munroe's teachings are faith teaching, not history (Darrell 2026-12-01: "It's not
     // annoying historical events etc?!"). Whole ids: their course prefix is shared.
     'pv-darby-transference',
+    // ll417 Remembering Yahweh's Faithfulness and Mighty Hand (DR-1950): remembering His past works as ground for trust; faith teaching.
+    'll417-',
     'pv-darby-debating-spirit-of-strife',
     'pv-darby-seed-of-hate',
+    // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
+    'll422-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
@@ -111,6 +115,8 @@ export const REVIEWED = Object.freeze({
     'll374-',
     // L375 (DR-1811, 2026-12-08): identity in the King's story, suffering before reigning; devotional. Its wealth movement is one of sixteen, not the lesson's subject.
     'll375-',
+    // ll430 The Return of Christ and Eternal Destiny (DR-1964): the resurrection, the reign and the end, taught from the Word.
+    'll430-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
   history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-'],

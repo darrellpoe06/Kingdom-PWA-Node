@@ -3,15 +3,25 @@
 // =============================================================================
 // Reads a consolidated Money workbook (.xlsx) on this device, stages it, and
 // shows what it holds, what it matches in the books already here, and what
-// needs a decision. It WRITES NOTHING to the books: no transaction, balance,
-// bill or debt changes, and nothing leaves the device. There is no Apply button
-// on purpose; applying is a separate step that needs approval, a confirmed
-// backup and a tested rollback.
+// needs a decision. Reading and comparing write nothing. The one
+// write path is the approval step (MoneyImportApply, DR-1980): add-only, gated
+// on a verified copy, one summary, explicit approval, rollback on failure.
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
 import { readWorkbookSheets, stageWorkbook, reconcileWithExisting, summarizeStaged } from '../../lib/money-workbook-staging.js';
 import { idbStagingStore } from '../../lib/money-staging-store.js';
 import { buildApprovalSummary, approvalLines, buildReviewReport } from '../../lib/money-review-report.js';
+import MoneyReviewDecisions from './MoneyReviewDecisions.jsx';
+import MoneyImportApply from './MoneyImportApply.jsx';
+import {
+  assessBooks,
+  buildDecisionItems,
+  decisionStatus,
+  backupCoverage,
+  emptyDecisions,
+  idbDecisionStore,
+  getVerifiedExport,
+} from '../../lib/money-review-decisions.js';
 import { takeWorkbook, readBuffer } from '../../lib/money-workbook-handoff.js';
 import { isoDay } from '../../lib/money-dates.js';
 import { fmt } from '../../lib/format.js';
@@ -40,14 +50,33 @@ const KIND_LABEL = {
   'missing-sheet': 'Worksheet missing',
 };
 
-export default function MoneyWorkbookStaging({ money, store = null, initialPackage = null, loadXlsx = null }) {
-  const data = (money && money.data) || {};
+export default function MoneyWorkbookStaging({ money, store = null, decisionStore = null, initialPackage = null, loadXlsx = null }) {
+  const data = useMemo(() => (money && money.data) || {}, [money]);
   const st = useMemo(() => store || idbStagingStore(), [store]);
   const [pkg, setPkg] = useState(initialPackage);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
   const [openKind, setOpenKind] = useState(null);
+  const ds = useMemo(() => decisionStore || idbDecisionStore(), [decisionStore]);
+  const [decisions, setDecisions] = useState(emptyDecisions);
+  const [savedNote, setSavedNote] = useState('');
+  useEffect(() => {
+    let live = true;
+    ds.load()
+      .then((d) => {
+        if (live && d) setDecisions({ ...emptyDecisions(), ...d });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [ds]);
+  const today = isoDay(new Date());
+  const books = useMemo(
+    () => assessBooks(data, { loaded: !money || money.booksLoaded !== false, demo: !!(money && money.booksDemo), today }),
+    [data, money, today]
+  );
 
   useEffect(() => {
     if (initialPackage) return undefined;
@@ -62,12 +91,35 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
     };
   }, [st, initialPackage]);
 
+  // The comparison runs only when the saved records are loaded and real: "0 already in your books"
+  // is evidence of "new" only then.
   const recon = useMemo(
-    () => (pkg ? reconcileWithExisting(pkg, { accounts: data.accounts || [], transactions: data.transactions || [] }) : null),
-    [pkg, data.accounts, data.transactions]
+    () =>
+      pkg && books.canCompare
+        ? reconcileWithExisting(pkg, { accounts: data.accounts || [], transactions: data.transactions || [] }, { accountMap: decisions.accountMap })
+        : null,
+    [pkg, books.canCompare, data.accounts, data.transactions, decisions.accountMap]
   );
+  const items = useMemo(() => (pkg ? buildDecisionItems(pkg, recon, data) : null), [pkg, recon, data]);
+  const status = useMemo(() => (items ? decisionStatus(items, decisions) : null), [items, decisions]);
+  // Not memoized: the verified-copy record lives outside React and must be read on every render.
+  const coverage = pkg ? backupCoverage(pkg, recon, data, { verifiedExport: getVerifiedExport(), synced: !!(money && money.booksSynced) }) : null;
+  const saveDecisions = async () => {
+    try {
+      await ds.save({ ...decisions, savedAt: new Date().toISOString() });
+      setSavedNote(`Saved on this device at ${new Date().toLocaleTimeString()}. Your books were not changed.`);
+    } catch {
+      setSavedNote('');
+      setError('Your answers could not be saved on this device. Nothing was changed.');
+    }
+  };
   const summary = useMemo(() => (pkg ? summarizeStaged(pkg, recon) : null), [pkg, recon]);
-  const approval = useMemo(() => (pkg ? buildApprovalSummary(pkg, recon, { debts: data.debts || [] }) : null), [pkg, recon, data.debts]);
+  const approval = useMemo(() => {
+    if (!pkg) return null;
+    const a = buildApprovalSummary(pkg, recon, { debts: data.debts || [] });
+    if (!books.canCompare) a.blockers.unshift('Your saved records are not available for comparison, so nothing can be called new or duplicate yet.');
+    return a;
+  }, [pkg, recon, data.debts, books.canCompare]);
   const queue = useMemo(() => {
     const all = pkg ? pkg.review.concat(recon ? recon.review : []) : [];
     const by = {};
@@ -147,8 +199,8 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
       <h3 className="text-base text-[#1A1815] font-semibold">Staged workbook import: review only</h3>
       <p className="text-[0.8125rem] text-[#5A5751] leading-relaxed">
         Choose a consolidated Money workbook. It is read on this device, kept apart from your books, and compared with what is already here.
-        <strong className="text-[#1A1815]"> Nothing on this screen changes a balance, a transaction, a bill or a debt.</strong> Applying anything is a separate
-        step that needs your approval, a confirmed backup and a rollback.
+        <strong className="text-[#1A1815]"> Nothing changes until you approve the summary in "Import the approved bank rows" below.</strong> That step only adds
+        bank rows, needs a verified encrypted copy first, and can be undone.
       </p>
       <label className="block text-[0.6875rem] text-[#5A5751]">
         Workbook (.xlsx)
@@ -177,7 +229,7 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
             <strong data-testid="staging-violations" className={summary.violations.length ? 'text-[#991B1B]' : 'text-[#5A6E3D]'}>
               {summary.violations.length ? `${summary.violations.length} rule violation(s)` : 'every workbook rule holds'}
             </strong>{' '}
-            · applied: <strong>no</strong>
+            · nothing applied until you approve below
           </p>
 
           {approval && (
@@ -238,6 +290,11 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
             </ul>
           </div>
 
+          {!recon && (
+            <p data-testid="staging-no-compare" role="alert" className="text-[0.75rem] text-[#991B1B]">
+              The comparison with your saved records is withheld: {books.headline}
+            </p>
+          )}
           {recon && (
             <div data-testid="staging-reconcile">
               <h4 className="text-[0.8125rem] font-semibold text-[#1A1815]">Compared with the books on this device</h4>
@@ -255,6 +312,24 @@ export default function MoneyWorkbookStaging({ money, store = null, initialPacka
                 ))}
               </ul>
             </div>
+          )}
+
+          {items && status && coverage && (
+            <MoneyReviewDecisions
+              items={items}
+              decisions={decisions}
+              onChange={setDecisions}
+              onSave={saveDecisions}
+              saved={savedNote}
+              accounts={data.accounts || []}
+              books={books}
+              coverage={coverage}
+              status={status}
+            />
+          )}
+
+          {coverage && (
+            <MoneyImportApply money={money} pkg={pkg} recon={recon} decisions={decisions} coverage={coverage} books={books} today={today} fileName={pkg.fileName} />
           )}
 
           <div>
