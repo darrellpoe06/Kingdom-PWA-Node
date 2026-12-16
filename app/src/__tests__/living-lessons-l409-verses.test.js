@@ -23,7 +23,10 @@ const L = () => {
   expect(m, 'L409 must be in the series').toBeTruthy();
   return m;
 };
-const ALL = () => quotedTexts(L()).map(([, t]) => t).join(' ');
+const ALL = () =>
+  quotedTexts(L())
+    .map(([, t]) => t)
+    .join(' ');
 const SPANS = [
   'Then drew near unto him all the publicans and sinners for to hear him',
   'This man receiveth sinners, and eateth with them',
@@ -134,7 +137,13 @@ describe('every quoted span is the verse it names', () => {
   });
 
   it('PROVEN-TO-CATCH: one changed word inside a quotation fails the verse gate', () => {
-    const broken = { ...L(), lesson: L().lesson.replace('Then drew near unto him all the publicans and sinners for to hear him', 'Then xyzzy near unto him all the publicans and sinners for to hear him') };
+    const broken = {
+      ...L(),
+      lesson: L().lesson.replace(
+        'Then drew near unto him all the publicans and sinners for to hear him',
+        'Then xyzzy near unto him all the publicans and sinners for to hear him'
+      ),
+    };
     expect(scanQuotedVerses([broken], quotedTexts).faults.length).toBeGreaterThan(0);
   });
 });
