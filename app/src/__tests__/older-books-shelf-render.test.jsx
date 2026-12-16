@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import OlderBooksShelf from '../components/OlderBooksShelf.jsx';
 import { __setOlderBooksFetcher } from '../lib/older-books.js';
+import { requestOlderBook, peekOlderBookRequest, OLDER_BOOK_KEY } from '../lib/older-book-link.js';
 import { loadHighlights } from '../lib/scripture-highlights.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -140,5 +141,32 @@ describe('the older books shelf', () => {
   it('gives the Bible reader the same turn at the foot of the page', () => {
     const src = readFileSync(join(HERE, '../components/BibleReader.jsx'), 'utf8');
     expect(src).toMatch(/data-testid="bible-foot-nav"[\s\S]{0,900}turnFromFoot\(1\)/);
+  });
+});
+
+describe('a tap on the timeline opens the book it named (DR-1945)', () => {
+  const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+
+  it('opens Jubilees from the second shelf, clears the wish, and a plain mount opens no book', async () => {
+    requestOlderBook('Jubilees');
+    expect(peekOlderBookRequest()).toBe('Jubilees');
+    await mount();
+    await settle();
+    expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toMatch(/Jubilees/);
+    expect(container.querySelector('[data-older-verse="1"]')).toBeTruthy();
+    expect(window.sessionStorage.getItem(OLDER_BOOK_KEY)).toBeNull();
+    act(() => root.unmount());
+    container.remove();
+    await mount();
+    await settle();
+    expect(container.querySelector('[data-older-verse="1"]')).toBeNull();
+  });
+
+  it('a wish for a book the shelves do not hold opens nothing and is cleared', async () => {
+    requestOlderBook('NoSuchBook');
+    await mount();
+    await settle();
+    expect(container.querySelector('[data-older-verse="1"]')).toBeNull();
+    expect(peekOlderBookRequest()).toBeNull();
   });
 });

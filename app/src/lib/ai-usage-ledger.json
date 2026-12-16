@@ -2379,6 +2379,21 @@
       "notes": "Traced to a list rendering the church record's fixed announcedEvents with no date check. Proven to catch with the record's own events on 2026-11-19. No schema."
     },
     {
+      "id": "dr-1945-timeline-opens-the-older-book",
+      "date": "2026-12-16",
+      "task": "Timeline links open the older book; the screen says why the counts part",
+      "drs": [
+        "DR-1945"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "Same road a lesson takes to the Bible"
+    },
+    {
       "id": "l331-it-doth-not-yet-appear-what-we-shall-be",
       "date": "2026-11-19",
       "task": "L331 It Doth Not Yet Appear What We Shall Be, from three more summaries of the conversation behind L330, all four age bands, shared gate",

@@ -11,6 +11,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, olderNote, olderLight, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
 import { olderTimeline, jubileesYears } from '../lib/older-writings-timeline.js';
+import { takeOlderBookRequest } from '../lib/older-book-link.js';
 import VerseHighlighter from './VerseHighlighter.jsx';
 import { loadHighlights, saveHighlights, getMark, setMark, cssForHighlight } from '../lib/scripture-highlights.js';
 
@@ -69,6 +70,20 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
     setBook(b);
     setChapter(b.firstChapter);
   };
+  // A tap on the timeline lands here on the book it named (DR-1945).
+  useEffect(() => {
+    const file = takeOlderBookRequest();
+    if (!file) return;
+    for (const sh of OLDER_SHELVES) {
+      const b = sh.books.find((x) => x.file === file);
+      if (b) {
+        setOpen(true);
+        pick(b, sh.id);
+        return;
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const last = book ? book.firstChapter + book.chapters.length - 1 : 0;
   const shown = book && book.chapterLabels ? book.chapterLabels[chapter - 1] : chapter;
 

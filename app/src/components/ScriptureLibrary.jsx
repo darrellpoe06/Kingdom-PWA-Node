@@ -50,6 +50,7 @@ import { loadHighlights, saveHighlights, getMark, setMark, cssForHighlight } fro
 import BibleReader from './BibleReader.jsx';
 import OlderBooksShelf from './OlderBooksShelf.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import { peekOlderBookRequest } from '../lib/older-book-link.js';
 import VerseChips from './VerseChips.jsx';
 import ShowTheWordToggle from './ShowTheWordToggle.jsx';
 import HowWeWriteHisName from './HowWeWriteHisName.jsx';
@@ -608,6 +609,8 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
   // tabs instead of a long scroll"); the curated study KEEPS its own inner strips
   // (Study Edition refs, themes) as the deeper navigation, and every hook stays
   // up here so sliding between sections loses no depth/level/interest choices.
+  // A tap on the timeline names an older book: open on that tab (DR-1945).
+  const [olderWish] = useState(() => peekOlderBookRequest());
   const sections = [
     {
       // Darrell 2026-09-19: "Still quoting however give an overall we capitalize
@@ -796,7 +799,7 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
     <div className="w-full">
       <SectionTitle eyebrow="Word-first · KJV public domain · His perspective + His love">Scripture</SectionTitle>
 
-      <SectionTabs sections={sections} ariaLabel="Scripture sections" idBase="scripture" defaultId="bible" />
+      <SectionTabs sections={sections} ariaLabel="Scripture sections" idBase="scripture" defaultId={olderWish ? 'older' : 'bible'} />
     </div>
   );
 }
