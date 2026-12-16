@@ -180,7 +180,7 @@ describe('First Enoch is held to its source and measured by the Word', () => {
     expect(new Set(enoch.chapterLabels).size).toBe(108);
     expect(enoch.chapterLabels.slice(90, 95)).toEqual(['92', '91', '93', '91', '94']);
     expect(enoch.chapters.length).toBe(enoch.chapterLabels.length);
-    for (const c of enoch.chapters) for (const [label, text] of c) expect(label && text && !/[\u0001<>]/.test(text)).toBe(true);
+    for (const c of enoch.chapters) for (const [label, text] of c) expect(!!label && !!text && !text.includes(String.fromCharCode(1)) && !/[<>]/.test(text)).toBe(true);
   });
   it('reads the words Jude gives beside the words that stand at 1:9', async () => {
     __setOlderBooksFetcher(async (url) => ({ ok: true, json: async () => disk(String(url).split('/').slice(-2)[0], String(url).split('/').pop().replace('.json', '')) }));
