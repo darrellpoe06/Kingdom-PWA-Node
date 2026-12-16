@@ -885,6 +885,24 @@
       "notes": "24.02 MiB to 20.07 + 3.91"
     },
     {
+      "id": "lesson-ll448-nas-1ad81667",
+      "date": "2026-12-16",
+      "task": "L448 Aligning with Yahweh’s Word: a Living Lesson built on the NAS by the lesson builder from row(s) 41b1f235, written by tower-left",
+      "drs": [
+        "DR-1990"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 147915,
+        "out": 29287
+      },
+      "costUsd": null,
+      "wallClockHours": 0.44,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll365-he-shall-direct-thy-paths",
       "date": "2026-12-01",
       "task": "L365 He Shall Direct Thy Paths: a forwarded AI-trust teaser and Darrell's note, built Word first with tiered neuroscience and the Mind of Christ sequence (thread 1a182db4c26341f0)",
