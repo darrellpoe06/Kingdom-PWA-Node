@@ -143,6 +143,40 @@ jobs:
           ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
             'f=$(ls -t /volume1/PoeTech/lesson-queue-census/*.json 2>/dev/null | head -1); echo "census-file=$f"; head -c 6000 "$f"; echo' || true
           rm -f "$k"
+      # DR-1904: how many lessons each writer wrote today, counted from the builder's own records. No bodies.
+      - name: Count today's lesson records by writer (read-only)
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          set +e
+          k="$RUNNER_TEMP/kc"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
+          ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 'python3 - <<"PY"
+          import glob, json, os, time, collections
+          D = "/volume1/PoeTech/lesson-builder/versions"
+          for back in (0, 1):
+              day = time.strftime("%Y-%m-%d", time.localtime(time.time() - 86400 * back))
+              c = collections.Counter(); keys = set(); passed_ids = []
+              for f in glob.glob(D + "/*.json"):
+                  if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) != day:
+                      continue
+                  try:
+                      r = json.load(open(f))
+                  except Exception:
+                      c[("unreadable", "-")] += 1; continue
+                  keys.update(r.keys())
+                  g = r.get("gate_results") or {}
+                  ok = "passed" if (isinstance(g, dict) and g.get("passed") is True) else ("error" if r.get("error") else "not-passed")
+                  c[(str(r.get("writer")), ok)] += 1
+                  if ok == "passed":
+                      passed_ids.append("%s %s %s %s" % (time.strftime("%H:%M", time.localtime(os.path.getmtime(f))), r.get("writer"), r.get("lesson_id"), str(r.get("build_id"))[:8]))
+              print("day", day, "local")
+              for (w, ok), n in sorted(c.items()):
+                  print("  count", w, ok, n)
+              for line in sorted(passed_ids):
+                  print("  passed", line)
+          print("fields", sorted(keys))
+          PY' 2>&1 | head -c 6000
+          rm -f "$k"
       # DR-1904: the house network as the NAS sees it, read-only (a phone on house Wi-Fi had no internet).
       - name: Read the house network from the NAS (read-only)
         env:
