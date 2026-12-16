@@ -81,7 +81,7 @@ The rows live in the candidates register and show on the Infra Plan. A hold is n
 
 - every installer exists and parses;
 - a service on the Way has a witness that says where the install stands, a door that answers with a reason, and an installer whose restart is one function called from more than one path;
-- every service born before the Way is listed with exactly the parts it still lacks and one re-review date; the list must match the files (a part that was added must be struck from the list), and a date that has passed fails the build;
+- every service born before the Way is listed with exactly the parts it still lacks and one re-review date; the list must match the files (a part that was added must be struck from the list), and a date that has passed fails the build (the audit closed 2026-12-16, DR-1921: the last two were compose stacks, whose restart is `compose up -d` reached on every path, and they walk the Way as stacks);
 - a new service must be on one list or the other, so it joins the Way at birth (DR-0621).
 
 The gate is proven to catch: the old installer, a witness without its standing lines, and a stale ledger entry each fail it.
