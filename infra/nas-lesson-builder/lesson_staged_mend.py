@@ -300,6 +300,16 @@ FIGURE = re.compile(r"\d\s*%|DR-\d{4}")
 ELLIPSIS = re.compile(r"\.{2,}|…")
 
 
+# THE ADULT LESSON IS HELD TO WHAT THE CHILD'S TELLING CAN CARRY (DR-1930). The
+# repo wants the child's own words at half the adult's or more, and the app
+# keeps the child under 2,000 words, so a long adult lesson cannot pass however
+# full the child's telling is. Measured 2026-12-16 on three live builds refused
+# by fullLevels: child shares 0.33, 0.47 and 0.49 (the last with six movements,
+# 78 calls, 1,511 s). The floor is 0.5; this aims past it.
+ADULT_PER_CHILD = 0.54
+ADULT_CUT = "adult_sentences_cut_for_the_childs_share"
+
+
 def trim_to(
     tellings, count, ceiling, counts=None, key="child_sentences_cut_for_length"
 ):
