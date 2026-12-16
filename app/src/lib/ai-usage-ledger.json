@@ -330,6 +330,21 @@
       "notes": "No token meter in this session; tokens and cost are null. The alert is reported as forwarded; whether the household made the grant is not verified, nor the provider's help page (outside this session's network); re-review 2026-12-02."
     },
     {
+      "id": "a-refused-key-is-not-a-dark-machine",
+      "date": "2026-12-16",
+      "task": "The towers lane called both towers dark on its first run while the LEFT one was publishing lessons; port probes moved ahead of the key, ssh stderr captured and classified, dark reserved for both ports shut",
+      "drs": [
+        "DR-1931"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": "Caught by reading the run's own timing: 0.4s against ConnectTimeout=20 is a refused key, not a dark box. Four re-breaks, each caught by one test."
+    },
+    {
       "id": "builder-releases-dead-claims",
       "date": "2026-12-01",
       "task": "The lesson builder asks 0349 to release dead claims on every wake (completes DR-1745)",
@@ -6106,6 +6121,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
       "notes": ""
+    },
+    {
+      "id": "the-row-said-why-all-along",
+      "date": "2026-12-16",
+      "task": "The bell could not see build-reason at all -- safeTags forbids spaces and the reason is prose. One narrow path plus a closed allowlist of gate names, so the queue reports its cause without printing a lesson",
+      "drs": [
+        "DR-1935"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 7,
+      "notes": "Measured on the live rows: of 108 hand-backs, talkTogether in 2, an OAuth refresh race in 13. Two of my own counts were wrong first and are corrected in the record."
     },
     {
       "id": "dr-1636-store-price-wraps",
