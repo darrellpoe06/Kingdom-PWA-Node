@@ -63,7 +63,12 @@ TRUNCATED_CHARS_PER_TOKEN = 6.5
 CHUNK_CHARS = 8000
 MAX_CHUNKS = 24
 NOTE_CHARS = 1400
-MOVEMENTS_MIN, MOVEMENTS_MAX = 5, 10
+# SIX MOVEMENTS AT MOST (DR-1924). The child's telling must be at least half the
+# adult lesson's own words (full-levels) AND under 2,000 words in all (the app's
+# ceiling). Measured 2026-12-16, build de4fb321: eight movements, 98 calls,
+# 1,849 s, child 1,160 own words against the adult's, a share of 0.33, refused.
+# Every tower lesson that passed had six.
+MOVEMENTS_MIN, MOVEMENTS_MAX = 5, 6
 MOVEMENT_WORDS = 200
 # A teaching of this many words is not a test of the recorder. Measured
 # 2026-12-15: the tower read a 5,500-character teaching another writer had
@@ -653,7 +658,7 @@ def band_opening(title):
     return f"{main.strip()}: {sub.strip()}." if sub.strip() else main.strip() + "."
 
 
-REQUIRED = ("outline", "intro", "close", "talk", "lists", "quiz", "short")
+REQUIRED = ("outline", "intro", "close", "talk", "lists", "quiz", "stories", "short")
 
 
 def missing_parts(parts):
@@ -775,6 +780,7 @@ def assemble(parts, corpus):
         "benefits": [r(x) for x in parts["lists"]["benefits"]],
         "levels": levels,
         "quiz": {"questions": quiz},
+        "stories": parts["stories"]["stories"],
         "facilitator": {
             "talkingPoints": [r(x) for x in parts["lists"]["talkingPoints"]]
         },
@@ -913,7 +919,7 @@ def outline_prompt(rules, title_hint, refs, chunks):
               "healthy-living" (health) | "project-management" (projects and organisation),
  "title": "Title Case Main Title — a Subtitle in Two or Three Parts",
  "anchor": ["Book Chapter:Verse", ... up to 3: the verses the whole lesson stands on],
- "movements": [6 to 8, in teaching order:
+ "movements": [exactly 6, in teaching order; fold a smaller point into its neighbour:
    {"title": "a short heading",
     "point": "two sentences: what this movement teaches from the Word",
     "refs": ["Book Chapter:Verse", ... 3 to 5 verses this movement reads],
@@ -1075,29 +1081,6 @@ def lists_prompt(outline):
                 "A benefit is one thing the reader gains from this lesson, 8 to 20 words. A talking point is one thing a "
                 "facilitator says or asks to open the room on this lesson, 14 to 35 words, each on a different movement or "
                 "verse. Place no tags."
-            ),
-        ]
-    )
-
-
-def quiz_prompt(outline, corpus):
-    refs = []
-    for m in outline["movements"]:
-        refs += [x for x in m["refs"][:3] if x not in refs]
-    return "\n\n".join(
-        [
-            "TASK: THE QUIZ for the lesson '{}', as ONE JSON object and nothing else.".format(
-                outline["title"]
-            ),
-            "THE MOVEMENTS\n" + _outline_lines(outline),
-            "VERSES YOU MAY PLACE IN AN EXPLANATION\n" + verse_table(refs[:18], corpus),
-            (
-                '{"questions": [exactly 6: {"q": "the question", "options": [4 different short answers], '
-                '"answer": the number 0 to 3 of the right option, "explain": "one or two sentences"}]}'
-            ),
-            (
-                "One question to a movement, on what the Word shows there. Put the right answer in a different place each "
-                "time. An explanation says why from the Word and may place ONE tag."
             ),
         ]
     )
@@ -1455,13 +1438,22 @@ def write_lesson(
             )
             parts["quiz"] = run.part(
                 "quiz",
-                quiz_prompt(outline, corpus),
+                mend.quiz_prompt(
+                    outline, _outline_lines(outline), lambda r: verse_table(r, corpus)
+                ),
                 None,
                 as_json=True,
                 predict=1300,
                 read=mend.bank(
                     _question_ok, lambda o: quiz_of(o, corpus), gates.FLOORS["quiz"]
                 ),
+            )
+            parts["stories"] = mend.stories_part(
+                run,
+                outline,
+                _outline_lines(outline),
+                lambda r: verse_table(r, corpus),
+                lambda t: canon_ref(corpus, t),
             )
             parts["short"] = run.part(
                 "short",

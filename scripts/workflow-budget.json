@@ -409,17 +409,24 @@
     {
       "date": "2026-12-15",
       "from": 24306,
-      "to": 24320,
+      "to": 24382,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml: the roads job counts today's lesson records by writer, and gains one read-only step that reads the house network as the NAS sees it (gateway, name service, link, throughput, neighbours), because a phone on the house Wi-Fi had no internet. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24382,
+      "to": 24396,
       "dr": "DR-1916",
       "reason": "inbox-lessons-waiting.yml gains 14 lines: its three `gh issue` calls become REST calls over curl, because the house runners have no GitHub CLI (measured, run 49647194311: `gh: command not found` while the step still reported success, so the rolling run log silently stopped). The added lines are the curl helper, the two jq payload builds and the comment carrying the measurement. Raised to the measured total, not above it."
     },
     {
       "date": "2026-12-16",
-      "from": 24320,
-      "to": 24335,
+      "from": 24396,
+      "to": 24411,
       "dr": "DR-1916",
-      "reason": "lesson-inbox-bell.yml moves onto the house runner and gains 15 lines: its two `gh api` calls become REST calls over curl (the house runners have no GitHub CLI -- its first house run, 49668638706, failed loudly with `gh: command not found`, exit 127), plus the paging loop the --paginate flag used to do and the comment carrying the measurement. Raised to the measured total, not above it."
+      "reason": "lesson-inbox-bell.yml moves into the house and gains 15 net lines (+19/-4): its two `gh api` calls become curl with a manual per_page=100 paging loop, because the house runners have no GitHub CLI and a tolerated call reports success while the bell goes silent. The bell is the lane that most needs the house road -- the public anon-key census it was reading returns every row `by unknown` and cannot see building, awaiting-review or shipped at all (measured 2026-12-16, comment 7759453640: `162 waiting`, all `by unknown`, while the NAS road read 21 waiting / 150 building / 3 shipped). Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24335
+  "totalLines": 24411
 }
