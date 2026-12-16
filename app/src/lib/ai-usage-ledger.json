@@ -6447,6 +6447,24 @@
       "notes": "Summed from pull request reads the board already makes; 12 tests"
     },
     {
+      "id": "lesson-ll433-nas-ceafc2c6",
+      "date": "2026-12-16",
+      "task": "L433 Addressing Racial Microaggressions in the Workplace — Part 1 of 6: a Living Lesson built on the NAS by the lesson builder from row(s) ea02f90b, written by tower-left",
+      "drs": [
+        "DR-1969"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 131621,
+        "out": 25947
+      },
+      "costUsd": null,
+      "wallClockHours": 0.39,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "church-calendar-event-records",
       "date": "2026-11-19",
       "task": "Church calendar as event records: week strip, month and year view, office rows read per church",
