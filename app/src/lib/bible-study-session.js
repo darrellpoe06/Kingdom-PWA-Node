@@ -75,6 +75,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
   }),
   Object.freeze({
+    id: 'll422-enduring-darkness-with-light-embracing-yahwehs-guidance',
+    file: 'living-lessons/ll422-enduring-darkness-with-light-embracing-yahwehs-guidance.js',
+    date: '2026-12-16',
+    teacher: 'BG',
+    evidence:
+      'its own words: "Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row a981daa4 on the NAS lesson builder (DR-1956, DR-1433), 2026-12-16',
+  }),
+  Object.freeze({
     id: 'll352-weve-got-to-help-somebody',
     file: 'living-lessons/ll352-weve-got-to-help-somebody.js',
     date: '2026-01-21',
@@ -83,12 +91,28 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
   }),
   Object.freeze({
+    id: 'll419-giving-thanks-and-overcoming-distress-trusting-yahwehs-deliverance',
+    file: 'living-lessons/ll419-giving-thanks-and-overcoming-distress-trusting-yahwehs-deliverance.js',
+    date: '2026-11-24',
+    teacher: 'BG',
+    evidence:
+      'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row a057d823 (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1952, DR-1433)',
+  }),
+  Object.freeze({
     id: 'll354-i-am-somebody',
     file: 'living-lessons/ll354-i-am-somebody.js',
     date: '2026-11-04',
     teacher: 'BG',
     evidence:
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll421-standing-boldly-in-yahwehs-power-overcoming-intimidation-and-anger-through-faith',
+    file: 'living-lessons/ll421-standing-boldly-in-yahwehs-power-overcoming-intimidation-and-anger-through-faith.js',
+    date: '2026-12-16',
+    teacher: 'BG',
+    evidence:
+      'its own words: "Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row 5e144a14 on the NAS lesson builder (DR-1955, DR-1433), 2026-12-16',
   }),
   Object.freeze({
     id: 'll355-if-yahweh-said-i-can-do-it-i-can-do-it',
@@ -160,6 +184,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     date: '2026-09-16',
     teacher: 'BG',
     evidence: 'its source: Bishop Lloyd E. Gwin\'s own Wednesday Bible Study, video 5JuI-6uS3VU, which the church\'s archive and channel name him as preaching; filed by bg-message-lessons on the NAS (1927, DR-1433)',
+  }),
+  Object.freeze({
+    id: 'll414-yahwehs-provision-and-victory-overcoming-adversaries-through-faith',
+    file: 'living-lessons/ll414-yahwehs-provision-and-victory-overcoming-adversaries-through-faith.js',
+    date: '2026-11-24',
+    teacher: 'BG',
+    evidence:
+      'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row f3ea2eb5 (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1947, DR-1433)',
   }),
 ]);
 
