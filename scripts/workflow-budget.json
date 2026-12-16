@@ -433,7 +433,14 @@
       "to": 24475,
       "dr": "DR-1931",
       "reason": "towers-stay-up.yml gains 64 net lines so its witness reports what it measured. Measured on run 49726236317, the lane's FIRST ever run: it called both towers dark while the LEFT one had published ll409 44 minutes earlier; the ssh probe failed in 0.4s against ConnectTimeout=20 (it never waited for a network) and `2>/dev/null` discarded the reason, and because the 11434 probe was gated behind that exit code the port the lane exists to watch went unmeasured on both towers. The added lines are a port-probe step that runs before any key is offered, ssh stderr captured and classified into five named causes, a `dark` verdict that now requires both ports shut, and a summary table of the measured facts -- replacing an unmeasured `the tailnet is shut` claim and a `Reached and set.` on a lane that cannot apply anything. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24475,
+      "to": 24486,
+      "dr": "DR-1931",
+      "reason": "towers-stay-up.yml header gains 11 lines that DATE its own port reading and correct it. The header asserted 100.72.5.90:11434 was shut and blamed the waiting queue on that; measured 2026-12-16 by another session (DR-1933), tower-right answers the NAS in 0.07 s and HOLDS the lesson model, and its eight builds that night failed on HTTP 500 from GPU contention with OBS (2,699 MiB of 12,282 MiB held all week), not on a shut port. A port reading is a fact with a timestamp, never a standing state -- the lane's own lesson, applied to its own header. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24475
+  "totalLines": 24486
 }

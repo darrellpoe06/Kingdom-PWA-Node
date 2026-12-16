@@ -34,8 +34,19 @@
 #
 # AND THE TOWER WAS NEVER OFF. The same probe read 100.72.5.90:22 OPEN -- the
 # RIGHT tower answers SSH -- while 100.72.5.90:11434 read SHUT. The box is up;
-# its WRITER is not listening. That, not a dark machine, is why no house writer
-# answered and 164 rows waited. The lane measures 11434 for that reason.
+# its WRITER was not listening. The lane measures 11434 for that reason.
+#
+# THAT READING IS DATED 2026-12-15, AND IT HAS SINCE MOVED (DR-1931). On
+# 2026-12-16 another session measured tower-right answering the NAS in 0.07 s
+# and HOLDING the lesson model -- so 11434 is not shut today, and an earlier
+# draft of this header blamed the waiting queue on that shut port. It was wrong:
+# of the eight builds the RIGHT tower took that night, six ended in an HTTP 500
+# and two were gate-refused, because OBS holds 2,699 MiB of its 12,282 MiB card
+# all week and the model spills to CPU. That work is in flight as pull request
+# 3177 and its record is NOT on disk yet, so it is named by its measurement and
+# its PR rather than by a number this tree cannot show you. A port reading is a
+# fact with a timestamp, never a standing state -- which is this lane's whole
+# lesson about itself, so it is applied here and not only quoted at the towers.
 # =============================================================================
 name: Towers stay up
 
