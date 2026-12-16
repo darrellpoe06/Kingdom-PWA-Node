@@ -23,7 +23,10 @@ const L = () => {
   expect(m, 'L432 must be in the series').toBeTruthy();
   return m;
 };
-const ALL = () => quotedTexts(L()).map(([, t]) => t).join(' ');
+const ALL = () =>
+  quotedTexts(L())
+    .map(([, t]) => t)
+    .join(' ');
 const SPANS = [
   'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.',
   'Trust in the LORD with all thine heart; and lean not unto thine own understanding.',
@@ -79,7 +82,13 @@ describe('every quoted span is the verse it names', () => {
   });
 
   it('PROVEN-TO-CATCH: one changed word inside a quotation fails the verse gate', () => {
-    const broken = { ...L(), lesson: L().lesson.replace('And we know that all things work together for good to them that love God, to them who are the called according to his purpose.', 'And we xyzzy that all things work together for good to them that love God, to them who are the called according to his purpose.') };
+    const broken = {
+      ...L(),
+      lesson: L().lesson.replace(
+        'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.',
+        'And we xyzzy that all things work together for good to them that love God, to them who are the called according to his purpose.'
+      ),
+    };
     expect(scanQuotedVerses([broken], quotedTexts).faults.length).toBeGreaterThan(0);
   });
 });
