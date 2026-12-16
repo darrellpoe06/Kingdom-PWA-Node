@@ -242,9 +242,21 @@ jobs:
               printf '  ```\n  </details>\n'
             fi
           } > "$RUNNER_TEMP/intake-line.md"
-          num=$(gh issue list --repo "$REPO" --state all --search "in:title lesson-intake: the waiting queue, run log" --json number --jq '.[0].number // ""') || num=""
+          # curl, NOT gh. MEASURED 2026-12-15 on run 49647194311, the first run
+          # of this lane on a house runner: `gh: command not found`. The house
+          # runners have no GitHub CLI, and these calls are TOLERATED (|| echo),
+          # so the step stayed green while the rolling log silently stopped --
+          # DR-1891's shape, in the lane that moved two hours after DR-1891
+          # shipped. The log is the thing that makes SILENCE mean "the witness
+          # did not run" rather than "nothing waits" (DR-0125, DR-1186), so
+          # losing it quietly is the worst outcome of the three.
+          api() { curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$@"; }
+          num=$(api "https://api.github.com/search/issues?q=$(printf '%s' "repo:$REPO in:title \"$title\"" | jq -sRr @uri)" \
+                 | jq -r '(.items // []) | .[0].number // ""') || num=""
           if [ -n "$num" ]; then
-            gh issue comment "$num" --repo "$REPO" --body-file "$RUNNER_TEMP/intake-line.md" || echo "::warning::could not append to the run log on #${num}; this run's measurement is in the step summary only"
+            jq -Rs '{body: .}' < "$RUNNER_TEMP/intake-line.md" > "$RUNNER_TEMP/intake-line.json"
+            api -X POST -d @"$RUNNER_TEMP/intake-line.json" "https://api.github.com/repos/$REPO/issues/$num/comments" >/dev/null \
+              || echo "::warning::could not append to the run log on #${num}; this run's measurement is in the step summary only"
           else
             {
               echo "Rolling run log for inbox-lessons-waiting.yml, the read of the in-app lesson queue that the hourly intake routine starts from."
@@ -255,7 +267,9 @@ jobs:
               echo
               cat "$RUNNER_TEMP/intake-line.md"
             } > "$RUNNER_TEMP/intake-body.md"
-            gh issue create --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/intake-body.md" || echo "::warning::could not open the run log; this run's measurement is in the step summary only"
+            jq -Rs --arg t "$title" '{title: $t, body: .}' < "$RUNNER_TEMP/intake-body.md" > "$RUNNER_TEMP/intake-body.json"
+            api -X POST -d @"$RUNNER_TEMP/intake-body.json" "https://api.github.com/repos/$REPO/issues" >/dev/null \
+              || echo "::warning::could not open the run log; this run's measurement is in the step summary only"
           fi
 
       # A GREEN RUN MUST MEAN THE QUEUE WAS READ (DR-0076 §3, DR-1431). Both

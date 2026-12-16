@@ -2394,6 +2394,21 @@
       "notes": ""
     },
     {
+      "id": "dr-1916-house-lane-tools",
+      "date": "2026-12-15",
+      "task": "Find that the merged intake read lost its rolling run log on the house runner because gh is absent and its calls are tolerated; convert the three calls to the REST API over curl, and add a per-job ratchet that fails any house job calling a tool proven missing, before the other 29 gh-calling workflows move",
+      "drs": [
+        "DR-1916"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "money-daily-plan-2026-12-15",
       "date": "2026-12-15",
       "task": "Money: day-by-day payment plan over the engine timeline",
@@ -6712,6 +6727,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 9,
       "notes": "Darrell, spoken: little foxes, a ram in the bush, no vengeance; a friend unnamed"
+    },
+    {
+      "id": "dr-1923-compose-converge",
+      "date": "2026-12-16",
+      "task": "Answer a dated gate that came due: teach restartOnEveryPath to read a top-level compose converge as the restart it is, read 'every path' more strictly for it than for a function, refuse an echo that only mentions it, and replace the old why with the honest one — both remaining entries now lack a door a third-party product does not offer",
+      "drs": [
+        "DR-1923"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "a-lesson-claim-that-died-is-released",
