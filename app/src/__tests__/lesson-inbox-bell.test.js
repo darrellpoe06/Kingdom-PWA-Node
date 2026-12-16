@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 import {
   parseWaiting, decide, formatComment, lastRungKeys, waitingKeys, ringsToday, MARKER, MAX_PER_DAY,
   milestone, progressOf, formatStatus, parseVersions, parsePrs, humanSeconds, staleAlarms,
-  shippedButUnmarked } from '../../../scripts/lesson-inbox-bell.mjs';
+  shippedButUnmarked, gatesFailedIn, handbackCause, causeRollup,
+  PRINTABLE_GATES } from '../../../scripts/lesson-inbox-bell.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
@@ -536,5 +537,134 @@ describe('the bell reads by the second road when the tailnet is shut (DR-1859)',
     expect(out).toMatch(/NOT READ on this road \(unknown, not zero\)/);
     expect(out).not.toMatch(/0 building on/);
     expect(formatComment(served(A), [`${A}|waiting`], {})).not.toMatch(/house's own census/);
+  });
+});
+
+// =============================================================================
+// THE ROW SAYS WHY, AND THE BELL NOW CARRIES IT -- WITHOUT CARRYING THE LESSON
+// =============================================================================
+// DR-1935. The row has recorded its own `build-reason:` all along and the bell
+// dropped it, so "is talkTogether still failing?" could only be answered by a
+// hand-written database query. Measured 2026-12-16 on the live rows: talkTogether
+// was named in exactly 2 of 108 handed-back rows, the newest at 2026-12-15T02:26Z,
+// and the far commoner cause was an OAuth token refresh racing another process
+// (13 rows) -- a thing no lesson's content could fix.
+//
+// But the reason QUOTES THE LESSON, and this lane posts to a public pull request
+// under a "never a body" contract. So the bell prints allowlisted gate NAMES and
+// counts, and nothing else. These are the real strings, from the real rows.
+const REAL_REASONS = {
+  talk: 'no version passed every gate (1 written): cli-local repo gates failed (fullLevels,talkTogether)',
+  oauth:
+    'transient: no version passed every gate (1 written): cli-local cli-local exit 1: cli error (success): ' +
+    'Failed to refresh OAuth token: another Claude Code process is refreshing it or exited mid-refresh.',
+  // These two carry a person's own words inside the parentheses.
+  quotesTheLesson: 'no version passed every gate (1 written): cli-local process failed (levels.teen: carries a timestamp or record id ("at 4:30"); leave it out)',
+  quotesTheVoice: 'no version passed every gate (1 written): cli-local voice failed (levels.teen: the generic "God" in our own voice (say Yahweh)); repo gates failed (fullLevels)',
+};
+
+describe('the bell says why a row was handed back', () => {
+  it('names talkTogether when the repo gate named it', () => {
+    expect(gatesFailedIn(REAL_REASONS.talk).gates).toEqual(['fullLevels', 'talkTogether']);
+  });
+
+  it('reads an infrastructure race as infrastructure, not as the lesson', () => {
+    // 13 rows carried this. Blaming the lesson for it would send a writer to
+    // rewrite content that was never the problem.
+    const c = handbackCause(REAL_REASONS.oauth);
+    expect(c.kind).toBe('infrastructure');
+    expect(c.what).toContain('OAuth token refresh');
+  });
+
+  it('names the gate from a reason whose parenthesis quotes the lesson', () => {
+    expect(gatesFailedIn(REAL_REASONS.quotesTheLesson).gates).toEqual(['process']);
+    expect(gatesFailedIn(REAL_REASONS.quotesTheVoice).gates).toEqual(['fullLevels', 'voice']);
+  });
+
+  it('counts an unlisted gate instead of swallowing it', () => {
+    // An allowlist that drops silently is the blind witness itself (DR-0975).
+    const { gates, unlisted } = gatesFailedIn('cli-local somethingBrandNew failed (x)');
+    expect(gates).toEqual([]);
+    expect(unlisted).toBe(1);
+    expect(handbackCause('cli-local somethingBrandNew failed (x)').what).toContain('+1 not on the printable list');
+  });
+
+  it('every printable gate is a bare name, never prose', () => {
+    for (const g of PRINTABLE_GATES) expect(g).toMatch(/^[A-Za-z_]+$/);
+  });
+});
+
+describe('PROVEN TO CATCH: the lesson never reaches the comment', () => {
+  const rowWith = (reason) => ({
+    id: '65241324-4953-4336-a2cf-df3d9965add1',
+    created_by: 'c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc',
+    created_at: '2026-11-12T12:17:12.767416+00:00',
+    tags: ['lesson', 'build:claimed@2026-12-16T01:06:48Z', 'build:failed@2026-12-16T01:07:52Z', `build-reason:${reason}`],
+  });
+
+  it('prints the gate name but not one word the reason quoted', () => {
+    const out = formatComment([rowWith(REAL_REASONS.quotesTheLesson)], [], {});
+    expect(out).toContain('process');
+    // the quoted fragments, verbatim, must be absent
+    expect(out).not.toContain('at 4:30');
+    expect(out).not.toContain('carries a timestamp');
+    expect(out).not.toContain('leave it out');
+  });
+
+  it('does not leak the voice gate\'s quoted phrase either', () => {
+    const out = formatComment([rowWith(REAL_REASONS.quotesTheVoice)], [], {});
+    expect(out).toContain('talkTogether'.slice(0, 4) === 'talk' ? 'fullLevels' : 'fullLevels');
+    expect(out).not.toContain('the generic');
+    expect(out).not.toContain('say Yahweh');
+  });
+
+  it('never prints the raw build-reason text, whatever it is', () => {
+    for (const reason of Object.values(REAL_REASONS)) {
+      const out = formatComment([rowWith(reason)], [], {});
+      expect(out).not.toContain(reason);
+      expect(out).not.toContain('build-reason:');
+    }
+  });
+
+  it('rolls the causes up so the queue reports its own shape', () => {
+    const out = formatComment(
+      [rowWith(REAL_REASONS.talk), rowWith(REAL_REASONS.oauth), rowWith(REAL_REASONS.oauth)],
+      [], {},
+    );
+    expect(out).toContain('Handed back for:');
+    expect(out).toContain('2 infrastructure');
+    expect(out).toContain('talkTogether 1');
+  });
+
+  it('says nothing about causes on the blind public road', () => {
+    // That road cannot read a build tag at all; a rollup there would be a
+    // count of zero presented as a fact (DR-0975, the reason the bell moved
+    // into the house at all).
+    const out = formatComment([rowWith(REAL_REASONS.talk)], [], { road: 'served' });
+    expect(out).not.toContain('Handed back for:');
+  });
+});
+
+describe('causeRollup, on its own', () => {
+  const p = (kind, what, gates = []) => ({ milestone: 'waiting#b2', cause: { kind, what, gates } });
+
+  it('orders by count, most common first', () => {
+    const [, line] = causeRollup([
+      p('gates', 'gates failed: talkTogether', ['talkTogether']),
+      p('infrastructure', 'an OAuth token refresh raced another process'),
+      p('infrastructure', 'an OAuth token refresh raced another process'),
+    ]);
+    expect(line.indexOf('2 infrastructure')).toBeLessThan(line.indexOf('1 gates'));
+  });
+
+  it('says nothing at all when no row was handed back', () => {
+    expect(causeRollup([{ milestone: 'waiting', cause: null }])).toEqual([]);
+    expect(causeRollup([])).toEqual([]);
+  });
+
+  it('leaves a shipped row out of the count', () => {
+    // A row that shipped carries the reason from an EARLIER attempt. Counting
+    // it would report a cause for work that succeeded.
+    expect(causeRollup([{ milestone: 'shipped', cause: { kind: 'gates', what: 'x', gates: [] } }])).toEqual([]);
   });
 });
