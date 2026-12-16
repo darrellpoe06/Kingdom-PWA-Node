@@ -14,9 +14,28 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  parseWaiting, decide, formatComment, lastRungKeys, waitingKeys, ringsToday, MARKER, MAX_PER_DAY,
-  milestone, progressOf, formatStatus, parseVersions, parsePrs, humanSeconds, staleAlarms,
-  shippedButUnmarked, lastRingAt } from '../../../scripts/lesson-inbox-bell.mjs';
+  parseWaiting,
+  decide,
+  formatComment,
+  lastRungKeys,
+  waitingKeys,
+  ringsToday,
+  MARKER,
+  MAX_PER_DAY,
+  milestone,
+  progressOf,
+  formatStatus,
+  parseVersions,
+  parsePrs,
+  humanSeconds,
+  staleAlarms,
+  shippedButUnmarked,
+  gatesFailedIn,
+  handbackCause,
+  causeRollup,
+  PRINTABLE_GATES,
+  lastRingAt,
+} from '../../../scripts/lesson-inbox-bell.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
@@ -74,8 +93,13 @@ describe('the bell decides (waiting-set diff, never a body)', () => {
     expect(body).toMatch(/ALARM rang 1× \(last 2026-10-07T04:00:00Z\), waited 62 h/);
     // A second alarm is news again; a handed-back row carries both counts.
     expect(milestone(['lesson', 'stale-alarm@2026-10-07T04:00:00Z', 'stale-alarm@2026-10-08T04:00:00Z'])).toBe('waiting#s2');
-    expect(milestone(['lesson', 'build:claimed@2026-10-04T14:04:36Z', 'build:failed@2026-10-04T14:04:44Z', 'stale-alarm@2026-10-07T04:00:00Z'])).toBe('waiting#b2#s1');
-    expect(staleAlarms(['lesson', 'stale-alarm@2026-10-08T04:00:00Z', 'stale-alarm@2026-10-07T04:00:00Z', 'stale-alarm@nope'])).toEqual(['2026-10-07T04:00:00Z', '2026-10-08T04:00:00Z']);
+    expect(milestone(['lesson', 'build:claimed@2026-10-04T14:04:36Z', 'build:failed@2026-10-04T14:04:44Z', 'stale-alarm@2026-10-07T04:00:00Z'])).toBe(
+      'waiting#b2#s1'
+    );
+    expect(staleAlarms(['lesson', 'stale-alarm@2026-10-08T04:00:00Z', 'stale-alarm@2026-10-07T04:00:00Z', 'stale-alarm@nope'])).toEqual([
+      '2026-10-07T04:00:00Z',
+      '2026-10-08T04:00:00Z',
+    ]);
   });
 
   it('PROVEN TO CATCH: no body ever reaches the comment, even if one were in the input', () => {
@@ -146,8 +170,12 @@ describe('the bell reports progress, milestone by milestone (DR-0725: "how long?
     expect(milestone(['lesson', 'lesson-captured', 'lesson-published', 'build:published@2026-10-01T01:40:00Z'])).toBe('shipped');
     expect(milestone(['thought'])).toBeNull();
     let prev = [];
-    for (const tags of [['lesson'], ['lesson', 'lesson-building', C], ['lesson', 'lesson-building', C, G],
-      ['lesson', 'lesson-captured', 'lesson-published', C, G, 'build:published@2026-10-01T01:40:00Z']]) {
+    for (const tags of [
+      ['lesson'],
+      ['lesson', 'lesson-building', C],
+      ['lesson', 'lesson-building', C, G],
+      ['lesson', 'lesson-captured', 'lesson-published', C, G, 'build:published@2026-10-01T01:40:00Z'],
+    ]) {
       const rows = at(tags);
       expect(decide(rows, prev, { now: NOW }).post).toBe(true);
       prev = [{ body: formatComment(rows, waitingKeys(rows), { now: NOW }), created_at: '2026-10-01T01:00:00Z' }];
@@ -156,8 +184,17 @@ describe('the bell reports progress, milestone by milestone (DR-0725: "how long?
   });
 
   it('a building row shows its start, elapsed time, attempt and writer; never a body', () => {
-    const rows = at(['lesson', 'build:claimed@2026-09-30T23:00:00Z', 'build:failed@2026-09-30T23:30:00Z', 'build-failed',
-      'lesson-building', C, 'build:writing@2026-10-01T01:02:00Z', 'build-writer:claude-cli', 'build-reason:the words of a lesson']);
+    const rows = at([
+      'lesson',
+      'build:claimed@2026-09-30T23:00:00Z',
+      'build:failed@2026-09-30T23:30:00Z',
+      'build-failed',
+      'lesson-building',
+      C,
+      'build:writing@2026-10-01T01:02:00Z',
+      'build-writer:claude-cli',
+      'build-reason:the words of a lesson',
+    ]);
     rows[0].body = 'THE SECRET WORDS';
     const p = progressOf(rows[0], { now: NOW });
     expect(p).toMatchObject({ milestone: 'building', started: '2026-10-01T01:00:30Z', elapsed: 1800, attempt: 2, writers: ['claude-cli'] });
@@ -170,13 +207,25 @@ describe('the bell reports progress, milestone by milestone (DR-0725: "how long?
   it('gates and the PR show once the NAS reports them', () => {
     const versions = parseVersions([`${GROUP}|claude-cli|true|f|2026-10-01 01:20:00+00`, `${GROUP}|gemini|false|f|x`, 'junk|x|y|z'].join('\n'));
     expect(versions).toHaveLength(2);
-    const prs = parsePrs(JSON.stringify([
-      { number: 1901, url: 'https://github.com/darrellpoe06/Kingdom-PWA-Node/pull/1901', headRefName: 'claude/lesson-l230-the-keeper', state: 'OPEN' },
-      { number: 5, url: 'javascript:alert(1)', headRefName: 'claude/lesson-l230-x', state: 'OPEN' },
-    ]));
+    const prs = parsePrs(
+      JSON.stringify([
+        { number: 1901, url: 'https://github.com/darrellpoe06/Kingdom-PWA-Node/pull/1901', headRefName: 'claude/lesson-l230-the-keeper', state: 'OPEN' },
+        { number: 5, url: 'javascript:alert(1)', headRefName: 'claude/lesson-l230-x', state: 'OPEN' },
+      ])
+    );
     expect(prs.map((p) => p.number)).toEqual([1901]);
-    const rows = at(['lesson', 'lesson-captured', 'lesson-published', C, `build-group:${GROUP}`, G, 'build-lesson:L230',
-      'build-writer:claude-cli', 'lesson-id:the-keeper', 'build:published@2026-10-01T01:40:00Z']);
+    const rows = at([
+      'lesson',
+      'lesson-captured',
+      'lesson-published',
+      C,
+      `build-group:${GROUP}`,
+      G,
+      'build-lesson:L230',
+      'build-writer:claude-cli',
+      'lesson-id:the-keeper',
+      'build:published@2026-10-01T01:40:00Z',
+    ]);
     const out = formatComment(rows, waitingKeys(rows), { versions, prs, now: NOW });
     expect(out).toContain('gates: claude-cli passed, gemini failed');
     expect(out).toContain('PR #1901 (open)');
@@ -185,8 +234,17 @@ describe('the bell reports progress, milestone by milestone (DR-0725: "how long?
 
   it('the status print names the service, each writer and every row in flight', () => {
     const rows = at(['lesson', 'lesson-building', C, 'build-writer:claude-cli']);
-    const out = formatStatus(rows, { now: NOW }, { state: 'ready', at: '2026-10-01T01:00:31Z', push_credential: 'present', reachable: ['claude-cli'],
-      writers: [{ writer: 'claude-cli', kind: 'cli', primary: true, ok: true, why: 'signed in' }] });
+    const out = formatStatus(
+      rows,
+      { now: NOW },
+      {
+        state: 'ready',
+        at: '2026-10-01T01:00:31Z',
+        push_credential: 'present',
+        reachable: ['claude-cli'],
+        writers: [{ writer: 'claude-cli', kind: 'cli', primary: true, ok: true, why: 'signed in' }],
+      }
+    );
     expect(out).toContain('state: ready');
     expect(out).toContain('writer claude-cli (cli, primary): ok -- signed in');
     expect(out).toContain('building on the NAS; started 2026-10-01T01:00:30Z; elapsed 30 min 0 s; attempt 1');
@@ -207,9 +265,18 @@ describe('the bell reports progress, milestone by milestone (DR-0725: "how long?
     // 08:08 -- but answering that took six lookups, because `lesson-id:<id>`
     // is the one tag the mark filter dropped: its `$` anchor could not match
     // an id behind a colon. The id belongs on the line that raises the doubt.
-    const shipped = parseWaiting(line(B, ['lesson', 'lesson-captured', 'lesson-published',
-      'lesson-id:ll257-ten-christmases-left', 'build-failed', 'mirrored',
-      'build:failed@2026-10-21T03:39:34Z', 'build-reason:the first attempt stopped']));
+    const shipped = parseWaiting(
+      line(B, [
+        'lesson',
+        'lesson-captured',
+        'lesson-published',
+        'lesson-id:ll257-ten-christmases-left',
+        'build-failed',
+        'mirrored',
+        'build:failed@2026-10-21T03:39:34Z',
+        'build-reason:the first attempt stopped',
+      ])
+    );
     const out = formatStatus([], { now: NOW, recent: shipped }, null);
     expect(out).toContain('lesson-id:ll257-ten-christmases-left');
     // It still reads as shipped, because it is: lesson-published is only ever
@@ -300,12 +367,10 @@ describe("the builder's progress is printed on the NAS road (read-only)", () => 
     // is the thing that was always meant (DR-1912: assert the behaviour, not
     // its description).
     expect(w).not.toMatch(/\bgh (issue|pr|api|release)\b/);
-    const writes = [...w.matchAll(/-X (POST|PUT|PATCH|DELETE)[\s\S]{0,200}?https:\/\/api\.github\.com\/([^"\s]+)/g)]
-      .map((m) => `${m[1]} ${m[2].replace(/\$[A-Za-z_{][^/"\s]*/g, ':x')}`);
-    expect(new Set(writes)).toEqual(new Set([
-      'POST repos/:x/issues/:x/comments',
-      'POST repos/:x/issues',
-    ]));
+    const writes = [...w.matchAll(/-X (POST|PUT|PATCH|DELETE)[\s\S]{0,200}?https:\/\/api\.github\.com\/([^"\s]+)/g)].map(
+      (m) => `${m[1]} ${m[2].replace(/\$[A-Za-z_{][^/"\s]*/g, ':x')}`
+    );
+    expect(new Set(writes)).toEqual(new Set(['POST repos/:x/issues/:x/comments', 'POST repos/:x/issues']));
     // and the only reads are of its own log, by the same host
     expect(w).not.toMatch(/-X (PUT|PATCH|DELETE)/);
   });
@@ -344,13 +409,20 @@ const insert = vi.fn();
 vi.mock('../lib/supabase.js', () => ({
   default: {
     auth: { getSession: vi.fn(async () => ({ data: { session: { user: { id: WHO } } } })) },
-    from: vi.fn(() => ({ insert: (row) => { insert(row); return { select: () => ({ single: async () => ({ data: { id: A }, error: null }) }) }; } })),
+    from: vi.fn(() => ({
+      insert: (row) => {
+        insert(row);
+        return { select: () => ({ single: async () => ({ data: { id: A }, error: null }) }) };
+      },
+    })),
   },
 }));
 vi.mock('../lib/table-sync.js', () => ({ getInstanceId: vi.fn(async () => 'inst-1') }));
 
 describe('the app rings the bell by saving the lesson row', () => {
-  beforeEach(() => { insert.mockClear(); });
+  beforeEach(() => {
+    insert.mockClear();
+  });
 
   it('a lesson save is ONE insert tagged lesson, and no network call to GitHub', async () => {
     const fetchSpy = vi.fn();
@@ -371,7 +443,7 @@ describe('the app rings the bell by saving the lesson row', () => {
   it('PROVEN TO CATCH: every 0243 NOTIFY payload is an id or a fixed word, never a body', () => {
     const sql = read('infra/supabase/migrations-auto/0243-the-lesson-builder-rings-on-the-words-keeps-every-version-and-reads-the-decision.sql');
     const calls = [...sql.matchAll(/pg_notify\(\s*'lesson_inbox'\s*,\s*([^;]+?)\);/g)].map((m) => m[1].trim());
-    expect(calls).toEqual(["NEW.id::text", "'decision:' || NEW.id::text", "'backfill'"]);
+    expect(calls).toEqual(['NEW.id::text', "'decision:' || NEW.id::text", "'backfill'"]);
     for (const c of calls) expect(c).not.toMatch(/body|prompt|NEW\.(?!id\b)/);
   });
 
@@ -435,7 +507,12 @@ describe('a shipped lesson does not go on waiting (DR-1250)', () => {
     // A record that quotes only the first hex block must NOT count. Reporting a
     // teaching as already shipped is how one never gets built at all.
     const partial = [{ file: 'docs/decisions/DR-0001-x.md', text: 'see 0593ae29 and 6130c486' }];
-    expect(shippedButUnmarked(REAL.map(([id]) => row(id, WAITING)), partial)).toEqual([]);
+    expect(
+      shippedButUnmarked(
+        REAL.map(([id]) => row(id, WAITING)),
+        partial
+      )
+    ).toEqual([]);
   });
 
   it('only the WAITING queue counts — a build holding a row is not this defect', () => {
@@ -498,7 +575,7 @@ describe('the bell reads by the second road when the tailnet is shut (DR-1859)',
   });
 
   it('the served read runs only when the NAS road did not read, and writes the rows the bell parses', () => {
-    const step = y.slice(y.indexOf("- name: When the tailnet is shut"), y.indexOf("- name: The bell's own last comments"));
+    const step = y.slice(y.indexOf('- name: When the tailnet is shut'), y.indexOf("- name: The bell's own last comments"));
     expect(step).toContain("steps.nas.outputs.read != 'ok'");
     expect(step).toContain('bash scripts/lesson-bell-served.sh bell');
     const sh = read('scripts/lesson-bell-served.sh');
@@ -540,6 +617,134 @@ describe('the bell reads by the second road when the tailnet is shut (DR-1859)',
 });
 
 // =============================================================================
+// THE ROW SAYS WHY, AND THE BELL NOW CARRIES IT -- WITHOUT CARRYING THE LESSON
+// =============================================================================
+// DR-1935. The row has recorded its own `build-reason:` all along and the bell
+// dropped it, so "is talkTogether still failing?" could only be answered by a
+// hand-written database query. Measured 2026-12-16 on the live rows: talkTogether
+// was named in exactly 2 of 108 handed-back rows, the newest at 2026-12-15T02:26Z,
+// and the far commoner cause was an OAuth token refresh racing another process
+// (13 rows) -- a thing no lesson's content could fix.
+//
+// But the reason QUOTES THE LESSON, and this lane posts to a public pull request
+// under a "never a body" contract. So the bell prints allowlisted gate NAMES and
+// counts, and nothing else. These are the real strings, from the real rows.
+const REAL_REASONS = {
+  talk: 'no version passed every gate (1 written): cli-local repo gates failed (fullLevels,talkTogether)',
+  oauth:
+    'transient: no version passed every gate (1 written): cli-local cli-local exit 1: cli error (success): ' +
+    'Failed to refresh OAuth token: another Claude Code process is refreshing it or exited mid-refresh.',
+  // These two carry a person's own words inside the parentheses.
+  quotesTheLesson:
+    'no version passed every gate (1 written): cli-local process failed (levels.teen: carries a timestamp or record id ("at 4:30"); leave it out)',
+  quotesTheVoice:
+    'no version passed every gate (1 written): cli-local voice failed (levels.teen: the generic "God" in our own voice (say Yahweh)); repo gates failed (fullLevels)',
+};
+
+describe('the bell says why a row was handed back', () => {
+  it('names talkTogether when the repo gate named it', () => {
+    expect(gatesFailedIn(REAL_REASONS.talk).gates).toEqual(['fullLevels', 'talkTogether']);
+  });
+
+  it('reads an infrastructure race as infrastructure, not as the lesson', () => {
+    // 13 rows carried this. Blaming the lesson for it would send a writer to
+    // rewrite content that was never the problem.
+    const c = handbackCause(REAL_REASONS.oauth);
+    expect(c.kind).toBe('infrastructure');
+    expect(c.what).toContain('OAuth token refresh');
+  });
+
+  it('names the gate from a reason whose parenthesis quotes the lesson', () => {
+    expect(gatesFailedIn(REAL_REASONS.quotesTheLesson).gates).toEqual(['process']);
+    expect(gatesFailedIn(REAL_REASONS.quotesTheVoice).gates).toEqual(['fullLevels', 'voice']);
+  });
+
+  it('counts an unlisted gate instead of swallowing it', () => {
+    // An allowlist that drops silently is the blind witness itself (DR-0975).
+    const { gates, unlisted } = gatesFailedIn('cli-local somethingBrandNew failed (x)');
+    expect(gates).toEqual([]);
+    expect(unlisted).toBe(1);
+    expect(handbackCause('cli-local somethingBrandNew failed (x)').what).toContain('+1 not on the printable list');
+  });
+
+  it('every printable gate is a bare name, never prose', () => {
+    for (const g of PRINTABLE_GATES) expect(g).toMatch(/^[A-Za-z_]+$/);
+  });
+});
+
+describe('PROVEN TO CATCH: the lesson never reaches the comment', () => {
+  const rowWith = (reason) => ({
+    id: '65241324-4953-4336-a2cf-df3d9965add1',
+    created_by: 'c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc',
+    created_at: '2026-11-12T12:17:12.767416+00:00',
+    tags: ['lesson', 'build:claimed@2026-12-16T01:06:48Z', 'build:failed@2026-12-16T01:07:52Z', `build-reason:${reason}`],
+  });
+
+  it('prints the gate name but not one word the reason quoted', () => {
+    const out = formatComment([rowWith(REAL_REASONS.quotesTheLesson)], [], {});
+    expect(out).toContain('process');
+    // the quoted fragments, verbatim, must be absent
+    expect(out).not.toContain('at 4:30');
+    expect(out).not.toContain('carries a timestamp');
+    expect(out).not.toContain('leave it out');
+  });
+
+  it("does not leak the voice gate's quoted phrase either", () => {
+    const out = formatComment([rowWith(REAL_REASONS.quotesTheVoice)], [], {});
+    expect(out).toContain('talkTogether'.slice(0, 4) === 'talk' ? 'fullLevels' : 'fullLevels');
+    expect(out).not.toContain('the generic');
+    expect(out).not.toContain('say Yahweh');
+  });
+
+  it('never prints the raw build-reason text, whatever it is', () => {
+    for (const reason of Object.values(REAL_REASONS)) {
+      const out = formatComment([rowWith(reason)], [], {});
+      expect(out).not.toContain(reason);
+      expect(out).not.toContain('build-reason:');
+    }
+  });
+
+  it('rolls the causes up so the queue reports its own shape', () => {
+    const out = formatComment([rowWith(REAL_REASONS.talk), rowWith(REAL_REASONS.oauth), rowWith(REAL_REASONS.oauth)], [], {});
+    expect(out).toContain('Handed back for:');
+    expect(out).toContain('2 infrastructure');
+    expect(out).toContain('talkTogether 1');
+  });
+
+  it('says nothing about causes on the blind public road', () => {
+    // That road cannot read a build tag at all; a rollup there would be a
+    // count of zero presented as a fact (DR-0975, the reason the bell moved
+    // into the house at all).
+    const out = formatComment([rowWith(REAL_REASONS.talk)], [], { road: 'served' });
+    expect(out).not.toContain('Handed back for:');
+  });
+});
+
+describe('causeRollup, on its own', () => {
+  const p = (kind, what, gates = []) => ({ milestone: 'waiting#b2', cause: { kind, what, gates } });
+
+  it('orders by count, most common first', () => {
+    const [, line] = causeRollup([
+      p('gates', 'gates failed: talkTogether', ['talkTogether']),
+      p('infrastructure', 'an OAuth token refresh raced another process'),
+      p('infrastructure', 'an OAuth token refresh raced another process'),
+    ]);
+    expect(line.indexOf('2 infrastructure')).toBeLessThan(line.indexOf('1 gates'));
+  });
+
+  it('says nothing at all when no row was handed back', () => {
+    expect(causeRollup([{ milestone: 'waiting', cause: null }])).toEqual([]);
+    expect(causeRollup([])).toEqual([]);
+  });
+
+  it('leaves a shipped row out of the count', () => {
+    // A row that shipped carries the reason from an EARLIER attempt. Counting
+    // it would report a cause for work that succeeded.
+    expect(causeRollup([{ milestone: 'shipped', cause: { kind: 'gates', what: 'x', gates: [] } }])).toEqual([]);
+  });
+});
+
+// =============================================================================
 // A DAILY TOTAL IS NOT A RATE -- DR-1940
 // =============================================================================
 // MEASURED 2026-12-16 on the real comment history of PR #1879: 20 of the 24
@@ -562,11 +767,19 @@ describe('the bell spreads its budget instead of spending it by mid morning', ()
   // A ring whose marker already named this row as waiting, with `n` alarms.
   const rang = (iso, n) => ({ body: `ring <!-- lesson-bell:v1 keys=${ID}|waiting#b2#s${n} -->`, created_at: iso });
   // The same row, still waiting, with one more stale-alarm stamp: pure churn.
-  const churned = (n) => [{
-    id: ID, created_by: 'x', created_at: '2026-11-12T12:17:12Z',
-    tags: ['lesson', 'build:claimed@2026-12-16T01:06:48Z', 'build:failed@2026-12-16T01:07:52Z',
-      ...Array.from({ length: n }, (_, i) => `stale-alarm@2026-12-1${(i % 5) + 1}T0${i % 10}:00:00Z`)],
-  }];
+  const churned = (n) => [
+    {
+      id: ID,
+      created_by: 'x',
+      created_at: '2026-11-12T12:17:12Z',
+      tags: [
+        'lesson',
+        'build:claimed@2026-12-16T01:06:48Z',
+        'build:failed@2026-12-16T01:07:52Z',
+        ...Array.from({ length: n }, (_, i) => `stale-alarm@2026-12-1${(i % 5) + 1}T0${i % 10}:00:00Z`),
+      ],
+    },
+  ];
 
   it('holds a re-counted waiting row that comes too soon after the last ring', () => {
     const d = decide(churned(3), [rang('2026-12-16T06:08:51Z', 2)], { now: at('2026-12-16T06:17:48Z') });
@@ -582,30 +795,27 @@ describe('the bell spreads its budget instead of spending it by mid morning', ()
   it('a row REACHING a stage is never held, however recent the last ring', () => {
     // This is the case a blanket floor broke. Reaching awaiting-review is the
     // news the bell exists to carry.
-    const reached = [{ id: ID, created_by: 'x', created_at: '2026-11-12T12:17:12Z',
-      tags: ['lesson', 'awaiting-review', 'build:claimed@2026-12-16T01:06:48Z'] }];
+    const reached = [
+      { id: ID, created_by: 'x', created_at: '2026-11-12T12:17:12Z', tags: ['lesson', 'awaiting-review', 'build:claimed@2026-12-16T01:06:48Z'] },
+    ];
     const d = decide(reached, [rang('2026-12-16T06:17:00Z', 2)], { now: at('2026-12-16T06:17:48Z') });
     expect(d.post).toBe(true);
   });
 
   it('a row never named before is never held either', () => {
-    const other = [{ id: '29d2c703-6692-44aa-88d2-c347bea1ae3c', created_by: 'x',
-      created_at: '2026-11-12T12:17:15Z', tags: ['lesson'] }];
+    const other = [{ id: '29d2c703-6692-44aa-88d2-c347bea1ae3c', created_by: 'x', created_at: '2026-11-12T12:17:15Z', tags: ['lesson'] }];
     expect(decide(other, [rang('2026-12-16T06:17:00Z', 2)], { now: at('2026-12-16T06:17:48Z') }).post).toBe(true);
   });
 
   it('the floor is DERIVED from the cap, so the two cannot drift apart', () => {
     // Halve the budget and the gap must double. The property, not a hard-coded
     // 60 minutes that a later cap change would silently outrun.
-    const posts = (maxPerDay, minsAgo) => decide(
-      churned(3),
-      [rang(new Date(at('2026-12-16T06:00:00Z') - minsAgo * 60000).toISOString(), 2)],
-      { now: at('2026-12-16T06:00:00Z'), maxPerDay },
-    ).post;
-    expect(posts(24, 90)).toBe(true);    // 24/day -> 60 min floor
+    const posts = (maxPerDay, minsAgo) =>
+      decide(churned(3), [rang(new Date(at('2026-12-16T06:00:00Z') - minsAgo * 60000).toISOString(), 2)], { now: at('2026-12-16T06:00:00Z'), maxPerDay }).post;
+    expect(posts(24, 90)).toBe(true); // 24/day -> 60 min floor
     expect(posts(24, 30)).toBe(false);
-    expect(posts(12, 90)).toBe(false);   // 12/day -> 120 min floor
-    expect(posts(48, 30)).toBe(true);    // 48/day -> 30 min floor
+    expect(posts(12, 90)).toBe(false); // 12/day -> 120 min floor
+    expect(posts(48, 30)).toBe(true); // 48/day -> 30 min floor
   });
 
   it('the very first ring is never held', () => {
@@ -614,8 +824,7 @@ describe('the bell spreads its budget instead of spending it by mid morning', ()
 
   it('PROVEN TO CATCH: the real 39-minute burst collapses to one ring', () => {
     // Replay the measured timestamps as the churn they were.
-    const burst = ['2026-12-16T05:38:33Z', '2026-12-16T05:42:06Z', '2026-12-16T05:53:40Z',
-      '2026-12-16T06:08:51Z', '2026-12-16T06:17:48Z'];
+    const burst = ['2026-12-16T05:38:33Z', '2026-12-16T05:42:06Z', '2026-12-16T05:53:40Z', '2026-12-16T06:08:51Z', '2026-12-16T06:17:48Z'];
     const rung = [];
     burst.forEach((t, i) => {
       if (decide(churned(3 + i), rung, { now: at(t) }).post) rung.push(rang(t, 3 + i));
