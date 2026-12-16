@@ -64,20 +64,24 @@ SET LOCAL ROLE service_role;
 DO $$
 DECLARE r jsonb; n int; d text; p text; rf text;
   cal jsonb := jsonb_build_object('sha256', repeat('c', 64));
-  evs jsonb := '[
-    {"date":"2026-11-24","name":"NA Meeting","time":"9:00 AM","place":"Café"},
+  -- NA Meeting is the FUTURE event the office removes below, so its day is
+  -- counted from the church's today, as 0342's smoke does. Written as
+  -- 2026-11-24 on 2026-11-24, it expired the next day and the keep-the-past
+  -- wall then refused the office's delete (DR-1991).
+  evs jsonb := replace('[
+    {"date":"@future@","name":"NA Meeting","time":"9:00 AM","place":"Café"},
     {"date":"2026-11-15","name":"Battle Cry Sunday","time":"11:00 AM"},
     {"date":"2026-11-03","name":"Election Day","time":"6:00 AM to 7:00 PM"},
     {"date":"2026-02-30","name":"Not a day"},
     {"date":"2026-11-10","name":""}
-  ]'::jsonb;
+  ]', '@future@', to_char(public.church_today() + 30, 'YYYY-MM-DD'))::jsonb;
 BEGIN
   r := public.church_calendar_keep_read('church-0343', cal, evs);
   IF r->>'result' <> 'filed' OR (r->>'added')::int <> 3 OR (r->>'read')::int <> 5 THEN
     RAISE EXCEPTION 'BREACH: the calendar must file its 3 real events, got %', r;
   END IF;
   SELECT detail, picture_path, read_from INTO d, p, rf FROM ministry_ops
-   WHERE instance_id = '10000000-0000-4000-b000-000000000343' AND week_of = '2026-11-24' AND title = 'NA Meeting';
+   WHERE instance_id = '10000000-0000-4000-b000-000000000343' AND week_of = public.church_today() + 30 AND title = 'NA Meeting';
   IF d IS DISTINCT FROM E'Time: 9:00 AM\nPlace: Café' THEN RAISE EXCEPTION 'BREACH: time and place must be kept as words, got %', d; END IF;
   IF p <> '10000000-0000-4000-b000-000000000343/' || repeat('c', 64) || '.jpeg' OR rf <> 'calendar:' || repeat('c', 64) THEN
     RAISE EXCEPTION 'BREACH: the row must name the picture it was read from';
@@ -120,7 +124,7 @@ DECLARE n int;
 BEGIN
   PERFORM public.church_calendar_keep_read('church-0343',
     jsonb_build_object('sha256', repeat('c', 64)),
-    '[{"date":"2026-11-24","name":"NA Meeting"}]'::jsonb);
+    jsonb_build_array(jsonb_build_object('date', to_char(public.church_today() + 30, 'YYYY-MM-DD'), 'name', 'NA Meeting')));
   SELECT count(*) INTO n FROM ministry_ops WHERE title = 'NA Meeting' AND instance_id = '10000000-0000-4000-b000-000000000343';
   IF n <> 0 THEN RAISE EXCEPTION 'BREACH: an event the office removed came back'; END IF;
 END $$;
