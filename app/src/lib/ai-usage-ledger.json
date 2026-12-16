@@ -3525,6 +3525,24 @@
       "notes": "Darrell: Why don't Christina see the same page on the Big Picture"
     },
     {
+      "id": "lesson-ll408-nas-13d56e83",
+      "date": "2026-12-15",
+      "task": "L408 Ezekiel's Valley of Dry Bones — Overcoming Despair Through Yahweh’s Power: a Living Lesson built on the NAS by the lesson builder from row(s) 82b63cfc, written by tower-left",
+      "drs": [
+        "DR-1927"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 147958,
+        "out": 30673
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "tower-writes-in-parts",
       "date": "2026-12-15",
       "task": "The church tower writes a whole Living Lesson in parts with no vendor call: about 55 small calls inside an 8192 window, joined and mended in code, measured on the LEFT tower until a real teaching passed every gate",
