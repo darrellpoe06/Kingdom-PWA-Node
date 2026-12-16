@@ -3371,6 +3371,24 @@
       "notes": "Reserved L333 and DR-1573 on origin with new-lesson.mjs. Verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The name and two lines are Darrell's; video not watched; re-review 2026-12-18."
     },
     {
+      "id": "lesson-ll409-nas-2f0d35d4",
+      "date": "2026-12-15",
+      "task": "L409 The Faith and Community of Black Men — Part 1: Belief and Practice: a Living Lesson built on the NAS by the lesson builder from row(s) 825019ca, written by tower-left",
+      "drs": [
+        "DR-1928"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129674,
+        "out": 29591
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll401-they-did-work-wilily",
       "date": "2026-12-09",
       "task": "L401 They Did Work Wilily: a Living Lesson from four forwarded newsletters on A.I. servers moved to China through a front, Word first, the indictment taught as an accusation, claims tiered",
