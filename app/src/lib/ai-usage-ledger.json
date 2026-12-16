@@ -2160,6 +2160,24 @@
       "notes": "Proven to catch two ways: drop one CI_ONLY entry and the direction names that script; the reconstructed pre-fix verify:gates is caught as missing exactly the six."
     },
     {
+      "id": "lesson-ll426-nas-6f2a32c9",
+      "date": "2026-12-16",
+      "task": "L426 Finding Identity and Truth in Yahweh's Word — a Liberating Revelation: a Living Lesson built on the NAS by the lesson builder from row(s) 62aaeeab, written by tower-left",
+      "drs": [
+        "DR-1960"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 66540,
+        "out": 14073
+      },
+      "costUsd": null,
+      "wallClockHours": 0.22,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll286-ll287-two-sends-under-the-light",
       "date": "2026-11-06",
       "task": "Two sends read under the newsletter Way the evening it was set: ll286 (Priya Misra, the bond market as a safe haven) and ll287 (Owen Jones on Chelli Goldenberg), research passes tiered, two gates (55 + 56), eight split rows and two research rows filed for the lane, the builder rule names public voices",
