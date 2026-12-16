@@ -4763,6 +4763,24 @@
       "notes": "Proven to catch all three live shapes on the real tree, not fixtures. Every-ancestor matching selected 647 of 2189 and was refused for a named collection list. Honest limit: text matching cannot know runtime behaviour; a floor under the hand-picked subset, never a substitute for the suite."
     },
     {
+      "id": "lesson-ll438-nas-8cb87aa5",
+      "date": "2026-12-16",
+      "task": "L438 Reading Scripture Without Bias — Understanding Yahweh's Word: a Living Lesson built on the NAS by the lesson builder from row(s) df7b23f3, written by tower-left",
+      "drs": [
+        "DR-1976"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 137325,
+        "out": 28124
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1419-course-list-standing",
       "date": "2026-11-10",
       "task": "The Learn course picker says each course's standing, the list in numbers, and the two nearest wins",
