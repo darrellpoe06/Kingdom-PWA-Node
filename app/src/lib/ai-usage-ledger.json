@@ -456,6 +456,21 @@
       "notes": "17:41:35Z → 17:47:50Z; proven on a local PostgreSQL 16 before CI."
     },
     {
+      "id": "ll407-they-shall-still-bring-forth-fruit-in-old-age-five-part-time",
+      "date": "2026-12-15",
+      "task": "L407 They Shall Still Bring Forth Fruit in Old Age: a Living Lesson from an app lesson row on five part-time jobs that hire after fifty, Word first, the AARP figure documented, the pay reported",
+      "drs": [
+        "DR-1919"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
@@ -1129,6 +1144,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 6,
       "notes": "Found while landing pm21 (PR #3040, DR-1787)."
+    },
+    {
+      "id": "sov126-a-mans-gift-maketh-room-for-him",
+      "date": "2026-12-15",
+      "task": "Sovereign A.I. week 126 from an app lesson row (082adc70-d145-4e67-a8c9-89f0af6fe639): the card-security assessor road and transferable gifts, Word first, four bands, verse generator, pinned gate, decision record",
+      "drs": [
+        "DR-1917"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "app-does-what-it-advertises",
@@ -1909,6 +1939,21 @@
       "notes": "Official hosts did not resolve from the sandbox; read as search-indexed text; tiers are in the record."
     },
     {
+      "id": "sov125-a-workman-that-needeth-not-to-be-ashamed",
+      "date": "2026-12-15",
+      "task": "Sovereign A.I. week 125 from a forwarded college-news digest (thread 1a27b1da65d946a5): an agent-earned degree, Word first, four bands, verse generator, pinned gate, decision record",
+      "drs": [
+        "DR-1911"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "spm12-the-button-you-turn-on",
       "date": "2026-11-06",
       "task": "spm12, the twelfth lesson of Software Project Management, built from an IT Brew issue forwarded with one word: three items named as one shape, anchored on Deuteronomy 22:8's battlement, with a 42-case gate that holds every quoted span against the KJV corpus on disk and nine proven-to-catch breaks",
@@ -2257,6 +2302,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 10,
       "notes": ""
+    },
+    {
+      "id": "the-house-writes-first-one-build-to-a-seat",
+      "date": "2026-12-15",
+      "task": "DR-1914's seat count never reached the builder and house-first ran only under a vendor pause; the listener now writes house-first while a tower is here and starts one build per free seat.",
+      "drs": [
+        "DR-1920"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 6,
+      "notes": "Measured on the NAS build records before the change."
     },
     {
       "id": "dr-1372-the-tail-is-a-dropdown",
@@ -4216,6 +4276,21 @@
       "notes": "Darrell: Understanding is Mastered when the test and lessons are read in full 100%; black lions; taken-after is not understanding"
     },
     {
+      "id": "sov127-the-honour-of-kings-is-to-search-out-a-matter",
+      "date": "2026-12-15",
+      "task": "Sovereign A.I. week 127 from an app lesson row (0d659ae2-e1f8-4ca7-992f-1e07839d23ec): a live firewall audit against PCI DSS, Word first, four bands, verse generator, pinned gate, decision record",
+      "drs": [
+        "DR-1918"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1417-record-read-again",
       "date": "2026-11-10",
       "task": "The class record is read again on opening, save, focus and reconnect, keeps the screen on a failed read, and says when it was read",
@@ -4244,6 +4319,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 6,
       "notes": "One lesson, one file; Word first on 1 Peter 4:17 and Luke 18:9-14; captions only, charges against named people not taught."
+    },
+    {
+      "id": "service-audit-closes",
+      "date": "2026-12-16",
+      "task": "Close the DR-1119 service audit: teach the gate a compose converge and move the two compose stacks onto the Way",
+      "drs": [
+        "DR-1921"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "The audit date passed and turned the gate red on main and every PR; measured both remaining services as compose stacks reached on every path."
     },
     {
       "id": "dr-1418-row-says-read",
@@ -7207,6 +7297,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 10,
       "notes": "LearnersPanel CourseLessons fold; course-pace studiedLessons/lessonsToGrow from the same standing loop; ChurchLearn openLessonFromList shared with the Latest list. Measured in Chrome at 360 and 412px, Normal and A44: no overflow, taps 44px or more. 9 new tests fail on the old panel; 3 mutations caught."
+    },
+    {
+      "id": "ll406-unto-us-a-son-is-given-xmas-the-tree-and-what-the-word-says",
+      "date": "2026-12-15",
+      "task": "L406 Unto Us a Son Is Given: a Living Lesson from an app lesson row on an academic podcast's Christmas claims, the Word explaining Isaiah 9:6-7, the true history stated plainly, taught not debated",
+      "drs": [
+        "DR-1915"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll332-give-me-this-mountain",

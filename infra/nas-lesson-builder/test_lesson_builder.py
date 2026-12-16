@@ -4087,6 +4087,18 @@ class TheBuilderNumbersPastEveryLesson(unittest.TestCase):
         (line,) = [e for e in vendor["entries"] if e["drs"] == ["DR-9998"]]
         self.assertEqual((line["model"], line["tokens"], line["wallClockHours"]), ("unrecorded", None, 0.01))
 
+    def test_PROVEN_TO_CATCH_the_lessons_index_row_fits_the_ratchet(self):
+        title = "Revisiting Historical Narratives: Challenging Preconceived Notions of Medieval Europe"
+        fname = lb.dr_filename(1917, "-".join(["revisiting", "historical", "narratives"] * 6))
+        row = lb.index_row(1917, fname, 406, title, "A long summary of the lesson in many words. " * 20)
+        self.assertLessEqual(len(row), 700)
+        self.assertGreater(len(row), 640)
+        self.assertTrue(row.endswith("| accepted | B | Living Lessons | WORD-FIRST, VERIFICATION-DOCTRINE |"))
+        kept = row.split("(DR-0669). ")[1].split(" | accepted")[0]
+        self.assertTrue(("A long summary of the lesson in many words. " * 20).startswith(kept + " "))  # whole words
+        short = lb.index_row(1917, "DR-1917-x.md", 406, "A Title", "One line.")
+        self.assertIn("(DR-0669). One line. | accepted", short)
+
 
 if __name__ == "__main__":
     unittest.main()

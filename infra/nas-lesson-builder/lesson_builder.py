@@ -1162,10 +1162,21 @@ def dr_markdown(dr, ll, module, version, versions, group, date, provenance):
     return "\n".join(lines)
 
 
+INDEX_ROW_MAX = 700  # scripts/record-length-guard.mjs: a row is read at a glance
+
+
 def index_row(dr, fname, ll, title, summary):
+    """The lesson's INDEX row, its summary cut at a word so the whole row fits the
+    ratchet (measured 2026-12-15: the L406 row was 722 characters and
+    record-length-guard refused the lesson's pull request)."""
     s = re.sub(r"\s+", " ", summary).replace("|", "/").strip()[:400]
-    return "| [DR-{:04d}]({}) | **L{}: {}.** Built on the NAS lesson builder (DR-0669). {} | accepted | B | Living Lessons | WORD-FIRST, VERIFICATION-DOCTRINE |".format(
-        dr, fname, ll, title.replace("|", "/"), s)
+    row = "| [DR-{:04d}]({}) | **L{}: {}.** Built on the NAS lesson builder (DR-0669). {} | accepted | B | Living Lessons | WORD-FIRST, VERIFICATION-DOCTRINE |"
+    full = row.format(dr, fname, ll, title.replace("|", "/"), s)
+    over = len(full) - INDEX_ROW_MAX
+    if over > 0:
+        s = s[: max(0, len(s) - over)].rsplit(" ", 1)[0].rstrip(" ,;:") if len(s) > over else ""
+        full = row.format(dr, fname, ll, title.replace("|", "/"), s)
+    return full
 
 
 def update_index(text, row, dr, slug, date):
