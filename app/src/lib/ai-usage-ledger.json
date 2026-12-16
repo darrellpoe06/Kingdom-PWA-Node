@@ -1138,6 +1138,24 @@
       "notes": "Not the repair of a drift, which stays refused. Proven to catch: an unheld reference, a part not in its verse and an unreadable token each leave the token and fail the new token gate."
     },
     {
+      "id": "lesson-ll442-nas-c4158d33",
+      "date": "2026-12-16",
+      "task": "L442 Warren Buffett's Moral Legacy — The Sanctity of Life and Eternal Salvation: a Living Lesson built on the NAS by the lesson builder from row(s) ba548eb5, written by tower-left",
+      "drs": [
+        "DR-1982"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 90990,
+        "out": 19681
+      },
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-sorter-does-not-move",
       "date": "2026-12-01",
       "task": "The Pictures/List strip was rendered twice - above the list and below the picture grid - so the control you press to switch jumped across its own content",
