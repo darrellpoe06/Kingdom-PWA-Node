@@ -131,6 +131,21 @@ export function lastRungKeys(comments) {
   return null;
 }
 
+/**
+ * When the bell last rang, as ms, or null if it never has (DR-1940).
+ * Reads the bell's own marker so another bot's comment cannot be mistaken
+ * for a ring.
+ */
+export function lastRingAt(comments) {
+  for (let i = (comments || []).length - 1; i >= 0; i -= 1) {
+    const c = comments[i];
+    if (!bodyOf(c).includes(`<!-- ${MARKER} `)) continue;
+    const t = Date.parse(c && c.created_at);
+    if (Number.isFinite(t)) return t;
+  }
+  return null;
+}
+
 /** How many of the bell's own comments landed in the last day. */
 export function ringsToday(comments, now = Date.now()) {
   return (comments || []).filter((c) => {
@@ -164,6 +179,41 @@ export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now
   const today = ringsToday(comments, now);
   if (today >= maxPerDay) {
     return { post: false, reason: `the per-day cap of ${maxPerDay} rings is reached`, waiting, keys, fresh, today };
+  }
+  // A DAILY TOTAL IS NOT A RATE (DR-1940). MEASURED 2026-12-16: 20 of the 24
+  // rings were spent in the trailing day and the last FIVE inside 39 minutes,
+  // because this lane is event-driven (repository_dispatch from the builder,
+  // no schedule) and the stale alarm keeps stamping 181 rows, so every burst
+  // mints fresh keys. A cap with no floor spends the day's budget by mid
+  // morning and then goes silent -- and DR-1186 says silence on a witness
+  // reads as "it did not run". Saturated, then absent: both halves of DR-0975
+  // in one lane.
+  //
+  // BUT THE FLOOR GOES ON THE CHURN, NOT ON THE NEWS. A first cut throttled
+  // every ring and broke this suite's own `each milestone is new news` case --
+  // rightly, because a row REACHING a stage is the thing the bell is for. What
+  // was actually measured is different: rows already named, re-keyed only
+  // because `#b<attempts>` or `#s<alarms>` ticked. A row that is still waiting
+  // and was already reported is not a new stage; it is the same news counted
+  // again. So a fresh key at a real stage rings at once, and the floor applies
+  // only when EVERY fresh key is that churn.
+  //
+  // The gap is DERIVED from the budget, never guessed: 24 rings across 24
+  // hours is one an hour, so it is the day divided by the cap, and the two can
+  // never drift apart.
+  const named = new Set((last || []).map((k) => k.split('|')[0]));
+  const churnOnly = Boolean(last) && fresh.every(
+    (k) => named.has(k.split('|')[0]) && String(k.split('|')[1] || '').startsWith('waiting'),
+  );
+  const gapMs = Math.floor(DAY_MS / Math.max(1, maxPerDay));
+  const since = lastRingAt(comments);
+  if (churnOnly && since != null && now - since < gapMs) {
+    const waitMin = Math.ceil((gapMs - (now - since)) / 60000);
+    return {
+      post: false,
+      reason: `only re-counted waiting rows; rang ${Math.round((now - since) / 60000)} min ago and the floor is ${Math.round(gapMs / 60000)} min (${maxPerDay}/day spread), ${waitMin} min to go`,
+      waiting, keys, fresh, today, churnOnly,
+    };
   }
   return { post: true, reason: last ? 'a row reached a new milestone' : 'first ring', waiting, keys, fresh, today };
 }
@@ -210,6 +260,106 @@ export function humanSeconds(s) {
   return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`;
 }
 
+/**
+ * Every gate name the bell is allowed to print, and nothing else.
+ *
+ * WHY AN ALLOWLIST AND NOT A SCRUB (DR-1935). The row records WHY it was handed
+ * back, as `build-reason:`, and the bell was dropping it -- so "is talkTogether
+ * still failing?" could only be answered by querying the database by hand. But
+ * the reason QUOTES THE LESSON. Measured 2026-12-16 on the live rows:
+ *   process failed (levels.teen: carries a timestamp or record id ("at 4:30"))
+ *   voice failed (levels.teen: the generic "God" in our own voice (say Yahweh))
+ * Those are a person's own words, and this lane posts to a PUBLIC pull request
+ * under a contract that says never a body. A scrub can leak what it failed to
+ * anticipate; an allowlist cannot leak by construction, because only words
+ * already written HERE can ever reach the comment.
+ */
+export const PRINTABLE_GATES = [
+  // the builder's own gates (lesson_gates.py)
+  'structure', 'verse', 'quotation', 'voice', 'process', 'depth', 'talk_together',
+  // the repo's band gates, as the reason spells them
+  'fullLevels', 'talkTogether', 'reading', 'readingLevel', 'childOverCeiling',
+  'differentiation', 'title', 'short', 'part', 'levels', 'check',
+];
+
+/**
+ * (names, unlisted) from a `build-reason:` string: which GATES failed, by name
+ * only. Pure, and leak-proof -- it returns members of PRINTABLE_GATES and a
+ * COUNT, never any text from the reason itself.
+ *
+ * `unlisted` is reported rather than swallowed: an allowlist that silently
+ * drops a new gate name is the blind witness this whole night was about
+ * (DR-0975). A gate we have not listed shows up as a number, so it is noticed.
+ */
+export function gatesFailedIn(reason) {
+  const why = String(reason || '');
+  const found = [];
+  let unlisted = 0;
+  const take = (token) => {
+    const t = token.trim();
+    if (!t) return;
+    if (PRINTABLE_GATES.includes(t)) {
+      if (!found.includes(t)) found.push(t);
+    } else {
+      unlisted += 1;
+    }
+  };
+  // `repo gates failed (fullLevels,talkTogether)` -- a bare comma list of names.
+  for (const m of why.matchAll(/repo gates failed \(([^)]*)\)/g)) {
+    for (const t of m[1].split(',')) take(t);
+  }
+  // `<gate> failed (` -- the name is the word before " failed (", and the
+  // parenthesis after it is the part that may quote the lesson, so it is never
+  // read. "repo gates failed" is excluded: it is handled above.
+  for (const m of why.matchAll(/([A-Za-z_]+) failed \(/g)) {
+    if (m[1] === 'gates') continue;
+    take(m[1]);
+  }
+  return { gates: found, unlisted };
+}
+
+/**
+ * The row's `build-reason:` tag, read PAST safeTags on purpose (DR-1935).
+ *
+ * safeTags rejects anything with a space -- correct, and the reason why the
+ * bell could never see this tag at all: `build-reason:` is prose by design, so
+ * the one tag carrying WHY was filtered out at the door before any code looked
+ * at it. Loosening SAFE_TAG is the wrong fix; it exists to keep arbitrary text
+ * out of a public comment, and the lesson's own words are exactly that text.
+ * So the reason gets this one narrow path, and what it returns goes ONLY to the
+ * allowlist extractor -- the prose never reaches a printable variable.
+ */
+export function rawReason(tags) {
+  const list = Array.isArray(tags) ? tags : [];
+  const hit = list.find((t) => typeof t === 'string' && t.startsWith('build-reason:') && t.length <= 400);
+  return hit ? hit.slice('build-reason:'.length) : '';
+}
+
+/** What a row was handed back FOR, in words that cannot carry a body. */
+export function handbackCause(reason) {
+  const why = String(reason || '');
+  if (!why) return null;
+  // The builder puts the one machine-readable signal at the front (DR-1232).
+  if (/^build-reason:transient|^transient:/.test(why) || /another Claude Code process/.test(why)) {
+    if (/OAuth token/.test(why)) return { kind: 'infrastructure', what: 'an OAuth token refresh raced another process' };
+    return { kind: 'transient', what: 'a transient failure' };
+  }
+  if (/^build-reason:rate-limited|^rate-limited:/.test(why)) return { kind: 'transient', what: 'rate-limited' };
+  if (/passed its wall-clock budget/.test(why)) return { kind: 'budget', what: 'it passed its wall-clock budget' };
+  if (/build process crashed/.test(why)) return { kind: 'crash', what: 'the build process crashed' };
+  if (/placement .* is built by the hourly Routine/.test(why)) return { kind: 'placement', what: 'it is not a Living Lesson; the hourly Routine builds it' };
+  const { gates, unlisted } = gatesFailedIn(why);
+  if (gates.length || unlisted) {
+    return {
+      kind: 'gates',
+      what: `gates failed: ${gates.join(', ') || 'none we list'}${unlisted ? ` (+${unlisted} not on the printable list)` : ''}`,
+      gates,
+      unlisted,
+    };
+  }
+  return { kind: 'other', what: 'a reason the bell does not classify' };
+}
+
 /** What one row in flight shows: never its body. */
 export function progressOf(row, { versions = [], prs = [], now = Date.now() } = {}) {
   const tags = safeTags(row.tags);
@@ -244,6 +394,9 @@ export function progressOf(row, { versions = [], prs = [], now = Date.now() } = 
     gates: group ? versions.filter((v) => v.build_id === group).map((v) => ({ writer: v.writer, passed: v.passed })) : [],
     lesson: (tags.find((t) => t.startsWith('lesson-id:')) || '').slice(10) || null,
     pr: pr ? { number: pr.number, url: pr.url, state: pr.state } : null,
+    // WHY it was handed back -- gate names and a classification only, never the
+    // reason's prose, which quotes the lesson (DR-1935).
+    cause: handbackCause(rawReason(row.tags)),
   };
 }
 
@@ -259,6 +412,9 @@ function progressLine(p) {
   if (p.last_stage && p.milestone !== 'waiting') bits.push(`last stage \`${p.last_stage}\``);
   if (p.writers.length) bits.push(`writer${p.writers.length === 1 ? '' : 's'}: ${p.writers.map((w) => `\`${w}\``).join(', ')}`);
   if (p.gates.length) bits.push(`gates: ${p.gates.map(gateText).join(', ')}`);
+  // The row's own why, so "is talkTogether still failing?" is answered by
+  // reading the bell instead of querying the database by hand (DR-1935).
+  if (p.cause && p.milestone !== 'shipped') bits.push(`handed back for: ${p.cause.what}`);
   if (p.lesson) bits.push(`lesson \`${p.lesson}\``);
   if (p.pr) bits.push(`PR #${p.pr.number} (${p.pr.state.toLowerCase() || 'open'})`);
   return bits.join(' · ');
@@ -306,6 +462,29 @@ export function shippedButUnmarked(rows = [], records = []) {
 }
 
 /** The comment: ids, who, when, and tag-derived progress only. */
+/**
+ * One line counting WHY the handed-back rows were handed back, most common
+ * first, plus the gate names among them. Pure; prints only allowlisted gate
+ * names and counts (DR-1935).
+ */
+export function causeRollup(ps) {
+  const withCause = (ps || []).filter((p) => p.cause && p.milestone !== 'shipped');
+  if (!withCause.length) return [];
+  const kinds = new Map();
+  const gates = new Map();
+  for (const p of withCause) {
+    kinds.set(p.cause.kind, (kinds.get(p.cause.kind) || 0) + 1);
+    for (const g of p.cause.gates || []) gates.set(g, (gates.get(g) || 0) + 1);
+  }
+  const order = (m) => [...m.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const bits = order(kinds).map(([k, n]) => `${n} ${k}`);
+  const gateBits = order(gates).map(([g, n]) => `${g} ${n}`);
+  return [
+    '',
+    `**Handed back for:** ${bits.join(' · ')}${gateBits.length ? ` — gates named: ${gateBits.join(', ')}` : ''}. Gate names only; the row's reason quotes the lesson and is never printed (DR-1935).`,
+  ];
+}
+
 export function formatComment(rows, keys, ctx = {}) {
   const now = ctx.now ?? Date.now();
   const ps = (rows || []).filter((r) => milestone(r.tags)).map((r) => progressOf(r, { ...ctx, now }));
@@ -320,6 +499,10 @@ export function formatComment(rows, keys, ctx = {}) {
     ctx.road === 'served'
       ? `**Lesson inbox bell:** ${waiting} waiting for the intake · building, awaiting review and shipped: NOT READ on this road (unknown, not zero).`
       : `**Lesson inbox bell:** ${waiting} waiting for the intake${alarmed ? ` (${alarmed} past the stale alarm, DR-0771)` : ''} · ${count((p) => p.milestone === 'building' || p.milestone === 'gated')} building on the NAS · ${count((p) => p.milestone === 'awaiting-review')} awaiting review · ${count((p) => p.milestone === 'shipped')} shipped in the last day.`,
+    // WHY the handed-back rows were handed back, counted (DR-1935). Without
+    // this the bell reported a queue and never its cause, so "what is holding
+    // these rows?" needed a hand-written database query every time.
+    ...(ctx.road === 'served' ? [] : causeRollup(ps)),
     '',
     ...ps.map((p) => `- \`${p.id}\` by \`${p.created_by}\` at \`${STAMP.test(String(p.created_at)) ? p.created_at : 'unknown'}\` · ${progressLine(p)}`),
     '',

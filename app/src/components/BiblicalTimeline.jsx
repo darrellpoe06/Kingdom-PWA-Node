@@ -22,6 +22,9 @@ import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 import {
   markersForEpoch, annoMundiSpine, floodYearAM, FORKS, CHRONOLOGY_LIMITS,
 } from '../lib/scripture-chronology.js';
+import { OLDER_TIMELINE, olderFilesForEpoch, jubileesBesideTheWord } from '../lib/older-writings-timeline.js';
+import { olderBookHref, requestOlderBook } from '../lib/older-book-link.js';
+import { OLDER_SHELVES } from '../lib/older-books.js';
 
 const PHASE_LABEL = {
   before: 'Before Time',
@@ -73,6 +76,8 @@ function Possibilities({ p }) {
     </div>
   );
 }
+
+const OLDER_NAME = Object.fromEntries(OLDER_SHELVES.flatMap((sh) => sh.books.map((b) => [b.file, b.name])));
 
 export default function BiblicalTimeline() {
   const here = currentEpoch();
@@ -180,6 +185,35 @@ export default function BiblicalTimeline() {
                         </div>
                       )}
 
+                      {olderFilesForEpoch(e.id).length > 0 && (
+                        <div className="mt-2" data-testid="timeline-older-books">
+                          <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] font-semibold">
+                            Older books that tell of this time · not the 66
+                          </div>
+                          <ul className="mt-1 space-y-1">
+                            {olderFilesForEpoch(e.id).map((f) => (
+                              <li key={f} className="text-xs text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
+                                <a
+                                  href={olderBookHref()}
+                                  onClick={() => requestOlderBook(f)}
+                                  className="inline-flex items-center min-h-[44px] font-semibold underline text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                                  data-older-link={f}
+                                >
+                                  Open {OLDER_NAME[f] || f}
+                                </a>
+                                {' — '}{OLDER_TIMELINE[f].when}; {OLDER_TIMELINE[f].where}.{' '}
+                                <span className="text-[#5A5751]" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
+                                  Read first: {OLDER_TIMELINE[f].refs.join('; ')}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="text-[0.6875rem] text-[#5A5751] italic mt-1">
+                            Each opens under Scripture → Older books. They are witnesses to be weighed by the Word, never the measure.
+                          </p>
+                        </div>
+                      )}
+
                       {Array.isArray(e.possibilities) && e.possibilities.map((p, i) => <Possibilities key={i} p={p} />)}
                     </div>
                   )}
@@ -212,6 +246,30 @@ export default function BiblicalTimeline() {
             </li>
           ))}
         </ol>
+        <div className="mt-3" data-testid="timeline-jubilees-count">
+          <h4 className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] font-semibold">
+            The Book of Jubilees’ count beside the Word’s · Jubilees is not one of the 66
+          </h4>
+          <p className="text-xs text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
+            Jubilees counts the same years in sevens. Its years below are its translator’s reckoning of that count.
+            The two agree at Seth and Mahalaleel and then part; where they part, the Word’s stated ages stand.
+          </p>
+          <p className="text-xs text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }} data-testid="timeline-jubilees-why">
+            Why they part: this is not a different way of reading the same numbers. Jubilees gives different ages
+            for the fathers, and it fits all its history into fifty jubilees of forty-nine years, 2,450 years from
+            Adam to the edge of Canaan (Jubilees 50:4). On the same event the two counts cannot both be right.
+            The gap tells you what kind of witness Jubilees is: useful for how some readers before Christ counted
+            time, never a correction of Genesis 5 and 11.
+          </p>
+          <ol className="mt-1 space-y-0.5">
+            {jubileesBesideTheWord().map((r) => (
+              <li key={r.event} className="text-[0.6875rem] text-[#1A1815]" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
+                {r.event}: the Word {r.word} ({r.wordRef}) · Jubilees {r.jubilees} ({r.jubileesRef})
+                <span className="text-[#5A5751]"> · {r.apart === 0 ? 'the same' : `${Math.abs(r.apart)} ${r.apart < 0 ? 'fewer' : 'more'} in Jubilees`}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
         {FORKS.map((f) => (
           <div key={f.id} className="mt-2">
             <div className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Where it forks — {f.question}</div>

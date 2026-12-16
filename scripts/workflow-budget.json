@@ -405,7 +405,49 @@
       "to": 24306,
       "dr": "DR-1904",
       "reason": "house-runner-arm.yml: the roads job gains one read-only step that asks each tower who may sign in, who is an administrator, how much disk is free and whether docker is there, so the tower account and the database copy are built on measured state. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 24306,
+      "to": 24382,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml: the roads job counts today's lesson records by writer, and gains one read-only step that reads the house network as the NAS sees it (gateway, name service, link, throughput, neighbours), because a phone on the house Wi-Fi had no internet. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24382,
+      "to": 24396,
+      "dr": "DR-1916",
+      "reason": "inbox-lessons-waiting.yml gains 14 lines: its three `gh issue` calls become REST calls over curl, because the house runners have no GitHub CLI (measured, run 49647194311: `gh: command not found` while the step still reported success, so the rolling run log silently stopped). The added lines are the curl helper, the two jq payload builds and the comment carrying the measurement. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24396,
+      "to": 24411,
+      "dr": "DR-1916",
+      "reason": "lesson-inbox-bell.yml moves into the house and gains 15 net lines (+19/-4): its two `gh api` calls become curl with a manual per_page=100 paging loop, because the house runners have no GitHub CLI and a tolerated call reports success while the bell goes silent. The bell is the lane that most needs the house road -- the public anon-key census it was reading returns every row `by unknown` and cannot see building, awaiting-review or shipped at all (measured 2026-12-16, comment 7759453640: `162 waiting`, all `by unknown`, while the NAS road read 21 waiting / 150 building / 3 shipped). Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24411,
+      "to": 24475,
+      "dr": "DR-1931",
+      "reason": "towers-stay-up.yml gains 64 net lines so its witness reports what it measured. Measured on run 49726236317, the lane's FIRST ever run: it called both towers dark while the LEFT one had published ll409 44 minutes earlier; the ssh probe failed in 0.4s against ConnectTimeout=20 (it never waited for a network) and `2>/dev/null` discarded the reason, and because the 11434 probe was gated behind that exit code the port the lane exists to watch went unmeasured on both towers. The added lines are a port-probe step that runs before any key is offered, ssh stderr captured and classified into five named causes, a `dark` verdict that now requires both ports shut, and a summary table of the measured facts -- replacing an unmeasured `the tailnet is shut` claim and a `Reached and set.` on a lane that cannot apply anything. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24475,
+      "to": 24486,
+      "dr": "DR-1931",
+      "reason": "towers-stay-up.yml header gains 11 lines that DATE its own port reading and correct it. The header asserted 100.72.5.90:11434 was shut and blamed the waiting queue on that; measured 2026-12-16 by another session (DR-1933), tower-right answers the NAS in 0.07 s and HOLDS the lesson model, and its eight builds that night failed on HTTP 500 from GPU contention with OBS (2,699 MiB of 12,282 MiB held all week), not on a shut port. A port reading is a fact with a timestamp, never a standing state -- the lane's own lesson, applied to its own header. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24486,
+      "to": 24500,
+      "dr": "DR-1931",
+      "reason": "towers-stay-up.yml prints the PUBLIC half of NAS_SSH_KEY (14 lines, ssh-keygen -y, never the private half) so the one remaining hand-step can be completed. MEASURED on run 49738717767 from a house runner: both towers answer 22 and 11434 on the tailnet, this key OPENS THE NAS (dpoe@100.70.190.47 answered in the same step), and both towers refuse it with exit 255 -- valid key, simply not in their authorized_keys. Nothing in the house can write that file, because writing it needs the sign-in being refused: nas-keys=0 and all four tower password secrets unset. One elevated run per tower is the last road (DR-1159 road three), and a paste that does not carry the key cannot finish the job. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24306
+  "totalLines": 24500
 }

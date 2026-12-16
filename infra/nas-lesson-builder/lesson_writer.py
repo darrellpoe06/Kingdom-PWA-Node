@@ -50,6 +50,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import datetime
 import time
 import urllib.parse
 import urllib.request
@@ -243,6 +244,12 @@ SHAPE -- return ONE JSON object and nothing else (no prose, no code fence):
   "inApp": "what to do in the app this week, with provenance",
   "anchor": {"ref": "the anchor references, ; separated", "theme": "one paragraph"},
   "benefits": [12 short strings],
+  "stories": [exactly 2: {"kind": "parable", "tone": "light" for the first and
+              "solemn" for the second, "title": "...", "body": "an openly
+              made-up story of 120 to 200 words that pictures this lesson: its
+              first sentence is exactly 'This is an openly made-up story.',
+              invented people with ordinary first names, never Darrell or Poe,
+              no quotation marks at all", "verse": "one reference, Book 1:1"}],
   "levels": {
     "child":  "a child's band (grade 1-3 words, short sentences)",
     "youth":  "a youth band (about grade 6)",
@@ -499,7 +506,7 @@ def schema_problems(obj):
         # full lesson object with a bad word shows every expected key.
         # NEVER a value from any other field (DR-0669: never a body).
         shown = repr(verdict[:40]) if isinstance(verdict, str) else repr(verdict)
-        keys = sorted(k for k in obj.keys() if isinstance(k, str))[:14]
+        keys = sorted(k for k in obj.keys() if isinstance(k, str))[:18]
         p.append("verdict must be lesson | test-only | not-a-lesson, got {} "
                  "(object carried {} key(s): {})".format(shown, len(obj), ", ".join(keys)))
     if verdict != "lesson":
@@ -509,6 +516,11 @@ def schema_problems(obj):
             p.append("missing text field: " + f)
     if not re.match(r"^[a-z0-9]+(?:-[a-z0-9]+)*$", str(obj.get("slug") or "")):
         p.append("slug must be lowercase words joined by hyphens")
+    sts = obj.get("stories")
+    if not (isinstance(sts, list) and len(sts) >= 2 and all(
+            isinstance(x, dict) and all(isinstance(x.get(k), str) and x.get(k).strip() for k in ("kind", "title", "body"))
+            for x in sts)):
+        p.append("stories must be at least two {kind, title, body} objects")
     a = obj.get("anchor") or {}
     if not (isinstance(a, dict) and isinstance(a.get("ref"), str) and isinstance(a.get("theme"), str)):
         p.append("anchor must carry ref and theme")
@@ -983,6 +995,43 @@ TOWERS = (
 )
 
 
+# THE RIGHT TOWER RESTS FOR THE SUNDAY SERVICE (DR-1933). Darrell 2026-12-15: it
+# is off limits "only on Sundays for two hours", and gave the window himself:
+# Sunday 10:00 AM to 1:00 PM America/Chicago, "so it doesn't interfere with live
+# services". Inside it nothing asks that tower: no tags read, no part of a
+# lesson. Outside it the tower is a seat like the other. (weekday, from, to) by
+# the wall clock in Chicago; Monday is 0, so Sunday is 6.
+SERVICE_REST = {"tower-right": (6, 10, 13)}
+SERVICE_REST_SAYS = "the Sunday service has this tower"
+REST_CLOCK = time.time  # the tests set a weekday here, so the suite passes on a Sunday morning too
+
+
+def _nth_sunday(year, month, nth):
+    first = datetime.date(year, month, 1)
+    return first + datetime.timedelta(days=(6 - first.weekday()) % 7 + 7 * (nth - 1))
+
+
+def chicago(epoch):
+    """The wall clock in America/Chicago, without a zone database (the NAS runs
+    Python 3.8): daylight time from 2:00 on the second Sunday of March to 2:00
+    on the first Sunday of November, as the United States has kept it since 2007."""
+    utc = datetime.datetime.utcfromtimestamp(float(epoch))
+    std = utc - datetime.timedelta(hours=6)
+    start = datetime.datetime.combine(_nth_sunday(std.year, 3, 2), datetime.time(2))
+    end = datetime.datetime.combine(_nth_sunday(std.year, 11, 1), datetime.time(1))
+    return std + datetime.timedelta(hours=1) if start <= std < end else std
+
+
+def service_rest(name, epoch=None):
+    """Why `name` is not asked right now, or ''."""
+    rest = SERVICE_REST.get(name)
+    if not rest:
+        return ""
+    now = chicago(REST_CLOCK() if epoch is None else epoch)
+    day, lo, hi = rest
+    return f"{SERVICE_REST_SAYS} (Sunday {lo}:00 to {hi}:00 Central)" if now.weekday() == day and lo <= now.hour < hi else ""
+
+
 class OllamaTower(Ollama):
     # The kind stays "ollama": the census and the database's own record already
     # publish that kind, so each tower's reach rides the road that exists. A
@@ -1064,6 +1113,9 @@ class OllamaTower(Ollama):
         hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
         if hold and os.path.exists(hold):
             return False, "the streaming hold is engaged: the towers are the stream's (DR-0012)"
+        rest = service_rest(self.name)
+        if rest:
+            return False, rest
         self.busy = False
         if not self.patient:
             fh = self._take(0)
@@ -1130,8 +1182,10 @@ class OllamaTower(Ollama):
 
     def _stream_holds(self):
         hold = self.cfg.get("hold_file", STREAMING_HOLD_FILE)
-        return "transient: the streaming hold is engaged: the towers are the stream's (DR-0012)" \
-            if hold and os.path.exists(hold) else ""
+        if hold and os.path.exists(hold):
+            return "transient: the streaming hold is engaged: the towers are the stream's (DR-0012)"
+        rest = service_rest(self.name)  # a lesson in progress stops at the next part
+        return "transient: " + rest if rest else ""
 
     def write_in_parts(self, staged, timeout):
         """(the lesson object or None, the staged report). The tower's lock is
@@ -1623,6 +1677,8 @@ def probe_cause(ok, why):
         return "not-set-up"
     if why.startswith("the streaming hold"):
         return "stream-hold"
+    if why.startswith(SERVICE_REST_SAYS):
+        return "stream-hold"  # the same cause the census, the database and the app already carry
     if why.endswith("is writing another lesson"):
         return "busy"
     if why.startswith("probe raised"):

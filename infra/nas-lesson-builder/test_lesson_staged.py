@@ -18,6 +18,7 @@ import tempfile
 import types
 import unittest
 from typing import ClassVar
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -161,10 +162,26 @@ GOOD = {
     * 7,
     "history": "He tells how the house began on a small street and grew as the people gave.",
 }
+STORY_BODY = (
+    "Maria kept a small shop by the road and weighed every bag of rice with one scale. "
+)
+for _i in range(2):
+    GOOD[f"story-{_i + 1}"] = (
+        f"TITLE: The Honest Scale {_i + 1}\nVERSE: [[{MOVES[_i][1][0]}]]\nSTORY: "
+        + STORY_BODY * 9
+    )
 for _i in range(6):
     GOOD[f"movement-{_i + 1}"] = movement(_i)
     for _b in ls.BANDS:
         GOOD[f"{_b}-{_i + 1}"] = band_part(_b, _i)
+
+
+STORIES = {
+    "stories": [
+        mend.story_of(GOOD[f"story-{i + 1}"], lambda t: ls.canon_ref(CORPUS, t), i)[0]
+        for i in range(2)
+    ]
+}
 
 
 def part_name(prompt):
@@ -187,6 +204,9 @@ def part_name(prompt):
     )
     if m:
         return f"{READERS[m.group(2)]}-{m.group(1)}"
+    m = re.match(r"TASK: (CARRY ON )?STORY (\d) OF 2", head)
+    if m:
+        return f"story-{m.group(2)}" + ("-more" if m.group(1) else "")
     for words, name in (
         ("THE OUTLINE", "outline"),
         ("THE OPENING", "intro"),
@@ -309,9 +329,9 @@ class TheJoin(unittest.TestCase):
                 "benefits": 12,
             },
         )
-        # 37 parts for six movements, each asked once.
-        self.assertEqual(len(model.calls), 1 + 6 + 1 + 1 + 1 + 24 + 3)
-        self.assertEqual(len(model.calls), 37)
+        # 39 parts for six movements, each asked once.
+        self.assertEqual(len(model.calls), 1 + 6 + 1 + 1 + 1 + 24 + 5)
+        self.assertEqual(len(model.calls), 39)
         self.assertEqual(rep["calls"], len(model.calls))
         # Proven to catch: the same object with one band cut short is refused by the same gates.
         thin = json.loads(json.dumps(obj))
@@ -385,6 +405,7 @@ class TheJoin(unittest.TestCase):
             "talk": GOOD["talk"],
             "lists": GOOD["lists"],
             "quiz": GOOD["quiz"],
+            "stories": STORIES,
             "short": GOOD["short"],
         }
         obj, missing = ls.assemble(parts, CORPUS)
@@ -808,7 +829,7 @@ class TheTowerWritesInParts(unittest.TestCase):
         t, op = self.tower()
         (rec,), _tried = lw.staged_out(t, "the one prompt", 30, self.staged())
         self.assertTrue(rec["ok"], rec["error"])
-        self.assertEqual(len(op.chats), 37)
+        self.assertEqual(len(op.chats), 39)
         for _, sent in op.chats:
             self.assertEqual(
                 sent["keep_alive"],
@@ -828,7 +849,7 @@ class TheTowerWritesInParts(unittest.TestCase):
             (rec["staged"], rec["prompt_sha256"]),
             (True, lw.sha256_text("the one prompt")),
         )
-        self.assertEqual(rec["usage"]["staged"]["calls"], 37)
+        self.assertEqual(rec["usage"]["staged"]["calls"], 39)
         self.assertEqual(
             rec["usage"]["input_tokens"], rec["usage"]["staged"]["input_tokens"]
         )
@@ -843,7 +864,7 @@ class TheTowerWritesInParts(unittest.TestCase):
         (rec,), _ = lw.staged_out(t, "p", 30, self.staged())
         self.assertTrue(rec["ok"], rec["error"])
         self.assertEqual(
-            seen, [None] * 37, "no other build can take the card between two parts"
+            seen, [None] * 39, "no other build can take the card between two parts"
         )
         fh = other._take(0)
         self.assertTrue(fh, "and the lesson's end gives the tower back")
@@ -977,7 +998,7 @@ class TheBuildShipsATowerLesson(unittest.TestCase):
             [
                 {
                     "writer": "tower-left",
-                    "calls": 37,
+                    "calls": 39,
                     "seconds": rep["staged"][0]["seconds"],
                     "failed": [],
                     "missing": [],
@@ -1047,6 +1068,171 @@ class TheJoinSendsEveryReaderSomewhere(unittest.TestCase):
         self.assertEqual(len(mend.send_everyone(short, "x")[1]), 4)
         self.assertEqual(mend.send_everyone(None, "x"), (None, []))
         self.assertEqual(mend.send_everyone(GOOD["talk"], "x")[1], [])
+
+
+class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
+    """DR-1929: L408 shipped four explanations the join had cut to nothing."""
+
+    def test_PROVEN_TO_CATCH_a_question_whose_explanation_is_cut_away_is_not_sound(
+        self,
+    ):
+        good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
+        stands = dict(good, explain="Yahweh keeps His people and He does not sleep.")
+        cut = dict(good, explain="The living God keeps Israel.")
+        self.assertEqual(ls.quiz_problems({"questions": [stands] * 6}, None), [])
+        self.assertIn(
+            "question 1 explains in words the join cuts away",
+            ls.quiz_problems({"questions": [cut] + [stands] * 5}, None),
+        )
+        self.assertEqual(mend.TAG.sub("", mend.scrub(cut["explain"])).split(), [])
+
+
+class CapitalsAreTheJoins(unittest.TestCase):
+    """DR-1936: L410 read as ten movements because the tower shouted three phrases."""
+
+    def test_PROVEN_TO_CATCH_a_run_of_capitals_in_the_towers_words_is_put_in_title_case(
+        self,
+    ):
+        counts = {}
+        said = mend.scrub(
+            "We sang NOT ANOTHER NIGHT and ALL OF US HAVE a part. The LORD keeps us [[Psalms 121:4]].",
+            counts,
+        )
+        self.assertEqual(
+            said,
+            "We sang Not Another Night and All Of Us Have a part. The LORD keeps us [[Psalms 121:4]].",
+        )
+        self.assertEqual(counts["runs_of_capitals_put_in_title_case"], 2)
+        self.assertEqual(
+            mend.unshout("YAHWEH'S FAITHFUL SERVANTS"), "Yahweh's Faithful Servants"
+        )
+        self.assertEqual(
+            mend.unshout("Read the KJV. I AM is His name."),
+            "Read the KJV. I AM is His name.",
+        )
+        shouting = dict(GOOD)
+        shouting["movement-2"] = GOOD["movement-2"] + " NOT ANOTHER NIGHT of it."
+        obj, _, _ = write(model=Model(good=shouting))
+        self.assertIsNone(mend.SHOUT.search(obj["movements"][1]["text"]))
+
+
+class TheAdultLessonIsHeldToTheChildsShare(unittest.TestCase):
+    """DR-1930: three live builds were written whole and refused because the
+    child's telling was under half the adult lesson's own words."""
+
+    def test_PROVEN_TO_CATCH_a_long_adult_lesson_is_trimmed_until_the_child_holds_its_share(
+        self,
+    ):
+        filler = " ".join(
+            "Yahweh keeps His people in the night and in the day." for _ in range(90)
+        )
+        long = {
+            f"movement-{i}": GOOD[f"movement-{i}"] + " " + filler for i in range(1, 7)
+        }
+        before, _, _ = write(model=Model(good=long))
+        share = ls.measure(before)["band_share"]["child"]
+        with mock.patch.object(
+            mend, "ADULT_PER_CHILD", share + 0.2
+        ):  # too long for its child
+            obj, rep, _ = write(model=Model(good=long))
+        self.assertEqual(obj["verdict"], "lesson")
+        self.assertGreaterEqual(ls.measure(obj)["band_share"]["child"], share + 0.15)
+        self.assertGreater(
+            rep["taken_out_in_code"]["adult_sentences_cut_for_the_childs_share"], 0
+        )
+        self.assertTrue(
+            all(len(m["text"].split()) >= ls.MOVEMENT_WORDS for m in obj["movements"])
+        )
+        _, plain, _ = write()
+        self.assertNotIn(
+            "adult_sentences_cut_for_the_childs_share",
+            plain.get("taken_out_in_code", {}),
+        )
+
+
+class ALessonKeepsToSixMovements(unittest.TestCase):
+    """DR-1924: more movements than six and the child's telling cannot be both
+    half the adult lesson and under the app's 2,000 words."""
+
+    def test_PROVEN_TO_CATCH_an_outline_of_eight_is_read_as_its_first_six(self):
+        eight = dict(OUTLINE, movements=OUTLINE["movements"] + OUTLINE["movements"][:2])
+        outline, problems = ls.outline_of(eight, CORPUS)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(outline["movements"]), 6)
+        self.assertEqual(ls.MOVEMENTS_MAX, 6)
+        _, _, model = write()
+        asked = next(c[2] for c in model.calls if c[0] == "outline")
+        self.assertIn(
+            '"movements": [exactly 6,', asked, "and the tower is told the number"
+        )
+
+
+class TheTowerWritesTheStories(unittest.TestCase):
+    """DR-1922: two parables to a lesson, each written by the tower as its own part."""
+
+    def test_PROVEN_TO_CATCH_a_short_story_is_carried_on_and_both_arrive_sound(self):
+        short = GOOD["story-2"].replace(
+            STORY_BODY * 9, STORY_BODY * 5
+        )  # 80 words: sound, and short of what was asked
+        obj, rep, model = write(
+            model=Model(
+                good={
+                    "story-2": short,
+                    "story-2-more": "Then she set the weight down and gave him the rest. "
+                    * 5,
+                }
+            )
+        )
+        self.assertEqual(rep["missing"], [])
+        self.assertEqual(
+            [n for n in model.names() if n.startswith("story")],
+            ["story-1", "story-2", "story-2-more"],
+        )
+        self.assertEqual(
+            [(s["kind"], s["tone"]) for s in obj["stories"]],
+            [("parable", "light"), ("parable", "solemn")],
+        )
+        for st in obj["stories"]:
+            self.assertTrue(
+                st["body"].startswith(mend.STORY_OPENING), "each says it is made up"
+            )
+            self.assertGreaterEqual(len(st["body"].split()), mend.STORY_PART_WORDS)
+            self.assertRegex(
+                st["verse"],
+                r"^[A-Z1-3][A-Za-z ]+ \d+:\d+$",
+                "the reference alone, as the KJV names it",
+            )
+        self.assertEqual(gates.stories_problems(lb.lesson_module(obj, 0)), [])
+
+    def test_PROVEN_TO_CATCH_a_lesson_is_never_joined_without_two_sound_stories(self):
+        named = GOOD["story-2"] + " Darrell came by the shop."
+        obj, _, model = write(bad={"story-2": [named, named]})
+        self.assertIsNone(obj)
+        self.assertEqual(
+            model.names().count("story-2"), 2, "asked again with the fault named"
+        )
+        tiny = "TITLE: The Scale\nVERSE: [[Psalms 121:4]]\nSTORY: A man had a scale."
+        obj, _, _ = write(
+            model=Model(good={"story-1": tiny, "story-1-more": "He kept it."})
+        )
+        self.assertIsNone(
+            obj,
+            "41 to 56 words is what the tower wrote on 2026-12-16; under the app's 60 is no story",
+        )
+        canon = lambda t: ls.canon_ref(CORPUS, t)
+        for text, word in (
+            (
+                GOOD["story-1"].replace("[[Psalms 121:4]]", "[[Hezekiah 4:4]]"),
+                "names no verse",
+            ),
+            (
+                GOOD["story-1"].replace("TITLE: The Honest Scale 1", "TITLE:"),
+                "no title",
+            ),
+            ("Once there was a shop.", "TITLE / VERSE / STORY"),
+        ):
+            _, faults = mend.story_of(text, canon)
+            self.assertTrue(any(word in f for f in faults), (word, faults))
 
 
 class TheJoinMendsInCode(unittest.TestCase):
@@ -1256,6 +1442,7 @@ class TheJoinMendsInCode(unittest.TestCase):
             **{
                 k: GOOD[k] for k in ("intro", "close", "talk", "lists", "quiz", "short")
             },
+            "stories": STORIES,
         }
         parts["bands"]["child"] = [
             t + " " + "The boy ran to the gate and he sat down. " * 30
