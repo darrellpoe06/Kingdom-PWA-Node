@@ -83,11 +83,23 @@ describe('it appends on every run, so silence means the witness did not run', ()
   });
 
   it('appends to ONE rolling issue, found by its own title, and opens it once', () => {
-    expect(LOG).toMatch(/gh issue list .*--search "in:title lesson-intake: the waiting queue, run log"/);
-    expect(LOG).toMatch(/gh issue comment/);
-    expect(LOG).toMatch(/gh issue create/);
-    // --state all, so a closed log is reused rather than a second one opened.
-    expect(LOG).toMatch(/--state all/);
+    // THE MECHANISM CHANGED, THE GUARANTEE DID NOT (DR-1916). These were
+    // `gh issue list|comment|create`; the house runners have no GitHub CLI,
+    // so the lane uses the REST API over curl. Reading the gh VERBS is a
+    // statement about the tool; what must hold is the behaviour, so each
+    // clause below names the behaviour it is really about (DR-1912).
+
+    // found by its OWN title, not by a number written down anywhere
+    expect(LOG).toMatch(/in:title/);
+    expect(LOG).toMatch(/search\/issues/);
+    // appended to, by posting a comment on the issue it found
+    expect(LOG).toMatch(/issues\/\$num\/comments/);
+    // and opened ONCE, only when that search found none
+    expect(LOG).toMatch(/if \[ -n "\$num" \]; then[\s\S]*?else[\s\S]*?api\.github\.com\/repos\/\$REPO\/issues"/);
+    // A CLOSED LOG IS REUSED, never duplicated. `--state all` said this
+    // before; the search query says it by carrying no state filter at all,
+    // which is what the GitHub search API treats as both.
+    expect(LOG).not.toMatch(/state:open|is:open/);
   });
 
   it('a failure to write the log does not swallow the measurement', () => {
