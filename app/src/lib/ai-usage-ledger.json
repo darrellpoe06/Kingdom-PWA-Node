@@ -330,6 +330,24 @@
       "notes": "No token meter in this session; tokens and cost are null. The alert is reported as forwarded; whether the household made the grant is not verified, nor the provider's help page (outside this session's network); re-review 2026-12-02."
     },
     {
+      "id": "lesson-ll434-nas-e9a0b82f",
+      "date": "2026-12-16",
+      "task": "L434 Engaging with Diverse Perspectives — Standing on Truth: a Living Lesson built on the NAS by the lesson builder from row(s) c5fc2e13, written by tower-left",
+      "drs": [
+        "DR-1971"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 125649,
+        "out": 21540
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "a-refused-key-is-not-a-dark-machine",
       "date": "2026-12-16",
       "task": "The towers lane called both towers dark on its first run while the LEFT one was publishing lessons; port probes moved ahead of the key, ssh stderr captured and classified, dark reserved for both ports shut",
