@@ -23,8 +23,12 @@ export const REVIEWED = Object.freeze({
     // Pastor Darby's and Dr. Munroe's teachings are faith teaching, not history (Darrell 2026-12-01: "It's not
     // annoying historical events etc?!"). Whole ids: their course prefix is shared.
     'pv-darby-transference',
+    // ll417 Remembering Yahweh's Faithfulness and Mighty Hand (DR-1950): remembering His past works as ground for trust; faith teaching.
+    'll417-',
     'pv-darby-debating-spirit-of-strife',
     'pv-darby-seed-of-hate',
+    // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
+    'll422-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
@@ -113,7 +117,7 @@ export const REVIEWED = Object.freeze({
     'll375-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
-  history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-'],
+  history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   parenting: ['ll153-', 'll294-'],
