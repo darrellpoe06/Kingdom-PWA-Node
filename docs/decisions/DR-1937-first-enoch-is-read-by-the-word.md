@@ -44,7 +44,9 @@ first. The 66 are untouched: no file, index or loader of the Bible changed.
 4. The edition's order, marks and two readings are kept and labeled. Nothing is
    restored, reworded or guessed. The edition's own key to its marks is shown.
 5. The builder refuses a source with a chapter gone.
-6. Other writings join only this way: a public-domain source measured whole, a
+6. The reader may color any verse of the tab with the same palette as the
+   Bible reader; the mark is keyed to this shelf, never to a verse of the 66.
+7. Other writings join only this way: a public-domain source measured whole, a
    kind, a line, and the Word's places first.
 
 ## Verification

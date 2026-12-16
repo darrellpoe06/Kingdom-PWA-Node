@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import OlderBooksShelf from '../components/OlderBooksShelf.jsx';
 import { __setOlderBooksFetcher } from '../lib/older-books.js';
+import { loadHighlights } from '../lib/scripture-highlights.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ASSETS = join(HERE, '../../public/bible');
@@ -98,7 +99,7 @@ describe('the older books shelf', () => {
   it('has a room of its own and is not under the Bible reader', () => {
     const src = (f) => readFileSync(join(HERE, '../components', f), 'utf8');
     expect(src('BibleReader.jsx')).not.toMatch(/OlderBooksShelf/);
-    expect(src('ScriptureLibrary.jsx')).toMatch(/id: 'older'[\s\S]{0,160}<OlderBooksShelf startOpen \/>/);
+    expect(src('ScriptureLibrary.jsx')).toMatch(/id: 'older'[\s\S]{0,160}<OlderBooksShelf startOpen email=\{email\} \/>/);
   });
   it('opens First Enoch on its own shelf and sends the reader to the Word first (DR-1937)', async () => {
     await mount();
@@ -109,5 +110,19 @@ describe('the older books shelf', () => {
     expect(container.querySelector('[data-older-verse="9"] p').textContent).toMatch(/^And behold! He cometh with ten thousands of/);
     expect(container.querySelector('[data-older-verse="9"]').getAttribute('title')).toBe('1 Enoch 1:9 (Never in an English Bible; not part of the 66)');
     expect(container.textContent).toMatch(/The translator’s marks/);
+  });
+  it('lets the reader color a verse, kept apart from every verse of the 66', async () => {
+    await mount();
+    await click(button(/Open the 15 books/));
+    await click(button(/^1 Enoch$/));
+    const row = container.querySelector('[data-older-verse="9"]');
+    const before = row.querySelector('p').getAttribute('style');
+    await click(row.querySelector('button'));
+    const swatch = container.querySelector('[data-older-verse="9"] [role="menuitemradio"]');
+    await click(swatch);
+    expect(container.querySelector('[data-older-verse="9"] p').getAttribute('style')).not.toBe(before);
+    const saved = JSON.stringify(loadHighlights(null).marks);
+    expect(saved).toMatch(/"older:older-writings\/1Enoch 1:9"/);
+    expect(Object.keys(loadHighlights(null).marks).every((k) => k.startsWith('older:'))).toBe(true);
   });
 });

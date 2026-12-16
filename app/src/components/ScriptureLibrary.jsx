@@ -632,7 +632,7 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
       id: 'older',
       label: 'Older books · not the 66',
       icon: 'bookOpen',
-      render: () => <OlderBooksShelf startOpen />,
+      render: () => <OlderBooksShelf startOpen email={email} />,
     },
     {
       id: 'study',

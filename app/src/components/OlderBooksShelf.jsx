@@ -10,12 +10,14 @@
 // is sorted by what it is and carries a line saying so (DR-1934).
 import React, { useEffect, useState } from 'react';
 import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, olderNote, olderLight, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
+import VerseHighlighter from './VerseHighlighter.jsx';
+import { loadHighlights, saveHighlights, getMark, setMark, cssForHighlight } from '../lib/scripture-highlights.js';
 
 const serif = { fontFamily: 'Georgia, "Times New Roman", serif' };
 const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
 const btn = 'min-h-[44px] px-3 text-[0.6875rem] border focus:outline focus:outline-2 focus:outline-[#B85838]';
 
-export default function OlderBooksShelf({ startOpen = false }) {
+export default function OlderBooksShelf({ startOpen = false, email = null }) {
   const first = OLDER_SHELVES[0];
   const [shelfId, setShelfId] = useState(first.id);
   const shelf = OLDER_SHELVES.find((x) => x.id === shelfId) || first;
@@ -41,6 +43,16 @@ export default function OlderBooksShelf({ startOpen = false }) {
     };
   }, [book, chapter, shelf.id]);
 
+  // The reader's own colors, the same palette and the same private, on-device
+  // store as the Bible reader (Darrell 2026-12-16: the same potential for color
+  // coding). The key names this shelf, so it never lands on a verse of the 66.
+  const [marks, setMarks] = useState(() => loadHighlights(email));
+  const markRef = (v) => `older:${shelf.id}/${book.file} ${chapter}:${v}`;
+  const color = (v, key) => {
+    const next = setMark(loadHighlights(email), markRef(v), key);
+    saveHighlights(email, next);
+    setMarks(next);
+  };
   const pick = (b, id = first.id) => {
     setShelfId(id);
     setBook(b);
@@ -199,9 +211,10 @@ export default function OlderBooksShelf({ startOpen = false }) {
                       <span className="text-[0.625rem] text-[#5A5751] font-semibold mt-1 min-w-6 shrink-0 text-right" style={mono}>
                         {v}
                       </span>
-                      <p className="text-sm text-[#1A1815] leading-relaxed flex-1 whitespace-pre-line" style={serif}>
+                      <p className="text-sm text-[#1A1815] leading-relaxed flex-1 whitespace-pre-line" style={{ ...serif, ...cssForHighlight(getMark(marks, markRef(v))) }}>
                         {text}
                       </p>
+                      <VerseHighlighter value={getMark(marks, markRef(v))} onPick={(k) => color(v, k)} refLabel={`${book.name} ${shown}:${v}`} />
                     </div>
                   ))}
                   <p className="text-[0.625rem] text-[#5A5751] mt-2" style={mono}>
