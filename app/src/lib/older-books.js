@@ -16,6 +16,7 @@
 // the Ethiopian canon keeps them. They join this shelf when a clean
 // public-domain text is sourced (DR-1925, re-review dated there).
 // =============================================================================
+import WRITINGS from './older-writings-index.json';
 import INDEX from './older-books-index.json';
 import { LICENSE } from './bible-editions.js';
 
@@ -29,6 +30,25 @@ export const OLDER_SHELVES = [
     source: 'King James Version with Apocrypha, public domain (seven1m/open-bibles, eng-kjv.osis.xml)',
     partOfThe66: false,
     books: INDEX,
+  },
+  {
+    id: 'older-writings',
+    label: 'Never in an English Bible',
+    line: 'First Enoch, in the translation of R. H. Charles. It was not in the 1611 and is not part of the 66. Read it beside the Word, by the Word.',
+    year: 1913,
+    license: LICENSE.PUBLIC_DOMAIN,
+    source: 'The Book of Enoch, translated by R. H. Charles, Clarendon Press, 1913, public domain (open-canon/open-canon-site, 1-enoch.xml)',
+    partOfThe66: false,
+    books: WRITINGS,
+    // The edition's own key to its marks, from its page of abbreviations.
+    legend: [
+      '\u2308 \u2309 words found in the Greek but not in the Ethiopic',
+      '\u2308\u2308 \u2309\u2309 words found in the Ethiopic but not in the Greek',
+      '[ ] words the editor judges were added later',
+      '( ) words supplied by the editor',
+      '\u2020 \u2020 a place where the text is damaged',
+      '. . . words that have been lost',
+    ],
   },
 ];
 
@@ -46,7 +66,7 @@ export const OLDER_KINDS = [
 ];
 
 export const OLDER_NOTES = {
-  '1Maccabees': { kind: 'history', basis: 'text', note: 'The revolt against Antiochus Epiphanes and the years after, about 175 to 134 BC. It points to the chronicles it draws on (16:24).' },
+  '1Maccabees': { kind: 'history', basis: 'text', note: 'The revolt against Antiochus Epiphanes and the years after, about 175 to 134 BC. It points to the chronicles it draws on (16:24). It tells how the days of the dedication began (4:59), the feast John 10:22 names.' },
   '2Maccabees': { kind: 'history', basis: 'text', note: 'The same years told again, about 180 to 161 BC. It says of itself that it shortens five books by Jason of Cyrene into one (2:23).' },
   Ecclesiasticus: { kind: 'history', basis: 'text', note: 'Sayings of Jesus the son of Sirach, about 180 BC. Its own prologue names the writer and the grandson who carried it into Greek.' },
   '1Esdras': { kind: 'history', basis: 'general', note: 'A retelling in Greek of what Chronicles, Ezra and Nehemiah already hold. Read it beside them.' },
@@ -60,7 +80,32 @@ export const OLDER_NOTES = {
   PrayerOfManasses: { kind: 'borrowed', basis: 'general', note: 'A prayer written under the name of Manasseh long after him. 2 Chronicles 33:18 says he prayed; it does not give these words.' },
   Judith: { kind: 'tale', basis: 'text', note: 'It opens with Nabuchodonosor reigning in Nineve (Judith 1:1). The 66 name him king of Babylon (2 Kings 24:1).' },
   Tobit: { kind: 'tale', basis: 'general', note: 'A tale of a family in exile, not a record of events.' },
+  '1Enoch': {
+    kind: 'borrowed',
+    basis: 'text',
+    note: 'It speaks in the name of Enoch. The 66 say of Enoch himself only a little (Genesis 5:21-24; Hebrews 11:5). Jude 14-15 gives a prophecy of Enoch, and words like it stand here at 1:9. Honoring that prophecy does not make this book the Word.',
+  },
 };
+
+// The Word is the measure (Darrell 2026-12-16: see the other text in the light
+// of Scripture; authority is authenticated by the Word). Where the 66 speak to
+// a book, the places are named so the reader opens them first.
+export const OLDER_LIGHT = {
+  '1Enoch': ['Genesis 5:21-24', 'Hebrews 11:5', 'Jude 1:14-15'],
+  '1Maccabees': ['John 10:22'],
+  Judith: ['2 Kings 24:1'],
+  PrayerOfManasses: ['2 Chronicles 33:12-19'],
+  Susanna: ['Daniel 1'],
+  BelAndTheDragon: ['Daniel 6'],
+  SongOfTheThreeChildren: ['Daniel 3'],
+  RestOfEsther: ['Esther 1'],
+  '1Esdras': ['Ezra 1', 'Nehemiah 8'],
+  WisdomOfSolomon: ['1 Kings 3:5-14'],
+  Baruch: ['Jeremiah 36:4', 'Jeremiah 45'],
+  '2Esdras': ['Ezra 7:1-10'],
+};
+export const olderLight = (file) => OLDER_LIGHT[file] || [];
+
 
 export function olderNote(file) {
   return OLDER_NOTES[file] || null;
@@ -131,7 +176,7 @@ export async function olderChapterVerses(nameOrFile, chapter, shelfId = 'apocryp
   const rows = book.chapters[Number(chapter) - first];
   if (!rows) return [];
   const start = Number((book.verseStarts || {})[String(chapter)]) || 1;
-  return rows.map((text, i) => ({ v: start + i, text }));
+  return rows.map((row, i) => (Array.isArray(row) ? { v: row[0], text: row[1] } : { v: start + i, text: row }));
 }
 
 // A plain citation for a verse of the shelf, never styled as a Scripture cite.
@@ -139,5 +184,6 @@ export function olderCite(nameOrFile, chapter, verse, shelfId = 'apocrypha-kjv')
   const meta = olderBookMeta(nameOrFile, shelfId);
   const shelf = OLDER_SHELVES.find((s) => s.id === shelfId);
   if (!meta || !shelf) return '';
-  return `${meta.name} ${chapter}:${verse} (${shelf.label}; not part of the 66)`;
+  const ch = meta.chapterLabels ? meta.chapterLabels[Number(chapter) - 1] : chapter;
+  return `${meta.name} ${ch}:${verse} (${shelf.label}; not part of the 66)`;
 }

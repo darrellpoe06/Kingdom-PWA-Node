@@ -7,7 +7,8 @@ import KJV_INDEX from '../lib/bible-kjv-index.json';
 import OLDER_INDEX from '../lib/older-books-index.json';
 import { EDITIONS } from '../lib/bible-editions.js';
 import { EDITIONS_ON_DISK, loadBook, verseText, __setBibleFetcher } from '../lib/bible-kjv.js';
-import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, OLDER_NOTES, olderNote, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, __setOlderBooksFetcher } from '../lib/older-books.js';
+import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, OLDER_NOTES, olderNote, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, OLDER_LIGHT, __setOlderBooksFetcher } from '../lib/older-books.js';
+import { buildEnoch, parseEnoch } from '../../../scripts/fetch-1enoch.mjs';
 import { BOOKS_1611, buildBook, parseOsisBook, houseCase } from '../../../scripts/fetch-kjv-apocrypha.mjs';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -47,12 +48,12 @@ describe('the 66 are untouched', () => {
 
 describe('the shelf says what it is', () => {
   it('fourteen books in the 1611 order, marked as outside the 66, public domain', () => {
-    expect(OLDER_SHELVES.length).toBe(1);
+    expect(OLDER_SHELVES.length).toBe(2);
     const s = OLDER_SHELVES[0];
     expect(s.partOfThe66).toBe(false);
     expect(s.line).toMatch(/not part of the 66/);
     expect(s.license.free && s.license.redistribute && s.license.commercial).toBe(true);
-    expect(OLDER_BOOK_COUNT).toBe(14);
+    expect(OLDER_BOOK_COUNT).toBe(15);
     expect(s.books.map((b) => b.file)).toEqual(BOOKS_1611.map((b) => b.file));
   });
   it('never calls itself the Word or Scripture', () => {
@@ -136,7 +137,7 @@ describe('each book explains itself, the Word first', () => {
   const disk = (dir, file) => JSON.parse(readFileSync(resolve(__dirname, `../../public/bible/${dir}/${file}.json`), 'utf8'));
   it('gives every book on the shelf a kind and a note, and no stray notes', () => {
     const kinds = OLDER_KINDS.map((k) => k.id);
-    expect(Object.keys(OLDER_NOTES).sort()).toEqual(OLDER_INDEX.map((b) => b.file).sort());
+    expect(Object.keys(OLDER_NOTES).sort()).toEqual(OLDER_SHELVES.flatMap((x) => x.books.map((b) => b.file)).sort());
     for (const b of OLDER_INDEX) {
       const n = olderNote(b.file);
       expect(kinds).toContain(n.kind);
@@ -156,6 +157,49 @@ describe('each book explains itself, the Word first', () => {
     expect(disk('kjv', '2Chronicles').chapters[32][17]).toMatch(/his prayer unto his God/);
   });
   it('never calls a book of this shelf the Word', () => {
-    for (const n of Object.values(OLDER_NOTES)) expect(n.note).not.toMatch(/the Word|Scripture says/);
+    for (const n of Object.values(OLDER_NOTES)) expect(n.note).not.toMatch(/\bis the Word\b|\bas the Word\b|Scripture says/);
+  });
+});
+
+// DR-1937: First Enoch on its own shelf, read by the Word.
+describe('First Enoch is held to its source and measured by the Word', () => {
+  const disk = (dir, file) => JSON.parse(readFileSync(resolve(__dirname, `../../public/bible/${dir}/${file}.json`), 'utf8'));
+  const enoch = disk('older-writings', '1Enoch');
+  it('sits on a shelf of its own, outside the 66 and outside the 1611', () => {
+    const s = OLDER_SHELVES[1];
+    expect(s.id).toBe('older-writings');
+    expect(s.partOfThe66).toBe(false);
+    expect(s.line).toMatch(/not in the 1611 and is not part of the 66/);
+    expect(s.books.map((b) => b.file)).toEqual(['1Enoch']);
+    expect(KJV_INDEX.some((b) => /enoch/i.test(b.name))).toBe(false);
+    expect(olderBookMeta('1Enoch')).toBe(null);
+    expect(olderCite('1Enoch', 92, 18, 'older-writings')).toBe('1 Enoch 91:18 (Never in an English Bible; not part of the 66)');
+  });
+  it('holds every chapter 1 to 108 in the order the edition prints them', () => {
+    expect(new Set(enoch.chapterLabels).size).toBe(108);
+    expect(enoch.chapterLabels.slice(90, 95)).toEqual(['92', '91', '93', '91', '94']);
+    expect(enoch.chapters.length).toBe(enoch.chapterLabels.length);
+    for (const c of enoch.chapters) for (const [label, text] of c) expect(label && text && !/[\u0001<>]/.test(text)).toBe(true);
+  });
+  it('reads the words Jude gives beside the words that stand at 1:9', async () => {
+    __setOlderBooksFetcher(async (url) => ({ ok: true, json: async () => disk(String(url).split('/').slice(-2)[0], String(url).split('/').pop().replace('.json', '')) }));
+    const rows = await olderChapterVerses('1Enoch', 1, 'older-writings');
+    expect(rows[8].v).toBe('9');
+    expect(rows[8].text).toMatch(/^And behold! He cometh with ten thousands of/);
+    expect(disk('kjv', 'Jude').chapters[0][13]).toMatch(/Enoch also, the seventh from Adam, prophesied of these, saying, Behold, the Lord cometh with ten thousands of his saints/);
+    expect(disk('kjv', 'Genesis').chapters[4][23]).toBe('And Enoch walked with God: and he was not; for God took him.');
+  });
+  it('labels two readings of one verse instead of hiding one', () => {
+    expect(enoch.chapters[31].slice(0, 2).map((r) => r[0])).toEqual(['1 (Ethiopic)', '1 (Greek)']);
+  });
+  it('points every reading place at a book of the 66', () => {
+    for (const refs of Object.values(OLDER_LIGHT)) for (const r of refs) expect(KJV_INDEX.some((b) => r.startsWith(`${b.name} `))).toBe(true);
+  });
+  it('refuses a source with a chapter gone (proven to catch)', () => {
+    const ch = (n) => `<div canonical="true" type="chapter" osisID="1En.${n}" TEIform="div"><verse canonical="true" osisID="1En.${n}.1">Text ${n}.</verse></div>`;
+    const whole = Array.from({ length: 108 }, (_, i) => ch(i + 1)).join('');
+    expect(buildEnoch(whole).chapters.length).toBe(108);
+    expect(() => buildEnoch(whole.replace(ch(57), ''))).toThrow(/chapter 57 is missing/);
+    expect(parseEnoch(ch(1).replace('Text 1.', '<hi type="bold" TEIform="hi">E</hi>'))[0].rows).toEqual([]);
   });
 });

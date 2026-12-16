@@ -4476,6 +4476,21 @@
       "notes": "45/45 teaching + course; 77 verses filled verbatim."
     },
     {
+      "id": "dr-1937-first-enoch-read-by-the-word",
+      "date": "2026-12-16",
+      "task": "First Enoch on its own shelf in the older-books tab, with the places in the 66 to open first",
+      "drs": [
+        "DR-1937"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 3,
+      "notes": "An older copy of the source was measured short and refused"
+    },
+    {
       "id": "the-tests-a-change-can-break",
       "date": "2026-12-01",
       "task": "Three pushes in one session went red on tests I could have run locally. Measured the full suite rather than assuming: 80 minutes, 2189 files, 41401 tests. So the gap is selection, not diligence: vitest --changed covers the module graph and misses every test that reads a source file as data, which is where both of the night's data-shaped failures sat. tests-touching.mjs selects by text and names them",

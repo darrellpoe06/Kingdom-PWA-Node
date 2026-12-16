@@ -10,13 +10,13 @@ import OlderBooksShelf from '../components/OlderBooksShelf.jsx';
 import { __setOlderBooksFetcher } from '../lib/older-books.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ASSETS = join(HERE, '../../public/bible/apocrypha-kjv');
+const ASSETS = join(HERE, '../../public/bible');
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 beforeAll(() => {
   __setOlderBooksFetcher(async (url) => {
     try {
-      const body = readFileSync(join(ASSETS, String(url).split('/').pop()), 'utf8');
+      const body = readFileSync(join(ASSETS, ...String(url).split('/').slice(-2)), 'utf8');
       return { ok: true, json: async () => JSON.parse(body) };
     } catch {
       return { ok: false, json: async () => null };
@@ -58,8 +58,8 @@ describe('the older books shelf', () => {
   });
   it('opens fourteen books and reads Tobit 1:1 word for word', async () => {
     await mount();
-    await click(button(/Open the 14 books/));
-    expect([...container.querySelectorAll('button[aria-pressed]')].length).toBe(14);
+    await click(button(/Open the 15 books/));
+    expect([...container.querySelectorAll('button[aria-pressed]')].length).toBe(15);
     await click(button(/^Tobit$/));
     expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('Tobit 1');
     expect(container.querySelector('[data-older-verse="1"] p').textContent).toBe(
@@ -69,7 +69,7 @@ describe('the older books shelf', () => {
   });
   it('numbers the Rest of Esther as the book does, and turns the chapter', async () => {
     await mount();
-    await click(button(/Open the 14 books/));
+    await click(button(/Open the 15 books/));
     await click(button(/^The Rest of Esther$/));
     expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('The Rest of Esther 10');
     expect(container.querySelector('[data-older-verse]').getAttribute('data-older-verse')).toBe('4');
@@ -80,7 +80,7 @@ describe('the older books shelf', () => {
   });
   it('shows Ecclesiasticus its prologue on the first chapter only', async () => {
     await mount();
-    await click(button(/Open the 14 books/));
+    await click(button(/Open the 15 books/));
     await click(button(/^Ecclesiasticus$/));
     expect(container.textContent).toMatch(/A Prologue made by an uncertain Author/);
     await click(button(/^Next$/));
@@ -88,7 +88,7 @@ describe('the older books shelf', () => {
   });
   it('sorts the books by what they are and shows each its own line (DR-1934)', async () => {
     await mount();
-    await click(button(/Open the 14 books/));
+    await click(button(/Open the 15 books/));
     expect([...container.querySelectorAll('[data-older-kind]')].map((n) => n.getAttribute('data-older-kind'))).toEqual(['history', 'addition', 'borrowed', 'tale']);
     expect(container.querySelector('[data-older-kind="history"]').textContent).toMatch(/1 Maccabees/);
     expect(container.querySelector('[data-older-kind="tale"]').textContent).toMatch(/Judith/);
@@ -99,5 +99,15 @@ describe('the older books shelf', () => {
     const src = (f) => readFileSync(join(HERE, '../components', f), 'utf8');
     expect(src('BibleReader.jsx')).not.toMatch(/OlderBooksShelf/);
     expect(src('ScriptureLibrary.jsx')).toMatch(/id: 'older'[\s\S]{0,160}<OlderBooksShelf startOpen \/>/);
+  });
+  it('opens First Enoch on its own shelf and sends the reader to the Word first (DR-1937)', async () => {
+    await mount();
+    await click(button(/Open the 15 books/));
+    expect(container.querySelector('[data-older-shelf="older-writings"]').textContent).toMatch(/not in the 1611 and is not part of the 66/);
+    await click(button(/^1 Enoch$/));
+    expect(container.querySelector('[data-testid="older-books-light"]').textContent).toBe('Open the Word first: Genesis 5:21-24 · Hebrews 11:5 · Jude 1:14-15');
+    expect(container.querySelector('[data-older-verse="9"] p').textContent).toMatch(/^And behold! He cometh with ten thousands of/);
+    expect(container.querySelector('[data-older-verse="9"]').getAttribute('title')).toBe('1 Enoch 1:9 (Never in an English Bible; not part of the 66)');
+    expect(container.textContent).toMatch(/The translator’s marks/);
   });
 });

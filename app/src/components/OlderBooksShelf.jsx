@@ -9,14 +9,16 @@
 // these books are not part of the 66 (the house position, DR-1234). Each book
 // is sorted by what it is and carries a line saying so (DR-1934).
 import React, { useEffect, useState } from 'react';
-import { OLDER_SHELVES, OLDER_KINDS, olderNote, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
+import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, olderNote, olderLight, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
 
 const serif = { fontFamily: 'Georgia, "Times New Roman", serif' };
 const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
 const btn = 'min-h-[44px] px-3 text-[0.6875rem] border focus:outline focus:outline-2 focus:outline-[#B85838]';
 
 export default function OlderBooksShelf({ startOpen = false }) {
-  const shelf = OLDER_SHELVES[0];
+  const first = OLDER_SHELVES[0];
+  const [shelfId, setShelfId] = useState(first.id);
+  const shelf = OLDER_SHELVES.find((x) => x.id === shelfId) || first;
   const [open, setOpen] = useState(!!startOpen);
   const [book, setBook] = useState(null); // index row
   const [chapter, setChapter] = useState(null);
@@ -39,11 +41,13 @@ export default function OlderBooksShelf({ startOpen = false }) {
     };
   }, [book, chapter, shelf.id]);
 
-  const pick = (b) => {
+  const pick = (b, id = first.id) => {
+    setShelfId(id);
     setBook(b);
     setChapter(b.firstChapter);
   };
   const last = book ? book.firstChapter + book.chapters.length - 1 : 0;
+  const shown = book && book.chapterLabels ? book.chapterLabels[chapter - 1] : chapter;
 
   return (
     <section className="mt-6 border border-[#E8E4DC] bg-white" data-testid="older-books-shelf" aria-label="Older books, not part of the 66">
@@ -53,7 +57,7 @@ export default function OlderBooksShelf({ startOpen = false }) {
             Older books · a separate shelf
           </p>
           <p className="text-sm text-[#1A1815]" style={serif} data-testid="older-books-line">
-            {shelf.line}
+            {first.line}
           </p>
         </div>
         <button
@@ -62,13 +66,13 @@ export default function OlderBooksShelf({ startOpen = false }) {
           aria-expanded={open}
           className={`${btn} uppercase tracking-wider border-[#E8E4DC] text-[#5A5751] hover:text-[#1A1815] hover:border-[#1A1815]`}
         >
-          {open ? 'Close the shelf' : `Open the ${shelf.books.length} books`}
+          {open ? 'Close the shelf' : `Open the ${OLDER_BOOK_COUNT} books`}
         </button>
       </div>
       {open && (
         <div className="border-t border-[#E8E4DC] p-3">
           <p className="text-[0.8125rem] text-[#5A5751] mb-2" style={serif}>
-            Doctrine here rests on the 66. These are set beside them to be read and compared, word for word as the 1611 printed them.
+            Doctrine here rests on the 66. These are set beside them to be read and compared, each from a public-domain printing, word for word.
           </p>
           {OLDER_KINDS.map((k) => (
             <div key={k.id} className="mb-3" data-older-kind={k.id}>
@@ -79,7 +83,7 @@ export default function OlderBooksShelf({ startOpen = false }) {
                 {k.line}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
-                {shelf.books
+                {first.books
                   .filter((b) => (olderNote(b.file) || {}).kind === k.id)
                   .map((b) => (
                     <button
@@ -96,11 +100,35 @@ export default function OlderBooksShelf({ startOpen = false }) {
               </div>
             </div>
           ))}
+          {OLDER_SHELVES.slice(1).map((sh) => (
+            <div key={sh.id} className="mb-3 border-t border-[#E8E4DC] pt-3" data-older-shelf={sh.id}>
+              <p className="text-[0.6875rem] uppercase tracking-[0.15em] text-[#1A1815] font-semibold" style={mono}>
+                {sh.label}
+              </p>
+              <p className="text-[0.8125rem] text-[#5A5751] mb-1" style={serif}>
+                {sh.line}
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1">
+                {sh.books.map((b) => (
+                  <button
+                    key={b.file}
+                    type="button"
+                    onClick={() => pick(b, sh.id)}
+                    aria-pressed={!!book && b.file === book.file}
+                    className={`${btn} text-left ${book && b.file === book.file ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:border-[#1A1815]'}`}
+                    style={serif}
+                  >
+                    {b.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
           {book && (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h3 className="text-lg text-[#1A1815]" style={{ ...serif, fontWeight: 600 }} data-testid="older-books-heading">
-                  {book.name} {chapter}
+                  {book.name} {shown}
                 </h3>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -113,7 +141,7 @@ export default function OlderBooksShelf({ startOpen = false }) {
                     Prev
                   </button>
                   <span className="text-[0.6875rem] text-[#5A5751]" style={mono}>
-                    {chapter} of {book.firstChapter}–{last}
+                    {book.chapterLabels ? `part ${chapter} of ${last}` : `${chapter} of ${book.firstChapter}–${last}`}
                   </span>
                   <button
                     type="button"
@@ -131,9 +159,27 @@ export default function OlderBooksShelf({ startOpen = false }) {
                   {olderNote(book.file).note}
                 </p>
               )}
+              {olderLight(book.file).length > 0 && (
+                <p className="text-[0.8125rem] text-[#5A5751] mb-2" style={serif} data-testid="older-books-light">
+                  Open the Word first: {olderLight(book.file).join(' · ')}
+                </p>
+              )}
+              {shelf.legend && (
+                <details className="mb-2 border border-[#E8E4DC]">
+                  <summary className="cursor-pointer px-2 min-h-[44px] flex items-center text-[0.6875rem] uppercase tracking-wider text-[#5A5751]" style={mono}>
+                    The translator&rsquo;s marks
+                  </summary>
+                  <ul className="px-3 pb-2 text-[0.8125rem] text-[#5A5751]" style={serif}>
+                    {shelf.legend.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                    <li>Where a verse number repeats, the edition gives two readings of it.</li>
+                  </ul>
+                </details>
+              )}
               {state === 'loading' && (
                 <p className="text-sm text-[#5A5751]" role="status" style={serif}>
-                  Opening {book.name} {chapter}…
+                  Opening {book.name} {shown}…
                 </p>
               )}
               {state === 'missing' && (
@@ -148,12 +194,12 @@ export default function OlderBooksShelf({ startOpen = false }) {
                       {t}
                     </p>
                   ))}
-                  {verses.map(({ v, text }) => (
-                    <div key={v} className="flex items-start gap-2 py-0.5" data-older-verse={v} title={olderCite(book.file, chapter, v, shelf.id)}>
-                      <span className="text-[0.625rem] text-[#5A5751] font-semibold mt-1 w-6 shrink-0 text-right" style={mono}>
+                  {verses.map(({ v, text }, i) => (
+                    <div key={i} className="flex items-start gap-2 py-0.5" data-older-verse={v} title={olderCite(book.file, chapter, v, shelf.id)}>
+                      <span className="text-[0.625rem] text-[#5A5751] font-semibold mt-1 min-w-6 shrink-0 text-right" style={mono}>
                         {v}
                       </span>
-                      <p className="text-sm text-[#1A1815] leading-relaxed flex-1" style={serif}>
+                      <p className="text-sm text-[#1A1815] leading-relaxed flex-1 whitespace-pre-line" style={serif}>
                         {text}
                       </p>
                     </div>
