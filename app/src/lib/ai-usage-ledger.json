@@ -6405,6 +6405,24 @@
       "notes": "Found on #3120 after three lessons merged alone; real-git reproduction in the test."
     },
     {
+      "id": "lesson-ll421-nas-9da61e92",
+      "date": "2026-12-16",
+      "task": "L421 Standing Boldly in Yahweh’s Power — Overcoming Intimidation and Anger Through Faith: a Living Lesson built on the NAS by the lesson builder from row(s) 5e144a14, written by tower-left",
+      "drs": [
+        "DR-1955"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 134943,
+        "out": 26415
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "bishop-gwin-lessons-his-words",
       "date": "2026-12-01",
       "task": "Bishop Gwin's lessons teach what he said: four rebuilt and ten new from his recorded messages, his lines held to the house's transcripts, his portrait on each",
