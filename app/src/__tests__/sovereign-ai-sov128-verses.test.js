@@ -15,7 +15,7 @@
 // IS the verse it names and that the ledger the lesson describes carries both
 // hour columns. It cannot prove the speaker's own stories; they are his.
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOVEREIGN_AI_MODULES } from '../lib/sovereign-ai-class.js';
 import * as WEEK_FILE from '../lib/sovereign-ai-lessons/sov128-and-experience-hope.js';
