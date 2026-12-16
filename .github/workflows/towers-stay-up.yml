@@ -125,6 +125,20 @@ jobs:
           umask 077
           printf '%s\n' "$NAS_SSH_KEY" > /tmp/k
           test -s /tmp/k || { echo "NAS_SSH_KEY is empty"; exit 1; }
+          # THE PUBLIC HALF, SO THE ONE HAND-STEP IS COMPLETE (DR-1931).
+          # MEASURED on run 49738717767: this very key OPENS THE NAS
+          # (dpoe@100.70.190.47 answered) and is REFUSED by both towers with
+          # exit 255 -- it is valid, it is simply not in their authorized_keys.
+          # Nothing in the house can write that file, because writing it needs
+          # the sign-in that is refused: the NAS holds no key of its own
+          # (nas-keys=0) and all four tower password secrets are unset. So one
+          # elevated run at each tower is the only road left, and a paste that
+          # does not CARRY the key is a paste that cannot finish the job. This
+          # prints the PUBLIC half only -- a public key is safe to publish; the
+          # private half is never echoed, and `ssh-keygen -y` reads it without
+          # revealing it.
+          echo "authorize this public key on each tower (public half only, safe to copy):"
+          ssh-keygen -y -f /tmp/k 2>/dev/null || echo "  (could not derive a public half from NAS_SSH_KEY)"
 
       # WHAT ANSWERS NEEDS NO KEY (DR-1931). A TCP probe asks the box whether it
       # is there; it does not ask to be let in. So both ports are measured FIRST

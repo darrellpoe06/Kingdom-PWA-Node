@@ -440,7 +440,14 @@
       "to": 24486,
       "dr": "DR-1931",
       "reason": "towers-stay-up.yml header gains 11 lines that DATE its own port reading and correct it. The header asserted 100.72.5.90:11434 was shut and blamed the waiting queue on that; measured 2026-12-16 by another session (DR-1933), tower-right answers the NAS in 0.07 s and HOLDS the lesson model, and its eight builds that night failed on HTTP 500 from GPU contention with OBS (2,699 MiB of 12,282 MiB held all week), not on a shut port. A port reading is a fact with a timestamp, never a standing state -- the lane's own lesson, applied to its own header. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-16",
+      "from": 24486,
+      "to": 24500,
+      "dr": "DR-1931",
+      "reason": "towers-stay-up.yml prints the PUBLIC half of NAS_SSH_KEY (14 lines, ssh-keygen -y, never the private half) so the one remaining hand-step can be completed. MEASURED on run 49738717767 from a house runner: both towers answer 22 and 11434 on the tailnet, this key OPENS THE NAS (dpoe@100.70.190.47 answered in the same step), and both towers refuse it with exit 255 -- valid key, simply not in their authorized_keys. Nothing in the house can write that file, because writing it needs the sign-in being refused: nas-keys=0 and all four tower password secrets unset. One elevated run per tower is the last road (DR-1159 road three), and a paste that does not carry the key cannot finish the job. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24486
+  "totalLines": 24500
 }
