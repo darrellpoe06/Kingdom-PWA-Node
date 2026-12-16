@@ -17,7 +17,7 @@ The row held machine captions of a public career video (YouTube `6Vspb8J7frM`, r
 
 `ll407`, ORDER 407, ADDED 2026-12-15, Word first in every place:
 
-1. **Fruit in old age** (Psalms 92:14); honor for the aged (Leviticus 19:32; Proverbs 16:31; Job 12:12); age bias named as respect of persons (James 2:1).
+1. **Fruit in old age** (Psalms 92:14); honor for the aged (Leviticus 19:32; Proverbs 16:31; Job 12:12); age bias named as respect of persons (James 2:1); Caleb named once (Joshua 14:10-11).
 2. **Five doors, each read by the Word**: the bus (Mark 10:14), the notary as witness at the gate (Ruth 4:9, 4:11; Proverbs 22:1), the standardized patient (Matthew 25:36), the census (Numbers 1:2; Luke 2:1, 2:3), the tax preparer (Romans 13:7).
 3. **The honest ask** (Matthew 7:7; Colossians 4:6); the worker worthy (1 Timothy 5:18; Proverbs 12:24; Galatians 6:9); the elders' calling (Titus 2:2-3; Psalms 71:18); carried (Isaiah 46:4).
 
@@ -25,9 +25,9 @@ The row held machine captions of a public career video (YouTube `6Vspb8J7frM`, r
 
 | what | measured |
 | --- | --- |
-| verses | 103 referenced quotations, filled by `fill-verses.mjs`; 0 verse faults |
-| band shares | child 0.51, youth 0.62, teen 0.61, senior 0.63 (first draft 0.40 / 0.41 / 0.42 / 0.54) |
-| ladder / overlap | child 2.5, youth 3.8, teen 5.4, senior 9.7 (first draft youth above teen); worst pair 0.05 |
+| verses | 105 referenced quotations, filled by `fill-verses.mjs`; 0 verse faults |
+| band shares | child 0.51, youth 0.61, teen 0.61, senior 0.62 (first draft 0.40 / 0.41 / 0.42 / 0.54); adult 1,523 words with quotations (first 1,448, under the DR-1353 floor; Joshua 14:10 and Psalms 90:12 added) |
+| ladder / overlap | child 2.5, youth 3.8, teen 5.5, senior 9.7 (first draft youth above teen); worst pair 0.05 |
 | DOCUMENTED | about 64% of workers 50+ report seeing or experiencing age discrimination (AARP's own pages, read through search results 2026-12-15) |
 | REPORTED | every pay figure, the driver shortage figures, notary costs and fees, the census posting range, the tax course hours |
 | NOT TAUGHT | any figure as fact on our authority; the creator's name. `re-review: 2027-03-15` |
