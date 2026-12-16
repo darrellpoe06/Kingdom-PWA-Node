@@ -3903,6 +3903,21 @@
       "notes": "8 of 26 lesson PRs were skipped as idle"
     },
     {
+      "id": "a-fixed-pair-against-a-size-dependent-hash",
+      "date": "2026-12-16",
+      "task": "The DR-1602 merge case probed a size-dependent hash with two constant ids and went red at 592 ledger entries where both hash to slot 325; the pair is now chosen to be spread and the adjacent case is asserted",
+      "drs": [
+        "DR-1973"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": "Narrowed by substituting main's INDEX against my ledger and vice versa, so the blame landed on the probe and not on correctly placed records."
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",
@@ -6671,6 +6686,21 @@
       "notes": "Read from the CI log of the first tower lesson to pass lint and guards"
     },
     {
+      "id": "the-cap-must-not-silence-the-news",
+      "date": "2026-12-16",
+      "task": "The bell spent all 24 daily rings by 06:32 and went silent 8h44m while 30 lessons shipped; churn now gets two thirds of the budget and the rest is reserved for rows that reach a stage",
+      "drs": [
+        "DR-1970"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "DR-1940 predicted this outcome in writing and landed 45 minutes too late to stop it. Found from the bell's own run log, not from a report."
+    },
+    {
       "id": "lesson-ll383",
       "date": "2026-12-09",
       "task": "L383 Not in Word, Neither in Tongue: Living Lesson from app research row ed450231 (1992 PBS race special caption), Word first",
@@ -7510,6 +7540,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 6,
       "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
+    },
+    {
+      "id": "the-reason-is-read-at-parse",
+      "date": "2026-12-16",
+      "task": "DR-1935's reader was dead on arrival -- safeTags runs inside parseWaiting, one layer earlier -- so the reason is now kept from the raw array at parse, with an end-to-end test from a real psql line",
+      "drs": [
+        "DR-1972"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": "Found by checking my own merged work against the live comment instead of trusting the green suite."
     },
     {
       "id": "ll308-only-yahweh-can-judge-me",

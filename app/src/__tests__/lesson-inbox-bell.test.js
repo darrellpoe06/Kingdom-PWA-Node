@@ -107,13 +107,22 @@ describe('the bell decides (waiting-set diff, never a body)', () => {
     rows[0].body = 'THE SECRET WORDS OF THE LESSON';
     const out = formatComment(rows, waitingKeys(rows));
     expect(out).not.toContain('SECRET');
-    expect(Object.keys(parseWaiting(line(A, ['lesson']))[0]).sort()).toEqual(['created_at', 'created_by', 'id', 'tags']);
+    // `reason` joined this set in DR-1972 and it is the ONE field that carries
+    // prose, because DR-1935's reader was dead without it. The guarantee below
+    // narrows rather than widens: the reason reaches the bell, and never the
+    // comment -- proven just below, and again in "the reason survives the real
+    // parse path". Anything NEW appearing in this list is a body risk.
+    expect(Object.keys(parseWaiting(line(A, ['lesson']))[0]).sort()).toEqual(['created_at', 'created_by', 'id', 'reason', 'tags']);
     expect(out).toContain('at `2026-09-30 12:00:00+00`');
     // a tag that could close the marker or inject markup is dropped
     const evil = parseWaiting(line(A, ['lesson', 'x --> <b>', '`boom`']));
     expect(evil[0].tags).toEqual(['lesson']);
-    // free-text tags (a build-reason: can quote anything) never reach the bell
-    expect(parseWaiting(line(A, ['lesson', 'build-reason:the words of a lesson']))[0].tags).toEqual(['lesson']);
+    // free-text tags (a build-reason: can quote anything) never reach `tags`
+    const quoting = parseWaiting(line(A, ['lesson', 'build-reason:the words of a lesson']));
+    expect(quoting[0].tags).toEqual(['lesson']);
+    // it IS kept in `reason` (DR-1972) -- and must never be printed from there
+    expect(quoting[0].reason).toBe('the words of a lesson');
+    expect(formatComment(quoting, waitingKeys(quoting))).not.toContain('the words of a lesson');
     expect(out).toContain(A);
     expect(out).toContain(WHO);
     expect(out).toContain(`<!-- ${MARKER} keys=${A}|waiting -->`);
@@ -838,10 +847,154 @@ describe('the bell spreads its budget instead of spending it by mid morning', ()
     expect(lastRingAt([other])).toBe(null);
   });
 
-  it('the cap still wins when it is reached, floor or no floor', () => {
+  it('a budget that is spent still stops churn -- now at its SHARE (DR-1970)', () => {
+    // This asserted 'per-day cap' until DR-1970 gave churn two thirds of the
+    // budget and reserved the rest for rows that reach a stage. Churn spending
+    // 24 now trips the SHARE first, so the message is the sharper one. The
+    // whole-day ceiling it was really protecting is still proven, on a SHIPPED
+    // row, in `churn cannot eat the budget the news needs`.
     const many = Array.from({ length: 24 }, (_, i) => rang(`2026-12-16T0${i % 10}:00:00Z`, 2));
     const d = decide(churned(3), many, { now: at('2026-12-16T23:00:00Z') });
     expect(d.post).toBe(false);
+    expect(d.reason).toContain('held for rows that reach a stage');
+  });
+});
+
+// =============================================================================
+// THE CAP MUST NOT SILENCE THE NEWS -- DR-1970
+// =============================================================================
+// MEASURED the same day DR-1940 landed. The bell spent all 24 rings by 06:32,
+// then said nothing for 8 h 44 min while THIRTY lessons shipped and the waiting
+// count fell 164 -> 134. From the run log, verbatim:
+//   {"post":false,"reason":"the per-day cap of 24 rings is reached","waiting":136}
+// The lane ran FIFTEEN times in that window and withheld every one. A floor
+// bounds how fast a budget is spent; it does nothing once the budget is gone.
+describe('churn cannot eat the budget the news needs', () => {
+  const ID = '65241324-4953-4336-a2cf-df3d9965add1';
+  const at = (iso) => Date.parse(iso);
+  const rang = (iso, n = 2) => ({ body: `r <!-- lesson-bell:v1 keys=${ID}|waiting#b2#s${n} -->`, created_at: iso });
+  // `n` rings today, all long enough ago that the FLOOR is not what holds them.
+  // Every ring INSIDE the 24 h window -- ringsToday() counts only those, and an
+  // hourly fixture put the older ones outside it, which is how this very test
+  // first lied to me. Newest is 90 min back so the DR-1940 floor is not what holds,
+  // and #s1 keeps the last ring's key different from the row's current one.
+  const ringsToday = (n) => Array.from({ length: n }, (_, i) => rang(new Date(at('2026-12-16T15:00:00Z') - (90 + i * 30) * 60000).toISOString(), 1));
+  const churning = [
+    {
+      id: ID,
+      created_by: 'x',
+      created_at: '2026-11-12T12:17:12Z',
+      tags: [
+        'lesson',
+        'build:claimed@2026-12-16T01:06:48Z',
+        'build:failed@2026-12-16T01:07:52Z',
+        'stale-alarm@2026-12-16T01:21:00Z',
+        'stale-alarm@2026-12-16T05:05:55Z',
+      ],
+    },
+  ];
+  const shipped = [
+    {
+      id: ID,
+      created_by: 'x',
+      created_at: '2026-11-12T12:17:12Z',
+      tags: ['lesson', 'lesson-published', 'build:claimed@2026-12-16T01:06:48Z', 'build:published@2026-12-16T14:41:30Z'],
+    },
+  ];
+  const NOW = at('2026-12-16T15:00:00Z');
+
+  it('churn is stopped at two thirds of the budget, not at the whole of it', () => {
+    const d = decide(churning, ringsToday(16), { now: NOW });
+    expect(d.post).toBe(false);
+    expect(d.reason).toContain('held for rows that reach a stage');
+    expect(d.churnBudget).toBe(16);
+  });
+
+  it('churn still rings below its share', () => {
+    expect(decide(churning, ringsToday(15), { now: NOW }).post).toBe(true);
+  });
+
+  it('PROVEN TO CATCH: a row that SHIPPED still rings at 22 of 24, the measured case', () => {
+    // 22 rings spent on churn by 06:32 was the real state. Before this change a
+    // shipped row at that point was silenced; now it is not.
+    expect(decide(shipped, ringsToday(22), { now: NOW }).post).toBe(true);
+  });
+
+  it('and the whole-day ceiling still holds, for news as well', () => {
+    // A gate that can ring without limit is no gate.
+    const d = decide(shipped, ringsToday(24), { now: NOW });
+    expect(d.post).toBe(false);
     expect(d.reason).toContain('per-day cap');
+  });
+
+  it('the churn share is DERIVED, so it moves with the budget', () => {
+    expect(decide(churning, ringsToday(8), { now: NOW, maxPerDay: 12 }).post).toBe(false); // 12 -> 8
+    expect(decide(churning, ringsToday(7), { now: NOW, maxPerDay: 12 }).post).toBe(true);
+    expect(decide(churning, ringsToday(31), { now: NOW, maxPerDay: 48 }).post).toBe(true); // 48 -> 32
+  });
+
+  it('the floor still comes first, so a fresh burst is still a burst', () => {
+    // Under its share AND recently rung: the DR-1940 floor must still hold it,
+    // or this change would have quietly undone that one.
+    const d = decide(churning, [rang('2026-12-16T14:50:00Z', 1)], { now: NOW });
+    expect(d.post).toBe(false);
+    expect(d.reason).toContain('the floor is');
+  });
+});
+
+// =============================================================================
+// THE REASON IS READ AT PARSE OR NOT AT ALL -- DR-1972
+// =============================================================================
+// DR-1935 shipped a reader for `build-reason:` and CHANGED NOTHING, because
+// safeTags is applied in parseWaiting, one layer EARLIER than the reader it
+// added. Measured on main after it merged: the bell's own run log carries the
+// tag on the row, and the comment it posted carried no cause at all.
+//
+// Its unit tests passed the whole time -- they hand progressOf a row built by
+// hand with raw tags and never go through parseWaiting. They proved the
+// FIXTURE, not the system (DR-0076 section 3), inside the very change written
+// to stop a witness dropping what it already knew.
+//
+// So these drive the REAL path: a psql line in, a cause out.
+describe('the reason survives the real parse path', () => {
+  const psqlLine = (tags) =>
+    [
+      '65241324-4953-4336-a2cf-df3d9965add1',
+      '2026-11-12 12:17:12.767416+00',
+      'c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc',
+      'research',
+      JSON.stringify(tags),
+      '',
+    ].join('|');
+  const TAGS = [
+    'lesson',
+    'build:claimed@2026-12-16T01:06:48Z',
+    'build:failed@2026-12-16T01:07:52Z',
+    'build-reason:no version passed every gate (1 written): cli-local repo gates failed (fullLevels,talkTogether)',
+  ];
+
+  it('PROVEN TO CATCH: a row parsed from psql still knows why it was handed back', () => {
+    const rows = parseWaiting(psqlLine(TAGS));
+    expect(rows).toHaveLength(1);
+    expect(progressOf(rows[0], {}).cause).toMatchObject({ kind: 'gates', gates: ['fullLevels', 'talkTogether'] });
+  });
+
+  it('and the comment built from that row names the gates', () => {
+    const out = formatComment(parseWaiting(psqlLine(TAGS)), [], {});
+    expect(out).toContain('Handed back for:');
+    expect(out).toContain('talkTogether');
+  });
+
+  it('safeTags still strips the prose tag from `tags` itself', () => {
+    // The guarantee that made this hard is kept, not loosened: nothing with a
+    // space reaches the array the rest of the bell reads.
+    const rows = parseWaiting(psqlLine(TAGS));
+    expect(rows[0].tags).toEqual(['lesson', 'build:claimed@2026-12-16T01:06:48Z', 'build:failed@2026-12-16T01:07:52Z']);
+    expect(rows[0].tags.some((t) => t.startsWith('build-reason:'))).toBe(false);
+  });
+
+  it('a row with no reason parses to no cause, not to a guess', () => {
+    const rows = parseWaiting(psqlLine(TAGS.slice(0, 3)));
+    expect(progressOf(rows[0], {}).cause).toBe(null);
   });
 });
