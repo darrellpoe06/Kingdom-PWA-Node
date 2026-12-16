@@ -15,6 +15,7 @@
 // this device first so the restore can be undone.
 // =============================================================================
 import React, { useMemo, useState } from 'react';
+import { recordVerifiedExport } from '../../lib/money-review-decisions.js';
 import {
   INCLUDES,
   EXCLUDES,
@@ -135,6 +136,7 @@ export default function MoneyRecordsBackup({ money, undoStore = null, cryptoImpl
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
+      recordVerifiedExport(out.manifest.counts);
       setMade(out);
       setPw('');
       setPw2('');

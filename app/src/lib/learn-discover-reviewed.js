@@ -23,8 +23,12 @@ export const REVIEWED = Object.freeze({
     // Pastor Darby's and Dr. Munroe's teachings are faith teaching, not history (Darrell 2026-12-01: "It's not
     // annoying historical events etc?!"). Whole ids: their course prefix is shared.
     'pv-darby-transference',
+    // ll417 Remembering Yahweh's Faithfulness and Mighty Hand (DR-1950): remembering His past works as ground for trust; faith teaching.
+    'll417-',
     'pv-darby-debating-spirit-of-strife',
     'pv-darby-seed-of-hate',
+    // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
+    'll422-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
