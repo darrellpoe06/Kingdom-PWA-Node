@@ -56,7 +56,11 @@ export const BOOKS_1611 = [
   { file: '2Maccabees', name: '2 Maccabees', ids: ['2Macc'] },
 ];
 
-const strip = (s) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const strip = (s) =>
+  s
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 // The house's standing case rule for the corpus; letters are untouched.
 export const houseCase = (s) => s.replace(/\bSatan\b/g, 'satan').replace(/\bBaal\b/g, 'baal');
 
@@ -91,12 +95,15 @@ export function parseOsisBook(slice, id) {
 export function buildBook(slice, book) {
   const parts = book.ids.map((id) => parseOsisBook(slice, id));
   const all = new Map();
-  for (const p of parts) for (const [ch, rows] of p.chapters) {
-    if (all.has(ch)) throw new Error(`${book.name}: chapter ${ch} appears twice`);
-    all.set(ch, rows);
-  }
+  for (const p of parts)
+    for (const [ch, rows] of p.chapters) {
+      if (all.has(ch)) throw new Error(`${book.name}: chapter ${ch} appears twice`);
+      all.set(ch, rows);
+    }
   const numbers = [...all.keys()].sort((x, y) => x - y);
-  numbers.forEach((n, i) => { if (n !== numbers[0] + i) throw new Error(`${book.name}: chapter ${n} out of sequence`); });
+  numbers.forEach((n, i) => {
+    if (n !== numbers[0] + i) throw new Error(`${book.name}: chapter ${n} out of sequence`);
+  });
   const starts = {};
   const chapters = numbers.map((n) => {
     const rows = all.get(n);
@@ -125,7 +132,9 @@ async function main() {
       const res = await fetch(SOURCE_URL, { signal: ctl.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${SOURCE_URL}`);
       xml = await res.text();
-    } finally { clearTimeout(timer); }
+    } finally {
+      clearTimeout(timer);
+    }
   }
   const slice = shelfSlice(xml);
   mkdirSync(OUT_DIR, { recursive: true });
@@ -146,5 +155,8 @@ async function main() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  main().catch((e) => { process.stderr.write(`fetch-kjv-apocrypha: FAILED: ${e.message}\n`); process.exit(1); });
+  main().catch((e) => {
+    process.stderr.write(`fetch-kjv-apocrypha: FAILED: ${e.message}\n`);
+    process.exit(1);
+  });
 }

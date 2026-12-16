@@ -34,7 +34,10 @@ export const OLDER_SHELVES = [
 
 export const OLDER_BOOK_COUNT = OLDER_SHELVES.reduce((n, s) => n + s.books.length, 0);
 
-const fold = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const fold = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
 
 export function olderBookMeta(nameOrFile, shelfId = 'apocrypha-kjv') {
   const shelf = OLDER_SHELVES.find((s) => s.id === shelfId);
@@ -46,13 +49,18 @@ export function olderBookMeta(nameOrFile, shelfId = 'apocrypha-kjv') {
 }
 
 const BASE = (() => {
-  try { return (import.meta && import.meta.env && import.meta.env.BASE_URL) || '/'; }
-  catch { return '/'; }
+  try {
+    return (import.meta && import.meta.env && import.meta.env.BASE_URL) || '/';
+  } catch {
+    return '/';
+  }
 })();
 
-let fetcher = (typeof fetch !== 'undefined') ? fetch.bind(globalThis) : null;
+let fetcher = typeof fetch !== 'undefined' ? fetch.bind(globalThis) : null;
 // Test seam: inject a fetcher (or null to reset to the global).
-export function __setOlderBooksFetcher(fn) { fetcher = fn || ((typeof fetch !== 'undefined') ? fetch.bind(globalThis) : null); }
+export function __setOlderBooksFetcher(fn) {
+  fetcher = fn || (typeof fetch !== 'undefined' ? fetch.bind(globalThis) : null);
+}
 
 const cache = new Map();
 const LOAD_TIMEOUT_MS = 15000;
@@ -64,7 +72,7 @@ export async function loadOlderBook(nameOrFile, shelfId = 'apocrypha-kjv') {
   if (!meta || !fetcher) return null;
   const key = `${meta.shelf}/${meta.file}`;
   if (cache.has(key)) return cache.get(key);
-  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctl ? setTimeout(() => ctl.abort(), LOAD_TIMEOUT_MS) : null;
   try {
     const res = await fetcher(`${BASE}bible/${meta.shelf}/${meta.file}.json`, ctl ? { signal: ctl.signal } : undefined);

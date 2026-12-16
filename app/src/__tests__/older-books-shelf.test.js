@@ -7,9 +7,7 @@ import KJV_INDEX from '../lib/bible-kjv-index.json';
 import OLDER_INDEX from '../lib/older-books-index.json';
 import { EDITIONS } from '../lib/bible-editions.js';
 import { EDITIONS_ON_DISK, loadBook, verseText, __setBibleFetcher } from '../lib/bible-kjv.js';
-import {
-  OLDER_SHELVES, OLDER_BOOK_COUNT, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, __setOlderBooksFetcher,
-} from '../lib/older-books.js';
+import { OLDER_SHELVES, OLDER_BOOK_COUNT, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, __setOlderBooksFetcher } from '../lib/older-books.js';
 import { BOOKS_1611, buildBook, parseOsisBook, houseCase } from '../../../scripts/fetch-kjv-apocrypha.mjs';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -21,7 +19,10 @@ const fromDisk = async (url) => {
   return existsSync(p) ? { ok: true, json: async () => JSON.parse(readFileSync(p, 'utf8')) } : { ok: false };
 };
 
-afterEach(() => { __setBibleFetcher(null); __setOlderBooksFetcher(null); });
+afterEach(() => {
+  __setBibleFetcher(null);
+  __setOlderBooksFetcher(null);
+});
 
 describe('the 66 are untouched', () => {
   it('the Bible index still holds exactly 66 books and none of the shelf', () => {
@@ -67,7 +68,10 @@ describe('the text on disk is the index, whole', () => {
     let verses = 0;
     for (const b of OLDER_INDEX) {
       const d = disk(b.file);
-      expect(d.chapters.map((c) => c.length), b.file).toEqual(b.chapters);
+      expect(
+        d.chapters.map((c) => c.length),
+        b.file
+      ).toEqual(b.chapters);
       for (const c of d.chapters) for (const t of c) expect(typeof t === 'string' && t.length > 0, b.file).toBe(true);
       verses += b.chapters.reduce((a, n) => a + n, 0);
     }
@@ -90,13 +94,17 @@ describe('the text on disk is the index, whole', () => {
   it('a known verse reads word for word, and the adversary is printed low', async () => {
     __setOlderBooksFetcher(fromDisk);
     const tob = await olderChapterVerses('Tobit', 1);
-    expect(tob[0].text).toBe('The book of the words of Tobit, son of Tobiel, the son of Ananiel, the son of Aduel, the son of Gabael, of the seed of Asael, of the tribe of Nephthali;');
+    expect(tob[0].text).toBe(
+      'The book of the words of Tobit, son of Tobiel, the son of Ananiel, the son of Aduel, the son of Gabael, of the seed of Asael, of the tribe of Nephthali;'
+    );
     const sir = await olderChapterVerses('Ecclesiasticus', 21);
     expect(sir[26].text).toBe('When the ungodly curseth satan, he curseth his own soul.');
     for (const b of OLDER_INDEX) expect(JSON.stringify(disk(b.file)), b.file).not.toMatch(/\bSatan\b|\bBaal\b|\bLucifer\b|\bDevil\b/);
   });
   it('a miss is a miss: an unknown book, shelf or a failing fetch returns nothing', async () => {
-    __setOlderBooksFetcher(async () => { throw new Error('down'); });
+    __setOlderBooksFetcher(async () => {
+      throw new Error('down');
+    });
     expect(await loadOlderBook('Judith')).toBe(null);
     __setOlderBooksFetcher(fromDisk);
     expect(olderBookMeta('Genesis')).toBe(null);
