@@ -486,6 +486,21 @@
       "notes": ""
     },
     {
+      "id": "ll412-he-was-laid-in-iron-the-second-middle-passage-and-the",
+      "date": "2026-12-16",
+      "task": "L412 He Was Laid in Iron: a Living Lesson from an app lesson row on the domestic slave trade, whole-Word retrieval first, the record taught plainly, Charles Ball and William Wells Brown, the God of the scattered family",
+      "drs": [
+        "DR-1943"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.25,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
@@ -804,6 +819,21 @@
       "notes": "One squash commit 17:40:55Z, merged 17:53:17Z: only the commit-to-merge span is measurable. Estimate entered by the Ways session for 10 files, +333/-47, not the authoring session's own."
     },
     {
+      "id": "sov128-and-experience-hope",
+      "date": "2026-12-16",
+      "task": "Sovereign A.I. week 128 from an app lesson row (48296902-b17a-40e1-b317-06fc8e73f099): the career change into data analytics built on what you already know, whole-Word retrieval first, four bands, verse generator, pinned gate, decision record",
+      "drs": [
+        "DR-1938"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1874-lessons-own-file",
       "date": "2026-12-15",
       "task": "Split per-file Living Lessons into their own chunk so lesson PRs pass the build",
@@ -956,6 +986,24 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 10,
       "notes": "Thread 1a24717b56e23709. Week 114 while 104 to 113 are in flight."
+    },
+    {
+      "id": "lesson-ll420-nas-60c24129",
+      "date": "2026-12-16",
+      "task": "L420 Seeking Yahweh's Face and Embracing His Faithfulness: a Living Lesson built on the NAS by the lesson builder from row(s) fca46f41, written by tower-left",
+      "drs": [
+        "DR-1953"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 143213,
+        "out": 29101
+      },
+      "costUsd": null,
+      "wallClockHours": 0.44,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "a-proof-of-a-removed-refusal",
@@ -3314,6 +3362,21 @@
       "notes": "Darrell: Why can't we do it another way, we designed it. Applies DR-1360."
     },
     {
+      "id": "money-workbook-routing-2026-12-16",
+      "date": "2026-12-16",
+      "task": "Route multi-sheet workbooks from the Upload panel to the review screen",
+      "drs": [
+        "DR-1954"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "dr-1399-house-says-how-its-clock-ran",
       "date": "2026-11-10",
       "task": "The NAS heartbeat carries the last cycle's failed and degraded service names; migration 0318 publishes them names-only; the OpsBoard shows them; loops-health reads them over poetech.us when the tailnet key is dead",
@@ -3570,6 +3633,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "The record had claimed 'the level row rides the open guide's own Open stage, so nothing is lost'. ChurchLearn.jsx renders that row in ONE place -- the card -- so the claim was false and the verification had been narrow: two suites I wrote myself, never the three that encode the affordances. 31 of 31 green after the revert."
+    },
+    {
+      "id": "ll411-that-which-is-gone-out-of-thy-lips-promises-to-a-people-the",
+      "date": "2026-12-16",
+      "task": "L411 That Which Is Gone Out of Thy Lips: a Living Lesson from an app lesson row on broken corporate promises, whole-Word retrieval first, the vow, the record and the price of desperation, ll274 re-pinned",
+      "drs": [
+        "DR-1941"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "a-misquote-is-in-no-corpus",
@@ -6629,6 +6707,24 @@
       "wallClockHours": 1.1,
       "estimateWithoutAiHours": 40,
       "notes": "Thread 1a17edb181a9c1f6, forwarded 2026-10-27 19:34Z, built 2026-11-12 — sixteen days. Independent checking corrected four of the digest's load-bearing figures and confirmed two. No primary host reachable (openai.com, arxiv.org, sec.gov); re-review 2026-11-26."
+    },
+    {
+      "id": "lesson-ll423-nas-a54443be",
+      "date": "2026-12-16",
+      "task": "L423 Understanding True Biblical Prophecies and Identity — Part One: The Original Israelites: a Living Lesson built on the NAS by the lesson builder from row(s) b103e4e2, d8cad893, 4bd1acea, a7681a3f, 4862bbcd, 796294e5, e5a43cce, a69c4f3f, 76eeaacf, 3a778c4a, written by tower-left",
+      "drs": [
+        "DR-1957"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 106438,
+        "out": 21591
+      },
+      "costUsd": null,
+      "wallClockHours": 0.31,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "institute-slice-b-2026-11-13",
