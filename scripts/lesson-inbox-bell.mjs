@@ -68,6 +68,22 @@ export function parseWaiting(text) {
       created_at: STAMP.test(createdAt) ? createdAt : 'unknown',
       created_by: UUID.test(createdBy) ? createdBy : 'unknown',
       tags: safeTags(tags),
+      // THE REASON IS READ HERE OR IT IS NEVER READ AT ALL (DR-1972).
+      // DR-1935 added rawReason() to read "past safeTags" -- but safeTags is
+      // applied HERE, one layer earlier, so by the time progressOf called it the
+      // array had already lost the tag. MEASURED on main after DR-1935 shipped:
+      // the bell's own run log carries `build-reason:` on the row, and the
+      // comment it posted carried no cause at all. Driven end to end, a real
+      // psql line gives tags ["lesson","build:claimed@...","build:failed@..."]
+      // and a cause of nothing.
+      //
+      // DR-1935's unit tests passed throughout, because they build rows by hand
+      // with raw tags and never go through parseWaiting. They proved the
+      // fixture, not the system -- the failure DR-0076 section 3 names, in the
+      // very change that was written to stop a witness dropping what it knew.
+      // So the reason is extracted from the RAW array at the one place it still
+      // exists, and safeTags keeps filtering everything else exactly as before.
+      reason: rawReason(Array.isArray(tags) ? tags : []),
     });
   }
   return out;
@@ -424,7 +440,11 @@ export function progressOf(row, { versions = [], prs = [], now = Date.now() } = 
     pr: pr ? { number: pr.number, url: pr.url, state: pr.state } : null,
     // WHY it was handed back -- gate names and a classification only, never the
     // reason's prose, which quotes the lesson (DR-1935).
-    cause: handbackCause(rawReason(row.tags)),
+    // `row.reason` is what parseWaiting kept from the RAW tags (DR-1972);
+    // the rawReason(row.tags) fallback serves a row handed in directly, as
+    // every unit test does -- which is exactly why those tests could pass
+    // while the real path, through parseWaiting, carried nothing.
+    cause: handbackCause(row.reason || rawReason(row.tags)),
   };
 }
 

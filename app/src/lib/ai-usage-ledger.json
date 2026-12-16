@@ -7443,6 +7443,21 @@
       "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
     },
     {
+      "id": "the-reason-is-read-at-parse",
+      "date": "2026-12-16",
+      "task": "DR-1935's reader was dead on arrival -- safeTags runs inside parseWaiting, one layer earlier -- so the reason is now kept from the raw array at parse, with an end-to-end test from a real psql line",
+      "drs": [
+        "DR-1972"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": "Found by checking my own merged work against the live comment instead of trusting the green suite."
+    },
+    {
       "id": "ll308-only-yahweh-can-judge-me",
       "date": "2026-11-13",
       "task": "L308 Only Yahweh Can Judge Me, spoken by Darrell, all four age bands, 50-case gate; the first lesson built beside another on the parallel per-file pipeline",

@@ -107,13 +107,22 @@ describe('the bell decides (waiting-set diff, never a body)', () => {
     rows[0].body = 'THE SECRET WORDS OF THE LESSON';
     const out = formatComment(rows, waitingKeys(rows));
     expect(out).not.toContain('SECRET');
-    expect(Object.keys(parseWaiting(line(A, ['lesson']))[0]).sort()).toEqual(['created_at', 'created_by', 'id', 'tags']);
+    // `reason` joined this set in DR-1972 and it is the ONE field that carries
+    // prose, because DR-1935's reader was dead without it. The guarantee below
+    // narrows rather than widens: the reason reaches the bell, and never the
+    // comment -- proven just below, and again in "the reason survives the real
+    // parse path". Anything NEW appearing in this list is a body risk.
+    expect(Object.keys(parseWaiting(line(A, ['lesson']))[0]).sort()).toEqual(['created_at', 'created_by', 'id', 'reason', 'tags']);
     expect(out).toContain('at `2026-09-30 12:00:00+00`');
     // a tag that could close the marker or inject markup is dropped
     const evil = parseWaiting(line(A, ['lesson', 'x --> <b>', '`boom`']));
     expect(evil[0].tags).toEqual(['lesson']);
-    // free-text tags (a build-reason: can quote anything) never reach the bell
-    expect(parseWaiting(line(A, ['lesson', 'build-reason:the words of a lesson']))[0].tags).toEqual(['lesson']);
+    // free-text tags (a build-reason: can quote anything) never reach `tags`
+    const quoting = parseWaiting(line(A, ['lesson', 'build-reason:the words of a lesson']));
+    expect(quoting[0].tags).toEqual(['lesson']);
+    // it IS kept in `reason` (DR-1972) -- and must never be printed from there
+    expect(quoting[0].reason).toBe('the words of a lesson');
+    expect(formatComment(quoting, waitingKeys(quoting))).not.toContain('the words of a lesson');
     expect(out).toContain(A);
     expect(out).toContain(WHO);
     expect(out).toContain(`<!-- ${MARKER} keys=${A}|waiting -->`);
@@ -930,5 +939,62 @@ describe('churn cannot eat the budget the news needs', () => {
     const d = decide(churning, [rang('2026-12-16T14:50:00Z', 1)], { now: NOW });
     expect(d.post).toBe(false);
     expect(d.reason).toContain('the floor is');
+  });
+});
+
+// =============================================================================
+// THE REASON IS READ AT PARSE OR NOT AT ALL -- DR-1972
+// =============================================================================
+// DR-1935 shipped a reader for `build-reason:` and CHANGED NOTHING, because
+// safeTags is applied in parseWaiting, one layer EARLIER than the reader it
+// added. Measured on main after it merged: the bell's own run log carries the
+// tag on the row, and the comment it posted carried no cause at all.
+//
+// Its unit tests passed the whole time -- they hand progressOf a row built by
+// hand with raw tags and never go through parseWaiting. They proved the
+// FIXTURE, not the system (DR-0076 section 3), inside the very change written
+// to stop a witness dropping what it already knew.
+//
+// So these drive the REAL path: a psql line in, a cause out.
+describe('the reason survives the real parse path', () => {
+  const psqlLine = (tags) =>
+    [
+      '65241324-4953-4336-a2cf-df3d9965add1',
+      '2026-11-12 12:17:12.767416+00',
+      'c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc',
+      'research',
+      JSON.stringify(tags),
+      '',
+    ].join('|');
+  const TAGS = [
+    'lesson',
+    'build:claimed@2026-12-16T01:06:48Z',
+    'build:failed@2026-12-16T01:07:52Z',
+    'build-reason:no version passed every gate (1 written): cli-local repo gates failed (fullLevels,talkTogether)',
+  ];
+
+  it('PROVEN TO CATCH: a row parsed from psql still knows why it was handed back', () => {
+    const rows = parseWaiting(psqlLine(TAGS));
+    expect(rows).toHaveLength(1);
+    expect(progressOf(rows[0], {}).cause).toMatchObject({ kind: 'gates', gates: ['fullLevels', 'talkTogether'] });
+  });
+
+  it('and the comment built from that row names the gates', () => {
+    const out = formatComment(parseWaiting(psqlLine(TAGS)), [], {});
+    expect(out).toContain('Handed back for:');
+    expect(out).toContain('talkTogether');
+  });
+
+  it('safeTags still strips the prose tag from `tags` itself', () => {
+    // The guarantee that made this hard is kept, not loosened: nothing with a
+    // space reaches the array the rest of the bell reads.
+    const rows = parseWaiting(psqlLine(TAGS));
+    expect(rows[0].tags).toEqual(['lesson', 'build:claimed@2026-12-16T01:06:48Z', 'build:failed@2026-12-16T01:07:52Z']);
+    expect(rows[0].tags.some((t) => t.startsWith('build-reason:'))).toBe(false);
+  });
+
+  it('a row with no reason parses to no cause, not to a guess', () => {
+    const rows = parseWaiting(psqlLine(TAGS.slice(0, 3)));
+    expect(progressOf(rows[0], {}).cause).toBe(null);
   });
 });
