@@ -1629,6 +1629,21 @@
       "notes": "No token meter in this session; tokens and cost are null. His phone test of leaving a tab and switching apps is not verified; re-review 2026-12-03."
     },
     {
+      "id": "dr-1939-jasher-and-foot-of-page-turn",
+      "date": "2026-12-16",
+      "task": "Jasher on the older-books shelf, Jubilees measured and held back, next chapter at the foot of both readers",
+      "drs": [
+        "DR-1939"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 3,
+      "notes": "Thirty-one other writings in the source counted for numbering faults"
+    },
+    {
       "id": "the-nas-registers-its-own-runners",
       "date": "2026-12-08",
       "task": "The house runners could not be registered from a GitHub runner (no token, a failing tailnet road); the NAS now registers its own, asks for the proof and arms the lane only when it is green",
@@ -2379,6 +2394,21 @@
       "notes": "Traced to a list rendering the church record's fixed announcedEvents with no date check. Proven to catch with the record's own events on 2026-11-19. No schema."
     },
     {
+      "id": "dr-1945-timeline-opens-the-older-book",
+      "date": "2026-12-16",
+      "task": "Timeline links open the older book; the screen says why the counts part",
+      "drs": [
+        "DR-1945"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "Same road a lesson takes to the Bible"
+    },
+    {
       "id": "l331-it-doth-not-yet-appear-what-we-shall-be",
       "date": "2026-11-19",
       "task": "L331 It Doth Not Yet Appear What We Shall Be, from three more summaries of the conversation behind L330, all four age bands, shared gate",
@@ -2452,6 +2482,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 16,
       "notes": ""
+    },
+    {
+      "id": "dr-1944-older-books-on-the-timeline",
+      "date": "2026-12-16",
+      "task": "Jubilees years under their verses and a timeline place for every older book",
+      "drs": [
+        "DR-1944"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 0.7,
+      "notes": "Years from the 1913 copy; count set beside the count of the Word"
     },
     {
       "id": "ll289-why-the-oppressed-still-call-on-him",
@@ -4524,6 +4569,21 @@
       "notes": "45/45 teaching + course; 77 verses filled verbatim."
     },
     {
+      "id": "dr-1937-first-enoch-read-by-the-word",
+      "date": "2026-12-16",
+      "task": "First Enoch on its own shelf in the older-books tab, with the places in the 66 to open first",
+      "drs": [
+        "DR-1937"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 3,
+      "notes": "An older copy of the source was measured short and refused"
+    },
+    {
       "id": "the-tests-a-change-can-break",
       "date": "2026-12-01",
       "task": "Three pushes in one session went red on tests I could have run locally. Measured the full suite rather than assuming: 80 minutes, 2189 files, 41401 tests. So the gap is selection, not diligence: vitest --changed covers the module graph and misses every test that reads a source file as data, which is where both of the night's data-shaped failures sat. tests-touching.mjs selects by text and names them",
@@ -4711,6 +4771,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 7,
       "notes": "from the REV-0263 triage of 151 notes"
+    },
+    {
+      "id": "dr-1942-jubilees-every-verse-in-place",
+      "date": "2026-12-16",
+      "task": "Jubilees mended by proven rules, checked against a second copy, and added to the older-books shelf",
+      "drs": [
+        "DR-1942"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Two copies compared across all 50 chapters"
     },
     {
       "id": "dr-1424-learn-quick-link-soul",
@@ -7231,6 +7306,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 5,
       "notes": "No fallback road built: a non-sovereign bell is the Governor's call, and the Cloudflare push candidate rests on a Pages env value unreadable while the site is down."
+    },
+    {
+      "id": "dr-1934-older-books-say-what-they-are",
+      "date": "2026-12-16",
+      "task": "Sort the older books by what they are, one line each, in their own Scripture tab",
+      "drs": [
+        "DR-1934"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 1,
+      "notes": "Lines marked text are tested against the words on disk"
     },
     {
       "id": "dr-1477-lessons-land-in-any-order",

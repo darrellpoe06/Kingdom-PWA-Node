@@ -28,7 +28,6 @@ import { castScript } from '../lib/scripture-voice-cast.js';
 import { useCastRead } from '../lib/use-cast-read.js';
 import { momentsForChapter, personOf } from '../lib/scripture-godhead-moments.js';
 import { useReadAloud } from '../lib/use-read-aloud.js';
-import OlderBooksShelf from './OlderBooksShelf.jsx';
 import { SpanChart, FigureFrame } from './LessonFigures.jsx';
 import { bookTimelineFigure } from '../lib/lesson-figures.js';
 import { chartDateOf, chartAuthorOf } from '../lib/progress-of-revelation.js';
@@ -391,6 +390,7 @@ export default function BibleReader({ email = null }) {
 
   // ---- The place: remembered as the reader moves, landed on when it opens ----
   const versesRoot = useRef(null);
+  const chapterHead = useRef(null);         // where a turn from the foot of the page lands
   const placeVerse = useRef(start.verse);   // the verse the reader is on now
   const landTo = useRef(start.verse);       // a verse to bring into view once the chapter is on screen
   const settleUntil = useRef(0);
@@ -475,6 +475,12 @@ export default function BibleReader({ email = null }) {
     setPickerOpen(false);
     setPickedUp(null);
     if (v) setLandTick((n) => n + 1);
+  };
+  const turnFromFoot = (d) => {
+    openAt(book, chapter + d);
+    try {
+      if (chapterHead.current && chapterHead.current.scrollIntoView) chapterHead.current.scrollIntoView({ block: 'start' });
+    } catch { /* scrolling is a comfort, never a failure */ }
   };
   const startOver = () => {
     clearBiblePlace();
@@ -651,7 +657,7 @@ export default function BibleReader({ email = null }) {
 
       {/* Current book + chapter nav. */}
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
-        <h3 className="text-xl text-[#1A1815]" style={{ ...serif, fontWeight: 600 }}>{book} {chapter}</h3>
+        <h3 ref={chapterHead} className="text-xl text-[#1A1815] scroll-mt-24" style={{ ...serif, fontWeight: 600 }}>{book} {chapter}</h3>
         <div className="flex items-center gap-1.5">
           {/* Read the whole chapter aloud in your chosen voice (Darrell 2026-07-04:
               "No play button for the reader?"). */}
@@ -821,10 +827,18 @@ export default function BibleReader({ email = null }) {
               </React.Fragment>
             );
           })}
+          {/* Turn the chapter from the foot of the page (Darrell 2026-12-16: a next
+              chapter button on the bottom, so the reader need not go back up). */}
+          <div className="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-[#E8E4DC]" data-testid="bible-foot-nav">
+            <button type="button" disabled={chapter <= 1} onClick={() => turnFromFoot(-1)}
+              aria-label="Previous chapter, from the foot of the page"
+              className="min-h-[44px] px-3 text-[0.6875rem] uppercase tracking-wider border border-[#E8E4DC] text-[#5A5751] disabled:opacity-40 hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">‹ Prev chapter</button>
+            <button type="button" disabled={chapter >= chapters} onClick={() => turnFromFoot(1)}
+              aria-label="Next chapter, from the foot of the page"
+              className="min-h-[44px] px-3 text-[0.6875rem] uppercase tracking-wider border border-[#5A6E3D] text-[#5A6E3D] disabled:opacity-40 hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Next chapter ›</button>
+          </div>
         </div>
       )}
-      {/* Not the Word: the books earlier Bibles printed beside the 66, on their own shelf (DR-1925). */}
-      <OlderBooksShelf />
     </div>
   );
 }
