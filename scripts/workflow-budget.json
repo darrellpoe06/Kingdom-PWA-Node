@@ -402,10 +402,17 @@
     {
       "date": "2026-12-15",
       "from": 24252,
-      "to": 24266,
+      "to": 24306,
+      "dr": "DR-1904",
+      "reason": "house-runner-arm.yml: the roads job gains one read-only step that asks each tower who may sign in, who is an administrator, how much disk is free and whether docker is there, so the tower account and the database copy are built on measured state. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-15",
+      "from": 24306,
+      "to": 24320,
       "dr": "DR-1916",
       "reason": "inbox-lessons-waiting.yml gains 14 lines: its three `gh issue` calls become REST calls over curl, because the house runners have no GitHub CLI (measured, run 49647194311: `gh: command not found` while the step still reported success, so the rolling run log silently stopped). The added lines are the curl helper, the two jq payload builds and the comment carrying the measurement. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24266
+  "totalLines": 24320
 }

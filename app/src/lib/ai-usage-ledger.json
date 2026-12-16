@@ -1413,6 +1413,21 @@
       "notes": "Measured worktree creation to the single commit on claude/the-lesson-lock-has-a-road. What is NOT on that record: the two refused label attempts that exposed the problem, the survey of nine mail workflows that found GMAIL_WATCH_APP_PASSWORD already reaching this mailbox, and the ledger-sweep measurement of 7 already-shipped threads among the 28 -- all earlier in the session. Tokens and dollars null: no meter exposed. Estimate is this session's own for a dispatch-only workflow, a pure helper, an 18-case offline suite proven to catch the BigInt rounding, a record, a session note, and two self-inflicted test defects found and fixed rather than shipped. CORRECTED by DR-1355: the clause \"found GMAIL_WATCH_APP_PASSWORD already reaching this mailbox\" above is FALSE and is left standing rather than deleted so the error is met with its correction. That survey read the workflows' CODE; the secret has never been set, and every lesson-mail-watch.yml run is a green no-op. DR-1355 corrected three prose places and two file headers and missed this one. The measurement of this task's own hours is unaffected."
     },
     {
+      "id": "lessons-whole-word-first",
+      "date": "2026-12-15",
+      "task": "Every lesson train lesson now runs the whole-KJV verse retrieval before choosing verses",
+      "drs": [
+        "DR-1913"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "verse_retrieval.py measured at 0.3 s for 24 candidates; it was used by neither lesson builder."
+    },
+    {
       "id": "which-shape-of-god-refused-the-draft",
       "date": "2026-11-26",
       "task": "generic-God-not-Yahweh refused 25 of the 33 waiting teachings and one word could not say whether the writer was wrong or the gate stricter than its own rule",
@@ -1706,6 +1721,21 @@
       "wallClockHours": 0.38,
       "estimateWithoutAiHours": 5,
       "notes": "Measured worktree creation (16:31:16Z, stat) to the commit (16:54:18Z, git %cI) on claude/a-present-base-can-still-be-stale: 23m02s, which includes the three timed fetches (776/808/965 ms) that replaced my own asserted cost argument with a number, and correcting three DR-1363 citations to DR-1365 after the renumber cascade moved my number. NOT on that clock: #2571's red that exposed it, and the renumber of #2571 off DR-1360 after another session landed that number. Tokens and dollars null: no meter exposed. Estimate is this session's own, not a measurement."
+    },
+    {
+      "id": "dr-1912-describer-vs-judge",
+      "date": "2026-12-15",
+      "task": "Name the defect class behind six separate failures in one session -- a renamed tool, a passing test's annotations, a test read against its own header twice, a writer prompt disagreeing with its gate, and a census count read as a queue -- and record the four rules that catch it, each already shipped with a proven-to-catch case",
+      "drs": [
+        "DR-1912"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "every-event-lives-on-its-day",
@@ -3824,6 +3854,21 @@
       "notes": "Probe script, parity test, record; after a night of unread records"
     },
     {
+      "id": "dr-1906-writer-told-the-rule",
+      "date": "2026-12-15",
+      "task": "Trace 33 days of talkTogether failures on both waiting lesson rows to a disagreement DR-0733 forbids: the gate counts three directions in six places, the writer's prompt described at most seven sentences and never named the adult band. Correct the prompt; make the agreement a test that runs the prompt's own examples through the gate's own patterns",
+      "drs": [
+        "DR-1906"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "the-probes-clock-is-not-a-clock",
       "date": "2026-12-15",
       "task": "Closed DR-1807's cadence re-review, due today, with the measurement the six-day outage finally provided: the site probe's scheduled runs were 11-21 hours apart against a ten-minute design, including 21h27m with none across the recovery.",
@@ -5360,6 +5405,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Hosts still DNS-refused; search read again; preliminary finding added as reported in all five bands; final cause stays not verified; ratchet 80 to 79"
+    },
+    {
+      "id": "dr-1914-one-build-per-free-seat",
+      "date": "2026-12-15",
+      "task": "Trace the rate-limited lesson builds on the NAS and stop the tower stampede",
+      "drs": [
+        "DR-1914"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 3,
+      "notes": "Measured over the house runner; seat cap in consider(); four tests proven to catch."
     },
     {
       "id": "dr-1897-research-door-default",
@@ -7769,6 +7829,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "No token meter in this session; tokens and cost are null. Every figure in the newsletter is the maker's own claim; whether the tower's models folders are filled, whether either library reports usage, and behavior with the network off are not verified; re-review 2026-12-15."
+    },
+    {
+      "id": "lessons-one-channel",
+      "date": "2026-12-15",
+      "task": "Recorded the lesson train Way: every train rides one standing lesson session, not a new session per train",
+      "drs": [
+        "DR-1910"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1,
+      "notes": "Darrell asked whether lessons were in one channel and where the DR was; none existed."
     },
     {
       "id": "ll311-every-man-presseth-into-it",

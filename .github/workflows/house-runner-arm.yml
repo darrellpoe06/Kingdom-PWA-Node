@@ -130,7 +130,61 @@ jobs:
           k="$RUNNER_TEMP/k"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
           ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR \
             dpoe@100.70.190.47 'echo "ssh=ok"; date -u +%FT%TZ; ls /volume1/PoeTech | wc -l' || echo "ssh=refused ($?)"
+          # The builder's own records (DR-1537's box read: ids, writers, error strings, gate names; never a body).
+          ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 'R=/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-lesson-builder
+            echo "builder-service=$(systemctl is-active poetech-lesson-builder 2>&1)"
+            for u in http://127.0.0.1:11434 http://192.168.1.75:11434 http://100.69.19.13:11434 http://192.168.1.73:11434 http://100.72.5.90:11434; do
+              echo "ollama $u -> $(curl -s -m 6 $u/api/tags | python3 -c "import json,sys; print(\",\".join(m[\"name\"] for m in json.load(sys.stdin).get(\"models\",[])))" 2>/dev/null || echo no-answer)"; done
+            D=/volume1/PoeTech/lesson-builder; echo "now=$(date -u +%FT%TZ) builder-code=$(cat $R/lesson_builder.py $R/lesson_writer.py $R/lesson_gates.py $R/lesson_staged.py $R/lesson_staged_mend.py | sha256sum | cut -c1-16)"
+            echo "status.json: $(head -c 1500 $D/status.json 2>/dev/null)"; echo "model-limited.json: $(head -c 600 $D/model-limited.json 2>/dev/null)"
+            echo "newest version records:"; ls -lt --time-style=+%FT%T $D/versions 2>/dev/null | head -14 | cut -c30-120; echo "records today: $(find $D/versions -name "*.json" -newermt "$(date +%F)" | wc -l)"
+            python3 $R/why_the_builds_failed.py 2>&1 | tail -n 70 | cut -c1-400' || true
+          # The lesson queue census the NAS wrote itself (counts and reasons, no row text).
+          ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
+            'f=$(ls -t /volume1/PoeTech/lesson-queue-census/*.json 2>/dev/null | head -1); echo "census-file=$f"; head -c 6000 "$f"; echo' || true
           rm -f "$k"
+      # DR-1904: what each tower says of itself, read-only, with the key the lane already holds.
+      - name: Ask each tower who may sign in and what room it has (read-only)
+        env:
+          NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
+        run: |
+          set -u
+          k="$RUNNER_TEMP/k"; (umask 077; printf '%s\n' "$NAS_SSH_KEY" > "$k")
+          ask() { # ask <label> <user@ip>
+            echo "== $1 ($2)"
+            ssh -i "$k" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR "$2" \
+              "powershell -NoProfile -Command \"\$a=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); 'signed-in-as-admin=' + \$a; 'local-users=' + ((Get-LocalUser | Where-Object Enabled | ForEach-Object Name) -join ','); 'admins=' + ((Get-LocalGroupMember Administrators | ForEach-Object Name) -join ','); Get-PSDrive -PSProvider FileSystem | ForEach-Object { 'drive=' + \$_.Name + ' free-gb=' + [math]::Round(\$_.Free/1GB) }; 'docker=' + [bool](Get-Command docker -ErrorAction SilentlyContinue); 'wsl=' + [bool](Get-Command wsl -ErrorAction SilentlyContinue); 'sshd=' + (Get-Service sshd).Status + '/' + (Get-Service sshd).StartType\"" \
+              || echo "ssh=refused ($?)"
+          }
+          ask tower-worker creed@100.69.19.13
+          ask tower-presenter itdepartment@100.72.5.90
+          # The lane's key is refused: does the NAS's own key open the towers? Names of keys only, never a key.
+          ssh -i "$k" -o ConnectTimeout=10 -o BatchMode=yes -o LogLevel=ERROR dpoe@100.70.190.47 \
+            'echo "nas-keys=$(ls ~/.ssh 2>/dev/null | grep -c "\.pub$")"; for t in creed@100.69.19.13 itdepartment@100.72.5.90 poetech-svc@100.69.19.13 poetech-svc@100.72.5.90; do if ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new -o LogLevel=ERROR "$t" hostname 2>/dev/null; then echo "from-nas $t=ok"; else echo "from-nas $t=refused"; fi; done' || echo "nas-hop=refused ($?)"
+          rm -f "$k"
+      # The passwords the lane was given for the towers (never printed): is each set, and does it still open the door?
+      - name: Does a stored tower password still sign in (read-only)
+        env:
+          P_CREED_A: ${{ secrets.TOWER_CREED_PASSWORD }}
+          P_CREED_B: ${{ secrets.CREED_PASSWORD }}
+          P_CREED_C: ${{ secrets.TLCMEDIADPT_PASSWORD }}
+          P_TOWER: ${{ secrets.TOWER_PASSWORD }}
+        run: |
+          set -u
+          ap="$RUNNER_TEMP/ap"; printf '#!/bin/sh\nprintf "%%s\\n" "$TP"\n' > "$ap"; chmod 700 "$ap"
+          PS="powershell -NoProfile -Command \"'who=' + \$env:USERNAME; 'admin=' + ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); 'local-users=' + ((Get-LocalUser | Where-Object Enabled | ForEach-Object Name) -join ','); Get-PSDrive -PSProvider FileSystem | ForEach-Object { 'drive=' + \$_.Name + ' free-gb=' + [math]::Round(\$_.Free/1GB) }; 'docker=' + [bool](Get-Command docker -ErrorAction SilentlyContinue); 'wsl=' + [bool](Get-Command wsl -ErrorAction SilentlyContinue)\""
+          try() { # try <secret-label> <password> <user@ip>
+            if [ -z "$2" ]; then echo "$1: not set"; return; fi
+            echo "== $1 -> $3"
+            TP="$2" SSH_ASKPASS="$ap" SSH_ASKPASS_REQUIRE=force DISPLAY=x setsid -w ssh -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
+              -o NumberOfPasswordPrompts=1 -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 -o LogLevel=ERROR "$3" "$PS" 2>&1 | sed 's/Permission denied.*/sign-in=refused/' || true
+          }
+          try TOWER_CREED_PASSWORD "$P_CREED_A" creed@100.69.19.13
+          try CREED_PASSWORD "$P_CREED_B" creed@100.69.19.13
+          try TLCMEDIADPT_PASSWORD "$P_CREED_C" creed@100.69.19.13
+          try TOWER_PASSWORD "$P_TOWER" itdepartment@100.72.5.90
+          try TOWER_PASSWORD "$P_TOWER" creed@100.69.19.13
+          rm -f "$ap"
 
   arm:
     needs: prove

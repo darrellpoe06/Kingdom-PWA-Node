@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // =============================================================================
 // house-lane-tools-guard -- a lane that runs in the house may not call a tool
-// the house does not have (DR-1913)
+// the house does not have (DR-1916)
 // =============================================================================
 // MEASURED 2026-12-15, run 49647194311, the first run of inbox-lessons-waiting
 // on a house runner:
