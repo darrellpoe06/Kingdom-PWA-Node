@@ -4951,6 +4951,21 @@
       "notes": "Thread 1a187e4e35ab686b. Proven to catch: a planted proxy timeout and a removed 503 exemption each turned a house pin red."
     },
     {
+      "id": "dr-1925-older-books-shelf",
+      "date": "2026-12-15",
+      "task": "Source the fourteen books the 1611 printed between the Testaments onto their own shelf",
+      "drs": [
+        "DR-1925"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Parsed from the public-domain source already in use; 12 tests; reader surface and First Enoch not yet built."
+    },
+    {
       "id": "l334-this-i-recall-to-my-mind",
       "date": "2026-11-19",
       "task": "L334 This I Recall to My Mind, from further summaries of one conversation, on time, memory and a hard past, all four age bands, shared gate",

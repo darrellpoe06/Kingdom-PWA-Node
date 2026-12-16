@@ -1,0 +1,124 @@
+// The books the 1611 printed between the Testaments sit on their own shelf,
+// apart from the 66 (DR-1925; the house position is DR-1234).
+import { describe, it, expect, afterEach } from 'vitest';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import KJV_INDEX from '../lib/bible-kjv-index.json';
+import OLDER_INDEX from '../lib/older-books-index.json';
+import { EDITIONS } from '../lib/bible-editions.js';
+import { EDITIONS_ON_DISK, loadBook, verseText, __setBibleFetcher } from '../lib/bible-kjv.js';
+import {
+  OLDER_SHELVES, OLDER_BOOK_COUNT, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, __setOlderBooksFetcher,
+} from '../lib/older-books.js';
+import { BOOKS_1611, buildBook, parseOsisBook, houseCase } from '../../../scripts/fetch-kjv-apocrypha.mjs';
+
+const ROOT = resolve(__dirname, '../../..');
+const SHELF_DIR = resolve(ROOT, 'app/public/bible/apocrypha-kjv');
+const disk = (file) => JSON.parse(readFileSync(resolve(SHELF_DIR, `${file}.json`), 'utf8'));
+const fromDisk = async (url) => {
+  const m = String(url).match(/bible\/([^/]+)\/([^/]+)\.json$/);
+  const p = resolve(ROOT, 'app/public/bible', m[1], `${m[2]}.json`);
+  return existsSync(p) ? { ok: true, json: async () => JSON.parse(readFileSync(p, 'utf8')) } : { ok: false };
+};
+
+afterEach(() => { __setBibleFetcher(null); __setOlderBooksFetcher(null); });
+
+describe('the 66 are untouched', () => {
+  it('the Bible index still holds exactly 66 books and none of the shelf', () => {
+    expect(KJV_INDEX.length).toBe(66);
+    const names = new Set(KJV_INDEX.map((b) => b.file.toLowerCase()));
+    for (const b of OLDER_INDEX) expect(names.has(b.file.toLowerCase()), b.file).toBe(false);
+  });
+  it('the kjv folder holds no shelf book and the shelf is not a Bible edition', () => {
+    const kjv = new Set(readdirSync(resolve(ROOT, 'app/public/bible/kjv')));
+    for (const b of OLDER_INDEX) expect(kjv.has(`${b.file}.json`), b.file).toBe(false);
+    expect(EDITIONS_ON_DISK).toEqual(['kjv', 'web']);
+    expect(EDITIONS.some((e) => /apocryph/i.test(`${e.id} ${e.label}`))).toBe(false);
+  });
+  it('the Bible loader cannot resolve a shelf book, by name or by edition', async () => {
+    __setBibleFetcher(fromDisk);
+    expect(await loadBook('Tobit')).toBe(null);
+    expect(await loadBook('Tobit', 'apocrypha-kjv')).toBe(null);
+    expect(await verseText('Tobit 1:1')).toBe('');
+    expect(await verseText('Ecclesiasticus 21:27', 'apocrypha-kjv')).toBe('');
+  });
+});
+
+describe('the shelf says what it is', () => {
+  it('fourteen books in the 1611 order, marked as outside the 66, public domain', () => {
+    expect(OLDER_SHELVES.length).toBe(1);
+    const s = OLDER_SHELVES[0];
+    expect(s.partOfThe66).toBe(false);
+    expect(s.line).toMatch(/not part of the 66/);
+    expect(s.license.free && s.license.redistribute && s.license.commercial).toBe(true);
+    expect(OLDER_BOOK_COUNT).toBe(14);
+    expect(s.books.map((b) => b.file)).toEqual(BOOKS_1611.map((b) => b.file));
+  });
+  it('never calls itself the Word or Scripture', () => {
+    const s = OLDER_SHELVES[0];
+    expect(`${s.label} ${s.line}`).not.toMatch(/\bthe Word\b|\bScripture\b/);
+    expect(olderCite('Tobit', 1, 1)).toBe('Tobit 1:1 (The Apocrypha of the 1611; not part of the 66)');
+  });
+});
+
+describe('the text on disk is the index, whole', () => {
+  it('every book is on disk with the chapters and verses the index counts', () => {
+    expect(readdirSync(SHELF_DIR).sort()).toEqual(OLDER_INDEX.map((b) => `${b.file}.json`).sort());
+    let verses = 0;
+    for (const b of OLDER_INDEX) {
+      const d = disk(b.file);
+      expect(d.chapters.map((c) => c.length), b.file).toEqual(b.chapters);
+      for (const c of d.chapters) for (const t of c) expect(typeof t === 'string' && t.length > 0, b.file).toBe(true);
+      verses += b.chapters.reduce((a, n) => a + n, 0);
+    }
+    expect(verses).toBe(5718);
+  });
+  it('Baruch carries the Epistle of Jeremy as its sixth chapter, as the 1611 files it', () => {
+    const d = disk('Baruch');
+    expect(d.chapters.length).toBe(6);
+    expect(d.chapters[5].length).toBe(73);
+    expect(d.sourceTitles.length).toBe(2);
+  });
+  it('the Rest of Esther is numbered as the book numbers it: chapter 10 from verse 4', async () => {
+    __setOlderBooksFetcher(fromDisk);
+    const rows = await olderChapterVerses('The Rest of Esther', 10);
+    expect(rows[0]).toEqual({ v: 4, text: 'Then Mardocheus said, God hath done these things.' });
+    expect(rows.length).toBe(10);
+    expect(await olderChapterVerses('The Rest of Esther', 9)).toEqual([]);
+    expect((await olderChapterVerses('RestOfEsther', 16)).length).toBeGreaterThan(0);
+  });
+  it('a known verse reads word for word, and the adversary is printed low', async () => {
+    __setOlderBooksFetcher(fromDisk);
+    const tob = await olderChapterVerses('Tobit', 1);
+    expect(tob[0].text).toBe('The book of the words of Tobit, son of Tobiel, the son of Ananiel, the son of Aduel, the son of Gabael, of the seed of Asael, of the tribe of Nephthali;');
+    const sir = await olderChapterVerses('Ecclesiasticus', 21);
+    expect(sir[26].text).toBe('When the ungodly curseth satan, he curseth his own soul.');
+    for (const b of OLDER_INDEX) expect(JSON.stringify(disk(b.file)), b.file).not.toMatch(/\bSatan\b|\bBaal\b|\bLucifer\b|\bDevil\b/);
+  });
+  it('a miss is a miss: an unknown book, shelf or a failing fetch returns nothing', async () => {
+    __setOlderBooksFetcher(async () => { throw new Error('down'); });
+    expect(await loadOlderBook('Judith')).toBe(null);
+    __setOlderBooksFetcher(fromDisk);
+    expect(olderBookMeta('Genesis')).toBe(null);
+    expect(olderBookMeta('Tobit', 'kjv')).toBe(null);
+    expect(await olderChapterVerses('Enoch', 1)).toEqual([]);
+  });
+});
+
+describe('the builder refuses a broken source (proven to catch)', () => {
+  const v = (id, c, n, t) => `<verse osisID="${id}.${c}.${n}" sID="x" n="${n}" />${t}<verse eID="x" />`;
+  const book = (id, body) => `<div type="book" osisID="${id}"><title type="main">T</title>${body}</div>`;
+  it('reads a sound book and strips markup without changing a word', () => {
+    const slice = book('Tob', v('Tob', 1, 1, 'In <transChange type="added">the</transChange>  beginning') + v('Tob', 1, 2, 'Satan and Baal'));
+    const p = parseOsisBook(slice, 'Tob');
+    expect(p.chapters.get(1).map((r) => r.text)).toEqual(['In the beginning', 'satan and baal']);
+    expect(houseCase('Satanic Baalim')).toBe('Satanic Baalim');
+  });
+  it('fails on a missing verse, a missing chapter, an empty verse and a missing book', () => {
+    const one = { file: 'X', name: 'X', ids: ['Tob'] };
+    expect(() => buildBook(book('Tob', v('Tob', 1, 1, 'a') + v('Tob', 1, 3, 'c')), one)).toThrow(/out of sequence/);
+    expect(() => buildBook(book('Tob', v('Tob', 1, 1, 'a') + v('Tob', 3, 1, 'c')), one)).toThrow(/chapter 3 out of sequence/);
+    expect(() => buildBook(book('Tob', v('Tob', 1, 1, ' ')), one)).toThrow(/is empty/);
+    expect(() => buildBook(book('Jdt', v('Jdt', 1, 1, 'a')), one)).toThrow(/not found/);
+  });
+});
