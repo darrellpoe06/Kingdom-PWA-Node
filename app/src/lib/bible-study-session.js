@@ -161,6 +161,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     teacher: 'BG',
     evidence: 'its source: Bishop Lloyd E. Gwin\'s own Wednesday Bible Study, video 5JuI-6uS3VU, which the church\'s archive and channel name him as preaching; filed by bg-message-lessons on the NAS (1927, DR-1433)',
   }),
+  Object.freeze({
+    id: 'll414-yahwehs-provision-and-victory-overcoming-adversaries-through-faith',
+    file: 'living-lessons/ll414-yahwehs-provision-and-victory-overcoming-adversaries-through-faith.js',
+    date: '2026-11-24',
+    teacher: 'BG',
+    evidence:
+      'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row f3ea2eb5 (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1947, DR-1433)',
+  }),
 ]);
 
 export const BIBLE_STUDY_SESSION_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.map((l) => l.id));
