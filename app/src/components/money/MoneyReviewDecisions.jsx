@@ -191,7 +191,7 @@ export default function MoneyReviewDecisions({ items, decisions, onChange, onSav
             <li key={x}>{x}</li>
           ))}
         </ul>
-        <p className="text-[0.75rem] text-[#1A1815]">Result: not ready to apply. Nothing is approved.</p>
+        <p className="text-[0.75rem] text-[#1A1815]">Result: {coverage.readyToApply ? 'the copy covers what an import can change. Nothing is approved until you approve the summary below.' : 'not ready to apply. Nothing is approved.'}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

@@ -29,6 +29,8 @@ export const REVIEWED = Object.freeze({
     'pv-darby-seed-of-hate',
     // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
     'll422-',
+    // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
+    'll435-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',

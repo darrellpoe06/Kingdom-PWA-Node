@@ -330,6 +330,24 @@
       "notes": "No token meter in this session; tokens and cost are null. The alert is reported as forwarded; whether the household made the grant is not verified, nor the provider's help page (outside this session's network); re-review 2026-12-02."
     },
     {
+      "id": "lesson-ll434-nas-e9a0b82f",
+      "date": "2026-12-16",
+      "task": "L434 Engaging with Diverse Perspectives — Standing on Truth: a Living Lesson built on the NAS by the lesson builder from row(s) c5fc2e13, written by tower-left",
+      "drs": [
+        "DR-1971"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 125649,
+        "out": 21540
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "a-refused-key-is-not-a-dark-machine",
       "date": "2026-12-16",
       "task": "The towers lane called both towers dark on its first run while the LEFT one was publishing lessons; port probes moved ahead of the key, ssh stderr captured and classified, dark reserved for both ports shut",
@@ -3903,6 +3921,21 @@
       "notes": "8 of 26 lesson PRs were skipped as idle"
     },
     {
+      "id": "a-fixed-pair-against-a-size-dependent-hash",
+      "date": "2026-12-16",
+      "task": "The DR-1602 merge case probed a size-dependent hash with two constant ids and went red at 592 ledger entries where both hash to slot 325; the pair is now chosen to be spread and the adjacent case is asserted",
+      "drs": [
+        "DR-1973"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": "Narrowed by substituting main's INDEX against my ledger and vice versa, so the blame landed on the probe and not on correctly placed records."
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",
@@ -6303,6 +6336,21 @@
       "notes": "Darrell: Records?!!!!!!! Fix it. Proven by mounting the real primitive: tearing the subscription out fails 2 of 4 behaviour cases; 259 tests across all 23 SectionTabs files pass."
     },
     {
+      "id": "money-workbook-apply-2026-12-16",
+      "date": "2026-12-16",
+      "task": "Workbook import apply step: add-only, gated, undoable",
+      "drs": [
+        "DR-1980"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "lesson-how-a-link-becomes-a-lesson",
       "date": "2026-12-01",
       "task": "One Technology lesson, dsi18 in Data Systems: how a link becomes a Word-first lesson, the whole road read off the code",
@@ -6669,6 +6717,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
       "notes": "Read from the CI log of the first tower lesson to pass lint and guards"
+    },
+    {
+      "id": "the-cap-must-not-silence-the-news",
+      "date": "2026-12-16",
+      "task": "The bell spent all 24 daily rings by 06:32 and went silent 8h44m while 30 lessons shipped; churn now gets two thirds of the budget and the rest is reserved for rows that reach a stage",
+      "drs": [
+        "DR-1970"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "DR-1940 predicted this outcome in writing and landed 45 minutes too late to stop it. Found from the bell's own run log, not from a report."
     },
     {
       "id": "lesson-ll383",
@@ -7512,6 +7575,21 @@
       "notes": "Measured on built bundles: 901px A+ header 181 to 118px; probe sweep passes; proven to catch: text size behind More fails 2."
     },
     {
+      "id": "the-reason-is-read-at-parse",
+      "date": "2026-12-16",
+      "task": "DR-1935's reader was dead on arrival -- safeTags runs inside parseWaiting, one layer earlier -- so the reason is now kept from the raw array at parse, with an end-to-end test from a real psql line",
+      "drs": [
+        "DR-1972"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": "Found by checking my own merged work against the live comment instead of trusting the green suite."
+    },
+    {
       "id": "ll308-only-yahweh-can-judge-me",
       "date": "2026-11-13",
       "task": "L308 Only Yahweh Can Judge Me, spoken by Darrell, all four age bands, 50-case gate; the first lesson built beside another on the parallel per-file pipeline",
@@ -7720,6 +7798,24 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 30,
       "notes": "Reserved DR-1485 and reserve/pm18 on origin. 204 quoted spans filled from app/public/bible/kjv by scripts/pm18-fill.mjs, none typed. The email is a teaser; the rest of the column was never read and www.wtwco.com and www.shrm.org both failed to resolve, so no report figure is taught; re-review 2026-11-27. App skills-inventory gap named, re-review 2026-12-13."
+    },
+    {
+      "id": "lesson-ll436-nas-fe5ed761",
+      "date": "2026-12-16",
+      "task": "L436 Pursuing Justice with Unconditional Love: a Living Lesson built on the NAS by the lesson builder from row(s) 7f38006f, written by tower-right",
+      "drs": [
+        "DR-1974"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 119515,
+        "out": 21919
+      },
+      "costUsd": null,
+      "wallClockHours": 0.58,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "pm19-let-these-also-first-be-proved",
@@ -8119,6 +8215,23 @@
       "wallClockHours": 2.2,
       "estimateWithoutAiHours": 30,
       "notes": "Wall clock is this session from first tool call to the push. The model is left unrecorded: this session does not write a model name into the repository."
+    },
+    {
+      "id": "builder-run-of-show",
+      "date": "2026-12-16",
+      "task": "The NAS lesson builder never wrote a run of show, so each of its lessons counted as waiting and failed the library ratchet; it now writes one, and the 14 builder lessons on main carry theirs",
+      "drs": [
+        "DR-1979"
+      ],
+      "prs": [
+        3215
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "Python and JS produce the same pinned string; proven to catch on a file without howToRun."
     },
     {
       "id": "dr-1588-kids-zone-reads-the-weeks-lesson",

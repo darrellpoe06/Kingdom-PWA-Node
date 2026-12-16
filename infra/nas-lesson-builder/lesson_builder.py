@@ -958,6 +958,39 @@ def lesson_prayer(obj):
     return p + " " + PRAYER_CLOSE
 
 
+_ROS_SMALL = frozenset("a an and as at but by for from in into nor of on or the to with".split())
+
+
+def _ros_title(title):
+    """A movement title as the run of show names it: title case, small words low."""
+    words = str(title).strip().rstrip(".!?:;").lower().split()
+    return " ".join(w if (i and w in _ROS_SMALL) else re.sub(r"^([^a-z]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), w)
+                    for i, w in enumerate(words))
+
+
+def run_of_show(obj):
+    """facilitator.howToRun, laid out from what the lesson already holds (DR-1979):
+    its anchor verses read aloud, its movements in their own order across the
+    middle forty minutes, then the talking points and the quiz. Nothing new is
+    taught. Measured 2026-12-16: without it every builder lesson counted as
+    waiting in the library ratchet (DR-1266) and failed the build. The same
+    shape is scripts/lib/run-of-show.mjs, which backfilled the lessons this
+    builder had already landed."""
+    refs = [r.strip() for r in str((obj.get("anchor") or {}).get("ref") or "").split(";") if r.strip()]
+    said = refs[0] if len(refs) == 1 else (", ".join(refs[:-1]) + " and " + refs[-1] if refs else "")
+    parts = ["Sixty minutes.", "0-10: read {} aloud.".format(said) if said else "0-10: read the anchor verses aloud."]
+    titles = [_ros_title(m.get("title", "")) for m in (obj.get("movements") or []) if str(m.get("title", "")).strip()]
+    n = len(titles)
+    for i, t in enumerate(titles):
+        a = int(round(10 + 40.0 * i / n + 1e-9))
+        b = int(round(10 + 40.0 * (i + 1) / n + 1e-9))
+        parts.append("{}-{}: {}.".format(a, b, t))
+    if not n:
+        parts.append("10-50: the lesson, read and talked through section by section.")
+    parts.append("50-60: the talking points, then the quiz.")
+    return " ".join(parts)
+
+
 def lesson_module(obj, ll):
     """The committed lesson object, in the series' key order. A lesson whose
     writer wrote a prayer carries it last; one without is prayed for by the app."""
@@ -981,7 +1014,7 @@ def _lesson_module_core(obj, ll):
         "stories": story_entries(obj),
         "levels": {b: obj["levels"][b] for b in gates.FULL_BANDS},
         "quiz": {"questions": q},
-        "facilitator": {"talkingPoints": list(obj["facilitator"]["talkingPoints"])},
+        "facilitator": {"talkingPoints": list(obj["facilitator"]["talkingPoints"]), "howToRun": run_of_show(obj)},
         "lesson": compose_lesson(obj),
     }
 
