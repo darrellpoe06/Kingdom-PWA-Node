@@ -5,7 +5,7 @@
 // =============================================================================
 // It sits below the Bible reader, closed until the reader opens it on purpose.
 // It has its own heading, its own book list and its own plain text. It never
-// wears the Word's header, colours or study tools, and it says on its face that
+// wears the Word's header, colors or study tools, and it says on its face that
 // these books are not part of the 66 (the house position, DR-1234).
 import React, { useEffect, useState } from 'react';
 import { OLDER_SHELVES, olderChapterVerses, loadOlderBook, olderCite } from '../lib/older-books.js';
