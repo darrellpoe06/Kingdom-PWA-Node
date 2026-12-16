@@ -225,6 +225,21 @@
       "notes": ""
     },
     {
+      "id": "money-workbook-plan-2026-12-16",
+      "date": "2026-12-16",
+      "task": "Workbook future-side plan: pay dates, bills, debts",
+      "drs": [
+        "DR-1996"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1873-writer-trial",
       "date": "2026-12-15",
       "task": "Record the Claude, Gemini, house writer trial and its review dates",

@@ -753,6 +753,12 @@ function Debts({ debts, entities, debtSnowballSort, setDebtSnowballSort, debtSno
   // ---------------------------------------------------------------------------
   return (
     <div className="space-y-5">
+      {debts.some((d) => d.unverified) && (
+        <p role="note" data-testid="debts-unverified" className="border border-[#C9C3B6] bg-[#F7F4EC] p-3 text-[0.8125rem] text-[#1A1815]">
+          {debts.filter((d) => d.unverified).length} of these debts carry balances copied from your workbook, which it marks "refresh balance". The totals, payoff dates and
+          extra-payment amounts below are estimates until each balance is confirmed from a statement.
+        </p>
+      )}
       {/* Pinned: the whole money story before any tab is opened. */}
       <section>
         <SectionTitle>Where We Are Today</SectionTitle>
