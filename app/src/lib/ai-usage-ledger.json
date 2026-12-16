@@ -4613,6 +4613,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll410-nas-2587b3f6",
+      "date": "2026-12-15",
+      "task": "L410 Honoring Yahweh's Faithful Servants — Celebrating the Church’s 80th Anniversary: a Living Lesson built on the NAS by the lesson builder from row(s) 185275e1, written by tower-left",
+      "drs": [
+        "DR-1932"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 153911,
+        "out": 28500
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1422-goal-gap-and-pace",
       "date": "2026-11-11",
       "task": "The learner's record says where you stand: fully completed courses, what is left, mastery at 100% against its total, and the date this learner's own measured pace reaches the goal",
