@@ -4677,6 +4677,21 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
+      "id": "dr-1942-jubilees-every-verse-in-place",
+      "date": "2026-12-16",
+      "task": "Jubilees mended by proven rules, checked against a second copy, and added to the older-books shelf",
+      "drs": [
+        "DR-1942"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Two copies compared across all 50 chapters"
+    },
+    {
       "id": "dr-1424-learn-quick-link-soul",
       "date": "2026-11-11",
       "task": "Learn (Church's lessons and courses) as a quick link under Soul in the More menu and the laptop rail, gated as Church is, with no new nav id",

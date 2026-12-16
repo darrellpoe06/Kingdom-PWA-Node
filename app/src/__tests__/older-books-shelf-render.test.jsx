@@ -59,8 +59,8 @@ describe('the older books shelf', () => {
   });
   it('opens fourteen books and reads Tobit 1:1 word for word', async () => {
     await mount();
-    await click(button(/Open the 16 books/));
-    expect([...container.querySelectorAll('button[aria-pressed]')].length).toBe(16);
+    await click(button(/Open the 17 books/));
+    expect([...container.querySelectorAll('button[aria-pressed]')].length).toBe(17);
     await click(button(/^Tobit$/));
     expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('Tobit 1');
     expect(container.querySelector('[data-older-verse="1"] p').textContent).toBe(
@@ -70,7 +70,7 @@ describe('the older books shelf', () => {
   });
   it('numbers the Rest of Esther as the book does, and turns the chapter', async () => {
     await mount();
-    await click(button(/Open the 16 books/));
+    await click(button(/Open the 17 books/));
     await click(button(/^The Rest of Esther$/));
     expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('The Rest of Esther 10');
     expect(container.querySelector('[data-older-verse]').getAttribute('data-older-verse')).toBe('4');
@@ -81,7 +81,7 @@ describe('the older books shelf', () => {
   });
   it('shows Ecclesiasticus its prologue on the first chapter only', async () => {
     await mount();
-    await click(button(/Open the 16 books/));
+    await click(button(/Open the 17 books/));
     await click(button(/^Ecclesiasticus$/));
     expect(container.textContent).toMatch(/A Prologue made by an uncertain Author/);
     await click(button(/^Next$/));
@@ -89,7 +89,7 @@ describe('the older books shelf', () => {
   });
   it('sorts the books by what they are and shows each its own line (DR-1934)', async () => {
     await mount();
-    await click(button(/Open the 16 books/));
+    await click(button(/Open the 17 books/));
     expect([...container.querySelectorAll('[data-older-kind]')].map((n) => n.getAttribute('data-older-kind'))).toEqual(['history', 'addition', 'borrowed', 'tale']);
     expect(container.querySelector('[data-older-kind="history"]').textContent).toMatch(/1 Maccabees/);
     expect(container.querySelector('[data-older-kind="tale"]').textContent).toMatch(/Judith/);
@@ -103,7 +103,7 @@ describe('the older books shelf', () => {
   });
   it('opens First Enoch on its own shelf and sends the reader to the Word first (DR-1937)', async () => {
     await mount();
-    await click(button(/Open the 16 books/));
+    await click(button(/Open the 17 books/));
     expect(container.querySelector('[data-older-shelf="older-writings"]').textContent).toMatch(/not in the 1611 and are not part of the 66/);
     await click(button(/^1 Enoch$/));
     expect(container.querySelector('[data-testid="older-books-light"]').textContent).toBe('Open the Word first: Genesis 5:21-24 · Hebrews 11:5 · Jude 1:14-15');
@@ -113,7 +113,7 @@ describe('the older books shelf', () => {
   });
   it('lets the reader color a verse, kept apart from every verse of the 66', async () => {
     await mount();
-    await click(button(/Open the 16 books/));
+    await click(button(/Open the 17 books/));
     await click(button(/^1 Enoch$/));
     const row = container.querySelector('[data-older-verse="9"]');
     const before = row.querySelector('p').getAttribute('style');
@@ -127,7 +127,7 @@ describe('the older books shelf', () => {
   });
   it('turns the chapter from the foot of the page (DR-1939)', async () => {
     await mount();
-    await click(button(/Open the 16 books/));
+    await click(button(/Open the 17 books/));
     await click(button(/^Jasher$/));
     expect(container.querySelector('[data-testid="older-books-light"]').textContent).toMatch(/Joshua 10:13 · 2 Samuel 1:18/);
     const foot = container.querySelector('[data-testid="older-books-foot"]');

@@ -53,6 +53,8 @@ export const OLDER_SHELVES = [
     sources: {
       '1Enoch': 'The Book of Enoch, translated by R. H. Charles, Clarendon Press, 1913, public domain (open-canon/open-canon-site, 1-enoch.xml)',
       Jasher: 'The Book of Jasher, J. H. Parry & Company, Salt Lake City, 1887, public domain (open-canon/open-canon-site, jasher.xml)',
+      Jubilees:
+        'The Book of Jubilees, translated by R. H. Charles, Society for Promoting Christian Knowledge, 1917, public domain (open-canon/open-canon-site, jubilees.xml). The source misfiled or misnumbered some verses; each is set in its place by a rule the text proves, and no word is changed.',
     },
     legendFor: '1Enoch',
     partOfThe66: false,
@@ -107,6 +109,11 @@ export const OLDER_NOTES = {
     basis: 'text',
     note: 'The 66 name a book of Jasher twice (Joshua 10:13; 2 Samuel 1:18). This writing carries that name and is not shown to be that book: it is the 1887 English printing of a Hebrew book first printed in 1613. It retells Genesis to Joshua with much added.',
   },
+  Jubilees: {
+    kind: 'borrowed',
+    basis: 'text',
+    note: 'It presents itself as given to Moses on Mount Sinai (1:1-4) and retells Genesis and the start of Exodus, counting the years by weeks and jubilees. The 66 give the Sinai account in Exodus 24 and the law of the jubilee in Leviticus 25. Its reckoning of years is its own, not the Word\u2019s.',
+  },
 };
 
 // The Word is the measure (Darrell 2026-12-16: see the other text in the light
@@ -115,6 +122,7 @@ export const OLDER_NOTES = {
 export const OLDER_LIGHT = {
   '1Enoch': ['Genesis 5:21-24', 'Hebrews 11:5', 'Jude 1:14-15'],
   Jasher: ['Joshua 10:13', '2 Samuel 1:18', 'Genesis 1'],
+  Jubilees: ['Exodus 24:12-18', 'Leviticus 25:8-13', 'Genesis 1'],
   '1Maccabees': ['John 10:22'],
   Judith: ['2 Kings 24:1'],
   PrayerOfManasses: ['2 Chronicles 33:12-19'],

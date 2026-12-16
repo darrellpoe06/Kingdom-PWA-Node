@@ -10,6 +10,7 @@ import { EDITIONS_ON_DISK, loadBook, verseText, __setBibleFetcher } from '../lib
 import { OLDER_SHELVES, OLDER_BOOK_COUNT, OLDER_KINDS, OLDER_NOTES, olderNote, olderBookMeta, loadOlderBook, olderChapterVerses, olderCite, OLDER_LIGHT, __setOlderBooksFetcher } from '../lib/older-books.js';
 import { buildEnoch, parseEnoch } from '../../../scripts/fetch-1enoch.mjs';
 import { buildJasher } from '../../../scripts/fetch-jasher.mjs';
+import { buildJubilees } from '../../../scripts/fetch-jubilees.mjs';
 import { BOOKS_1611, buildBook, parseOsisBook, houseCase } from '../../../scripts/fetch-kjv-apocrypha.mjs';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -54,7 +55,7 @@ describe('the shelf says what it is', () => {
     expect(s.partOfThe66).toBe(false);
     expect(s.line).toMatch(/not part of the 66/);
     expect(s.license.free && s.license.redistribute && s.license.commercial).toBe(true);
-    expect(OLDER_BOOK_COUNT).toBe(16);
+    expect(OLDER_BOOK_COUNT).toBe(17);
     expect(s.books.map((b) => b.file)).toEqual(BOOKS_1611.map((b) => b.file));
   });
   it('never calls itself the Word or Scripture', () => {
@@ -171,7 +172,7 @@ describe('First Enoch is held to its source and measured by the Word', () => {
     expect(s.id).toBe('older-writings');
     expect(s.partOfThe66).toBe(false);
     expect(s.line).toMatch(/not in the 1611 and are not part of the 66/);
-    expect(s.books.map((b) => b.file)).toEqual(['1Enoch', 'Jasher']);
+    expect(s.books.map((b) => b.file)).toEqual(['1Enoch', 'Jasher', 'Jubilees']);
     expect(KJV_INDEX.some((b) => /enoch/i.test(b.name))).toBe(false);
     expect(olderBookMeta('1Enoch')).toBe(null);
     expect(olderCite('1Enoch', 92, 18, 'older-writings')).toBe('1 Enoch 91:18 (Never in an English Bible; not part of the 66)');
@@ -237,5 +238,55 @@ describe('the names key names only spellings the printed texts hold', () => {
     const all = ['apocrypha-kjv', 'kjv'].map((d) => readdirSync(resolve(__dirname, `../../public/bible/${d}`)).map((f) => readFileSync(resolve(__dirname, `../../public/bible/${d}/${f}`), 'utf8')).join(' ')).join(' ');
     for (const [old] of OLDER_SHELVES[0].names) expect(all.includes(old)).toBe(true);
     expect(OLDER_SHELVES[0].names[0]).toEqual(['Nabuchodonosor', 'Nebuchadnezzar']);
+  });
+});
+
+// DR-1942: Jubilees joins once every verse stands under its right chapter.
+describe('Jubilees is mended only by rules its own text proves', () => {
+  const disk = (dir, file) => JSON.parse(readFileSync(resolve(__dirname, `../../public/bible/${dir}/${file}.json`), 'utf8'));
+  const jub = disk('older-writings', 'Jubilees');
+  const at = (c, label) => jub.chapters[c - 1][Number(label) - 1];
+  it('holds 50 chapters, every verse numbered in order, with no mark of the scrape', () => {
+    expect(jub.chapters.length).toBe(50);
+    jub.chapters.forEach((rows, i) => {
+      rows.forEach((text, k) => {
+        expect(typeof text === 'string' && !!text.trim()).toBe(true);
+        expect(/paragraph continues|[<>]|\bSatan\b/.test(text)).toBe(false);
+        if (!(i === 9 && k === 20) && !(i === 47 && k === 13)) expect(/\d/.test(text)).toBe(false);
+      });
+    });
+  });
+  it('sets each misfiled verse where its number requires', () => {
+    expect(at(17, '16')).toMatch(/^And the prince Mast.m. came and said before God/);
+    expect(jub.chapters[15].length).toBe(31);
+    expect(at(13, '13')).toMatch(/^And it came to pass when Pharaoh seized Sarai/);
+    expect(at(5, '17')).toMatch(/^\[And of the children of Israel it hath been written and ordained/);
+    expect(at(22, '26')).toMatch(/^And the two lay together on one bed/);
+    expect(at(3, '23')).toBe('And God cursed the serpent, and was wroth with it for ever. . . .');
+    expect(at(46, '11')).toMatch(/^And the king of Canaan was victorious/);
+    expect(at(10, '21')).toMatch(/5433 cubits and 2 palms/);
+    expect(at(6, '1')).toBe('And on the new moon of the third month he went forth from the ark, and built an altar on that mountain.');
+    expect(at(6, '2')).toMatch(/^And he made atonement for the earth/);
+    expect(at(9, '2')).toMatch(/^And Shem also divided amongst his sons/);
+    expect(jub.chapters.map((c) => c.length).slice(0, 8)).toEqual([29, 33, 35, 33, 32, 38, 39, 30]);
+  });
+  it('rests its line on its own first verse and on Exodus 24:12', () => {
+    expect(at(1, '1')).toMatch(/God spake to Moses, saying: "Come up to Me on the Mount/);
+    expect(disk('kjv', 'Exodus').chapters[23][11]).toMatch(/^And the LORD said unto Moses, Come up to me into the mount/);
+    expect(olderCite('Jubilees', 17, 16, 'older-writings')).toBe('Jubilees 17:16 (Never in an English Bible; not part of the 66)');
+  });
+  it('refuses a source with a fault no rule places (proven to catch)', () => {
+    const v = (c, n, t = 'Text.') => `<verse canonical="true" osisID="Jub.${c}.${n}">${t}</verse>`;
+    const ch = (c, body) => `<div canonical="true" type="chapter" osisID="Jub.${c}" TEIform="div">${body}</div>`;
+    const make = (edit = {}) => Array.from({ length: 50 }, (_, i) => ch(i + 1, edit[i + 1] || v(i + 1, 1) + v(i + 1, 2) + v(i + 1, 3))).join('');
+    const L = { lenient: true };
+    expect(buildJubilees(make(), L).chapters.length).toBe(50);
+    expect(() => buildJubilees(make())).toThrow(/misread word Sherri was expected once and found 0 times/);
+    expect(buildJubilees(make({ 4: v(4, 1) + v(4, 9) + v(4, 3) }), L).chapters[3].length).toBe(3);
+    expect(buildJubilees(make({ 4: v(4, 1, 'One. 2. Two.') + v(4, 3) }), L).chapters[3]).toEqual(['One.', 'Two.', 'Text.']);
+    expect(buildJubilees(make({ 4: v(4, 1) + v(4, 2) + v(4, 3) + v(4, 4) + v(4, 5) + v(4, 4) + v(4, 5) }), L).chapters[4].length).toBe(5);
+    expect(() => buildJubilees(make({ 4: v(4, 1) + v(4, 2) + v(4, 5) + v(4, 6) }), L)).toThrow(/Jubilees 4: verse 3 is missing/);
+    expect(() => buildJubilees(make({ 4: v(4, 1) + v(4, 2) + v(4, 3, 'He had 12 sons.') }), L)).toThrow(/a stray number is left/);
+    expect(() => buildJubilees(make({ 4: v(4, 1) + v(4, 2) + v(4, 3) + v(4, 2) }), L)).toThrow(/out of order and no rule places it/);
   });
 });
