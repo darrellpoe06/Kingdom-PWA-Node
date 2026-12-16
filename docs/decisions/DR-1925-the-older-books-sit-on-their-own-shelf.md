@@ -42,7 +42,8 @@ for the 66: they are in another folder, another index and another module.
    name and baal are printed low.
 5. First Enoch and Jubilees join this shelf, each as its own shelf entry, when a clean
    public-domain text is sourced.
-6. The reader's surface for this shelf is the next piece of work; this record lands the text.
+6. The shelf is read under the Bible reader, in `OlderBooksShelf.jsx`: closed until opened, with
+   its own heading and plain text, and none of the Word's header, colours or study tools.
 
 ## Verification
 
@@ -50,4 +51,6 @@ for the 66: they are in another folder, another index and another module.
   resolve a shelf book by name or edition; every book matches its index; 5,718 verses; a known
   verse reads word for word; the builder fails on a missing verse, chapter, book or an empty verse.
 - The script was run against the source and its output is what is committed.
-- re-review: 2026-12-18, the reader surface, and the source for First Enoch and Jubilees.
+- Observed in the running app at 420 px, 2026-12-15: Scripture, then the full Bible, then the
+  shelf; Tobit 1:1 reads word for word; no sideways scroll; every button 44 px or taller.
+- re-review: 2026-12-18, the source for First Enoch and Jubilees.

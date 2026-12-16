@@ -33,21 +33,34 @@ export default function OlderBooksShelf() {
       setVerses(rows);
       setState(rows.length ? 'ready' : 'missing');
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [book, chapter, shelf.id]);
 
-  const pick = (b) => { setBook(b); setChapter(b.firstChapter); };
+  const pick = (b) => {
+    setBook(b);
+    setChapter(b.firstChapter);
+  };
   const last = book ? book.firstChapter + book.chapters.length - 1 : 0;
 
   return (
     <section className="mt-6 border border-[#E8E4DC] bg-white" data-testid="older-books-shelf" aria-label="Older books, not part of the 66">
       <div className="p-3 flex flex-wrap items-center gap-2">
         <div className="flex-1 min-w-[14rem]">
-          <p className="text-[0.6875rem] uppercase tracking-[0.2em] text-[#5A5751] font-semibold" style={mono}>Older books · a separate shelf</p>
-          <p className="text-sm text-[#1A1815]" style={serif} data-testid="older-books-line">{shelf.line}</p>
+          <p className="text-[0.6875rem] uppercase tracking-[0.2em] text-[#5A5751] font-semibold" style={mono}>
+            Older books · a separate shelf
+          </p>
+          <p className="text-sm text-[#1A1815]" style={serif} data-testid="older-books-line">
+            {shelf.line}
+          </p>
         </div>
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-          className={`${btn} uppercase tracking-wider border-[#E8E4DC] text-[#5A5751] hover:text-[#1A1815] hover:border-[#1A1815]`}>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className={`${btn} uppercase tracking-wider border-[#E8E4DC] text-[#5A5751] hover:text-[#1A1815] hover:border-[#1A1815]`}
+        >
           {open ? 'Close the shelf' : `Open the ${shelf.books.length} books`}
         </button>
       </div>
@@ -58,9 +71,14 @@ export default function OlderBooksShelf() {
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 mb-3">
             {shelf.books.map((b) => (
-              <button key={b.file} type="button" onClick={() => pick(b)} aria-pressed={!!book && b.file === book.file}
+              <button
+                key={b.file}
+                type="button"
+                onClick={() => pick(b)}
+                aria-pressed={!!book && b.file === book.file}
                 className={`${btn} text-left ${book && b.file === book.file ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:border-[#1A1815]'}`}
-                style={serif}>
+                style={serif}
+              >
                 {b.name}
               </button>
             ))}
@@ -68,27 +86,63 @@ export default function OlderBooksShelf() {
           {book && (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <h3 className="text-lg text-[#1A1815]" style={{ ...serif, fontWeight: 600 }} data-testid="older-books-heading">{book.name} {chapter}</h3>
+                <h3 className="text-lg text-[#1A1815]" style={{ ...serif, fontWeight: 600 }} data-testid="older-books-heading">
+                  {book.name} {chapter}
+                </h3>
                 <div className="flex items-center gap-1.5">
-                  <button type="button" disabled={chapter <= book.firstChapter} onClick={() => setChapter((c) => c - 1)}
-                    className={`${btn} border-[#E8E4DC] text-[#5A5751] disabled:opacity-40`} aria-label="Previous chapter">Prev</button>
-                  <span className="text-[0.6875rem] text-[#5A5751]" style={mono}>{chapter} of {book.firstChapter}–{last}</span>
-                  <button type="button" disabled={chapter >= last} onClick={() => setChapter((c) => c + 1)}
-                    className={`${btn} border-[#E8E4DC] text-[#5A5751] disabled:opacity-40`} aria-label="Next chapter">Next</button>
+                  <button
+                    type="button"
+                    disabled={chapter <= book.firstChapter}
+                    onClick={() => setChapter((c) => c - 1)}
+                    className={`${btn} border-[#E8E4DC] text-[#5A5751] disabled:opacity-40`}
+                    aria-label="Previous chapter"
+                  >
+                    Prev
+                  </button>
+                  <span className="text-[0.6875rem] text-[#5A5751]" style={mono}>
+                    {chapter} of {book.firstChapter}–{last}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={chapter >= last}
+                    onClick={() => setChapter((c) => c + 1)}
+                    className={`${btn} border-[#E8E4DC] text-[#5A5751] disabled:opacity-40`}
+                    aria-label="Next chapter"
+                  >
+                    Next
+                  </button>
                 </div>
               </div>
-              {state === 'loading' && <p className="text-sm text-[#5A5751]" role="status" style={serif}>Opening {book.name} {chapter}…</p>}
-              {state === 'missing' && <p className="text-sm text-[#1A1815]" role="alert" style={serif}>This chapter could not be opened. The text is kept in the house; try again in a moment.</p>}
+              {state === 'loading' && (
+                <p className="text-sm text-[#5A5751]" role="status" style={serif}>
+                  Opening {book.name} {chapter}…
+                </p>
+              )}
+              {state === 'missing' && (
+                <p className="text-sm text-[#1A1815]" role="alert" style={serif}>
+                  This chapter could not be opened. The text is kept in the house; try again in a moment.
+                </p>
+              )}
               {state === 'ready' && (
                 <div>
-                  {preface.map((t, i) => <p key={i} className="text-[0.8125rem] italic text-[#5A5751] mb-2" style={serif}>{t}</p>)}
+                  {preface.map((t, i) => (
+                    <p key={i} className="text-[0.8125rem] italic text-[#5A5751] mb-2" style={serif}>
+                      {t}
+                    </p>
+                  ))}
                   {verses.map(({ v, text }) => (
                     <div key={v} className="flex items-start gap-2 py-0.5" data-older-verse={v} title={olderCite(book.file, chapter, v, shelf.id)}>
-                      <span className="text-[0.625rem] text-[#5A5751] font-semibold mt-1 w-6 shrink-0 text-right" style={mono}>{v}</span>
-                      <p className="text-sm text-[#1A1815] leading-relaxed flex-1" style={serif}>{text}</p>
+                      <span className="text-[0.625rem] text-[#5A5751] font-semibold mt-1 w-6 shrink-0 text-right" style={mono}>
+                        {v}
+                      </span>
+                      <p className="text-sm text-[#1A1815] leading-relaxed flex-1" style={serif}>
+                        {text}
+                      </p>
                     </div>
                   ))}
-                  <p className="text-[0.625rem] text-[#5A5751] mt-2" style={mono}>{shelf.source}</p>
+                  <p className="text-[0.625rem] text-[#5A5751] mt-2" style={mono}>
+                    {shelf.source}
+                  </p>
                 </div>
               )}
             </div>

@@ -18,20 +18,35 @@ beforeAll(() => {
     try {
       const body = readFileSync(join(ASSETS, String(url).split('/').pop()), 'utf8');
       return { ok: true, json: async () => JSON.parse(body) };
-    } catch { return { ok: false, json: async () => null }; }
+    } catch {
+      return { ok: false, json: async () => null };
+    }
   });
 });
 
-let container; let root;
+let container;
+let root;
 const mount = async () => {
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
-  await act(async () => { root.render(createElement(OlderBooksShelf)); });
+  await act(async () => {
+    root.render(createElement(OlderBooksShelf));
+  });
 };
-const click = async (el) => { await act(async () => { el.click(); }); await act(async () => { await new Promise((r) => setTimeout(r, 20)); }); };
+const click = async (el) => {
+  await act(async () => {
+    el.click();
+  });
+  await act(async () => {
+    await new Promise((r) => setTimeout(r, 20));
+  });
+};
 const button = (re) => [...container.querySelectorAll('button')].find((b) => re.test(b.textContent));
-afterEach(() => { act(() => root.unmount()); container.remove(); });
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
 
 describe('the older books shelf', () => {
   it('is closed until opened, and says what it is before anything is read', async () => {
@@ -47,8 +62,9 @@ describe('the older books shelf', () => {
     expect([...container.querySelectorAll('button[aria-pressed]')].length).toBe(14);
     await click(button(/^Tobit$/));
     expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('Tobit 1');
-    expect(container.querySelector('[data-older-verse="1"] p').textContent)
-      .toBe('The book of the words of Tobit, son of Tobiel, the son of Ananiel, the son of Aduel, the son of Gabael, of the seed of Asael, of the tribe of Nephthali;');
+    expect(container.querySelector('[data-older-verse="1"] p').textContent).toBe(
+      'The book of the words of Tobit, son of Tobiel, the son of Ananiel, the son of Aduel, the son of Gabael, of the seed of Asael, of the tribe of Nephthali;'
+    );
     expect(container.querySelector('[data-older-verse="1"]').getAttribute('title')).toMatch(/not part of the 66/);
   });
   it('numbers the Rest of Esther as the book does, and turns the chapter', async () => {
