@@ -5157,6 +5157,21 @@
       "notes": "Darrell: why do lesson links go to PoeTech; the Love Corner/PoeTech learning split"
     },
     {
+      "id": "money-review-decisions-2026-12-16",
+      "date": "2026-12-16",
+      "task": "Review answers, records-loaded gate and backup coverage for the staged workbook",
+      "drs": [
+        "DR-1967"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "lesson-lists-keep-last-choices",
       "date": "2026-12-01",
       "task": "The Learn home list and every course page keep the reader's last order, course and part on the device; a stale order or course falls back safely",
