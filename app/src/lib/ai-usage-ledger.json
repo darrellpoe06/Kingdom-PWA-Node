@@ -3488,6 +3488,24 @@
       "notes": "A finding, not an argument against DR-1828: no key is asked for. Direct evidence for its own re-review on 2026-12-22, which promises the 67 TS_AUTHKEY workflows are reversed; this says the readers reverse easily and the starters do not."
     },
     {
+      "id": "lesson-ll444-nas-ef277878",
+      "date": "2026-12-16",
+      "task": "L444 Understanding History Through the Lens of Scripture — Part 1: The Shaping of Historical Narratives: a Living Lesson built on the NAS by the lesson builder from row(s) 60d5ad86, written by tower-left",
+      "drs": [
+        "DR-1984"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 107166,
+        "out": 22612
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1401-house-reports-itself-lesson",
       "date": "2026-11-10",
       "task": "dsi16, a Data Systems module teaching the before and after of the migration lane and the loops witness: what, where, when, how and why, four bands, verses verbatim, reality-traced gate",
