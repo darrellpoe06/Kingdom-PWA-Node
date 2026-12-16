@@ -762,11 +762,18 @@ def max_dr(texts):
     return max([int(m) for t in texts for m in DR_NUM.findall(t or "")] or [0])
 
 
-def reserve_numbers(state_path, repo_ll, repo_dr, build_id):
-    """Under an exclusive file lock: next = 1 + max(what the repo and every
-    recent branch hold, what an in-flight build on this NAS holds). The
-    reservation is kept until release_numbers(); parallel builds on this box
-    can never take the same number."""
+NUMBER_TRIES = 25
+
+
+def reserve_numbers(state_path, repo_ll, repo_dr, build_id, held_ll=(), held_dr=(), claim=None):
+    """Under an exclusive file lock. THE LESSON NUMBER IS THE LOWEST FREE ONE
+    ABOVE MAIN, AND IT IS RESERVED ON ORIGIN (DR-1926): `repo_ll` is what MAIN
+    holds, `held_ll` the numbers reserved on origin, and `claim(kind, n)` wins
+    the reservation or returns False. The app refuses a lesson whose number
+    leaves an unreserved hole below it; measured 2026-12-16, pull requests 3165
+    and 3166 were numbered L409 and L410 past a branch that never landed and
+    failed on that alone. The record number stays one past everything seen.
+    Kept until release_numbers(); two builds on this box never share one."""
     os.makedirs(os.path.dirname(state_path), exist_ok=True)
     with open(state_path + ".lock", "a+") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
@@ -777,8 +784,17 @@ def reserve_numbers(state_path, repo_ll, repo_dr, build_id):
             except (OSError, ValueError):
                 state = {}
             inflight = state.get("inflight") or {}
-            ll = max([repo_ll] + [v[0] for v in inflight.values()]) + 1
-            dr = max([repo_dr] + [v[1] for v in inflight.values()]) + 1
+            taken = {v[0] for v in inflight.values()} | set(held_ll)
+            ll, tries = repo_ll + 1, 0
+            while ll in taken or (claim and not claim("ll", ll)):
+                ll, tries = ll + 1, tries + (ll not in taken)
+                if tries > NUMBER_TRIES:
+                    raise BuildFailed("no lesson number could be reserved on origin")
+            dr, tries = max([repo_dr] + [v[1] for v in inflight.values()] + list(held_dr)) + 1, 0
+            while claim and not claim("dr", dr):
+                dr, tries = dr + 1, tries + 1
+                if tries > NUMBER_TRIES:
+                    raise BuildFailed("no record number could be reserved on origin")
             inflight[build_id] = [ll, dr]
             state["inflight"] = inflight
             tmp = state_path + ".tmp"
@@ -1661,6 +1677,7 @@ class Build:
         self.ids = [r["id"] for r in group]
         self.companions = [c for c in companion_ids(group) if c not in self.ids]
         self.numbers = os.path.join(data_dir, "numbers.json")
+        self.held = []  # the numbers this build reserved on origin, given back if it does not ship
         self.report = {"build_id": self.build_id, "rows": self.ids, "stages": {}, "outcome": ""}
         self.worktree = None
 
@@ -1718,9 +1735,20 @@ class Build:
                 except (OSError, ValueError):
                     pass
         self.finish(add)
+        self._give_back()
         release_numbers(self.numbers, self.build_id)
         self._drop_worktree()
         return self.report
+
+    def _give_back(self):
+        """A build that reserved its numbers and did not ship gives them back, so
+        no reserved hole is left for a later lesson to stand on (DR-1926)."""
+        for kind, n in self.held:
+            try:
+                self.git.unreserve(kind, n)
+            except (RuntimeError, BuildFailed, OSError) as e:
+                self.report.setdefault("reservations_left", []).append("{}-{}: {}".format(kind, n, str(e)[:120]))
+        self.held = []
 
     def _drop_worktree(self):
         if self.worktree:
@@ -2038,8 +2066,17 @@ class Build:
         committed -> pushed -> published. Shared by the one-writer build and the
         decision stage (a chosen or merged composite). The verse gate is re-run
         on the exact committed object first; a failure raises and nothing ships."""
-        repo_ll, repo_dr = self.git.max_numbers()
-        ll, dr = reserve_numbers(self.numbers, repo_ll, repo_dr, self.build_id)
+        self.git.fetch()  # a build is half an hour: main and the reservations are read now
+        held = {k: self.git.reserved(k) for k in ("ll", "dr")}
+
+        def claim(kind, n):
+            won = self.git.reserve(kind, n, self.build_id)
+            if won:
+                self.held.append((kind, n))
+            return won
+
+        ll, dr = reserve_numbers(self.numbers, self.git.main_ll(), self.git.max_numbers()[1], self.build_id,
+                                 held_ll=held["ll"], held_dr=held["dr"], claim=claim)
         self.stage("numbered", ["build-lesson:L{}".format(ll), "build-dr:DR-{:04d}".format(dr)])
 
         module = lesson_module(chosen["body"], ll)
@@ -2068,6 +2105,7 @@ class Build:
         self.git.commit(self.worktree, subject, body)
         self.stage("committed")
         self.git.push(self.worktree, branch)  # raises on failure: nothing below runs
+        self.held = []  # the branch is on origin: its numbers stay reserved until main holds them
         self.stage("pushed")
         self._preview(module, branch)
         self._store(versions if store is None else store, chosen, module["id"])
@@ -2489,7 +2527,7 @@ class Git:
         self.g("add", "-A", cwd=wt)
         self.g("commit", "-q", "-m", subject, "-m", body, cwd=wt)
 
-    def push(self, wt, branch):
+    def _auth(self):
         if not os.path.isfile(self.token_file):
             raise BuildFailed("no GitHub token at {} to push with".format(self.token_file))
         askpass = os.path.join(self.data_dir, "askpass.sh")
@@ -2497,7 +2535,44 @@ class Git:
             with open(askpass, "w") as f:
                 f.write('#!/bin/sh\ncase "$1" in Username*) echo x-access-token ;; *) cat "{}" ;; esac\n'.format(self.token_file))
             os.chmod(askpass, 0o700)
-        env = dict(os.environ, GIT_ASKPASS=askpass, GIT_TERMINAL_PROMPT="0")
+        return dict(os.environ, GIT_ASKPASS=askpass, GIT_TERMINAL_PROMPT="0")
+
+    def main_ll(self):
+        """The highest lesson number MAIN holds (branches are not counted: a
+        branch that never lands must not push the numbering past a hole)."""
+        main = "refs/remotes/origin/main"
+        try:
+            hits = self.g("grep", "-h", "-E", "[\"']?id[\"']? *: *[\"']ll[0-9]+-", main, "--", LIVING, timeout=120)
+        except RuntimeError:
+            hits = ""
+        return max(max_ll([hits]), max_per_file(self.g("ls-tree", "--name-only", main, "--", PER_FILE, timeout=120)))
+
+    def reserved(self, kind):
+        """The numbers of `kind` ('ll' or 'dr') reserved on origin (DR-1468)."""
+        out = self.g("ls-remote", "origin", "refs/heads/reserve/{}-*".format(kind), env=self._auth(), timeout=120)
+        return {int(m) for m in re.findall(r"refs/heads/reserve/{}-(\d+)".format(kind), out)}
+
+    def reserve(self, kind, n, who):
+        """Win refs/heads/reserve/<kind>-<n> on origin, or learn it is held.
+        The same write scripts/lib/reserve-ref.mjs makes: an empty commit on
+        main, pushed with a lease that says the ref must not exist yet."""
+        ref = "refs/heads/reserve/{}-{}".format(kind, "{:04d}".format(n) if kind == "dr" else n)
+        main = "refs/remotes/origin/main"
+        sha = self.g("commit-tree", main + "^{tree}", "-p", main, "-m", "reserve {} for the NAS lesson builder, build {}".format(ref, who)).strip()
+        try:
+            self.g("push", "--force-with-lease={}:".format(ref), "origin", "{}:{}".format(sha, ref), env=self._auth(), timeout=300)
+        except RuntimeError:
+            if n in self.reserved(kind):
+                return False  # held by another claimant: the caller takes the next
+            raise
+        return True
+
+    def unreserve(self, kind, n):
+        ref = "refs/heads/reserve/{}-{}".format(kind, "{:04d}".format(n) if kind == "dr" else n)
+        self.g("push", "origin", ":" + ref, env=self._auth(), timeout=300)
+
+    def push(self, wt, branch):
+        env = self._auth()
         with clone_lock(self.data_dir):
             self.g("push", "-u", "origin", "{0}:refs/heads/{0}".format(branch), cwd=wt, env=env, timeout=600)
 

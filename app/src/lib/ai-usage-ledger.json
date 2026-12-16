@@ -7951,6 +7951,21 @@
       "notes": "No token meter in this session; tokens and cost are null. Every figure in the newsletter is the maker's own claim; whether the tower's models folders are filled, whether either library reports usage, and behavior with the network off are not verified; re-review 2026-12-15."
     },
     {
+      "id": "a-lesson-number-leaves-no-hole",
+      "date": "2026-12-15",
+      "task": "The builder takes the lowest free lesson number and reserves it on origin",
+      "drs": [
+        "DR-1926"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "Found from two refused builder pull requests; reservation write proven against origin"
+    },
+    {
       "id": "lessons-one-channel",
       "date": "2026-12-15",
       "task": "Recorded the lesson train Way: every train rides one standing lesson session, not a new session per train",
