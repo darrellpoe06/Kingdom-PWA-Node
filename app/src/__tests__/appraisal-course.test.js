@@ -48,11 +48,18 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  APPRAISAL_MODULES, APPRAISAL_META, APPRAISAL_SESSION_FLOW,
-  APPRAISAL_SESSION_MINUTES, APPRAISAL_CARE_NOTE, APPRAISAL_TUTOR_META,
-  APPRAISAL_INTEREST_TAG, APPRAISAL_HELPER_TAG,
-  buildAppraisalSchedule, appraisalProgressSummary,
-  exportAppraisalCurriculumMarkdown, appraisalRefs,
+  APPRAISAL_MODULES,
+  APPRAISAL_META,
+  APPRAISAL_SESSION_FLOW,
+  APPRAISAL_SESSION_MINUTES,
+  APPRAISAL_CARE_NOTE,
+  APPRAISAL_TUTOR_META,
+  APPRAISAL_INTEREST_TAG,
+  APPRAISAL_HELPER_TAG,
+  buildAppraisalSchedule,
+  appraisalProgressSummary,
+  exportAppraisalCurriculumMarkdown,
+  appraisalRefs,
 } from '../lib/appraisal-course.js';
 import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 import { scanModules, HARD_TERMS } from '../lib/plain-before-the-term.js';
@@ -63,17 +70,24 @@ const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 const cache = new Map();
 const load = (book) => {
   const k = String(book).replace(/\s+/g, '');
-  if (!cache.has(k)) { const p = join(KJV, `${k}.json`); cache.set(k, existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null); }
+  if (!cache.has(k)) {
+    const p = join(KJV, `${k}.json`);
+    cache.set(k, existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : null);
+  }
   return cache.get(k);
 };
 const versesOf = (book, ch, label) => {
-  const bk = load(book); if (!bk) return null;
-  const chap = bk.chapters[Number(ch) - 1]; if (!chap) return null;
+  const bk = load(book);
+  if (!bk) return null;
+  const chap = bk.chapters[Number(ch) - 1];
+  if (!chap) return null;
   const nums = [];
   for (const part of String(label).split(',')) {
-    const p = part.trim(); if (!p) continue;
+    const p = part.trim();
+    if (!p) continue;
     const m = p.match(/^(\d+)\s*-\s*(\d+)$/);
-    if (m) for (let i = Number(m[1]); i <= Number(m[2]); i += 1) nums.push(i); else nums.push(Number(p));
+    if (m) for (let i = Number(m[1]); i <= Number(m[2]); i += 1) nums.push(i);
+    else nums.push(Number(p));
   }
   const parts = nums.map((n) => chap[n - 1]);
   return parts.some((x) => x == null) ? null : parts.join(' ');
@@ -105,15 +119,18 @@ const ours = (t) => String(t).replace(ALL_SPANS, ' ').replace(REF_PARENS, ' ');
 const lessonOf = (n) => APPRAISAL_MODULES[n - 1];
 const ROW = LEARN_CATALOG.find((c) => c.key === 'appraisal');
 const READER_FIELDS = ['lesson', 'bigIdea', 'inApp'];
-const readerText = (m) => [
-  ...READER_FIELDS.map((f) => m[f]),
-  ...Object.values(m.levels || {}),
-  ...(m.benefits || []),
-  ...(m.stories || []).map((s) => s.body),
-  ...((m.quiz || {}).questions || []).map((q) => `${q.q} ${(q.options || []).join(' ')} ${q.explain}`),
-  ...((m.facilitator || {}).talkingPoints || []),
-  (m.anchor || {}).theme,
-].filter((x) => typeof x === 'string').join('\n');
+const readerText = (m) =>
+  [
+    ...READER_FIELDS.map((f) => m[f]),
+    ...Object.values(m.levels || {}),
+    ...(m.benefits || []),
+    ...(m.stories || []).map((s) => s.body),
+    ...((m.quiz || {}).questions || []).map((q) => `${q.q} ${(q.options || []).join(' ')} ${q.explain}`),
+    ...((m.facilitator || {}).talkingPoints || []),
+    (m.anchor || {}).theme,
+  ]
+    .filter((x) => typeof x === 'string')
+    .join('\n');
 
 describe('THE GATE, PROVEN TO CATCH BEFORE IT IS TRUSTED (DR-0076 §3)', () => {
   it('catches a quotation that is not verbatim', () => {
@@ -156,7 +173,10 @@ describe('every quoted span in the course is verbatim, referenced, and un-elided
 
   it('really is checking a large body of quotation, not a handful', () => {
     let spans = 0;
-    walkStrings(APPRAISAL_MODULES, 'modules', (text) => { SPAN.lastIndex = 0; while (SPAN.exec(text)) spans += 1; });
+    walkStrings(APPRAISAL_MODULES, 'modules', (text) => {
+      SPAN.lastIndex = 0;
+      while (SPAN.exec(text)) spans += 1;
+    });
     expect(spans).toBeGreaterThan(160);
   });
 });
@@ -299,8 +319,12 @@ describe('the DR-0509 lesson contract, on every lesson', () => {
     // benefit while avoiding it in the lesson body would be gaming the gate.
     expect(HARD_TERMS.premium, 'premium must still be a hard term').toBeTruthy();
     const hits = [];
-    walkStrings(APPRAISAL_MODULES, 'modules', (text, path) => { if (/\bpremium/i.test(text)) hits.push(path); });
-    walkStrings(APPRAISAL_META, 'meta', (text, path) => { if (/\bpremium/i.test(text)) hits.push(path); });
+    walkStrings(APPRAISAL_MODULES, 'modules', (text, path) => {
+      if (/\bpremium/i.test(text)) hits.push(path);
+    });
+    walkStrings(APPRAISAL_META, 'meta', (text, path) => {
+      if (/\bpremium/i.test(text)) hits.push(path);
+    });
     expect(hits, hits.join('\n')).toEqual([]);
   });
 });
@@ -308,19 +332,27 @@ describe('the DR-0509 lesson contract, on every lesson', () => {
 describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one', () => {
   it('Leviticus 27:2-7 is a VOW schedule and never a price on a person', () => {
     const t = readerText(lessonOf(1));
-    expect(t).toContain('"Speak unto the children of Israel, and say unto them, When a man shall make a singular vow, the persons shall be for the LORD by thy estimation." (Leviticus 27:2)');
+    expect(t).toContain(
+      '"Speak unto the children of Israel, and say unto them, When a man shall make a singular vow, the persons shall be for the LORD by thy estimation." (Leviticus 27:2)'
+    );
     const body = lessonOf(1).lesson;
     expect(body).toContain('THIS PASSAGE NEVER PRICES A PERSON');
     expect(body).toMatch(/nothing here is a statement about men, women, the young or the old/);
     // And the PROOF is verse 8, taught as the argument rather than an aside.
-    expect(t).toContain('"But if he be poorer than thy estimation, then he shall present himself before the priest, and the priest shall value him; according to his ability that vowed shall the priest value him." (Leviticus 27:8)');
+    expect(t).toContain(
+      '"But if he be poorer than thy estimation, then he shall present himself before the priest, and the priest shall value him; according to his ability that vowed shall the priest value him." (Leviticus 27:8)'
+    );
     expect(body).toMatch(/THIS FIGURE MOVES — therefore it was never measuring the man/);
   });
 
   it('Leviticus 27:14 and 27:33 are resolved rather than flattened', () => {
     const t = readerText(lessonOf(2));
-    expect(t).toContain('"And when a man shall sanctify his house to be holy unto the LORD, then the priest shall estimate it, whether it be good or bad: as the priest shall estimate it, so shall it stand." (Leviticus 27:14)');
-    expect(t).toContain('"He shall not search whether it be good or bad, neither shall he change it: and if he change it at all, then both it and the change thereof shall be holy; it shall not be redeemed." (Leviticus 27:33)');
+    expect(t).toContain(
+      '"And when a man shall sanctify his house to be holy unto the LORD, then the priest shall estimate it, whether it be good or bad: as the priest shall estimate it, so shall it stand." (Leviticus 27:14)'
+    );
+    expect(t).toContain(
+      '"He shall not search whether it be good or bad, neither shall he change it: and if he change it at all, then both it and the change thereof shall be holy; it shall not be redeemed." (Leviticus 27:33)'
+    );
     const body = lessonOf(2).lesson;
     expect(body).toContain('WHAT YOU TRANSACT, YOU APPRAISE CAREFULLY. WHAT YOU OWE, YOU DO NOT SHOP.');
     // The warning about flattening is stated in BOTH directions.
@@ -331,7 +363,9 @@ describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one
 
   it('1 Kings 21 says plainly that the offer was FAIR before it says anything else', () => {
     const t = readerText(lessonOf(7));
-    expect(t).toContain('"And Ahab spake unto Naboth, saying, Give me thy vineyard, that I may have it for a garden of herbs, because it is near unto my house: and I will give thee for it a better vineyard than it; or, if it seem good to thee, I will give thee the worth of it in money." (1 Kings 21:2)');
+    expect(t).toContain(
+      '"And Ahab spake unto Naboth, saying, Give me thy vineyard, that I may have it for a garden of herbs, because it is near unto my house: and I will give thee for it a better vineyard than it; or, if it seem good to thee, I will give thee the worth of it in money." (1 Kings 21:2)'
+    );
     const body = lessonOf(7).lesson;
     expect(body).toContain('SAY PLAINLY TO THE ROOM THAT THE OFFER WAS FAIR');
     expect(body).toContain('NOTHING HERE TEACHES THAT FAIR OFFERS ARE WRONG');
@@ -340,12 +374,16 @@ describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one
     // which is what keeps the department verse count at zero without hiding
     // anything from the reader.
     expect(body).toMatch(/flag this as a summary rather than a quotation/);
-    expect(t).toContain('"And it came to pass, when Jezebel heard that Naboth was stoned, and was dead, that Jezebel said to Ahab, Arise, take possession of the vineyard of Naboth the Jezreelite, which he refused to give thee for money: for Naboth is not alive, but dead." (1 Kings 21:15)');
+    expect(t).toContain(
+      '"And it came to pass, when Jezebel heard that Naboth was stoned, and was dead, that Jezebel said to Ahab, Arise, take possession of the vineyard of Naboth the Jezreelite, which he refused to give thee for money: for Naboth is not alive, but dead." (1 Kings 21:15)'
+    );
   });
 
   it('Genesis 25 lets the text give its own verdict and stops short of Jacob', () => {
     const t = readerText(lessonOf(8));
-    expect(t).toContain('"Then Jacob gave Esau bread and pottage of lentiles; and he did eat and drink, and rose up, and went his way: thus Esau despised his birthright." (Genesis 25:34)');
+    expect(t).toContain(
+      '"Then Jacob gave Esau bread and pottage of lentiles; and he did eat and drink, and rose up, and went his way: thus Esau despised his birthright." (Genesis 25:34)'
+    );
     const body = lessonOf(8).lesson;
     expect(body).toMatch(/THIS PASSAGE IS NOT COMMENTING ON JACOB’S CONDUCT HERE/);
     expect(body).toMatch(/DESPISED — not erred, not miscalculated/);
@@ -361,7 +399,9 @@ describe('THE FOUR DOCTRINAL LIMITS, pinned so an edit cannot quietly delete one
     expect(body).toMatch(/We are not going to supply Yahweh with a motive He did not state/);
     expect(body).toMatch(/what the fifth DOES/);
     // And the hard end of the redemption right is kept.
-    expect(readerText(lessonOf(4))).toContain('"But the field, when it goeth out in the jubile, shall be holy unto the LORD, as a field devoted; the possession thereof shall be the priest’s." (Leviticus 27:21)');
+    expect(readerText(lessonOf(4))).toContain(
+      '"But the field, when it goeth out in the jubile, shall be holy unto the LORD, as a field devoted; the possession thereof shall be the priest’s." (Leviticus 27:21)'
+    );
   });
 
   it('the mirrored shekel definition is checked against the KJV, not asserted in prose', () => {
@@ -404,14 +444,17 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
     for (const part of m[3].split(',')) {
       const r = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
       if (!r) continue;
-      const a = Number(r[1]); const b = r[2] ? Number(r[2]) : a;
+      const a = Number(r[1]);
+      const b = r[2] ? Number(r[2]) : a;
       for (let v = a; v <= b && v - a < 80; v += 1) out.push(`${m[1].trim()} ${m[2]}:${v}`);
     }
     return out;
   };
   const versesCited = (course) => {
     const set = new Set();
-    const eat = (t) => { for (const r of refsIn(t)) for (const v of expand(r)) set.add(v); };
+    const eat = (t) => {
+      for (const r of refsIn(t)) for (const v of expand(r)) set.add(v);
+    };
     for (const row of course.buildScheduleRows()) {
       walkStrings(row, '', (text) => eat(text));
       for (const r of String((row.anchor && row.anchor.ref) || '').split(';')) for (const v of expand(r.trim())) set.add(v);
@@ -438,7 +481,13 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
   // his son ask bread) opens on Isaiah 55:2, the verse this course closes on,
   // for the same reason: money spent for that which is not bread. A genuine
   // meeting, so the one shared verse is named exactly; any other share fails.
-  it('shares exactly ONE verse with the rest of the catalog, Isaiah 55:2 with sovereign-ai, and it is named', () => {
+  // RE-PINNED 2026-12-16 (DR-1941), never loosened: Living Lessons L411 (That
+  // Which Is Gone Out of Thy Lips) sets Isaiah 55:1 against desperation pricing,
+  // Yahweh's own price for the poor, "without money and without price"; this
+  // course closes on the same verse as the opposite of a valuation made in an
+  // extreme state (Esau's pottage). Both read it against a price set by need.
+  // A genuine meeting, so the second shared verse is named exactly.
+  it('shares exactly TWO verses with the rest of the catalog, Isaiah 55:2 with sovereign-ai and Isaiah 55:1 with living-lessons, and both are named', () => {
     const mine = versesCited(ROW);
     const outside = [];
     for (const c of LEARN_CATALOG) {
@@ -447,7 +496,10 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
       const theirs = versesCited(c);
       for (const v of mine) if (theirs.has(v)) outside.push(`${v} <- ${c.key}`);
     }
-    expect([...new Set(outside)].sort(), `verse shared outside the department:\n${outside.join('\n')}`).toEqual(['Isaiah 55:2 <- sovereign-ai']);
+    expect([...new Set(outside)].sort(), `verse shared outside the department:\n${outside.join('\n')}`).toEqual([
+      'Isaiah 55:1 <- living-lessons',
+      'Isaiah 55:2 <- sovereign-ai',
+    ]);
   });
 
   it('shares exactly TWO chapters, at different verses, and both are named', () => {
