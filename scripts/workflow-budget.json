@@ -409,10 +409,10 @@
     {
       "date": "2026-12-15",
       "from": 24306,
-      "to": 24373,
+      "to": 24382,
       "dr": "DR-1904",
       "reason": "house-runner-arm.yml: the roads job counts today's lesson records by writer, and gains one read-only step that reads the house network as the NAS sees it (gateway, name service, link, throughput, neighbours), because a phone on the house Wi-Fi had no internet. Raised to the measured total, not above it."
     }
   ],
-  "totalLines": 24373
+  "totalLines": 24382
 }

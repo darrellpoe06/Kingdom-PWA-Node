@@ -160,21 +160,30 @@ jobs:
                   if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) != day:
                       continue
                   try:
-                      r = json.load(open(f))
+                      doc = json.load(open(f))
                   except Exception:
                       c[("unreadable", "-")] += 1; continue
-                  keys.update(r.keys())
-                  g = r.get("gate_results") or {}
-                  ok = "passed" if (isinstance(g, dict) and g.get("passed") is True) else ("error" if r.get("error") else "not-passed")
-                  c[(str(r.get("writer")), ok)] += 1
-                  if ok == "passed":
-                      passed_ids.append("%s %s %s %s" % (time.strftime("%H:%M", time.localtime(os.path.getmtime(f))), r.get("writer"), r.get("lesson_id"), str(r.get("build_id"))[:8]))
+                  hh = time.strftime("%H:%M", time.localtime(os.path.getmtime(f)))
+                  for r in (doc if isinstance(doc, list) else [doc]):
+                      if not isinstance(r, dict):
+                          continue
+                      keys.update(r.keys())
+                      g = r.get("gate_results") or {}
+                      ok = "passed" if (isinstance(g, dict) and g.get("passed") is True) else ("error" if r.get("error") else "not-passed")
+                      c[(str(r.get("writer")), ok)] += 1
+                      if "still writing another lesson" in str(r.get("error")):
+                          c[("waited-on-a-busy-tower in hour " + hh[:2], "error")] += 1
+                      if ok == "passed":
+                          passed_ids.append("%s %s %s %s" % (hh, r.get("writer"), r.get("lesson_id"), str(r.get("build_id"))[:8]))
               print("day", day, "local")
               for (w, ok), n in sorted(c.items()):
                   print("  count", w, ok, n)
               for line in sorted(passed_ids):
                   print("  passed", line)
           print("fields", sorted(keys))
+          R = "/volume1/PoeTech/repos/Kingdom-PWA-Node"
+          print("checkout", os.popen("git -C %s log -1 --format=%%h_%%cI 2>/dev/null" % R).read().strip(), "has-seat-cap", os.popen("grep -c house_seats_free %s/infra/nas-lesson-builder/lesson_builder.py" % R).read().strip())
+          print("builder-started", os.popen("systemctl show -p ActiveEnterTimestamp poetech-lesson-builder 2>/dev/null; ps -eo lstart,args | grep lesson_builder | grep -v grep | head -n 2").read().strip())
           PY' 2>&1 | head -c 6000
           rm -f "$k"
       # DR-1904: the house network as the NAS sees it, read-only (a phone on house Wi-Fi had no internet).
