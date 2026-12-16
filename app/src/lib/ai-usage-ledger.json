@@ -7368,6 +7368,24 @@
       "notes": "Reserved DR-1496 and reserve/pm19 on origin. Verses filled from app/public/bible/kjv by scripts/pm19-fill.mjs, none typed. The three pieces were read whole from the second forward; www.wgu.edu, www.weforum.org, www.linkedin.com and Craft Education's site refused by the proxy (403), so figures are taught at their tier and one unsourced figure is left out; re-review 2026-11-27. Course hands-on work unrecorded (crowns record completion), named, re-review 2026-12-13."
     },
     {
+      "id": "lesson-ll413-nas-e3c6e54b",
+      "date": "2026-12-16",
+      "task": "L413 Obedience and Trust — Praise and Giving Yield Blessings: a Living Lesson built on the NAS by the lesson builder from row(s) 1e9235c0, written by tower-left",
+      "drs": [
+        "DR-1946"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 145179,
+        "out": 26551
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-census-counts-what-is-held",
       "date": "2026-12-01",
       "task": "The lesson-queue census could not see the 27 claimed-and-abandoned rows at all -- a third of everything unpublished, absent from the only eye a keyless session has, for ten days",
