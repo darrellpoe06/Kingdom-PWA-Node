@@ -6691,6 +6691,24 @@
       "notes": "Thread 1a17edb181a9c1f6, forwarded 2026-10-27 19:34Z, built 2026-11-12 — sixteen days. Independent checking corrected four of the digest's load-bearing figures and confirmed two. No primary host reachable (openai.com, arxiv.org, sec.gov); re-review 2026-11-26."
     },
     {
+      "id": "lesson-ll423-nas-a54443be",
+      "date": "2026-12-16",
+      "task": "L423 Understanding True Biblical Prophecies and Identity — Part One: The Original Israelites: a Living Lesson built on the NAS by the lesson builder from row(s) b103e4e2, d8cad893, 4bd1acea, a7681a3f, 4862bbcd, 796294e5, e5a43cce, a69c4f3f, 76eeaacf, 3a778c4a, written by tower-left",
+      "drs": [
+        "DR-1957"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 106438,
+        "out": 21591
+      },
+      "costUsd": null,
+      "wallClockHours": 0.31,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "institute-slice-b-2026-11-13",
       "date": "2026-11-13",
       "task": "Slice B of the Institute (Phase 5 of the Love Corner redesign): migration 0325 with four tables under RLS and three RPCs, the ten-assertion walls smoke proven on a real PostgreSQL 16, the institute-walls CI job, the church-institute-sync seam, and the landing's Apply, My standing, Certificates with verify, and the Office desk",
