@@ -239,6 +239,13 @@ def stories_part(run, outline, lines, table, canon):
     return {"stories": out}
 
 
+# AN EXPLANATION THE JOIN LEAVES STANDING (DR-1929). scrub() takes out a sentence
+# that carries a percentage, a record id or the generic name. Measured 2026-12-16,
+# build 13d56e83 (L408, pull request 3171): four of six explanations were cut to
+# nothing and the app refused the lesson for a test with no explanation.
+EXPLAIN_WORDS = 3
+
+
 def quiz_prompt(outline, lines, table):
     refs = []
     for m in outline["movements"]:
@@ -256,7 +263,8 @@ def quiz_prompt(outline, lines, table):
             ),
             (
                 "One question to a movement, on what the Word shows there. Put the right answer in a different place each "
-                "time. An explanation says why from the Word and may place ONE tag."
+                "time. An explanation says why from the Word and may place ONE tag. Write no percentage in an explanation, "
+                "and name Him Yahweh there, never by the generic name."
             ),
         ]
     )
@@ -290,6 +298,16 @@ def bank(sound, read, floor):
 
 FIGURE = re.compile(r"\d\s*%|DR-\d{4}")
 ELLIPSIS = re.compile(r"\.{2,}|…")
+
+
+# THE ADULT LESSON IS HELD TO WHAT THE CHILD'S TELLING CAN CARRY (DR-1930). The
+# repo wants the child's own words at half the adult's or more, and the app
+# keeps the child under 2,000 words, so a long adult lesson cannot pass however
+# full the child's telling is. Measured 2026-12-16 on three live builds refused
+# by fullLevels: child shares 0.33, 0.47 and 0.49 (the last with six movements,
+# 78 calls, 1,511 s). The floor is 0.5; this aims past it.
+ADULT_PER_CHILD = 0.54
+ADULT_CUT = "adult_sentences_cut_for_the_childs_share"
 
 
 def trim_to(

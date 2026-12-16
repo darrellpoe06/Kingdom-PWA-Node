@@ -1328,7 +1328,12 @@ def verse_test_js(module, ll, dr, date, rows, version):
         "",
         "describe('our voice keeps the bindings', () => {",
         "  it('says Yahweh in our own voice: no generic \"God\" and no capitalised adversary name outside a quotation', () => {",
-        "    const prose = ALL().replace(/\"[^\"]*\"/g, ' ');",
+        # The same two names the voice gate lets stand (GOD_SHAPES, DR-1672): measured
+        # 2026-12-16, L408 passed the gate on a congregation's own name and failed here.
+        "    const prose = ALL()",
+        "      .replace(/\"[^\"]*\"/g, ' ')",
+        "      .replace(/Church\\s+of\\s+the\\s+Living\\s+God\\b/g, ' ')",
+        "      .replace(/\\bGod\\s+of\\s+[A-Z]/g, ' ');",
         "    expect(prose.match(/\\bGod\\b/g)).toBe(null);",
         "    expect(/\\b(Satan|Lucifer|Devil|Baal)\\b/.test(prose)).toBe(false);",
         "  });",

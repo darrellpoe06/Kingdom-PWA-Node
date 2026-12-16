@@ -18,6 +18,7 @@ import tempfile
 import types
 import unittest
 from typing import ClassVar
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -1067,6 +1068,57 @@ class TheJoinSendsEveryReaderSomewhere(unittest.TestCase):
         self.assertEqual(len(mend.send_everyone(short, "x")[1]), 4)
         self.assertEqual(mend.send_everyone(None, "x"), (None, []))
         self.assertEqual(mend.send_everyone(GOOD["talk"], "x")[1], [])
+
+
+class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
+    """DR-1929: L408 shipped four explanations the join had cut to nothing."""
+
+    def test_PROVEN_TO_CATCH_a_question_whose_explanation_is_cut_away_is_not_sound(
+        self,
+    ):
+        good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
+        stands = dict(good, explain="Yahweh keeps His people and He does not sleep.")
+        cut = dict(good, explain="The living God keeps Israel.")
+        self.assertEqual(ls.quiz_problems({"questions": [stands] * 6}, None), [])
+        self.assertIn(
+            "question 1 explains in words the join cuts away",
+            ls.quiz_problems({"questions": [cut] + [stands] * 5}, None),
+        )
+        self.assertEqual(mend.TAG.sub("", mend.scrub(cut["explain"])).split(), [])
+
+
+class TheAdultLessonIsHeldToTheChildsShare(unittest.TestCase):
+    """DR-1930: three live builds were written whole and refused because the
+    child's telling was under half the adult lesson's own words."""
+
+    def test_PROVEN_TO_CATCH_a_long_adult_lesson_is_trimmed_until_the_child_holds_its_share(
+        self,
+    ):
+        filler = " ".join(
+            "Yahweh keeps His people in the night and in the day." for _ in range(90)
+        )
+        long = {
+            f"movement-{i}": GOOD[f"movement-{i}"] + " " + filler for i in range(1, 7)
+        }
+        before, _, _ = write(model=Model(good=long))
+        share = ls.measure(before)["band_share"]["child"]
+        with mock.patch.object(
+            mend, "ADULT_PER_CHILD", share + 0.2
+        ):  # too long for its child
+            obj, rep, _ = write(model=Model(good=long))
+        self.assertEqual(obj["verdict"], "lesson")
+        self.assertGreaterEqual(ls.measure(obj)["band_share"]["child"], share + 0.15)
+        self.assertGreater(
+            rep["taken_out_in_code"]["adult_sentences_cut_for_the_childs_share"], 0
+        )
+        self.assertTrue(
+            all(len(m["text"].split()) >= ls.MOVEMENT_WORDS for m in obj["movements"])
+        )
+        _, plain, _ = write()
+        self.assertNotIn(
+            "adult_sentences_cut_for_the_childs_share",
+            plain.get("taken_out_in_code", {}),
+        )
 
 
 class ALessonKeepsToSixMovements(unittest.TestCase):

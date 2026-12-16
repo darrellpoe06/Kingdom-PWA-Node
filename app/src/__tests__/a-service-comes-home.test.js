@@ -293,7 +293,22 @@ export function convergeOnEveryPath(installText) {
     const l = lines[i];
     if (/^\s*#/.test(l)) continue;
     if (/\bexit 0\b/.test(l)) return null;
-    if (/^\S/.test(l) && /(compose|COMPOSE)\b.*\bup -d\b/.test(l)) return i + 1;
+    // IT MUST INVOKE COMPOSE, NOT MENTION IT (DR-1923). Measured on
+    // infra/nas-supabase/install.sh: the line matched first was its own
+    // `echo "nas-supabase: docker compose up -d (no-op when already
+    // current)"` at line 177, not the converge at 180. The gate therefore
+    // passed for the wrong reason, and would have passed a script that only
+    // PRINTED the command and never ran it -- and because the `exit 0` scan
+    // above stops at the matched line, anything between the echo and the real
+    // converge went unread. Prose is not behaviour (DR-1912).
+    if (!/^\S/.test(l)) continue;
+    // A line whose command is `echo` or `printf` PRINTS the converge; it does
+    // not run it. Rejecting the printers is the right rule here, not listing
+    // the invokers: ytzero's converge is its own `if ! COMPOSE_OUT="$(...)"`
+    // branch condition, which runs on every path and matches no whitelist of
+    // leading command words.
+    if (/^(?:echo|printf)\b/.test(l)) continue;
+    if (/(compose|COMPOSE)\b.*\bup -d\b/.test(l)) return i + 1;
   }
   return null;
 }
@@ -479,6 +494,14 @@ describe('the gate catches each break (proven to catch)', () => {
     expect(convergeOnEveryPath('up() {\n  $COMPOSE up -d\n}\n')).toBeNull();
     // A comment that names it is not the converge.
     expect(convergeOnEveryPath('# $COMPOSE up -d\nexit 0\n')).toBeNull();
+    // NOR IS AN ECHO THAT ONLY PRINTS IT (DR-1923). Measured: this reader
+    // first matched infra/nas-supabase/install.sh's own
+    // `echo "nas-supabase: docker compose up -d (no-op when already
+    // current)"` at line 177 rather than the converge at 180 -- so it passed
+    // for the wrong reason, and would pass a script that only printed advice.
+    expect(convergeOnEveryPath('echo "nas-supabase: docker compose up -d (no-op)"\nexit 0\n')).toBeNull();
+    // and the real installer now reads at its converge, not at its echo
+    expect(convergeOnEveryPath(read('infra/nas-supabase/install.sh'))).toBe(180);
     // The two real stacks read as converging on every path.
     for (const name of Object.keys(STACKS_ON_THE_WAY)) {
       expect(convergeOnEveryPath(read(SERVICES.find((x) => x.name === name).install)), name).toBeTruthy();

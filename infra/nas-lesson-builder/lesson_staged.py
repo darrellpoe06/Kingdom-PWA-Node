@@ -559,6 +559,8 @@ def quiz_problems(obj, corpus=None):
             canon_ref(corpus, t) is None for t in tags_in(blob)
         ):
             p.append(f"question {i + 1} placed a tag the corpus does not hold")
+        if len(mend.TAG.sub("", mend.scrub(q["explain"])).split()) < mend.EXPLAIN_WORDS:
+            p.append(f"question {i + 1} explains in words the join cuts away")
     return p
 
 
@@ -713,10 +715,6 @@ def assemble(parts, corpus):
 
     title, caps = o["title"], o["title"].upper()
     n = len(o["movements"])
-    movements = [
-        {"title": m["title"], "text": r(parts["movements"][i])}
-        for i, m in enumerate(o["movements"])
-    ]
     intro = [caps + ".", r(parts["intro"])]
     if parts.get("emailed"):
         intro.append(
@@ -759,6 +757,16 @@ def assemble(parts, corpus):
         if b == "child":  # the app keeps a child's telling to 2,000 words
             tellings = mend.trim_to(tellings, child_words, CHILD_WORDS, taken)
         levels[b] = level(b, tellings)
+    frame = own_words("\n\n".join([*intro, close])) + 4 * n  # the headings count too
+    room = max(
+        int(own_words(levels["child"]) / mend.ADULT_PER_CHILD) - frame,
+        n * MOVEMENT_WORDS,
+    )
+    own = lambda ms: sum(own_words(render(mend.scrub(t), corpus, [])) for t in ms)
+    kept = mend.trim_to(list(parts["movements"][:n]), own, room, taken, mend.ADULT_CUT)
+    movements = [
+        {"title": m["title"], "text": r(kept[i])} for i, m in enumerate(o["movements"])
+    ]
     short = parts["short"]
     quiz = [
         {
