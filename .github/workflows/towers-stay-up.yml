@@ -115,20 +115,79 @@ jobs:
           printf '%s\n' "$NAS_SSH_KEY" > /tmp/k
           test -s /tmp/k || { echo "NAS_SSH_KEY is empty"; exit 1; }
 
-      - name: Is the tower awake?
+      # WHAT ANSWERS NEEDS NO KEY (DR-1931). A TCP probe asks the box whether it
+      # is there; it does not ask to be let in. So both ports are measured FIRST
+      # and UNCONDITIONALLY, before any key is offered and whatever the key then
+      # does. The first version of this lane did the opposite -- it gated every
+      # later step, the 11434 probe included, on one `ssh ... exit`, so the day
+      # the key was refused the lane measured NOTHING and still reported.
+      - name: What answers, before any key is offered
+        id: ports
+        run: |
+          probe() {
+            if timeout 6 bash -c "</dev/tcp/${{ matrix.host }}/$1" 2>/dev/null; then
+              echo open
+            else
+              echo shut
+            fi
+          }
+          SSH_PORT="$(probe 22)"
+          WRITER_PORT="$(probe 11434)"
+          echo "ssh_port=$SSH_PORT" >> "$GITHUB_OUTPUT"
+          echo "writer_port=$WRITER_PORT" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.slug }} (${{ matrix.side }}) ${{ matrix.host }}: 22 $SSH_PORT, 11434 $WRITER_PORT"
+          # The writer port IS the thing this lane watches. It is reported here,
+          # on its own, so it can never again be lost behind a failed sign-in.
+          if [ "$WRITER_PORT" = "open" ]; then
+            echo "  writer: Ollama answering on 11434 -- this tower can take a lesson build"
+          elif [ "$SSH_PORT" = "open" ]; then
+            echo "::warning::${{ matrix.slug }} is UP (22 answers) but Ollama is not listening on 11434; it cannot take a lesson build."
+          fi
+
+      # A REFUSED KEY IS NOT A DARK MACHINE (DR-1931). MEASURED 2026-12-16 on run
+      # 49726236317: this step returned in 0.4s against ConnectTimeout=20 -- it
+      # never waited for a network -- and the lane called BOTH towers dark while
+      # tower-left was publishing lessons (ll409 at 04:41:30Z, 44 minutes before
+      # the probe). 2>/dev/null had thrown away the one piece of evidence that
+      # said why. So the reason is captured and classified, and the verdict is
+      # read together with the ports above, never from this one exit code.
+      - name: Does our key open the tower?
         id: reach
         if: steps.road.outputs.open == 'true'
         run: |
-          if ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
-                 -o ConnectTimeout=20 "${{ matrix.user }}@${{ matrix.host }}" 'exit' 2>/dev/null; then
+          set +e
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+              -o ConnectTimeout=20 "${{ matrix.user }}@${{ matrix.host }}" 'exit' 2>/tmp/ssh.err
+          RC=$?
+          set -e
+          ERR="$(tr -d '\r' < /tmp/ssh.err | grep -v '^Warning: Permanently added' | head -3 | tr '\n' ' ')"
+          if [ "$RC" = "0" ]; then
             echo "up=true" >> "$GITHUB_OUTPUT"
+            echo "why=the key opened it" >> "$GITHUB_OUTPUT"
+            echo "${{ matrix.slug }}: signed in."
+            exit 0
+          fi
+          echo "up=false" >> "$GITHUB_OUTPUT"
+          # Classify, so the summary never guesses a cause it did not measure.
+          case "$ERR" in
+            *"Permission denied"*|*"publickey"*) WHY="22 answers but refused our key (NAS_SSH_KEY is not authorized for ${{ matrix.user }} there)" ;;
+            *"Connection refused"*)             WHY="nothing is listening on 22" ;;
+            *"No route to host"*)               WHY="no route to the host" ;;
+            *"timed out"*|*"Timeout"*)          WHY="no answer within 20s" ;;
+            *"Host key verification failed"*)   WHY="the host key did not verify" ;;
+            *)                                  WHY="ssh exited $RC: ${ERR:-no stderr}" ;;
+          esac
+          echo "why=$WHY" >> "$GITHUB_OUTPUT"
+          echo "${{ matrix.slug }}: NOT signed in -- $WHY"
+          # DARK means the box is not there. With 22 or 11434 answering it is
+          # there, and calling it dark would be the false witness DR-0975 warns
+          # is worse than no witness at all.
+          if [ "${{ steps.ports.outputs.ssh_port }}" = "open" ] || [ "${{ steps.ports.outputs.writer_port }}" = "open" ]; then
+            echo "::warning::${{ matrix.slug }} (${{ matrix.side }}) is UP but we could not sign in: $WHY. Not dark -- a sign-in problem on our side."
+          elif [ "${{ matrix.always_on }}" = "true" ]; then
+            echo "::warning::${{ matrix.slug }} (${{ matrix.side }}) is dark -- 22 and 11434 both shut -- and is declared expected_always_on."
           else
-            echo "up=false" >> "$GITHUB_OUTPUT"
-            if [ "${{ matrix.always_on }}" = "true" ]; then
-              echo "::warning::${{ matrix.slug }} (${{ matrix.side }}) is dark and is declared expected_always_on -- worth a look."
-            else
-              echo "${{ matrix.slug }} (${{ matrix.side }}) is off. Declared expected_always_on:false -- an operator taking the wall box is correct behaviour (DR-0012), not an incident."
-            fi
+            echo "${{ matrix.slug }} (${{ matrix.side }}) is off: 22 and 11434 both shut. Declared expected_always_on:false -- an operator taking the wall box is correct behaviour (DR-0012), not an incident."
           fi
 
       # MEASURED 2026-12-15 on Darrell's own run: an SSH session into Windows
@@ -152,16 +211,9 @@ jobs:
               "${{ matrix.user }}@${{ matrix.host }}" \
               powershell -NoProfile -ExecutionPolicy Bypass -File stay-up.ps1 -Report \
               | tee /tmp/state.txt
-          # MEASURED 2026-12-15, run 49636137474: the LEFT tower answered on
-          # 11434 and the RIGHT tower did NOT, which is why "no house writer
-          # answered" and 164 rows waited. A tower that is up but whose writer
-          # is not listening is not keeping up, so the lane says so.
-          if timeout 4 bash -c "</dev/tcp/${{ matrix.host }}/11434" 2>/dev/null; then
-            echo "  writer: Ollama answering on 11434"
-          else
-            echo "  writer: NOT answering on 11434 -- this tower cannot write a lesson"
-            echo "::warning::${{ matrix.slug }} is up but Ollama is not listening on 11434; it cannot take a lesson build."
-          fi
+          # The 11434 probe used to live HERE, gated behind the sign-in, which is
+          # why a refused key meant the writer port went unmeasured (DR-1931).
+          # It now runs in the `ports` step above, before any key is offered.
           if grep -q 'stay_up_task: not registered' /tmp/state.txt; then
             echo "::warning::${{ matrix.slug }} has no PoeTech-StayUp task -- stay-up.ps1 has not been installed there yet (one elevated run, at the machine)."
           fi
@@ -203,18 +255,30 @@ jobs:
       - name: Say what this tower answered
         if: always()
         run: |
+          SSH_PORT="${{ steps.ports.outputs.ssh_port }}"
+          WRITER_PORT="${{ steps.ports.outputs.writer_port }}"
           {
             echo "### ${{ matrix.side }} tower — \`${{ matrix.slug }}\`"
             echo
-            if [ "${{ steps.road.outputs.open }}" != "true" ]; then
-              echo "**Not reached — the tailnet is shut.** ${{ steps.road.outputs.why }}"
-            elif [ "${{ steps.reach.outputs.up }}" != "true" ]; then
+            # Say the measured facts FIRST, because they are true whatever the
+            # sign-in did, and they are what "stays on and keeps up" means.
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| SSH (22) | \`${SSH_PORT:-not probed}\` |"
+            echo "| writer (11434) | \`${WRITER_PORT:-not probed}\` |"
+            echo "| our key | ${{ steps.reach.outputs.why || 'not attempted' }} |"
+            echo
+            if [ "$SSH_PORT" != "open" ] && [ "$WRITER_PORT" != "open" ]; then
               if [ "${{ matrix.always_on }}" = "true" ]; then
-                echo "**Dark**, and declared \`expected_always_on: true\` — worth a look."
+                echo "**Dark** — neither port answers — and declared \`expected_always_on: true\`. Worth a look."
               else
                 echo "**Off.** Declared \`expected_always_on: false\` on purpose: this box feeds the wall and an operator taking it is correct behaviour (DR-0012), never an incident."
               fi
+            elif [ "${{ steps.reach.outputs.up }}" != "true" ]; then
+              echo "**Up, but we could not sign in.** The box answers; our key did not open it, so nothing below was read. This is a sign-in problem on our side, **not a dark machine** (DR-1931)."
+            elif [ "$WRITER_PORT" != "open" ]; then
+              echo "**Up and read, but the writer is shut.** 11434 is not listening, so this tower cannot take a lesson build however well it is set. Dispatch with \`start_writer: true\` to start it with \`OLLAMA_KEEP_ALIVE=0\` (DR-0012 preemption)."
             else
-              echo "**Reached and set.** Sleep, hibernate and disk timeouts off; Fast Startup off; NIC power-down off; Wake-on-Magic-Packet on; Windows Update active hours 07–22; Tailscale service Automatic and running. Read back in the job log."
+              echo "**Up, read, and the writer is answering.** Settings were READ, not applied — this lane has no rights to apply them (an SSH session into Windows is never elevated); the box's own \`PoeTech-StayUp\` task does that. Values are in the job log."
             fi
           } >> "$GITHUB_STEP_SUMMARY"

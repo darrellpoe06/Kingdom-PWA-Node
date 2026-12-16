@@ -81,8 +81,14 @@ describe('the line we do not cross (DR-0012) holds in the lane itself', () => {
   });
 
   it('a dark tower is reported, never failed', () => {
-    // No `exit 1` anywhere on the unreachable path: the run reports and moves on.
-    const reach = src().split('Is the tower awake?')[1].split('- name:')[0];
+    // No `exit 1` anywhere on the unreachable path: the run reports and moves
+    // on. Scoped to the lane body and anchored on the step id rather than its
+    // title, so renaming the step cannot silently un-test this (it did: the
+    // step was "Is the tower awake?" until DR-1931 renamed it).
+    const b = body();
+    const start = b.indexOf('id: reach');
+    const after = b.indexOf('- name:', b.indexOf('run: |', start));
+    const reach = b.slice(start, after === -1 ? undefined : after);
     expect(reach).toContain('up=false');
     expect(reach).not.toContain('exit 1');
   });
@@ -245,6 +251,104 @@ describe('the writer can be started, and only when a person asks', () => {
   it('says plainly when the start did not take', () => {
     const step = body().split('Start the writer')[1].split('- name:')[0];
     expect(step).toContain('still does not answer');
+  });
+});
+
+// =============================================================================
+// A REFUSED KEY IS NOT A DARK MACHINE -- DR-1931
+// =============================================================================
+// MEASURED on run 49726236317, the lane's FIRST ever run: it called both towers
+// dark. The ssh probe returned in 0.4s against ConnectTimeout=20, so it never
+// waited for a network -- and tower-left had published ll409 44 minutes earlier,
+// which a dark box cannot do. `2>/dev/null` had discarded the only evidence of
+// why, and because every later step hung off that one exit code, the 11434
+// probe -- the thing the lane exists to watch -- never ran on either tower.
+//
+// These pin the three guarantees, not the strings that happen to implement them.
+describe('what answers is measured before any key is offered', () => {
+  // The step that probes the ports must come BEFORE the step that offers the
+  // key. Order is the guarantee: a probe that needs no key must never be able
+  // to be skipped by a key that fails.
+  const portsAt = () => body().indexOf('id: ports');
+  const reachAt = () => body().indexOf('id: reach');
+
+  it('probes the ports in their own step, ahead of the sign-in', () => {
+    expect(portsAt()).toBeGreaterThan(-1);
+    expect(reachAt()).toBeGreaterThan(-1);
+    expect(portsAt()).toBeLessThan(reachAt());
+  });
+
+  it('the port probe is not gated on the sign-in succeeding', () => {
+    // Slice out just the ports step and assert nothing in it waits on `reach`.
+    const step = body().slice(portsAt(), reachAt());
+    expect(step).not.toContain('steps.reach');
+  });
+
+  it('measures the writer port, which is the whole point of the lane', () => {
+    const step = body().slice(portsAt(), reachAt());
+    expect(step).toContain('11434');
+  });
+
+  it('measures port 22 too, so "dark" can be told from "refused us"', () => {
+    const step = body().slice(portsAt(), reachAt());
+    expect(step).toContain('22');
+  });
+});
+
+describe('the sign-in keeps the reason it failed', () => {
+  const reachStep = () => {
+    const b = body();
+    const start = b.indexOf('id: reach');
+    const after = b.indexOf('- name:', b.indexOf('run: |', start));
+    return b.slice(start, after === -1 ? undefined : after);
+  };
+
+  it('does not throw ssh stderr away', () => {
+    // The defect, exactly: `2>/dev/null` on the probe whose failure is the
+    // only thing the lane reports. Capturing it is the fix.
+    expect(reachStep()).not.toMatch(/ssh[\s\S]*?2>\/dev\/null/);
+    expect(reachStep()).toContain('2>/tmp/ssh.err');
+  });
+
+  it('classifies a refused key apart from a box that is not there', () => {
+    const s = reachStep();
+    expect(s).toContain('Permission denied');
+    expect(s).toContain('Connection refused');
+    expect(s).toContain('No route to host');
+  });
+
+  it('never calls a box dark while one of its ports answers', () => {
+    const s = reachStep();
+    // The dark branch must be reachable only when BOTH probes came back shut.
+    const dark = s.slice(s.indexOf('is dark'));
+    expect(s).toMatch(/ssh_port.*!=.*open|!=.*open.*ssh_port|ssh_port.*"open".*\|\|/s);
+    expect(dark.length).toBeGreaterThan(0);
+    // and the up-but-locked-out case must exist at all
+    expect(s).toContain('could not sign in');
+  });
+});
+
+describe('the summary says only what was measured', () => {
+  const summary = () => body().slice(body().indexOf('Say what this tower answered'));
+
+  it('does not blame the tailnet for a failure it never measured', () => {
+    // The old text asserted "the tailnet is shut" from a job that is itself
+    // proof the tailnet is open. A cause the lane did not measure is a claim
+    // it may not make (DR-0076 section 4).
+    expect(summary()).not.toContain('the tailnet is shut');
+  });
+
+  it('does not claim it applied settings it only read', () => {
+    // "Reached and set." on a lane whose own comments say it cannot apply.
+    expect(summary()).not.toContain('Reached and set');
+    expect(summary()).toContain('READ, not applied');
+  });
+
+  it('reports both ports and the key verdict as facts, whatever happened', () => {
+    const s = summary();
+    expect(s).toContain('ssh_port');
+    expect(s).toContain('writer_port');
+    expect(s).toContain('reach.outputs.why');
   });
 });
 
