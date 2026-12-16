@@ -6518,6 +6518,21 @@
       "notes": "Darrell, spoken: how can someone be good and do nothing at the same time?"
     },
     {
+      "id": "a-tower-lesson-keeps-to-six-movements",
+      "date": "2026-12-15",
+      "task": "Cap the tower outline at six movements",
+      "drs": [
+        "DR-1924"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "Found from one live build record; prompt and limit change with a test"
+    },
+    {
       "id": "discover-index-one-lesson-per-line",
       "date": "2026-12-08",
       "task": "Split the discover index one lesson per line so lesson PRs stop conflicting on every landing; tested on real PRs before building (DR-1825)",
@@ -7949,6 +7964,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "No token meter in this session; tokens and cost are null. Every figure in the newsletter is the maker's own claim; whether the tower's models folders are filled, whether either library reports usage, and behavior with the network off are not verified; re-review 2026-12-15."
+    },
+    {
+      "id": "a-lesson-number-leaves-no-hole",
+      "date": "2026-12-15",
+      "task": "The builder takes the lowest free lesson number and reserves it on origin",
+      "drs": [
+        "DR-1926"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "Found from two refused builder pull requests; reservation write proven against origin"
     },
     {
       "id": "lessons-one-channel",

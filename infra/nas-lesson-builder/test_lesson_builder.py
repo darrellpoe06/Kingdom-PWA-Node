@@ -222,6 +222,7 @@ class FakeGit:
         self.tmp = tempfile.mkdtemp(prefix="fakegit-")
         self.pushed, self.committed, self.push_fails, self.forbid = [], [], push_fails, forbid
         self.catalog = []
+        self.on_origin, self.refused, self.given_back = {"ll": set(), "dr": set()}, set(), []
 
     def fetch(self):
         pass
@@ -231,6 +232,22 @@ class FakeGit:
 
     def max_numbers(self):
         return 195, 669
+
+    def main_ll(self):
+        return 195
+
+    def reserved(self, kind):
+        return set(self.on_origin[kind])
+
+    def reserve(self, kind, n, who):
+        if (kind, n) in self.refused:
+            return False
+        self.on_origin[kind].add(n)
+        return True
+
+    def unreserve(self, kind, n):
+        self.on_origin[kind].discard(n)
+        self.given_back.append((kind, n))
 
     def worktree_add(self, branch, build_id):
         if self.forbid:
@@ -1614,6 +1631,42 @@ class Stages(unittest.TestCase):
 # =============================================================================
 # the road, end to end with fakes
 # =============================================================================
+
+class ALessonNumberLeavesNoHole(unittest.TestCase):
+    """DR-1926: the app refuses a lesson whose number leaves an unreserved hole
+    below it. Pull requests 3165 and 3166 were numbered past a branch that never
+    landed and failed on that alone."""
+
+    def test_PROVEN_TO_CATCH_the_number_is_the_lowest_free_above_main_and_is_reserved(self):
+        with tempfile.TemporaryDirectory() as d:
+            state, won = os.path.join(d, "n.json"), []
+
+            def claim(kind, n):
+                won.append((kind, n))
+                return (kind, n) != ("ll", 198)
+
+            # main holds 195; 196 is reserved on origin; a build here holds 197; 198 is lost in the race.
+            self.assertEqual(lb.reserve_numbers(state, 195, 669, "a"), (196, 670))
+            lb.release_numbers(state, "a")
+            lb.reserve_numbers(state, 196, 669, "b")  # holds 197
+            ll, dr = lb.reserve_numbers(state, 195, 700, "c", held_ll={196}, held_dr={705}, claim=claim)
+            self.assertEqual((ll, dr), (199, 706))
+            self.assertEqual(won, [("ll", 198), ("ll", 199), ("dr", 706)])
+
+    def test_a_shipped_lesson_keeps_its_reservations_and_a_refused_one_gives_them_back(self):
+        git = FakeGit()
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, git, [ScriptedWriter("claude", make_lesson(), primary=True)], mode="primary")
+        self.assertEqual(rep["outcome"], "published", rep)
+        self.assertEqual((git.on_origin["ll"], git.on_origin["dr"]), ({196}, {670}))
+        self.assertEqual(git.given_back, [])
+        git = FakeGit(push_fails=True)
+        db = FakeDb([row("r1", TEACHING, ["lesson", "lesson-building"])])
+        _, rep = build(db, git, [ScriptedWriter("claude", make_lesson(), primary=True)], mode="primary")
+        self.assertEqual(rep["outcome"], "failed")
+        self.assertEqual(sorted(git.given_back), [("dr", 670), ("ll", 196)])
+        self.assertEqual(git.on_origin, {"ll": set(), "dr": set()})
+
 
 class TheBuilderPublishesWhatTheAppRequires(unittest.TestCase):
     """DR-1922. Measured 2026-12-15 on pull request 3158 (L406, written by
