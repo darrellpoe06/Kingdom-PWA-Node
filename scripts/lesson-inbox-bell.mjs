@@ -131,6 +131,21 @@ export function lastRungKeys(comments) {
   return null;
 }
 
+/**
+ * When the bell last rang, as ms, or null if it never has (DR-1940).
+ * Reads the bell's own marker so another bot's comment cannot be mistaken
+ * for a ring.
+ */
+export function lastRingAt(comments) {
+  for (let i = (comments || []).length - 1; i >= 0; i -= 1) {
+    const c = comments[i];
+    if (!bodyOf(c).includes(`<!-- ${MARKER} `)) continue;
+    const t = Date.parse(c && c.created_at);
+    if (Number.isFinite(t)) return t;
+  }
+  return null;
+}
+
 /** How many of the bell's own comments landed in the last day. */
 export function ringsToday(comments, now = Date.now()) {
   return (comments || []).filter((c) => {
@@ -164,6 +179,41 @@ export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now
   const today = ringsToday(comments, now);
   if (today >= maxPerDay) {
     return { post: false, reason: `the per-day cap of ${maxPerDay} rings is reached`, waiting, keys, fresh, today };
+  }
+  // A DAILY TOTAL IS NOT A RATE (DR-1940). MEASURED 2026-12-16: 20 of the 24
+  // rings were spent in the trailing day and the last FIVE inside 39 minutes,
+  // because this lane is event-driven (repository_dispatch from the builder,
+  // no schedule) and the stale alarm keeps stamping 181 rows, so every burst
+  // mints fresh keys. A cap with no floor spends the day's budget by mid
+  // morning and then goes silent -- and DR-1186 says silence on a witness
+  // reads as "it did not run". Saturated, then absent: both halves of DR-0975
+  // in one lane.
+  //
+  // BUT THE FLOOR GOES ON THE CHURN, NOT ON THE NEWS. A first cut throttled
+  // every ring and broke this suite's own `each milestone is new news` case --
+  // rightly, because a row REACHING a stage is the thing the bell is for. What
+  // was actually measured is different: rows already named, re-keyed only
+  // because `#b<attempts>` or `#s<alarms>` ticked. A row that is still waiting
+  // and was already reported is not a new stage; it is the same news counted
+  // again. So a fresh key at a real stage rings at once, and the floor applies
+  // only when EVERY fresh key is that churn.
+  //
+  // The gap is DERIVED from the budget, never guessed: 24 rings across 24
+  // hours is one an hour, so it is the day divided by the cap, and the two can
+  // never drift apart.
+  const named = new Set((last || []).map((k) => k.split('|')[0]));
+  const churnOnly = Boolean(last) && fresh.every(
+    (k) => named.has(k.split('|')[0]) && String(k.split('|')[1] || '').startsWith('waiting'),
+  );
+  const gapMs = Math.floor(DAY_MS / Math.max(1, maxPerDay));
+  const since = lastRingAt(comments);
+  if (churnOnly && since != null && now - since < gapMs) {
+    const waitMin = Math.ceil((gapMs - (now - since)) / 60000);
+    return {
+      post: false,
+      reason: `only re-counted waiting rows; rang ${Math.round((now - since) / 60000)} min ago and the floor is ${Math.round(gapMs / 60000)} min (${maxPerDay}/day spread), ${waitMin} min to go`,
+      waiting, keys, fresh, today, churnOnly,
+    };
   }
   return { post: true, reason: last ? 'a row reached a new milestone' : 'first ring', waiting, keys, fresh, today };
 }

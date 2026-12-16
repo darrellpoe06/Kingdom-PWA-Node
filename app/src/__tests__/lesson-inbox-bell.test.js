@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import {
   parseWaiting, decide, formatComment, lastRungKeys, waitingKeys, ringsToday, MARKER, MAX_PER_DAY,
   milestone, progressOf, formatStatus, parseVersions, parsePrs, humanSeconds, staleAlarms,
-  shippedButUnmarked } from '../../../scripts/lesson-inbox-bell.mjs';
+  shippedButUnmarked, lastRingAt } from '../../../scripts/lesson-inbox-bell.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = join(HERE, '..', '..', '..');
@@ -536,5 +536,103 @@ describe('the bell reads by the second road when the tailnet is shut (DR-1859)',
     expect(out).toMatch(/NOT READ on this road \(unknown, not zero\)/);
     expect(out).not.toMatch(/0 building on/);
     expect(formatComment(served(A), [`${A}|waiting`], {})).not.toMatch(/house's own census/);
+  });
+});
+
+// =============================================================================
+// A DAILY TOTAL IS NOT A RATE -- DR-1940
+// =============================================================================
+// MEASURED 2026-12-16 on the real comment history of PR #1879: 20 of the 24
+// rings spent in the trailing day, the last FIVE inside 39 minutes --
+//   05:38:33  05:42:06  05:53:40  06:08:51  06:17:48
+// This lane is event-driven (repository_dispatch, no schedule) and the stale
+// alarm keeps stamping 181 rows, so each burst re-keys rows already reported.
+// A cap with no floor spends the budget by mid morning and then goes silent,
+// and DR-1186 says silence on a witness reads as "it did not run": saturated,
+// then absent -- both halves of DR-0975 in one lane.
+//
+// The floor is on the CHURN only. A row REACHING a stage is what the bell is
+// for and rings at once; a row still waiting, already reported, whose key moved
+// only because #b<attempts> or #s<alarms> ticked, is the same news counted
+// again. A first cut throttled everything and broke the suite's own
+// `each milestone is new news` case, which is how the rule got sharpened.
+describe('the bell spreads its budget instead of spending it by mid morning', () => {
+  const ID = '65241324-4953-4336-a2cf-df3d9965add1';
+  const at = (iso) => Date.parse(iso);
+  // A ring whose marker already named this row as waiting, with `n` alarms.
+  const rang = (iso, n) => ({ body: `ring <!-- lesson-bell:v1 keys=${ID}|waiting#b2#s${n} -->`, created_at: iso });
+  // The same row, still waiting, with one more stale-alarm stamp: pure churn.
+  const churned = (n) => [{
+    id: ID, created_by: 'x', created_at: '2026-11-12T12:17:12Z',
+    tags: ['lesson', 'build:claimed@2026-12-16T01:06:48Z', 'build:failed@2026-12-16T01:07:52Z',
+      ...Array.from({ length: n }, (_, i) => `stale-alarm@2026-12-1${(i % 5) + 1}T0${i % 10}:00:00Z`)],
+  }];
+
+  it('holds a re-counted waiting row that comes too soon after the last ring', () => {
+    const d = decide(churned(3), [rang('2026-12-16T06:08:51Z', 2)], { now: at('2026-12-16T06:17:48Z') });
+    expect(d.post).toBe(false);
+    expect(d.reason).toContain('only re-counted waiting rows');
+  });
+
+  it('lets the same churn ring once the floor has passed', () => {
+    const d = decide(churned(3), [rang('2026-12-16T05:00:00Z', 2)], { now: at('2026-12-16T06:17:48Z') });
+    expect(d.post).toBe(true);
+  });
+
+  it('a row REACHING a stage is never held, however recent the last ring', () => {
+    // This is the case a blanket floor broke. Reaching awaiting-review is the
+    // news the bell exists to carry.
+    const reached = [{ id: ID, created_by: 'x', created_at: '2026-11-12T12:17:12Z',
+      tags: ['lesson', 'awaiting-review', 'build:claimed@2026-12-16T01:06:48Z'] }];
+    const d = decide(reached, [rang('2026-12-16T06:17:00Z', 2)], { now: at('2026-12-16T06:17:48Z') });
+    expect(d.post).toBe(true);
+  });
+
+  it('a row never named before is never held either', () => {
+    const other = [{ id: '29d2c703-6692-44aa-88d2-c347bea1ae3c', created_by: 'x',
+      created_at: '2026-11-12T12:17:15Z', tags: ['lesson'] }];
+    expect(decide(other, [rang('2026-12-16T06:17:00Z', 2)], { now: at('2026-12-16T06:17:48Z') }).post).toBe(true);
+  });
+
+  it('the floor is DERIVED from the cap, so the two cannot drift apart', () => {
+    // Halve the budget and the gap must double. The property, not a hard-coded
+    // 60 minutes that a later cap change would silently outrun.
+    const posts = (maxPerDay, minsAgo) => decide(
+      churned(3),
+      [rang(new Date(at('2026-12-16T06:00:00Z') - minsAgo * 60000).toISOString(), 2)],
+      { now: at('2026-12-16T06:00:00Z'), maxPerDay },
+    ).post;
+    expect(posts(24, 90)).toBe(true);    // 24/day -> 60 min floor
+    expect(posts(24, 30)).toBe(false);
+    expect(posts(12, 90)).toBe(false);   // 12/day -> 120 min floor
+    expect(posts(48, 30)).toBe(true);    // 48/day -> 30 min floor
+  });
+
+  it('the very first ring is never held', () => {
+    expect(decide(churned(3), [], { now: at('2026-12-16T06:00:00Z') }).post).toBe(true);
+  });
+
+  it('PROVEN TO CATCH: the real 39-minute burst collapses to one ring', () => {
+    // Replay the measured timestamps as the churn they were.
+    const burst = ['2026-12-16T05:38:33Z', '2026-12-16T05:42:06Z', '2026-12-16T05:53:40Z',
+      '2026-12-16T06:08:51Z', '2026-12-16T06:17:48Z'];
+    const rung = [];
+    burst.forEach((t, i) => {
+      if (decide(churned(3 + i), rung, { now: at(t) }).post) rung.push(rang(t, 3 + i));
+    });
+    expect(rung.map((r) => r.created_at)).toEqual(['2026-12-16T05:38:33Z']);
+  });
+
+  it('a comment that is not the bell cannot start the clock', () => {
+    // Another bot posting would otherwise hold the bell silent.
+    const other = { body: 'Deployment failed for project kingdom-pwa-node', created_at: '2026-12-16T06:17:00Z' };
+    expect(lastRingAt([other])).toBe(null);
+  });
+
+  it('the cap still wins when it is reached, floor or no floor', () => {
+    const many = Array.from({ length: 24 }, (_, i) => rang(`2026-12-16T0${i % 10}:00:00Z`, 2));
+    const d = decide(churned(3), many, { now: at('2026-12-16T23:00:00Z') });
+    expect(d.post).toBe(false);
+    expect(d.reason).toContain('per-day cap');
   });
 });
