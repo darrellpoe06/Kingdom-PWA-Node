@@ -8208,6 +8208,24 @@
       "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
     },
     {
+      "id": "lesson-ll431-nas-17408163",
+      "date": "2026-12-16",
+      "task": "L431 The Sovereignty of Yahweh in Current Events — Understanding His Judgment and Kingdom: a Living Lesson built on the NAS by the lesson builder from row(s) 6e2c27fb, written by tower-left",
+      "drs": [
+        "DR-1965"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129042,
+        "out": 25130
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 87 built from one word over a forwarded IT Brew issue (Site unseen), all four age bands, 44-case gate",
