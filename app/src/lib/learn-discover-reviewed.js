@@ -27,6 +27,10 @@ export const REVIEWED = Object.freeze({
     'll417-',
     'pv-darby-debating-spirit-of-strife',
     'pv-darby-seed-of-hate',
+    // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
+    'll422-',
+    // ll431 The Sovereignty of Yahweh in Current Events (DR-1965): He sets up kings and removes them (Daniel 2:21); His kingdom cannot be shaken (Hebrews 12:28); faith teaching.
+    'll431-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
