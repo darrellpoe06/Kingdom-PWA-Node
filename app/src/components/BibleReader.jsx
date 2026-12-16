@@ -28,6 +28,7 @@ import { castScript } from '../lib/scripture-voice-cast.js';
 import { useCastRead } from '../lib/use-cast-read.js';
 import { momentsForChapter, personOf } from '../lib/scripture-godhead-moments.js';
 import { useReadAloud } from '../lib/use-read-aloud.js';
+import OlderBooksShelf from './OlderBooksShelf.jsx';
 import { SpanChart, FigureFrame } from './LessonFigures.jsx';
 import { bookTimelineFigure } from '../lib/lesson-figures.js';
 import { chartDateOf, chartAuthorOf } from '../lib/progress-of-revelation.js';
@@ -822,6 +823,8 @@ export default function BibleReader({ email = null }) {
           })}
         </div>
       )}
+      {/* Not the Word: the books earlier Bibles printed beside the 66, on their own shelf (DR-1925). */}
+      <OlderBooksShelf />
     </div>
   );
 }

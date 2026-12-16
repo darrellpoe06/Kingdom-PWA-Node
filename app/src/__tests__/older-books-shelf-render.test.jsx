@@ -1,0 +1,73 @@
+// The older books are read on their own shelf, opened on purpose, and the shelf
+// says on its face that they are not part of the 66 (DR-1925).
+import { describe, it, expect, afterEach, beforeAll } from 'vitest';
+import { createElement, act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import OlderBooksShelf from '../components/OlderBooksShelf.jsx';
+import { __setOlderBooksFetcher } from '../lib/older-books.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ASSETS = join(HERE, '../../public/bible/apocrypha-kjv');
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+beforeAll(() => {
+  __setOlderBooksFetcher(async (url) => {
+    try {
+      const body = readFileSync(join(ASSETS, String(url).split('/').pop()), 'utf8');
+      return { ok: true, json: async () => JSON.parse(body) };
+    } catch { return { ok: false, json: async () => null }; }
+  });
+});
+
+let container; let root;
+const mount = async () => {
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => { root.render(createElement(OlderBooksShelf)); });
+};
+const click = async (el) => { await act(async () => { el.click(); }); await act(async () => { await new Promise((r) => setTimeout(r, 20)); }); };
+const button = (re) => [...container.querySelectorAll('button')].find((b) => re.test(b.textContent));
+afterEach(() => { act(() => root.unmount()); container.remove(); });
+
+describe('the older books shelf', () => {
+  it('is closed until opened, and says what it is before anything is read', async () => {
+    await mount();
+    expect(container.querySelector('[data-testid="older-books-line"]').textContent).toMatch(/not part of the 66/);
+    expect(container.querySelector('[data-older-verse]')).toBe(null);
+    expect(button(/^Tobit$/)).toBeUndefined();
+    expect(container.textContent).not.toMatch(/The Word/);
+  });
+  it('opens fourteen books and reads Tobit 1:1 word for word', async () => {
+    await mount();
+    await click(button(/Open the 14 books/));
+    expect([...container.querySelectorAll('button[aria-pressed]')].length).toBe(14);
+    await click(button(/^Tobit$/));
+    expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('Tobit 1');
+    expect(container.querySelector('[data-older-verse="1"] p').textContent)
+      .toBe('The book of the words of Tobit, son of Tobiel, the son of Ananiel, the son of Aduel, the son of Gabael, of the seed of Asael, of the tribe of Nephthali;');
+    expect(container.querySelector('[data-older-verse="1"]').getAttribute('title')).toMatch(/not part of the 66/);
+  });
+  it('numbers the Rest of Esther as the book does, and turns the chapter', async () => {
+    await mount();
+    await click(button(/Open the 14 books/));
+    await click(button(/^The Rest of Esther$/));
+    expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('The Rest of Esther 10');
+    expect(container.querySelector('[data-older-verse]').getAttribute('data-older-verse')).toBe('4');
+    expect(button(/^Prev$/).disabled).toBe(true);
+    await click(button(/^Next$/));
+    expect(container.querySelector('[data-testid="older-books-heading"]').textContent).toBe('The Rest of Esther 11');
+    expect(container.querySelector('[data-older-verse]').getAttribute('data-older-verse')).toBe('1');
+  });
+  it('shows Ecclesiasticus its prologue on the first chapter only', async () => {
+    await mount();
+    await click(button(/Open the 14 books/));
+    await click(button(/^Ecclesiasticus$/));
+    expect(container.textContent).toMatch(/A Prologue made by an uncertain Author/);
+    await click(button(/^Next$/));
+    expect(container.textContent).not.toMatch(/A Prologue made by an uncertain Author/);
+  });
+});
