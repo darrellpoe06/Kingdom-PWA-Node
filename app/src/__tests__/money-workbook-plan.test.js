@@ -5,7 +5,15 @@ import { buildSafeToSpend } from '../lib/safe-to-spend.js';
 import { deriveDebts } from '../lib/financial-engineering.js';
 
 const TODAY = '2026-12-16';
-const proj = (o) => ({ horizon: 'recurring', outflow: 0, inflow: 0, status: 'Tentative recurrence', fundingEntity: 'Personal', sourceRef: { sheet: 'Recurring Jan-Mar', row: 3 }, ...o });
+const proj = (o) => ({
+  horizon: 'recurring',
+  outflow: 0,
+  inflow: 0,
+  status: 'Tentative recurrence',
+  fundingEntity: 'Personal',
+  sourceRef: { sheet: 'Recurring Jan-Mar', row: 3 },
+  ...o,
+});
 const pkg = {
   projected: [
     proj({ category: 'Payroll', description: 'Alpha payroll', inflow: 1000, proposedDate: '2026-12-18', horizon: 'december' }),
@@ -20,9 +28,36 @@ const pkg = {
     proj({ category: 'Unclassified', description: 'Card carryover', outflow: 120, proposedDate: '2027-01-02', status: 'Specific carryover' }),
   ],
   debts: [
-    { stageId: 'D1', creditor: 'Bank 1111', entity: 'Personal', balance: 50000, minimumPayment: 700, apr: 0.05, dueText: 'Jan 1', status: 'Reported; refresh balance' },
-    { stageId: 'D2', creditor: 'Card Nine 9999', entity: 'Personal', balance: 900, minimumPayment: 25, apr: 0.2, dueText: 'Dec 20', status: 'Reported; refresh balance' },
-    { stageId: 'D3', creditor: 'Mystery Loan', entity: 'Personal', balance: null, minimumPayment: 50, apr: null, dueText: '', status: 'Reported; refresh balance' },
+    {
+      stageId: 'D1',
+      creditor: 'Bank 1111',
+      entity: 'Personal',
+      balance: 50000,
+      minimumPayment: 700,
+      apr: 0.05,
+      dueText: 'Jan 1',
+      status: 'Reported; refresh balance',
+    },
+    {
+      stageId: 'D2',
+      creditor: 'Card Nine 9999',
+      entity: 'Personal',
+      balance: 900,
+      minimumPayment: 25,
+      apr: 0.2,
+      dueText: 'Dec 20',
+      status: 'Reported; refresh balance',
+    },
+    {
+      stageId: 'D3',
+      creditor: 'Mystery Loan',
+      entity: 'Personal',
+      balance: null,
+      minimumPayment: 50,
+      apr: null,
+      dueText: '',
+      status: 'Reported; refresh balance',
+    },
     { stageId: 'D4', creditor: 'Already Card 4444', entity: 'Personal', balance: 100, minimumPayment: 10, apr: 0.1, dueText: '', status: 'Reported' },
   ],
   review: [{ id: 'rv1', severity: 'blocking', title: 'Bank 1111 balance conflict', detail: 'two figures' }],
@@ -37,8 +72,15 @@ const mkData = () => ({
 });
 const writers = (data) => ({
   setData: (f) => Object.assign(data, f(data)),
-  addAccounts: (items) => items.map((it, i) => { const a = { ...it, id: `acct-${data.accounts.length + 1}` }; data.accounts.push(a); return a; }),
-  deleteAccount: (id) => { data.accounts = data.accounts.filter((a) => a.id !== id); },
+  addAccounts: (items) =>
+    items.map((it, i) => {
+      const a = { ...it, id: `acct-${data.accounts.length + 1}` };
+      data.accounts.push(a);
+      return a;
+    }),
+  deleteAccount: (id) => {
+    data.accounts = data.accounts.filter((a) => a.id !== id);
+  },
 });
 
 describe('planFuture', () => {
@@ -82,7 +124,12 @@ describe('applyFuture', () => {
     expect(data.moneyPlan.settings.incomeSchedule.sal1).toMatchObject({ frequency: 'semimonthly', nextDate: '2026-12-18' });
     const debt = deriveDebts(data, new Date(2026, 11, 16)).find((x) => /Card Nine/.test(x.name));
     expect(debt).toMatchObject({ balance: 900, unverified: true });
-    const sts = buildSafeToSpend(data, { currentDate: new Date(2026, 11, 16, 12), period: 'next-paycheck', scope: 'personal', settings: data.moneyPlan.settings });
+    const sts = buildSafeToSpend(data, {
+      currentDate: new Date(2026, 11, 16, 12),
+      period: 'next-paycheck',
+      scope: 'personal',
+      settings: data.moneyPlan.settings,
+    });
     expect(JSON.stringify(sts)).toContain('2026-12-18'); // the pay date is now known, not "left out"
     // repeat: nothing more is proposed
     const again = planFuture(pkg, data, { answers: {} }, { today: TODAY });
@@ -101,7 +148,12 @@ describe('applyFuture', () => {
     const w = writers(data);
     const real = w.setData;
     let n = 0;
-    w.setData = (fn) => (n++ === 0 ? (() => { throw new Error('boom'); })() : real(fn));
+    w.setData = (fn) =>
+      n++ === 0
+        ? (() => {
+            throw new Error('boom');
+          })()
+        : real(fn);
     const out = await applyFuture(f, w, { batch: 'b2' });
     expect(out.ok).toBe(false);
     expect(data.accounts.map((a) => a.id)).toEqual(['a9']);

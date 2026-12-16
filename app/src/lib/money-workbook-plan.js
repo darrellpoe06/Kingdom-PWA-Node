@@ -24,7 +24,10 @@ const norm = (s) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-const words = (s) => norm(s).split(' ').filter((w) => w.length >= 3);
+const words = (s) =>
+  norm(s)
+    .split(' ')
+    .filter((w) => w.length >= 3);
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const day = (v) => String(v || '').slice(0, 10);
 
@@ -41,7 +44,9 @@ export const debtAccountKey = (stageId) => stageId;
 function entityFor(name, entities) {
   const n = norm(name);
   if (!n) return null;
-  const hit = (entities || []).filter((e) => norm(e.name).includes(n) || n.includes(norm(e.name)) || (n === 'personal' && (e.type === 'personal' || e.type === 'joint')));
+  const hit = (entities || []).filter(
+    (e) => norm(e.name).includes(n) || n.includes(norm(e.name)) || (n === 'personal' && (e.type === 'personal' || e.type === 'joint'))
+  );
   return hit.length === 1 ? hit[0].id : null;
 }
 
@@ -74,8 +79,13 @@ export function planFuture(pkg, data, decisions, { today }) {
   for (const p of proj) if (p.category === 'Payroll' && (p.inflow || 0) > 0) (pay.get(p.description) || pay.set(p.description, []).get(p.description)).push(p);
   const schedules = [];
   for (const [desc, rows] of pay) {
-    const dates = rows.map((r) => day(r.proposedDate)).filter((d) => d >= today).sort();
-    let cands = salaries.filter((s) => words(`${s.source} ${s.who}`).some((x) => words(desc).includes(x) || words(desc).some((y) => y.startsWith(x.slice(0, 5)) && x.length >= 5)));
+    const dates = rows
+      .map((r) => day(r.proposedDate))
+      .filter((d) => d >= today)
+      .sort();
+    let cands = salaries.filter((s) =>
+      words(`${s.source} ${s.who}`).some((x) => words(desc).includes(x) || words(desc).some((y) => y.startsWith(x.slice(0, 5)) && x.length >= 5))
+    );
     if (cands.length > 1) {
       const amt = rows[0].inflow;
       const close = cands.filter((s) => Math.abs((Number(s.expected) || 0) / 2 - amt) / amt <= 0.1);
@@ -86,7 +96,10 @@ export function planFuture(pkg, data, decisions, { today }) {
       continue;
     }
     if (cands.length !== 1) {
-      hold(`Pay dates: ${desc}`, cands.length ? 'it matches more than one saved income and the amounts do not tell them apart' : 'no saved income matches it: add the income first');
+      hold(
+        `Pay dates: ${desc}`,
+        cands.length ? 'it matches more than one saved income and the amounts do not tell them apart' : 'no saved income matches it: add the income first'
+      );
       continue;
     }
     const s = cands[0];
@@ -105,7 +118,10 @@ export function planFuture(pkg, data, decisions, { today }) {
       frequency: semimonthly ? 'semimonthly' : 'monthly',
       nextDate: dates[0],
       workbookAmount: rows[0].inflow,
-      note: diff != null && Math.abs(diff) > 1 ? `The workbook shows ${rows[0].inflow}/paycheck; your saved income is ${monthly}/month. The saved amount is kept.` : null,
+      note:
+        diff != null && Math.abs(diff) > 1
+          ? `The workbook shows ${rows[0].inflow}/paycheck; your saved income is ${monthly}/month. The saved amount is kept.`
+          : null,
     });
   }
 
@@ -136,7 +152,10 @@ export function planFuture(pkg, data, decisions, { today }) {
       hold(`Bill: ${desc}`, 'a bill with this name is already saved; it is left as it is');
       continue;
     }
-    const upcoming = rows.map((r) => day(r.proposedDate)).filter((d) => d >= today).sort();
+    const upcoming = rows
+      .map((r) => day(r.proposedDate))
+      .filter((d) => d >= today)
+      .sort();
     if (!upcoming.length) {
       hold(`Bill: ${desc}`, 'the workbook has no upcoming date for it');
       continue;
@@ -169,7 +188,9 @@ export function planFuture(pkg, data, decisions, { today }) {
     const digits = (String(d.creditor).match(/\d{3,}/g) || []).pop() || null;
     const dw = words(d.creditor).filter((w) => !/^\d+$/.test(w));
     const same = accounts.find(
-      (a) => (digits && String(a.fragment || '').endsWith(digits.slice(-4))) || (dw.length && dw.every((w) => norm(`${a.name} ${a.institution || ''}`).includes(w)) && !digits)
+      (a) =>
+        (digits && String(a.fragment || '').endsWith(digits.slice(-4))) ||
+        (dw.length && dw.every((w) => norm(`${a.name} ${a.institution || ''}`).includes(w)) && !digits)
     );
     if (same) {
       hold(`Debt: ${d.creditor}`, `already saved as "${same.name}"; its terms are left as you set them`);
@@ -185,8 +206,7 @@ export function planFuture(pkg, data, decisions, { today }) {
       continue;
     }
     const isLoan =
-      proj.some((p) => p.category === 'Mortgage' && norm(p.description).includes(norm(d.creditor))) ||
-      /mortgage|home/i.test(`${d.creditor} ${d.notes || ''}`);
+      proj.some((p) => p.category === 'Mortgage' && norm(p.description).includes(norm(d.creditor))) || /mortgage|home/i.test(`${d.creditor} ${d.notes || ''}`);
     const dueDay = (String(d.dueText || '').match(/(\d{1,2})\s*$/) || [])[1];
     debts.push({
       kind: 'debt',
@@ -237,7 +257,9 @@ export async function applyFuture(plan, w, { batch }) {
       for (const [id, v] of added.dueDays) if (dd[id] == null) dd[id] = v;
       return {
         ...d,
-        recurringObligations: (d.recurringObligations || []).concat(plan.bills.filter((b) => !have.has(b.record.id)).map((b) => ({ ...b.record, importBatch: batch }))),
+        recurringObligations: (d.recurringObligations || []).concat(
+          plan.bills.filter((b) => !have.has(b.record.id)).map((b) => ({ ...b.record, importBatch: batch }))
+        ),
         moneyPlan: { ...mp, updatedAt: new Date().toISOString(), settings: { ...st, incomeSchedule: sched, debtDueDays: dd } },
       };
     });
@@ -279,7 +301,9 @@ export function addedFromData(data, batch) {
     added: {
       accounts,
       obligations: ((data && data.recurringObligations) || []).filter((o) => o.importBatch === batch).map((o) => o.id),
-      schedules: Object.entries(mp.incomeSchedule || {}).filter(([, v]) => v && v.importBatch === batch).map(([k]) => k),
+      schedules: Object.entries(mp.incomeSchedule || {})
+        .filter(([, v]) => v && v.importBatch === batch)
+        .map(([k]) => k),
       dueDays: accounts.map((id) => [`debt-acct-${id}`]),
     },
   };
