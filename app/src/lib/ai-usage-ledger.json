@@ -2279,6 +2279,21 @@
       "notes": "Wall clock measured from the first read of the blocked PRs to the commit at 21:13:15Z; the fix itself was minutes, the diagnosis was the hour. Two of my own measurements were wrong first and only surfaced because they contradicted each other: a hardcoded stale SHA reported both legs success (keep-prs-current had moved the heads on 2026-11-07), and a heredoc inside a loop ate the loop's stdin so every iteration printed the same numbers. Estimate without AI assumes a person reading four unrelated red PRs and finding the shared cause. Proven to catch: the literal restored fails today. Tokens and dollars null: no meter exposed."
     },
     {
+      "id": "the-other-half-named",
+      "date": "2026-12-16",
+      "task": "The first production rollup put 69 of its hand-backs in 'other'; five classes added from the measured live strings, including no-writer-reachable which is a capacity reading and never the lesson",
+      "drs": [
+        "DR-1992"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 4,
+      "notes": "Counted by leading shape off the bell's own run log; the cloud mirror could not see these at all. Two of the strings are produced NAS-side by code not in this repo and are matched as observed."
+    },
+    {
       "id": "l346-better-than-he-that-taketh-a-city",
       "date": "2026-11-26",
       "task": "L346 Better Than He That Taketh a City: Darrell's spoken teaching on ruling your spirit when the Word is twisted, built as a Living Lesson, plus its Relationships shelf entry",
@@ -4829,6 +4844,24 @@
       "notes": "Proven to catch all three live shapes on the real tree, not fixtures. Every-ancestor matching selected 647 of 2189 and was refused for a named collection list. Honest limit: text matching cannot know runtime behaviour; a floor under the hand-picked subset, never a substitute for the suite."
     },
     {
+      "id": "lesson-ll438-nas-8cb87aa5",
+      "date": "2026-12-16",
+      "task": "L438 Reading Scripture Without Bias — Understanding Yahweh's Word: a Living Lesson built on the NAS by the lesson builder from row(s) df7b23f3, written by tower-left",
+      "drs": [
+        "DR-1976"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 137325,
+        "out": 28124
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1419-course-list-standing",
       "date": "2026-11-10",
       "task": "The Learn course picker says each course's standing, the list in numbers, and the two nearest wins",
@@ -6262,6 +6295,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 10,
       "notes": "Captions only; the papers the video names were not read. Ancestry claims and the charge of bias left unverified; tiers are in the record."
+    },
+    {
+      "id": "ci-images-off-docker-hub",
+      "date": "2026-12-16",
+      "task": "Docker Hub answered anonymous pulls with 429 and every PostgreSQL leg on every open PR died before a test ran; CI now pulls the same official images from the ECR Public mirror, and the EOL parser reads pins behind a registry path",
+      "drs": [
+        "DR-1991"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 4,
+      "notes": "The widened parser surfaced the Immich PostgreSQL 14 pin, recorded in-use-past-eol with a blocker and a date."
     },
     {
       "id": "dr-1879-subject-records",
@@ -8203,6 +8251,24 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
+    },
+    {
+      "id": "lesson-ll431-nas-17408163",
+      "date": "2026-12-16",
+      "task": "L431 The Sovereignty of Yahweh in Current Events — Understanding His Judgment and Kingdom: a Living Lesson built on the NAS by the lesson builder from row(s) 6e2c27fb, written by tower-left",
+      "drs": [
+        "DR-1965"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129042,
+        "out": 25130
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
