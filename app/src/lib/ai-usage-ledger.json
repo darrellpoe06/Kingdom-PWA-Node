@@ -6503,6 +6503,21 @@
       "notes": "Darrell, spoken: how can someone be good and do nothing at the same time?"
     },
     {
+      "id": "a-tower-lesson-keeps-to-six-movements",
+      "date": "2026-12-15",
+      "task": "Cap the tower outline at six movements",
+      "drs": [
+        "DR-1924"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 20,
+      "estimateWithoutAiHours": 60000,
+      "notes": "Found from one live build record; prompt and limit change with a test"
+    },
+    {
       "id": "discover-index-one-lesson-per-line",
       "date": "2026-12-08",
       "task": "Split the discover index one lesson per line so lesson PRs stop conflicting on every landing; tested on real PRs before building (DR-1825)",

@@ -63,7 +63,12 @@ TRUNCATED_CHARS_PER_TOKEN = 6.5
 CHUNK_CHARS = 8000
 MAX_CHUNKS = 24
 NOTE_CHARS = 1400
-MOVEMENTS_MIN, MOVEMENTS_MAX = 5, 10
+# SIX MOVEMENTS AT MOST (DR-1924). The child's telling must be at least half the
+# adult lesson's own words (full-levels) AND under 2,000 words in all (the app's
+# ceiling). Measured 2026-12-16, build de4fb321: eight movements, 98 calls,
+# 1,849 s, child 1,160 own words against the adult's, a share of 0.33, refused.
+# Every tower lesson that passed had six.
+MOVEMENTS_MIN, MOVEMENTS_MAX = 5, 6
 MOVEMENT_WORDS = 200
 # A teaching of this many words is not a test of the recorder. Measured
 # 2026-12-15: the tower read a 5,500-character teaching another writer had
@@ -914,7 +919,7 @@ def outline_prompt(rules, title_hint, refs, chunks):
               "healthy-living" (health) | "project-management" (projects and organisation),
  "title": "Title Case Main Title — a Subtitle in Two or Three Parts",
  "anchor": ["Book Chapter:Verse", ... up to 3: the verses the whole lesson stands on],
- "movements": [6 to 8, in teaching order:
+ "movements": [exactly 6, in teaching order; fold a smaller point into its neighbour:
    {"title": "a short heading",
     "point": "two sentences: what this movement teaches from the Word",
     "refs": ["Book Chapter:Verse", ... 3 to 5 verses this movement reads],
