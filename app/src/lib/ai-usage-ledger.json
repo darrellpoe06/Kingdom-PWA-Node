@@ -8199,6 +8199,23 @@
       "notes": "Wall clock is this session from first tool call to the push. The model is left unrecorded: this session does not write a model name into the repository."
     },
     {
+      "id": "builder-run-of-show",
+      "date": "2026-12-16",
+      "task": "The NAS lesson builder never wrote a run of show, so each of its lessons counted as waiting and failed the library ratchet; it now writes one, and the 14 builder lessons on main carry theirs",
+      "drs": [
+        "DR-1979"
+      ],
+      "prs": [
+        3215
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 6,
+      "notes": "Python and JS produce the same pinned string; proven to catch on a file without howToRun."
+    },
+    {
       "id": "dr-1588-kids-zone-reads-the-weeks-lesson",
       "date": "2026-11-19",
       "task": "A Kids Zone test that pinned one week's lesson turned main red when two lessons landed; the test now reads the lesson the catalog picks",
