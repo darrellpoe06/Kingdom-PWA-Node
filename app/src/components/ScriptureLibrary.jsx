@@ -48,7 +48,9 @@ import { loadStudy, saveStudy, addSeedToStudy } from '../lib/study-space.js';
 import VerseHighlighter from './VerseHighlighter.jsx';
 import { loadHighlights, saveHighlights, getMark, setMark, cssForHighlight } from '../lib/scripture-highlights.js';
 import BibleReader from './BibleReader.jsx';
+import OlderBooksShelf from './OlderBooksShelf.jsx';
 import SectionTabs from './SectionTabs.jsx';
+import { peekOlderBookRequest } from '../lib/older-book-link.js';
 import VerseChips from './VerseChips.jsx';
 import ShowTheWordToggle from './ShowTheWordToggle.jsx';
 import HowWeWriteHisName from './HowWeWriteHisName.jsx';
@@ -607,6 +609,8 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
   // tabs instead of a long scroll"); the curated study KEEPS its own inner strips
   // (Study Edition refs, themes) as the deeper navigation, and every hook stays
   // up here so sliding between sections loses no depth/level/interest choices.
+  // A tap on the timeline names an older book: open on that tab (DR-1945).
+  const [olderWish] = useState(() => peekOlderBookRequest());
   const sections = [
     {
       // Darrell 2026-09-19: "Still quoting however give an overall we capitalize
@@ -623,6 +627,15 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
       label: 'The Word · Full Bible KJV',
       icon: 'book',
       render: () => <BibleReader email={email} />,
+    },
+    {
+      // Not the Word: the books earlier Bibles printed beside the 66, in a room
+      // of their own, never under the Bible reader (DR-1925, DR-1934; Darrell
+      // 2026-12-16: another tab, not at the bottom).
+      id: 'older',
+      label: 'Older books · not the 66',
+      icon: 'bookOpen',
+      render: () => <OlderBooksShelf startOpen email={email} />,
     },
     {
       id: 'study',
@@ -786,7 +799,7 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
     <div className="w-full">
       <SectionTitle eyebrow="Word-first · KJV public domain · His perspective + His love">Scripture</SectionTitle>
 
-      <SectionTabs sections={sections} ariaLabel="Scripture sections" idBase="scripture" defaultId="bible" />
+      <SectionTabs sections={sections} ariaLabel="Scripture sections" idBase="scripture" defaultId={olderWish ? 'older' : 'bible'} />
     </div>
   );
 }
