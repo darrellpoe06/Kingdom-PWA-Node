@@ -39,10 +39,15 @@ async function mount(el) {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
-  await act(async () => { root.render(el); });
+  await act(async () => {
+    root.render(el);
+  });
   return host;
 }
-const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+const settle = () =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, 60));
+  });
 
 describe('multi-sheet workbook routing', () => {
   it('the Upload panel keeps nothing, asks no account question, and offers the review', async () => {
@@ -51,7 +56,9 @@ describe('multi-sheet workbook routing', () => {
     const el = document.body;
     const input = el.querySelector('[data-testid="books-upload-input"]');
     Object.defineProperty(input, 'files', { value: [workbook()], configurable: true });
-    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    await act(async () => {
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     await settle();
     const note = el.querySelector('[data-testid="upload-workbook-notice"]');
     expect(note.textContent).toContain('2 sheets');
@@ -59,8 +66,16 @@ describe('multi-sheet workbook routing', () => {
     expect(el.textContent).toContain('Nothing uploaded yet.');
     expect(el.textContent).not.toMatch(/which account/i);
     let section = null;
-    window.addEventListener('poetech:money-open-section', (e) => { section = e.detail; }, { once: true });
-    await act(async () => { el.querySelector('[data-testid="upload-workbook-open-review"]').click(); });
+    window.addEventListener(
+      'poetech:money-open-section',
+      (e) => {
+        section = e.detail;
+      },
+      { once: true }
+    );
+    await act(async () => {
+      el.querySelector('[data-testid="upload-workbook-open-review"]').click();
+    });
     expect(section).toBe('settings');
     expect(onClose).toHaveBeenCalled();
   });
@@ -78,9 +93,13 @@ describe('multi-sheet workbook routing', () => {
   it('the Money layout opens the named section when asked', async () => {
     const setBooksView = vi.fn();
     await mount(createElement(MoneyLayout, { booksView: 'overview', setBooksView }, createElement('div')));
-    await act(async () => { window.dispatchEvent(new CustomEvent('poetech:money-open-section', { detail: 'settings' })); });
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('poetech:money-open-section', { detail: 'settings' }));
+    });
     expect(setBooksView).toHaveBeenCalledWith('settings');
-    await act(async () => { window.dispatchEvent(new CustomEvent('poetech:money-open-section', { detail: 'nonsense' })); });
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('poetech:money-open-section', { detail: 'nonsense' }));
+    });
     expect(setBooksView).toHaveBeenCalledTimes(1);
   });
 });

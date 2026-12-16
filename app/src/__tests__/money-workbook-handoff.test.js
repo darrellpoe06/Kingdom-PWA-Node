@@ -5,7 +5,15 @@ import { peekSheetNames, splitWorkbooks, holdWorkbook, takeWorkbook, requestMone
 
 function book(sheetNames, name) {
   const wb = XLSX.utils.book_new();
-  for (const n of sheetNames) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['a', 'b'], [1, 2]]), n);
+  for (const n of sheetNames)
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.aoa_to_sheet([
+        ['a', 'b'],
+        [1, 2],
+      ]),
+      n
+    );
   const buf = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
   return new File([buf], name, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
@@ -28,7 +36,9 @@ describe('money-workbook-handoff', () => {
   });
   it('an unreadable workbook is not claimed by the review (it keeps its old path)', async () => {
     const bad = new File(['not a zip'], 'bad.xlsx');
-    const broken = async () => { throw new Error('no reader'); };
+    const broken = async () => {
+      throw new Error('no reader');
+    };
     expect((await peekSheetNames(bad, broken)).sheets).toBeNull();
   });
   it('holds one workbook in memory, once', () => {
