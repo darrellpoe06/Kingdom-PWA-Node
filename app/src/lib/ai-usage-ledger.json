@@ -2681,6 +2681,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll410-nas-9e966297",
+      "date": "2026-12-15",
+      "task": "L410 The Truth About Black Success and Self-Expression: a Living Lesson built on the NAS by the lesson builder from row(s) 0c40eb0a, written by tower-left",
+      "drs": [
+        "DR-1924"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 78415,
+        "out": 17650
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "we-do-not-need-tailscale",
       "date": "2026-12-08",
       "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
