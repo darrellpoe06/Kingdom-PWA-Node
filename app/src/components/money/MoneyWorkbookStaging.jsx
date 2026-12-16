@@ -51,7 +51,7 @@ const KIND_LABEL = {
 };
 
 export default function MoneyWorkbookStaging({ money, store = null, decisionStore = null, initialPackage = null, loadXlsx = null }) {
-  const data = (money && money.data) || {};
+  const data = useMemo(() => (money && money.data) || {}, [money]);
   const st = useMemo(() => store || idbStagingStore(), [store]);
   const [pkg, setPkg] = useState(initialPackage);
   const [busy, setBusy] = useState(false);
@@ -102,7 +102,8 @@ export default function MoneyWorkbookStaging({ money, store = null, decisionStor
   );
   const items = useMemo(() => (pkg ? buildDecisionItems(pkg, recon, data) : null), [pkg, recon, data]);
   const status = useMemo(() => (items ? decisionStatus(items, decisions) : null), [items, decisions]);
-  const coverage = useMemo(() => (pkg ? backupCoverage(pkg, recon, data, { verifiedExport: getVerifiedExport() }) : null), [pkg, recon, data, savedNote]);
+  // Not memoized: the verified-copy record lives outside React and must be read on every render.
+  const coverage = pkg ? backupCoverage(pkg, recon, data, { verifiedExport: getVerifiedExport() }) : null;
   const saveDecisions = async () => {
     try {
       await ds.save({ ...decisions, savedAt: new Date().toISOString() });

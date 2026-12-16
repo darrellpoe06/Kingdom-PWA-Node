@@ -9,7 +9,7 @@
 // reader reach every choice; the save result is announced in a live region.
 // =============================================================================
 import React, { useId, useState } from 'react';
-import { BLOCKING_CHOICES, DUPLICATE_CHOICES, decisionStatus, isAnswered, setAccount, setAnswer } from '../../lib/money-review-decisions.js';
+import { BLOCKING_CHOICES, DUPLICATE_CHOICES, isAnswered, setAccount, setAnswer } from '../../lib/money-review-decisions.js';
 import { fmt } from '../../lib/format.js';
 
 const BTN =
