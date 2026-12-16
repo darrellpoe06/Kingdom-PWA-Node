@@ -3089,6 +3089,24 @@
       "notes": "Five messages and a Big Print screenshot."
     },
     {
+      "id": "lesson-ll427-nas-03e0e888",
+      "date": "2026-12-16",
+      "task": "L427 The Importance of Biblical Integrity and Spiritual Preparedness: a Living Lesson built on the NAS by the lesson builder from row(s) 0a154fb3, written by tower-right",
+      "drs": [
+        "DR-1961"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 75413,
+        "out": 15675
+      },
+      "costUsd": null,
+      "wallClockHours": 0.42,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1394-lesson",
       "date": "2026-11-10",
       "task": "Living Lesson from Darrell's spoken teaching of 2026-11-10 (DR-1394): five bands, KJV anchors fetched on disk, generated gate",
