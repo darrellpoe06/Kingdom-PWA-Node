@@ -37,7 +37,10 @@ export default function MoneyImportApply({ money, pkg, recon, decisions, coverag
   const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
-  const plan = useMemo(() => (recon && books.canCompare ? planImport(pkg, recon, decisions, data, { today }) : null), [pkg, recon, books.canCompare, decisions, data, today]);
+  const plan = useMemo(
+    () => (recon && books.canCompare ? planImport(pkg, recon, decisions, data, { today }) : null),
+    [pkg, recon, books.canCompare, decisions, data, today]
+  );
   const writers = money && money.commitImportedRows && money.deleteTransaction;
   const gates = [
     [books.canCompare, 'Your saved records are loaded and real'],
@@ -106,7 +109,8 @@ export default function MoneyImportApply({ money, pkg, recon, decisions, coverag
             <ul data-testid="import-effect" className="list-disc pl-4">
               {plan.effect.map((e) => (
                 <li key={e.accountId}>
-                  {e.name}: {e.rows} row(s); balance {fmt(e.before)} to {fmt(e.after)} ({e.change === 0 ? 'no change' : `${e.change > 0 ? '+' : ''}${fmt(e.change)}`})
+                  {e.name}: {e.rows} row(s); balance {fmt(e.before)} to {fmt(e.after)} (
+                  {e.change === 0 ? 'no change' : `${e.change > 0 ? '+' : ''}${fmt(e.change)}`})
                 </li>
               ))}
             </ul>
@@ -121,14 +125,21 @@ export default function MoneyImportApply({ money, pkg, recon, decisions, coverag
             </ul>
           )}
           <p className="text-[#5A5751]" data-testid="import-staged-left">
-            Stay staged, not imported: {plan.stagedNotImported.projected} projected, {plan.stagedNotImported.deferred} deferred, {plan.stagedNotImported.rent} rent
-            rows, {plan.stagedNotImported.goals} goals, {plan.stagedNotImported.pending} pending (already inside your balances), {plan.stagedNotImported.debts} debts,{' '}
-            {plan.stagedNotImported.balanceSnapshots} balance snapshots.
+            Stay staged, not imported: {plan.stagedNotImported.projected} projected, {plan.stagedNotImported.deferred} deferred, {plan.stagedNotImported.rent}{' '}
+            rent rows, {plan.stagedNotImported.goals} goals, {plan.stagedNotImported.pending} pending (already inside your balances),{' '}
+            {plan.stagedNotImported.debts} debts, {plan.stagedNotImported.balanceSnapshots} balance snapshots.
           </p>
         </div>
       )}
       <label className="flex items-start gap-2 text-[0.8125rem] text-[#1A1815] min-h-[44px]">
-        <input type="checkbox" checked={approved} disabled={!open || busy} onChange={(e) => setApproved(e.target.checked)} data-testid="import-approve" className="mt-1 h-5 w-5" />
+        <input
+          type="checkbox"
+          checked={approved}
+          disabled={!open || busy}
+          onChange={(e) => setApproved(e.target.checked)}
+          data-testid="import-approve"
+          className="mt-1 h-5 w-5"
+        />
         <span>I have read this summary and approve adding these rows to my financial records.</span>
       </label>
       <button type="button" className={BTN} disabled={!open || !approved || busy} onClick={apply} data-testid="import-apply-btn">

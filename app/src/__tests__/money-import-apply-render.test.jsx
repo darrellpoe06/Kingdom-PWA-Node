@@ -14,10 +14,39 @@ const accounts = [{ id: 'a1', name: 'Alpha Checking', type: 'checking', balance:
 const pkg = {
   fileName: 'synthetic.xlsx',
   actual: [
-    { stageId: 's1', date: '2026-12-10', account: 'Alpha Checking', amount: -40, description: 'Store one', category: 'Groceries', fundingEntity: 'Personal', economicEntity: 'Personal', flags: [], sourceRef: { sheet: 'Actual bank activity', row: 5 } },
-    { stageId: 's2', date: '2026-12-11', account: 'Alpha Checking', amount: -9, description: 'Store two', category: 'Groceries', fundingEntity: 'Personal', economicEntity: 'Personal', flags: [], sourceRef: { sheet: 'Actual bank activity', row: 6 } },
+    {
+      stageId: 's1',
+      date: '2026-12-10',
+      account: 'Alpha Checking',
+      amount: -40,
+      description: 'Store one',
+      category: 'Groceries',
+      fundingEntity: 'Personal',
+      economicEntity: 'Personal',
+      flags: [],
+      sourceRef: { sheet: 'Actual bank activity', row: 5 },
+    },
+    {
+      stageId: 's2',
+      date: '2026-12-11',
+      account: 'Alpha Checking',
+      amount: -9,
+      description: 'Store two',
+      category: 'Groceries',
+      fundingEntity: 'Personal',
+      economicEntity: 'Personal',
+      flags: [],
+      sourceRef: { sheet: 'Actual bank activity', row: 6 },
+    },
   ],
-  review: [], projected: [], deferred: [], rent: [], goals: [], pending: [], debts: [], accounts: [],
+  review: [],
+  projected: [],
+  deferred: [],
+  rent: [],
+  goals: [],
+  pending: [],
+  debts: [],
+  accounts: [],
 };
 const decisions = { accountMap: { 'Alpha Checking': 'a1' }, answers: {} };
 let root, host;
@@ -44,7 +73,16 @@ describe('approve → save → reload → repeat', () => {
       const coverage = { readyToApply: true };
       await act(async () => {
         root.render(
-          createElement(MoneyImportApply, { money: { ...money }, pkg, recon, decisions, coverage, books, today: TODAY, readBack: (ids) => readSavedIds(ids, { storage, key: 'k', tries: 2, gap: 1 }) })
+          createElement(MoneyImportApply, {
+            money: { ...money },
+            pkg,
+            recon,
+            decisions,
+            coverage,
+            books,
+            today: TODAY,
+            readBack: (ids) => readSavedIds(ids, { storage, key: 'k', tries: 2, gap: 1 }),
+          })
         );
       });
     };

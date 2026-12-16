@@ -57,7 +57,17 @@ describe('planImport', () => {
     expect(plan.additions).toBe(2);
     expect(plan.updates).toBe(0);
     const rows = buildRows(plan.add, { today: TODAY, batch: 'b1', fileName: 'synthetic.xlsx' });
-    expect(rows[0]).toMatchObject({ id: rowId('s1'), accountId: 'a1', status: 'actual', source: 'workbook', description: 'Store s1', category: 'Groceries', fundingEntity: 'Personal', economicEntity: 'Personal', importBatch: 'b1' });
+    expect(rows[0]).toMatchObject({
+      id: rowId('s1'),
+      accountId: 'a1',
+      status: 'actual',
+      source: 'workbook',
+      description: 'Store s1',
+      category: 'Groceries',
+      fundingEntity: 'Personal',
+      economicEntity: 'Personal',
+      importBatch: 'b1',
+    });
     expect(rows[0].sourceRef).toEqual({ file: 'synthetic.xlsx', sheet: 'Actual bank activity', row: 5 });
     expect(rows[1].category).toBe('other'); // a review marker is not a category
     expect(rows[1].workbookCategory).toMatch(/Cash App/);
@@ -71,7 +81,7 @@ describe('planImport', () => {
     expect(reasons).toMatch(/no verified balance/);
     expect(reasons).toMatch(/account has not been confirmed/);
   });
-  it('skips duplicates, honours the owner\'s answer on a possible duplicate, and holds unanswered ones', () => {
+  it("skips duplicates, honours the owner's answer on a possible duplicate, and holds unanswered ones", () => {
     const data = base();
     data.transactions.push({ id: 't9', accountId: 'a1', date: '2026-12-10', amount: -40, description: 'Store s1' });
     data.transactions.push({ id: 't8', accountId: 'a1', date: '2026-12-11', amount: -12.5, description: 'Totally other' });
@@ -119,15 +129,35 @@ describe('applyImport: no partial changes', () => {
   });
   it('removes them when the save throws, or when the saved copy is missing a row', async () => {
     const remove = vi.fn(async () => {});
-    const thrown = await applyImport(plan3(), { commit: async () => { throw new Error('offline'); }, remove, today: TODAY, batch: 'b' });
+    const thrown = await applyImport(plan3(), {
+      commit: async () => {
+        throw new Error('offline');
+      },
+      remove,
+      today: TODAY,
+      batch: 'b',
+    });
     expect(thrown.ok).toBe(false);
-    const missing = await applyImport(plan3(), { commit: async (r) => ({ total: r.length, saved: r.length, failed: 0 }), readBack: async (ids) => ids.slice(1), remove, today: TODAY, batch: 'b' });
+    const missing = await applyImport(plan3(), {
+      commit: async (r) => ({ total: r.length, saved: r.length, failed: 0 }),
+      readBack: async (ids) => ids.slice(1),
+      remove,
+      today: TODAY,
+      batch: 'b',
+    });
     expect(missing.ok).toBe(false);
     expect(missing.error).toMatch(/not in the saved copy/);
     expect(remove).toHaveBeenCalledTimes(2);
   });
   it('says so plainly when even the rollback fails', async () => {
-    const out = await applyImport(plan3(), { commit: async () => ({ total: 3, saved: 0, failed: 3 }), remove: async () => { throw new Error('x'); }, today: TODAY, batch: 'b7' });
+    const out = await applyImport(plan3(), {
+      commit: async () => ({ total: 3, saved: 0, failed: 3 }),
+      remove: async () => {
+        throw new Error('x');
+      },
+      today: TODAY,
+      batch: 'b7',
+    });
     expect(out.ok).toBe(false);
     expect(out.error).toMatch(/undo also failed.*b7/);
   });
@@ -154,7 +184,12 @@ describe('after import the engines read the saved rows', () => {
   it('balance, Safe to Spend and the day-by-day plan agree on the imported rows', async () => {
     const data = { ...base(), entities: [{ id: 'e1', name: 'Personal', type: 'personal' }], recurringObligations: [] };
     const { plan } = planFor([row('s1', { date: '2026-12-10', amount: -40 }), row('s2', { date: '2026-12-12', amount: 300, description: 'Payroll' })], data);
-    await applyImport(plan, { commit: async (r) => (data.transactions.push(...r), { total: r.length, saved: r.length, failed: 0 }), remove: async () => {}, today: TODAY, batch: 'b' });
+    await applyImport(plan, {
+      commit: async (r) => (data.transactions.push(...r), { total: r.length, saved: r.length, failed: 0 }),
+      remove: async () => {},
+      today: TODAY,
+      batch: 'b',
+    });
     const bal = deriveAccountBalances(data, at(2026, 12, 16));
     expect(bal.a1).toBe(1260);
     const sts = buildSafeToSpend(data, { currentDate: at(2026, 12, 16) });
