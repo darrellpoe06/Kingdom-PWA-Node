@@ -4246,6 +4246,21 @@
       "notes": "One lesson, one file; Word first on 1 Peter 4:17 and Luke 18:9-14; captions only, charges against named people not taught."
     },
     {
+      "id": "service-audit-closes",
+      "date": "2026-12-16",
+      "task": "Close the DR-1119 service audit: teach the gate a compose converge and move the two compose stacks onto the Way",
+      "drs": [
+        "DR-1921"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": "The audit date passed and turned the gate red on main and every PR; measured both remaining services as compose stacks reached on every path."
+    },
+    {
       "id": "dr-1418-row-says-read",
       "date": "2026-11-10",
       "task": "The lesson row says percent read instead of percent left",

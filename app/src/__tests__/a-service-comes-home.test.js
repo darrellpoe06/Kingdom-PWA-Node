@@ -202,20 +202,34 @@ const LOOPS_ON_THE_WAY = {
 // NOT a licence to drift: if 2026-12-15 passes with the reader unchanged, this
 // gate goes red again and the next session owes a why, not another month.
 const AUDIT_BY = '2026-12-15';
-const BORN_BEFORE_THE_WAY = {
-  // 2026-10-20: lacks none of the readable parts (the stack stamps the code it
-  // converged on; nas-health is its witness and says where the install stands).
-  // It stays here, not on ON_THE_WAY, because its restart is `compose up -d`,
-  // a compose stack's own idempotent converge, not a systemd function the
-  // restart-on-every-path reader can count.
-  supabase: { lacks: [] },
-  // 2026-10-20: the stack stamps the code it converged on and nas-health is its
-  // witness and says where it stands; it still lacks a door that says why,
-  // because the app offers no health route (its own healthcheck is a TCP
-  // connect) and the installer can only ask its root. Honest, with the why.
-  ytzero: { lacks: ['health'] },
-  // Born the same day by another session (DR-1113), before this Way merged;
-  // the gate caught it on the merge, which is exactly its job.
+// AUDIT CLOSED 2026-12-16 (DR-1921). The date came due with the reader
+// unchanged, as the note above said it might, and the gate went red on every
+// PR, which is its job. The why was owed, so it was measured instead of
+// re-dated: both services left are COMPOSE STACKS, and for a compose stack the
+// restart is not a systemd function but `compose up -d`, the stack's own
+// idempotent converge, run unindented with no `exit 0` ahead of it, so every
+// path that succeeds passes through it. The reader below (convergeOnEveryPath)
+// now reads that, so both walked onto STACKS_ON_THE_WAY. The list is empty and
+// a service born now joins a list at birth, so the date no longer has anything
+// to hold; it stays above for the chain, and it binds again only if this list
+// is ever refilled.
+const BORN_BEFORE_THE_WAY = {};
+
+/** Compose stacks on the Way (DR-1921): a stack we run but did not write. Its
+ *  witness says where the install stands, its installer stamps the code it
+ *  converged on, and its converge is reached on every path. The one part it may
+ *  lack BY NATURE is `health`, and only where the door belongs to the image's
+ *  vendor and offers no health route; the why is written beside it. */
+const STACKS_ON_THE_WAY = {
+  // Brought up 2026-12-16 from the audit: it lacked nothing readable but the
+  // restart the old reader could not count. Its installer polls the gateway's
+  // /auth/v1/health and fails loudly if it never answers.
+  supabase: { lacksByNature: [] },
+  // Brought up 2026-12-16 from the audit. The app (ghcr.io/pelski/ytzero,
+  // pinned) exposes no health route and its own healthcheck is a TCP connect,
+  // so the installer can only ask its root on 3701 (recorded here 2026-10-20).
+  // Giving it a door would mean changing a vendor's image, not our installer.
+  ytzero: { lacksByNature: ['health'] },
 };
 
 // ---- the readable parts of the Way -----------------------------------------
@@ -267,6 +281,23 @@ export function restartOnEveryPath(installText) {
   return null;
 }
 
+/** A compose stack's restart is its converge, `compose up -d` (DR-1921): it
+ *  moves every container onto the compose file and is a no-op when they
+ *  already match. It counts as reached on every path when it stands
+ *  unindented (not inside a function, a branch or a loop) and no `exit 0`
+ *  comes before it; an `exit 1` ahead of it is a failure the cycle records,
+ *  not a quiet success that skips it. Returns the line number, or null. */
+export function convergeOnEveryPath(installText) {
+  const lines = installText.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^\s*#/.test(l)) continue;
+    if (/\bexit 0\b/.test(l)) return null;
+    if (/^\S/.test(l) && /(compose|COMPOSE)\b.*\bup -d\b/.test(l)) return i + 1;
+  }
+  return null;
+}
+
 /** A door answers with a reason in words, not only a code (DR-1000). */
 const answersWithReason = (doorText) => /["']reason["']/.test(doorText) && /\/health/.test(doorText);
 
@@ -301,9 +332,11 @@ describe('a service comes home by one Way (DR-1119)', () => {
     }
   });
 
-  it('every service born before the Way is listed with exactly what it still lacks, and the audit date has not passed', () => {
+  it('every service born before the Way is listed with exactly what it still lacks, and the audit date has not passed while any is left', () => {
     const today = new Date().toISOString().slice(0, 10);
-    expect(today <= AUDIT_BY, `the audit of the services born before the Way came due on ${AUDIT_BY}: bring them up to the Way or record a new date with a why (DR-0075)`).toBe(true);
+    if (Object.keys(BORN_BEFORE_THE_WAY).length > 0) {
+      expect(today <= AUDIT_BY, `the audit of the services born before the Way came due on ${AUDIT_BY}: bring them up to the Way or record a new date with a why (DR-0075)`).toBe(true);
+    }
     for (const [name, entry] of Object.entries(BORN_BEFORE_THE_WAY)) {
       const s = SERVICES.find((x) => x.name === name);
       expect(s, name).toBeTruthy();
@@ -311,8 +344,19 @@ describe('a service comes home by one Way (DR-1119)', () => {
     }
   });
 
+  it('a compose stack on the Way: its witness stands, it stamps its code, its converge is on every path, and it lacks only a vendor door (DR-1921)', () => {
+    expect(Object.keys(STACKS_ON_THE_WAY).length, 'the stacks list is empty, so this checks nothing (DR-0076 \u00a73)').toBeGreaterThan(0);
+    for (const [name, entry] of Object.entries(STACKS_ON_THE_WAY)) {
+      const s = SERVICES.find((x) => x.name === name);
+      expect(s, name).toBeTruthy();
+      expect(lacksOf(s, entry.witness), `${name}: the ledger must say what the files say`).toEqual([...entry.lacksByNature].sort());
+      for (const part of entry.lacksByNature) expect(['health'], `${name} lacks ${part}, which a stack may not`).toContain(part);
+      expect(convergeOnEveryPath(read(s.install)), `${name}: ${s.install} has no compose converge reached on every path`).toBeTruthy();
+    }
+  });
+
   it('a new service joins the Way at birth: every enabled service is on one list, and no listed service is gone', () => {
-    const listed = new Set([...Object.keys(ON_THE_WAY), ...Object.keys(LOOPS_ON_THE_WAY), ...Object.keys(BORN_BEFORE_THE_WAY)]);
+    const listed = new Set([...Object.keys(ON_THE_WAY), ...Object.keys(LOOPS_ON_THE_WAY), ...Object.keys(STACKS_ON_THE_WAY), ...Object.keys(BORN_BEFORE_THE_WAY)]);
     for (const s of ENABLED) expect(listed.has(s.name), `${s.name} is enabled but on neither list; a new service walks the Way (THE-WAY-A-SERVICE-COMES-HOME)`).toBe(true);
     const names = new Set(SERVICES.map((s) => s.name));
     for (const n of listed) expect(names.has(n), `${n} is listed but not in services.json`).toBe(true);
@@ -423,6 +467,22 @@ describe('the gate catches each break (proven to catch)', () => {
   });
   it('a restart that is not a function at all', () => {
     expect(restartOnEveryPath('if [ -z "$DEP" ]; then exit 0; fi\n$SUDO systemctl restart poetech-x\n')).toBeNull();
+  });
+  it('a converge that a quiet success skips, or that sits in a branch, is not on every path (DR-1921)', () => {
+    const good = 'set -e\n[ -n "$DOCKER" ] || { echo none >&2; exit 1; }\n$COMPOSE --env-file "$E" up -d --remove-orphans\necho converged\nexit 0\n';
+    expect(convergeOnEveryPath(good)).toBe(3);
+    // A quiet `exit 0` ahead of it: the "already installed" path never converges.
+    expect(convergeOnEveryPath('if [ -f "$DONE" ]; then\n  exit 0\nfi\n$COMPOSE up -d\n')).toBeNull();
+    // Only inside a branch: the other path never converges.
+    expect(convergeOnEveryPath('if [ -n "$NEW" ]; then\n  $COMPOSE up -d\nfi\n')).toBeNull();
+    // Only inside a function: a call is not proven to happen on every path.
+    expect(convergeOnEveryPath('up() {\n  $COMPOSE up -d\n}\n')).toBeNull();
+    // A comment that names it is not the converge.
+    expect(convergeOnEveryPath('# $COMPOSE up -d\nexit 0\n')).toBeNull();
+    // The two real stacks read as converging on every path.
+    for (const name of Object.keys(STACKS_ON_THE_WAY)) {
+      expect(convergeOnEveryPath(read(SERVICES.find((x) => x.name === name).install)), name).toBeTruthy();
+    }
   });
   it('a witness without its standing lines, and a door without a reason', () => {
     const s = SERVICES.find((x) => x.name === 'research');
