@@ -908,6 +908,21 @@ try {
     });
     await page.goto(LESSON_URL, { waitUntil: 'networkidle', timeout: 45000 }).catch(() => {});
     await page.waitForSelector('[data-testid="chrome-dock"]', { timeout: 20000 }).catch(() => {});
+    // MEASURE THE READER, NOT THE PAGE BEFORE IT (2026-12-17). The block folds
+    // only once the reader publishes <html data-lesson-space="open">
+    // (comfort-bar.js); the dock is up before the lesson's chunk is, so on a
+    // busy runner the probe read the page outside the reader and failed
+    // reader-bottom at random (#3197, #3198 red; #3199 and main green on the
+    // same base). Wait for the reader itself; if it never opens, say so.
+    const readerUp = await page
+      .waitForSelector('html[data-lesson-space="open"]', { state: 'attached', timeout: 30000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!readerUp) {
+      await page.close();
+      fail(`${where}: the lesson reader never opened (no data-lesson-space="open" within 30s), so its bottom chrome could not be measured`);
+      continue;
+    }
     await page.evaluate(() => (document.fonts && document.fonts.ready ? document.fonts.ready : null)).catch(() => {});
     if (SELFTEST) await page.addStyleTag({ content: COMFORT_BREAK });
     await page.evaluate(() => window.scrollTo(0, Math.max(900, Math.round(document.documentElement.scrollHeight * 0.4))));
