@@ -821,6 +821,24 @@
       "notes": "No token meter in this session; tokens and cost are null. The newsletter's figures are its report, not checked against GitHub or Anthropic. Escaped defects on main are not counted; re-review 2026-12-02."
     },
     {
+      "id": "lesson-ll463-nas-3c3d18f7",
+      "date": "2026-12-16",
+      "task": "L463 Understanding and Overcoming Racism — Part 1: The Reality of White Supremacy: a Living Lesson built on the NAS by the lesson builder from row(s) 29d62c64, 10d58b86, written by tower-left",
+      "drs": [
+        "DR-2009"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 83630,
+        "out": 16434
+      },
+      "costUsd": null,
+      "wallClockHours": 0.26,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov67-what-cannot-be-patched",
       "date": "2026-11-05",
       "task": "Lesson sov67: the removing of those things that are made (another session's work, ledgered at the first merge after DR-1347)",
