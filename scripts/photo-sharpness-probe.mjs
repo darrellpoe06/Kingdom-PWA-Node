@@ -65,7 +65,10 @@ const SURFACES = [
   { id: 'learning-zone', query: 'view=church&sub=learn', min: 20, discover: true },
   { id: 'learn-home', query: 'view=church&sub=learn&discover=0', min: 6 },
   { id: 'course-page', query: 'view=church&sub=learn&course=living-lessons', min: 4 },
-  { id: 'lesson-cover', query: 'view=church&sub=learn&course=living-lessons&lesson=ll1-the-perfect-yahweh-expects', min: 1 },
+  // ready (2026-12-17): the lesson cover draws its picture after the page settles; on a slow runner the
+  // probe counted before it was drawn and failed as hollow (PR #3222, lesson-cover @desktop measured 0).
+  // The run now waits for a finished picture in the cover before it counts, as the Learning Zone waits for its hero.
+  { id: 'lesson-cover', query: 'view=church&sub=learn&course=living-lessons&lesson=ll1-the-perfect-yahweh-expects', min: 1, ready: '.ls-cover-art img' },
 ];
 
 /** Pure: how much larger than its file a picture is drawn. Exported for the unit pin. */
@@ -335,6 +338,14 @@ try {
       await page.goto(`${origin}${BASE}/?${s.query}`, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT_MS });
       await Promise.race([page.waitForLoadState('networkidle').catch(() => {}), new Promise((r) => setTimeout(r, SETTLE_CAP_MS))]);
       if (s.discover) await page.waitForSelector('.ld-hero', { timeout: 20000 }).catch(() => fail(`${s.id} @${dev.name}: the Learning Zone never rendered`));
+      if (s.ready)
+        await page
+          .waitForFunction(
+            (sel) => [...document.querySelectorAll(sel)].some((im) => im.complete && im.naturalWidth > 0 && im.getBoundingClientRect().width >= 40),
+            s.ready,
+            { timeout: 30000 }
+          )
+          .catch(() => fail(`${s.id} @${dev.name}: no finished picture in ${s.ready} within 30s, so there was nothing to measure`));
       await loadEverything(page);
       const pics = await measure(page);
       coverage.push([s.id, dev.name, pics.length]);
