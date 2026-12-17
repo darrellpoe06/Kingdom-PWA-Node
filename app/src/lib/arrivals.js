@@ -201,7 +201,9 @@ export function lessonArrivals(items, { owner = false } = {}) {
         screen: 'your-lessons',
       });
     }
-    if (it.published) {
+    // DR-2022: a lesson the app does not hold yet is not an arrival. The card
+    // waits until the lesson can be opened, and then it carries its title.
+    if (it.published && it.published.live !== false) {
       const label = [it.published.number, it.published.title].filter(Boolean).join(' ') || it.published.lessonId || '';
       // THE LESSON ITSELF, NOT THE WORK THAT MADE IT (DR-1253; Darrell
       // 2026-10-27, the Arrivals card for L265: "These lessons should go to

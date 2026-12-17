@@ -431,6 +431,27 @@ class TheJoin(unittest.TestCase):
         self.assertEqual(len(hit), 1)
         self.assertIn("Psalms 121:4", hit[0])
 
+    def test_PROVEN_TO_CATCH_a_tag_in_parentheses_loses_them_and_a_retyped_verse_goes(self):
+        v = CORPUS.verse_text("Psalms", 121, "4")
+        out = ls.render("Yahweh keeps us ([[Psalm 121:4]]). Rest in Him.", CORPUS)
+        self.assertEqual(out, 'Yahweh keeps us "{}" (Psalms 121:4). Rest in Him.'.format(v))
+        twice = ls.render("[[Psalm 121:4]] {} He does not sleep.".format(v), CORPUS)
+        self.assertEqual(twice.count(v), 1)
+        self.assertIn('"{}" (Psalms 121:4)'.format(v), twice)
+        self.assertIn("He does not sleep.", twice)
+
+    def test_the_voices_are_read_once_and_every_later_part_is_told_them_by_name(self):
+        got = "- VOICE: Benjamin Watson - host\n- VOICE: Dr. Cornel West - guest\n- VOICE: Darrell - sender\n- VOICE: benjamin watson - host"
+        voices = ls.voices_of(got)
+        self.assertEqual(voices, ["Benjamin Watson - host", "Dr. Cornel West - guest"])
+        rule = ls.voices_rule(voices)
+        self.assertIn("Benjamin Watson", rule)
+        self.assertIn("never merge them", rule)
+        self.assertIn('never write "the speaker" for a person named here', rule)
+        none = ls.voices_rule(ls.voices_of("- VOICE: none named"))
+        self.assertIn("names no speaker", none)
+        self.assertIn("Never guess a name", ls.voices_prompt("- research door"))
+
     def test_a_tag_the_corpus_does_not_hold_takes_its_sentence_out_and_is_counted(self):
         dropped = []
         out = ls.render(

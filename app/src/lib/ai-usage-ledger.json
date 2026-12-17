@@ -1243,6 +1243,24 @@
       "notes": "Not the repair of a drift, which stays refused. Proven to catch: an unheld reference, a part not in its verse and an unreadable token each leave the token and fail the new token gate."
     },
     {
+      "id": "lesson-ll442-nas-c4158d33",
+      "date": "2026-12-16",
+      "task": "L442 Warren Buffett's Moral Legacy — The Sanctity of Life and Eternal Salvation: a Living Lesson built on the NAS by the lesson builder from row(s) ba548eb5, written by tower-left",
+      "drs": [
+        "DR-1982"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 90990,
+        "out": 19681
+      },
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-sorter-does-not-move",
       "date": "2026-12-01",
       "task": "The Pictures/List strip was rendered twice - above the list and below the picture grid - so the control you press to switch jumped across its own content",
@@ -5994,6 +6012,21 @@
       "notes": "Darrell's screenshot: 2 of 51 beside courses read in full at 100%"
     },
     {
+      "id": "dr-2022-a-lesson-arrives-when-it-can-be-opened",
+      "date": "2026-12-17",
+      "task": "Arrivals card and Message wait until a published lesson is in the app",
+      "drs": [
+        "DR-2022"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 1,
+      "notes": "cause traced to the builder tagging at push"
+    },
+    {
       "id": "l347-he-is-worth-the-rigor",
       "date": "2026-11-26",
       "task": "L347 He Is Worth the Rigor: Darrell's spoken teaching on growing by doing and longsuffering with the slower grower, built as a Living Lesson, plus its Relationships shelf entry",
@@ -6491,6 +6524,24 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 4,
       "notes": "Shard 4's red was this, not a missing presentation record. Proven both ways: --check exits 0 fresh, 1 on the stale index main carries."
+    },
+    {
+      "id": "lesson-ll445-nas-31c856f5",
+      "date": "2026-12-16",
+      "task": "L445 The Biblical Purpose and Proper Practice of Tongues in Church Worship: a Living Lesson built on the NAS by the lesson builder from row(s) af39569d, written by tower-left",
+      "drs": [
+        "DR-1986"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 93179,
+        "out": 20627
+      },
+      "costUsd": null,
+      "wallClockHours": 0.32,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "research-nas-answerer",
@@ -8185,6 +8236,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 4,
       "notes": "Asks Learn for its front page rather than remounting, so read-aloud and a half-done quiz survive; the saved place is kept as the way back. Four reverts proven to catch; one exposed a weak assertion of mine."
+    },
+    {
+      "id": "dr-2023-names-and-clean-verses",
+      "date": "2026-12-17",
+      "task": "Tower lessons name who spoke; verse blocks stand once with no stray parenthesis",
+      "drs": [
+        "DR-2023"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 4,
+      "notes": "reader, builder, research fetch, 26 lessons mended"
     },
     {
       "id": "sov84-the-body-hath-many-members",
