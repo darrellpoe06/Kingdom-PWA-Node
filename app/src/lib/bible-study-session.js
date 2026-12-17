@@ -123,6 +123,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
   }),
   Object.freeze({
+    id: 'll418-the-power-of-prosperity-through-giving-and-faith-part-5',
+    file: 'living-lessons/ll418-the-power-of-prosperity-through-giving-and-faith-part-5.js',
+    date: '2026-11-24',
+    teacher: 'BG',
+    evidence:
+      'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row 1f3fa4ad (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1951, DR-1433)',
+  }),
+  Object.freeze({
     id: 'll356-he-shall-and-i-will',
     file: 'living-lessons/ll356-he-shall-and-i-will.js',
     date: '2026-10-07',
@@ -161,6 +169,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     teacher: 'BG',
     evidence:
       "DR-1713: every line the lesson gives him stands in the house's own transcript of his recorded message (bishop-gwin-lessons-quote-him), read by three independent reviewers for who spoke",
+  }),
+  Object.freeze({
+    id: 'll415-finding-strength-through-faith-part-1',
+    file: 'living-lessons/ll415-finding-strength-through-faith-part-1.js',
+    date: '2026-11-24',
+    teacher: 'BG',
+    evidence:
+      'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row dcc8d24c (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1948, DR-1433)',
   }),
   Object.freeze({
     id: 'll361-i-want-to-love-like-him',

@@ -106,7 +106,7 @@ describe('review answers', () => {
     expect(saved.accountMap['Alpha Checking']).toBe('a1');
     expect(Object.values(saved.answers).some((a) => a.choice === 'correct' && a.note === '10 units, confirmed')).toBe(true);
     expect(el.querySelector('[data-testid="backup-coverage"]').textContent).toMatch(/not ready to apply/);
-    expect(el.querySelector('[data-testid="backup-coverage"]').textContent).toMatch(/NAS database/);
+    expect(el.querySelector('[data-testid="backup-coverage"]').textContent).toMatch(/signed in/);
     expect(JSON.stringify(data)).toBe(before);
   });
 });
