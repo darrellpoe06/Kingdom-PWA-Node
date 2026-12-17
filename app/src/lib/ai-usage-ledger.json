@@ -2943,6 +2943,21 @@
       "notes": "Teen read above its 6.0 ceiling on first build; bands shortened by hand. Agency site and podcast refused by the proxy; reported tier held. re-review 2026-12-16."
     },
     {
+      "id": "dr-2025-the-quiz-tests-the-word",
+      "date": "2026-12-17",
+      "task": "Quiz questions must rest on a verse; L423 quiz corrected",
+      "drs": [
+        "DR-2025"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "prompt rule, check, proving test"
+    },
+    {
       "id": "downloads-switch-off",
       "date": "2026-11-25",
       "task": "Downloads were PoeTech+ or the pass; one switch now keeps every download door closed by default, with a copy request to the administration",
