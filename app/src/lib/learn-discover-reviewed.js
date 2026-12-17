@@ -125,7 +125,9 @@ export const REVIEWED = Object.freeze({
     'll430-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
-  history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-'],
+  history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
+    // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.
+    'll452-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   parenting: ['ll153-', 'll294-'],
