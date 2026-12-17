@@ -731,6 +731,24 @@
       "notes": "Shared window with D13's push."
     },
     {
+      "id": "lesson-ll461-nas-024cd2dc",
+      "date": "2026-12-16",
+      "task": "L461 Balancing Economic Progress and Environmental Stewardship — A Biblical Perspective on Infrastructure Legislation: a Living Lesson built on the NAS by the lesson builder from row(s) 1e1664a0, written by tower-left",
+      "drs": [
+        "DR-2007"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 116196,
+        "out": 24296
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "capitals-are-the-joins",
       "date": "2026-12-16",
       "task": "A run of capitals in the tower's prose is put in title case",
