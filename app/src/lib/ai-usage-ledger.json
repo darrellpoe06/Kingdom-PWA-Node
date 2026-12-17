@@ -3650,6 +3650,24 @@
       "notes": "Carried forward from Darrell's 'why can't we do it another way' after DR-1398 proved live."
     },
     {
+      "id": "lesson-ll441-nas-f5831ed0",
+      "date": "2026-12-16",
+      "task": "L441 Truth and Integrity in Leadership — Applying Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) dbf8fae1, written by tower-left",
+      "drs": [
+        "DR-1981"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 107644,
+        "out": 19005
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1400-missing-migration-asks-the-clock",
       "date": "2026-11-10",
       "task": "When migrations are still missing, the migration reader asks the house's clock report and names the cause; the two receipts traced to work alone and together",
