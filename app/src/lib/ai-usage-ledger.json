@@ -3857,6 +3857,24 @@
       "notes": "The record had claimed 'the level row rides the open guide's own Open stage, so nothing is lost'. ChurchLearn.jsx renders that row in ONE place -- the card -- so the claim was false and the verification had been narrow: two suites I wrote myself, never the three that encode the affordances. 31 of 31 green after the revert."
     },
     {
+      "id": "lesson-ll467-nas-2060b05d",
+      "date": "2026-12-17",
+      "task": "L467 The Transatlantic Slave Trade and Yahweh's Word: a Living Lesson built on the NAS by the lesson builder from row(s) 933b100b, written by tower-right",
+      "drs": [
+        "DR-2014"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129384,
+        "out": 18096
+      },
+      "costUsd": null,
+      "wallClockHours": 0.51,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll411-that-which-is-gone-out-of-thy-lips-promises-to-a-people-the",
       "date": "2026-12-16",
       "task": "L411 That Which Is Gone Out of Thy Lips: a Living Lesson from an app lesson row on broken corporate promises, whole-Word retrieval first, the vow, the record and the price of desperation, ll274 re-pinned",
