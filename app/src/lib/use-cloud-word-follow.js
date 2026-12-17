@@ -13,7 +13,7 @@ import { wordRangeIn, highlightWord, charIndexAtFraction } from './read-follow.j
 /** The span of the follow map that the piece now playing speaks, or null. */
 export function spokenSpan(f, local) {
   if (!f || !f.follow) return null;
-  const span = f.spans ? f.spans[local] : (f.follow.segments ? f.follow.segments[f.base + local] : null);
+  const span = f.spans ? f.spans[local] : f.follow.segments ? f.follow.segments[f.base + local] : null;
   return span && span.end > span.start ? span : null;
 }
 

@@ -39,16 +39,28 @@ export function chapterAfter(book, chapter, index = BIBLE_INDEX) {
 export function rangeInElement(el, start, end, doc = typeof document !== 'undefined' ? document : null) {
   if (!el || !doc || !(end > start)) return null;
   const walker = doc.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
-  let pos = 0; let sNode = null; let sOff = 0; let eNode = null; let eOff = 0;
+  let pos = 0;
+  let sNode = null;
+  let sOff = 0;
+  let eNode = null;
+  let eOff = 0;
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const len = n.nodeValue.length;
-    if (!sNode && start < pos + len) { sNode = n; sOff = start - pos; }
-    if (sNode && end <= pos + len) { eNode = n; eOff = end - pos; break; }
+    if (!sNode && start < pos + len) {
+      sNode = n;
+      sOff = start - pos;
+    }
+    if (sNode && end <= pos + len) {
+      eNode = n;
+      eOff = end - pos;
+      break;
+    }
     pos += len;
   }
   if (!sNode || !eNode) return null;
   const r = doc.createRange();
-  r.setStart(sNode, sOff); r.setEnd(eNode, eOff);
+  r.setStart(sNode, sOff);
+  r.setEnd(eNode, eOff);
   return r;
 }
 

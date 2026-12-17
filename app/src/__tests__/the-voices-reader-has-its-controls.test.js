@@ -12,15 +12,38 @@ function handSynth() {
   const spoken = [];
   let live = null;
   return {
-    spoken, speaking: false, pending: false,
-    speak(u) { spoken.push(u); live = u; this.speaking = true; },
-    cancel() { const u = live; live = null; this.speaking = false; if (u && u.onend) u.onend(); }, // a real synth ends the cut utterance
+    spoken,
+    speaking: false,
+    pending: false,
+    speak(u) {
+      spoken.push(u);
+      live = u;
+      this.speaking = true;
+    },
+    cancel() {
+      const u = live;
+      live = null;
+      this.speaking = false;
+      if (u && u.onend) u.onend();
+    }, // a real synth ends the cut utterance
     resume() {},
-    end() { const u = live; live = null; this.speaking = false; if (u && u.onend) u.onend(); },
-    word(charIndex) { if (live && live.onboundary) live.onboundary({ charIndex }); },
+    end() {
+      const u = live;
+      live = null;
+      this.speaking = false;
+      if (u && u.onend) u.onend();
+    },
+    word(charIndex) {
+      if (live && live.onboundary) live.onboundary({ charIndex });
+    },
   };
 }
-class U { constructor(t) { this.text = t; this.rate = 1; } }
+class U {
+  constructor(t) {
+    this.text = t;
+    this.rate = 1;
+  }
+}
 const LINES = [
   { ref: 'Jeremiah 24:1', voice: 'narrator', text: 'The LORD shewed me two baskets of figs.' },
   { ref: 'Jeremiah 24:2', voice: 'narrator', text: 'One basket had very good figs.' },
@@ -31,8 +54,16 @@ const LINES = [
 const start = (opts = {}) => {
   const synth = handSynth();
   const p = createCastPlayer({ synth, Utterance: U });
-  const seen = []; let done = 0;
-  p.play(LINES, () => null, () => { done += 1; }, { onSeg: (i, s) => seen.push(s.ref), ...opts });
+  const seen = [];
+  let done = 0;
+  p.play(
+    LINES,
+    () => null,
+    () => {
+      done += 1;
+    },
+    { onSeg: (i, s) => seen.push(s.ref), ...opts }
+  );
   return { synth, p, seen, done: () => done };
 };
 const last = (synth) => synth.spoken[synth.spoken.length - 1].text;
@@ -42,14 +73,16 @@ describe('the voices reader holds its reading', () => {
     let rate = 2;
     const { synth } = start({ rate: () => rate });
     expect(synth.spoken[0].rate).toBe(2);
-    rate = 3; synth.end();
+    rate = 3;
+    synth.end();
     expect(synth.spoken[1].rate).toBe(3);
   });
 
   it('a speed change is heard at once: the piece in hand is spoken again', () => {
     let rate = 1;
     const { synth, p, done } = start({ rate: () => rate });
-    rate = 2.5; p.again();
+    rate = 2.5;
+    p.again();
     expect(synth.spoken).toHaveLength(2);
     expect(synth.spoken[1].text).toBe(synth.spoken[0].text);
     expect(synth.spoken[1].rate).toBe(2.5);
@@ -69,7 +102,8 @@ describe('the voices reader holds its reading', () => {
 
   it('next goes to the following verse, past every voice in this one', () => {
     const { synth, p } = start();
-    synth.end(); synth.end(); // now on verse 3's narration
+    synth.end();
+    synth.end(); // now on verse 3's narration
     expect(p.current().ref).toBe('Jeremiah 24:3');
     p.jump(1);
     expect(p.current().ref).toBe('Jeremiah 24:4');
@@ -78,7 +112,9 @@ describe('the voices reader holds its reading', () => {
 
   it('back goes to this verse’s start, and from its start to the verse before', () => {
     const { synth, p } = start();
-    synth.end(); synth.end(); synth.end(); // on verse 3, the Father's words
+    synth.end();
+    synth.end();
+    synth.end(); // on verse 3, the Father's words
     p.jump(-1);
     expect(last(synth)).toBe('Then said the LORD unto me,');
     p.jump(-1);
