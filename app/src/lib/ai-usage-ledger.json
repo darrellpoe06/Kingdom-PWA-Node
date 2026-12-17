@@ -2883,6 +2883,24 @@
       "notes": "Traced from three screenshots of L3 to the finish roads in readMark."
     },
     {
+      "id": "lesson-ll471-nas-f00154ab",
+      "date": "2026-12-17",
+      "task": "L471 Using Yahweh's Word for Judgment — a Case Study in Law and Morality: a Living Lesson built on the NAS by the lesson builder from row(s) 652d7839, written by tower-left",
+      "drs": [
+        "DR-2018"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 146642,
+        "out": 20647
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov73-ask-before-you-answer",
       "date": "2026-11-06",
       "task": "sov73, he that answereth a matter before he heareth it: the Sovereign A.I. week built Word-first from one item of a forwarded trade newsletter, with all four age bands, a 40-verse pinned gate, DR-1376, its session note, the band count re-derived and the file-budget raise recorded",
