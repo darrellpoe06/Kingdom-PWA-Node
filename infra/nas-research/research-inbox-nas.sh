@@ -167,6 +167,12 @@ work_item() {
         timeout 300 python3 youtube-captions.py --ids "$VID" --max 1 --refetch --out "$W/captions.json" ) > "$W/fetch.log" 2>&1 || true
     if [ -s "$W/captions.json" ]; then
       node "$REPO/scripts/captions-json-to-text.mjs" "$W/captions.json" "$VID" > "$W/answer.txt" 2>/dev/null || true
+      # DR-2023: who made it. Captions carry no name, so every lesson said "the
+      # speaker". YouTube's public details give the title and the channel; they go
+      # on top of the transcript. No key; a failed lookup changes nothing.
+      curl -fsS -m 15 "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=$VID&format=json" 2>/dev/null \
+        | node "$REPO/scripts/video-who.mjs" > "$W/who.txt" 2>/dev/null || true
+      if [ -s "$W/who.txt" ]; then cat "$W/who.txt" "$W/answer.txt" > "$W/answer.who" && mv "$W/answer.who" "$W/answer.txt"; fi
       if [ "$(wc -c < "$W/answer.txt")" -gt 500 ]; then VERDICT=answered
       else WHY="the captions came back but rendered under 500 characters"; TRY_AUDIO=1; fi
     else
