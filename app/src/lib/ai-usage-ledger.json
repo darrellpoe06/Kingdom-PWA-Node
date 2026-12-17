@@ -1402,6 +1402,24 @@
       "notes": "Proven to catch: 10 findings on the pre-fix tree. openers.py was dead on import too."
     },
     {
+      "id": "lesson-ll464-nas-58deeb29",
+      "date": "2026-12-16",
+      "task": "L464 Uncovering Forgotten Truths About Early Black Populations in Eurasia: a Living Lesson built on the NAS by the lesson builder from row(s) 43a4bb2f, written by tower-left",
+      "drs": [
+        "DR-2011"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 124229,
+        "out": 22766
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov109-what-meaneth-then-this-bleating",
       "date": "2026-12-07",
       "task": "Sovereign A.I. week 109 from one word over a security newsletter: what an incident report owes, and attribution when a disguise is machine-made; a ratchet on new incident entries",
