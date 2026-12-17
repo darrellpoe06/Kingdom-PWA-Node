@@ -6531,6 +6531,24 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "lesson-ll456-nas-2126655c",
+      "date": "2026-12-16",
+      "task": "L456 Jesus' Appearance — Challenging Eurocentric Views: a Living Lesson built on the NAS by the lesson builder from row(s) bb0b3062, written by tower-left",
+      "drs": [
+        "DR-2001"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 117552,
+        "out": 17966
+      },
+      "costUsd": null,
+      "wallClockHours": 0.31,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1880-lesson-pace",
       "date": "2026-12-15",
       "task": "Lesson pace strip on the Ops board",
