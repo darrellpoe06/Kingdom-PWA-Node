@@ -437,6 +437,8 @@ export function deriveDebts(data, asOf = new Date()) {
       utilization: creditLimit != null && creditLimit > 0 ? round2((owed / creditLimit) * 100) : null,
       availableCredit: creditLimit != null ? round2(Math.max(0, creditLimit - owed)) : null,
       debtType: typedDebt ? a.type : 'credit', accountId: a.id, source: 'account',
+      // A balance read from the workbook's debt register is a report, not a verified figure (DR-1996).
+      unverified: a.balanceUnverified === true,
       // manual = the user's own "treat as debt" declaration: its owed balance is
       // hand-set (editable), vs a ledger-derived balance that stays truthful.
       manual: manualDebt,

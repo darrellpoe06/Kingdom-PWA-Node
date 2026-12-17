@@ -41,7 +41,10 @@
 // it this season, and most legal claims carry a time limit set by law. NOT
 // OPENED: the podcast itself and the agency's own site (www.consumerfinance.gov
 // answered 403 at the proxy from this sandbox on 2026-11-18). No figure from
-// the newsletter is printed. re-review: 2026-12-16.
+// the newsletter is printed. Re-reviewed 2026-12-17 from this sandbox only: the
+// agency's site still answers 403 at the proxy; the runner-side read DR-1563
+// names was not run, so nothing new was checked and every claim keeps its
+// tier. re-review: 2027-01-16.
 //
 // THE BANDS WERE WRITTEN BY HAND, NEVER BY A SCRIPT ON PROSE (DR-1306).
 //
@@ -120,7 +123,7 @@ function fillDeep(value) {
 // The sentences every reader place must carry, so a reader who reads ONE band
 // still gets the tiers and the date (DR-0795).
 // -----------------------------------------------------------------------------
-const REVIEW = 're-review: 2026-12-16';
+const REVIEW = 're-review: 2027-01-16';
 
 const FACTS = {
   lesson: `WHERE WE STAND ON THE FACTS. REPORTED: that the federal agency set up to protect people in their dealings with banks and lenders largely stepped back from enforcing and writing rules for about two years; that bank fees look like an easy target to lawmakers newly sent in by angry voters; and that a later regulator could look back at what was done in the quiet years, within the deadlines the law sets. All three come to us through one newsletter retelling one podcast conversation, and we take them on trust as one guest's account. We could not open the podcast or the agency's own site from our network, so we print none of the newsletter's numbers. ESTABLISHED, said plainly: a law does not stop being the law because nobody enforced it this season, and most claims under the law carry a time limit the law itself sets. OPINION, AND LEFT THERE: the newsletter's forecasts about hearings, about who will work with whom, and about how likely any bill is. Those are guesses about the future, and this lesson does not teach guesses. This is teaching, not legal advice. ${REVIEW}.`,
