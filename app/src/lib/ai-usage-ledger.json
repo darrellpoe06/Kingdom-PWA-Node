@@ -82,6 +82,24 @@
       "notes": "Asked ~15:40Z, pushed 16:10:57Z (0.52 h), merged 16:36:59Z. Four parallel read-only sweeps plus independent re-reads."
     },
     {
+      "id": "lesson-ll443-nas-060dcd93",
+      "date": "2026-12-16",
+      "task": "L443 Equality and Accountability in Marriage — What Does the Bible Say?: a Living Lesson built on the NAS by the lesson builder from row(s) eaab09d2, written by tower-left",
+      "drs": [
+        "DR-1983"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 102529,
+        "out": 24517
+      },
+      "costUsd": null,
+      "wallClockHours": 0.37,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d1-surface-sweep",
       "date": "2026-11-05",
       "task": "Registry-driven navigation sweep, CI leg, two dead routes fixed",
