@@ -55,70 +55,70 @@ export default {
   "quiz": {
     "questions": [
       {
-        "q": "According to Movement 1, what is a major factor believed to affect the high costs of living, inflation, and low wages in the United States?",
+        "q": "According to Romans 13:1, by whom are the powers that be ordained?",
         "options": [
-          "Systemic racism",
-          "Government policies",
-          "Global economic trends",
-          "Corporate greed"
+          "By wealth",
+          "By the people alone",
+          "By Yahweh",
+          "By the strongest army"
         ],
-        "answer": 0,
-        "explain": "Systemic racism is believed to be a major factor affecting economic issues in the United States, as highlighted in Movement 1."
+        "answer": 2,
+        "explain": "Romans 13:1 teaches that there is no power but from Yahweh, and that the powers that be are ordained by Him."
       },
       {
-        "q": "Movement 2 states that racism affects everyone's daily life. Which of the following areas is NOT mentioned as being affected by racism?",
+        "q": "According to Colossians 3:22, in what manner is service to be given?",
         "options": [
-          "Employment",
-          "Education",
-          "Healthcare",
-          "Entertainment"
+          "With eyeservice, as menpleasers",
+          "Only when someone is watching",
+          "In singleness of heart",
+          "With a grudge"
         ],
-        "answer": 3,
-        "explain": "Movement 2 explicitly mentions employment and education as areas affected by racism, highlighting the broader social and economic impacts."
+        "answer": 2,
+        "explain": "Colossians 3:22 says not with eyeservice, as menpleasers; but in singleness of heart, in the fear of Yahweh."
       },
       {
-        "q": "According to Movement 3, how is taxpayer money being used in relation to systemic racism?",
+        "q": "According to Deuteronomy 6:7, to whom are Yahweh's words to be taught diligently?",
         "options": [
-          "To fund essential services",
-          "To uphold systemic racism",
-          "To support marginalized communities",
-          "To promote racial equality"
+          "Only to the priests",
+          "To thy children",
+          "To the kings of the nations",
+          "To no one until they ask"
         ],
         "answer": 1,
-        "explain": "Movement 3 states that taxpayer money is being used to uphold systemic racism instead of funding essential services, emphasizing the disproportionate impact on marginalized communities."
+        "explain": "Deuteronomy 6:7 says to teach them diligently unto thy children, at home and by the way, lying down and rising up."
       },
       {
-        "q": "Movement 4 describes racism as an economic strategy. What does this strategy do according to the movement?",
+        "q": "According to Malachi 4:6, whose hearts are turned toward one another?",
         "options": [
-          "Limits resources",
-          "Increases wages",
-          "Improves bargaining power",
-          "Reduces poverty"
+          "Kings and their servants",
+          "Buyers and sellers",
+          "Fathers and children",
+          "Strangers and travellers"
         ],
-        "answer": 0,
-        "explain": "Movement 4 states that racism is an economic strategy that limits resources and perpetuates a cycle of poverty, weakening the bargaining power of all workers."
+        "answer": 2,
+        "explain": "Malachi 4:6 says He shall turn the heart of the fathers to the children, and the heart of the children to their fathers."
       },
       {
-        "q": "What does Movement 5 suggest about the current system built to keep certain people down?",
+        "q": "According to Proverbs 27:17, what does iron do to iron?",
         "options": [
-          "It is failing more people each year",
-          "It is becoming more effective",
-          "It is being dismantled",
-          "It is being ignored"
+          "Breaks it",
+          "Sharpens it",
+          "Hides it",
+          "Rusts it"
         ],
-        "answer": 0,
-        "explain": "Movement 5 suggests that the current system built to keep certain people down is failing more people each year, presenting a choice to build a system that works for everyone."
+        "answer": 1,
+        "explain": "Proverbs 27:17 says iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
       },
       {
-        "q": "According to Movement 1, which of the following areas is affected by systemic racism?",
+        "q": "According to James 5:16, what are believers to do for one another?",
         "options": [
-          "College education",
-          "Housing",
-          "Transportation",
-          "Food security"
+          "Keep their faults hidden",
+          "Judge one another",
+          "Compete with one another",
+          "Confess their faults and pray for one another"
         ],
-        "answer": 0,
-        "explain": "Movement 1 mentions that systemic racism affects college education and healthcare, highlighting the broader impact on social and economic issues."
+        "answer": 3,
+        "explain": "James 5:16 says confess your faults one to another, and pray one for another, that ye may be healed."
       }
     ]
   },

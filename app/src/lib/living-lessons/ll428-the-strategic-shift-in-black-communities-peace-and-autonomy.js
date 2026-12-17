@@ -66,59 +66,59 @@ export default {
         "explain": "Black people desire peace and autonomy, seeking acknowledgment for past harms and societal changes addressing prejudice and ignorance. \"If it be possible, as much as lieth in you, live peaceably with all men.\" (Romans 12:18)"
       },
       {
-        "q": "According to movement 2, what is resting considered?",
+        "q": "According to Proverbs 3:27, what are we not to withhold when it is in our power to do it?",
         "options": [
-          "A form of active protest",
-          "An act of submission",
-          "A sign of defeat",
-          "A moment of reflection"
+          "Our opinions",
+          "Good from them to whom it is due",
+          "Punishment",
+          "Our complaints"
         ],
-        "answer": 0,
-        "explain": "Resting is described as a form of active protest against an abusive system. This reflects the historical context of systemic oppression faced by Black people."
+        "answer": 1,
+        "explain": "Proverbs 3:27 says withhold not good from them to whom it is due, when it is in the power of thine hand to do it."
       },
       {
-        "q": "What economic practice are Black Americans engaging in, according to movement 3?",
+        "q": "According to Deuteronomy 6:7, to whom are Yahweh's words to be taught diligently?",
         "options": [
-          "Economic discipline",
-          "Investment in stocks",
-          "Real estate investment",
-          "Charitable giving"
+          "Only to the priests",
+          "To thy children",
+          "To the kings of the nations",
+          "To no one until they ask"
         ],
-        "answer": 0,
-        "explain": "Black Americans are engaging in economic discipline and supporting local black businesses as a form of resistance against systemic oppression."
+        "answer": 1,
+        "explain": "Deuteronomy 6:7 says to teach them diligently unto thy children, at home and by the way, lying down and rising up."
       },
       {
-        "q": "What does movement 4 suggest about the responsibilities of Black communities?",
+        "q": "According to Malachi 4:6, whose hearts are turned toward one another?",
         "options": [
-          "They should lead every battle",
-          "They should take on more burdens",
-          "They should redistribute burdens equitably",
-          "They should remain silent"
+          "Kings and their servants",
+          "Buyers and sellers",
+          "Fathers and children",
+          "Strangers and travellers"
         ],
         "answer": 2,
-        "explain": "Movement 4 teaches that black communities are shifting away from being solely responsible for leading every battle and absorbing harm, but still expected to provide solutions. This requires more equitable contributions from all parties."
+        "explain": "Malachi 4:6 says He shall turn the heart of the fathers to the children, and the heart of the children to their fathers."
       },
       {
-        "q": "What does movement 1 emphasize as a priority?",
+        "q": "According to Proverbs 27:17, what does iron do to iron?",
         "options": [
-          "Self-protection",
-          "Global activism",
-          "Religious freedom",
-          "Political power"
+          "Breaks it",
+          "Sharpens it",
+          "Hides it",
+          "Rusts it"
         ],
-        "answer": 0,
-        "explain": "Movement 1 emphasizes self-protection and economic stability over external activism."
+        "answer": 1,
+        "explain": "Proverbs 27:17 says iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
       },
       {
-        "q": "What does movement 2 suggest about the importance of following black content creators?",
+        "q": "According to James 5:16, what are believers to do for one another?",
         "options": [
-          "To gain understanding",
-          "To promote their work",
-          "To avoid conflict",
-          "To support them financially"
+          "Keep their faults hidden",
+          "Judge one another",
+          "Compete with one another",
+          "Confess their faults and pray for one another"
         ],
-        "answer": 0,
-        "explain": "Following black content creators is encouraged to gain a deeper understanding of systemic oppression."
+        "answer": 3,
+        "explain": "James 5:16 says confess your faults one to another, and pray one for another, that ye may be healed."
       }
     ]
   },

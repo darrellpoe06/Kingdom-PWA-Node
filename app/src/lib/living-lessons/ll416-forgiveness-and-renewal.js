@@ -66,15 +66,15 @@ export default {
         "explain": "Yahweh teaches through His Word that forgiveness is not limited to a certain number of times but should be endless, as seen in \"Then came Peter to him, and said, Lord, how oft shall my brother sin against me, and I forgive him? till seven times?\" (Matthew 18:21)."
       },
       {
-        "q": "What contact information should you use for emergencies after office hours?",
+        "q": "According to Isaiah 6:8, how did Isaiah answer when the Lord asked whom He should send?",
         "options": [
-          "Email",
-          "Phone call",
-          "Text message",
-          "In-person visit"
+          "Send another",
+          "Here am I; send me",
+          "I am not able",
+          "Let me wait"
         ],
-        "answer": 2,
-        "explain": "Emergency assistance can be reached by sending a text message to the number provided."
+        "answer": 1,
+        "explain": "Isaiah 6:8 records his answer: Here am I; send me."
       },
       {
         "q": "What does Yahweh ask us to do in Colossians 1:3?",
@@ -110,15 +110,15 @@ export default {
         "explain": "Through prayer and supplication with thanksgiving, we find peace in Yahweh, as seen in \"Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.\" (Philippians 4:6)."
       },
       {
-        "q": "What is the purpose of sending a message to 2177665373?",
+        "q": "According to John 3:16, what does the one who believes in the Son have?",
         "options": [
-          "To give thanks",
-          "To request prayer",
-          "For emergencies",
-          "None"
+          "Everlasting life",
+          "Earthly riches",
+          "A life without trials",
+          "The praise of men"
         ],
-        "answer": 2,
-        "explain": "This number is provided for emergency assistance after office hours or on holidays."
+        "answer": 0,
+        "explain": "John 3:16 says whosoever believeth in Him should not perish, but have everlasting life."
       }
     ]
   },

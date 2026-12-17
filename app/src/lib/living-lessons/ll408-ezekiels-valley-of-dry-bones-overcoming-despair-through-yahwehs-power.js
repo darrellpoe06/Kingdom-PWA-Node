@@ -63,7 +63,7 @@ export default {
           "To give us rest"
         ],
         "answer": 1,
-        "explain": "The lesson teaches that the valley stands for despair and loss, and that Yahweh carried Ezekiel there on purpose: trials are opportunities for spiritual growth and maturity, a means to reach the outcome Yahweh desires, not a punishment and not a rest."
+        "explain": "The lesson teaches that the valley stands for despair and loss, and that Yahweh carried Ezekiel there on purpose: trials are opportunities for spiritual growth and maturity, a means to reach the outcome Yahweh desires, not a punishment and not a rest. Ezekiel 37:1 says the hand of the LORD carried Ezekiel out and set him down in the midst of the valley."
       },
       {
         "q": "What does James teach about trials?",
@@ -96,18 +96,18 @@ export default {
           "Avoiding difficult situations"
         ],
         "answer": 1,
-        "explain": "Yahweh told Ezekiel to speak words of life and hope over the bones. The lesson teaches that prophecy is bringing hope and guidance to people in desperate need, rather than simply foretelling the future."
+        "explain": "Yahweh told Ezekiel to speak words of life and hope over the bones. The lesson teaches that prophecy is bringing hope and guidance to people in desperate need, rather than simply foretelling the future. In Ezekiel 37:4 he is told, Prophesy upon these bones."
       },
       {
-        "q": "What mandate does Bishop Gwin emphasize for the church?",
+        "q": "According to Ezekiel 37:12, what does Yahweh say He will do for His people?",
         "options": [
-          "To gather more funds",
-          "To preach the gospel to all nations",
-          "To focus on miracles alone",
-          "To avoid difficult places"
+          "Leave them in the valley",
+          "Open their graves and bring them up",
+          "Scatter them further",
+          "Forget them"
         ],
         "answer": 1,
-        "explain": "The lesson names the church’s mandate as preaching the gospel: because we fall short of the commandments, Jesus came and gave Himself, and every believer, leaders first, is charged to carry that good news to those who need it, even through rejection or difficulty."
+        "explain": "Ezekiel 37:12 says, I will open your graves, and cause you to come up out of your graves, and bring you into the land of Israel."
       },
       {
         "q": "What long-term impact can consistent outreach efforts have, according to Bishop Gwin?",
@@ -118,7 +118,7 @@ export default {
           "No significant impact"
         ],
         "answer": 1,
-        "explain": "The lesson’s example is a church bus that picked up college students: a seed planted then led a student to join the church years later. As in Ezekiel’s valley, the bones came together before there was breath; faithful outreach lays the groundwork, and Yahweh gives the life and the increase."
+        "explain": "The lesson’s example is a church bus that picked up college students: a seed planted then led a student to join the church years later. As in Ezekiel’s valley, the bones came together before there was breath; faithful outreach lays the groundwork, and Yahweh gives the life and the increase. 1 Corinthians 3:6: one planted, another watered, but the increase was given from above."
       }
     ]
   },

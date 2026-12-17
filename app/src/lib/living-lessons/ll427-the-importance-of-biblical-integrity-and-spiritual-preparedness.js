@@ -74,7 +74,7 @@ export default {
           "A leadership change"
         ],
         "answer": 0,
-        "explain": "The speaker emphasizes the need for a spiritual resurrection, not just a healing, as sometimes things must die for revival to occur."
+        "explain": "The speaker emphasizes the need for a spiritual resurrection, not just a healing, as sometimes things must die for revival to occur. John 11:43 records Jesus crying with a loud voice, Lazarus, come forth: life out of death, not only a healing."
       },
       {
         "q": "What does Yahweh require of believers in terms of humility?",
@@ -85,7 +85,7 @@ export default {
           "To follow celebrity pastors"
         ],
         "answer": 0,
-        "explain": "Believers are called to humble themselves before Yahweh and seek justification through faith, rather than relying on outward piety or worldly systems."
+        "explain": "Believers are called to humble themselves before Yahweh and seek justification through faith, rather than relying on outward piety or worldly systems. Luke 18:9 says He spoke the parable to certain which trusted in themselves that they were righteous, and despised others."
       },
       {
         "q": "How should believers evaluate their leaders according to the teaching?",

@@ -66,26 +66,26 @@ export default {
         "explain": "The movement teaches that justice must be grounded in deep, unconditional love to truly transform society, not just respond to isolated incidents. \"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\" (John 3:16)"
       },
       {
-        "q": "What historical event in Tulsa, Oklahoma, is mentioned to highlight systemic injustices?",
+        "q": "According to Acts 17:26, of what did Yahweh make all nations of men?",
         "options": [
-          "The destruction of the Jewish quarter in Warsaw.",
-          "The destruction of Black Wall Street in Tulsa.",
-          "The bombing of Pearl Harbor.",
-          "The signing of the Treaty of Versailles."
+          "Of many bloods",
+          "Of one blood",
+          "Of separate creations",
+          "Of the strongest tribes"
         ],
         "answer": 1,
-        "explain": "The destruction of Black Wall Street in Tulsa, Oklahoma, is cited as an example of systemic injustices faced by African Americans due to jealousy and competition from white businessmen."
+        "explain": "Acts 17:26 says He hath made of one blood all nations of men for to dwell on all the face of the earth."
       },
       {
-        "q": "What role does the church have according to the third movement?",
+        "q": "According to Proverbs 27:17, what does iron do to iron?",
         "options": [
-          "The church should focus on market-driven agendas.",
-          "The church must prioritize prophetic witness and transformative faith.",
-          "The church should avoid political involvement.",
-          "The church should only provide charity work."
+          "Breaks it",
+          "Sharpens it",
+          "Hides it",
+          "Rusts it"
         ],
         "answer": 1,
-        "explain": "The church must prioritize prophetic witness and transformative faith to maintain moral integrity and show active concern for the vulnerable, rather than focusing on market-driven agendas."
+        "explain": "Proverbs 27:17 says iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
       },
       {
         "q": "According to the fourth movement, how does love relate to justice?",
@@ -110,15 +110,15 @@ export default {
         "explain": "Relative wealth and affluence can inhibit exercising justice and compassion, as the love of money is the root of all evil. \"For the love of money is the root of all evil: which while some coveted after, they have erred from the faith, and pierced themselves through with many sorrows.\" (1 Timothy 6:10)"
       },
       {
-        "q": "What role does music, particularly the blues, play according to the sixth movement?",
+        "q": "According to James 5:16, what are believers to do for one another?",
         "options": [
-          "Music has no impact on communal resilience.",
-          "Music, particularly the blues, expresses and transforms pain and joy, fostering communal resilience and joy.",
-          "Music is only for entertainment.",
-          "Music is irrelevant to societal issues."
+          "Keep their faults hidden",
+          "Judge one another",
+          "Compete with one another",
+          "Confess their faults and pray for one another"
         ],
-        "answer": 1,
-        "explain": "Music, particularly the blues, expresses and transforms the pain and joy of the African American experience, fostering communal resilience and joy."
+        "answer": 3,
+        "explain": "James 5:16 says confess your faults one to another, and pray one for another, that ye may be healed."
       }
     ]
   },

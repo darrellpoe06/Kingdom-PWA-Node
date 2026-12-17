@@ -74,7 +74,7 @@ export default {
           "Yahweh prefers small tasks"
         ],
         "answer": 1,
-        "explain": "Bishop Gwin emphasizes that nothing is too hard for Yahweh, who controls everything."
+        "explain": "Bishop Gwin emphasizes that nothing is too hard for Yahweh, who controls everything. Ephesians 3:20 says He is able to do exceeding abundantly above all that we ask or think."
       },
       {
         "q": "Which verse does Bishop Gwin reference to encourage financial generosity?",
@@ -88,15 +88,15 @@ export default {
         "explain": "Bishop Gwin encourages financial generosity, reflecting on Luke 6:38."
       },
       {
-        "q": "What does Bishop Gwin encourage the congregation to do in response to Yahweh's faithfulness?",
+        "q": "According to Psalms 77:10, what does the psalmist say he will remember?",
         "options": [
-          "Sing a hymn",
-          "Praise Yahweh with every part of their being",
-          "Plan a vacation",
-          "Write a letter"
+          "His own strength",
+          "The years of the right hand of the most High",
+          "The wrongs done to him",
+          "Nothing at all"
         ],
         "answer": 1,
-        "explain": "The congregation is encouraged to praise Yahweh with every part of their being, recognizing His faithfulness over the past 80 years."
+        "explain": "Psalms 77:10 says, I will remember the years of the right hand of the most High."
       },
       {
         "q": "What does Bishop Gwin teach about spiritual purpose and age?",

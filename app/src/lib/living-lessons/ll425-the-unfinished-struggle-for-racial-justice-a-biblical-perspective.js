@@ -77,15 +77,15 @@ export default {
         "explain": "Scripture teaches that Jesus Christ has broken down the wall of hostility between different races and ethnicities, making peace through His body, which is the church. \"For he is our peace, who hath made both one, and hath broken down the middle wall of partition between us;\" (Ephesians 2:14)"
       },
       {
-        "q": "What are people's common beliefs regarding racial disparities?",
+        "q": "According to Colossians 3:11, who is all, and in all?",
         "options": [
-          "They believe significant disparities persist",
-          "They think disparities have been eliminated",
-          "They feel indifferent about racial issues",
-          "They support segregation"
+          "Christ",
+          "The Greek",
+          "The Jew",
+          "The free man"
         ],
         "answer": 0,
-        "explain": "People often believe that significant racial disparities and inequalities persist in society despite civil rights advancements."
+        "explain": "Colossians 3:11 says there is neither Greek nor Jew, bond nor free: but Christ is all, and in all."
       },
       {
         "q": "What is the ultimate solution to racial injustice?",
@@ -96,18 +96,18 @@ export default {
           "Community activism"
         ],
         "answer": 2,
-        "explain": "While human efforts to address racial injustice are commendable, the ultimate solution lies in the gospel of Christ, which transcends all earthly divisions and offers true reconciliation."
+        "explain": "While human efforts to address racial injustice are commendable, the ultimate solution lies in the gospel of Christ, which transcends all earthly divisions and offers true reconciliation. Ephesians 2:14 says He is our peace, who hath broken down the middle wall of partition between us."
       },
       {
-        "q": "What issues do research highlight regarding race relations?",
+        "q": "According to John 17:23, why does Jesus pray that His people be made perfect in one?",
         "options": [
-          "Systemic racism",
-          "Economic inequality",
-          "Unresolved racial tensions",
-          "All of the above"
+          "That they may be praised",
+          "That the world may know the Father sent Him",
+          "That they may rule the nations",
+          "That they may avoid all trouble"
         ],
-        "answer": 3,
-        "explain": "The research highlights persistent issues such as systemic racism, economic inequality, and unresolved racial tensions."
+        "answer": 1,
+        "explain": "In John 17:23 Jesus prays that they may be made perfect in one, and that the world may know that the Father sent Him."
       },
       {
         "q": "What opportunity does the Word provide for promoting racial harmony?",
@@ -118,7 +118,7 @@ export default {
           "Ignoring racial differences"
         ],
         "answer": 0,
-        "explain": "The Word provides an opportunity to promote racial harmony and justice through the message of Christ, encouraging believers to work towards unity and peace in their communities."
+        "explain": "The Word provides an opportunity to promote racial harmony and justice through the message of Christ, encouraging believers to work towards unity and peace in their communities. Galatians 3:28 says ye are all one in Christ Jesus."
       }
     ]
   },

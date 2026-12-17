@@ -77,15 +77,15 @@ export default {
         "explain": "And whatsoever ye do, do it heartily, as to the Lord, and not unto men;"
       },
       {
-        "q": "Which movement emphasizes doing uncomfortable tasks for growth?",
+        "q": "According to Proverbs 14:23, what is there in all labour?",
         "options": [
-          "Marketing as a Key to Success",
-          "Embracing Uncomfortable Tasks",
-          "The Power of Authenticity",
-          "Understanding the Business Side"
+          "Profit",
+          "Sorrow",
+          "Vanity",
+          "Nothing"
         ],
-        "answer": 1,
-        "explain": "Growth occurs when photographers are willing to do uncomfortable tasks and take ownership of their career path."
+        "answer": 0,
+        "explain": "Proverbs 14:23 says in all labour there is profit: but the talk of the lips tendeth only to penury."
       },
       {
         "q": "What does Ecclesiastes 9:10 suggest about working?",

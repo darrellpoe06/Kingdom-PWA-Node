@@ -110,15 +110,15 @@ export default {
         "explain": "Yahweh promises to give good gifts in response to our requests (\"Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you:\" (Matthew 7:7))."
       },
       {
-        "q": "What are two ways the church community can seek Yahweh's help?",
+        "q": "According to Psalms 121:1-2, where does our help come from?",
         "options": [
-          "By placing prayer requests in offering receptacles or contacting the office for visits",
-          "By fasting and praying alone",
-          "By organizing a community service event",
-          "By attending weekly meetings"
+          "From the hills themselves",
+          "From Yahweh, who made heaven and earth",
+          "From our own strength",
+          "From princes"
         ],
-        "answer": 0,
-        "explain": "The church offers various ways to seek Yahweh's help, including placing prayer requests in offering receptacles or contacting the office for visits."
+        "answer": 1,
+        "explain": "Psalms 121:2 says, My help cometh from the LORD, which made heaven and earth."
       }
     ]
   },

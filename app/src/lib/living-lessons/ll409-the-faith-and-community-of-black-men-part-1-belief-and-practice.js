@@ -55,59 +55,59 @@ export default {
   "quiz": {
     "questions": [
       {
-        "q": "According to the text, how do Black men maintain their faith despite systemic issues?",
+        "q": "According to John 3:16, what does the one who believes in the Son have?",
         "options": [
-          "They abandon their beliefs",
-          "They view faith as non-essential",
-          "Their belief in Yahweh remains strong",
-          "They rely solely on community support"
+          "Everlasting life",
+          "Earthly riches",
+          "A life without trials",
+          "The praise of men"
         ],
-        "answer": 2,
-        "explain": "Black men maintain a strong belief in Yahweh, viewing their faith as essential to their moral framework despite facing systemic issues like racism and sexism."
+        "answer": 0,
+        "explain": "John 3:16 says whosoever believeth in Him should not perish, but have everlasting life."
       },
       {
-        "q": "What is the view of many Black men regarding scriptural texts?",
+        "q": "According to Deuteronomy 6:7, to whom are Yahweh's words to be taught diligently?",
         "options": [
-          "They see them as historical documents",
-          "They regard them as literal truth",
-          "They consider them metaphorical stories",
-          "They reject their authority entirely"
+          "Only to the priests",
+          "To thy children",
+          "To the kings of the nations",
+          "To no one until they ask"
         ],
         "answer": 1,
-        "explain": "Many Black men hold the scriptural texts as the literal word of Yahweh, believing in His active direction over world events."
+        "explain": "Deuteronomy 6:7 says to teach them diligently unto thy children, at home and by the way, lying down and rising up."
       },
       {
-        "q": "What are key indicators of success for Black men according to the text?",
+        "q": "According to Malachi 4:6, whose hearts are turned toward one another?",
         "options": [
-          "Academic achievements",
-          "Political influence",
-          "Personal and family wellness",
-          "Media recognition"
+          "Kings and their servants",
+          "Buyers and sellers",
+          "Fathers and children",
+          "Strangers and travellers"
         ],
         "answer": 2,
-        "explain": "Personal and family wellness are key indicators of success for Black men, with a significant portion reaching middle-class status through community support."
+        "explain": "Malachi 4:6 says He shall turn the heart of the fathers to the children, and the heart of the children to their fathers."
       },
       {
-        "q": "What economic challenge do many Black families face according to the text?",
+        "q": "According to Proverbs 27:17, what does iron do to iron?",
         "options": [
-          "High unemployment rates",
-          "Lack of job opportunities",
-          "Generational wealth disparities",
-          "Limited access to education"
+          "Breaks it",
+          "Sharpens it",
+          "Hides it",
+          "Rusts it"
         ],
-        "answer": 2,
-        "explain": "Disparities in generational wealth transfer highlight the economic challenges faced by Black families, impacting their ability to pass on inheritances."
+        "answer": 1,
+        "explain": "Proverbs 27:17 says iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
       },
       {
-        "q": "What is the significant contribution of Black entrepreneurs to society?",
+        "q": "According to James 5:16, what are believers to do for one another?",
         "options": [
-          "Cultural events",
-          "Educational programs",
-          "Payroll and sector distribution",
-          "Social services"
+          "Keep their faults hidden",
+          "Judge one another",
+          "Compete with one another",
+          "Confess their faults and pray for one another"
         ],
-        "answer": 2,
-        "explain": "Black entrepreneurs contribute significantly to the economy through payroll and sector distribution, underscoring the economic role of faith in community."
+        "answer": 3,
+        "explain": "James 5:16 says confess your faults one to another, and pray one for another, that ye may be healed."
       },
       {
         "q": "What does \"Neither is there salvation in any other: for there is none other name under heaven given among men, whereby we must be saved.\" (Acts 4:12) affirm about salvation?",

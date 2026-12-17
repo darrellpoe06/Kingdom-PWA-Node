@@ -55,70 +55,70 @@ export default {
   "quiz": {
     "questions": [
       {
-        "q": "What does being called 'well-spoken' reflect according to Movement 1?",
+        "q": "According to James 2:1, what must not be joined to the faith of our Lord Jesus Christ?",
         "options": [
-          "High expectations for Black intelligence",
-          "Low expectations for Black intelligence",
-          "Neutral expectations",
-          "None of the above"
-        ],
-        "answer": 1,
-        "explain": "Being called 'well-spoken' reflects low expectations for Black intelligence, as it suggests surprise at their ability to communicate effectively."
-      },
-      {
-        "q": "What is the impact of systemic racism and daily microaggressions on Black people according to Movement 2?",
-        "options": [
-          "Premature physical aging",
-          "Increased job opportunities",
-          "Decreased stress levels",
-          "None of the above"
+          "Respect of persons",
+          "Good works",
+          "Prayer",
+          "Hospitality"
         ],
         "answer": 0,
-        "explain": "Systemic racism and daily microaggressions cause premature physical aging in Black people due to excessive stress."
+        "explain": "James 2:1 says to have not the faith of our Lord Jesus Christ, the Lord of glory, with respect of persons: no one is to be favoured over another."
       },
       {
-        "q": "What does Movement 3 emphasize as important?",
+        "q": "According to Ephesians 4:29, what kind of words are to come out of our mouths?",
         "options": [
-          "Standing together against injustice",
-          "Conforming to make employers comfortable",
-          "Avoiding discussions about race",
-          "None of the above"
+          "Whatever we feel",
+          "Words that win the argument",
+          "Words good for edifying, that minister grace",
+          "As few words as possible"
         ],
-        "answer": 0,
-        "explain": "Movement 3 emphasizes the importance of standing together against injustice and supporting one another."
+        "answer": 2,
+        "explain": "Ephesians 4:29 says let no corrupt communication proceed out of your mouth, but that which is good to the use of edifying."
       },
       {
-        "q": "What does Movement 4 teach about racial assumptions?",
+        "q": "According to Deuteronomy 6:7, to whom are Yahweh's words to be taught diligently?",
         "options": [
-          "They have no impact on opportunities",
-          "They affect opportunities and treatment",
-          "They are beneficial for Black professionals",
-          "None of the above"
-        ],
-        "answer": 1,
-        "explain": "Movement 4 teaches that racial assumptions affect opportunities and treatment, impacting more than just feelings."
-      },
-      {
-        "q": "What does Movement 5 critique about historical societal parameters?",
-        "options": [
-          "Limiting perceptions of Black capabilities",
-          "Encouraging self-degradation",
-          "Increasing job opportunities for all races",
-          "None of the above"
-        ],
-        "answer": 0,
-        "explain": "Movement 5 critiques historical societal parameters that limit perceptions of Black capabilities, recognizing when praise is given due to surprise rather than genuine achievement."
-      },
-      {
-        "q": "What does Movement 6 discuss regarding self-degradation among Black communities?",
-        "options": [
-          "Positive impact on self-esteem",
-          "Negative impact and need for education",
-          "No significant impact",
-          "None of the above"
+          "Only to the priests",
+          "To thy children",
+          "To the kings of the nations",
+          "To no one until they ask"
         ],
         "answer": 1,
-        "explain": "Movement 6 discusses the negative impact of self-degradation and emphasizes the need for education to address centuries of oppression."
+        "explain": "Deuteronomy 6:7 says to teach them diligently unto thy children, at home and by the way, lying down and rising up."
+      },
+      {
+        "q": "According to Malachi 4:6, whose hearts are turned toward one another?",
+        "options": [
+          "Kings and their servants",
+          "Buyers and sellers",
+          "Fathers and children",
+          "Strangers and travellers"
+        ],
+        "answer": 2,
+        "explain": "Malachi 4:6 says He shall turn the heart of the fathers to the children, and the heart of the children to their fathers."
+      },
+      {
+        "q": "According to Proverbs 27:17, what does iron do to iron?",
+        "options": [
+          "Breaks it",
+          "Sharpens it",
+          "Hides it",
+          "Rusts it"
+        ],
+        "answer": 1,
+        "explain": "Proverbs 27:17 says iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
+      },
+      {
+        "q": "According to James 5:16, what are believers to do for one another?",
+        "options": [
+          "Keep their faults hidden",
+          "Judge one another",
+          "Compete with one another",
+          "Confess their faults and pray for one another"
+        ],
+        "answer": 3,
+        "explain": "James 5:16 says confess your faults one to another, and pray one for another, that ye may be healed."
       }
     ]
   },

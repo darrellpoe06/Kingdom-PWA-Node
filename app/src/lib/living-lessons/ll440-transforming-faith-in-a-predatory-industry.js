@@ -66,37 +66,37 @@ export default {
         "explain": "The Word teaches that true faith in Christ transforms lives, setting believers apart from the world, as seen in \"Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.\" (2 Corinthians 5:17)."
       },
       {
-        "q": "What does the hip-hop industry often do to its artists?",
+        "q": "According to Deuteronomy 6:7, to whom are Yahweh's words to be taught diligently?",
         "options": [
-          "Exploits them for profit, leading to legal troubles and early deaths.",
-          "Supports them financially and legally.",
-          "Provides them with a stable and safe environment.",
-          "Encourages them to focus on spiritual growth."
+          "Only to the priests",
+          "To thy children",
+          "To the kings of the nations",
+          "To no one until they ask"
         ],
-        "answer": 0,
-        "explain": "The hip-hop industry often exploits artists for profit, leading to legal troubles and early deaths, highlighting the moral impact of the industry."
+        "answer": 1,
+        "explain": "Deuteronomy 6:7 says to teach them diligently unto thy children, at home and by the way, lying down and rising up."
       },
       {
-        "q": "What is the connection between the music industry and prisons?",
+        "q": "According to Malachi 4:6, whose hearts are turned toward one another?",
         "options": [
-          "The same entities that own the music industry also own private prisons.",
-          "There is no connection between the music industry and prisons.",
-          "The music industry helps to reduce the number of private prisons.",
-          "The music industry and prisons are completely separate entities."
+          "Kings and their servants",
+          "Buyers and sellers",
+          "Fathers and children",
+          "Strangers and travellers"
         ],
-        "answer": 0,
-        "explain": "The same entities that own the music industry also own private prisons, illustrating the interconnectedness of profit-driven industries."
+        "answer": 2,
+        "explain": "Malachi 4:6 says He shall turn the heart of the fathers to the children, and the heart of the children to their fathers."
       },
       {
-        "q": "What image of success does the music industry promote?",
+        "q": "According to Proverbs 27:17, what does iron do to iron?",
         "options": [
-          "A superficial image of success that traps individuals in materialism and competition.",
-          "A deep and meaningful image of success.",
-          "An image focused on community and family.",
-          "An image based on spiritual growth and service."
+          "Breaks it",
+          "Sharpens it",
+          "Hides it",
+          "Rusts it"
         ],
-        "answer": 0,
-        "explain": "The music industry promotes a superficial image of success that traps individuals in materialism and competition."
+        "answer": 1,
+        "explain": "Proverbs 27:17 says iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
       },
       {
         "q": "According to the Word, how should believers respond to the world?",

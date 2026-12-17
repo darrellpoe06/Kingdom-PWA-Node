@@ -66,15 +66,15 @@ export default {
         "explain": "Everything belongs to Yahweh as stated in \"The earth is the LORD’s, and the fulness thereof; the world, and they that dwell therein.\" (Psalms 24:1)."
       },
       {
-        "q": "What provides believers with authority and protection when rebuking the devil?",
+        "q": "According to John 14:27, what does Jesus leave with His own?",
         "options": [
           "Fear",
-          "Money",
-          "Jesus' name",
-          "Strength"
+          "Riches",
+          "His peace",
+          "Silence"
         ],
         "answer": 2,
-        "explain": "Believers can confidently use Jesus' name to provide authority and protection against the devil."
+        "explain": "John 14:27 records Jesus leaving His peace with His own, and telling them not to let their heart be troubled or afraid."
       },
       {
         "q": "What is a primary focus of prayer according to this lesson?",
@@ -85,29 +85,29 @@ export default {
           "Finding friends"
         ],
         "answer": 0,
-        "explain": "Prayer focuses on rearranging hearts and minds to heal broken souls."
+        "explain": "Prayer focuses on rearranging hearts and minds to heal broken souls. Psalms 147:3 says He healeth the broken in heart, and bindeth up their wounds."
       },
       {
-        "q": "What can believers call upon Yahweh's name for?",
+        "q": "According to 1 Samuel 30:6, what did David do when he was greatly distressed?",
         "options": [
-          "Deliverance",
-          "Vacation plans",
-          "New clothes",
-          "Video games"
+          "He fled the camp",
+          "He blamed the people",
+          "He gave up",
+          "He encouraged himself in Yahweh"
         ],
-        "answer": 0,
-        "explain": "Believers can call upon Yahweh's name for deliverance and help, emphasizing His attributes as faithful, righteous, protector, provider, and healer."
+        "answer": 3,
+        "explain": "1 Samuel 30:6 says David was greatly distressed, but he encouraged himself in Yahweh."
       },
       {
-        "q": "What is encouraged for daily protection and guidance?",
+        "q": "According to Proverbs 27:17, what does iron do to iron?",
         "options": [
-          "Dwelling under Yahweh’s wings",
-          "Going to the gym",
-          "Eating ice cream",
-          "Playing video games"
+          "Breaks it",
+          "Sharpens it",
+          "Hides it",
+          "Rusts it"
         ],
-        "answer": 0,
-        "explain": "Seeking Yahweh's presence daily by dwelling under His wings is encouraged for protection and guidance."
+        "answer": 1,
+        "explain": "Proverbs 27:17 says iron sharpeneth iron; so a man sharpeneth the countenance of his friend."
       },
       {
         "q": "What does loving Jesus entail according to \"He that loveth me not keepeth not my sayings: and the word which ye hear is not mine, but the Father’s which sent me.\" (John 14:24)?",
