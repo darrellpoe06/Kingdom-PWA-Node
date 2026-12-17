@@ -31,6 +31,8 @@ export const REVIEWED = Object.freeze({
     'll422-',
     // ll431 The Sovereignty of Yahweh in Current Events (DR-1965): He sets up kings and removes them (Daniel 2:21); His kingdom cannot be shaken (Hebrews 12:28); faith teaching.
     'll431-',
+    // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
+    'll435-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',

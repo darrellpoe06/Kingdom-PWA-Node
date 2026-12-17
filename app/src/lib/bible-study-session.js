@@ -217,6 +217,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     evidence:
       'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row f3ea2eb5 (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1947, DR-1433)',
   }),
+  Object.freeze({
+    id: 'll435-the-healing-touch-overcoming-spiritual-blindness',
+    file: 'living-lessons/ll435-the-healing-touch-overcoming-spiritual-blindness.js',
+    date: '2026-12-04',
+    teacher: 'BG',
+    evidence:
+      'its own words: "This lesson comes from a Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row 3d1d4875 (Darrell, typed, 2026-12-04) on the NAS lesson builder (DR-1985, DR-1433)',
+  }),
 ]);
 
 export const BIBLE_STUDY_SESSION_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.map((l) => l.id));
