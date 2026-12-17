@@ -90,23 +90,136 @@ STORY_OPENING = "This is an openly made-up story."
 STORY_PART_WORDS = (
     110  # asked for 130 to 180; the app's own floor is 60 (gates.STORY_WORDS)
 )
+# ONE PLACE, AND ONLY WHAT BELONGS THERE (DR-2030). Measured 2026-12-17 on L468:
+# asked for "a scene in another country ... a market" and handed the lesson's
+# whole outline, the tower set both stories to retelling the lesson: students of
+# an American university stood in a Lagos market quoting the lesson's own
+# theologian. Three lessons in a row were "a market in Lagos". The place is now
+# chosen in code, the story is handed ONE verse to picture and never the
+# outline, and what the lesson names is refused inside it.
 STORY_SCENES = (
     (
         "light",
-        "an everyday scene close to home: a school, a kitchen, a shop, a ball field",
+        (
+            "a school yard at recess",
+            "a family kitchen on a Saturday morning",
+            "a corner shop on a busy afternoon",
+            "a ball field after practice",
+            "a bus stop on the way to work",
+            "a barber shop on a Friday",
+            "a back-yard garden in spring",
+            "a church kitchen before a shared meal",
+        ),
     ),
     (
         "solemn",
-        "a scene in another country or culture, a market, a village, a harbour, told with dignity",
+        (
+            "a fishing village on the coast of Ghana",
+            "a hillside farm in Ethiopia",
+            "a harbour town in Jamaica",
+            "a market in Lagos, Nigeria",
+            "a weaving town in Guatemala",
+            "a rice village in Vietnam",
+            "a sheep farm in the hills of Scotland",
+            "a tea farm in Kenya",
+            "a river town in Brazil",
+            "a well in the desert of Jordan",
+            "a mountain village in Peru",
+            "a shipyard town in Poland",
+        ),
     ),
 )
 _STORY_RULES = (
-    "The story is openly made up, the way Jesus taught in parables: it pictures what this lesson teaches and never "
-    "explains it. Invent the people and give them ordinary first names. Never name Darrell, Poe, a real person, a "
-    "real company or a real church. Tell what happened, in order, in plain sentences: who they were, what was at "
-    "stake, what they chose, what came of it. Type no quotation mark at all: say what a person said without quoting "
-    "it. Place no tag inside the story."
+    "The story is openly made up, the way Jesus taught in parables: it pictures the verse and never explains it. "
+    "Invent the people and give them ordinary first names that belong to the place. Never name Darrell, Poe, a real "
+    "person, a real company, a real school or a real church. Everything in the story belongs to that one place: its "
+    "work, its food, its weather, its money, its troubles. Nothing from another country enters it. Nobody in the "
+    "story talks about a lesson, a debate, a book, a teacher or an idea: they face one ordinary trouble of their "
+    "own (a debt, a harvest, a quarrel, a journey, a promise) and what they choose pictures the verse. Tell what "
+    "happened, in order, in plain sentences: who they were, what was at stake, what they chose, what came of it. "
+    "Say each thing once: no sentence and no phrase comes twice. Type no quotation mark at all: say what a person "
+    "said without quoting it. Place no tag inside the story."
 )
+
+
+def story_scene(i, title):
+    """The story's tone and its one place, chosen in code so the same lesson
+    always gets the same place and lessons do not all get the same one."""
+    tone, scenes = STORY_SCENES[i]
+    return tone, scenes[sum(ord(c) for c in str(title or "")) % len(scenes)]
+
+
+_NAME = re.compile(r"\b[A-Z][a-z]+(?:\s+(?:[A-Z]\.|[A-Z][a-z]+)){1,3}|\b[A-Z]{3,}\b")
+_NOT_A_NAME = re.compile(
+    r"^(?:The|A|An|This|That|These|Those|What|Why|How|When|Where|Who|In|On|Of|For|And|But|Is|Are)\b"
+    r"|Yahweh|Jesus|Christ|Holy Spirit|Word|Lord|God|Scripture|Bible|Father|Son\b|Lamb|Part\b|KJV"
+)
+
+
+def lesson_names(*texts):
+    """The people, schools and works the lesson names: a parable invents its
+    own people, so none of these belongs inside it."""
+    out = []
+    for m in _NAME.finditer(" ".join(str(t or "") for t in texts)):
+        name = re.sub(r"\s+", " ", m.group(0)).strip()
+        if not _NOT_A_NAME.search(name) and name not in out:
+            out.append(name)
+    return out
+
+
+def _runs(text, n):
+    words = re.findall(r"[a-z']+", str(text or "").lower())
+    return [" ".join(words[k : k + n]) for k in range(max(0, len(words) - n + 1))]
+
+
+def story_faults(body, names=(), other=""):
+    """What makes a story a retelling: a name the lesson carries, a phrase said
+    twice, or the other story's own words."""
+    told = body[len(STORY_OPENING) :] if body.startswith(STORY_OPENING) else body
+    out = [
+        "the story names {}, which the lesson names; invent the people and the place".format(
+            n
+        )
+        for n in names
+        if re.search(r"\b{}\b".format(re.escape(n)), told)
+    ][:3]
+    seen, twice = set(), []
+    for run in _runs(told, 5):
+        if run in seen and run not in twice:
+            twice.append(run)
+        seen.add(run)
+    if twice:
+        out.append("the story says '{}' twice; say each thing once".format(twice[0]))
+    shared = [r for r in _runs(told, 6) if r in set(_runs(other, 6))] if other else []
+    if shared:
+        out.append(
+            "the story repeats the other story ('{}'); tell a different one".format(
+                shared[0]
+            )
+        )
+    return out
+
+
+def story_once(body, names=(), other=""):
+    """The story with each sentence standing once, and no sentence that carries
+    a name from the lesson: whole sentences taken out in code, never cut."""
+    said = {
+        re.sub(r"[^a-z ]", "", x.lower()).strip()
+        for x in SENTENCE.split(str(other or ""))
+    }
+    said.discard(re.sub(r"[^a-z ]", "", STORY_OPENING.lower()).strip())
+    kept = []
+    for sent in SENTENCE.split(str(body or "").strip()):
+        key = re.sub(r"[^a-z ]", "", sent.lower()).strip()
+        if not key or key in said:
+            continue
+        if any(re.search(r"\b{}\b".format(re.escape(n)), sent) for n in names):
+            continue
+        said.add(key)
+        kept.append(sent)
+    return " ".join(kept)
+
+
 _STORY_SHAPE = re.compile(
     r"TITLE:\s*(.*?)\s*VERSE:\s*(.*?)\s*STORY:\s*(.*)", re.DOTALL | re.IGNORECASE
 )
@@ -114,20 +227,20 @@ _STORY_SHAPE = re.compile(
 
 def story_prompt(i, title, lines, verses, taken=""):
     """One story to a call, in plain text: asked for as JSON two at a time the
-    tower wrote 41 to 56 words each, twice (trial 2479c8d1, 2026-12-16)."""
-    tone, scene = STORY_SCENES[i]
+    tower wrote 41 to 56 words each, twice (trial 2479c8d1, 2026-12-16). It is
+    handed one verse and one place, never the lesson's outline (DR-2030)."""
+    tone, scene = story_scene(i, title)
     return "\n\n".join(
         [
-            f"TASK: STORY {i + 1} OF 2 for the lesson '{title}'. A {tone} story: {scene}.",
-            "THE MOVEMENTS\n" + lines,
-            "VERSES THE STORY MAY NAME\n" + verses,
+            f"TASK: STORY {i + 1} OF 2. A {tone} made-up story set in {scene}.",
+            "THE VERSE THE STORY PICTURES\n" + verses,
             (
-                "Reply in exactly this shape, three labels and nothing else:\nTITLE: a short title\nVERSE: one tag "
-                "from the table, like [[Proverbs 11:1]]\nSTORY: the story, 130 to 180 words, nine to twelve sentences"
+                "Reply in exactly this shape, three labels and nothing else:\nTITLE: a short title\nVERSE: the tag "
+                "above, like [[Proverbs 11:1]]\nSTORY: the story, 130 to 180 words, nine to twelve sentences"
             ),
             _STORY_RULES
             + (
-                f" The other story is called '{taken}': write a different scene and other people."
+                f" The other story is called '{taken}': write other people and another trouble."
                 if taken
                 else ""
             ),
@@ -138,7 +251,7 @@ def story_prompt(i, title, lines, verses, taken=""):
 def story_more_prompt(i, title, told, need):
     return "\n\n".join(
         [
-            f"TASK: CARRY ON STORY {i + 1} OF 2 for the lesson '{title}'.",
+            f"TASK: CARRY ON STORY {i + 1} OF 2, set in {story_scene(i, title)[1]}.",
             "THE STORY SO FAR (do not repeat it)\n" + told,
             (
                 f"Write {need + 20} to {need + 60} MORE words that carry the same story on from its last sentence to "
@@ -168,7 +281,7 @@ def story_of(text, canon, i=0):
         body = body[len(STORY_OPENING) :].strip()
     entry = {
         "kind": "parable",
-        "tone": STORY_SCENES[i][0],
+        "tone": STORY_SCENES[i][0],  # the tone alone; the place is story_scene's
         "title": title,
         "body": f"{STORY_OPENING} {body}",
     }
@@ -190,30 +303,39 @@ def story_short(entry):
 def stories_part(run, outline, lines, table, canon):
     """The lesson's two parables: each its own part, carried on once when it is
     short, and None unless BOTH are sound (a lesson is not joined around one)."""
-    refs = list(outline["anchor"]) + [
+    refs = []
+    for r in list(outline["anchor"]) + [
         m["refs"][0] for m in outline["movements"] if m["refs"]
-    ]
+    ]:
+        if r not in refs:
+            refs.append(r)
+    names = lesson_names(outline["title"], lines)
     out = []
     for i in range(gates.STORIES_MIN):
         taken = out[0]["title"] if out else ""
+        other = out[0]["body"] if out else ""
+        verse = refs[min(i, len(refs) - 1) : min(i, len(refs) - 1) + 1]
 
-        def read(text, i=i):
+        def read(text, i=i, other=other):
             entry, faults = story_of(text, canon, i)
             if entry and not faults and story_short(entry) > 40:
                 faults = [
                     f"story {i + 1} is {len(entry['body'].split())} words; write 130 to 180"
                 ]
+            if entry:
+                faults = list(faults) + story_faults(entry["body"], names, other)
             return entry, faults
 
         entry = run.part(
             f"story-{i + 1}",
-            story_prompt(i, outline["title"], lines, table(refs[:12]), taken),
+            story_prompt(i, outline["title"], lines, table(verse), taken),
             None,
             predict=600,
             read=read,
         )
         if not entry:
             return None
+        entry = dict(entry, body=story_once(entry["body"], names, other))
         need = story_short(entry)
         if need:
             more = run.part(
@@ -228,7 +350,12 @@ def stories_part(run, outline, lines, table, canon):
                 tries=1,
             )
             if more:
-                entry = dict(entry, body=entry["body"] + " " + _story_words(more))
+                entry = dict(
+                    entry,
+                    body=story_once(
+                        entry["body"] + " " + _story_words(more), names, other
+                    ),
+                )
         if (
             gates.story_problems(entry, i)
             or not entry["verse"]
