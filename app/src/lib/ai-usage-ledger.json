@@ -7158,6 +7158,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2027-study-panel-never-read",
+      "date": "2026-12-17",
+      "task": "An open verse study panel inside the chapter was spoken and lit by the reader; marked not-read, test proves it",
+      "drs": [
+        "DR-2027"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "Follow-through on DR-2027 from a phone report"
+    },
+    {
       "id": "lesson-row-opens-2026-12-01",
       "date": "2026-12-01",
       "task": "Every lesson row on the Learning Zone opens to a wrapping grid (View all N / Slide), a topic hands over every lesson in one press instead of twelve at a time, the choice remembered on the device",

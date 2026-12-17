@@ -79,7 +79,8 @@ function VerseUnions({ refStr, text, onOpenRef, editionShort = 'KJV' }) {
     catch { /* clipboard blocked; no-op */ }
   };
   return (
-    <div className="ml-8 mb-2 border-l-2 border-[#5A6E3D] pl-3 pr-1 py-1.5 bg-[#FAF8F4]">
+    // A study panel is not the Word: the reader never speaks or lights it (DR-2027).
+    <div data-read-skip className="ml-8 mb-2 border-l-2 border-[#5A6E3D] pl-3 pr-1 py-1.5 bg-[#FAF8F4]">
       <div className="flex items-center gap-2 mb-1">
         <span className="text-[0.6875rem] uppercase tracking-wider text-[#5A6E3D] font-semibold" style={mono}>{refStr}</span>
         <button type="button" onClick={copy}
