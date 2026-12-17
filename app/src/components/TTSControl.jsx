@@ -49,7 +49,7 @@ import { useScreenAwake, NO_WAKE_LOCK_HINT } from '../lib/screen-awake.js';
 import { mayTryLiteVoice } from '../lib/voice-service.js';
 import { standInWords } from '../lib/my-voice.js';
 import { openReadingSource, registerReadingOpener } from '../lib/reading-source.js';
-import FloatingReader from './FloatingReader.jsx';
+import FloatingReader from './FloatingReader.jsx'; import { useCloudWordFollow } from '../lib/use-cloud-word-follow.js';
 import { loadFloat, saveFloat, clampRect, avoidRects, defaultRect } from '../lib/float-geometry.js';
 import { loadFollowPrefs, saveFollowPrefs } from '../lib/reader-follow-prefs.js';
 import { useDeviceClass } from '../lib/use-device-class.js';
@@ -241,7 +241,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
     // THE SOUND SHAPED ONTO THIS VOICE (DR-0801): pitch is kept per voice.
     pitch, setPitch, stepPitch,
     catalog, voiceId, setVoiceId, currentItem,
-    segmentIndex: enginePiece, setBoundaryHandler, deviceRead, cloudProgress, cloudPiece,
+    segmentIndex: enginePiece, setBoundaryHandler, deviceRead, cloudProgress, cloudPiece, cloudWithin,
     // How many pieces of this reading come before the text now playing
     // (DR-1254; optional in mocks): a hand-off's pieces count from 0 again.
     pieceOffset = 0,
@@ -807,8 +807,8 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
     const seg = st.follow && st.follow.segments ? st.follow.segments[st.base + idx] : null;
     if (seg && seg.text) rememberSentence(st.base + idx, seg.text);
   }, [cloudProgress, cloudPiece, pieceOffset, isReading, deviceRead, rememberSentence]);
-  // Reading over (or never started) → the full card comes back next open.
-  useEffect(() => { if (!isReading && !jumpLive) setMinimized(false); }, [isReading, jumpLive]);
+  useCloudWordFollow({ cloudWithin, isReading, deviceRead, followRef, pieceOffsetRef, prefsRef }); // DR-2027: the house voice lights each word
+  useEffect(() => { if (!isReading && !jumpLive) setMinimized(false); }, [isReading, jumpLive]); // reading over → the full card comes back next open
   // PLAY MEANS READ IT. A Play press records a want (read-target.js) and this
   // starts that lesson's reading the moment its target registers -- which is
   // usually a frame or two later, because pressing Play also opens the lesson

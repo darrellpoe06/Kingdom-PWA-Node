@@ -620,6 +620,24 @@
       "notes": "17:47:50Z → 17:53:16Z."
     },
     {
+      "id": "lesson-ll453-nas-e8a074c3",
+      "date": "2026-12-16",
+      "task": "L453 The Exclusivity of Salvation — Understanding Jesus as the Only Way: a Living Lesson built on the NAS by the lesson builder from row(s) fd252aba, written by tower-left",
+      "drs": [
+        "DR-1998"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 111463,
+        "out": 25629
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d8-ai-usage-ledger",
       "date": "2026-11-05",
       "task": "Per-task AI usage ledger with a guard, the slide's results table kept by the build, Admin panel",
@@ -1097,22 +1115,19 @@
       "notes": "Wall clock measured from session start 22:33Z to this entry, ~23:50Z. The estimate without AI is an engineer-style estimate, not a measurement."
     },
     {
-      "id": "lesson-ll455-nas-37838b95",
-      "date": "2026-12-16",
-      "task": "L455 The Importance of Biblical Truth in a Divided World: a Living Lesson built on the NAS by the lesson builder from row(s) cea9bf90, written by tower-left",
+      "id": "dr-2027-the-bible-is-read-with-every-control",
+      "date": "2026-12-17",
+      "task": "Bible chapter joins the app reader; house voice lights each word; voices reader gets pause, steps, speed, following, read-on",
       "drs": [
-        "DR-2000"
+        "DR-2027"
       ],
       "prs": [],
-      "model": "local",
-      "tokens": {
-        "in": 97482,
-        "out": 18681
-      },
+      "model": "unrecorded",
+      "tokens": null,
       "costUsd": null,
-      "wallClockHours": 0.3,
-      "estimateWithoutAiHours": 8,
-      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "measured in Chromium with a test voice; not yet heard on a phone"
     },
     {
       "id": "words-land-where-you-say",
@@ -1789,6 +1804,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 3,
       "notes": "Read from five live build records"
+    },
+    {
+      "id": "dr-2010-five-landed-lessons-mended",
+      "date": "2026-12-17",
+      "task": "L449 L451 L452 L454 L456 mended after landing: credit to what was sent, 315 repeated readings and 80 retyped verses cut, 7 quiz questions rest on a verse",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "all five came through the Research door; L447 came from his own typed words and keeps its credit"
     },
     {
       "id": "a-dormant-road-is-not-a-road",
@@ -9080,6 +9110,24 @@
       "notes": "502 verses filled, 0 faults; both pass the shared gate 12 of 12. Not read on a phone."
     },
     {
+      "id": "lesson-ll460-nas-d5106552",
+      "date": "2026-12-16",
+      "task": "L460 Understanding Extremist Groups Through Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) c4a36aa4, written by tower-right",
+      "drs": [
+        "DR-2006"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 68728,
+        "out": 15814
+      },
+      "costUsd": null,
+      "wallClockHours": 0.48,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov88-every-man-by-his-own-standard",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 88 built from one word over a forwarded ByteByteGo issue (EP232, six orchestration frameworks), all four age bands, 40-case gate",
@@ -10016,6 +10064,24 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "One-course readers keep the lessons (no strip). Proven to catch: the old first area fails two mounted cases."
+    },
+    {
+      "id": "lesson-ll455-nas-37838b95",
+      "date": "2026-12-16",
+      "task": "L455 The Importance of Biblical Truth in a Divided World: a Living Lesson built on the NAS by the lesson builder from row(s) cea9bf90, written by tower-left",
+      "drs": [
+        "DR-2000"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 97482,
+        "out": 18681
+      },
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     }
   ]
 }
