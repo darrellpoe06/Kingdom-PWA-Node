@@ -6283,6 +6283,24 @@
       "notes": "Darrell asked whether this is his to do later or automated"
     },
     {
+      "id": "lesson-ll452-nas-3ad807c3",
+      "date": "2026-12-16",
+      "task": "L452 Equality Before Yahweh — Challenging Racism and Systemic Injustice: a Living Lesson built on the NAS by the lesson builder from row(s) a6045254, written by tower-left",
+      "drs": [
+        "DR-1997"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 102661,
+        "out": 19455
+      },
+      "costUsd": null,
+      "wallClockHours": 0.31,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov115-every-man-unto-his-own-house",
       "date": "2026-12-08",
       "task": "Sovereign A.I. week 115 from a forwarded Git branching newsletter: the cost of a branch kept apart too long, the semantic conflict, integrate small and often, keep main fit to ship, fix upstream first",
@@ -6977,6 +6995,24 @@
       },
       "costUsd": null,
       "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "lesson-ll456-nas-2126655c",
+      "date": "2026-12-16",
+      "task": "L456 Jesus' Appearance — Challenging Eurocentric Views: a Living Lesson built on the NAS by the lesson builder from row(s) bb0b3062, written by tower-left",
+      "drs": [
+        "DR-2001"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 117552,
+        "out": 17966
+      },
+      "costUsd": null,
+      "wallClockHours": 0.31,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
@@ -7861,6 +7897,24 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 3,
       "notes": ""
+    },
+    {
+      "id": "lesson-ll447-nas-10fda43f",
+      "date": "2026-12-16",
+      "task": "L447 The Kingdom of Yahweh and Social Justice — Part 1: a Living Lesson built on the NAS by the lesson builder from row(s) 6580f81d, 82515955, written by tower-left",
+      "drs": [
+        "DR-1989"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 150482,
+        "out": 35728
+      },
+      "costUsd": null,
+      "wallClockHours": 0.47,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "a-lesson-claim-that-died-is-released",
