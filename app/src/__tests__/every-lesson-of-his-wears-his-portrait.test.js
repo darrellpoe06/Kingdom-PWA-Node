@@ -61,7 +61,14 @@ describe('each one wears his portrait, his cover and his name', () => {
     const p = presentLesson({ id: TOWER, title: "Ezekiel's Valley of Dry Bones" }, course, presentationIndex([]), { lite: true });
     expect(p.image).toEqual(BISHOP_GWIN_COVER);
     expect(p.displayTitle).toBe("Bishop Gwin: Ezekiel's Valley of Dry Bones");
-    expect(p.hasPresentation).toBe(true);
+    // His shared portrait is a cover, not a count: only a lesson with its OWN cover is live in the new look.
+    expect(p.hasPresentation).toBe(false);
+  });
+  it('his cover follows the address the screen resolved for it, so it loads under any app base', () => {
+    const ix = presentationIndex([]);
+    ix.hisCover = { src: '/poetech-app/learn-thumbs/bishop-gwin/w1280.webp' };
+    const p = presentLesson({ id: TOWER, title: 'T' }, course, ix, { lite: true });
+    expect(p.image.src).toBe('/poetech-app/learn-thumbs/bishop-gwin/w1280.webp');
   });
   it('PROVEN TO CATCH: a generated picture on his lesson is replaced by his own', () => {
     const rec = {

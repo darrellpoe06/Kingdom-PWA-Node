@@ -38,6 +38,9 @@ remember. The lesson builder runs this on the NAS after the merge.
 3. Each lesson in the set carries his portrait as its figure, the shared cover
    (`public/learn-thumbs/bishop-gwin/`), and a title that names him. A
    generated picture never stands on his lesson.
+4. The shared cover is a card and page cover, never a count: a lesson is live
+   in the new look only with its OWN cover (the fifteen), as the house's
+   own-cover tests hold. The cover is resolved against the app's base.
 
 ## Verification
 

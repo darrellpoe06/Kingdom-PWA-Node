@@ -100,9 +100,10 @@ export function presentLesson(lesson, course, index, { preview = false, lite = f
     displayTitle: his ? bishopGwinTitle(usable ? rec.displayTitle : original) : usable ? rec.displayTitle : original,
     thumbHeadline: usable ? rec.thumbHeadline || '' : '',
     promoDescription: usable ? rec.promoDescription || '' : '',
-    image: his && !hisOwnCover ? BISHOP_GWIN_COVER : usable && rec.image && rec.image.src ? rec.image : null,
+    image: his && !hisOwnCover ? (index && index.hisCover) || BISHOP_GWIN_COVER : usable && rec.image && rec.image.src ? rec.image : null,
     imageAlt: his && !hisOwnCover ? BISHOP_GWIN_COVER_ALT : usable && rec.visual ? rec.visual.alt || '' : '',
-    hasPresentation: !!usable || his,
+    // Live in the new look only with its OWN cover (the fifteen); his shared portrait is a card and page cover, never a count.
+    hasPresentation: !!usable,
     stale,
     status: rec ? rec.status : null,
     featured: !!(usable && rec.featured),
