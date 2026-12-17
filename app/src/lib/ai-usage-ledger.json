@@ -7395,6 +7395,24 @@
       "notes": "Darrell, spoken: little foxes, a ram in the bush, no vengeance; a friend unnamed"
     },
     {
+      "id": "lesson-ll458-nas-c833d947",
+      "date": "2026-12-16",
+      "task": "L458 Understanding Ancient African Civilizations Through Scripture: a Living Lesson built on the NAS by the lesson builder from row(s) 7a75fff6, written by tower-left",
+      "drs": [
+        "DR-2004"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 121749,
+        "out": 19458
+      },
+      "costUsd": null,
+      "wallClockHours": 0.34,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1923-compose-converge",
       "date": "2026-12-16",
       "task": "Answer a dated gate that came due: teach restartOnEveryPath to read a top-level compose converge as the restart it is, read 'every path' more strictly for it than for a function, refuse an echo that only mentions it, and replace the old why with the honest one — both remaining entries now lack a door a third-party product does not offer",
