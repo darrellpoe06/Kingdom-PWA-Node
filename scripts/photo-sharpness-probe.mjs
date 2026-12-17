@@ -53,6 +53,8 @@ const DIST = args[0] || fileURLToPath(new URL('../app/dist', import.meta.url));
 export const MAX_UPSCALE = 1.25;
 const NAV_TIMEOUT_MS = 45000;
 const SETTLE_CAP_MS = 8000;
+const MEASURE_PASSES = 3; // a surface under its floor is measured again before it is called hollow
+const REMEASURE_WAIT_MS = 5000;
 
 export const DEVICES = [
   { name: 'phone', width: 390, height: 844, dpr: 3 },
@@ -346,8 +348,20 @@ try {
             { timeout: 30000 }
           )
           .catch(() => fail(`${s.id} @${dev.name}: no finished picture in ${s.ready} within 30s, so there was nothing to measure`));
-      await loadEverything(page);
-      const pics = await measure(page);
+      // floor (2026-12-17): a page can finish settling with its pictures not yet drawn; on a slow runner
+      // learn-home @desktop measured 0 while phone and tablet measured 1074 (PR #3232). A surface below its
+      // floor is loaded and measured again, up to MEASURE_PASSES times, before it is called hollow; a page
+      // that truly draws nothing still fails, and every re-measure is said in the log.
+      let pics = [];
+      for (let pass = 1; pass <= MEASURE_PASSES; pass++) {
+        await loadEverything(page);
+        pics = await measure(page);
+        if (pics.length >= s.min) break;
+        if (pass < MEASURE_PASSES) {
+          console.log(`settle  ${s.id} @${dev.name}: ${pics.length} pictures on pass ${pass}, below ${s.min}; measuring again`);
+          await page.waitForTimeout(REMEASURE_WAIT_MS);
+        }
+      }
       coverage.push([s.id, dev.name, pics.length]);
       if (pics.length < s.min) fail(`${s.id} @${dev.name}: measured ${pics.length} pictures, expected at least ${s.min} (hollow run)`);
       for (const p of pics) {
