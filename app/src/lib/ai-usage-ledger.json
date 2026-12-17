@@ -3503,6 +3503,24 @@
       "notes": "six parallel readers audited the catalog for DR-1694; one fork wrote L345"
     },
     {
+      "id": "lesson-ll435-nas-a204f6f4",
+      "date": "2026-12-16",
+      "task": "L435 The Healing Touch — Overcoming Spiritual Blindness: a Living Lesson built on the NAS by the lesson builder from row(s) 3d1d4875, written by tower-left",
+      "drs": [
+        "DR-1985"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 125152,
+        "out": 25654
+      },
+      "costUsd": null,
+      "wallClockHours": 0.39,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1397-title-never-crushed",
       "date": "2026-11-10",
       "task": "A lesson row's title keeps a 12rem floor in the Latest and course lists, so Continue and Play wrap below it at large text sizes instead of crushing it",
@@ -3789,6 +3807,24 @@
       "wallClockHours": 1.6,
       "estimateWithoutAiHours": 12,
       "notes": "Before: banner 4.96x on a phone, 34 pictures above 1.25x. After: Learning Zone 0 above 1.25x; selftest catches the 311px files (82 findings)."
+    },
+    {
+      "id": "lesson-ll430-nas-ee469587",
+      "date": "2026-12-16",
+      "task": "L430 The Return of Christ and Eternal Destiny: a Living Lesson built on the NAS by the lesson builder from row(s) becabb87, written by tower-left",
+      "drs": [
+        "DR-1964"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 106460,
+        "out": 20646
+      },
+      "costUsd": null,
+      "wallClockHours": 0.33,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "a-tap-on-a-lesson-opens-the-lesson",
@@ -4226,6 +4262,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll428-nas-a66cbfb7",
+      "date": "2026-12-16",
+      "task": "L428 The Strategic Shift in Black Communities — Peace and Autonomy: a Living Lesson built on the NAS by the lesson builder from row(s) 7a3fe289, written by tower-left",
+      "drs": [
+        "DR-1962"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 74954,
+        "out": 15371
+      },
+      "costUsd": null,
+      "wallClockHours": 0.25,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "shell-dock-home-order-2026-11-13",
       "date": "2026-11-13",
       "task": "Phase C of the Love Corner shell redesign: the seven-tab church bar measured at 360 and 390 px, the home publishing its open section so Watch and Events light, the homepage in the picture's order with the Customize strip, the pair and the trio, Giving Book's locked surface",
@@ -4504,6 +4558,24 @@
       "notes": "Darrell: Fix it (Big Print screenshot of his record)"
     },
     {
+      "id": "lesson-ll416-nas-6c84c941",
+      "date": "2026-12-16",
+      "task": "L416 Forgiveness and Renewal: a Living Lesson built on the NAS by the lesson builder from row(s) ee6bbb9e, written by tower-left",
+      "drs": [
+        "DR-1949"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 107426,
+        "out": 21235
+      },
+      "costUsd": null,
+      "wallClockHours": 0.29,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov124-the-grass-withereth",
       "date": "2026-12-14",
       "task": "Sovereign A.I. week 124 from an A.I. newsletter (thread 1a274a0e4ffef8ea): generator, week file, gate test, DR",
@@ -4757,6 +4829,24 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell: Are the latest numbers always available when clicked on record? If not fix it"
+    },
+    {
+      "id": "lesson-ll437-nas-98d81bcf",
+      "date": "2026-12-16",
+      "task": "L437 Beware of False Prophets and Unrighteous Decrees: a Living Lesson built on the NAS by the lesson builder from row(s) ba13acf8, written by tower-right",
+      "drs": [
+        "DR-1975"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 99889,
+        "out": 25706
+      },
+      "costUsd": null,
+      "wallClockHours": 0.58,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "lesson-ll388-row-0a154fb3",
