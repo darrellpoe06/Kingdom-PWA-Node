@@ -56,7 +56,7 @@ const SPINE = [
   ['Mark 13:37', 'And what I say unto you I say unto all, Watch.'],
   ['John 1:29', 'Behold the Lamb of God, which taketh away the sin of the world'],
 ];
-const REVIEW = 're-review: 2026-12-16';
+const REVIEW = 're-review: 2027-01-16';
 
 // MEASURED 2026-11-18 on the spliced module (scripts/bank10-fill.mjs output):
 // 15 anchor references. The anchor exact; the sweep floor a little low.

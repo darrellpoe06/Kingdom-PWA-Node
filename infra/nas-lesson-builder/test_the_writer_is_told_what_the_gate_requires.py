@@ -137,6 +137,7 @@ class EveryGateTheBuilderJudgesByIsInTheWritersPrompt(unittest.TestCase):
         "quotation": "Never use an ellipsis inside a quotation",
         "voice": 'Say "Yahweh", never the generic "God"',
         "process": "Never a passage about OUR PIPELINE",
+        "repeat": "Never quote one",
         "depth": "AT LEAST 2000",
         "talk_together": "ALL THREE sentences go in EVERY place",
         "structure": '"verdict": "lesson" or "test-only"',

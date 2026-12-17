@@ -26,7 +26,10 @@ export function pinsIn(text) {
   const out = [];
   for (const m of String(text).matchAll(/node-version:\s*['"]?(\d+)/g)) out.push({ product: 'nodejs', cycle: m[1] });
   for (const m of String(text).matchAll(/python-version:\s*['"]?(\d+\.\d+)/g)) out.push({ product: 'python', cycle: m[1] });
-  for (const m of String(text).matchAll(/image:\s*(?:supabase\/)?postgres:(\d+)/g)) out.push({ product: 'postgresql', cycle: m[1] });
+  // Any registry path in front of the image counts (DR-1991): CI pulls the
+  // official image from the ECR Public mirror, and a pin the guard cannot read
+  // would leave PostgreSQL's end-of-life unwatched while every check stayed green.
+  for (const m of String(text).matchAll(/image:\s*(?:[\w.-]+\/)*postgres:(\d+)/g)) out.push({ product: 'postgresql', cycle: m[1] });
   return out;
 }
 
