@@ -1035,6 +1035,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "dr-2010-headless-sentences-given-back-their-verse",
+      "date": "2026-12-17",
+      "task": "450 sentences left headless by the repeat mend given back their verse in 24 tower lessons; L442 L445 L446 L450 mended; a test holds it",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
+    },
+    {
       "id": "learn-never-hands-back-live-player-moves",
       "date": "2026-11-26",
       "task": "The new Learn never hands the reader back to the classic page (All Courses, department chips), the tools panel drops duplicated classic controls, and the small live player drags and closes from itself",
