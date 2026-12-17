@@ -3653,6 +3653,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll474-nas-28295cba",
+      "date": "2026-12-17",
+      "task": "L474 From Darkness to Light — A Journey of Redemption and Transformation: a Living Lesson built on the NAS by the lesson builder from row(s) 47c0022a, written by tower-left",
+      "drs": [
+        "DR-2021"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 174146,
+        "out": 22804
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1399-house-says-how-its-clock-ran",
       "date": "2026-11-10",
       "task": "The NAS heartbeat carries the last cycle's failed and degraded service names; migration 0318 publishes them names-only; the OpsBoard shows them; loops-health reads them over poetech.us when the tailnet key is dead",
