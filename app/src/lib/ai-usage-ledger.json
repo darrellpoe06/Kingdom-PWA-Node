@@ -1097,6 +1097,21 @@
       "notes": "Wall clock measured from session start 22:33Z to this entry, ~23:50Z. The estimate without AI is an engineer-style estimate, not a measurement."
     },
     {
+      "id": "dr-2027-the-bible-is-read-with-every-control",
+      "date": "2026-12-17",
+      "task": "Bible chapter joins the app reader; house voice lights each word; voices reader gets pause, steps, speed, following, read-on",
+      "drs": [
+        "DR-2027"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "measured in Chromium with a test voice; not yet heard on a phone"
+    },
+    {
       "id": "words-land-where-you-say",
       "date": "2026-11-26",
       "task": "Words on the lesson picture open at the top with a Top/Middle/Bottom chip (per device, ?captions= link for the LED wall), full-screen words scale to the screen, and the new lesson look gets Present back into the presenter + projector workflow",
@@ -1771,6 +1786,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 3,
       "notes": "Read from five live build records"
+    },
+    {
+      "id": "dr-2010-five-landed-lessons-mended",
+      "date": "2026-12-17",
+      "task": "L449 L451 L452 L454 L456 mended after landing: credit to what was sent, 315 repeated readings and 80 retyped verses cut, 7 quiz questions rest on a verse",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "all five came through the Research door; L447 came from his own typed words and keeps its credit"
     },
     {
       "id": "a-dormant-road-is-not-a-road",
