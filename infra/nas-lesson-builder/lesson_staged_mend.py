@@ -262,9 +262,12 @@ def quiz_prompt(outline, lines, table):
                 '"answer": the number 0 to 3 of the right option, "explain": "one or two sentences"}]}'
             ),
             (
-                "One question to a movement, on what the Word shows there. Put the right answer in a different place each "
-                "time. An explanation says why from the Word and may place ONE tag. Write no percentage in an explanation, "
-                "and name Him Yahweh there, never by the generic name."
+                "One question to a movement, on what the Word shows there. EVERY question is answered by a verse in the "
+                "table above, and its explanation names that verse as Book Chapter:Verse or places its tag (ONE tag at "
+                "most). Never ask about a claim of the source that no verse states (a person's looks, a number, a history, "
+                "an opinion): the quiz tests the Word, not the video. The three wrong options are plainly wrong: never two "
+                "options that mean nearly the same thing. Put the right answer in a different place each time. Write no "
+                "percentage in an explanation, and name Him Yahweh there, never by the generic name."
             ),
         ]
     )

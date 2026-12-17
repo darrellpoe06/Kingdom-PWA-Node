@@ -55,70 +55,70 @@ export default {
   "quiz": {
     "questions": [
       {
-        "q": "According to Bishop Gwin's teachings, what is essential for experiencing prosperity?",
+        "q": "According to Galatians 6:7, what shall a man reap?",
         "options": [
-          "Maintaining a relationship with Yahweh",
-          "Celebrating life",
-          "Claiming Yahweh as your strength",
-          "Rejoicing in Yahweh"
-        ],
-        "answer": 0,
-        "explain": "Bishop Gwin emphasizes the importance of maintaining faith, hope, trust, and a relationship with Yahweh for experiencing prosperity."
-      },
-      {
-        "q": "What does Bishop Gwin encourage believers to do when they are faced with challenges?",
-        "options": [
-          "Claim Yahweh as their strength",
-          "Lift each other with kind words",
-          "Celebrate life",
-          "Rejoice in Yahweh"
-        ],
-        "answer": 1,
-        "explain": "Bishop Gwin teaches that hurt people often unintentionally harm others and encourages believers to lift each other with kind words."
-      },
-      {
-        "q": "Which movement emphasizes the importance of rejoicing in Yahweh?",
-        "options": [
-          "Rejoicing in Yahweh",
-          "Claiming Yahweh's Strength",
-          "Celebrating Life",
-          "The Impact of Words"
-        ],
-        "answer": 0,
-        "explain": "Bishop Gwin teaches that believers should rejoice in Yahweh and celebrate His excellence."
-      },
-      {
-        "q": "What does Bishop Gwin say about the impact of our words on others?",
-        "options": [
-          "Hurt people unintentionally harm others",
-          "Claim Yahweh as your strength",
-          "Rejoice in Yahweh",
-          "Maintain faith, hope, and trust"
-        ],
-        "answer": 0,
-        "explain": "Bishop Gwin teaches that hurt people often unintentionally harm others with their words."
-      },
-      {
-        "q": "According to Bishop Gwin's teachings, what should believers do when they feel heavy-hearted?",
-        "options": [
-          "Claim Yahweh as your strength",
-          "Lift each other with kind words",
-          "Celebrate life",
-          "Rejoice in Yahweh"
+          "Whatever he wishes",
+          "What others sow",
+          "Whatsoever he soweth",
+          "Nothing"
         ],
         "answer": 2,
-        "explain": "Bishop Gwin encourages believers to celebrate life and be grateful for another day to thrive."
+        "explain": "Galatians 6:7 says whatsoever a man soweth, that shall he also reap."
       },
       {
-        "q": "What does Bishop Gwin encourage believers to do when others are not interested in hearing about Yahweh?",
+        "q": "According to Proverbs 12:25, what makes a heavy heart glad?",
         "options": [
-          "Claim Yahweh as your strength",
-          "Lift each other with kind words",
-          "Celebrate life",
-          "Rejoice in Yahweh"
+          "A good word",
+          "More money",
+          "A long rest",
+          "Being left alone"
         ],
         "answer": 0,
-        "explain": "Bishop Gwin encourages believers to claim Yahweh as their strength when others do not want to hear about Him."
+        "explain": "Proverbs 12:25 says heaviness in the heart of man maketh it stoop: but a good word maketh it glad."
+      },
+      {
+        "q": "According to Psalms 118:24, what will we do in the day Yahweh has made?",
+        "options": [
+          "Complain about it",
+          "Rejoice and be glad in it",
+          "Wait for a better one",
+          "Fear it"
+        ],
+        "answer": 1,
+        "explain": "Psalms 118:24 says this is the day which the LORD hath made; we will rejoice and be glad in it."
+      },
+      {
+        "q": "According to Proverbs 15:13, what does a merry heart make?",
+        "options": [
+          "A cheerful countenance",
+          "A proud look",
+          "A heavy spirit",
+          "An idle hand"
+        ],
+        "answer": 0,
+        "explain": "Proverbs 15:13 says a merry heart maketh a cheerful countenance: but by sorrow of the heart the spirit is broken."
+      },
+      {
+        "q": "According to Psalms 150:6, who is to praise Yahweh?",
+        "options": [
+          "Only the singers",
+          "Only the priests",
+          "Only those without trouble",
+          "Every thing that hath breath"
+        ],
+        "answer": 3,
+        "explain": "Psalms 150:6 says let every thing that hath breath praise the LORD."
+      },
+      {
+        "q": "According to Romans 1:16, to whom is the gospel of Christ the power unto salvation?",
+        "options": [
+          "To the wise only",
+          "To every one that believeth",
+          "To one nation only",
+          "To those who earn it"
+        ],
+        "answer": 1,
+        "explain": "Romans 1:16 says the gospel of Christ is the power unto salvation to every one that believeth; to the Jew first, and also to the Greek."
       }
     ]
   },

@@ -1114,7 +1114,7 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
         self,
     ):
         good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
-        stands = dict(good, explain="Yahweh keeps His people and He does not sleep.")
+        stands = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
         cut = dict(good, explain="The living God keeps Israel.")
         self.assertEqual(ls.quiz_problems({"questions": [stands] * 6}, None), [])
         self.assertIn(
@@ -1122,6 +1122,25 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
             ls.quiz_problems({"questions": [cut] + [stands] * 5}, None),
         )
         self.assertEqual(mend.TAG.sub("", mend.scrub(cut["explain"])).split(), [])
+
+
+class TheQuizTestsTheWord(unittest.TestCase):
+    """DR-2025: L423 marked "Brown" wrong and "Dark" right for the Lord's skin, which no verse states."""
+
+    def test_PROVEN_TO_CATCH_a_question_with_no_verse_behind_it_is_refused(self):
+        good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
+        word = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
+        tagged = dict(good, explain="Yahweh keeps His people and He does not sleep [[Psalm 121:4]].")
+        claim = dict(
+            good,
+            q="What was His skin color according to historical context?",
+            explain="He is historically recognized as a man of darker skin, as the video says.",
+        )
+        self.assertEqual(ls.quiz_problems({"questions": [word, tagged] * 3}, None), [])
+        hit = ls.quiz_problems({"questions": [claim] + [word] * 5}, None)
+        self.assertEqual(len(hit), 1)
+        self.assertIn("question 1 names no verse", hit[0])
+        self.assertIn("never two options that mean nearly the same", mend.quiz_prompt({"title": "t", "movements": []}, "", lambda r: ""))
 
 
 class CapitalsAreTheJoins(unittest.TestCase):
@@ -1556,6 +1575,21 @@ class ABuildOutlivesTheQuarterHour(unittest.TestCase):
             self.assertIs(signal.getsignal(signal.SIGHUP), signal.SIG_IGN)
         finally:
             signal.signal(signal.SIGHUP, before)
+
+
+class APartIsSetPlain(unittest.TestCase):
+    def test_markdown_marks_never_reach_the_page(self):
+        text = "### Problems and Solutions\n\n**No Money from Banks**\n- **Problem:** No loans.\n1. **Wrath**: stronger."
+        out = ls.strip_marks(text)
+        self.assertNotIn("#", out)
+        self.assertNotIn("*", out)
+        self.assertEqual(
+            out, "PROBLEMS AND SOLUTIONS.\n\nNo Money from Banks.\nProblem: No loans.\n1. Wrath: stronger."
+        )
+
+    def test_plain_text_is_left_alone(self):
+        text = 'Yahweh loves the stranger. "He doth execute the judgment." (Deuteronomy 10:18)'
+        self.assertEqual(ls.strip_marks(text), text)
 
 
 if __name__ == "__main__":
