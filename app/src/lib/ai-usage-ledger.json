@@ -1773,6 +1773,21 @@
       "notes": "Read from five live build records"
     },
     {
+      "id": "dr-2010-five-landed-lessons-mended",
+      "date": "2026-12-17",
+      "task": "L449 L451 L452 L454 L456 mended after landing: credit to what was sent, 315 repeated readings and 80 retyped verses cut, 7 quiz questions rest on a verse",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "all five came through the Research door; L447 came from his own typed words and keeps its credit"
+    },
+    {
       "id": "a-dormant-road-is-not-a-road",
       "date": "2026-11-06",
       "task": "A dormant road is not a road: DR-1354's claim that the IMAP credential was already in place was false, and a dormant run asked to label threads was exiting 0",
