@@ -136,7 +136,9 @@ export const REVIEWED = Object.freeze({
   parenting: ['ll153-', 'll294-'],
   purpose: ['ll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
-  money: ['ll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-'],
+  money: ['ll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
+    // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
+    'll454-'],
   business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
