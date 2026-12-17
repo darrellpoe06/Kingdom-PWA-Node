@@ -4606,6 +4606,21 @@
       "notes": "Darrell: use it for potential properties we are looking to purchase; other users will want it"
     },
     {
+      "id": "builder-lesson-digit-points",
+      "date": "2026-12-16",
+      "task": "Builder lessons write '1. TITLE.' and the formatter cut the '1.' off, so the title became point 1 and a number dangled before each point; the author's digits now number the points when they are the structure",
+      "drs": [
+        "DR-1988"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.9,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch on main (4 of 6 fail); ll383 and ll407 measured unchanged."
+    },
+    {
       "id": "sov101-a-little-leaven-leaveneth-the-whole-lump",
       "date": "2026-11-23",
       "task": "Sovereign A.I. week 101 from one word over a forwarded security notice (thread 1a208f5960ac285d): Word first on 1 Corinthians 5:6 and Exodus 12:19, a little leaven through the whole lump and the whole house searched; a flaw in a shared Java runtime hiding in applications, container images and appliances; find every copy, exposed services first, patch, restart and rebuild, a dated mitigation while the patch waits, and the watchman who passes the warning on; four hand-written bands, every verse generator-filled from the KJV; the house measured from infra/ and the build workflows.",
