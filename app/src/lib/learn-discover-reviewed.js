@@ -123,6 +123,8 @@ export const REVIEWED = Object.freeze({
     'll375-',
     // ll430 The Return of Christ and Eternal Destiny (DR-1964): the resurrection, the reign and the end, taught from the Word.
     'll430-',
+    // ll456 Jesus' Appearance, Challenging Eurocentric Views (DR-2001): how the Word itself describes Him (Revelation 1:14; Daniel 7:9), taught from the text.
+    'll456-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
   history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
