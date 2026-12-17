@@ -148,7 +148,9 @@ export const REVIEWED = Object.freeze({
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   money: ['ll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
     // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
-    'll454-'],
+    'll454-',
+    // ll459 Breaking Free from Invisible Chains (DR-2005): debt, global finance and Yahweh's provision (Proverbs 12:19; James 5:1; Deuteronomy 8:17); money and the nations.
+    'll459-'],
   business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
