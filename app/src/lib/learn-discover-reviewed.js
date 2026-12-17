@@ -136,7 +136,9 @@ export const REVIEWED = Object.freeze({
     // ll450 Europe's Challenges and Yahweh's Judgment (DR-1994): nations judged for their actions, aid, integration and economic decline read by the Word; the world as it is.
     'll450-',
     // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.
-    'll452-'],
+    'll452-',
+    // ll460 Understanding Extremist Groups Through Biblical Principles (DR-2006): testing what is said by the Word (Acts 17:11) and the powers that be (Romans 13:1); the world as it is.
+    'll460-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   parenting: ['ll153-', 'll294-'],
