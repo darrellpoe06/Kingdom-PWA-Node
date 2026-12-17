@@ -5976,6 +5976,21 @@
       "notes": "Darrell's screenshot: 2 of 51 beside courses read in full at 100%"
     },
     {
+      "id": "dr-2022-a-lesson-arrives-when-it-can-be-opened",
+      "date": "2026-12-17",
+      "task": "Arrivals card and Message wait until a published lesson is in the app",
+      "drs": [
+        "DR-2022"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 1,
+      "notes": "cause traced to the builder tagging at push"
+    },
+    {
       "id": "l347-he-is-worth-the-rigor",
       "date": "2026-11-26",
       "task": "L347 He Is Worth the Rigor: Darrell's spoken teaching on growing by doing and longsuffering with the slower grower, built as a Living Lesson, plus its Relationships shelf entry",
