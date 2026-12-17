@@ -1180,6 +1180,21 @@
       "notes": "Thread 1a208fb97b576d51. Outage and cause reported by one source; A.I. link denied, not established. Bands 0.53/0.63/0.66/0.75 after one pass of taught paragraphs."
     },
     {
+      "id": "dr-2029-the-bible-has-its-own-door",
+      "date": "2026-12-17",
+      "task": "Bible quick link in the Soul group of the menu",
+      "drs": [
+        "DR-2029"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "From a phone screenshot of the More menu"
+    },
+    {
       "id": "lesson-1a24717b56e23709",
       "date": "2026-12-08",
       "task": "sov114 An open letter in his hand: the stricter default, the checker chooses how a token is checked; two proven-to-catch selftest checks added to the sovereign key minter",
