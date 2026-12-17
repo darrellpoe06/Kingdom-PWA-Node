@@ -806,6 +806,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll429-nas-43639e8b",
+      "date": "2026-12-16",
+      "task": "L429 Systemic Racism and Its Impact on Society: a Living Lesson built on the NAS by the lesson builder from row(s) e1aff195, written by tower-right",
+      "drs": [
+        "DR-1963"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 94801,
+        "out": 20851
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov94-a-bag-with-holes",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 94 from one word over a forwarded ByteByteGo roundup (thread 1a1cb80997812109): Word first on Haggai 1:6 and 2 Chronicles 24:13; throughput without a defect rate as the one new teaching, the newsletter's figures as reported and the filing left out; four hand-written bands, every verse generator-filled from the KJV; the house examined by its own git history (429 merges in 30 days, 0 reverts, and why that zero measures nothing in a house that repairs forward). Stacked on sov93 for contiguous weeks.",
