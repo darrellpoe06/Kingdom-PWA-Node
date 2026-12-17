@@ -175,6 +175,18 @@ PART_RULES = """SCRIPTURE IN A PART
 - Write the part itself and nothing else: no greeting and no note about it."""
 
 
+# DR-2010: the whole-lesson writer is told who spoke and to say a thing once.
+# A part was told neither, so the towers credited the wrong person and read one
+# verse again and again. These are those rules of the standard, cut to a size a
+# small model holds through a short task.
+WHO_SAID_IT = """WHO SAID IT
+- Give each teaching, story or claim to the person the source names, and to no
+  one else. A story about someone's own life belongs to the one who told it.
+- The ROW RULES say whose teaching this is. Never put a source's words on
+  Darrell unless the ROW RULES say the teaching is his own.
+- Where the source names no one, say the speaker is not named. Never guess."""
+
+
 def system_prompt():
     return "\n\n".join(
         x
@@ -185,6 +197,9 @@ def system_prompt():
             ),
             section("WORD FIRST"),
             section("OUR VOICE (outside quotations)"),
+            WHO_SAID_IT,
+            section("SAY IT ONCE"),
+            section("PROVENANCE: ONE SHORT NOTE"),
             PART_RULES,
         )
         if x
@@ -348,6 +363,16 @@ def text_problems(text, lo=0, hi=0, tags=0, allowed=None, corpus=None):
                 )
         if len(good) < tags:
             p.append(f"placed {len(good)} different verse tag(s); at least {tags}")
+        # DR-2010: a verse is read once in a part. The same tag placed again
+        # and again is how one verse came to be quoted 18 times in a lesson.
+        seen = [canon_ref(corpus, x)[0] for x in found if canon_ref(corpus, x)]
+        again = sorted({r for r in seen if seen.count(r) > 1})
+        if again:
+            p.append(
+                "placed the same verse tag more than once ({}); place each tag once and say something new".format(
+                    "; ".join(again[:4])
+                )
+            )
     return p
 
 
@@ -424,6 +449,12 @@ def outline_of(obj, corpus, chunks=1, teaching_words=0):
         if not 1 <= part <= chunks:
             p.append(f"movement {i} points at part {part} of {chunks}")
             part = min(max(part, 1), chunks)
+        # DR-2010: a verse belongs to one movement. A reference an earlier
+        # movement already reads is dropped here while two of its own remain.
+        taken = {r for x in mv for r in x["refs"]}
+        fresh = [r for r in refs if r not in taken]
+        if len(fresh) >= 2:
+            refs = fresh
         mv.append({"title": t, "point": point, "refs": refs, "part": part})
     if len(mv) < MOVEMENTS_MIN:
         p.append(f"{len(mv)} usable movement(s); at least {MOVEMENTS_MIN}")
@@ -930,7 +961,7 @@ def outline_prompt(rules, title_hint, refs, chunks):
  "movements": [exactly 6, in teaching order; fold a smaller point into its neighbour:
    {"title": "a short heading",
     "point": "two sentences: what this movement teaches from the Word",
-    "refs": ["Book Chapter:Verse", ... 3 to 5 verses this movement reads],
+    "refs": ["Book Chapter:Verse", ... 3 to 5 verses this movement reads; a verse is given to ONE movement only, never two],
     "part": the number of the part of the teaching it mostly comes from}]
 }""")
     head.append(
@@ -971,7 +1002,8 @@ def movement_prompt(i, outline, rules, corpus):
             (
                 "Write this movement in full: 300 to 420 of your own words, Word first. Say what each verse shows, in order, "
                 "then what it asks of us, keeping the teaching's own examples. Place at least 3 different tags, each inside a "
-                "sentence that brings it in. Do not write the heading. Plain paragraphs."
+                "sentence that brings it in, and each tag ONCE only. Say a point once: never restate a sentence or a point "
+                "an earlier paragraph already made. Do not write the heading. Plain paragraphs."
             ),
         ]
     )
@@ -994,7 +1026,7 @@ def band_prompt(band, i, outline, movement_text, corpus):
             + verse_table(m["refs"], corpus),
             "Write {} to {} of your own words. This is a FULL retelling for this reader, every step of the movement told "
             "again in this reader's own register: not a summary, and not a copy. Do not reuse the movement's sentences. "
-            "Place at least 2 tags. Do not write a heading. Plain paragraphs.".format(
+            "Place at least 2 tags, each tag once only. Do not write a heading. Plain paragraphs.".format(
                 math.ceil(w * reg["aim"]), math.ceil(w * 1.1)
             ),
         ]
