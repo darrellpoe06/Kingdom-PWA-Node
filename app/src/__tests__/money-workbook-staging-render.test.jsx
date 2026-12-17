@@ -1,6 +1,6 @@
-// money-workbook-staging-render.test.jsx — the review-only screen (DR-1868).
+// money-workbook-staging-render.test.jsx — the staged workbook screen (DR-1868, DR-1980).
 // Synthetic data only. The screen shows the staged summary, the comparison with
-// the books on the device and the review queue, and it has no way to apply.
+// the books on the device and the review queue, and its one write path is gated.
 import { describe, it, expect, afterEach } from 'vitest';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -52,7 +52,7 @@ const data = {
 describe('the staged import screen', () => {
   it('shows the summary, the comparison and the queue, and says it changes nothing', async () => {
     const el = await mount({ money: { data }, initialPackage: pkgFixture(), store: memoryStagingStore() });
-    expect(el.textContent).toContain('Nothing on this screen changes a balance');
+    expect(el.textContent).toContain('Nothing changes until you approve the summary');
     expect(el.querySelector('[data-testid="staging-counts"]').textContent).toContain('Actual bank rows2');
     expect(el.querySelector('[data-testid="staging-violations"]').textContent).toBe('every workbook rule holds');
     expect(el.querySelector('[data-testid="staging-balances"]').textContent).toContain('never counted as household funds');
@@ -62,10 +62,13 @@ describe('the staged import screen', () => {
     expect(queue).toContain('Unclassified: needs a category');
     expect(queue).toContain('Cash App: not income until matched');
   });
-  it('has no way to apply: no Apply or Import button anywhere', async () => {
+  it('has one write path, and it stays locked until every gate is met and the summary is approved', async () => {
     const el = await mount({ money: { data }, initialPackage: pkgFixture(), store: memoryStagingStore() });
+    const btn = el.querySelector('[data-testid="import-apply-btn"]');
+    expect(btn.disabled).toBe(true);
+    expect(el.querySelector('[data-testid="import-approve"]').disabled).toBe(true);
     const labels = [...el.querySelectorAll('button')].map((b) => b.textContent);
-    expect(labels.some((l) => /apply|commit|import now|write to books/i.test(l))).toBe(false);
+    expect(labels.filter((l) => /import|apply/i.test(l))).toEqual(['Approve and import 0 records']);
     expect(labels).toEqual(expect.arrayContaining(['Save staged copy on this device', 'Remove staged copy']));
   });
   it('shows one summary for approval, says it is not ready to apply, and offers the full review as a download', async () => {

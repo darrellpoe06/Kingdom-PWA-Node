@@ -4204,3 +4204,28 @@ class TheBuilderNumbersPastEveryLesson(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# DR-1979: the run of show the builder writes, the same hour scripts/lib/run-of-show.mjs
+# lays out (app/src/__tests__/a-builder-lesson-has-its-run-of-show.test.js pins the
+# same expected string, so the two cannot drift apart unseen).
+RUN_OF_SHOW_EXPECTED = (
+    "Sixty minutes. 0-10: read Psalms 23:1 and John 10:11 aloud. 10-23: The Lord Is My Shepherd. "
+    "23-37: The Good Shepherd Gives His Life. 37-50: Goodness and Mercy. 50-60: the talking points, then the quiz."
+)
+
+
+def test_run_of_show_lays_out_the_hour_from_the_lesson():
+    obj = {"anchor": {"ref": "Psalms 23:1; John 10:11"},
+           "movements": [{"title": "THE LORD IS MY SHEPHERD"}, {"title": "The Good Shepherd Gives His Life"},
+                         {"title": "Goodness and Mercy."}]}
+    assert lb.run_of_show(obj) == RUN_OF_SHOW_EXPECTED
+
+
+def test_run_of_show_rides_in_the_committed_module_proven_to_catch():
+    m = lb.lesson_module(make_lesson(), 196)
+    assert m["facilitator"]["howToRun"] == (
+        "Sixty minutes. 0-10: read Psalms 121:4, Proverbs 20:10 and 1 Thessalonians 5:21 aloud. "
+        "10-23: The Keeper. 23-37: The Scale. 37-50: The Proof. 50-60: the talking points, then the quiz.")
+    # proven-to-catch: a lesson with no movements still gets an hour, never an empty string
+    assert "10-50: the lesson, read and talked through section by section." in lb.run_of_show(dict(make_lesson(), movements=[]))

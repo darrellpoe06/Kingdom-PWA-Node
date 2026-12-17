@@ -68,6 +68,22 @@ export function parseWaiting(text) {
       created_at: STAMP.test(createdAt) ? createdAt : 'unknown',
       created_by: UUID.test(createdBy) ? createdBy : 'unknown',
       tags: safeTags(tags),
+      // THE REASON IS READ HERE OR IT IS NEVER READ AT ALL (DR-1972).
+      // DR-1935 added rawReason() to read "past safeTags" -- but safeTags is
+      // applied HERE, one layer earlier, so by the time progressOf called it the
+      // array had already lost the tag. MEASURED on main after DR-1935 shipped:
+      // the bell's own run log carries `build-reason:` on the row, and the
+      // comment it posted carried no cause at all. Driven end to end, a real
+      // psql line gives tags ["lesson","build:claimed@...","build:failed@..."]
+      // and a cause of nothing.
+      //
+      // DR-1935's unit tests passed throughout, because they build rows by hand
+      // with raw tags and never go through parseWaiting. They proved the
+      // fixture, not the system -- the failure DR-0076 section 3 names, in the
+      // very change that was written to stop a witness dropping what it knew.
+      // So the reason is extracted from the RAW array at the one place it still
+      // exists, and safeTags keeps filtering everything else exactly as before.
+      reason: rawReason(Array.isArray(tags) ? tags : []),
     });
   }
   return out;
@@ -177,9 +193,6 @@ export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now
     return { post: false, reason: 'nothing changed since the last ring', waiting, keys };
   }
   const today = ringsToday(comments, now);
-  if (today >= maxPerDay) {
-    return { post: false, reason: `the per-day cap of ${maxPerDay} rings is reached`, waiting, keys, fresh, today };
-  }
   // A DAILY TOTAL IS NOT A RATE (DR-1940). MEASURED 2026-12-16: 20 of the 24
   // rings were spent in the trailing day and the last FIVE inside 39 minutes,
   // because this lane is event-driven (repository_dispatch from the builder,
@@ -214,6 +227,37 @@ export function decide(rows, comments, { maxPerDay = MAX_PER_DAY, now = Date.now
       reason: `only re-counted waiting rows; rang ${Math.round((now - since) / 60000)} min ago and the floor is ${Math.round(gapMs / 60000)} min (${maxPerDay}/day spread), ${waitMin} min to go`,
       waiting, keys, fresh, today, churnOnly,
     };
+  }
+  // THE CAP MUST NOT SILENCE THE NEWS (DR-1970). MEASURED, the day DR-1940
+  // landed: the bell spent all 24 rings by 06:32 and then said nothing for
+  // 8 h 44 min, while THIRTY lessons shipped and the waiting count fell from
+  // 164 to 134. The run log is unambiguous --
+  //   {"post":false,"reason":"the per-day cap of 24 rings is reached","waiting":136}
+  // -- and the lane ran fifteen times in that window and withheld every one.
+  // DR-1940 wrote this outcome down in advance and landed 45 minutes too late
+  // to stop it: a floor bounds how FAST a budget is spent, never what happens
+  // once it is gone. Churn had eaten the whole day, so the shipping could not
+  // be reported at all. That is DR-0975's absent witness, reached through its
+  // saturated one.
+  //
+  // So the cap learns the distinction the floor already makes. Churn may spend
+  // only a SHARE of the budget; the remainder is held for rows that actually
+  // reach a stage, and churn can never eat it. Derived from maxPerDay, never
+  // guessed, so the two cannot drift: two thirds to churn, one third reserved.
+  // On the measured day that would have stopped churn at 16 and left 8 rings
+  // for the news that went untold.
+  const churnBudget = Math.max(1, Math.floor((maxPerDay * 2) / 3));
+  if (churnOnly && today >= churnBudget) {
+    return {
+      post: false,
+      reason: `only re-counted waiting rows and churn has used ${today} of its ${churnBudget} (of ${maxPerDay}/day); the rest is held for rows that reach a stage`,
+      waiting, keys, fresh, today, churnOnly, churnBudget,
+    };
+  }
+  // The whole-day ceiling still holds, for news as well as churn: a gate that
+  // can ring without limit is no gate. News simply gets the headroom first.
+  if (today >= maxPerDay) {
+    return { post: false, reason: `the per-day cap of ${maxPerDay} rings is reached`, waiting, keys, fresh, today, churnOnly };
   }
   return { post: true, reason: last ? 'a row reached a new milestone' : 'first ring', waiting, keys, fresh, today };
 }
@@ -348,6 +392,31 @@ export function handbackCause(reason) {
   if (/passed its wall-clock budget/.test(why)) return { kind: 'budget', what: 'it passed its wall-clock budget' };
   if (/build process crashed/.test(why)) return { kind: 'crash', what: 'the build process crashed' };
   if (/placement .* is built by the hourly Routine/.test(why)) return { kind: 'placement', what: 'it is not a Living Lesson; the hourly Routine builds it' };
+  // THE OTHER HALF, NAMED (DR-1992). The first rollup to reach production read
+  // `69 other · 40 transient · 9 gates · 6 infrastructure · 2 crash`, so the
+  // largest bucket by far was "a reason the bell does not classify" -- a witness
+  // answering "I don't know" for more than half of what it reports.
+  //
+  // These four come from MEASURING the live reasons, counted by leading shape
+  // off the bell's own run: released 176, held-and-never-finished 149,
+  // RuntimeError/git 125, no-writer-reachable 118. Two of those strings are NOT
+  // in this repository -- they are produced NAS-side by code that is not checked
+  // in -- so they are matched as OBSERVED in the data and said to be, rather
+  // than quoted from a source file nobody here can open.
+  //
+  // `no writer reachable` is the one worth having. It is not a fault in the
+  // lesson or the builder at all: each tower holds one seat (DR-1920), so a row
+  // can wait purely because both writers are busy. That is a capacity reading,
+  // and it was invisible while it sat in "other".
+  if (/no writer reachable/.test(why)) return { kind: 'no-writer', what: 'no writer was free; every seat was taken (DR-1920)' };
+  if (/held-and-never-finished|the claim was released/.test(why)) return { kind: 'stuck-claim', what: 'a claim was taken and never finished' };
+  if (/the build that held it was gone; released/.test(why)) return { kind: 'released', what: 'the build holding it disappeared and it was released' };
+  if (/waits for a mender/.test(why)) return { kind: 'mending', what: 'a house draft is waiting for a mender' };
+  // An exception from the builder, named as a build error rather than left as
+  // "other" -- the message after the class can quote anything, so only the
+  // class is reported.
+  const err = /^(?:build-reason:)?([A-Za-z]*(?:Error|Exception)):/.exec(why);
+  if (err) return { kind: 'build-error', what: `the builder raised ${err[1]}` };
   const { gates, unlisted } = gatesFailedIn(why);
   if (gates.length || unlisted) {
     return {
@@ -396,7 +465,11 @@ export function progressOf(row, { versions = [], prs = [], now = Date.now() } = 
     pr: pr ? { number: pr.number, url: pr.url, state: pr.state } : null,
     // WHY it was handed back -- gate names and a classification only, never the
     // reason's prose, which quotes the lesson (DR-1935).
-    cause: handbackCause(rawReason(row.tags)),
+    // `row.reason` is what parseWaiting kept from the RAW tags (DR-1972);
+    // the rawReason(row.tags) fallback serves a row handed in directly, as
+    // every unit test does -- which is exactly why those tests could pass
+    // while the real path, through parseWaiting, carried nothing.
+    cause: handbackCause(row.reason || rawReason(row.tags)),
   };
 }
 
