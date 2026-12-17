@@ -732,6 +732,24 @@
       "notes": "7b58a63 push to this push."
     },
     {
+      "id": "lesson-ll440-nas-315d3f7f",
+      "date": "2026-12-16",
+      "task": "L440 Transforming Faith in a Predatory Industry: a Living Lesson built on the NAS by the lesson builder from row(s) 54f0b1ce, written by tower-right",
+      "drs": [
+        "DR-1978"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 75086,
+        "out": 16441
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d10-format-ratchet",
       "date": "2026-11-05",
       "task": "Prettier and ruff as a ratchet on files added since main; 28 of this session's files formatted",
@@ -3729,6 +3747,24 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "A finding, not an argument against DR-1828: no key is asked for. Direct evidence for its own re-review on 2026-12-22, which promises the 67 TS_AUTHKEY workflows are reversed; this says the readers reverse easily and the starters do not."
+    },
+    {
+      "id": "lesson-ll444-nas-ef277878",
+      "date": "2026-12-16",
+      "task": "L444 Understanding History Through the Lens of Scripture — Part 1: The Shaping of Historical Narratives: a Living Lesson built on the NAS by the lesson builder from row(s) 60d5ad86, written by tower-left",
+      "drs": [
+        "DR-1984"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 107166,
+        "out": 22612
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "dr-1401-house-reports-itself-lesson",
