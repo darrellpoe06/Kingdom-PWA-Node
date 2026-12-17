@@ -7532,6 +7532,24 @@
       "notes": "The new test caught 3 title-is-first-line cases on its first run."
     },
     {
+      "id": "lesson-ll472-nas-a8f50965",
+      "date": "2026-12-17",
+      "task": "L472 The Truth About Credit Repair — Navigating Financial Freedom with Wisdom: a Living Lesson built on the NAS by the lesson builder from row(s) e4598401, written by tower-left",
+      "drs": [
+        "DR-2019"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 127324,
+        "out": 17601
+      },
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "malcolm-x-his-own-words",
       "date": "2026-12-01",
       "task": "Malcolm X: L337 rebuilt and L362-L364 from his own published words, independent critique applied; gate reads declared works",
