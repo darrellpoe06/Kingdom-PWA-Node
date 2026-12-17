@@ -160,7 +160,9 @@ describe('a real git merge, no merge driver (what GitHub does)', () => {
     // broken scheme, and reaching for the data instead of the probe.
     let n;
     try {
-      n = spreadBy((ledgerGap) => ledgerGap <= 1);
+      // Same slot only: two entries placed one apart have a line between them and git merges them
+      // cleanly, so "adjacent" (<= 1) was a size lottery (red on main at 592 entries; DR-1980).
+      n = spreadBy((ledgerGap) => ledgerGap === 0);
     } catch {
       return; // at this size no consecutive pair collides; nothing to state
     }

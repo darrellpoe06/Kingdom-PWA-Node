@@ -96,7 +96,7 @@ describe('backupCoverage', () => {
     expect(ok.protectsDeviceHeldRecords).toBe(true);
     expect(ok.protectsAllRecords).toBe(false);
     expect(ok.readyToApply).toBe(false);
-    expect(ok.reasons.join(' ')).toMatch(/NAS database/);
+    expect(ok.reasons.join(' ')).toMatch(/signed in/);
     const stale = backupCoverage(pkg, recon, data, { verifiedExport: { counts: { accounts: 1, transactions: 9, debts: 0 } } });
     expect(stale.protectsDeviceHeldRecords).toBe(false);
     expect(stale.reasons[0]).toMatch(/changed after/);
