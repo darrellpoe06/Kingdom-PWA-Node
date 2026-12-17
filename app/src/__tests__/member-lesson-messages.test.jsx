@@ -105,6 +105,13 @@ describe('the Message says what was decided', () => {
     expect(owedMessage(row)).toBe('published');
     expect(owedMessage({ tags: [...row.tags, 'messaged:published'] })).toBe('');
   });
+
+  it('published but not in this build yet: no Message, and it says so (DR-2022)', () => {
+    const tags = ['lesson', 'lesson-published', 'lesson-id:ll99999-not-merged-yet'];
+    expect(publishedLessonOf(tags)).toMatchObject({ number: 'L99999', title: '', live: false });
+    expect(publishedMessage({ tags }, { url })).toBe('');
+    expect(publishedLessonOf(['lesson', 'lesson-published', `lesson-id:${L162}`]).live).toBe(true);
+  });
 });
 
 describe('delivery: encrypted or not at all, and the decision always stands', () => {

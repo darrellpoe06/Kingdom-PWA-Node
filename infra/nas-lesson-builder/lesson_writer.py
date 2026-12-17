@@ -161,6 +161,12 @@ TALK ABOUT IT TOGETHER (every lesson sends the reader to someone)
   family counts for nothing; the sentence must TELL one side to ask, tell,
   talk with, read with, sit with, share with, listen to or teach the other.
 
+SAY IT ONCE (DR-2010; Darrell 2026-12-17: lessons were repeating the same
+information and the same scriptures more than five times)
+- Read a verse once, then teach something new from another. Never quote one
+  reference more than three times in the lesson, and never restate a point or a
+  sentence an earlier part already made. A lesson moves forward.
+
 PROVENANCE: ONE SHORT NOTE, THEN THE TEACHING (DR-1710; Darrell 2026-11-30:
 "a short source mention or a one-sentence note in a lesson is fine. Only
 multi-paragraph process passages and timestamp clutter go.")
@@ -305,6 +311,41 @@ BG_MESSAGE_RULE = (
 )
 
 
+# DR-2010 (Darrell 2026-12-17): a link or discussion he SENDS IN is not his
+# teaching. The row is filed under his account, so the owner rule called it
+# "Darrell's own" and the lessons credited him for other people's words.
+FROM_RESEARCH_RULE = (
+    "- This came in through the research door: Darrell SENT it in to be studied by the Word. It is NOT his "
+    "teaching and he did not speak it. Never say the lesson comes from Darrell's teaching, and never put the "
+    "source's words on him. Credit the people who actually spoke or wrote it, by the names the source gives "
+    "(the speaker, the host, the guests, the author, the channel); where the source names no one, say plainly "
+    "that the speaker is not named. Say in one short sentence that this discussion was sent in for study and "
+    "that the Word is used to weigh and clarify what was said. The source is a witness to be weighed, never the "
+    "teacher: state each of its claims as what that person said, then answer it from a verse. Never teach a "
+    "claim of the source as the lesson's own point unless a verse you quote says it; where the Word says "
+    "otherwise, say so plainly and let the Word stand."
+)
+RESEARCH_CREDIT = re.compile(
+    r"(?i)\b(?:(?:comes?|came|drawn|taken|built)\s+from|based\s+on|by)\s+(?:a\s+|the\s+)?"
+    r"(?:(?:teachings?|messages?|sermons?|lessons?|talks?)\s+(?:by|of|from)\s+Darrell\b|Darrell(?:\s+Poe)?(?:'s|\u2019s)\s+"
+    r"(?:own\s+)?(?:teachings?|messages?|sermons?|lessons?|talks?)\b)|\bDarrell(?:\s+Poe)?\s+(?:taught|preached)\b")
+
+
+def credit_problems(obj, rows):
+    """DR-2010, deterministic: a lesson built from a research row never credits
+    Darrell as its teacher. [] for any other row, so the gate cannot fire where
+    the rule does not apply."""
+    if not isinstance(obj, dict) or obj.get("verdict") != "lesson":
+        return []
+    if not any("from-research" in (r.get("tags") or []) for r in (rows or [])):
+        return []
+    hit = RESEARCH_CREDIT.search(json.dumps(obj, ensure_ascii=False))
+    if hit:
+        return ["this came in through the research door: it is not Darrell's teaching; credit the people the "
+                "source names, found: '{}' (DR-2010)".format(hit.group(0))]
+    return []
+
+
 def history_problems(obj, rows):
     """DR-1433, deterministic: a lesson from Bishop Gwin's message carries the
     church-history part. [] for any other row, so the gate cannot fire where
@@ -357,6 +398,9 @@ def row_rules(rows, owner_ids):
             # by Darrell. The words are Bishop Gwin's; the header names the
             # message, the day and the recording.
             lines.append(BG_MESSAGE_RULE)
+            continue
+        if "from-research" in tags:
+            lines.append(FROM_RESEARCH_RULE)
             continue
         if who in owner_ids:
             name = next((t[len("lesson-name:"):] for t in tags if str(t).startswith("lesson-name:")), "")
