@@ -958,6 +958,39 @@ def lesson_prayer(obj):
     return p + " " + PRAYER_CLOSE
 
 
+_ROS_SMALL = frozenset("a an and as at but by for from in into nor of on or the to with".split())
+
+
+def _ros_title(title):
+    """A movement title as the run of show names it: title case, small words low."""
+    words = str(title).strip().rstrip(".!?:;").lower().split()
+    return " ".join(w if (i and w in _ROS_SMALL) else re.sub(r"^([^a-z]*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), w)
+                    for i, w in enumerate(words))
+
+
+def run_of_show(obj):
+    """facilitator.howToRun, laid out from what the lesson already holds (DR-1979):
+    its anchor verses read aloud, its movements in their own order across the
+    middle forty minutes, then the talking points and the quiz. Nothing new is
+    taught. Measured 2026-12-16: without it every builder lesson counted as
+    waiting in the library ratchet (DR-1266) and failed the build. The same
+    shape is scripts/lib/run-of-show.mjs, which backfilled the lessons this
+    builder had already landed."""
+    refs = [r.strip() for r in str((obj.get("anchor") or {}).get("ref") or "").split(";") if r.strip()]
+    said = refs[0] if len(refs) == 1 else (", ".join(refs[:-1]) + " and " + refs[-1] if refs else "")
+    parts = ["Sixty minutes.", "0-10: read {} aloud.".format(said) if said else "0-10: read the anchor verses aloud."]
+    titles = [_ros_title(m.get("title", "")) for m in (obj.get("movements") or []) if str(m.get("title", "")).strip()]
+    n = len(titles)
+    for i, t in enumerate(titles):
+        a = int(round(10 + 40.0 * i / n + 1e-9))
+        b = int(round(10 + 40.0 * (i + 1) / n + 1e-9))
+        parts.append("{}-{}: {}.".format(a, b, t))
+    if not n:
+        parts.append("10-50: the lesson, read and talked through section by section.")
+    parts.append("50-60: the talking points, then the quiz.")
+    return " ".join(parts)
+
+
 def lesson_module(obj, ll):
     """The committed lesson object, in the series' key order. A lesson whose
     writer wrote a prayer carries it last; one without is prayed for by the app."""
@@ -981,7 +1014,7 @@ def _lesson_module_core(obj, ll):
         "stories": story_entries(obj),
         "levels": {b: obj["levels"][b] for b in gates.FULL_BANDS},
         "quiz": {"questions": q},
-        "facilitator": {"talkingPoints": list(obj["facilitator"]["talkingPoints"])},
+        "facilitator": {"talkingPoints": list(obj["facilitator"]["talkingPoints"]), "howToRun": run_of_show(obj)},
         "lesson": compose_lesson(obj),
     }
 
@@ -1379,7 +1412,7 @@ def failure_lines(gate_results, limit=30):
             out.append('({}) was quoted as "{}" but the verse reads: {}'.format(f.get("ref"), f.get("quoted"), f.get("verse")))
         else:
             out.append("({}) {}".format(f.get("ref"), f.get("kind")))
-    for k in ("quotation", "voice", "process", "depth", "structure"):
+    for k in ("quotation", "voice", "process", "repeat", "depth", "structure"):
         out.extend((g.get(k) or {}).get("problems") or [])
     rg = g.get("repo_gates") or {}
     if (rg.get("processLanguage") or {}).get("passed") is False:
@@ -1620,7 +1653,7 @@ def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
 # =============================================================================
 REPAIR_WRITER = "house-editor"
 REPAIR_PER_SWEEP = int(os.environ.get("LESSON_REPAIR_PER_SWEEP", "2"))
-REPAIR_GATES = ("structure", "verse", "quotation", "voice", "process", "depth")
+REPAIR_GATES = ("structure", "verse", "quotation", "voice", "process", "repeat", "depth")
 _REPAIR_CODE = "repair-code:"
 _REPAIR_LEFT = "repair-left:"
 
@@ -2170,7 +2203,7 @@ class Build:
     @staticmethod
     def _gate_summary(g):
         bits = []
-        for k in ("structure", "verse", "quotation", "voice", "process", "depth"):
+        for k in ("structure", "verse", "quotation", "voice", "process", "repeat", "depth"):
             x = g.get(k) or {}
             if x and not x.get("passed"):
                 faults = x.get("faults") or x.get("problems") or []
@@ -2186,7 +2219,7 @@ class Build:
     def shape_problems(self, obj):
         """The writer's shape check PLUS the reading-under-the-light gate for an
         emailed teaching (DR-1361): the rows decide whether the rule applies."""
-        return writer.schema_problems(obj) + writer.reading_problems(obj, self.group) + writer.history_problems(obj, self.group)
+        return writer.schema_problems(obj) + writer.reading_problems(obj, self.group) + writer.history_problems(obj, self.group) + writer.credit_problems(obj, self.group)
 
     def _store(self, versions, chosen, lid=None):
         """Every version is kept: the database (lesson_versions) and a copy on

@@ -2894,6 +2894,40 @@ class BishopGwinMessageTest(unittest.TestCase):
         plain = dict(self.BG_ROW, tags=["lesson"])
         self.assertIn("This teaching is Darrell's own", lw.row_rules([plain], {"owner-1"}))
 
+    # ---- DR-2010: what Darrell sends in for study is not his teaching ----
+    RESEARCH_ROW = {"id": "r9", "created_by": "owner-1", "tags": ["lesson", "from-research", "research-source:x"]}
+
+    def test_PROVEN_TO_CATCH_a_research_row_is_never_called_darrells_own(self):
+        rules = lw.row_rules([self.RESEARCH_ROW], {"owner-1"})
+        self.assertNotIn("This teaching is Darrell's own", rules)
+        self.assertIn("NOT his teaching", rules)
+        self.assertIn("Credit the people who actually spoke", rules)
+        self.assertIn("never the teacher", rules)
+        self.assertIn("let the Word stand", rules)
+        # the tag is what decides: without it the same row IS his own
+        self.assertIn("This teaching is Darrell's own", lw.row_rules([dict(self.RESEARCH_ROW, tags=["lesson"])], {"owner-1"}))
+
+    def test_PROVEN_TO_CATCH_a_research_lesson_that_credits_darrell_fails(self):
+        for bad in ("This lesson comes from Darrell's teaching on ancient African civilizations.",
+                    "This lesson comes from a teaching by Darrell.",
+                    "This lesson comes from Darrell\u2019s teaching on the return of Christ.",
+                    "Darrell taught that Nubia shaped early Egypt."):
+            obj = {"verdict": "lesson", "lesson_intro": bad}
+            self.assertEqual(len(lw.credit_problems(obj, [self.RESEARCH_ROW])), 1, bad)
+            # his own spoken teaching may say so: the gate fires only on a research row
+            self.assertEqual(lw.credit_problems(obj, [{"tags": ["lesson"]}]), [], bad)
+        good = {"verdict": "lesson", "lesson_intro": "Darrell sent in this discussion for study; the speaker, Dr. Ama Reed, said Nubia shaped early Egypt."}
+        self.assertEqual(lw.credit_problems(good, [self.RESEARCH_ROW]), [])
+
+    def test_PROVEN_TO_CATCH_a_verse_quoted_over_and_over_fails(self):
+        once = " ".join('"x" ({})'.format(r) for r in ("John 3:16", "Acts 4:12", "1 John 3:17", "Song of Solomon 2:4"))
+        self.assertTrue(gates.repeat_gate({"lesson": once + ' "x" (John 3:16) "x" (John 3:16)'})["passed"], "three is allowed")
+        r = gates.repeat_gate({"lesson": once + ' "x" (John 3:16)' * 3})
+        self.assertFalse(r["passed"])
+        self.assertIn("John 3:16 is quoted 4 times", r["problems"][0])
+        # a band is not the adult lesson: the gate reads the lesson field only
+        self.assertTrue(gates.repeat_gate({"lesson": once, "youth": '(John 3:16) ' * 9})["passed"])
+
     def test_PROVEN_TO_CATCH_a_lesson_from_his_message_without_the_history_part_fails(self):
         obj = {"verdict": "lesson", "lesson_intro": "Bishop Gwin taught..."}
         self.assertEqual(len(lw.history_problems(obj, [self.BG_ROW])), 1)
@@ -4204,3 +4238,28 @@ class TheBuilderNumbersPastEveryLesson(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# DR-1979: the run of show the builder writes, the same hour scripts/lib/run-of-show.mjs
+# lays out (app/src/__tests__/a-builder-lesson-has-its-run-of-show.test.js pins the
+# same expected string, so the two cannot drift apart unseen).
+RUN_OF_SHOW_EXPECTED = (
+    "Sixty minutes. 0-10: read Psalms 23:1 and John 10:11 aloud. 10-23: The Lord Is My Shepherd. "
+    "23-37: The Good Shepherd Gives His Life. 37-50: Goodness and Mercy. 50-60: the talking points, then the quiz."
+)
+
+
+def test_run_of_show_lays_out_the_hour_from_the_lesson():
+    obj = {"anchor": {"ref": "Psalms 23:1; John 10:11"},
+           "movements": [{"title": "THE LORD IS MY SHEPHERD"}, {"title": "The Good Shepherd Gives His Life"},
+                         {"title": "Goodness and Mercy."}]}
+    assert lb.run_of_show(obj) == RUN_OF_SHOW_EXPECTED
+
+
+def test_run_of_show_rides_in_the_committed_module_proven_to_catch():
+    m = lb.lesson_module(make_lesson(), 196)
+    assert m["facilitator"]["howToRun"] == (
+        "Sixty minutes. 0-10: read Psalms 121:4, Proverbs 20:10 and 1 Thessalonians 5:21 aloud. "
+        "10-23: The Keeper. 23-37: The Scale. 37-50: The Proof. 50-60: the talking points, then the quiz.")
+    # proven-to-catch: a lesson with no movements still gets an hour, never an empty string
+    assert "10-50: the lesson, read and talked through section by section." in lb.run_of_show(dict(make_lesson(), movements=[]))

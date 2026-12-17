@@ -29,6 +29,10 @@ export const REVIEWED = Object.freeze({
     'pv-darby-seed-of-hate',
     // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
     'll422-',
+    // ll431 The Sovereignty of Yahweh in Current Events (DR-1965): He sets up kings and removes them (Daniel 2:21); His kingdom cannot be shaken (Hebrews 12:28); faith teaching.
+    'll431-',
+    // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
+    'll435-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
@@ -42,6 +46,8 @@ export const REVIEWED = Object.freeze({
     'pv-darby-willie-lynch-syndrome',
     'pv-munroe-kingdom-not-religion',
     'pv-munroe-how-a-kingdom-works',
+    // ll416 Forgiveness and Renewal (DR-1949): forgiveness without limit and the answer to Yahweh's call; faith teaching.
+    'll416-',
     'pv-munroe-colony-of-heaven',
     'pv-munroe-the-governor',
     'pv-munroe-forest-in-a-seed',
@@ -115,16 +121,18 @@ export const REVIEWED = Object.freeze({
     'll374-',
     // L375 (DR-1811, 2026-12-08): identity in the King's story, suffering before reigning; devotional. Its wealth movement is one of sixteen, not the lesson's subject.
     'll375-',
+    // ll430 The Return of Christ and Eternal Destiny (DR-1964): the resurrection, the reign and the end, taught from the Word.
+    'll430-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
-  history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-'],
+  history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   parenting: ['ll153-', 'll294-'],
   purpose: ['ll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   money: ['ll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-'],
-  business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
