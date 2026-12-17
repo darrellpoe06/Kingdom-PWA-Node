@@ -35,6 +35,8 @@ export const REVIEWED = Object.freeze({
     'll435-',
     // ll447 The Kingdom of Yahweh and Social Justice, Part 1 (DR-1989): serving the least is serving Him (Matthew 25:40); His kingdom is not of this world (John 18:36); faith teaching.
     'll447-',
+    // ll453 The Exclusivity of Salvation (DR-1998): salvation is found in Jesus alone (John 14:6; Acts 4:12); faith teaching.
+    'll453-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',

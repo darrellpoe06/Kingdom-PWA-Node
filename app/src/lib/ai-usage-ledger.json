@@ -620,6 +620,24 @@
       "notes": "17:47:50Z → 17:53:16Z."
     },
     {
+      "id": "lesson-ll453-nas-e8a074c3",
+      "date": "2026-12-16",
+      "task": "L453 The Exclusivity of Salvation — Understanding Jesus as the Only Way: a Living Lesson built on the NAS by the lesson builder from row(s) fd252aba, written by tower-left",
+      "drs": [
+        "DR-1998"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 111463,
+        "out": 25629
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d8-ai-usage-ledger",
       "date": "2026-11-05",
       "task": "Per-task AI usage ledger with a guard, the slide's results table kept by the build, Admin panel",
