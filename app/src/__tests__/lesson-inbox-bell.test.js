@@ -35,6 +35,7 @@ import {
   causeRollup,
   PRINTABLE_GATES,
   lastRingAt,
+  wasHandedBack,
 } from '../../../scripts/lesson-inbox-bell.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -1069,5 +1070,70 @@ describe('the bell names the reasons it used to shrug at', () => {
     const out = formatComment([rowWith(LIVE.noWriter, 1), rowWith(LIVE.noWriter, 2), rowWith(LIVE.released, 3)], [], {});
     expect(out).toContain('2 no-writer');
     expect(out).toContain('1 released');
+  });
+});
+
+// =============================================================================
+// A ROW AWAITING REVIEW IS NOT HANDED BACK -- DR-2002
+// =============================================================================
+// MEASURED on the live comment of 2026-12-17T01:10Z, counted off the bell's own
+// output: 99 rows carried a cause and were genuinely handed back -- and 13
+// marked "awaiting Darrell's review", one "gates checked" and one "building"
+// carried one too, because the filter was only `milestone !== 'shipped'`.
+// Fifteen rows said "handed back for:" while not being handed back, and every
+// one was counted into the rollup. The headline survived (`released` was
+// dominant either way) but the count was overstated and the words were wrong on
+// a row that is waiting on a PERSON, not on a build.
+describe('only a waiting row reports why it was handed back', () => {
+  const rowAt = (extra) => ({
+    id: 'f60ed2a5-1175-4b09-85ed-915fefdba044',
+    created_by: 'x',
+    created_at: '2026-11-17T03:02:12Z',
+    tags: [
+      'lesson',
+      ...extra,
+      'build:claimed@2026-12-16T00:02:36Z',
+      'build:failed@2026-12-16T00:05:00Z',
+      'build-reason:the build that held it was gone; released for a new build',
+    ],
+  });
+
+  it('a waiting row does report it', () => {
+    const p = progressOf(rowAt([]), {});
+    expect(String(p.milestone).startsWith('waiting')).toBe(true);
+    expect(wasHandedBack(p)).toBe(true);
+    expect(formatComment([rowAt([])], [], {})).toContain('handed back for:');
+  });
+
+  it('PROVEN TO CATCH: a row awaiting review does NOT, and is not counted', () => {
+    const row = rowAt(['awaiting-review']);
+    const p = progressOf(row, {});
+    expect(p.milestone).toBe('awaiting-review');
+    expect(p.cause).not.toBe(null); // the reason is still ON the row
+    expect(wasHandedBack(p)).toBe(false); // it is simply not why it waits now
+    const out = formatComment([row], [], {});
+    expect(out).not.toContain('handed back for:');
+    expect(out).not.toContain('Handed back for:');
+  });
+
+  it('nor does a row still in flight', () => {
+    for (const extra of [['lesson-building'], ['lesson-building', 'build:gated@2026-12-16T00:06:00Z']]) {
+      const p = progressOf(rowAt(extra), {});
+      expect(wasHandedBack(p)).toBe(false);
+    }
+  });
+
+  it('nor a shipped one, as before', () => {
+    const p = progressOf(rowAt(['lesson-captured', 'lesson-published', 'build:published@2026-12-16T00:09:00Z']), {});
+    expect(p.milestone).toBe('shipped');
+    expect(wasHandedBack(p)).toBe(false);
+  });
+
+  it('the rollup counts the waiting row and ignores the reviewed one', () => {
+    const waiting = rowAt([]);
+    const reviewed = { ...rowAt(['awaiting-review']), id: '29d2c703-6692-44aa-88d2-c347bea1ae3c' };
+    const out = formatComment([waiting, reviewed], [], {});
+    expect(out).toContain('1 released');
+    expect(out).not.toContain('2 released');
   });
 });

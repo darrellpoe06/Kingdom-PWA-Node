@@ -429,6 +429,25 @@ export function handbackCause(reason) {
   return { kind: 'other', what: 'a reason the bell does not classify' };
 }
 
+/**
+ * Is this row's recorded reason the reason it is sitting there NOW? (DR-2002)
+ *
+ * Only a row the queue still calls WAITING was handed back. A row that is
+ * `awaiting-review`, `building`, `gated`, `captured` or `shipped` has moved
+ * PAST its last hand-back, and the reason on it belongs to an earlier attempt.
+ *
+ * MEASURED on the live comment of 2026-12-17T01:10Z, counted off the bell's own
+ * output: 99 rows carried a cause and were genuinely handed back -- and 13
+ * marked "awaiting Darrell's review", one "gates checked" and one "building"
+ * carried one too. Fifteen rows said "handed back for:" while not being handed
+ * back, and every one of them was counted into the rollup. The headline held
+ * (`released` was dominant either way) but the number was overstated and the
+ * words were wrong on a row that is waiting on a person, not on a build.
+ */
+export function wasHandedBack(p) {
+  return Boolean(p && p.cause) && String(p.milestone || '').startsWith('waiting');
+}
+
 /** What one row in flight shows: never its body. */
 export function progressOf(row, { versions = [], prs = [], now = Date.now() } = {}) {
   const tags = safeTags(row.tags);
@@ -487,7 +506,7 @@ function progressLine(p) {
   if (p.gates.length) bits.push(`gates: ${p.gates.map(gateText).join(', ')}`);
   // The row's own why, so "is talkTogether still failing?" is answered by
   // reading the bell instead of querying the database by hand (DR-1935).
-  if (p.cause && p.milestone !== 'shipped') bits.push(`handed back for: ${p.cause.what}`);
+  if (wasHandedBack(p)) bits.push(`handed back for: ${p.cause.what}`);
   if (p.lesson) bits.push(`lesson \`${p.lesson}\``);
   if (p.pr) bits.push(`PR #${p.pr.number} (${p.pr.state.toLowerCase() || 'open'})`);
   return bits.join(' · ');
@@ -541,7 +560,7 @@ export function shippedButUnmarked(rows = [], records = []) {
  * names and counts (DR-1935).
  */
 export function causeRollup(ps) {
-  const withCause = (ps || []).filter((p) => p.cause && p.milestone !== 'shipped');
+  const withCause = (ps || []).filter(wasHandedBack);
   if (!withCause.length) return [];
   const kinds = new Map();
   const gates = new Map();
