@@ -5994,6 +5994,21 @@
       "notes": "Darrell's screenshot: 2 of 51 beside courses read in full at 100%"
     },
     {
+      "id": "dr-2022-a-lesson-arrives-when-it-can-be-opened",
+      "date": "2026-12-17",
+      "task": "Arrivals card and Message wait until a published lesson is in the app",
+      "drs": [
+        "DR-2022"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 1,
+      "notes": "cause traced to the builder tagging at push"
+    },
+    {
       "id": "l347-he-is-worth-the-rigor",
       "date": "2026-11-26",
       "task": "L347 He Is Worth the Rigor: Darrell's spoken teaching on growing by doing and longsuffering with the slower grower, built as a Living Lesson, plus its Relationships shelf entry",
@@ -8203,6 +8218,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 4,
       "notes": "Asks Learn for its front page rather than remounting, so read-aloud and a half-done quiz survive; the saved place is kept as the way back. Four reverts proven to catch; one exposed a weak assertion of mine."
+    },
+    {
+      "id": "dr-2023-names-and-clean-verses",
+      "date": "2026-12-17",
+      "task": "Tower lessons name who spoke; verse blocks stand once with no stray parenthesis",
+      "drs": [
+        "DR-2023"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 4,
+      "notes": "reader, builder, research fetch, 26 lessons mended"
     },
     {
       "id": "sov84-the-body-hath-many-members",
