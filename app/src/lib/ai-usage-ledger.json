@@ -552,6 +552,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll465-nas-46bab418",
+      "date": "2026-12-16",
+      "task": "L465 Understanding Jewish Identity and Race in Historical Context: a Living Lesson built on the NAS by the lesson builder from row(s) 9879ad8c, written by tower-left",
+      "drs": [
+        "DR-2012"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 131147,
+        "out": 22506
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
