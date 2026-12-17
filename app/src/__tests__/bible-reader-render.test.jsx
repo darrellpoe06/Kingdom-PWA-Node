@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import BibleReader from '../components/BibleReader.jsx';
 import { __setBibleFetcher } from '../lib/bible-kjv.js';
 import { __setXrefFetcher } from '../lib/bible-xref.js';
+import { getReadTarget, pendingRead, clearRead } from '../lib/read-target.js';
 
 const KJV_ASSETS = join(dirname(fileURLToPath(import.meta.url)), '../../public/bible/kjv');
 const XREF_ASSETS = join(dirname(fileURLToPath(import.meta.url)), '../../public/bible/xref');
@@ -235,10 +236,28 @@ describe('BibleReader — the whole KJV, read in-app', () => {
     expect(btn, 'the dramatized-read button renders in voices mode').toBeTruthy();
   });
 
-  it('the reader has a Play button to read the chapter aloud', async () => {
+  it('Listen hands the chapter to the app reader, which reads on into the next chapter (DR-2027)', async () => {
     await mount();
-    const play = [...container.querySelectorAll('button')].find((b) => /Play/.test(b.textContent || ''));
-    expect(play, 'a Play button renders in the reader').toBeTruthy();
+    const listen = container.querySelector('[data-testid="bible-listen"]');
+    expect(listen, 'a Listen button renders in the reader').toBeTruthy();
+    // The chapter on screen is the registered reading, mapped to the verses' own element.
+    const t = getReadTarget();
+    expect(t.owner).toBe('bible:kjv:Genesis:1');
+    expect(t.title).toBe('Genesis 1');
+    expect(t.text).toMatch(/^In the beginning God created the heaven and the earth\./);
+    expect(container.querySelector(`#${t.elementId}`)).toBeTruthy();
+    // The tap asks the one reader for THIS chapter.
+    await act(async () => { listen.click(); });
+    expect(pendingRead().owner).toBe('bible:kjv:Genesis:1');
+    clearRead();
+    // Hands-free: the reader's next() turns the chapter and the new one registers itself.
+    let advanced;
+    await act(async () => { advanced = t.next(); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(advanced).toBe(true);
+    const after = getReadTarget();
+    expect(after.owner).toBe('bible:kjv:Genesis:2');
+    expect(after.text).toMatch(/^Thus the heavens and the earth were finished/);
   });
 
   it('shows the Godhead together in Genesis 1 (Father, Son, Spirit) with a verified union link', async () => {

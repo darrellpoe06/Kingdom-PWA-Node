@@ -146,6 +146,9 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   // Which reading segment the NAS voice is speaking (-1 when it is not). The
   // pieces ARE the segments, so this is exact, never a guess from the clock.
   const [cloudPiece, setCloudPiece] = useState(-1);
+  // How far through the piece now playing the house voice is, 0..1 (DR-2027):
+  // the clip has no word timings, so this is what the page lights each word from.
+  const [cloudWithin, setCloudWithin] = useState({ piece: -1, f: 0 });
   // How much of the reading now playing is on the device (DR-0659):
   // { saved, total, bytes, keys } while the fetch-ahead runs, else null.
   const [offline, setOffline] = useState(null);
@@ -780,6 +783,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       onPace: (d) => { if (queueRef.current === q) trip().note('pace', d); },
       revoke: (u) => { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } },
       onProgress: (f) => setCloudProgress(f),
+      onWithin: (i, f) => setCloudWithin({ piece: i, f }),
       // The lock screen and the car show where in the lesson the voice is.
       onPosition: (pos) => { try { if (queueRef.current === q && bgRef.current) bgRef.current.setPosition(pos); } catch (_) { /* ignore */ } },
       onPiece: (i, w) => { if (queueRef.current === q) { setCloudPiece(i); trip().note('piece', { i, ...(w || {}) }); } },
@@ -1080,6 +1084,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       },
       revoke: (u) => { try { URL.revokeObjectURL(u); } catch (_) { /* ignore */ } },
       onProgress: (f) => setCloudProgress(f),
+      onWithin: (i, f) => setCloudWithin({ piece: i, f }),
       onPiece: (i) => { if (queueRef.current === q) setCloudPiece(i); },
       onPace: (d) => { if (queueRef.current === q) trip().note('pace', d); },
       onEnd: () => { if (queueRef.current === q) { queueRef.current = null; audioRef.current = null; setCloudPlaying(false); setCloudPaused(false); setCloudProgress(0); setCloudPiece(-1); } },
@@ -1464,6 +1469,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     cloudProgress,
     // The NAS voice's piece IS the reading segment (-1 when not playing one).
     cloudPiece,
+    cloudWithin,
     // Kept on the device (DR-0659): the reading now playing, a save, a count.
     offline, saveForListening, offlineStatus, savedOnDevice,
     // The NAS voice reads for the System voice and a person's stand-in; a
