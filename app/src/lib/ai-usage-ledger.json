@@ -1403,6 +1403,24 @@
       "notes": "Measured first commit 18:52:48Z to the rename commit 19:44:28Z on claude/youthful-fermi-16yfq3; the diagnosis was handed to the session already measured, so the reading covers the fix, the gate, its proof suite and three base merges, not the root-cause work. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for finding two further latent ties by hand, writing a static-analysis guard with a proof suite, and paying two renumbers."
     },
     {
+      "id": "lesson-ll469-nas-dd45b35b",
+      "date": "2026-12-17",
+      "task": "L469 The True Identity of Judah and Its Historical Context: a Living Lesson built on the NAS by the lesson builder from row(s) f6846c03, written by tower-left",
+      "drs": [
+        "DR-2016"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 197032,
+        "out": 29516
+      },
+      "costUsd": null,
+      "wallClockHours": 0.47,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "nas-python38-guard",
       "date": "2026-11-24",
       "task": "bg-message-lessons imported datetime.UTC (3.11+) and failed every cycle on the NAS's Python 3.8; fixed, with a required 3.8 CI leg so the class cannot ship again",
