@@ -6087,6 +6087,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2030-a-story-is-its-own-place",
+      "date": "2026-12-17",
+      "task": "Tower story prompt: one verse, one place chosen in code, lesson names and repeats refused",
+      "drs": [
+        "DR-2030"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 2,
+      "notes": "From L468 read on a phone"
+    },
+    {
       "id": "poetech-plus-checkout",
       "date": "2026-11-12",
       "task": "PoeTech+ checkout: verified buyer, member_subscriptions row (0321), webhook lifecycle, money counted once, truthful button in both apps, cancel portal, one-secret keys workflow",
@@ -6314,6 +6329,21 @@
       "wallClockHours": 2.5,
       "estimateWithoutAiHours": 40,
       "notes": "53 reading batches fanned to subagents; validator + gate checked every addition"
+    },
+    {
+      "id": "dr-2031-the-learn-home-opens-on-its-tools",
+      "date": "2026-12-17",
+      "task": "Learn home tools panel first and open",
+      "drs": [
+        "DR-2031"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-1606 was true in state and hidden on screen"
     },
     {
       "id": "lesson-ll368",
