@@ -74,18 +74,18 @@ export default {
           "Discredit it"
         ],
         "answer": 2,
-        "explain": "We should acknowledge Yahweh's goodness through worship, as He provides for our needs and cares for us."
+        "explain": "We should acknowledge Yahweh's goodness through worship, as He provides for our needs and cares for us. Revelation 5:13 shows every creature giving blessing, honour, glory and power to Him that sitteth upon the throne, and unto the Lamb."
       },
       {
-        "q": "What can church members do to support military families?",
+        "q": "According to Leviticus 19:18, how are we to love our neighbour?",
         "options": [
-          "Ignore them",
-          "Harm them",
-          "Offer practical help",
-          "Abandon them"
+          "As thyself",
+          "When it is easy",
+          "After our own house is served",
+          "Only if they love us first"
         ],
-        "answer": 2,
-        "explain": "Church members can offer practical help and show care for the needs of military families."
+        "answer": 0,
+        "explain": "Leviticus 19:18 says thou shalt love thy neighbour as thyself."
       },
       {
         "q": "What is the purpose of intentional giving?",
@@ -99,15 +99,15 @@ export default {
         "explain": "Intentional giving should be from a desire to bless Yahweh, leading to prosperity and refreshment. \"And God is able to make all grace abound toward you; that ye, always having all sufficiency in all things, may abound to every good work:\" (2 Corinthians 9:8)"
       },
       {
-        "q": "What does it mean to be partners with Yahweh?",
+        "q": "According to James 1:22, what are we to be?",
         "options": [
-          "To fight against Him",
-          "To work together with Him",
-          "To ignore His plans",
-          "To worship idols"
+          "Hearers only",
+          "Doers of the word, and not hearers only",
+          "Judges of the word",
+          "Teachers before we learn"
         ],
         "answer": 1,
-        "explain": "We are partners with Yahweh, working together with Him. Our gifts come from our hearts and bless us."
+        "explain": "James 1:22 says be ye doers of the word, and not hearers only, deceiving your own selves."
       },
       {
         "q": "What is the greatest strength in faith?",
