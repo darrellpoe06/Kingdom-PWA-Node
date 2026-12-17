@@ -998,3 +998,76 @@ describe('the reason survives the real parse path', () => {
     expect(progressOf(rows[0], {}).cause).toBe(null);
   });
 });
+
+// =============================================================================
+// THE OTHER HALF, NAMED -- DR-1992
+// =============================================================================
+// The first rollup to reach production read
+//   **Handed back for:** 69 other · 40 transient · 9 gates · 6 infrastructure · 2 crash
+// so the largest bucket was "a reason the bell does not classify". These strings
+// are the real ones, counted by leading shape off the bell's own run log:
+//   released 176 · held-and-never-finished 149 · RuntimeError/git 125
+//   · no writer reachable 118
+// Two of them are produced NAS-side by code not in this repository, so they are
+// matched as OBSERVED and pinned here as the contract.
+describe('the bell names the reasons it used to shrug at', () => {
+  const LIVE = {
+    noWriter: 'no writer reachable: tower-left (tower-left is writing ll412), tower-right (tower-right is writing ll415)',
+    released: 'the build that held it was gone; released for a new build',
+    stuck: 'held-and-never-finished: the claim was released 3 times and never finished',
+    gitError: 'RuntimeError: git -C /volume1/PoeTech/lesson-builder/repo exit 1: -> origin/reserve/sov83',
+    mender: 'the house draft waits for a mender; no version passed every gate',
+  };
+
+  it('a row held only because every writer seat was taken says so', () => {
+    // Not a fault in the lesson or the builder. DR-1920 gives each tower one
+    // seat, so this is a capacity reading -- the one that was worth digging out.
+    const c = handbackCause(LIVE.noWriter);
+    expect(c.kind).toBe('no-writer');
+    expect(c.what).toContain('every seat was taken');
+  });
+
+  it('a released claim and a stuck claim are told apart', () => {
+    expect(handbackCause(LIVE.released).kind).toBe('released');
+    expect(handbackCause(LIVE.stuck).kind).toBe('stuck-claim');
+  });
+
+  it('a builder exception is named by its CLASS and nothing after it', () => {
+    const c = handbackCause(LIVE.gitError);
+    expect(c.kind).toBe('build-error');
+    expect(c.what).toBe('the builder raised RuntimeError');
+    // the path and the branch names after the colon can quote anything
+    expect(c.what).not.toContain('/volume1');
+    expect(c.what).not.toContain('sov83');
+  });
+
+  it('a draft waiting on a mender is not reported as a gate failure', () => {
+    // It contains "no version passed every gate", so order matters: the mender
+    // clause has to win, or this reads as the lesson's fault.
+    expect(handbackCause(LIVE.mender).kind).toBe('mending');
+  });
+
+  it('PROVEN TO CATCH: none of the five still falls through to "other"', () => {
+    for (const [name, why] of Object.entries(LIVE)) {
+      expect(handbackCause(why).kind, name).not.toBe('other');
+    }
+  });
+
+  it('and a genuinely unknown reason is still honest about being unknown', () => {
+    // The bucket must not be removed, only shrunk; a classifier that names
+    // everything is lying about the ones it has not seen.
+    expect(handbackCause('something nobody has written yet').kind).toBe('other');
+  });
+
+  it('the rollup counts them by their new names', () => {
+    const rowWith = (why, i) => ({
+      id: `0000000${i}-4953-4336-a2cf-df3d9965add1`,
+      created_by: 'x',
+      created_at: '2026-11-12T12:17:12Z',
+      tags: ['lesson', 'build:claimed@2026-12-16T01:00:00Z', 'build:failed@2026-12-16T01:01:00Z', `build-reason:${why}`],
+    });
+    const out = formatComment([rowWith(LIVE.noWriter, 1), rowWith(LIVE.noWriter, 2), rowWith(LIVE.released, 3)], [], {});
+    expect(out).toContain('2 no-writer');
+    expect(out).toContain('1 released');
+  });
+});

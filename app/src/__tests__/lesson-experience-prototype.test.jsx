@@ -1059,6 +1059,15 @@ describe('quoted verses keep their joining punctuation', () => {
     expect(parts.filter((x) => x.verse).length).toBe(2);
   });
 
+  it('a verse wrapped in parentheses loses the wrapping, so no mark stands alone (DR-2023)', async () => {
+    const { verseParts } = await import('../components/learn-studio/LessonExperience.jsx');
+    const parts = verseParts('Yahweh can intervene and save ("grace did much more abound:" (Romans 5:20)).\n\nDependence on Yahweh.');
+    expect(parts.map((x) => x.text)).toEqual(['Yahweh can intervene and save ', '"grace did much more abound:" (Romans 5:20).\n\n', 'Dependence on Yahweh.']);
+    expect(parts[1].verse).toBe(true);
+    // A parenthesis that does not wrap a verse is left alone.
+    expect(verseParts('He said (plainly) "a b c" (John 1:1) and more.').map((x) => x.text).join('')).toBe('He said (plainly) "a b c" (John 1:1) and more.');
+  });
+
   it('no lesson leaves a lone mark (";", "—") standing between verses, and every character is kept', async () => {
     const { verseParts, readingTextFor } = await import('../components/learn-studio/LessonExperience.jsx');
     expect(verseParts('"a" (John 1:1) — "b" (John 1:2)').map((x) => x.verse)).toEqual([true, true]);
@@ -1066,7 +1075,8 @@ describe('quoted verses keep their joining punctuation', () => {
     for (const l of learnInventory().flatMap((c) => c.lessons || [])) {
       for (const para of readingTextFor(l, 'adult').split(/\n\n+/)) {
         const parts = verseParts(para);
-        expect(parts.map((x) => x.text).join('')).toBe(para);
+        // DR-2023: the one change to the characters is a parenthesis pair wrapping a verse, which is dropped.
+        expect(parts.map((x) => x.text).join('')).toBe(para.replace(/\(\s*("[^"]+"\s*\([^)]+\))\s*\)/g, '$1'));
         for (const x of parts) if (!x.verse && /^[\s;:,.!?—–-]+$/.test(x.text)) lone.push(`${l.id}: ${JSON.stringify(x.text)}`);
       }
     }
