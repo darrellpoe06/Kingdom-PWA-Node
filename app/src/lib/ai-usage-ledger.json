@@ -8445,6 +8445,24 @@
       "notes": "Gmail thread 1a1c24a55626cb1c, forwarded 2026-11-09T21:50Z (3:50 PM CST), built 2026-11-13 draining the intake backlog. One teaching, one lesson: sov81 already taught the PHP fix known and not applied, so this week teaches the lead story's fault nobody saw and the keepers nobody owned, naming week 81 and gated against re-quoting its frame. 31 anchor references, 128 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov87-fill.mjs and none typed. House measured: 11+17 packages named, 578 installed, 161 with funding, 0 PHP files, 5 of 11 single-maintainer on the registry 2026-11-13, first audit 21 known. www.itbrew.com and www.php.net refused (403 CONNECT). HELD_IN_FLIGHT 84-86. re-review 2026-11-27."
     },
     {
+      "id": "lesson-ll439-nas-730d66ad",
+      "date": "2026-12-16",
+      "task": "L439 Building a Photography Business with Biblical Wisdom: a Living Lesson built on the NAS by the lesson builder from row(s) 6ced0318, written by tower-left",
+      "drs": [
+        "DR-1977"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 96535,
+        "out": 22705
+      },
+      "costUsd": null,
+      "wallClockHours": 0.33,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "recorded-quotes-carry-their-moment",
       "date": "2026-11-30",
       "task": "Recorded quotes carry their moment; transcripts keep their timeline (caption fetcher, NAS loader refill, workflow batch, tests)",
