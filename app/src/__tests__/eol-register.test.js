@@ -68,6 +68,14 @@ describe('eol-register: proven to catch', () => {
       { product: 'postgresql', cycle: '15' },
     ]);
   });
+  it('reads a postgres pin pulled through a registry mirror (DR-1991)', () => {
+    // ci.yml pulls public.ecr.aws/docker/library/postgres:16 since Docker Hub
+    // refused anonymous pulls with 429 on 2026-12-16; the old pattern read none.
+    expect(pinsIn('image: public.ecr.aws/docker/library/postgres:16\nimage: mirror.gcr.io/library/postgres:17-alpine')).toEqual([
+      { product: 'postgresql', cycle: '16' },
+      { product: 'postgresql', cycle: '17' },
+    ]);
+  });
 });
 
 describe('eol-register: the live register', () => {
