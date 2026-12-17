@@ -428,6 +428,24 @@
       "notes": "17:23:34Z → 17:41:35Z including gitleaks built from source and the fixture allowlist fix."
     },
     {
+      "id": "lesson-ll450-nas-b0be06c2",
+      "date": "2026-12-16",
+      "task": "L450 Europe's Challenges and Yahweh’s Judgment — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 65316a01, written by tower-left",
+      "drs": [
+        "DR-1994"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 122061,
+        "out": 21187
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov98-he-wrought-a-work-on-the-wheels",
       "date": "2026-11-19",
       "task": "Sovereign A.I. week 98 from one word over a forwarded technology newsletter (thread 1a1f090d679841cd): Word first on Jeremiah 18:2-6, the potter's hands on the clay as the wheel turns; directing as it unfolds versus ordering and hoping; the speed-for-quality cost counted with Luke 14:28; the honesty line that a generated person is not a person (Genesis 2:7, Jeremiah 10:14); four hand-written bands, every verse generator-filled from the KJV; the house measured from the generator's own code.",
@@ -1033,6 +1051,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
+    },
+    {
+      "id": "dr-2010-headless-sentences-given-back-their-verse",
+      "date": "2026-12-17",
+      "task": "450 sentences left headless by the repeat mend given back their verse in 24 tower lessons; L442 L445 L446 L450 mended; a test holds it",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
     },
     {
       "id": "learn-never-hands-back-live-player-moves",
@@ -2961,6 +2994,21 @@
       "notes": "Teen read above its 6.0 ceiling on first build; bands shortened by hand. Agency site and podcast refused by the proxy; reported tier held. re-review 2026-12-16."
     },
     {
+      "id": "dr-2025-the-quiz-tests-the-word",
+      "date": "2026-12-17",
+      "task": "Quiz questions must rest on a verse; L423 quiz corrected",
+      "drs": [
+        "DR-2025"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "prompt rule, check, proving test"
+    },
+    {
       "id": "downloads-switch-off",
       "date": "2026-11-25",
       "task": "Downloads were PoeTech+ or the pass; one switch now keeps every download door closed by default, with a copy request to the administration",
@@ -3818,6 +3866,24 @@
       "notes": "Darrell: Explain the before and after in a lesson."
     },
     {
+      "id": "lesson-ll454-nas-b5cd7901",
+      "date": "2026-12-16",
+      "task": "L454 Economic Security and Justice — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 522f755c, written by tower-left",
+      "drs": [
+        "DR-1999"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 109887,
+        "out": 24451
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1402-engine-and-reserve",
       "date": "2026-11-10",
       "task": "econ9, a Kingdom Economics session on what the African American community's labor has been worth to America, the honest limit of the counterfactual, and a community reserve the community owns; nine sources, four bands, verses verbatim",
@@ -3937,6 +4003,24 @@
       },
       "costUsd": null,
       "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "lesson-ll451-nas-d8bdbefd",
+      "date": "2026-12-16",
+      "task": "L451 The Consequences of Unethical Behavior — Lessons from Elon Musk and Others: a Living Lesson built on the NAS by the lesson builder from row(s) 7fca7661, written by tower-right",
+      "drs": [
+        "DR-1995"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 105025,
+        "out": 18440
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
@@ -5538,6 +5622,21 @@
       "notes": "Gmail thread 1a17ed862dc396be, one line over the forward: Lesson and research and implementation of the research. Seam measured against pm14/pm12/pm15. Deuteronomy 25:13-14 is the anchor: two weights, one in the bag and one in the house. Carries the house's own Love Corner failure as a first-party witness rather than the vendor's survey. Five findings, all caught by gates: the sweep fired on prose in quotes; the course reserves double quotes for Scripture; an ellipsis inside a quotation; a decision record recited at the reader; no industry term named. Teen band moved by hand in both directions, overshooting twice."
     },
     {
+      "id": "dr-2025-the-61-quiz-questions",
+      "date": "2026-12-17",
+      "task": "61 quiz questions in 18 tower lessons now rest on a verse",
+      "drs": [
+        "DR-2025"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 5,
+      "notes": "13 kept with the verse added, 48 replaced by a question a verse in the lesson answers"
+    },
+    {
       "id": "dr-1902-intake-way-into-the-repo",
       "date": "2026-12-15",
       "task": "Move the hourly lesson-intake Routine's 11,500-character standing prompt into docs/templates/lesson-intake-way.md, point the Routine at it, add the cheap-first-read gate, and pin all 18 non-negotiables plus the gate in 28 offline cases",
@@ -7096,6 +7195,24 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 26,
       "notes": "TRUST BUT VERIFY: every primary host refused at the session's network boundary (machinelearning.apple.com and its mirror, arxiv.org, every publisher host), the proxy reported selective:false, and get_environment was denied, so the work was not widened and all five reader places say no figure rests on a primary-source read. An independent search road changed three things: the 37.5 per cent is the SHARE OF LAYERS reusing the earlier block's keys and values (what the 5:3 depth split makes three eighths of) rather than a published memory saving; the 6 GB and 1.39 GB figures are arithmetic and were re-derived; and two things the digest dropped were added back, Apple's own 3.5-bits-per-weight statement and the eight-bit holding of the working notes. The Google Cloud and NVIDIA line checked out stronger than its one sentence and is stated plainly. Gate findings closed in prose, not waived: child and youth shares under their floors; the teen band paid the DR-1306 overshoot from both sides (6.85 over its ceiling, then 3.56 below youth after the splits, about twenty rejoined by hand to 5.50); and the gate caught that the child band never named his word."
+    },
+    {
+      "id": "lesson-ll449-nas-7656dcf3",
+      "date": "2026-12-16",
+      "task": "L449 The Importance of Accountability and Unity Among Black Communities: a Living Lesson built on the NAS by the lesson builder from row(s) a7df26ca, written by tower-left",
+      "drs": [
+        "DR-1993"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 133053,
+        "out": 21924
+      },
+      "costUsd": null,
+      "wallClockHours": 0.37,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "read-place-survives-the-landing",

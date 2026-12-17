@@ -77,26 +77,26 @@ export default {
         "explain": "Deuteronomy 28:1 promises blessings and prosperity if Yahweh's people obey His commandments."
       },
       {
-        "q": "What was the skin color of Jesus according to historical context?",
+        "q": "According to Matthew 2:13, where was Joseph told to take the young child?",
         "options": [
-          "Dark",
-          "White",
-          "Brown",
-          "Yellow"
+          "Into Egypt",
+          "Into Galilee",
+          "Into Babylon",
+          "Into Rome"
         ],
         "answer": 0,
-        "explain": "Jesus is historically recognized as a poor Middle Eastern Palestinian Jew with darker skin, contrary to popular white depictions."
+        "explain": "In Matthew 2:13 the angel of the Lord tells Joseph to arise, take the young child and His mother, and flee into Egypt."
       },
       {
-        "q": "What did Yahweh promise about gathering scattered Israelites?",
+        "q": "According to Deuteronomy 28:64, how far would the people be scattered?",
         "options": [
-          "To gather them from the corners of the earth",
-          "To leave them scattered",
-          "To punish them further",
-          "To ignore their plight"
+          "Only to the next city",
+          "From the one end of the earth even unto the other",
+          "Across one river",
+          "Not at all"
         ],
-        "answer": 0,
-        "explain": "Yahweh promised to gather scattered children from the corners of the earth, as mentioned in Deuteronomy."
+        "answer": 1,
+        "explain": "Deuteronomy 28:64 says the LORD shall scatter thee among all people, from the one end of the earth even unto the other."
       },
       {
         "q": "According to Romans, who are truly Yahweh’s people?",
@@ -110,15 +110,15 @@ export default {
         "explain": "Romans 9:6 clarifies that not all physical descendants of Abraham are truly Yahweh's people."
       },
       {
-        "q": "What narratives do educational systems often emphasize?",
+        "q": "According to Deuteronomy 6:7, to whom are Yahweh's words to be taught diligently?",
         "options": [
-          "White superiority",
-          "Equality for all races",
-          "Historical accuracy",
-          "Ancient traditions"
+          "Only to the priests",
+          "To thy children",
+          "To the kings of the nations",
+          "To no one until they ask"
         ],
-        "answer": 0,
-        "explain": "Educational systems often emphasize false narratives about white superiority, which need to be challenged and debunked."
+        "answer": 1,
+        "explain": "Deuteronomy 6:7 says to teach them diligently unto thy children, at home and by the way, lying down and rising up."
       }
     ]
   },
