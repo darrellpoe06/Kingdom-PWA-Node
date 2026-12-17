@@ -7845,6 +7845,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll447-nas-10fda43f",
+      "date": "2026-12-16",
+      "task": "L447 The Kingdom of Yahweh and Social Justice — Part 1: a Living Lesson built on the NAS by the lesson builder from row(s) 6580f81d, 82515955, written by tower-left",
+      "drs": [
+        "DR-1989"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 150482,
+        "out": 35728
+      },
+      "costUsd": null,
+      "wallClockHours": 0.47,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "a-lesson-claim-that-died-is-released",
       "date": "2026-12-01",
       "task": "27 lesson rows were claimed and abandoned, held an average of 244.7 hours, because the lane had an alarm that excludes held rows and a release that only runs at start-up",
