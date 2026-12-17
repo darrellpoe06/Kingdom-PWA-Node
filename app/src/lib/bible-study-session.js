@@ -218,6 +218,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
       'its own words: "This lesson came from Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row f3ea2eb5 (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1947, DR-1433)',
   }),
   Object.freeze({
+    id: 'll424-elijahs-struggles-and-yahwehs-provision-reflecting-on-divine-care-during-trials',
+    file: 'living-lessons/ll424-elijahs-struggles-and-yahwehs-provision-reflecting-on-divine-care-during-trials.js',
+    date: '2026-11-24',
+    teacher: 'BG',
+    evidence:
+      'its own words: "Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row ebe00018 (Darrell, typed, 2026-11-24) on the NAS lesson builder (DR-1958, DR-1433)',
+  }),
+  Object.freeze({
     id: 'll435-the-healing-touch-overcoming-spiritual-blindness',
     file: 'living-lessons/ll435-the-healing-touch-overcoming-spiritual-blindness.js',
     date: '2026-12-04',
