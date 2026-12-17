@@ -3791,6 +3791,24 @@
       "notes": "Before: banner 4.96x on a phone, 34 pictures above 1.25x. After: Learning Zone 0 above 1.25x; selftest catches the 311px files (82 findings)."
     },
     {
+      "id": "lesson-ll430-nas-ee469587",
+      "date": "2026-12-16",
+      "task": "L430 The Return of Christ and Eternal Destiny: a Living Lesson built on the NAS by the lesson builder from row(s) becabb87, written by tower-left",
+      "drs": [
+        "DR-1964"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 106460,
+        "out": 20646
+      },
+      "costUsd": null,
+      "wallClockHours": 0.33,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "a-tap-on-a-lesson-opens-the-lesson",
       "date": "2026-12-01",
       "task": "A tap on a lesson was made to open the lesson by skipping the card at five classic doors. CI refused it: six cases in three files showed the level row, the Start/Continue button and the route to the exam all gone. Withdrawn whole, test and all; the ask stands and is dated",
