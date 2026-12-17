@@ -271,7 +271,23 @@ def render(text, corpus, dropped=None):
             kept.append(TAG.sub(lambda m: quote(corpus, m.group(1)), s))
         out.append(" ".join(kept))
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(out)).strip()
-    return drop_retyped_verses(text)
+    return drop_retyped_verses(strip_marks(text))
+
+
+def strip_marks(text):
+    """A part that slipped markdown past its gate is set plain: the reader shows
+    text as written, so '###' and '**' reached the page as raw marks (L446)."""
+    out = []
+    for line in str(text or "").split("\n"):
+        head = re.match(r"\s*#{1,6}\s*(.+?)\s*$", line)
+        if head:
+            out.append(head.group(1).replace("*", "").rstrip(".:").upper() + ".")
+            continue
+        line = re.sub(r"^\s*[-*]\s+", "", line)
+        line = re.sub(r"^\*\*([^*]+?)[.:]?\*\*\s*$", r"\1.", line)
+        line = re.sub(r"\*\*([^*]+?):?\*\*:?", r"\1:", line)
+        out.append(line.replace("**", ""))
+    return "\n".join(out)
 
 
 WRAPPED_TAG = re.compile(r"\(\s*(\[\[[^\[\]]+\]\])\s*\)")

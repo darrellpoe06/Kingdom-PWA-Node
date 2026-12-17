@@ -1577,5 +1577,20 @@ class ABuildOutlivesTheQuarterHour(unittest.TestCase):
             signal.signal(signal.SIGHUP, before)
 
 
+class APartIsSetPlain(unittest.TestCase):
+    def test_markdown_marks_never_reach_the_page(self):
+        text = "### Problems and Solutions\n\n**No Money from Banks**\n- **Problem:** No loans.\n1. **Wrath**: stronger."
+        out = ls.strip_marks(text)
+        self.assertNotIn("#", out)
+        self.assertNotIn("*", out)
+        self.assertEqual(
+            out, "PROBLEMS AND SOLUTIONS.\n\nNo Money from Banks.\nProblem: No loans.\n1. Wrath: stronger."
+        )
+
+    def test_plain_text_is_left_alone(self):
+        text = 'Yahweh loves the stranger. "He doth execute the judgment." (Deuteronomy 10:18)'
+        self.assertEqual(ls.strip_marks(text), text)
+
+
 if __name__ == "__main__":
     unittest.main()
