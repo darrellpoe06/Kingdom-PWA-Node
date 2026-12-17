@@ -9110,6 +9110,24 @@
       "notes": "502 verses filled, 0 faults; both pass the shared gate 12 of 12. Not read on a phone."
     },
     {
+      "id": "lesson-ll460-nas-d5106552",
+      "date": "2026-12-16",
+      "task": "L460 Understanding Extremist Groups Through Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) c4a36aa4, written by tower-right",
+      "drs": [
+        "DR-2006"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 68728,
+        "out": 15814
+      },
+      "costUsd": null,
+      "wallClockHours": 0.48,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov88-every-man-by-his-own-standard",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 88 built from one word over a forwarded ByteByteGo issue (EP232, six orchestration frameworks), all four age bands, 40-case gate",
