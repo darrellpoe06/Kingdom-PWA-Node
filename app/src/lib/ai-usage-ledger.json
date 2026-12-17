@@ -4439,6 +4439,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll470-nas-9de6f8e2",
+      "date": "2026-12-17",
+      "task": "L470 The Weight of Israel's Actions in Gaza — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) ecb92b1e, written by tower-left",
+      "drs": [
+        "DR-2017"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 170216,
+        "out": 25510
+      },
+      "costUsd": null,
+      "wallClockHours": 0.41,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-probes-clock-is-not-a-clock",
       "date": "2026-12-15",
       "task": "Closed DR-1807's cadence re-review, due today, with the measurement the six-day outage finally provided: the site probe's scheduled runs were 11-21 hours apart against a ten-minute design, including 21h27m with none across the recovery.",
