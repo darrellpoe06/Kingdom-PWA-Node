@@ -88,15 +88,15 @@ export default {
         "explain": "In Matthew 2:13 the angel of the Lord tells Joseph to arise, take the young child and His mother, and flee into Egypt."
       },
       {
-        "q": "What did Yahweh promise about gathering scattered Israelites?",
+        "q": "According to Deuteronomy 28:64, how far would the people be scattered?",
         "options": [
-          "To gather them from the corners of the earth",
-          "To leave them scattered",
-          "To punish them further",
-          "To ignore their plight"
+          "Only to the next city",
+          "From the one end of the earth even unto the other",
+          "Across one river",
+          "Not at all"
         ],
-        "answer": 0,
-        "explain": "Yahweh promised to gather scattered children from the corners of the earth, as mentioned in Deuteronomy."
+        "answer": 1,
+        "explain": "Deuteronomy 28:64 says the LORD shall scatter thee among all people, from the one end of the earth even unto the other."
       },
       {
         "q": "According to Romans, who are truly Yahweh’s people?",

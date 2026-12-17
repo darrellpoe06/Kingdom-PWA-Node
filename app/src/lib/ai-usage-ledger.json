@@ -1035,6 +1035,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "dr-2010-headless-sentences-given-back-their-verse",
+      "date": "2026-12-17",
+      "task": "450 sentences left headless by the repeat mend given back their verse in 24 tower lessons; L442 L445 L446 L450 mended; a test holds it",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
+    },
+    {
       "id": "learn-never-hands-back-live-player-moves",
       "date": "2026-11-26",
       "task": "The new Learn never hands the reader back to the classic page (All Courses, department chips), the tools panel drops duplicated classic controls, and the small live player drags and closes from itself",
@@ -5587,6 +5602,21 @@
       "wallClockHours": 3.1,
       "estimateWithoutAiHours": 16,
       "notes": "Gmail thread 1a17ed862dc396be, one line over the forward: Lesson and research and implementation of the research. Seam measured against pm14/pm12/pm15. Deuteronomy 25:13-14 is the anchor: two weights, one in the bag and one in the house. Carries the house's own Love Corner failure as a first-party witness rather than the vendor's survey. Five findings, all caught by gates: the sweep fired on prose in quotes; the course reserves double quotes for Scripture; an ellipsis inside a quotation; a decision record recited at the reader; no industry term named. Teen band moved by hand in both directions, overshooting twice."
+    },
+    {
+      "id": "dr-2025-the-61-quiz-questions",
+      "date": "2026-12-17",
+      "task": "61 quiz questions in 18 tower lessons now rest on a verse",
+      "drs": [
+        "DR-2025"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 5,
+      "notes": "13 kept with the verse added, 48 replaced by a question a verse in the lesson answers"
     },
     {
       "id": "dr-1902-intake-way-into-the-repo",
