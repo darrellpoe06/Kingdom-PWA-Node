@@ -33,6 +33,8 @@ export const REVIEWED = Object.freeze({
     'll431-',
     // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
     'll435-',
+    // ll453 The Exclusivity of Salvation (DR-1998): salvation is found in Jesus alone (John 14:6; Acts 4:12); faith teaching.
+    'll453-',
     'pv-darby-emotional-witchcraft',
     'pv-darby-pornography',
     'pv-darby-media-agenda',
