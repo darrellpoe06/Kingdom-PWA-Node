@@ -2894,6 +2894,40 @@ class BishopGwinMessageTest(unittest.TestCase):
         plain = dict(self.BG_ROW, tags=["lesson"])
         self.assertIn("This teaching is Darrell's own", lw.row_rules([plain], {"owner-1"}))
 
+    # ---- DR-2010: what Darrell sends in for study is not his teaching ----
+    RESEARCH_ROW = {"id": "r9", "created_by": "owner-1", "tags": ["lesson", "from-research", "research-source:x"]}
+
+    def test_PROVEN_TO_CATCH_a_research_row_is_never_called_darrells_own(self):
+        rules = lw.row_rules([self.RESEARCH_ROW], {"owner-1"})
+        self.assertNotIn("This teaching is Darrell's own", rules)
+        self.assertIn("NOT his teaching", rules)
+        self.assertIn("Credit the people who actually spoke", rules)
+        self.assertIn("never the teacher", rules)
+        self.assertIn("let the Word stand", rules)
+        # the tag is what decides: without it the same row IS his own
+        self.assertIn("This teaching is Darrell's own", lw.row_rules([dict(self.RESEARCH_ROW, tags=["lesson"])], {"owner-1"}))
+
+    def test_PROVEN_TO_CATCH_a_research_lesson_that_credits_darrell_fails(self):
+        for bad in ("This lesson comes from Darrell's teaching on ancient African civilizations.",
+                    "This lesson comes from a teaching by Darrell.",
+                    "This lesson comes from Darrell\u2019s teaching on the return of Christ.",
+                    "Darrell taught that Nubia shaped early Egypt."):
+            obj = {"verdict": "lesson", "lesson_intro": bad}
+            self.assertEqual(len(lw.credit_problems(obj, [self.RESEARCH_ROW])), 1, bad)
+            # his own spoken teaching may say so: the gate fires only on a research row
+            self.assertEqual(lw.credit_problems(obj, [{"tags": ["lesson"]}]), [], bad)
+        good = {"verdict": "lesson", "lesson_intro": "Darrell sent in this discussion for study; the speaker, Dr. Ama Reed, said Nubia shaped early Egypt."}
+        self.assertEqual(lw.credit_problems(good, [self.RESEARCH_ROW]), [])
+
+    def test_PROVEN_TO_CATCH_a_verse_quoted_over_and_over_fails(self):
+        once = " ".join('"x" ({})'.format(r) for r in ("John 3:16", "Acts 4:12", "1 John 3:17", "Song of Solomon 2:4"))
+        self.assertTrue(gates.repeat_gate({"lesson": once + ' "x" (John 3:16) "x" (John 3:16)'})["passed"], "three is allowed")
+        r = gates.repeat_gate({"lesson": once + ' "x" (John 3:16)' * 3})
+        self.assertFalse(r["passed"])
+        self.assertIn("John 3:16 is quoted 4 times", r["problems"][0])
+        # a band is not the adult lesson: the gate reads the lesson field only
+        self.assertTrue(gates.repeat_gate({"lesson": once, "youth": '(John 3:16) ' * 9})["passed"])
+
     def test_PROVEN_TO_CATCH_a_lesson_from_his_message_without_the_history_part_fails(self):
         obj = {"verdict": "lesson", "lesson_intro": "Bishop Gwin taught..."}
         self.assertEqual(len(lw.history_problems(obj, [self.BG_ROW])), 1)
