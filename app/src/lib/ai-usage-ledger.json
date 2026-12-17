@@ -82,6 +82,24 @@
       "notes": "Asked ~15:40Z, pushed 16:10:57Z (0.52 h), merged 16:36:59Z. Four parallel read-only sweeps plus independent re-reads."
     },
     {
+      "id": "lesson-ll443-nas-060dcd93",
+      "date": "2026-12-16",
+      "task": "L443 Equality and Accountability in Marriage — What Does the Bible Say?: a Living Lesson built on the NAS by the lesson builder from row(s) eaab09d2, written by tower-left",
+      "drs": [
+        "DR-1983"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 102529,
+        "out": 24517
+      },
+      "costUsd": null,
+      "wallClockHours": 0.37,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d1-surface-sweep",
       "date": "2026-11-05",
       "task": "Registry-driven navigation sweep, CI leg, two dead routes fixed",
@@ -2688,6 +2706,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll424-nas-4d1b2eeb",
+      "date": "2026-12-16",
+      "task": "L424 Elijah's Struggles and Yahweh's Provision — Reflecting on Divine Care During Trials: a Living Lesson built on the NAS by the lesson builder from row(s) ebe00018, written by tower-left",
+      "drs": [
+        "DR-1958"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 150762,
+        "out": 31249
+      },
+      "costUsd": null,
+      "wallClockHours": 0.42,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1916-house-lane-tools",
       "date": "2026-12-15",
       "task": "Find that the merged intake read lost its rolling run log on the house runner because gh is absent and its calls are tolerated; convert the three calls to the REST API over curl, and add a per-job ratchet that fails any house job calling a tool proven missing, before the other 29 gh-calling workflows move",
@@ -3612,6 +3648,24 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 10,
       "notes": "Carried forward from Darrell's 'why can't we do it another way' after DR-1398 proved live."
+    },
+    {
+      "id": "lesson-ll441-nas-f5831ed0",
+      "date": "2026-12-16",
+      "task": "L441 Truth and Integrity in Leadership — Applying Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) dbf8fae1, written by tower-left",
+      "drs": [
+        "DR-1981"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 107644,
+        "out": 19005
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "dr-1400-missing-migration-asks-the-clock",
