@@ -54,6 +54,13 @@ describe('every kind, read from the rows each screen already reads', () => {
     expect(out[0]).toMatchObject({ kind: 'lesson-published', id: 'lesson-published:r1', detail: 'L205 Grace', href: '?view=church&lesson=ll205', screen: 'learn', courseKey: 'living-lessons', lessonId: 'll205' });
   });
 
+  it('a lesson tagged published that this build does not hold yet is not an arrival (DR-2022)', () => {
+    const early = item({ published: { number: 'L474', title: '', lessonId: 'll474-from-darkness-to-light', href: '?x', live: false } });
+    expect(lessonArrivals([early])).toEqual([]);
+    const landed = item({ published: { number: 'L474', title: 'From Darkness to Light', lessonId: 'll474-from-darkness-to-light', href: '?x', live: true } });
+    expect(lessonArrivals([landed])[0]).toMatchObject({ kind: 'lesson-published', detail: 'L474 From Darkness to Light' });
+  });
+
   it('the Governor’s decision on a member’s request is an arrival for the member only', () => {
     const approved = item({ review: { state: 'approved', line: 'Approved: a lesson is being written from your situation; your name is not used.' } });
     expect(lessonArrivals([approved], { owner: false })[0]).toMatchObject({ kind: 'lesson-review', title: 'Your lesson request was approved' });

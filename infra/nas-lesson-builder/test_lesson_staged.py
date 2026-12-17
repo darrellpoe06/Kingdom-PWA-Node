@@ -423,6 +423,35 @@ class TheJoin(unittest.TestCase):
         ):
             self.assertEqual(ls.assemble(dict(parts, **hole), CORPUS), (None, name))
 
+    def test_PROVEN_TO_CATCH_the_same_verse_tag_placed_twice_in_a_part_is_refused(self):
+        once = "He keeps us, the Word says [[Psalm 121:4]], and He loved us [[John 3:16]]."
+        self.assertEqual([x for x in ls.text_problems(once, corpus=CORPUS) if "more than once" in x], [])
+        twice = once + " Again it says [[Psalm 121:4]]."
+        hit = [x for x in ls.text_problems(twice, corpus=CORPUS) if "more than once" in x]
+        self.assertEqual(len(hit), 1)
+        self.assertIn("Psalms 121:4", hit[0])
+
+    def test_PROVEN_TO_CATCH_a_tag_in_parentheses_loses_them_and_a_retyped_verse_goes(self):
+        v = CORPUS.verse_text("Psalms", 121, "4")
+        out = ls.render("Yahweh keeps us ([[Psalm 121:4]]). Rest in Him.", CORPUS)
+        self.assertEqual(out, 'Yahweh keeps us "{}" (Psalms 121:4). Rest in Him.'.format(v))
+        twice = ls.render("[[Psalm 121:4]] {} He does not sleep.".format(v), CORPUS)
+        self.assertEqual(twice.count(v), 1)
+        self.assertIn('"{}" (Psalms 121:4)'.format(v), twice)
+        self.assertIn("He does not sleep.", twice)
+
+    def test_the_voices_are_read_once_and_every_later_part_is_told_them_by_name(self):
+        got = "- VOICE: Benjamin Watson - host\n- VOICE: Dr. Cornel West - guest\n- VOICE: Darrell - sender\n- VOICE: benjamin watson - host"
+        voices = ls.voices_of(got)
+        self.assertEqual(voices, ["Benjamin Watson - host", "Dr. Cornel West - guest"])
+        rule = ls.voices_rule(voices)
+        self.assertIn("Benjamin Watson", rule)
+        self.assertIn("never merge them", rule)
+        self.assertIn('never write "the speaker" for a person named here', rule)
+        none = ls.voices_rule(ls.voices_of("- VOICE: none named"))
+        self.assertIn("names no speaker", none)
+        self.assertIn("Never guess a name", ls.voices_prompt("- research door"))
+
     def test_a_tag_the_corpus_does_not_hold_takes_its_sentence_out_and_is_counted(self):
         dropped = []
         out = ls.render(
@@ -716,6 +745,14 @@ class EveryCallFitsTheCard(unittest.TestCase):
         self.assertIn("Never capitalise lucifer, satan", s)
         self.assertIn("You never type a verse's words", s)
         self.assertEqual(ls.section("NO SUCH HEADING"), "")
+
+    def test_PROVEN_TO_CATCH_a_part_is_told_who_said_it_and_to_say_it_once(self):
+        s = ls.system_prompt()
+        for needle in ("WHO SAID IT", "Never put a source's words on", "SAY IT ONCE", "Read a verse once",
+                       "PROVENANCE: ONE SHORT NOTE"):
+            self.assertIn(needle, s)
+        # the sections come from the one standard: take the rule out of it and the part loses it too
+        self.assertEqual(ls.section("SAY IT ONCE", standard=ls.lw.STANDARD.replace("SAY IT ONCE", "X")), "")
         self.assertLess(len(s), 4000)
 
 
@@ -1077,7 +1114,7 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
         self,
     ):
         good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
-        stands = dict(good, explain="Yahweh keeps His people and He does not sleep.")
+        stands = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
         cut = dict(good, explain="The living God keeps Israel.")
         self.assertEqual(ls.quiz_problems({"questions": [stands] * 6}, None), [])
         self.assertIn(
@@ -1085,6 +1122,25 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
             ls.quiz_problems({"questions": [cut] + [stands] * 5}, None),
         )
         self.assertEqual(mend.TAG.sub("", mend.scrub(cut["explain"])).split(), [])
+
+
+class TheQuizTestsTheWord(unittest.TestCase):
+    """DR-2025: L423 marked "Brown" wrong and "Dark" right for the Lord's skin, which no verse states."""
+
+    def test_PROVEN_TO_CATCH_a_question_with_no_verse_behind_it_is_refused(self):
+        good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
+        word = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
+        tagged = dict(good, explain="Yahweh keeps His people and He does not sleep [[Psalm 121:4]].")
+        claim = dict(
+            good,
+            q="What was His skin color according to historical context?",
+            explain="He is historically recognized as a man of darker skin, as the video says.",
+        )
+        self.assertEqual(ls.quiz_problems({"questions": [word, tagged] * 3}, None), [])
+        hit = ls.quiz_problems({"questions": [claim] + [word] * 5}, None)
+        self.assertEqual(len(hit), 1)
+        self.assertIn("question 1 names no verse", hit[0])
+        self.assertIn("never two options that mean nearly the same", mend.quiz_prompt({"title": "t", "movements": []}, "", lambda r: ""))
 
 
 class CapitalsAreTheJoins(unittest.TestCase):
@@ -1519,6 +1575,21 @@ class ABuildOutlivesTheQuarterHour(unittest.TestCase):
             self.assertIs(signal.getsignal(signal.SIGHUP), signal.SIG_IGN)
         finally:
             signal.signal(signal.SIGHUP, before)
+
+
+class APartIsSetPlain(unittest.TestCase):
+    def test_markdown_marks_never_reach_the_page(self):
+        text = "### Problems and Solutions\n\n**No Money from Banks**\n- **Problem:** No loans.\n1. **Wrath**: stronger."
+        out = ls.strip_marks(text)
+        self.assertNotIn("#", out)
+        self.assertNotIn("*", out)
+        self.assertEqual(
+            out, "PROBLEMS AND SOLUTIONS.\n\nNo Money from Banks.\nProblem: No loans.\n1. Wrath: stronger."
+        )
+
+    def test_plain_text_is_left_alone(self):
+        text = 'Yahweh loves the stranger. "He doth execute the judgment." (Deuteronomy 10:18)'
+        self.assertEqual(ls.strip_marks(text), text)
 
 
 if __name__ == "__main__":
