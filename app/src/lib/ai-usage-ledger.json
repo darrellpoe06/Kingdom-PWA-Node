@@ -8097,6 +8097,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll477-nas-ae0d364b",
+      "date": "2026-12-17",
+      "task": "L477 Understanding Yahweh's Chosen People — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) c170b6b0, written by tower-left",
+      "drs": [
+        "DR-2028"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 151548,
+        "out": 22019
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov79-promotion-cometh-not-from-the-east",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 79 built from one word over a forwarded business digest, all four age bands, 51-case gate",
