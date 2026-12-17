@@ -8049,6 +8049,24 @@
       "notes": "Window given by Darrell; clock computed without a zone database"
     },
     {
+      "id": "lesson-ll476-nas-833439a6",
+      "date": "2026-12-17",
+      "task": "L476 The Fate of Israel's Lost Tribes — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 4aad8d85, written by tower-left",
+      "drs": [
+        "DR-2026"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 186995,
+        "out": 27145
+      },
+      "costUsd": null,
+      "wallClockHours": 0.45,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov89-take-thee-again-another-roll",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 89 built from one word over a forwarded Level Up Coding issue (Redis vs Memcached), all four age bands, 25-case gate",
