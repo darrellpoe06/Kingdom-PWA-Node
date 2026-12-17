@@ -8184,6 +8184,21 @@
       "notes": "Asks Learn for its front page rather than remounting, so read-aloud and a half-done quiz survive; the saved place is kept as the way back. Four reverts proven to catch; one exposed a weak assertion of mine."
     },
     {
+      "id": "dr-2023-names-and-clean-verses",
+      "date": "2026-12-17",
+      "task": "Tower lessons name who spoke; verse blocks stand once with no stray parenthesis",
+      "drs": [
+        "DR-2023"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 4,
+      "notes": "reader, builder, research fetch, 26 lessons mended"
+    },
+    {
       "id": "sov84-the-body-hath-many-members",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 84 from one forwarded newsletter and one typed word",
