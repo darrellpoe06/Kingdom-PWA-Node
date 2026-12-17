@@ -806,6 +806,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll429-nas-43639e8b",
+      "date": "2026-12-16",
+      "task": "L429 Systemic Racism and Its Impact on Society: a Living Lesson built on the NAS by the lesson builder from row(s) e1aff195, written by tower-right",
+      "drs": [
+        "DR-1963"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 94801,
+        "out": 20851
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov94-a-bag-with-holes",
       "date": "2026-11-18",
       "task": "Sovereign A.I. week 94 from one word over a forwarded ByteByteGo roundup (thread 1a1cb80997812109): Word first on Haggai 1:6 and 2 Chronicles 24:13; throughput without a defect rate as the one new teaching, the newsletter's figures as reported and the filing left out; four hand-written bands, every verse generator-filled from the KJV; the house examined by its own git history (429 merges in 30 days, 0 reverts, and why that zero measures nothing in a house that repairs forward). Stacked on sov93 for contiguous weeks.",
@@ -2883,6 +2901,24 @@
       "notes": "Traced from three screenshots of L3 to the finish roads in readMark."
     },
     {
+      "id": "lesson-ll471-nas-f00154ab",
+      "date": "2026-12-17",
+      "task": "L471 Using Yahweh's Word for Judgment — a Case Study in Law and Morality: a Living Lesson built on the NAS by the lesson builder from row(s) 652d7839, written by tower-left",
+      "drs": [
+        "DR-2018"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 146642,
+        "out": 20647
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov73-ask-before-you-answer",
       "date": "2026-11-06",
       "task": "sov73, he that answereth a matter before he heareth it: the Sovereign A.I. week built Word-first from one item of a forwarded trade newsletter, with all four age bands, a 40-verse pinned gate, DR-1376, its session note, the band count re-derived and the file-budget raise recorded",
@@ -3138,6 +3174,21 @@
       "wallClockHours": 1.4,
       "estimateWithoutAiHours": 6,
       "notes": "The two ratchet files conflict on every landing and were resolved by hand twice the same day, which is quadratic in open branches. The resolver unions raises, re-bases our entries keeping each delta, and defers the ceiling to each guard's own down-only --generate and check so it never invents a measurement. 11 new checks on the real 2026-11-06 numbers; one expected-refusal check proved the code wrong rather than the test."
+    },
+    {
+      "id": "dr-2010-credit-and-say-it-once",
+      "date": "2026-12-17",
+      "task": "Research rows credit their real source; tower lessons say it once; 26 live lessons reviewed and mended",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "Tower path only for the part rules"
     },
     {
       "id": "one-place-one-set-of-sections",
@@ -3840,6 +3891,24 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "The record had claimed 'the level row rides the open guide's own Open stage, so nothing is lost'. ChurchLearn.jsx renders that row in ONE place -- the card -- so the claim was false and the verification had been narrow: two suites I wrote myself, never the three that encode the affordances. 31 of 31 green after the revert."
+    },
+    {
+      "id": "lesson-ll467-nas-2060b05d",
+      "date": "2026-12-17",
+      "task": "L467 The Transatlantic Slave Trade and Yahweh's Word: a Living Lesson built on the NAS by the lesson builder from row(s) 933b100b, written by tower-right",
+      "drs": [
+        "DR-2014"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129384,
+        "out": 18096
+      },
+      "costUsd": null,
+      "wallClockHours": 0.51,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "ll411-that-which-is-gone-out-of-thy-lips-promises-to-a-people-the",
@@ -8443,6 +8512,24 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a1c24a55626cb1c, forwarded 2026-11-09T21:50Z (3:50 PM CST), built 2026-11-13 draining the intake backlog. One teaching, one lesson: sov81 already taught the PHP fix known and not applied, so this week teaches the lead story's fault nobody saw and the keepers nobody owned, naming week 81 and gated against re-quoting its frame. 31 anchor references, 128 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov87-fill.mjs and none typed. House measured: 11+17 packages named, 578 installed, 161 with funding, 0 PHP files, 5 of 11 single-maintainer on the registry 2026-11-13, first audit 21 known. www.itbrew.com and www.php.net refused (403 CONNECT). HELD_IN_FLIGHT 84-86. re-review 2026-11-27."
+    },
+    {
+      "id": "lesson-ll439-nas-730d66ad",
+      "date": "2026-12-16",
+      "task": "L439 Building a Photography Business with Biblical Wisdom: a Living Lesson built on the NAS by the lesson builder from row(s) 6ced0318, written by tower-left",
+      "drs": [
+        "DR-1977"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 96535,
+        "out": 22705
+      },
+      "costUsd": null,
+      "wallClockHours": 0.33,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "recorded-quotes-carry-their-moment",

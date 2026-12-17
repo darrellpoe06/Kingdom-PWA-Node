@@ -423,6 +423,14 @@ class TheJoin(unittest.TestCase):
         ):
             self.assertEqual(ls.assemble(dict(parts, **hole), CORPUS), (None, name))
 
+    def test_PROVEN_TO_CATCH_the_same_verse_tag_placed_twice_in_a_part_is_refused(self):
+        once = "He keeps us, the Word says [[Psalm 121:4]], and He loved us [[John 3:16]]."
+        self.assertEqual([x for x in ls.text_problems(once, corpus=CORPUS) if "more than once" in x], [])
+        twice = once + " Again it says [[Psalm 121:4]]."
+        hit = [x for x in ls.text_problems(twice, corpus=CORPUS) if "more than once" in x]
+        self.assertEqual(len(hit), 1)
+        self.assertIn("Psalms 121:4", hit[0])
+
     def test_a_tag_the_corpus_does_not_hold_takes_its_sentence_out_and_is_counted(self):
         dropped = []
         out = ls.render(
@@ -716,6 +724,14 @@ class EveryCallFitsTheCard(unittest.TestCase):
         self.assertIn("Never capitalise lucifer, satan", s)
         self.assertIn("You never type a verse's words", s)
         self.assertEqual(ls.section("NO SUCH HEADING"), "")
+
+    def test_PROVEN_TO_CATCH_a_part_is_told_who_said_it_and_to_say_it_once(self):
+        s = ls.system_prompt()
+        for needle in ("WHO SAID IT", "Never put a source's words on", "SAY IT ONCE", "Read a verse once",
+                       "PROVENANCE: ONE SHORT NOTE"):
+            self.assertIn(needle, s)
+        # the sections come from the one standard: take the rule out of it and the part loses it too
+        self.assertEqual(ls.section("SAY IT ONCE", standard=ls.lw.STANDARD.replace("SAY IT ONCE", "X")), "")
         self.assertLess(len(s), 4000)
 
 
