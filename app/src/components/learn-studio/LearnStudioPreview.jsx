@@ -140,6 +140,12 @@ export default function LearnStudioPreview({
     setActive(null);
     setClosed((n) => n + 1);
   };
+  // The lesson's own Back to Learn lands on the list of lessons (DR-2034).
+  const [listRequest, setListRequest] = useState(0);
+  const backToLessons = () => {
+    closeLesson();
+    setListRequest((n) => n + 1);
+  };
   // The Experience's witnesses write the lesson's own place (DR-1684; before,
   // onSeen/onHeard were no-ops here and a reading in the new look recorded nothing).
   const witness = useMemo(() => (active ? studioWitness(activeCourseKey, active.lesson.id) : null), [active, activeCourseKey]);
@@ -229,7 +235,7 @@ export default function LearnStudioPreview({
           key={active.lesson.id}
           lesson={active.lesson}
           record={activeRecord}
-          onExit={closeLesson}
+          onExit={backToLessons}
           lessonTools={
             // The classic space's full tools when the Learn page hands them over (DR-1674): reading
             // credit, place, downloads, age first. Else the lesson's own place witness (DR-1684) and the quiz.
@@ -287,6 +293,7 @@ export default function LearnStudioPreview({
           onCourse={onCourse}
           onDepartment={onDepartment}
           courseRequest={courseRequest}
+          listRequest={listRequest}
           dashboard={
             <LearnDashboard
               courses={courses}
