@@ -3140,6 +3140,21 @@
       "notes": "The two ratchet files conflict on every landing and were resolved by hand twice the same day, which is quadratic in open branches. The resolver unions raises, re-bases our entries keeping each delta, and defers the ceiling to each guard's own down-only --generate and check so it never invents a measurement. 11 new checks on the real 2026-11-06 numbers; one expected-refusal check proved the code wrong rather than the test."
     },
     {
+      "id": "dr-2010-credit-and-say-it-once",
+      "date": "2026-12-17",
+      "task": "Research rows credit their real source; tower lessons say it once; 26 live lessons reviewed and mended",
+      "drs": [
+        "DR-2010"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "Tower path only for the part rules"
+    },
+    {
       "id": "one-place-one-set-of-sections",
       "date": "2026-11-26",
       "task": "The new lesson screen uses the lesson's section plan and its one shared place; Read lists sections with you-are-here; Listen chapters numbered and marked",
