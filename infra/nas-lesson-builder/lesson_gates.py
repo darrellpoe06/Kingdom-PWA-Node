@@ -626,6 +626,24 @@ def process_gate(module):
     return {"passed": not problems, "problems": problems[:40], "problem_count": len(problems)}
 
 
+# --- a verse is not read over and over (Darrell 2026-12-17, DR-2010) -----------
+# Measured on the lessons the towers wrote: one reference quoted up to 18 times
+# in a single adult lesson, where the lessons before them quoted each once.
+REF_REPEAT_MAX = 3
+REF_IN_TEXT = re.compile(r"\(((?:[1-3] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)? \d+:\d+(?:-\d+)?)\)")
+
+
+def repeat_gate(module):
+    """The adult lesson quotes no one reference more than REF_REPEAT_MAX times."""
+    counts = {}
+    for ref in REF_IN_TEXT.findall(str((module or {}).get("lesson") or "")):
+        counts[ref] = counts.get(ref, 0) + 1
+    over = sorted(((n, r) for r, n in counts.items() if n > REF_REPEAT_MAX), reverse=True)
+    problems = ["lesson: {} is quoted {} times; at most {}. Read a verse once, then teach something new from "
+                "another".format(r, n, REF_REPEAT_MAX) for n, r in over]
+    return {"passed": not problems, "problems": problems[:20], "problem_count": len(problems)}
+
+
 # The writer's metadata keys: never reader-facing, never edited.
 METADATA_KEYS = ("slug", "dr_summary", "verdict", "placement", "further_lessons", "ref")
 
@@ -1105,6 +1123,7 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     res["quotation"] = quotation_gate(module)
     res["voice"] = voice_gate(module)
     res["process"] = process_gate(module)
+    res["repeat"] = repeat_gate(module)
     talk_ok, talk_missing = talk_together_gate(module)
     res["talk_together"] = {"passed": talk_ok, "missing": talk_missing}
     bg = band_gates(module) if band_gates else {"skipped": "not run"}
@@ -1114,7 +1133,7 @@ def gate_version(obj, module, corpus, schema_problems, band_gates=None):
     # Both verse scans must pass when both ran: ours, and the repo's own.
     res["verse_passed"] = bool(res["verse"]["passed"] and ((not ran) or (bg.get("verse") or {}).get("passed")))
     res["passed"] = bool(res["structure"]["passed"] and res["verse_passed"] and res["quotation"]["passed"]
-                         and res["voice"]["passed"] and res["process"]["passed"] and res["depth"]["passed"] and res["talk_together"]["passed"] and repo_ok)
+                         and res["voice"]["passed"] and res["process"]["passed"] and res["depth"]["passed"] and res["talk_together"]["passed"] and res["repeat"]["passed"] and repo_ok)
     return res
 
 
