@@ -24,7 +24,12 @@ export const LESSON_ID_PREFIX = 'lesson-id:';
 
 const has = (tags, t) => Array.isArray(tags) && tags.includes(t);
 
-/** The published lesson a row names, or null. { lessonId, number, title, href }. */
+/**
+ * The published lesson a row names, or null. { lessonId, number, title, href, live }.
+ * `live` says whether this build of the app holds the lesson (DR-2022): the
+ * builder tags the row when its branch is pushed, which is before the lesson
+ * merges, so the tag alone does not mean a reader can open it.
+ */
 export function publishedLessonOf(tags, { courses = null } = {}) {
   if (!has(tags, PUBLISHED_TAG)) return null;
   const tag = (tags || []).find((t) => String(t).startsWith(LESSON_ID_PREFIX));
@@ -36,6 +41,7 @@ export function publishedLessonOf(tags, { courses = null } = {}) {
     lessonId,
     number: m ? `L${m[1]}` : '',
     title: entry ? entry.title : '',
+    live: Boolean(entry),
     href: lessonQuery({ courseKey: LIVING_LESSONS_KEY, lessonId }),
   };
 }
@@ -63,7 +69,8 @@ export function decisionMessage(row, { url = (o) => lessonUrl(o) } = {}) {
 /** The Message for a published lesson. */
 export function publishedMessage(row, { url = (o) => lessonUrl(o), courses = null } = {}) {
   const p = publishedLessonOf((row && row.tags) || [], { courses });
-  if (!p) return '';
+  // DR-2022: no Message until the lesson can be opened, with its title.
+  if (!p || !p.live) return '';
   const label = [p.number, p.title].filter(Boolean).join(' ');
   return `Your lesson is published: ${label || p.lessonId}. Open it: ${url({ courseKey: LIVING_LESSONS_KEY, lessonId: p.lessonId })}`;
 }
