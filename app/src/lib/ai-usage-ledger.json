@@ -701,6 +701,24 @@
       "notes": "d2929d2 push to this push, shared with D12."
     },
     {
+      "id": "lesson-ll446-nas-1029ef40",
+      "date": "2026-12-16",
+      "task": "L446 The Rise and Decline of Black Towns — Part I: Foundations in Scripture: a Living Lesson built on the NAS by the lesson builder from row(s) 63e3d25d, written by tower-left",
+      "drs": [
+        "DR-1987"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 114902,
+        "out": 29706
+      },
+      "costUsd": null,
+      "wallClockHours": 0.41,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d12-eol-register",
       "date": "2026-11-05",
       "task": "End-of-life register with dates read from the endoflife.date source, a guard over 57 pins",
