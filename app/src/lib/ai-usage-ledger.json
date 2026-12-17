@@ -2844,6 +2844,24 @@
       "notes": "Reserved L331 and DR-1569 on origin with new-lesson.mjs. 322 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Each cited passage read with the verse before it. Video not watched; re-review 2026-12-18."
     },
     {
+      "id": "lesson-ll455-nas-37838b95",
+      "date": "2026-12-16",
+      "task": "L455 The Importance of Biblical Truth in a Divided World: a Living Lesson built on the NAS by the lesson builder from row(s) cea9bf90, written by tower-left",
+      "drs": [
+        "DR-2000"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 97482,
+        "out": 18681
+      },
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1639-word-opens-on-latest",
       "date": "2026-11-24",
       "task": "The Word tab opens on Bishop Gwin's latest message at full width",
