@@ -7683,6 +7683,24 @@
       "notes": "Last per-lesson edited line removed; proven to catch."
     },
     {
+      "id": "lesson-ll473-nas-c413ec72",
+      "date": "2026-12-17",
+      "task": "L473 Understanding Luck Through Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) b6a7c889, written by tower-left",
+      "drs": [
+        "DR-2020"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 177787,
+        "out": 23891
+      },
+      "costUsd": null,
+      "wallClockHours": 0.41,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "leaders-lessons-what-they-said",
       "date": "2026-11-26",
       "task": "Measured the leaders' lesson history, opened the source sites, set the real-photo rule, drafted the portrait permission requests",
