@@ -140,7 +140,9 @@ export const REVIEWED = Object.freeze({
     // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.
     'll452-',
     // ll460 Understanding Extremist Groups Through Biblical Principles (DR-2006): testing what is said by the Word (Acts 17:11) and the powers that be (Romans 13:1); the world as it is.
-    'll460-'],
+    'll460-',
+    // ll463 Understanding and Overcoming Racism, Part 1 (DR-2009): one blood of all nations (Acts 17:26) and no respect of persons with Him (Ephesians 6:9); the world as it is.
+    'll463-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   parenting: ['ll153-', 'll294-'],
