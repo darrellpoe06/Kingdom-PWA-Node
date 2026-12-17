@@ -6493,6 +6493,24 @@
       "notes": "Shard 4's red was this, not a missing presentation record. Proven both ways: --check exits 0 fresh, 1 on the stale index main carries."
     },
     {
+      "id": "lesson-ll445-nas-31c856f5",
+      "date": "2026-12-16",
+      "task": "L445 The Biblical Purpose and Proper Practice of Tongues in Church Worship: a Living Lesson built on the NAS by the lesson builder from row(s) af39569d, written by tower-left",
+      "drs": [
+        "DR-1986"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 93179,
+        "out": 20627
+      },
+      "costUsd": null,
+      "wallClockHours": 0.32,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "research-nas-answerer",
       "date": "2026-11-12",
       "task": "Research space did not work: answer research items on the NAS itself (DR-1360 reversal)",
