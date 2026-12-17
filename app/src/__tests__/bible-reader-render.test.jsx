@@ -15,6 +15,7 @@ import BibleReader from '../components/BibleReader.jsx';
 import { __setBibleFetcher } from '../lib/bible-kjv.js';
 import { __setXrefFetcher } from '../lib/bible-xref.js';
 import { getReadTarget, pendingRead, clearRead } from '../lib/read-target.js';
+import { buildFollowMap } from '../lib/read-follow.js';
 
 const KJV_ASSETS = join(dirname(fileURLToPath(import.meta.url)), '../../public/bible/kjv');
 const XREF_ASSETS = join(dirname(fileURLToPath(import.meta.url)), '../../public/bible/xref');
@@ -128,6 +129,19 @@ describe('BibleReader — the whole KJV, read in-app', () => {
     expect(text).toMatch(/cross-references/i);
     expect(text).toContain('John 1:1-3');           // the top OT->NT union for Genesis 1:1
     expect(text).toMatch(/Copy/);
+  });
+
+  it('an open study panel never enters the read: the Word is not interrupted (DR-2027)', async () => {
+    await mount();
+    const root = container.querySelector('#bible-chapter-verses');
+    const before = buildFollowMap(root).text;
+    const verseBtn = [...container.querySelectorAll('button')].find((b) => (b.getAttribute('title') || '').startsWith('Genesis 1:1'));
+    await act(async () => { verseBtn.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); });
+    await tick(); await tick();
+    expect(root.textContent).toMatch(/cross-references/i); // the panel is open, inside the chapter
+    const during = buildFollowMap(root).text;
+    expect(during).toBe(before);
+    expect(during).not.toMatch(/cross-references|openbible|unions/i);
   });
 
   it('renders a WORD-level highlight for a saved span (part of a verse, not the whole)', async () => {

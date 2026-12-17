@@ -271,9 +271,12 @@ function Hero({ slides, onOpen, onListen }) {
  * great however by default it should be condensed"). One tap opens it; a tool or department
  * chip opens it and scrolls to it (scrollToStudioTools). Its contents stay mounted while closed.
  */
-function ToolsPanel({ title, note, children }) {
+// THE HOME OPENS ON ITS TOOLS (DR-2031). Darrell 2026-12-17: every Lessons door lands on the
+// tools with Latest showing. Learn opened on Latest since DR-1606, but inside this panel, shut,
+// at the foot of the page. On the home it is now first and open; a course page keeps it shut.
+function ToolsPanel({ title, note, children, open = false }) {
   return (
-    <details className="ls-row ls-full-tools" id="ls-full-tools" data-testid="ls-full-tools">
+    <details className="ls-row ls-full-tools" id="ls-full-tools" data-testid="ls-full-tools" open={open || undefined}>
       <summary className={`ls-tools-summary ${RING}`}>
         <span className="ls-ico ls-ico--star" aria-hidden="true" />
         <span className="ls-tools-title">{title}</span>
@@ -761,6 +764,11 @@ export default function LearnStudio({
             </>
           ) : (
             <>
+              {tools && (
+                <ToolsPanel open title="Every Learn Tool" note="Continue, Latest, Browse, Find, Record, Downloads">
+                  {tools}
+                </ToolsPanel>
+              )}
               <LessonsInOrder
                 foldable
                 courses={courses}
@@ -822,11 +830,6 @@ export default function LearnStudio({
                   ))}
                 </div>
               </section>
-              {tools && (
-                <ToolsPanel title="Every Learn Tool" note="Continue, Latest, Browse, Find, Record, Downloads">
-                  {tools}
-                </ToolsPanel>
-              )}
             </>
           )}
         </div>

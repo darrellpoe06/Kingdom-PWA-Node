@@ -169,11 +169,13 @@ describe('the classic tools render inside the new look, and their lessons open t
     const tools = <div data-testid="learn-areas">classic tools</div>;
     act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice tools={tools} ctx={CTX} />));
     expect($('ls-full-tools')).toBeTruthy();
-    expect($('ls-full-tools').open).toBe(false); // condensed by default; one tap opens it
+    expect($('ls-full-tools').open).toBe(true); // the home opens on its tools (DR-2031)
+    expect($('ls-full-tools').compareDocumentPosition($('learn-dashboard')) & 4).toBeTruthy(); // and they come first
     expect($('ls-full-tools').querySelector('[data-testid="learn-areas"]')).toBeTruthy();
     expect($('learn-dashboard')).toBeTruthy();
     click($(`ls-course-${COURSES[0].key}`));
     expect($('ls-full-tools').querySelector('[data-testid="learn-areas"]')).toBeTruthy();
+    expect($('ls-full-tools').open).toBe(false); // a course page keeps its tools shut under its lessons
   });
 
   it('a lesson chosen in the classic tools opens the Experience through the registered opener', () => {
