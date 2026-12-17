@@ -1417,6 +1417,24 @@
       "notes": "Word first on 1 Samuel 15:14 and 1 Kings 14:6; 20 anchor references filled from the KJV on disk; house measured from the ledger and the incident log; ratchet proven to catch."
     },
     {
+      "id": "lesson-ll459-nas-9c891198",
+      "date": "2026-12-16",
+      "task": "L459 Breaking Free from Invisible Chains — Understanding Global Financial Imperialism and Seeking Yahweh’s Provision: a Living Lesson built on the NAS by the lesson builder from row(s) ff564a3b, written by tower-left",
+      "drs": [
+        "DR-2005"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 109742,
+        "out": 21773
+      },
+      "costUsd": null,
+      "wallClockHours": 0.33,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "voice-answer-is-the-voices",
       "date": "2026-11-18",
       "task": "The reader's voice probe requires the voice's own answer (clone:true or a named engine); the witness names who answered on the public road",
