@@ -33,6 +33,8 @@ export const REVIEWED = Object.freeze({
     'll431-',
     // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
     'll435-',
+    // ll447 The Kingdom of Yahweh and Social Justice, Part 1 (DR-1989): serving the least is serving Him (Matthew 25:40); His kingdom is not of this world (John 18:36); faith teaching.
+    'll447-',
     // ll453 The Exclusivity of Salvation (DR-1998): salvation is found in Jesus alone (John 14:6; Acts 4:12); faith teaching.
     'll453-',
     'pv-darby-emotional-witchcraft',
@@ -125,6 +127,8 @@ export const REVIEWED = Object.freeze({
     'll375-',
     // ll430 The Return of Christ and Eternal Destiny (DR-1964): the resurrection, the reign and the end, taught from the Word.
     'll430-',
+    // ll456 Jesus' Appearance, Challenging Eurocentric Views (DR-2001): how the Word itself describes Him (Revelation 1:14; Daniel 7:9), taught from the text.
+    'll456-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
   history: ['pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
@@ -132,7 +136,9 @@ export const REVIEWED = Object.freeze({
     // repentance and unity across the community, as ll428 teaches its peace and autonomy; the world as it is.
     'll449-',
     // ll450 Europe's Challenges and Yahweh's Judgment (DR-1994): nations judged for their actions, aid, integration and economic decline read by the Word; the world as it is.
-    'll450-'],
+    'll450-',
+    // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.
+    'll452-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   parenting: ['ll153-', 'll294-'],
