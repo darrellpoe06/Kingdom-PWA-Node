@@ -1412,7 +1412,7 @@ def failure_lines(gate_results, limit=30):
             out.append('({}) was quoted as "{}" but the verse reads: {}'.format(f.get("ref"), f.get("quoted"), f.get("verse")))
         else:
             out.append("({}) {}".format(f.get("ref"), f.get("kind")))
-    for k in ("quotation", "voice", "process", "depth", "structure"):
+    for k in ("quotation", "voice", "process", "repeat", "depth", "structure"):
         out.extend((g.get(k) or {}).get("problems") or [])
     rg = g.get("repo_gates") or {}
     if (rg.get("processLanguage") or {}).get("passed") is False:
@@ -1653,7 +1653,7 @@ def run_with_budget(argv, seconds, stdin_bytes=b"", env=None):
 # =============================================================================
 REPAIR_WRITER = "house-editor"
 REPAIR_PER_SWEEP = int(os.environ.get("LESSON_REPAIR_PER_SWEEP", "2"))
-REPAIR_GATES = ("structure", "verse", "quotation", "voice", "process", "depth")
+REPAIR_GATES = ("structure", "verse", "quotation", "voice", "process", "repeat", "depth")
 _REPAIR_CODE = "repair-code:"
 _REPAIR_LEFT = "repair-left:"
 
@@ -2203,7 +2203,7 @@ class Build:
     @staticmethod
     def _gate_summary(g):
         bits = []
-        for k in ("structure", "verse", "quotation", "voice", "process", "depth"):
+        for k in ("structure", "verse", "quotation", "voice", "process", "repeat", "depth"):
             x = g.get(k) or {}
             if x and not x.get("passed"):
                 faults = x.get("faults") or x.get("problems") or []
@@ -2219,7 +2219,7 @@ class Build:
     def shape_problems(self, obj):
         """The writer's shape check PLUS the reading-under-the-light gate for an
         emailed teaching (DR-1361): the rows decide whether the rule applies."""
-        return writer.schema_problems(obj) + writer.reading_problems(obj, self.group) + writer.history_problems(obj, self.group)
+        return writer.schema_problems(obj) + writer.reading_problems(obj, self.group) + writer.history_problems(obj, self.group) + writer.credit_problems(obj, self.group)
 
     def _store(self, versions, chosen, lid=None):
         """Every version is kept: the database (lesson_versions) and a copy on

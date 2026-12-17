@@ -67,6 +67,9 @@ describe('approve → save → reload → repeat', () => {
       return { total: rows.length, saved: rows.length, failed: 0 };
     };
     money.deleteTransaction = async () => {};
+    money.setData = () => {};
+    money.addAccounts = () => [];
+    money.deleteAccount = () => {};
     const view = async () => {
       const books = assessBooks(money.data, { loaded: true, today: TODAY });
       const recon = reconcileWithExisting(pkg, money.data, { accountMap: decisions.accountMap });
@@ -96,11 +99,11 @@ describe('approve → save → reload → repeat', () => {
     expect(saved.transactions).toHaveLength(1);
     await act(async () => q('import-approve').click());
     await act(async () => q('import-apply-btn').click());
-    expect(q('import-result').textContent).toMatch(/Imported 2 records and confirmed them in the saved copy/);
+    expect(q('import-result').textContent).toMatch(/Imported 2 bank rows and confirmed them in the saved copy/);
     expect(saved.transactions.map((t) => t.id)).toEqual(expect.arrayContaining(['wb-s1', 'wb-s2']));
     await view(); // reload: the saved records are what the screen reads
     expect(q('import-summary').textContent).toContain('0 to add');
     expect(q('import-summary').textContent).toContain('2 skipped as duplicates');
-    expect(q('import-batches').textContent).toContain('2 rows');
+    expect(q('import-batches').textContent).toContain('2 bank rows');
   });
 });
