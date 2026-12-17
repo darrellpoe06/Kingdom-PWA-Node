@@ -715,6 +715,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll475-nas-75f6ad7f",
+      "date": "2026-12-17",
+      "task": "L475 Humility and Mindset — Embracing Victory Through Christ: a Living Lesson built on the NAS by the lesson builder from row(s) 90d93e15, written by tower-left",
+      "drs": [
+        "DR-2024"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 161372,
+        "out": 24477
+      },
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d13-clean-workflows",
       "date": "2026-11-05",
       "task": "Shared probe harness, two callers, workflow register with brake counts in Admin, YAML ceiling",
