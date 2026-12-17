@@ -29,6 +29,18 @@ export function verseParts(text) {
     last = m.index + m[0].length;
   }
   if (last < text.length) parts.push({ verse: false, text: text.slice(last) });
+  // A VERSE WRAPPED IN PARENTHESES LOSES THE WRAPPING (DR-2023; Darrell 2026-12-17: a closing
+  // parenthesis "making more room in-between paragraphs"). A lesson may write `save ("..." (Romans
+  // 5:20)).`; the verse is a block, so the "(" hung at the end of the line above and ")." stood on a
+  // line of its own below. The pair is dropped; the verse's own characters are never touched.
+  for (let i = 1; i + 1 < parts.length; i++) {
+    if (!parts[i].verse || parts[i - 1].verse || parts[i + 1].verse) continue;
+    const open = parts[i - 1].text.match(/\(\s*$/);
+    const close = parts[i + 1].text.match(/^\s*\)/);
+    if (!open || !close) continue;
+    parts[i - 1].text = parts[i - 1].text.slice(0, open.index);
+    parts[i + 1].text = parts[i + 1].text.slice(close[0].length);
+  }
   for (let i = 1; i < parts.length; i++) {
     if (parts[i].verse || !parts[i - 1].verse) continue;
     // A fragment that is only joining marks (a lone "—" between two verses) joins the verse whole.

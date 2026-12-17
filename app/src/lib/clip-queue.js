@@ -79,6 +79,7 @@ export function overallFraction(chunks, index, pieceFraction) {
  * @param {object}   o.audio       ONE audio element (or a fake with the same shape)
  * @param {number}   [o.rate]
  * @param {Function} [o.onProgress] (fraction of the whole reading)
+ * @param {Function} [o.onWithin] (piece index, fraction through that piece)
  * @param {Function} [o.onPiece]    (index, {waitMs, inHand}) when a piece starts playing: how long the
  *                                  listener waited for it after the last one ended, and whether it was
  *                                  already in hand (else fetched/read while they waited)
@@ -125,7 +126,7 @@ export const STALL_MS = 30000;
 // resolves false: no voice of the same kind, the screen off) hands the rest
 // on, as before, so DR-1482's hold still decides there. A piece with no word
 // in it is never asked for: its highlight passes and nothing is said.
-export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn = null, audio, rate = 1, onProgress, onPiece, onEnd, onFallback, onPosition, onPace, paceFor, revoke, now = () => Date.now(), schedule = null, unschedule = null }) {
+export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn = null, audio, rate = 1, onProgress, onWithin = null, onPiece, onEnd, onFallback, onPosition, onPace, paceFor, revoke, now = () => Date.now(), schedule = null, unschedule = null }) {
   const urls = new Map();       // index -> Promise<{url}|{error}>
   // THE VOICE IS ASKED AGAIN AT THE NEW PACE (2026-10-07, DR-0794; Darrell:
   // "Why does the male voice sound like it's slowing down while it's
@@ -407,13 +408,17 @@ export function createClipQueue({ chunks, fetchClip, fetchFresh = null, standIn 
         index = p;
         if (onPiece) onPiece(p, { waitMs: 0, inHand: true });
       }
-      if (onProgress) onProgress(overallFraction(chunks, p, pieceFractionAt(joined.offsets, joined.duration, p, t)));
+      const within = pieceFractionAt(joined.offsets, joined.duration, p, t);
+      if (onWithin) onWithin(p, within);
+      if (onProgress) onProgress(overallFraction(chunks, p, within));
       if (onPosition) onPosition({ duration: joined.duration, position: t, playbackRate: speed });
       return;
     }
-    if (!onProgress) return;
     const d = Number(audio.duration);
-    if (Number.isFinite(d) && d > 0 && Number.isFinite(t)) onProgress(overallFraction(chunks, index, t / d));
+    if (!(Number.isFinite(d) && d > 0 && Number.isFinite(t))) return;
+    // How far through THIS piece the voice is (DR-2027): what lights each word.
+    if (onWithin) onWithin(index, t / d);
+    if (onProgress) onProgress(overallFraction(chunks, index, t / d));
   };
 
   return {
