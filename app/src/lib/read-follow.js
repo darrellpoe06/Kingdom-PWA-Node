@@ -895,3 +895,32 @@ export function paragraphBackTarget(starts, current, lastBack, now = Date.now(),
   if (again) return paragraphJumpTarget(starts, lastBack.target, -1);
   return paragraphJumpTarget(starts, current, -1);
 }
+
+/**
+ * Where in a spoken sentence the voice is, from how far its audio has played
+ * (DR-2027). The house voice's clips carry no word timings, so the page lit a
+ * whole sentence and the eye had nothing to follow inside it. A voice spends
+ * time roughly by letters, with a breath at punctuation, so the fraction of the
+ * clip played maps onto the sentence's letters, weighted the same way. Returns
+ * the character index where the word being spoken starts; -1 for no text.
+ */
+export const PAUSE_WEIGHT = Object.freeze({ ',': 3, ';': 4, ':': 4, '.': 6, '?': 6, '!': 6 });
+export function charIndexAtFraction(text, fraction) {
+  const t = String(text || '');
+  if (!t.trim()) return -1;
+  const f = Math.max(0, Math.min(1, Number(fraction) || 0));
+  const weightOf = (ch) => (ch === ' ' ? 0.5 : 1 + (PAUSE_WEIGHT[ch] || 0));
+  let total = 0;
+  for (const ch of t) total += weightOf(ch);
+  const want = f * total;
+  let run = 0;
+  let at = t.length - 1;
+  for (let i = 0; i < t.length; i++) {
+    run += weightOf(t[i]);
+    if (run >= want) { at = i; break; }
+  }
+  // Step back to the start of the word that holds this point.
+  while (at > 0 && t[at] === ' ') at--;
+  while (at > 0 && t[at - 1] !== ' ') at--;
+  return at;
+}
