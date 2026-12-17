@@ -4813,6 +4813,24 @@
       "notes": "Darrell: Are the latest numbers always available when clicked on record? If not fix it"
     },
     {
+      "id": "lesson-ll437-nas-98d81bcf",
+      "date": "2026-12-16",
+      "task": "L437 Beware of False Prophets and Unrighteous Decrees: a Living Lesson built on the NAS by the lesson builder from row(s) ba13acf8, written by tower-right",
+      "drs": [
+        "DR-1975"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 99889,
+        "out": 25706
+      },
+      "costUsd": null,
+      "wallClockHours": 0.58,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll388-row-0a154fb3",
       "date": "2026-12-09",
       "task": "L388 If It First Begin at Us: a Living Lesson from a commentary video row (DR-1844)",
