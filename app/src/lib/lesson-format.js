@@ -27,6 +27,15 @@ const SPELLED = {
 // A spelled movement number standing alone at the START of a sentence ("SEVEN.")
 // is a marker, never a sentence of its own: its period belongs to the marker.
 const SPELLED_ALONE = /^(?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)\.$/;
+// And a DIGIT standing alone ("1.") before the title it numbers: the NAS lesson
+// builder writes "1. BEWARE OF FALSE PROPHETS.", and sentences() cut the "1."
+// off as its own fragment, so the author's numbers were never seen, the caps
+// pass numbered the lesson's own title as point 1, and every point rendered one
+// higher with a stray "1." dangling at the end of the line before it. Measured
+// 2026-12-16: 19 bands in 18 lessons on main read this way (DR-1988). Anchored on BOTH ends,
+// so "He was 12." mid-sentence is never held back -- only a fragment that is
+// nothing but the number.
+const DIGIT_ALONE = /^\d{1,2}\.$/;
 export function isSpelledMarker(fragment) { return SPELLED_ALONE.test(String(fragment || '').trim()); }
 const ROMANS = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
 
@@ -46,6 +55,15 @@ const MARKER_RES = [
   // only the titles it recognized (5 of 9). The author's number is the number.
   { re: /^(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)\.\s+(?=[A-Z“"])/, num: (m) => SPELLED[m[1]] },
 ];
+
+// "1. BEWARE OF FALSE PROPHETS." -> the digit the author wrote + its ALL-CAPS
+// title (DR-1988). Kept apart from MARKER_RES because a digit is the one marker
+// that also appears in ordinary numbered lists, so it is only taken as the
+// lesson's point structure when it IS the structure (see lessonSectionPlan).
+// The title must be capitals to its own stop, so "1. School bus driver." is
+// never a marker at all.
+const DIGIT_MARKER = /^(\d{1,2})\.\s+(?=[A-Z][A-Z'’\-, ]{3,68}[.:](?:\s|$))/;
+const DIGIT_PREFIX = /^\d{1,2}\.\s+/;
 
 // THE HOUSE STYLE IS ITSELF A MARKER (Darrell 2026-09-13, from the pulpit's
 // point of view: "All lessons need to be using these highlighted numbers for
@@ -92,7 +110,7 @@ const CAPS_LEAD = /^([A-Z][A-Z'’\- ]{4,68}?)([.:,—])\s/;
 const CAPS_ALONE = /^([A-Z][A-Z'’\-, ]{4,68})([.:])$/;
 
 function capsHeadingAlone(sentence, next) {
-  const m = CAPS_ALONE.exec(String(sentence).trim());
+  const m = CAPS_ALONE.exec(String(sentence).trim().replace(DIGIT_PREFIX, ''));
   if (!m) return false;
   const clause = m[1];
   if (!/[A-Z]{2,}\s+[A-Z]/.test(clause)) return false;          // two capitalised words
@@ -124,7 +142,7 @@ function sentences(text) {
       // an abbreviation ("Dr.", "Mrs.", "vs.") — that period ends no sentence.
       if (/(?:^|\s)(?:[IVX]{1,4}|Dr|Mr|Mrs|Ms|Jr|Sr|St|vs)\.$/.test(candidate)) { from = m.index + 1; continue; }
       // Nor a spelled movement number ("SEVEN.") from the title it numbers.
-      if (SPELLED_ALONE.test(candidate)) { from = m.index + 1; continue; }
+      if (SPELLED_ALONE.test(candidate) || DIGIT_ALONE.test(candidate)) { from = m.index + 1; continue; }
       break;
     }
     if (!m) break;
@@ -164,9 +182,10 @@ function markerAt(sentence) {
 // lower-case remainder, so a sentence that is ENTIRELY upper case (a shouted
 // line, not a heading over prose) is left as ordinary text.
 function capsLeadAt(sentence) {
-  const m = CAPS_LEAD.exec(sentence);
+  const bare = String(sentence).replace(DIGIT_PREFIX, '');
+  const m = CAPS_LEAD.exec(bare);
   if (!m) return false;
-  if (!/[a-z]/.test(sentence.slice(m[0].length))) return false;   // all-caps sentence
+  if (!/[a-z]/.test(bare.slice(m[0].length))) return false;   // all-caps sentence
   if (!/[A-Z]{2,}\s+[A-Z]/.test(m[1])) return false;              // needs 2+ caps words
   return true;
 }
@@ -214,12 +233,27 @@ export function lessonSectionPlan(fullText) {
   // its shouted lead-ins and then hit "FIRST" and restart at 1. This also means
   // the 31 lessons that already carried numbers render byte-identically to
   // before; only the 113 that had none gain any.
-  const hasExplicit = sents.some((x) => markerAt(x));
+  //
+  // THE AUTHOR'S DIGITS ARE EXPLICIT ONLY WHEN THEY ARE THE STRUCTURE (DR-1988).
+  // The NAS lesson builder numbers every point "1. TITLE." and also opens with
+  // an all-caps lesson title, so its digits must win or the title becomes point
+  // 1 and every point reads one high. But a caps-headed lesson can carry a short
+  // numbered pair inside one of its sections (ll383: "1. WHAT PEOPLE BELIEVE" /
+  // "2. WHAT THE WORD SAYS" among 13 caps headings), and letting those two win
+  // would erase the other eleven. So the digits win when there are at least
+  // three of them and they are at least half of every caps-form heading in the
+  // text; otherwise the caps pass runs and simply sees through the digit.
+  const capsLike = sents.filter((x, i) => capsLeadAt(x) || capsHeadingAlone(x, sents[i + 1])).length;
+  const digitCount = sents.filter((x) => DIGIT_MARKER.test(x)).length;
+  const digitsAreStructure = digitCount >= 3 && digitCount * 2 >= capsLike;
+  const markOf = (x) => markerAt(x) || (digitsAreStructure && DIGIT_MARKER.test(x)
+    ? { n: Number(DIGIT_MARKER.exec(x)[1]) } : null);
+  const hasExplicit = sents.some((x) => markOf(x));
   const headings = [];
   let auto = 0;
   for (let si = 0; si < sents.length; si += 1) {
     const sent = sents[si];
-    const mark = markerAt(sent);
+    const mark = markOf(sent);
     if (mark) { headings.push({ text: sent, n: mark.n }); continue; }
     if (!hasExplicit && (capsLeadAt(sent) || capsHeadingAlone(sent, sents[si + 1]))) {
       auto += 1;
