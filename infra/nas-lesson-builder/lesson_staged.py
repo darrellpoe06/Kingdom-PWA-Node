@@ -583,6 +583,9 @@ def lists_problems(obj):
     return p
 
 
+QUIZ_REF = re.compile(r"\b(?:[1-3] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)? \d{1,3}:\d{1,3}")
+
+
 def quiz_problems(obj, corpus=None):
     qs = obj.get("questions") if isinstance(obj, dict) else None
     if not isinstance(qs, list):
@@ -619,6 +622,11 @@ def quiz_problems(obj, corpus=None):
             canon_ref(corpus, t) is None for t in tags_in(blob)
         ):
             p.append(f"question {i + 1} placed a tag the corpus does not hold")
+        # DR-2025: the quiz tests the Word. A question with no verse behind it is a
+        # claim of the source set as a right answer (a quiz once marked "Brown"
+        # wrong and "Dark" right for the Lord's skin, which no verse states).
+        if not (tags_in(blob) or QUIZ_REF.search(q["q"] + " " + q["explain"])):
+            p.append(f"question {i + 1} names no verse: every question is answered by a verse the lesson reads")
         if len(mend.TAG.sub("", mend.scrub(q["explain"])).split()) < mend.EXPLAIN_WORDS:
             p.append(f"question {i + 1} explains in words the join cuts away")
     return p

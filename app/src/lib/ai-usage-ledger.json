@@ -428,6 +428,24 @@
       "notes": "17:23:34Z → 17:41:35Z including gitleaks built from source and the fixture allowlist fix."
     },
     {
+      "id": "lesson-ll450-nas-b0be06c2",
+      "date": "2026-12-16",
+      "task": "L450 Europe's Challenges and Yahweh’s Judgment — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 65316a01, written by tower-left",
+      "drs": [
+        "DR-1994"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 122061,
+        "out": 21187
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov98-he-wrought-a-work-on-the-wheels",
       "date": "2026-11-19",
       "task": "Sovereign A.I. week 98 from one word over a forwarded technology newsletter (thread 1a1f090d679841cd): Word first on Jeremiah 18:2-6, the potter's hands on the clay as the wheel turns; directing as it unfolds versus ordering and hoping; the speed-for-quality cost counted with Luke 14:28; the honesty line that a generated person is not a person (Genesis 2:7, Jeremiah 10:14); four hand-written bands, every verse generator-filled from the KJV; the house measured from the generator's own code.",
@@ -2941,6 +2959,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 10,
       "notes": "Teen read above its 6.0 ceiling on first build; bands shortened by hand. Agency site and podcast refused by the proxy; reported tier held. re-review 2026-12-16."
+    },
+    {
+      "id": "dr-2025-the-quiz-tests-the-word",
+      "date": "2026-12-17",
+      "task": "Quiz questions must rest on a verse; L423 quiz corrected",
+      "drs": [
+        "DR-2025"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 1.5,
+      "notes": "prompt rule, check, proving test"
     },
     {
       "id": "downloads-switch-off",
