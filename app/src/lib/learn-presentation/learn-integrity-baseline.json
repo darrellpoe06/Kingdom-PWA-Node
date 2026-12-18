@@ -86,7 +86,7 @@
    "key": "sovereign-ai",
    "title": "Sovereign A.I.: Why We Build Local",
    "department": "A.I. The Way",
-   "lessons": 124,
+   "lessons": 128,
    "source": "registry"
   },
   {
@@ -100,7 +100,7 @@
    "key": "living-lessons",
    "title": "Living Lessons from the Word",
    "department": "Living Lessons",
-   "lessons": 397,
+   "lessons": 462,
    "source": "registry"
   },
   {
@@ -2655,6 +2655,66 @@
     "teen": "53738713812b5823cda7b963b41c02c470d264baf91e1a9d44d551ef2fdb3364",
     "adult": "ac2028cd8e1ac52f5e023e2355353784f05698ac2dae430d37fa2c0e0dc2bf44",
     "senior": "1476c12412b13bff973b7a7d63186710c2e056bf47edbc166ee222bb68d9b6f2"
+   }
+  },
+  {
+   "id": "sov125-a-workman-that-needeth-not-to-be-ashamed",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 125,
+   "title": "A workman that needeth not to be ashamed - the degree an agent earned, and the learning nobody did",
+   "contentSha": "da54d32ba4e0d1fd7929794d8fd84224dfc9d8fe89c82d0173f7e303a7730541",
+   "versions": {
+    "child": "ed9ddb9e2e0d90861fbdf7b29cf8958d39adcc3f2a29612bcfc9ed070b787ecb",
+    "youth": "8ee3f3a433a2ef6e6147f5f3fbf94c42532872943410230df070e33bcf6e39d8",
+    "teen": "cfff50ba4da120bc86439e85f302e801b437be3b0624163ccdcc5752de028dbe",
+    "adult": "110534638330f727339461b7d47fd2e78e7e5553c7b8790ff7a4b2821e1723cb",
+    "senior": "bbb69e4169f65ffd2d90f0ab16dca469d3622f4fe555283d10f3b95523c0f84d"
+   }
+  },
+  {
+   "id": "sov126-a-mans-gift-maketh-room-for-him",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 126,
+   "title": "A man’s gift maketh room for him - the card-security assessor, and the gifts you already carry",
+   "contentSha": "f4698942c553d938a63573981fb81cf5581942ebf103f2e46a5a53a8ea6b74e1",
+   "versions": {
+    "child": "9d46c6300d6882b83225bc34e7334067d6172c651b58cfbee21d4f356777c72f",
+    "youth": "5b5151b54ea05b98b691cdb5aaef9373f4c1b30a77e9ed3268a5c7a8fae2fa0f",
+    "teen": "71f539040c0d66c3f2250a9af7fb960a23a79e703908f9f63cc6d4cf4c42c5eb",
+    "adult": "c4d103511fee7fafbc9c8740da02a018595e919baf0da40949de484a534614df",
+    "senior": "9fd5bb344041db92efa9d40311ff09c0bafc3af405a8f12cdb89efb421ac9fc9"
+   }
+  },
+  {
+   "id": "sov127-the-honour-of-kings-is-to-search-out-a-matter",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 127,
+   "title": "The honour of kings is to search out a matter - the firewall audit, the open book, and the evidence",
+   "contentSha": "c1e9fb771f8689595706b4e7f399263e464881b0bc19bbd209bc925549de0f2d",
+   "versions": {
+    "child": "953424dad90b9afb6adb2839f9f4d55d422004700b4566a50c51e04bda16d97e",
+    "youth": "db4b5d3333298b150b5ca2d726c28245a96b660c748e7b2396837db5c40b92e1",
+    "teen": "2d016841a45c56b26a756d1b12150bb364c0b95eee6f2f6eac31eb91d5b7e03d",
+    "adult": "45bdd6c4c18408beca6b039873fee73d17b2ddc48e9286c12e69c167da5ccee6",
+    "senior": "c1147687438ec3bf27e22a840d4117c8b0d56aef3704d9269818c1ec6f5fdef3"
+   }
+  },
+  {
+   "id": "sov128-and-experience-hope",
+   "course": "sovereign-ai",
+   "department": "A.I. The Way",
+   "position": 128,
+   "title": "And experience, hope - the career change that builds on the work you already know",
+   "contentSha": "6546630489234846fa8a68096edaba80c22fc2041930085f328e585c4e06a54c",
+   "versions": {
+    "child": "583db834f91c7e4caec3e69952db268096c4d86c72f629ea96e678bccc3e8bd9",
+    "youth": "4af7961f2e7736de62bbdd356cf66c05cbce0d19dcf6a4f2c4d55072e6740cd8",
+    "teen": "ba95b78580328e5d185d8951a1b5686f9a886bf87dc6e1389c3669b98b9a7d66",
+    "adult": "972b8e9bcc3f3a22fdcca76261cbcd70b8cbb3c5d6b29e18693a75e94f67eb72",
+    "senior": "2e8944c44d034a0c304acb094b715d9146b36d00b798976711d172bd36a196f8"
    }
   },
   {
@@ -8635,6 +8695,981 @@
     "teen": "2d6fda6b7598a7380988047b3482f35cd8a3dcd817589ae8dc6b31ee1dc63579",
     "adult": "9b2556ed40b8b0cdf88d32a21c9841c19df0e6b530615cee45a57fdfb2d02f96",
     "senior": "b8770e52e0f33e63d2c1a05b17be70d17310951236ceb73d8f91b3b16a579ce9"
+   }
+  },
+  {
+   "id": "ll402-i-was-sick-and-ye-visited-me-hoffmans-numbers-health-care",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 398,
+   "title": "I Was Sick and Ye Visited Me: Hoffman’s Numbers, Health Care, and the Neighbor",
+   "contentSha": "2cfcc163f965381a77cdf3b01c7386e23dc30b7cbb2f298c1a90b9871e17d0ff",
+   "versions": {
+    "child": "173a35ffdf4205b26293963591ad31ae721c409e9a15529ae468acbc7ab7f0a0",
+    "youth": "a1eb1474556eeee56ad3c5dbeefa6347f7cbbe7a95511209fcc714bd9a80868e",
+    "teen": "1382fb4d7fba281e2821d5ef272c6b0edab4d961015626645c2161af1797ba80",
+    "adult": "0969a5b03ee562f5139bd77ff515e330f36b59439002e103be421d6cacd2b5dc",
+    "senior": "315055a1fd8a02de69da02caba3e849a8f3311b53679ac423701099e7512ee2b"
+   }
+  },
+  {
+   "id": "ll403-let-him-that-glorieth-glory-in-this-borrowed-glory-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 399,
+   "title": "Let Him That Glorieth Glory in This: Borrowed Glory and the Slander That Answers It",
+   "contentSha": "e7ed5898c267b95724ce108ca6cb00d4fb8a6527f78fc4a21fb5fc3de97f1aff",
+   "versions": {
+    "child": "9cd29041599dd45651ebc13a554068f6ffa92b00e98218c7d01248e3b88aad76",
+    "youth": "be2be6a42f56c80f7855177138fafc7e8d9a883ba9ff4fb5bc7aefb486dc530e",
+    "teen": "e203d60ef82c8c6400e73c21a1976ee105f619070b130a72ad24fd650f550a8d",
+    "adult": "c327f77eaad7c49b1f2cc6968df0514c61c85593f4f8842863e8bb8f5c06da65",
+    "senior": "1cdaa2f58d606abc26101421b7a9cc61006abe115c4a585586d14be47ac96d74"
+   }
+  },
+  {
+   "id": "ll404-remove-not-the-ancient-landmark-tuscaloosa-the-black-warrior",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 400,
+   "title": "Remove Not the Ancient Landmark: Tuscaloosa, the Black Warrior, and Whose Story It Is",
+   "contentSha": "d88e9f73b0565bcb8e8a19e9fb720740741dddca69c6bdd21e528c4bf54ff4c8",
+   "versions": {
+    "child": "095d34c236f9038f8972ecdb164acf2d5b0095186937be8eeb494e1b51f73ec2",
+    "youth": "27e204333b6adef38ef21610b960ae6e02c068d468c55a693b8a59a961ef9488",
+    "teen": "a1126008481b04fe6db38d85b40cab7913ae056c19a2b8e1e271edae8c5461be",
+    "adult": "2d327d43bfb370b84c4ae8d316a65a6d4df0d89954c1ef6bd0ec61b0b7259e71",
+    "senior": "aa4568db24b7d6e030d80587093b7bd07933ea989d94c4fb29dea19f683b9e34"
+   }
+  },
+  {
+   "id": "ll405-weighed-in-the-balances-the-bar-exam-scores-and-the-judges",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 401,
+   "title": "Weighed in the Balances: The Bar Exam Scores and the Judges’ Sons",
+   "contentSha": "ec7be006f4555f401481dab00ffb855471c961f6446b0be16f80e66b72fb5509",
+   "versions": {
+    "child": "679e118095f4ff2c42808ab9d59ce5a5ac05ea77f121ee50b9749ebd78617cd3",
+    "youth": "e6b8cd6c4189645b9cd3c6fc109b99e3cb6a4ee62d0f0a0307933ade7e9af21c",
+    "teen": "efcc4a3ce1c281c11885439f5e75784b98bdd782fee0406a17d1e91ef4e0ec90",
+    "adult": "3853c7f855289d85949e58003ea11bf3657c81dc63fd01d238a0b6e8ceb8ac8b",
+    "senior": "0f5454ee6083cd29b09f3828265403c800535685db9d6e25bd4a833d8dbfc285"
+   }
+  },
+  {
+   "id": "ll406-unto-us-a-son-is-given-xmas-the-tree-and-what-the-word-says",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 402,
+   "title": "Unto Us a Son Is Given: Xmas, the Tree, and What the Word Says of Christmas",
+   "contentSha": "c43446d576275d7f72ac44d0ed18842183c354d0ca542b1b6ed150bf55493986",
+   "versions": {
+    "child": "770d3a2629118549f820935f1eff3885477d0238873a40487e9758fe54b5d320",
+    "youth": "b71b76e779a52a343f1a23c149ff7ec6f42c702a26acbc26a7954ce316bb993c",
+    "teen": "e97aca11dd817eb05c13e3b64e85f60a9c861d0d0c2456313835b70aea0758b9",
+    "adult": "b1bce81340d253f5c3bfa20ab7b2d332ec1faaba0bf8ee92b1e9cc6f3e557dc2",
+    "senior": "d8d6025cd099e106f16048582ed98e7e12b9a5c6c7d1deb30e06cbdf01573d1d"
+   }
+  },
+  {
+   "id": "ll407-they-shall-still-bring-forth-fruit-in-old-age-five-part-time",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 403,
+   "title": "They Shall Still Bring Forth Fruit in Old Age: Five Part-Time Jobs That Hire After Fifty",
+   "contentSha": "c5f9c79de72c302ab0729847c194ee2f3e71b448cd85975eb565b8f499c28ed9",
+   "versions": {
+    "child": "6368148f52ddcdbb062d90247ad33fe8d32ee35cfe1c6920296b88ddc4e2136d",
+    "youth": "286786a4b04944b8f3e4047ca539d8988413073691a23adab1f1c29439767102",
+    "teen": "ca48589a7ca251033fd3aa3921487e162db3fcbf01f704f93c6d3901d46504c7",
+    "adult": "e997ca8ad667ab0ced02373487947fa91ab237a05b1c77786e7b4b99afa5bc06",
+    "senior": "f449820cb045287d65029200877271053643e01a393b0008d288045a45b17787"
+   }
+  },
+  {
+   "id": "ll408-ezekiels-valley-of-dry-bones-overcoming-despair-through-yahwehs-power",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 404,
+   "title": "Ezekiel's Valley of Dry Bones — Overcoming Despair Through Yahweh’s Power",
+   "contentSha": "1e68fc0c59ffa523815293323b6684842de37e0588f979ebd8d7594e6a612c70",
+   "versions": {
+    "child": "ad35c035a2222498050fcf9762dff1b637e8760ef35c01885af051170c379f3d",
+    "youth": "f8c8a1bb8360c48f6c54b12f0097bda380a81771b7588ff5186d392a040aa346",
+    "teen": "69f30936bf04e2b88cb6cfb89371055c2335c72025fa63399b45cf135ffca086",
+    "adult": "89e8a8ae1f1dfb0282b48cf20ef7772eb9a72821b90050c7e37ea5e2e21d0012",
+    "senior": "44a8023c4472a7cc5a2bda2a785ea93f1e738d898d95c30eaaa6e1c2b29ef8c4"
+   }
+  },
+  {
+   "id": "ll409-the-faith-and-community-of-black-men-part-1-belief-and-practice",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 405,
+   "title": "The Faith and Community of Black Men — Part 1: Belief and Practice",
+   "contentSha": "484d04e0acb03597a1647858ee8a350138afcf6469cb1c1f26bbb9bf5df377ca",
+   "versions": {
+    "child": "e428c4ff7c6e004e57e6c33b1fec4db90f3a480d7e08c1c63459fc24985b08f8",
+    "youth": "d4d67a3f047ab878036c97075791a8341d5333b40c19d0062116ee06d4e3e927",
+    "teen": "e6b32579af67be7af225f69fb5757f02aed7854b1550ed3b69b9a890b53e1dee",
+    "adult": "7286e2cabcbdbd76030cb253e5037f2edde8714d333816d874e4e9ea4504cdcb",
+    "senior": "73c6e05d3a2e08e1272fa6ac990293ae9338a8dcff36d4b07ad4889eeb181ff7"
+   }
+  },
+  {
+   "id": "ll410-honoring-yahwehs-faithful-servants-celebrating-the-churchs-80th-anniversary",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 406,
+   "title": "Honoring Yahweh's Faithful Servants — Celebrating the Church’s 80th Anniversary",
+   "contentSha": "3d60614546008d1dd3163a2c50c18cdeba86bc01d0fb19410a342793e38a0808",
+   "versions": {
+    "child": "ffefee469019b2670b9ecdb1a3a9fedc10df07c3ea8757ef85be10fca61bcaa4",
+    "youth": "86f9fd44d33e3f2234bd79e343035013805638639a1e68cf6fc53c46d87c9bf1",
+    "teen": "fd64a8f62c38f6eef0c0476e36dffcedcc432933ef3de2b9514b594cecb47ca0",
+    "adult": "88a071eeb8ee47ed97098a7ab0ca85191739a53a7f10e8878a7fb90831c75c53",
+    "senior": "4b87988ff42f09f06c7be364202e396735c6f8b67892072fe82f3546edc81173"
+   }
+  },
+  {
+   "id": "ll411-that-which-is-gone-out-of-thy-lips-promises-to-a-people-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 407,
+   "title": "That Which Is Gone Out of Thy Lips: Promises to a People, the Receipts, and the Price of Desperation",
+   "contentSha": "2f9769a4ab327eda056a6cb5521d169e8057ff039ec1373c33d4d0515a30652d",
+   "versions": {
+    "child": "3a1a6a3cc239d95201f5b6aafc30c4cb7f22739e28f632003f920c3c3c36a99b",
+    "youth": "89a522dab964c9a5e54283f3fd624cc2e8e8e808e32c53fea9105da49ef65899",
+    "teen": "f86b50cfa7274b7092d095f72150dc0a619c2ea4e75236a2e048b2e9a023e7d8",
+    "adult": "e82b64c433577840d4b0db6e7ec2b518d6ef4cc5bdce1b2b42e5d6147ea9e2cd",
+    "senior": "af79e2e8bf9dd2d809b01a56174fcb63fd43ea868c5fa225d1cf9e1150aceff9"
+   }
+  },
+  {
+   "id": "ll412-he-was-laid-in-iron-the-second-middle-passage-and-the",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 408,
+   "title": "He Was Laid in Iron: The Second Middle Passage and the Families Sold South",
+   "contentSha": "a8536b34b61b596c77d6052b49c2b742739f5447774ed1eb89820d9942ba5a6a",
+   "versions": {
+    "child": "fd7597afed0c05c382a0d9b173318bf21df47b19cfff0980d48b0f6009e76b08",
+    "youth": "b66e6a76e4e34e77f8b5667a1499c38765aa7f015c5ae4e6a08a8feae09e66d6",
+    "teen": "33dbd55cf249dd93f26d6e2deb9b88d22570e18924a43b0a9fbd7b6c89df089b",
+    "adult": "76a6b56a55cc7c7b1bea23a57a670e839e3688cee3a2502518a8cb180fc9bc5d",
+    "senior": "734c755000a95ca2b69fd555d08649f9607b450c714b8f84979cd407267e6e52"
+   }
+  },
+  {
+   "id": "ll413-obedience-and-trust-praise-and-giving-yield-blessings",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 409,
+   "title": "Obedience and Trust — Praise and Giving Yield Blessings",
+   "contentSha": "1d79008ee592a817d5082a6ea116d4b87b450477d62cc4dae38f702415385d2e",
+   "versions": {
+    "child": "d49fc33da2a465dee222cd638d54cf7963de0d9a17e7398bdc6b2b72885028a1",
+    "youth": "0dd9c802cbb340e73108c8548541417c07066b9852b7b8adf7f25778d4b4b6cc",
+    "teen": "8b3b54073d5994b014fc906c71ada6b07a368f4436a99b06ab4733df0ab59b31",
+    "adult": "fef5e5fe5ad6c92297ea95c7d224a4107894ac35e4b62199e02495b513b1930a",
+    "senior": "acb063d7eca8c98fd60a5e1bd469ccef5eda99c6840f0f62adb4427631dd6955"
+   }
+  },
+  {
+   "id": "ll414-yahwehs-provision-and-victory-overcoming-adversaries-through-faith",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 410,
+   "title": "Yahweh's Provision and Victory — Overcoming Adversaries Through Faith",
+   "contentSha": "6875f2c044845744efe412e876ed4ad3d5387db5653d5474e663fd214ddd4f85",
+   "versions": {
+    "child": "5c51b22b3da79b180ac514633ce6e2a891da14dce9b4e6ed78277c6ceeb14a77",
+    "youth": "c2fb7c5bdffea956af26a2c8dc65bad49470bed523da924a5df97a4f22c7b05e",
+    "teen": "7095898b260e6b9e40b78ab5ad34b82b014ab2b058ab5d6f2832157efad8969d",
+    "adult": "6025c9f376c2f24cf50b67ea7c2879f174ee631a7b038757cec80d0a520af3cb",
+    "senior": "48b0fb73d96d9ee69231076edf7944451ae88c1e4f2c11ded4b472c96791f0ff"
+   }
+  },
+  {
+   "id": "ll415-finding-strength-through-faith-part-1",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 411,
+   "title": "Finding Strength Through Faith — Part 1",
+   "contentSha": "78f1c5426e7e79d4a60ae5de4099dcc7e78e46a5ed23b99d94c2a3960d272c3f",
+   "versions": {
+    "child": "ab0e2a79a175b6ab1b32dbdd01efbba4fe3ad4ecf126a55ee187a228cd15b598",
+    "youth": "a834b92b715b0ac5e4b46866972c2dd7027101ecf0c2fc261f6b2607f7887cbe",
+    "teen": "792cb590a50efa516d4aab12a0d786f49ab6d93df71dd5c4701d49de25d7d162",
+    "adult": "a69a52b5111fa8205f0d782d433c39bc4fb20722205536eea6842cbab6a57df7",
+    "senior": "46aa9938363b2bd86efa16b4988e84a90102925bd7fdc34899a827e0a0641f4a"
+   }
+  },
+  {
+   "id": "ll416-forgiveness-and-renewal",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 412,
+   "title": "Forgiveness and Renewal",
+   "contentSha": "dbeffff2475ccefafd03fc863fc898b6dff4a4333cdaf53b144e4bb2afd633ac",
+   "versions": {
+    "child": "0da5c81ce43be4785300a284279ba6a317c54f3b61d93bba0b5fd4612aab2e39",
+    "youth": "d5cf49ef8ca986f92b69d6753789b079525e41ae7e5ce66cc280430798f51d05",
+    "teen": "070f6b18f35348d31c69ede1ef0fd72cea00c40bf39df754e65cb43070d4250e",
+    "adult": "2df4e039f485d59ca7543fabf27a4397fd4bd87b16b5ed5bd2b4f5f1dad7511a",
+    "senior": "e791908f5d038038ad8b4fa8251a2fa56c4fd13ae50d0d8fcea1ea0d27c055da"
+   }
+  },
+  {
+   "id": "ll417-remembering-yahwehs-faithfulness-and-mighty-hand-an-80-year-celebration",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 413,
+   "title": "Remembering Yahweh’s Faithfulness and Mighty Hand — An 80-Year Celebration",
+   "contentSha": "5d8a7d6c2d2ee4622a132fb222ee218757a0f9c4e2cf0b5042bea804e13711f4",
+   "versions": {
+    "child": "1c858108f3336f655322c04b34817b39e1e663a81826437942226b47510ae5b9",
+    "youth": "25c1b1dc168ea347b62a15781fcddf8d8b2b5773072778d604c0e93eeb5978eb",
+    "teen": "3b460fd76b45e1f9878f3cd290baa874db53de1ef8b18d078a4e7883ece79ffb",
+    "adult": "f2554fa3ced9aac0ca365db77c762d76658126655697fbe4417a718930dbd11d",
+    "senior": "a62e86af3c10ed808e658f6825fce8df79218173910a7c122fb3869a10b3ace6"
+   }
+  },
+  {
+   "id": "ll418-the-power-of-prosperity-through-giving-and-faith-part-5",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 414,
+   "title": "The Power of Prosperity Through Giving and Faith — Part 5",
+   "contentSha": "85f2950ad57d513f59b9a209bb5272b4a7fc2b407e4afbf384685cf0787d4878",
+   "versions": {
+    "child": "b35f8bbc2408c90635d4322cea64ed04fc1d06b452a913c04410e1d38a1559e4",
+    "youth": "7ae8e2233283750bfc84d19b4b25d26d278aab4a926793adb8897f450fa1a132",
+    "teen": "bd91c435340245f5289844cb6c4bc6097ce1cd66866f6870a17c083e8e871192",
+    "adult": "73dd4a3d92c00bbdc8505d616f0e7e0df4f1b1861a43e5a67eaecc72fbb0c253",
+    "senior": "eb2d34e55248d22ad24fe9d0d1b8382a059fef7a0026885f15aba98ff76ea840"
+   }
+  },
+  {
+   "id": "ll419-giving-thanks-and-overcoming-distress-trusting-yahwehs-deliverance",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 415,
+   "title": "Giving Thanks and Overcoming Distress — Trusting Yahweh's Deliverance",
+   "contentSha": "5073ec09b544ee93f9ebd26bded05b54695476bd07849e67ae8f74a2dd871e22",
+   "versions": {
+    "child": "84ecfb64fff4e66cb1034f9796ff015fa7dc1acba20fbec0a93fa3d706c466ec",
+    "youth": "f8d380bf9ff01df420d638127f42d487f934354e5bc7891a719cb0e87b102df5",
+    "teen": "4449a23a389dc432077cff5784f650eef8845149f96eff935d790f535c69428a",
+    "adult": "f28f3d451dcdf6832ebf62ba2e6965662f37d0e8cf2f081914b91ac7543986ec",
+    "senior": "cacdf55019e0008514ee0be0a9cf6f99456c4843cb54af913d06ac03f2615c0d"
+   }
+  },
+  {
+   "id": "ll420-seeking-yahwehs-face-and-embracing-his-faithfulness",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 416,
+   "title": "Seeking Yahweh's Face and Embracing His Faithfulness",
+   "contentSha": "5ad33d8b0923bad691f2b823d84c0e0ff2dcdedb044173f2bbd806da7c7e6603",
+   "versions": {
+    "child": "41136a71371d6ef253b8e36809323d8c325ef2f0e1afb989ce0b72fa03a7faed",
+    "youth": "f64369669eb93d3cd5dbad085738c0fc1d6bfeae4fac66ef533ae91a13f96a76",
+    "teen": "a338cc4a1f71c3952fec9fe7294712581b16d49ccef7fffa71061bd4c0d0f6e3",
+    "adult": "a0b620596741f27f17b826eaf53b5eb44093f881e6b477889d2dbae629793dc1",
+    "senior": "85a156122d272e26b8a274725b0ac691819afdf37e1ea4314347673139c434de"
+   }
+  },
+  {
+   "id": "ll421-standing-boldly-in-yahwehs-power-overcoming-intimidation-and-anger-through-faith",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 417,
+   "title": "Standing Boldly in Yahweh’s Power — Overcoming Intimidation and Anger Through Faith",
+   "contentSha": "b63a2a6f46271028a8e49559be643e53d1b530917fc28a84a944b13344a89667",
+   "versions": {
+    "child": "feeb90039cf29d52c6bd7430740006f3cb9ea6a5a7c3cb57b64ea583447a562c",
+    "youth": "840774b2ef7ea9114f2e47e4a4715a88ca6e472c47892f6e23a2754421e3d0db",
+    "teen": "67ee0e46dd4e9e7a43a4a17e15b30e6dcc6ca570c7b7c896a061bc27ab8834f0",
+    "adult": "8a31d9b5d0c46a02a97be12660771eee25aca0ae53c147b97aae60cb282da3ea",
+    "senior": "3bf110354c0a08608ac2a0bfb4feccc5dd366861eeeee372ad9733403f4c9032"
+   }
+  },
+  {
+   "id": "ll422-enduring-darkness-with-light-embracing-yahwehs-guidance",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 418,
+   "title": "Enduring Darkness with Light — Embracing Yahweh’s Guidance",
+   "contentSha": "1a492f2aa9f5e4ec68c7fab0cf9386cd251e527f13fcc6572d8e51ae34a07d59",
+   "versions": {
+    "child": "dba846039bdb1d017ba7dc76f498baa5e8476e4ccec001660b74a77fb8d76cdb",
+    "youth": "cba1a854716cc114acd02063cb7c913603b8af2b8045dd5333c8103a656553b1",
+    "teen": "1bd430e6d93aaed71dc8453ebc30daa42df52ed30ed3d57cc8390f164cf82733",
+    "adult": "1ee732ad2e9d42d3d5a968e752bfa875a98376a87fd3c58e3141d11af3f1dc0f",
+    "senior": "568e84b61fb55c654d815ec74b1a9549532e615e2c764e8d81fe29090978c886"
+   }
+  },
+  {
+   "id": "ll423-understanding-true-biblical-prophecies-and-identity-part-one-the-original-israelites",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 419,
+   "title": "Understanding True Biblical Prophecies and Identity — Part One: The Original Israelites",
+   "contentSha": "dd39774f7497574ff625b9c23cee64a52b2ddb677c3cb4407c6d0f4eb9ab8669",
+   "versions": {
+    "child": "1766a38bb7d4de969ad0f2b7ef9228bdbea0bbcf03464fc3210e5d3a62fa363d",
+    "youth": "a31bd7efbe7b1257d69cb50d42f6dbf614e48828c14b38c881a17ca17a1df76c",
+    "teen": "901e4a48f08c6fd780758324a47a4655e87443f0f01a9bd7de6b198d4b527e0b",
+    "adult": "167df8b79178a29f983e608e9d1cb712a5b21e06a052449a235860ab67998ac7",
+    "senior": "76822f1eecb933ea2348eeb7f134c428a3eaf82885e9ca3146c67c6f70d3a233"
+   }
+  },
+  {
+   "id": "ll424-elijahs-struggles-and-yahwehs-provision-reflecting-on-divine-care-during-trials",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 420,
+   "title": "Elijah's Struggles and Yahweh's Provision — Reflecting on Divine Care During Trials",
+   "contentSha": "1dc4a2064b1c6500e3783e58ab680cfa48783e01d787eb9b60dde1560727bc3c",
+   "versions": {
+    "child": "82384a33623121eb77589ac96f8373e3725371cf6415ea1a86bf5c7d2161d94b",
+    "youth": "017f91938885c9a6d6d7be44e789f7067258d3bbd025db5cca34eb6d33c8f62c",
+    "teen": "ad7cd3acc83e0685dce8453a54654fbd4434a044c5dcc4c7a56dbf6346a6bf5d",
+    "adult": "381281c69cceeb3528dab853f8b018174fb13d3abc1547c7f3ce602ecdce9b94",
+    "senior": "2dc62d96acb6ee4acdb8912b0a5c9d7025ea135629811b532068e733c328c526"
+   }
+  },
+  {
+   "id": "ll425-the-unfinished-struggle-for-racial-justice-a-biblical-perspective",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 421,
+   "title": "The Unfinished Struggle for Racial Justice — A Biblical Perspective",
+   "contentSha": "a52e0758d547efef3116c32691194dd0f2d823dfb2563c5768ce0589b8608c59",
+   "versions": {
+    "child": "360e9bb70b0f5f46632cfd399aed365330e9ab36ea63a779e44e467ead997244",
+    "youth": "0d731d3b82e1afa8473b8c167c3deeaf5c9e6dfd0d5c3e549bdfa383968fc7e9",
+    "teen": "539d7b8e9175814076147f31a11b656b1c8b60009580d776d43d755e3d304a41",
+    "adult": "4e6a6ed91e14c455a3ed927c9ef1fbfe7f463d7fd252a289b7c64fc0e373edf7",
+    "senior": "0fd7fb0607134b9b456320530c34862966cae44602fc0aa5fb5e8890f8487a09"
+   }
+  },
+  {
+   "id": "ll426-finding-identity-and-truth-in-yahwehs-word-a-liberating-revelation",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 422,
+   "title": "Finding Identity and Truth in Yahweh's Word — a Liberating Revelation",
+   "contentSha": "e8b9ca1bdf5cc6b07e0c5c12ee01626070ad2ceb500c28698aba370e73736224",
+   "versions": {
+    "child": "31513a734ce8dbfb194fb37a7562933762a2dbee4cae8a57ca145e6fb44250e7",
+    "youth": "e2c169e35a1c61c62cb6d950ce1d4b9c0bccc11e31a67c2185f0f2a94b596ab1",
+    "teen": "9e406b4c2fd78edf7c2f6a437d302408bda9499c48391a4d9bd87580f3fa8e3b",
+    "adult": "91a335f56555bc4d30fdfcdb32a3547e12f9eb2810ff2fafca087de1d0c4feba",
+    "senior": "216e863a716ea258f8ba11698d728cfc0341282ee4bf7121b9e8c8343789a624"
+   }
+  },
+  {
+   "id": "ll427-the-importance-of-biblical-integrity-and-spiritual-preparedness",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 423,
+   "title": "The Importance of Biblical Integrity and Spiritual Preparedness",
+   "contentSha": "e14bec3083fc65406eb94f7559ad537ef5db40d79fc6e85d21bc8c87fe0e43bd",
+   "versions": {
+    "child": "c2625ba0cc448c5aa4f3e4afd85d40712899b45ff8c7116a148d974758a6ac2a",
+    "youth": "52116510d030fd191c8ae9a7d3cc9ad5074dbc8c18cae06c045bf12c80e2c46e",
+    "teen": "e3de41e1f520188005dab7a590820553c8cbd3512f636efc1190d39bc03784ef",
+    "adult": "69ff47d223fcad51deb73aed25d364138bce884a32669c7e8625ae3b97086e5e",
+    "senior": "238317502815521151bd65f2f4923f92fa9d386c09a01c6a7732bc5abb3d49db"
+   }
+  },
+  {
+   "id": "ll428-the-strategic-shift-in-black-communities-peace-and-autonomy",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 424,
+   "title": "The Strategic Shift in Black Communities — Peace and Autonomy",
+   "contentSha": "ac7254e9af15bf712d1e34b09b49a8f3a3deb4924e26b27a58545025ad6d18e2",
+   "versions": {
+    "child": "01556fea9a42942cce0336f52714184a35ef38c7932c89830e6751c1b9d510f9",
+    "youth": "e12efe33d0e21e31382625fdc1075a63e62f24c2ce1a655a222b8fd5ce561c81",
+    "teen": "a26deab4c03d522062e143092f32c7b6be25caefe043fe475432b733bc67e275",
+    "adult": "cd35bec3cdc9e8ffdc3a5b7526f9ec92214363afa052399d1de9b0c6ca37d8cc",
+    "senior": "5a403f7a2f7d93358098baed48fb0faade56b2d9ca9d67e35e7c2c4c1d6fd957"
+   }
+  },
+  {
+   "id": "ll429-systemic-racism-and-its-impact-on-society",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 425,
+   "title": "Systemic Racism and Its Impact on Society",
+   "contentSha": "d65488737ebfe5b276388c73b0c089749e0dcb422907af989deae8e7a92a8a5b",
+   "versions": {
+    "child": "7ea67749a26c240e2d9bd1da23bf99e47350645f8fabd2915784a8d1dd7a6d67",
+    "youth": "7439dd56d5908e97cb1154a0663c6e453b4e724b0b2cac5b09117626fd815ec2",
+    "teen": "1f4b05a17d9b2265141816baee021b8ae342bf2ec02b96c0f48d59f33281b385",
+    "adult": "b9ffb34f3e10ae392428695042cceccf1bb2c3f12773f675ae02bcdec50c23b6",
+    "senior": "212cab5b318fc96d7c0e435670e7b91936a015fdcea1b96d17d21c0ecaefa767"
+   }
+  },
+  {
+   "id": "ll430-the-return-of-christ-and-eternal-destiny",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 426,
+   "title": "The Return of Christ and Eternal Destiny",
+   "contentSha": "451de2bf8f35144feca2108a4f728df23d2ac8c44ec37d58a35f15e1d1c90de4",
+   "versions": {
+    "child": "e9cba85487bad87cb6a1460230b090c8401ec062c743de6a70738ad8091fc03b",
+    "youth": "d565604da7e38760115256b348dbc75694016e1a3f83276cd1a919909b2b57b0",
+    "teen": "637d859cd07928b7e0b7c9e91b8a06151d4f285ad4e4abdaec1edd3ccb744a04",
+    "adult": "5bb675c3a6a43a196b838ab53266d8e10785c632edf8e7840fbba5c77932390d",
+    "senior": "99908957144663f6ca28ce96e4817c3b0740e52be9b54548751f2d8eceec39f4"
+   }
+  },
+  {
+   "id": "ll431-the-sovereignty-of-yahweh-in-current-events-understanding-his-judgment-and-kingdom",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 427,
+   "title": "The Sovereignty of Yahweh in Current Events — Understanding His Judgment and Kingdom",
+   "contentSha": "e7d408b83fef25bb210fc430cfb2ace13fd37d8e36af64bfe81ac197178690ea",
+   "versions": {
+    "child": "39aa6750b676aa8db59eb8ad63fb78a87bc87e60994de1a340ecc62fa1e79709",
+    "youth": "a7dd07ce5905b2829f4c23b7da9decaaab31880a924fc523e56530e80d2d2bc5",
+    "teen": "d706283d25b7a8574a50b97d42a6a94d3d285e0239afefa6e29b7cf34113125a",
+    "adult": "a7cfd2e582c3cc40b7f9a1f5250e9a7d377ec6f4c18968099ea4191923268e3d",
+    "senior": "ef7b24264e9cee219dcb61ae112fd600e9fa3bacbbced23a0a9c313597d6954d"
+   }
+  },
+  {
+   "id": "ll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 428,
+   "title": "Addressing Racial Microaggressions in the Workplace — Part 1 of 6",
+   "contentSha": "c5ec9009799f52ad0f9c906d088def1108dce1737e66ebde665727507c867fd2",
+   "versions": {
+    "child": "09458f8a6547b44c5f0e48f64301d4d2c98c7ee218fcfe97debc668bc8670457",
+    "youth": "408ae23a15713ab485238e05162c88512e5783ff06f8eb0ed33108eeeb15375b",
+    "teen": "25cf612524125975cdf9e585984086088014e221ad3204737444c92df60529e9",
+    "adult": "5f11ac1a45ea6177b8c5829744ca7d0461efffdc299db659c5c06c7fdb7fa236",
+    "senior": "232c336ae6009d870cb5f4a8706912ea0a853b8c453a174e47bf296a44178d61"
+   }
+  },
+  {
+   "id": "ll434-engaging-with-diverse-perspectives-standing-on-truth",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 429,
+   "title": "Engaging with Diverse Perspectives — Standing on Truth",
+   "contentSha": "9aada24e69c32e6e719472e42df35f2e854988296936d4eb6dabc6488b034df9",
+   "versions": {
+    "child": "5d6c3ce2dbc708f92eed63ff5a6e2bb612ef07e0fa4447374019dbad2ec10845",
+    "youth": "cc7f0e33ab09d166471e6da5e6171d87c9ec67231ba00e4bd79126a1feeda1ec",
+    "teen": "6300c02ec50a51914cb1cb719510320ecac84d83ededcdee94beddfe2f843bcc",
+    "adult": "83af55764ddc4f623f1dd60918bd008b40f56bc977ce019c205a51393c6f93d6",
+    "senior": "fbdf77bf7eaddf95a7ee095875da6fde328c46dcd38a184627d9038fbb4705c7"
+   }
+  },
+  {
+   "id": "ll435-the-healing-touch-overcoming-spiritual-blindness",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 430,
+   "title": "The Healing Touch — Overcoming Spiritual Blindness",
+   "contentSha": "0ea9ad48f308255015f06849b7459160964789ac520b2bbf71aac40db2eab634",
+   "versions": {
+    "child": "d9110ea57afc1f3bc4397c887445f7797fa35c0aef99ced8712113be8f97bbae",
+    "youth": "d81b74d97f8e1fa38d046f2477f92343984a1b572c1e3f01d7d7fedc82bfc87c",
+    "teen": "6770aa17eabfed6703d1e1948fed2ed3ac44765a49642ac737d7bdb3583dd7d0",
+    "adult": "41bfc15af2a3544f625045de6e28a49f094089cf7ca52968f0c8aed40cd35538",
+    "senior": "ad048ff8eac725a69ae8bda07ce27607ea5aa097bf85621efdf01351e7c7a6a3"
+   }
+  },
+  {
+   "id": "ll436-pursuing-justice-with-unconditional-love",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 431,
+   "title": "Pursuing Justice with Unconditional Love",
+   "contentSha": "e203f120dfb408ad27b455133d5a93f341e18c75b81cd20f9bae0e67504302fe",
+   "versions": {
+    "child": "2fa1adbdb3715c25385a21ea373fac6969b1b71734389a746c9116b7cce44887",
+    "youth": "d9ed77daa6af142d79d143b8e8718354b621f4657b7fa17c8baab0b767d7383e",
+    "teen": "2a760ef1dd0e5e07d14bf015ebd28e7347f89896b9b2846ade3027387a7fb5d1",
+    "adult": "815bfcf8c6844a6c35cd37b81437f9b4ed81939736f01ff0c3cadb2c1ea523ec",
+    "senior": "6e703a9a497a48dc991e55e7800d02f1a58855065c5ce9078b977114417d6cdd"
+   }
+  },
+  {
+   "id": "ll437-beware-of-false-prophets-and-unrighteous-decrees",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 432,
+   "title": "Beware of False Prophets and Unrighteous Decrees",
+   "contentSha": "1d968753df465a4bbae8b4fdc5eec8f91b99a1c5a5f5802038c0a9af1af8bce1",
+   "versions": {
+    "child": "b657dff78707ac6720927cc23afc5e39437c2ea67e955db7c52b11ff019538b3",
+    "youth": "e584141490fbedb38d4094fdc66120d0758de613e999a90eb5c938594f560865",
+    "teen": "909595e704cf3e401c29c1ec4131add746f7dd8e799a9e6b2e254661c9b9e8b1",
+    "adult": "40675edef4b85e82a57267ac8767173dd78dbce45dc619ca6319751664d94d12",
+    "senior": "e5cb4b21123c50011b45ee7d643cef1a2222dbfb4d2bd7f7bd37892a03353fd6"
+   }
+  },
+  {
+   "id": "ll438-reading-scripture-without-bias-understanding-yahwehs-word",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 433,
+   "title": "Reading Scripture Without Bias — Understanding Yahweh's Word",
+   "contentSha": "da3cb9f1dacdbf6378d047d914df925430e3f42c320a6edfb54786d0dc5ee9f0",
+   "versions": {
+    "child": "dcd48dacd53f2f666e439854e6c05c5d22bd305124cf323663d059eb3e1152a8",
+    "youth": "de299535f79344e148147100f753534e3b1c4382f970ad6ca2254836c8fed5a9",
+    "teen": "7ae0c506367fb24956195e9c5b626715f48156bb5476ce6d6dfbaeee2d060d82",
+    "adult": "459d79fd53514894394d8036eda65c85b011af4fd50e5c86405354894a87381e",
+    "senior": "cea2060b81042f8d91ea75e103b898c8e4baca8b857403e6b8bae7e461d1871f"
+   }
+  },
+  {
+   "id": "ll439-building-a-photography-business-with-biblical-wisdom",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 434,
+   "title": "Building a Photography Business with Biblical Wisdom",
+   "contentSha": "4665554b42dc648f769f993aa6ad331eec83b0ceeb8c5480aa7cdab155063a77",
+   "versions": {
+    "child": "2cf04567b296cfd43e903c0becf3ed51ef879eb1c2222d8c0486cf4d9156ca6a",
+    "youth": "df32327df1d4311c3188ce42dfd1525dcba715e0df2c68ef3480c9e8fb7a7283",
+    "teen": "9b40ad0e3931b0d5dc6e602a8f0fca94ac5d51e6613939eac267ea7620421a60",
+    "adult": "2314729e8ccd29a529d8a8322db24d165899f93cd1d20a69aea16302e203c36e",
+    "senior": "dd79ebf0c26c5c78ab449a270bb5742c40497ea964bbd03fdeda7a49e4763908"
+   }
+  },
+  {
+   "id": "ll440-transforming-faith-in-a-predatory-industry",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 435,
+   "title": "Transforming Faith in a Predatory Industry",
+   "contentSha": "22cbbe2709a6e375c3d393b022aea8095206350ee1265580e3e43ed8787dc3ff",
+   "versions": {
+    "child": "f0563cb717c32246d947841fdddfd37be7819c16b2fb180524e4bcae7505a77c",
+    "youth": "0413d5d913c89e9f2c056421a79d599cfe45555890d77e01472cb9456f60a02a",
+    "teen": "91eefa61ab75a15fb333e82b2f832f480e2364c4e6644adc865e8fd1474a56fc",
+    "adult": "88fa75f52cf48c39650cc549723cf39c721029136e8d71a65cafb4a222db5005",
+    "senior": "d635fa41220f116dc31e05daf09a7aebb25e879655bf3b5e6f1a8429ffb6d212"
+   }
+  },
+  {
+   "id": "ll441-truth-and-integrity-in-leadership-applying-biblical-principles",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 436,
+   "title": "Truth and Integrity in Leadership — Applying Biblical Principles",
+   "contentSha": "5928caf091e26c442336b204688d80517928faa33f469767ad7b8ba7b639f903",
+   "versions": {
+    "child": "b3bda269f2b4a0470262ee97b133276ed7e355f21ddc89cb65ced232831ecb23",
+    "youth": "ecd91954a159d9876e16fbd4f0590f8b601a5922c83f9a7caad5c36d7a0cbae1",
+    "teen": "0d8806d7a053fa11ffd5e423809b1f83bf634c9ae251ff94fd182f17953919ff",
+    "adult": "d8b44efe4dbd6d6c6b6ee430b2ebfc6e7bae4685e1577faef8159d5184fe5af5",
+    "senior": "c5b3e40f4a1409b88dceab28003a267ae00ede39cfc06b63bf95ab2d245e6c5d"
+   }
+  },
+  {
+   "id": "ll442-warren-buffetts-moral-legacy-the-sanctity-of-life-and-eternal-salvation",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 437,
+   "title": "Warren Buffett's Moral Legacy — The Sanctity of Life and Eternal Salvation",
+   "contentSha": "16e2b611c228c0922916d5d0a7c4be64adc0b621ff299df4ab9c4e283db99c62",
+   "versions": {
+    "child": "aeb93e4c9be0b71e62dc880d86d884fe4afb921bf3c8fc799f7d64dc5817bcb7",
+    "youth": "bce4a2ec8df53fb489e8c8880b6abe4bb173297e54613c534cca4fd18eb0178a",
+    "teen": "71dab4cef6a8d0f4b08e187838eef0224d53c8b906fe4442ad28e1e032e67be8",
+    "adult": "079bc635691ed40b7257d9a056bd1f28844f90880216ae8ce9c0226317f22aa4",
+    "senior": "ae15694a55ebea0e32ac8cca9782b3c10f90d593054642da3ca2872c35a086ad"
+   }
+  },
+  {
+   "id": "ll443-equality-and-accountability-in-marriage-what-does-the-bible-say",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 438,
+   "title": "Equality and Accountability in Marriage — What Does the Bible Say?",
+   "contentSha": "1b859779cfa80495c5dfbaf82f19637d169598fdfdebfc3a480a4314d4121bc8",
+   "versions": {
+    "child": "81c0d9631ba8258a195cab78c7ebb081a474b2d66ad82b703487107def9e4723",
+    "youth": "7b2057cc8ea1af727a54c8a4d707c0d2714c9e652cef33d6754b661188719f7f",
+    "teen": "6deccd29d3f473edbcb5676c40fc6700b42a6d8c8edcbd69d812f5344ea063d1",
+    "adult": "29694871adfe76a397ba4abf98f54e4e7f95ff728f3ab95257248bb2f9073403",
+    "senior": "14fd5b5a3e37729483e096aca2a4fd9c4aaa82d46700021e7e0334ad4a857968"
+   }
+  },
+  {
+   "id": "ll444-understanding-history-through-the-lens-of-scripture-part-1-the-shaping-of",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 439,
+   "title": "Understanding History Through the Lens of Scripture — Part 1: The Shaping of Historical Narratives",
+   "contentSha": "b1b1571cfade61151a1654a53caa2df5cd2460828c7b90ebdc209a78c6a189ee",
+   "versions": {
+    "child": "99b73fd46f045730932eb99d5b5b29925df1b6c4c7e06bf4d1e0cfe9a08b5644",
+    "youth": "6ad8d614d9c1b5a0bb20de4c3998662a38c65fb225e6c709e63cd53fe43e8527",
+    "teen": "6b2b6e6ef4d9874ac8a5f768323ef17178d0898a13aa2b4c4c60be7b0d071c36",
+    "adult": "634ee8358ca0b58def6116653ed5b2f2588449b20da8b16b2428f4a173b8dc90",
+    "senior": "f042f652342269bafe6a204b911794592c8fc6ed4f2f0d0418f922726dd425a4"
+   }
+  },
+  {
+   "id": "ll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 440,
+   "title": "The Biblical Purpose and Proper Practice of Tongues in Church Worship",
+   "contentSha": "7998c63ad01d54bee2141c022f9ec48ffd7e284444d4898695df46def382dccb",
+   "versions": {
+    "child": "87660d0c97e44234f4d8efa7c4bb5c2ccdb3dc7e363390be3f4bd116ffcbacbc",
+    "youth": "4ba6112e9385a0d755ec43a7e0833468f862b94b6af190882f31bb38f9b038ab",
+    "teen": "9171c9e8013d39024cb9745841db6d15837461106404f4dc829aab01aef87061",
+    "adult": "75e5d69596576c61cdff7fac7f232fb4844be2eb1f4adb3ae44dbee6d82587b9",
+    "senior": "1a2d9cdbd45a794e3d7bf73a2b470933f60b8cca9a42de6def517a7a2d708b28"
+   }
+  },
+  {
+   "id": "ll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 441,
+   "title": "The Rise and Decline of Black Towns — Part I: Foundations in Scripture",
+   "contentSha": "ce86ca81eb6015cc1223aa315e9e8c72b719f766e0444f4234e20491722a7c85",
+   "versions": {
+    "child": "f8967c5b766d254abbe1214e2dec36711e8917cabbb1f825157bff6c7075f1e9",
+    "youth": "b5c065f730fc6b44794a9d20f86be46c8cee09054b240cfad747f4d81f44052c",
+    "teen": "00e8f82329319410add155e75424a7c907c9f9411a1f69ae2f2b577b5a0caac0",
+    "adult": "9311bdf1ca4f8f7fa9138e1b1054f14c7f5e69050df3203c0c30081ed7ce8445",
+    "senior": "6397aebc8a83ca0e2cb5c201f46c46df80fdedd59902aad6a88b4db13c48c4db"
+   }
+  },
+  {
+   "id": "ll447-the-kingdom-of-yahweh-and-social-justice-part-1",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 442,
+   "title": "The Kingdom of Yahweh and Social Justice — Part 1",
+   "contentSha": "848920fe1431d307a0fda259aa3a32db10671c820bca45c1aebe151bcc1214fb",
+   "versions": {
+    "child": "70fa60cfb2ea53b6ff377f2571360630a30c2e6558fd4e44e25485f4133ac3f7",
+    "youth": "713b9b3e2af98435ef18b1cc17fdedd3731ca99a21a4e3a75fa408e854da37f5",
+    "teen": "c0455bf5ea784821bedbd9c7c0a65a204e62f5bed35af7db94b4068a7ebb3e4d",
+    "adult": "fd16b6315ac524642200a307655644f1a880861cfa413579771dad53f4b23801",
+    "senior": "575ba0d0ef61f5781cd24a227745363d11fb8d8e922bfd028f8bc038dace4838"
+   }
+  },
+  {
+   "id": "ll449-the-importance-of-accountability-and-unity-among-black-communities",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 443,
+   "title": "The Importance of Accountability and Unity Among Black Communities",
+   "contentSha": "8e18a4c664a3cf997904245e37fd5f671702712ffc479b1bdd2e46a2ba08a176",
+   "versions": {
+    "child": "82048375414b879100d2784a0700d52912f647f7df46c6696a6a5e54245e9f8e",
+    "youth": "8ad2eea4d80f7f3911613f75c1e477022ef4a1f1947212fdfd65c05eaac3d670",
+    "teen": "409af47290af42ff33f1a206d162824448be4cd601c6d0c11e37c73913d76d03",
+    "adult": "e6616573b4a0e7c861fe4e11ca245c3c6ebbb72571270a1a516c94ed89afa0aa",
+    "senior": "1534a78af08821de446df6dd6cf4b1e69fe33cfdc199636e1d3c0a27534ad5bf"
+   }
+  },
+  {
+   "id": "ll450-europes-challenges-and-yahwehs-judgment-a-biblical-perspective",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 444,
+   "title": "Europe's Challenges and Yahweh’s Judgment — A Biblical Perspective",
+   "contentSha": "d9e637f1688bcb07730b53c9ce51de4cfa3ae624e3cf23b8ba0aaafe15e8aaab",
+   "versions": {
+    "child": "28b65d9b5d4efacd5781adefac3fafc7d06a370787e36693118c782b2b2d056b",
+    "youth": "5d9b42d3a1d89cb4fd254541f3f572aac6df32a05cf13b0f39a1643b12401451",
+    "teen": "8b012103f852d9e18e2be63a0faecfdeb23d7e61603e994c4f38c3fdefb23b93",
+    "adult": "1f8ae13282337664c1ec33cb5673a8d87da3883fbf4dac0104d2f3415410e527",
+    "senior": "902a7e307922eaa31afa5769f17e2683646982b8dc03a8cf9a54d6deb1db355f"
+   }
+  },
+  {
+   "id": "ll451-the-consequences-of-unethical-behavior-lessons-from-elon-musk-and-others",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 445,
+   "title": "The Consequences of Unethical Behavior — Lessons from Elon Musk and Others",
+   "contentSha": "3f5ba17630ae1f2df8f6affd03353ddc6b57e576638e6ce0cd98c046f23d69dc",
+   "versions": {
+    "child": "540916fa77a24b4b8d05fbeff1e50c44e63cdb9f8724182b4cbe1722573b4f6d",
+    "youth": "1407e5fa74534d87d01d02b13d18a06682f513150a62804747a2851b460e175c",
+    "teen": "760fdaebad47b6f475d78624dccdd62e8affbe87f4e012a22f87c3f867f7af52",
+    "adult": "33fde326131f693ba89526d467846ed6c8322e5881eb92389e8faa2496eac8dc",
+    "senior": "259f5ea8962a5d29074ef39e1c8674157a8225e8bd6bd6874ff97fa6ce3b1a02"
+   }
+  },
+  {
+   "id": "ll452-equality-before-yahweh-challenging-racism-and-systemic-injustice",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 446,
+   "title": "Equality Before Yahweh — Challenging Racism and Systemic Injustice",
+   "contentSha": "b058173cd978e65983ecc351bcbc1c2cf3b878fa6d6ca28c2c3987364f035d36",
+   "versions": {
+    "child": "c6e2cdb9a0bbc20d0977ccabd3f826bb0c3bbdc66bbb9a706e836a381fe2fe82",
+    "youth": "3d1009cd8aab95a90dd367830b4abed945d29b2a848b5b8ffde328c1592615f4",
+    "teen": "39f866369dce5da43253d78721439bd1fadee3b3a43241a1549a5dd4cbcafd06",
+    "adult": "bfcaec2221cad4caa8f9d3aa90d11dd7743e4cc70b8d152491536629693ec469",
+    "senior": "8f608abd2214980de31258f07dbb4d6e481b6948404c19afcefa3955426942b3"
+   }
+  },
+  {
+   "id": "ll453-the-exclusivity-of-salvation-understanding-jesus-as-the-only-way",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 447,
+   "title": "The Exclusivity of Salvation — Understanding Jesus as the Only Way",
+   "contentSha": "cde793994b069bc31f620280af3de2fcb899116e19d8167b74778ac0b07841d0",
+   "versions": {
+    "child": "2a77bf56d77e43dd57e8b3def9a2dba074cb6eb4ba592a7dd90b0f2362e45515",
+    "youth": "85cc8a838546317505d4f9a0db5b38c2fb783c63984e34c1549a2815d96ca38a",
+    "teen": "5a444377f3c458676318fa656844654db05e39ecd254fb8ad980209b2854e52e",
+    "adult": "81bdef2ac3e0979124831b735573053bd4815f445ff5f193eac6cde9b939fce7",
+    "senior": "83861f58f5806c45674a33a3e06d2eb769ab02e34e6cbc1283b9e3e4ddda4efb"
+   }
+  },
+  {
+   "id": "ll454-economic-security-and-justice-a-biblical-perspective",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 448,
+   "title": "Economic Security and Justice — A Biblical Perspective",
+   "contentSha": "d6c33e4d5dfb98cd71398a44f228adc920d86dd02768c8219a71be5a385170cd",
+   "versions": {
+    "child": "8ce107559f0e440a9a5f56055b0ed6932370991d063f88a93290fa68de39645b",
+    "youth": "c76a72d4f2c4399e6d55c4e56be59ae92fd770a1fe8784fb3ce6504a748b73f1",
+    "teen": "e38d6f597e78008e3166e2e599943688cbe9886d9a6cb4e764679f0a33b03112",
+    "adult": "523171fef0b23c690cc8cd3d799748ba73ea819a11c09c0b7e6a55deff427d04",
+    "senior": "f1629250a8d797b6f29a7774a28aab54353f509a17194ba6264f827758999601"
+   }
+  },
+  {
+   "id": "ll455-the-importance-of-biblical-truth-in-a-divided-world",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 449,
+   "title": "The Importance of Biblical Truth in a Divided World",
+   "contentSha": "9a96064a18cd8a7891cc4409a335c6bc0ee3d0b1528cd1c195c40a854bf0e9f4",
+   "versions": {
+    "child": "51a48d6504c84c6f0a75de69ef80c227f1cb1c855db927d4bbc0f95069156049",
+    "youth": "83b113e4a1bead7439e8f7446286f5631fe473db840d906750031ad91363d93b",
+    "teen": "efaea806fe38766d1bb757c2fcec54d1d49e565d13b439ca2a98a13212db5114",
+    "adult": "1c944313ec5cb8d3d7b909fb534eb492b43177ea0cf85f02d0405699901b5b7d",
+    "senior": "1dc9e9de7b9362b0d6cf58781e146a479f7b2e2528c9aa42d0f21fc4d6347204"
+   }
+  },
+  {
+   "id": "ll456-jesus-appearance-challenging-eurocentric-views",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 450,
+   "title": "Jesus' Appearance — Challenging Eurocentric Views",
+   "contentSha": "5d42af130c47939eff5bbf7dca6d1310decb5875a00d1b6f73185ee6b7ac74e0",
+   "versions": {
+    "child": "79d14798e039cf9880a52eea3974042dabe8f3ed1092dca6ce2132536b9ff6e9",
+    "youth": "ff1a7a27c4849a31e79ffdc8173b340ec15d75239d4f31531cd9095c288dcd22",
+    "teen": "8d4c1eddf714297bf61d1e305dbc5e429393054303d6d81ad3ff85497b1701fb",
+    "adult": "7cb66acf9602b0da7ce345e65f86103736701a2564dd78acfafabd74b0ef7d63",
+    "senior": "2a2c4759bac170d4b6fb309c7e256e2b9fc8656acc0d8d2a5c97da01d9f32fd4"
+   }
+  },
+  {
+   "id": "ll457-the-importance-of-biblical-interpretation-aligning-belief-with-scripture",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 451,
+   "title": "The Importance of Biblical Interpretation — Aligning Belief with Scripture",
+   "contentSha": "928a4db33f315eab68ce3cbbcbc2f787ddf2004af0d36fd8bc44cf0016e21b99",
+   "versions": {
+    "child": "eaa95a6d73cee311b0cfc4069f26cf8d49a9f37d50e73de0a1eb686e6929c77a",
+    "youth": "cfad831ab39b42cec13a7b629bb2be61dbf3528bc01085b4929ea5ccc89d0f2e",
+    "teen": "4d12424f803d3e0e17b3c6075303b61a357050d2ad3d725cd12c2d4f77706dc4",
+    "adult": "2e1ea3331597bc872c1738e2f53a2aaef2a9a3c8e1b8abe2f88b451111c54133",
+    "senior": "85321f6bce809b154131ec26899c92c1ec2033a73688c82e85572959793bb270"
+   }
+  },
+  {
+   "id": "ll458-understanding-ancient-african-civilizations-through-scripture",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 452,
+   "title": "Understanding Ancient African Civilizations Through Scripture",
+   "contentSha": "db5b74cc7e09a46ef3948b8205d206578d45d33ec7cfb1a0f73f75231b125cc9",
+   "versions": {
+    "child": "4618f05b62967bf432d4b4862d6ecb9769ca8b9de5e6c65ec98b568ebe4ae2ae",
+    "youth": "eade17af22dd2f9e04914d3cf517020aafd73442b92a390a22e0a4e8bb771ff5",
+    "teen": "24079dea7d2bfa7984831dbbd2f5b979c7d5e6e8e437c50754d96903d66f9a11",
+    "adult": "edb8cbef9f667fe339276ee1d9f7aabe356954aaeacb6599972d1512696e63b9",
+    "senior": "7f612d1600945e4a25b334ef6c77e4d32cd6cb0170b9a1cdb1846417d5282f18"
+   }
+  },
+  {
+   "id": "ll459-breaking-free-from-invisible-chains-understanding-global-financial-imperialism-and-seeking-yahwehs",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 453,
+   "title": "Breaking Free from Invisible Chains — Understanding Global Financial Imperialism and Seeking Yahweh’s Provision",
+   "contentSha": "d8a4a763c8104d1eda52dab422caff5092bd3e9456dac2a337befcccff9f5eef",
+   "versions": {
+    "child": "efa13d8e8183c5038e476f2e708af49958a378b458644fb46c0804afc7463c0d",
+    "youth": "d8966172d7bd5f111fe7f762184ecc1c8ab96d49269dd84dab0744d83034d026",
+    "teen": "5b8b4294e820fd4c7a0367d2965cec62421526aa00263587ccb92eb66d65055a",
+    "adult": "f874616d2f81a426b05cb94f64cf48811a9140176abb9f77cf6b250bbfef891b",
+    "senior": "d5225cd34e3c603d7fb6894dbb86a725737f3e08fb2fe3fb8eec49e5436a9037"
+   }
+  },
+  {
+   "id": "ll460-understanding-extremist-groups-through-biblical-principles",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 454,
+   "title": "Understanding Extremist Groups Through Biblical Principles",
+   "contentSha": "35b5b9ff85bf8630139db8c9814ad8a70efa9ef456dc87919a7d7c700eb5e595",
+   "versions": {
+    "child": "d252b4ebc9214cb738ceb87cfddd0af3a51f58b2c44eb067649989fa340a8179",
+    "youth": "f8fe1c31ecbf7b505b1eb75c6ac5c61906b1b9c5f2a7c3bd1fa947a49f315e84",
+    "teen": "598bfcb104da6a2b7804da23b7b9bd7a5c92123412a4d1bbec20aaff942309b9",
+    "adult": "4251e9e69331796cfd4a464d1df6a4d114bbb9a8e4e763d14b63f633a26a8858",
+    "senior": "bfd7c34799959882c5daab7d7836eec081b45a57de0c6c638f8a56e3231a49e2"
+   }
+  },
+  {
+   "id": "ll461-balancing-economic-progress-and-environmental-stewardship-a-biblical-perspective-on-infrastructure-legislation",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 455,
+   "title": "Balancing Economic Progress and Environmental Stewardship — A Biblical Perspective on Infrastructure Legislation",
+   "contentSha": "f899d36bee8bc1abe8b707185089d13ea8cb435fb3e87735be683ef6ff46b9d7",
+   "versions": {
+    "child": "191b907a4bc2cc6c6b03b49483b8dbfe44d20ddc333f457631163f55d00d00dd",
+    "youth": "457e115b64e6b24f53dab3181b3df48d4ec01d9f10af070ac50e98f8d3d6df18",
+    "teen": "82032d328c68b7907d586ca79f77c54f60d39f1a0022eab168876c247c49bec4",
+    "adult": "8e5046538d5f5a9e1b52b3cc319b6f8fbec5eb5fdaacd8fd8751bb42d245a003",
+    "senior": "1b62f0280f9af614dcc7caf17f6f27b7c6662ea5847b8a747ab07f915c31e68d"
+   }
+  },
+  {
+   "id": "ll462-understanding-financial-systems-through-biblical-principles",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 456,
+   "title": "Understanding Financial Systems Through Biblical Principles",
+   "contentSha": "075e50ba9230c6c4c76bb4b335525910a1fdddefcff0067930118aa2890be4b1",
+   "versions": {
+    "child": "d98872bf5f556db418b1106921a61a8ddf0c0f0daee582fb99f745be2820ede3",
+    "youth": "c83be7e6157aefd1fdd8fbe31c23078016bfc43b026f29eb44cf681595fca74d",
+    "teen": "670663b76637528220209ea5cc093cd54bee7d195579d1d1105326933c77f2f2",
+    "adult": "f829f4bce2027278d916a050c7168347bd7caac532396649b49b3b8889e63c6b",
+    "senior": "c75aa7daa31911e17514466eb8c14ebd1174d4ffcded122fd59ada0279f299ca"
+   }
+  },
+  {
+   "id": "ll463-understanding-and-overcoming-racism-part-1-the-reality-of-white-supremacy",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 457,
+   "title": "Understanding and Overcoming Racism — Part 1: The Reality of White Supremacy",
+   "contentSha": "e11dfde6fec16a6a321e1f4b87dbefcfba1219716b52ab7dab2c499fc919751c",
+   "versions": {
+    "child": "981820cbeb6eeb530a92e88be8ec1fb3bad588e880080c76fba086d8f6c70f38",
+    "youth": "a3cef733323e0068b636f208d10bbac0071e9bb1c6ccd045bcf6608b98b99772",
+    "teen": "cd3ebaac683824dd47aeb1899d09240f66082fb6335c245e25c98508bb3d75ed",
+    "adult": "fe7971d6584308ec9fd8d582660f0e7a9e91702662f7610ae5ebd1ce3e71746b",
+    "senior": "f9358d0d9e1a96c20d19ce521c1c9e666068b6d3e4cba320af3b2894e19d266f"
+   }
+  },
+  {
+   "id": "ll464-uncovering-forgotten-truths-about-early-black-populations-in-eurasia",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 458,
+   "title": "Uncovering Forgotten Truths About Early Black Populations in Eurasia",
+   "contentSha": "160add672ea9f6bdffea7c90ff318b17f2d7c5001a70c3805ce7b62f90c9a2d8",
+   "versions": {
+    "child": "25887b30906154dfcb7fc1f62e6d1c4a914693431fd9f4210d02643739d6d6c9",
+    "youth": "16df80ebd0f744981ca01c79ff0423ba8e578c80ee196ebf9e02c15f5d2332a2",
+    "teen": "f778518c3e0c708f95d1f40aa6b6dc0e6d38668457186c26a5cd187a2d012189",
+    "adult": "00e7edcc04ff31ec7eb11660325d2c8fd4db8357cea7d8d3fece439b2ec410da",
+    "senior": "03530b4dccd9b7f130d5e532f8e7d80727f7cd3217468f8d348ff15e8d925650"
+   }
+  },
+  {
+   "id": "ll465-understanding-jewish-identity-and-race-in-historical-context",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 459,
+   "title": "Understanding Jewish Identity and Race in Historical Context",
+   "contentSha": "392b2838e50266d6d0b9ea16f60fd7c429297027e526229c9ed822044cc738c9",
+   "versions": {
+    "child": "6a7a32d39f8a3c9aed1c19c2862cd43e577668f9da6c24aa8e631ed11f8a9daa",
+    "youth": "c0f10612250c7be909ac4c43913ca4b8ab92be5121eb62ca9e90c2cd58cd02f4",
+    "teen": "f9acba678ee960ffd8025b3a6fb9871cd8cf32476e88b0e37b58dd17167b5ad9",
+    "adult": "a4bde82bc6506f473fa30aa48cce7b5f8ad87fa29927344db89636e779e3b5b0",
+    "senior": "cd9369d552f37a11ce30af2e0245c792732ed35ff396be23c5912e61ba2e7017"
+   }
+  },
+  {
+   "id": "ll467-the-transatlantic-slave-trade-and-yahwehs-word",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 460,
+   "title": "The Transatlantic Slave Trade and Yahweh's Word",
+   "contentSha": "ca28fc78f8d8ac72e65e41422bc751453a98ba58be154636658e6542a230b340",
+   "versions": {
+    "child": "556c732bedcf623620dba3b933875dd406ca8fab327cd264c0646786069ff478",
+    "youth": "76947902a36078c396278a2af0c6bee409a0090fc5917e2233e7371569fe3a7d",
+    "teen": "1c9c83ce6c20a0bc54afac4693d49404ae1746b65851ac4f12268ebad836cae0",
+    "adult": "a27f378cac4d58f1965bccf6ed397c64603e7407848383e60a40f01d94f5aa21",
+    "senior": "7416b2e81cdcef093fc8b9bd8d2ea71dc3a30d4f75f71f89fe9f76f890d885cb"
+   }
+  },
+  {
+   "id": "ll468-pro-black-and-christian-a-historical-perspective",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 461,
+   "title": "Pro-black and Christian — A Historical Perspective",
+   "contentSha": "8adfdbddd8b520ed64755dc9100f02b46879a2d7d72281fcf07b527d0673cfe5",
+   "versions": {
+    "child": "dac9cfdd159e52982c92a5318bcdfee736e04529b039c3b38b47d7a11f925cb9",
+    "youth": "bb6b1024d90edd115500638bd2e4f6cd9539375455b932b4a790ab901f2dd2d3",
+    "teen": "484a0aa2f8ec22c935e851fd4b7a3441a4deccf5619fdde1e233118ab9f00097",
+    "adult": "70dd750ad3c1040f9bb0d3d7e76e90b4388012d243a199d305088c6fdea2dba7",
+    "senior": "4753e11700bf660e5647c55452da5dc69208bf6b2c6127ad2c8042916e0bd627"
+   }
+  },
+  {
+   "id": "ll471-using-yahwehs-word-for-judgment-a-case-study-in-law-and-morality",
+   "course": "living-lessons",
+   "department": "Living Lessons",
+   "position": 462,
+   "title": "Using Yahweh's Word for Judgment — a Case Study in Law and Morality",
+   "contentSha": "fc36d3ff91fa54b93f8579d318070a6dedbe0448bbaaa391ae34035012fb2b2f",
+   "versions": {
+    "child": "89b484d8dcb1fa9f7627af0d5551cb696d71f083ab1215e53bf411e643a92d0b",
+    "youth": "4220b13ebf8da6c2e3f776e2891950063b6a1f388dab9616c4ecf4fbae19026c",
+    "teen": "6b8a0df5dff17f742dee8cb9ad9fd4e81d5e8503a599e5f22170896794cfc70f",
+    "adult": "8d2951a85502695269ddadc0b587f860ae13ffa7930c151e3e88d98bead51baf",
+    "senior": "4791b06d42f8bdb303eb78fb2ebf76b1a87afa9338b40938a0c141a8c3499b4e"
    }
   },
   {
