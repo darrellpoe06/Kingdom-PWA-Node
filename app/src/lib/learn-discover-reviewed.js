@@ -164,7 +164,8 @@ export const REVIEWED = Object.freeze({
   purpose: ['ll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
-  money: ['ll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
+  // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
+  money: ['ll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
     // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
     'll454-',
     // ll459 Breaking Free from Invisible Chains (DR-2005): debt, global finance and Yahweh's provision (Proverbs 12:19; James 5:1; Deuteronomy 8:17); money and the nations.

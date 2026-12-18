@@ -6193,6 +6193,21 @@
       "notes": "Thread 1a187e4e35ab686b. Proven to catch: a planted proxy timeout and a removed 503 exemption each turned a house pin red."
     },
     {
+      "id": "ll486-speak-to-my-brother-a-fathers-will-two-sons-and-the",
+      "date": "2026-12-18",
+      "task": "L486 Speak to My Brother: a Living Lesson from an app lesson row holding an anonymous inheritance story, persons by role, whole-Word retrieval first",
+      "drs": [
+        "DR-2047"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1925-older-books-shelf",
       "date": "2026-12-15",
       "task": "Source the fourteen books the 1611 printed between the Testaments onto their own shelf",
