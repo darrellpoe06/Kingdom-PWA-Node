@@ -2536,6 +2536,21 @@
       "notes": "18:29:27Z -> 18:47:30Z measured from commit timestamps. Drawn from resolving the same conflict set by hand five times in one afternoon across nine branches. The second cause was measured, not assumed: the file oscillated between \\u2014 escapes and literal em-dashes across eight landings (0,4,0,0,4,0,0,0), so half the tax was two writers disagreeing rather than a merge, and that half is fixed at the writer. Three defects restored and proven to catch; one of the three nearly went unproven because a shell quoting failure left the file unmodified and the suite reported 35 passed. Tokens and dollars null: no meter exposed."
     },
     {
+      "id": "a-row-awaiting-review-is-not-handed-back",
+      "date": "2026-12-17",
+      "task": "Fifteen of 114 cause-carrying rows said handed-back-for while awaiting review or in flight; a cause is now printed and counted only for a waiting row",
+      "drs": [
+        "DR-2002"
+      ],
+      "prs": [],
+      "model": "claude-opus-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": "Found by reading the live comment rather than the code, and measured off the bell's own 211-row output."
+    },
+    {
       "id": "lesson-ll415-nas-21365d41",
       "date": "2026-12-16",
       "task": "L415 Finding Strength Through Faith — Part 1: a Living Lesson built on the NAS by the lesson builder from row(s) dcc8d24c, written by tower-left",
