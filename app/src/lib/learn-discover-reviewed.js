@@ -142,7 +142,9 @@ export const REVIEWED = Object.freeze({
     // ll460 Understanding Extremist Groups Through Biblical Principles (DR-2006): testing what is said by the Word (Acts 17:11) and the powers that be (Romans 13:1); the world as it is.
     'll460-',
     // ll463 Understanding and Overcoming Racism, Part 1 (DR-2009): one blood of all nations (Acts 17:26) and no respect of persons with Him (Ephesians 6:9); the world as it is.
-    'll463-'],
+    'll463-',
+    // ll465 Understanding Jewish Identity and Race in Historical Context (DR-2012): one Maker of every person (Genesis 1:27) and the circumcised heart (Deuteronomy 30:6); the world as it is.
+    'll465-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 Balancing Economic Progress and Environmental Stewardship (DR-2007): laws read by the fast Yahweh chose (Isaiah 58:6-7) and the King who executes justice (Jeremiah 23:5-6); leadership in law.
     'll461-'],
