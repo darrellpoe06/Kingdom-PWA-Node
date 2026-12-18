@@ -162,13 +162,47 @@ GOOD = {
     * 7,
     "history": "He tells how the house began on a small street and grew as the people gave.",
 }
-STORY_BODY = (
-    "Maria kept a small shop by the road and weighed every bag of rice with one scale. "
+def story_body(who, trade):
+    """Twelve sentences, each said once: a story the join's own checks leave whole."""
+    return " ".join(
+        [
+            f"{who} kept a small {trade} stall by the road and served every neighbour alike.",
+            f"One dry season the rains failed and {who} had little left to sell.",
+            f"A rich buyer offered {who} double pay to cheat the widow next door.",
+            f"{who} thought about the empty shelf at home that night.",
+            f"In the morning {who} sent the buyer away with nothing.",
+            f"The widow heard of it and brought {who} a basket of bread.",
+            f"Word went round the village that the {trade} stall could be trusted.",
+            f"By the next market day people walked an hour to buy from {who}.",
+            f"The rich buyer found no one willing to deal with him at all.",
+            f"When the rains came back {who} had more custom than ever before.",
+            f"{who} gave the first earnings of that season to the widow.",
+            f"The children of the village still tell how {who} chose that day.",
+        ]
+    )
+
+
+STORY_BODY = story_body("Maria", "rice")
+OTHER_STORY_BODY = " ".join(
+    [
+        "Tomas mended fishing nets on a windy shore far from any town.",
+        "His brother had borrowed a boat and lost it on the rocks.",
+        "The owner came at dawn asking who would pay for the wreck.",
+        "Tomas could have kept silent, for nobody had seen the borrowing.",
+        "He stepped forward and owned the debt as his family's own.",
+        "For two winters he gave every third catch toward a new hull.",
+        "His hands were cracked from the cold and his table was thin.",
+        "On the last payment the owner handed back half the coins.",
+        "He told Tomas that an honest man was worth more than timber.",
+        "The brother wept and worked beside him from that morning on.",
+        "Together they built a second boat and lent it freely to the poor.",
+        "Sailors on that coast still name the harbour after the two of them.",
+    ]
 )
 for _i in range(2):
     GOOD[f"story-{_i + 1}"] = (
         f"TITLE: The Honest Scale {_i + 1}\nVERSE: [[{MOVES[_i][1][0]}]]\nSTORY: "
-        + STORY_BODY * 9
+        + (story_body("Maria", "rice"), OTHER_STORY_BODY)[_i]
     )
 for _i in range(6):
     GOOD[f"movement-{_i + 1}"] = movement(_i)
@@ -430,6 +464,27 @@ class TheJoin(unittest.TestCase):
         hit = [x for x in ls.text_problems(twice, corpus=CORPUS) if "more than once" in x]
         self.assertEqual(len(hit), 1)
         self.assertIn("Psalms 121:4", hit[0])
+
+    def test_PROVEN_TO_CATCH_a_tag_in_parentheses_loses_them_and_a_retyped_verse_goes(self):
+        v = CORPUS.verse_text("Psalms", 121, "4")
+        out = ls.render("Yahweh keeps us ([[Psalm 121:4]]). Rest in Him.", CORPUS)
+        self.assertEqual(out, 'Yahweh keeps us "{}" (Psalms 121:4). Rest in Him.'.format(v))
+        twice = ls.render("[[Psalm 121:4]] {} He does not sleep.".format(v), CORPUS)
+        self.assertEqual(twice.count(v), 1)
+        self.assertIn('"{}" (Psalms 121:4)'.format(v), twice)
+        self.assertIn("He does not sleep.", twice)
+
+    def test_the_voices_are_read_once_and_every_later_part_is_told_them_by_name(self):
+        got = "- VOICE: Benjamin Watson - host\n- VOICE: Dr. Cornel West - guest\n- VOICE: Darrell - sender\n- VOICE: benjamin watson - host"
+        voices = ls.voices_of(got)
+        self.assertEqual(voices, ["Benjamin Watson - host", "Dr. Cornel West - guest"])
+        rule = ls.voices_rule(voices)
+        self.assertIn("Benjamin Watson", rule)
+        self.assertIn("never merge them", rule)
+        self.assertIn('never write "the speaker" for a person named here', rule)
+        none = ls.voices_rule(ls.voices_of("- VOICE: none named"))
+        self.assertIn("names no speaker", none)
+        self.assertIn("Never guess a name", ls.voices_prompt("- research door"))
 
     def test_a_tag_the_corpus_does_not_hold_takes_its_sentence_out_and_is_counted(self):
         dropped = []
@@ -1093,7 +1148,7 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
         self,
     ):
         good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
-        stands = dict(good, explain="Yahweh keeps His people and He does not sleep.")
+        stands = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
         cut = dict(good, explain="The living God keeps Israel.")
         self.assertEqual(ls.quiz_problems({"questions": [stands] * 6}, None), [])
         self.assertIn(
@@ -1101,6 +1156,25 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
             ls.quiz_problems({"questions": [cut] + [stands] * 5}, None),
         )
         self.assertEqual(mend.TAG.sub("", mend.scrub(cut["explain"])).split(), [])
+
+
+class TheQuizTestsTheWord(unittest.TestCase):
+    """DR-2025: L423 marked "Brown" wrong and "Dark" right for the Lord's skin, which no verse states."""
+
+    def test_PROVEN_TO_CATCH_a_question_with_no_verse_behind_it_is_refused(self):
+        good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
+        word = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
+        tagged = dict(good, explain="Yahweh keeps His people and He does not sleep [[Psalm 121:4]].")
+        claim = dict(
+            good,
+            q="What was His skin color according to historical context?",
+            explain="He is historically recognized as a man of darker skin, as the video says.",
+        )
+        self.assertEqual(ls.quiz_problems({"questions": [word, tagged] * 3}, None), [])
+        hit = ls.quiz_problems({"questions": [claim] + [word] * 5}, None)
+        self.assertEqual(len(hit), 1)
+        self.assertIn("question 1 names no verse", hit[0])
+        self.assertIn("never two options that mean nearly the same", mend.quiz_prompt({"title": "t", "movements": []}, "", lambda r: ""))
 
 
 class CapitalsAreTheJoins(unittest.TestCase):
@@ -1187,15 +1261,15 @@ class TheTowerWritesTheStories(unittest.TestCase):
     """DR-1922: two parables to a lesson, each written by the tower as its own part."""
 
     def test_PROVEN_TO_CATCH_a_short_story_is_carried_on_and_both_arrive_sound(self):
+        half = " ".join(mend.SENTENCE.split(OTHER_STORY_BODY)[:6])
         short = GOOD["story-2"].replace(
-            STORY_BODY * 9, STORY_BODY * 5
-        )  # 80 words: sound, and short of what was asked
+            OTHER_STORY_BODY, half
+        )  # about 70 words: sound, and short of what was asked
         obj, rep, model = write(
             model=Model(
                 good={
                     "story-2": short,
-                    "story-2-more": "Then she set the weight down and gave him the rest. "
-                    * 5,
+                    "story-2-more": " ".join(mend.SENTENCE.split(OTHER_STORY_BODY)[6:]),
                 }
             )
         )
@@ -1249,6 +1323,57 @@ class TheTowerWritesTheStories(unittest.TestCase):
         ):
             _, faults = mend.story_of(text, canon)
             self.assertTrue(any(word in f for f in faults), (word, faults))
+
+
+class AStoryIsItsOwnPlace(unittest.TestCase):
+    """DR-2030. L468's second story stood students of an American university in
+    a Lagos market quoting the lesson's own theologian, and both stories retold
+    the lesson. The place is chosen in code, the story is handed one verse and
+    never the outline, and what the lesson names is refused inside it."""
+
+    LAGOS = (
+        "This is an openly made-up story. In a bustling market in Lagos, Nigeria, Eze and Chika discussed their "
+        "faith. Chika nodded thoughtfully, James Cone taught us that racial consciousness is essential. They paused "
+        "near a group of students from nearby NCCU. Eze said that being pro-black and Christian is not a conflict. "
+        "Eze said that being pro-black and Christian is not a conflict."
+    )
+
+    def test_the_prompt_hands_over_one_verse_and_one_place_never_the_outline(self):
+        lines = "1. The Conflict -- Dr. Jemar Tisby names Frederick Douglass"
+        p = mend.story_prompt(1, "Pro-black and Christian", lines, "[[Acts 4:12]] -- Neither is there salvation")
+        self.assertNotIn("Tisby", p)
+        self.assertNotIn("Pro-black", p)
+        self.assertIn("[[Acts 4:12]]", p)
+        self.assertIn(mend.story_scene(1, "Pro-black and Christian")[1], p)
+        self.assertIn("Nothing from another country enters it", p)
+
+    def test_lessons_do_not_all_get_the_same_place(self):
+        places = {mend.story_scene(1, t)[1] for t in ("Faith", "Hope", "Justice", "Mercy", "Truth", "Giving")}
+        self.assertGreater(len(places), 2)
+        self.assertEqual(mend.story_scene(1, "Faith"), mend.story_scene(1, "Faith"))
+
+    def test_what_the_lesson_names_is_refused_inside_the_story(self):
+        names = mend.lesson_names("Dr. James Cone wrote of it; students at NCCU objected. Yahweh loves the world.")
+        self.assertIn("James Cone", names)
+        self.assertIn("NCCU", names)
+        self.assertFalse([n for n in names if "Yahweh" in n])
+        faults = mend.story_faults(self.LAGOS, names)
+        self.assertTrue(any("James Cone" in f for f in faults), faults)
+        self.assertTrue(any("NCCU" in f for f in faults), faults)
+        self.assertTrue(any("twice" in f for f in faults), faults)
+
+    def test_a_sound_story_has_no_fault_and_the_second_may_not_retell_the_first(self):
+        one = "This is an openly made-up story. " + story_body("Maria", "rice")
+        self.assertEqual(mend.story_faults(one, ["James Cone"]), [])
+        self.assertTrue(any("other story" in f for f in mend.story_faults(one, [], one)))
+
+    def test_the_join_leaves_each_sentence_once_and_no_lesson_name(self):
+        got = mend.story_once(self.LAGOS, ["James Cone", "NCCU"])
+        self.assertNotIn("James Cone", got)
+        self.assertNotIn("NCCU", got)
+        self.assertEqual(got.count("is not a conflict"), 1)
+        self.assertTrue(got.startswith(mend.STORY_OPENING))
+        self.assertEqual(mend.story_faults(got, ["James Cone", "NCCU"]), [])
 
 
 class TheJoinMendsInCode(unittest.TestCase):
@@ -1535,6 +1660,21 @@ class ABuildOutlivesTheQuarterHour(unittest.TestCase):
             self.assertIs(signal.getsignal(signal.SIGHUP), signal.SIG_IGN)
         finally:
             signal.signal(signal.SIGHUP, before)
+
+
+class APartIsSetPlain(unittest.TestCase):
+    def test_markdown_marks_never_reach_the_page(self):
+        text = "### Problems and Solutions\n\n**No Money from Banks**\n- **Problem:** No loans.\n1. **Wrath**: stronger."
+        out = ls.strip_marks(text)
+        self.assertNotIn("#", out)
+        self.assertNotIn("*", out)
+        self.assertEqual(
+            out, "PROBLEMS AND SOLUTIONS.\n\nNo Money from Banks.\nProblem: No loans.\n1. Wrath: stronger."
+        )
+
+    def test_plain_text_is_left_alone(self):
+        text = 'Yahweh loves the stranger. "He doth execute the judgment." (Deuteronomy 10:18)'
+        self.assertEqual(ls.strip_marks(text), text)
 
 
 if __name__ == "__main__":

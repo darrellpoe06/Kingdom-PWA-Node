@@ -2935,6 +2935,101 @@ class BishopGwinMessageTest(unittest.TestCase):
         self.assertEqual(lw.history_problems(obj, [self.BG_ROW]), [])
         self.assertEqual(lw.history_problems({"verdict": "lesson", "lesson_intro": "x"}, [{"tags": ["lesson"]}]), [])
 
+    def test_PROVEN_TO_CATCH_a_sent_in_lesson_never_names_him_as_the_speaker(self):
+        # DR-2035: the sentences L464 printed, which DR-2010's pattern let through.
+        for bad in ("In this movement, Darrell talks about St. Maurice.",
+                    "Darrell highlights the presence of African rulers.",
+                    "These verses and Darrell\u2019s insights remind us to seek truth.",
+                    "This lesson came from Darrell."):
+            obj = {"verdict": "lesson", "levels": {"adult": [{"body": bad}]}}
+            self.assertEqual(len(lw.credit_problems(obj, [self.RESEARCH_ROW])), 1, bad)
+            # his own typed or spoken teaching keeps his name
+            self.assertEqual(lw.credit_problems(obj, [{"tags": ["lesson"]}]), [], bad)
+        ok = {"verdict": "lesson", "lesson_intro": "This discussion was sent in by Darrell for study. Darrell sent it in to be weighed by the Word."}
+        self.assertEqual(lw.credit_problems(ok, [self.RESEARCH_ROW]), [])
+
+    def test_the_mend_gives_each_place_back_to_the_source(self):
+        obj = {"lesson_intro": "Darrell sent in this talk for study. Darrell talks about St. Maurice.",
+               "levels": {"adult": [{"body": "Next, Darrell\u2019s insights on Granada. Darrell Poe says so."}]}}
+        out, n = lw.credit_mend(obj, "")
+        self.assertEqual(n, 3)
+        self.assertEqual(out["lesson_intro"], "Darrell sent in this talk for study. The speaker talks about St. Maurice.")
+        self.assertEqual(out["levels"]["adult"][0]["body"], "Next, the speaker\u2019s insights on Granada. The speaker says so.")
+        self.assertEqual(lw.credit_problems(dict(out, verdict="lesson"), [self.RESEARCH_ROW]), [])
+        named, _ = lw.credit_mend(obj, "Dr. Ama Reed - historian")
+        self.assertIn("Dr. Ama Reed talks about St. Maurice.", named["lesson_intro"])
+        self.assertEqual(lw.credit_mend({"a": "no name here"}, ""), ({"a": "no name here"}, 0))
+
+    LINKED = {"id": "r8", "created_by": "owner-1", "tags": ["lesson", "from-research", "research-source:x"],
+              "body": "Lesson. From research.\n\nWhat was sent: https://youtu.be/SvPDarPFk68?is=abc\n\nTHE RESEARCH (unverified):\n# Transcript"}
+    TYPED = {"id": "r7", "created_by": "owner-1", "tags": ["lesson", "from-research", "research-source:y"],
+             "body": "Lesson. From research.\n\nWhat was sent: Black Americans pay higher taxes than others.\n\nTHE RESEARCH (unverified):\nsee https://example.org/a"}
+
+    def test_words_he_typed_are_his_and_a_link_is_someone_elses(self):
+        # DR-2035: "I do have directly text and spoken lessons too."
+        self.assertEqual(lw.sent_link(self.LINKED), "https://youtu.be/SvPDarPFk68?is=abc")
+        self.assertEqual(lw.sent_link(self.TYPED), "")
+        self.assertIn("research door", lw.row_rules([self.LINKED], {"owner-1"}))
+        typed = lw.row_rules([self.TYPED], {"owner-1"})
+        self.assertIn("Those words are his own", typed)
+        self.assertNotIn("It is NOT his teaching", typed)
+        obj = {"verdict": "lesson", "lesson_intro": "Darrell says the tax burden falls unevenly."}
+        self.assertEqual(len(lw.credit_problems(obj, [self.LINKED])), 1)
+        self.assertEqual(lw.credit_problems(obj, [self.TYPED]), [])
+
+    def test_the_source_is_cited_by_its_makers_own_name(self):
+        class Card:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"title": "Ancient Black Europe: The \\"Complete\\" Documentary", "author_name": "African History Fountain"}'
+
+        got = lw.source_credit([self.LINKED, self.TYPED], opener=lambda req, timeout=0: Card())
+        self.assertEqual(got, [('Ancient Black Europe: The "Complete" Documentary', "African History Fountain", "https://youtu.be/SvPDarPFk68?is=abc")])
+        self.assertIn("Name African History Fountain as the one who made it", lw.source_rule(got))
+        note = lw.source_note(got)
+        self.assertEqual(note, "Source sent in for study: Ancient Black Europe: The Complete Documentary, by African History Fountain, https://youtu.be/SvPDarPFk68?is=abc.")
+        self.assertNotIn('"', note)
+
+        def down(req, timeout=0):
+            raise OSError("no road")
+
+        self.assertEqual(lw.source_credit([self.LINKED], opener=down), [("", "", "https://youtu.be/SvPDarPFk68?is=abc")])
+        self.assertEqual(lw.source_note(lw.source_credit([self.LINKED], opener=down)), "Source sent in for study: https://youtu.be/SvPDarPFk68?is=abc.")
+        self.assertEqual(lw.source_note([]), "")
+
+    def test_PROVEN_TO_CATCH_repaying_a_wrong_is_never_hedged(self):
+        # DR-2036: the sentences L464 printed.
+        for bad in ("This complexity challenges simplified narratives about reparations and justice, underscoring the need for a nuanced understanding.",
+                    "This helps us see that simple ideas about reparations or justice don\u2019t work."):
+            self.assertTrue(lw.restitution_problems({"verdict": "lesson", "lesson_intro": bad}), bad)
+        named_no_verse = {"verdict": "lesson", "lesson_intro": "Some call for reparations today."}
+        self.assertEqual(len(lw.restitution_problems(named_no_verse)), 1)
+        good = {"verdict": "lesson", "lesson_intro": "Restitution is written: \"he shall even restore it in the principal\" (Leviticus 6:5). Reparations is that word applied."}
+        self.assertEqual(lw.restitution_problems(good), [])
+        self.assertEqual(lw.restitution_problems({"verdict": "lesson", "lesson_intro": "A lesson on prayer."}), [])
+        self.assertIn("Restitution is written", lw.row_rules([{"tags": ["lesson"], "created_by": "owner-1"}], {"owner-1"}))
+
+    def test_every_message_of_his_is_listed_for_his_portrait_and_name(self):
+        # DR-2032: any service, not Wednesday alone; a lesson that is not his is never listed.
+        self.assertEqual(lb.bg_message([self.BG_ROW]), ("2026-11-04", "wednesday", "7aCAdw5W-Nc"))
+        sunday = dict(self.BG_ROW, tags=[t.replace("wednesday", "sunday") for t in self.BG_ROW["tags"]])
+        self.assertEqual(lb.bg_message([sunday]), ("2026-11-04", "sunday", "7aCAdw5W-Nc"))
+        self.assertIsNone(lb.bg_message([{"tags": ["lesson", "service-date:2026-11-04"]}]))
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app", "src", "lib", "bishop-gwin-message-lessons.js")
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+        out = lb.register_bg_message(src, "ll999-test", "2026-11-04", "sunday", "7aCAdw5W-Nc")
+        self.assertIn("{ id: 'll999-test', date: '2026-11-04', service: 'sunday', video: '7aCAdw5W-Nc' }", out)
+        self.assertEqual(lb.register_bg_message(out, "ll999-test", "2026-11-04", "sunday", "7aCAdw5W-Nc"), out)
+        self.assertTrue(out.rstrip().endswith("]);"))
+        with self.assertRaises(lb.BuildFailed):
+            lb.register_bg_message("no list here", "ll999-test", "2026-11-04", "sunday", "x")
+
     def test_a_wednesday_lesson_is_registered_once_and_a_sunday_one_is_not(self):
         self.assertEqual(lb.bg_wednesday([self.BG_ROW]), ("2026-11-04", "7aCAdw5W-Nc"))
         sunday = dict(self.BG_ROW, tags=[t.replace("wednesday", "sunday") for t in self.BG_ROW["tags"]])
