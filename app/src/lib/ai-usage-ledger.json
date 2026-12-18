@@ -8442,6 +8442,24 @@
       "notes": "Gmail thread 1a18330341dec7b0, forwarded 2026-10-28T15:49Z, built 2026-11-13; sixteen days kept on the record. 45 anchor references, 203 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov80-fill.mjs and none typed. www.uber.com and modelcontextprotocol.io would not resolve (getaddrinfo ENOTFOUND), named in every teaching place with re-review 2026-11-27; the Model Context Protocol specification WAS read at its own source by git clone at commit 06e9234."
     },
     {
+      "id": "lesson-ll462-nas-c08214b2",
+      "date": "2026-12-16",
+      "task": "L462 Understanding Financial Systems Through Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) 61bb2339, 9cf56f49, written by tower-left",
+      "drs": [
+        "DR-2008"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 124436,
+        "out": 20776
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-shallow-check-was-itself-narrower-than-its-name",
       "date": "2026-11-13",
       "task": "DR-1467's own remedy was a check that cannot fail where it is deployed: test -f .git/shallow reads clean inside a git worktree, where .git is a file, and every builder agent works in a worktree",
