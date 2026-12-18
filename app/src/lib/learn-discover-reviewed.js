@@ -96,6 +96,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll481 Ye Shall Know Them by Their Fruits (DR-2042): the course audit by the Word and by fruit; Bible study method.
+    'll481-',
     'll76-',
     'll86-',
     'll88-',
