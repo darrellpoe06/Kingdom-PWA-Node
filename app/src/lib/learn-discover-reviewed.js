@@ -92,6 +92,8 @@ export const REVIEWED = Object.freeze({
     'll305-',
     'll328-',
     'll336-',
+    // ll473 Understanding Luck Through Biblical Principles (DR-2020): time and chance (Ecclesiastes 9:11), planning gain without Him (James 4:13), and committing the work to Yahweh (Proverbs 16:3); providence over luck, a faith lesson, placed 2026-12-18.
+    'll473-',
   ],
   bible: [
     'll76-',
