@@ -11,17 +11,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIR = join(process.cwd(), 'src/lib/living-lessons');
-const NOTE = /A CORRECTION WE MADE\.\\n\\nWhen the house’s A\.I\. first wrote this lesson, it named Darrell Poe as the one speaking\. That was an error\./;
+const NOTE =
+  /A CORRECTION WE MADE\.\\n\\nWhen the house’s A\.I\. first wrote this lesson, it named Darrell Poe as the one speaking(\. That was an error\.|, and it called repaying a wrong a simplified narrative\. Both were errors\.)/;
 
 describe('the corrected lessons', () => {
-  for (const n of ['ll453', 'll457']) {
+  for (const n of ['ll453', 'll457', 'll464']) {
     it(`${n} names him only in its correction note`, () => {
       const file = readdirSync(DIR).find((f) => f.startsWith(`${n}-`));
       const src = readFileSync(join(DIR, file), 'utf8');
       const body = src.slice(src.indexOf('\nexport '));
       expect(body).toMatch(NOTE);
       expect(body.match(/Darrell/g)).toHaveLength(1);
-      expect(body).toMatch(/[Tt]he speaker/);
+      expect(body).toMatch(/[Tt]he speaker|[Tt]he documentary/);
       expect(body).toMatch(/Source sent in for study: [^`]+, by [^`]+, https:\/\/youtu\.be\/[\w-]{11}\./);
     });
   }
