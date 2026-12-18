@@ -7634,6 +7634,24 @@
       "notes": "No token meter in this session, so tokens and cost are null. The build needed NODE_OPTIONS=--max-old-space-size=8192 when run beside the gate suite on a 16 GB box; alone at the default heap it had aborted once."
     },
     {
+      "id": "lesson-ll468-nas-a6fe72a0",
+      "date": "2026-12-17",
+      "task": "L468 Pro-black and Christian — A Historical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 277d19ba, written by tower-left",
+      "drs": [
+        "DR-2015"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 175618,
+        "out": 25488
+      },
+      "costUsd": null,
+      "wallClockHours": 0.41,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-builder-refuses-what-its-own-test-would",
       "date": "2026-12-15",
       "task": "Quiz explanations survive the join and the generated voice test matches the voice gate",
