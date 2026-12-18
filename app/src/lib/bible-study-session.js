@@ -233,6 +233,14 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     evidence:
       'its own words: "This lesson comes from a Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row 3d1d4875 (Darrell, typed, 2026-12-04) on the NAS lesson builder (DR-1985, DR-1433)',
   }),
+  Object.freeze({
+    id: 'll475-humility-and-mindset-embracing-victory-through-christ',
+    file: 'living-lessons/ll475-humility-and-mindset-embracing-victory-through-christ.js',
+    date: '2026-12-18',
+    teacher: 'BG',
+    evidence:
+      'its own words: "Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row 90d93e15 on the NAS lesson builder (DR-2024, DR-1433)',
+  }),
 ]);
 
 export const BIBLE_STUDY_SESSION_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.map((l) => l.id));
