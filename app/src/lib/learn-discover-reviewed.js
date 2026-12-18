@@ -159,7 +159,8 @@ export const REVIEWED = Object.freeze({
     // ll461 Balancing Economic Progress and Environmental Stewardship (DR-2007): laws read by the fast Yahweh chose (Isaiah 58:6-7) and the King who executes justice (Jeremiah 23:5-6); leadership in law.
     'll461-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
-  parenting: ['ll153-', 'll294-'],
+  // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
+  parenting: ['ll484-', 'll153-', 'll294-'],
   purpose: ['ll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   money: ['ll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',

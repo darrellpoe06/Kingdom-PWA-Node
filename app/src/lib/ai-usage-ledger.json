@@ -7869,6 +7869,21 @@
       "notes": ""
     },
     {
+      "id": "ll484-such-were-some-of-you-the-cycle-broken-and-the-child-covered",
+      "date": "2026-12-18",
+      "task": "L484 Such Were Some of You: a Living Lesson rebuilt from an app lesson row holding a public testimony, whole-Word retrieval first, every band age-right",
+      "drs": [
+        "DR-2045"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll481-ye-shall-know-them-by-their-fruits-auditing-the-source-code",
       "date": "2026-12-18",
       "task": "L481 Ye Shall Know Them by Their Fruits: a Living Lesson rebuilt from an app lesson row holding the course document Auditing the Source Code, whole-Word retrieval first, each point taught once",
