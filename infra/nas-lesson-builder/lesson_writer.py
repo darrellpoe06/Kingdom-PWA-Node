@@ -316,7 +316,8 @@ BG_MESSAGE_RULE = (
 # "Darrell's own" and the lessons credited him for other people's words.
 FROM_RESEARCH_RULE = (
     "- This came in through the research door: Darrell SENT it in to be studied by the Word. It is NOT his "
-    "teaching and he did not speak it. Never say the lesson comes from Darrell's teaching, and never put the "
+    "teaching and he did not speak it. Never write that Darrell says, talks about, teaches, explains, highlights "
+    "or shows anything here: he said none of it. Never say the lesson comes from Darrell's teaching, and never put the "
     "source's words on him. Credit the people who actually spoke or wrote it, by the names the source gives "
     "(the speaker, the host, the guests, the author, the channel); where the source names no one, say plainly "
     "that the speaker is not named. Say in one short sentence that this discussion was sent in for study and "
@@ -331,6 +332,119 @@ RESEARCH_CREDIT = re.compile(
     r"(?:own\s+)?(?:teachings?|messages?|sermons?|lessons?|talks?)\b)|\bDarrell(?:\s+Poe)?\s+(?:taught|preached)\b")
 
 
+# DR-2035 (Darrell 2026-12-17, on L464: "This lesson is from a content creator
+# not me... Give credit to the people everywhere each time not me if it isn't
+# from me explicitly", and "I do have directly text and spoken lessons too").
+# DR-2010's pattern caught "Darrell's teaching" and "Darrell taught"; L464 said
+# "Darrell talks about", "Darrell highlights" and "Darrell's insights" eleven
+# times and passed. On a row he SENT IN, his name may stand only where the
+# sentence says he sent it in. His own typed and spoken rows are untouched.
+_HIS_NAME = re.compile(r"\bDarrell(?:\s+Poe)?\b(?:'s|\u2019s)?")
+_SENT_IN = re.compile(
+    r"(?i)\b(?:Darrell(?:\s+Poe)?\s+(?:sent|submitted|shared|passed|forwarded|brought)\b[^.!?]{0,40}\b(?:in|along|for)\b"
+    r"|(?:sent|submitted|shared|forwarded|brought)\s+(?:in\s+)?by\s+Darrell(?:\s+Poe)?)"
+)
+
+
+def credited_to_him(text):
+    """Every place a text names Darrell other than as the one who sent it in. Pure."""
+    return [m.group(0) for m in _HIS_NAME.finditer(_SENT_IN.sub(" ", str(text or "")))]
+
+
+def credit_mend(obj, voice=""):
+    """(obj, n): on a sent-in lesson, each place his name stands as the speaker
+    is given to the one the source names (`voice`, when the source names exactly
+    one), else to 'the speaker'. Quoted Scripture never holds his name, so no
+    verse is touched. Pure; n is how many places changed."""
+    who = str(voice or "").split(" - ")[0].split(" \u2014 ")[0].strip() or "the speaker"
+    count = [0]
+
+    def fix(text):
+        keep = []
+
+        def hold(m):
+            keep.append(m.group(0))
+            return "\x00{}\x00".format(len(keep) - 1)
+
+        def swap(m):
+            count[0] += 1
+            return who + ("\u2019s" if m.group(0).endswith(("'s", "\u2019s")) else "")
+
+        out = _HIS_NAME.sub(swap, _SENT_IN.sub(hold, text))
+        out = re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], out)
+        if who == "the speaker":
+            out = re.sub(
+                r"(^|[.!?]\s+|\n)the speaker\b",
+                lambda m: m.group(1) + "The speaker",
+                out,
+            )
+        return out
+
+    def walk(v):
+        if isinstance(v, str):
+            return fix(v) if "Darrell" in v else v
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        return v
+
+    return walk(obj), count[0]
+
+
+_LINK = re.compile(r"https?://[^\s)\"'>]+")
+_SENT = re.compile(r"What was sent:(.*?)(?:\n\s*\nTHE RESEARCH\b|\Z)", re.S)
+
+
+def sent_link(row):
+    """The first link in what was SENT with a research row, or ''. A row with a
+    link is someone else's work; a row of typed words alone is his own (DR-2035:
+    'I do have directly text and spoken lessons too'). Pure."""
+    m = _SENT.search(str((row or {}).get("body") or ""))
+    hit = _LINK.search(m.group(1) if m else "")
+    return hit.group(0).rstrip(".,;") if hit else ""
+
+
+def is_sent_in(row):
+    """A research row that carries someone else's work: tagged from-research AND
+    sent with a link. Pure."""
+    return "from-research" in ((row or {}).get("tags") or []) and bool(sent_link(row))
+
+
+# DR-2036 (Darrell 2026-12-17, on L464 calling repaying a 'simplified narrative'
+# that needs 'nuance': "I'm sure we said Yahweh said repaying and repair").
+# DR-0415 is the house's record: restitution is written, and has a shape.
+RESTITUTION_RULE = (
+    "- Where this touches repaying a wrong, reparations, restitution or repair: teach what the Word says, plainly. "
+    "Restitution is written: the one who took restores it in the principal and adds to it (Exodus 22:1; "
+    "Leviticus 6:4-5; Numbers 5:7; Luke 19:8). Quote one of these verses. Never call repaying or repair a "
+    "simplified narrative, and never answer it with complexity or nuance: that is hedging, and the Word does not hedge."
+)
+_REPAY = re.compile(r"(?i)\breparations?\b|\brestitution\b")
+_REPAY_VERSE = re.compile(r"Exodus 22:|Leviticus 6:|Numbers 5:7|Luke 19:8")
+_REPAY_HEDGE = re.compile(r"(?i)(?:simplif\w+|black-and-white|simple)\s+(?:narratives?|ideas?|stor(?:y|ies)|views?)[^.]{0,60}\breparations?\b"
+                          r"|\breparations?\b[^.]{0,80}\b(?:nuanc\w+|complex\w*|don\u2019t work|don't work)")
+
+
+def restitution_problems(obj):
+    """DR-2036, deterministic: a lesson that speaks of reparations or restitution
+    quotes a verse where the Word commands it, and never hedges it away. [] when
+    the lesson does not raise the subject."""
+    if not isinstance(obj, dict) or obj.get("verdict") != "lesson":
+        return []
+    flat = json.dumps(obj, ensure_ascii=False)
+    if not _REPAY.search(flat):
+        return []
+    p = []
+    hedge = _REPAY_HEDGE.search(flat)
+    if hedge:
+        p.append("repaying a wrong is hedged ('{}'): the Word commands restitution; teach it plainly (DR-2036, DR-0415)".format(hedge.group(0)[:90]))
+    if not _REPAY_VERSE.search(flat):
+        p.append("the lesson speaks of reparations or restitution and quotes no verse that commands it "
+                 "(Exodus 22:1; Leviticus 6:4-5; Numbers 5:7; Luke 19:8) (DR-2036)")
+    return p
+
+
 def credit_problems(obj, rows):
     """DR-2010, deterministic: a lesson built from a research row never credits
     Darrell as its teacher. [] for any other row, so the gate cannot fire where
@@ -339,7 +453,15 @@ def credit_problems(obj, rows):
         return []
     if not any("from-research" in (r.get("tags") or []) for r in (rows or [])):
         return []
-    hit = RESEARCH_CREDIT.search(json.dumps(obj, ensure_ascii=False))
+    flat = json.dumps(obj, ensure_ascii=False)
+    # His name as the speaker is an error only where the row carries someone
+    # else's work (a link). Words he typed and sent to be researched are his.
+    linked = any(is_sent_in(r) for r in rows) or not any((r.get("body") or "").strip() for r in rows)
+    named = credited_to_him(flat) if linked else []
+    if named:
+        return ["this came in through the research door: it is not Darrell's teaching, and his name stands as the "
+                "speaker in {} place(s); credit the people the source names (DR-2035)".format(len(named))]
+    hit = RESEARCH_CREDIT.search(flat)
     if hit:
         return ["this came in through the research door: it is not Darrell's teaching; credit the people the "
                 "source names, found: '{}' (DR-2010)".format(hit.group(0))]
@@ -399,8 +521,15 @@ def row_rules(rows, owner_ids):
             # message, the day and the recording.
             lines.append(BG_MESSAGE_RULE)
             continue
-        if "from-research" in tags:
+        if "from-research" in tags and (sent_link(r) or not (r.get("body") or "").strip()):
             lines.append(FROM_RESEARCH_RULE)
+            continue
+        if "from-research" in tags:
+            # DR-2035: no link was sent, so the words under 'What was sent' are
+            # the ones he typed himself; only the research under them is not his.
+            lines.append("- Darrell typed the words under 'What was sent' himself and sent them to be researched. Those "
+                         "words are his own: call him Darrell for them. THE RESEARCH under them is not his; credit "
+                         "each of its claims to the source it names, and weigh it by the Word.")
             continue
         if who in owner_ids:
             name = next((t[len("lesson-name:"):] for t in tags if str(t).startswith("lesson-name:")), "")
@@ -446,7 +575,52 @@ def row_rules(rows, owner_ids):
             lines.append("- It was SPOKEN and transcribed on our own machines"
                          + (" (rung {})".format(rung) if rung else "") + "; one short note in the "
                          "provenance may say it was spoken, never the transcription mechanics (DR-1710).")
+    lines.append(RESTITUTION_RULE)
     return "\n".join(sorted(set(lines)))
+
+
+def source_credit(rows, opener=None):
+    """[(title, maker, link)] for each link sent in, read from the video site's
+    own public card (DR-2035: cite the source and its maker). Fail-safe: a link
+    that cannot be read is cited as the link alone; never a guess."""
+    import urllib.parse
+    import urllib.request
+
+    out = []
+    for r in rows or []:
+        link = sent_link(r) if "from-research" in (r.get("tags") or []) else ""
+        if not link or any(link == o[2] for o in out):
+            continue
+        title = maker = ""
+        if re.search(r"(?i)youtu\.?be", link):
+            try:
+                req = urllib.request.Request("https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(link, safe=""))
+                with (opener or urllib.request.urlopen)(req, timeout=10) as resp:
+                    card = json.loads(resp.read().decode("utf-8"))
+                title, maker = str(card.get("title") or "").strip(), str(card.get("author_name") or "").strip()
+            except Exception:  # noqa: BLE001  the link is still cited
+                title = maker = ""
+        out.append((title, maker, link))
+    return out
+
+
+def source_rule(credits):
+    """The rule that hands the writer its source by name. '' when nothing was sent with a link."""
+    lines = []
+    for title, maker, link in credits or []:
+        if maker:
+            lines.append("- THE SOURCE: a video by {}{}. Name {} as the one who made it, wherever the lesson says who "
+                         "said a thing. Never Darrell.".format(maker, ", titled {}".format(title.replace('"', "")) if title else "", maker))
+    return "\n".join(lines)
+
+
+def source_note(credits):
+    """One plain line citing what was sent in, for the end of the lesson's opening. '' when there is none."""
+    parts = []
+    for title, maker, link in credits or []:
+        clean = title.replace('"', "").replace("\u201c", "").replace("\u201d", "").strip()
+        parts.append("{}{}{}".format(clean + ", " if clean else "", "by " + maker + ", " if maker else "", link))
+    return "Source sent in for study: {}.".format("; ".join(parts)) if parts else ""
 
 
 def build_prompt(teaching, rows, owner_ids, verses, title_hint="", feedback=(),

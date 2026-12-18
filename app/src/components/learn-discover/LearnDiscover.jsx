@@ -386,6 +386,10 @@ export default function LearnDiscover({
           </button>
         </form>
         <p className="ld-help">Search a question, topic, scripture, or life situation (e.g., anxiety, marriage, money, purpose)</p>
+        {/* The lesson list is one tap from the front of Learn (DR-2034). */}
+        <button type="button" className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2" onClick={() => onOpenArea && onOpenArea('latest')} data-testid="ld-lesson-list">
+          All Lessons, Newest First
+        </button>
         <div className="ld-chips" role="group" aria-label="Suggested questions" data-testid="ld-suggested">
           {EXAMPLES.map((q) => (
             <button

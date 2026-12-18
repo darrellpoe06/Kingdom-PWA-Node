@@ -19,6 +19,7 @@ import { ensureLearnTheme } from '../../lib/learn-theme.js';
 import { listPlaces, withJustRead } from '../../lib/learn-resume.js';
 import { studioWitness } from '../../lib/lesson-progress.js';
 import LearnStudio from './LearnStudio.jsx';
+import { isBishopGwinLesson, BISHOP_GWIN_COVER, BISHOP_GWIN_COVER_ALT } from '../../lib/bishop-gwin-lessons.js';
 import { presentationIndex, isLearnStudioOn, STUDIO_FLAG_KEY, allLessons, shelfForDepartment, isAboutAPerson } from '../../lib/learn-presentation/presentation.js';
 import { courseDepartment } from '../../lib/learn-organize.js';
 
@@ -94,7 +95,11 @@ export default function LearnStudioPreview({
   quiz = null, // { saves, saved(id), record(courseKey, id, result) }: the Study quiz files to the member's record (DR-1669)
 }) {
   const [courseRequest, setCourseRequest] = useState(null);
-  const index = useMemo(() => presentationIndex(((RECORDS && RECORDS.records) || []).map((r) => ({ ...r, image: image(r.image) }))), []);
+  const index = useMemo(() => {
+    const ix = presentationIndex(((RECORDS && RECORDS.records) || []).map((r) => ({ ...r, image: image(r.image) })));
+    ix.hisCover = image(BISHOP_GWIN_COVER); // his shared portrait, resolved against the app's base like every record (DR-2032)
+    return ix;
+  }, []);
   const topics = useMemo(() => Object.fromEntries(Object.entries(TOPICS || {}).map(([k, v]) => [k, { ...v, image: image(v.image) }])), []);
   // The Lesson Experience (Watch / Read / Listen / Study). Built as a ONE-lesson
   // prototype (ll338) for Darrell's approval; approved 2026-11-25: "Update them
@@ -123,11 +128,13 @@ export default function LearnStudioPreview({
     if (ownRecord && ownRecord.image && ownRecord.image.src) return ownRecord;
     // A lesson about a real person (Prophetic Voices) never shows a stand-in photo of other people
     // under his name; it waits for his own portrait (2026-12-01).
+    // A lesson from one of Bishop Gwin's messages opens on his own portrait, never a stand-in (DR-2032).
+    if (isBishopGwinLesson(active.lesson.id)) return { ...(ownRecord || {}), image: index.hisCover, imageAlt: BISHOP_GWIN_COVER_ALT, standardCover: true };
     if (isAboutAPerson({ courseKey: courseKeyOf(active.course), title: active.lesson && active.lesson.title })) return ownRecord;
     const shelf = shelfForDepartment(courseDepartment(active.course || {})) || 'discover';
     const std = (topics[shelf] || topics.discover || {}).image || null;
     return std ? { ...(ownRecord || {}), image: std, imageAlt: '', standardCover: true } : ownRecord;
-  }, [active, ownRecord, topics]);
+  }, [active, ownRecord, topics, index]);
   const activeCourseKey = active ? courseKeyOf(active.course) : null;
   // THE PLACES, FRESH WHEN A LESSON CLOSES (DR-1684). The parent's places are
   // read once and refreshed only on a finish, so a lesson read halfway in the
@@ -139,6 +146,12 @@ export default function LearnStudioPreview({
   const closeLesson = () => {
     setActive(null);
     setClosed((n) => n + 1);
+  };
+  // The lesson's own Back to Learn lands on the list of lessons (DR-2034).
+  const [listRequest, setListRequest] = useState(0);
+  const backToLessons = () => {
+    closeLesson();
+    setListRequest((n) => n + 1);
   };
   // The Experience's witnesses write the lesson's own place (DR-1684; before,
   // onSeen/onHeard were no-ops here and a reading in the new look recorded nothing).
@@ -229,7 +242,7 @@ export default function LearnStudioPreview({
           key={active.lesson.id}
           lesson={active.lesson}
           record={activeRecord}
-          onExit={closeLesson}
+          onExit={backToLessons}
           lessonTools={
             // The classic space's full tools when the Learn page hands them over (DR-1674): reading
             // credit, place, downloads, age first. Else the lesson's own place witness (DR-1684) and the quiz.
@@ -287,6 +300,7 @@ export default function LearnStudioPreview({
           onCourse={onCourse}
           onDepartment={onDepartment}
           courseRequest={courseRequest}
+          listRequest={listRequest}
           dashboard={
             <LearnDashboard
               courses={courses}
