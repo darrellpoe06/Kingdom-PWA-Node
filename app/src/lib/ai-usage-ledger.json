@@ -273,6 +273,21 @@
       "notes": ""
     },
     {
+      "id": "ll483-vengeance-is-mine-what-the-word-says-of-amalek-and-the",
+      "date": "2026-12-18",
+      "task": "L483 Vengeance Is Mine: a Living Lesson rebuilt from an app lesson row on an interview about the war in Gaza, Amalek read from the Word, whole-Word retrieval first, the record checked",
+      "drs": [
+        "DR-2044"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1873-writer-trial",
       "date": "2026-12-15",
       "task": "Record the Claude, Gemini, house writer trial and its review dates",

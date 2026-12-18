@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll483 Vengeance Is Mine (DR-2044): Amalek read from the Word, vengeance His, intercession for every side; faith.
+    'll483-',
     // Pastor Darby's and Dr. Munroe's teachings are faith teaching, not history (Darrell 2026-12-01: "It's not
     // annoying historical events etc?!"). Whole ids: their course prefix is shared.
     'pv-darby-transference',
