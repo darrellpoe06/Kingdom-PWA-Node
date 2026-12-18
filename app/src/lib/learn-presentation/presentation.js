@@ -24,6 +24,7 @@ import { courseDepartment, departmentCode, lessonVersions } from '../learn-organ
 import { placeReached } from '../learn-resume.js';
 import { closestToFinished } from '../lesson-progress.js';
 import { lessonDuration, spokenMinutes, formatDuration } from '../course-duration.js';
+import { isBishopGwinLesson, bishopGwinTitle, BISHOP_GWIN_COVER, BISHOP_GWIN_COVER_ALT, BISHOP_GWIN_LESSON_IDS } from '../bishop-gwin-lessons.js';
 
 /**
  * The flag: an explicit ?learnStudio=1/0 always wins and is remembered,
@@ -86,17 +87,22 @@ export function presentLesson(lesson, course, index, { preview = false, lite = f
   const stale = !!rec && rec.originalTitleAtApproval !== original;
   const usable = visible && !stale && typeof rec.displayTitle === 'string' && rec.displayTitle.trim();
   const courseKey = (course && (course.key || (course.meta && course.meta.key))) || null;
+  // A lesson built from one of Bishop Gwin's messages wears his cover and his name whenever no
+  // record of his own portrait is showing (DR-2032): never a stock or generated face on the bishop's lesson.
+  const his = isBishopGwinLesson(lesson.id);
+  const hisOwnCover = his && usable && BISHOP_GWIN_LESSON_IDS.includes(lesson.id); // DR-1713's fifteen carry his portrait already
   return {
     lessonId: lesson.id,
     courseKey,
     courseTitle: (course && course.meta && course.meta.title) || courseKey || '',
     department: course ? courseDepartment(course) : '',
     originalTitle: original,
-    displayTitle: usable ? rec.displayTitle : original,
+    displayTitle: his ? bishopGwinTitle(usable ? rec.displayTitle : original) : usable ? rec.displayTitle : original,
     thumbHeadline: usable ? rec.thumbHeadline || '' : '',
     promoDescription: usable ? rec.promoDescription || '' : '',
-    image: usable && rec.image && rec.image.src ? rec.image : null,
-    imageAlt: usable && rec.visual ? rec.visual.alt || '' : '',
+    image: his && !hisOwnCover ? (index && index.hisCover) || BISHOP_GWIN_COVER : usable && rec.image && rec.image.src ? rec.image : null,
+    imageAlt: his && !hisOwnCover ? BISHOP_GWIN_COVER_ALT : usable && rec.visual ? rec.visual.alt || '' : '',
+    // Live in the new look only with its OWN cover (the fifteen); his shared portrait is a card and page cover, never a count.
     hasPresentation: !!usable,
     stale,
     status: rec ? rec.status : null,

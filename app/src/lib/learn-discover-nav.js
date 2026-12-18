@@ -26,6 +26,7 @@ import { requestLearnDestination } from './learn-destination.js';
  *   show : or the Learn Studio region to bring into view
  */
 export const AREA_ROUTES = Object.freeze({
+  latest: { hint: 'latest', show: '#ls-full-tools' }, // the lesson list, newest first (DR-2034)
   lessons: { hint: 'lessons', click: 'ls-all-courses' },
   browse: { hint: 'browse', click: 'ls-tool-browse' },
   record: { hint: 'record', click: 'ls-tool-record' },

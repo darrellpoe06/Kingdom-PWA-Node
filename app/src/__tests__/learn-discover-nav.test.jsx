@@ -61,7 +61,7 @@ describe('the area hint Learn already reads, now carrying the discovery routes',
   });
   it('lists every area the discovery tiles ask for, and every route points at a listed area', () => {
     for (const r of Object.values(AREA_ROUTES)) expect(DEEP_LINK_AREAS, r.hint).toContain(r.hint);
-    expect(Object.keys(AREA_ROUTES).sort()).toEqual(['browse', 'downloads', 'lessons', 'record', 'tools']);
+    expect(Object.keys(AREA_ROUTES).sort()).toEqual(['browse', 'downloads', 'latest', 'lessons', 'record', 'tools']);
   });
 });
 
