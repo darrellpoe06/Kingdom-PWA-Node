@@ -71,7 +71,7 @@ import {
   isSealedV2, LOCKED_BEFORE_THIS_DEVICE, LOCKED_PLACEHOLDER,
 } from '../lib/direct-messages-sync.js';
 import { toDmShape } from '../lib/direct-messages.js';
-import { sealedFor, deviceKeyId, ensureDmKeypair, deriveDmKey, encryptDmBody } from '../lib/dm-encryption.js';
+import { sealedFor, sealedEnvelope, deviceKeyId, ensureDmKeypair, deriveDmKey, encryptDmBody } from '../lib/dm-encryption.js';
 
 // --- devices: each one is a storage; "being on" a device swaps the globals ---
 const memStorage = () => {
@@ -139,7 +139,12 @@ describe('a message opens on every device of both people', () => {
     expect(sent.sealedFor).toBe(3);
     const wire = rows.direct_messages[0].body;
     expect(isSealedV2(wire)).toBe(true);
-    expect(wire).not.toContain('walk');
+    // The whole sentence, not one word of it: the wire is random base64, and a
+    // four-letter word turns up in it by chance (CI 2026-12-18, run 50209279421,
+    // "...Jwalk3..." failed this on lesson PR #3244). Plaintext in the clear means
+    // the sentence itself is on the wire or in the decoded envelope.
+    expect(wire).not.toContain('Want to go for a walk?');
+    expect(JSON.stringify(sealedEnvelope(wire))).not.toContain('Want to go for a walk?');
     expect(sealedFor(wire).sort()).toEqual([
       deviceKeyId(DARRELL, deviceIdOf(phone)), deviceKeyId(DARRELL, deviceIdOf(desk)), deviceKeyId(SHAY, deviceIdOf(shay)),
     ].sort());

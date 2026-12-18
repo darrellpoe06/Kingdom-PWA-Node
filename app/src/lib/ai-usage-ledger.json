@@ -839,6 +839,24 @@
       "notes": "Shared window with D13's push."
     },
     {
+      "id": "lesson-ll461-nas-024cd2dc",
+      "date": "2026-12-16",
+      "task": "L461 Balancing Economic Progress and Environmental Stewardship — A Biblical Perspective on Infrastructure Legislation: a Living Lesson built on the NAS by the lesson builder from row(s) 1e1664a0, written by tower-left",
+      "drs": [
+        "DR-2007"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 116196,
+        "out": 24296
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "capitals-are-the-joins",
       "date": "2026-12-16",
       "task": "A run of capitals in the tower's prose is put in title case",
@@ -882,6 +900,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 14,
       "notes": "Each reproduced and measured in a real Chromium on the built app before and after (contrast, tap size, clipping, drawn picture width). Speed tests proven to fail on the pre-fix library. Layout probe gained a sheets pass with its own selftest; it found tile labels overflowing at the two largest sizes, fixed in the same change. Not run on the Samsung tablet or a real Android voice."
+    },
+    {
+      "id": "dr-2036-repaying-a-wrong-is-taught-plainly",
+      "date": "2026-12-17",
+      "task": "Repaying a wrong is taught plainly, never hedged",
+      "drs": [
+        "DR-2036"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "DR-2036"
     },
     {
       "id": "church-website-read-into-the-app",
@@ -945,6 +978,24 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 14,
       "notes": "No token meter in this session; tokens and cost are null. The newsletter's figures are its report, not checked against GitHub or Anthropic. Escaped defects on main are not counted; re-review 2026-12-02."
+    },
+    {
+      "id": "lesson-ll463-nas-3c3d18f7",
+      "date": "2026-12-16",
+      "task": "L463 Understanding and Overcoming Racism — Part 1: The Reality of White Supremacy: a Living Lesson built on the NAS by the lesson builder from row(s) 29d62c64, 10d58b86, written by tower-left",
+      "drs": [
+        "DR-2009"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 83630,
+        "out": 16434
+      },
+      "costUsd": null,
+      "wallClockHours": 0.26,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "sov67-what-cannot-be-patched",
@@ -1084,6 +1135,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 0.5,
       "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
+    },
+    {
+      "id": "dr-2035-a-sent-in-lesson-never-names-darrell",
+      "date": "2026-12-17",
+      "task": "A sent-in lesson never names Darrell as its speaker",
+      "drs": [
+        "DR-2035"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2035"
     },
     {
       "id": "learn-never-hands-back-live-player-moves",
@@ -1589,6 +1655,24 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 6,
       "notes": "Proven to catch: 10 findings on the pre-fix tree. openers.py was dead on import too."
+    },
+    {
+      "id": "lesson-ll464-nas-58deeb29",
+      "date": "2026-12-16",
+      "task": "L464 Uncovering Forgotten Truths About Early Black Populations in Eurasia: a Living Lesson built on the NAS by the lesson builder from row(s) 43a4bb2f, written by tower-left",
+      "drs": [
+        "DR-2011"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 124229,
+        "out": 22766
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "sov109-what-meaneth-then-this-bleating",
@@ -5429,6 +5513,21 @@
       "notes": "0335's first live read named the gate and still could not decide the fix: the quotation gate refuses five different things calling for opposite work, and one of them is Darrell's call on how a lesson is written. Checked first that the prompt already states the rules and that previous_failures does reach attempt 2, so more retries was never the obvious answer. Proven to catch the adversary's name reaching the receipt."
     },
     {
+      "id": "dr-2033-every-lesson-link-previews",
+      "date": "2026-12-17",
+      "task": "Every lesson link previews with a picture and name",
+      "drs": [
+        "DR-2033"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2033"
+    },
+    {
       "id": "a-new-service-rings-the-bell",
       "date": "2026-11-19",
       "task": "Arrivals gains a new-service kind read from the church channel feed; a tap marks one item seen",
@@ -5584,6 +5683,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 6,
       "notes": "Two copies compared across all 50 chapters"
+    },
+    {
+      "id": "dr-2034-back-to-learn-lands-on-the-list",
+      "date": "2026-12-17",
+      "task": "Back to Learn lands on the lesson list",
+      "drs": [
+        "DR-2034"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2034"
     },
     {
       "id": "dr-1424-learn-quick-link-soul",
@@ -7488,6 +7602,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2032-every-lesson-of-his-wears-his-portrait",
+      "date": "2026-12-17",
+      "task": "Bishop Gwin lessons wear his portrait, cover and name",
+      "drs": [
+        "DR-2032"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2032"
+    },
+    {
       "id": "love-corner-front-door-2026-11-12",
       "date": "2026-11-12",
       "task": "The Love Corner redesign: the mockup and plan (PR #2642), then Phase 0 and 1 built on approval - the measured red/black/white/gold palette, the real logo and Bishop Gwin's portrait at web sizes, the front door above the Church home, one list of Church sub-tabs for strip, bar and More sheet, and the TLC Theological Institute card and Slice A landing",
@@ -8046,6 +8175,24 @@
       "notes": "Darrell, spoken: little foxes, a ram in the bush, no vengeance; a friend unnamed"
     },
     {
+      "id": "lesson-ll458-nas-c833d947",
+      "date": "2026-12-16",
+      "task": "L458 Understanding Ancient African Civilizations Through Scripture: a Living Lesson built on the NAS by the lesson builder from row(s) 7a75fff6, written by tower-left",
+      "drs": [
+        "DR-2004"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 121749,
+        "out": 19458
+      },
+      "costUsd": null,
+      "wallClockHours": 0.34,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1923-compose-converge",
       "date": "2026-12-16",
       "task": "Answer a dated gate that came due: teach restartOnEveryPath to read a top-level compose converge as the restart it is, read 'every path' more strictly for it than for a function, refuse an echo that only mentions it, and replace the old why with the honest one — both remaining entries now lack a door a third-party product does not offer",
@@ -8347,6 +8494,24 @@
       "wallClockHours": 1.6,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a18330341dec7b0, forwarded 2026-10-28T15:49Z, built 2026-11-13; sixteen days kept on the record. 45 anchor references, 203 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov80-fill.mjs and none typed. www.uber.com and modelcontextprotocol.io would not resolve (getaddrinfo ENOTFOUND), named in every teaching place with re-review 2026-11-27; the Model Context Protocol specification WAS read at its own source by git clone at commit 06e9234."
+    },
+    {
+      "id": "lesson-ll462-nas-c08214b2",
+      "date": "2026-12-16",
+      "task": "L462 Understanding Financial Systems Through Biblical Principles: a Living Lesson built on the NAS by the lesson builder from row(s) 61bb2339, 9cf56f49, written by tower-left",
+      "drs": [
+        "DR-2008"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 124436,
+        "out": 20776
+      },
+      "costUsd": null,
+      "wallClockHours": 0.36,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
       "id": "the-shallow-check-was-itself-narrower-than-its-name",
@@ -8728,6 +8893,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 10,
       "notes": "Spoken teaching in three parts, captured and shipped the same session. Tokens not metered in this session."
+    },
+    {
+      "id": "l464-credit-restitution",
+      "date": "2026-12-17",
+      "task": "Lesson 464 credits its makers and teaches restitution",
+      "drs": [
+        "DR-2038"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 1,
+      "notes": "Mend of a landed tower lesson under DR-2035 and DR-2036"
     },
     {
       "id": "sov81-what-hast-thou-that-thou-didst-not-receive",
