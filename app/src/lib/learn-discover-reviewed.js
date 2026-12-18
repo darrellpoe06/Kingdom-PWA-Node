@@ -144,7 +144,9 @@ export const REVIEWED = Object.freeze({
     // ll463 Understanding and Overcoming Racism, Part 1 (DR-2009): one blood of all nations (Acts 17:26) and no respect of persons with Him (Ephesians 6:9); the world as it is.
     'll463-',
     // ll465 Understanding Jewish Identity and Race in Historical Context (DR-2012): one Maker of every person (Genesis 1:27) and the circumcised heart (Deuteronomy 30:6); the world as it is.
-    'll465-'],
+    'll465-',
+    // ll468 Pro-black and Christian, A Historical Perspective (DR-2015): Douglass, King and Wells read beside salvation in no other name (Acts 4:12) and the Word above the tradition of the elders (Matthew 15:2); a history lesson, placed 2026-12-18.
+    'll468-'],
   leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 Balancing Economic Progress and Environmental Stewardship (DR-2007): laws read by the fast Yahweh chose (Isaiah 58:6-7) and the King who executes justice (Jeremiah 23:5-6); leadership in law.
     'll461-'],
