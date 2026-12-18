@@ -58,7 +58,7 @@ export default {
     questions: [
       {
         q: 'According to Proverbs 16:33, who ultimately controls fortune?',
-        options: ['Humans', 'The devil', 'Yahweh', 'Luck'],
+        options: ['Humans', 'the devil', 'Yahweh', 'Luck'],
         answer: 2,
         explain: 'The verse teaches that while a lot is cast into the lap, it is Yahweh who disposes of it entirely.',
       },
