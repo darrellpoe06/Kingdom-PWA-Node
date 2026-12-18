@@ -25,6 +25,9 @@
 // regenerated or cut out. It is the figure of every lesson listed here.
 // =============================================================================
 
+import { TAUGHT_BY_BG_IDS } from './bible-study-session.js';
+import { BISHOP_GWIN_MESSAGE_LESSONS } from './bishop-gwin-message-lessons.js';
+
 export const BISHOP_GWIN = Object.freeze({
   name: 'Bishop Lloyd E. Gwin',
   role: 'Senior Bishop of The Church Of The Living God; pastor of the house',
@@ -118,6 +121,33 @@ export const BISHOP_GWIN_LESSONS = [
 
 /** Every lesson id above, for the figure registry and the gates. */
 export const BISHOP_GWIN_LESSON_IDS = BISHOP_GWIN_LESSONS.map((l) => l.id);
+
+// HIS LESSONS, ALL OF THEM (DR-2032). The fifteen above quote him and are held to
+// his transcripts. The towers also write lessons from his messages; those are
+// known by their source, listed at birth by the builder: his Wednesday studies in
+// bible-study-session.js (DR-1433), every message of his in
+// bishop-gwin-message-lessons.js. All of them carry his portrait, his cover and
+// his name; only the fifteen are held to the quote gate.
+export const BISHOP_GWIN_ALL_LESSON_IDS = Object.freeze([
+  ...new Set([...BISHOP_GWIN_LESSON_IDS, ...TAUGHT_BY_BG_IDS, ...BISHOP_GWIN_MESSAGE_LESSONS.map((l) => l.id)]),
+]);
+const HIS = new Set(BISHOP_GWIN_ALL_LESSON_IDS);
+export function isBishopGwinLesson(id) {
+  return HIS.has(String(id || ''));
+}
+
+/** His cover: the church's own portrait on its own backdrop, the picture DR-1713 made, byte for byte. */
+export const BISHOP_GWIN_COVER = Object.freeze({
+  src: 'learn-thumbs/bishop-gwin/w1280.webp',
+  srcSet: Object.freeze({ webp: 'learn-thumbs/bishop-gwin/w1280.webp 1280w, learn-thumbs/bishop-gwin/w640.webp 640w' }),
+});
+export const BISHOP_GWIN_COVER_ALT = 'Bishop Lloyd E. Gwin, smiling, arms crossed, in a dark pinstripe suit and red tie, against a gray backdrop.';
+
+/** A lesson of his says so in its title; one that already names him is left as it is. */
+export function bishopGwinTitle(title) {
+  const t = String(title || '').trim();
+  return /\bBishop\b[^.]{0,20}\bGwin\b/.test(t) ? t : `Bishop Gwin: ${t}`;
+}
 
 /** Letters and digits only, lowercased: how a printed line is matched against the house's transcript. */
 export function wordsOf(s) {
