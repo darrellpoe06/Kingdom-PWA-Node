@@ -884,6 +884,21 @@
       "notes": "Each reproduced and measured in a real Chromium on the built app before and after (contrast, tap size, clipping, drawn picture width). Speed tests proven to fail on the pre-fix library. Layout probe gained a sheets pass with its own selftest; it found tile labels overflowing at the two largest sizes, fixed in the same change. Not run on the Samsung tablet or a real Android voice."
     },
     {
+      "id": "dr-2036-repaying-a-wrong-is-taught-plainly",
+      "date": "2026-12-17",
+      "task": "Repaying a wrong is taught plainly, never hedged",
+      "drs": [
+        "DR-2036"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": "DR-2036"
+    },
+    {
       "id": "church-website-read-into-the-app",
       "date": "2026-11-18",
       "task": "The church website read into the app: the office's calendar, letter and flyers through a same-origin relay; the board on the door and the Times tab",
@@ -1084,6 +1099,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 0.5,
       "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
+    },
+    {
+      "id": "dr-2035-a-sent-in-lesson-never-names-darrell",
+      "date": "2026-12-17",
+      "task": "A sent-in lesson never names Darrell as its speaker",
+      "drs": [
+        "DR-2035"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2035"
     },
     {
       "id": "learn-never-hands-back-live-player-moves",
@@ -5429,6 +5459,21 @@
       "notes": "0335's first live read named the gate and still could not decide the fix: the quotation gate refuses five different things calling for opposite work, and one of them is Darrell's call on how a lesson is written. Checked first that the prompt already states the rules and that previous_failures does reach attempt 2, so more retries was never the obvious answer. Proven to catch the adversary's name reaching the receipt."
     },
     {
+      "id": "dr-2033-every-lesson-link-previews",
+      "date": "2026-12-17",
+      "task": "Every lesson link previews with a picture and name",
+      "drs": [
+        "DR-2033"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2033"
+    },
+    {
       "id": "a-new-service-rings-the-bell",
       "date": "2026-11-19",
       "task": "Arrivals gains a new-service kind read from the church channel feed; a tap marks one item seen",
@@ -5584,6 +5629,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 6,
       "notes": "Two copies compared across all 50 chapters"
+    },
+    {
+      "id": "dr-2034-back-to-learn-lands-on-the-list",
+      "date": "2026-12-17",
+      "task": "Back to Learn lands on the lesson list",
+      "drs": [
+        "DR-2034"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2034"
     },
     {
       "id": "dr-1424-learn-quick-link-soul",
@@ -7486,6 +7546,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 3,
       "notes": ""
+    },
+    {
+      "id": "dr-2032-every-lesson-of-his-wears-his-portrait",
+      "date": "2026-12-17",
+      "task": "Bishop Gwin lessons wear his portrait, cover and name",
+      "drs": [
+        "DR-2032"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": "DR-2032"
     },
     {
       "id": "love-corner-front-door-2026-11-12",

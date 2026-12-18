@@ -27,6 +27,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { createRoot } from 'react-dom/client';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 import { LESSON_FIGURES, FIGURE_KINDS, figuresFor, figureProblems, figureAsText, spanScale, spanTicks } from '../lib/lesson-figures.js';
+import { BISHOP_GWIN_ALL_LESSON_IDS } from '../lib/bishop-gwin-lessons.js';
 import { PROGRESS_OF_REVELATION, chartDateOf, chartAuthorOf } from '../lib/progress-of-revelation.js';
 import LessonFigures from '../components/LessonFigures.jsx';
 
@@ -178,7 +179,7 @@ describe('nothing on a sequence or quadrant is invented', () => {
 
 describe('a registered photograph is a real file in the app, on a lesson that is mounted (DR-1713)', () => {
   const photos = Object.entries(LESSON_FIGURES).flatMap(([id, figs]) => figs.filter((f) => f.kind === 'image').map((f) => [id, f]));
-  it('measures what it checks (his portrait on his fifteen lessons)', () => expect(photos.length).toBe(15));
+  it('measures what it checks (his portrait on every lesson of his, DR-2032)', () => expect(photos.length).toBe(BISHOP_GWIN_ALL_LESSON_IDS.length));
   for (const [id, f] of photos) {
     it(`${id}: ${f.id} is mounted, renders and its file ships`, () => {
       expect(byId[id], id).toBeTruthy();
