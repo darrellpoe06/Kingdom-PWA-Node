@@ -28,7 +28,13 @@ export async function shortLesson(context) {
     if (!hit) return Response.redirect(new URL(home, url.origin).toString(), 302);
     const short = await asset(context, url.origin, 'learn-short.json');
     const row = short && Object.prototype.hasOwnProperty.call(short, hit.code) ? short[hit.code] : null;
-    if (!row) return Response.redirect(new URL(home, url.origin).toString(), 302);
+    if (!row) {
+      // A lesson this build does not hold yet still previews under its own number, with the door's mark (DR-2033);
+      // it opens the door's Learn. Never the app's general card.
+      const n = /^\d+$/.test(hit.code) ? `Lesson ${Number(hit.code)}` : '';
+      const page = previewPage({ origin: url.origin, door: hit.door, search: '?view=church&sub=learn', entry: n ? [n, ''] : null, shareUrl: `${url.origin}${url.pathname}${url.search}` });
+      return new Response(page.html, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff' } });
+    }
     const [lessonId, courseKey, door] = row;
     const tok = url.searchParams.get('s');
     const q = new URLSearchParams({ view: 'church', sub: 'learn', course: courseKey, lesson: lessonId });

@@ -150,6 +150,7 @@ DATES = "app/src/lib/living-lessons-dates.js"
 PER_FILE = "app/src/lib/living-lessons/"
 LEDGER = "app/src/lib/ai-usage-ledger.json"
 SESSIONS = "app/src/lib/bible-study-session.js"
+BG_MESSAGES = "app/src/lib/bishop-gwin-message-lessons.js"
 CROSSLIST = "app/src/__tests__/learn-crosslist.test.js"
 INDEX = "docs/decisions/INDEX.md"
 # The counts a new Living Lesson moves (the set L192-L195 moved, DR-0643).
@@ -1093,6 +1094,47 @@ def register_bg_session(src, lesson_id, date, vid, dr):
     return src[:end] + entry + src[end:]
 
 
+def bg_message(rows):
+    """(date, service, video id) when this teaching is one of Bishop Gwin's own
+    messages, any service (DR-2032), else None. Pure."""
+    for r in rows or []:
+        tags = [str(t) for t in (r.get("tags") or [])]
+        if "bg-message" not in tags:
+            continue
+        date = next(
+            (t[len("service-date:") :] for t in tags if t.startswith("service-date:")),
+            "",
+        )
+        service = next(
+            (t[len("service-type:") :] for t in tags if t.startswith("service-type:")),
+            "",
+        )
+        vid = next(
+            (t[len("bg-message:") :] for t in tags if t.startswith("bg-message:")), ""
+        )
+        if date and vid:
+            return date, service or "message", vid
+    return None
+
+
+def register_bg_message(src, lesson_id, date, service, vid):
+    """Append one line to BISHOP_GWIN_MESSAGE_LESSONS (app/src/lib/bishop-gwin-
+    message-lessons.js): the list his portrait, cover and name follow (DR-2032).
+    Idempotent. Pure."""
+    if "id: '{}'".format(lesson_id) in src:
+        return src
+    start = src.find("export const BISHOP_GWIN_MESSAGE_LESSONS = Object.freeze([")
+    end = src.find("\n]);", start)
+    if start < 0 or end < 0:
+        raise BuildFailed(
+            "bishop-gwin-message-lessons.js has no BISHOP_GWIN_MESSAGE_LESSONS list to add to"
+        )
+    entry = "\n  Object.freeze({{ id: '{}', date: '{}', service: '{}', video: '{}' }}),".format(
+        lesson_id, date, service, vid
+    )
+    return src[:end] + entry + src[end:]
+
+
 def counts_derived(living_src):
     """True when the Living Lessons count is derived from the data (DR-0677)."""
     return bool(DERIVED_WEEKS.search(living_src or ""))
@@ -1942,7 +1984,11 @@ class Build:
         self.stage("writing", ["build-prompt:" + sha[:16], "build-mode:" + self.mode])
         # What a house writer that writes IN PARTS is handed (DR-1893): the
         # teaching, this row's rules and the corpus, instead of the one prompt.
-        staged = {"teaching": teaching, "rules": writer.row_rules(self.group, self.owners), "corpus": self.corpus,
+        # DR-2035: what was sent in is cited by its maker's own name, read from
+        # the video's public card; a link that cannot be read is still cited.
+        self.credits = writer.source_credit(self.group)
+        named_source = writer.source_rule(self.credits)
+        staged = {"teaching": teaching, "rules": writer.row_rules(self.group, self.owners) + ("\n" + named_source if named_source else ""), "corpus": self.corpus,
                   "emailed": any(writer.is_emailed(r.get("tags")) for r in self.group),
                   "bg_message": any("bg-message" in (r.get("tags") or []) for r in self.group)}
         if house_first:
@@ -2117,6 +2163,9 @@ class Build:
                                  held_ll=held["ll"], held_dr=held["dr"], claim=claim)
         self.stage("numbered", ["build-lesson:L{}".format(ll), "build-dr:DR-{:04d}".format(dr)])
 
+        cite = writer.source_note(getattr(self, "credits", None))
+        if cite and cite not in str(chosen["body"].get("lesson_intro") or ""):
+            chosen["body"]["lesson_intro"] = str(chosen["body"].get("lesson_intro") or "").rstrip() + "\n\n" + cite
         module = lesson_module(chosen["body"], ll)
         final = gates.gate_version(chosen["body"], module, self.corpus, self.shape_problems, band_gates=self.band_gates)
         if not (final.get("verse_passed") and final.get("passed")):
@@ -2219,7 +2268,7 @@ class Build:
     def shape_problems(self, obj):
         """The writer's shape check PLUS the reading-under-the-light gate for an
         emailed teaching (DR-1361): the rows decide whether the rule applies."""
-        return writer.schema_problems(obj) + writer.reading_problems(obj, self.group) + writer.history_problems(obj, self.group) + writer.credit_problems(obj, self.group)
+        return writer.schema_problems(obj) + writer.reading_problems(obj, self.group) + writer.history_problems(obj, self.group) + writer.credit_problems(obj, self.group) + writer.restitution_problems(obj)
 
     def _store(self, versions, chosen, lid=None):
         """Every version is kept: the database (lesson_versions) and a copy on
@@ -2261,6 +2310,11 @@ class Build:
             # message is listed with its teacher and its evidence, as the
             # bible-study-session gate requires of every weekly-study lesson.
             self.git.write(wt, SESSIONS, register_bg_session(self.git.read(wt, SESSIONS), module["id"], bg[0], bg[1], dr))
+        his = bg_message(self.group)
+        if his:
+            # DR-2032: every lesson from one of his messages, any service, is
+            # listed, so his portrait, cover and name follow from the source.
+            self.git.write(wt, BG_MESSAGES, register_bg_message(self.git.read(wt, BG_MESSAGES), module["id"], his[0], his[1], his[2]))
         self.git.write(wt, "app/src/__tests__/living-lessons-l{}-verses.test.js".format(ll),
                        verse_test_js(module, ll, dr, self.today, self.group, chosen))
         fname = dr_filename(dr, chosen["body"]["slug"])

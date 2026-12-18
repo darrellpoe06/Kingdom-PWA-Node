@@ -642,7 +642,9 @@ def quiz_problems(obj, corpus=None):
         # claim of the source set as a right answer (a quiz once marked "Brown"
         # wrong and "Dark" right for the Lord's skin, which no verse states).
         if not (tags_in(blob) or QUIZ_REF.search(q["q"] + " " + q["explain"])):
-            p.append(f"question {i + 1} names no verse: every question is answered by a verse the lesson reads")
+            p.append(
+                f"question {i + 1} names no verse: every question is answered by a verse the lesson reads"
+            )
         if len(mend.TAG.sub("", mend.scrub(q["explain"])).split()) < mend.EXPLAIN_WORDS:
             p.append(f"question {i + 1} explains in words the join cuts away")
     return p
@@ -1019,7 +1021,9 @@ def voices_rule(voices):
             '"the speaker" or "the video".'
         )
     return (
-        "\n- WHO SPEAKS (from what was sent): " + "; ".join(voices) + ". Give every claim, story and quotation "
+        "\n- WHO SPEAKS (from what was sent): "
+        + "; ".join(voices)
+        + ". Give every claim, story and quotation "
         "to the one of these who said it, BY NAME, each time. These are different people: never merge them, and "
         'never write "the speaker" for a person named here. Where you cannot tell which of them said a thing, '
         'say "one of the panel" or "a guest", never a name you are not sure of.'
@@ -1390,6 +1394,7 @@ def write_lesson(
     parts = dict(flags, movements=[], bands={b: [] for b in BANDS})
     obj, missing, stopped, left_out = None, [], "", 0
     directions_added, lists_added, code_notes = [], {}, {}
+    named = []
     try:
         chunks, left_out = split_teaching(teaching)
         notes = []
@@ -1411,11 +1416,16 @@ def write_lesson(
             head = voices_prompt(rules)
             got = run.part(
                 "voices",
-                head + "\n\n" + _studied("THE START OF WHAT WAS SENT", fit(head, chunks[0], 300, run.system)),
+                head
+                + "\n\n"
+                + _studied(
+                    "THE START OF WHAT WAS SENT", fit(head, chunks[0], 300, run.system)
+                ),
                 notes_problems,
                 predict=300,
             )
-            rules = rules + voices_rule(voices_of(got, notes))
+            named = voices_of(got, notes)
+            rules = rules + voices_rule(named)
         cited = gates.cited_references(teaching, corpus)
         head = outline_prompt(rules, title_hint, cited, len(chunks))
         if notes:
@@ -1638,5 +1648,18 @@ def write_lesson(
         dropped = obj.pop("_dropped_sentences", 0)
         if dropped:
             rep["sentences_dropped_for_a_tag_the_corpus_does_not_hold"] = dropped
+        if "research door" in rules:
+            # DR-2035: a sent-in lesson never names Darrell as its speaker.
+            maker = re.search(r"THE SOURCE: a video by ([^,.\n]+)", rules)
+            obj, renamed = lw.credit_mend(
+                obj,
+                maker.group(1).strip()
+                if maker
+                else named[0]
+                if len(named) == 1
+                else "",
+            )
+            if renamed:
+                rep["names_given_back_to_the_source_in_code"] = renamed
         rep["measured"] = measure(obj)
     return obj, rep

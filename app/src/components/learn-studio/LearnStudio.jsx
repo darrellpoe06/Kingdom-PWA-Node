@@ -459,6 +459,7 @@ export default function LearnStudio({
   onCourse = null, // (courseKey) a course page opened: the tools follow it
   onDepartment = null, // (label) -> true when the tools took the department
   courseRequest = null, // { key, nonce }: open this course page (from the dashboard)
+  listRequest = 0, // a lesson was closed: land on the lesson list it was opened from (DR-2034)
   markFor = null, // (lesson, courseKey) -> "✓ READ ×3 · Adult" or ''
 }) {
   const everyPlace = allPlaces || places;
@@ -555,6 +556,18 @@ export default function LearnStudio({
       /* no window (tests) */
     }
   }, [destination]);
+  // BACK TO LEARN IS BACK TO THE LIST OF LESSONS (DR-2034). A course page, a shelf and a search are
+  // each a list already, so the reader lands on the one they came from; from the home, the list is the
+  // Learn tools (Latest, or the tab they last used), brought into view.
+  const backToList = () => {
+    setOpen(null);
+    if (!courseKey && !shelf && !query.trim()) scrollToStudioTools();
+  };
+  useEffect(() => {
+    if (listRequest) backToList();
+    // a new request only; the list it lands on is read at that moment
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listRequest]);
   useEffect(() => {
     if (!courseRequest || !courseRequest.key) return;
     setShelf(null);
@@ -621,7 +634,7 @@ export default function LearnStudio({
       <CoversContext.Provider value={topicCovers}>
         <PlaceLookupContext.Provider value={findPlace}>
           <div className="ls-root">
-            <LessonCover x={open} next={next} onBack={() => setOpen(null)} onRead={read} onListen={listen} onVersion={version} onOpen={openLesson} />
+            <LessonCover x={open} next={next} onBack={backToList} onRead={read} onListen={listen} onVersion={version} onOpen={openLesson} />
           </div>
         </PlaceLookupContext.Provider>
       </CoversContext.Provider>
