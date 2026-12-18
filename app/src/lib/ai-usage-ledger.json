@@ -8877,6 +8877,21 @@
       "notes": "Spoken teaching in three parts, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "l464-credit-restitution",
+      "date": "2026-12-17",
+      "task": "Lesson 464 credits its makers and teaches restitution",
+      "drs": [
+        "DR-2038"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 1,
+      "notes": "Mend of a landed tower lesson under DR-2035 and DR-2036"
+    },
+    {
       "id": "sov81-what-hast-thou-that-thou-didst-not-receive",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 81 built from one word over a forwarded IT Brew issue (Copyright, copyleft), all four age bands, 31-case gate",
