@@ -27,7 +27,11 @@ import { VOICES, cssForVoice, voiceSpansFor, voicesPresent, loadVoiceBook, voice
 import { castScript } from '../lib/scripture-voice-cast.js';
 import { useCastRead } from '../lib/use-cast-read.js';
 import { momentsForChapter, personOf } from '../lib/scripture-godhead-moments.js';
-import { useReadAloud } from '../lib/use-read-aloud.js';
+import { setReadTarget, clearReadTarget, requestRead } from '../lib/read-target.js';
+import { BIBLE_READ_ELEMENT_ID, bibleReadOwner, chapterAfter, rangeInElement, estimatedSpeakMs } from '../lib/bible-read-target.js';
+import { highlightSegment, highlightWord, charIndexAtFraction, stickyTopInset } from '../lib/read-follow.js';
+import { motionBehavior } from '../lib/gentle-motion.js';
+import { RATE_STEPS } from '../lib/tts.js';
 import { SpanChart, FigureFrame } from './LessonFigures.jsx';
 import { bookTimelineFigure } from '../lib/lesson-figures.js';
 import { chartDateOf, chartAuthorOf } from '../lib/progress-of-revelation.js';
@@ -75,7 +79,8 @@ function VerseUnions({ refStr, text, onOpenRef, editionShort = 'KJV' }) {
     catch { /* clipboard blocked; no-op */ }
   };
   return (
-    <div className="ml-8 mb-2 border-l-2 border-[#5A6E3D] pl-3 pr-1 py-1.5 bg-[#FAF8F4]">
+    // A study panel is not the Word: the reader never speaks or lights it (DR-2027).
+    <div data-read-skip className="ml-8 mb-2 border-l-2 border-[#5A6E3D] pl-3 pr-1 py-1.5 bg-[#FAF8F4]">
       <div className="flex items-center gap-2 mb-1">
         <span className="text-[0.6875rem] uppercase tracking-wider text-[#5A6E3D] font-semibold" style={mono}>{refStr}</span>
         <button type="button" onClick={copy}
@@ -326,6 +331,8 @@ export default function BibleReader({ email = null }) {
   const spanRef = (ref) => (edition === 'kjv' ? ref : `${ref}@${edition}`);
   const [verses, setVerses] = useState([]);
   const [loading, setLoading] = useState(true);
+  // Which chapter the loaded verses belong to, so a turn never offers the last chapter's words.
+  const [loadedFor, setLoadedFor] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [jumpError, setJumpError] = useState('');
@@ -342,9 +349,6 @@ export default function BibleReader({ email = null }) {
   // Dramatized reading: play the chapter with each speaker in their own voice
   // (Darrell 2026-07-04). Cast from the same verified attribution that colors it.
   const cast = useCastRead();
-  // Plain read-aloud: hear the whole chapter in your chosen voice (Darrell 2026-07-04:
-  // "No play button for the reader?"). Uses the one global voice preference.
-  const reader = useReadAloud();
 
   const chapters = chapterCount(book);
 
@@ -383,6 +387,7 @@ export default function BibleReader({ email = null }) {
     chapterVerses(book, chapter, edition).then((vs) => {
       if (!on) return;
       setVerses(vs);
+      setLoadedFor(bibleReadOwner(book, chapter, edition));
       setLoading(false);
     });
     return () => { on = false; };
@@ -482,6 +487,91 @@ export default function BibleReader({ email = null }) {
       if (chapterHead.current && chapterHead.current.scrollIntoView) chapterHead.current.scrollIntoView({ block: 'start' });
     } catch { /* scrolling is a comfort, never a failure */ }
   };
+  // THE CHAPTER IS THE APP READER'S READING (DR-2027). Darrell 2026-12-17: the
+  // Bible reader had stop and play and nothing else. The chapter registers with
+  // the one reader the lessons use, so it gets pause, back and next by verse,
+  // speed, the floating window and the lock screen, and it reads on into the
+  // next chapter and the next book by itself until Stop.
+  const readOwner = bibleReadOwner(book, chapter, edition);
+  const readOn = useRef(null);
+  readOn.current = () => {
+    const after = chapterAfter(book, chapter);
+    if (!after) return false;
+    openAt(after.book, after.chapter);
+    return true;
+  };
+  useEffect(() => {
+    if (loading || loadedFor !== readOwner || !chapterText) return undefined;
+    setReadTarget(readOwner, {
+      label: 'this chapter',
+      title: `${book} ${chapter}`,
+      text: chapterText,
+      elementId: BIBLE_READ_ELEMENT_ID,
+      next: () => readOn.current(),
+    });
+    return () => clearReadTarget(readOwner);
+  }, [readOwner, loadedFor, loading, chapterText, book, chapter]);
+  // THE VOICES READER FOLLOWS THE WORD AND READS ON (DR-2027). The verse being
+  // spoken is lit and kept in view, and each word is lit as it is said: from the
+  // device's own word marks where it gives them, else from the pace of the voice.
+  const castPlace = useRef({ index: -1, ref: '', start: 0, end: 0 });
+  const castOn = useRef(false); // true while the reading should carry into the next chapter
+  useEffect(() => {
+    const a = cast.at;
+    if (!a) { if (castPlace.current.index !== -1) { highlightSegment(null); highlightWord(null); castPlace.current = { index: -1, ref: '', start: 0, end: 0 }; } return undefined; }
+    const row = typeof document !== 'undefined' ? document.getElementById(`v-${String(a.ref).split(':').pop()}`) : null;
+    const para = row ? row.querySelector('p') : null;
+    if (!para) return undefined;
+    const full = para.textContent || '';
+    const said = String(a.text || '').trim();
+    const lead = String(a.text || '').length - String(a.text || '').trimStart().length;
+    let place = castPlace.current;
+    let timer = null;
+    const lightWord = (charInSaid) => {
+      let ws = place.start + Math.max(0, charInSaid);
+      while (ws < place.end && full[ws] === ' ') ws++;
+      let we = ws;
+      while (we < place.end && full[we] !== ' ') we++;
+      if (we > ws) highlightWord(rangeInElement(para, ws, we));
+    };
+    if (place.index !== a.index) {
+      const from = place.ref === a.ref && a.index > place.index ? place.end : 0;
+      let start = full.indexOf(said, from);
+      if (start < 0) start = full.indexOf(said);
+      if (start < 0) start = Math.min(from, full.length);
+      place = { index: a.index, ref: a.ref, start, end: Math.min(full.length, start + said.length) };
+      castPlace.current = place;
+      highlightSegment(rangeInElement(para, place.start, place.end));
+      highlightWord(null);
+      try { row.scrollIntoView({ block: 'center', behavior: motionBehavior() }); } catch { /* following is a comfort */ }
+    }
+    if (a.charIndex >= 0) {
+      lightWord(a.charIndex - lead);
+    } else if (!cast.paused) {
+      // No word mark from the device yet: move through the words at the voice's pace.
+      const began = Date.now();
+      const total = estimatedSpeakMs(said, cast.rate);
+      timer = setInterval(() => {
+        const f = Math.min(1, (Date.now() - began) / total);
+        const at = charIndexAtFraction(said, f);
+        if (at >= 0) lightWord(at);
+        if (f >= 1) clearInterval(timer);
+      }, 120);
+    }
+    return () => { if (timer) clearInterval(timer); };
+  }, [cast.at, cast.paused, cast.rate]);
+  const playVoices = () => {
+    castOn.current = true;
+    cast.play(castScript(verses, (vv) => `${book} ${chapter}:${vv}`), {
+      onDone: () => { if (castOn.current && !readOn.current()) castOn.current = false; },
+    });
+  };
+  const stopVoices = () => { castOn.current = false; cast.stop(); };
+  // The next chapter has loaded while the voices were reading on: keep reading.
+  useEffect(() => {
+    if (!castOn.current || cast.playing || loading || loadedFor !== readOwner || !verses.length) return;
+    playVoices();
+  }, [loadedFor, readOwner, loading]); // eslint-disable-line react-hooks/exhaustive-deps
   const startOver = () => {
     clearBiblePlace();
     openAt('Genesis', 1);
@@ -659,14 +749,14 @@ export default function BibleReader({ email = null }) {
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
         <h3 ref={chapterHead} className="text-xl text-[#1A1815] scroll-mt-24" style={{ ...serif, fontWeight: 600 }}>{book} {chapter}</h3>
         <div className="flex items-center gap-1.5">
-          {/* Read the whole chapter aloud in your chosen voice (Darrell 2026-07-04:
-              "No play button for the reader?"). */}
-          <button type="button" disabled={!reader.supported || !chapterText}
-            onClick={() => (reader.isReading ? reader.stop() : reader.read(chapterText))}
-            title={reader.supported ? 'Read this chapter aloud in your voice' : 'This device can’t read aloud'}
-            aria-label={reader.isReading ? 'Stop reading' : 'Play — read this chapter aloud'}
-            className={`text-[0.625rem] uppercase tracking-wider px-2 py-1 border disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#B85838] ${reader.isReading ? 'bg-[#B85838] text-white border-[#B85838]' : 'border-[#B85838] text-[#B85838] hover:bg-[#FAF8F4]'}`}>
-            {reader.isReading ? 'Stop' : '▶ Play'}
+          {/* Listen: hands the chapter to the app's reader, which carries every
+              control and reads on chapter to chapter (DR-2027). */}
+          <button type="button" disabled={loading || !chapterText} data-testid="bible-listen"
+            onClick={() => requestRead(readOwner)}
+            title="Listen to this chapter. The reader bar has pause, back, next and speed, and reads on into the next chapter."
+            aria-label={`Listen to ${book} ${chapter}, and read on from here`}
+            className="min-h-[44px] text-[0.625rem] uppercase tracking-wider px-3 py-1 border border-[#B85838] text-[#B85838] hover:bg-[#FAF8F4] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#B85838]">
+            ▶ Listen
           </button>
           <button type="button" disabled={chapter <= 1} onClick={() => openAt(book, chapter - 1)}
             className="text-[0.625rem] uppercase tracking-wider px-2 py-1 border border-[#E8E4DC] text-[#5A5751] disabled:opacity-40 hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">‹ Prev</button>
@@ -771,9 +861,9 @@ export default function BibleReader({ email = null }) {
             <p className="text-[0.5625rem] text-[#5A5751] mt-1" style={serif}>Red-letter: Yahweh’s voices in red — the Father, the Son and the Holy Spirit, wherever the Word itself says He is speaking. The tempter reads cold. Only the spoken words are colored; the narration reads plain.</p>
             {/* Dramatized read — hear each speaker in their own voice. */}
             <div className="mt-1.5 flex items-center gap-2 flex-wrap">
-              <button type="button" disabled={!cast.supported}
-                onClick={() => (cast.playing ? cast.stop() : cast.play(castScript(verses, (vv) => `${book} ${chapter}:${vv}`)))}
-                className={`text-[0.625rem] uppercase tracking-wider px-3 py-1.5 border focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-40 ${cast.playing ? 'bg-[#B85838] text-white border-[#B85838]' : 'bg-white text-[#B85838] border-[#B85838] hover:bg-[#FAF8F4]'}`}>
+              <button type="button" disabled={!cast.supported} data-testid="bible-voices-play"
+                onClick={() => (cast.playing ? stopVoices() : playVoices())}
+                className={`min-h-[44px] text-[0.625rem] uppercase tracking-wider px-3 py-1.5 border focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-40 ${cast.playing ? 'bg-[#B85838] text-white border-[#B85838]' : 'bg-white text-[#B85838] border-[#B85838] hover:bg-[#FAF8F4]'}`}>
                 {cast.playing ? 'Stop the reading' : 'Play the voices — dramatized read'}
               </button>
               {!cast.supported && <span className="text-[0.5625rem] text-[#5A5751]" style={serif}>This device can’t read aloud.</span>}
@@ -785,13 +875,35 @@ export default function BibleReader({ email = null }) {
       {/* The Godhead together — the Trinity at work in this chapter. */}
       <GodheadTogether moments={godheadMoments} onOpenRef={goToRef} />
 
+      {/* The voices reader's own controls, kept in reach while it reads (DR-2027). */}
+      {cast.playing && (
+        <div className="sticky z-20 bg-white border border-[#B85838] p-1.5 mb-2 shadow-sm flex items-center gap-1.5 flex-wrap" style={{ top: stickyTopInset() }} role="group" aria-label="Voices reading controls" data-testid="bible-voices-controls" data-read-skip>
+          <button type="button" onClick={cast.back} aria-label="Back a verse. Tap again for the verse before."
+            className="min-h-[44px] min-w-[44px] px-2 text-[0.6875rem] uppercase tracking-wider border border-[#1A1815] text-[#1A1815] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-[#B85838]">↩ Back</button>
+          <button type="button" onClick={cast.paused ? cast.resume : cast.pause} aria-label={cast.paused ? 'Resume the reading' : 'Pause the reading'} data-testid="bible-voices-pause"
+            className="min-h-[44px] min-w-[44px] px-3 text-[0.6875rem] uppercase tracking-wider border border-[#1A1815] text-white bg-[#1A1815] hover:bg-[#5A6E3D] focus:outline focus:outline-2 focus:outline-[#B85838]">{cast.paused ? '▶ Resume' : '❚❚ Pause'}</button>
+          <button type="button" onClick={cast.next} aria-label="Next verse"
+            className="min-h-[44px] min-w-[44px] px-2 text-[0.6875rem] uppercase tracking-wider border border-[#1A1815] text-[#1A1815] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-[#B85838]">Next ↪</button>
+          <label className="flex items-center">
+            <span className="sr-only">Reading speed</span>
+            <select value={String(cast.rate)} onChange={(e) => cast.setRate(Number(e.target.value))} aria-label="Reading speed" data-testid="bible-voices-speed"
+              className="min-h-[44px] border border-[#1A1815] bg-white text-[#1A1815] text-sm px-1 focus:outline focus:outline-2 focus:outline-[#B85838]">
+              {(RATE_STEPS.some((x) => x.value === cast.rate) ? RATE_STEPS : [...RATE_STEPS, { value: cast.rate, label: `${cast.rate}×` }]).map((x) => <option key={x.value} value={String(x.value)}>{x.label}</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={stopVoices} aria-label="Stop the reading"
+            className="min-h-[44px] px-3 text-[0.6875rem] uppercase tracking-wider border border-[#B85838] text-[#B85838] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-[#B85838]">Stop</button>
+          <span className="text-[0.6875rem] text-[#5A5751]" style={serif} aria-live="polite">{cast.at ? cast.at.ref : `${book} ${chapter}`}</span>
+        </div>
+      )}
+
       {/* The verses. */}
       {loading ? (
         <p className="text-sm text-[#5A5751]" style={serif}>Opening {book} {chapter}…</p>
       ) : verses.length === 0 ? (
         <p className="text-sm text-[#5A5751]" style={serif}>Could not load {book} {chapter}. Check your connection and try again.</p>
       ) : (
-        <div className="space-y-1" ref={versesRoot}>
+        <div className="space-y-1" ref={versesRoot} id={BIBLE_READ_ELEMENT_ID}>
           {verses.map(({ v, text }) => {
             const ref = `${book} ${chapter}:${v}`;
             const mark = getMark(marks, ref);

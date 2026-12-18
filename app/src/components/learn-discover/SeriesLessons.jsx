@@ -13,6 +13,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import LessonsInOrder from '../learn-studio/LessonsInOrder.jsx';
 import '../learn-studio/learn-studio.css';
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
+import { BISHOP_GWIN_COVER } from '../../lib/bishop-gwin-lessons.js';
 import { presentationIndex } from '../../lib/learn-presentation/presentation.js';
 import { studioRecord, studioMarkFor } from '../../lib/learn-studio-bridge.js';
 import { listPlaces } from '../../lib/learn-resume.js';
@@ -45,7 +46,11 @@ export default function SeriesLessons({
       live = false;
     };
   }, []);
-  const index = useMemo(() => presentationIndex(((RECORDS && RECORDS.records) || []).map((r) => ({ ...r, image: image(r.image) }))), []);
+  const index = useMemo(() => {
+    const ix = presentationIndex(((RECORDS && RECORDS.records) || []).map((r) => ({ ...r, image: image(r.image) })));
+    ix.hisCover = image(BISHOP_GWIN_COVER); // his shared portrait, resolved against the app's base like every record (DR-2032)
+    return ix;
+  }, []);
   const built = useMemo(() => {
     if (!inv) return null;
     const home = new Map(); // lessonId -> the lesson's REAL course

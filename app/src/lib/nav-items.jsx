@@ -219,6 +219,10 @@ export const NAV_GROUPS = [
  * it opens is in the reader's list, so it is gated exactly as that section is.
  */
 export const NAV_QUICK_LINKS = [
+  // THE BIBLE HAS ITS OWN DOOR (DR-2029; Darrell 2026-12-17, on the More menu:
+  // no Bible option). The reader sat behind Church, then its Scripture tab;
+  // now it is one tap from the menu, gated exactly as the Church section is.
+  { key: 'bible', group: 'soul', view: 'church', churchView: 'scripture', words: 'Bible', icon: 'book', title: 'The Bible: read and listen' },
   { key: 'learn', group: 'soul', view: 'church', churchView: 'learn', words: 'Learn', icon: 'pencil', title: 'Learn: lessons and courses' },
   // ONE CLICK TO THE THEOLOGY SPACE (Darrell 2026-11-26: "Inside PoeTech make
   // sure we can get to the learn and theology space with one click"). The

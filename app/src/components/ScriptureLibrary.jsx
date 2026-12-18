@@ -586,10 +586,14 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
   // "all the way to deep" asks for and is invisible to anything that scrapes
   // what is currently rendered.
   const [readIndex, setReadIndex] = useState(0);
+  const [section, setSection] = useState(() => (peekOlderBookRequest() ? 'older' : 'bible'));
   // A theme list change (switching tabs, searching) restarts the reading rather
   // than leaving an index pointing into the previous list.
   useEffect(() => { setReadIndex(0); }, [activeTheme, query]);
   useEffect(() => {
+    // Only while the study tab is open: registering from any tab took the reader
+    // from the Bible chapter, whose own reading is the one on screen (DR-2027).
+    if (section !== 'study') return undefined;
     if (results) return undefined; // a search result set is not a section reading
     const plan = scriptureReadingPlan(shownThemes, { versesFor: versesForTheme, level, index: readIndex, edition });
     if (!plan) return undefined;
@@ -600,7 +604,7 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
       next: plan.hasNext ? () => { setReadIndex(plan.nextIndex); return true; } : null,
     });
     return () => clearReadTarget('scripture-study');
-  }, [shownThemes, results, level, readIndex, edition]);
+  }, [shownThemes, results, level, readIndex, edition, section]);
   // The WHOLE KJV read in-app vs. the curated, depth-adaptive study (Darrell
   // 2026-07-04: a Logos-type Bible inside PoeTech, no link-out). The Word leads —
   // opening Scripture lands on the Bible itself, curated study is the second tab
@@ -799,7 +803,7 @@ export default function ScriptureLibrary({ email = null, canStudy = false, sermo
     <div className="w-full">
       <SectionTitle eyebrow="Word-first · KJV public domain · His perspective + His love">Scripture</SectionTitle>
 
-      <SectionTabs sections={sections} ariaLabel="Scripture sections" idBase="scripture" defaultId={olderWish ? 'older' : 'bible'} />
+      <SectionTabs sections={sections} ariaLabel="Scripture sections" idBase="scripture" defaultId={olderWish ? 'older' : 'bible'} activeId={section} onActiveChange={setSection} />
     </div>
   );
 }

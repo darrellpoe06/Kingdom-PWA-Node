@@ -20,18 +20,33 @@
 
 /** The doors a lesson link can open, by the key that rides in the preview path. */
 export const PREVIEW_DOORS = Object.freeze({
-  lovecorner: Object.freeze({ path: '/lovecorner/app/', brand: 'The Love Corner', short: '/lovecorner/lesson/' }),
-  poetech: Object.freeze({ path: '/poetech-app/', brand: 'PoeTech', short: '/poetech/lesson/' }),
+  lovecorner: Object.freeze({ path: '/lovecorner/app/', brand: 'The Love Corner', short: '/lovecorner/lesson/', mark: 'lovecorner-icon-512.png' }),
+  poetech: Object.freeze({ path: '/poetech-app/', brand: 'PoeTech', short: '/poetech/lesson/', mark: 'icon-512.png' }),
 });
 
-/** The compact index the build emits: lessonId -> [display title, cover path]. Only approved covers. */
-export function buildPreviewIndex(records) {
+/**
+ * The compact index the build emits: lessonId -> [display title, cover path].
+ * EVERY lesson in the catalog has a row (DR-2033): a lesson with no cover record of its own previews as its own
+ * title (cover path '' -> the door's mark), and a lesson built from one of Bishop Gwin's messages previews under
+ * his name and his cover (DR-2032). `catalog` is the discovery index's lessons ({ i, t, im }); `his` is
+ * { is(id), own(id), title(t), cover } or null.
+ */
+export function buildPreviewIndex(records, catalog = [], his = null) {
   const out = {};
   for (const r of Array.isArray(records) ? records : []) {
     const src = r && r.image && typeof r.image.src === 'string' ? r.image.src : '';
     const title = r && (r.displayTitle || r.originalTitleAtApproval);
     if (!r || !r.lessonId || !src || !title || r.needsReview) continue;
     out[r.lessonId] = [String(title), src.replace(/^\/+/, '')];
+  }
+  for (const L of Array.isArray(catalog) ? catalog : []) {
+    if (!L || !L.i) continue;
+    const cur = out[L.i];
+    const title = cur ? cur[0] : String(L.t || '').trim();
+    if (!title) continue;
+    const mine = !!(his && his.is(L.i));
+    const src = mine && !his.own(L.i) ? his.cover : cur ? cur[1] : String(L.im || '').replace(/^\/+/, '');
+    out[L.i] = [mine ? his.title(title) : title, src];
   }
   return out;
 }
@@ -119,7 +134,12 @@ export function previewPage({ origin, door, search, entry, shareUrl = '' }) {
   const title = entry ? entry[0] : d.brand;
   // Only the name on the picture (Darrell 2026-12-01: "Carry only the name on the image"): no brand line, no
   // description. A lesson this index does not know previews as its door's name, and still opens.
-  const image = entry ? `${origin}/${entry[1]}` : '';
+  // A preview always carries a picture and a name (DR-2033): the lesson's cover, else its door's own mark.
+  const cover = entry && entry[1] ? entry[1] : '';
+  const image = `${origin}/${cover || d.mark}`;
+  const pic = cover
+    ? `<meta property="og:image:type" content="image/webp" />\n<meta property="og:image:width" content="1280" />\n<meta property="og:image:height" content="720" />`
+    : `<meta property="og:image:type" content="image/png" />\n<meta property="og:image:width" content="512" />\n<meta property="og:image:height" content="512" />`;
   const html = `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8" />
@@ -128,7 +148,10 @@ export function previewPage({ origin, door, search, entry, shareUrl = '' }) {
 <meta property="og:type" content="article" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:url" content="${esc(shareUrl || origin + target)}" />
-${image ? `<meta property="og:image" content="${esc(image)}" />\n<meta property="og:image:type" content="image/webp" />\n<meta property="og:image:width" content="1280" />\n<meta property="og:image:height" content="720" />\n<meta property="og:image:alt" content="${esc(title)}" />\n<meta name="twitter:card" content="summary_large_image" />` : '<meta name="twitter:card" content="summary" />'}
+<meta property="og:image" content="${esc(image)}" />
+${pic}
+<meta property="og:image:alt" content="${esc(title)}" />
+<meta name="twitter:card" content="${cover ? 'summary_large_image' : 'summary'}" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="robots" content="noindex" />
 <meta http-equiv="refresh" content="0; url=${esc(target)}" />
