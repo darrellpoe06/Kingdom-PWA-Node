@@ -4088,6 +4088,24 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "lesson-ll478-nas-19ff6fb0",
+      "date": "2026-12-17",
+      "task": "L478 Understanding the KKK's Rebranding Efforts: a Living Lesson built on the NAS by the lesson builder from row(s) 9b382a86, written by tower-right",
+      "drs": [
+        "DR-2037"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 74762,
+        "out": 15043
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll451-nas-d8bdbefd",
       "date": "2026-12-16",
       "task": "L451 The Consequences of Unethical Behavior — Lessons from Elon Musk and Others: a Living Lesson built on the NAS by the lesson builder from row(s) 7fca7661, written by tower-right",
