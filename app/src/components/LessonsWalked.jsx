@@ -14,8 +14,17 @@ import { lessonsWalked, walkedLine } from '../lib/lessons-walked.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 
+// The first rows shown before the reader asks for every one.
+const FIRST = 12;
+
 export default function LessonsWalked({ userId, compact = false }) {
   const [st, setSt] = useState({ phase: 'loading', records: [], reason: '' });
+  // EVERY RECORD CAN BE SEEN (Darrell 2026-12-19, on a person's record with
+  // 151 lessons: "The 139 records I want to be able to see!!!!!!"). The rows
+  // were all read already; the list showed the first 12 and said "and 139
+  // more" as words with nothing to press. Now that line opens the whole list,
+  // and a line at its end folds it back to the first 12.
+  const [all, setAll] = useState(false);
   useEffect(() => {
     let alive = true;
     fetchLearnerRecords().then((r) => { if (alive) setSt({ phase: 'ready', records: r.records || [], reason: r.error ? String(r.error.message || r.error) : (r.skipped || '') }); })
@@ -37,12 +46,24 @@ export default function LessonsWalked({ userId, compact = false }) {
           <p className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-line">{walkedLine(w)}</p>
           {w.counts.lessons > 0 && !compact ? (
             <ul className="mt-0.5 space-y-0.5">
-              {w.lessons.slice(0, 12).map((l) => (
+              {(all ? w.lessons : w.lessons.slice(0, FIRST)).map((l) => (
                 <li key={`${l.courseKey}/${l.lessonId}`} className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-row" data-band={l.band}>
                   <b>{l.title}</b> <span className="text-[#5A5751]">· {l.courseKey}{l.ageBand ? ` · ${l.ageBand}` : ''} · {l.completed ? 'completed' : 'open'} · {l.attempts > 0 ? `${l.bandLabel} (${l.quizPct}%, ${l.attempts} ${l.attempts === 1 ? 'attempt' : 'attempts'})` : 'not yet tested'}{l.lastAt ? ` · ${l.lastAt}` : ''}</span>
                 </li>
               ))}
-              {w.lessons.length > 12 ? <li className="text-[0.625rem] text-[#5A5751]">and {w.lessons.length - 12} more</li> : null}
+              {w.lessons.length > FIRST ? (
+                <li>
+                  <button
+                    type="button"
+                    data-testid="lessons-walked-all"
+                    aria-expanded={all}
+                    onClick={() => setAll((v) => !v)}
+                    className="text-[0.625rem] underline text-[#B85838] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] py-1"
+                  >
+                    {all ? `Show the first ${FIRST} only` : `Show all ${w.lessons.length} (and ${w.lessons.length - FIRST} more)`}
+                  </button>
+                </li>
+              ) : null}
             </ul>
           ) : null}
           <p className="text-[0.5625rem] text-[#8A867E] mt-0.5">Times here are times tested and completed; a lesson&rsquo;s opens are not recorded per lesson, only the Learn tab&rsquo;s, under Usage.</p>
