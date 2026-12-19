@@ -2898,6 +2898,21 @@
       "notes": "Root cause of the stalled hosted copy found in the mirror read; fix, tests, census line, record."
     },
     {
+      "id": "ll501-lest-thy-brother-should-seem-vile-the-sentence-that-never",
+      "date": "2026-12-19",
+      "task": "L501 Lest Thy Brother Should Seem Vile: a Living Lesson from an app lesson row on a lecture about mass incarceration and the record after release, whole-Word retrieval first",
+      "drs": [
+        "DR-2065"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-reader-reads-one-band",
       "date": "2026-11-06",
       "task": "A reader reads one band, so every band is checked: sov69/sov70's term gate read only the lesson body and left bigIdea and the four levels unchecked",
