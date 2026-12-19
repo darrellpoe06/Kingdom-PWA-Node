@@ -34,7 +34,7 @@
 // module entry) still lands in their own account — exactly as it would for any
 // signed-in user. Reviewing is looking; submissions are real.
 // =============================================================================
-import React from 'react';
+import React, { useState } from 'react';
 import ReviewsPeek from '../components/ReviewsPeek.jsx';
 
 // THE KEY, THE MODES AND THE READS LIVE IN lib/reviewer-lens.js (DR-1240) —
@@ -120,43 +120,59 @@ export const REVIEWER_LENS_COPY = Object.freeze({
 // dialog otherwise covers Exit for a signed-out reviewer (caught live in the
 // Playwright drive, 2026-07-05). Ink palette (not the demo strip's clay) so
 // "sample data" and "reviewer lens" read as different states at a glance.
-export function ReviewerModeBanner({ onExit = () => exitReviewerMode(), mode = null, onSwitch = (m) => switchReviewerMode(m) }) {
-  // A steward-only overlay (a user never sees it). It carries the "seeing this as
-  // a user" bar AND the recent review records (ReviewsPeek) -- so the written
-  // review for the change being looked at is one tap away while reviewing the
-  // live production push (DR-0104), instead of buried in the repo.
-  // The bar NAMES the mode and says what it hides (DR-1240), and the switch to
-  // the other mode sits beside Exit so the steward never leaves the lens to
-  // change what he is looking through.
+const BANNER_OPEN_KEY = 'poe-reviewer-banner-open';
+function readBannerOpen(fallback) {
+  try {
+    const v = defaultStorage() && defaultStorage().getItem(BANNER_OPEN_KEY);
+    return v === '1' ? true : v === '0' ? false : fallback;
+  } catch (e) { return fallback; }
+}
+
+// Collapsed by default (Darrell, 2026-12-19: the full banner ate a third of a
+// phone screen): one slim row keeps the lens name, Switch and Exit reachable;
+// one tap on the chevron opens the explanation + recent reviews. The choice is
+// remembered on the device. Exit is in BOTH states -- never hidable.
+export function ReviewerModeBanner({ onExit = () => exitReviewerMode(), mode = null, onSwitch = (m) => switchReviewerMode(m), defaultOpen = false }) {
   const which = mode === 'stranger' || mode === 'self' ? mode : (reviewerLensMode() || 'self');
   const copy = REVIEWER_LENS_COPY[which];
+  const [open, setOpen] = useState(() => readBannerOpen(defaultOpen));
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    try { const st = defaultStorage(); if (st) st.setItem(BANNER_OPEN_KEY, next ? '1' : '0'); } catch (e) { /* storage unavailable: choice lasts this visit */ }
+  };
   const btn = 'text-[0.625rem] uppercase tracking-wider px-2 py-1 focus:outline focus:outline-2 focus:outline-white font-semibold';
   return (
     <div className="sticky top-0 z-[60]">
-      <div className="bg-[#1A1815] text-white text-xs px-3 py-2 flex items-center justify-between gap-3 flex-wrap" data-reviewer-lens={which}>
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="uppercase tracking-[0.2em] font-semibold">Reviewer mode · {copy.name}</span>
-          <span className="opacity-90 hidden sm:inline" style={{ fontFamily: '"Fraunces", serif' }}>{copy.line}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onSwitch(copy.switchTo)}
-            className={`${btn} border border-white text-white hover:bg-white hover:text-[#1A1815]`}
-            data-testid="reviewer-switch"
-          >
-            {copy.switchLabel}
-          </button>
-          <button
-            type="button"
-            onClick={onExit}
-            className={`${btn} bg-white text-[#1A1815] hover:bg-[#FAF8F4]`}
-          >
+      <div className="bg-[#1A1815] text-white text-xs px-3 py-1 flex items-center justify-between gap-2" data-reviewer-lens={which}>
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-label={open ? 'Hide reviewer details' : 'Show reviewer details'}
+          data-testid="reviewer-toggle"
+          className="flex items-center gap-2 min-w-0 text-left focus:outline focus:outline-2 focus:outline-white"
+        >
+          <span aria-hidden="true">{open ? '\u25B4' : '\u25BE'}</span>
+          <span className="uppercase tracking-[0.15em] font-semibold truncate">Reviewer mode · {copy.name}</span>
+        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          {open && (
+            <button type="button" onClick={() => onSwitch(copy.switchTo)} className={`${btn} border border-white text-white hover:bg-white hover:text-[#1A1815]`} data-testid="reviewer-switch">
+              {copy.switchLabel}
+            </button>
+          )}
+          <button type="button" onClick={onExit} className={`${btn} bg-white text-[#1A1815] hover:bg-[#FAF8F4]`}>
             Exit reviewer mode →
           </button>
         </div>
       </div>
-      <ReviewsPeek />
+      {open && (
+        <>
+          <p className="bg-[#1A1815] text-white text-xs px-3 pb-2 opacity-90" style={{ fontFamily: '"Fraunces", serif' }}>{copy.line}</p>
+          <ReviewsPeek />
+        </>
+      )}
     </div>
   );
 }
