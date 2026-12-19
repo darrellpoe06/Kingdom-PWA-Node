@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll495 They Overcame Him by the Blood of the Lamb (DR-2059): Revelation 12 as the birth seen from heaven, the enemy on a leash; Bible.
+    'll495-',
     // ll493 See Thou Do It Not (DR-2056): the nine-rank angel chart tested by the Word; Bible.
     'll493-',
     // ll492 By Faith Enoch Was Translated (DR-2055): Enoch and the Watchers as the Word tells them, the Book of Enoch named; Bible.

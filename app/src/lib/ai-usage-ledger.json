@@ -5431,6 +5431,21 @@
       "notes": "Darrell: See family sample does not mean potential users can get in"
     },
     {
+      "id": "ll495-they-overcame-him-by-the-blood-of-the-lamb-the-birth-seen",
+      "date": "2026-12-19",
+      "task": "L495 They Overcame Him by the Blood of the Lamb: a Living Lesson from an app lesson row on a church podcast reading Revelation 12 and John 13, whole-Word retrieval first",
+      "drs": [
+        "DR-2059"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1416-understood-is-mastery",
       "date": "2026-11-10",
       "task": "Understood on the learner record is mastery (lesson read in full, exam at 100%, not rushed, not an instant retake), shown as a band of Black Lions; measured in Chromium",
