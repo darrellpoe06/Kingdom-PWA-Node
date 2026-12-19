@@ -6433,6 +6433,21 @@
       "notes": "Found proving #3126's merge with prove-deploy."
     },
     {
+      "id": "ll506-one-manner-of-law-the-word-person-in-the-fourteenth",
+      "date": "2026-12-19",
+      "task": "L506 One Manner of Law: a Living Lesson from an app lesson row on the Fourteenth Amendment's word person and the freedmen's schools, whole-Word retrieval first",
+      "drs": [
+        "DR-2074"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1885-integrity-baseline-is-light",
       "date": "2026-12-15",
       "task": "A re-measured Learn integrity baseline is lesson-only in the CI classifier, so a lower-numbered lesson's re-measure stops running every leg (DR-1885)",
