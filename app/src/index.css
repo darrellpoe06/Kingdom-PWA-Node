@@ -491,6 +491,23 @@ body:has(.fixed.inset-0.z-50) .chrome-dock {
   color: #0A0A0A;
 }
 
+/* TEXT YOU SELECT IS READABLE ON EVERY THEME (Darrell 2026-12-19, on the 1 Enoch
+   reader: "I can't read these text... accessibility issues"). The app had no
+   ::selection rule, so a phone browser painted its own pale lavender over the
+   page's own pale Midnight text: MEASURED 1.13:1 for that pair against the 4.5:1
+   WCAG AA floor. Selection now carries BOTH halves of the pair, per theme, in the
+   house rust and never true red (DR-0099). Pinned by
+   __tests__/text-selection-is-readable.test.js. */
+::selection {
+  background-color: #F2D3C2;
+  color: #1A1815;
+}
+[data-theme="midnight"] ::selection,
+[data-theme="night"] ::selection {
+  background-color: #9A4A12;
+  color: #FFFFFF;
+}
+
 /* ===================================================================
    THE LOVE CORNER HOME (2026-11-12 redesign; components/lovecorner/).
    Darrell: "make the colors red black white with a touch gold."
