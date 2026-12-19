@@ -382,8 +382,7 @@ export function obligationEvents(data, sc, start, end, settings = {}, opts = {})
     if (seenPayees.has(payeeKey(dbt.name || ''))) continue; // the obligation already carries it
     if (dbt.source === 'rental' && linkedMortgages.has(dbt.rentalId)) continue; // a confirmed bill already carries it
     if (scheduledKeys.has(payeeKey(dbt.name || ''))) continue; // a scheduled row already carries it
-    const min = Number(dbt.minPayment) || 0;
-    if (min <= 0) { if ((Number(dbt.balance) || 0) > 0.01) missingMinimums.push(dbt.name || 'A debt'); continue; }
+    const min = Number(dbt.minPayment) || 0; if (min <= 0) { if ((Number(dbt.balance) || 0) > 0.01) missingMinimums.push(dbt.name || 'A debt'); continue; }
     // NO INVENTED DUE DATE (Christina 2026-11-16: "Do not assign all credit
     // cards a December 1 due date unless that is their actual confirmed due
     // date"; approved 2026-11-17: "Debts without confirmed due dates should
@@ -1309,11 +1308,8 @@ function forScope(data, sc, asOf, settings, opts) {
   const notReconciled = balanceSources.filter((b) => b.counted && (!b.verifiedOn || b.verifiedDaysAgo > CHECKPOINT_FRESH_DAYS));
   const reconciliationRequired = spendable.length > 0 && notReconciled.length > 0;
   const unreconciledSafe = round2(Math.max(0, lowest.amount - minCushion));
-  // A figure is also withheld while an owed debt has no minimum payment on file: the plan would
-  // lay out nothing for it and read higher than the truth (DR-2069).
-  const missingMinimums = obligations.missingMinimums || [];
-  const obligationsIncomplete = spendable.length > 0 && missingMinimums.length > 0;
-  const withheld = reconciliationRequired || obligationsIncomplete;
+  // Also withheld while an owed debt has no minimum on file: the plan would lay out nothing for it (DR-2069).
+  const missingMinimums = obligations.missingMinimums || [], obligationsIncomplete = spendable.length > 0 && missingMinimums.length > 0, withheld = reconciliationRequired || obligationsIncomplete;
   const safeToSpendNow = withheld ? 0 : unreconciledSafe;
   const shortfall = round2(Math.max(0, minCushion - lowest.amount));
   const nextIncome = income.events.filter((e) => e.date > isoDay(asOf)).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
@@ -1358,11 +1354,7 @@ function forScope(data, sc, asOf, settings, opts) {
     `Accrue the undated reserves day by day: $${accrual.living.toLocaleString()}/mo living expenses, $${accrual.tax.toLocaleString()}/mo tax set-aside, $${accrual.savings.toLocaleString()}/mo planned savings.`,
     `The lowest projected balance is $${lowest.amount.toLocaleString()} on ${lowest.date}. Keep the $${minCushion.toLocaleString()} cash cushion: ${lowest.amount - minCushion >= 0 ? `$${unreconciledSafe.toLocaleString()} could be spent today without any projected balance dropping below the cushion${reconciliationRequired ? ' IF the balances were right' : ''}.` : `the cushion is short by $${shortfall.toLocaleString()}, so nothing is safely spendable today.`}`,
   ];
-  if (obligationsIncomplete) {
-    explanation.unshift(`SAFE TO SPEND: $0. NOT RELIABLE — REQUIRED PAYMENTS MISSING. No minimum payment is on file for: ${missingMinimums.join(', ')}. Add each minimum in Debts; until then the plan lays out nothing for it.`);
-    reasons.unshift(`Required payments missing: no minimum on file for ${missingMinimums.join(', ')}.`);
-    if (status === 'verified') status = 'estimate';
-  }
+  if (obligationsIncomplete) { explanation.unshift(`SAFE TO SPEND: $0. NOT RELIABLE — REQUIRED PAYMENTS MISSING. No minimum payment is on file for: ${missingMinimums.join(', ')}. Add each minimum in Debts; until then the plan lays out nothing for it.`); reasons.unshift(`Required payments missing: no minimum on file for ${missingMinimums.join(', ')}.`); if (status === 'verified') status = 'estimate'; }
   if (reconciliationRequired) {
     explanation.unshift(`SAFE TO SPEND: $0. UNVERIFIED — RECONCILIATION REQUIRED. Not checked against the bank: ${notReconciled.map((b) => `${b.name} (${b.provisional ? `your approximate $${b.balance.toLocaleString()}` : (b.verifiedOn ? `last checked ${b.verifiedOn}` : `ledger arithmetic $${b.balance.toLocaleString()}`)})`).join(', ')}. Nothing is shown as spendable until every account is checked against the bank.`);
     reasons.unshift(`Reconciliation required: ${notReconciled.map((b) => b.name).join(', ')} not checked against the bank.`);
