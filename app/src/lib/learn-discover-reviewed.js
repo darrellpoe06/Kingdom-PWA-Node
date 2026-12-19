@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll513 The Word Is the Final Authority (DR-2085): Darrell's teaching; every passage in context, His verdict in His own voice, the weight of the Word; faith.
+    'll513-',
     // ll488 Children of the Promise (DR-2049): Deuteronomy 28 read as written, and who is Abraham's seed; faith.
     'll488-',
     // ll483 Vengeance Is Mine (DR-2044): Amalek read from the Word, vengeance His, intercession for every side; faith.

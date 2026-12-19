@@ -1529,6 +1529,21 @@
       "notes": "110 of 110 across the six suites after merging main; wiring test proven to catch."
     },
     {
+      "id": "ll513-the-word-is-the-final-authority-every-passage-in-its-context",
+      "date": "2026-12-19",
+      "task": "L513 The Word Is the Final Authority: Darrell's own teaching built as a Living Lesson in his order, whole-Word retrieval first",
+      "drs": [
+        "DR-2085"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-corpus-writes-the-verse",
       "date": "2026-12-01",
       "task": "The lesson queue has not moved: 45 rows at their attempt ceiling, 33 of the 36 with stored verdicts refused on not-the-verse while only 2 carry nothing but the voice fault. The writer now names the verse as a token and the builder writes the words from the KJV on disk before any gate, so a named verse cannot be misquoted",
