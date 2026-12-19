@@ -1,0 +1,72 @@
+// @vitest-environment node
+// =============================================================================
+// A lesson does not repeat itself (DR-2084)
+// =============================================================================
+// Darrell 2026-12-19: "Also are we still repeating the same thing or phrase or
+// points multiple times inside the same lessons?!" Measured that day: 56 of the
+// 59 Living Lessons the house's own model wrote on the NAS repeated themselves
+// (L453 quoted one verse 16 times in one field; L459 leaned on Isaiah 45:17
+// nineteen times), and 1 of the 127 built through the lesson train did. Nothing
+// looked inside a band for it, so nothing could say no.
+//
+// The rule, per field (adult lesson and each age band, read alone): one verse
+// is quoted at most twice, and no sentence of eight or more words outside
+// quotation marks appears twice. A lesson already over it on 2026-12-19 is
+// listed in lesson-repetition-baseline.json with its measured numbers; that
+// list only shrinks. A rebuilt lesson must leave it; a new lesson never joins it.
+import { describe, it, expect } from 'vitest';
+import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
+import BASELINE from '../lib/lesson-repetition-baseline.json';
+import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILING } from '../../../scripts/lesson-repetition.mjs';
+
+// Pinned 2026-12-19 at 84 (57 house-built lessons L408-L475, 27 older ones with
+// a third quotation of one verse or one repeated sentence). Lower it as lessons
+// are rebuilt; never raise it.
+const PINNED_BASELINE_SIZE = 84;
+
+describe('a lesson does not repeat itself', () => {
+  const byId = new Map(LIVING_LESSONS_MODULES.map((L) => [L.id, L]));
+
+  it('every lesson outside the baseline is within the ceiling', () => {
+    const over = [];
+    for (const L of LIVING_LESSONS_MODULES) {
+      if (BASELINE[L.id]) continue;
+      const m = measureLessonRepetition(L);
+      if (isOverCeiling(m)) over.push(`${L.id}: ${JSON.stringify(m)}`);
+    }
+    expect(over, 'a new or rebuilt lesson repeats itself').toEqual([]);
+  });
+
+  it('no baseline lesson grew worse, and a fixed one leaves the list', () => {
+    const worse = [];
+    const fixed = [];
+    for (const [id, was] of Object.entries(BASELINE)) {
+      const L = byId.get(id);
+      if (!L) continue;
+      const m = measureLessonRepetition(L);
+      if (m.verseMax > was.verseMax || m.sentenceRepeats > was.sentenceRepeats) worse.push(`${id}: ${JSON.stringify(m)} > ${JSON.stringify(was)}`);
+      else if (!isOverCeiling(m)) fixed.push(id);
+      else if (m.verseMax < was.verseMax || m.sentenceRepeats < was.sentenceRepeats) fixed.push(`${id} (lower the recorded numbers)`);
+    }
+    expect(worse).toEqual([]);
+    expect(fixed, 'measured better: update lesson-repetition-baseline.json').toEqual([]);
+  });
+
+  it('the baseline only shrinks and names only real lessons', () => {
+    const ids = Object.keys(BASELINE);
+    expect(ids.length).toBeLessThanOrEqual(PINNED_BASELINE_SIZE);
+    expect(ids.filter((id) => !byId.has(id))).toEqual([]);
+  });
+
+  it('proven to catch: a third quotation of one verse, and a repeated sentence', () => {
+    const v = '"The earth is the LORD’s, and the fulness thereof; the world, and they that dwell therein." (Psalms 24:1)';
+    expect(measureRepetition(`${v} One. ${v} Two.`).verseMax).toBe(QUOTE_CEILING);
+    expect(isOverCeiling(measureRepetition(`${v} One. ${v} Two. ${v} Three.`))).toBe(true);
+    const s = 'Yahweh owns the whole earth and everyone who lives on it.';
+    expect(isOverCeiling(measureRepetition(`${s} Then more. ${s}`))).toBe(true);
+    expect(isOverCeiling(measureRepetition(`${s} Then something new entirely here.`))).toBe(false);
+    const L459 = byId.get('ll459-breaking-free-from-invisible-chains-understanding-global-financial-imperialism-and-seeking-yahwehs');
+    const copy = { ...L459, levels: { ...L459.levels, child: `${L459.levels.child} ${v} ${v} ${v}` } };
+    expect(measureLessonRepetition(copy).verseMax).toBeGreaterThan(BASELINE[L459.id]?.verseMax ?? QUOTE_CEILING);
+  });
+});

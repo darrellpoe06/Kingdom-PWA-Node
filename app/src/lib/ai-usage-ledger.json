@@ -9348,6 +9348,23 @@
       "notes": "0336's first live read showed the same problem behind every gate refusal: span-without-reference on four of seven, no other branch. The writer was told a count it could not locate. What the gate ALLOWS is deliberately unchanged -- whether a lesson may double-quote its own teacher is Darrell's call. Proven to catch the findall-tuple bug (four groups, so findall yields tuples and every span looks unreferenced), a re-worded gate message, and the new span text reaching the public receipt."
     },
     {
+      "id": "israel-of-the-word-and-no-repeats",
+      "date": "2026-12-19",
+      "task": "L459 applied Isaiah 45:17 (spoken to Israel) to today's banks and nations, and house-built lessons repeated one verse up to 16 times; L459 corrected and a no-repeat gate added",
+      "drs": [
+        "DR-2084"
+      ],
+      "prs": [
+        3286
+      ],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 8,
+      "notes": "Proven to catch: ll453 removed from the baseline fails the gate naming its 16-fold verse. 84 lessons over the ceiling pinned, shrink-only."
+    },
+    {
       "id": "main-green-lesson-gates",
       "date": "2026-11-30",
       "task": "Main was red: 18 lessons carried research-process language outside the debt list and the pv-price title answer quoted words its opener lost; matcher learns ll346's teaching sentence, 37 Prophetic Voices sentences rewritten, Price re-pinned; stale discover index re-derived so the Relationships shelf resolves ll347",
