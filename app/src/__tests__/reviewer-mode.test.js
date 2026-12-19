@@ -150,7 +150,7 @@ describe('ReviewerModeBanner — the only way back is real', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
     const root = createRoot(host);
-    await act(async () => { root.render(createElement(ReviewerModeBanner, { onExit })); });
+    await act(async () => { root.render(createElement(ReviewerModeBanner, { onExit, defaultOpen: true })); });
     expect(host.textContent).toContain('Reviewer mode');
     expect(host.textContent).toContain('untouched');
     const btn = [...host.querySelectorAll('button')].find((b) => /exit reviewer mode/i.test(b.textContent));
@@ -159,11 +159,29 @@ describe('ReviewerModeBanner — the only way back is real', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 
+  it('is a slim bar by default, Exit stays, one tap opens details and the choice is remembered', async () => {
+    window.localStorage.removeItem('poe-reviewer-banner-open');
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(createElement(ReviewerModeBanner, { mode: 'stranger' })); });
+    expect(host.textContent).not.toContain('untouched');
+    expect(host.textContent).not.toContain('Recent reviews');
+    expect([...host.querySelectorAll('button')].some((b) => /exit reviewer mode/i.test(b.textContent))).toBe(true);
+    const tg = host.querySelector('[data-testid="reviewer-toggle"]');
+    expect(tg.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => { tg.click(); });
+    expect(host.textContent).toContain('untouched');
+    expect(window.localStorage.getItem('poe-reviewer-banner-open')).toBe('1');
+    await act(async () => { tg.click(); });
+    expect(host.textContent).not.toContain('untouched');
+    window.localStorage.removeItem('poe-reviewer-banner-open');
+  });
+
   it("'self' NAMES itself and says his own rows still show; the switch offers the stranger and fires with it", async () => {
     const onSwitch = vi.fn();
     const host = document.createElement('div'); document.body.appendChild(host);
     const root = createRoot(host);
-    await act(async () => { root.render(createElement(ReviewerModeBanner, { mode: 'self', onSwitch })); });
+    await act(async () => { root.render(createElement(ReviewerModeBanner, { mode: 'self', onSwitch, defaultOpen: true })); });
     expect(host.querySelector('[data-reviewer-lens="self"]')).toBeTruthy();
     expect(host.textContent).toContain('As yourself, privileges hidden');
     expect(host.textContent).toMatch(new RegExp(`own ${strangerHidesList()} still show`));
@@ -178,7 +196,7 @@ describe('ReviewerModeBanner — the only way back is real', () => {
     const onSwitch = vi.fn();
     const host = document.createElement('div'); document.body.appendChild(host);
     const root = createRoot(host);
-    await act(async () => { root.render(createElement(ReviewerModeBanner, { mode: 'stranger', onSwitch })); });
+    await act(async () => { root.render(createElement(ReviewerModeBanner, { mode: 'stranger', onSwitch, defaultOpen: true })); });
     expect(host.querySelector('[data-reviewer-lens="stranger"]')).toBeTruthy();
     expect(host.textContent).toContain('As a new user');
     expect(host.textContent).toMatch(/A person with no invite sees this/);

@@ -4139,6 +4139,21 @@
       "notes": ""
     },
     {
+      "id": "reviewer-banner-slim-2026-12-19",
+      "date": "2026-12-19",
+      "task": "Collapse the reviewer-mode banner to a slim bar",
+      "drs": [
+        "DR-2071"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "a-dead-service-on-the-box-has-no-road-home",
       "date": "2026-12-15",
       "task": "Walked all three roads to a loop fleet whose clock had been dark 6d10h and recorded the measured gap: the lane can read everything the box publishes and start nothing on it, because every automated road to the fleet terminates at the credential DR-1828 retired.",
