@@ -152,7 +152,8 @@ export const REVIEWED = Object.freeze({
   // ll487 Not My People, Now His Children (DR-2048): the scattered tribes and the America claim weighed by the Word; history.
   // ll489 Whose Hatred Is Covered by Deceit (DR-2050): the Klan's rebrand weighed by its fruit; history.
   // ll497 Changed the Glory Into an Image (DR-2061): no people is divine, Africa in the Word, one blood against hatred; history.
-  history: ['ll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
+  // ll498 I Am Black, but Comely (DR-2062): Anne Boleyn's recorded complexion, a word read in its own century, every claim proved both ways; history.
+  history: ['ll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
     // ll449 The Importance of Accountability and Unity Among Black Communities (DR-1993): waiting for the facts before judging,
     // repentance and unity across the community, as ll428 teaches its peace and autonomy; the world as it is.
     'll449-',
