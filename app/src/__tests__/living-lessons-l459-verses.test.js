@@ -35,7 +35,7 @@ const SPANS = [
   'The lip of truth shall be established for ever: but a lying tongue is but for a moment.',
   'Go to now, ye rich men, weep and howl for your miseries that shall come upon you.',
   'The heaven, even the heavens, are the LORD’s: but the earth hath he given to the children of men.',
-  'But Israel shall be saved in the LORD with an everlasting salvation: ye shall not be ashamed nor confounded world without end.',
+  'The earth is the LORD’s, and the fulness thereof; the world, and they that dwell therein.',
   'Which bringeth forth the chariot and horse, the army and the power; they shall lie down together, they shall not rise: they are extinct, they are quenched as tow.',
   'I taught Ephraim also to go, taking them by their arms; but they knew not that I healed them.',
   'And ye shall hallow the fiftieth year, and proclaim liberty throughout all the land unto all the inhabitants thereof: it shall be a jubile unto you; and ye shall return every man unto his possession, and ye shall return every man unto his family.',
