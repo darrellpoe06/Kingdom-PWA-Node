@@ -11,6 +11,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { fetchLearnerRecords } from '../lib/learner-records-sync.js';
 import { findLessonInCatalog } from '../lib/lesson-pipeline.js';
 import { lessonsWalked, walkedLine } from '../lib/lessons-walked.js';
+import { lessonUrl } from '../lib/lesson-links.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 
@@ -23,6 +24,7 @@ export default function LessonsWalked({ userId, compact = false }) {
     return () => { alive = false; };
   }, [userId]);
   const titleOf = (id, course) => { const hit = findLessonInCatalog(course ? `${course}/${id}` : id) || findLessonInCatalog(id); return hit ? `${hit.number ? `${hit.number} ` : ''}${hit.title}` : null; };
+  const [only, setOnly] = useState('all'); // 'all' | 'untested' (catch up on the tests not yet taken)
   const w = useMemo(() => (st.phase === 'ready' ? lessonsWalked(st.records, userId, { titleOf }) : null), [st, userId]);
   return (
     <div className="mt-1 border-l-2 border-[#E8E4DC] pl-2" data-testid="lessons-walked">
@@ -36,14 +38,23 @@ export default function LessonsWalked({ userId, compact = false }) {
         <>
           <p className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-line">{walkedLine(w)}</p>
           {w.counts.lessons > 0 && !compact ? (
-            <ul className="mt-0.5 space-y-0.5">
-              {w.lessons.slice(0, 12).map((l) => (
-                <li key={`${l.courseKey}/${l.lessonId}`} className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-row" data-band={l.band}>
-                  <b>{l.title}</b> <span className="text-[#5A5751]">· {l.courseKey}{l.ageBand ? ` · ${l.ageBand}` : ''} · {l.completed ? 'completed' : 'open'} · {l.attempts > 0 ? `${l.bandLabel} (${l.quizPct}%, ${l.attempts} ${l.attempts === 1 ? 'attempt' : 'attempts'})` : 'not yet tested'}{l.lastAt ? ` · ${l.lastAt}` : ''}</span>
-                </li>
-              ))}
-              {w.lessons.length > 12 ? <li className="text-[0.625rem] text-[#5A5751]">and {w.lessons.length - 12} more</li> : null}
-            </ul>
+            <>
+              <div className="mt-1 flex gap-1" role="group" aria-label="Which lessons">
+                {[['all', 'All'], ['untested', 'Test not taken']].map(([k, label]) => (
+                  <button key={k} type="button" aria-pressed={only === k} onClick={() => setOnly(k)} data-testid={`lessons-walked-filter-${k}`}
+                    className={`text-[0.625rem] px-2 py-1 border ${only === k ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}>{label}{k === 'untested' ? ` (${w.lessons.filter((x) => x.attempts === 0).length})` : ` (${w.lessons.length})`}</button>
+                ))}
+              </div>
+              <ul className="mt-0.5 space-y-0.5">
+                {(only === 'untested' ? w.lessons.filter((l) => l.attempts === 0) : w.lessons.slice(0, 12)).map((l) => (
+                  <li key={`${l.courseKey}/${l.lessonId}`} className="text-[0.625rem] text-[#1A1815]" data-testid="lessons-walked-row" data-band={l.band}>
+                    <a href={lessonUrl({ courseKey: l.courseKey, lessonId: l.lessonId })} data-testid="lessons-walked-open" className="font-bold underline text-[#1A1815]">{l.title}</a> <span className="text-[#5A5751]">· {l.courseKey}{l.ageBand ? ` · ${l.ageBand}` : ''} · {l.completed ? 'completed' : 'open'} · {l.attempts > 0 ? `${l.bandLabel} (${l.quizPct}%, ${l.attempts} ${l.attempts === 1 ? 'attempt' : 'attempts'})` : 'test not taken'}{l.lastAt ? ` · ${l.lastAt}` : ''}</span>
+                    {l.attempts === 0 ? <> <a href={lessonUrl({ courseKey: l.courseKey, lessonId: l.lessonId })} data-testid="lessons-walked-take-test" className="underline text-[#B85838]">Take the test</a></> : null}
+                  </li>
+                ))}
+                {only === 'all' && w.lessons.length > 12 ? <li className="text-[0.625rem] text-[#5A5751]">and {w.lessons.length - 12} more</li> : null}
+              </ul>
+            </>
           ) : null}
           <p className="text-[0.5625rem] text-[#8A867E] mt-0.5">Times here are times tested and completed; a lesson&rsquo;s opens are not recorded per lesson, only the Learn tab&rsquo;s, under Usage.</p>
         </>

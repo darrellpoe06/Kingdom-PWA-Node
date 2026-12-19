@@ -86,8 +86,8 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|learners) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|learners)"; exit 2 ;;
 esac
 case "$DAYS" in
   ''|*[!0-9]*) echo "::error::days must be a whole number, got '$DAYS'"; exit 2 ;;
@@ -263,6 +263,58 @@ elif [ "$MODE" = "dm_keys" ]; then
               FROM public.direct_messages
              WHERE created_at >= now() - (${DAYS} || ' days')::interval
              GROUP BY 1, 2, 3) d"
+elif [ "$MODE" = "learners" ]; then
+  # IS THE USAGE PANEL TELLING THE TRUTH? (2026-12-19). Darrell, over the Usage
+  # panel: "Usage accuracy?!!!" The panel's lesson line reads learner_lesson_records
+  # and its opens read usage_events, both on THIS database, which no agent-side
+  # tool reaches (the hosted project holds none of it). Aggregates only: each
+  # account is the first 8 characters of its id; no name, no phone, no lesson
+  # text. Per account: how the lesson rows add up (walked / completed / tested /
+  # tested-but-not-completed / completed-but-never-tested), whether the attempt
+  # counter and the attempt history agree, and the days the account was active
+  # with its current and longest unbroken run, counted in the church's own day
+  # (America/Chicago).
+  echo "---LEARNERS-ROWS---"
+  psql_q "SELECT coalesce(json_agg(r ORDER BY r.walked DESC), '[]'::json)::text FROM (
+            SELECT left(user_id::text, 8) AS who,
+                   count(*) AS walked,
+                   count(completed_at) AS completed,
+                   count(*) FILTER (WHERE coalesce(quiz_attempts, 0) > 0) AS tested,
+                   count(*) FILTER (WHERE coalesce(quiz_attempts, 0) > 0 AND completed_at IS NULL) AS tested_not_completed,
+                   count(*) FILTER (WHERE completed_at IS NOT NULL AND coalesce(quiz_attempts, 0) = 0) AS completed_untested,
+                   coalesce(sum(quiz_attempts), 0) AS attempts_counter,
+                   coalesce(sum(jsonb_array_length(quiz_history)), 0) AS attempts_in_history,
+                   count(*) FILTER (WHERE coalesce(quiz_attempts, 0) <> jsonb_array_length(quiz_history)) AS rows_counter_disagrees,
+                   count(*) FILTER (WHERE read_evidence_at IS NOT NULL) AS with_read_evidence,
+                   count(*) FILTER (WHERE age_band IS NULL) AS no_level,
+                   count(DISTINCT course_key) AS courses,
+                   min(updated_at)::date AS first_row,
+                   max(greatest(updated_at, quiz_at, completed_at))::date AS last_row
+              FROM public.learner_lesson_records GROUP BY user_id) r"
+  echo "---LEARNERS-DAYS---"
+  psql_q "WITH days AS (
+            SELECT DISTINCT owner, (at AT TIME ZONE 'America/Chicago')::date AS d
+              FROM public.usage_events WHERE owner IS NOT NULL),
+          g AS (SELECT owner, d, d - (row_number() OVER (PARTITION BY owner ORDER BY d))::int AS grp FROM days),
+          runs AS (SELECT owner, count(*) AS len, max(d) AS endd FROM g GROUP BY owner, grp),
+          s AS (SELECT owner, max(len) AS longest,
+                       coalesce(max(len) FILTER (WHERE endd >= (now() AT TIME ZONE 'America/Chicago')::date - 1), 0) AS current
+                  FROM runs GROUP BY owner),
+          a AS (SELECT owner, count(*) AS days_active, min(d) AS first_day, max(d) AS last_day FROM days GROUP BY owner),
+          e AS (SELECT owner, count(*) AS events, count(*) FILTER (WHERE kind = 'view') AS views,
+                       count(*) FILTER (WHERE at >= now() - interval '30 days') AS events_30d
+                  FROM public.usage_events WHERE owner IS NOT NULL GROUP BY owner)
+          SELECT coalesce(json_agg(t ORDER BY t.days_active DESC), '[]'::json)::text FROM (
+            SELECT left(a.owner::text, 8) AS who, a.days_active, a.first_day, a.last_day, s.longest, s.current, e.events, e.views, e.events_30d
+              FROM a JOIN s USING (owner) JOIN e USING (owner)) t"
+  echo "---LEARNERS-OVERALL---"
+  psql_q "SELECT json_build_object(
+            'lesson_rows', (SELECT count(*) FROM public.learner_lesson_records),
+            'usage_events', (SELECT count(*) FROM public.usage_events),
+            'usage_first', (SELECT min(at) FROM public.usage_events),
+            'usage_last', (SELECT max(at) FROM public.usage_events),
+            'usage_kinds', (SELECT coalesce(json_object_agg(kind, n), '{}'::json) FROM (SELECT kind, count(*) n FROM public.usage_events GROUP BY kind) k)
+          )::text"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.

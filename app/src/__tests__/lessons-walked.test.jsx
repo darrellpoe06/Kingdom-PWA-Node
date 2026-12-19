@@ -60,6 +60,20 @@ describe('the fold, rendered', () => {
     expect(container.querySelectorAll('[data-testid="lessons-walked-row"]').length).toBe(0);
     expect(container.querySelector('[data-testid="lessons-walked-line"]').textContent).toContain('3 lessons walked');
   });
+  it('every lesson opens, and one whose test is not taken offers the test and can be filtered to', async () => {
+    H.records = ROWS;
+    await mount({ userId: 'u-me' });
+    const opens = Array.from(container.querySelectorAll('[data-testid="lessons-walked-open"]')).map((a) => a.getAttribute('href'));
+    expect(opens).toHaveLength(3);
+    expect(opens[0]).toContain('?view=church&sub=learn&course=living-lessons&lesson=l197');
+    const takes = Array.from(container.querySelectorAll('[data-testid="lessons-walked-take-test"]'));
+    expect(takes).toHaveLength(1);
+    expect(takes[0].getAttribute('href')).toContain('course=sovereign-ai&lesson=w1');
+    await act(async () => { container.querySelector('[data-testid="lessons-walked-filter-untested"]').click(); });
+    const rows = Array.from(container.querySelectorAll('[data-testid="lessons-walked-row"]'));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain('test not taken');
+  });
   it('says when the records could not be read', async () => {
     H.error = new Error('permission denied');
     await mount({ userId: 'u-me' });
