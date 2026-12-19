@@ -487,7 +487,13 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
   // course closes on the same verse as the opposite of a valuation made in an
   // extreme state (Esau's pottage). Both read it against a price set by need.
   // A genuine meeting, so the second shared verse is named exactly.
-  it('shares exactly TWO verses with the rest of the catalog, Isaiah 55:2 with sovereign-ai and Isaiah 55:1 with living-lessons, and both are named', () => {
+  // RE-PINNED 2026-12-19 (DR-2043), never loosened: Living Lessons L482 (As the
+  // Mountains Are Round About Jerusalem) quotes Genesis 25:30 where the Word
+  // itself names Edom from the red pottage, to say of red only what the verse
+  // says; this course reads the same verse as Esau's valuation in an extreme
+  // state. The same pottage, read for the name and for the price, so the third
+  // shared verse is named exactly; any other share still fails.
+  it('shares exactly THREE verses with the rest of the catalog, Isaiah 55:2 with sovereign-ai, Isaiah 55:1 and Genesis 25:30 with living-lessons, and each is named', () => {
     const mine = versesCited(ROW);
     const outside = [];
     for (const c of LEARN_CATALOG) {
@@ -497,6 +503,7 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
       for (const v of mine) if (theirs.has(v)) outside.push(`${v} <- ${c.key}`);
     }
     expect([...new Set(outside)].sort(), `verse shared outside the department:\n${outside.join('\n')}`).toEqual([
+      'Genesis 25:30 <- living-lessons',
       'Isaiah 55:1 <- living-lessons',
       'Isaiah 55:2 <- sovereign-ai',
     ]);
