@@ -701,6 +701,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll496-he-that-is-higher-than-the-highest-regardeth-the-process",
+      "date": "2026-12-19",
+      "task": "L496 He That Is Higher Than the Highest Regardeth: a Living Lesson from an app lesson row on an HR consultant's workplace reading of the bar exam case, whole-Word retrieval first",
+      "drs": [
+        "DR-2060"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "d8-ai-usage-ledger",
       "date": "2026-11-05",
       "task": "Per-task AI usage ledger with a guard, the slide's results table kept by the build, Admin panel",
