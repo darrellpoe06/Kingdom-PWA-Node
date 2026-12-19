@@ -9198,6 +9198,21 @@
       "notes": "Guard now reads commands behind if and !; proof is the next NAS read."
     },
     {
+      "id": "ll508-rooted-and-built-up-steady-legs-the-weak-side-trained-first",
+      "date": "2026-12-19",
+      "task": "L508 Rooted and Built Up: a Living Lesson from an app lesson row on balance stances and training the weak leg first, whole-Word retrieval first",
+      "drs": [
+        "DR-2077"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "pm17-can-two-walk-together",
       "date": "2026-11-13",
       "task": "Project Management lesson 17 built from one word over a forwarded trade newsletter, all four age bands, 42-case gate",
