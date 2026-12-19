@@ -32,7 +32,7 @@ A reader of any of these nine lessons now sees who actually spoke, and that the 
 2. `research-lessons-credit-their-speakers.test.js` pins all nine (his name nowhere as speaker, the maker and video id in the source line) and proves it catches the original fault, including after a literal `\n`, the spot `\bDarrell` misses in raw source.
 3. The Enoch note no longer says the book "is not the Word". It states what the 66 say and that only Yahweh knows; every writing is tested by the Word. The DR-1234 house position is a position, not a verdict stated as fact.
 4. The older-books credit line (R. H. Charles for 1 Enoch) is 13px serif, not 10px mono, and says "Text:".
-5. `::selection` is set on every theme with both colours (light 12.55:1, Midnight/Night 6.25:1), house rust, never true red; pinned by `text-selection-is-readable.test.js`.
+5. `::selection` is set on every theme with both colors (light 12.55:1, Midnight/Night 6.25:1), house rust, never true red; pinned by `text-selection-is-readable.test.js`.
 
 ## Verification
 
