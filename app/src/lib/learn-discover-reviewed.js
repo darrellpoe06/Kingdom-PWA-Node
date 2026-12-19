@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll512 This Is My Infirmity (DR-2081): Psalm 77 read whole as a lament, sorrow poured out, thoughts tested, the turn to remember; Bible.
+    'll512-',
     // ll511 Comfort One Another With These Words (DR-2080): 1 Thessalonians 4 read as comfort, and fear of being left answered; Bible.
     'll511-',
     // ll510 Before Abraham Was, I Am (DR-2079): what Jesus said of Himself, the worship He received, the women first; Bible.
