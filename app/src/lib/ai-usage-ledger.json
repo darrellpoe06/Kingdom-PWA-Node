@@ -1040,6 +1040,21 @@
       "notes": ""
     },
     {
+      "id": "ll504-it-is-good-that-a-man-bear-the-yoke-in-his-youth-learning",
+      "date": "2026-12-19",
+      "task": "L504 It Is Good That a Man Bear the Yoke in His Youth: a Living Lesson from an app lesson row on an investor's counsel to the young on learning, service and ownership, whole-Word retrieval first",
+      "drs": [
+        "DR-2072"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov132-if-the-watchman-see-the-sword-come",
       "date": "2026-12-19",
       "task": "sov132 If the Watchman See the Sword Come: a Sovereign A.I. week from an app lesson row on a security career forecast, whole-Word retrieval first, built by its generator",
