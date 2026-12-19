@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll492 By Faith Enoch Was Translated (DR-2055): Enoch and the Watchers as the Word tells them, the Book of Enoch named; Bible.
+    'll492-',
     // ll491 The Beginning of His Kingdom Was Babel (DR-2054): Nimrod and Babel as the Word tells them, the printed Jasher named; Bible.
     'll491-',
     // ll481 Ye Shall Know Them by Their Fruits (DR-2042): the course audit by the Word and by fruit; Bible study method.
