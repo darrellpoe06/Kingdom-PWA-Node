@@ -33,8 +33,7 @@ const NOTE_STARTS = 'A CORRECTION WE MADE.';
 export function darrellAsSpeaker(body) {
   const k = body.indexOf(NOTE_STARTS);
   const outside = k < 0 ? body : body.slice(0, k);
-  return (outside.match(/\bDarrell(?:\s+Poe)?\b(?:'s|\u2019s)?/g) || [])
-    .length - (outside.match(/\bsent for study from Darrell\b/g) || []).length;
+  return (outside.match(/\bDarrell(?:\s+Poe)?\b(?:'s|\u2019s)?/g) || []).length - (outside.match(/\bsent for study from Darrell\b/g) || []).length;
 }
 
 const read = (n) => {
