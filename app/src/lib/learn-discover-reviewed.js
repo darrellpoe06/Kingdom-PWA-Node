@@ -200,7 +200,7 @@ export const REVIEWED = Object.freeze({
   money: ['ll494-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
     // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
     'll454-',
-    // ll459 Breaking Free from Invisible Chains (DR-2005): debt, global finance and Yahweh's provision (Proverbs 12:19; James 5:1; Deuteronomy 8:17); money and the nations.
+    // ll459 Restore, I Pray You, Even This Day (DR-2088, rebuilt; DR-2005 house-built): the IMF, the World Bank and Africa's debt weighed by the Word (Psalms 24:1; Proverbs 22:7; Nehemiah 5:11).
     'll459-'],
   // ll496 He That Is Higher Than the Highest Regardeth (DR-2060): the workplace decision bent out of sight, and the record the worker keeps; business.
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
