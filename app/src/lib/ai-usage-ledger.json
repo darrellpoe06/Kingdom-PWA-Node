@@ -6026,6 +6026,21 @@
       "notes": ""
     },
     {
+      "id": "ll455-rebuild-2026-12-19",
+      "date": "2026-12-19",
+      "task": "Rebuild L455 in place under DR-2084: the Israel of the Word in context, identity not of blood, darkness as deeds, every teacher tested; whole-Word retrieval first",
+      "drs": [
+        "DR-2091"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-rule-was-already-his",
       "date": "2026-11-24",
       "task": "The builder kept quoting speakers where only Scripture may be quoted; now a span the KJV corpus does not hold loses its quotes deterministically, and a teaching gets four attempts instead of two",

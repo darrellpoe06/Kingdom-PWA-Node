@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
+    'll455-',
     // ll512 This Is My Infirmity (DR-2081): Psalm 77 read whole as a lament, sorrow poured out, thoughts tested, the turn to remember; Bible.
     'll512-',
     // ll511 Comfort One Another With These Words (DR-2080): 1 Thessalonians 4 read as comfort, and fear of being left answered; Bible.
