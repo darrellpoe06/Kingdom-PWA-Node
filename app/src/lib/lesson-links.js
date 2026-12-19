@@ -124,6 +124,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll257-ten-christmases-left-counting-our-days-the-way-yahweh-counts-them',
     why: 'This teaching was built twice. The two lessons are now one, and it carries everything both of them had.',
   }),
+  'll431-the-sovereignty-of-yahweh-in-current-events-understanding-his-judgment-and-kingdom': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn',
+    why: 'This episode was taught twice, and the second lesson put words in Yahweh\u2019s mouth about a nation today. The two are now one lesson, which weighs every voice by the Word.',
+  }),
 });
 
 /**

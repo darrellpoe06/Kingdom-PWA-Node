@@ -10365,6 +10365,21 @@
       "notes": "gate proven to catch"
     },
     {
+      "id": "fold-ll431-into-ll384",
+      "date": "2026-12-19",
+      "task": "Fold L431 into L384: one episode, one lesson; L384 gains WEIGHED BY THE WORD and WHY HE ALLOWS IT; redirect, folded number, baseline 84 to 83",
+      "drs": [
+        "DR-2086"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "a-door-lands-on-what-it-names",
       "date": "2026-11-13",
       "task": "The Love Corner hero's Watch button changed the section correctly and never moved the reader to it, so the player stayed below the fold and the button read as dead; a requested section now arrives, on all three roads",

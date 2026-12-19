@@ -35,8 +35,6 @@ export const REVIEWED = Object.freeze({
     'pv-darby-seed-of-hate',
     // ll422 Enduring Darkness with Light (DR-1956): Yahweh's light and guidance through trouble (2 Corinthians 4:6-9); faith teaching.
     'll422-',
-    // ll431 The Sovereignty of Yahweh in Current Events (DR-1965): He sets up kings and removes them (Daniel 2:21); His kingdom cannot be shaken (Hebrews 12:28); faith teaching.
-    'll431-',
     // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
     'll435-',
     // ll447 The Kingdom of Yahweh and Social Justice, Part 1 (DR-1989): serving the least is serving Him (Matthew 25:40); His kingdom is not of this world (John 18:36); faith teaching.
