@@ -1040,6 +1040,21 @@
       "notes": ""
     },
     {
+      "id": "ll504-it-is-good-that-a-man-bear-the-yoke-in-his-youth-learning",
+      "date": "2026-12-19",
+      "task": "L504 It Is Good That a Man Bear the Yoke in His Youth: a Living Lesson from an app lesson row on an investor's counsel to the young on learning, service and ownership, whole-Word retrieval first",
+      "drs": [
+        "DR-2072"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov132-if-the-watchman-see-the-sword-come",
       "date": "2026-12-19",
       "task": "sov132 If the Watchman See the Sword Come: a Sovereign A.I. week from an app lesson row on a security career forecast, whole-Word retrieval first, built by its generator",
@@ -1529,6 +1544,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
       "notes": "Not the repair of a drift, which stays refused. Proven to catch: an unheld reference, a part not in its verse and an unreadable token each leave the token and fail the new token gate."
+    },
+    {
+      "id": "ll507-she-judged-israel-at-that-time-women-who-lead-the-multitude",
+      "date": "2026-12-19",
+      "task": "L507 She Judged Israel at That Time: a Living Lesson from an app lesson row on Black women's political leadership, taught without a party side, whole-Word retrieval first",
+      "drs": [
+        "DR-2075"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-ll442-nas-c4158d33",
@@ -2734,6 +2764,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "sov133-ask-for-the-old-paths",
+      "date": "2026-12-19",
+      "task": "sov133 Ask for the Old Paths: a Sovereign A.I. week from an app lesson row on files and folders over agent swarms, whole-Word retrieval first, built by its generator",
+      "drs": [
+        "DR-2076"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 10,
       "notes": ""
     },
     {
@@ -4101,6 +4146,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 16,
       "notes": "six parallel readers audited the catalog for DR-1694; one fork wrote L345"
+    },
+    {
+      "id": "ll510-before-abraham-was-i-am-what-jesus-said-of-himself-the",
+      "date": "2026-12-19",
+      "task": "L510 Before Abraham Was, I Am: a Living Lesson from an app lesson row on a reaction video about whether Jesus is divine, the texts read in place, whole-Word retrieval first",
+      "drs": [
+        "DR-2079"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-ll435-nas-a204f6f4",
@@ -6418,6 +6478,21 @@
       "notes": "Found proving #3126's merge with prove-deploy."
     },
     {
+      "id": "ll506-one-manner-of-law-the-word-person-in-the-fourteenth",
+      "date": "2026-12-19",
+      "task": "L506 One Manner of Law: a Living Lesson from an app lesson row on the Fourteenth Amendment's word person and the freedmen's schools, whole-Word retrieval first",
+      "drs": [
+        "DR-2074"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1885-integrity-baseline-is-light",
       "date": "2026-12-15",
       "task": "A re-measured Learn integrity baseline is lesson-only in the CI classifier, so a lower-numbered lesson's re-measure stops running every leg (DR-1885)",
@@ -6940,6 +7015,21 @@
       "notes": "Thread 1a250720e00b0154. Word first on Haggai 1:4 and 1:9, unused by any earlier week. House measured: a trial merge of one waiting lesson branch hit six shared files; the resolver settles three. Proven to catch: an altered verse word, a bare-quoted newsletter line, the generic name, a capitalized adversary, and a band without the semantic conflict."
     },
     {
+      "id": "ll509-he-hath-but-a-short-time-the-fallen-angels-from-the-garden",
+      "date": "2026-12-19",
+      "task": "L509 He Hath but a Short Time: a Living Lesson from an app lesson row on a Tesla storytelling video about the fallen angels, the family taught as a story, whole-Word retrieval first",
+      "drs": [
+        "DR-2078"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "aris-road-comes-home",
       "date": "2026-11-24",
       "task": "Ari's LLM server had no installer and /llm no Funnel row; an installer, a unit, a fail-closed key gate and the recorded row",
@@ -7042,6 +7132,21 @@
       "costUsd": null,
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "ll511-comfort-one-another-with-these-words-the-catching-up-read-as",
+      "date": "2026-12-19",
+      "task": "L511 Comfort One Another With These Words: a Living Lesson from an app lesson row on a rapture podcast, 1 Thessalonians 4 read as comfort and fear answered, whole-Word retrieval first",
+      "drs": [
+        "DR-2080"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -7650,6 +7755,21 @@
       "notes": "Darrell caught it on the live site. 1 Kings 21:29 was quoted half: the verse grants a delay, not a pardon. Four passages fixed on main's copy, every quotation checked verbatim against app/public/bible/kjv, guard proven to catch the old ending."
     },
     {
+      "id": "ll505-yet-no-man-remembered-that-same-poor-man-the-distiller-who",
+      "date": "2026-12-19",
+      "task": "L505 Yet No Man Remembered That Same Poor Man: a Living Lesson from an app lesson row on forgotten labor behind a whiskey brand and a charge not yet proven, whole-Word retrieval first",
+      "drs": [
+        "DR-2073"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll422-nas-bb30c577",
       "date": "2026-12-16",
       "task": "L422 Enduring Darkness with Light — Embracing Yahweh’s Guidance: a Living Lesson built on the NAS by the lesson builder from row(s) a981daa4, written by tower-left",
@@ -7807,6 +7927,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Proven to catch: pressing View all puts every card in the grid; on the real largest topic one press draws all."
+    },
+    {
+      "id": "ll512-this-is-my-infirmity-psalm-77-as-a-pattern-of-lament-sorrow",
+      "date": "2026-12-19",
+      "task": "L512 This Is My Infirmity: a Living Lesson from an app lesson row on a reel reading Psalm 77 as lament, the psalm read whole and in order, whole-Word retrieval first",
+      "drs": [
+        "DR-2081"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1886-ledger-line-kept-once",
@@ -9121,6 +9256,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 2,
       "notes": "Guard now reads commands behind if and !; proof is the next NAS read."
+    },
+    {
+      "id": "ll508-rooted-and-built-up-steady-legs-the-weak-side-trained-first",
+      "date": "2026-12-19",
+      "task": "L508 Rooted and Built Up: a Living Lesson from an app lesson row on balance stances and training the weak leg first, whole-Word retrieval first",
+      "drs": [
+        "DR-2077"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "pm17-can-two-walk-together",
