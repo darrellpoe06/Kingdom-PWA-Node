@@ -6888,6 +6888,21 @@
       "notes": "cause traced to the builder tagging at push"
     },
     {
+      "id": "ll463-rebuild-2026-12-19",
+      "date": "2026-12-19",
+      "task": "Rebuild L463 in place under DR-2084: racism faced honestly, no sweeping charge against any people, every voice weighed; whole-Word retrieval first",
+      "drs": [
+        "DR-2090"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l347-he-is-worth-the-rigor",
       "date": "2026-11-26",
       "task": "L347 He Is Worth the Rigor: Darrell's spoken teaching on growing by doing and longsuffering with the slower grower, built as a Living Lesson, plus its Relationships shelf entry",
