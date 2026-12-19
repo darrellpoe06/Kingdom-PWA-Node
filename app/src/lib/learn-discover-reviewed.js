@@ -100,6 +100,10 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll499 Precept Upon Precept (DR-2063): the proof text read in its chapter, Scripture compared with Scripture; Bible.
+    'll499-',
+    // ll495 They Overcame Him by the Blood of the Lamb (DR-2059): Revelation 12 as the birth seen from heaven, the enemy on a leash; Bible.
+    'll495-',
     // ll493 See Thou Do It Not (DR-2056): the nine-rank angel chart tested by the Word; Bible.
     'll493-',
     // ll492 By Faith Enoch Was Translated (DR-2055): Enoch and the Watchers as the Word tells them, the Book of Enoch named; Bible.
@@ -149,7 +153,11 @@ export const REVIEWED = Object.freeze({
   // ll482 As the Mountains Are Round About Jerusalem (DR-2043): Judah's name, land and city weighed by the Word; history.
   // ll487 Not My People, Now His Children (DR-2048): the scattered tribes and the America claim weighed by the Word; history.
   // ll489 Whose Hatred Is Covered by Deceit (DR-2050): the Klan's rebrand weighed by its fruit; history.
-  history: ['ll489-', 'll487-', 'll482-', 'll480-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
+  // ll497 Changed the Glory Into an Image (DR-2061): no people is divine, Africa in the Word, one blood against hatred; history.
+  // ll498 I Am Black, but Comely (DR-2062): Anne Boleyn's recorded complexion, a word read in its own century, every claim proved both ways; history.
+  // ll500 If Ye Bite and Devour One Another (DR-2064): a death mourned not used, no group blame, Black and Asian neighbors' shared history; history.
+  // ll501 Lest Thy Brother Should Seem Vile (DR-2065): mass incarceration and the sentence that never ends, weighed by Deuteronomy 25:3; history.
+  history: ['ll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
     // ll449 The Importance of Accountability and Unity Among Black Communities (DR-1993): waiting for the facts before judging,
     // repentance and unity across the community, as ll428 teaches its peace and autonomy; the world as it is.
     'll449-',
@@ -165,7 +173,8 @@ export const REVIEWED = Object.freeze({
     'll465-',
     // ll468 Pro-black and Christian, A Historical Perspective (DR-2015): Douglass, King and Wells read beside salvation in no other name (Acts 4:12) and the Word above the tradition of the elders (Matthew 15:2); a history lesson, placed 2026-12-18.
     'll468-'],
-  leadership: ['ll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
+  leadership: ['ll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 Balancing Economic Progress and Environmental Stewardship (DR-2007): laws read by the fast Yahweh chose (Isaiah 58:6-7) and the King who executes justice (Jeremiah 23:5-6); leadership in law.
     'll461-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
@@ -176,12 +185,15 @@ export const REVIEWED = Object.freeze({
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
   // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
-  money: ['ll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
+  // ll494 Exact No More Than That Which Is Appointed (DR-2058): the house bill paid in full and checked for a just measure; money.
+  money: ['ll494-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
     // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
     'll454-',
     // ll459 Breaking Free from Invisible Chains (DR-2005): debt, global finance and Yahweh's provision (Proverbs 12:19; James 5:1; Deuteronomy 8:17); money and the nations.
     'll459-'],
-  business: ['ll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
+  // ll496 He That Is Higher Than the Highest Regardeth (DR-2060): the workplace decision bent out of sight, and the record the worker keeps; business.
+  // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
+  business: ['ll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
