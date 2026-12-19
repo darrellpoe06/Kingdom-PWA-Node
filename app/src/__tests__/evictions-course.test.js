@@ -497,7 +497,7 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
     expect([...mine].filter((c) => theirs.has(c)).sort()).toEqual(['Deuteronomy 24', 'Leviticus 25', 'Matthew 18', 'Micah 2']);
   });
 
-  it('shares exactly EIGHTEEN verses with courses OUTSIDE the department, and names them', () => {
+  it('shares exactly NINETEEN verses with courses OUTSIDE the department, and names them', () => {
     // The department pin above is verse-level zero. This is the wider picture,
     // pinned so the narrower claim cannot be mistaken for a catalog-wide one.
     //
@@ -588,11 +588,20 @@ describe('FRESHNESS INSIDE THE DEPARTMENT, measured rather than claimed (DR-0076
     // one without a roof. Both read Job 31 on the door kept open to the one
     // with nowhere to sleep: re-pinned rather than loosened, and the title
     // says EIGHTEEN.
+    //
+    // And to NINETEEN on 2026-12-19 when ll506 (One Manner of Law, DR-2074)
+    // landed in Living Lessons: it quotes Deuteronomy 24:17, the judgment of
+    // the stranger and the fatherless not perverted, beside the Law's one law
+    // for every person, as the old root of equal protection. This course reads
+    // the same verse for the widow's raiment that may never be taken in pledge.
+    // Both read Deuteronomy 24 on the protection that rises as a person grows
+    // more exposed: re-pinned rather than loosened, and the title says NINETEEN.
     expect([...outside].sort()).toEqual([
       'Amos 2:6',
       'Amos 2:7',
       'Deuteronomy 24:10',
       'Deuteronomy 24:11',
+      'Deuteronomy 24:17',
       'Deuteronomy 24:6',
       'Job 24:2',
       'Job 24:7',
