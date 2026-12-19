@@ -6925,6 +6925,21 @@
       "notes": "Darrell: courses should be rewarded"
     },
     {
+      "id": "credit-real-speakers-and-readable-selection",
+      "date": "2026-12-19",
+      "task": "Nine research lessons credited to their real speakers (44 places), the Enoch note stops asserting a verdict, selected text clears WCAG AA",
+      "drs": [
+        "DR-2068"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2,
+      "estimateWithoutAiHours": 12,
+      "notes": "Wall-clock is the session's own reading, no token meter. Corrected through the builder's own mend, no writer run."
+    },
+    {
       "id": "sov74",
       "date": "2026-11-12",
       "task": "sov74, with all thy getting get understanding: the Sovereign A.I. week built from a video on A.I. in schools, taught Word-first and tied to the learner record settled the same night",
@@ -8111,6 +8126,21 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 24,
       "notes": "No token meter in this session; tokens and cost are null."
+    },
+    {
+      "id": "one-probe-after-a-vendor-limit",
+      "date": "2026-12-19",
+      "task": "The lesson builder runs one build at a time within a week of a vendor limit; 65 rows had failed on one limit inside one hour on four days",
+      "drs": [
+        "DR-2070"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 6,
+      "notes": "Proven to catch: the herd test fails with the ceiling lifted. Wall-clock is the session's own reading, no token meter."
     },
     {
       "id": "lesson-ll405-weighed-in-the-balances",
