@@ -7380,6 +7380,21 @@
       "notes": "Measured on the live rows: of 108 hand-backs, talkTogether in 2, an OAuth refresh race in 13. Two of my own counts were wrong first and are corrected in the record."
     },
     {
+      "id": "ll494-exact-no-more-than-that-which-is-appointed-the-fixed-payment",
+      "date": "2026-12-19",
+      "task": "L494 Exact No More Than That Which Is Appointed: a Living Lesson from an app lesson row on escrow and the property tax bill, whole-Word retrieval first",
+      "drs": [
+        "DR-2058"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1636-store-price-wraps",
       "date": "2026-11-24",
       "task": "The Store's PoeTech+ course cards: a long price wraps below the title instead of squeezing it",
