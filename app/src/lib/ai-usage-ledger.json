@@ -2531,6 +2531,21 @@
       "notes": ""
     },
     {
+      "id": "ll499-precept-upon-precept-the-verse-read-in-its-chapter-and-the",
+      "date": "2026-12-19",
+      "task": "L499 Precept Upon Precept: a Living Lesson from an app lesson row on a teacher's method of building doctrine from the Word, the proof text read in its chapter, whole-Word retrieval first",
+      "drs": [
+        "DR-2063"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "relationships-in-one-place",
       "date": "2026-11-26",
       "task": "A Relationships shelf on the Learn home: 19 hand-picked marriage, love, family and friendship lessons, with See All",

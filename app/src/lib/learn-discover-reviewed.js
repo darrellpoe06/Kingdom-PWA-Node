@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll499 Precept Upon Precept (DR-2063): the proof text read in its chapter, Scripture compared with Scripture; Bible.
+    'll499-',
     // ll495 They Overcame Him by the Blood of the Lamb (DR-2059): Revelation 12 as the birth seen from heaven, the enemy on a leash; Bible.
     'll495-',
     // ll493 See Thou Do It Not (DR-2056): the nine-rank angel chart tested by the Word; Bible.
