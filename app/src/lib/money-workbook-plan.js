@@ -63,7 +63,7 @@ function blockedBy(pkg, answers, needles) {
   return null;
 }
 
-export function planFuture(pkg, data, decisions, { today }) {
+export function planFuture(pkg, data, decisions, { today, limit = null }) {
   const answers = (decisions && decisions.answers) || {};
   const entities = (data && data.entities) || [];
   const accounts = (data && data.accounts) || [];
@@ -228,6 +228,10 @@ export function planFuture(pkg, data, decisions, { today }) {
         source: 'workbook',
       },
     });
+  }
+  if (limit != null) {
+    for (const [list, what] of [[schedules, (x) => `Pay dates: ${x.label}`], [bills, (x) => `Bill: ${x.record.name}`], [debts, (x) => `Debt: ${x.record.name}`]])
+      for (const x of list.splice(limit)) hold(what(x), 'not in this small test batch');
   }
   return { schedules, bills, debts, held, count: schedules.length + bills.length + debts.length };
 }

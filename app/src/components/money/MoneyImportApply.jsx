@@ -37,13 +37,14 @@ export async function readSavedIds(ids, { storage = typeof window !== 'undefined
 export default function MoneyImportApply({ money, pkg, recon, decisions, coverage, books, today, fileName = null, readBack = readSavedIds }) {
   const data = useMemo(() => (money && money.data) || {}, [money]);
   const [approved, setApproved] = useState(false);
+  const [small, setSmall] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const plan = useMemo(
     () => (recon && books.canCompare ? planImport(pkg, recon, decisions, data, { today }) : null),
     [pkg, recon, books.canCompare, decisions, data, today]
   );
-  const future = useMemo(() => (recon && books.canCompare ? planFuture(pkg, data, decisions, { today }) : null), [pkg, recon, books.canCompare, data, decisions, today]);
+  const future = useMemo(() => (recon && books.canCompare ? planFuture(pkg, data, decisions, { today, limit: small ? 1 : null }) : null), [pkg, recon, books.canCompare, data, decisions, today, small]);
   const writers = money && money.commitImportedRows && money.deleteTransaction && money.setData && money.addAccounts && money.deleteAccount;
   const gates = [
     [books.canCompare, 'Your saved records are loaded and real'],

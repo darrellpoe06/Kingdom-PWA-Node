@@ -5281,6 +5281,21 @@
       "notes": "Editor-first in every build plus a two-a-sweep repair pass; 12 cases, two mutations caught."
     },
     {
+      "id": "money-proof-prep-2026-12-19",
+      "date": "2026-12-19",
+      "task": "Withhold Safe to Spend on missing minimums; small test batch",
+      "drs": [
+        "DR-2069"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "ll329-what-mean-these-stones",
       "date": "2026-11-18",
       "task": "L329 What Mean These Stones, from one forwarded technology-podcast recap, all four age bands, shared gate plus tier, privacy and one-teaching checks",
