@@ -2231,20 +2231,51 @@ class Brakes(unittest.TestCase):
 
     def test_with_no_tower_here_or_the_switch_off_the_governors_mode_runs_as_before(self):
         gone = dict(self.TOWER, ok=False, cause="timed-out")
-        for writers, flag in (([self.VENDOR, gone], None), ([self.VENDOR, self.TOWER], False)):
+        # (writers, switch, builds): no tower = the vendor alone, under the one-probe ceiling
+        # (DR-2070); a tower that answers is a house writer and is under no vendor ceiling
+        for writers, flag, want in (([self.VENDOR, gone], None, lb.VENDOR_AFTER_LIMIT_CAP), ([self.VENDOR, self.TOWER], False, 4)):
             svc, specs = self.seated(writers, house_first=flag)
             started = [x for x in svc.consider(None) if isinstance(x, list)]
             for t in svc.threads:
                 t.join(5)
-            self.assertEqual(len(started), 4)
+            self.assertEqual(len(started), want)
             self.assertTrue(all("writer_mode" not in s for s in specs))
 
-    def test_an_old_limit_or_a_passing_moment_is_no_hold(self):
-        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
+    def test_a_limit_older_than_a_week_or_a_passing_moment_is_no_hold(self):
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_WEEK_SECONDS + 60)
         self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
         rows, now = self.limit_rows(failed_ago=600)
         rows[-1]["tags"][-1] = "build-reason:transient: Failed to refresh OAuth token"
         self.assertEqual(len(self.started_under(rows, now, self.VENDOR_ONLY)[0]), 3)
+
+    def test_PROVEN_TO_CATCH_the_first_look_after_a_wake_is_one_probe_not_a_herd(self):
+        """DR-2070. 65 rows failed on one weekly limit in one hour, four times,
+        because a wake erased the only memory the probe rule read. A limit seen
+        in the last week now caps the vendor writer at ONE build in flight, even
+        when a wake says nothing has failed since."""
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60, n=3)
+        builds, _ = self.started_under(rows, now, self.VENDOR_ONLY)
+        self.assertEqual(len(builds), lb.VENDOR_AFTER_LIMIT_CAP)
+        rows65 = [row("r%d" % i, "A teaching number %d about the vine and the branches that abide." % i) for i in range(65)]
+        rows65.append(rows[-1])
+        builds, _ = self.started_under(rows65, now, self.VENDOR_ONLY)
+        self.assertEqual(len(builds), 1, "65 waiting rows must start ONE probe, not 65")
+
+    def test_no_second_build_starts_while_the_probe_is_in_flight(self):
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_MEMORY_SECONDS + 60)
+        st = {"writers": self.VENDOR_ONLY}
+        self.assertEqual(lb.vendor_start_cap(rows, st, now, 0, None), 1)
+        self.assertEqual(lb.vendor_start_cap(rows, st, now, 1, None), 0)
+        self.assertEqual(lb.vendor_start_cap(rows, st, now, 1, 0), 0)
+
+    def test_with_no_limit_in_a_week_there_is_no_ceiling_and_a_house_writer_has_none(self):
+        rows, now = self.limit_rows(failed_ago=lb.VENDOR_LIMIT_WEEK_SECONDS + 60)
+        st = {"writers": self.VENDOR_ONLY}
+        self.assertIsNone(lb.vendor_start_cap(rows, st, now, 0, None))
+        self.assertIsNone(lb.vendor_start_cap(rows, st, now, 50, None))
+        house = {"writers": [{"kind": "ollama", "ok": True}]}
+        rows2, now2 = self.limit_rows(failed_ago=600)
+        self.assertIsNone(lb.vendor_start_cap(rows2, house, now2, 99, None))
 
     def test_a_requeued_row_no_longer_holds_the_queue(self):
         rows, now = self.limit_rows(failed_ago=600)
