@@ -7695,6 +7695,21 @@
       "notes": "No code shipped on purpose. The obvious fix - a timeout-minutes cap on the deploy's join step - was parked because DR-0107 forbids buying deploy-lane change with velocity and because every join measurement available is of a FAILING join, so there is no healthy baseline to size a cap against. Two of my own readings were wrong first (a 19 ms error-echo step mistaken for the join; a stale in_progress snapshot read as 8 minutes) and both are recorded in the DR."
     },
     {
+      "id": "ll488-children-of-the-promise-deuteronomy-28-the-gentile-witnesses",
+      "date": "2026-12-19",
+      "task": "L488 Children of the Promise: a Living Lesson rebuilt from an app lesson row on a Black-Israelite compilation video, whole-Word retrieval first, the record checked",
+      "drs": [
+        "DR-2049"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "pictures-in-one-ask",
       "date": "2026-11-12",
       "task": "A work order's thumbnails fetched in batches on the shared picture queue instead of one request per tile; the row toggle's focus ring made keyboard-only so a tap leaves no frame",
