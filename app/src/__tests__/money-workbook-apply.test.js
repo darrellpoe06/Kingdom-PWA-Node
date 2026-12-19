@@ -198,3 +198,14 @@ describe('after import the engines read the saved rows', () => {
     expect(JSON.stringify(dp.rows[0])).toContain('1260');
   });
 });
+
+describe('small test batch', () => {
+  it('keeps only the newest row and holds the others', () => {
+    const p = pkg([row('s1', { date: '2026-12-08' }), row('s2', { date: '2026-12-12', amount: -5 }), row('s3', { date: '2026-12-10', amount: -6 })]);
+    const data = base();
+    const recon = reconcileWithExisting(p, data, { accountMap: decisions.accountMap });
+    const plan = planImport(p, recon, decisions, data, { today: TODAY, limit: 1 });
+    expect(plan.add.map((x) => x.stage.stageId)).toEqual(['s2']);
+    expect(plan.held.filter((h) => /small test batch/.test(h.reason))).toHaveLength(2);
+  });
+});

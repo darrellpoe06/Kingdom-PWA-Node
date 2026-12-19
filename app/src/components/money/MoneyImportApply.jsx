@@ -37,13 +37,14 @@ export async function readSavedIds(ids, { storage = typeof window !== 'undefined
 export default function MoneyImportApply({ money, pkg, recon, decisions, coverage, books, today, fileName = null, readBack = readSavedIds }) {
   const data = useMemo(() => (money && money.data) || {}, [money]);
   const [approved, setApproved] = useState(false);
+  const [small, setSmall] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const plan = useMemo(
-    () => (recon && books.canCompare ? planImport(pkg, recon, decisions, data, { today }) : null),
-    [pkg, recon, books.canCompare, decisions, data, today]
+    () => (recon && books.canCompare ? planImport(pkg, recon, decisions, data, { today, limit: small ? 1 : null }) : null),
+    [pkg, recon, books.canCompare, decisions, data, today, small]
   );
-  const future = useMemo(() => (recon && books.canCompare ? planFuture(pkg, data, decisions, { today }) : null), [pkg, recon, books.canCompare, data, decisions, today]);
+  const future = useMemo(() => (recon && books.canCompare ? planFuture(pkg, data, decisions, { today, limit: small ? 1 : null }) : null), [pkg, recon, books.canCompare, data, decisions, today, small]);
   const writers = money && money.commitImportedRows && money.deleteTransaction && money.setData && money.addAccounts && money.deleteAccount;
   const gates = [
     [books.canCompare, 'Your saved records are loaded and real'],
@@ -189,6 +190,20 @@ export default function MoneyImportApply({ money, pkg, recon, decisions, coverag
           </p>
         </div>
       )}
+      <label className="flex items-start gap-2 text-[0.8125rem] text-[#1A1815] min-h-[44px]">
+        <input
+          type="checkbox"
+          checked={small}
+          disabled={busy}
+          onChange={(e) => {
+            setSmall(e.target.checked);
+            setApproved(false);
+          }}
+          data-testid="import-small"
+          className="mt-1 h-5 w-5"
+        />
+        <span>Small test batch only: the newest bank row, one bill, one pay schedule, one debt. Everything else stays held.</span>
+      </label>
       <label className="flex items-start gap-2 text-[0.8125rem] text-[#1A1815] min-h-[44px]">
         <input
           type="checkbox"

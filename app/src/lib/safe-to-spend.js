@@ -375,13 +375,14 @@ export function obligationEvents(data, sc, start, end, settings = {}, opts = {})
   const debtDueDays = settings.debtDueDays || {};
   const dateNeeded = [];
   const notBills = [];
+  const missingMinimums = []; // owed debts with no minimum payment on file: a required obligation the plan cannot see
   let assumedDebtTiming = 0;
   for (const dbt of deriveDebts(data, asOf)) {
     if (!inScope(sc, dbt.entityId)) continue;
     if (seenPayees.has(payeeKey(dbt.name || ''))) continue; // the obligation already carries it
     if (dbt.source === 'rental' && linkedMortgages.has(dbt.rentalId)) continue; // a confirmed bill already carries it
     if (scheduledKeys.has(payeeKey(dbt.name || ''))) continue; // a scheduled row already carries it
-    const min = Number(dbt.minPayment) || 0; if (min <= 0) continue;
+    const min = Number(dbt.minPayment) || 0; if (min <= 0) { if ((Number(dbt.balance) || 0) > 0.01) missingMinimums.push(dbt.name || 'A debt'); continue; }
     // NO INVENTED DUE DATE (Christina 2026-11-16: "Do not assign all credit
     // cards a December 1 due date unless that is their actual confirmed due
     // date"; approved 2026-11-17: "Debts without confirmed due dates should
@@ -587,7 +588,7 @@ export function obligationEvents(data, sc, start, end, settings = {}, opts = {})
   const settledOut = settleOccurrences(live, data, asOf);
   assumptions.push(...settledOut.assumptions);
   if (notBills.length) assumptions.push(`${notBills.length} repeating purchase${notBills.length === 1 ? '' : 's'} (${notBills.slice(0, 3).map((n) => n.label).join(', ')}${notBills.length > 3 ? ', …' : ''}) ${notBills.length === 1 ? 'is' : 'are'} everyday spending, not ${notBills.length === 1 ? 'a bill' : 'bills'}: counted in the spending budget, not projected as future bills.`);
-  return { events: settledOut.events, assumptions, inferredMonthly, settled: [...inBalance, ...settledOut.settled], duplicates, waitingOnLedger: settledOut.waitingOnLedger, notBills, dateNeeded };
+  return { events: settledOut.events, assumptions, inferredMonthly, settled: [...inBalance, ...settledOut.settled], duplicates, waitingOnLedger: settledOut.waitingOnLedger, notBills, dateNeeded, missingMinimums };
 }
 
 // The words that name a payee, without the bank's noise (Zelle codes, "Online
@@ -1307,7 +1308,9 @@ function forScope(data, sc, asOf, settings, opts) {
   const notReconciled = balanceSources.filter((b) => b.counted && (!b.verifiedOn || b.verifiedDaysAgo > CHECKPOINT_FRESH_DAYS));
   const reconciliationRequired = spendable.length > 0 && notReconciled.length > 0;
   const unreconciledSafe = round2(Math.max(0, lowest.amount - minCushion));
-  const safeToSpendNow = reconciliationRequired ? 0 : unreconciledSafe;
+  // Also withheld while an owed debt has no minimum on file: the plan would lay out nothing for it (DR-2069).
+  const missingMinimums = obligations.missingMinimums || [], obligationsIncomplete = spendable.length > 0 && missingMinimums.length > 0, withheld = reconciliationRequired || obligationsIncomplete;
+  const safeToSpendNow = withheld ? 0 : unreconciledSafe;
   const shortfall = round2(Math.max(0, minCushion - lowest.amount));
   const nextIncome = income.events.filter((e) => e.date > isoDay(asOf)).sort((a, b) => a.date.localeCompare(b.date))[0] || null;
   // What Safe to Spend would read IF the unconfirmed income arrives on the
@@ -1320,7 +1323,7 @@ function forScope(data, sc, asOf, settings, opts) {
     through: isoDay(end),
     items: unconfirmedIncomeEvents.map((e) => ({ date: e.date, label: e.label, amount: round2(e.amount), status: e.status || 'inferred', statusNote: e.statusNote || null, frequency: e.frequency || null, accountId: e.accountId || null, accountName: e.accountId ? ((data?.accounts || []).find((a) => a.id === e.accountId)?.name || null) : null, entityId: e.entityId ?? null })),
     lowest: withUnconfirmed.lowest,
-    safeToSpend: reconciliationRequired ? 0 : round2(Math.max(0, withUnconfirmed.lowest.amount - minCushion)),
+    safeToSpend: withheld ? 0 : round2(Math.max(0, withUnconfirmed.lowest.amount - minCushion)),
     unreconciledSafe: round2(Math.max(0, withUnconfirmed.lowest.amount - minCushion)),
   };
 
@@ -1351,6 +1354,7 @@ function forScope(data, sc, asOf, settings, opts) {
     `Accrue the undated reserves day by day: $${accrual.living.toLocaleString()}/mo living expenses, $${accrual.tax.toLocaleString()}/mo tax set-aside, $${accrual.savings.toLocaleString()}/mo planned savings.`,
     `The lowest projected balance is $${lowest.amount.toLocaleString()} on ${lowest.date}. Keep the $${minCushion.toLocaleString()} cash cushion: ${lowest.amount - minCushion >= 0 ? `$${unreconciledSafe.toLocaleString()} could be spent today without any projected balance dropping below the cushion${reconciliationRequired ? ' IF the balances were right' : ''}.` : `the cushion is short by $${shortfall.toLocaleString()}, so nothing is safely spendable today.`}`,
   ];
+  if (obligationsIncomplete) { explanation.unshift(`SAFE TO SPEND: $0. NOT RELIABLE — REQUIRED PAYMENTS MISSING. No minimum payment is on file for: ${missingMinimums.join(', ')}. Add each minimum in Debts; until then the plan lays out nothing for it.`); reasons.unshift(`Required payments missing: no minimum on file for ${missingMinimums.join(', ')}.`); if (status === 'verified') status = 'estimate'; }
   if (reconciliationRequired) {
     explanation.unshift(`SAFE TO SPEND: $0. UNVERIFIED — RECONCILIATION REQUIRED. Not checked against the bank: ${notReconciled.map((b) => `${b.name} (${b.provisional ? `your approximate $${b.balance.toLocaleString()}` : (b.verifiedOn ? `last checked ${b.verifiedOn}` : `ledger arithmetic $${b.balance.toLocaleString()}`)})`).join(', ')}. Nothing is shown as spendable until every account is checked against the bank.`);
     reasons.unshift(`Reconciliation required: ${notReconciled.map((b) => b.name).join(', ')} not checked against the bank.`);
@@ -1362,7 +1366,7 @@ function forScope(data, sc, asOf, settings, opts) {
     period: { id: period.id, label: period.label, start: isoDay(start), end: isoDay(end), days },
     status, confidence: { level: status, reasons },
     freshness, balanceSources, windows,
-    safeToSpendNow, shortfall, overdraftDate, reconciliationRequired, unreconciledSafe,
+    safeToSpendNow, shortfall, overdraftDate, reconciliationRequired, obligationsIncomplete, missingMinimums, unreconciledSafe,
     lines: {
       availableCash, unverifiedExcluded, investmentsHeldApart: investments, pendingHolds: 0,
       billsDue, debtMinimums, livingExpenses: livingReserved, taxesReserved: taxReserved, savingsReserved,
@@ -1443,7 +1447,7 @@ function consolidated(data, sc, asOf, settings, opts) {
     period: first ? first.period : { id: opts.period || 'next-paycheck', label: 'Until next paycheck', start: isoDay(asOf), end: isoDay(asOf), days: 0 },
     status, confidence: { level: status, reasons: [...new Set(byEntity.flatMap((r) => r.confidence.reasons))] },
     freshness: freshest,
-    safeToSpendNow: safe, shortfall, overdraftDate, reconciliationRequired: byEntity.some((r) => r.reconciliationRequired), unreconciledSafe: round2(byEntity.reduce((s, r) => s + (r.unreconciledSafe || 0), 0)),
+    safeToSpendNow: safe, shortfall, overdraftDate, reconciliationRequired: byEntity.some((r) => r.reconciliationRequired), obligationsIncomplete: byEntity.some((r) => r.obligationsIncomplete), missingMinimums: [...new Set(byEntity.flatMap((r) => r.missingMinimums || []))], unreconciledSafe: round2(byEntity.reduce((s, r) => s + (r.unreconciledSafe || 0), 0)),
     lines: {
       availableCash: sumLine('availableCash'), investmentsHeldApart: sumLine('investmentsHeldApart'), pendingHolds: 0,
       billsDue: sumLine('billsDue'), debtMinimums: sumLine('debtMinimums'), livingExpenses: sumLine('livingExpenses'), taxesReserved: sumLine('taxesReserved'), savingsReserved: sumLine('savingsReserved'),

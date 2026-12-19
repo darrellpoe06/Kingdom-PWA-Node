@@ -32,7 +32,7 @@ const MARKER = /review|unclassified|needs|uncategor|confirm|cash app|\?/i;
  * @param data       the saved records {accounts, transactions}
  * @param today      'YYYY-MM-DD'
  */
-export function planImport(pkg, recon, decisions, data, { today }) {
+export function planImport(pkg, recon, decisions, data, { today, limit = null }) {
   const accounts = (data && data.accounts) || [];
   const txns = (data && data.transactions) || [];
   const have = new Set(txns.map((t) => t && t.id));
@@ -101,6 +101,11 @@ export function planImport(pkg, recon, decisions, data, { today }) {
     add.push({ stage: r, accountId, afterCheckpoint: day(r.date) > cpDay[accountId] });
   }
 
+  // A small test batch: the newest rows only; the rest wait, each with its reason.
+  if (limit != null && add.length > limit) {
+    add.sort((x, y) => String(y.stage.date).localeCompare(String(x.stage.date)));
+    for (const x of add.splice(limit)) held.push({ stageId: x.stage.stageId, account: x.stage.account, date: x.stage.date, amount: x.stage.amount, description: x.stage.description, reason: 'not in this small test batch' });
+  }
   // Balance effect per account, by running the app's own balance engine before and after.
   const rows = buildRows(add, { today, batch: 'preview' });
   const before = deriveAccountBalances({ accounts, transactions: txns }, new Date(`${today}T12:00:00`));
