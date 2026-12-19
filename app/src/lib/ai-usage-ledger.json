@@ -7135,6 +7135,21 @@
       "notes": ""
     },
     {
+      "id": "ll511-comfort-one-another-with-these-words-the-catching-up-read-as",
+      "date": "2026-12-19",
+      "task": "L511 Comfort One Another With These Words: a Living Lesson from an app lesson row on a rapture podcast, 1 Thessalonians 4 read as comfort and fear answered, whole-Word retrieval first",
+      "drs": [
+        "DR-2080"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "courses-rewarded",
       "date": "2026-11-12",
       "task": "Courses are rewarded: crown (understood), sword (completed), book (read in full)",

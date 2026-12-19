@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll511 Comfort One Another With These Words (DR-2080): 1 Thessalonians 4 read as comfort, and fear of being left answered; Bible.
+    'll511-',
     // ll510 Before Abraham Was, I Am (DR-2079): what Jesus said of Himself, the worship He received, the women first; Bible.
     'll510-',
     // ll509 He Hath but a Short Time (DR-2078): the fallen angels from Genesis 3:15 to the last page, a Tesla story told as a story; Bible.
