@@ -69,7 +69,7 @@ export const DOORS = [
   {
     path: PERSONAL_DOOR,
     key: 'poetech',
-    label: 'PoeTech',
+    label: 'Family Operating Systems',
     instances: ['poe-family'],
     icon: '/icon-192.png',
     icon512: '/icon-512.png',
