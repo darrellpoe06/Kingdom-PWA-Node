@@ -192,7 +192,8 @@ export const REVIEWED = Object.freeze({
     // ll459 Breaking Free from Invisible Chains (DR-2005): debt, global finance and Yahweh's provision (Proverbs 12:19; James 5:1; Deuteronomy 8:17); money and the nations.
     'll459-'],
   // ll496 He That Is Higher Than the Highest Regardeth (DR-2060): the workplace decision bent out of sight, and the record the worker keeps; business.
-  business: ['ll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
+  // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
+  business: ['ll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
