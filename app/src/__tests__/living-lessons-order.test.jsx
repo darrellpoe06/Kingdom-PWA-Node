@@ -13,21 +13,21 @@
 // export runs in number order under each lesson's own number. PROVEN-TO-CATCH:
 // the division order (the old default) fails the by-number check.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createElement, act } from 'react';
-import { createRoot } from 'react-dom/client';
-import ChurchLearn from '../components/ChurchLearn.jsx';
-import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
 import { LIVING_LESSONS_MODULES, buildLivingLessonsSchedule, exportLivingLessonsCurriculumMarkdown } from '../lib/living-lessons-class.js';
 import { LIVING_LESSONS_ADDED } from '../lib/living-lessons-dates.js';
 // Healthy Living's ids carry no lesson number ("hl-w3-…"), measured 2026-09-24.
 const HEALTHY_LIVING_MODULES = [{ id: 'hl-w3-setback-neuroscience', week: 1 }, { id: 'hl-w3-tre-circadian', week: 2 }];
-import { sectionLessons, SECTION_MIN_LESSONS } from '../lib/lesson-sections.js';
+import { sectionLessons } from '../lib/lesson-sections.js';
 import {
   lessonNumber, isNumberedCourse, orderLessons, ordersFor, numberLabel, formatAdded, monthOf,
   withMonthHeadings, rememberLessonOrder, rememberedLessonOrder, inNumberOrder, ownNumber,
 } from '../lib/lesson-order.js';
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+// The checks on the real Learn tree live in living-lessons-order-tree.test.jsx and
+// living-lessons-order-tree-newest.test.jsx, two mounts to a worker (measured
+// 2026-12-19: four mounts in this one worker passed the CI worker's 4 GB heap
+// once a lesson train added seven Living Lessons; 4.8 GB peak on main, 5.2 GB
+// on the train, heap out of memory in CI run 50446381251 twice).
 
 const ascending = (list) => list.every((m, i) => i === 0 || lessonNumber(m) > lessonNumber(list[i - 1]));
 // The highest lesson number in the course today, read from the course so a new
@@ -292,95 +292,5 @@ describe('the .md export (Darrell: "MD too") runs in number order under each les
   it('the print view order matches: inNumberOrder is ascending on a numbered course and untouched on one that is not', () => {
     expect(ascending(inNumberOrder(buildLivingLessonsSchedule()))).toBe(true);
     expect(inNumberOrder(HEALTHY_LIVING_MODULES).map((m) => m.id)).toEqual(HEALTHY_LIVING_MODULES.map((m) => m.id));
-  });
-});
-
-describe('on the real Learn tree', () => {
-  let container, root;
-  beforeEach(() => {
-    window.localStorage.clear();
-    container = document.createElement('div');
-    document.body.appendChild(container);
-    root = createRoot(container);
-  });
-  afterEach(() => { act(() => root.unmount()); container.remove(); window.localStorage.clear(); });
-  const extraCourses = buildCatalogCourseDescriptors();
-  const mount = () => act(() => root.render(createElement(ChurchLearn, {
-    extraCourses, progress: {}, toggleModule: () => {}, quizState: {}, recordQuiz: () => {},
-    learnLevel: 'auto', setLearnLevel: () => {}, ageBand: 'adult', setAgeBand: () => {},
-  })));
-  const choose = (sel, value) => act(() => {
-    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-    setter.call(sel, value);
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-  const pick = (titleRe) => {
-    const sel = container.querySelector('#learn-course-pick');
-    const opt = [...sel.querySelectorAll('option')].find((o) => titleRe.test(o.textContent || ''));
-    if (!opt) throw new Error(`no option for ${titleRe}`);
-    choose(sel, opt.value);
-  };
-  const nav = () => container.querySelector('[data-testid="course-lessons-first"]');
-  const rowNums = () => [...nav().querySelectorAll('[data-testid="course-lesson-list"] > li[data-lesson-id] [data-lesson-number]')].map((s) => Number(s.getAttribute('data-lesson-number')));
-  const firstRow = () => nav().querySelector('[data-testid="course-lesson-list"] > li[data-lesson-id]');
-
-  it('ALL LESSONS OPENS ON THE LATEST (DR-1808): unpicked, the newest lesson is the first row', () => {
-    mount();
-    pick(/Living Lessons from the Word/);
-    expect(container.querySelector('#learn-lesson-order').value).toBe('newest');
-    expect(rowNums()[0]).toBe(TOP);
-  });
-
-  it('by number, first to last: L1 first, every row shows its own number and day, no division headings', () => {
-    window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ 'living-lessons': 'number' })); // this test is about number order; unpicked, the list opens newest first (DR-1808)
-    mount();
-    pick(/Living Lessons from the Word/);
-    const sel = container.querySelector('#learn-lesson-order');
-    expect(sel, 'the Order select must render beside Show').toBeTruthy();
-    expect(sel.value).toBe('number');
-    expect([...sel.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['By number, oldest first', 'Newest first', 'A to Z', 'Z to A', 'By the Word’s divisions']);
-    const nums = rowNums();
-    expect(nums.length).toBe(LIVING_LESSONS_MODULES.length);
-    expect(nums[0]).toBe(1);
-    expect(nums.every((n, i) => i === 0 || n > nums[i - 1])).toBe(true);
-    expect(firstRow().textContent).toMatch(/^L1 · Jun 24, 2026 · /);
-    expect(nav().textContent).toContain('L192 · Sep 24, 2026');
-    expect(nav().querySelectorAll('li[data-shelf-heading]').length).toBe(0);
-    expect(nav().querySelector('li[data-month-heading="month-2026-06"]').textContent).toMatch(/June 2026/);
-    expect(nav().querySelector('details')).toBe(null);
-  });
-
-  // The month-fold tests live in living-lessons-order-folds.test.jsx: five full
-  // mounts of the real Learn tree in one worker passed 4 GB (CI, 2026-12-01).
-
-  it('Newest first puts the highest-numbered lesson on top, and the pick survives leaving and coming back (kept on the device)', () => {
-    mount();
-    pick(/Living Lessons from the Word/);
-    choose(container.querySelector('#learn-lesson-order'), 'newest');
-    expect(firstRow().getAttribute('data-lesson-id').startsWith(`ll${TOP}-`)).toBe(true);
-    expect(rowNums()[0]).toBe(TOP);
-    expect(rememberedLessonOrder('living-lessons')).toBe('newest');
-    act(() => root.unmount());
-    root = createRoot(container);
-    mount();
-    pick(/Living Lessons from the Word/);
-    expect(container.querySelector('#learn-lesson-order').value).toBe('newest');
-    expect(rowNums()[0]).toBe(TOP);
-  });
-
-  it('a short numbered course gets the same Order control, without the divisions view', () => {
-    // Sovereign A.I. outgrew this example at 30 weeks (SECTION_MIN_LESSONS); the
-    // example is now a course pinned UNDER the line, so it cannot outgrow its premise.
-    const short = extraCourses.find((c) => /^Made in Time/.test(c.meta?.title || ''));
-    expect(short, 'made-in-time is registered').toBeTruthy();
-    expect(short.schedule.length).toBeLessThan(SECTION_MIN_LESSONS);
-    window.localStorage.setItem('poetech.learn.lessonOrder.v1', JSON.stringify({ [short.key || short.meta.key]: 'number' }));
-    mount();
-    pick(/Made in Time/);
-    const sel = container.querySelector('#learn-lesson-order');
-    expect(sel).toBeTruthy();
-    expect([...sel.querySelectorAll('option')].map((o) => o.value)).toEqual(['number', 'newest', 'title', 'title-desc']);
-    expect(container.querySelector('#learn-lesson-shelf')).toBe(null);
-    expect(rowNums()[0]).toBe(1);
   });
 });
