@@ -1,17 +1,17 @@
-# DR-2057: sov132 — Set a Watch Day and Night: which security jobs A.I. shrinks, which it grows, and the watchman a machine cannot replace
+# DR-2057: sov132 — If the Watchman See the Sword Come: which security jobs A.I. shrinks, which it grows, and the watch a machine cannot keep
 
 **Date:** 2026-12-19
 **Status:** Accepted
 **Tier:** A (one Sovereign A.I. week in its own file, built by its generator; content only)
 **Type:** lesson
-**Area:** Sovereign A.I. (`app/src/lib/sovereign-ai-lessons/sov132-set-a-watch-day-and-night.js`, its own file per DR-1830; `scripts/sov132-fill.mjs`), its verse test
+**Area:** Sovereign A.I. (`app/src/lib/sovereign-ai-lessons/sov132-if-the-watchman-see-the-sword-come.js`, its own file per DR-1830; `scripts/sov132-fill.mjs`), its verse test
 **Sent in by:** Darrell, through the app's Research lesson door; app lesson row `6c13c22e-29f7-4bd8-b94e-e86293f5b153`.
 **Reserved:** `refs/heads/reserve/sov132` and DR-2057 through `claim-decision-number.mjs --reserve`.
 **Pairs with:** DR-0060, DR-0610, DR-0076, DR-0098, DR-0100, DR-0210, DR-1830, DR-1913, DR-2010
 
 ## Context
 
-The row held a security career coach's answer to whether A.I. will replace cybersecurity jobs: five roles he expects to shrink (flaw research and testing, script-only automation, single-product support, code-review specialists, button-pushing engineers), five he expects to grow (governance and compliance, identity and access, A.I. and agent security, the hands-on generalist, defenders), and a ladder up to the one who speaks the business's language. Technology work, so Sovereign A.I. Weeks 126, 127 and 128 are named, not re-taught. The sponsor segment is not carried.
+The row held a security career coach's answer to whether A.I. will replace cybersecurity jobs: five roles he expects to shrink (flaw research and testing, script-only automation, single-product support, code-review specialists, button-pushing engineers), five he expects to grow (governance and compliance, identity and access, A.I. and agent security, the hands-on generalist, defenders), and a ladder up to the one who speaks the business's language. Technology work, so Sovereign A.I. Weeks 126, 127 and 128 are named, not re-taught. The sponsor segment is not carried. The first title opened "Set a watch", the same opening as week 117 with six shared verses; the one-teaching-one-lesson guard caught it, so the title opens on Ezekiel 33:6 instead.
 
 ## Decision
 

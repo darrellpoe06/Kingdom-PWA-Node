@@ -5,7 +5,7 @@
 // wisdom asked are in every band, the forecast stays reported, the house is
 // traced to its real rules, and the lesson is whole in every band (DR-2057)
 // =============================================================================
-// Sovereign A.I. week 132, "Set a watch day and night", is built from a
+// Sovereign A.I. week 132, "If the watchman see the sword come", is built from a
 // security career forecast Darrell sent through the app's lesson door (app row
 // 6c13c22e-29f7-4bd8-b94e-e86293f5b153). Built by scripts/sov132-fill.mjs,
 // every verse filled from the KJV on disk.
@@ -17,7 +17,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOVEREIGN_AI_MODULES } from '../lib/sovereign-ai-class.js';
-import * as WEEK_FILE from '../lib/sovereign-ai-lessons/sov132-set-a-watch-day-and-night.js';
+import * as WEEK_FILE from '../lib/sovereign-ai-lessons/sov132-if-the-watchman-see-the-sword-come.js';
 import { fourBandFaults, FOUR_BANDS } from './fixtures/four-band-ladder.js';
 import {
   lessonGateFaults,
@@ -30,7 +30,7 @@ import {
   bareQuoteFaults,
 } from './helpers/living-lesson-gate.js';
 
-const ID = 'sov132-set-a-watch-day-and-night';
+const ID = 'sov132-if-the-watchman-see-the-sword-come';
 const MODULE = SOVEREIGN_AI_MODULES.find((m) => m.id === ID);
 const REPO = join(process.cwd(), '..');
 const clone = () => JSON.parse(JSON.stringify(MODULE));
