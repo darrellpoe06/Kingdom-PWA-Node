@@ -4674,6 +4674,21 @@
       "notes": "Narrowed by substituting main's INDEX against my ledger and vice versa, so the blame landed on the probe and not on correctly placed records."
     },
     {
+      "id": "ll493-see-thou-do-it-not-the-nine-rank-angel-chart-tested-by-the",
+      "date": "2026-12-19",
+      "task": "L493 See Thou Do It Not: a Living Lesson from an app lesson row testing the nine-rank angel chart by the Word, whole-Word retrieval first",
+      "drs": [
+        "DR-2056"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "research-to-lesson-ledger",
       "date": "2026-11-30",
       "task": "The research-to-lesson ledger: all 53 research artifacts classified, a guard and its proven-to-catch test wired into CI",

@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll493 See Thou Do It Not (DR-2056): the nine-rank angel chart tested by the Word; Bible.
+    'll493-',
     // ll492 By Faith Enoch Was Translated (DR-2055): Enoch and the Watchers as the Word tells them, the Book of Enoch named; Bible.
     'll492-',
     // ll491 The Beginning of His Kingdom Was Babel (DR-2054): Nimrod and Babel as the Word tells them, the printed Jasher named; Bible.
