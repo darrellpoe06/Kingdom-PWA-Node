@@ -3863,6 +3863,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "ll487-ye-are-the-sons-of-the-living-god-the-scattered-tribes-the",
+      "date": "2026-12-19",
+      "task": "L487 Not My People, Now His Children: a Living Lesson rebuilt from an app lesson row on the lost-tribes-in-America claim, whole-Word retrieval first, the record checked",
+      "drs": [
+        "DR-2048"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll322-why-should-he-take-away-thy-bed",
       "date": "2026-11-18",
       "task": "L322: why should he take away thy bed, from a forwarded lender offer (taught generically)",
