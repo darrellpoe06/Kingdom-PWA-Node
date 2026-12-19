@@ -45,6 +45,15 @@ const SPANS = [
   'And he shall turn the heart of the fathers to the children, and the heart of the children to their fathers, lest I come and smite the earth with a curse.',
   'Iron sharpeneth iron; so a man sharpeneth the countenance of his friend.',
   'Confess your faults one to another, and pray one for another, that ye may be healed. The effectual fervent prayer of a righteous man availeth much.',
+  // 2026-12-19: why Yahweh allows these conditions, answered from the Word (DR-2084, Darrell's word).
+  'If thou seest the oppression of the poor, and violent perverting of judgment and justice in a province, marvel not at the matter: for he that is higher than the highest regardeth; and there be higher than they.',
+  'But every man is tempted, when he is drawn away of his own lust, and enticed.',
+  'For the love of money is the root of all evil: which while some coveted after, they have erred from the faith, and pierced themselves through with many sorrows.',
+  'The rich ruleth over the poor, and the borrower is servant to the lender.',
+  'For the LORD will plead their cause, and spoil the soul of those that spoiled them.',
+  'The Lord is not slack concerning his promise, as some men count slackness; but is longsuffering to us-ward, not willing that any should perish, but that all should come to repentance.',
+  'When I thought to know this, it was too painful for me; Until I went into the sanctuary of God; then understood I their end.',
+  'to preach deliverance to the captives, and recovering of sight to the blind, to set at liberty them that are bruised,',
 ];
 const CATCH_FROM = 'He that oppresseth the poor reproacheth his Maker: but he that honoureth him hath mercy on the poor.';
 const CATCH_TO = 'He xyzzy oppresseth the poor reproacheth his Maker: but he that honoureth him hath mercy on the poor.';
