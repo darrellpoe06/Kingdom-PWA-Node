@@ -4331,6 +4331,21 @@
       "notes": ""
     },
     {
+      "id": "ll489-whose-hatred-is-covered-by-deceit-a-new-name-for-an-old-klan",
+      "date": "2026-12-19",
+      "task": "L489 Whose Hatred Is Covered by Deceit: a Living Lesson rebuilt from an app lesson row on the Klan's rebrand, whole-Word retrieval first, the record checked",
+      "drs": [
+        "DR-2050"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-progress-bars",
       "date": "2026-11-26",
       "task": "A how-far bar on every lesson card and row in Learn (new look and classic), from each lesson's own measured place; Closest to Finished by lesson across the catalog; the new-look Experience's no-op witnesses now write the place and credit the read on evidence",
