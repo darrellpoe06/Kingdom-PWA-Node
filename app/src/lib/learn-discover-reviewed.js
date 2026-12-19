@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll488 Children of the Promise (DR-2049): Deuteronomy 28 read as written, and who is Abraham's seed; faith.
+    'll488-',
     // ll483 Vengeance Is Mine (DR-2044): Amalek read from the Word, vengeance His, intercession for every side; faith.
     'll483-',
     // Pastor Darby's and Dr. Munroe's teachings are faith teaching, not history (Darrell 2026-12-01: "It's not
@@ -98,6 +100,12 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll493 See Thou Do It Not (DR-2056): the nine-rank angel chart tested by the Word; Bible.
+    'll493-',
+    // ll492 By Faith Enoch Was Translated (DR-2055): Enoch and the Watchers as the Word tells them, the Book of Enoch named; Bible.
+    'll492-',
+    // ll491 The Beginning of His Kingdom Was Babel (DR-2054): Nimrod and Babel as the Word tells them, the printed Jasher named; Bible.
+    'll491-',
     // ll481 Ye Shall Know Them by Their Fruits (DR-2042): the course audit by the Word and by fruit; Bible study method.
     'll481-',
     'll76-',
@@ -139,7 +147,9 @@ export const REVIEWED = Object.freeze({
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).
   // ll480 Righteousness Exalteth a Nation (DR-2041): the 1920s footage of Black towns weighed by the Word; history.
   // ll482 As the Mountains Are Round About Jerusalem (DR-2043): Judah's name, land and city weighed by the Word; history.
-  history: ['ll482-', 'll480-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
+  // ll487 Not My People, Now His Children (DR-2048): the scattered tribes and the America claim weighed by the Word; history.
+  // ll489 Whose Hatred Is Covered by Deceit (DR-2050): the Klan's rebrand weighed by its fruit; history.
+  history: ['ll489-', 'll487-', 'll482-', 'll480-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
     // ll449 The Importance of Accountability and Unity Among Black Communities (DR-1993): waiting for the facts before judging,
     // repentance and unity across the community, as ll428 teaches its peace and autonomy; the world as it is.
     'll449-',
@@ -165,7 +175,8 @@ export const REVIEWED = Object.freeze({
   wellness: ['ll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
   // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
-  money: ['ll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
+  // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
+  money: ['ll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
     // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
     'll454-',
     // ll459 Breaking Free from Invisible Chains (DR-2005): debt, global finance and Yahweh's provision (Proverbs 12:19; James 5:1; Deuteronomy 8:17); money and the nations.
