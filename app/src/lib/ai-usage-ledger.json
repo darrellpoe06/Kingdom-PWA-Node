@@ -5826,6 +5826,21 @@
       "notes": "Measured 994 lessons, 37 age-only, 0 without words."
     },
     {
+      "id": "ll465-rebuild-2026-12-19",
+      "date": "2026-12-19",
+      "task": "Rebuild L465 in place under DR-2084: race, Jewish Americans and a nation today weighed by the Word; promises read in context; whole-Word retrieval first",
+      "drs": [
+        "DR-2087"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "blessings-overtake-full-lesson",
       "date": "2026-11-26",
       "task": "Blessings That Overtake You: a full Word-first lesson on why blessings pursue and Who sends them, with four age versions",
