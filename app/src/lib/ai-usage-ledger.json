@@ -9537,6 +9537,21 @@
       "notes": "The clause is conditional now and still copies no threshold: it points at the per-row attempt count the file already prints for exactly this reason. Proven to catch: restoring the bare phrase fails, and its output reproduces the live shape."
     },
     {
+      "id": "ll497-changed-the-glory-into-an-image-when-a-people-is-made-divine",
+      "date": "2026-12-19",
+      "task": "L497 Changed the Glory Into an Image: a Living Lesson from an app lesson row on a video making a people divine and hostile to another, answered by the Word, whole-Word retrieval first",
+      "drs": [
+        "DR-2061"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll431-nas-17408163",
       "date": "2026-12-16",
       "task": "L431 The Sovereignty of Yahweh in Current Events — Understanding His Judgment and Kingdom: a Living Lesson built on the NAS by the lesson builder from row(s) 6e2c27fb, written by tower-left",
