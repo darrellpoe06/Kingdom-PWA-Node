@@ -176,6 +176,16 @@
 }
 
 /* the headline: heavy upright sans, white, last line gold over a red brush */
+/* THE WORDS ON THE PICTURE STAY IN THE PICTURE (Darrell 2026-12-19, at Big
+   Print on the Fold: "Big print makes the titles leave their habits!!!!").
+   These words are painted on the photograph, as the thumbnail compositor
+   prints them, and the lesson's readable title sits under the card and grows
+   with the reader's text size. In rem they grew with the text too while the
+   picture kept its width, and their lines do not wrap, so they ran out of the
+   frame (measured 2026-12-19 in Chromium, 820px, two cards a row: 0px over at
+   Normal, 20px at Big Print; 390px, two a row: 266px at Big Print). Every
+   size below is written in --ts-fixed, one rem as it is at Normal (DR-1011,
+   index.css): identical at Normal, and it no longer moves with the text size. */
 .ls-headline {
   position: absolute;
   z-index: 2;
@@ -221,7 +231,7 @@
   top: 50%;
   transform: translateY(-50%);
   max-width: 54%;
-  font-size: clamp(1.0625rem, 2.05vw, 1.6875rem);
+  font-size: clamp(calc(1.0625 * var(--ts-fixed, 1rem)), 2.05vw, calc(1.6875 * var(--ts-fixed, 1rem)));
 }
 /* Legibility without darkening the picture: a soft scrim on the text side only
    (the art direction keeps the subject on the right, open space on the left). */
@@ -239,13 +249,13 @@
   left: 4%;
   bottom: 10%;
   max-width: 55%;
-  font-size: clamp(1.75rem, 5vw, 4rem);
+  font-size: clamp(calc(1.75 * var(--ts-fixed, 1rem)), 5vw, calc(4 * var(--ts-fixed, 1rem)));
 }
 .ls-headline--hero {
   position: static;
   align-items: flex-start;
   text-align: left;
-  font-size: clamp(1.5rem, 3.2vw, 3rem);
+  font-size: clamp(calc(1.5 * var(--ts-fixed, 1rem)), 3.2vw, calc(3 * var(--ts-fixed, 1rem)));
   max-width: 100%;
 }
 .ls-headline--hero .ls-hl-line,
@@ -636,7 +646,7 @@
   .ls-headline--hero {
     align-items: center;
     text-align: center;
-    font-size: clamp(1.3125rem, 6.6vw, 2.125rem);
+    font-size: clamp(calc(1.3125 * var(--ts-fixed, 1rem)), 6.6vw, calc(2.125 * var(--ts-fixed, 1rem)));
   }
   .ls-headline--hero .ls-hl-line {
     white-space: normal; /* a phone is too narrow to hold a long title on one line */
@@ -652,13 +662,13 @@
     grid-auto-columns: min(82%, 340px);
   }
   .ls-headline--card {
-    font-size: clamp(1.1875rem, 5.8vw, 1.75rem);
+    font-size: clamp(calc(1.1875 * var(--ts-fixed, 1rem)), 5.8vw, calc(1.75 * var(--ts-fixed, 1rem)));
   }
   .ls-cover-art {
     aspect-ratio: 16 / 10;
   }
   .ls-headline--cover {
-    font-size: clamp(1.625rem, 8vw, 2.5rem);
+    font-size: clamp(calc(1.625 * var(--ts-fixed, 1rem)), 8vw, calc(2.5 * var(--ts-fixed, 1rem)));
     max-width: 70%;
   }
   .ls-row-head h2 {
