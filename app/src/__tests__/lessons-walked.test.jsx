@@ -60,6 +60,28 @@ describe('the fold, rendered', () => {
     expect(container.querySelectorAll('[data-testid="lessons-walked-row"]').length).toBe(0);
     expect(container.querySelector('[data-testid="lessons-walked-line"]').textContent).toContain('3 lessons walked');
   });
+  // Darrell 2026-12-19: "The 139 records I want to be able to see!!!!!!" The
+  // list showed 12 of 151 and "and 139 more" was words, not a door.
+  it('every record can be opened: the more-line shows them all and folds back', async () => {
+    H.records = Array.from({ length: 30 }, (_, i) => ({ user_id: 'u-me', lesson_id: `x${i}`, course_key: 'living-lessons', age_band: 'adult', completed_at: '2026-10-01T10:00:00Z', quiz_attempts: 0, updated_at: `2026-10-${String(30 - i).padStart(2, '0')}T10:00:00Z` }));
+    await mount({ userId: 'u-me' });
+    const rows = () => container.querySelectorAll('[data-testid="lessons-walked-row"]').length;
+    expect(rows()).toBe(12);
+    const btn = container.querySelector('[data-testid="lessons-walked-all"]');
+    expect(btn.textContent).toBe('Show all 30 (and 18 more)');
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    await act(async () => btn.click());
+    expect(rows()).toBe(30);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(btn.textContent).toBe('Show the first 12 only');
+    await act(async () => btn.click());
+    expect(rows()).toBe(12);
+  });
+  it('a short list has no more-line', async () => {
+    H.records = ROWS;
+    await mount({ userId: 'u-me' });
+    expect(container.querySelector('[data-testid="lessons-walked-all"]')).toBeNull();
+  });
   it('says when the records could not be read', async () => {
     H.error = new Error('permission denied');
     await mount({ userId: 'u-me' });
