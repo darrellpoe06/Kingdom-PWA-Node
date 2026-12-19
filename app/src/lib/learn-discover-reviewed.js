@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll509 He Hath but a Short Time (DR-2078): the fallen angels from Genesis 3:15 to the last page, a Tesla story told as a story; Bible.
+    'll509-',
     // ll499 Precept Upon Precept (DR-2063): the proof text read in its chapter, Scripture compared with Scripture; Bible.
     'll499-',
     // ll495 They Overcame Him by the Blood of the Lamb (DR-2059): Revelation 12 as the birth seen from heaven, the enemy on a leash; Bible.
