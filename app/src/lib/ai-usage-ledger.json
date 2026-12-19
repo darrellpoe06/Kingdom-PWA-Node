@@ -5916,6 +5916,21 @@
       "notes": "An older copy of the source was measured short and refused"
     },
     {
+      "id": "ll462-rebuild-2026-12-19",
+      "date": "2026-12-19",
+      "task": "Rebuild L462 in place under DR-2084: money made from debt and empire's ledger weighed by the Word, hostility toward a people refused; whole-Word retrieval first",
+      "drs": [
+        "DR-2093"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-tests-a-change-can-break",
       "date": "2026-12-01",
       "task": "Three pushes in one session went red on tests I could have run locally. Measured the full suite rather than assuming: 80 minutes, 2189 files, 41401 tests. So the gap is selection, not diligence: vitest --changed covers the module graph and misses every test that reads a source file as data, which is where both of the night's data-shaped failures sat. tests-touching.mjs selects by text and names them",
