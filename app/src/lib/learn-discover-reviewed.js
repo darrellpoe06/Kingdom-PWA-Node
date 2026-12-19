@@ -194,7 +194,8 @@ export const REVIEWED = Object.freeze({
   // ll496 He That Is Higher Than the Highest Regardeth (DR-2060): the workplace decision bent out of sight, and the record the worker keeps; business.
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
   // ll504 It Is Good That a Man Bear the Yoke in His Youth (DR-2072): learning before earning, serving well, money kept a servant; business.
-  business: ['ll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
+  // ll505 Yet No Man Remembered That Same Poor Man (DR-2073): credit owed to those whose labor others build on, a charge held as a charge; business.
+  business: ['ll505-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

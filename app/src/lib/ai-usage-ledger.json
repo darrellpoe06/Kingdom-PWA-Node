@@ -7665,6 +7665,21 @@
       "notes": "Darrell caught it on the live site. 1 Kings 21:29 was quoted half: the verse grants a delay, not a pardon. Four passages fixed on main's copy, every quotation checked verbatim against app/public/bible/kjv, guard proven to catch the old ending."
     },
     {
+      "id": "ll505-yet-no-man-remembered-that-same-poor-man-the-distiller-who",
+      "date": "2026-12-19",
+      "task": "L505 Yet No Man Remembered That Same Poor Man: a Living Lesson from an app lesson row on forgotten labor behind a whiskey brand and a charge not yet proven, whole-Word retrieval first",
+      "drs": [
+        "DR-2073"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll422-nas-bb30c577",
       "date": "2026-12-16",
       "task": "L422 Enduring Darkness with Light — Embracing Yahweh’s Guidance: a Living Lesson built on the NAS by the lesson builder from row(s) a981daa4, written by tower-left",
