@@ -2692,6 +2692,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll500-if-ye-bite-and-devour-one-another-a-death-mourned-not-used",
+      "date": "2026-12-19",
+      "task": "L500 If Ye Bite and Devour One Another: a Living Lesson from an app lesson row on the reaction to a subway killing and Black and Asian American solidarity, whole-Word retrieval first",
+      "drs": [
+        "DR-2064"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov102-he-shall-not-be-afraid-of-evil-tidings",
       "date": "2026-12-01",
       "task": "Sovereign A.I. week 102 from one word over a forwarded technology newsletter (thread 1a182d6b6a581622): a second report of the PHP flaw already taught in sov71 and spm11, built only on what is new; Word first on Psalms 112:7 and Isaiah 8:12; the finder's own headline weighed, two witnesses, neither freeze nor flail, and change the locks when memory could be read; four hand-written bands, every verse generator-filled from the KJV; the repository measured for PHP.",
