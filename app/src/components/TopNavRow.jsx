@@ -122,9 +122,18 @@ export default function TopNavRow({ hatch = null, navHistory = {}, collapsed = f
                 click"). Pinned beside the strip, not inside it: at the end of
                 ~35 scrolling tabs they sat off-screen (measured at 800px), and
                 a door you must scroll to find is not one click. The strip's
-                own order is unchanged. From lg the sidebar carries them. */}
+                own order is unchanged. From lg the sidebar carries them.
+                THEY HOLD THEIR SIZE LIKE THE TABS DO (Darrell 2026-12-19, Fold,
+                A++: "Why does the Bible and other tabs push out the other
+                one"). This group was the one part of the row WITHOUT the
+                chrome cap (.ts-chrome-region) and the strip's type size, so it
+                ran 16px at Normal and grew with the reading text while the
+                tabs beside it held. Measured at 673px: at A++ it took 285px
+                and left the strip 166px; at Big Print it took 461px, the strip
+                got 0px and the page overflowed. Same cap and the same
+                text-xs/sm:text-sm as the strip, so the two read as one row. */}
             {quickLinks.length > 0 && (
-              <div data-testid="top-nav-quick" className={`hidden sm:flex shrink-0 items-stretch border-l border-[#E8E4DC] ${tabsHidden ? 'lg:hidden' : ''}`}>
+              <div data-testid="top-nav-quick" className={`ts-chrome-region hidden sm:flex shrink-0 items-stretch text-xs sm:text-sm border-l border-[#E8E4DC] ${tabsHidden ? 'lg:hidden' : ''}`}>
                 {quickLinks.map((q) => {
                   const on = map.view === q.view && map.churchView === q.churchView;
                   return (

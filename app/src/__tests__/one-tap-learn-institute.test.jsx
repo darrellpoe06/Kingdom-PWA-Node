@@ -118,6 +118,36 @@ describe('tablet: one tap on the tab strip', () => {
   });
 });
 
+// Darrell 2026-12-19, on his Fold at A++: "Why does the Bible and other tabs
+// push out the other one". The doors had no chrome cap and no strip type size,
+// so they grew with the reading text while the tabs held: measured at 673px,
+// A++ left the strip 166px and Big Print left it 0px. jsdom cannot measure, so
+// this pins the two things that make the sizes match; the geometry was
+// measured in Chromium (Normal through Big Print, 673/768/882px: strip 247/
+// 342/456px and doors 196px at every size, after the fix).
+describe('PROVEN TO CATCH: the doors hold their size beside the tabs', () => {
+  it('the doors carry the same text-size cap and type size as the strip', () => {
+    const map = { groups: navGroups(navItems(FAMILY)), view: 'books', churchView: 'home', onNavigate };
+    act(() => root.render(createElement(TopNavRow, { map }, createElement('button', { key: 'a' }, 'Money'), createElement('button', { key: 'b' }, 'Church'))));
+    const strip = container.querySelector('[data-testid="top-nav-tabs"] .ts-chrome-region');
+    const doors = container.querySelector('[data-testid="top-nav-quick"]');
+    expect(strip, 'the strip is capped').toBeTruthy();
+    for (const cls of ['ts-chrome-region', 'text-xs', 'sm:text-sm']) {
+      expect(strip.classList.contains(cls), `strip ${cls}`).toBe(true);
+      expect(doors.classList.contains(cls), `doors ${cls}`).toBe(true);
+    }
+  });
+
+  it('the menu icon beside them is sized in rem, so the cap does not shrink it', () => {
+    const map = { groups: navGroups(navItems(FAMILY)), view: 'books', churchView: 'home', onNavigate };
+    act(() => root.render(createElement(TopNavRow, { map }, createElement('button', { key: 'a' }, 'Money'), createElement('button', { key: 'b' }, 'Church'))));
+    const svg = container.querySelector('[data-testid="app-map-button"] svg');
+    expect(svg).toBeTruthy();
+    expect(svg.style.width).toBe('1.25rem');
+    expect(svg.style.height).toBe('1.25rem');
+  });
+});
+
 describe('laptop: one click in the sidebar', () => {
   it('both doors sit in Soul and open Church on their tab', () => {
     const onQuickLink = vi.fn();
