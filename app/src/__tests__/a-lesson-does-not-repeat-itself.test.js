@@ -24,8 +24,8 @@ import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILIN
 // are rebuilt; never raise it. 2026-12-19, 83: L431 folded into L384 (DR-2086);
 // 82: L465 rebuilt (DR-2087); 81: L459 rebuilt (DR-2088);
 // 80: L453 rebuilt (DR-2089); 79: L463 rebuilt (DR-2090);
-// 78: L455 rebuilt (DR-2091).
-const PINNED_BASELINE_SIZE = 78;
+// 78: L455 rebuilt (DR-2091); 77: L461 rebuilt (DR-2092).
+const PINNED_BASELINE_SIZE = 77;
 
 describe('a lesson does not repeat itself', () => {
   const byId = new Map(LIVING_LESSONS_MODULES.map((L) => [L.id, L]));

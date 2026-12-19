@@ -187,7 +187,7 @@ export const REVIEWED = Object.freeze({
   // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
   leadership: ['ll507-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
-    // ll461 Balancing Economic Progress and Environmental Stewardship (DR-2007): laws read by the fast Yahweh chose (Isaiah 58:6-7) and the King who executes justice (Jeremiah 23:5-6); leadership in law.
+    // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.

@@ -493,7 +493,12 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
   // says; this course reads the same verse as Esau's valuation in an extreme
   // state. The same pottage, read for the name and for the price, so the third
   // shared verse is named exactly; any other share still fails.
-  it('shares exactly THREE verses with the rest of the catalog, Isaiah 55:2 with sovereign-ai, Isaiah 55:1 and Genesis 25:30 with living-lessons, and each is named', () => {
+  // 2026-12-19 (DR-2092): L461, rebuilt in place, quotes 1 Kings 21:2 where
+  // Ahab offers Naboth money for the inheritance of his fathers, to weigh a
+  // permitting law by the neighbor's right to his field; this course reads the
+  // same verse as an offer of worth in money. The fourth shared verse is named
+  // exactly; any other share still fails.
+  it('shares exactly FOUR verses with the rest of the catalog, Isaiah 55:2 with sovereign-ai, Isaiah 55:1, Genesis 25:30 and 1 Kings 21:2 with living-lessons, and each is named', () => {
     const mine = versesCited(ROW);
     const outside = [];
     for (const c of LEARN_CATALOG) {
@@ -503,6 +508,7 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
       for (const v of mine) if (theirs.has(v)) outside.push(`${v} <- ${c.key}`);
     }
     expect([...new Set(outside)].sort(), `verse shared outside the department:\n${outside.join('\n')}`).toEqual([
+      '1 Kings 21:2 <- living-lessons',
       'Genesis 25:30 <- living-lessons',
       'Isaiah 55:1 <- living-lessons',
       'Isaiah 55:2 <- sovereign-ai',
