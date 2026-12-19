@@ -5681,6 +5681,21 @@
       "notes": "Wall-clock is approximate (one long session with waits on CI); no token meter was exposed to the session."
     },
     {
+      "id": "sov130-one-thing-is-needful",
+      "date": "2026-12-19",
+      "task": "sov130 One Thing Is Needful: a Sovereign A.I. week from an app lesson row on one agent with skills replacing many bots, whole-Word retrieval first, built by its generator",
+      "drs": [
+        "DR-2051"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.25,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "the-rule-was-already-his",
       "date": "2026-11-24",
       "task": "The builder kept quoting speakers where only Scripture may be quoted; now a span the KJV corpus does not hold loses its quotes deterministically, and a teaching gets four attempts instead of two",
