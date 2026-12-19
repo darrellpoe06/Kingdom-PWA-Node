@@ -34,7 +34,7 @@ permissions:
 
 jobs:
   read:
-    runs-on: ubuntu-latest
+    runs-on: house  # 2026-12-19: the hosted runner's tailnet join died (run 50431373661); house reads the NAS (DR-1431)
     timeout-minutes: 5
     env:
       ROW_ID: ${{ inputs.row_id }}
