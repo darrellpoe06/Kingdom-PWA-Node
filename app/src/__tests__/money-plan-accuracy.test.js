@@ -21,7 +21,8 @@ const base = () => ({
   inflows: { salaries: [{ id: 's1', who: 'Pat', source: 'Alpha job', expected: 2000, actual: 2000, entityId: 'e1' }], rentals: [] },
   moneyPlan: { settings: { incomeSchedule: { s1: { frequency: 'semimonthly', nextDate: '2026-12-24' } }, minCushion: 1000 } },
 });
-const run = (data) => buildSafeToSpend(data, { currentDate: at(2026, 12, 19), period: 'custom', customEnd: '2026-12-31', scope: 'personal', settings: data.moneyPlan.settings });
+const run = (data) =>
+  buildSafeToSpend(data, { currentDate: at(2026, 12, 19), period: 'custom', customEnd: '2026-12-31', scope: 'personal', settings: data.moneyPlan.settings });
 
 describe('the arithmetic', () => {
   it('starts from the checkpoint (not the older row), adds the dated pay, subtracts the dated bills', () => {
