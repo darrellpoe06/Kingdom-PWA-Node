@@ -58,8 +58,7 @@ export function measureLessonRepetition(lesson) {
     if (!text) continue;
     const m = measureRepetition(text);
     if (m.verseMax > out.verseMax) [out.verseMax, out.where.verse] = [m.verseMax, `${f}: ${m.verse.slice(0, 80)}`];
-    if (m.sentenceRepeats > out.sentenceRepeats)
-      [out.sentenceRepeats, out.where.sentence] = [m.sentenceRepeats, `${f}: ${m.repeated[0].slice(0, 80)}`];
+    if (m.sentenceRepeats > out.sentenceRepeats) [out.sentenceRepeats, out.where.sentence] = [m.sentenceRepeats, `${f}: ${m.repeated[0].slice(0, 80)}`];
   }
   return out;
 }

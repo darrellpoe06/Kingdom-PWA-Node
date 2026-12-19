@@ -17,12 +17,7 @@
 import { describe, it, expect } from 'vitest';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 import BASELINE from '../lib/lesson-repetition-baseline.json';
-import {
-  measureRepetition,
-  measureLessonRepetition,
-  isOverCeiling,
-  QUOTE_CEILING,
-} from '../../../scripts/lesson-repetition.mjs';
+import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILING } from '../../../scripts/lesson-repetition.mjs';
 
 // Pinned 2026-12-19 at 84 (57 house-built lessons L408-L475, 27 older ones with
 // a third quotation of one verse or one repeated sentence). Lower it as lessons
