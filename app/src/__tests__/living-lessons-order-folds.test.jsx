@@ -5,12 +5,14 @@
 // With the other three mounts in living-lessons-order.test.jsx, one worker held
 // five full mounts and passed the CI worker's 4 GB heap (measured 2026-12-01:
 // 5.0 GB on main, 5.1 GB with DR-1713's lessons). Same assertions, own worker.
+// 2026-12-19: this file's three mounts peaked at 4.85 GB with a lesson train's
+// seven new Living Lessons, at the edge of the same heap, so the fold-all test
+// (two mounts) has its own worker in living-lessons-order-folds-all.test.jsx.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ChurchLearn from '../components/ChurchLearn.jsx';
 import { buildCatalogCourseDescriptors } from '../lib/learn-catalog.js';
-import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -90,35 +92,5 @@ describe('on the real Learn tree: the months fold', () => {
         .dispatchEvent(new MouseEvent('click', { bubbles: true }))
     );
     expect(rowNums().length).toBe(before);
-  });
-
-  it('fold all months leaves a table of contents with counts; open all restores; the folds are kept on the device', () => {
-    mount();
-    pick(/Living Lessons from the Word/);
-    const all = () => nav().querySelector('[data-testid="months-fold-all"]');
-    expect(all().textContent).toMatch(/^Fold all \d+ months$/);
-    act(() => all().dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    expect(rowNums().length).toBe(0);
-    const headings = [...nav().querySelectorAll('li[data-month-heading]')];
-    expect(headings.length).toBeGreaterThan(1);
-    expect(headings.every((h) => h.getAttribute('data-folded') === 'true')).toBe(true);
-    expect(headings.reduce((a, h) => a + Number(h.getAttribute('data-count')), 0)).toBe(LIVING_LESSONS_MODULES.length);
-    // THE OTHER NUMBER (Darrell 2026-10-01): how many of each month's lessons
-    // are written for every age — summed, it is the catalog's own count.
-    const forEveryAge = LIVING_LESSONS_MODULES.filter(
-      (m) => m.levels && ['child', 'youth', 'teen', 'senior'].every((b) => typeof m.levels[b] === 'string' && m.levels[b].trim())
-    ).length;
-    expect(forEveryAge).toBeGreaterThan(0);
-    expect(headings.reduce((a, h) => a + Number(h.getAttribute('data-aged')), 0)).toBe(forEveryAge);
-    expect(headings.find((h) => Number(h.getAttribute('data-aged')) > 0).textContent).toMatch(/\d+ for every age/);
-    expect(all().textContent).toMatch(/^Open all \d+ months$/);
-    // Leave and come back: still folded on this device.
-    act(() => root.unmount());
-    root = createRoot(container);
-    mount();
-    pick(/Living Lessons from the Word/);
-    expect(rowNums().length).toBe(0);
-    act(() => all().dispatchEvent(new MouseEvent('click', { bubbles: true })));
-    expect(rowNums().length).toBe(LIVING_LESSONS_MODULES.length);
   });
 });
