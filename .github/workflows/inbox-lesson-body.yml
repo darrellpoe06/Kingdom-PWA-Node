@@ -34,7 +34,12 @@ permissions:
 
 jobs:
   read:
-    runs-on: ubuntu-latest
+    # ON THE HOUSE RUNNER (2026-12-19, DR-1431 / DR-1159 / DR-1898). MEASURED:
+    # run 50431373661 on ubuntu-latest died at the tailnet join while
+    # inbox-lessons-waiting, on `house` in the same minute (run 50431371556),
+    # joined and read the live database. The words are read by the road that
+    # already reaches the NAS, not by a hosted runner waiting on a key.
+    runs-on: house
     timeout-minutes: 5
     env:
       ROW_ID: ${{ inputs.row_id }}
