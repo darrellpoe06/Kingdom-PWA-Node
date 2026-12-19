@@ -100,6 +100,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll491 The Beginning of His Kingdom Was Babel (DR-2054): Nimrod and Babel as the Word tells them, the printed Jasher named; Bible.
+    'll491-',
     // ll481 Ye Shall Know Them by Their Fruits (DR-2042): the course audit by the Word and by fruit; Bible study method.
     'll481-',
     'll76-',

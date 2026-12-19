@@ -4721,6 +4721,21 @@
       "notes": "First tick found the hosted copy was stale; sweep, live census read, task instruction corrected, record written."
     },
     {
+      "id": "ll491-the-beginning-of-his-kingdom-was-babel-nimrod-the-book",
+      "date": "2026-12-19",
+      "task": "L491 The Beginning of His Kingdom Was Babel: a Living Lesson from an app lesson row on a Nimrod film drawn from the printed Jasher, whole-Word retrieval first",
+      "drs": [
+        "DR-2054"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov105-describe-the-land-into-seven-parts",
       "date": "2026-12-01",
       "task": "Sovereign A.I. week 105 from a forwarded system design newsletter on database sharding; the decision list's hash placement re-measured as the key problem met small, and the main database's unmeasured size named",
