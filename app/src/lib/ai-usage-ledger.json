@@ -6183,6 +6183,21 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
+      "id": "ll457-rebuild-2026-12-19",
+      "date": "2026-12-19",
+      "task": "Rebuild L457 in place under DR-2084: Christ the temple, Daniel 9 read whole, the martyrs of the East honored; whole-Word retrieval first",
+      "drs": [
+        "DR-2094"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1942-jubilees-every-verse-in-place",
       "date": "2026-12-16",
       "task": "Jubilees mended by proven rules, checked against a second copy, and added to the older-books shelf",
