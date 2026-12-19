@@ -102,7 +102,7 @@ export const OLDER_NOTES = {
   '1Enoch': {
     kind: 'borrowed',
     basis: 'text',
-    note: 'It speaks in the name of Enoch. The 66 say of Enoch himself only a little (Genesis 5:21-24; Hebrews 11:5). Jude 14-15 gives a prophecy of Enoch, and words like it stand here at 1:9. Honoring that prophecy does not make this book the Word.',
+    note: 'It speaks in the name of Enoch. The 66 say of Enoch himself only a little (Genesis 5:21-24; Hebrews 11:5). Jude 14-15 gives a prophecy of Enoch, and words like it stand here at 1:9. We do not assume this book in or out of the Word: only Yahweh knows, and every writing is tested by the Word itself, verse by verse.',
   },
   Jasher: {
     kind: 'borrowed',

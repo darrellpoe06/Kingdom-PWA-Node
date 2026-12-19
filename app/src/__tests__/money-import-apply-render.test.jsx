@@ -107,3 +107,25 @@ describe('approve → save → reload → repeat', () => {
     expect(q('import-batches').textContent).toContain('2 bank rows');
   });
 });
+
+describe('small test batch checkbox', () => {
+  it('limits the summary to one row and asks for approval again', async () => {
+    const saved = { transactions: [{ id: 'cp', ...balanceCheckpointRow('a1', 500, '2026-12-05', { basis: 'available' }) }] };
+    const money = { data: { accounts, transactions: saved.transactions }, commitImportedRows: async () => ({}), deleteTransaction: async () => {}, setData: () => {}, addAccounts: () => [], deleteAccount: () => {} };
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const books = assessBooks(money.data, { loaded: true, today: TODAY });
+    const recon = reconcileWithExisting(pkg, money.data, { accountMap: decisions.accountMap });
+    await act(async () => {
+      root.render(createElement(MoneyImportApply, { money, pkg, recon, decisions, coverage: { readyToApply: true }, books, today: TODAY }));
+    });
+    const q = (id) => host.querySelector(`[data-testid="${id}"]`);
+    expect(q('import-summary').textContent).toContain('2 to add');
+    await act(async () => q('import-approve').click());
+    await act(async () => q('import-small').click());
+    expect(q('import-summary').textContent).toContain('1 to add');
+    expect(q('import-approve').checked).toBe(false);
+    expect(q('import-apply-btn').disabled).toBe(true);
+  });
+});

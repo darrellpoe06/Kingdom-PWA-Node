@@ -530,6 +530,41 @@ def vendor_limit_hold(pending, status, now=None, woke_at=None):
     return (0, "hold") if age < VENDOR_LIMIT_HOLD_SECONDS else (1, "probe")
 
 
+# ONE PROBE AT A TIME, BEFORE THE LIMIT HAS TOLD US (DR-2070, measured 2026-12-19).
+# Four times (12-09, 12-10, 12-14, 12-15) 65 rows each failed on the SAME weekly
+# limit inside one hour: 65 builds, 65 tries spent, the same wall. The cause was
+# in vendor_limit_hold above: it reads the newest limit failure AT OR AFTER the
+# newest wake, and a wake (service start, the pause ending, a publish) is exactly
+# when there is no such failure yet, so the first look after every wake had cap
+# None and started every eligible row at once. DR-1819's "one probe" only existed
+# once a failure had been written; the herd arrived before it could be. And its
+# memory was 24 hours against a limit that lasts a week.
+# Now: within a week of a vendor limit, the vendor's writer carries a CEILING of
+# ONE build in flight, whatever a wake says: a single probe at a time, and nothing
+# else starts while it runs, so a wall costs one try, not sixty-five. With no limit
+# in a week there is NO ceiling, so "no count cap, every waiting teaching is built"
+# (Darrell 2026-09-29) is untouched; nothing is dropped, rows start on later looks as
+# the probe ends. A house writer answering is not under any of this. This only ever
+# starts FEWER builds.
+VENDOR_AFTER_LIMIT_CAP = int(os.environ.get("LESSON_VENDOR_AFTER_LIMIT_CAP", "1"))
+VENDOR_LIMIT_WEEK_SECONDS = int(os.environ.get("LESSON_VENDOR_LIMIT_WEEK_SECONDS", str(7 * 86400)))
+
+
+def vendor_start_cap(pending, status, now, in_flight, hold_cap):
+    """How many MORE builds may start this look on the vendor's writer. `hold_cap`
+    is vendor_limit_hold's answer (None = no hold). None back = no ceiling. Pure."""
+    if house_writer_answers(status):
+        return hold_cap
+    if hold_cap == 0:
+        return 0
+    recent = any(at and now - at <= VENDOR_LIMIT_WEEK_SECONDS
+                 for at in (limit_failed_at(r.get("tags")) for r in pending or []))
+    if not recent:
+        return hold_cap
+    ceiling = VENDOR_AFTER_LIMIT_CAP if hold_cap is None else min(VENDOR_AFTER_LIMIT_CAP, hold_cap)
+    return max(0, ceiling - int(in_flight))
+
+
 def trace_tag(exc, attempt):
     """`build-trace:<Type> at <file>:<line> in <function> (attempt n)` -- the
     innermost frame in THIS directory's code (DR-1710). Names only: a file, a
@@ -3790,6 +3825,10 @@ class Service:
             seats = self.house_seats_free(st) if seated else 0
             pending = self.db.pending()
             cap, word = vendor_limit_hold(pending, st, self.clock(), self.woke_at)
+            if not house_first:
+                with self.lock:
+                    in_flight = len([k for k in self.active if not str(k).startswith("decision-") and k != "backfill"])
+                cap = vendor_start_cap(pending, st, self.clock(), in_flight, cap)
             self.write_status({"vendor_limit": word})
             seeds = [r for r in pending if (ident is None or r["id"] == ident)]
             builds = 0

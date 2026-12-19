@@ -292,8 +292,8 @@ export default function OlderBooksShelf({ startOpen = false, email = null }) {
                       Next chapter
                     </button>
                   </div>
-                  <p className="text-[0.625rem] text-[#5A5751] mt-2" style={mono}>
-                    {(shelf.sources && shelf.sources[book.file]) || shelf.source}
+                  <p className="text-[0.8125rem] text-[#5A5751] mt-2" style={serif} data-testid="older-books-credit">
+                    Text: {(shelf.sources && shelf.sources[book.file]) || shelf.source}
                   </p>
                 </div>
               )}

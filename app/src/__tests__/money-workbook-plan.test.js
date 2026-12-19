@@ -160,3 +160,15 @@ describe('applyFuture', () => {
     expect(data.recurringObligations.map((o) => o.id)).toEqual(['ro-x']);
   });
 });
+
+describe('small test batch', () => {
+  it('limits each kind to one and holds the rest with the reason', () => {
+    const d = mkData();
+    d.moneyPlan.settings = {};
+    const big = { ...pkg, projected: pkg.projected.concat([{ horizon: 'recurring', category: 'Utilities', description: 'Gas co', outflow: 30, inflow: 0, proposedDate: '2027-01-07', status: 'Tentative recurrence', fundingEntity: 'Personal', sourceRef: {} }]) };
+    const f = planFuture(big, d, { answers: { rv1: { choice: 'as-written' } } }, { today: TODAY, limit: 1 });
+    expect(f.bills).toHaveLength(1);
+    expect(f.debts).toHaveLength(1);
+    expect(f.held.filter((h) => h.reason === 'not in this small test batch').length).toBeGreaterThanOrEqual(2);
+  });
+});
