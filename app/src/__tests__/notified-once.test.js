@@ -36,11 +36,20 @@ function harness({ store = new Map(), feedback }) {
     document: { visibilityState: 'hidden', addEventListener() {}, removeEventListener() {}, title: '' },
     navigator: {},
     Notification: { permission: 'granted' },
-    __pwaReg: { showNotification: async (title, opts) => { shown.push({ title, tag: opts.tag }); } },
+    __pwaReg: {
+      showNotification: async (title, opts) => {
+        shown.push({ title, tag: opts.tag });
+      },
+    },
     addEventListener() {},
     removeEventListener() {},
     dispatchEvent: () => true,
-    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
+    CustomEvent: class {
+      constructor(type, init) {
+        this.type = type;
+        this.detail = init && init.detail;
+      }
+    },
     location: { pathname: '/poetech-app/', search: '' },
   };
   let realtime = null;
@@ -49,12 +58,20 @@ function harness({ store = new Map(), feedback }) {
   const stop = startArrivalsWatch(win, {
     supabase: {
       channel: () => ({
-        on(_e, _f, cb) { realtime = cb; return this; },
-        subscribe() { return this; },
+        on(_e, _f, cb) {
+          realtime = cb;
+          return this;
+        },
+        subscribe() {
+          return this;
+        },
       }),
       removeChannel() {},
     },
-    onAuthChange: (fn) => { authFn = fn; return () => {}; },
+    onAuthChange: (fn) => {
+      authFn = fn;
+      return () => {};
+    },
     loaders: {
       catalog: async () => () => [],
       services: async () => async () => null,
@@ -64,7 +81,10 @@ function harness({ store = new Map(), feedback }) {
       feedback: async () => readFeedback,
     },
   });
-  const settle = async (n) => { await vi.waitFor(() => expect(readFeedback.mock.calls.length).toBeGreaterThanOrEqual(n)); await new Promise((r) => setTimeout(r, 5)); };
+  const settle = async (n) => {
+    await vi.waitFor(() => expect(readFeedback.mock.calls.length).toBeGreaterThanOrEqual(n));
+    await new Promise((r) => setTimeout(r, 5));
+  };
   return { win, shown, stop, store, readFeedback, signIn: (uid) => authFn({ user: { id: uid } }), poke: () => realtime(), settle };
 }
 
@@ -102,7 +122,16 @@ describe('notified once — the arrivals watcher', () => {
     addRung(memStore(store), 'u1', [], ['feedback:a1']);
     let first = true;
     // The first read fails (offline), so the second read sees a1 as "new".
-    const h = harness({ store, feedback: () => { if (first) { first = false; return { ok: false }; } return { ok: true, items: [answered('a1'), answered('a2')] }; } });
+    const h = harness({
+      store,
+      feedback: () => {
+        if (first) {
+          first = false;
+          return { ok: false };
+        }
+        return { ok: true, items: [answered('a1'), answered('a2')] };
+      },
+    });
     h.signIn('u1');
     await h.settle(1);
     h.poke();
