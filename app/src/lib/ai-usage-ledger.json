@@ -273,6 +273,21 @@
       "notes": ""
     },
     {
+      "id": "ll483-vengeance-is-mine-what-the-word-says-of-amalek-and-the",
+      "date": "2026-12-18",
+      "task": "L483 Vengeance Is Mine: a Living Lesson rebuilt from an app lesson row on an interview about the war in Gaza, Amalek read from the Word, whole-Word retrieval first, the record checked",
+      "drs": [
+        "DR-2044"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1873-writer-trial",
       "date": "2026-12-15",
       "task": "Record the Claude, Gemini, house writer trial and its review dates",
@@ -1652,6 +1667,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "ll482-as-the-mountains-are-round-about-jerusalem-judahs-name-its",
+      "date": "2026-12-18",
+      "task": "L482 As the Mountains Are Round About Jerusalem: a Living Lesson rebuilt from an app lesson row on a video placing Judah in the Ethiopian Highlands, whole-Word retrieval first, the record checked",
+      "drs": [
+        "DR-2043"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },
@@ -4049,6 +4079,21 @@
       "notes": "feature inventory; each fix proven to catch"
     },
     {
+      "id": "ll480-righteousness-exalteth-a-nation-the-old-footage-the-builders",
+      "date": "2026-12-18",
+      "task": "L480 Righteousness Exalteth a Nation: a Living Lesson rebuilt from an app lesson row on a reaction to Making Black America, whole-Word retrieval first, the record checked",
+      "drs": [
+        "DR-2041"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.25,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-dead-service-on-the-box-has-no-road-home",
       "date": "2026-12-15",
       "task": "Walked all three roads to a loop fleet whose clock had been dark 6d10h and recorded the measured gap: the lane can read everything the box publishes and start nothing on it, because every automated road to the fleet terminates at the credential DR-1828 retired.",
@@ -6148,6 +6193,21 @@
       "notes": "Thread 1a187e4e35ab686b. Proven to catch: a planted proxy timeout and a removed 503 exemption each turned a house pin red."
     },
     {
+      "id": "ll486-speak-to-my-brother-a-fathers-will-two-sons-and-the",
+      "date": "2026-12-18",
+      "task": "L486 Speak to My Brother: a Living Lesson from an app lesson row holding an anonymous inheritance story, persons by role, whole-Word retrieval first",
+      "drs": [
+        "DR-2047"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1925-older-books-shelf",
       "date": "2026-12-15",
       "task": "Source the fourteen books the 1611 printed between the Testaments onto their own shelf",
@@ -7821,6 +7881,36 @@
       "costUsd": null,
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "ll484-such-were-some-of-you-the-cycle-broken-and-the-child-covered",
+      "date": "2026-12-18",
+      "task": "L484 Such Were Some of You: a Living Lesson rebuilt from an app lesson row holding a public testimony, whole-Word retrieval first, every band age-right",
+      "drs": [
+        "DR-2045"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "ll481-ye-shall-know-them-by-their-fruits-auditing-the-source-code",
+      "date": "2026-12-18",
+      "task": "L481 Ye Shall Know Them by Their Fruits: a Living Lesson rebuilt from an app lesson row holding the course document Auditing the Source Code, whole-Word retrieval first, each point taught once",
+      "drs": [
+        "DR-2042"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -9611,6 +9701,21 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 40,
       "notes": "Gmail thread 1a18cd240a3a03eb, forwarded 2026-10-30T12:54Z (7:54 AM Central), built 2026-11-13 draining the intake backlog. Whole article in the email. 40 anchor references, 158 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov83-fill.mjs and none typed. Our house traced to code: payments ledger CHECK and UNIQUE, the two-step payment (not atomic, finished by retry), the exam rule in the wall, the learner record off the phone, a latent workshop-seat oversell and the reservation referee that two spellings of week 82 got past (this build yielded to 83). www.postgresql.org refused (403 CONNECT); live tables not reached, the hosted project is the mirror. re-review 2026-11-27."
+    },
+    {
+      "id": "ll485-lie-not-one-to-another-credit-honest-disputes-and-counting",
+      "date": "2026-12-18",
+      "task": "L485 Lie Not One to Another: a Living Lesson rebuilt from an app lesson row on a credit-repair video, no product named, whole-Word retrieval first, the law checked",
+      "drs": [
+        "DR-2046"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "the-retry-repairs-instead-of-rewriting",
