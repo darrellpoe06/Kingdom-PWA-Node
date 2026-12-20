@@ -3695,6 +3695,21 @@
       "notes": ""
     },
     {
+      "id": "family-operating-systems-name-2026-12-19",
+      "date": "2026-12-19",
+      "task": "The app says Family Operating Systems everywhere a reader sees its name; the old name is kept only in ids, keys, paths, legal text and records",
+      "drs": [
+        "DR-2095"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2,
+      "estimateWithoutAiHours": 16,
+      "notes": "Darrell: do not say the old name anymore, anywhere"
+    },
+    {
       "id": "we-do-not-need-tailscale",
       "date": "2026-12-08",
       "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
