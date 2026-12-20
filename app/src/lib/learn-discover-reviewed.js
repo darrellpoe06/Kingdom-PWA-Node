@@ -186,7 +186,7 @@ export const REVIEWED = Object.freeze({
     'll468-'],
   // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
-  leadership: ['ll507-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  leadership: ['ll507-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
@@ -208,7 +208,7 @@ export const REVIEWED = Object.freeze({
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
   // ll504 It Is Good That a Man Bear the Yoke in His Youth (DR-2072): learning before earning, serving well, money kept a servant; business.
   // ll505 Yet No Man Remembered That Same Poor Man (DR-2073): credit owed to those whose labor others build on, a charge held as a charge; business.
-  business: ['ll505-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
+  business: ['ll505-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

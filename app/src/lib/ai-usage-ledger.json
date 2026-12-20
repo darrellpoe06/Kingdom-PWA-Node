@@ -4929,6 +4929,21 @@
       "notes": "8 of 26 lesson PRs were skipped as idle"
     },
     {
+      "id": "ll439-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L439 in place: Prepare Thy Work Without (DR-2100)",
+      "drs": [
+        "DR-2100"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-fixed-pair-against-a-size-dependent-hash",
       "date": "2026-12-16",
       "task": "The DR-1602 merge case probed a size-dependent hash with two constant ids and went red at 592 ledger entries where both hash to slot 325; the pair is now chosen to be spread and the adjacent case is asserted",
@@ -6256,6 +6271,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 2.5,
       "notes": "Darrell: Learn tab as a quick link under Soul (More menu screenshot)"
+    },
+    {
+      "id": "ll437-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L437 in place: There Is Nothing Covered (DR-2101)",
+      "drs": [
+        "DR-2101"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "church-channel-stays-story-fills-2026-12-01",
