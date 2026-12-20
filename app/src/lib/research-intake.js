@@ -228,7 +228,7 @@ export const RESEARCH_FINDINGS = Object.freeze([
     source: 'Research Day Intake 2026-12-19: two repo links were sent and arrived as bare https://github.com',
     verdict: 'watch',
     why: 'The need is real and the house can test it without a repo: ingest-reconcile.js and the derived account balances already rebuild every balance from the ledger. The trial is a property test on our own ledger (every transfer nets to zero, every balance re-derives), then a Postgres constraint only if the test finds a hole.',
-    constraint: 'No repo is named, so none is staged. No autonomous money movement rides on this (DR-0019: the house builds no money rail). The two links are owed.',
+    constraint: 'No repo is named, so none is staged. No autonomous money movement rides on this (the house builds no money rail). The two links are owed.',
     reReview: '2027-01-04',
   },
   {

@@ -162,6 +162,10 @@ const FOLDED_AWAY = {
     into: 'll257-ten-christmases-left-counting-our-days-the-way-yahweh-counts-them',
     why: 'DR-1185 — L235 and L257 were one teaching built twice (23 verses shared, 85% of the smaller). L257 keeps it; L235\u2019s four verses (Genesis 32:10, 1 Chronicles 29:14, Hebrews 9:27, Job 1:21) and two parables were carried into it, in the adult lesson and all four bands. No ll235 will exist again.',
   },
+  431: {
+    into: 'll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn',
+    why: 'DR-2086 \u2014 L431 was built by the house model from the row L384 was already built from (DR-1839 names it), and it named Israel\u2019s politics and the war in Gaza as Yahweh\u2019s judgment on His people in our own voice (DR-2084). L384 keeps the teaching; L431\u2019s only new true content, Daniel 2:21 and Hebrews 12:28, was carried into L384\u2019s new WEIGHED BY THE WORD section in the adult lesson and all four bands. No ll431 will exist again.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

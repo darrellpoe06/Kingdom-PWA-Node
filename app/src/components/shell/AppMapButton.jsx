@@ -44,7 +44,11 @@ export default function AppMapButton({ map }) {
         className={`ts-chrome-region shrink-0 self-stretch px-2.5 sm:px-3 flex items-center justify-center border-r border-[#E8E4DC] text-[#5A5751] hover:text-[#1A1815] hover:bg-[#E8E4DC] ${FOCUS}`}
         data-testid="app-map-button"
       >
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+        {/* rem, not px (DR-1579): this button is a .ts-chrome-region, whose zoom
+            undoes the text-size step, so a px size SHRINKS. Measured 2026-12-19
+            at 673px: width="20" drew 20px at Normal, 13px at A++ and 7px at
+            Big Print. 1.25rem lands at 20px at every size. */}
+        <svg viewBox="0 0 24 24" width="20" height="20" style={{ width: '1.25rem', height: '1.25rem' }} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
         <span className="sr-only">Menu</span>

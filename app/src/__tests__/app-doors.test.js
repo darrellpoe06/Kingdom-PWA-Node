@@ -213,11 +213,11 @@ describe('a space is named by its door', () => {
 
   it('falls back to the door when a space has no name at all', () => {
     expect(spaceLabel({ slug: 'colg', displayName: '' })).toBe('The Love Corner');
-    expect(spaceLabel({})).toBe('PoeTech');
+    expect(spaceLabel({})).toBe('Family Operating Systems');
   });
 
   it('an unknown slug is the personal door, never a blank', () => {
-    expect(doorLabelForInstanceSlug('nobody-knows')).toBe('PoeTech');
+    expect(doorLabelForInstanceSlug('nobody-knows')).toBe('Family Operating Systems');
   });
 });
 

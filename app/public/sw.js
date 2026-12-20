@@ -41,7 +41,7 @@ var DOOR_PATHS = ['/poetech-app/', '/lovecorner/app/', '/moore/app/', '/tlc/app/
 // door's manifest installs with. MUST stay in step with DOORS in
 // src/lib/app-doors.js (sw-push-handler.test.js derives both from source).
 var DOOR_ICONS = { '/poetech-app/': '/icon-192.png', '/lovecorner/app/': '/lovecorner-icon-192.png', '/moore/app/': '/moore-icon-192.png', '/tlc/app/': '/tlc-icon-192.png', '/properties/app/': '/properties-icon-192.png' };
-var DOOR_LABELS = { '/poetech-app/': 'PoeTech', '/lovecorner/app/': 'The Love Corner', '/moore/app/': 'Moore Divahs', '/tlc/app/': 'TLC Therapy Solutions', '/properties/app/': 'Poe Properties' };
+var DOOR_LABELS = { '/poetech-app/': 'Family Operating Systems', '/lovecorner/app/': 'The Love Corner', '/moore/app/': 'Moore Divahs', '/tlc/app/': 'TLC Therapy Solutions', '/properties/app/': 'Poe Properties' };
 
 // The door a URL belongs to: the longest door path it starts with, or ''.
 function doorOf(pathname) {
@@ -91,7 +91,7 @@ function shellPathFor(rawUrl) {
   try {
     var d = doorOf(new URL(rawUrl).pathname);
     if (d && d !== BASE + '/') return d + 'index.html';
-  } catch (e) { /* unparseable -> the PoeTech shell below */ }
+  } catch (e) { /* unparseable -> the Family Operating Systems shell below */ }
   return BASE + '/index.html';
 }
 
@@ -106,7 +106,7 @@ function offlineHtmlResponse() {
     + 'font-family:Georgia,\'Times New Roman\',serif;background:#FAF8F4;color:#1A1815;text-align:center;">'
     + '<div style="max-width:26rem;">'
     + '<div style="font-size:.625rem;letter-spacing:.25em;text-transform:uppercase;color:#B85838;'
-    + 'font-weight:600;margin-bottom:.75rem;">PoeTech</div>'
+    + 'font-weight:600;margin-bottom:.75rem;">Family Operating Systems</div>'
     + '<h1 style="font-size:1.25rem;margin:0 0 .5rem;font-weight:600;">You are offline</h1>'
     + '<p style="font-size:.9375rem;line-height:1.5;color:#5A5751;margin:0;">'
     + 'The connection dropped before this page could load. Reopen it once you are back online.</p>'
@@ -304,7 +304,7 @@ function notifyIcon() {
 // The name a push with no title is shown under: the door's own name.
 function notifyTitle() {
   var door = registrationDoor();
-  return (door && DOOR_LABELS[door]) || 'PoeTech';
+  return (door && DOOR_LABELS[door]) || 'Family Operating Systems';
 }
 
 // THE APP-ICON BADGE (Darrell, 2026-09-09: notifications "on the app and in

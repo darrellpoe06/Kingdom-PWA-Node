@@ -13,7 +13,7 @@ import AppDoorControls from './components/AppDoorControls.jsx';
 import { TherapyReminder, AdvisementBanner } from './components/PromoBanners.jsx';
 import Calendar from './components/Calendar.jsx';
 import BooksAccounts from './components/BooksAccounts.jsx';
-import { dueReminders } from './lib/reminders.js';
+import { dueReminders, loadFiredReminders } from './lib/reminders.js';
 import { commitWithRepair } from './lib/import-commit.js';
 import { fmt, monthLabel } from './lib/format.js';
 import { recordError } from './lib/error-journal.js';
@@ -1102,7 +1102,7 @@ export default function PoeFinancialSystem() {
   // rendered as a banner under AuthBanner. null = healthy.
   const [persistIssue, setPersistIssue] = useState(null);
   const [loaded, setLoaded] = useState(false);
-  const firedRemindersRef = useRef(new Set());
+  const [firedReminders] = useState(loadFiredReminders); // kept on the device: a reopened app never fires one twice (NOTIFIED ONCE)
   // Real users get a REAL "today" — a person's debt-payoff projection, "months
   // until debt-free," payoff dates, and the default date on a new transaction must
   // be computed from the actual current date, never a frozen one (Darrell 2026-06-15:
@@ -2266,8 +2266,8 @@ export default function PoeFinancialSystem() {
   useEffect(() => {
     if (notifPermission !== 'granted') return;
     const checkReminders = () => {
-      for (const r of dueReminders(data.events || [], Date.now(), firedRemindersRef.current)) {
-        firedRemindersRef.current.add(r.firedKey);
+      for (const r of dueReminders(data.events || [], Date.now(), firedReminders)) {
+        firedReminders.add(r.firedKey);
         try { new Notification(r.title, { body: r.body, tag: r.tag }); }
         catch (e) { console.warn('Notification failed', e); }
       }
@@ -2275,7 +2275,7 @@ export default function PoeFinancialSystem() {
     checkReminders(); // run once on mount
     const interval = setInterval(checkReminders, 30000); // every 30s
     return () => clearInterval(interval);
-  }, [notifPermission, data.events]);
+  }, [notifPermission, data.events, firedReminders]);
 
   const requestNotificationPermission = async () => {
     if (typeof Notification === 'undefined') return;

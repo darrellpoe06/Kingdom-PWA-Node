@@ -53,6 +53,6 @@ L460 was built by the house's own model from a USA TODAY interview he sent in. T
 
 ## Verification
 
-- 88 sent-in lessons on the record with 98 sources; every YouTube source carries its card's title and maker.
+- 88 sent-in lessons on the record with 98 sources (96 after the same day's lesson train merged); every YouTube source carries its card's title and maker.
 - The credit line measured 9.16:1 and 9.99:1 against the reader's two background tones.
 - `research-lessons-credit-their-speakers.test.js`, `lesson-source-credit.test.jsx` and `a-sent-in-lesson-is-not-credited-to-darrell.test.js` gate merge.

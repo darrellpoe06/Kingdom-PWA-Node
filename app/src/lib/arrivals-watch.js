@@ -29,7 +29,7 @@ import {
   ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
-  markIdSeen, peekArrivalOpened, clearArrivalOpened,
+  markIdSeen, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
 } from './arrivals.js';
 
 export const ARRIVALS_HEARTBEAT_MS = 60000;
@@ -120,7 +120,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
   const subscribeAuth = deps.onAuthChange || onAuthChange;
   let stop = null;
 
-  const publish = (state) => {
+  const publish = (state, loaded = true) => {
     const all = combineArrivals(state.parts);
     const items = unseenArrivals(all, state.seen);
     const count = arrivalCount(all, state.seen);
@@ -132,17 +132,27 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       win.dispatchEvent(new win.CustomEvent(ARRIVALS_EVENT, { detail: snapshot }));
     } catch { /* a page without CustomEvent still has the badge above */ }
     // Ring for what is new since the last publish, only once the first read
-    // has landed (a cold boot must not announce everything already waiting).
-    const added = newSince(items, state.known);
+    // has landed (a cold boot must not announce everything already waiting),
+    // and never for an arrival this device already rang (NOTIFIED ONCE,
+    // arrivals.js loadRung): a swipe marks nothing seen, so without this the
+    // same arrival rang again after every restart of the watcher.
+    const rung = new Set(state.rung);
+    const added = newSince(items, state.known).filter((it) => !rung.has(it.id));
     if (ringDecision(added, {
       hidden: win.document?.visibilityState === 'hidden',
       permission: (win.Notification && win.Notification.permission) || 'denied',
       primed: state.primed,
     })) {
-      for (const it of added.slice(0, 3)) showArrivalNotification(win, it);
+      const ringing = added.slice(0, 3);
+      for (const it of ringing) showArrivalNotification(win, it);
+      state.rung = addRung(win.localStorage, state.uid, state.rung, ringing.map((it) => it.id));
     }
     state.known = ringableIds(items);
-    state.primed = true;
+    // PRIMED ONLY BY A REAL READ. The first publish below runs before any row
+    // has been read (only the message part may be known), so it must not prime:
+    // priming there made the first read count everything already waiting as
+    // new, and rang it.
+    if (loaded) state.primed = true;
   };
 
   const start = (session) => {
@@ -155,7 +165,9 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       since: catalogSince(win.localStorage, uid),
       known: [],
       primed: false,
+      rung: loadRung(win.localStorage, uid),
       owner: false,
+      loaded: false,
     };
     let cancelled = false;
     let timer = null;
@@ -164,7 +176,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     const onUnread = (e) => {
       const d = (e && e.detail) || {};
       state.parts.message = messageArrival({ count: d.next, newest: d.newest });
-      publish(state);
+      publish(state, state.loaded);
     };
     const onSeen = (e) => {
       const kinds = (e && e.detail && e.detail.kinds) || [];
@@ -224,11 +236,14 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         saveSeen(win.localStorage, uid, state.seen);
         clearArrivalOpened(win.sessionStorage);
       }
-      if (!cancelled) publish(state);
+      if (!cancelled) {
+        state.loaded = true;
+        publish(state);
+      }
     };
     // Publish the message part at once (the DM watcher may already have fired),
-    // then read the rest.
-    publish(state);
+    // then read the rest. Not a read: it does not prime the ringer.
+    publish(state, false);
     refresh();
     try {
       channel = client
@@ -250,8 +265,15 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     };
   };
 
+  let watchingUid = null;
   const offAuth = subscribeAuth((session) => {
+    // THE SAME ACCOUNT IS NOT A NEW START. onAuthChange passes every event with
+    // a session through, the hourly TOKEN_REFRESHED included; restarting the
+    // watcher on each one threw away what it knew and rang again. Only a real
+    // change of account (or a sign-out) restarts it.
+    if (stop && session && session.user && session.user.id === watchingUid) return;
     if (stop) { try { stop(); } catch { /* noop */ } stop = null; }
+    watchingUid = null;
     if (!session || !session.user) {
       applyTitleBadge(win.document, '');
       applyAppBadge(win.navigator, 0);
@@ -260,6 +282,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       return;
     }
     stop = start(session);
+    watchingUid = session.user.id;
   });
   return () => { if (stop) stop(); if (typeof offAuth === 'function') offAuth(); };
 }
