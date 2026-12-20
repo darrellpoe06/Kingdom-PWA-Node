@@ -138,7 +138,13 @@ const numbered = (mods) => mods.map((m) => {
 // RETIRED_LESSONS redirect in lib/lesson-links.js). No `ll431` will exist
 // again. That merge left this list behind, so every PR after it read 431 as a
 // skipped number; recorded here by #3293.
-const KNOWN_MISSING = [211, 212, 235, 431];
+// 423 IS A PERMANENT GAP as of 2026-12-20, made on purpose the same way as
+// 235 and 431: L423 (house-built, DR-1957) was a second lesson on the rows
+// L390 (DR-1846) already teaches whole, so it was FOLDED INTO L390 and
+// removed (DR-2097; FOLDED_AWAY in living-lessons-numbers-are-unique.test.js,
+// the RETIRED_LESSONS redirect in lib/lesson-links.js). No `ll423` will exist
+// again.
+const KNOWN_MISSING = [211, 212, 235, 423, 431];
 
 describe('every lesson id is shaped ll<number>-<slug>', () => {
   it('no lesson carries an unparseable id', () => {

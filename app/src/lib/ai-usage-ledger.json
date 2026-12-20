@@ -3049,6 +3049,21 @@
       "notes": "Measured worktree creation (16:24:37Z, stat) to the commit (16:29:30Z, git %cI) on claude/the-renumber-leaves-the-pointer-alone: 4m53s. NOT on that clock: the pm15 builder's own discovery of the fault while reading a renumber diff, and my fixture measurement confirming it before I touched anything. Tokens and dollars null: no meter exposed. The estimate is this session's own for a human doing the same by hand, not a measurement. Also not on it: this very line, which was missed on the first push and turned #2572 red on both the guards leg and vitest shard 4/4 -- the ledger check is the one gate that cannot be satisfied before a PR number exists."
     },
     {
+      "id": "ll516",
+      "date": "2026-12-20",
+      "task": "L516 With the Ancient Is Wisdom (DR-2106)",
+      "drs": [
+        "DR-2106"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
+    },
+    {
       "id": "dr-1818-mirror-window-and-writers-line",
       "date": "2026-12-08",
       "task": "Mirror carries every waiting lesson; census names which writers answer",
@@ -3479,6 +3494,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": ""
+    },
+    {
+      "id": "ll514",
+      "date": "2026-12-20",
+      "task": "L514 Ye Are of More Value Than Many Sparrows (DR-2103)",
+      "drs": [
+        "DR-2103"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
     },
     {
       "id": "lesson-ll402-i-was-sick-and-ye-visited-me",
@@ -4581,6 +4611,21 @@
       "notes": "Darrell: Lessons with no tests?!"
     },
     {
+      "id": "ll437-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L437 in place: There Is Nothing Covered (DR-2101)",
+      "drs": [
+        "DR-2101"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
+    },
+    {
       "id": "the-picture-does-not-block-the-lesson",
       "date": "2026-12-08",
       "task": "The pinned picture covered 30% of a Child reading by itself; it now pins only when the reader turns it on, from a chip beside Auto-scroll",
@@ -5223,6 +5268,21 @@
       "notes": ""
     },
     {
+      "id": "ll460-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L460 in place: If Sinners Entice Thee (DR-2098)",
+      "drs": [
+        "DR-2098"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
+    },
+    {
       "id": "lesson-ll428-nas-a66cbfb7",
       "date": "2026-12-16",
       "task": "L428 The Strategic Shift in Black Communities — Peace and Autonomy: a Living Lesson built on the NAS by the lesson builder from row(s) 7a3fe289, written by tower-left",
@@ -5552,6 +5612,21 @@
       "notes": "vercel.com, airbnb.tech, careersatdoordash.com, zapier.com refused by proxy; every figure taught as reported"
     },
     {
+      "id": "ll515",
+      "date": "2026-12-20",
+      "task": "L515 In Righteousness Shalt Thou Judge (DR-2104)",
+      "drs": [
+        "DR-2104"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
+    },
+    {
       "id": "lesson-1a1e48e5d0add1ab",
       "date": "2026-12-01",
       "task": "sov108 He sent it by the hand of Uriah: Sovereign A.I. week from a forwarded Neuron issue (thread 1a1e48e5d0add1ab), cascading trust across an agent's tools",
@@ -5745,6 +5820,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: I don't see any mortgage in the list... fix it; how assets are paid down; keep using our subtab procedures"
+    },
+    {
+      "id": "ll517",
+      "date": "2026-12-20",
+      "task": "L517 As It Was in the Days of Noe (DR-2107)",
+      "drs": [
+        "DR-2107"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
     },
     {
       "id": "dr-1638-family-sample-opens",
@@ -8946,6 +9036,21 @@
       "notes": "The new test caught 3 title-is-first-line cases on its first run."
     },
     {
+      "id": "ll458-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L458 in place: A People Terrible From Their Beginning (DR-2099)",
+      "drs": [
+        "DR-2099"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
+    },
+    {
       "id": "malcolm-x-his-own-words",
       "date": "2026-12-01",
       "task": "Malcolm X: L337 rebuilt and L362-L364 from his own published words, independent critique applied; gate reads declared works",
@@ -9314,6 +9419,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 2,
       "notes": "Root cause from both run logs; PyAV 19 fails and 15.1.0 works, measured with no ffmpeg on PATH."
+    },
+    {
+      "id": "ll390-fold-l423",
+      "date": "2026-12-20",
+      "task": "Fold L423 into L390 (DR-2097)",
+      "drs": [
+        "DR-2097"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
     },
     {
       "id": "history-in-a-lesson-rule",
@@ -9714,6 +9834,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll439-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L439 in place: Prepare Thy Work Without (DR-2100)",
+      "drs": [
+        "DR-2100"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
+    },
+    {
       "id": "pm19-let-these-also-first-be-proved",
       "date": "2026-11-13",
       "task": "pm19 Let these also first be proved: proof of readiness, the letter and the trial, and the apprentice down the hall; Project Management lesson 19 from a WGU LinkedIn digest forwarded twice under Lesson; all four age bands, lesson gate with tiered-figure check",
@@ -9880,6 +10015,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": ""
+    },
+    {
+      "id": "sov134",
+      "date": "2026-12-20",
+      "task": "sov134 Write the Vision, and Make It Plain (DR-2102)",
+      "drs": [
+        "DR-2102"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": "Lesson train 10, PR #3297"
     },
     {
       "id": "ll332-give-me-this-mountain",

@@ -166,6 +166,10 @@ const FOLDED_AWAY = {
     into: 'll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn',
     why: 'DR-2086 \u2014 L431 was built by the house model from the row L384 was already built from (DR-1839 names it), and it named Israel\u2019s politics and the war in Gaza as Yahweh\u2019s judgment on His people in our own voice (DR-2084). L384 keeps the teaching; L431\u2019s only new true content, Daniel 2:21 and Hebrews 12:28, was carried into L384\u2019s new WEIGHED BY THE WORD section in the adult lesson and all four bands. No ll431 will exist again.',
   },
+  423: {
+    into: 'll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and',
+    why: 'DR-2097 \u2014 L423 was built by the house model from ten rows that L390 already teaches whole: Hebrews in Egypt, Jesus a Jew of Judah, the true children of Abraham by faith, and the false crown of white superiority (DR-1957 and DR-1846 stand). L390 keeps the teaching; L423 carried nothing new and true that L390 lacked, so nothing was moved, and L390 gained its WEIGHED BY THE WORD and WHY HE ALLOWS IT sections in the adult lesson and all four bands. No ll423 will exist again.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

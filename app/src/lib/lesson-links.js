@@ -129,6 +129,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn',
     why: 'This episode was taught twice, and the second lesson put words in Yahweh\u2019s mouth about a nation today. The two are now one lesson, which weighs every voice by the Word.',
   }),
+  'll423-understanding-true-biblical-prophecies-and-identity-part-one-the-original-israelites': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and',
+    why: 'This teaching was built twice from the same messages. The two are now one lesson, which weighs every voice by the Word.',
+  }),
 });
 
 /**
