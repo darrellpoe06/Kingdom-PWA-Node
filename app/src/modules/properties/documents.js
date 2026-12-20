@@ -233,7 +233,7 @@ export function buildDocument(id, records = {}) {
         '',
         'This addendum is part of the lease. It is the written approval the lease requires before an animal comes to the Premises, and it approves only the animal named here.',
         '',
-        'Animal approved: [name, kind, breed, colour, age and weight]',
+        'Animal approved: [name, kind, breed, color, age and weight]',
         'Vaccination record seen on: [date]',
         'Renter’s insurance covering this pet: [insurer and policy number]',
         '',

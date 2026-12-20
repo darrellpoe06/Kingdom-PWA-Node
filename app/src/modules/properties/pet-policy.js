@@ -83,7 +83,7 @@ export const PET_LEASE_TERM = `allowed only with Landlord’s written approval, 
 export const PET_LEASE_CLAUSES = Object.freeze([
   'Every pet is house-trained and kept current on its vaccinations. Tenant shows proof of vaccination when asked.',
   'Tenant pays for all damage a pet causes, including damage that costs more than the pet deposit.',
-  'Excessive barking, aggressive behavior and disturbance of neighbours are not permitted.',
+  'Excessive barking, aggressive behavior and disturbance of neighbors are not permitted.',
   'Tenant removes pet waste from the Premises and the grounds immediately.',
   'An animal kept without Landlord’s written approval is a breach of this lease.',
   'Tenant with an approved pet carries renter’s insurance that covers the pet for the whole time the pet lives at the Premises.',
