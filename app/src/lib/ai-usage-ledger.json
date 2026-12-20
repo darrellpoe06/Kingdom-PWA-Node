@@ -3741,6 +3741,21 @@
       "notes": "Darrell: do not say the old name anymore, anywhere"
     },
     {
+      "id": "push-send-proves-the-sender",
+      "date": "2026-12-19",
+      "task": "The push sender now proves who is sending: house-only fault and lesson notices, and a person may announce only a message they sent",
+      "drs": [
+        "DR-2108"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Wall clock is an estimate."
+    },
+    {
       "id": "we-do-not-need-tailscale",
       "date": "2026-12-08",
       "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",

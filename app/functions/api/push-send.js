@@ -37,7 +37,7 @@
 //            409 and the function STOPS, having sent nothing.
 //   STOP   — per-device opt-in (`topics`), `disabled_at`, and a subscriber's
 //            own delete. Absence of consent is the default state.
-import { validateSendRequest, audienceQuery, expandAudience } from '../../src/lib/push-send-policy.js';
+import { validateSendRequest, audienceQuery, expandAudience, senderProof } from '../../src/lib/push-send-policy.js';
 import { fanOut, buildPushPayload } from '../../src/lib/push-fanout.js';
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -138,8 +138,33 @@ export async function onRequestPost(context) {
       return json({ error: 'forbidden', detail: 'not on this church roster' }, 403);
     }
     if (!wrote.ok) return json({ error: `live-state-${wrote.status}` }, 502);
-  } else if (!machineOk && !userJwt) {
-    return json({ error: 'unauthorized' }, 401);
+  } else {
+    // A sign-in alone is not permission to buzz someone's phone (DR-2108).
+    // The house's own sends carry the machine token. A person may announce
+    // only a message they sent: the row is read AS THEM, so the database
+    // proves the sign-in and the row; the recipient comes from the row.
+    let row = null;
+    if (!machineOk && req.topic === 'message') {
+      if (!anonKey) return json({ error: 'not-configured', missing: 'anon-key' }, 503);
+      try {
+        const q = new URLSearchParams();
+        q.set('select', 'id,instance_id,sender_user_id,recipient_user_id');
+        q.set('id', `eq.${req.messageId}`);
+        const res = await fetch(`${rest(supabaseUrl, 'direct_messages')}?${q}`, {
+          headers: { apikey: anonKey, Authorization: `Bearer ${userJwt}` },
+        });
+        if (res.ok) row = (await res.json())[0] || null;
+        else if (res.status !== 401 && res.status !== 403) return json({ error: `message-${res.status}` }, 502);
+      } catch {
+        return json({ error: 'message-unreachable' }, 502);
+      }
+    }
+    const proof = senderProof({ topic: req.topic, machineOk, userJwt, row });
+    if (!proof.ok) return json({ error: proof.error, detail: proof.detail }, proof.status);
+    if (proof.userIds) {
+      req.instanceId = proof.instanceId;
+      req.userIds = proof.userIds;
+    }
   }
 
   // ── 2. TAKE THE LOCK ─────────────────────────────────────────────────────
