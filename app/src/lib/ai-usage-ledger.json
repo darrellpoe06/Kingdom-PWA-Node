@@ -9694,6 +9694,21 @@
       "notes": "Guard now reads commands behind if and !; proof is the next NAS read."
     },
     {
+      "id": "ll520-the-comforter",
+      "date": "2026-12-20",
+      "task": "L520 The Comforter, Which Is the Holy Ghost (DR-2118)",
+      "drs": [
+        "DR-2118"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll508-rooted-and-built-up-steady-legs-the-weak-side-trained-first",
       "date": "2026-12-19",
       "task": "L508 Rooted and Built Up: a Living Lesson from an app lesson row on balance stances and training the weak leg first, whole-Word retrieval first",
