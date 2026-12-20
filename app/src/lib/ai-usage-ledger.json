@@ -7966,6 +7966,21 @@
       "notes": ""
     },
     {
+      "id": "ll440-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L440 in place: Thy Money Perish With Thee (DR-2111)",
+      "drs": [
+        "DR-2111"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-row-said-why-all-along",
       "date": "2026-12-16",
       "task": "The bell could not see build-reason at all -- safeTags forbids spaces and the reason is prose. One narrow path plus a closed allowlist of gate names, so the queue reports its cause without printing a lesson",
