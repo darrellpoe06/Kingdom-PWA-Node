@@ -2299,6 +2299,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2105-the-pet-policy-is-held-once",
+      "date": "2026-12-20",
+      "task": "The Poe Properties pet policy as one source feeding the lease, the application, the listing card and a pet approval addendum",
+      "drs": [
+        "DR-2105"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 8,
+      "notes": "Darrell: This is for the Poe Properties App"
+    },
+    {
       "id": "building-now-counted-files",
       "date": "2026-11-24",
       "task": "The receipt said two dozen teachings were being written while nothing was; building now counted every lock file, including those left behind by builds the budget had killed",

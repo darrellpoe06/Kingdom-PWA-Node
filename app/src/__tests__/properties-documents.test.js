@@ -25,7 +25,7 @@ const clearAll = () => CHECKLIST_IDS.map((id) => clearanceRecord({ itemId: id, c
 
 describe('the set covers what a landlord actually hands people', () => {
   it('has the lease, the rules, the condition reports, the notices, the decisions and the contractor', () => {
-    for (const id of ['lease-whole-unit', 'lease-by-room', 'house-rules', 'move-in-condition',
+    for (const id of ['lease-whole-unit', 'lease-by-room', 'house-rules', 'pet-addendum', 'move-in-condition',
       'move-out-deposit', 'notice-entry', 'notice-late-rent', 'application-approved',
       'application-declined', 'contractor-1099', 'work-order']) {
       expect(DOCUMENT_IDS, `${id} is missing from the set`).toContain(id);
@@ -52,10 +52,12 @@ describe('prepopulated from the real records', () => {
     expect(text).toContain('2027-08-31');
     // Every remaining blank is either a statutory value to confirm against its
     // citation, or a house DECISION the records genuinely do not hold (the late
-    // fee, pets, who pays which utility). None is a field the records could
-    // have filled and did not.
-    const decisions = /lateFee|pets|Utilities|rentersInsurance/;
+    // fee, who pays which utility). None is a field the records could have
+    // filled and did not. Pets left this list on 2026-12-20, when the landlord
+    // decided it (pet-policy.js): the lease no longer asks.
+    const decisions = /lateFee|Utilities|rentersInsurance/;
     const statutory = /deposit-|entry-notice|late-rent-cure|lease-disclosures/;
+    expect(doc.blanks).not.toContain('pets');
     expect(doc.blanks.every((b) => statutory.test(b) || decisions.test(b)),
       `unexpected blank: ${doc.blanks.join(' | ')}`).toBe(true);
   });

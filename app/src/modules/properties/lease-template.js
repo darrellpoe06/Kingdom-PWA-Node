@@ -35,8 +35,10 @@
 //      through the same override path; nothing here is precious.
 // =============================================================================
 
+import { PET_LEASE_CLAUSES } from './pet-policy.js';
+
 /** Bumped whenever the default body changes, so a draft can name what it came from. */
-export const TEMPLATE_VERSION = '2026-08-28.1';
+export const TEMPLATE_VERSION = '2026-12-20.1';
 
 export const TEMPLATE_STATUS = Object.freeze({
   id: 'lease-whole-unit',
@@ -134,8 +136,13 @@ export const DEFAULT_LEASE = Object.freeze([
   {
     heading: '10. Pets',
     clauses: [
+      // THE HOUSE PET POLICY (pet-policy.js, 2026-12-20). The numbers arrive
+      // through {{pets}} from the house terms and the requirements from the
+      // policy file, so the lease, the application and the listing cannot
+      // drift from one another.
       'Pets: {{pets}}.',
-      'An assistance animal required by a person with a disability is not a pet, is not charged a pet fee, and is handled as the law requires.',
+      ...PET_LEASE_CLAUSES,
+      'An assistance animal required by a person with a disability is not a pet. It is not charged a pet deposit or pet rent, is not counted toward the pet limit or held to the weight limit, and is handled as the law requires.',
     ],
   },
   {
