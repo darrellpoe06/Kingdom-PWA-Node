@@ -8,12 +8,18 @@ import React from 'react';
 
 export const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
   <button
-    type="button" onClick={onClick} disabled={disabled}
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
     className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40 ${
-      tone === 'primary' ? 'bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]'
-        : 'bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]'}`}
+      tone === 'primary'
+        ? 'bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]'
+        : 'bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]'
+    }`}
     {...rest}
-  >{children}</button>
+  >
+    {children}
+  </button>
 );
 
 export const Card = ({ title, children, right }) => (
@@ -28,6 +34,4 @@ export const Card = ({ title, children, right }) => (
   </section>
 );
 
-export const Empty = ({ children }) => (
-  <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed">{children}</p>
-);
+export const Empty = ({ children }) => <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed">{children}</p>;
