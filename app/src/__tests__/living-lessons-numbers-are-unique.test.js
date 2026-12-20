@@ -174,6 +174,10 @@ const FOLDED_AWAY = {
     into: 'll389-not-by-might-nor-by-power-the-light-the-young-are-leaving',
     why: 'DR-2109 \u2014 L409 was built by the house model from row 825019ca, which L389 had already been built from (DR-1845 names it), and it repeated John 3:16 and Acts 4:12 again and again (DR-1928 stands). L409 carried nothing new and true that L389 lacked: its earnings, business and inheritance figures are the ones DR-1845 left untaught as unchecked, so nothing was moved, and L389 gained WEIGHED BY THE WORD and WHY HE ALLOWS IT in the adult lesson and all four bands. No ll409 will exist again.',
   },
+  426: {
+    into: 'll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested',
+    why: 'DR-2110 \u2014 L426 was built by the house model from row 62aaeeab, which L397 had already been built from (DR-1853 names it), and it drifted from that row into a story about art, money and a modern state that the row does not hold (DR-1960 stands). Under DR-2084 none of that was carried, and nothing else in L426 was new and true beyond L397, so nothing was moved; L397 gained WEIGHED BY THE WORD and WHY HE ALLOWS IT in the adult lesson and all four bands. No ll426 will exist again.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

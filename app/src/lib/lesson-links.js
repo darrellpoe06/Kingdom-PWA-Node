@@ -139,6 +139,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll389-not-by-might-nor-by-power-the-light-the-young-are-leaving',
     why: 'This teaching was built twice from the same research. The two are now one lesson, which weighs every voice by the Word.',
   }),
+  'll426-finding-identity-and-truth-in-yahwehs-word-a-liberating-revelation': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested',
+    why: 'This teaching was built twice from the same video. The two are now one lesson, which weighs every voice by the Word.',
+  }),
 });
 
 /**

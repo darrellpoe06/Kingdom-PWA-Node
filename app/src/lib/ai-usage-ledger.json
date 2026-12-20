@@ -2808,6 +2808,21 @@
       "notes": ""
     },
     {
+      "id": "ll397-fold-l426",
+      "date": "2026-12-20",
+      "task": "Fold L426 into L397 (DR-2110)",
+      "drs": [
+        "DR-2110"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-ledger-unions-itself",
       "date": "2026-11-06",
       "task": "The usage ledger unions itself and has one serialization: the resolver owns a third file, unioned by task id and refusing a two-sided edit, and the writer's serialization is now the only one allowed on disk",
