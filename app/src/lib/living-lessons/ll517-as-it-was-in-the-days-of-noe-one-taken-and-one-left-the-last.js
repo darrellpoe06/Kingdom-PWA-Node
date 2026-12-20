@@ -1,6 +1,6 @@
 // L517 — As It Was in the Days of Noe: One Taken and One Left, the Last Trump, and the Books That Are Not the Word (DR-2107).
 // From app row 91431672-4352-4af4-b46d-5f4ed7daad68, sent with only the link: machine captions of a narrated teaching video
-// by an unnamed narrator for the channel The Only Tablet, arguing from books kept by the Ethiopian Orthodox Tewahedo Church
+// by an unnamed narrator for the channel My Only Tablet, arguing from books kept by the Ethiopian Orthodox Tewahedo Church
 // (Enoch, Jubilees, Fourth Ezra and the Apocalypse of Peter) beside the words of Jesus and Paul. Those books are not the Word
 // and are never quoted here as Scripture; the lesson teaches Matthew 24 and Luke 17 in their own chapters first and lets the
 // Word explain the Word (DR-0098). His history of the teaching and of the church is his account.
@@ -65,7 +65,7 @@ THE WORD FIRST. Before any book or chart, hear the saying in the chapter Jesus g
 
 LUKE'S ACCOUNT. Luke records the same comparison: "And as it was in the days of Noe, so shall it be also in the days of the Son of man." (Luke 17:26) "They did eat, they drank, they married wives, they were given in marriage, until the day that Noe entered into the ark, and the flood came, and destroyed them all." (Luke 17:27) Then the two in one bed, the two at the mill, the two in the field. And the disciples asked the question every reader asks: "And they answered and said unto him, Where, Lord? And he said unto them, Wheresoever the body is, thither will the eagles be gathered together." (Luke 17:37) Matthew gives the same answer earlier in the chapter: "For wheresoever the carcase is, there will the eagles be gathered together." (Matthew 24:28) Jesus answered where the taken go with a picture of birds gathering over a body. The Word explains the Word: in these two chapters, the comparison is the flood that took the wicked away.
 
-WHAT WAS SENT. A narrated video from the channel The Only Tablet was sent in to be weighed by the Word. Its narrator is not named. He argues that books kept by the Ethiopian Orthodox Tewahedo Church, the Book of Enoch, Jubilees, the book he calls Ezra Sutuel (known elsewhere as Fourth Ezra) and the Apocalypse of Peter, read beside Jesus and Paul, overturn the teaching of a secret coming before the tribulation. Those books are not the Word, and nothing they say is taught here as Scripture. What the Word says about his questions is plain enough on its own.
+WHAT WAS SENT. A narrated video from the channel My Only Tablet was sent in to be weighed by the Word. Its narrator is not named. He argues that books kept by the Ethiopian Orthodox Tewahedo Church, the Book of Enoch, Jubilees, the book he calls Ezra Sutuel (known elsewhere as Fourth Ezra) and the Apocalypse of Peter, read beside Jesus and Paul, overturn the teaching of a secret coming before the tribulation. Those books are not the Word, and nothing they say is taught here as Scripture. What the Word says about his questions is plain enough on its own.
 
 THE HISTORY HE TELLS. He says the teaching of a secret coming before a later public one was spread in the 1830s by John Nelson Darby and carried widely by the Scofield Reference Bible of 1909 and later by best-selling novels. That history is documented. He also says the church of Ethiopia, rooted in Aksum in the fourth century, kept a broader canon and confesses one visible return. The Word itself records the first Ethiopian believer: "a man of Ethiopia, an eunuch of great authority under Candace queen of the Ethiopians" (Acts 8:27).
 
@@ -126,7 +126,7 @@ THE WORD FIRST. Jesus started with Noah: "And as it was in the days of Noe, so s
 
 WHERE DO THEY GO? In Luke, the disciples ask where the taken ones go. Jesus answers with a picture of eagles gathering over a body. It's a picture of judgment, not rescue.
 
-THE VIDEO. A channel called The Only Tablet posted a video using books an Ethiopian church kept, like the Book of Enoch. Those books aren't the Bible. The Bible says "Ye shall not add unto the word which I command you" (Deuteronomy 4:2). The good news is we don't need them, because the Bible explains itself.
+THE VIDEO. A channel called My Only Tablet posted a video using books an Ethiopian church kept, like the Book of Enoch. Those books aren't the Bible. The Bible says "Ye shall not add unto the word which I command you" (Deuteronomy 4:2). The good news is we don't need them, because the Bible explains itself.
 
 A LOUD COMING. Jesus said the gathering comes "Immediately after the tribulation of those days" (Matthew 24:29), with angels and "a great sound of a trumpet" (Matthew 24:31). Paul said it happens "at the last trump" (1 Corinthians 15:52). And "every eye shall see him" (Revelation 1:7). Nothing secret about it.
 
@@ -159,7 +159,7 @@ THE STANDARD. "And as it was in the days of Noe, so shall it be also in the days
 
 WHERE? Luke records the disciples asking where. Jesus answers that where the body is, the eagles gather. Matthew has it earlier: "For wheresoever the carcase is, there will the eagles be gathered together" (Matthew 24:28). It reads as judgment.
 
-THE SOURCE. An unnamed narrator for The Only Tablet argues from books the Ethiopian Orthodox Tewahedo Church kept: Enoch, Jubilees, Fourth Ezra and the Apocalypse of Peter. Those books aren't Scripture. "Ye shall not add unto the word which I command you, neither shall ye diminish ought from it" (Deuteronomy 4:2). He also tells the documented history: John Nelson Darby spread the secret-coming teaching in the 1830s, and the Scofield Reference Bible of 1909 popularized it.
+THE SOURCE. An unnamed narrator for My Only Tablet argues from books the Ethiopian Orthodox Tewahedo Church kept: Enoch, Jubilees, Fourth Ezra and the Apocalypse of Peter. Those books aren't Scripture. "Ye shall not add unto the word which I command you, neither shall ye diminish ought from it" (Deuteronomy 4:2). He also tells the documented history: John Nelson Darby spread the secret-coming teaching in the 1830s, and the Scofield Reference Bible of 1909 popularized it.
 
 THE ORDER IN THE TEXT. "Immediately after the tribulation of those days" (Matthew 24:29), the Son of man comes, and "he shall send his angels with a great sound of a trumpet, and they shall gather together his elect from the four winds" (Matthew 24:31). Paul: "at the last trump: for the trumpet shall sound" (1 Corinthians 15:52). John: "every eye shall see him" (Revelation 1:7). The text is loud and visible.
 
@@ -190,7 +190,7 @@ THE WORD BEFORE THE VOICES. Our Savior began with Noah, "And as it was in the da
 
 WHERE DO THEY GO? When the disciples asked where the taken would go, Jesus answered with the picture of eagles gathered over a body, which Matthew also records, "For wheresoever the carcase is, there will the eagles be gathered together" (Matthew 24:28), a picture of judgment rather than rescue.
 
-WHAT WAS SENT. A narrated video from The Only Tablet argues from books kept by the Ethiopian Orthodox Tewahedo Church, the Book of Enoch, Jubilees, Fourth Ezra and the Apocalypse of Peter, that the secret coming many were taught is mistaken. Those books are not Scripture, and the Word forbids adding to itself, "Ye shall not add unto the word which I command you" (Deuteronomy 4:2), but his history is documented: the secret coming was spread by John Nelson Darby in the 1830s and carried widely by the Scofield Reference Bible of 1909.
+WHAT WAS SENT. A narrated video from My Only Tablet argues from books kept by the Ethiopian Orthodox Tewahedo Church, the Book of Enoch, Jubilees, Fourth Ezra and the Apocalypse of Peter, that the secret coming many were taught is mistaken. Those books are not Scripture, and the Word forbids adding to itself, "Ye shall not add unto the word which I command you" (Deuteronomy 4:2), but his history is documented: the secret coming was spread by John Nelson Darby in the 1830s and carried widely by the Scofield Reference Bible of 1909.
 
 THE ORDER IN THE TEXT. Jesus placed the gathering "Immediately after the tribulation of those days" (Matthew 24:29), with angels sent "with a great sound of a trumpet" (Matthew 24:31), and Paul named it the last trump, "at the last trump: for the trumpet shall sound, and the dead shall be raised incorruptible" (1 Corinthians 15:52), while John wrote that "every eye shall see him" (Revelation 1:7).
 

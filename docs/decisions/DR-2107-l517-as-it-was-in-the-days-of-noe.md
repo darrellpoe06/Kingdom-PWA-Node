@@ -11,7 +11,7 @@
 
 ## Context
 
-The row holds machine captions of a narrated video (The Only Tablet, narrator unnamed) arguing from books kept by the Ethiopian Orthodox Tewahedo Church (Enoch, Jubilees, Fourth Ezra, the Apocalypse of Peter) that one taken, one left and the meeting in the air do not mean a secret removal before the tribulation. Those books are not the Word.
+The row holds machine captions of a narrated video (My Only Tablet, narrator unnamed) arguing from books kept by the Ethiopian Orthodox Tewahedo Church (Enoch, Jubilees, Fourth Ezra, the Apocalypse of Peter) that one taken, one left and the meeting in the air do not mean a secret removal before the tribulation. Those books are not the Word.
 
 ## Decision
 
