@@ -65,7 +65,7 @@
 //   node scripts/claim-decision-number.mjs --reserve [--branch <name>] [--session <url>]
 import { execFileSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reservedNumbers, claimOnRemote, reserveNext, RESERVE_NS } from './lib/reserve-ref.mjs';
 
@@ -376,7 +376,10 @@ export function flagValue(argv, flag) {
   return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : '';
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compared as resolved paths: the old `file://${argv[1]}` string never matched on
+// Windows (C:\ path, three slashes), so the tool printed nothing there and a
+// session took a number by hand (DR-2082, measured 2026-12-19).
+if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const argv = process.argv.slice(2);
   const currentBranch = () => git(['rev-parse', '--abbrev-ref', 'HEAD']).trim();
   process.exit(main({

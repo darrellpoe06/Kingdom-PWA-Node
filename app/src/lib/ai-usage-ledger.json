@@ -213,6 +213,22 @@
       "notes": ""
     },
     {
+      "id": "research-day-intake-20261219",
+      "date": "2026-12-19",
+      "task": "Research Day intake: the security-audit method kept in our words and run read-only over the app, a braked Monday scan on the NAS, eleven outside findings logged with dates, and one decision that reconciles how outside skills enter",
+      "drs": [
+        "DR-2082",
+        "DR-2083"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 3,
+      "estimateWithoutAiHours": 24,
+      "notes": "Wall clock is an estimate, not a measurement; tokens not captured. REV-0264."
+    },
+    {
       "id": "a-lesson-that-updates-the-search-index-skips-the-walls",
       "date": "2026-12-08",
       "task": "Runner backlog diagnosed; lesson PRs skip the wall legs again",
@@ -2982,6 +2998,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 10,
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
+    },
+    {
+      "id": "sent-in-lessons-name-their-makers",
+      "date": "2026-12-19",
+      "task": "88 lessons built from links he sent in now end with the source's title, maker and link; his name stands in none of them; a record and a gate hold it",
+      "drs": [
+        "DR-2096"
+      ],
+      "prs": [],
+      "model": "claude-fable-5-2",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.5,
+      "estimateWithoutAiHours": 20,
+      "notes": "Wall clock is an estimate. 55 lessons still say the speaker."
     },
     {
       "id": "dr-1822-left-tower-runner-installer",

@@ -470,6 +470,23 @@ const NODES = [
     writes: [{ res: 'nas:house-devices', token: 'def one_pass' }],
     seeds: [],
   }),
+  // DR-2083: the Monday scan that feeds the Research Day.
+  rider('service:research-day-scan', 'infra/nas-loops/research-day-scan.py', {
+    id: 'research-day-scan', name: 'The Monday scan that feeds the Research Day',
+    purpose: 'Once a week, on the services-sync clock, the NAS asks GitHub\'s public search for recently made repos on a few topics, drops what a plain rule can drop, asks our own model one word about each one left, and patches one row the app reads in Ari\'s record. Every candidate is a watch item; it never writes to the repo, files an issue or runs what it finds.',
+    reads: [{ res: 'nas:clock', token: 'services-sync' }],
+    writes: [{ res: 'db:agent_inbox#research-day-scan', token: 'def write_row' }],
+    seeds: [],
+  }),
+  app('app/src/lib/research-intake.js', {
+    id: 'research-day-scan-read', name: 'What the Monday scan left for the Research Day',
+    purpose: 'Reads the newest scan row and says fresh, late, never or unreadable against the clock; Ari\'s record shows the candidates as watch items. An absent row reads as no scan on file, never as nothing found (DR-2083).',
+    reads: [
+      { res: 'db:agent_inbox#research-day-scan', token: ".from('agent_inbox')" },
+    ],
+    writes: [],
+    seeds: [],
+  }),
   // DR-1810: the NAS registers its own CI runners and arms the lane after a green proof.
   rider('service:house-runner-pull', 'infra/house-runner/house_runner_pull.py', {
     id: 'house-runner-pull', name: 'The NAS registers its own CI runners',

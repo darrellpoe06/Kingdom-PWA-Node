@@ -18,7 +18,7 @@
 // synced cross-device. NO-LEAK: the list is filtered by visibleDiscussions so a
 // PRIVATE record only shows to its author or an owner (proven-to-catch test).
 import '../lib/build-manifests.js'; // the build-time manifests, held once (DR-1214)
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   DISCUSSION_KINDS, kindMeta, validateDiscussion, normalizeProjectSlugs,
   visibleDiscussions, sortDiscussions,
@@ -27,7 +27,8 @@ import { handoffSummary } from '../lib/orchestrator-handoff.js';
 import { ARI } from '../lib/ari.js';
 import { ariNotesFromLedger, ariAssignments, resolveDuties, dutySummary } from '../lib/ari-notes.js';
 import { WORKFLOW_REGISTRY_RETIRED } from '../lib/workflow-registry.js';
-import { RESEARCH_DAY, SOURCING_BENCH, RESEARCH_FINDINGS, researchCadence } from '../lib/research-intake.js';
+import { RESEARCH_DAY, SOURCING_BENCH, RESEARCH_FINDINGS, researchCadence, fetchResearchDayScan, scanStatus } from '../lib/research-intake.js';
+import supabase from '../lib/supabase.js';
 import { useBoardTasks } from '../lib/use-board-tasks.js';
 
 // The decision ledger — Ari's derived note source (re-parsed every build).
@@ -58,6 +59,16 @@ function AriRecord() {
   // The Research Day cadence — measured from the same review registry the
   // Quality panel reads; a pass exists only when its REV record is filed.
   const cadence = useMemo(() => researchCadence(UIUX_REVIEWS, Date.now()), []);
+  // The Monday scan (DR-2083): the one row the NAS writes each week. Read once
+  // when the record opens; no scan on file is said plainly, never shown as fresh.
+  const [scan, setScan] = useState(null);
+  useEffect(() => {
+    let live = true;
+    fetchResearchDayScan({ supabase })
+      .then(({ row, reason }) => { if (live) setScan(scanStatus(row, Date.now(), reason)); })
+      .catch((e) => { if (live) setScan(scanStatus(null, Date.now(), String(e && e.message ? e.message : e))); });
+    return () => { live = false; };
+  }, []);
   return (
     <section className="bg-white border border-[#5A4A2E] p-4">
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -138,6 +149,27 @@ function AriRecord() {
             Show more findings · {RESEARCH_FINDINGS.length - visibleFindings} remaining
           </button>
         )}
+        <div data-testid="research-day-scan" className="mt-2">
+          <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751] font-semibold">This week&apos;s scan of GitHub · watch items for the next Research Day</div>
+          <p className="text-[0.6875rem] text-[#5A5751] mt-0.5" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
+            {scan ? scan.line : 'reading the scan…'}
+          </p>
+          {scan && scan.scan && scan.scan.candidates.length > 0 && (
+            <ul className="mt-1 space-y-0.5">
+              {scan.scan.candidates.map((c) => (
+                <li key={c.repo} className="text-[0.6875rem] text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
+                  <span className="text-[#5A4A2E] mr-1" aria-hidden="true">›</span>
+                  <span style={{ fontWeight: 600 }}>{c.repo}</span>{' '}
+                  <span className="text-[#5A5751]">({c.stars.toLocaleString()} stars · {c.license}{c.model === 'relevant' ? '' : ` · our model: ${c.model}`})</span>{' '}
+                  {c.description}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-[0.625rem] text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
+            Found by a search, not read by anyone yet. Nothing here is installed, run or adopted; each one enters only through the intake.
+          </p>
+        </div>
       </div>
 
       {/* The workflow bench (DR-0158) is retired with n8n (DR-0617): the house
