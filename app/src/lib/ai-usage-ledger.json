@@ -3451,6 +3451,21 @@
       "notes": "Built across worker restarts; the video could not be fetched from the cloud, so the voices, the Pew figure, the 1807 Slave Bible, Douglass's appendix and the AME history were checked by web search. Estimate is this session's own for a 3,500-word lesson with four bands, two parables, a quiz, a guide and a 55-case gate."
     },
     {
+      "id": "ll451-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L451 in place: He That Sweareth to His Own Hurt (DR-2113)",
+      "drs": [
+        "DR-2113"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll290-the-house-built-by-wisdom",
       "date": "2026-11-09",
       "task": "ll290: the periodic table as a house built by Wisdom; research pass, one figure corrected, the Builder named; a 53-case gate",
