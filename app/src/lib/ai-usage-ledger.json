@@ -8187,6 +8187,21 @@
       "notes": "Thread 1a256eb9352adbf8. Word first on Judges 16:17 and Genesis 42:23, unused by any earlier week. The advertiser's claims reported, unverified; no product named. House measured: the secret scan read 8,406 files on every push. Open: no written list of approved tools by kind of information. Proven to catch: an altered verse word, a bare-quoted advertisement line, the generic name, a capitalized adversary, a band that only says be careful."
     },
     {
+      "id": "ll458-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L458 in place: A People Terrible From Their Beginning (DR-2099)",
+      "drs": [
+        "DR-2099"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll372-a-good-name",
       "date": "2026-12-08",
       "task": "L372 A Good Name Is Rather to Be Chosen, built from one forwarded business newsletter (one teaching of several), Word first, figures tiered as reported",
