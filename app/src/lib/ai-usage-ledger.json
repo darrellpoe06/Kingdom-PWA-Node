@@ -5975,6 +5975,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll518-midwives",
+      "date": "2026-12-20",
+      "task": "L518 The Midwives Feared and Saved (DR-2115)",
+      "drs": [
+        "DR-2115"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll388-row-0a154fb3",
       "date": "2026-12-09",
       "task": "L388 If It First Begin at Us: a Living Lesson from a commentary video row (DR-1844)",

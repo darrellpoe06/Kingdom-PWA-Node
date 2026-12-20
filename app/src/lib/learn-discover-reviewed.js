@@ -196,7 +196,7 @@ export const REVIEWED = Object.freeze({
   parenting: ['ll484-', 'll153-', 'll294-'],
   purpose: ['ll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.
-  wellness: ['ll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
+  wellness: ['ll518-', 'll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
   // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
