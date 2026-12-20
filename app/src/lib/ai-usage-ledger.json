@@ -1261,6 +1261,21 @@
       "notes": "No speech heard and the link not opened; the caption is the whole of what was read. Tiers are in the record."
     },
     {
+      "id": "dr-2114-bedrooms-and-bathrooms-are-on-the-door-form",
+      "date": "2026-12-20",
+      "task": "Bedroom and bathroom counts on the door edit form, writing the same room rows as the Rooms tab",
+      "drs": [
+        "DR-2114"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": "Darrell: we had these features already before, get them back"
+    },
+    {
       "id": "l348-both-to-will-and-to-do",
       "date": "2026-11-26",
       "task": "L348 Both to Will and to Do: Darrell's spoken question on whether anyone can change the future, answered from the Word as a Living Lesson",
