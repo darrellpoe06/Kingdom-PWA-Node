@@ -50,15 +50,15 @@ function fakeInstallEvent(outcome = 'accepted') {
 describe('AppInterestCapture — one-tap install', () => {
   it('shows the manual steps and NO install button when no event was captured', async () => {
     await mount({ source: 'test' });
-    expect(container.textContent).toContain('Get the PoeTech app');
-    expect(container.textContent).not.toContain('Install PoeTech on this device');
+    expect(container.textContent).toContain('Get the app');
+    expect(container.textContent).not.toContain('Install Family Operating Systems on this device');
   });
 
   it('leads with the one-tap install button when the browser handed the event over', async () => {
     captureInstallPrompt(window);
     await act(async () => { window.dispatchEvent(fakeInstallEvent()); });
     await mount({ source: 'test' });
-    expect(container.textContent).toContain('Install PoeTech on this device');
+    expect(container.textContent).toContain('Install Family Operating Systems on this device');
     expect(container.textContent).toContain('Install in one tap');
   });
 
@@ -68,7 +68,7 @@ describe('AppInterestCapture — one-tap install', () => {
     await act(async () => { window.dispatchEvent(evt); });
     await mount({ source: 'test' });
     const btn = [...container.querySelectorAll('button')]
-      .find((b) => b.textContent.includes('Install PoeTech on this device'));
+      .find((b) => b.textContent.includes('Install Family Operating Systems on this device'));
     expect(btn).toBeTruthy();
     await act(async () => { btn.click(); });
     expect(evt.promptCalled).toBe(true);
@@ -80,18 +80,18 @@ describe('AppInterestCapture — one-tap install', () => {
     await act(async () => { window.dispatchEvent(fakeInstallEvent('dismissed')); });
     await mount({ source: 'test' });
     const btn = [...container.querySelectorAll('button')]
-      .find((b) => b.textContent.includes('Install PoeTech on this device'));
+      .find((b) => b.textContent.includes('Install Family Operating Systems on this device'));
     await act(async () => { btn.click(); });
     // The one-shot event is spent: no dead button, the steps carry the person.
-    expect(container.textContent).not.toContain('Install PoeTech on this device');
+    expect(container.textContent).not.toContain('Install Family Operating Systems on this device');
     expect(container.textContent).not.toContain('landing on your home screen');
   });
 
   it('arms the button when the browser hands the event over AFTER mount', async () => {
     captureInstallPrompt(window);
     await mount({ source: 'test' });
-    expect(container.textContent).not.toContain('Install PoeTech on this device');
+    expect(container.textContent).not.toContain('Install Family Operating Systems on this device');
     await act(async () => { window.dispatchEvent(fakeInstallEvent()); });
-    expect(container.textContent).toContain('Install PoeTech on this device');
+    expect(container.textContent).toContain('Install Family Operating Systems on this device');
   });
 });

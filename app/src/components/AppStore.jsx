@@ -28,7 +28,7 @@ export default function AppStore() {
           ))}
         </ul>
       </div>
-      <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold">The PoeTech App Store</div>
+      <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold">The Family Operating Systems App Store</div>
       <h2 className="text-xl mt-1 mb-1 text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>
         Every app in the family — installed from right here
       </h2>

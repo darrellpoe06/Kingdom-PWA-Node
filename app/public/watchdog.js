@@ -33,7 +33,7 @@
     try {
       if (window.__PT_BOOTED || (document.body && document.body.innerText.trim().length > 40)) return;
       document.body.innerHTML = '<div style="font-family:Georgia,serif;max-width:26em;margin:18vh auto 0;padding:0 1em;text-align:center">'
-        + '<p style="letter-spacing:.3em;font-size:.8em">POETECH</p>'
+        + '<p style="letter-spacing:.3em;font-size:.8em">FAMILY OPERATING SYSTEMS</p>'
         + '<h1 style="font-size:1.5em">Still loading a fresh copy&hellip;</h1>'
         + '<p>The newest version is settling in. Please close this tab and reopen poetech.us in a minute.</p>'
         + '</div>';

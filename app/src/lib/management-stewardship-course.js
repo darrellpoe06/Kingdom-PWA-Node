@@ -86,7 +86,7 @@ export const MANAGEMENT_STEWARDSHIP_META = {
   },
   blurb: 'The capstone of the Real Estate department. Faithful is the metric and it is measured at the least; the third servant was charged with INACTION, not a bad return; scope is granted on evidence rather than appetite; Joseph\u2019s owner stopped checking because the records made checking unnecessary; the battlement is owed to a stranger and the consequence of skipping it is blood on your house; the portion comes in due season, because a right thing done late can equal the thing undone; Nehemiah restored lawful takings the same day, because of the fear of Yahweh rather than a rule; and the account at the end can be given with joy or with grief. Free, in full, every lesson at two reading levels.',
   care: MANAGEMENT_STEWARDSHIP_CARE_NOTE,
-  footer: '_Taught by Darrell Poe \u00b7 the Poe family + The Church of the Living God \u00b7 built on PoeTech. The capstone of the Real Estate department. Faithful at the least, action over burial, records an owner could pick up, a railing built for a stranger, the portion in due season, restitution with a date \u2014 and an account given with joy. Teaching, not legal or financial advice._',
+  footer: '_Taught by Darrell Poe \u00b7 the Poe family + The Church of the Living God \u00b7 built on Family Operating Systems. The capstone of the Real Estate department. Faithful at the least, action over burial, records an owner could pick up, a railing built for a stranger, the portion in due season, restitution with a date \u2014 and an account given with joy. Teaching, not legal or financial advice._',
 };
 
 export const MANAGEMENT_STEWARDSHIP_SESSION_FLOW = [

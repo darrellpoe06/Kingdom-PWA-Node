@@ -54,7 +54,7 @@ export function isStandalone() {
 // the manual steps. Always returns { title, steps:[...] } — never empty.
 export function installSteps(platform, canPrompt = false) {
   if (canPrompt) {
-    return { title: 'Install in one tap', steps: ['Tap “Install on this device,” then confirm. PoeTech opens like a normal app.'] };
+    return { title: 'Install in one tap', steps: ['Tap “Install on this device,” then confirm. Family Operating Systems opens like a normal app.'] };
   }
   switch (platform) {
     case 'ios':
@@ -64,7 +64,7 @@ export function installSteps(platform, canPrompt = false) {
           'Open this page in Safari (not Chrome — Add to Home Screen only works in Safari on iPhone).',
           'Tap the Share button (the square with an arrow) at the bottom of the screen.',
           'Scroll down and tap “Add to Home Screen.”',
-          'Tap “Add.” PoeTech now opens like a regular app.',
+          'Tap “Add.” Family Operating Systems now opens like a regular app.',
         ],
       };
     case 'android':
@@ -83,7 +83,7 @@ export function installSteps(platform, canPrompt = false) {
         title: 'On a computer',
         steps: [
           'In Chrome or Edge, look for the install icon (a small screen with a down-arrow) at the right of the address bar.',
-          'Click it and choose “Install.” If you don’t see it, use the ⋮ menu → “Install PoeTech.”',
+          'Click it and choose “Install.” If you don’t see it, use the ⋮ menu → “Install Family Operating Systems.”',
         ],
       };
     default:

@@ -97,17 +97,17 @@ export const ACQUISITION_STAGES = [
   },
   {
     key: 'conversion-system', n: 4, role: 'Conversion System Builder', emoji: '🪝',
-    goal: 'Build the lead magnets, follow-up sequences, and intake funnel that land leads in PoeTech.',
+    goal: 'Build the lead magnets, follow-up sequences, and intake funnel that land leads in Family Operating Systems.',
     produces: 'sequences', producesLabel: 'Conversion system', producesKind: 'sequence',
     outputs: [
       'Lead magnet(s) matched to the angle (supporting lessons make strong magnets)',
       'A follow-up / nurture sequence (the message DRAFTS, not the sending)',
-      'The intake funnel: how a lead enters PoeTech and moves through the stages',
+      'The intake funnel: how a lead enters Family Operating Systems and moves through the stages',
     ],
     guardrailKeys: ['consent-required', 'no-payment-processing', 'no-deceptive-funnel', 'human-approves'],
     promptTemplate:
       'Act as a Conversion System Builder for {{tenant}} ({{productOrService}}). Design the ' +
-      'system that converts attention into a tracked lead inside PoeTech. Produce: (a) lead ' +
+      'system that converts attention into a tracked lead inside Family Operating Systems. Produce: (a) lead ' +
       'magnet(s) matched to the angle — supporting lessons are strong magnets, (b) a follow-up ' +
       '/ nurture sequence (write the message DRAFTS), and (c) the intake funnel stages ' +
       '{{funnelList}}. {{sideFraming}} HARD RULES: every outreach step requires recorded ' +
@@ -156,7 +156,7 @@ export const GROWTH_FRAMEWORKS = [
   {
     key: 'leverage-ladder', label: 'Climb the leverage ladder', stageKey: 'conversion-system',
     play: 'Move value up the ladder: skill → intellectual property (write and teach it) → media (distribute it) → data + software (systems that serve at scale). Supporting lessons offered as lead magnets ARE the IP rung working.',
-    honestyBend: 'The ladder serves people at scale — serve-not-extract. PoeTech itself is the worked example: skills → teaching → media → the app.',
+    honestyBend: 'The ladder serves people at scale — serve-not-extract. Family Operating Systems itself is the worked example: skills → teaching → media → the app.',
     attribution: 'Daniel Priestley — the entrepreneurial leverage ladder (IP → media → data/software)', drRef: 'DR-0140',
   },
   {

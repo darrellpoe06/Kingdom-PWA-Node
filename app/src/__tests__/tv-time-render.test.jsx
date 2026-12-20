@@ -58,7 +58,7 @@ describe('PoeTech TV Time', () => {
   it('opens with the title and the honest circle note', async () => {
     await mount();
     const text = container.textContent || '';
-    expect(text).toMatch(/PoeTech TV Time/);
+    expect(text).toMatch(/TV Time/);
     // Circle sharing shipped 2026-07-04 (TV_SHARING_ENABLED true after the
     // isolation smoke test passed) — the note must say it is live, not "coming".
     expect(text).toMatch(/circle sharing is live/);

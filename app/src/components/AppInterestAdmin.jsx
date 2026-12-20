@@ -55,7 +55,7 @@ export default function AppInterestAdmin() {
     return <Shell><p className="text-sm text-[#5A5751]">Loading the invite list…</p></Shell>;
   }
   if (phase === 'denied') {
-    return <Shell><p className="text-sm text-[#7A1F1F]">This list is private to the PoeTech admins. Sign in as Darrell or Christina to view it.</p></Shell>;
+    return <Shell><p className="text-sm text-[#7A1F1F]">This list is private to the Family Operating Systems admins. Sign in as Darrell or Christina to view it.</p></Shell>;
   }
   if (phase === 'error') {
     return <Shell><p className="text-sm text-[#7A1F1F]">Couldn’t load the list (is migration 0023 applied?). Try again shortly.</p></Shell>;
@@ -90,7 +90,7 @@ export default function AppInterestAdmin() {
                 <span className="text-[0.6875rem] text-[#5A5751]" style={{ fontFamily: '"JetBrains Mono", monospace' }}>{fmt(r.created_at)} · {r.platform || '—'}</span>
               </div>
               <div className="text-xs text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
-                {r.email && <a href={`mailto:${r.email}?subject=${encodeURIComponent('Your PoeTech invite')}&body=${encodeURIComponent(inviteBody(r))}`} className="underline text-[#5A6E3D] break-all">{r.email}</a>}
+                {r.email && <a href={`mailto:${r.email}?subject=${encodeURIComponent('Your Family Operating Systems invite')}&body=${encodeURIComponent(inviteBody(r))}`} className="underline text-[#5A6E3D] break-all">{r.email}</a>}
                 {r.phone && <span> · {r.phone}</span>}
               </div>
               {r.issue && <p className="text-xs text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>“{r.issue}”</p>}
@@ -114,7 +114,7 @@ export default function AppInterestAdmin() {
 function Shell({ children }) {
   return (
     <section className="max-w-2xl mx-auto p-4 sm:p-6">
-      <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">PoeTech · Admin</div>
+      <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">Family Operating Systems · Admin</div>
       <h2 className="text-2xl mt-1 mb-1" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Who wants the app</h2>
       <p className="text-xs text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>People who asked for an invite or help installing. Private to Darrell &amp; Christina.</p>
       {children}

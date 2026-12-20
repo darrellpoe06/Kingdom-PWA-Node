@@ -184,7 +184,7 @@ describe('L259 is in the catalog once, numbered, dated, and placed', () => {
   });
 
   it('names its road honestly: the app’s own queue, the research road, a machine transcription', () => {
-    expect(L.lesson).toContain('sent a link into the PoeTech app itself');
+    expect(L.lesson).toContain('sent a link into the app itself');
     expect(L.lesson).toContain('the app’s own lesson queue');
     expect(L.lesson).toContain('research road then fetched the whole of the reading on our own machines');
     expect(L.lesson).toContain('a machine’s hearing of a man’s voice, not his own written text');

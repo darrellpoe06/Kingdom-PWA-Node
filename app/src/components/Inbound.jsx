@@ -15,7 +15,7 @@ import UiIcon from './UiIcon.jsx';
 export function buildCallerActions(row = {}) {
   const num = row.caller || '';
   if (!isLikelyPhone(num)) return { canReach: false, tel: '', sms: '' };
-  const who = row.line === 'poe-properties' ? 'Steward Real Estate' : row.line === 'poetech' ? 'Cornerstone Tech' : 'PoeTech';
+  const who = row.line === 'poe-properties' ? 'Steward Real Estate' : row.line === 'poetech' ? 'Cornerstone Tech' : 'Family Operating Systems';
   const body = `Hi, this is ${who} returning your call. How can we help?`;
   return { canReach: true, tel: telHref(num), sms: smsHrefTo(num, body) };
 }

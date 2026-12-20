@@ -475,7 +475,7 @@ export default function EternalAlgorithms({ email }) {
       )}
 
       <p className="text-[0.625rem] text-[#5A5751] mt-6 pt-3 border-t border-[#E8E4DC]" style={serif} role="status">
-        These power the two-layer progressive disclosure across PoeTech: the 3D side is the plain-audience teaching layer (briefings, courses); the 4D side is the deep source. {EA_SYNC_FOOT[syncStatus] || EA_SYNC_FOOT.local}
+        These power the two-layer progressive disclosure across Family Operating Systems: the 3D side is the plain-audience teaching layer (briefings, courses); the 4D side is the deep source. {EA_SYNC_FOOT[syncStatus] || EA_SYNC_FOOT.local}
       </p>
     </div>
   );

@@ -54,8 +54,8 @@ export const LANDLORD_PATHS = Object.freeze([
   }),
   Object.freeze({
     id: 'poetech',
-    title: 'The full PoeTech app',
-    blurb: 'Poe Properties inside PoeTech: the same doors beside your books, family, lessons and the rest. You can start here and add the full app later.',
+    title: 'The full app',
+    blurb: 'Poe Properties inside Family Operating Systems: the same doors beside your books, family, lessons and the rest. You can start here and add the full app later.',
     goes: '/?view=properties',
   }),
 ]);

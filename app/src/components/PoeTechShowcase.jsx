@@ -46,11 +46,11 @@ export default function PoeTechShowcase({ course }) {
     <div data-testid="poetech-showcase" className="mt-2 border border-[#B85838] bg-white p-3">
       <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
         {href
-          ? 'This course is here in both apps, the Love Corner and PoeTech. The child level of every lesson and the whole first lesson are free to everyone.'
+          ? 'This course is here in both apps, the Love Corner and Family Operating Systems. The child level of every lesson and the whole first lesson are free to everyone.'
           : 'The child level of every lesson and the whole first lesson of this course are free to everyone.'}
       </p>
       <p className="text-xs text-[#5A5751] mt-1">
-        The deeper levels come with PoeTech+ ($39/mo), in whichever app you read: for builders of A.I., business and real projects, with in-person workshops
+        The deeper levels come with Plus ($39/mo), in whichever app you read: for builders of A.I., business and real projects, with in-person workshops
         when they are offered.
       </p>
       {href && (
@@ -59,7 +59,7 @@ export default function PoeTechShowcase({ course }) {
           data-testid="poetech-showcase-link"
           className="inline-block mt-2 mr-3 text-[0.6875rem] uppercase tracking-wider text-[#B85838] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
         >
-          See it in PoeTech ›
+          See it in Family Operating Systems ›
         </a>
       )}
       <PoeTechPlusButton />

@@ -78,7 +78,7 @@ export const BUYING_TERMS_META = {
   },
   blurb: 'The transaction itself, where a believer is most often quietly compromised \u2014 not by a crime but by a lawful practice nobody names. Abraham refused a free field and insisted on paying in public. Two weights in one bag is a fraud no single deal reveals. The buyer who says it is worthless and then boasts is caught by his own boast. Surety snares you at the promise, not at the default. Haste means closing before the truth arrives. Borrowing is a position, not a sin \u2014 and the Word names which side of the sentence it sits on. Portions are spread because you cannot see what is coming. And the last mark is a promise kept after it turned expensive. Free, in full, every lesson at two reading levels.',
   care: BUYING_TERMS_CARE_NOTE,
-  footer: '_Taught by Darrell Poe \u00b7 the Poe family + The Church of the Living God \u00b7 built on PoeTech. Course three of the Real Estate department. Pay honestly and in public, carry one weight, say only what you believe, guarantee nothing you cannot time, find out before you close, know what borrowing makes you, keep portions against what you cannot foresee \u2014 and keep your word when it costs. Teaching, not legal or financial advice._',
+  footer: '_Taught by Darrell Poe \u00b7 the Poe family + The Church of the Living God \u00b7 built on Family Operating Systems. Course three of the Real Estate department. Pay honestly and in public, carry one weight, say only what you believe, guarantee nothing you cannot time, find out before you close, know what borrowing makes you, keep portions against what you cannot foresee \u2014 and keep your word when it costs. Teaching, not legal or financial advice._',
 };
 
 export const BUYING_TERMS_SESSION_FLOW = [

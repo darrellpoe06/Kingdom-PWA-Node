@@ -137,7 +137,7 @@ export function BuildBoard({ onViewDecisions = null, onNavigate = null, isGovern
     <div className="space-y-4">
       <RecentlyShipped />
       <section className="bg-white border-2 border-[#1A1815] p-4 sm:p-5">
-        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">🛠 PoeTech, Built in the Open</div>
+        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">🛠 Family Operating Systems, Built in the Open</div>
         <p className="text-sm mt-1 text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
           The work is transparent on purpose. Here is what we&apos;ve shipped, what we&apos;re building now, what&apos;s next, and what&apos;s waiting on a decision — each read live from the record stream that carries it, never a hand-kept list.
         </p>

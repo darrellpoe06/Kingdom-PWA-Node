@@ -669,7 +669,7 @@ export default function BibleReader({ email = null }) {
         </div>
         <p className="text-[0.625rem] text-[#CFC9BD] mb-1" data-testid="edition-provenance" style={mono}>{provenanceLine(edition.toUpperCase())}</p>
         <p className="text-sm leading-relaxed" style={serif}>
-          The whole Bible, hosted inside PoeTech — verbatim public-domain {editionShort}, served from here, no link-out. Read it, and mark it in your own colors; your highlights are private to this device — kept in your browser, never sent anywhere.
+          The whole Bible, hosted inside Family Operating Systems — verbatim public-domain {editionShort}, served from here, no link-out. Read it, and mark it in your own colors; your highlights are private to this device — kept in your browser, never sent anywhere.
         </p>
       </div>
 

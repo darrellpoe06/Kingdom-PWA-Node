@@ -33,7 +33,7 @@ export default function AppShareQR({
   shown: shownProp = null,
   title = 'Share the app',
   blurb = 'Have someone point their phone camera at this code. It opens the install page for their exact device — no long address to type.',
-  ariaLabel = 'QR code to install the PoeTech app',
+  ariaLabel = 'QR code to install Family Operating Systems',
 }) {
   const url = urlProp || appJoinUrl();
   const shown = shownProp || appJoinUrlDisplay();

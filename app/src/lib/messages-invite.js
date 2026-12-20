@@ -26,7 +26,7 @@ export function canAddContacts(adminInstances) {
  */
 export function inviteShareText({ kind, link = '', spaceName = '' } = {}) {
   const space = String(spaceName || '').trim();
-  const where = space ? `the ${space} space on PoeTech` : 'PoeTech';
+  const where = space ? `the ${space} space on Family Operating Systems` : 'Family Operating Systems';
   if (kind === 'church') {
     return { ok: true, text: `You're invited to ${where}. Sign in at ${POETECH_APP_URL} and your access will be ready.` };
   }
@@ -99,6 +99,6 @@ export function smsHrefTo(phone, text) {
  */
 export function installPromptText({ spaceName = '' } = {}) {
   const space = String(spaceName || '').trim();
-  const where = space ? `me on the ${space} space in PoeTech` : 'me on PoeTech';
+  const where = space ? `me on the ${space} space in Family Operating Systems` : 'me on Family Operating Systems';
   return { ok: true, text: `Come join ${where}. Install and sign in at ${POETECH_APP_URL} — then I can add you.` };
 }

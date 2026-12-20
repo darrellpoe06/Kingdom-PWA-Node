@@ -21,7 +21,7 @@
 // =============================================================================
 
 export const SESSION_GOAL =
-  'One on-site session: network backbone up -> LED wall lit + mapped -> church tower on the network as the PoeTech build node. Two birds, one technique.';
+  'One on-site session: network backbone up -> LED wall lit + mapped -> church tower on the network as the Family Operating Systems build node. Two birds, one technique.';
 
 // The get-it-working-first subset. If time is short, do THESE step ids in order:
 // wall lit + tower on the network as the build node (Darrell's priority).
@@ -69,12 +69,12 @@ export const PHASES = [
   },
   {
     id: 'tower',
-    title: '4 · Church tower = the PoeTech BUILD NODE (same session)',
+    title: '4 · Church tower = the Family Operating Systems BUILD NODE (same session)',
     steps: [
       { id: 's4-power', action: 'Rack + power the church tower on its OWN circuit + UPS (NOT the wall circuits).', proof: 'Tower powers on and boots to its OS.', sme: 'Tower OS + specs (CPU/GPU/RAM) — lane local_2afc8728.' },
       { id: 's4-net', action: 'Patch the tower -> server-room switch. Give it a STATIC IP (or a DHCP reservation) on the church LAN.', proof: 'Tower pings the gateway + NAS + internet; another LAN device pings the tower’s static IP.' },
       { id: 's4-tailscale', action: 'Install / join Tailscale on the tower (church tailnet). This is the RDP-over-Tailscale build access.', proof: '`tailscale status` lists the tower; from OFF-site you can reach it over Tailscale (ping / RDP).' },
-      { id: 's4-buildnode', action: 'Install the build toolchain (git + Node LTS), clone the PoeTech repo, `npm ci` && `npm run build`, and SERVE the built app (a static server). The tower is now the interim BUILD + HOST node (the NAS Caddy host is currently down, so this is the live host).', proof: 'The PoeTech app LOADS from the tower over the LAN AND over Tailscale.' },
+      { id: 's4-buildnode', action: 'Install the build toolchain (git + Node LTS), clone the Family Operating Systems repo, `npm ci` && `npm run build`, and SERVE the built app (a static server). The tower is now the interim BUILD + HOST node (the NAS Caddy host is currently down, so this is the live host).', proof: 'The app LOADS from the tower over the LAN AND over Tailscale.' },
       { id: 's4-handoff', action: 'Mark the tower’s roles and leave headroom for the local-LLM add-on (Ollama / whisper / voice via infra/church-gpu-node compose — lane local_2afc8728) and register the tower with the NAS always-on driver (nas-loops — lane local_0c6134f0). Keep roles separated: live-media != build / AI-worker.', proof: 'Roles written down; the compose + the driver have the tower’s static IP + Tailscale name.' },
     ],
   },

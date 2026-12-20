@@ -129,7 +129,7 @@ describe('the way home (Darrell 2026-10-02: "They only let me go back when I pus
   });
   it('the shell passes the way home only on the church door, only to a family member', () => {
     const shell = readFileSync(join(HERE, '..', 'poe-financial-mvp-v28.jsx'), 'utf8');
-    expect(shell).toMatch(/home=\{churchDoorOnly && isFamilyMember \? \{ href: '\/poetech-app\/\?view=overview', label: 'PoeTech app'/);
+    expect(shell).toMatch(/home=\{churchDoorOnly && isFamilyMember \? \{ href: '\/poetech-app\/\?view=overview', label: 'Family Operating Systems app'/);
   });
 });
 

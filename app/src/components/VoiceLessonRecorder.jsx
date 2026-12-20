@@ -74,7 +74,7 @@ export default function VoiceLessonRecorder({
   }, [rec.result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!rec.micSupported) {
-    return <p className="text-[0.75rem] text-[#5A5751] italic mt-2" style={SERIF} data-testid="voice-lesson-unsupported">This browser cannot record audio. Type the lesson, or open PoeTech in Chrome or Safari to speak it.</p>;
+    return <p className="text-[0.75rem] text-[#5A5751] italic mt-2" style={SERIF} data-testid="voice-lesson-unsupported">This browser cannot record audio. Type the lesson, or open Family Operating Systems in Chrome or Safari to speak it.</p>;
   }
   const warning = rec.recording
     ? silenceMessage({ silentSeconds: rec.silentSeconds, warnAfter: LESSON_SILENCE_SECONDS, recordingSeconds: rec.seconds, bytes: rec.bytes })

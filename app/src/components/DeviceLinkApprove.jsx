@@ -199,7 +199,7 @@ export default function DeviceLinkApprove({ initialCode = '', client = supabase 
   return (
     <main className="min-h-screen bg-[#FAF8F4] flex items-start justify-center p-4 sm:p-10" style={{ fontFamily: '"DM Sans", system-ui, sans-serif' }}>
       <div className="w-full bg-white border border-[#1A1815] p-5">
-        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">PoeTech · Sign in a TV</div>
+        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">Family Operating Systems · Sign in a TV</div>
         {body}
         {error && <p className="text-sm text-[#7A1F1F] mt-3" role="alert" data-testid="link-error">{error}</p>}
       </div>

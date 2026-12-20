@@ -36,7 +36,7 @@ export function CoursesShelf({ lines = null, client = supabase, fetchImpl }) {
     <section className="mt-6" data-testid="courses-shelf" data-count={list.length}>
       <div className={eyebrow}>Courses · self-paced, with a walk-through of each section</div>
       <p className="text-xs text-[#5A5751] mb-2">
-        Every course is read in the app. A spiritual course is free at every level; the deeper levels of a PoeTech subject open with {PLUS_LABEL}. Each section
+        Every course is read in the app. A spiritual course is free at every level; the deeper levels of a Family Operating Systems subject open with {PLUS_LABEL}. Each section
         carries its walk-through video as it is recorded.
       </p>
       <PoeTechPlusButton client={client} fetchImpl={fetchImpl} />

@@ -49,7 +49,7 @@ describe('the welcome opens the page, the homes follow', () => {
     await mount();
     const welcome = container.querySelector('[data-testid="front-door-welcome"]');
     expect(welcome).toBeTruthy();
-    expect(welcome.textContent).toContain('PoeTech');
+    expect(welcome.textContent).toContain('Family Operating Systems');
     expect(welcome.textContent).toContain('Life · Soul · Money · Family');
     expect(welcome.textContent).toContain(FRONT_DOOR_COPY.headline);
     expect(welcome.textContent).toContain(FRONT_DOOR_COPY.free1);

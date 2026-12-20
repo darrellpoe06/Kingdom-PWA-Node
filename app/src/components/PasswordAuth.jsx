@@ -34,8 +34,8 @@ import { primeAuthProviders, guardProviderCached, guardProvider, resetAuthProvid
 // "The Love Corner" + the church logo, not "PoeTech"). Null = PoeTech's own
 // front door, unchanged. Shape: { name, eyebrow, logo }.
 export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn = null, embedded = false, brand = null, startWith = 'phone' }) {
-  const brandName = (brand && brand.name) || 'PoeTech';
-  const brandEyebrow = (brand && (brand.eyebrow || brand.name)) || 'PoeTech';
+  const brandName = (brand && brand.name) || 'Family Operating Systems';
+  const brandEyebrow = (brand && (brand.eyebrow || brand.name)) || 'Family Operating Systems';
   const brandLogo = (brand && brand.logo) || null;
   const [mode, setMode] = useState(initialMode); // 'signup' | 'signin'
   // PASSWORD LEADS THE EMAIL DOOR (2026-09-07). On the sovereign stack email

@@ -36,8 +36,8 @@ export function appJoinUrlDisplay() {
 export function inviteMessage(name) {
   const greeting = name && name.trim() ? name.trim() : 'there';
   return `Hi ${greeting},\n\n`
-    + `Thanks for your interest in PoeTech! Here's how to get the app on your device:\n\n`
+    + `Thanks for your interest in Family Operating Systems! Here's how to get the app on your device:\n\n`
     + `${appJoinUrl()}\n\n`
     + `If you hit any trouble, just reply and we'll help you get set up.\n\n`
-    + `— Darrell & Christina, PoeTech`;
+    + `— Darrell & Christina, Family Operating Systems`;
 }

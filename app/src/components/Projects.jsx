@@ -308,7 +308,7 @@ function ProjectsWrapper({ projects, scopes, entities, contractors = [], addProj
   // Feedback rides its OWN visible sub-tab with a live count (Darrell
   // 2026-07-07: he submitted feedback and couldn't find it — it rendered buried
   // below the fold of the list view). Count = real rows, shown even at zero.
-  const tabs = [['list','Projects · Timeline'],['boards','▦ Boards'],['ministry-ops','Ministry Ops'],['ari-review','✓ Ari Review'],['feedback', `◍ Feedback (${feedback.length})`],['discussions','💬 Discussions'],['concerns','⚠ Concerns & Solutions'],['report','∞ Perpetual Report'],['scopes','Scopes · Agreements'],['inventory','Inventory · Capital Forecast'],['build','🛠 PoeTech Build']];
+  const tabs = [['list','Projects · Timeline'],['boards','▦ Boards'],['ministry-ops','Ministry Ops'],['ari-review','✓ Ari Review'],['feedback', `◍ Feedback (${feedback.length})`],['discussions','💬 Discussions'],['concerns','⚠ Concerns & Solutions'],['report','∞ Perpetual Report'],['scopes','Scopes · Agreements'],['inventory','Inventory · Capital Forecast'],['build','🛠 App Build']];
   if (isGovernor) tabs.push(['governance','⚖ Decisions']);
   // Loop Health (DR-0061/0075) — the app reviews its own loops; stagnant ones
   // ask the Governor to keep or retire them. Governor-gated like the rest.
@@ -356,7 +356,7 @@ function ProjectsWrapper({ projects, scopes, entities, contractors = [], addProj
       ['delays', 'Delays', 'Asked-for against finished.'],
       ['clients', 'Clients', 'Client discovery, to the build board.'],
     ].filter(([id]) => granted.has(id)) },
-    { id: 'build', label: 'PoeTech Build', icon: 'monitor', explain: 'The PoeTech build board.', items: [
+    { id: 'build', label: 'App Build', icon: 'monitor', explain: 'The app build board.', items: [
       ['build', 'Build board', 'What is being built, and its gates.'],
     ] },
   ];
@@ -1096,7 +1096,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
         {showForm && !editingId && (
           <div className="bg-white border border-[#B85838] p-4 mb-3 space-y-3">
             <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#B85838] font-medium">New project</div>
-            <input className="w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]" placeholder="Project title (e.g., PoeTech v1 launch, kitchen renovation, mom's care plan)" value={newProject.title} onChange={e => setNewProject({...newProject, title: e.target.value})} />
+            <input className="w-full p-2 border border-[#E8E4DC] text-sm bg-[#FAF8F4]" placeholder="Project title (e.g., Family Operating Systems v1 launch, kitchen renovation, mom's care plan)" value={newProject.title} onChange={e => setNewProject({...newProject, title: e.target.value})} />
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Start date</label>
@@ -1785,7 +1785,7 @@ function Scope({ scopes, projects = [], entities, addScope, deleteScope }) {
     <div className="space-y-6">
       <section>
         <SectionTitle eyebrow="Scope of Work">Contractor &amp; Client Agreements</SectionTitle>
-        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>Before work begins, write the scope. Both sides agree. Reviews anchor to the scope, not evolving wishes. Each scope can stand alone OR link to an internal project so the work is tracked in the right timeline. The PoeTech Build Client agreement derives its numbers from the recorded terms — the same source the door prices from.</p>
+        <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>Before work begins, write the scope. Both sides agree. Reviews anchor to the scope, not evolving wishes. Each scope can stand alone OR link to an internal project so the work is tracked in the right timeline. The App Build Client agreement derives its numbers from the recorded terms — the same source the door prices from.</p>
       </section>
       <section>
         <h3 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] mb-3 pb-2 border-b border-[#1A1815]">Start from a template</h3>
