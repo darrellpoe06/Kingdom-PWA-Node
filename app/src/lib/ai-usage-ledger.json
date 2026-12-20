@@ -3265,6 +3265,21 @@
       "notes": "Measured on the NAS build records before the change."
     },
     {
+      "id": "ll521-every-religion",
+      "date": "2026-12-20",
+      "task": "L521 He Hath Set the World in Their Heart (DR-2120)",
+      "drs": [
+        "DR-2120"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1372-the-tail-is-a-dropdown",
       "date": "2026-11-06",
       "task": "The lesson timeline/figures and the TALK ABOUT IT TOGETHER tail fold closed as optional dropdowns; the voice reads the teaching and the stories and skips the tail unless asked; a seven-case gate",
