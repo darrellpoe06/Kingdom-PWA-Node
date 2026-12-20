@@ -68,7 +68,7 @@ describe('InstallPrompt — silent without an install signal', () => {
       e.userChoice = Promise.resolve({ outcome: 'dismissed' });
       window.dispatchEvent(e);
     });
-    expect(container.textContent).toContain('Install PoeTech');
+    expect(container.textContent).toContain('Install Family Operating Systems');
     expect(container.textContent).toContain('Install on this device');
   });
 });
@@ -84,10 +84,10 @@ describe('currentFace — two installable identities on one origin (DR-0133 / DR
     // Pre-split, ?view=church mapped to the Love Corner face; post-split that
     // page links the PoeTech manifest, so labeling its banner "Love Corner"
     // would install the wrong app under the wrong name.
-    expect(currentFace('?view=church', '/poetech-app/')).toEqual({ key: 'poetech', label: 'PoeTech' });
-    expect(currentFace('?view=choir', '/poetech-app/')).toEqual({ key: 'poetech', label: 'PoeTech' });
-    expect(currentFace('', '/poetech-app/')).toEqual({ key: 'poetech', label: 'PoeTech' });
-    expect(currentFace('?view=books', '/poetech-app/')).toEqual({ key: 'poetech', label: 'PoeTech' });
+    expect(currentFace('?view=church', '/poetech-app/')).toEqual({ key: 'poetech', label: 'Family Operating Systems' });
+    expect(currentFace('?view=choir', '/poetech-app/')).toEqual({ key: 'poetech', label: 'Family Operating Systems' });
+    expect(currentFace('', '/poetech-app/')).toEqual({ key: 'poetech', label: 'Family Operating Systems' });
+    expect(currentFace('?view=books', '/poetech-app/')).toEqual({ key: 'poetech', label: 'Family Operating Systems' });
   });
 });
 
@@ -103,7 +103,7 @@ describe('InstallPrompt — per-face dismissal (the 2026-07-30 "can\'t download 
       e.userChoice = Promise.resolve({ outcome: 'dismissed' });
       window.dispatchEvent(e);
     });
-    expect(container.textContent).toContain('Install PoeTech');
+    expect(container.textContent).toContain('Install Family Operating Systems');
     expect(container.textContent).toContain('Install on this device');
   });
 
@@ -116,7 +116,7 @@ describe('InstallPrompt — per-face dismissal (the 2026-07-30 "can\'t download 
       e.userChoice = Promise.resolve({ outcome: 'dismissed' });
       window.dispatchEvent(e);
     });
-    expect(container.textContent).toContain('Install PoeTech'); // banner appears; legacy key ignored
+    expect(container.textContent).toContain('Install Family Operating Systems'); // banner appears; legacy key ignored
   });
 });
 

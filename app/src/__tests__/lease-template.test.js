@@ -148,7 +148,7 @@ describe('the built document', () => {
 
   it('names which template it came from', () => {
     const r = buildDocument('lease-whole-unit', { door: DOOR, tenancy: TENANCY });
-    expect(r.lines.join('\n')).toMatch(/Template: PoeTech default/);
+    expect(r.lines.join('\n')).toMatch(/Template: Family Operating Systems default/);
   });
 
   it('uses the instance\'s own lease when it has one', () => {

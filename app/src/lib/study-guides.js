@@ -37,7 +37,7 @@
 const asStr = (v) => (typeof v === 'string' ? v : '');
 
 export const STUDY_GUIDES_DISCLAIMER =
-  'A study guide, not legal advice. PoeTech guides you to meet your state’s homeschool requirement and pass the official test — it is not an accredited school and does not issue a diploma. Homeschool law varies by state and changes; verify current law with the linked source before you rely on it.';
+  'A study guide, not legal advice. Family Operating Systems guides you to meet your state’s homeschool requirement and pass the official test — it is not an accredited school and does not issue a diploma. Homeschool law varies by state and changes; verify current law with the linked source before you rely on it.';
 
 export const CREDENTIAL_SOURCES =
   'Homeschool-law categories: Home School Legal Defense Association (hslda.org/legal). Diploma/accreditation facts: HSLDA and homeschool.com. GED: GED Testing Service. HiSET: ETS HiSET.';

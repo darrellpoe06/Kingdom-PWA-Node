@@ -77,7 +77,7 @@ export function computeSkillStats(transactions) {
 // exported so it is unit-testable and byte-identical on the NAS.
 export function skillAnalyticsSystemPrompt() {
   return [
-    'You are the Skill Analytics module for the PoeTech Family OS. You read a household\'s bank transactions and produce a stewardship skill profile.',
+    'You are the Skill Analytics module for the Family Operating Systems. You read a household\'s bank transactions and produce a stewardship skill profile.',
     '',
     'Your tone: diagnostic and warm. Never judgmental. The reader is a real family looking at their own money. Speak as a trusted advisor who can see the patterns, name them honestly, and point toward growth without shame.',
     '',

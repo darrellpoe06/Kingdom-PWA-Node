@@ -248,7 +248,7 @@ export function explainVoiceError(code) {
       return "The phone isn't letting the app hear the microphone. A phone call or another app may be using it. Record after the call, or record from a second device with the call on speaker.";
     case 'not-allowed':
     case 'service-not-allowed':
-      return 'Microphone permission is off for PoeTech. Allow the microphone for this site in the browser settings, then try again.';
+      return 'Microphone permission is off for Family Operating Systems. Allow the microphone for this site in the browser settings, then try again.';
     case 'network':
       return 'Speaking to type needs an internet connection on this phone. Record instead: the recording is kept and written out later.';
     case 'language-not-supported':

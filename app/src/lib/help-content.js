@@ -278,18 +278,18 @@ export const HELP = {
   },
   'books:legal': {
     title: 'Legal',
-    tag: 'Your legal papers, the steps that make PoeTech official, and what PoeTech owns.',
-    what: 'Legal holds four things, top to bottom: accounts you have fenced off while they are in legal limbo; the steps that make PoeTech’s work officially owned, each marked done only when its paper is on your shelf; your legal documents on four shelves (personal, real estate, business, tax); and PoeTech’s own IP register. The tab sits behind your app PIN.',
+    tag: 'Your legal papers, the steps that make the company official, and what the company owns.',
+    what: 'Legal holds four things, top to bottom: accounts you have fenced off while they are in legal limbo; the steps that make the company’s work officially owned, each marked done only when its paper is on your shelf; your legal documents on four shelves (personal, real estate, business, tax); and the company’s own IP register. The tab sits behind your app PIN.',
     how: [
       'To fence off a disputed or frozen account, open it on Accounts and tap Move to Legal. It leaves your cash totals until you restore it.',
       'Open Make it official to see each step, who owns it, why it matters and how to do it. The next step to work is named at the top.',
       'File each paper on the right shelf with Add a document. Upload the file, or record where the paper actually is. Pick the type the step names and the step turns done by itself.',
       'Mark every document privileged or not. The export tool can only strip privileged papers if each one has been decided.',
       'To keep your household in step, tap Share with household on one of your own documents. It stays private until you do, and you can stop sharing at any time.',
-      'Open the IP register to see what PoeTech owns, what it does not, and the one document that moves every row.',
+      'Open the IP register to see what the company owns, what it does not, and the one document that moves every row.',
     ],
     why: 'Papers you cannot find on the worst day of the year are papers you do not have. Keeping them in one private place, next to the steps they prove, means anyone helping can see what is done and what is next without asking.',
-    when: 'Reach for it when a legal paper arrives, when you finish a step toward making PoeTech official, or when someone asks what the company owns.',
+    when: 'Reach for it when a legal paper arrives, when you finish a step toward making the company official, or when someone asks what the company owns.',
     more: 'Every document is private to whoever filed it. Its filer may share it with the household: then the other owners, admins and members of the household can read and open it, while only the filer can change or remove it. Viewers and assistants never see shared legal paper. A step done on another account counts here once its paper is shared. Files sit in a private vault opened by links that expire in five minutes; encryption with your own key is designed and not built yet. The full write-up behind the steps, with costs and sources, is in the repository at docs/99-session-notes/2026-10-16-research-review-what-is-proprietary-and-how-to-make-it-official.md. Not legal advice.',
     section: 'money',
   },
@@ -812,8 +812,8 @@ export const HELP = {
   },
   about: {
     title: 'About',
-    tag: 'What PoeTech is, who it serves, and the plans.',
-    what: 'About is the front door — what PoeTech is, the community-first mission behind it, and the plans available. It is where you can see pricing and subscribe, and where the modules being built (and how to vote on what comes next) are laid out.',
+    tag: 'What Family Operating Systems is, who it serves, and the plans.',
+    what: 'About is the front door — what Family Operating Systems is, the community-first mission behind it, and the plans available. It is where you can see pricing and subscribe, and where the modules being built (and how to vote on what comes next) are laid out.',
     how: [
       'Read the mission and what the platform stands for.',
       'Compare the plans and what each unlocks.',
@@ -855,7 +855,7 @@ export const ROADMAP = [
   {
     key: 'start',
     title: 'Start here',
-    blurb: 'PoeTech is your family operating system — money, church, business, and the things you make, all in one place you own. Here is the lay of the land.',
+    blurb: 'Family Operating Systems holds your family’s money, church, business, and the things you make, all in one place you own. Here is the lay of the land.',
     steps: [
       { label: 'Big Picture', to: { view: 'overview' }, why: 'Your home base — the whole picture at a glance.' },
       { label: 'About & plans', to: { view: 'about' }, why: 'What this is, who it serves, and what each plan unlocks.' },
@@ -903,7 +903,7 @@ export const ROADMAP = [
     title: 'Where your records live',
     blurb: 'Every kind of record has one home. Tap a stop to go straight there. Each one says what it holds and who else can see it.',
     steps: [
-      { label: 'Legal papers and making PoeTech official', to: { view: 'books', booksView: 'legal' }, why: 'Your legal shelves, the steps with who does each one, and what PoeTech owns.' },
+      { label: 'Legal papers and making the company official', to: { view: 'books', booksView: 'legal' }, why: 'Your legal shelves, the steps with who does each one, and what the company owns.' },
       { label: 'Tax years', to: { view: 'books', booksView: 'taxes' }, why: 'Every year’s tax documents, the originals still printable.' },
       { label: 'The family plan', to: { view: 'books', booksView: 'plan' }, why: 'The written financial plan and the records that keep it honest.' },
       { label: 'Your church record and shelf', to: { view: 'church', churchView: 'my-record' }, why: 'Your own record and documents, private until you share them.' },

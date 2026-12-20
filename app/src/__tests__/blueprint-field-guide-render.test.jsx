@@ -31,7 +31,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); container.re
 describe('BlueprintFieldGuide surface', () => {
   it('renders the header and the five-commitments panel by default', () => {
     const text = document.body.textContent;
-    expect(text).toContain('How PoeTech is built');
+    expect(text).toContain('How Family Operating Systems is built');
     // The five commitments are the default panel.
     expect(text).toContain('Clarity, so anxiety lifts');
     expect(text).toContain('Sovereignty over your own data');

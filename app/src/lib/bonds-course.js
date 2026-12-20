@@ -82,7 +82,7 @@ export const BONDS_META = {
   },
   blurb: 'What a bond actually is, and what the Word says about standing on either side of a debt. A loan with a receipt — a sum, a rate, and a date — and why the person holding it is paid before any owner is. The one mechanism that explains everything: the promise cannot move, so the price is the only thing left that can. Whether they can actually pay, and who decides. How a country borrows, and what it means that it borrows in a currency it does not print. What a default looks like at the bottom, where a creditor comes to a widow for her two sons. What the shape of the yield curve is actually saying about the future. Inflation as the quiet default that needs no announcement. And the passage most often quoted as half a verse — usury to a brother and to a stranger, taught whole. Free, in full, every lesson at four reading levels — child, youth, teen and senior.',
   care: BONDS_CARE_NOTE,
-  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on PoeTech. Know what you are owed and when, know why a fixed promise has a moving price, know whether they can pay, know how a country borrows and what happens when it cannot, read the curve, name the quiet default — and read the usury passage whole. Teaching, not financial advice._',
+  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on Family Operating Systems. Know what you are owed and when, know why a fixed promise has a moving price, know whether they can pay, know how a country borrows and what happens when it cannot, read the curve, name the quiet default — and read the usury passage whole. Teaching, not financial advice._',
 };
 
 export const BONDS_SESSION_FLOW = [

@@ -22,11 +22,11 @@
 
 export const CREATE_TARGETS = Object.freeze([
   Object.freeze({ id: 'lesson', label: 'A lesson', goes: 'to the lesson builder, for Learn' }),
-  Object.freeze({ id: 'build', label: 'A build for PoeTech', goes: 'to the build queue and the steward’s Feedback' }),
+  Object.freeze({ id: 'build', label: 'A build for Family Operating Systems', goes: 'to the build queue and the steward’s Feedback' }),
   Object.freeze({ id: 'research', label: 'Research', goes: 'to Research, where it is looked into' }),
 ]);
 
-const WORD = Object.freeze({ lesson: 'a lesson', build: 'a build for PoeTech', research: 'research' });
+const WORD = Object.freeze({ lesson: 'a lesson', build: 'a build for Family Operating Systems', research: 'research' });
 const SOURCE = 'your-prompts-create';
 
 /** What is ticked to begin with: a lesson's words start as a lesson; anything else starts empty. */

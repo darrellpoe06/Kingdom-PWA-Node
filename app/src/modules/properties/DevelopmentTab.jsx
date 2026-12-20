@@ -392,7 +392,7 @@ function ProjectRef({ value, onSave }) {
   const [v, setV] = useState(value);
   return (
     <div className="min-w-0">
-      <label htmlFor="dev-project-ref" className="block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1">PoeTech project (its work and hours)</label>
+      <label htmlFor="dev-project-ref" className="block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1">Family Operating Systems project (its work and hours)</label>
       <input id="dev-project-ref" value={v} onChange={(e) => setV(e.target.value)}
         onBlur={() => { if (v.trim() !== String(value).trim()) onSave(v); }}
         className="w-full border border-[#E8E4DC] px-2 py-1.5 text-[0.875rem] bg-white" placeholder="not entered" />

@@ -54,7 +54,7 @@ import UiIcon from './UiIcon.jsx';
 // What the front page says PoeTech is. One source: the same words the app
 // store card carries (lib/app-store.js), with the family named.
 export const FRONT_DOOR_COPY = {
-  eyebrow: 'PoeTech · Family Operating Systems',
+  eyebrow: 'Family Operating Systems',
   tagline: 'Life · Soul · Money · Family',
   headline: 'One app for the whole house.',
   blurb: 'Books, debts, real estate, church, lessons and every other room of family life, in one place that the family owns.',
@@ -75,7 +75,7 @@ function Welcome({ onSignIn }) {
   return (
     <section
       data-testid="front-door-welcome"
-      aria-label="Welcome to PoeTech"
+      aria-label="Welcome to Family Operating Systems"
       className="relative overflow-hidden rounded-2xl text-[#F6F1E7] bg-[#1F3A2E] mb-6"
     >
       <svg aria-hidden="true" className="absolute inset-0 w-full h-full" viewBox="0 0 1000 300" preserveAspectRatio="none">
@@ -97,7 +97,7 @@ function Welcome({ onSignIn }) {
           <div className="flex items-center gap-3">
             <span aria-hidden="true" className="w-10 h-10 rounded-xl bg-[#F6F1E7] text-[#1F3A2E] border-2 border-[#C9A227] grid place-items-center font-semibold text-2xl" style={{ fontFamily: '"Fraunces", serif' }}>P</span>
             <span className="leading-tight">
-              <span className="block font-semibold tracking-[0.14em] uppercase text-[1rem]" style={{ fontFamily: '"Fraunces", serif' }}>PoeTech</span>
+              <span className="block font-semibold tracking-[0.14em] uppercase text-[1rem]" style={{ fontFamily: '"Fraunces", serif' }}>Family Operating Systems</span>
               <span className="block text-[0.5625rem] uppercase tracking-[0.24em] text-[#F0D58A] font-semibold">{FRONT_DOOR_COPY.tagline}</span>
             </span>
           </div>

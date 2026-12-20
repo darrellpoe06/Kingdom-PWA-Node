@@ -49,7 +49,7 @@ export const SUCCESSION_META = {
   weeks: 5,
   handsOnLabel: 'Hands-on with the real books (read-only)',
   blurb: 'A succession course for the next generation. The founder cannot hand down their exact path — the heir will face new issues the founder never met (Darrell 2026-07-06). So this course commissions rather than clones: know the God of your father, learn to READ the family’s actual books before you rule them (the read-only Successor seat, DR-0111), and take up the work the previous generation prepared but could not finish — David to Solomon, Moses to Joshua, Elijah to Elisha — then hand it forward again.',
-  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on PoeTech. We hand forward the mission, not the map. The soul first, then the finances. Read before you rule; build what we could not; and commit it to faithful ones who will teach others also (2 Timothy 2:2)._',
+  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on Family Operating Systems. We hand forward the mission, not the map. The soul first, then the finances. Read before you rule; build what we could not; and commit it to faithful ones who will teach others also (2 Timothy 2:2)._',
 };
 
 export const SUCCESSION_SESSION_FLOW = [

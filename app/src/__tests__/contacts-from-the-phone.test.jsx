@@ -60,10 +60,10 @@ describe('the panel inside Messages > Add a contact', () => {
     await upload(el, VCF);
     const preview = el.querySelector('[data-testid="contacts-import-preview"]');
     expect(preview, 'the preview did not render').toBeTruthy();
-    expect(el.querySelector('[data-testid="contacts-import-summary"]').textContent).toBe('1 new · 1 already on PoeTech · 1 repeated in the file');
+    expect(el.querySelector('[data-testid="contacts-import-summary"]').textContent).toBe('1 new · 1 already on Family Operating Systems · 1 repeated in the file');
     const rows = [...preview.querySelectorAll('li')];
     expect(rows.map((r) => r.getAttribute('data-status'))).toEqual(['on-poetech', 'new']);
-    expect(rows[0].textContent).toContain('on PoeTech as Sister Ann (same email)');
+    expect(rows[0].textContent).toContain('on Family Operating Systems as Sister Ann (same email)');
     expect(rows[1].textContent).toContain('(563) 505-9393');
     expect(upserts, 'nothing is kept before Keep').toHaveLength(0);
   });

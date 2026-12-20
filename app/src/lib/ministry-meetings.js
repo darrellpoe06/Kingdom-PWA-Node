@@ -23,7 +23,7 @@
 // =============================================================================
 
 export const MEETING_PROVIDERS = [
-  ['poetech-obs', 'PoeTech (OBS)'],
+  ['poetech-obs', 'Family Operating Systems (OBS)'],
   ['zoom', 'Zoom'],
   ['teams', 'Teams'],
   ['other', 'Other link'],

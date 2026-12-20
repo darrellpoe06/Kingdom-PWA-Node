@@ -279,7 +279,7 @@ describe('the "Updated" toast, the install nudge and the arrivals list wait', ()
     await act(async () => { window.dispatchEvent(evt); });
     expect(container.textContent).toBe('');
     await act(async () => { release(); });
-    expect(container.textContent).toContain('Install PoeTech');
+    expect(container.textContent).toContain('Install Family Operating Systems');
   });
   it('PROVEN-TO-CATCH: the dock bell does not open the list on launch while recording; it opens once the person is free', async () => {
     window.__ptArrivals = { count: 2, items: [{ id: 'a', kind: 'message', count: 2, at: new Date().toISOString(), title: 'Hello' }], all: [] };

@@ -21,7 +21,7 @@
 /** The doors a lesson link can open, by the key that rides in the preview path. */
 export const PREVIEW_DOORS = Object.freeze({
   lovecorner: Object.freeze({ path: '/lovecorner/app/', brand: 'The Love Corner', short: '/lovecorner/lesson/', mark: 'lovecorner-icon-512.png' }),
-  poetech: Object.freeze({ path: '/poetech-app/', brand: 'PoeTech', short: '/poetech/lesson/', mark: 'icon-512.png' }),
+  poetech: Object.freeze({ path: '/poetech-app/', brand: 'Family Operating Systems', short: '/poetech/lesson/', mark: 'icon-512.png' }),
 });
 
 /**

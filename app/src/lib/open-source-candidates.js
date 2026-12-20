@@ -289,7 +289,7 @@ export const OPEN_SOURCE_CANDIDATES = [
     placement: 'none',
     frontedBy: 'Not placed',
     verdict: 'decline',
-    why: 'It is a second PoeTech: chat, notes, mail, calendar and agents in another app. The PoeTech app is the primary artifact (DR-0065), and its agent can run shell commands and send email.',
+    why: 'It is a second Family Operating Systems: chat, notes, mail, calendar and agents in another app. The app is the primary artifact (DR-0065), and its agent can run shell commands and send email.',
     opportunities: [
       'Its bubblewrap containment layer and its 20-round agent cap are patterns worth copying.',
       'Its research mode is the same job Vane does with less surface.',

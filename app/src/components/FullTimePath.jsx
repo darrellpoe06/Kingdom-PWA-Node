@@ -82,7 +82,7 @@ export default function FullTimePath() {
     <div className="bg-white border border-[#1A1815] p-5 mb-4" data-testid="full-time-path">
       <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] mb-1">The road to full time · and the next hire</div>
       <p className="text-xs text-[#5A5751] mb-3" style={SERIF}>
-        Everything PoeTech earns, from churches, businesses, families and the apps it builds for others, against the full-time pay of the people doing the work and the hours that work takes. The platform, the running costs, the reserve and the mission work come out first; then people are paid in the order listed. A hire is needed when the hours pass {HIRE_AT_LOAD_PCT}% of the hours on the payroll, and paid for when the revenue covers that pay too.
+        Everything Family Operating Systems earns, from churches, businesses, families and the apps it builds for others, against the full-time pay of the people doing the work and the hours that work takes. The platform, the running costs, the reserve and the mission work come out first; then people are paid in the order listed. A hire is needed when the hours pass {HIRE_AT_LOAD_PCT}% of the hours on the payroll, and paid for when the revenue covers that pay too.
       </p>
 
       <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">Revenue lines · each a month</div>

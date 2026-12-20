@@ -302,7 +302,7 @@ describe('L257 exists exactly once, at its own number, dated the day it was capt
 // (b) THE PROVENANCE IS SAID PLAINLY, AND NO VOICE IS EVER GUESSED
 describe('L257 — what the recording is, said plainly before the teaching', () => {
   it('names the source exactly: a recorded street interview captured INSIDE the app, transcribed by Whisper', () => {
-    expect(L.lesson.startsWith('Ten Christmases Left. This lesson is built from a recorded street interview that Darrell captured inside the PoeTech app on the twenty-first of October')).toBe(true);
+    expect(L.lesson.startsWith('Ten Christmases Left. This lesson is built from a recorded street interview that Darrell captured inside the app on the twenty-first of October')).toBe(true);
     expect(L.lesson).toContain('the words reached us as a Whisper transcript');
     // never the wrong story about how it arrived
     expect(/recorded on a phone and sent in|emailed (?:it )?in|forwarded (?:the )?(?:clip|video)/i.test(whole)).toBe(false);
