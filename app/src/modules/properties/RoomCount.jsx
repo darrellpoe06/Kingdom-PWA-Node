@@ -51,7 +51,11 @@ export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
       return;
     }
     const r = await within(io.loadRooms(rentalId));
-    setState(r && r.ok ? { reading: false, rooms: r.rooms || [], error: '' } : { reading: false, rooms: [], error: failed('The rooms', r).replace('did not save', 'could not be read') });
+    setState(
+      r && r.ok
+        ? { reading: false, rooms: r.rooms || [], error: '' }
+        : { reading: false, rooms: [], error: failed('The rooms', r).replace('did not save', 'could not be read') }
+    );
   }, [rentalId, io]);
 
   useEffect(() => {
@@ -74,7 +78,8 @@ export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
         const room = lastCountedRoom(id, state.rooms);
         if (!room) return;
         const ask = confirm || (typeof window !== 'undefined' ? window.confirm.bind(window) : () => true);
-        if (!ask(`"${room.name}" will stop being counted on this door. It is archived, not deleted: any pictures filed to it stay on the property's record.`)) return;
+        if (!ask(`"${room.name}" will stop being counted on this door. It is archived, not deleted: any pictures filed to it stay on the property's record.`))
+          return;
         setBusy(true);
         r = await within(io.patchRoom(room.id, { archived_at: new Date().toISOString() }));
         if (!r || !r.ok) throw new Error(failed(room.name, r));
@@ -92,7 +97,8 @@ export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
   };
 
   const lbl = 'block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1';
-  const step = 'inline-flex items-center justify-center min-w-[44px] min-h-[44px] border border-[#E8E4DC] text-[1.125rem] text-[#1A1815] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50]';
+  const step =
+    'inline-flex items-center justify-center min-w-[44px] min-h-[44px] border border-[#E8E4DC] text-[1.125rem] text-[#1A1815] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50]';
   const size = unitSize(state.rooms);
   const others = size.rooms - COUNTED_ROOMS.reduce((n, c) => n + countedRooms(c.id, state.rooms).length, 0);
 
@@ -102,7 +108,9 @@ export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
       {state.reading ? (
         <p className="text-[0.8125rem] text-[#6B665E]">Reading this door&rsquo;s rooms.</p>
       ) : state.error ? (
-        <p className="text-[0.8125rem] text-[#1A1815]" role="alert" data-testid="room-count-error">{state.error}</p>
+        <p className="text-[0.8125rem] text-[#1A1815]" role="alert" data-testid="room-count-error">
+          {state.error}
+        </p>
       ) : (
         <>
           <p className="text-[0.875rem] text-[#1A1815] mb-2" data-testid="room-count-size">
@@ -116,9 +124,15 @@ export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
                 <div key={c.id} data-testid={`room-count-${c.id}`}>
                   <span className={lbl}>{c.label}</span>
                   <div className="flex items-center gap-2">
-                    <button type="button" className={step} disabled={busy || n === 0} onClick={() => change(c.id, -1)} aria-label={`One fewer: ${c.label}`}>−</button>
-                    <span className="min-w-[2ch] text-center text-[1rem] text-[#1A1815]" aria-live="polite" data-testid={`room-count-${c.id}-n`}>{n}</span>
-                    <button type="button" className={step} disabled={busy} onClick={() => change(c.id, 1)} aria-label={`One more: ${c.label}`}>+</button>
+                    <button type="button" className={step} disabled={busy || n === 0} onClick={() => change(c.id, -1)} aria-label={`One fewer: ${c.label}`}>
+                      −
+                    </button>
+                    <span className="min-w-[2ch] text-center text-[1rem] text-[#1A1815]" aria-live="polite" data-testid={`room-count-${c.id}-n`}>
+                      {n}
+                    </span>
+                    <button type="button" className={step} disabled={busy} onClick={() => change(c.id, 1)} aria-label={`One more: ${c.label}`}>
+                      +
+                    </button>
                   </div>
                 </div>
               );
@@ -126,11 +140,16 @@ export default function RoomCount({ rental, io = LIVE_IO, confirm = null }) {
           </div>
           <p className="text-[0.6875rem] text-[#6B665E] leading-snug mt-2">
             A plus or a minus saves at once and changes the size everywhere this door is shown, its listing included.
-            {others > 0 ? ` ${others} other room(s) are on this door too.` : ''} To name a room, or add a kitchen, basement or garage, open the door and use its Rooms tab.
+            {others > 0 ? ` ${others} other room(s) are on this door too.` : ''} To name a room, or add a kitchen, basement or garage, open the door and use its
+            Rooms tab.
           </p>
         </>
       )}
-      {said && <p className="text-[0.8125rem] text-[#1A1815] mt-1" role="status" data-testid="room-count-said">{said}</p>}
+      {said && (
+        <p className="text-[0.8125rem] text-[#1A1815] mt-1" role="status" data-testid="room-count-said">
+          {said}
+        </p>
+      )}
     </fieldset>
   );
 }

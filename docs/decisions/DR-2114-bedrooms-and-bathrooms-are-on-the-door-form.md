@@ -4,7 +4,7 @@
 **Status:** Accepted
 **Tier:** A (one control on the manager's own edit form; it writes the room rows the Rooms tab already writes; no schema, no public copy)
 **Type:** fix
-**Area:** `app/src/modules/properties/RoomCount.jsx` (new); `rooms.js` (`COUNTED_ROOMS`, `countedRooms`, `addCountedRoom`, `lastCountedRoom`, `editRoom`); `DoorTabs.jsx` (`EditRental`, `RoomsTab`); `PropertiesApp.jsx` (room writes return their answer)
+**Area:** `app/src/modules/properties/RoomCount.jsx` (new); `rooms.js` (`COUNTED_ROOMS`, `countedRooms`, `addCountedRoom`, `lastCountedRoom`, `editRoom`); `DoorTabs.jsx` (`EditRental`); `RoomsTab.jsx` and `tab-kit.jsx` (new: the tab and its button, card and empty line moved out whole, `DoorTabs.jsx` being over its line ceiling; it still exports `RoomsTab`); `PropertiesApp.jsx` (room writes return their answer)
 **Sent in by:** Darrell, 2026-12-20, with a screenshot of the edit form for 1508 Holly Hill: "Make sure we can edit the number of rooms and bathrooms etc!!!!!?!!!!!! DRs... we had these features already before!!!!! Where are they get them back!!!!!"
 **Reserved:** `refs/heads/reserve/dr-2114` on origin.
 **Pairs with:** DR-0971 (a bed is not a bedroom), DR-0952 (the shelf counts bedrooms), DR-0948 (a room made where the picture is), DR-0076, DR-0621

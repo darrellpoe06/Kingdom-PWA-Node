@@ -25,7 +25,16 @@ import { COUNTED_ROOMS, countedRooms, addCountedRoom, lastCountedRoom, unitSize,
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const RENTAL = { id: 'r-1508', instance_id: 'inst-1', display_name: '1508 Holly Hill' };
-const room = (id, name, kind, sort_order, extra = {}) => ({ id, name, kind, sort_order, archived_at: null, rental_ref: RENTAL.id, instance_id: 'inst-1', ...extra });
+const room = (id, name, kind, sort_order, extra = {}) => ({
+  id,
+  name,
+  kind,
+  sort_order,
+  archived_at: null,
+  rental_ref: RENTAL.id,
+  instance_id: 'inst-1',
+  ...extra,
+});
 const HOUSE = [
   room('k', 'Kitchen', 'kitchen', 10),
   room('b1', 'Bedroom 1', 'bedroom', 20),
@@ -62,7 +71,10 @@ afterEach(() => {
   root = container = null;
 });
 async function settle() {
-  for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
+  for (let i = 0; i < 8; i += 1)
+    await act(async () => {
+      await Promise.resolve();
+    });
 }
 async function mount(table, confirm = () => true) {
   container = document.createElement('div');
@@ -76,7 +88,9 @@ async function mount(table, confirm = () => true) {
 const at = (id) => container.querySelector(`[data-testid="${id}"]`);
 const press = async (id, label) => {
   const b = [...at(id).querySelectorAll('button')].find((x) => x.getAttribute('aria-label').startsWith(label));
-  await act(async () => { b.click(); });
+  await act(async () => {
+    b.click();
+  });
   await settle();
 };
 
@@ -133,7 +147,10 @@ describe('on the form', () => {
   it('a minus archives the last bedroom, never deletes it, and asks first', async () => {
     const t = fakeTable();
     const asked = [];
-    await mount(t, (q) => { asked.push(q); return true; });
+    await mount(t, (q) => {
+      asked.push(q);
+      return true;
+    });
     await press('room-count-bedroom', 'One fewer');
     expect(asked[0]).toMatch(/"Bedroom 2" will stop being counted.*archived, not deleted/);
     expect(t.patched).toHaveLength(1);
@@ -210,7 +227,12 @@ const type = async (el, value) => {
     el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
   });
 };
-const tap = async (el) => { await act(async () => { el.click(); }); await settle(); };
+const tap = async (el) => {
+  await act(async () => {
+    el.click();
+  });
+  await settle();
+};
 const button = (scope, label) => [...scope.querySelectorAll('button')].find((b) => b.textContent.trim() === label);
 
 describe('editRoom: the change, and only the change', () => {
@@ -249,7 +271,10 @@ describe('the Rooms tab', () => {
     const quick = at('rooms-quick-add');
     await tap(button(quick, '+ bedroom'));
     await tap(button(quick, '+ half bath'));
-    expect(added.map((r) => [r.name, r.kind])).toEqual([['Bedroom 3', 'bedroom'], ['Half bath 1', 'bathroom']]);
+    expect(added.map((r) => [r.name, r.kind])).toEqual([
+      ['Bedroom 3', 'bedroom'],
+      ['Half bath 1', 'bathroom'],
+    ]);
     expect(added[0].rental_ref).toBe(RENTAL.id);
   });
 
@@ -261,7 +286,12 @@ describe('the Rooms tab', () => {
 
   it('Edit opens the room’s own name and kind, and Save writes only what changed', async () => {
     const patched = [];
-    await mountTab({ onPatch: async (id, patch) => { patched.push({ id, patch }); return { ok: true }; } });
+    await mountTab({
+      onPatch: async (id, patch) => {
+        patched.push({ id, patch });
+        return { ok: true };
+      },
+    });
     await tap(at('room-edit-open-b1'));
     expect(at('room-edit-name').value).toBe('Bedroom 1');
     expect(at('room-edit-kind').value).toBe('bedroom');
@@ -274,7 +304,12 @@ describe('the Rooms tab', () => {
 
   it('changing the kind to a bedroom says what the door became', async () => {
     const patched = [];
-    await mountTab({ onPatch: async (id, patch) => { patched.push({ id, patch }); return { ok: true }; } });
+    await mountTab({
+      onPatch: async (id, patch) => {
+        patched.push({ id, patch });
+        return { ok: true };
+      },
+    });
     await tap(at('room-edit-open-k'));
     await type(at('room-edit-kind'), 'bedroom');
     await tap(button(at('room-edit-k'), 'Save'));
@@ -284,7 +319,12 @@ describe('the Rooms tab', () => {
 
   it('a name another room holds is refused on the row, and nothing is written', async () => {
     const patched = [];
-    await mountTab({ onPatch: async (id, patch) => { patched.push({ id, patch }); return { ok: true }; } });
+    await mountTab({
+      onPatch: async (id, patch) => {
+        patched.push({ id, patch });
+        return { ok: true };
+      },
+    });
     await tap(at('room-edit-open-b1'));
     await type(at('room-edit-name'), 'Bedroom 2');
     await tap(button(at('room-edit-b1'), 'Save'));
@@ -305,7 +345,12 @@ describe('the Rooms tab', () => {
 
   it('Cancel closes the row and writes nothing', async () => {
     const patched = [];
-    await mountTab({ onPatch: async (id, patch) => { patched.push({ id, patch }); return { ok: true }; } });
+    await mountTab({
+      onPatch: async (id, patch) => {
+        patched.push({ id, patch });
+        return { ok: true };
+      },
+    });
     await tap(at('room-edit-open-b1'));
     await type(at('room-edit-name'), 'Nope');
     await tap(button(at('room-edit-b1'), 'Cancel'));
