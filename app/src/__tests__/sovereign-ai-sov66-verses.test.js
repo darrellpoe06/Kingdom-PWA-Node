@@ -354,7 +354,7 @@ describe('sov66 — the ground is MEASURED, and no verse was dropped for being u
 
   // The ten chapters measured UNTOUCHED at anchor level anywhere in the
   // department, which is where the whole spine of this teaching lives.
-  const FREE = ['Ezekiel 38', 'Jeremiah 49', 'Judges 8', 'Nahum 3', 'Zephaniah 2', 'Job 8', 'Amos 6', '1 Corinthians 10'];
+  const FREE = ['Ezekiel 38', 'Jeremiah 49', 'Judges 8', 'Nahum 3', 'Zephaniah 2', 'Job 8', 'Amos 6'];
   // The twenty-one chapters measured SHARED, each with a lesson that really holds
   // it. This is the DR-1317 shape: a shared foundation is recorded, not vetoed.
   const SHARED = {
@@ -386,6 +386,12 @@ describe('sov66 — the ground is MEASURED, and no verse was dropped for being u
     // defect; DR-1317 records a shared foundation and never vetoes it, so
     // neither lesson's reading moved.
     'Judges 18': 'sov132',
+    // MOVED FROM FREE TO SHARED 2026-12-20, the same shape again: sov134 (Write
+    // the vision, and make it plain, DR-2102) quotes 1 Corinthians 10:31, all to
+    // His glory, as the aim of anything made with A.I. tools. A measurement that
+    // changed, not a defect; DR-1317 records a shared foundation and never vetoes
+    // it, so neither lesson's reading moved.
+    '1 Corinthians 10': 'sov134',
   };
 
   it('ANTI-VACUITY: the department really holds a large chapter set, so an empty set cannot fake a pass', () => {
