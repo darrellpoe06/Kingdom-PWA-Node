@@ -28,8 +28,7 @@ function within(promise, what) {
   return Promise.race([promise, late]).finally(() => clearTimeout(timer));
 }
 
-const btn =
-  'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
+const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
 const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]`;
 const primary = `${btn} bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]`;
 
@@ -199,12 +198,28 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
                           </button>
                         )}
                         {app.status !== 'approved' && (
-                          <button type="button" className={primary} disabled={busy} onClick={() => { setDeciding({ id: app.id, status: 'approved' }); setError(''); }}>
+                          <button
+                            type="button"
+                            className={primary}
+                            disabled={busy}
+                            onClick={() => {
+                              setDeciding({ id: app.id, status: 'approved' });
+                              setError('');
+                            }}
+                          >
                             Approve
                           </button>
                         )}
                         {app.status !== 'declined' && (
-                          <button type="button" className={ghost} disabled={busy} onClick={() => { setDeciding({ id: app.id, status: 'declined' }); setError(''); }}>
+                          <button
+                            type="button"
+                            className={ghost}
+                            disabled={busy}
+                            onClick={() => {
+                              setDeciding({ id: app.id, status: 'declined' });
+                              setError('');
+                            }}
+                          >
                             Decline
                           </button>
                         )}
@@ -234,7 +249,15 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
                             <button type="button" className={primary} disabled={busy} onClick={() => write(app, deciding.status, reason)}>
                               Record it
                             </button>
-                            <button type="button" className={ghost} disabled={busy} onClick={() => { setDeciding(null); setError(''); }}>
+                            <button
+                              type="button"
+                              className={ghost}
+                              disabled={busy}
+                              onClick={() => {
+                                setDeciding(null);
+                                setError('');
+                              }}
+                            >
                               Cancel
                             </button>
                           </div>

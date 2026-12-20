@@ -28,12 +28,16 @@ export async function loadApplications(client = supabase) {
   try {
     const { data, error } = await client
       .from('rental_applications')
-      .select('id, instance_id, rental_id, applicant_name, applicant_email, applicant_phone, answers, status, decision_reason, decided_by, decided_at, created_at')
+      .select(
+        'id, instance_id, rental_id, applicant_name, applicant_email, applicant_phone, answers, status, decision_reason, decided_by, decided_at, created_at'
+      )
       .order('created_at', { ascending: false })
       .limit(500);
     if (error) return no('read-failed', error);
     return ok({ applications: data || [] });
-  } catch (e) { return no('unexpected', e); }
+  } catch (e) {
+    return no('unexpected', e);
+  }
 }
 
 /**
@@ -50,5 +54,7 @@ export async function patchApplication(id, patch = {}, client = supabase) {
     const { data, error } = await client.from('rental_applications').update(row).eq('id', id).select('id, status, decision_reason, decided_at').single();
     if (error) return no('update-failed', error);
     return ok({ application: data });
-  } catch (e) { return no('unexpected', e); }
+  } catch (e) {
+    return no('unexpected', e);
+  }
 }

@@ -25,22 +25,32 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const RENTALS = [{ id: 'r-805', display_name: '805 North Prospect Avenue', unit: 'Apt 2', address: '805 North Prospect Avenue' }];
 const app = (over = {}) => ({
-  id: 'a1', instance_id: 'i1', rental_id: 'r-805', applicant_name: 'Sample Applicant',
-  applicant_email: 'applicant@example.com', applicant_phone: '2175550100', status: 'submitted',
-  decision_reason: null, decided_at: null, created_at: '2026-12-20T13:30:00Z',
+  id: 'a1',
+  instance_id: 'i1',
+  rental_id: 'r-805',
+  applicant_name: 'Sample Applicant',
+  applicant_email: 'applicant@example.com',
+  applicant_phone: '2175550100',
+  status: 'submitted',
+  decision_reason: null,
+  decided_at: null,
+  created_at: '2026-12-20T13:30:00Z',
   answers: { 'unit.startDate': '2027-01-01', 'unit.payCadence': 'biweekly', 'pets.howMany': '1', 'old.question': 'kept' },
   ...over,
 });
 
 describe('the rows, in the order they are worked', () => {
   it('waiting first, newest first, each named for its door', () => {
-    const b = applicationBoard([
-      app({ id: 'old', created_at: '2026-12-01T10:00:00Z' }),
-      app({ id: 'done', status: 'declined', created_at: '2026-12-19T10:00:00Z' }),
-      app({ id: 'new' }),
-      app({ id: 'gone', rental_id: 'r-deleted', created_at: '2026-11-01T10:00:00Z' }),
-      app({ id: 'none', rental_id: null, created_at: '2026-10-01T10:00:00Z' }),
-    ], RENTALS);
+    const b = applicationBoard(
+      [
+        app({ id: 'old', created_at: '2026-12-01T10:00:00Z' }),
+        app({ id: 'done', status: 'declined', created_at: '2026-12-19T10:00:00Z' }),
+        app({ id: 'new' }),
+        app({ id: 'gone', rental_id: 'r-deleted', created_at: '2026-11-01T10:00:00Z' }),
+        app({ id: 'none', rental_id: null, created_at: '2026-10-01T10:00:00Z' }),
+      ],
+      RENTALS
+    );
     expect(b.rows.map((r) => r.id)).toEqual(['new', 'old', 'gone', 'none', 'done']);
     expect(b.rows[0].door).toMatch(/805 North Prospect/);
     expect(b.rows[2].door).toBe('A door that is not on your list');
@@ -79,11 +89,23 @@ describe('the data layer reads the table it used only to write', () => {
     from: (t) => {
       seen.table = t;
       const q = {
-        select: (c) => { seen.columns = c; return q; },
-        order: (c, o) => { seen.order = [c, o]; return q; },
+        select: (c) => {
+          seen.columns = c;
+          return q;
+        },
+        order: (c, o) => {
+          seen.order = [c, o];
+          return q;
+        },
         limit: () => Promise.resolve(result),
-        update: (row) => { seen.row = row; return q; },
-        eq: (c, v) => { seen.eq = [c, v]; return q; },
+        update: (row) => {
+          seen.row = row;
+          return q;
+        },
+        eq: (c, v) => {
+          seen.eq = [c, v];
+          return q;
+        },
         single: () => Promise.resolve(result),
       };
       return q;
@@ -105,7 +127,11 @@ describe('the data layer reads the table it used only to write', () => {
 
   it('a decision is stamped with who decided, from the session', async () => {
     const seen = {};
-    const r = await patchApplication('a1', { status: 'declined', decision_reason: 'Income below the stated minimum.' }, client({ data: { id: 'a1' }, error: null }, seen));
+    const r = await patchApplication(
+      'a1',
+      { status: 'declined', decision_reason: 'Income below the stated minimum.' },
+      client({ data: { id: 'a1' }, error: null }, seen)
+    );
     expect(r.ok).toBe(true);
     expect(seen.eq).toEqual(['id', 'a1']);
     expect(seen.row.decided_by).toBe('u-me');
@@ -123,11 +149,17 @@ describe('the tab', () => {
     if (host) host.remove();
     root = host = null;
   });
-  const settle = async () => { for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); }); };
+  const settle = async () => {
+    for (let i = 0; i < 8; i += 1)
+      await act(async () => {
+        await Promise.resolve();
+      });
+  };
   const table = (rows, { failRead = false, failWrite = false } = {}) => {
     const t = { rows: rows.map((r) => ({ ...r })), writes: [] };
     t.io = {
-      loadApplications: async () => (failRead ? { ok: false, reason: 'read-failed', error: 'permission denied' } : { ok: true, applications: t.rows.map((r) => ({ ...r })) }),
+      loadApplications: async () =>
+        failRead ? { ok: false, reason: 'read-failed', error: 'permission denied' } : { ok: true, applications: t.rows.map((r) => ({ ...r })) },
       patchApplication: async (id, patch) => {
         if (failWrite) return { ok: false, reason: 'update-failed', error: 'new row violates check constraint' };
         t.writes.push({ id, patch });
@@ -140,11 +172,19 @@ describe('the tab', () => {
   const mount = async (t) => {
     host = document.createElement('div');
     document.body.appendChild(host);
-    await act(async () => { root = createRoot(host); root.render(createElement(ApplicationsTab, { rentals: RENTALS, io: t.io })); });
+    await act(async () => {
+      root = createRoot(host);
+      root.render(createElement(ApplicationsTab, { rentals: RENTALS, io: t.io }));
+    });
     await settle();
   };
   const at = (id) => host.querySelector(`[data-testid="${id}"]`);
-  const tap = async (el) => { await act(async () => { el.click(); }); await settle(); };
+  const tap = async (el) => {
+    await act(async () => {
+      el.click();
+    });
+    await settle();
+  };
   const button = (label) => [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === label);
   const type = async (el, value) => {
     await act(async () => {
