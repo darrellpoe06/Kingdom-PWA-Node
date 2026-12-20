@@ -151,7 +151,7 @@ THE ETHIOPIAN OFFICIAL. In Acts 8, an official from Ethiopia, a powerful African
 
 ONE BODY. "ye are all one in Christ Jesus" (Galatians 3:28) That's the end of the race argument inside the church. Not because race doesn't matter in the world (it obviously does, and racism is real), but because it doesn't decide who belongs to Yahweh.
 
-WHY THIS MATTERS FOR YOU. If someone tells you you're chosen because of your skin, or rejected because of it, they're adding to the Bible. Your place in Yahweh's family is in Jesus, and nobody can take it away by pointing at your skin or your family tree. That's good news worth sharing with friends who feel left out.
+WHY THIS MATTERS FOR YOU. If someone says you are chosen because of your skin, or rejected because of it, they're adding to the Bible. Your place in Yahweh's family is in Jesus, and nobody can take it away by pointing at your skin or your family tree. That's good news worth sharing with friends who feel left out.
 
 TALK ABOUT IT TOGETHER. Parents, ask your children one open question tonight: have you seen videos saying Yahweh's people are one race? Listen to the end before you answer, then teach one verse, Galatians 3:29, at the table. Kids, ask your mom or dad how they figure out if a preacher is right; listen all the way through, then say it back in your own words. Friends, tell a friend one video you'll fact-check with the Bible, and pray for each other.`,
     teen: `THE CHILDREN OF THE PROMISE ARE COUNTED: THE ISRAEL OF THE WORD IN ITS PLACE, LIGHT AND DARKNESS READ RIGHTLY, AND A PASTOR'S CRITICS WEIGHED. Identity content is everywhere: who the real Israel is, who the chosen people are, which preachers are sellouts. This lesson runs it through the text.
