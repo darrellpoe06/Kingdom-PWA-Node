@@ -292,3 +292,41 @@ export function expandAudience(userIds, linkRows) {
   }
   return [...out];
 }
+
+/**
+ * WHO MAY SEND WHAT (DR-2108). Holding a sign-in is not permission to buzz
+ * someone else's phone with words of your choosing. Until 2026-12-19 every
+ * topic but `live` asked only that a sign-in header be present.
+ *
+ *   fault, lesson  the house sends these, never a person: machine token only.
+ *   message        a person may announce ONLY a message they themselves sent.
+ *                  The function reads the message row AS THE CALLER, so the
+ *                  database decides whether the sign-in is real and whether
+ *                  the caller may see that row; `row` is what came back.
+ *                  The recipient and the space are taken from the row, never
+ *                  from the request.
+ *
+ * Pure: the function does the reading, this decides.
+ */
+export function jwtSubject(jwt) {
+  try {
+    const part = String(jwt || '').split('.')[1] || '';
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const text = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+    const sub = JSON.parse(text).sub;
+    return typeof sub === 'string' ? sub : '';
+  } catch {
+    return '';
+  }
+}
+
+export function senderProof({ topic, machineOk, userJwt, row } = {}) {
+  if (topic === 'live') return { ok: true };
+  if (machineOk) return { ok: true };
+  if (topic !== 'message') return { ok: false, status: 403, error: 'forbidden', detail: `a ${topic} notification is sent by the house, not by a person` };
+  const sub = jwtSubject(userJwt);
+  if (!sub || !row || !row.id) return { ok: false, status: 403, error: 'forbidden', detail: 'no such message for this sender' };
+  if (row.sender_user_id !== sub) return { ok: false, status: 403, error: 'forbidden', detail: 'only the sender of a message may announce it' };
+  if (!row.recipient_user_id || !row.instance_id) return { ok: false, status: 403, error: 'forbidden', detail: 'the message names no recipient' };
+  return { ok: true, instanceId: row.instance_id, userIds: [row.recipient_user_id] };
+}
