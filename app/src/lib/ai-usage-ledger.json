@@ -7921,6 +7921,21 @@
       "notes": "Stop-hook check, eleven subjects, fail-open"
     },
     {
+      "id": "ll468-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L468 in place: Christ Is All, and in All (DR-2112)",
+      "drs": [
+        "DR-2112"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "re-review-ratchet",
       "date": "2026-11-12",
       "task": "A parked promise is checked against its own date: 54 of 73 re-review dates were past due and the gate only checked their shape",

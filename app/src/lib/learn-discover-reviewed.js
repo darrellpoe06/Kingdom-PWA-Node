@@ -184,7 +184,7 @@ export const REVIEWED = Object.freeze({
     'll463-',
     // ll465 One Law for the Stranger, No Hatred of a People (DR-2087, rebuilt; DR-2012 house-built): one blood, His law of the stranger over every nation; the world as it is.
     'll465-',
-    // ll468 Pro-black and Christian, A Historical Perspective (DR-2015): Douglass, King and Wells read beside salvation in no other name (Acts 4:12) and the Word above the tradition of the elders (Matthew 15:2); a history lesson, placed 2026-12-18.
+    // ll468 Christ Is All, and in All (DR-2112, rebuilt; DR-2015 house-built): pro-black and Christian answered by the Word, one blood and the new man (Acts 17:26; Colossians 3:11; Acts 6:3).
     'll468-'],
   // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
