@@ -131,7 +131,14 @@ const numbered = (mods) => mods.map((m) => {
 // 261 is still held for the sons-of-God lesson on
 // `claude/ll261-sons-of-god-taught-from-the-word`, pushed and in flight. Delete
 // that entry in the merge that fills it.
-const KNOWN_MISSING = [211, 212, 235];
+// 431 IS A PERMANENT GAP as of 2026-12-19, made on purpose the same way as
+// 235: L431 was built by the house builder from row 6e2c27fb, which L384 had
+// already taught (DR-1839), so the lesson train of #3292 FOLDED it into L384
+// (DR-2086; FOLDED_AWAY in living-lessons-numbers-are-unique.test.js, the
+// RETIRED_LESSONS redirect in lib/lesson-links.js). No `ll431` will exist
+// again. That merge left this list behind, so every PR after it read 431 as a
+// skipped number; recorded here by #3293.
+const KNOWN_MISSING = [211, 212, 235, 431];
 
 describe('every lesson id is shaped ll<number>-<slug>', () => {
   it('no lesson carries an unparseable id', () => {
