@@ -22,9 +22,17 @@ vi.mock('../modules/properties/cloud.js', () => ({
 }));
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
 import {
-  PET_POLICY, PET_CHARGE_ROWS, PET_REQUIREMENTS, PET_ADVERTISEMENT, PET_CARD_LINE,
-  PET_APPLICATION_NOTE, PET_LEASE_TERM, PET_LEASE_CLAUSES, ASSISTANCE_ANIMAL_NOTICE,
-  petCharges, reviewPet,
+  PET_POLICY,
+  PET_CHARGE_ROWS,
+  PET_REQUIREMENTS,
+  PET_ADVERTISEMENT,
+  PET_CARD_LINE,
+  PET_APPLICATION_NOTE,
+  PET_LEASE_TERM,
+  PET_LEASE_CLAUSES,
+  ASSISTANCE_ANIMAL_NOTICE,
+  petCharges,
+  reviewPet,
 } from '../modules/properties/pet-policy.js';
 import { buildDocument, availableDocuments, DOCUMENT_SET } from '../modules/properties/documents.js';
 import { APPLICATION_SECTIONS, validateApplication } from '../modules/properties/intake.js';
@@ -58,7 +66,9 @@ describe('the numbers are the landlord’s, exactly', () => {
   });
 
   it('advertises what he wrote to advertise', () => {
-    expect(PET_ADVERTISEMENT).toBe('Pets are welcome with prior approval. A refundable pet deposit of $300 per pet and an additional $50 per month per pet are required. A maximum of two approved pets is permitted. Weight restrictions and additional requirements apply. Tenants are responsible for all pet-related damages.');
+    expect(PET_ADVERTISEMENT).toBe(
+      'Pets are welcome with prior approval. A refundable pet deposit of $300 per pet and an additional $50 per month per pet are required. A maximum of two approved pets is permitted. Weight restrictions and additional requirements apply. Tenants are responsible for all pet-related damages.'
+    );
   });
 });
 
@@ -113,7 +123,9 @@ describe('an assistance animal is not a pet, on every surface that names a charg
   it('PROVEN-TO-CATCH: the application, the lease and the addendum each say it beside the charge', () => {
     expect(PET_APPLICATION_NOTE).toContain(ASSISTANCE_ANIMAL_NOTICE);
     const lease = buildDocument('lease-whole-unit', { door, tenancy }).lines.join('\n');
-    expect(lease).toMatch(/assistance animal[^\n]*is not a pet\. It is not charged a pet deposit or pet rent, is not counted toward the pet limit or held to the weight limit/);
+    expect(lease).toMatch(
+      /assistance animal[^\n]*is not a pet\. It is not charged a pet deposit or pet rent, is not counted toward the pet limit or held to the weight limit/
+    );
     const addendum = buildDocument('pet-addendum', { door, tenancy }).lines;
     expect(addendum).toContain(ASSISTANCE_ANIMAL_NOTICE);
   });
@@ -132,9 +144,16 @@ describe('the lease reads the policy, and no longer asks', () => {
   });
 
   it('every requirement of his reaches the lease in the lease’s own voice', () => {
-    for (const needle of [/house-trained/, /vaccinations/, /more than the pet deposit/, /Excessive barking/,
-      /removes pet waste/, /without Landlord’s written approval is a breach/, /renter’s insurance that covers the pet/,
-      /Flea treatment, odor removal/]) {
+    for (const needle of [
+      /house-trained/,
+      /vaccinations/,
+      /more than the pet deposit/,
+      /Excessive barking/,
+      /removes pet waste/,
+      /without Landlord’s written approval is a breach/,
+      /renter’s insurance that covers the pet/,
+      /Flea treatment, odor removal/,
+    ]) {
       expect(text, String(needle)).toMatch(needle);
     }
     expect(PET_LEASE_CLAUSES.length).toBeGreaterThanOrEqual(PET_REQUIREMENTS.length - 1);
@@ -206,14 +225,36 @@ describe('the application says the policy before it asks the question', () => {
 });
 
 describe('the listing card advertises it', () => {
-  let container; let root;
-  afterEach(() => { if (root) act(() => root.unmount()); if (container) container.remove(); root = container = null; });
+  let container;
+  let root;
+  afterEach(() => {
+    if (root) act(() => root.unmount());
+    if (container) container.remove();
+    root = container = null;
+  });
   async function mount(unit) {
-    container = document.createElement('div'); document.body.appendChild(container);
-    await act(async () => { root = createRoot(container); root.render(createElement(VacancyCard, { unit })); });
-    for (let i = 0; i < 6; i += 1) await act(async () => { await Promise.resolve(); });
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    await act(async () => {
+      root = createRoot(container);
+      root.render(createElement(VacancyCard, { unit }));
+    });
+    for (let i = 0; i < 6; i += 1)
+      await act(async () => {
+        await Promise.resolve();
+      });
   }
-  const UNIT = { rentalId: 'r1', label: '805 North Prospect Avenue', unit: 'Apt 2', where: 'Champaign, Illinois', offering: 'long-term', rent: 750, addressShown: true, area: null, nearby: [] };
+  const UNIT = {
+    rentalId: 'r1',
+    label: '805 North Prospect Avenue',
+    unit: 'Apt 2',
+    where: 'Champaign, Illinois',
+    offering: 'long-term',
+    rent: 750,
+    addressShown: true,
+    area: null,
+    nearby: [],
+  };
   const at = (id) => container.querySelector(`[data-testid="${id}"]`);
 
   it('a place offered on a lease prints the offer and the assistance-animal sentence together', async () => {

@@ -27,10 +27,10 @@ export const PET_POLICY_VERSION = '2026-12-20.1';
 
 /** The numbers, exactly as the landlord gave them. */
 export const PET_POLICY = Object.freeze({
-  depositPerPet: 300,        // refundable
+  depositPerPet: 300, // refundable
   monthlyRentPerPet: 50,
   maxPets: 2,
-  dogWeightLimitLbs: 40,     // suggested, see above
+  dogWeightLimitLbs: 40, // suggested, see above
   approval: 'written-before-entry',
 });
 
@@ -63,20 +63,16 @@ export const ASSISTANCE_ANIMAL_NOTICE =
   'A qualifying service animal or emotional support animal is not a pet under the Fair Housing Act. The pet deposit, pet rent and the pet limits do not apply to an assistance animal.';
 
 /** What Poe Properties advertises. */
-export const PET_ADVERTISEMENT =
-  `Pets are welcome with prior approval. A refundable pet deposit of $${PET_POLICY.depositPerPet} per pet and an additional $${PET_POLICY.monthlyRentPerPet} per month per pet are required. A maximum of two approved pets is permitted. Weight restrictions and additional requirements apply. Tenants are responsible for all pet-related damages.`;
+export const PET_ADVERTISEMENT = `Pets are welcome with prior approval. A refundable pet deposit of $${PET_POLICY.depositPerPet} per pet and an additional $${PET_POLICY.monthlyRentPerPet} per month per pet are required. A maximum of two approved pets is permitted. Weight restrictions and additional requirements apply. Tenants are responsible for all pet-related damages.`;
 
 /** The same offer in one line, for a listing card. */
-export const PET_CARD_LINE =
-  `Pets welcome with prior approval: $${PET_POLICY.depositPerPet} refundable deposit and $${PET_POLICY.monthlyRentPerPet}/mo per pet, two at most.`;
+export const PET_CARD_LINE = `Pets welcome with prior approval: $${PET_POLICY.depositPerPet} refundable deposit and $${PET_POLICY.monthlyRentPerPet}/mo per pet, two at most.`;
 
 /** What the application says above its pet questions. */
-export const PET_APPLICATION_NOTE =
-  `${PET_CARD_LINE} Dogs: ${PET_POLICY.dogWeightLimitLbs} lbs suggested limit. Every pet is approved in writing before it comes to the property. ${ASSISTANCE_ANIMAL_NOTICE}`;
+export const PET_APPLICATION_NOTE = `${PET_CARD_LINE} Dogs: ${PET_POLICY.dogWeightLimitLbs} lbs suggested limit. Every pet is approved in writing before it comes to the property. ${ASSISTANCE_ANIMAL_NOTICE}`;
 
 /** The `{{pets}}` merge field of the lease (lease-template.js, section 10). */
-export const PET_LEASE_TERM =
-  `allowed only with Landlord’s written approval, given before the animal enters the Premises, and no more than ${PET_POLICY.maxPets} approved pets at a time. For each approved pet Tenant pays a refundable pet deposit of $${PET_POLICY.depositPerPet} and pet rent of $${PET_POLICY.monthlyRentPerPet} per month, due with the rent. The suggested weight limit for a dog is ${PET_POLICY.dogWeightLimitLbs} lbs`;
+export const PET_LEASE_TERM = `allowed only with Landlord’s written approval, given before the animal enters the Premises, and no more than ${PET_POLICY.maxPets} approved pets at a time. For each approved pet Tenant pays a refundable pet deposit of $${PET_POLICY.depositPerPet} and pet rent of $${PET_POLICY.monthlyRentPerPet} per month, due with the rent. The suggested weight limit for a dog is ${PET_POLICY.dogWeightLimitLbs} lbs`;
 
 /**
  * The lease's own clauses for the requirements, in the lease's voice (Tenant /
@@ -127,6 +123,7 @@ export function reviewPet({ kind = '', weightLbs = null, assistanceAnimal = fals
   return {
     pet: true,
     charges: { deposit: PET_POLICY.depositPerPet, monthly: PET_POLICY.monthlyRentPerPet },
-    flags, note: '',
+    flags,
+    note: '',
   };
 }
