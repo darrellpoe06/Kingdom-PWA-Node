@@ -329,6 +329,40 @@ export function markSeen(seen, items, kinds) {
   return { v: 1, ids: list.length > SEEN_CAP ? list.slice(list.length - SEEN_CAP) : list };
 }
 
+// NOTIFIED ONCE (Darrell 2026-12-19: "Notifications keep coming back after I
+// swipe them away... fix it!!!!!!! Notified once!!!!!!!"). A swiped
+// notification marks nothing seen, and the watcher's memory of what it had
+// rung lived only in the page, so every restart of the watcher (an hourly token
+// refresh, a resume) rang the same arrivals again. This store keeps, per
+// account and device, the ids already rung: an arrival rings at most once,
+// ever, whether it was swiped, tapped or left in the shade.
+export const RUNG_KEY_PREFIX = 'poetech:arrivals-rung:';
+export function rungKey(uid) { return `${RUNG_KEY_PREFIX}${uid}`; }
+
+/** Read this account's rung ids. Unreadable or absent = nothing rung. */
+export function loadRung(storage, uid) {
+  if (!storage || !uid) return [];
+  try {
+    const raw = storage.getItem(rungKey(uid));
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && Array.isArray(parsed.ids) ? parsed.ids.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Add ids to the rung list and save it (the oldest fall off at SEEN_CAP). Returns the new list. */
+export function addRung(storage, uid, rung, ids) {
+  const set = new Set(Array.isArray(rung) ? rung : []);
+  for (const id of Array.isArray(ids) ? ids : []) if (id) set.add(String(id));
+  let list = [...set];
+  if (list.length > SEEN_CAP) list = list.slice(list.length - SEEN_CAP);
+  if (storage && uid) {
+    try { storage.setItem(rungKey(uid), JSON.stringify({ v: 1, ids: list })); } catch { /* private mode: this page still remembers */ }
+  }
+  return list;
+}
+
 /** Mark one item seen by id. Pure: returns the new set. */
 export function markIdSeen(seen, id) {
   const ids = new Set((seen && seen.ids) || []);

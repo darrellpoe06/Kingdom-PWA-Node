@@ -118,7 +118,7 @@ describe('the phone’s own controls drive the reader', () => {
     const fam = fakeWin();
     fam.location = { pathname: '/poetech-app/', search: '?view=church' };
     createBackgroundAudio({ win: fam, makeAudio: fakeAudio }).describe({ title: 'x' });
-    expect(fam._ms.metadata.artist).toBe('PoeTech');
+    expect(fam._ms.metadata.artist).toBe('Family Operating Systems');
     expect(fam._ms.metadata.artwork[0].src).toBe('/icon-192.png');
   });
 
