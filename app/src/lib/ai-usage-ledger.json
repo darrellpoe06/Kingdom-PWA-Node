@@ -5549,6 +5549,21 @@
       "notes": "Row 7a79db92-f370-4a7a-830b-24e77caa4ace. Studied the NAS auto-caption transcript; sefaria, congress.gov and govinfo refused (proxy 403); tiers are in the record."
     },
     {
+      "id": "dr-2117-the-pictures-lead-the-pictures-tab",
+      "date": "2026-12-20",
+      "task": "Pictures tab opens on the pictures; the add form follows",
+      "drs": [
+        "DR-2117"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 2,
+      "notes": "Order of sections in GalleryTab, a jump button, 4 cases proven to catch"
+    },
+    {
       "id": "ll392-no-respect-of-persons-at-work",
       "date": "2026-12-09",
       "task": "L392 No Respect of Persons at Work: a video sent through the Research lesson door, researched first (Griggs, weathering, Katherine Johnson tiered), then one Living Lesson in four bands with its gate test",

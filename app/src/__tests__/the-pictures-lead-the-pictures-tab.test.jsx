@@ -20,7 +20,12 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const door = { id: 'u1', instance_id: 'i1' };
 const photos = [1, 2, 3].map((n) => ({
-  id: `p${n}`, rental_ref: 'u1', kind: 'listing', caption: `Room ${n}`, storage_path: 'data:image/jpeg;base64,AAAA', sort_order: n,
+  id: `p${n}`,
+  rental_ref: 'u1',
+  kind: 'listing',
+  caption: `Room ${n}`,
+  storage_path: 'data:image/jpeg;base64,AAAA',
+  sort_order: n,
 }));
 
 let host;
@@ -62,8 +67,12 @@ describe('the Pictures tab opens on the pictures', () => {
     expect(before(jump, heading(/^Pictures \(3\)$/))).toBe(true);
     expect(before(heading(/^Pictures \(3\)$/), anchor)).toBe(true);
     let went = 0;
-    anchor.scrollIntoView = () => { went += 1; };
-    act(() => { jump.click(); });
+    anchor.scrollIntoView = () => {
+      went += 1;
+    };
+    act(() => {
+      jump.click();
+    });
     expect(went).toBe(1);
   });
 
