@@ -204,6 +204,19 @@
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
 }
+/* Whose work a sent-in lesson was built from (DR-2096). Same ink as the page's own notes. */
+.le-source-credit {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--le-gold);
+  margin: 8px 16px;
+}
+.le-source-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .le-resume-note {
   font-size: 0.8125rem;
   color: var(--le-gold);

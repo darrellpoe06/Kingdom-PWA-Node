@@ -129,18 +129,18 @@ jobs:
           # words, so reading it here cannot leak a lesson.
           QC="$(rd /volume1/PoeTech/lesson-queue-census/last-run.json | head -c 600)"; QC_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/lesson-queue-census/last-run.json 2>/dev/null || date +%s) ))"
           # learn-thumbs-pull (DR-1360): its own ledger tells a quiet no-op from a pass that never ran (counts and names only).
-          LT="$(rd /volume1/PoeTech/learn-thumbs/last-run.json | head -c 600)"; LT_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/learn-thumbs/last-run.json 2>/dev/null || date +%s) ))"; HD="$(rd /volume1/PoeTech/house-devices/last-run.json | head -c 1500)"; HD_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/house-devices/last-run.json 2>/dev/null || date +%s) ))"  # house-devices (DR-1882)
+          LT="$(rd /volume1/PoeTech/learn-thumbs/last-run.json | head -c 600)"; LT_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/learn-thumbs/last-run.json 2>/dev/null || date +%s) ))"; HD="$(rd /volume1/PoeTech/house-devices/last-run.json | head -c 1500)"; HD_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/house-devices/last-run.json 2>/dev/null || date +%s) ))"  # house-devices (DR-1882); RS="$(rd /volume1/PoeTech/research-day-scan/last-run.json | head -c 1500)"; RS_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/research-day-scan/last-run.json 2>/dev/null || date +%s) ))"  # research-day-scan (DR-2083)
           # house-runner-pull (DR-1810): the NAS registers its own CI runners; "what" names the step GitHub refused and the permission the token lacks.
           HR="$(rd /volume1/PoeTech/house-runner/last-run.json | head -c 600)"; HR_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/house-runner/last-run.json 2>/dev/null || date +%s) ))"
           # cf-tunnel (DR-1653): the second road out; "what" is no-token / running / started / start-failed.
           CT="$(rd /volume1/PoeTech/cf-tunnel/last-run.json | head -c 600)"; CT_AGE="$(( $(date +%s) - $(stat -c %Y /volume1/PoeTech/cf-tunnel/last-run.json 2>/dev/null || date +%s) ))"
           CMG="$(tail -n 2 "$REPO/infra/church-media-golive/events/events.jsonl" 2>/dev/null | head -c 1200)"
           if [ -s /volume1/PoeTech/secrets/supabase.json ] || sudo -n test -s /volume1/PoeTech/secrets/supabase.json 2>/dev/null; then CRED=present; else CRED=absent; fi
-          export CRON_FILE EV CHECKOUT LV LV_AGE LP LP_AGE DB DB_AGE CM CM_AGE LM LM_AGE CMG CRED REPO SR SR_AGE HB HB_AGE QC QC_AGE LT LT_AGE CT CT_AGE HR HR_AGE HD HD_AGE
+          export CRON_FILE EV CHECKOUT LV LV_AGE LP LP_AGE DB DB_AGE CM CM_AGE LM LM_AGE CMG CRED REPO SR SR_AGE HB HB_AGE QC QC_AGE LT LT_AGE CT CT_AGE HR HR_AGE HD HD_AGE RS RS_AGE
           python3 - <<'PY'
           import json, os, re, time
           from datetime import datetime, timezone
-          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices"]
+          loops = ["lesson-voice","lesson-parity","church-mail","lesson-mail","family-key","agent-consumer","db-backup","sovereign-replay","choir-dates","stream-length","worship-song-harvest","nas-heartbeat","lesson-queue-census","content-sync","bg-message-lessons","learn-thumbs-pull","church-archive","cf-tunnel","house-runner-pull","house-devices","research-day-scan"]
           try:
               with open(os.environ["CRON_FILE"], encoding="utf-8", errors="replace") as fh: cron = fh.read().splitlines()
           except OSError: cron = []
@@ -179,7 +179,7 @@ jobs:
               "lesson-mail": (jl(os.environ.get("LM", "")), int(os.environ.get("LM_AGE") or 0)),
               "nas-heartbeat": (jl(os.environ.get("HB", "")), int(os.environ.get("HB_AGE") or 0)),
               "lesson-queue-census": (jl(os.environ.get("QC", "")), int(os.environ.get("QC_AGE") or 0)),
-              "learn-thumbs-pull": (jl(os.environ.get("LT", "")), int(os.environ.get("LT_AGE") or 0)), "house-devices": (jl(os.environ.get("HD", "")), int(os.environ.get("HD_AGE") or 0)),
+              "learn-thumbs-pull": (jl(os.environ.get("LT", "")), int(os.environ.get("LT_AGE") or 0)), "house-devices": (jl(os.environ.get("HD", "")), int(os.environ.get("HD_AGE") or 0)), "research-day-scan": (jl(os.environ.get("RS", "")), int(os.environ.get("RS_AGE") or 0)),
               "house-runner-pull": (jl(os.environ.get("HR", "")), int(os.environ.get("HR_AGE") or 0)),
               "cf-tunnel": (jl(os.environ.get("CT", "")), int(os.environ.get("CT_AGE") or 0)),
           }
@@ -194,7 +194,7 @@ jobs:
                   "worship-song-harvest": "infra/church-media-golive/worship_song_harvest_install.sh",
                   "nas-heartbeat": "infra/nas-loops/heartbeat-install.sh",
                   "lesson-queue-census": "infra/nas-loops/lesson-queue-census-install.sh",
-                  "content-sync": "infra/nas-supabase/content_sync_install.sh", "bg-message-lessons": "infra/nas-loops/bg-message-lessons-install.sh", "learn-thumbs-pull": "infra/nas-loops/learn-thumbs-pull-install.sh", "church-archive": "infra/nas-church-archive/install.sh", "cf-tunnel": "infra/nas-loops/loops/cf-tunnel.sh", "house-runner-pull": "infra/house-runner/pull-install.sh", "house-devices": "infra/nas-loops/house-devices-install.sh"}[name]))}
+                  "content-sync": "infra/nas-supabase/content_sync_install.sh", "bg-message-lessons": "infra/nas-loops/bg-message-lessons-install.sh", "learn-thumbs-pull": "infra/nas-loops/learn-thumbs-pull-install.sh", "church-archive": "infra/nas-church-archive/install.sh", "cf-tunnel": "infra/nas-loops/loops/cf-tunnel.sh", "house-runner-pull": "infra/house-runner/pull-install.sh", "house-devices": "infra/nas-loops/house-devices-install.sh", "research-day-scan": "infra/nas-loops/research-day-scan-install.sh"}[name]))}
               f, d = named_in(failed_sec, name), named_in(degraded_sec, name)
               if not isinstance(ev, dict):
                   e["last_run"] = "unknown"; e["why"] = "no services-sync run is recorded in the runner's events.jsonl (or it could not be read)"
@@ -214,7 +214,7 @@ jobs:
               prefixes = {"family-key": "family-key:", "agent-consumer": "agent-consumer:", "church-mail": "church-mail:", "lesson-mail": "lesson-mail", "db-backup": "db-backup:", "sovereign-replay": "sovereign-replay:",
                           "worship-song-harvest": "worship-song-harvest", "lesson-voice": "lesson-voice", "lesson-parity": "lesson-parity",
                           "choir-dates": "choir", "stream-length": "stream-length", "nas-heartbeat": "nas-heartbeat:",
-                          "lesson-queue-census": "lesson-queue-census:", "content-sync": "content-sync:", "bg-message-lessons": "bg-message-lessons:", "learn-thumbs-pull": "learn-thumbs-pull:", "church-archive": "church-archive:", "cf-tunnel": "cf-tunnel:", "house-runner-pull": "house-runner-pull:", "house-devices": "house-devices:"}
+                          "lesson-queue-census": "lesson-queue-census:", "content-sync": "content-sync:", "bg-message-lessons": "bg-message-lessons:", "learn-thumbs-pull": "learn-thumbs-pull:", "church-archive": "church-archive:", "cf-tunnel": "cf-tunnel:", "house-runner-pull": "house-runner-pull:", "house-devices": "house-devices:", "research-day-scan": "research-day-scan:"}
               own = [l[:240] for l in cron if l.startswith(prefixes[name])]
               e["own_lines"] = own[-3:]
               if name in ledgers:
@@ -236,7 +236,7 @@ jobs:
         run: |
           python3 scripts/served-heartbeat-receipt.py --needed /tmp/witness.json || exit 0
           KEY=$(python3 scripts/served-anon-key.py) || KEY=""; [ -n "$KEY" ] && echo "::add-mask::$KEY"
-          SOVEREIGN_ANON_KEY="$KEY" python3 scripts/served-heartbeat-receipt.py --loops "lesson-voice,lesson-parity,church-mail,lesson-mail,family-key,agent-consumer,db-backup,sovereign-replay,choir-dates,stream-length,worship-song-harvest,nas-heartbeat,lesson-queue-census,content-sync,bg-message-lessons,learn-thumbs-pull,church-archive,cf-tunnel,house-runner-pull,house-devices" > /tmp/witness.next && mv /tmp/witness.next /tmp/witness.json
+          SOVEREIGN_ANON_KEY="$KEY" python3 scripts/served-heartbeat-receipt.py --loops "lesson-voice,lesson-parity,church-mail,lesson-mail,family-key,agent-consumer,db-backup,sovereign-replay,choir-dates,stream-length,worship-song-harvest,nas-heartbeat,lesson-queue-census,content-sync,bg-message-lessons,learn-thumbs-pull,church-archive,cf-tunnel,house-runner-pull,house-devices,research-day-scan" > /tmp/witness.next && mv /tmp/witness.next /tmp/witness.json
       - name: Judge each loop on what it wrote, and report
         if: steps.gate.outputs.go == 'true'
         run: |
@@ -261,10 +261,10 @@ jobs:
                       # A migration the box could not apply is the deploy-side
                       # regression DR-0107 names, now visible from the box (DR-1269).
                       problems.append(f"sovereign-replay: its own status.json says ok:false (rc {e['ledger'].get('rc')}): {e['ledger'].get('frontier')}")
-                  if name == "nas-heartbeat" and isinstance(e.get("ledger"), dict) and e["ledger"].get("what") in ("error", "no-instance"):
+                  if name in ("nas-heartbeat", "research-day-scan") and isinstance(e.get("ledger"), dict) and e["ledger"].get("what") in ("error", "no-instance"):
                       # The house's own witness could not write its row: the app
                       # will read "silent" while the box is up (DR-1360).
-                      problems.append(f"nas-heartbeat: its own last-run.json says {e['ledger'].get('what')}: {e['ledger'].get('error') or e['ledger'].get('at')}")
+                      problems.append(f"{name}: its own last-run.json says {e['ledger'].get('what')}: {e['ledger'].get('error') or e['ledger'].get('at')}")
                   if name == "lesson-queue-census" and isinstance(e.get("ledger"), dict) and e["ledger"].get("what") in ("error", "no-instance"):
                       # The house could not count its own lesson queue, so the app
                       # reads "never counted" rather than a number -- which is the
@@ -441,7 +441,7 @@ jobs:
               sovereign-replay) (cat /volume1/PoeTech/sovereign-replay/status.json 2>/dev/null || sudo -n cat /volume1/PoeTech/sovereign-replay/status.json 2>/dev/null); tail -n 6 /volume1/PoeTech/sovereign-replay/replay.log 2>/dev/null | cut -c1-200 ;;
               nas-heartbeat) ls -la /volume1/PoeTech/nas-heartbeat/last-run.json 2>/dev/null; (cat /volume1/PoeTech/nas-heartbeat/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/nas-heartbeat/last-run.json 2>/dev/null); echo ;;
               lesson-queue-census) ls -la /volume1/PoeTech/lesson-queue-census/last-run.json 2>/dev/null; (cat /volume1/PoeTech/lesson-queue-census/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/lesson-queue-census/last-run.json 2>/dev/null); echo ;;
-              house-runner-pull) (cat /volume1/PoeTech/house-runner/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/house-runner/last-run.json 2>/dev/null) | head -c 600; echo; test -s /volume1/PoeTech/secrets/github-token.txt && echo "github token file: present" || echo "github token file: absent" ;;
+              house-runner-pull) (cat /volume1/PoeTech/house-runner/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/house-runner/last-run.json 2>/dev/null) | head -c 600; echo; test -s /volume1/PoeTech/secrets/github-token.txt && echo "github token file: present" || echo "github token file: absent" ;; research-day-scan) (cat /volume1/PoeTech/research-day-scan/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/research-day-scan/last-run.json 2>/dev/null) | head -c 1500; echo ;;
               house-devices) (cat /volume1/PoeTech/house-devices/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/house-devices/last-run.json 2>/dev/null) | head -c 1500; echo ;; learn-thumbs-pull) ls -la /volume1/PoeTech/learn-thumbs 2>/dev/null | head -8; (cat /volume1/PoeTech/learn-thumbs/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/learn-thumbs/last-run.json 2>/dev/null) | head -c 600; echo
                 if [ -s /volume1/PoeTech/secrets/github-token.txt ] || sudo -n test -s /volume1/PoeTech/secrets/github-token.txt 2>/dev/null; then echo "github credential file: present"; else echo "github credential file: ABSENT"; fi ;;
               bg-message-lessons) (cat /volume1/PoeTech/bg-message-lessons/last-run.json 2>/dev/null || sudo -n cat /volume1/PoeTech/bg-message-lessons/last-run.json 2>/dev/null) | head -c 600; echo ;;

@@ -167,6 +167,11 @@ const LOOPS_ON_THE_WAY = {
   // prefix, the heartbeat receipt, and reds when its own last-run.json names a
   // road of this box that is down or a device list it could not read.
   'house-devices': { witness: 'loops-health.yml' },
+  // The Monday scan that feeds the Research Day (DR-2083): one bounded pass a
+  // week, one row the app reads in Ari's record (lib/research-intake.js, read by
+  // Discussions.jsx). The witness names it in its loops, its install path, its
+  // `research-day-scan:` cron prefix and its own last-run.json.
+  'research-day-scan': { witness: 'loops-health.yml' },
   // The Funnel watchdog: a loop whose fruit is the public mounts; its witness
   // asks each one through the Funnel from outside (2026-10-20, the audit).
   funnel: { witness: 'funnel-health.yml' },

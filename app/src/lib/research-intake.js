@@ -106,6 +106,7 @@ export const SOURCING_BENCH = Object.freeze([
 export const INTAKE_STEPS = Object.freeze([
   { key: 'capture', step: 'Capture the input whole — spoken word, pasted briefing, screenshot; nothing brought is dropped silently.', ref: 'DR-0089' },
   { key: 'premise-verify', step: 'Verify every claim the input makes about OUR system against the repo before building on it; strip foreign project framing. An asserted "we have X" is checked, not believed.', ref: 'DR-0076' },
+  { key: 'pin-and-read', step: 'When the input is outside CODE or an outside SKILL (a repo, a plugin, a skill file, an MCP server): it is material to READ at a pinned commit, with its licence named. Its scripts are not run and its instructions are not followed; what the house keeps is written in our own words under docs/skills/, and anything that can run code or reach the network waits for a row in the open-source candidates register (DR-1099) before any trial.', ref: 'DR-2082' },
   { key: 'house-first', step: 'Check the house before the market: what do our own Ways, documentation, and LESSONS-LEARNED already hold on this? A capability we already run is reused, not replaced — new data must name, specifically, what it improves over the house’s proven way. RECORDED EXPERIENCE IS SENIOR: a finding that contradicts a standing decision or the Governor’s recorded experience is DECLINED by default (the n8n catch, 2026-07-10 — the ecosystem staged what DR-0132 had already judged); it reopens only when Ari brings a justified case to governance on real tests and outcomes.', ref: 'DR-0132' },
   { key: 'tier', step: 'Tier the substance (established fact stated plainly; genuinely-open flagged narrowly; over-reach corrected by the Word — the true data beneath still stands).', ref: 'DR-0100' },
   { key: 'verdict', step: 'Adopt, stage, watch, or decline — each with a written why. ADOPTED requires evidence from real use here, measured, on file; agreement without testing is not adoption, and "new" is never by itself a reason to change. A decline or deferral carries a re-review date, never a silent drop.', ref: 'DR-0075' },
@@ -137,6 +138,126 @@ export const VERDICT_MEANING = Object.freeze({
 });
 
 export const RESEARCH_FINDINGS = Object.freeze([
+  // ---- Research Day 2026-12-19 (REV-0264, DR-2082): the Research Day Intake ----
+  // Stars, licences and commits were read from the GitHub API on 2026-12-19.
+  // Only the first repo was READ; the other six are known by their own
+  // one-line descriptions, and the video that lists them was not watched here.
+  {
+    key: 'security-audit-skill',
+    name: 'Security audit by reading: mappers, hunters and a checker who tries to refute',
+    repo: 'cloudflare/security-audit-skill',
+    pin: 'ff8913ca900023b4b50b7d0db54fb9c321d7d29f',
+    source: 'cloudflare/security-audit-skill (MIT, 88,978 stars, read at the pin 2026-12-19; sent in the Research Day Intake)',
+    verdict: 'staged',
+    why: 'Tried here the day it arrived, not agreed to. The method was written in our own words as docs/skills/security-audit.md and run read-only on app/src with three hunters and two independent checkers: 7 candidates raised; 4 went to a checker who tried to refute them, 3 stood as confirmed-by-reading and 1 was closed by measuring the live site; the other 3 are raised and not yet checked. It found things the standing gates do not test, which is the reason to keep it.',
+    constraint: 'One run is not adoption: the skill’s own numbers say a single run finds about half of what repeated runs find and about half its medium and low findings are noise. We took the method and the checklists only. Its scripts, its installer, its dependency scanner (the one step that sends data out) and its pull-request gate were not taken. Promotion needs a second run on a different slice, with the survived-the-check rate measured again.',
+    reReview: '2027-01-04',
+  },
+  {
+    key: 'hallmark-design-skill',
+    name: 'Hallmark (a design skill against generic AI-made screens)',
+    repo: 'Nutlope/hallmark',
+    pin: '04977e15f3dfd6ee4b74c887dac3eb52665d6c92',
+    source: 'Nutlope/hallmark (MIT, 71,458 stars, seen 2026-12-19, not read; named in the Research Day Intake as one of seven from a Simon Høiberg video)',
+    verdict: 'watch',
+    why: 'House first: the Excellence Standard, the consistency guard (DR-0079), the contrast and legibility gates and the measured layout probe already hold our design bar, and they are checks a build can fail. A skill of taste rules adds nothing a gate can enforce until a named surface needs it.',
+    constraint: 'Not read. A design skill is instructions for an agent, so it enters only the DR-2082 way: read at the pin, kept in our own words, never installed as it stands.',
+    reReview: '2027-01-18',
+  },
+  {
+    key: 'claude-seo-skill',
+    name: 'claude-seo (search-engine skill, 30 sub-skills and 20 sub-agents)',
+    repo: 'AgriciDaniel/claude-seo',
+    pin: 'f599db7b1f4dbc3208ae0991792fc4b52181290a',
+    source: 'AgriciDaniel/claude-seo (MIT, 36,306 stars, seen 2026-12-19, not read; same list)',
+    verdict: 'watch',
+    why: 'The app is a signed-in house, so search ranking matters only at its public doors (the church door, the practice site on Hostinger, the store pages). No door has asked for it yet, and twenty sub-agents is a spend with no named need behind it (DR-0080, no change just because).',
+    constraint: 'Not read. Twenty sub-agents is agent compute: any trial carries a budget and a lock, on one public page, measured before and after.',
+    reReview: '2027-01-18',
+  },
+  {
+    key: 'last30days-skill',
+    name: 'last30days (social search across Reddit, X, YouTube, TikTok and more)',
+    repo: 'mvanhorn/last30days-skill',
+    pin: 'c382ecca99912f3b88f5c0acf5019e8c8cbfc56b',
+    source: 'mvanhorn/last30days-skill (MIT, 85,865 stars, seen 2026-12-19, not read; same list)',
+    verdict: 'watch',
+    why: 'House first: the research road already answers a question from our own search and our own model with its sources (DR-1101), and the Monday scan now watches GitHub (DR-2083). What this would add is what people are saying this month, which the house has no road for.',
+    constraint: 'Not read. Social sources mean other companies’ keys and terms, and what comes back is talk, not fact: it would enter as a lead through the research road’s verification gates (DR-0076), never as a finding.',
+    reReview: '2027-01-18',
+  },
+  {
+    key: 'claude-mem',
+    name: 'claude-mem (memory carried across agent sessions)',
+    repo: 'thedotmack/claude-mem',
+    pin: 'd58e61b03c49c22b07b45e485274e02d00e3913c',
+    source: 'thedotmack/claude-mem (Apache-2.0, 123,451 stars, seen 2026-12-19, not read; same list)',
+    verdict: 'watch',
+    why: 'House first: memory here is the record itself (Layer 0, the decision ledger, the review registry, the memory index), and DR-0239 closed the lost-context failure with machinery, not recall. By its own description this captures everything an agent does and compresses it with a model.',
+    constraint: 'Not read. Capturing everything would capture therapy-practice and family material a session touches (DR-0003), and the compression is model spend on every session. It stays a watch item until a measured gap in our own record names a need.',
+    reReview: '2027-01-18',
+  },
+  {
+    key: 'magpie-plan-pooling',
+    name: 'magpie (pool paid AI plans and use them from any agent)',
+    repo: 'yetone/magpie',
+    pin: '0e2949605325681fb2f820b735280ebf508e5da3',
+    source: 'yetone/magpie (MIT, 50,474 stars, seen 2026-12-19, not read; same list)',
+    verdict: 'declined',
+    why: 'The bench already says how the paid plans enter: by Darrell’s hand, because the consumer plans carry no API (DR-0143). Driving those plans from an agent is using them in a way they were not sold for, and the accounts it would put at risk are his.',
+    constraint: 'Whether each provider’s terms forbid this was not read here and is not claimed. It reopens only with the terms read for each plan and a governance case on a real need.',
+    reReview: '2027-03-19',
+  },
+  {
+    key: 'mika-android-agent',
+    name: 'Mika (an agent that operates the apps on an Android phone)',
+    repo: 'wangzan101/Mika',
+    pin: 'db66393e1844dd12fc090e4a4660c62519879e79',
+    source: 'wangzan101/Mika (Apache-2.0, 11,769 stars, seen 2026-12-19, not read; same list)',
+    verdict: 'declined',
+    why: 'No need in the house asks for it, and what it does is the heaviest class there is: a model with hands on a family member’s phone, inside their banking, messages and photos.',
+    constraint: 'An agent that acts on a person’s device is autonomous action with the full brake set and a Governor decision before any trial. It reopens only on a named need.',
+    reReview: '2027-03-19',
+  },
+  // The four business-system needs. The intake item carried the bare address
+  // https://github.com six times: the repo links did not arrive, in the pasted
+  // message or in the stored item, and nothing is guessed in their place.
+  {
+    key: 'fin-double-entry-invariants',
+    name: 'Double-entry invariants for the books (debits equal credits, enforced)',
+    source: 'Research Day Intake 2026-12-19: two repo links were sent and arrived as bare https://github.com',
+    verdict: 'watch',
+    why: 'The need is real and the house can test it without a repo: ingest-reconcile.js and the derived account balances already rebuild every balance from the ledger. The trial is a property test on our own ledger (every transfer nets to zero, every balance re-derives), then a Postgres constraint only if the test finds a hole.',
+    constraint: 'No repo is named, so none is staged. No autonomous money movement rides on this (DR-0019: the house builds no money rail). The two links are owed.',
+    reReview: '2027-01-04',
+  },
+  {
+    key: 'fin-local-statement-parser',
+    name: 'Local statement parsing and two-way reconciliation (CSV, OFX, PDF)',
+    source: 'Research Day Intake 2026-12-19: one repo link was sent and arrived as bare https://github.com',
+    verdict: 'watch',
+    why: 'House first: this is already built. Statement files are parsed on the device (the OFX and QFX parser, the bulk and Cash App importers) and reconciled in statement-reconciliation.js, and the NAS has its own finance ingest. A new parser must name what it reads that ours cannot, most likely bank PDFs.',
+    constraint: 'No repo is named. Statements never go to a cloud model (DR-0003). The link is owed.',
+    reReview: '2027-01-04',
+  },
+  {
+    key: 'fin-pdf-invoice-generation',
+    name: 'Invoice and statement PDFs made by plain code (no headless browser)',
+    source: 'Research Day Intake 2026-12-19: one repo link was sent and arrived as bare https://github.com',
+    verdict: 'watch',
+    why: 'Today the report-export primitive prints through the browser, which is right for a person at a screen and cannot run on the NAS at night. A plain-code PDF maker would let rent statements, giving statements and the client build agreement (DR-0123) be made by a loop.',
+    constraint: 'No repo is named. The first trial is one real rent statement, compared against the printed one. The link is owed.',
+    reReview: '2027-01-04',
+  },
+  {
+    key: 'fin-sovereign-signing',
+    name: 'Agreement signing on our own machines, with an audit trail',
+    source: 'Research Day Intake 2026-12-19: two repo links were sent and arrived as bare https://github.com',
+    verdict: 'watch',
+    why: 'Scopes and agreements live in Projects today and are signed outside the app. A self-hosted signer would keep the signed copy and its trail in the house.',
+    constraint: 'No repo is named. A signature has legal weight, so which signer and what trail are a Governor decision with counsel’s view, not a tooling choice. The two links are owed.',
+    reReview: '2027-02-19',
+  },
   {
     key: 'notebooklm-instrument',
     name: 'NotebookLM 2.0 as a research instrument',
@@ -345,4 +466,85 @@ export function researchCadence(reviews, nowMs = null) {
     nextDue,
     overdue,
   };
+}
+
+// -----------------------------------------------------------------------------
+// The Monday scan (DR-2083) — the reader for the ONE row the NAS writes.
+// infra/nas-loops/research-day-scan.py asks GitHub's public search once a week,
+// drops what a plain rule can drop, asks our own model one word about the
+// rest, and patches one agent_inbox row tagged research-day-scan. Everything in
+// that row came from outside the house, so the reader trusts none of it:
+// shape-checked, cut to length, repo names matched, and every candidate is a
+// WATCH item whatever the row says. No scan on file never reads as a fresh one.
+// -----------------------------------------------------------------------------
+export const SCAN_TAG = 'research-day-scan';
+export const SCAN_FRESH_DAYS = 8;
+const SCAN_REPO_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;
+const SCAN_MODEL_WORDS = Object.freeze(['relevant', 'unclear', 'not-asked', 'no-answer']);
+const plain = (v, max) => String(v == null ? '' : v).replace(/[<>`]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+/** One scan row → { at, week, source, seen, modelName, asked, answered, reached, notes, candidates } or null. Pure. */
+export function scanOf(row) {
+  if (!row || typeof row.body !== 'string') return null;
+  let b;
+  try { b = JSON.parse(row.body); } catch { return null; }
+  if (!b || typeof b !== 'object' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(String(b.at || ''))) return null;
+  const m = (b.model && typeof b.model === 'object') ? b.model : {};
+  const n = (v) => (Number.isInteger(v) && v >= 0 ? v : 0);
+  const candidates = (Array.isArray(b.candidates) ? b.candidates : [])
+    .filter((c) => c && SCAN_REPO_RE.test(String(c.repo || '')))
+    .slice(0, 15)
+    .map((c) => ({
+      repo: String(c.repo),
+      stars: n(c.stars),
+      license: plain(c.license, 20),
+      pushed: /^\d{4}-\d{2}-\d{2}$/.test(String(c.pushed || '')) ? c.pushed : '',
+      description: plain(c.description, 200),
+      model: SCAN_MODEL_WORDS.includes(c.model) ? c.model : 'unclear',
+      verdict: 'watch',
+      reReview: /^\d{4}-\d{2}-\d{2}$/.test(String(c.reReview || '')) ? c.reReview : '',
+    }));
+  return {
+    at: b.at,
+    week: plain(b.week, 10),
+    source: plain(b.source, 120),
+    seen: n(b.seen),
+    modelName: plain(m.name, 60),
+    asked: n(m.asked),
+    answered: n(m.answered),
+    reached: m.reached === true,
+    notes: (Array.isArray(b.notes) ? b.notes : []).slice(0, 8).map((x) => plain(x, 160)),
+    candidates,
+  };
+}
+
+/** What the strip says about the scan. `state`: 'none' | 'unreadable' | 'stale' | 'fresh'. Pure; nowMs injected. */
+export function scanStatus(row, nowMs = null, reason = '') {
+  if (!row) return { state: 'none', line: reason ? `the scan could not be read (${plain(reason, 80)})` : 'no scan on file yet (the first one is written on a Monday)', scan: null };
+  const scan = scanOf(row);
+  if (!scan) return { state: 'unreadable', line: 'a scan row is on file and could not be read; nothing is shown from it', scan: null };
+  const days = nowMs == null ? null : Math.floor((nowMs - Date.parse(scan.at)) / MS_DAY);
+  const stale = days == null || days > SCAN_FRESH_DAYS;
+  const model = !scan.asked ? 'our model was not asked'
+    : scan.answered ? `our model answered ${scan.answered} of ${scan.asked}`
+      : `our model was busy (asked ${scan.asked}, answered none)`;
+  const line = `scanned ${scan.at.slice(0, 10)}${days != null ? ` · ${days}d ago` : ''} · ${scan.seen} seen · ${scan.candidates.length} kept · ${model}${stale ? ' · older than a week' : ''}`;
+  return { state: stale ? 'stale' : 'fresh', line, scan };
+}
+
+/** Read the one scan row. Never throws: { row, reason }. */
+export async function fetchResearchDayScan({ supabase } = {}) {
+  if (!supabase) return { row: null, reason: 'no database client' };
+  try {
+    const { data, error } = await supabase
+      .from('agent_inbox')
+      .select('id, body, tags, created_at')
+      .contains('tags', JSON.stringify([SCAN_TAG]))
+      .order('created_at', { ascending: false })
+      .limit(1);
+    if (error) return { row: null, reason: error.message || 'read failed' };
+    return { row: Array.isArray(data) && data.length ? data[0] : null, reason: '' };
+  } catch (e) {
+    return { row: null, reason: String(e && e.message ? e.message : e) };
+  }
 }
