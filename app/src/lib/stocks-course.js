@@ -92,7 +92,7 @@ export const STOCKS_META = {
   },
   blurb: 'What a share actually is, and what the Word says about holding what is not yours. A piece of a company rather than a number on a screen. The fact almost nobody knows — that when you buy a share, the company does not get your money. What really happens in the second and a half between tapping buy and owning it, and why the rule says one business day. Why price and value are different words, and the oldest sentence in Scripture about a buyer talking a price down. The two ways a share pays you, one of which is invisible. Why "the market was up" is a sentence about an average, and why the weighting of that average is a just-weight question. Who is on the other side of your trade, stated plainly, including what the evidence says about people who trade a lot. And the question the screen never asks you. Free, in full, every lesson at four reading levels — child, youth, teen and senior.',
   care: STOCKS_CARE_NOTE,
-  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on PoeTech. Know what a share is, know who gets your money, know what happens after you tap buy, tell price from value, see both ways it pays, read the average honestly, know who sold to you — and answer the question the screen never asks. Teaching, not financial advice._',
+  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on Family Operating Systems. Know what a share is, know who gets your money, know what happens after you tap buy, tell price from value, see both ways it pays, read the average honestly, know who sold to you — and answer the question the screen never asks. Teaching, not financial advice._',
 };
 
 export const STOCKS_SESSION_FLOW = [

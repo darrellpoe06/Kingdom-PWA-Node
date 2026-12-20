@@ -98,7 +98,7 @@ export const PARTNERSHIPS_META = {
   },
   blurb: 'The person standing next to you when you sign. Agreement is the condition that makes the road passable, not something arrived at along it. Scripture makes the case FOR partnership before any warning — and argues it from what happens when one of you falls. A yoke exists to remove independent movement, and an unequal one wears both animals raw. A good king joined one venture with a wicked one and the text names the partner, not the market. Abram raised the separation first and gave away the choice. Paul and Barnabas parted sharply and the work doubled. Counsel gives you the wisdom without the yoke. And the wall went up because the people had a mind to work, which no agreement can manufacture. Free, in full, every lesson at two reading levels.',
   care: PARTNERSHIPS_CARE_NOTE,
-  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on PoeTech. Course six of the Real Estate department. Agree before you walk, know why it is worth it, know what a yoke is, weigh the person and not only the deal, settle the ending early, accept that an ending is not a sin, take counsel without the yoke — and look for a mind to work, in them and in yourself. Teaching, not legal advice._',
+  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on Family Operating Systems. Course six of the Real Estate department. Agree before you walk, know why it is worth it, know what a yoke is, weigh the person and not only the deal, settle the ending early, accept that an ending is not a sin, take counsel without the yoke — and look for a mind to work, in them and in yourself. Teaching, not legal advice._',
 };
 
 export const PARTNERSHIPS_SESSION_FLOW = [

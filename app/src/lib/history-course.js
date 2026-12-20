@@ -98,7 +98,7 @@ export const HISTORY_META = {
   },
   blurb: 'The first course of the History department. Every history is told from somewhere — the deck of the ship or the shore it landed on — and the only standard that stands outside every telling is the Word that was true before any of them began. This course reads American history under that light: Yahweh’s own measure of a nation (how it treats the fatherless, the widow and the stranger), His law on land, on wages, on equal weights, and on respect of persons, laid beside the documented record from 1619 to 1968 — the removals, the bondage, the two laws for two peoples, the fields of the fatherless, the standard the founders wrote and did not keep. It closes where he asked it to: how a true history is established, at the mouth of two or three witnesses, and Who is in the midst of the gathering. Free, in full, every lesson at four reading levels — child, youth, teen and senior.',
   care: HISTORY_CARE_NOTE,
-  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on PoeTech. Course one of the History department. The Word is true from the beginning; the record is read under it; and where two or three gather to tell what happened, He is in the midst._',
+  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on Family Operating Systems. Course one of the History department. The Word is true from the beginning; the record is read under it; and where two or three gather to tell what happened, He is in the midst._',
 };
 
 export const HISTORY_SESSION_FLOW = [

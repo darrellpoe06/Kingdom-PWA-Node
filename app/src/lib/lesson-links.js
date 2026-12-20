@@ -79,7 +79,7 @@ export const LOVE_CORNER_DEPARTMENTS = Object.freeze([
 
 export const LESSON_DOORS = Object.freeze({
   lovecorner: Object.freeze({ key: 'lovecorner', path: '/lovecorner/app/', brand: 'The Love Corner' }),
-  poetech: Object.freeze({ key: 'poetech', path: '/poetech-app/', brand: 'PoeTech' }),
+  poetech: Object.freeze({ key: 'poetech', path: '/poetech-app/', brand: 'Family Operating Systems' }),
 });
 
 /** The door a course's lessons open in, from its department. */

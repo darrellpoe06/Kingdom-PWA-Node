@@ -88,7 +88,7 @@ describe('signed out, "I own properties"', () => {
     await click(container.querySelector('.pp-card[data-portal="landlord"]'));
     const note = container.querySelector('[data-testid="landlord-note"]');
     expect(note.textContent).toMatch(/Poe Properties by itself/);
-    expect(note.textContent).toMatch(/the full PoeTech app/);
+    expect(note.textContent).toMatch(/the full app/);
     expect(window.location.search).not.toMatch(/who=/);
     await click([...container.querySelectorAll('button')].find((b) => /Sign in \/ create a profile/.test(b.textContent)));
     expect(window.location.search).toBe('?properties=1&who=landlord');

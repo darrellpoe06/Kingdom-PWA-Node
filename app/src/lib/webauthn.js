@@ -281,11 +281,11 @@ export async function enrollBiometric({ userId, userName, displayName } = {}) {
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge,
-        rp: { name: 'PoeTech', id: window.location.hostname },
+        rp: { name: 'Family Operating Systems', id: window.location.hostname },
         user: {
           id: userHandle(userId),
-          name: userName || 'PoeTech user',
-          displayName: displayName || userName || 'PoeTech user',
+          name: userName || 'Family Operating Systems user',
+          displayName: displayName || userName || 'Family Operating Systems user',
         },
         pubKeyCredParams: [
           { type: 'public-key', alg: ALG_ES256 },

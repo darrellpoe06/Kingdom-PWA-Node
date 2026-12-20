@@ -59,7 +59,7 @@ export const PV_META = {
     countNoun: 'voice',
   },
   blurb: 'The Body’s own overlooked voices — preachers who named America’s sins and the Church’s complicity (Dr. Frederick K.C. Price, Pastor Stephen Darby), and scientists/scholars who recovered the truth of Nile Valley civilization against imperial revisionism (Dr. Cheikh Anta Diop, Dr. Théophile Obenga, Dr. Chancellor Williams). Each voice is cited to its real work and cross-referenced with the Word; the study holds the record and points you to the source to weigh with discernment (the Test). Yahweh is the Light of Truth.',
-  footer: '_Compiled by Darrell Poe · The Church of the Living God + PoeTech. We keep the record of the Body’s own prophets — cited, not endorsed wholesale — and we weigh every teaching by the Word (the Test). Honour to whom honour is due (Romans 13:7)._',
+  footer: '_Compiled by Darrell Poe · The Church of the Living God + Family Operating Systems. We keep the record of the Body’s own prophets — cited, not endorsed wholesale — and we weigh every teaching by the Word (the Test). Honour to whom honour is due (Romans 13:7)._',
 };
 
 export const PV_SESSION_FLOW = [

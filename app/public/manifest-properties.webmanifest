@@ -1,7 +1,7 @@
 {
   "name": "Poe Properties",
   "short_name": "Poe Properties",
-  "description": "Work orders, history, and the whole conversation between tenants, their families, 1099 workers, and management — in one place. Powered by PoeTech.",
+  "description": "Work orders, history, and the whole conversation between tenants, their families, 1099 workers, and management — in one place. Powered by Family Operating Systems.",
   "id": "/properties/",
   "start_url": "/properties/app/?properties=1",
   "scope": "/properties/",

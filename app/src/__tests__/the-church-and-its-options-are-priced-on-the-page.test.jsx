@@ -45,7 +45,7 @@ describe('the church price has one source', () => {
     expect(text).toMatch(/from\$200\/mo/);
     expect(text).not.toMatch(/\/yr/);
     expect(text).toContain('no contract · 0% of giving');
-    expect(text).toContain('PoeTech takes 0%');
+    expect(text).toContain('Family Operating Systems takes 0%');
   });
 
   it('what $200 includes is everything a church already runs on (DR-1128 §2)', () => {
@@ -59,7 +59,7 @@ describe('the church price has one source', () => {
   it('the terms say free only where we do no work, and that the price is the higher of $200 and the cost to serve', () => {
     const host = mount(ChurchCard, { onChoose: () => {} });
     const terms = byId(host, 'church-terms').textContent;
-    expect(terms).toContain('Free where PoeTech does no work');
+    expect(terms).toContain('Free where Family Operating Systems does no work');
     expect(terms).toContain('higher of $200 and the whole cost to serve');
     expect(terms).toContain('Cancel any month');
   });
@@ -97,7 +97,7 @@ describe('the options above any tier are each a fixed written amount (DR-1128 §
     const tile = byId(host, 'tier-option-cameras').textContent;
     expect(tile).toContain('$10 a camera a month');
     expect(tile).toContain('ships next');
-    expect(tile).toContain("Not sold yet: offered once proven on PoeTech's own cameras");
+    expect(tile).toContain('Not sold yet: offered once proven on our own cameras');
     expect(tile).toContain('$3–10 a camera a month');
   });
 

@@ -166,7 +166,7 @@ export function lessonSummary(module, { maxChars = SUMMARY_MAX_CHARS } = {}) {
  * guests there, and there is no lesson download), so it promises neither.
  */
 export const SHARE_HOW_TO = Object.freeze({
-  church: 'How to read it: open the link, no account needed. Press ▶ Play to hear it read aloud. Downloading the lesson is part of PoeTech+ or a one-time Download Pass in the app.',
+  church: 'How to read it: open the link, no account needed. Press ▶ Play to hear it read aloud. Downloading the lesson is part of Plus or a one-time Download Pass in the app.',
   tlc: 'How to read it: open the link, no account needed. It opens on the lesson, free to read.',
 });
 

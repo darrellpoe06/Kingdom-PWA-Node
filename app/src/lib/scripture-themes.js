@@ -120,7 +120,7 @@ export function allThemeAnchors() {
 
 // Provenance for the surface — the legend is our own, grounded in the source text.
 export const THEMES_SOURCE = {
-  name: 'PoeTech thematic markers',
+  name: 'Family Operating Systems thematic markers',
   basis: 'The Holy Spirit Integration Worldview (biblical source)',
   note: 'Inductive / Precept-style theme marking, anchored to verified KJV references.',
 };

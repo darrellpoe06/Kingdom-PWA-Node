@@ -26,7 +26,7 @@ export const POETECH_ACCOUNT_ROWS = Object.freeze([
   { key: 'profile', label: 'My Profile', to: { dialog: 'profile' } },
   { key: 'church', label: 'My Church', to: { view: 'church', churchView: 'my-record' } },
   { key: 'messages', label: 'Messages', to: { view: 'messages' } },
-  { key: 'subscription', label: 'Subscription', chipMuted: 'PoeTech+', to: { view: 'about' } },
+  { key: 'subscription', label: 'Subscription', chipMuted: 'Plus', to: { view: 'about' } },
   { key: 'personalize', label: 'Appearance & Accessibility', to: { sheet: 'personalize' } },
   { key: 'admin', label: 'Admin', to: { view: 'admin' } },
   { key: 'logout', label: 'Log Out', out: true, to: { signOut: true } },

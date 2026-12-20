@@ -194,7 +194,7 @@ describe('the Cameras tile on the front page', () => {
     await settle();
     const cur = tile();
     expect(cur).toBeTruthy();
-    expect(cur.previousElementSibling.textContent).toMatch(/Welcome to Your PoeTech Family OS/);
+    expect(cur.previousElementSibling.textContent).toMatch(/Welcome to Your Family Operating Systems/);
   });
 });
 

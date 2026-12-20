@@ -189,7 +189,7 @@ export function buildDocument(id, records = {}) {
       for (const b of rendered.blanks) blanks.push(b);
       lines.push(
         inForce.source === 'default'
-          ? `Template: PoeTech default ${inForce.version} \u2014 ${TEMPLATE_STATUS.note}`
+          ? `Template: Family Operating Systems default ${inForce.version} \u2014 ${TEMPLATE_STATUS.note}`
           : 'Template: this instance\u2019s own saved lease.',
         '',
         ...rendered.lines,

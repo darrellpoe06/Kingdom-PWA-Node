@@ -79,7 +79,7 @@ export const PROPERTY_PRINCIPLE_META = {
   },
   blurb: 'The footing under the whole Real Estate department. Yahweh kept the title to the ground and handed out its use, which makes a boundary a moral object, a price a function of remaining years, a tenant a neighbour, and an inheritance a three-generation target. Lesson three is the one that changes how a person operates: Ahab took Naboth\u2019s vineyard through a religious fast, a public assembly and the two witnesses the law requires to protect an accused man \u2014 and heard "Hast thou killed, and also taken possession?" The paperwork was in order and it was still murder. Free, in full, every lesson at two reading levels.',
   care: PROPERTY_PRINCIPLE_CARE_NOTE,
-  footer: '_Taught by Darrell Poe \u00b7 the Poe family + The Church of the Living God \u00b7 built on PoeTech. Course one of the Real Estate department. He kept the title; we hold the use, know where the line is, count the cost to finish, pay the worker before sundown, keep the records in the earthen vessel, and hand it to the grandchildren. Teaching, not legal or financial advice._',
+  footer: '_Taught by Darrell Poe \u00b7 the Poe family + The Church of the Living God \u00b7 built on Family Operating Systems. Course one of the Real Estate department. He kept the title; we hold the use, know where the line is, count the cost to finish, pay the worker before sundown, keep the records in the earthen vessel, and hand it to the grandchildren. Teaching, not legal or financial advice._',
 };
 
 export const PROPERTY_PRINCIPLE_SESSION_FLOW = [

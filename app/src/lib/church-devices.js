@@ -314,7 +314,7 @@ export const SEED_DEVICES = [
       resident: 'Claude Code 2.1.200 (Claude Max) + CLAUDE.md role file (on-site 2026-07-03)',
       onSiteVerified: 'ON-SITE 2026-07-03: hostname, GPU, driver, tailnet address read off the machine.',
       rmmAgent: 'SECURITY: a Tactical RMM (remote-management) agent was found on this machine 2026-07-03 — identify who manages it.',
-      note: 'This is the livestream / Presenter box AND the Tailscale agent-runner. DR-0012: do NOT run inference during live services on this box while it encodes the stream. Retiring ProPresenter (PoeTech Presenter parity) frees it fully for AI.',
+      note: 'This is the livestream / Presenter box AND the Tailscale agent-runner. DR-0012: do NOT run inference during live services on this box while it encodes the stream. Retiring ProPresenter (Family Operating Systems Presenter parity) frees it fully for AI.',
     },
     // VERIFIED 2026-07-08: `build` proven (SSH as itdepartment + npm ci + vite
     // build PASS), GPU proven (RTX 4070 12 GB), AND llm-inference proven (Ollama

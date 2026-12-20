@@ -122,7 +122,7 @@ export function ThinkingSpace({ notes = [], addNote, patchNote = null, recording
       <OneVoiceInput
         surface="notes"
         heading="🕊 Thinking Space · your diary"
-        intro="Think out loud, then come back to it. Private by default — and from right here your words can reach anyone in the system: PoeTech, the pastors, a worker, the practice. You always have the last word on where they go."
+        intro="Think out loud, then come back to it. Private by default — and from right here your words can reach anyone in the system: Family Operating Systems, the pastors, a worker, the practice. You always have the last word on where they go."
         placeholder="What are you thinking? A worry, an idea, a prayer, a repair, a question for the pastors…"
         submitLabel="Save"
         addNote={addNote}
@@ -203,7 +203,7 @@ export function ThinkingSpace({ notes = [], addNote, patchNote = null, recording
                       <button type="button" onClick={() => { setUpdatingId(null); startEdit(n); }} className="text-[0.625rem] uppercase tracking-wider px-2 py-1 border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white">Edit</button>
                       <button type="button" onClick={() => startUpdate(n)} className="text-[0.625rem] uppercase tracking-wider px-2 py-1 border border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white">Add update</button>
                       <button type="button" onClick={() => togglePinNote && togglePinNote(n.id)} className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] hover:text-[#1A1815]">{n.pinned ? 'Unpin' : 'Pin'}</button>
-                      {!n.sentToPoeTech && <button type="button" onClick={() => { if (sendToPoeTech) { sendToPoeTech(n.text, n.id); } }} className="text-[0.625rem] uppercase tracking-wider text-[#B85838] hover:text-[#1A1815]">💡 Tell PoeTech</button>}
+                      {!n.sentToPoeTech && <button type="button" onClick={() => { if (sendToPoeTech) { sendToPoeTech(n.text, n.id); } }} className="text-[0.625rem] uppercase tracking-wider text-[#B85838] hover:text-[#1A1815]">💡 Tell Family Operating Systems</button>}
                       <button type="button" onClick={() => { if (window.confirm('Delete this note?') && deleteNote) deleteNote(n.id); }} className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] hover:text-[#B85838] ml-auto">Delete</button>
                     </div>
                     {updatingId === n.id && (
@@ -236,9 +236,9 @@ export function ThinkingSpace({ notes = [], addNote, patchNote = null, recording
 
       {appDirectives.length > 0 && (
         <section className="bg-white border border-[#B85838] p-4">
-          <h2 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1">💡 What you’ve told PoeTech · {appDirectives.length}</h2>
+          <h2 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1">💡 What you’ve told Family Operating Systems · {appDirectives.length}</h2>
           <p className="text-[0.6875rem] text-[#5A5751] italic mb-2" style={{ fontFamily: '"Fraunces", serif' }}>
-            These shape the build (a person or session acts on them; nothing auto-builds). They surface on the PoeTech Build board.
+            These shape the build (a person or session acts on them; nothing auto-builds). They surface on the App Build board.
           </p>
           <ul className="space-y-1">
             {[...appDirectives].slice(-6).reverse().map(d => (

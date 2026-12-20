@@ -144,7 +144,7 @@ describe('ll262 — the lesson is in the catalog, dated, in all four bands', () 
   });
 
   it('names its road honestly — sent INSIDE the app, and the reading is captions, not a timestamped transcript', () => {
-    expect(lesson.lesson).toMatch(/inside the PoeTech app/);
+    expect(lesson.lesson).toMatch(/inside the app/);
     expect(lesson.lesson).toMatch(/captions are a machine’s hearing and no minute marks came with them/);
     // The source names the hosts; nothing else is attached to them (DR-1206).
     expect(lesson.lesson).toMatch(/Wesley Huff and Andy Steiger/);

@@ -30,7 +30,7 @@ describe('app-share — canonical join link (single source for the QR + invites)
     const msg = inviteMessage('Bishop Gwin');
     expect(msg).toContain('Hi Bishop Gwin,');
     expect(msg).toContain(appJoinUrl());
-    expect(msg).toContain('— Darrell & Christina, PoeTech');
+    expect(msg).toContain('— Darrell & Christina, Family Operating Systems');
   });
 
   it('inviteMessage falls back to a warm generic greeting when no name', () => {
