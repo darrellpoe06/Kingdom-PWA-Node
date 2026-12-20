@@ -1762,6 +1762,21 @@
       "notes": "Found while landing pm21 (PR #3040, DR-1787)."
     },
     {
+      "id": "ll522-not-fables",
+      "date": "2026-12-20",
+      "task": "L522 Not Cunningly Devised Fables (DR-2122)",
+      "drs": [
+        "DR-2122"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov126-a-mans-gift-maketh-room-for-him",
       "date": "2026-12-15",
       "task": "Sovereign A.I. week 126 from an app lesson row (082adc70-d145-4e67-a8c9-89f0af6fe639): the card-security assessor road and transferable gifts, Word first, four bands, verse generator, pinned gate, decision record",

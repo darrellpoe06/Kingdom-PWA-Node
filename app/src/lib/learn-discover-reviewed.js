@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll522 Not Cunningly Devised Fables (DR-2122): The Golden Bough's dying-and-rising thesis named only to teach past it; the Resurrection as witnessed history, once for all (1 Corinthians 15:6; Romans 6:9).
+    'll522-',
     // ll520 The Comforter, Which Is the Holy Ghost (DR-2118): claims that Rome rewrote Jesus weighed by the Word; the Spirit, the Name, the gentle answer (John 14:26; Acts 4:12).
     'll520-',
     // ll519 Peace, Be Still (DR-2116): a marine kingdom and a night visitor weighed by the Word; the powers spoiled, the sea obeys Him (Colossians 2:15; Mark 4:39).
