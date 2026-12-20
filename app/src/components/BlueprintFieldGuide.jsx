@@ -80,7 +80,7 @@ const DOORS = [
 function BlueprintFieldGuide() {
   return (
     <section>
-      <SectionTitle>How PoeTech is built</SectionTitle>
+      <SectionTitle>How Family Operating Systems is built</SectionTitle>
       <p className="text-sm text-[#5A5751] leading-relaxed mb-3" style={serif}>
         Under the surfaces you use every day is one deliberate design: a <strong>sovereign ecosystem for Kingdom stewardship</strong> — built on discipline, operated in freedom, and grounded in the Word. Here is the shape of it, in plain terms, so you can see why it can be trusted with your family.
       </p>

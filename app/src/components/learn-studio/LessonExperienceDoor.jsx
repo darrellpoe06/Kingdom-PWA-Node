@@ -20,6 +20,7 @@
 import { neighborLessons } from './LessonNav.jsx';
 import React, { useMemo } from 'react';
 import LessonExperience, { LessonExperienceBoundary } from './LessonExperience.jsx';
+import LessonSourceCredit from './LessonSourceCredit.jsx';
 import { chosenVoiceNarrator } from '../../lib/chosen-voice-narrator.js';
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import APPROVED from '../../lib/learn-presentation/experience-approved.json';
@@ -113,7 +114,7 @@ export default function LessonExperienceDoor({
         nextLesson={near.next}
         onOpenOther={(courseKey, lessonId) => onOpen && onOpen(courseKey, lessonId)}
         onFullPage={onFullPage}
-        lessonTools={lessonTools}
+        lessonTools={lessonTools && { ...lessonTools, screenHint: <>{lessonTools.screenHint}<LessonSourceCredit lessonId={lesson.id} /></> }}
         createNarrator={narrator}
         onPresent={onPresent}
       />

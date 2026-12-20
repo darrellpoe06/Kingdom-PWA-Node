@@ -358,10 +358,10 @@ export const LEARN_CATALOG = [
     buildScheduleRows: () => buildDatasystemsSchedule(), progressSummary: (p) => datasystemsProgressSummary(p),
     exportMarkdown: () => exportDatasystemsCurriculumMarkdown(), downloadName: 'poetech-data-systems-and-infrastructure.md',
     interestTag: DATASYSTEMS_INTEREST_TAG, helperTag: DATASYSTEMS_HELPER_TAG, tutorCourseMeta: DATASYSTEMS_TUTOR_META,
-    interestText: (who) => `${DATASYSTEMS_INTEREST_TAG} ${who} wants to learn the PoeTech data systems and infrastructure.`,
+    interestText: (who) => `${DATASYSTEMS_INTEREST_TAG} ${who} wants to learn the Family Operating Systems data systems and infrastructure.`,
     interestCopy: {
       heading: 'Want to learn the systems?',
-      blurb: 'Tell Darrell you want to come up to speed on the PoeTech data systems and the church tech stack — how it works, the equipment, and the skills — and he’ll get you started. Self-paced, plain language, at any experience level.',
+      blurb: 'Tell Darrell you want to come up to speed on the Family Operating Systems data systems and the church tech stack — how it works, the equipment, and the skills — and he’ll get you started. Self-paced, plain language, at any experience level.',
       cta: 'I want to learn',
       sent: '✓ Sent — Darrell will get you onboarded. We steward the systems so the Body is equipped.',
     },

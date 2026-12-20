@@ -120,10 +120,10 @@ export function returnPaths(pathname = '/poetech-app/', search = '') {
 }
 
 const SAY = Object.freeze({
-  'processor-not-configured': 'PoeTech+ checkout is not open yet. Nothing was charged.',
-  'identity-not-configured': 'PoeTech+ checkout is not open yet. Nothing was charged.',
-  'sign-in-required': 'Sign in first, so PoeTech+ is yours on every device you use.',
-  'no-subscription': 'There is no PoeTech+ subscription on this sign-in.',
+  'processor-not-configured': 'Plus checkout is not open yet. Nothing was charged.',
+  'identity-not-configured': 'Plus checkout is not open yet. Nothing was charged.',
+  'sign-in-required': 'Sign in first, so Plus is yours on every device you use.',
+  'no-subscription': 'There is no Plus subscription on this sign-in.',
 });
 
 /** Plain words for a server answer. Pure. */

@@ -30,7 +30,7 @@ export default function VenueRequest() {
           <VenueRequestForm source="public-link" />
         </div>
         <p className="text-[0.6875rem] text-[#5A5751] mt-4" style={{ fontFamily: '"Fraunces", serif' }}>
-          Questions? Reach a church leader or the office. Powered by PoeTech for The Church of the Living God.
+          Questions? Reach a church leader or the office. Powered by Family Operating Systems for The Church of the Living God.
         </p>
       </div>
     </div>

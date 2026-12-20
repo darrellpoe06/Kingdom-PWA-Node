@@ -28,7 +28,7 @@ import { navGroups, NAV_ICONS, NAV_WORDS } from '../../lib/nav-items.jsx';
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#C9A227]';
 
 export default function SideNav({
-  items = [], view = 'overview', setView, brandName = 'PoeTech', brandTagline = '', onSettings = null, settingsOpen = false,
+  items = [], view = 'overview', setView, brandName = 'Family Operating Systems', brandTagline = '', onSettings = null, settingsOpen = false,
   // Quick links (DR-1424): a door straight to a tab inside a section, e.g.
   // Learn under Soul. The shell hands the opener and the church tab it is on.
   onQuickLink = null, churchView = null,

@@ -180,7 +180,7 @@ export function CameraAccessDesk({ instanceId, rentalId, doorName = 'this door',
     setMade({ name, link, text, sms: smsHref(give.phone, text) });
     const n = give.cams.length;
     const where = give.userId
-      ? `${name} sees ${n === 1 ? 'it' : `all ${n}`} on the Cameras tab of their Poe Properties app now, signed in, no PoeTech app needed; the link below also works on any phone.`
+      ? `${name} sees ${n === 1 ? 'it' : `all ${n}`} on the Cameras tab of their Poe Properties app now, signed in, no Family Operating Systems app needed; the link below also works on any phone.`
       : `${name} has no account on this door, so the link below is how it reaches them.`;
     const replaced = replacing.length ? ` This REPLACES the access they held before (${replacing.length === 1 ? 'one grant' : `${replacing.length} grants`}, taken back${left ? `; ${left} could not be marked taken back on the record` : ''}).` : '';
     setGiveMsg(`Given: ${n} camera${n === 1 ? '' : 's'} to ${name}. ${where}${replaced}`);

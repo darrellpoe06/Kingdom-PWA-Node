@@ -158,7 +158,7 @@ describe('the control on the row', () => {
     await click(c.querySelector('[data-testid="words-move"]'));
     expect(calls).toEqual([['withdraw_my_inbox_row', { p_id: 'm', p_undo: false }]]);
     expect(got).toEqual([{ body: 'The words Whisper wrote.', mode: 'replace', route: 'poetech' }]);
-    expect(c.querySelector('[data-testid="move-said"]').textContent).toMatch(/PoeTech chosen\. Read them, then press Send\.$/);
+    expect(c.querySelector('[data-testid="move-said"]').textContent).toMatch(/Family Operating Systems chosen\. Read them, then press Send\.$/);
     const sel = c.querySelector('[data-testid="move-route"]');
     await act(async () => { sel.value = 'prayer'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
     await click(c.querySelector('[data-testid="words-move"]'));

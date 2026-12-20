@@ -43,7 +43,7 @@ export const TEMPLATE_VERSION = '2026-12-20.1';
 export const TEMPLATE_STATUS = Object.freeze({
   id: 'lease-whole-unit',
   version: TEMPLATE_VERSION,
-  source: 'PoeTech default — drafted for Illinois residential tenancies',
+  source: 'Family Operating Systems default — drafted for Illinois residential tenancies',
   reviewed: false,          // flipped only when counsel has actually reviewed it
   note: 'A starting template, not legal advice. Every statutory period in it is a citation to confirm, not a number to trust. Counsel reviews before anyone signs.',
 });

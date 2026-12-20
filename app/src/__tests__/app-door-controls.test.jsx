@@ -65,7 +65,7 @@ describe('doorFor — the header never hands out the wrong app', () => {
     // every caller that passes nothing. Never a guessed string.
     expect(d.url).toBe(null);
     expect(d.shown).toBe(null);
-    expect(d.title).toMatch(/PoeTech/);
+    expect(d.title).toMatch(/Family Operating Systems/);
     expect(d.title).not.toMatch(/Love Corner/);
   });
 

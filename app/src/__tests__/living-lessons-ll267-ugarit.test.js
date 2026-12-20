@@ -221,7 +221,7 @@ describe('L267 exists, is numbered, and is dated the day it was built', () => {
 
 describe('L267 tells the truth about its own road and its own limits', () => {
   it('names the road it came in on: sent inside the app, fetched on our own machines', () => {
-    expect(L.lesson).toContain('inside the PoeTech app');
+    expect(L.lesson).toContain('inside the app');
     expect(L.lesson).toContain('sent in for a lesson as a link');
     expect(L.lesson).toContain('the research road fetched what it could actually reach');
   });

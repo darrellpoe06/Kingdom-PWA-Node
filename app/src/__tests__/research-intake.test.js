@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import {
   RESEARCH_DAY, SOURCING_BENCH, INTAKE_STEPS, RESEARCH_FINDINGS,
   FINDING_VERDICTS, VERDICT_MEANING, researchPasses, researchCadence,
+  scanOf, scanStatus, SCAN_TAG,
 } from '../lib/research-intake.js';
 
 const DAY = 86400000;
@@ -163,5 +164,72 @@ describe('researchCadence', () => {
   it('the cadence contract is weekly', () => {
     expect(RESEARCH_DAY.intervalDays).toBe(7);
     expect(RESEARCH_DAY.marker).toBe('Research Day');
+  });
+});
+
+describe('the 2026-12-19 pass and the outside-code rule (DR-2082)', () => {
+  const byKey = (k) => RESEARCH_FINDINGS.find((f) => f.key === k);
+  it('the intake reads outside code at a pin, after premise-verify and before the verdict', () => {
+    const keys = INTAKE_STEPS.map((s) => s.key);
+    expect(keys.indexOf('pin-and-read')).toBeGreaterThan(keys.indexOf('premise-verify'));
+    expect(keys.indexOf('pin-and-read')).toBeLessThan(keys.indexOf('verdict'));
+    expect(INTAKE_STEPS.find((s) => s.key === 'pin-and-read').step).toMatch(/not run/);
+  });
+  it('every finding that names a repo carries the commit it was seen at', () => {
+    const withRepo = RESEARCH_FINDINGS.filter((f) => f.repo);
+    expect(withRepo.length).toBeGreaterThanOrEqual(7);
+    for (const f of withRepo) expect(f.pin, f.key).toMatch(/^[0-9a-f]{40}$/);
+  });
+  it('the ported skill is staged on a real run, never adopted on one', () => {
+    expect(byKey('security-audit-skill').verdict).toBe('staged');
+    expect(byKey('security-audit-skill').why).toMatch(/7 candidates raised/);
+  });
+  it('a link that did not arrive is said, never filled in: the four needs name no repo', () => {
+    const fin = RESEARCH_FINDINGS.filter((f) => f.key.startsWith('fin-'));
+    expect(fin).toHaveLength(4);
+    for (const f of fin) {
+      expect(f.repo, f.key).toBeUndefined();
+      expect(f.verdict).toBe('watch');
+      expect(f.constraint).toMatch(/owed/);
+    }
+  });
+});
+
+describe('the Monday scan reader (DR-2083)', () => {
+  const NOW = Date.parse('2026-12-22T12:00:00Z');
+  const row = (body) => ({ body: typeof body === 'string' ? body : JSON.stringify(body) });
+  const good = {
+    at: '2026-12-21T14:00:00Z', week: '2026-W52', source: 's', seen: 80,
+    model: { name: 'qwen', asked: 2, answered: 0, reached: true },
+    candidates: [{ repo: 'acme/skill', stars: 900, license: 'MIT', pushed: '2026-12-18', description: 'ok', model: 'no-answer', verdict: 'adopted', reReview: '2026-12-28' }],
+    notes: [],
+  };
+  it('no scan on file is said plainly and never reads fresh (DR-0076)', () => {
+    expect(scanStatus(null, NOW).state).toBe('none');
+    expect(scanStatus(null, NOW, 'denied').line).toMatch(/could not be read/);
+    expect(scanStatus(row('not json'), NOW).state).toBe('unreadable');
+    expect(scanStatus(row(good), null).state).toBe('stale');
+  });
+  it('a fresh scan reads fresh, an old one stale, and a busy model is said', () => {
+    const s = scanStatus(row(good), NOW);
+    expect(s.state).toBe('fresh');
+    expect(s.line).toMatch(/80 seen · 1 kept · our model was busy/);
+    expect(scanStatus(row(good), NOW + 9 * 86400000).state).toBe('stale');
+  });
+  it('PROVEN TO CATCH: a row from outside cannot promote itself or smuggle markup', () => {
+    const evil = { ...good, candidates: [
+      { ...good.candidates[0], verdict: 'adopted', model: 'approved', description: '<img src=x onerror=1> `run`' + 'x'.repeat(500) },
+      { repo: 'not a repo', stars: 1 },
+      { repo: 'javascript:alert(1)', stars: 1 },
+    ] };
+    const { candidates } = scanOf(row(evil));
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].verdict).toBe('watch');
+    expect(candidates[0].model).toBe('unclear');
+    expect(candidates[0].description).not.toMatch(/[<>`]/);
+    expect(candidates[0].description.length).toBeLessThanOrEqual(200);
+  });
+  it('the reader and the writer agree on the tag', () => {
+    expect(SCAN_TAG).toBe('research-day-scan');
   });
 });

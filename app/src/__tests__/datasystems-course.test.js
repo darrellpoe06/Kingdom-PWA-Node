@@ -252,12 +252,12 @@ describe('shared machinery (self-paced schedule, progress, export, cohort, tutor
   });
   it('the markdown export carries the title and a real module', () => {
     const md = exportDatasystemsCurriculumMarkdown();
-    expect(md).toContain('# PoeTech Data Systems & Infrastructure');
+    expect(md).toContain('# Data Systems & Infrastructure');
     expect(md).toContain(DATASYSTEMS_MODULES[0].title);
   });
   it('the tutor prompt is course-flavored and holds the verify discipline', () => {
     const sys = tutorSystemPrompt(DATASYSTEMS_MODULES[0], DATASYSTEMS_TUTOR_META);
-    expect(sys).toContain('PoeTech Data Systems & Infrastructure');
+    expect(sys).toContain('Data Systems & Infrastructure');
     expect(sys.toLowerCase()).toMatch(/verify|wrong/);
     expect(sys).toContain(DATASYSTEMS_MODULES[0].title);
   });

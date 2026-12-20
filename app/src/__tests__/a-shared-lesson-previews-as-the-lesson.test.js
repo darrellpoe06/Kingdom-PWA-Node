@@ -70,7 +70,7 @@ describe('the preview page', () => {
 
   it('never fails a link: an unknown lesson previews plainly, a missing index previews plainly, an unknown door goes straight on', async () => {
     const plain = await (await hit('/l/poetech/?lesson=nope&s=Tok3nAbcdE12')).text();
-    expect(plain).toContain('<meta property="og:title" content="PoeTech"');
+    expect(plain).toContain('<meta property="og:title" content="Family Operating Systems"');
     expect(plain).toContain('<meta property="og:image" content="https://poetech.us/icon-512.png"'); // a picture always (DR-2033)
     expect(plain).toContain('url=/poetech-app/?lesson=nope&amp;s=Tok3nAbcdE12');
     const noIndex = await hit(`/l/lovecorner/${Q}`, env(null, false));

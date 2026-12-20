@@ -87,7 +87,7 @@ export const SURFACES = {
     confirmations: {
       prayer:     '🙏 On the prayer list. The church is standing with you.',
       conference: '🎪 Received for the Assembly — it is in the feedback queue; its status shows under Your feedback.',
-      poetech:    '💡 PoeTech heard you — it is in the feedback queue, and its status shows under Your feedback.',
+      poetech:    '💡 Family Operating Systems heard you — it is in the feedback queue, and its status shows under Your feedback.',
       work:       '🛠 On the Action Queue as a work order — it can dispatch to a worker from Big Picture.',
       counseling: '💚 The practice knows you’d like to talk — your words stayed private here. Reaching out took courage.',
       serve:      '🤝 Leadership will see your serving hands — thank you.',
@@ -114,7 +114,7 @@ export const SURFACES = {
     counselingNote: 'Requested counseling via Thinking Space. Their words stay private on their device — TLC connects directly.',
     saveNoteOnCounseling: true,
     confirmations: {
-      poetech:    '💡 PoeTech heard you — it is in the feedback queue, and its status shows under Your feedback. You shape what gets built.',
+      poetech:    '💡 Family Operating Systems heard you — it is in the feedback queue, and its status shows under Your feedback. You shape what gets built.',
       prayer:     '🙏 On the prayer list. The church is standing with you.',
       pastor:     '⛪ A note to the pastors — they’ll see it on the Church tab.',
       serve:      '🤝 Leadership will see your serving hands — thank you.',

@@ -93,7 +93,7 @@ export function startDmNotifications(win = typeof window !== 'undefined' ? windo
       // count (DR-0728); this watcher's share reaches it through the event below.
       if (d.notify) {
         try {
-          const n = new win.Notification('PoeTech — new message', {
+          const n = new win.Notification('Family Operating Systems — new message', {
             body: next === 1 ? 'You have 1 unread message.' : `You have ${next} unread messages.`,
             tag: 'poetech-dm',
           });

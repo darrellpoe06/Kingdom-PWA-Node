@@ -128,7 +128,7 @@ export function summaryLine(summary = {}) {
   const parts = [];
   if (summary.new) parts.push(`${summary.new} new`);
   if (summary.alreadySaved) parts.push(`${summary.alreadySaved} already saved`);
-  if (summary.onPoetech) parts.push(`${summary.onPoetech} already on PoeTech`);
+  if (summary.onPoetech) parts.push(`${summary.onPoetech} already on Family Operating Systems`);
   if (summary.duplicatesInFile) parts.push(`${summary.duplicatesInFile} repeated in the file`);
   return parts.length ? parts.join(' · ') : 'nothing to bring in';
 }

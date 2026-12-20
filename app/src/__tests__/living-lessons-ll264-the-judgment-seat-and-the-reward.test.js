@@ -219,7 +219,7 @@ describe('L264 exists exactly once, at its own number, with all four bands', () 
 describe('L264 names its road honestly and labels no real person', () => {
   it('says the link came in INSIDE the app, down the research road, fetched on our own machines', () => {
     for (const k of PLACE_KEYS) {
-      expect(/sent a link into the PoeTech app|sent a link into our app/.test(PLACES[k]), `${k} does not say how it came in`).toBe(true);
+      expect(/sent a link into the app|sent a link into our app/.test(PLACES[k]), `${k} does not say how it came in`).toBe(true);
       expect(/research road/.test(PLACES[k]), `${k} does not name the road`).toBe(true);
       expect(/our own machines/.test(PLACES[k]), `${k} does not say where it was fetched`).toBe(true);
     }

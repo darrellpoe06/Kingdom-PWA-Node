@@ -56,7 +56,7 @@ export default function OperationsIntelligence({ loopData = null, loopEnv = {}, 
   return (
     <div className="space-y-3" data-testid="operations-intelligence">
       <section className="bg-white border-2 border-[#1A1815] p-4 sm:p-5">
-        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#2A5A8E] font-semibold">Governance · PoeTech operations</div>
+        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#2A5A8E] font-semibold">Governance · Family Operating Systems operations</div>
         <p className="text-sm mt-1 text-[#1A1815]" style={SERIF}>
           The platform&apos;s own signals, from workflows that already run: the health probes&apos; incident issues, each decision record&apos;s re-review date and decision, the family&apos;s data loops, and open hand-offs.
           {r.ok ? ` Read from: ${r.sources.join(' · ')}.` : ' Unavailable: no operations signal could be read.'}
