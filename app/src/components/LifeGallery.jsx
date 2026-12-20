@@ -462,7 +462,7 @@ export function LifeGallery({ photos = [], addLifePhotos, updateLifePhoto, delet
           else is still the next project. Do NOT re-word "your NAS" as if
           everyone has one. */}
       <p className="text-[0.625rem] text-[#5A5751] mt-3 pt-2 border-t border-[#E8E4DC]" style={{ fontFamily: '"Fraunces", serif' }}>
-        🔒 Never sold, never mined, never used to train a model — there is no such pipeline here. Photos added here live on this device; if your family runs its own NAS, the Phone → NAS backup card on this page moves this phone&apos;s photos and videos there in bulk — verified — so a lost phone never loses them. A private PoeTech space you can export any time is coming next for everyone else. Save any photo above right now.
+        🔒 Never sold, never mined, never used to train a model — there is no such pipeline here. Photos added here live on this device; if your family runs its own NAS, the Phone → NAS backup card on this page moves this phone&apos;s photos and videos there in bulk — verified — so a lost phone never loses them. A private Family Operating Systems space you can export any time is coming next for everyone else. Save any photo above right now.
       </p>
       <Lightbox items={lightbox?.items} index={lightbox?.index || 0} src={lightbox?.src} alt={lightbox?.alt} onClose={() => setLightbox(null)} />
     </section>

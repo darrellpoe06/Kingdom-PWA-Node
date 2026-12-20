@@ -155,7 +155,7 @@ describe('the signed-out notice', () => {
     const notice = el.querySelector('[data-testid="properties-signed-out-notice"]');
     expect(notice).toBeTruthy();
     expect(notice.textContent).toMatch(/You’re signed out on this device\./);
-    expect(notice.textContent).toMatch(/Your PoeTech sign-in is still active — this door only forgot you\./);
+    expect(notice.textContent).toMatch(/Your Family Operating Systems sign-in is still active — this door only forgot you\./);
     const cta = notice.querySelector('button');
     expect(cta.textContent).toMatch(/Come back in/i);
     await click(cta);
@@ -164,11 +164,12 @@ describe('the signed-out notice', () => {
 });
 
 describe('the footer', () => {
-  it('says POE PROPERTIES · POWERED BY POETECH and nothing else', async () => {
+  it('says POE PROPERTIES · POWERED BY FAMILY OPERATING SYSTEMS and nothing else', async () => {
     const el = await mount();
     const footer = el.querySelector('[data-testid="properties-door-footer"]');
     const said = footer.textContent.replace(/\s+/g, ' ').trim().toUpperCase().replace(/ ?· ?/g, ' · ');
     expect(said).toBe(FOOTER_WORDING);
+    expect(FOOTER_WORDING).toBe('POE PROPERTIES · POWERED BY FAMILY OPERATING SYSTEMS');
     expect(footer.className).toMatch(/pp-footer/);
   });
 });

@@ -46,7 +46,7 @@ export const DOWNLOADS_OPEN = false;
 
 /** The one-time product in STRIPE_CATALOG that unlocks downloads for a person. */
 export const DOWNLOAD_PASS_ID = 'learn-download-pass';
-export const DOWNLOAD_PASS_TITLE = 'PoeTech Lesson Download Pass';
+export const DOWNLOAD_PASS_TITLE = 'Family Operating Systems Lesson Download Pass';
 
 /** The states a download door can be in. */
 export const ACCESS = Object.freeze({

@@ -142,7 +142,7 @@ export default function DownloadLatest({ className = '', reg = null, win = null 
       )}
       {install === 'accepted' && (
         <p className="text-xs text-[#1A1815]" role="status">
-          ✓ Installing — PoeTech is landing on your home screen.
+          ✓ Installing — Family Operating Systems is landing on your home screen.
         </p>
       )}
     </div>

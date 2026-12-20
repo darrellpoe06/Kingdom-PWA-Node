@@ -27,7 +27,7 @@ export const ADOPTER_TYPES = [
 // THE OFFERING — the product, the way in, and the trust promises.
 // ---------------------------------------------------------------------------
 export const THE_OFFERING = {
-  headline: 'Bring PoeTech home — sovereign, served-not-surveilled, yours.',
+  headline: 'Bring Family Operating Systems home — sovereign, served-not-surveilled, yours.',
   // The way in. Funding model per project-community-free-funded-by-aligned-brand-
   // sponsorship: free tiers are funded by vetted aligned-brand partners, NEVER by
   // selling data and NEVER by skimming a paying family. (Sponsor roster + exact
@@ -36,7 +36,7 @@ export const THE_OFFERING = {
     { key: 'foundation', label: 'Foundation — free forever',
       detail: 'The Financial System for Families and the whole Spiritual Module (Scripture, the Godhead study platform, worship surfaces) are free on every tier, no upgrade.' },
     { key: 'loved-ones', label: 'Loved Ones · Founding Family',
-      detail: 'Free PoeTech+ for life — invited directly by the Poe family.' },
+      detail: 'Free Plus for life — invited directly by the Poe family.' },
     { key: 'community', label: 'Community · Families in need',
       detail: 'Free access through partner churches and 501(c)(3)s — funded by aligned-brand partners, never your data.' },
     { key: 'business-partner', label: 'Mission-aligned 501(c)(3)',

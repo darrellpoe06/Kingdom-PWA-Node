@@ -71,7 +71,7 @@ export default function AuthBanner() {
       if (/already.{0,30}registered|email_exists|already.{0,30}exists/i.test(String(error.message || error.error_code || ''))) {
         setAddEmailStatus({
           kind: 'err',
-          message: 'That address already belongs to another PoeTech account — usually your own original one. If it is yours, you can simply sign in with it (password door); both of your accounts share the same family space, so nothing needs attaching.',
+          message: 'That address already belongs to another Family Operating Systems account — usually your own original one. If it is yours, you can simply sign in with it (password door); both of your accounts share the same family space, so nothing needs attaching.',
         });
         return;
       }

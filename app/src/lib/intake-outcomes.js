@@ -60,7 +60,7 @@ export const INTAKE_DOORS = Object.freeze([
     },
   },
   {
-    id: 'poetech', route: 'poetech', name: 'PoeTech request',
+    id: 'poetech', route: 'poetech', name: 'Family Operating Systems request',
     outcomes: {
       governor: { kind: 'answer', where: 'the steward’s Feedback queue; its status under Your feedback, marked Fixed by the change that ships it', proof: FEEDBACK_RECEIPT, via: { file: 'app/src/lib/poetech-request.js', token: 'uploadFeedback' } },
       member: { kind: 'answer', where: 'the steward’s Feedback queue; its status under Your feedback, marked Fixed by the change that ships it', proof: FEEDBACK_RECEIPT, via: { file: 'app/src/lib/poetech-request.js', token: 'uploadFeedback' } },

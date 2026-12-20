@@ -175,11 +175,11 @@ describe('inside the Love Corner, a PoeTech subject points home (DR-1428)', () =
     act(() => root.render(createElement(PoeTechShowcase, { course: biz() })));
     const card = host.querySelector('[data-testid="poetech-showcase"]');
     expect(card).toBeTruthy();
-    expect(card.textContent).toMatch(/here in both apps, the Love Corner and PoeTech/);
+    expect(card.textContent).toMatch(/here in both apps, the Love Corner and Family Operating Systems/);
     expect(card.textContent).toMatch(/child level of every lesson and the whole first lesson are free to everyone/);
     expect(card.textContent).toMatch(/in whichever app you read/);
     expect(card.textContent).not.toMatch(/lives in the PoeTech app/);
-    expect(card.textContent).toMatch(/PoeTech\+ \(\$39\/mo\)/);
+    expect(card.textContent).toMatch(/Plus \(\$39\/mo\)/);
     expect(card.textContent).not.toMatch(/locked|unlock|paywall/i);
     expect(host.querySelector('[data-testid="poetech-showcase-link"]').getAttribute('href')).toMatch(
       /\/poetech-app\/\?view=church&sub=learn&course=rent-to-own-business$/
@@ -199,7 +199,7 @@ describe('inside the Love Corner, a PoeTech subject points home (DR-1428)', () =
     const card = host.querySelector('[data-testid="poetech-showcase"]');
     expect(card).toBeTruthy();
     expect(card.textContent).toMatch(/whole first lesson of this course are free to everyone/);
-    expect(card.textContent).toMatch(/PoeTech\+ \(\$39\/mo\)/);
+    expect(card.textContent).toMatch(/Plus \(\$39\/mo\)/);
     expect(host.querySelector('[data-testid="poetech-showcase-link"]')).toBeNull();
     act(() => root.render(createElement(PoeTechShowcase, { course: ll() })));
     expect(host.querySelector('[data-testid="poetech-showcase"]')).toBeNull();

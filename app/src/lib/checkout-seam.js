@@ -18,7 +18,7 @@ const asStr = (v) => (typeof v === 'string' ? v : '');
 const asNum = (v, d = 0) => (Number.isFinite(v) ? v : d);
 
 export const PROCESSOR_NOTE =
-  'Money is the owner\'s hand. PoeTech builds the storefront, entitlement, and ' +
+  'Money is the owner\'s hand. Family Operating Systems builds the storefront, entitlement, and ' +
   'access; a payment processor (Stripe) moves the money, configured by Darrell ' +
   'with his own account and keys. No card details or secrets are handled in the ' +
   'app or this repo — the secret key and webhook verification live server-side.';

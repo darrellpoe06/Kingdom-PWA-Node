@@ -116,7 +116,7 @@ export function storefrontItems({ books = null, overrides = [], lines = null, ev
     kind: 'membership',
     id: PLUS_TIER,
     title: PLUS_LABEL,
-    subtitle: 'The deeper levels of every PoeTech subject, in either app',
+    subtitle: 'The deeper levels of every Family Operating Systems subject, in either app',
     blurb: 'Monthly, cancel any time from the app.',
     coverEmoji: '✦',
     pricing: { kind: 'membership', cents: 3900 },

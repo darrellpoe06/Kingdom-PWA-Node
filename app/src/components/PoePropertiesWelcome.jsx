@@ -55,7 +55,7 @@ export const CARD_COPY = Object.freeze({
 });
 
 /** The exact footer wording Darrell asked for; never a different slogan. */
-export const FOOTER_WORDING = 'POE PROPERTIES · POWERED BY POETECH';
+export const FOOTER_WORDING = 'POE PROPERTIES · POWERED BY FAMILY OPERATING SYSTEMS';
 
 /** Display copy for one portal: Darrell's words first, the model's as fallback. */
 export function cardCopy(option) {
@@ -208,7 +208,7 @@ export const WELCOME_CSS = `
 /* The shared pieces this door hosts -- the vacancy shelf (Storefront.jsx), the
    sign-in form (PasswordAuth.jsx) and their links -- wear the door's red in
    place of their own green and rust. The same remap-by-token pattern
-   lib/theme-css.js uses for midnight; scoped to this door, so the PoeTech
+   lib/theme-css.js uses for midnight; scoped to this door, so the Family Operating Systems
    shell's copy of the same components keeps its own colors. */
 .pp-door .text-\\[\\#2F5D50\\]{color:var(--pp-red)!important}
 .pp-door .bg-\\[\\#2F5D50\\]{background-color:var(--pp-red)!important}
@@ -386,7 +386,7 @@ export function SignedOutNotice({ onReturn }) {
       <div>
         <p className="pp-notice-title">You&rsquo;re signed out on this device.</p>
         <p className="pp-notice-body">
-          Your PoeTech sign-in is still active &mdash; this door only forgot you.
+          Your Family Operating Systems sign-in is still active &mdash; this door only forgot you.
         </p>
         <button type="button" className={`pp-notice-cta min-h-[44px] ${FOCUS}`} onClick={() => onReturn?.()}>
           <span>Come back in</span>
@@ -483,7 +483,7 @@ export function DoorFooter() {
       <p className="pp-footer-line">
         <span>Poe Properties</span>
         <span className="pp-footer-gold" aria-hidden="true">&middot;</span>
-        <span>Powered by PoeTech</span>
+        <span>Powered by Family Operating Systems</span>
       </p>
     </footer>
   );

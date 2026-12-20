@@ -102,7 +102,7 @@ export const RENTAL_APPLICATION_FLOOR = Object.freeze(
 export const PRODUCTS = Object.freeze({
   poetech: {
     key: 'poetech',
-    label: 'PoeTech · the household',
+    label: 'Family Operating Systems · the household',
     // The household's own instance. A family instance is the shell's default
     // instance for its members, so no new resolver is needed.
     instanceTypes: ['family'],

@@ -126,7 +126,7 @@ export const JOB_TEMPLATES = Object.freeze([
     summary: 'Be the person a colleague or a client reaches when the app, the door, a link or a device does not do what it should: answer, reproduce, fix what can be fixed, and hand the rest to development with a clear report.',
     requirements: ['Patient and clear with people who are not technical', 'Can reproduce a problem step by step and write it down', 'Knows the TLC app and the platforms the office runs on', 'Reports to the AI & Systems Specialist'] },
   { key: 'app-developer', title: 'App Developer (PWA)', employment_type: 'contractor', modality: 'telehealth',
-    summary: 'Build and keep the TLC app and the PoeTech platform it lives in: React, the database and its row-level security, the tests and gates every change must pass, and the sovereign services on our own hardware.',
+    summary: 'Build and keep the TLC app and Family Operating Systems it lives in: React, the database and its row-level security, the tests and gates every change must pass, and the sovereign services on our own hardware.',
     requirements: ['Modern JavaScript and React; SQL and row-level security', 'Ships with tests; every claim proven, never “it should work”', 'Cares about privacy: client health information never enters the app', 'Reports to the AI & Systems Specialist'] },
   { key: 'curriculum-content', title: 'Curriculum & Content Specialist', employment_type: 'contractor', modality: 'telehealth',
     summary: 'Write and keep the lessons and trainings: the client lessons, the therapist trainings and their Illinois rules, every verse verbatim, every claim sourced, plain by default with the Word on click.',

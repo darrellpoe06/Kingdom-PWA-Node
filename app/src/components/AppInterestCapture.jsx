@@ -84,7 +84,7 @@ export default function AppInterestCapture({ onClose = null, source = 'app' }) {
       <div className="max-w-md" aria-live="polite">
         <h3 className="text-lg font-semibold text-[#1A1815] mb-1" style={{ fontFamily: '"Fraunces", serif' }}>You’re on the list 🎉</h3>
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-          Darrell or Christina will reach out with your invite and help you get PoeTech set up. In the meantime, the steps for your device are below.
+          Darrell or Christina will reach out with your invite and help you get Family Operating Systems set up. In the meantime, the steps for your device are below.
         </p>
         <OneTapInstall canTap={canTap} install={install} onInstall={doInstall} />
         <InstallSteps help={help} />
@@ -97,7 +97,7 @@ export default function AppInterestCapture({ onClose = null, source = 'app' }) {
 
   return (
     <div className="max-w-md">
-      <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">Get the PoeTech app</div>
+      <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">Get the app</div>
       <h3 className="text-lg font-semibold text-[#1A1815] mt-1 mb-1" style={{ fontFamily: '"Fraunces", serif' }}>
         {isStandalone() ? 'You’re already running the app' : 'Want it on your phone, or stuck installing?'}
       </h3>
@@ -146,7 +146,7 @@ export default function AppInterestCapture({ onClose = null, source = 'app' }) {
         <input type="text" value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
 
         <p className="text-[0.6875rem] text-[#5A5751] mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
-          We only use this to send your invite and help you get set up. Your info stays with PoeTech — never sold, never shared.
+          We only use this to send your invite and help you get set up. Your info stays with Family Operating Systems — never sold, never shared.
         </p>
 
         {state === 'error' && (
@@ -176,7 +176,7 @@ function OneTapInstall({ canTap, install, onInstall }) {
   if (install === 'accepted') {
     return (
       <p className="text-sm font-semibold text-[#5A6E3D] mb-2" role="status" aria-live="polite">
-        ✓ Installing — PoeTech is landing on your home screen.
+        ✓ Installing — Family Operating Systems is landing on your home screen.
       </p>
     );
   }
@@ -189,7 +189,7 @@ function OneTapInstall({ canTap, install, onInstall }) {
       className="w-full mb-3 inline-flex items-center justify-center gap-1.5 text-xs uppercase tracking-wider px-4 py-3 min-h-[44px] border-2 border-[#1A1815] text-white bg-[#1A1815] hover:bg-[#B85838] disabled:opacity-60 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
     >
       <UiIcon name="phone" />
-      {install === 'installing' ? 'Opening the install…' : 'Install PoeTech on this device'}
+      {install === 'installing' ? 'Opening the install…' : 'Install Family Operating Systems on this device'}
     </button>
   );
 }

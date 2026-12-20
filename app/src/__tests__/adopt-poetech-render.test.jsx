@@ -29,7 +29,7 @@ afterEach(async () => { await act(async () => { root.unmount(); }); container.re
 describe('AdoptPoeTech surface', () => {
   it('renders the offering headline and the three adopter types', () => {
     const text = document.body.textContent;
-    expect(text).toContain('Adopt PoeTech');
+    expect(text).toContain('Adopt Family Operating Systems');
     expect(text).toContain('A family');
     expect(text).toContain('A church');
     expect(text).toContain('A small business');

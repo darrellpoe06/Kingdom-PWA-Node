@@ -20,7 +20,7 @@ import { readContacts } from '../lib/saved-contacts.js';
 import { formatPhone } from '../lib/member-contact.js';
 
 const BTN = 'px-2.5 py-1.5 text-[0.625rem] font-semibold uppercase tracking-wider min-h-[36px] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
-const STATUS = { new: 'new', saved: 'already saved', 'on-poetech': 'already on PoeTech' };
+const STATUS = { new: 'new', saved: 'already saved', 'on-poetech': 'already on Family Operating Systems' };
 
 function readFileText(file) {
   return new Promise((resolve, reject) => {
@@ -131,7 +131,7 @@ export default function ContactsImport({ roster = [], onSaved, nav = typeof navi
                   {' · '}
                   {r.contact.emails[0] || 'no email'}
                   {r.contact.phones.length + r.contact.emails.length > 2 ? ` · +${r.contact.phones.length + r.contact.emails.length - 2} more` : ''}
-                  {r.match && r.match.who ? ` · ${r.status === 'on-poetech' ? 'on PoeTech as' : 'saved as'} ${r.match.who} (same ${r.match.by})` : ''}
+                  {r.match && r.match.who ? ` · ${r.status === 'on-poetech' ? 'on Family Operating Systems as' : 'saved as'} ${r.match.who} (same ${r.match.by})` : ''}
                 </div>
               </li>
             ))}

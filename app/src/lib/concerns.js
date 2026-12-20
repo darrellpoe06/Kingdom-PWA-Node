@@ -320,7 +320,7 @@ export const SEED_CONCERNS = [
   {
     id: 'seed-fb-community-promotion',
     concern: 'A beta user (a community designer) asked for help getting their work seen beyond their current base — promotion / marketing reach. This is a product signal, not a defect.',
-    solution: 'Logged as a community-product signal, not a bug. Re-review whether PoeTech offers community members promotion/marketing reach (aligned-brand, serve-not-extract) as a deliberate product decision rather than an ad-hoc fix.',
+    solution: 'Logged as a community-product signal, not a bug. Re-review whether Family Operating Systems offers community members promotion/marketing reach (aligned-brand, serve-not-extract) as a deliberate product decision rather than an ad-hoc fix.',
     status: 'open', whenNote: 're-review 2026-08-15 (product signal, not a defect)', area: 'Community', created: '2026-06-23', refreshed: '2026-07-23',
   },
 ];

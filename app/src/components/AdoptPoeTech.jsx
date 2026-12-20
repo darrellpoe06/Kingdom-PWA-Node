@@ -19,7 +19,7 @@ function AdoptPoeTech() {
   return (
     <section className="bg-white border-2 border-[#1A1815] p-5">
       <div className="text-xs uppercase tracking-[0.25em] text-[#B85838] mb-2 font-semibold">
-        Bring it home · Adopt PoeTech
+        Bring it home · Adopt Family Operating Systems
       </div>
       <h2 className="text-2xl sm:text-3xl mb-3 leading-tight" style={{ ...serif, fontWeight: 500 }}>
         {THE_OFFERING.headline}

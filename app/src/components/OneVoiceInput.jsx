@@ -611,7 +611,7 @@ export function OneVoiceInput({
       {confirmation && lastSent && officeEmail && (
         <p className="text-[0.6875rem] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
           <a
-            href={`mailto:${officeEmail}?subject=${encodeURIComponent('Yahweh Hears You note')}&body=${encodeURIComponent(`Sent from PoeTech Family OS · Church tab.
+            href={`mailto:${officeEmail}?subject=${encodeURIComponent('Yahweh Hears You note')}&body=${encodeURIComponent(`Sent from Family Operating Systems · Church tab.
 
 ${lastSent.text}${lastSent.who ? `
 

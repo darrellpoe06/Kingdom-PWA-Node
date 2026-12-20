@@ -29,7 +29,7 @@ afterEach(() => {
 describe('SharePoster — full-screen scan-to-get-the-app poster', () => {
   it('renders a QR SVG labelled for install', async () => {
     await mount(SharePoster);
-    const svg = container.querySelector('svg[aria-label*="PoeTech"]');
+    const svg = container.querySelector('svg[aria-label*="Family Operating Systems"]');
     expect(svg).not.toBeNull();
   });
 

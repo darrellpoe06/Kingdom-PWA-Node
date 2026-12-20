@@ -99,8 +99,8 @@ describe('tap it, then act on it', () => {
     await click(q('work-order-move-go'));
     expect(poetech).toHaveBeenCalledWith(LONG.trim());
     expect(updateIncident).toHaveBeenCalledWith('i4', expect.objectContaining({ status: 'converted' }));
-    expect(updateIncident.mock.calls[0][1]._note).toMatch(/Moved to PoeTech/);
-    expect(q('work-order-last').textContent).toMatch(/^#1: Moved to PoeTech .*its words are kept/);
+    expect(updateIncident.mock.calls[0][1]._note).toMatch(/Moved to Family Operating Systems/);
+    expect(q('work-order-last').textContent).toMatch(/^#1: Moved to Family Operating Systems .*its words are kept/);
   });
   it('PROVEN TO CATCH: a move never closes the work order when the words had nowhere to go', async () => {
     const updateIncident = vi.fn();

@@ -381,7 +381,7 @@ export async function fingerprintOf(blob, subtle = (globalThis.crypto && globalT
 /** The record as plain text, for "Save this record" — the archive copy. */
 export function recordText(record, { title = 'Document', presence = '', fingerprint = '', at = new Date().toISOString() } = {}) {
   if (!record) return '';
-  const lines = [`DOCUMENT RECORD — ${title}`, `Recorded ${stamp(at) || at} from PoeTech`, ''];
+  const lines = [`DOCUMENT RECORD — ${title}`, `Recorded ${stamp(at) || at} from Family Operating Systems`, ''];
   for (const s of record.sections) {
     lines.push(s.heading.toUpperCase());
     for (const [k, v] of s.rows) lines.push(`  ${k}: ${v}`);
