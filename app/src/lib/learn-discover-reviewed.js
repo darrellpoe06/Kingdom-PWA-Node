@@ -176,7 +176,7 @@ export const REVIEWED = Object.freeze({
     'll450-',
     // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.
     'll452-',
-    // ll460 Understanding Extremist Groups Through Biblical Principles (DR-2006): testing what is said by the Word (Acts 17:11) and the powers that be (Romans 13:1); the world as it is.
+    // ll460 If Sinners Entice Thee (DR-2098, rebuilt; DR-2006 house-built): a hate group's recruiting and clean face refused by one blood and one law (Proverbs 1:10; Acts 17:26; Numbers 15:15); the world as it is.
     'll460-',
     // ll463 Search Me and Know My Heart (DR-2090, rebuilt; DR-2009 house-built): racism faced honestly, no sweeping charge against any people (Malachi 2:10; James 2:9; Revelation 7:9).
     'll463-',
