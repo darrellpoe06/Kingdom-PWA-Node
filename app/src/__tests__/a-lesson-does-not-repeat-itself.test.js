@@ -21,8 +21,12 @@ import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILIN
 
 // Pinned 2026-12-19 at 84 (57 house-built lessons L408-L475, 27 older ones with
 // a third quotation of one verse or one repeated sentence). Lower it as lessons
-// are rebuilt; never raise it.
-const PINNED_BASELINE_SIZE = 84;
+// are rebuilt; never raise it. 2026-12-19, 83: L431 folded into L384 (DR-2086);
+// 82: L465 rebuilt (DR-2087); 81: L459 rebuilt (DR-2088);
+// 80: L453 rebuilt (DR-2089); 79: L463 rebuilt (DR-2090);
+// 78: L455 rebuilt (DR-2091); 77: L461 rebuilt (DR-2092);
+// 76: L462 rebuilt (DR-2093); 75: L457 rebuilt (DR-2094).
+const PINNED_BASELINE_SIZE = 75;
 
 describe('a lesson does not repeat itself', () => {
   const byId = new Map(LIVING_LESSONS_MODULES.map((L) => [L.id, L]));

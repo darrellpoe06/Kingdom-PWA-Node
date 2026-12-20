@@ -213,9 +213,13 @@ describe('a retired lesson still answers its own link', () => {
   const NEW = 'll257-ten-christmases-left-counting-our-days-the-way-yahweh-counts-them';
 
   it('maps the folded id to the lesson that absorbed it, and only that id', () => {
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD]);
+    // 2026-12-19 (DR-2086): L431 folded into L384, the second retired id.
+    const OLD431 = 'll431-the-sovereignty-of-yahweh-in-current-events-understanding-his-judgment-and-kingdom';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431]);
     expect(RETIRED_LESSONS[OLD].lessonId).toBe(NEW);
     expect(RETIRED_LESSONS[OLD].courseKey).toBe('living-lessons');
+    expect(RETIRED_LESSONS[OLD431].lessonId).toBe('ll384-if-thou-sayest-behold-we-knew-it-not-when-the-cameras-turn');
+    expect(RETIRED_LESSONS[OLD431].courseKey).toBe('living-lessons');
   });
 
   it('a link shared BEFORE the fold opens the teaching, not the course', () => {
