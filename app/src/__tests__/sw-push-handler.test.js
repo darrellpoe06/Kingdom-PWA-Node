@@ -189,13 +189,13 @@ describe('the notification wears the icon and name of the door its registration 
     expect(sw.shown[0].options.badge).toBe(`${BASE}/badge-96.png`);
   });
 
-  it('the PoeTech worker shows PoeTech’s icon and name — proven to catch', async () => {
+  it('the home worker shows the home icon and the Family Operating Systems name — proven to catch', async () => {
     const sw = loadServiceWorker({ scope: `${ORIGIN}/poetech-app/` });
     const ev = pushEvent(null);
     sw.handlers.push(ev);
     await Promise.all(ev.waited);
     expect(sw.shown[0].options.icon).toBe('/icon-192.png');
-    expect(sw.shown[0].title).toBe('PoeTech');
+    expect(sw.shown[0].title).toBe('Family Operating Systems');
   });
 
   it('every door wears its own icon, and a scope given as a bare path is read too', async () => {
@@ -247,7 +247,7 @@ describe('malformed and hostile payloads still notify, and never throw', () => {
     await Promise.all(ev.waited);
     expect(sw.shown).toHaveLength(1);
     // The root registration serves no door, so the platform's own name.
-    expect(sw.shown[0].title).toBe('PoeTech');
+    expect(sw.shown[0].title).toBe('Family Operating Systems');
     // It must not invent a claim it was not given — no "we are live" here.
     expect(sw.shown[0].options.body).not.toMatch(/live/i);
   });
