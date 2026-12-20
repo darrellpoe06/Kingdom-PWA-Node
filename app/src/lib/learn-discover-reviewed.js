@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll519 Peace, Be Still (DR-2116): a marine kingdom and a night visitor weighed by the Word; the powers spoiled, the sea obeys Him (Colossians 2:15; Mark 4:39).
+    'll519-',
     // ll513 The Word Is the Final Authority (DR-2085): Darrell's teaching; every passage in context, His verdict in His own voice, the weight of the Word; faith.
     'll513-',
     // ll488 Children of the Promise (DR-2049): Deuteronomy 28 read as written, and who is Abraham's seed; faith.
