@@ -11,6 +11,7 @@ import {
   fillClause, leaseInForce,
 } from '../modules/properties/lease-template.js';
 import { buildDocument, LEASE_TERMS } from '../modules/properties/documents.js';
+import { PET_LEASE_TERM } from '../modules/properties/pet-policy.js';
 
 const DOOR = { property_label: '1003 Koehn Dr', state: 'IL', city: 'Danville' };
 const TENANCY = {
@@ -97,11 +98,17 @@ describe('merge fields', () => {
 
 describe('the house terms ask instead of assuming', () => {
   it('leaves every real decision blank', () => {
-    // A lease that quietly invents a pet policy or a late fee is worse than one
-    // with a blank in it.
-    for (const decision of ['lateFee', 'pets', 'tenantUtilities', 'landlordUtilities', 'rentersInsurance']) {
+    // A lease that quietly invents a late fee is worse than one with a blank
+    // in it.
+    for (const decision of ['lateFee', 'tenantUtilities', 'landlordUtilities', 'rentersInsurance']) {
       expect(LEASE_TERMS[decision], `${decision} must not be assumed`).toBe(null);
     }
+  });
+
+  it('pets is filled only because the landlord decided it, and from his one policy file', () => {
+    // Blank until 2026-12-20; the decision is pet-policy.js. The term is that
+    // file's own sentence, so a second copy of the numbers cannot exist here.
+    expect(LEASE_TERMS.pets).toBe(PET_LEASE_TERM);
   });
 
   it('fills only what is genuinely safe', () => {
