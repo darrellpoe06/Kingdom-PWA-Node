@@ -1403,6 +1403,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll389-fold-l409",
+      "date": "2026-12-20",
+      "task": "Fold L409 into L389 (DR-2109)",
+      "drs": [
+        "DR-2109"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll341-whoso-removeth-stones",
       "date": "2026-11-23",
       "task": "L341 Whoso Removeth Stones: one Living Lesson from a forwarded newsletter on the air traffic outage, testing before change and business continuity",

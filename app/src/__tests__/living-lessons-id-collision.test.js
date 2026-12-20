@@ -144,7 +144,10 @@ const numbered = (mods) => mods.map((m) => {
 // removed (DR-2097; FOLDED_AWAY in living-lessons-numbers-are-unique.test.js,
 // the RETIRED_LESSONS redirect in lib/lesson-links.js). No `ll423` will exist
 // again.
-const KNOWN_MISSING = [211, 212, 235, 423, 431];
+// 409 IS A PERMANENT GAP as of 2026-12-20, made on purpose the same way as
+// 235, 423 and 431: L409 was folded into L389 (DR-2109; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll409` will exist again.
+const KNOWN_MISSING = [211, 212, 235, 409, 423, 431];
 
 describe('every lesson id is shaped ll<number>-<slug>', () => {
   it('no lesson carries an unparseable id', () => {

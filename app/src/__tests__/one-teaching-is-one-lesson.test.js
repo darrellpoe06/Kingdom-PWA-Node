@@ -217,7 +217,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD431 = 'll431-the-sovereignty-of-yahweh-in-current-events-understanding-his-judgment-and-kingdom';
     // 2026-12-20 (DR-2097): L423 folded into L390, the third retired id.
     const OLD423 = 'll423-understanding-true-biblical-prophecies-and-identity-part-one-the-original-israelites';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423]);
+    // 2026-12-20 (DR-2109): L409 folded into ll389.
+    const OLD409 = 'll409-the-faith-and-community-of-black-men-part-1-belief-and-practice';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409]);
+    expect(RETIRED_LESSONS[OLD409].lessonId).toBe('ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving');
     expect(RETIRED_LESSONS[OLD423].lessonId).toBe('ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and');
     expect(RETIRED_LESSONS[OLD].lessonId).toBe(NEW);
     expect(RETIRED_LESSONS[OLD].courseKey).toBe('living-lessons');

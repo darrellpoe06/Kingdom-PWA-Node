@@ -134,6 +134,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and',
     why: 'This teaching was built twice from the same messages. The two are now one lesson, which weighs every voice by the Word.',
   }),
+  'll409-the-faith-and-community-of-black-men-part-1-belief-and-practice': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll389-not-by-might-nor-by-power-the-light-the-young-are-leaving',
+    why: 'This teaching was built twice from the same research. The two are now one lesson, which weighs every voice by the Word.',
+  }),
 });
 
 /**

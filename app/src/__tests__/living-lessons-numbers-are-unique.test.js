@@ -170,6 +170,10 @@ const FOLDED_AWAY = {
     into: 'll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and',
     why: 'DR-2097 \u2014 L423 was built by the house model from ten rows that L390 already teaches whole: Hebrews in Egypt, Jesus a Jew of Judah, the true children of Abraham by faith, and the false crown of white superiority (DR-1957 and DR-1846 stand). L390 keeps the teaching; L423 carried nothing new and true that L390 lacked, so nothing was moved, and L390 gained its WEIGHED BY THE WORD and WHY HE ALLOWS IT sections in the adult lesson and all four bands. No ll423 will exist again.',
   },
+  409: {
+    into: 'll389-not-by-might-nor-by-power-the-light-the-young-are-leaving',
+    why: 'DR-2109 \u2014 L409 was built by the house model from row 825019ca, which L389 had already been built from (DR-1845 names it), and it repeated John 3:16 and Acts 4:12 again and again (DR-1928 stands). L409 carried nothing new and true that L389 lacked: its earnings, business and inheritance figures are the ones DR-1845 left untaught as unchecked, so nothing was moved, and L389 gained WEIGHED BY THE WORD and WHY HE ALLOWS IT in the adult lesson and all four bands. No ll409 will exist again.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 
