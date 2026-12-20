@@ -19,6 +19,10 @@ The family door's header said Family Operating Systems, but 638 places a reader 
 - After the change the same pass finds no visible old name left under `app/src` except the kept text below.
 - Three sentences that came out saying the name twice (Family Operating Systems is a Family Operating System) were reworded by hand.
 
+## Impact
+
+Left unresolved, every family member keeps meeting a name Darrell has put away, on the home screen, in the store and inside lessons, and the app speaks with two names at the front door. The call obligates every new surface, lesson and train to say Family Operating Systems (the lesson train block now carries the rule), and leaves the legal and entity text as it is until the company's registered name is decided. Lesson text grew by a few words where the longer name replaced the short one; one data-systems lesson (dsi4) crossed the full-lesson floor because of it.
+
 ## Decision
 
 1. Every visible use says **Family Operating Systems**. Under the home-screen icon, where the full name does not fit, it reads **Family OS** (manifest `short_name`, `apple-mobile-web-app-title`).
