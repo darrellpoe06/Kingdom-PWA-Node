@@ -102,6 +102,8 @@ export const REVIEWED = Object.freeze({
   bible: [
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
     'll455-',
+    // ll517 As It Was in the Days of Noe (DR-2107): one taken and one left read in its chapters, the last trump, and the books that are not the Word (Matthew 24:39-40; 1 Corinthians 15:52; Deuteronomy 4:2); Bible.
+    'll517-',
     // ll512 This Is My Infirmity (DR-2081): Psalm 77 read whole as a lament, sorrow poured out, thoughts tested, the turn to remember; Bible.
     'll512-',
     // ll511 Comfort One Another With These Words (DR-2080): 1 Thessalonians 4 read as comfort, and fear of being left answered; Bible.
@@ -186,13 +188,13 @@ export const REVIEWED = Object.freeze({
     'll468-'],
   // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
-  leadership: ['ll507-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  leadership: ['ll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   parenting: ['ll484-', 'll153-', 'll294-'],
-  purpose: ['ll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
+  purpose: ['ll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.
   wellness: ['ll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
@@ -208,7 +210,7 @@ export const REVIEWED = Object.freeze({
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
   // ll504 It Is Good That a Man Bear the Yoke in His Youth (DR-2072): learning before earning, serving well, money kept a servant; business.
   // ll505 Yet No Man Remembered That Same Poor Man (DR-2073): credit owed to those whose labor others build on, a charge held as a charge; business.
-  business: ['ll505-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
+  business: ['ll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

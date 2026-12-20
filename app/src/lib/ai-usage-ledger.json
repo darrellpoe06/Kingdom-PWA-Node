@@ -6318,6 +6318,21 @@
       "notes": "DR-2034"
     },
     {
+      "id": "ll517",
+      "date": "2026-12-20",
+      "task": "L517 As It Was in the Days of Noe (DR-2107)",
+      "drs": [
+        "DR-2107"
+      ],
+      "prs": [],
+      "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1424-learn-quick-link-soul",
       "date": "2026-11-11",
       "task": "Learn (Church's lessons and courses) as a quick link under Soul in the More menu and the laptop rail, gated as Church is, with no new nav id",
