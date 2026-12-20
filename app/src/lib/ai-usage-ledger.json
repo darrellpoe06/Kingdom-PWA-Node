@@ -9362,6 +9362,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2119-the-landlord-can-read-an-application",
+      "date": "2026-12-20",
+      "task": "Applications tab: the landlord reads and decides the applications the public form saves",
+      "drs": [
+        "DR-2119"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "The table was written and never read"
+    },
+    {
       "id": "the-lane-pays-four-minutes-for-a-dead-key",
       "date": "2026-11-12",
       "task": "Proving #2639's deploy on the merged SHA surfaced two lane findings: the expired tailnet key costs about four minutes at every join including the deploy's own, and PRs opened by the lane's bot are held at action_required until a hand approves them",
