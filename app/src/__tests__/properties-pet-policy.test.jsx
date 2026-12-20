@@ -26,7 +26,6 @@ import {
   PET_CHARGE_ROWS,
   PET_REQUIREMENTS,
   PET_ADVERTISEMENT,
-  PET_CARD_LINE,
   PET_APPLICATION_NOTE,
   PET_LEASE_TERM,
   PET_LEASE_CLAUSES,
@@ -207,13 +206,12 @@ describe('the addendum is the written approval the policy requires', () => {
   });
 });
 
-describe('the application says the policy before it asks the question', () => {
+describe('the application asks about pets and advertises nothing (DR-2121)', () => {
   const pets = APPLICATION_SECTIONS.find((s) => s.id === 'pets');
 
-  it('the pets section carries the charges, the approval and the limit', () => {
-    expect(pets.note).toContain(PET_CARD_LINE);
-    expect(pets.note).toMatch(/approved in writing before it comes to the property/);
-    expect(pets.note).toMatch(/40 lbs suggested limit/);
+  it('the pets section carries no policy, no price and no welcome', () => {
+    expect(pets.note).toBeUndefined();
+    expect(JSON.stringify(pets)).not.toMatch(/welcome|\$300|\$50|deposit/i);
   });
 
   it('asks whether, how many, and what, and requires none of it', () => {
@@ -224,7 +222,10 @@ describe('the application says the policy before it asks the question', () => {
   });
 });
 
-describe('the listing card advertises it', () => {
+// Darrell, 2026-12-20: "The pet policy is there not to be advertised", "Just
+// something a tenants signs if they need to... not making us look like we
+// want destructive pets", "We just allow them".
+describe('the listing card does not advertise it (DR-2121)', () => {
   let container;
   let root;
   afterEach(() => {
@@ -257,19 +258,19 @@ describe('the listing card advertises it', () => {
   };
   const at = (id) => container.querySelector(`[data-testid="${id}"]`);
 
-  it('a place offered on a lease prints the offer and the assistance-animal sentence together', async () => {
-    await mount(UNIT);
-    expect(at('vacancy-pets').textContent).toContain('Pets welcome with prior approval: $300 refundable deposit and $50/mo per pet, two at most.');
-    expect(at('vacancy-pets').textContent).toContain(ASSISTANCE_ANIMAL_NOTICE);
+  it('no door prints the pet policy, on a lease, both ways, or short stays', async () => {
+    for (const unit of [UNIT, { ...UNIT, offering: 'both', nightly: 60 }, { ...UNIT, offering: 'short-term', nightly: 60 }]) {
+      await mount(unit);
+      expect(at('vacancy-pets')).toBeNull();
+      expect(container.textContent).not.toMatch(/pet|\$300/i);
+      act(() => root.unmount());
+      container.remove();
+      root = container = null;
+    }
   });
 
-  it('a place offered both ways prints it too', async () => {
-    await mount({ ...UNIT, offering: 'both', nightly: 60 });
-    expect(at('vacancy-pets')).not.toBeNull();
-  });
-
-  it('a short-stays-only door does not, because the policy is a lease term', async () => {
-    await mount({ ...UNIT, offering: 'short-term', nightly: 60 });
-    expect(at('vacancy-pets')).toBeNull();
+  it('the lease and the addendum still hold the terms a tenant signs', () => {
+    expect(PET_LEASE_CLAUSES.length).toBe(8);
+    expect(buildDocument('pet-addendum', { door: {}, tenancy: {} }).title).toMatch(/pet/i);
   });
 });
