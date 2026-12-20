@@ -57,6 +57,7 @@ export const REQUIREMENT_TYPES = Object.freeze([
   Object.freeze({ id: 'entry-notice-hours', label: 'Advance notice before entering', usedBy: ['notice-entry'] }),
   Object.freeze({ id: 'late-rent-cure-days', label: 'Notice/cure period before further steps on unpaid rent', usedBy: ['notice-late-rent'] }),
   Object.freeze({ id: 'lease-disclosures', label: 'Disclosures the lease must carry', usedBy: ['lease-whole-unit', 'lease-by-room'] }),
+  Object.freeze({ id: 'pet-deposit-rules', label: 'Whether a pet deposit is limited, or counted with the security deposit', usedBy: ['lease-whole-unit', 'pet-addendum'] }),
   Object.freeze({ id: 'per-room-regime', label: 'Whether renting rooms separately is permitted, and under what license', usedBy: ['lease-by-room'] }),
 ]);
 
@@ -85,6 +86,7 @@ export const JURISDICTIONS = Object.freeze({
       'entry-notice-hours': REQ('Illinois has no single statewide entry-notice statute — the lease term and any municipal ordinance govern', 'Because there is no one state number, this MUST come from the lease and the city ordinance.'),
       'late-rent-cure-days': REQ('735 ILCS 5/9-209 (demand for rent)', 'The notice period and its required wording are statutory.'),
       'lease-disclosures': REQ('Federal lead-based paint disclosure 42 U.S.C. §4852d / 24 CFR Part 35 for pre-1978 housing; Illinois Radon Awareness Act 420 ILCS 46', 'Which apply depends on the building’s age and county — a fact about each door, not a state default.'),
+      'pet-deposit-rules': REQ('765 ILCS 710 and 765 ILCS 715 (the security deposit acts), and the municipal code of the door’s city', 'A refundable pet deposit is money held against damage. Confirm whether it is treated as part of the security deposit for the return deadline and for interest, and whether the city caps it.'),
       'per-room-regime': REQ('Municipal zoning and rooming-house licensing — city level, not state', 'This is the DR-029 checklist’s subject; it is cleared per parcel, never per state.'),
     }),
     cities: Object.freeze({
@@ -94,6 +96,7 @@ export const JURISDICTIONS = Object.freeze({
         requirements: Object.freeze({
           'entry-notice-hours': REQ('City of Champaign municipal code — landlord/tenant', 'A municipal entry-notice rule, if any, governs here over silence at the state level.'),
           'deposit-return-days': REQ('City of Champaign municipal code — landlord/tenant', 'Confirm whether the city sets a shorter deadline than the state act.'),
+          'pet-deposit-rules': REQ('City of Champaign municipal code — landlord/tenant', 'Confirm whether the city limits a pet deposit or the total of deposits taken for these doors.'),
         }),
       }),
       danville: Object.freeze({

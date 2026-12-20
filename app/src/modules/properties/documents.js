@@ -36,13 +36,20 @@ import { FCRA_RIGHTS } from './intake.js';
 import { legalValue } from './jurisdictions.js';
 
 import { renderLease, leaseInForce, TEMPLATE_STATUS } from './lease-template.js';
+import {
+  PET_LEASE_TERM, PET_POLICY, PET_REQUIREMENTS, ASSISTANCE_ANIMAL_NOTICE, PET_POLICY_VERSION, petCharges,
+} from './pet-policy.js';
 
 /**
  * The house's standing lease terms. Only the ones with a genuinely safe default
- * are filled; everything that is a DECISION — the late fee, pets, who pays which
+ * are filled; everything that is a DECISION — the late fee, who pays which
  * utility, whether renter's insurance is required — is left blank on purpose, so
- * the draft asks rather than assumes. A lease that quietly invents a pet policy
+ * the draft asks rather than assumes. A lease that quietly invents a late fee
  * is worse than one with a blank in it.
+ *
+ * PETS WAS ONE OF THOSE BLANKS UNTIL 2026-12-20. The landlord then made the
+ * decision (pet-policy.js), so the term is filled from it. It is filled because
+ * he decided, never because a default was safe to assume.
  */
 export const LEASE_TERMS = Object.freeze({
   landlord: 'Poe Properties LLC',
@@ -51,7 +58,7 @@ export const LEASE_TERMS = Object.freeze({
   lateFee: null,
   tenantUtilities: null,
   landlordUtilities: null,
-  pets: null,
+  pets: PET_LEASE_TERM,
   rentersInsurance: null,
 });
 
@@ -83,6 +90,8 @@ export const DOCUMENT_SET = Object.freeze([
     why: 'The agreement for one room in a rent-by-the-room house.' }),
   Object.freeze({ id: 'house-rules', title: 'House rules — shared spaces', requires: ['door'], regulated: null,
     why: 'The spec requires explicit house rules wherever living room and bathrooms are shared (DR-027).' }),
+  Object.freeze({ id: 'pet-addendum', title: 'Pet approval addendum', requires: ['door', 'tenancy'], regulated: 'An assistance animal is not a pet under the Fair Housing Act, and no pet deposit, pet rent or pet limit may be applied to one. Whether a pet deposit is limited, or counted with the security deposit, is set by state and local law.',
+    why: 'The written approval the pet policy requires before an animal comes to the property.' }),
   Object.freeze({ id: 'move-in-condition', title: 'Move-in condition report', requires: ['door', 'tenancy'], regulated: null,
     why: 'What the unit looked like on day one — the record a deposit dispute turns on.' }),
   Object.freeze({ id: 'move-out-deposit', title: 'Move-out and deposit accounting', requires: ['door', 'tenancy'], regulated: 'Deposit return deadlines and itemization rules are set by state law and are strict. Counsel sets the deadline this template prints.',
@@ -210,6 +219,40 @@ export function buildDocument(id, records = {}) {
         'There is no camera, microphone or sensor inside any room — not now and not later.',
       );
       break;
+    case 'pet-addendum': {
+      // THE WRITTEN APPROVAL (pet-policy.js, requirement 1). The animal's own
+      // facts are blanks a person fills, because the app holds no pet record
+      // yet; the charges are the policy's, worked out for one pet and for two
+      // so nobody does the sum by hand.
+      const one = petCharges(1);
+      const two = petCharges(PET_POLICY.maxPets);
+      lines.push(
+        `Property: ${line(property, 'property address')}`,
+        `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
+        `Pet policy: ${PET_POLICY_VERSION}`,
+        '',
+        'This addendum is part of the lease. It is the written approval the lease requires before an animal comes to the Premises, and it approves only the animal named here.',
+        '',
+        'Animal approved: [name, kind, breed, colour, age and weight]',
+        'Vaccination record seen on: [date]',
+        'Renter’s insurance covering this pet: [insurer and policy number]',
+        '',
+        `Refundable pet deposit: $${one.deposit} for one approved pet, $${two.deposit} for ${two.count}.`,
+        `Pet rent: $${one.monthly} per month for one approved pet, $${two.monthly} for ${two.count}, due with the rent.`,
+        `No more than ${PET_POLICY.maxPets} approved pets at a time. Suggested weight limit for a dog: ${PET_POLICY.dogWeightLimitLbs} lbs.`,
+        `Whether the law limits a pet deposit or counts it with the security deposit: ${legal('pet-deposit-rules')}`,
+        '',
+        'What the tenant agrees to:',
+        ...PET_REQUIREMENTS.map((r) => `• ${r}`),
+        '',
+        ASSISTANCE_ANIMAL_NOTICE,
+        '',
+        'Landlord: Poe Properties LLC   Date: ______________',
+        `Tenant: ${line(tenancy.tenant_name, 'tenant name')}   Date: ______________`,
+      );
+      blanks.push('the animal approved', 'vaccination record date', 'renter’s insurance covering the pet');
+      break;
+    }
     case 'house-rules':
       lines.push(
         `House: ${line(property, 'house address')}`,

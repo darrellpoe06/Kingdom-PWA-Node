@@ -17,6 +17,7 @@ can fall behind.
 | `config.js` | The door identity + the launch plan + opportunities and constraints. `validateLaunchPlan()` fails a phase that claims "built" with no evidence or defers with no re-review date. |
 | `cloud.js` | RLS-scoped I/O. **No instance filter** — the database scopes every read, which is what lets a non-member (a tenant, a family member, a 1099 worker) use the app at all. |
 | `PropertiesApp.jsx` | The role-resolved workspace both doors render. |
+| `pet-policy.js` | The house pet policy, held once (DR-2105): the figures, the eight requirements, the advertisement, the lease term and the sums. The lease, the application, the listing card and the pet approval addendum all import from it. Change a number here and nowhere else. |
 | `readiness.js` | Pure engine for the guest-ready checklist: the 181-item template, the merge of template + real rows, the tallies and the row/patch builders. No I/O. |
 | `ReadinessTab.jsx` | The checklist surface — dashboard, per-area progress, the three views, add/edit/delete, reset. |
 

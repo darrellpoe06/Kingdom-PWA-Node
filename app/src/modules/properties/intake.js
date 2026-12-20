@@ -38,6 +38,8 @@
 // standard and are kept — they exist to protect the applicant.
 // =============================================================================
 
+import { PET_APPLICATION_NOTE } from './pet-policy.js';
+
 /** How a field is handled. Nothing here is decoration — each changes behavior. */
 // 'app'          — asked and stored in the app.
 // 'out-of-band'  — asked by the landlord directly; never stored here.
@@ -133,9 +135,15 @@ export const APPLICATION_SECTIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'pets', title: 'Pets',
+    // THE HOUSE PET POLICY, SAID BEFORE THE QUESTION (pet-policy.js,
+    // 2026-12-20): an applicant reads what a pet costs and that it needs
+    // approval before answering, and reads that an assistance animal is not a
+    // pet before deciding whether the question is about theirs.
+    note: PET_APPLICATION_NOTE,
     fields: [
       F('hasPets', 'Any pets?', 'yesno'),
-      F('describe', 'Describe', 'text'),
+      F('howMany', 'How many?', 'text'),
+      F('describe', 'Describe', 'text', { help: 'For each pet: kind, breed, age and weight.' }),
     ],
   }),
   Object.freeze({
