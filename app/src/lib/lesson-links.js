@@ -149,6 +149,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race',
     why: 'Folded into L383, which teaches the same sent-in clip (DR-2129).',
   }),
+  'll427-the-importance-of-biblical-integrity-and-spiritual-preparedness': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the',
+    why: 'Folded into L388, which teaches the same sent-in video (DR-2130).',
+  }),
 });
 
 /**

@@ -2588,6 +2588,21 @@
       "notes": "0343 smoke PASS twice, two walls proven to catch; pull/read/file rehearsed on mocks (caught the Sunday Worship slip); the real read of the November picture is measured on the first dispatched run after merge, re-review 2026-11-27."
     },
     {
+      "id": "l427-fold",
+      "date": "2026-12-21",
+      "task": "Fold L427 into L388 (DR-2130)",
+      "drs": [
+        "DR-2130"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll325-god-is-able",
       "date": "2026-11-18",
       "task": "L325 Yahweh Is Able: a Living Lesson built from Bishop Gwin's written Wednesday proclamation (2 Corinthians 9:8), his four points and his passages in KJV",

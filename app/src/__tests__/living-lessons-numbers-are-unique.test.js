@@ -182,6 +182,10 @@ const FOLDED_AWAY = {
     into: 'll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race',
     why: 'Folded 2026-12-21 into L383 (DR-2129): the same row (ed450231) was taught twice; L425 repeated itself.',
   },
+  427: {
+    into: 'll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the',
+    why: 'Folded 2026-12-21 into L388 (DR-2130): the same row (0a154fb3) was taught twice; L427 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 
