@@ -3220,6 +3220,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll523-nas-63321452",
+      "date": "2026-12-20",
+      "task": "L523 Age Discrimination and Part-Time Job Opportunities: a Living Lesson built on the NAS by the lesson builder from row(s) 91b540f1, written by tower-right",
+      "drs": [
+        "DR-2124"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 144493,
+        "out": 21587
+      },
+      "costUsd": null,
+      "wallClockHours": 0.48,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-house-writes-first-one-build-to-a-seat",
       "date": "2026-12-15",
       "task": "DR-1914's seat count never reached the builder and house-first ran only under a vendor pause; the listener now writes house-first while a tower is here and starts one build per free seat.",
