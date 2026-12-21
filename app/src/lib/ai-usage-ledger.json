@@ -4707,6 +4707,24 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "lesson-ll525-nas-acad61e5",
+      "date": "2026-12-21",
+      "task": "L525 Forgiveness and Trust in Relationships: a Living Lesson built on the NAS by the lesson builder from row(s) 58a4af66, written by tower-right",
+      "drs": [
+        "DR-2126"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 144264,
+        "out": 20128
+      },
+      "costUsd": null,
+      "wallClockHours": 0.51,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-ll401-they-did-work-wilily",
       "date": "2026-12-09",
       "task": "L401 They Did Work Wilily: a Living Lesson from four forwarded newsletters on A.I. servers moved to China through a front, Word first, the indictment taught as an accusation, claims tiered",
