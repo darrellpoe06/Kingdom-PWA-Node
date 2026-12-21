@@ -144,6 +144,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested',
     why: 'This teaching was built twice from the same video. The two are now one lesson, which weighs every voice by the Word.',
   }),
+  'll425-the-unfinished-struggle-for-racial-justice-a-biblical-perspective': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race',
+    why: 'Folded into L383, which teaches the same sent-in clip (DR-2129).',
+  }),
 });
 
 /**

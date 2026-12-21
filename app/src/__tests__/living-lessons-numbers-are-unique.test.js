@@ -178,6 +178,10 @@ const FOLDED_AWAY = {
     into: 'll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested',
     why: 'DR-2110 \u2014 L426 was built by the house model from row 62aaeeab, which L397 had already been built from (DR-1853 names it), and it drifted from that row into a story about art, money and a modern state that the row does not hold (DR-1960 stands). Under DR-2084 none of that was carried, and nothing else in L426 was new and true beyond L397, so nothing was moved; L397 gained WEIGHED BY THE WORD and WHY HE ALLOWS IT in the adult lesson and all four bands. No ll426 will exist again.',
   },
+  425: {
+    into: 'll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race',
+    why: 'Folded 2026-12-21 into L383 (DR-2129): the same row (ed450231) was taught twice; L425 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

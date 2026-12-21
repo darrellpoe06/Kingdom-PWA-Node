@@ -221,7 +221,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD409 = 'll409-the-faith-and-community-of-black-men-part-1-belief-and-practice';
     // 2026-12-20 (DR-2110): L426 folded into ll397.
     const OLD426 = 'll426-finding-identity-and-truth-in-yahwehs-word-a-liberating-revelation';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426]);
+    // 2026-12-21 (DR-2129): L425 folded into ll383.
+    const OLD425 = 'll425-the-unfinished-struggle-for-racial-justice-a-biblical-perspective';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425]);
+    expect(RETIRED_LESSONS[OLD425].lessonId).toBe('ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race');
     expect(RETIRED_LESSONS[OLD426].lessonId).toBe('ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested');
     expect(RETIRED_LESSONS[OLD409].lessonId).toBe('ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving');
     expect(RETIRED_LESSONS[OLD423].lessonId).toBe('ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and');

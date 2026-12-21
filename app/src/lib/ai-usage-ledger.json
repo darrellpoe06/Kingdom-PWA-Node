@@ -6065,6 +6065,21 @@
       "notes": "Darrell: How could I have 99% and not have read it"
     },
     {
+      "id": "l425-fold",
+      "date": "2026-12-21",
+      "task": "Fold L425 into L383 (DR-2129)",
+      "drs": [
+        "DR-2129"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "wcag-statement-every-app",
       "date": "2026-11-25",
       "task": "No app named its accessibility standard; every door's Appearance & Accessibility sheet now states WCAG 2.1 AA with measured and unproven lines and a barrier report",
