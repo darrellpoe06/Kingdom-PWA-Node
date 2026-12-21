@@ -147,6 +147,24 @@
       "notes": "Reserved L335 and DR-1581 on origin with new-lesson.mjs. Every quotation a kjv token filled from app/public/bible/kjv, none typed. Video not watched; scholars' counts and dates carried as reported in UNCHECKED; first gate run failed on short child and youth bands, lengthened; re-review 2026-12-19."
     },
     {
+      "id": "lesson-ll526-nas-5a56cc15",
+      "date": "2026-12-21",
+      "task": "L526 The Significance of Christ in Christmas: a Living Lesson built on the NAS by the lesson builder from row(s) 8c4ae69d, written by tower-right",
+      "drs": [
+        "DR-2127"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 188136,
+        "out": 24108
+      },
+      "costUsd": null,
+      "wallClockHours": 0.57,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "signed-in-person-is-the-one-named",
       "date": "2026-11-24",
       "task": "Sign-in: the apps logged people in and out and named Christina as Darrell; three causes measured (GoTrue reuse interval 0, a leftover auth slot read at boot, a per-device profile) plus the phone account named by its digits; each fixed with a proven-to-catch pin",
