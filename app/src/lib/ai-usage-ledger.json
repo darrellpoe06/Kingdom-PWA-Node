@@ -10140,6 +10140,24 @@
       "notes": "Roads job green in 31 s; loops-health read 20 loops off the NAS."
     },
     {
+      "id": "lesson-ll527-nas-07838077",
+      "date": "2026-12-21",
+      "task": "L527 Exposing Corporate Accountability — Holding Companies to Their Promises: a Living Lesson built on the NAS by the lesson builder from row(s) f426edc9, written by tower-right",
+      "drs": [
+        "DR-2128"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 165091,
+        "out": 25484
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-downloads-are-paid",
       "date": "2026-11-24",
       "task": "Every way of taking a lesson away (offline download, Copy lesson, curriculum export) now needs PoeTech+ or the one-time Download Pass on the existing one-off checkout; reading and Play stay free",
