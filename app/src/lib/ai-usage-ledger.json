@@ -9574,6 +9574,24 @@
       "notes": "Reserved L308 and DR-1476 on origin with new-lesson.mjs, skipping L307 and DR-1475 held for claude/lesson-ll307. 229 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. www.irs.gov refused direct fetch (ENOTFOUND); Publication 527 read through a search restricted to irs.gov, re-review 2026-12-13."
     },
     {
+      "id": "lesson-ll524-nas-2eec0fcf",
+      "date": "2026-12-20",
+      "task": "L524 The Tower of Babel — A Divine Judgment: a Living Lesson built on the NAS by the lesson builder from row(s) 13feeb34, written by tower-right",
+      "drs": [
+        "DR-2125"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 155181,
+        "out": 24849
+      },
+      "costUsd": null,
+      "wallClockHours": 0.57,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1907-supabase-installer-docker-path",
       "date": "2026-12-15",
       "task": "Trace services-sync FAILED: supabase to a bare docker call, fix the installer, close the hole in the docker path guard",
