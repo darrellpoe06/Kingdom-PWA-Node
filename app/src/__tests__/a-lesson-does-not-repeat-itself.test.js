@@ -32,8 +32,8 @@ import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILIN
 // 2026-12-20: 69: L409 folded into L389 (DR-2109); 68: L426 folded into L397 (DR-2110);
 // 67: L440 rebuilt (DR-2111); 66: L468 rebuilt (DR-2112); 65: L451 rebuilt (DR-2113).
 // 2026-12-21: 64: L425 folded into L383 (DR-2129); 63: L427 folded into L388 (DR-2130).
-// 62: L428 folded into L379 (DR-2131).
-const PINNED_BASELINE_SIZE = 62;
+// 62: L428 folded into L379 (DR-2131); 61: L430 folded into L391 (DR-2132).
+const PINNED_BASELINE_SIZE = 61;
 
 describe('a lesson does not repeat itself', () => {
   const byId = new Map(LIVING_LESSONS_MODULES.map((L) => [L.id, L]));

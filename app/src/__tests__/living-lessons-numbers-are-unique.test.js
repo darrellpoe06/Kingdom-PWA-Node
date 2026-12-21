@@ -190,6 +190,10 @@ const FOLDED_AWAY = {
     into: 'll379-in-returning-and-rest-a-people-who-stayed-home-the-burden',
     why: 'Folded 2026-12-21 into L379 (DR-2131): the same row (7a3fe289) was taught twice; L428 repeated itself.',
   },
+  430: {
+    into: 'll391-who-only-hath-immortality-where-a-prophecy-chart-came-from',
+    why: 'Folded 2026-12-21 into L391 (DR-2132): the same row (becabb87) was taught twice; L430 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

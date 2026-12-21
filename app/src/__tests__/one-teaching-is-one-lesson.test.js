@@ -227,7 +227,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD427 = 'll427-the-importance-of-biblical-integrity-and-spiritual-preparedness';
     // 2026-12-21 (DR-2131): L428 folded into ll379.
     const OLD428 = 'll428-the-strategic-shift-in-black-communities-peace-and-autonomy';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428]);
+    // 2026-12-21 (DR-2132): L430 folded into ll391.
+    const OLD430 = 'll430-the-return-of-christ-and-eternal-destiny';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430]);
+    expect(RETIRED_LESSONS[OLD430].lessonId).toBe('ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from');
     expect(RETIRED_LESSONS[OLD428].lessonId).toBe('ll379-in-returning-and-rest-a-people-who-stayed-home-the-burden');
     expect(RETIRED_LESSONS[OLD427].lessonId).toBe('ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the');
     expect(RETIRED_LESSONS[OLD425].lessonId).toBe('ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race');

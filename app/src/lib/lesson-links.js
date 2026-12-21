@@ -159,6 +159,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll379-in-returning-and-rest-a-people-who-stayed-home-the-burden',
     why: 'Folded into L379, which teaches the same sent-in video (DR-2131).',
   }),
+  'll430-the-return-of-christ-and-eternal-destiny': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll391-who-only-hath-immortality-where-a-prophecy-chart-came-from',
+    why: 'Folded into L391, which teaches the same sent-in video (DR-2132).',
+  }),
 });
 
 /**
