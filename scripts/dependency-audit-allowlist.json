@@ -4,26 +4,68 @@
     {
       "name": "xlsx",
       "scope": "prod",
-      "why": "SheetJS 0.18.5 on npm has no fixed release (the project moved off npm); the import is lazy and reads only a spreadsheet the signed-in person chooses to upload (lib/statement-import.js), never untrusted input. Replace with the vendor's own registry build or a different parser. Re-reviewed 2026-12-07: npm audit still reports no fixed release (fixAvailable: false); the lazy, upload-only import path is unchanged.",
-      "reReview": "2026-12-21"
+      "why": "SheetJS 0.18.5 on npm has no fixed release (the project moved off npm); the import is lazy and reads only a spreadsheet the signed-in person chooses to upload (lib/statement-import.js), never untrusted input. Replace with the vendor's own registry build or a different parser. Re-reviewed 2026-12-07: npm audit still reports no fixed release (fixAvailable: false); the lazy, upload-only import path is unchanged. Re-reviewed 2026-12-21: npm audit still reports no fixed release (fixAvailable: false); the lazy import now lives in three places (lib/statement-import.js, lib/money-workbook-handoff.js, components/money/MoneyWorkbookStaging.jsx), and every one reads only a file the signed-in person picks to upload.",
+      "reReview": "2027-01-04"
     },
     {
       "name": "vitest",
       "scope": "dev",
-      "why": "vitest 2 -> 5 is a migration, not a bump (DR-1262: #2266 touched +147/-286); the UI server the advisory names is never run in CI or on a device. Re-reviewed 2026-12-07: the only fix is still vitest 5 (major); #2266 is still open as the migration, and the UI server is still never run.",
-      "reReview": "2026-12-21"
+      "why": "vitest 2 -> 5 is a migration, not a bump (DR-1262: #2266 touched +147/-286); the UI server the advisory names is never run in CI or on a device. Re-reviewed 2026-12-07: the only fix is still vitest 5 (major); #2266 is still open as the migration, and the UI server is still never run. Re-reviewed 2026-12-21: the only fix is still vitest 5 (major, now 5.1.2); #2266 is still open as the migration; no workflow or script runs the UI server.",
+      "reReview": "2027-01-04"
     },
     {
       "name": "tinypool",
       "scope": "dev",
-      "why": "rides vitest 2 (DR-1262); the worker-options gadget needs a hostile test config, which only this repo writes. Re-reviewed 2026-12-07: still reachable only through vitest 2; its fix is still vitest 5 (major).",
-      "reReview": "2026-12-21"
+      "why": "rides vitest 2 (DR-1262); the worker-options gadget needs a hostile test config, which only this repo writes. Re-reviewed 2026-12-07: still reachable only through vitest 2; its fix is still vitest 5 (major). Re-reviewed 2026-12-21: still reachable only through vitest 2; its fix is still vitest 5 (major).",
+      "reReview": "2027-01-04"
     },
     {
       "name": "vite",
       "scope": "dev",
-      "why": "vite 5 -> 8 is a migration, not a bump (DR-1262); the dev server the advisories name never runs in CI or on a device, only `vite build` does. Re-reviewed 2026-12-07: the only fix is still vite 8 (major); only `vite build` runs in CI and deploy.",
-      "reReview": "2026-12-21"
+      "why": "vite 5 -> 8 is a migration, not a bump (DR-1262); the dev server the advisories name never runs in CI or on a device, only `vite build` does. Re-reviewed 2026-12-07: the only fix is still vite 8 (major); only `vite build` runs in CI and deploy. Re-reviewed 2026-12-21: the only fix is still vite 8 (major, now 8.4.5); the new dev-server advisory (GHSA-p4f5-76q4-ffq7) also names only the dev server, and no workflow runs vite dev or vite preview, only vite build.",
+      "reReview": "2027-01-04"
+    },
+    {
+      "name": "@capacitor/cli",
+      "scope": "dev",
+      "why": "Direct dev tool: the iOS property-list advisory (GHSA-rwwr-mcmf-whxp, plist below 5.0.1, uncontrolled recursion in the binary plist parser) reaches us only through @capacitor/cli, a dev tool the native-shell workflow runs for Android alone (npx cap add android); this repo has no ios project, so the plist and xcode code never parses a file. Even the newest @capacitor/cli (9.2.0) still pins plist ^3.1.0, so there is no upstream fix; npm's suggested fix is a downgrade to 0.0.113, not a fix. Added 2026-12-21; revisit when @capacitor/cli moves to plist 5.",
+      "reReview": "2027-01-04"
+    },
+    {
+      "name": "native-run",
+      "scope": "dev",
+      "why": "Rides @capacitor/cli: the iOS property-list advisory (GHSA-rwwr-mcmf-whxp, plist below 5.0.1, uncontrolled recursion in the binary plist parser) reaches us only through @capacitor/cli, a dev tool the native-shell workflow runs for Android alone (npx cap add android); this repo has no ios project, so the plist and xcode code never parses a file. Even the newest @capacitor/cli (9.2.0) still pins plist ^3.1.0, so there is no upstream fix; npm's suggested fix is a downgrade to 0.0.113, not a fix. Added 2026-12-21; revisit when @capacitor/cli moves to plist 5.",
+      "reReview": "2027-01-04"
+    },
+    {
+      "name": "plist",
+      "scope": "dev",
+      "why": "Rides @capacitor/cli: the iOS property-list advisory (GHSA-rwwr-mcmf-whxp, plist below 5.0.1, uncontrolled recursion in the binary plist parser) reaches us only through @capacitor/cli, a dev tool the native-shell workflow runs for Android alone (npx cap add android); this repo has no ios project, so the plist and xcode code never parses a file. Even the newest @capacitor/cli (9.2.0) still pins plist ^3.1.0, so there is no upstream fix; npm's suggested fix is a downgrade to 0.0.113, not a fix. Added 2026-12-21; revisit when @capacitor/cli moves to plist 5.",
+      "reReview": "2027-01-04"
+    },
+    {
+      "name": "simple-plist",
+      "scope": "dev",
+      "why": "Rides @capacitor/cli through xcode: the iOS property-list advisory (GHSA-rwwr-mcmf-whxp, plist below 5.0.1, uncontrolled recursion in the binary plist parser) reaches us only through @capacitor/cli, a dev tool the native-shell workflow runs for Android alone (npx cap add android); this repo has no ios project, so the plist and xcode code never parses a file. Even the newest @capacitor/cli (9.2.0) still pins plist ^3.1.0, so there is no upstream fix; npm's suggested fix is a downgrade to 0.0.113, not a fix. Added 2026-12-21; revisit when @capacitor/cli moves to plist 5.",
+      "reReview": "2027-01-04"
+    },
+    {
+      "name": "xcode",
+      "scope": "dev",
+      "why": "Rides @capacitor/cli: the iOS property-list advisory (GHSA-rwwr-mcmf-whxp, plist below 5.0.1, uncontrolled recursion in the binary plist parser) reaches us only through @capacitor/cli, a dev tool the native-shell workflow runs for Android alone (npx cap add android); this repo has no ios project, so the plist and xcode code never parses a file. Even the newest @capacitor/cli (9.2.0) still pins plist ^3.1.0, so there is no upstream fix; npm's suggested fix is a downgrade to 0.0.113, not a fix. Added 2026-12-21; revisit when @capacitor/cli moves to plist 5.",
+      "reReview": "2027-01-04"
+    },
+    {
+      "name": "jsdom",
+      "scope": "dev",
+      "why": "Direct dev tool: the parse5 advisory (GHSA-wp8c-jm64-5g84, a denial of service on crafted HTML) reaches us only through jsdom 25, the vitest test environment, which parses only this repo's own components and fixtures, never untrusted input, and never ships. The fix is jsdom 31 (major), a migration like vitest 5 (DR-1262), not a bump. Added 2026-12-21.",
+      "reReview": "2027-01-04"
+    },
+    {
+      "name": "parse5",
+      "scope": "dev",
+      "why": "Rides jsdom: the parse5 advisory (GHSA-wp8c-jm64-5g84, a denial of service on crafted HTML) reaches us only through jsdom 25, the vitest test environment, which parses only this repo's own components and fixtures, never untrusted input, and never ships. The fix is jsdom 31 (major), a migration like vitest 5 (DR-1262), not a bump. Added 2026-12-21.",
+      "reReview": "2027-01-04"
     }
   ]
 }
