@@ -1403,6 +1403,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll389-fold-l409",
+      "date": "2026-12-20",
+      "task": "Fold L409 into L389 (DR-2109)",
+      "drs": [
+        "DR-2109"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll341-whoso-removeth-stones",
       "date": "2026-11-23",
       "task": "L341 Whoso Removeth Stones: one Living Lesson from a forwarded newsletter on the air traffic outage, testing before change and business continuity",
@@ -1745,6 +1760,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 6,
       "notes": "Found while landing pm21 (PR #3040, DR-1787)."
+    },
+    {
+      "id": "ll522-not-fables",
+      "date": "2026-12-20",
+      "task": "L522 Not Cunningly Devised Fables (DR-2122)",
+      "drs": [
+        "DR-2122"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "sov126-a-mans-gift-maketh-room-for-him",
@@ -2793,6 +2823,21 @@
       "notes": ""
     },
     {
+      "id": "ll397-fold-l426",
+      "date": "2026-12-20",
+      "task": "Fold L426 into L397 (DR-2110)",
+      "drs": [
+        "DR-2110"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-ledger-unions-itself",
       "date": "2026-11-06",
       "task": "The usage ledger unions itself and has one serialization: the resolver owns a third file, unioned by task id and refusing a two-sided edit, and the writer's serialization is now the only one allowed on disk",
@@ -3235,6 +3280,21 @@
       "notes": "Measured on the NAS build records before the change."
     },
     {
+      "id": "ll521-every-religion",
+      "date": "2026-12-20",
+      "task": "L521 He Hath Set the World in Their Heart (DR-2120)",
+      "drs": [
+        "DR-2120"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1372-the-tail-is-a-dropdown",
       "date": "2026-11-06",
       "task": "The lesson timeline/figures and the TALK ABOUT IT TOGETHER tail fold closed as optional dropdowns; the voice reads the teaching and the stories and skips the tail unless asked; a seven-case gate",
@@ -3419,6 +3479,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 24,
       "notes": "Built across worker restarts; the video could not be fetched from the cloud, so the voices, the Pew figure, the 1807 Slave Bible, Douglass's appendix and the AME history were checked by web search. Estimate is this session's own for a 3,500-word lesson with four bands, two parables, a quiz, a guide and a 55-case gate."
+    },
+    {
+      "id": "ll451-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L451 in place: He That Sweareth to His Own Hurt (DR-2113)",
+      "drs": [
+        "DR-2113"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll290-the-house-built-by-wisdom",
@@ -5930,6 +6005,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll518-midwives",
+      "date": "2026-12-20",
+      "task": "L518 The Midwives Feared and Saved (DR-2115)",
+      "drs": [
+        "DR-2115"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll388-row-0a154fb3",
       "date": "2026-12-09",
       "task": "L388 If It First Begin at Us: a Living Lesson from a commentary video row (DR-1844)",
@@ -6482,6 +6572,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 4,
       "notes": "Built after the clock was found wiped for a week and the NAS could not reach the tower. Proven on the box by removing the clock and firing the guard."
+    },
+    {
+      "id": "ll519-peace-be-still",
+      "date": "2026-12-20",
+      "task": "L519 Peace, Be Still (DR-2116)",
+      "drs": [
+        "DR-2116"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-ll393",
@@ -7891,6 +7996,21 @@
       "notes": "Stop-hook check, eleven subjects, fail-open"
     },
     {
+      "id": "ll468-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L468 in place: Christ Is All, and in All (DR-2112)",
+      "drs": [
+        "DR-2112"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "re-review-ratchet",
       "date": "2026-11-12",
       "task": "A parked promise is checked against its own date: 54 of 73 re-review dates were past due and the gate only checked their shape",
@@ -7933,6 +8053,21 @@
       "costUsd": null,
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "ll440-rebuild",
+      "date": "2026-12-20",
+      "task": "Rebuild L440 in place: Thy Money Perish With Thee (DR-2111)",
+      "drs": [
+        "DR-2111"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -9587,6 +9722,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 2,
       "notes": "Guard now reads commands behind if and !; proof is the next NAS read."
+    },
+    {
+      "id": "ll520-the-comforter",
+      "date": "2026-12-20",
+      "task": "L520 The Comforter, Which Is the Holy Ghost (DR-2118)",
+      "drs": [
+        "DR-2118"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll508-rooted-and-built-up-steady-legs-the-weak-side-trained-first",
