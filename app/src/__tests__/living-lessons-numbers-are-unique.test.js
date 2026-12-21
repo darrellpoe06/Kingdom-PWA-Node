@@ -194,6 +194,10 @@ const FOLDED_AWAY = {
     into: 'll391-who-only-hath-immortality-where-a-prophecy-chart-came-from',
     why: 'Folded 2026-12-21 into L391 (DR-2132): the same row (becabb87) was taught twice; L430 repeated itself.',
   },
+  433: {
+    into: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
+    why: 'Folded 2026-12-21 into L392 (DR-2133): the same row (ea02f90b) was taught twice; L433 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

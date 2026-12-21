@@ -229,7 +229,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD428 = 'll428-the-strategic-shift-in-black-communities-peace-and-autonomy';
     // 2026-12-21 (DR-2132): L430 folded into ll391.
     const OLD430 = 'll430-the-return-of-christ-and-eternal-destiny';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430]);
+    // 2026-12-21 (DR-2133): L433 folded into ll392.
+    const OLD433 = 'll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433]);
+    expect(RETIRED_LESSONS[OLD433].lessonId).toBe('ll392-no-respect-of-persons-at-work-the-low-expectation-the-just');
     expect(RETIRED_LESSONS[OLD430].lessonId).toBe('ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from');
     expect(RETIRED_LESSONS[OLD428].lessonId).toBe('ll379-in-returning-and-rest-a-people-who-stayed-home-the-burden');
     expect(RETIRED_LESSONS[OLD427].lessonId).toBe('ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the');

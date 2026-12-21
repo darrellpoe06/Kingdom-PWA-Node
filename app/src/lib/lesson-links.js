@@ -164,6 +164,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll391-who-only-hath-immortality-where-a-prophecy-chart-came-from',
     why: 'Folded into L391, which teaches the same sent-in video (DR-2132).',
   }),
+  'll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
+    why: 'Folded into L392, which teaches the same sent-in video (DR-2133).',
+  }),
 });
 
 /**
