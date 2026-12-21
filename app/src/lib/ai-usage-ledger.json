@@ -8721,6 +8721,21 @@
       "notes": "DR-1940 predicted this outcome in writing and landed 45 minutes too late to stop it. Found from the bell's own run log, not from a report."
     },
     {
+      "id": "l428-fold",
+      "date": "2026-12-21",
+      "task": "Fold L428 into L379 (DR-2131)",
+      "drs": [
+        "DR-2131"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll383",
       "date": "2026-12-09",
       "task": "L383 Not in Word, Neither in Tongue: Living Lesson from app research row ed450231 (1992 PBS race special caption), Word first",

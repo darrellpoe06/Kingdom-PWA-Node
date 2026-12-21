@@ -225,7 +225,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD425 = 'll425-the-unfinished-struggle-for-racial-justice-a-biblical-perspective';
     // 2026-12-21 (DR-2130): L427 folded into ll388.
     const OLD427 = 'll427-the-importance-of-biblical-integrity-and-spiritual-preparedness';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427]);
+    // 2026-12-21 (DR-2131): L428 folded into ll379.
+    const OLD428 = 'll428-the-strategic-shift-in-black-communities-peace-and-autonomy';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428]);
+    expect(RETIRED_LESSONS[OLD428].lessonId).toBe('ll379-in-returning-and-rest-a-people-who-stayed-home-the-burden');
     expect(RETIRED_LESSONS[OLD427].lessonId).toBe('ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the');
     expect(RETIRED_LESSONS[OLD425].lessonId).toBe('ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race');
     expect(RETIRED_LESSONS[OLD426].lessonId).toBe('ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested');
