@@ -120,6 +120,8 @@ export const REVIEWED = Object.freeze({
     'll540-',
     // ll541 Neither Fear Ye Their Fear (DR-2159): hidden-plot teaching after a hero’s death, whom to fear, and the teacher known by his fruit (Isaiah 8:12, 8:13; Matthew 7:20).
     'll541-',
+    // ll542 Justice and Judgment Are the Habitation of Thy Throne (DR-2160): one word pair through the Word, the plumbline in His hand, a church owned by no party (Psalms 89:14; Amos 5:24; 7:8).
+    'll542-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
