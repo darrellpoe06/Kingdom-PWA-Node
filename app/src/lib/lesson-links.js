@@ -174,6 +174,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
     why: 'Folded into L396, which teaches the same sent-in video (DR-2141).',
   }),
+  'll436-pursuing-justice-with-unconditional-love': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
+    why: 'Folded into L398, which teaches the same sent-in episode (DR-2142).',
+  }),
 });
 
 /**

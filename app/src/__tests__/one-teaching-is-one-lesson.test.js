@@ -233,7 +233,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD433 = 'll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6';
     // 2026-12-22 (DR-2141): L434 folded into ll396.
     const OLD434 = 'll434-engaging-with-diverse-perspectives-standing-on-truth';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434]);
+    // 2026-12-22 (DR-2142): L436 folded into ll398.
+    const OLD436 = 'll436-pursuing-justice-with-unconditional-love';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436]);
+    expect(RETIRED_LESSONS[OLD436].lessonId).toBe('ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier');
     expect(RETIRED_LESSONS[OLD434].lessonId).toBe('ll396-the-ear-trieth-words-the-speaker-who-was-uninvited');
     expect(RETIRED_LESSONS[OLD433].lessonId).toBe('ll392-no-respect-of-persons-at-work-the-low-expectation-the-just');
     expect(RETIRED_LESSONS[OLD430].lessonId).toBe('ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from');

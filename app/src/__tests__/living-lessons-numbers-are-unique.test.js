@@ -202,6 +202,10 @@ const FOLDED_AWAY = {
     into: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
     why: 'Folded 2026-12-22 into L396 (DR-2141): the same row (c5fc2e13) was taught twice; L434 repeated itself.',
   },
+  436: {
+    into: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
+    why: 'Folded 2026-12-22 into L398 (DR-2142): the same row (7f38006f) was taught twice; L436 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 
