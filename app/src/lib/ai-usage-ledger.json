@@ -11206,6 +11206,21 @@
       "notes": ""
     },
     {
+      "id": "l473-rebuild",
+      "date": "2026-12-22",
+      "task": "Rebuild L473 in place, Time and Chance (DR-2154)",
+      "drs": [
+        "DR-2154"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-door-lands-on-what-it-names",
       "date": "2026-11-13",
       "task": "The Love Corner hero's Watch button changed the section correctly and never moved the reader to it, so the player stayed below the fold and the button read as dead; a requested section now arrives, on all three roads",
