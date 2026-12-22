@@ -231,7 +231,22 @@ describe('a retired lesson still answers its own link', () => {
     const OLD430 = 'll430-the-return-of-christ-and-eternal-destiny';
     // 2026-12-21 (DR-2133): L433 folded into ll392.
     const OLD433 = 'll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433]);
+    // 2026-12-22 (DR-2141): L434 folded into ll396.
+    const OLD434 = 'll434-engaging-with-diverse-perspectives-standing-on-truth';
+    // 2026-12-22 (DR-2142): L436 folded into ll398.
+    const OLD436 = 'll436-pursuing-justice-with-unconditional-love';
+    // 2026-12-22 (DR-2143): L444 folded into ll400.
+    const OLD444 = 'll444-understanding-history-through-the-lens-of-scripture-part-1-the-shaping-of';
+    // 2026-12-22 (DR-2144): L445 folded into ll378.
+    const OLD445 = 'll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship';
+    // 2026-12-22 (DR-2145): L446 folded into ll381.
+    const OLD446 = 'll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444, OLD445, OLD446]);
+    expect(RETIRED_LESSONS[OLD446].lessonId).toBe('ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns');
+    expect(RETIRED_LESSONS[OLD445].lessonId).toBe('ll378-unto-edifying-not-into-the-air');
+    expect(RETIRED_LESSONS[OLD444].lessonId).toBe('ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the');
+    expect(RETIRED_LESSONS[OLD436].lessonId).toBe('ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier');
+    expect(RETIRED_LESSONS[OLD434].lessonId).toBe('ll396-the-ear-trieth-words-the-speaker-who-was-uninvited');
     expect(RETIRED_LESSONS[OLD433].lessonId).toBe('ll392-no-respect-of-persons-at-work-the-low-expectation-the-just');
     expect(RETIRED_LESSONS[OLD430].lessonId).toBe('ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from');
     expect(RETIRED_LESSONS[OLD428].lessonId).toBe('ll379-in-returning-and-rest-a-people-who-stayed-home-the-burden');

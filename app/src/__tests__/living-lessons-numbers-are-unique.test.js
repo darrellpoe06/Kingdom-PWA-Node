@@ -198,6 +198,26 @@ const FOLDED_AWAY = {
     into: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
     why: 'Folded 2026-12-21 into L392 (DR-2133): the same row (ea02f90b) was taught twice; L433 repeated itself.',
   },
+  434: {
+    into: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
+    why: 'Folded 2026-12-22 into L396 (DR-2141): the same row (c5fc2e13) was taught twice; L434 repeated itself.',
+  },
+  436: {
+    into: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
+    why: 'Folded 2026-12-22 into L398 (DR-2142): the same row (7f38006f) was taught twice; L436 repeated itself.',
+  },
+  444: {
+    into: 'll400-liberty-proclaimed-and-taken-back-reconstruction-and-the',
+    why: 'Folded 2026-12-22 into L400 (DR-2143): the same row (60d5ad86) was taught twice; L444 repeated itself.',
+  },
+  445: {
+    into: 'll378-unto-edifying-not-into-the-air',
+    why: 'Folded 2026-12-22 into L378 (DR-2144): the same row (af39569d) was taught twice; L445 repeated itself.',
+  },
+  446: {
+    into: 'll381-they-shall-not-build-and-another-inhabit-the-freedom-towns',
+    why: 'Folded 2026-12-22 into L381 (DR-2145): the same row (63e3d25d) was taught twice; L446 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

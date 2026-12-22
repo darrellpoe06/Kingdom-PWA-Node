@@ -489,6 +489,21 @@
       "notes": "17:23:34Z → 17:41:35Z including gitleaks built from source and the fixture allowlist fix."
     },
     {
+      "id": "ll536-write-it-in-their-hearts",
+      "date": "2026-12-22",
+      "task": "L536 I Will Write It in Their Hearts (DR-2148)",
+      "drs": [
+        "DR-2148"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll450-nas-b0be06c2",
       "date": "2026-12-16",
       "task": "L450 Europe's Challenges and Yahweh’s Judgment — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 65316a01, written by tower-left",
@@ -1837,6 +1852,21 @@
       "notes": ""
     },
     {
+      "id": "l436-fold",
+      "date": "2026-12-22",
+      "task": "Fold L436 into L398 (DR-2142)",
+      "drs": [
+        "DR-2142"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "the-nas-sees-its-own-public-road",
       "date": "2026-11-24",
       "task": "The Funnel watchdog was blind (own hostname, 502 read as up, /sb missing); now judges the public road, restores every row, brings Tailscale up, and reports its state to GitHub by repository_dispatch",
@@ -2102,6 +2132,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 10,
       "notes": "Pew and AEI hosts refused (proxy 403); Pew figures taught as reported from the page text read on our own machine; the rest left out. Tiers are in the record."
+    },
+    {
+      "id": "ll535-faithful-and-true",
+      "date": "2026-12-22",
+      "task": "L535 Faithful and True (DR-2147)",
+      "drs": [
+        "DR-2147"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll283-made-in-our-image",
@@ -4009,6 +4054,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Closes DR-1736 section 5. Area carried on the same handed-over store, consumed by ChurchLearn's own onTool; a want filter stops the child studio swallowing the parent's area. Proven to catch twice: 3 of 11 cases land on learn-area-tab-latest without the hand-over, and the real ld-browse-all button posts nothing with the old wiring."
+    },
+    {
+      "id": "ll534-nineveh",
+      "date": "2026-12-22",
+      "task": "L534 Should Not I Spare Nineveh (DR-2146)",
+      "drs": [
+        "DR-2146"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "main-was-red-four-days",
@@ -6754,6 +6814,21 @@
       "notes": "Gmail thread 1a17ed862dc396be, one line over the forward: Lesson and research and implementation of the research. Seam measured against pm14/pm12/pm15. Deuteronomy 25:13-14 is the anchor: two weights, one in the bag and one in the house. Carries the house's own Love Corner failure as a first-party witness rather than the vendor's survey. Five findings, all caught by gates: the sweep fired on prose in quotes; the course reserves double quotes for Scripture; an ellipsis inside a quotation; a decision record recited at the reader; no industry term named. Teen band moved by hand in both directions, overshooting twice."
     },
     {
+      "id": "ll537-by-one-offering",
+      "date": "2026-12-22",
+      "task": "L537 By One Offering (DR-2149)",
+      "drs": [
+        "DR-2149"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-2025-the-61-quiz-questions",
       "date": "2026-12-17",
       "task": "61 quiz questions in 18 tower lessons now rest on a verse",
@@ -7946,6 +8021,21 @@
       "notes": "Video https://youtu.be/dXxZwwCoO04 not watched (no YouTube from this session); built from his timestamped summary, her points credited to her. The session confirmed by web search on SXSW EDU's pages; her atrophy and addiction claims marked as hers. Five safe-use practices gated in every band and tested by the quiz. 85 spans filled from the KJV corpus. First-draft bands under their share floors, written up by hand."
     },
     {
+      "id": "l444-fold",
+      "date": "2026-12-22",
+      "task": "Fold L444 into L400 (DR-2143)",
+      "drs": [
+        "DR-2143"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "derived-index-drift-gate",
       "date": "2026-11-30",
       "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",
@@ -9124,6 +9214,21 @@
       "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
     },
     {
+      "id": "l445-fold",
+      "date": "2026-12-22",
+      "task": "Fold L445 into L378 (DR-2144)",
+      "drs": [
+        "DR-2144"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "matrix-0319-renter-seat-2026-11-13",
       "date": "2026-11-13",
       "task": "The matrix's one-person-one-house leg red on two runs: the 0319 smoke seated a renter role instance_members never had; the smoke now seats viewer and the withdraw CI bootstrap carries the live eight-role wall, proven to catch locally",
@@ -9491,6 +9596,21 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 20,
       "notes": "No token meter in this session; tokens and cost are null. PR number recorded on merge."
+    },
+    {
+      "id": "l434-fold",
+      "date": "2026-12-22",
+      "task": "Fold L434 into L396 (DR-2141)",
+      "drs": [
+        "DR-2141"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "the-lesson-opens-the-way-it-was-left",
@@ -10287,6 +10407,21 @@
       "notes": "Reserved L330 and DR-1567 on origin with new-lesson.mjs. 278 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The video was not reachable and not watched; the speakers' claims ride UNCHECKED as theirs, re-review 2026-12-18."
     },
     {
+      "id": "l446-fold",
+      "date": "2026-12-22",
+      "task": "Fold L446 into L381 (DR-2145)",
+      "drs": [
+        "DR-2145"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "new-look-every-text-size",
       "date": "2026-11-26",
       "task": "A real-browser sweep of the new look at every text size; big-print titles capped and rows wrap",
@@ -10468,6 +10603,21 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 10,
       "notes": "wallClockHours: base f31214c 21:05Z to head 716e899 22:26Z. Proven to catch: the gate line removed, lesson-downloads.test fails."
+    },
+    {
+      "id": "ll538-consider-the-vision",
+      "date": "2026-12-22",
+      "task": "L538 Consider the Vision (DR-2150)",
+      "drs": [
+        "DR-2150"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll310-the-hidden-life-and-the-empty-chair",

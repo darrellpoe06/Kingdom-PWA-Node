@@ -169,6 +169,31 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
     why: 'Folded into L392, which teaches the same sent-in video (DR-2133).',
   }),
+  'll434-engaging-with-diverse-perspectives-standing-on-truth': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
+    why: 'Folded into L396, which teaches the same sent-in video (DR-2141).',
+  }),
+  'll436-pursuing-justice-with-unconditional-love': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
+    why: 'Folded into L398, which teaches the same sent-in episode (DR-2142).',
+  }),
+  'll444-understanding-history-through-the-lens-of-scripture-part-1-the-shaping-of': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll400-liberty-proclaimed-and-taken-back-reconstruction-and-the',
+    why: 'Folded into L400, which teaches the same sent-in conversation (DR-2143).',
+  }),
+  'll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll378-unto-edifying-not-into-the-air',
+    why: 'Folded into L378, which teaches the same sent-in study (DR-2144).',
+  }),
+  'll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll381-they-shall-not-build-and-another-inhabit-the-freedom-towns',
+    why: 'Folded into L381, which teaches the same sent-in documentary (DR-2145).',
+  }),
 });
 
 /**
