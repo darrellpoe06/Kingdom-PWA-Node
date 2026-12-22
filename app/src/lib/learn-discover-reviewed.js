@@ -187,9 +187,8 @@ export const REVIEWED = Object.freeze({
   // ll501 Lest Thy Brother Should Seem Vile (DR-2065): mass incarceration and the sentence that never ends, weighed by Deuteronomy 25:3; history.
   // ll506 One Manner of Law (DR-2074): the Fourteenth Amendment's word person beside the Law's one law, the freedmen's schools; history.
   history: ['ll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
-    // ll449 The Importance of Accountability and Unity Among Black Communities (DR-1993): waiting for the facts before judging,
-    // repentance and unity across the community, as ll428 teaches its peace and autonomy; the world as it is.
-    'll449-',
+    // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
+    'll393-',
     // ll450 Europe's Challenges and Yahweh's Judgment (DR-1994): nations judged for their actions, aid, integration and economic decline read by the Word; the world as it is.
     'll450-',
     // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.

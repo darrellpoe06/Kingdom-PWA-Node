@@ -218,6 +218,10 @@ const FOLDED_AWAY = {
     into: 'll381-they-shall-not-build-and-another-inhabit-the-freedom-towns',
     why: 'Folded 2026-12-22 into L381 (DR-2145): the same row (63e3d25d) was taught twice; L446 repeated itself.',
   },
+  449: {
+    into: 'll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before',
+    why: 'L449 (DR-1993) was house-built from row a7df26ca, which L393 (DR-1849) already teaches; folded 2026-12-22 (DR-2153).',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

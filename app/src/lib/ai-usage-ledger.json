@@ -5230,6 +5230,21 @@
       "notes": "Public repo: minutes free; CI is 1336 of about 1500 runner minutes"
     },
     {
+      "id": "l449-fold",
+      "date": "2026-12-22",
+      "task": "Fold L449 into L393 (DR-2153)",
+      "drs": [
+        "DR-2153"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dr-1876-lesson-not-zombie",
       "date": "2026-12-15",
       "task": "Exempt lesson PRs from the keep-prs-current idle rule; freshen 14 lesson branches",

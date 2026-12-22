@@ -241,7 +241,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD445 = 'll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship';
     // 2026-12-22 (DR-2145): L446 folded into ll381.
     const OLD446 = 'll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444, OLD445, OLD446]);
+    // 2026-12-22 (DR-2153): L449 folded into ll393.
+    const OLD449 = 'll449-the-importance-of-accountability-and-unity-among-black-communities';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444, OLD445, OLD446, OLD449]);
+    expect(RETIRED_LESSONS[OLD449].lessonId).toBe('ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before');
     expect(RETIRED_LESSONS[OLD446].lessonId).toBe('ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns');
     expect(RETIRED_LESSONS[OLD445].lessonId).toBe('ll378-unto-edifying-not-into-the-air');
     expect(RETIRED_LESSONS[OLD444].lessonId).toBe('ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the');
