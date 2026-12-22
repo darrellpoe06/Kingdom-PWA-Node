@@ -126,6 +126,8 @@ export const REVIEWED = Object.freeze({
     'll543-',
     // ll544 Set Thy Face Against Gog (DR-2162): Ezekiel 38-39 read whole, the names the Word leaves unmapped, a prophecy that recruits no army (Ezekiel 38:2, 38:23; Revelation 20:8; Luke 9:56).
     'll544-',
+    // ll546 Without Form and Void (DR-2170): Genesis 1:1-2 read as written, the gap left where the Word leaves it (Deuteronomy 29:29), the last Adam (1 Corinthians 15:45); Bible study.
+    'll546-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
