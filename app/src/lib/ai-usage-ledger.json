@@ -6442,6 +6442,21 @@
       "notes": "An older copy of the source was measured short and refused"
     },
     {
+      "id": "dr2152-a-verse-reference-is-said-once",
+      "date": "2026-12-22",
+      "task": "A verse reference is said once (DR-2152): 392 doubled references in 20 lesson files reduced to one, and a gate keeps them out",
+      "drs": [
+        "DR-2152"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "ll462-rebuild-2026-12-19",
       "date": "2026-12-19",
       "task": "Rebuild L462 in place under DR-2084: money made from debt and empire's ledger weighed by the Word, hostility toward a people refused; whole-Word retrieval first",

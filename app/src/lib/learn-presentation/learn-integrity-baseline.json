@@ -4864,12 +4864,12 @@
    "department": "Living Lessons",
    "position": 146,
    "title": "He Said It First — What It Sounds Like When Yahweh Tells You How He Feels",
-   "contentSha": "39f2fd5f2318230a31506812880c596b044f7733095ab4d4335f840102079126",
+   "contentSha": "52c620e04124803d49a181c40e5dd4f24340615e66049f71000e98ea4fd76e51",
    "versions": {
     "child": "4028e9e1b76356e51b72bff658108652fbe68bf7156b74091c66e3d0c51cf612",
     "youth": "d064d79db89ab14f9ed7ed3f324791be47ca41fa6b169ed8f52e0b6a02c17028",
     "teen": "05c997d89eb0d41e6e988fd4085b164d53f8a07e48ec0f0dee30a49f3deace10",
-    "adult": "092b6422920d7f95f7aea6142ffc8296860c1c87d14013da0e56c60990e36109",
+    "adult": "7c8b177e8b62e09d4b8eed2bea1d0b95a9d8dca7ee69055180835a2c55a0b8e3",
     "senior": "508a490e98caf0b3c915bd8800ce088ced52b64547857c717dcff63ae18a3c3f"
    }
   },
@@ -5298,7 +5298,7 @@
    "department": "Living Lessons",
    "position": 175,
    "title": "True Love Starts With an Act and a Sound Mind, and Feelings Come After the Test",
-   "contentSha": "532425e1e46998db372743df21fd4dcebe8af0e49253b2d81499652ef05562b6",
+   "contentSha": "37e24f35f342d305bbc12814f1be6853b923ed36fc3cd7334ac75f591d0af741",
    "versions": {
     "child": "149fa94cfa3111770f29ae755bb3a79a6591d0f38232686327ab7976cab6a7e4",
     "youth": "e2821736c43998845a1a9d523d86de2f29d58988d9404d2b8a67757fad95b244",
@@ -7698,13 +7698,13 @@
    "department": "Living Lessons",
    "position": 335,
    "title": "The Profit of the Earth Is for All — who gains when a company goes public",
-   "contentSha": "4563c5e293a3354f7a2aa4a6d8e51effdfd682d7927543c8772e422528e96be9",
+   "contentSha": "758d776b8c8ae99e7270c5cf327ebc0af18754e839708042f245efd8e3aa6db1",
    "versions": {
-    "child": "ef8c7bf10ec1a87c6a36d27ebcb6b3adb1568bc5bfd9d03fd43414001d25a471",
-    "youth": "287a26f5cb1fb8abf373ca8f6231719a2203c240b91a40ee46555165d3b00473",
-    "teen": "a1732cce32b18e5cdc1378d33c9027cfaf2b27592754b3e2f5e9989b739c3ad3",
-    "adult": "eb658665ad674f6a4241d44fd53c18591a690c13d27a64ac3ae298ca63441925",
-    "senior": "189246f1c0f2f26d4d044168f76f1cf98405c30709d46ae47b8295da390bd412"
+    "child": "eded1b7522fb0e12b09b5825d1039bf6d0778caffb784a7a31c183811b5300b6",
+    "youth": "d39ab72df3d59706b93e0ad1e30a8db3ec80cac2674876bf56dc2e68a02f19a7",
+    "teen": "141a837cb36f767171fd2466ce276aff4ee2a285a888aced24dd3686f198dc27",
+    "adult": "192c2d71590f8e7a857726f477c1ac826899b55fb9c121089a9a2f0673055371",
+    "senior": "a2f21cda402e8830186c0a2b701f8ed0c81230ca17474e859d4ea970419daf20"
    }
   },
   {
@@ -7773,13 +7773,13 @@
    "department": "Living Lessons",
    "position": 340,
    "title": "How Relating Works: Every Direction, Measured by the Fruit of the Spirit — Inside First, So the One Relationship Can Be Full",
-   "contentSha": "2a49bba2e20a6b6dd30a2a7c39efc6fc3e281d7243586eaed540df54eb106611",
+   "contentSha": "c12d70380800bad0b42c94f874f8585183d08b5484132124506c7964061e608e",
    "versions": {
-    "child": "a0313e278a05fcc46ef6c0f7c80192af0f60851d7ea4d94493a17e20d94d3569",
-    "youth": "12d6a8c606950c07a4807401107c409630a676736431e1371cc402f739dddf5a",
-    "teen": "747c52f9dc91c857888536a77003d9ad7144ca593599250a2d0756fd2c7acdb7",
-    "adult": "5c6e6a5d88150aaef371f7e24a5897b728d46cd320b5e4cc6fea1a52debbe51e",
-    "senior": "2d0019059c780b0ba5da65d1429fe4ac73d0d1f4eab161cecbb9eb241306fd7f"
+    "child": "bfacd45fb14dc010a0d9c7af0d8aaf561fcf54c9f6ac7ea7624736e9507f61c4",
+    "youth": "b1949fa56049531f399b291aef57b64a81d65c17415c4aa1b1567665426768f5",
+    "teen": "86a602dd8970c4d9918499bf881f2cad4a7868cff9e20991c136ab4ca6e96b13",
+    "adult": "038f64ea1e389aaad2ad622129e4302a6e43d5b492a006a660e229a55800c450",
+    "senior": "b17a0e857b6ef8e002bf50fc696e30d5056ec5dd333550d32c46e2f0995254ce"
    }
   },
   {
@@ -7818,11 +7818,11 @@
    "department": "Living Lessons",
    "position": 343,
    "title": "He Is Worth the Rigor — Growing, Longsuffering, and the One Loyalty",
-   "contentSha": "4d6d07fd885588b83284ed3317e4117d08a8457181d89fedd0acf6d4134ff97c",
+   "contentSha": "faac53f8e956f9194676ec588f6bae1ba7ef1b808be9e7d9917231311998ee41",
    "versions": {
     "child": "e560cd21f2d55bc58bf826f847f9aea5f0123d4cc9c1bbe0e30487f72ee8f175",
-    "youth": "b18451456ca199316ab7bceb71ecd52d08467eb7416308e1c87dd57736166353",
-    "teen": "c37d09356246d4d0a1fa59b45b8113bf1407f77c1565c8286a970e0a98f9af17",
+    "youth": "282900e303c3ff2c37bc1585a7ca6299123f13e1dadcf8ba8312f5dd65836942",
+    "teen": "2bd10fb189c44bdf88775122e2973fa6b3fe0f423f4aa255fb6070ecabcf5664",
     "adult": "d0fbdb58e3defa4a991e78ab07cf8a20d7e0d5625a5b88c3b9ba347162a8a22e",
     "senior": "bb93bc7b8ec0b11a33942fc0e0bb2b9e6f924b3c573bf39406ee304814c1a5d6"
    }
@@ -8133,13 +8133,13 @@
    "department": "Living Lessons",
    "position": 364,
    "title": "Led Without a Word — Love in Deed Toward the Stranger",
-   "contentSha": "869e80d65245957181cfd04cbb4bc9fdfc9bad3216aaf909e963c96f9442a056",
+   "contentSha": "53197ab46535e257a48f750154f3aabe566c636b6ec19271afe3d81437357103",
    "versions": {
-    "child": "74509cb5231666f80a07bfb5abf101468d7594ad197ca7641c1b903d0d0de670",
-    "youth": "c936bb3f4b88105d4e9d7362989a6796ece5a0eb5d380c5839e862e0b8b7d3a7",
-    "teen": "cbec035d2be3125b8992b1bebfcb72fe111ee20794af9bb4c74b53d6428d19ce",
-    "adult": "85c33d908c633f019fc0aed46f0229c1617577d17753c9914bcfb0ae63338363",
-    "senior": "9e6e714dec9e291f2d7124bb3ac505940abbb7a57bf084a039e6171c967f89c8"
+    "child": "528d532729c83fd9d239fb2845dfb772fec62f73f5c1a7a1451bf9705b84e54a",
+    "youth": "e17729aafa4c543201c4aa60d8253c55d15fbc05813ec138dfbb75c3ad67b696",
+    "teen": "6a1d3b6026b534ce745ce530d1d928aac324d2c4ef717face492cfc78632b5fc",
+    "adult": "4d938a5435457f2afbde184e6fcaaa6b56cfa60160a261a460fe7e5eef49d477",
+    "senior": "bf5147ad1268c2dea9e800aab2e607ca2f033332d5859da8be25d65a0c01c87c"
    }
   },
   {
@@ -8553,13 +8553,13 @@
    "department": "Living Lessons",
    "position": 392,
    "title": "The Ear Trieth Words: The Speaker Who Was Uninvited",
-   "contentSha": "a9914526241625027d3e8e552735f7f23912b86ccadb8a9323251eb9e3e86037",
+   "contentSha": "6659ae78bc2c0318790f09484b74f2d62b07e9d391f1cde5c2348d3102d1a96d",
    "versions": {
-    "child": "a573a864ff93ab9646f16533c879e0232f9e0d1cf7c90b00e3b4ce8b8c948d73",
-    "youth": "9438037b823463488b20064bd63a610dfc5dc35e45667a61dc4d52426c037162",
-    "teen": "19d018701b98886c1bc8e8bc652fe1dd63ddc8673b66294d87729490cdb83a4b",
-    "adult": "c6a729e2803ccc1206dd325771ce326a3aa04cd50bcd668dafc6f6086439605a",
-    "senior": "f491ade746a0f627ed7883327ab170cb0dee01570efedd9ad48ad44758683a11"
+    "child": "3792979c633d6625169b7d7258c3532c0de0987763551517e0e6c75b54339183",
+    "youth": "41feba8a44b3e05eb5cae2db220a851d407be6d3d8c97d8666c0199d9a9a48bb",
+    "teen": "f54e798138341cd607f917b9c09100eb2aa1cf1ccea8ee874075584cf36bfce8",
+    "adult": "0b2066e03d43dcf0dbbdf8da166d10c31700458681fff35dfc1ec7798dd4a206",
+    "senior": "986d777df3003dfca3083b6373796926725855aa498c02886bcd724bb29b127e"
    }
   },
   {
@@ -8583,13 +8583,13 @@
    "department": "Living Lessons",
    "position": 394,
    "title": "Mercy Rejoiceth Against Judgment: The All-Season Soldier",
-   "contentSha": "7cfabf6cd2dffb6e4fb65036d2727c4a1521b4e02e5cc0083fac5c9abbf99da4",
+   "contentSha": "f2388b53f3a705986262442422ea516af068e01acd3800b2f6ad72cef9a3e3c6",
    "versions": {
-    "child": "bb1923e1a188b5dd6cab2ddc011cc93bcebb3fc04252f798a10749484cda4d7d",
-    "youth": "cb892a24178fdd3a50a7f1e66ab98a0b7b432d4ec63f91c662cb960dcb6cf93c",
-    "teen": "9fdea1962acf06a9c5bea70fdd605e1f55e7bdf3a8e0ffc473b68823fa4425d9",
-    "adult": "fec10a4aa23ce37d10668c503c8abe75652fe0ad096d91cbac4f0319688f5955",
-    "senior": "040f21e63b1680b647a47352f61b17e608dff335610d7fa487f823d5936e6309"
+    "child": "45615496572284214c5bad9ccb4d31931ed1826d2e1af940002cfb2d82e9db98",
+    "youth": "30f6f02e275bd060928c4c2be48d455cb76c13af450f952c665f5c77e8272900",
+    "teen": "9ae28b767ba63fdebd84d4b2325d64ed4aae8795eb3e738a6c66dc8a703a24cd",
+    "adult": "7281910f556c757f5db4b917ac53ad6c8c87b574b4cfd7a78a6d40d0e4d70bcb",
+    "senior": "232a2690721194fe1103ac9a4f66f7e9519bdd125e6c288896ac364b0247b4d6"
    }
   },
   {
