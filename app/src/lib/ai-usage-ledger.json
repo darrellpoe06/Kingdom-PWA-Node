@@ -3045,6 +3045,21 @@
       "notes": ""
     },
     {
+      "id": "l557-appointed-once-to-die",
+      "date": "2026-12-22",
+      "task": "L557: it is appointed unto men once to die",
+      "drs": [
+        "DR-2197"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "spm12-the-button-you-turn-on",
       "date": "2026-11-06",
       "task": "spm12, the twelfth lesson of Software Project Management, built from an IT Brew issue forwarded with one word: three items named as one shape, anchored on Deuteronomy 22:8's battlement, with a 42-case gate that holds every quoted span against the KJV corpus on disk and nine proven-to-catch breaks",

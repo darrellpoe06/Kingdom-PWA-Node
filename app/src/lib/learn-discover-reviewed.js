@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll557 It Is Appointed unto Men Once to Die (DR-2197): a child's near-death account honored as hers; the one appointment, present with Him, try the spirits, love defined by the Son.
+    'll557-',
     // ll522 Not Cunningly Devised Fables (DR-2122): The Golden Bough's dying-and-rising thesis named only to teach past it; the Resurrection as witnessed history, once for all (1 Corinthians 15:6; Romans 6:9).
     'll522-',
     // ll520 The Comforter, Which Is the Holy Ghost (DR-2118): claims that Rome rewrote Jesus weighed by the Word; the Spirit, the Name, the gentle answer (John 14:26; Acts 4:12).
