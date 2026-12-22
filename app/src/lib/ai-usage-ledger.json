@@ -8172,6 +8172,21 @@
       "notes": ""
     },
     {
+      "id": "sov139-faithful-another-mans",
+      "date": "2026-12-22",
+      "task": "sov139: faithful in that which is another man's",
+      "drs": [
+        "DR-2196"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l340-wisdom-is-profitable-to-direct",
       "date": "2026-11-23",
       "task": "L340 Wisdom Is Profitable to Direct: Living Lesson from a forwarded finance newsletter (thread 1a2089ea14470e9a)",
