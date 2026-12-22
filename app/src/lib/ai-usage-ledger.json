@@ -8461,6 +8461,21 @@
       "notes": "The widened parser surfaced the Immich PostgreSQL 14 pin, recorded in-use-past-eol with a blocker and a date."
     },
     {
+      "id": "l549-restore-in-meekness",
+      "date": "2026-12-22",
+      "task": "L549: restore such an one in the spirit of meekness",
+      "drs": [
+        "DR-2173"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1879-subject-records",
       "date": "2026-12-15",
       "task": "Hold a reply about a house subject until its records were opened",
