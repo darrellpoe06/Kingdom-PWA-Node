@@ -11251,6 +11251,24 @@
       "notes": "Traced to the sentence cut and the chip stops making a wordless NAS piece that handed the rest to the phone; tests proven against origin/main; books fold summary skipped in the mixed case (L140)."
     },
     {
+      "id": "lesson-ll551-nas-c31edd46",
+      "date": "2026-12-22",
+      "task": "L551 Yahweh's Consistency and Purification — A Journey Through Malachi: a Living Lesson built on the NAS by the lesson builder from row(s) c17d6d4c, written by tower-right",
+      "drs": [
+        "DR-2175"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 183898,
+        "out": 30887
+      },
+      "costUsd": null,
+      "wallClockHours": 0.57,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lessons-process-language-b1",
       "date": "2026-11-26",
       "task": "Lessons state what the record shows, not our research errand: triage of 151, gate + shrink-only debt list, batch 1 (13 lessons researched and rewritten)",
