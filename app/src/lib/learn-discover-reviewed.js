@@ -118,6 +118,8 @@ export const REVIEWED = Object.freeze({
     'll538-',
     // ll540 Not Giving Heed to Fables (DR-2158): who is a Jew by the Word and Abraham’s seed in Christ, bloodline claims tested by the names the Bible gives (Romans 2:29; Galatians 3:29; 1 Timothy 1:4).
     'll540-',
+    // ll541 Neither Fear Ye Their Fear (DR-2159): hidden-plot teaching after a hero’s death, whom to fear, and the teacher known by his fruit (Isaiah 8:12, 8:13; Matthew 7:20).
+    'll541-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
