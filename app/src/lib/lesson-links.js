@@ -189,6 +189,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll378-unto-edifying-not-into-the-air',
     why: 'Folded into L378, which teaches the same sent-in study (DR-2144).',
   }),
+  'll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll381-they-shall-not-build-and-another-inhabit-the-freedom-towns',
+    why: 'Folded into L381, which teaches the same sent-in documentary (DR-2145).',
+  }),
 });
 
 /**
