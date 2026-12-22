@@ -1307,6 +1307,21 @@
       "notes": "128 quotations filled from the KJV corpus; seven studies cited as reported (PubMed unreachable from the sandbox); teaser only."
     },
     {
+      "id": "sov136-search-out-a-matter",
+      "date": "2026-12-22",
+      "task": "sov136: the honour of kings is to search out a matter",
+      "drs": [
+        "DR-2188"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll380-whoso-findeth-a-wife",
       "date": "2026-12-09",
       "task": "L380 Whoso Findeth a Wife Findeth a Good Thing: an app lesson row (a public reel, caption only) built Word first into one Living Lesson in four bands with its gate test",
@@ -1776,6 +1791,21 @@
       "notes": "One strip, above what it controls, in both views. Proven to catch: restoring the split fails the reported case on document order."
     },
     {
+      "id": "l456-rebuild",
+      "date": "2026-12-22",
+      "task": "L456 rebuilt in place: made like unto his brethren",
+      "drs": [
+        "DR-2179"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "one-person-one-record",
       "date": "2026-12-01",
       "task": "The Record area showed one person's record twice with different numbers (204 vs 222 lessons, 115 vs 134 exams); the panel now counts over the mounted catalog like the record strip already did",
@@ -2116,6 +2146,21 @@
       "wallClockHours": 0.33,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "l471-rebuild",
+      "date": "2026-12-22",
+      "task": "L471 rebuilt in place: judge not according to the appearance",
+      "drs": [
+        "DR-2181"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "voice-answer-is-the-voices",
@@ -2530,6 +2575,21 @@
       "task": "L529 Brick for Stone (DR-2135)",
       "drs": [
         "DR-2135"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "l467-rebuild",
+      "date": "2026-12-22",
+      "task": "L467 rebuilt in place: sold by his own brethren",
+      "drs": [
+        "DR-2182"
       ],
       "prs": [],
       "model": "unrecorded",
@@ -4723,6 +4783,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l555-diligent-in-his-business",
+      "date": "2026-12-22",
+      "task": "L555: diligent in his business",
+      "drs": [
+        "DR-2192"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll543-judgment-begins-at-his-house",
       "date": "2026-12-22",
       "task": "L543 Judgment Begins at His House (DR-2161)",
@@ -5908,6 +5983,21 @@
       "notes": "Tokens not metered in this session."
     },
     {
+      "id": "sov137-iron-be-blunt",
+      "date": "2026-12-22",
+      "task": "sov137: if the iron be blunt",
+      "drs": [
+        "DR-2190"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1411-ll299-read-with-the-heart",
       "date": "2026-11-10",
       "task": "L299 Read with the Heart, a spoken teaching built the day it was spoken: four bands, two parables, eight questions, 33 verses read from the KJV, 47-case gate",
@@ -6708,6 +6798,21 @@
       "task": "L550: woe unto them that decree unrighteous decrees",
       "drs": [
         "DR-2174"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "l464-rebuild",
+      "date": "2026-12-22",
+      "task": "L464 rebuilt in place: remove not the old landmark",
+      "drs": [
+        "DR-2180"
       ],
       "prs": [],
       "model": "unrecorded",
@@ -7992,6 +8097,21 @@
       "notes": "Not armed: token only from Darrell's Cloudflare account. Proven to catch: fallback replaced by a rethrow fails 2 cases."
     },
     {
+      "id": "l553-if-his-son-ask-bread",
+      "date": "2026-12-22",
+      "task": "L553: if his son ask bread",
+      "drs": [
+        "DR-2187"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "poetech-plus-on-pricing",
       "date": "2026-11-12",
       "task": "PoeTech+ is bought from the pricing page's Checkout window",
@@ -8110,6 +8230,21 @@
       "wallClockHours": 2,
       "estimateWithoutAiHours": 12,
       "notes": "Wall-clock is the session's own reading, no token meter. Corrected through the builder's own mend, no writer run."
+    },
+    {
+      "id": "l348-l322-trims",
+      "date": "2026-12-22",
+      "task": "L348 and L322 trimmed: each point said once",
+      "drs": [
+        "DR-2185"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "sov74",
@@ -10355,6 +10490,21 @@
       "notes": "Guard now reads commands behind if and !; proof is the next NAS read."
     },
     {
+      "id": "sov135-our-duty",
+      "date": "2026-12-22",
+      "task": "sov135: we have done that which was our duty",
+      "drs": [
+        "DR-2186"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll520-the-comforter",
       "date": "2026-12-20",
       "task": "L520 The Comforter, Which Is the Holy Ghost (DR-2118)",
@@ -11475,6 +11625,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Traced to the sentence cut and the chip stops making a wordless NAS piece that handed the rest to the phone; tests proven against origin/main; books fold summary skipped in the mixed case (L140)."
+    },
+    {
+      "id": "sov138-no-smith-found",
+      "date": "2026-12-22",
+      "task": "sov138: there was no smith found",
+      "drs": [
+        "DR-2191"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lessons-process-language-b1",
