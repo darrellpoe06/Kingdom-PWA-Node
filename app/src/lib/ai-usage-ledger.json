@@ -5182,6 +5182,21 @@
       "notes": "Reserved L333 and DR-1573 on origin with new-lesson.mjs. Verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The name and two lines are Darrell's; video not watched; re-review 2026-12-18."
     },
     {
+      "id": "l558-know-the-state-of-thy-flocks",
+      "date": "2026-12-22",
+      "task": "L558: be thou diligent to know the state of thy flocks",
+      "drs": [
+        "DR-2199"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll409-nas-2f0d35d4",
       "date": "2026-12-15",
       "task": "L409 The Faith and Community of Black Men — Part 1: Belief and Practice: a Living Lesson built on the NAS by the lesson builder from row(s) 825019ca, written by tower-left",
