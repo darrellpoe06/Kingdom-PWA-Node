@@ -1852,6 +1852,21 @@
       "notes": "Found while landing pm21 (PR #3040, DR-1787)."
     },
     {
+      "id": "l443-rebuild",
+      "date": "2026-12-22",
+      "task": "L443 rebuilt in place: giving honour unto the wife",
+      "drs": [
+        "DR-2167"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll522-not-fables",
       "date": "2026-12-20",
       "task": "L522 Not Cunningly Devised Fables (DR-2122)",
