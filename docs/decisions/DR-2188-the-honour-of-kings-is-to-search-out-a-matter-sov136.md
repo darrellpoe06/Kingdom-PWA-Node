@@ -1,4 +1,4 @@
-# DR-2188: sov136 — The Honour of Kings Is to Search Out a Matter: a machine's ideas, the laboratory that tests them, and who decides what is studied
+# DR-2188: sov136 — Whether Those Things Were So: a machine's ideas, the laboratory that tests them, and who decides what is studied
 
 **Date:** 2026-12-22
 **Status:** Accepted
@@ -22,6 +22,8 @@ Built as week 136 on ideas that must be tested by others before they are trusted
 3. **Who decides what is studied**: Exodus 23:8; Deuteronomy 16:19; Proverbs 28:21; 22:7.
 4. **The Maker of what is found**: Psalms 104:24; 111:2; 139:14; Proverbs 3:19; Colossians 1:16, 1:17; Romans 1:20; Genesis 1:31. **Plain words before you send**: Matthew 5:37; Ephesians 4:25; Proverbs 12:22; 16:3.
 5. Every band carries **WHY HE ALLOWS IT** (testing keeps the finding shared and pride checked: Isaiah 55:8; Romans 11:33; 1 Corinthians 8:2; Proverbs 26:12; 19:2; 21:5; James 1:5) and **WEIGHED BY THE WORD**: the newsletter near in calling guesses guesses, asking for independent tests and naming the funder's pull; funding tests rather than announcing discoveries near; steering what is studied by money partly far (Exodus 23:8). No contempt.
+
+Title: the week first opened on The honour of kings, the same opening as sov127 on the same anchor, and `one-teaching-is-one-lesson.test.js` flagged the pair at threshold 6; Prove all things is sov77's opening, so it is titled Whether those things were so (Acts 17:11, a spine verse), and the file name and id are unchanged.
 
 ## What was measured
 

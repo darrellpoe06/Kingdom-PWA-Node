@@ -5,7 +5,7 @@
 // every band, the newsletter's report stays reported, every band is weighed by
 // the Word and answers why He allows it (DR-2188)
 // =============================================================================
-// Sovereign A.I. week 136, "The honour of kings is to search out a matter", is
+// Sovereign A.I. week 136, "Whether those things were so" (retitled: weeks 127 and 77 hold the other openings), is
 // built from an A.I. newsletter Darrell forwarded under the word Lesson (Gmail
 // thread 1a29e3312a0c11e8): a machine's biological conjectures and the money to
 // test them. Built by scripts/sov136-fill.mjs, every verse filled from the KJV.

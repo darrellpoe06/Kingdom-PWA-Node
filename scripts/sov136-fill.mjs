@@ -51,7 +51,7 @@ const WEEK = 136;
 const ADDED = '2026-12-22';
 const HELD = [];
 const ID = 'sov136-the-honour-of-kings-is-to-search-out-a-matter';
-const TITLE = 'The honour of kings is to search out a matter - a machine’s ideas, the laboratory that tests them, and who decides what is studied';
+const TITLE = 'Whether those things were so - a machine’s ideas, the laboratory that tests them, and who decides what is studied';
 // -----------------------------------------------------------------------------
 // The corpus: one verse per token, read from the KJV files on disk
 // -----------------------------------------------------------------------------
@@ -156,7 +156,7 @@ WHO PAYS. The newsletter points out that whoever funds the research gets to stee
 YAHWEH'S HANDWRITING. Anything true that gets discovered was made by Him first. {{kjv:Psalms 104:24|O LORD, how manifold are thy works! in wisdom hast thou made them all}}
 CHECK YOUR DRAFT. If an app cleans up your writing, reread it before sending. It might change a name, a number, or a promise. Let your yes mean yes.
 WHY HE ALLOWS IT. Why does Yahweh let machines make wrong guesses? So that testing stays necessary and pride stays in check. If anyone thinks he knows everything, he doesn't know yet as he should. And if you lack wisdom, ask Him.
-WEIGHED BY THE WORD. The newsletter is near: it calls the ideas guesses, wants independent testing, and names who holds the money. Paying for testing instead of bragging about discoveries is near too. Steering what gets studied with money is partly far.
+WEIGHED BY THE WORD. The newsletter is near: it calls the ideas guesses, wants independent testing, and names who holds the money. Paying for testing instead of bragging about discoveries is near too. Steering what gets studied with money is partly far. When you read a big claim online, ask the same questions: who tested it, who paid for it, and did anyone check it twice?
 WHAT YOU CAN DO. When you read a claim online, even one from a smart computer, ask: who said it, who checked it, and who paid for it? Then check it yourself before you share it.
 JESUS. Jesus is the Lamb of Yahweh {{kjv:John 1:29}} and He is the Truth.
 ${FACTS.youth}
