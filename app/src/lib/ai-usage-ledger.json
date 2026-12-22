@@ -3846,6 +3846,21 @@
       "notes": "Proven to catch: main's hash gives 128 adjacent pairs, bound 8."
     },
     {
+      "id": "ll528-heartily",
+      "date": "2026-12-21",
+      "task": "L528 Heartily, and Not Unto Men (DR-2134)",
+      "drs": [
+        "DR-2134"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-speed-remembered",
       "date": "2026-11-26",
       "task": "Lesson player keeps the listener's chosen read-aloud speed (DR-1688)",
