@@ -5907,6 +5907,21 @@
       "notes": "Tokens not metered in this session."
     },
     {
+      "id": "sov137-iron-be-blunt",
+      "date": "2026-12-22",
+      "task": "sov137: if the iron be blunt",
+      "drs": [
+        "DR-2190"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1411-ll299-read-with-the-heart",
       "date": "2026-11-10",
       "task": "L299 Read with the Heart, a spoken teaching built the day it was spoken: four bands, two parables, eight questions, 33 verses read from the KJV, 47-case gate",
