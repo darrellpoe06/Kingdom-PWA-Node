@@ -50,7 +50,7 @@ export function requestOpenLesson({ lessonId, sentence, sentenceKey, courseKey =
       started: true,
     }, { ...opts, now });
   }
-  pending = { lessonId, courseKey: course, at: now };
+  pending = { lessonId, courseKey: course, at: now, ...(sentenceKey !== undefined || sentence !== undefined ? { atPlace: true } : {}) };
   for (const fn of subscribers) { try { fn(pending); } catch { /* a listener's problem */ } }
   return true;
 }

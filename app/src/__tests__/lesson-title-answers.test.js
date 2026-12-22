@@ -25,7 +25,8 @@ import {
   entryProblems,
   titleClosingFor,
 } from '../lib/lesson-title-answers.js';
-import { readingTextFor } from '../components/learn-studio/LessonExperience.jsx';
+import { readingTextFor as shownText } from '../components/learn-studio/LessonExperience.jsx';
+import { withoutClearNames } from '../lib/clear-names.js';
 import { buildLessonArc, readAloudTextFromArc } from '../lib/lesson-flow.js';
 import { prayerParagraph } from '../lib/lesson-prayer.js';
 // The reading ends in prayer (Darrell 2026-12-07, lesson-prayer.js). What stood
@@ -36,6 +37,9 @@ const beforePrayer = (text, m, lv) => {
   if (!p || !text.endsWith(p)) throw new Error(`the reading does not end in the lesson's prayer (${m && m.id}@${lv})`);
   return text.slice(0, text.length - p.length).replace(/\n\n$/, '');
 };
+
+// The author's words are compared as stored; the known name shown beside an old spelling is not the author's (DR-2183).
+const readingTextFor = (...a) => withoutClearNames(shownText(...a));
 
 const PENDING_COURSES = new Set([
   // every course is answered

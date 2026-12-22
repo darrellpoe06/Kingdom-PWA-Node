@@ -136,7 +136,7 @@ export const REVIEWED = Object.freeze({
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
     'll455-',
-    // ll517 As It Was in the Days of Noe (DR-2107): one taken and one left read in its chapters, the last trump, and the books that are not the Word (Matthew 24:39-40; 1 Corinthians 15:52; Deuteronomy 4:2); Bible.
+    // ll517 As It Was in the Days of Noah (DR-2107): one taken and one left read in its chapters, the last trump, and the books that are not the Word (Matthew 24:39-40; 1 Corinthians 15:52; Deuteronomy 4:2); Bible.
     'll517-',
     // ll512 This Is My Infirmity (DR-2081): Psalm 77 read whole as a lament, sorrow poured out, thoughts tested, the turn to remember; Bible.
     'll512-',
