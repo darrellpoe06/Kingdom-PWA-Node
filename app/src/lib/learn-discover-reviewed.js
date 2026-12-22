@@ -240,7 +240,8 @@ export const REVIEWED = Object.freeze({
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
   // ll504 It Is Good That a Man Bear the Yoke in His Youth (DR-2072): learning before earning, serving well, money kept a servant; business.
   // ll505 Yet No Man Remembered That Same Poor Man (DR-2073): credit owed to those whose labor others build on, a charge held as a charge; business.
-  business: ['ll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  // ll548 Freely Ye Have Received, Freely Give (DR-2172): gifts, wages and tools (Matthew 10:8, 10:10), systems made for the person (Mark 2:27).
+  business: ['ll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

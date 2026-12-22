@@ -1809,5 +1809,19 @@
     "maker": "Elly From Africa"
    }
   ]
+ },
+ "ll548": {
+  "rows": [
+   "08ce8e1f-3299-417f-80ac-d186320a417a",
+   "9c7f4dd1-a53b-4af8-8960-4891078f39df"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/_B3wOsueoMU",
+    "title": "Why Everyone Suddenly Loves DuckDB",
+    "maker": "Source Compiler"
+   }
+  ]
  }
 }
