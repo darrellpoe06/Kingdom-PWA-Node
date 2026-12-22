@@ -11,7 +11,7 @@
 // Darrell's wife, 2026-11-24, with every button in the app frozen: this
 // boundary is the fix for THAT CLASS of failure, whatever the exact cause.
 import { neighborLessons } from './LessonNav.jsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import LearnDashboard from './LearnDashboard.jsx';
 import { recordUse } from '../../lib/ux-signals.js';
 import { useHistoryValue } from '../../lib/nav-history.js';
@@ -154,6 +154,18 @@ export default function LearnStudioPreview({
     closeLesson();
     setListRequest((n) => n + 1);
   };
+  // THE LESSON OPENS AT ITS TOP (DR-2193). Darrell 2026-12-22, a title tapped in Latest: the screen came
+  // up in the middle of the quiz. The list sits far down the Learn page, and the lesson took over that
+  // scroll depth. Every open starts at the top of the lesson, before it is painted; a door that goes to
+  // a kept place (Continue) moves down from there itself.
+  useLayoutEffect(() => {
+    if (!arrival.n) return;
+    try {
+      window.scrollTo(0, 0);
+    } catch {
+      /* no window (tests) */
+    }
+  }, [arrival.n]);
   // The Experience's witnesses write the lesson's own place (DR-1684; before,
   // onSeen/onHeard were no-ops here and a reading in the new look recorded nothing).
   const witness = useMemo(() => (active ? studioWitness(activeCourseKey, active.lesson.id) : null), [active, activeCourseKey]);
@@ -191,12 +203,6 @@ export default function LearnStudioPreview({
     setExperienceMode(LESSON_MODES.includes(mode) ? mode : lastLessonMode('read'));
     setArrival((a) => ({ play, top, n: a.n + 1 }));
     setActive({ lesson, course });
-    if (!top) return;
-    try {
-      window.scrollTo(0, 0);
-    } catch {
-      /* no window (tests) */
-    }
   };
   // Darrell, 2026-11-25: "I like the new look until a user chooses the play or
   // read button -- they should keep the new look of the system." Read / Watch

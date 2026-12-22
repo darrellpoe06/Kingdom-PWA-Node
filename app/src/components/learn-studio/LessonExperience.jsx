@@ -40,6 +40,7 @@ export { storiesTextFor, HIGHLIGHT_KEY, HIGHLIGHT_PENS, nextPen, readHighlights 
 import LessonFigures from '../LessonFigures.jsx';
 import LessonVideo from '../LessonVideo.jsx'; // the lesson's recording, the same player as the classic page
 import StudyMode from './StudyMode.jsx';
+import WordFirst from './WordFirst.jsx';
 import { Icon, CoverImage, saved, KeyPoints, ScriptureList, MoreLessons } from './lesson-parts.jsx';
 export { Icon };
 import LessonEnd from './LessonEnd.jsx';
@@ -1204,7 +1205,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
       {modePills}
       <LevelChips level={level} setLevel={setLevel} />
       <div className="le-book" style={{ '--le-read-scale': SCALES[scaleAt] }}>
-        <h1 className="le-book-title">{title}</h1>
+        <h1 className={`le-book-title${title.length > 60 ? ' le-book-title--long' : ''}`}>{title}</h1>
         {original && <p className="le-original le-original--book">{original}</p>}
         {number != null && (
           <div className="le-book-rule">
@@ -1213,17 +1214,12 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
             <span aria-hidden="true" />
           </div>
         )}
-        {lesson.anchor?.ref && (
-          <div className="le-wordfirst">
-            <span className="le-wordfirst-k">WORD-FIRST</span>
-            <span className="le-wordfirst-ref">{lesson.anchor.ref}</span>
-          </div>
-        )}
         <button type="button" className={`le-aloud-cta ${isPlaying ? 'on' : ''} ${RING}`} onClick={readAloud} aria-pressed={isPlaying}>
           <Icon name="speaker" size={20} />
           <span>{isPlaying ? 'Pause Read Aloud' : n.status === 'paused' ? 'Resume Read Aloud' : 'Read Aloud'}</span>
         </button>
         {n.note || null}
+        <WordFirst refs={lesson.anchor?.ref} />
         {landedAt > 0 && !narrating && (
           <p className="le-resume-note" data-testid="le-read-landed">
             Picked up where you left off: paragraph {landedAt + 1} of {count}.{' '}
@@ -1363,6 +1359,12 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
           </div>
         )}
         <div className="le-bookbar">
+          {!narrating && (
+            <button type="button" className={`le-bb le-bb--aloud ${RING}`} onClick={readAloud} aria-label="Read Aloud from this page">
+              <Icon name="speaker" size={18} />
+              Read Aloud
+            </button>
+          )}
           <button type="button" className={`le-bb ${RING}`} onClick={() => setScale(scaleAt - 1)} aria-label="Smaller text" disabled={scaleAt === 0}>
             A−
           </button>
@@ -1412,11 +1414,6 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
           {mark >= 0 && mark !== page && (
             <button type="button" className={`le-bb le-bb--text ${RING}`} onClick={() => go(mark)}>
               Go to bookmark
-            </button>
-          )}
-          {!narrating && (
-            <button type="button" className={`le-bb le-bb--aloud ${RING}`} onClick={readAloud} aria-label="Read Aloud from this page">
-              <Icon name="speaker" size={18} />
             </button>
           )}
           {record && record.image && record.image.src && (

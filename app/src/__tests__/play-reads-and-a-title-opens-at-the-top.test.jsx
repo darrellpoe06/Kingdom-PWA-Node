@@ -14,6 +14,7 @@ import { createRoot } from 'react-dom/client';
 import LessonExperience from '../components/learn-studio/LessonExperience.jsx';
 import LearnStudioPreview from '../components/learn-studio/LearnStudioPreview.jsx';
 import LESSON from '../lib/living-lessons/ll338-not-with-eyeservice.js';
+import WordFirst, { anchorRefs, SHOWN } from '../components/learn-studio/WordFirst.jsx';
 import { getPlaceFor } from '../lib/learn-resume.js';
 import { rememberLessonMode } from '../lib/learn-last-mode.js';
 
@@ -120,6 +121,19 @@ describe('a title opens Read at its first words', () => {
     expect(container.querySelector('.le-original')).toBeNull();
     open({ initialMode: 'read', record: { ...RECORD, displayTitle: 'Who Is Watching?' } });
     expect(container.querySelector('.le-original').textContent).toBe(LESSON.title);
+  });
+});
+
+describe('the verses a lesson stands on', () => {
+  it('shows the first few and keeps every one of the rest', () => {
+    const refs = 'Isaiah 10:1; Isaiah 10:2; Acts 17:26; Matthew 26:52; Romans 12:21';
+    mount(<WordFirst refs={refs} />);
+    const [first, rest] = [...container.querySelectorAll('.le-wordfirst-ref')].map((x) => x.textContent);
+    expect(anchorRefs(first)).toHaveLength(SHOWN);
+    expect([...anchorRefs(first), ...anchorRefs(rest)]).toEqual(anchorRefs(refs));
+    expect(container.querySelector('summary').textContent).toBe('and 2 more verses');
+    mount(<WordFirst refs="Colossians 3:23" />);
+    expect(container.querySelector('details')).toBeNull();
   });
 });
 
