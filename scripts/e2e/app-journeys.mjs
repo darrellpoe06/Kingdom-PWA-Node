@@ -438,7 +438,7 @@ const JOURNEY_DEFS = {
   },
 };
 export const JOURNEY_IDS = Object.freeze(Object.keys(JOURNEY_DEFS));
-export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'discover-card-opens-its-lesson', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
+export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'discover-card-opens-its-lesson', 'latest-title-and-play-by-taps', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
 export const SIGNED_IN_JOURNEYS = Object.freeze(['office-assistant-answers']);
 /** Which journeys a planted fault must fail. Pure. */
 export function expectedToFail(breakKind) {
