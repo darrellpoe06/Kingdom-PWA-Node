@@ -3691,6 +3691,21 @@
       "notes": "Lesson train 10, PR #3297"
     },
     {
+      "id": "l441-rebuild",
+      "date": "2026-12-22",
+      "task": "Rebuild L441 in place, At the Mouth of Two Witnesses (DR-2157)",
+      "drs": [
+        "DR-2157"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll402-i-was-sick-and-ye-visited-me",
       "date": "2026-12-15",
       "task": "L402 I Was Sick and Ye Visited Me: a Living Lesson from an app lesson row on health care and race, Word first, the 1896 record taught plainly, contested points named once",
