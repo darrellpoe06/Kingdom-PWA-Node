@@ -240,6 +240,65 @@ const JOURNEY_DEFS = {
       if (shown.slice(0, 24).toLowerCase() !== named.slice(0, 24).toLowerCase()) throw new Error(`a tap on "${named.slice(0, 50)}" opened "${shown.slice(0, 50)}"`);
     }
   },
+  // Darrell 2026-12-22, his own path in six screenshots: Learning Zone, All Lessons, a tap on a title, and the screen
+  // came up in the middle of the QUIZ. "when a user hits play should begin to actually Open the lesson and start
+  // reading it with voice... if you hit the link instead of play it opens to the top of the read version" (DR-2193).
+  async 'latest-title-and-play-by-taps'(page, t) {
+    // The voice's own calls are recorded; headless Chrome speaks nothing.
+    await page.addInitScript(() => {
+      window.__spoken = [];
+      const speak = window.speechSynthesis && window.speechSynthesis.speak.bind(window.speechSynthesis);
+      if (speak)
+        window.speechSynthesis.speak = (u) => {
+          window.__spoken.push(u.text);
+          return speak(u);
+        };
+    });
+    const toLatest = async () => {
+      await t.open(page, '?view=church&sub=learn');
+      await t.tap(page, 'button:has-text("All Lessons, Newest First")', 'All Lessons, Newest First');
+      await page.locator('[data-testid="learn-latest-list"]').first().waitFor({ timeout: 20000 });
+    };
+    // Is this control on the glass, with nothing over it?
+    const reachable = (sel) =>
+      page
+        .locator(sel)
+        .first()
+        .evaluate((b) => {
+          const r = b.getBoundingClientRect();
+          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return !!e && (e === b || b.contains(e));
+        });
+    // The first-visit tour card sits over the page until it is answered.
+    const answerTour = async () => {
+      const later = page.locator('button:has-text("Maybe later"):visible').first();
+      if (await later.count()) await later.click({ timeout: 15000 });
+    };
+    const opened = async (how) => {
+      await page
+        .locator('.le-root .le-book-title')
+        .first()
+        .waitFor({ timeout: 20000 })
+        .catch(() => {
+          throw new Error(`${how} did not open the lesson in Read`);
+        });
+      await answerTour();
+      await page.waitForTimeout(1500); // past every settling scroll
+    };
+    await toLatest();
+    await page.evaluate(() => localStorage.setItem('poetech:learn:last-mode', 'study')); // as his was left
+    await t.tap(page, '[data-testid="learn-latest-list"] li button:not([data-testid])', 'the first lesson title in Latest');
+    await opened('a tap on a title');
+    const y = await page.evaluate(() => Math.round(window.scrollY));
+    if (y > 4) throw new Error(`a tapped title landed ${y}px down the lesson, not at its top`);
+    if (!(await reachable('.le-root .le-aloud-cta')) || !(await reachable('.le-readdock .le-bb--aloud'))) throw new Error('Read Aloud is not on the first screen of a lesson opened by its title');
+    if (await page.evaluate(() => window.__spoken.length)) throw new Error('a tapped title spoke; only Play may');
+    await toLatest();
+    await t.tap(page, '[data-testid="latest-play"]', 'Play on the first lesson in Latest');
+    await opened('a tap on Play');
+    if (!(await page.evaluate(() => window.__spoken.length))) throw new Error('Play opened the lesson and the voice never began');
+    if ((await page.locator('.le-narrate').count()) && !(await reachable('.le-narrate .le-nb--play'))) throw new Error('the reading controls are covered while the voice reads');
+  },
   // Darrell 2026-11-25, from the live build: "Buttons don't go anywhere for anything on this
   // screen." The Institute's buttons switched a section that sat below the fold, so a tap looked
   // dead, and nothing in CI tapped them. This walk taps every tile and counter of the redesigned
@@ -379,7 +438,7 @@ const JOURNEY_DEFS = {
   },
 };
 export const JOURNEY_IDS = Object.freeze(Object.keys(JOURNEY_DEFS));
-export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'discover-card-opens-its-lesson', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
+export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'discover-card-opens-its-lesson', 'latest-title-and-play-by-taps', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
 export const SIGNED_IN_JOURNEYS = Object.freeze(['office-assistant-answers']);
 /** Which journeys a planted fault must fail. Pure. */
 export function expectedToFail(breakKind) {
@@ -475,7 +534,9 @@ if (isMain) {
         throw new Error(`${what} is not on the page (${selector})`);
       });
       if (process.env.JOURNEYS_DEBUG) console.log(`debug    tap ${what}: "${(await el.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 80)}"`);
-      await el.click({ timeout: 5000 }).catch((e) => {
+      // 15s: the glowing Learning Zone takes 4 to 5s to paint and settle in software (measured 2026-12-22,
+      // while its script was idle), so 5s failed at random. A covered or dead control still fails.
+      await el.click({ timeout: 15000 }).catch((e) => {
         throw new Error(`${what} could not be tapped: ${process.env.JOURNEYS_DEBUG ? e.message : String(e.message).split('\n')[0]}`);
       });
       await t.settle(page);

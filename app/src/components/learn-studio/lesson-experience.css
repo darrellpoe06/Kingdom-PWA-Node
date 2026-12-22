@@ -515,6 +515,10 @@
   text-align: center;
   margin: 0;
 }
+.le-book-title--long {
+  font-size: 1.3125rem;
+  line-height: 1.18;
+}
 .le-original--book {
   color: var(--le-ink-dim);
   text-align: center;
@@ -556,6 +560,13 @@
 .le-wordfirst {
   text-align: center;
   margin: 0 0 12px;
+}
+.le-wordfirst-more summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  text-decoration: underline;
 }
 .le-wordfirst-k {
   display: block;
@@ -660,7 +671,8 @@
 }
 .le-readdock {
   position: sticky;
-  bottom: 0;
+  /* Above the app's own bottom bar (ChromeDock publishes its height), which covered these controls. */
+  bottom: var(--chrome-dock-h, 0px);
   z-index: 2;
   margin: 12px -16px 0;
 }
@@ -668,6 +680,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  /* One row that slides sideways on a phone; its labels ran over each other. */
+  overflow-x: auto;
+  white-space: nowrap;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   background: var(--le-paper);
   color: var(--le-ink);
@@ -687,6 +702,9 @@
 }
 .le-bb.on {
   color: #8e1219;
+}
+.le-bookbar > * {
+  flex-shrink: 0;
 }
 .le-bb--text {
   font-size: 0.8125rem;
@@ -721,7 +739,13 @@
   border-color: var(--le-gold);
 }
 .le-root .le-bb--aloud {
-  color: #8e1219;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+  background: var(--le-crimson);
+  color: #fff;
 }
 /* The paragraph being read: a gold rule in the margin. The sentence itself is
    painted by lib/read-follow.js with the house ::highlight(poe-read-seg)
