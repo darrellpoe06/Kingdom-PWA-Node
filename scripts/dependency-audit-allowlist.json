@@ -1,5 +1,5 @@
 {
-  "_comment": "dependency-audit-guard (DR-1330 D3). A high/critical npm audit finding may be deferred ONLY here, with a why and a reReview date; the guard fails the day the date passes. scope: prod = in the shipped bundle (npm audit --omit=dev); dev = a build or test tool. Shrink this list; never let it grow silently.",
+  "_comment": "dependency-audit-guard (DR-1330 D3). A high/critical npm audit finding may be deferred ONLY here, with a why and a reReview date; the guard fails the day the date passes. scope: prod = in the shipped bundle (npm audit --omit=dev); dev = a build or test tool. Shrink this list; never let it grow silently. python: a pip-audit advisory in infra/requirements-ci.txt, deferred the same way by its advisory id (DR-2139); the guards leg passes only the live ids to pip-audit's --ignore-vuln.",
   "entries": [
     {
       "name": "xlsx",
@@ -66,6 +66,15 @@
       "scope": "dev",
       "why": "Rides jsdom: the parse5 advisory (GHSA-wp8c-jm64-5g84, a denial of service on crafted HTML) reaches us only through jsdom 25, the vitest test environment, which parses only this repo's own components and fixtures, never untrusted input, and never ships. The fix is jsdom 31 (major), a migration like vitest 5 (DR-1262), not a bump. Added 2026-12-21.",
       "reReview": "2027-01-04"
+    }
+  ],
+  "python": [
+    {
+      "name": "pillow",
+      "id": "CVE-2026-137940",
+      "version": "13.0.0",
+      "why": "pip-audit reported it 2026-12-22 against pillow 13.0.0, the newest release on PyPI, with no fix version. The advisory is a crash in ImageMath's integer divide and modulo on a crafted TIFF. Nothing in this repo calls ImageMath (git grep, 0 hits); CI installs Pillow only to save one generated test JPEG (scripts/e2e/door-journeys.mjs) and to exercise the photo server's resize road (infra/nas-property-photos/photo_server.py: Image and ImageOps only). Bump the pin the day a fixed release ships; Dependabot pip on /infra opens it weekly.",
+      "reReview": "2027-01-05"
     }
   ]
 }

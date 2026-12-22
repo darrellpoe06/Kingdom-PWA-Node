@@ -9,10 +9,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { judge, findingsOf, unpinnedPipInstalls } from '../../../scripts/dependency-audit-guard.mjs';
+import { judge, findingsOf, unpinnedPipInstalls, judgePython, pipIgnoreArgs } from '../../../scripts/dependency-audit-guard.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const LIVE = JSON.parse(readFileSync(join(ROOT, 'scripts/dependency-audit-allowlist.json'), 'utf8')).entries;
+const LIST = JSON.parse(readFileSync(join(ROOT, 'scripts/dependency-audit-allowlist.json'), 'utf8'));
+const LIVE = LIST.entries;
 
 const report = (vulns) => ({ vulnerabilities: vulns, metadata: { vulnerabilities: {} } });
 const high = (name, extra = {}) => ({ name, severity: 'high', isDirect: true, fixAvailable: false, via: [], ...extra });
@@ -74,6 +75,36 @@ describe('dependency-audit-guard: proven to catch', () => {
   });
 });
 
+describe('dependency-audit-guard: Python deferrals (DR-2139) are dated like npm ones', () => {
+  const pillow = { name: 'pillow', id: 'CVE-2026-137940', why: 'no fixed release', reReview: '2027-01-05' };
+  it('a live entry is ignored by pip-audit and is not a failure', () => {
+    const r = judgePython([pillow], '2026-12-22');
+    expect(r.failures).toEqual([]);
+    expect(pipIgnoreArgs(r.ignore)).toEqual(['--ignore-vuln', 'CVE-2026-137940']);
+  });
+  it('an entry on or past its date fails AND stops being ignored', () => {
+    for (const today of ['2027-01-05', '2027-02-01']) {
+      const r = judgePython([pillow], today);
+      expect(r.failures[0]).toMatch(/pillow' \(CVE-2026-137940\) passed its re-review date 2027-01-05/);
+      expect(r.ignore).toEqual([]);
+    }
+  });
+  it('an entry without an advisory id, a why or a date fails and is never ignored', () => {
+    for (const bad of [
+      { ...pillow, id: '' },
+      { ...pillow, why: undefined },
+      { ...pillow, reReview: undefined },
+    ]) {
+      const r = judgePython([bad], '2026-12-22');
+      expect(r.failures[0]).toMatch(/needs a name, an advisory id, a why and a reReview date/);
+      expect(r.ignore).toEqual([]);
+    }
+  });
+  it('no list is no ignores and no failures', () => {
+    expect(judgePython(undefined, '2026-12-22')).toEqual({ failures: [], ignore: [] });
+  });
+});
+
 describe('dependency-audit-guard: the live allowlist', () => {
   it('every entry carries a name, a scope, a why and a date after this record', () => {
     expect(LIVE.length).toBeGreaterThan(0);
@@ -93,5 +124,13 @@ describe('dependency-audit-guard: the live allowlist', () => {
         .map((f) => [f, readFileSync(join(dir, f), 'utf8')])
     );
     expect(unpinnedPipInstalls(wf)).toEqual([]);
+  });
+  it('every Python deferral carries a name, an advisory id, a why and a date after this record', () => {
+    for (const e of LIST.python || []) {
+      expect(e.name, 'name').toBeTruthy();
+      expect(e.id, `${e.name} id`).toMatch(/^(CVE|GHSA|PYSEC)-/);
+      expect(e.why.length, `${e.name} why`).toBeGreaterThan(20);
+      expect(e.reReview > '2026-12-22', `${e.name} reReview ${e.reReview}`).toBe(true);
+    }
   });
 });
