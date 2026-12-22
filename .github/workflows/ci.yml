@@ -231,7 +231,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --disable-pip-version-check pip-audit==2.10.1 "$(grep '^ruff==' infra/requirements-ci.txt)"
-          python3 -m pip_audit --no-deps -r infra/requirements-ci.txt
+          mapfile -t PIP_IGNORE < <(node scripts/dependency-audit-guard.mjs --pip-ignore-args); python3 -m pip_audit --no-deps -r infra/requirements-ci.txt "${PIP_IGNORE[@]}"
         working-directory: ${{ github.workspace }}
       # A house machine never runs code from outside the house (DR-1805).
       - name: house-runner-guard (must be able to fail, then every workflow)

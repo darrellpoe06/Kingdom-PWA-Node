@@ -4209,6 +4209,21 @@
       "notes": ""
     },
     {
+      "id": "dr2139-python-advisory-dated-deferral",
+      "date": "2026-12-22",
+      "task": "A Python advisory with no fix is deferred with a date (DR-2139): pillow CVE-2026-137940, the pip-audit step reads live ids from the guard",
+      "drs": [
+        "DR-2139"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dr-1390-lesson",
       "date": "2026-11-10",
       "task": "Living Lesson from Darrell's spoken teaching of 2026-11-10 (DR-1390): five bands, KJV anchors fetched on disk, generated gate",
