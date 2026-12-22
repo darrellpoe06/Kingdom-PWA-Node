@@ -228,7 +228,7 @@ export const REVIEWED = Object.freeze({
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
   // ll494 Exact No More Than That Which Is Appointed (DR-2058): the house bill paid in full and checked for a just measure; money.
   money: ['ll494-', 'll440-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
-    // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
+    // ll454 Just Weights and Corners Left for the Gleaner (DR-2169, rebuilt from DR-1999): just weights (Proverbs 11:1), the hireling's wages (Leviticus 19:13), gleaning and jubilee (Leviticus 23:22; 25:10); money and the poor.
     'll454-',
     // ll459 Restore, I Pray You, Even This Day (DR-2088, rebuilt; DR-2005 house-built): the IMF, the World Bank and Africa's debt weighed by the Word (Psalms 24:1; Proverbs 22:7; Nehemiah 5:11).
     'll459-'],
