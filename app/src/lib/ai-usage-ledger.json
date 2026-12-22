@@ -7961,6 +7961,21 @@
       "notes": "Video https://youtu.be/dXxZwwCoO04 not watched (no YouTube from this session); built from his timestamped summary, her points credited to her. The session confirmed by web search on SXSW EDU's pages; her atrophy and addiction claims marked as hers. Five safe-use practices gated in every band and tested by the quiz. 85 spans filled from the KJV corpus. First-draft bands under their share floors, written up by hand."
     },
     {
+      "id": "l444-fold",
+      "date": "2026-12-22",
+      "task": "Fold L444 into L400 (DR-2143)",
+      "drs": [
+        "DR-2143"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "derived-index-drift-gate",
       "date": "2026-11-30",
       "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",

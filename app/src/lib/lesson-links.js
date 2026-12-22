@@ -179,6 +179,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
     why: 'Folded into L398, which teaches the same sent-in episode (DR-2142).',
   }),
+  'll444-understanding-history-through-the-lens-of-scripture-part-1-the-shaping-of': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll400-liberty-proclaimed-and-taken-back-reconstruction-and-the',
+    why: 'Folded into L400, which teaches the same sent-in conversation (DR-2143).',
+  }),
 });
 
 /**

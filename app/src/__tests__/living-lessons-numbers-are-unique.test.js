@@ -206,6 +206,10 @@ const FOLDED_AWAY = {
     into: 'll398-mercy-rejoiceth-against-judgment-the-all-season-soldier',
     why: 'Folded 2026-12-22 into L398 (DR-2142): the same row (7f38006f) was taught twice; L436 repeated itself.',
   },
+  444: {
+    into: 'll400-liberty-proclaimed-and-taken-back-reconstruction-and-the',
+    why: 'Folded 2026-12-22 into L400 (DR-2143): the same row (60d5ad86) was taught twice; L444 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 
