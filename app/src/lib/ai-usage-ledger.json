@@ -2102,6 +2102,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l471-rebuild",
+      "date": "2026-12-22",
+      "task": "L471 rebuilt in place: judge not according to the appearance",
+      "drs": [
+        "DR-2181"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "voice-answer-is-the-voices",
       "date": "2026-11-18",
       "task": "The reader's voice probe requires the voice's own answer (clone:true or a named engine); the witness names who answered on the public road",

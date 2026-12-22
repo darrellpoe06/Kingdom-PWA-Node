@@ -47,7 +47,8 @@ import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILIN
 // 45: L454 rebuilt in place (DR-2169), the train's target.
 // 2026-12-22 (train 16): 44: L456 rebuilt in place (DR-2179).
 // 43: L464 rebuilt in place (DR-2180).
-const PINNED_BASELINE_SIZE = 43;
+// 42: L471 rebuilt in place (DR-2181).
+const PINNED_BASELINE_SIZE = 42;
 
 describe('a lesson does not repeat itself', () => {
   const byId = new Map(LIVING_LESSONS_MODULES.map((L) => [L.id, L]));
