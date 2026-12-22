@@ -5356,6 +5356,24 @@
       "notes": "Darrell: Fix the dates; research their standards so we have a reason to have the ones we have"
     },
     {
+      "id": "lesson-ll533-nas-5f102d6b",
+      "date": "2026-12-21",
+      "task": "L533 The Coat of Skins and Nimrod's Rebellion: a Living Lesson built on the NAS by the lesson builder from row(s) a09bc286, written by tower-right",
+      "drs": [
+        "DR-2140"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 174756,
+        "out": 28556
+      },
+      "costUsd": null,
+      "wallClockHours": 0.56,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "recorded-quote-heard-twice",
       "date": "2026-12-01",
       "task": "A quote from a recording ships only where the captions and a second hearing of the audio agree: a dispatch-only runner workflow hears archive.org recordings, and a gate checks each quoted line",
