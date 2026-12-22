@@ -169,6 +169,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
     why: 'Folded into L392, which teaches the same sent-in video (DR-2133).',
   }),
+  'll434-engaging-with-diverse-perspectives-standing-on-truth': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
+    why: 'Folded into L396, which teaches the same sent-in video (DR-2141).',
+  }),
 });
 
 /**

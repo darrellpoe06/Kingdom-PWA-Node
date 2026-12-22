@@ -198,6 +198,10 @@ const FOLDED_AWAY = {
     into: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
     why: 'Folded 2026-12-21 into L392 (DR-2133): the same row (ea02f90b) was taught twice; L433 repeated itself.',
   },
+  434: {
+    into: 'll396-the-ear-trieth-words-the-speaker-who-was-uninvited',
+    why: 'Folded 2026-12-22 into L396 (DR-2141): the same row (c5fc2e13) was taught twice; L434 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 
