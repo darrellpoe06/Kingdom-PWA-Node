@@ -1588,6 +1588,21 @@
       "notes": "Probe exit 0; banner 0.69x/0.68x/0.59x; whole width drawn at every width."
     },
     {
+      "id": "l452-rebuild",
+      "date": "2026-12-22",
+      "task": "Rebuild L452 in place, Divers Weights and Divers Measures (DR-2155)",
+      "drs": [
+        "DR-2155"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "learn-functions-in-new-look",
       "date": "2026-11-26",
       "task": "Every classic Learn function in the new look: Your Learning, Pick Up Next, courses and lessons as compact thumbnail rows with Sort / Show / View, read marks and ages, the whole classic page as Every Learn Tool, lessons opening in the new Experience",

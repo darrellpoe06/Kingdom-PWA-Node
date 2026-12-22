@@ -191,7 +191,7 @@ export const REVIEWED = Object.freeze({
     'll393-',
     // ll450 Europe's Challenges and Yahweh's Judgment (DR-1994): nations judged for their actions, aid, integration and economic decline read by the Word; the world as it is.
     'll450-',
-    // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.
+    // ll452 Divers Weights and Divers Measures (rebuilt in place, DR-2155; first DR-1997): many voices on race, one balance for all (Proverbs 20:10; Ezekiel 18:20; Acts 10:34); the world as it is.
     'll452-',
     // ll460 If Sinners Entice Thee (DR-2098, rebuilt; DR-2006 house-built): a hate group's recruiting and clean face refused by one blood and one law (Proverbs 1:10; Acts 17:26; Numbers 15:15); the world as it is.
     'll460-',
