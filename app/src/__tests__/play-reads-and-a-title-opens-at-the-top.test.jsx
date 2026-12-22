@@ -132,7 +132,15 @@ describe('the doors on the Learn page', () => {
     window.SpeechSynthesisUtterance = function U(t) {
       this.text = t;
     };
-    window.speechSynthesis = { speak: (u) => spoken.push(u.text), cancel() {}, pause() {}, resume() {}, getVoices: () => [], addEventListener() {}, removeEventListener() {} };
+    window.speechSynthesis = {
+      speak: (u) => spoken.push(u.text),
+      cancel() {},
+      pause() {},
+      resume() {},
+      getVoices: () => [],
+      addEventListener() {},
+      removeEventListener() {},
+    };
     mount(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice registerOpener={(f) => (opener = f)} />);
   });
   afterEach(() => {
