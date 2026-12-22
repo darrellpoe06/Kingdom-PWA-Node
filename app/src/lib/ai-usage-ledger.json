@@ -1478,6 +1478,21 @@
       "notes": "From a phone screenshot of the More menu"
     },
     {
+      "id": "l429-fold",
+      "date": "2026-12-22",
+      "task": "Fold L429 into L382 (DR-2164)",
+      "drs": [
+        "DR-2164"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-1a24717b56e23709",
       "date": "2026-12-08",
       "task": "sov114 An open letter in his hand: the stricter default, the checker chooses how a token is checked; two proven-to-catch selftest checks added to the sovereign key minter",

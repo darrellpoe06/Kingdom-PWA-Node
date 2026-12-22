@@ -243,7 +243,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD446 = 'll446-the-rise-and-decline-of-black-towns-part-i-foundations-in-scripture';
     // 2026-12-22 (DR-2153): L449 folded into ll393.
     const OLD449 = 'll449-the-importance-of-accountability-and-unity-among-black-communities';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444, OLD445, OLD446, OLD449]);
+    // 2026-12-22 (DR-2164): L429 folded into ll382.
+    const OLD429 = 'll429-systemic-racism-and-its-impact-on-society';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444, OLD445, OLD446, OLD449, OLD429]);
+    expect(RETIRED_LESSONS[OLD429].lessonId).toBe('ll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained');
     expect(RETIRED_LESSONS[OLD449].lessonId).toBe('ll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before');
     expect(RETIRED_LESSONS[OLD446].lessonId).toBe('ll381-they-shall-not-build-and-another-inhabit-the-freedom-towns');
     expect(RETIRED_LESSONS[OLD445].lessonId).toBe('ll378-unto-edifying-not-into-the-air');

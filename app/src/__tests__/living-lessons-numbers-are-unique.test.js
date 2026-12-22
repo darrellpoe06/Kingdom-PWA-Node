@@ -222,6 +222,10 @@ const FOLDED_AWAY = {
     into: 'll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before',
     why: 'L449 (DR-1993) was house-built from row a7df26ca, which L393 (DR-1849) already teaches; folded 2026-12-22 (DR-2153).',
   },
+  429: {
+    into: 'll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained',
+    why: 'L429 (DR-1963) was house-built from row e1aff195, which L382 (DR-1837) already teaches; folded 2026-12-22 (DR-2164).',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

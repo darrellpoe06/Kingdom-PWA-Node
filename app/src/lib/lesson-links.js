@@ -199,6 +199,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before',
     why: 'Folded into L393 (DR-2153): one sent-in row, one lesson.',
   }),
+  'll429-systemic-racism-and-its-impact-on-society': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll382-hatred-is-expensive-hamans-ten-thousand-talents-the-drained',
+    why: 'Folded into L382 (DR-2164): one sent-in row, one lesson.',
+  }),
 });
 
 /**
