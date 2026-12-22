@@ -22,6 +22,7 @@
 
 // Every numbered book of the canon, plus the abbreviations that show up in
 // citations. Longest-first is not needed — the boundary anchors handle it.
+import { sayClearNames } from './clear-names.js';
 import { softenShouting, plainTypography, unshoutBookNames, collapseReferenceRuns } from './speech-shape.js';
 
 const NUMBERED_BOOKS = [
@@ -121,7 +122,7 @@ export function sayDatesAndRecords(s) {
 
 export function toSpokenForm(text) {
   if (text == null) return '';
-  const s = sayDatesAndRecords(String(text));
+  const s = sayDatesAndRecords(sayClearNames(String(text))); // the name a reader knows (DR-2183)
   if (!s) return '';
   // A shouted book name is un-shouted FIRST, or the matchers below never see
   // it (measured: 6 in the corpus, e.g. "HEBREWS 2:14").

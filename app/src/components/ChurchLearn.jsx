@@ -58,7 +58,7 @@ import { GENERATIVE_VISUAL_PIPELINE } from '../lib/venue-cast.js';
 import { buildEternalProcessingCourses, wordFirstLead } from '../lib/eternal-algorithms-course.js';
 import { buildLessonArc, sessionMinutesFromFlow, readAloudTextFromArc, LESSON_ARC } from '../lib/lesson-flow.js';
 import { courseDuration, formatDuration } from '../lib/course-duration.js';
-import { formatLessonText, lessonPoints, lessonSectionPlan } from '../lib/lesson-format.js';
+import { formatLessonText, lessonPoints, lessonSectionPlan } from '../lib/lesson-format.js'; import { withClearNames } from '../lib/clear-names.js';
 import { walkState, stepParagraph, stepPoint } from '../lib/lesson-walk.js';
 import { useOpenWithTheWord } from '../lib/show-the-word.js';
 import { setReadTarget, clearReadTarget, requestRead } from '../lib/read-target.js';
@@ -789,7 +789,7 @@ export function lessonSections(items, rhythm = SECTION_RHYTHM) {
 // different points on one screen were all called 1. A single-text caller passes
 // nothing and the text plans itself, exactly as before.
 export function LessonProse({ text, plan = null, className = 'text-xs text-[#1A1815]' }) {
-  const { items } = formatLessonText(text, plan);
+  const { items } = formatLessonText(withClearNames(text), plan);
   if (!items.length) return null;
   const serif = { fontFamily: '"Fraunces", serif' };
   // THE TAIL IS A DROPDOWN (DR-1372): "the asking others for their testimony
@@ -4432,7 +4432,7 @@ function ChurchLearn({
   // The nonce makes a second tap on the same title work.
   const [presentRequest, setPresentRequest] = useState(null);
   const playLesson = (courseKey, lessonId) => {
-    if (viaStudio(courseKey, lessonId, { mode: 'listen' })) return;
+    if (viaStudio(courseKey, lessonId, { mode: 'read', play: true })) return; // the words open and the voice begins (DR-2184)
     setActiveKey(courseKey);
     // The course's own view answers a Play request, and it is mounted only on
     // the Lessons area (DR-1183). From Latest (DR-1251) the area has to come
@@ -4865,7 +4865,7 @@ function ChurchLearn({
   }, [courses]);
   const readVersion = (courseKey, lessonId, versionId) => {
     if (typeof setAgeBand === 'function' && versionId) setAgeBand(versionId);
-    if (viaStudio(courseKey, lessonId, { mode: 'read', level: versionId })) return;
+    if (viaStudio(courseKey, lessonId, { mode: 'read', level: versionId, top: true })) return;
     if (learnLevel && learnLevel !== 'auto' && typeof setLearnLevel === 'function') setLearnLevel('auto');
     resumeNow({ courseKey, lessonId });
     requestRead(lessonId, { startSentence: 0 });
@@ -4879,7 +4879,7 @@ function ChurchLearn({
   // through the opener it registers; with none (classic view, or a lesson it cannot open) the classic path runs exactly as before.
   const studioOpenRef = React.useRef(null);
   const viaStudio = (courseKey, lessonId, opts) => !!(studioOpenRef.current && courseKey && lessonId && studioOpenRef.current(courseKey, lessonId, opts || {}));
-  const openLessonFromList = (k, id) => { if (!viaStudio(k, id)) openLessonClassic(k, id); };
+  const openLessonFromList = (k, id) => { if (!viaStudio(k, id, { mode: 'read', top: true })) openLessonClassic(k, id); };
   const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); };
   // A TAPPED LESSON OPENS THE LESSON (2026-12-01): the new look's opener answers first; a request waits for the catalog.
   const answerOpen = useOpenLessonRequest({ courses, viaStudio, resumeNow });
