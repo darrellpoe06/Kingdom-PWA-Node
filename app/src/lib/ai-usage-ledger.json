@@ -3304,6 +3304,21 @@
       "notes": "Root cause of the stalled hosted copy found in the mirror read; fix, tests, census line, record."
     },
     {
+      "id": "rent-zero-never-erases",
+      "date": "2026-12-22",
+      "task": "A newer cloud row carrying 0 overwrote typed rents and mortgages; money fields now keep the typed figure",
+      "drs": [
+        "DR-2177"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": "Rebuilt from held PR 2478. Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "ll501-lest-thy-brother-should-seem-vile-the-sentence-that-never",
       "date": "2026-12-19",
       "task": "L501 Lest Thy Brother Should Seem Vile: a Living Lesson from an app lesson row on a lecture about mass incarceration and the record after release, whole-Word retrieval first",
