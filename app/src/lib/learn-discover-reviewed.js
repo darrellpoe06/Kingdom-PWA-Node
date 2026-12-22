@@ -114,6 +114,8 @@ export const REVIEWED = Object.freeze({
     'll536-',
     // ll537 By One Offering (DR-2149): the sacrifice made to cease in His one offering, marking division without a railing tongue (Hebrews 10:14; Romans 16:17; James 3:10).
     'll537-',
+    // ll538 Consider the Vision (DR-2150): Daniel 9 sending the reader back to chapter 8 and Jeremiah, naming what we assume, parting in peace (Daniel 9:2, 9:23; Proverbs 18:17; Ephesians 4:3).
+    'll538-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
