@@ -17,7 +17,7 @@ On 2026-12-22 pip-audit turned the guards leg red on every pull request: CVE-202
 2. `dependency-audit-guard.mjs --pip-ignore-args` prints `--ignore-vuln <id>` for the live entries only; the ci.yml step passes them to pip-audit. An expired entry is a guard failure AND is no longer ignored: two brakes, not one.
 3. The first entry: pillow, CVE-2026-137940, `re-review: 2027-01-05`. The advisory is a crash in ImageMath's integer divide and modulo on a crafted TIFF. Nothing here calls ImageMath (`git grep ImageMath`, 0 hits); CI installs Pillow only to save one generated JPEG (`scripts/e2e/door-journeys.mjs`) and to exercise the photo server's resize road (`infra/nas-property-photos/photo_server.py`: Image and ImageOps). The day a fixed release ships, Dependabot pip on `/infra` opens the bump.
 
-## Verification
+## What was measured
 
 | what | measured |
 | --- | --- |
@@ -25,6 +25,10 @@ On 2026-12-22 pip-audit turned the guards leg red on every pull request: CVE-202
 | fixed | this step, full `infra/requirements-ci.txt`, Python 3.12: `No known vulnerabilities found, 1 ignored`, exit 0 |
 | proven to catch | `dependency-audit-guard.test.js` 14 green; with the expiry check removed, "an entry on or past its date fails AND stops being ignored" fails |
 | live guard | `dependency-audit-guard: OK`, the pillow deferral counted with its date |
+
+## Verification
+
+`app/src/__tests__/dependency-audit-guard.test.js` (14 tests; proven to catch an expired, an id-less, a why-less and a dateless Python entry); `npm run verify:gates` OK on this branch; the guards leg's pip-audit step on CI: `No known vulnerabilities found, 1 ignored`.
 
 ## Impact
 
