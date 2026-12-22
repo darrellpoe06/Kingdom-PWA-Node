@@ -6642,6 +6642,21 @@
       "notes": "Wall-clock is approximate (one long session with waits on CI); no token meter was exposed to the session."
     },
     {
+      "id": "l550-woe-unrighteous-decrees",
+      "date": "2026-12-22",
+      "task": "L550: woe unto them that decree unrighteous decrees",
+      "drs": [
+        "DR-2174"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov130-one-thing-is-needful",
       "date": "2026-12-19",
       "task": "sov130 One Thing Is Needful: a Sovereign A.I. week from an app lesson row on one agent with skills replacing many bots, whole-Word retrieval first, built by its generator",

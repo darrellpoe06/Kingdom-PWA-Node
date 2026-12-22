@@ -130,6 +130,8 @@ export const REVIEWED = Object.freeze({
     'll546-',
     // ll547 The Labourer Is Worthy of His Hire (DR-2171): who built the land and the honor owed (Luke 10:7; Romans 13:7), one blood (Acts 17:26); Bible study.
     'll547-',
+    // ll550 Woe unto Them That Decree Unrighteous Decrees (DR-2174): hatred seeking power (Isaiah 10:1; Psalms 94:20), one blood (Acts 17:26), evil overcome with good (Romans 12:21); Bible study.
+    'll550-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
