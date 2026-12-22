@@ -2539,6 +2539,21 @@
       "notes": ""
     },
     {
+      "id": "l467-rebuild",
+      "date": "2026-12-22",
+      "task": "L467 rebuilt in place: sold by his own brethren",
+      "drs": [
+        "DR-2182"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1869-upscayl-re-review",
       "date": "2026-12-15",
       "task": "Upscayl candidate re-reviewed; main's re-review ratchet green again (DR-1869)",

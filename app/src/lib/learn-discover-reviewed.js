@@ -203,7 +203,8 @@ export const REVIEWED = Object.freeze({
   // ll501 Lest Thy Brother Should Seem Vile (DR-2065): mass incarceration and the sentence that never ends, weighed by Deuteronomy 25:3; history.
   // ll506 One Manner of Law (DR-2074): the Fourteenth Amendment's word person beside the Law's one law, the freedmen's schools; history.
   // ll464 Remove Not the Old Landmark (DR-2180): forgotten peoples and the history men tell (Proverbs 23:10; Acts 17:26).
-  history: ['ll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
+  // ll467 Sold by His Own Brethren (DR-2182): who sold whom, manstealing condemned (Exodus 21:16), Joseph's forgiveness (Genesis 50:20).
+  history: ['ll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
     // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
     'll393-',
     // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
