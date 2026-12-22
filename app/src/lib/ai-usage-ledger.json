@@ -6814,6 +6814,21 @@
       "notes": "Gmail thread 1a17ed862dc396be, one line over the forward: Lesson and research and implementation of the research. Seam measured against pm14/pm12/pm15. Deuteronomy 25:13-14 is the anchor: two weights, one in the bag and one in the house. Carries the house's own Love Corner failure as a first-party witness rather than the vendor's survey. Five findings, all caught by gates: the sweep fired on prose in quotes; the course reserves double quotes for Scripture; an ellipsis inside a quotation; a decision record recited at the reader; no industry term named. Teen band moved by hand in both directions, overshooting twice."
     },
     {
+      "id": "ll537-by-one-offering",
+      "date": "2026-12-22",
+      "task": "L537 By One Offering (DR-2149)",
+      "drs": [
+        "DR-2149"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-2025-the-61-quiz-questions",
       "date": "2026-12-17",
       "task": "61 quiz questions in 18 tower lessons now rest on a verse",
