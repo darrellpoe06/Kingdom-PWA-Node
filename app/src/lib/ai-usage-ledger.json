@@ -664,6 +664,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll545-nas-1b0ead01",
+      "date": "2026-12-22",
+      "task": "L545 Understanding Fallen Angels Through Scripture: a Living Lesson built on the NAS by the lesson builder from row(s) 510427f9, written by tower-right",
+      "drs": [
+        "DR-2163"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 153978,
+        "out": 24193
+      },
+      "costUsd": null,
+      "wallClockHours": 0.51,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll503-she-considereth-a-field-and-buyeth-it-the-corner-store-the",
       "date": "2026-12-19",
       "task": "L503 She Considereth a Field, and Buyeth It: a Living Lesson from an app lesson row on Asian-owned shops in Black neighborhoods, ownership and fair dealing, whole-Word retrieval first",
