@@ -10657,6 +10657,21 @@
       "notes": "Proven to catch: an altered quoted word, a bare-quoted newsletter line, the generic name, a capitalised adversary."
     },
     {
+      "id": "l73-l140-l254-l304-trims",
+      "date": "2026-12-22",
+      "task": "L73, L140, L254 and L304 trimmed: each verse at most twice",
+      "drs": [
+        "DR-2195"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll309-he-shall-stand-before-kings",
       "date": "2026-11-13",
       "task": "L309 He Shall Stand Before Kings, from two forwarded hiring emails, all four age bands, 18-case gate with privacy pinned by shape and closed-world names",
