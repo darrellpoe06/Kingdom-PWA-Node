@@ -2691,6 +2691,21 @@
       "notes": "Tokens not metered in this session."
     },
     {
+      "id": "l547-the-labourer-is-worthy",
+      "date": "2026-12-22",
+      "task": "L547: the labourer is worthy of his hire",
+      "drs": [
+        "DR-2171"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-present-base-can-still-be-stale",
       "date": "2026-11-06",
       "task": "format-guard's ensureBase returned early on a present merge base, so a behind origin/main was never refreshed and the added-file set came back empty -- the guard formatted nothing and printed OK; the refresh is now first every run, at a measured cost under a second",

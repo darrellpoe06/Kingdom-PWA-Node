@@ -128,6 +128,8 @@ export const REVIEWED = Object.freeze({
     'll544-',
     // ll546 Without Form and Void (DR-2170): Genesis 1:1-2 read as written, the gap left where the Word leaves it (Deuteronomy 29:29), the last Adam (1 Corinthians 15:45); Bible study.
     'll546-',
+    // ll547 The Labourer Is Worthy of His Hire (DR-2171): who built the land and the honor owed (Luke 10:7; Romans 13:7), one blood (Acts 17:26); Bible study.
+    'll547-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
