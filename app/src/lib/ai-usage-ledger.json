@@ -1276,6 +1276,21 @@
       "notes": "128 quotations filled from the KJV corpus; seven studies cited as reported (PubMed unreachable from the sandbox); teaser only."
     },
     {
+      "id": "sov136-search-out-a-matter",
+      "date": "2026-12-22",
+      "task": "sov136: the honour of kings is to search out a matter",
+      "drs": [
+        "DR-2188"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll380-whoso-findeth-a-wife",
       "date": "2026-12-09",
       "task": "L380 Whoso Findeth a Wife Findeth a Good Thing: an app lesson row (a public reel, caption only) built Word first into one Living Lesson in four bands with its gate test",
