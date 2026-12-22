@@ -124,6 +124,8 @@ export const REVIEWED = Object.freeze({
     'll542-',
     // ll543 Judgment Begins at His House (DR-2161): when the world mocks the church’s excesses, the bride is still His, and the believer goes inward and stands (1 Peter 4:17; Ephesians 5:25; Psalms 139:23).
     'll543-',
+    // ll544 Set Thy Face Against Gog (DR-2162): Ezekiel 38-39 read whole, the names the Word leaves unmapped, a prophecy that recruits no army (Ezekiel 38:2, 38:23; Revelation 20:8; Luke 9:56).
+    'll544-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
