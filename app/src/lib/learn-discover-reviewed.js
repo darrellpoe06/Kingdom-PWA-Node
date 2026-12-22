@@ -106,6 +106,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
+    'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
     'll455-',
     // ll517 As It Was in the Days of Noe (DR-2107): one taken and one left read in its chapters, the last trump, and the books that are not the Word (Matthew 24:39-40; 1 Corinthians 15:52; Deuteronomy 4:2); Bible.
