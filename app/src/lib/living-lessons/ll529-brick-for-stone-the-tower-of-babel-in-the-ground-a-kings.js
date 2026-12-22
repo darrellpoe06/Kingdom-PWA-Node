@@ -155,7 +155,7 @@ YAHWEH CAME DOWN. Here's a detail people miss: "the LORD came down to see the ci
 
 WHAT HE SAID TO EXILES. Yahweh didn't abandon the people taken to Babylon. He told them, "seek the peace of the city whither I have caused you to be carried away captives, and pray unto the LORD for it" (Jeremiah 29:7). Even in a hard place, they were to do good and pray.
 
-BRICK AND TAR. The Bible said "let us make brick, and burn them thoroughly" (Genesis 11:3), and the ground in Babylon is full of exactly that kind of baked brick.
+THE BIBLE SAID IT FIRST. The Bible said "let us make brick, and burn them thoroughly" (Genesis 11:3), and the ground in Babylon is full of exactly that kind of baked brick.
 
 KINGS FALL. Babylon looked like it would last forever. Jeremiah said, "Though Babylon should mount up to heaven, and though she should fortify the height of her strength, yet from me shall spoilers come unto her" (Jeremiah 51:53). Within a lifetime, Cyrus walked in. Every empire that boasts eventually ends.
 
