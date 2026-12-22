@@ -6032,6 +6032,24 @@
       "notes": "Darrell: See family sample does not mean potential users can get in"
     },
     {
+      "id": "lesson-ll539-nas-1e7b8974",
+      "date": "2026-12-21",
+      "task": "L539 Understanding the Ranks of Angels in the Bible: a Living Lesson built on the NAS by the lesson builder from row(s) 7ca46b43, written by tower-right",
+      "drs": [
+        "DR-2151"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 190273,
+        "out": 25621
+      },
+      "costUsd": null,
+      "wallClockHours": 0.57,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll495-they-overcame-him-by-the-blood-of-the-lamb-the-birth-seen",
       "date": "2026-12-19",
       "task": "L495 They Overcame Him by the Blood of the Lamb: a Living Lesson from an app lesson row on a church podcast reading Revelation 12 and John 13, whole-Word retrieval first",
