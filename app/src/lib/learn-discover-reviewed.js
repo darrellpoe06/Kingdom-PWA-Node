@@ -106,6 +106,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
+    'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
     'll455-',
     // ll517 As It Was in the Days of Noe (DR-2107): one taken and one left read in its chapters, the last trump, and the books that are not the Word (Matthew 24:39-40; 1 Corinthians 15:52; Deuteronomy 4:2); Bible.
@@ -161,8 +163,6 @@ export const REVIEWED = Object.freeze({
     'll374-',
     // L375 (DR-1811, 2026-12-08): identity in the King's story, suffering before reigning; devotional. Its wealth movement is one of sixteen, not the lesson's subject.
     'll375-',
-    // ll430 The Return of Christ and Eternal Destiny (DR-1964): the resurrection, the reign and the end, taught from the Word.
-    'll430-',
     // ll456 Jesus' Appearance, Challenging Eurocentric Views (DR-2001): how the Word itself describes Him (Revelation 1:14; Daniel 7:9), taught from the text.
     'll456-',
   ],
@@ -176,7 +176,7 @@ export const REVIEWED = Object.freeze({
   // ll500 If Ye Bite and Devour One Another (DR-2064): a death mourned not used, no group blame, Black and Asian neighbors' shared history; history.
   // ll501 Lest Thy Brother Should Seem Vile (DR-2065): mass incarceration and the sentence that never ends, weighed by Deuteronomy 25:3; history.
   // ll506 One Manner of Law (DR-2074): the Fourteenth Amendment's word person beside the Law's one law, the freedmen's schools; history.
-  history: ['ll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-', 'll428-',
+  history: ['ll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
     // ll449 The Importance of Accountability and Unity Among Black Communities (DR-1993): waiting for the facts before judging,
     // repentance and unity across the community, as ll428 teaches its peace and autonomy; the world as it is.
     'll449-',
@@ -194,10 +194,10 @@ export const REVIEWED = Object.freeze({
     'll468-'],
   // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
-  leadership: ['ll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  leadership: ['ll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
-  marriage: ['ll21-', 'll253-', 'll256-', 'll294-'],
+  marriage: ['ll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   parenting: ['ll484-', 'll153-', 'll294-'],
   purpose: ['ll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
@@ -216,7 +216,7 @@ export const REVIEWED = Object.freeze({
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
   // ll504 It Is Good That a Man Bear the Yoke in His Youth (DR-2072): learning before earning, serving well, money kept a servant; business.
   // ll505 Yet No Man Remembered That Same Poor Man (DR-2073): credit owed to those whose labor others build on, a charge held as a charge; business.
-  business: ['ll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-', 'll433-'],
+  business: ['ll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

@@ -178,6 +178,26 @@ const FOLDED_AWAY = {
     into: 'll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested',
     why: 'DR-2110 \u2014 L426 was built by the house model from row 62aaeeab, which L397 had already been built from (DR-1853 names it), and it drifted from that row into a story about art, money and a modern state that the row does not hold (DR-1960 stands). Under DR-2084 none of that was carried, and nothing else in L426 was new and true beyond L397, so nothing was moved; L397 gained WEIGHED BY THE WORD and WHY HE ALLOWS IT in the adult lesson and all four bands. No ll426 will exist again.',
   },
+  425: {
+    into: 'll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race',
+    why: 'Folded 2026-12-21 into L383 (DR-2129): the same row (ed450231) was taught twice; L425 repeated itself.',
+  },
+  427: {
+    into: 'll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the',
+    why: 'Folded 2026-12-21 into L388 (DR-2130): the same row (0a154fb3) was taught twice; L427 repeated itself.',
+  },
+  428: {
+    into: 'll379-in-returning-and-rest-a-people-who-stayed-home-the-burden',
+    why: 'Folded 2026-12-21 into L379 (DR-2131): the same row (7a3fe289) was taught twice; L428 repeated itself.',
+  },
+  430: {
+    into: 'll391-who-only-hath-immortality-where-a-prophecy-chart-came-from',
+    why: 'Folded 2026-12-21 into L391 (DR-2132): the same row (becabb87) was taught twice; L430 repeated itself.',
+  },
+  433: {
+    into: 'll392-no-respect-of-persons-at-work-the-low-expectation-the-just',
+    why: 'Folded 2026-12-21 into L392 (DR-2133): the same row (ea02f90b) was taught twice; L433 repeated itself.',
+  },
 };
 const FOLDED_NUMBERS = Object.keys(FOLDED_AWAY).map(Number);
 

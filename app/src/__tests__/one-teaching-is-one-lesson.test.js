@@ -221,7 +221,22 @@ describe('a retired lesson still answers its own link', () => {
     const OLD409 = 'll409-the-faith-and-community-of-black-men-part-1-belief-and-practice';
     // 2026-12-20 (DR-2110): L426 folded into ll397.
     const OLD426 = 'll426-finding-identity-and-truth-in-yahwehs-word-a-liberating-revelation';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426]);
+    // 2026-12-21 (DR-2129): L425 folded into ll383.
+    const OLD425 = 'll425-the-unfinished-struggle-for-racial-justice-a-biblical-perspective';
+    // 2026-12-21 (DR-2130): L427 folded into ll388.
+    const OLD427 = 'll427-the-importance-of-biblical-integrity-and-spiritual-preparedness';
+    // 2026-12-21 (DR-2131): L428 folded into ll379.
+    const OLD428 = 'll428-the-strategic-shift-in-black-communities-peace-and-autonomy';
+    // 2026-12-21 (DR-2132): L430 folded into ll391.
+    const OLD430 = 'll430-the-return-of-christ-and-eternal-destiny';
+    // 2026-12-21 (DR-2133): L433 folded into ll392.
+    const OLD433 = 'll433-addressing-racial-microaggressions-in-the-workplace-part-1-of-6';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433]);
+    expect(RETIRED_LESSONS[OLD433].lessonId).toBe('ll392-no-respect-of-persons-at-work-the-low-expectation-the-just');
+    expect(RETIRED_LESSONS[OLD430].lessonId).toBe('ll391-who-only-hath-immortality-where-a-prophecy-chart-came-from');
+    expect(RETIRED_LESSONS[OLD428].lessonId).toBe('ll379-in-returning-and-rest-a-people-who-stayed-home-the-burden');
+    expect(RETIRED_LESSONS[OLD427].lessonId).toBe('ll388-if-it-first-begin-at-us-two-prayers-in-the-temple-and-the');
+    expect(RETIRED_LESSONS[OLD425].lessonId).toBe('ll383-not-in-word-neither-in-tongue-thirty-years-of-talk-on-race');
     expect(RETIRED_LESSONS[OLD426].lessonId).toBe('ll397-the-truth-shall-make-you-free-a-feed-of-race-claims-tested');
     expect(RETIRED_LESSONS[OLD409].lessonId).toBe('ll389-not-by-might-nor-by-power-the-light-the-young-are-leaving');
     expect(RETIRED_LESSONS[OLD423].lessonId).toBe('ll390-not-after-the-flesh-the-mark-of-cain-the-painted-jesus-and');

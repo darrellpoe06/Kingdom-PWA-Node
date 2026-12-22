@@ -213,7 +213,10 @@ describe('the measurement that turns the rebuke on this house', () => {
     // when L187 was written, and later lessons SHOULD pick these up (that is
     // the point of the lesson). What must never happen is this lesson being the
     // only place the verse appears while the claim quietly goes stale.
-    expect(hits('Luke 4:19')).toBeLessThanOrEqual(2);
+    // 2026-12-22 (DR-2137): re-pinned 2 -> 3. L531 (This Day Is This Scripture
+    // Fulfilled) reads Luke 4:16-21 beside Isaiah 61:1-2 and teaches where Jesus
+    // stopped reading, which is exactly the pick-up this lesson asked for.
+    expect(hits('Luke 4:19')).toBeLessThanOrEqual(3);
     expect(hits('Isaiah 61:2')).toBeLessThanOrEqual(2);
   });
 

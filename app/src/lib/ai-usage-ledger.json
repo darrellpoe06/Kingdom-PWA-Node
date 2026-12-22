@@ -1463,6 +1463,21 @@
       "notes": "Thread 1a24717b56e23709. Week 114 while 104 to 113 are in flight."
     },
     {
+      "id": "ll531-scripture-fulfilled",
+      "date": "2026-12-22",
+      "task": "L531 This Day Is This Scripture Fulfilled (DR-2137)",
+      "drs": [
+        "DR-2137"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov131-let-us-rise-up-and-build",
       "date": "2026-12-19",
       "task": "sov131 Let Us Rise Up and Build: a Sovereign A.I. week from an app lesson row on a construction-robot company profile, whole-Word retrieval first, built by its generator",
@@ -2359,6 +2374,21 @@
       "notes": "Found by watching the number climb 17 to 24 with zero attempt-count movement, then reading acquire_row_lock. Same class as DR-1610: a surface contradicting itself. Caught 3 ways."
     },
     {
+      "id": "ll529-brick-for-stone",
+      "date": "2026-12-22",
+      "task": "L529 Brick for Stone (DR-2135)",
+      "drs": [
+        "DR-2135"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1869-upscayl-re-review",
       "date": "2026-12-15",
       "task": "Upscayl candidate re-reviewed; main's re-review ratchet green again (DR-1869)",
@@ -2586,6 +2616,21 @@
       "wallClockHours": 2.5,
       "estimateWithoutAiHours": 24,
       "notes": "0343 smoke PASS twice, two walls proven to catch; pull/read/file rehearsed on mocks (caught the Sunday Worship slip); the real read of the November picture is measured on the first dispatched run after merge, re-review 2026-11-27."
+    },
+    {
+      "id": "l427-fold",
+      "date": "2026-12-21",
+      "task": "Fold L427 into L388 (DR-2130)",
+      "drs": [
+        "DR-2130"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "lesson-ll325-god-is-able",
@@ -3829,6 +3874,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 4,
       "notes": "Proven to catch: main's hash gives 128 adjacent pairs, bound 8."
+    },
+    {
+      "id": "ll528-heartily",
+      "date": "2026-12-21",
+      "task": "L528 Heartily, and Not Unto Men (DR-2134)",
+      "drs": [
+        "DR-2134"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-speed-remembered",
@@ -5232,6 +5292,21 @@
       "notes": "Thread 1a1b1676a5e5c147. Proven to catch: a planted shard line in a compose file turned the house pin red."
     },
     {
+      "id": "l433-fold",
+      "date": "2026-12-21",
+      "task": "Fold L433 into L392 (DR-2133)",
+      "drs": [
+        "DR-2133"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "dr-1409-read-count",
       "date": "2026-11-10",
       "task": "The read count stopped re-finishing on every sentence past the evidence floor; inflated counts collapsed once; 8 tests reproduce the loop",
@@ -5837,6 +5912,21 @@
       "notes": "Darrell: use it for potential properties we are looking to purchase; other users will want it"
     },
     {
+      "id": "ll530-charity",
+      "date": "2026-12-22",
+      "task": "L530 Charity Shall Cover the Multitude of Sins (DR-2136)",
+      "drs": [
+        "DR-2136"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "builder-lesson-digit-points",
       "date": "2026-12-16",
       "task": "Builder lessons write '1. TITLE.' and the formatter cut the '1.' off, so the title became point 1 and a number dangled before each point; the author's digits now number the points when they are the structure",
@@ -6078,6 +6168,21 @@
       "wallClockHours": 0.1,
       "estimateWithoutAiHours": 1,
       "notes": "Darrell: How could I have 99% and not have read it"
+    },
+    {
+      "id": "l425-fold",
+      "date": "2026-12-21",
+      "task": "Fold L425 into L383 (DR-2129)",
+      "drs": [
+        "DR-2129"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "wcag-statement-every-app",
@@ -7356,6 +7461,21 @@
       "wallClockHours": 2.5,
       "estimateWithoutAiHours": 40,
       "notes": "53 reading batches fanned to subagents; validator + gate checked every addition"
+    },
+    {
+      "id": "ll532-he-removeth-kings",
+      "date": "2026-12-22",
+      "task": "L532 He Removeth Kings (DR-2138)",
+      "drs": [
+        "DR-2138"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-2031-the-learn-home-opens-on-its-tools",
@@ -8706,6 +8826,21 @@
       "notes": "DR-1940 predicted this outcome in writing and landed 45 minutes too late to stop it. Found from the bell's own run log, not from a report."
     },
     {
+      "id": "l428-fold",
+      "date": "2026-12-21",
+      "task": "Fold L428 into L379 (DR-2131)",
+      "drs": [
+        "DR-2131"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll383",
       "date": "2026-12-09",
       "task": "L383 Not in Word, Neither in Tongue: Living Lesson from app research row ed450231 (1992 PBS race special caption), Word first",
@@ -10027,6 +10162,21 @@
       "wallClockHours": 2,
       "estimateWithoutAiHours": 30,
       "notes": "Reserved DR-1496 and reserve/pm19 on origin. Verses filled from app/public/bible/kjv by scripts/pm19-fill.mjs, none typed. The three pieces were read whole from the second forward; www.wgu.edu, www.weforum.org, www.linkedin.com and Craft Education's site refused by the proxy (403), so figures are taught at their tier and one unsourced figure is left out; re-review 2026-11-27. Course hands-on work unrecorded (crowns record completion), named, re-review 2026-12-13."
+    },
+    {
+      "id": "l430-fold",
+      "date": "2026-12-21",
+      "task": "Fold L430 into L391 (DR-2132)",
+      "drs": [
+        "DR-2132"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "lesson-ll413-nas-e3c6e54b",
