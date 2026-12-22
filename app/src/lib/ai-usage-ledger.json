@@ -1493,6 +1493,21 @@
       "notes": ""
     },
     {
+      "id": "ll540-not-giving-heed-to-fables",
+      "date": "2026-12-22",
+      "task": "L540 Not Giving Heed to Fables (DR-2158)",
+      "drs": [
+        "DR-2158"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov131-let-us-rise-up-and-build",
       "date": "2026-12-19",
       "task": "sov131 Let Us Rise Up and Build: a Sovereign A.I. week from an app lesson row on a construction-robot company profile, whole-Word retrieval first, built by its generator",

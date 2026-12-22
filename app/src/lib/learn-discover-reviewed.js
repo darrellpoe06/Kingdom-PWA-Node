@@ -116,6 +116,8 @@ export const REVIEWED = Object.freeze({
     'll537-',
     // ll538 Consider the Vision (DR-2150): Daniel 9 sending the reader back to chapter 8 and Jeremiah, naming what we assume, parting in peace (Daniel 9:2, 9:23; Proverbs 18:17; Ephesians 4:3).
     'll538-',
+    // ll540 Not Giving Heed to Fables (DR-2158): who is a Jew by the Word and Abraham’s seed in Christ, bloodline claims tested by the names the Bible gives (Romans 2:29; Galatians 3:29; 1 Timothy 1:4).
+    'll540-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
