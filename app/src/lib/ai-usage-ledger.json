@@ -4737,6 +4737,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l555-diligent-in-his-business",
+      "date": "2026-12-22",
+      "task": "L555: diligent in his business",
+      "drs": [
+        "DR-2192"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll543-judgment-begins-at-his-house",
       "date": "2026-12-22",
       "task": "L543 Judgment Begins at His House (DR-2161)",
