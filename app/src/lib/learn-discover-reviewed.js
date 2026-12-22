@@ -43,7 +43,7 @@ export const REVIEWED = Object.freeze({
     'll422-',
     // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
     'll435-',
-    // ll447 The Kingdom of Yahweh and Social Justice, Part 1 (DR-1989): serving the least is serving Him (Matthew 25:40); His kingdom is not of this world (John 18:36); faith teaching.
+    // ll447 The Truth Will Come to the Light (DR-2168, rebuilt from DR-1989): the least of these (Matthew 25:40), the innocent convicted (Proverbs 17:15), the light not hidden (Matthew 5:15); faith teaching.
     'll447-',
     // ll453 None Other Name Under Heaven (DR-2089, rebuilt; DR-1998 house-built): Jesus the only way (John 14:6; Acts 4:12), carried in love to every stranger; faith.
     'll453-',
