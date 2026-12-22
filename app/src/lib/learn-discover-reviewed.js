@@ -110,6 +110,8 @@ export const REVIEWED = Object.freeze({
     'll534-',
     // ll535 Faithful and True (DR-2147): the two white horses read each in its setting, Daniel’s image and the stone, antichrist in John’s own words (Revelation 19:11, 19:13; Daniel 2:44).
     'll535-',
+    // ll536 I Will Write It in Their Hearts (DR-2148): the schoolmaster unto Christ, the law established by faith, love the fulfilling (Jeremiah 31:33; Galatians 3:24; Romans 3:31; 13:10).
+    'll536-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
