@@ -7024,6 +7024,21 @@
       "notes": ""
     },
     {
+      "id": "l450-retitle",
+      "date": "2026-12-22",
+      "task": "Retitle L450 so it no longer opens like L480 (DR-2165)",
+      "drs": [
+        "DR-2165"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "finished-product-not-a-prototype",
       "date": "2026-11-26",
       "task": "The new look as the finished product: shipped picture sizes, no prototype wording, quiz grades filed, verse spacing, resume after an ended pause, header garage button that stays put",
