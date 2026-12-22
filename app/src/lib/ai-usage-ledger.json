@@ -4617,6 +4617,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll543-judgment-begins-at-his-house",
+      "date": "2026-12-22",
+      "task": "L543 Judgment Begins at His House (DR-2161)",
+      "drs": [
+        "DR-2161"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1397-title-never-crushed",
       "date": "2026-11-10",
       "task": "A lesson row's title keeps a 12rem floor in the Latest and course lists, so Continue and Play wrap below it at large text sizes instead of crushing it",

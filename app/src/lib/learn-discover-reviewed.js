@@ -122,6 +122,8 @@ export const REVIEWED = Object.freeze({
     'll541-',
     // ll542 Justice and Judgment Are the Habitation of Thy Throne (DR-2160): one word pair through the Word, the plumbline in His hand, a church owned by no party (Psalms 89:14; Amos 5:24; 7:8).
     'll542-',
+    // ll543 Judgment Begins at His House (DR-2161): when the world mocks the church’s excesses, the bride is still His, and the believer goes inward and stands (1 Peter 4:17; Ephesians 5:25; Psalms 139:23).
+    'll543-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
