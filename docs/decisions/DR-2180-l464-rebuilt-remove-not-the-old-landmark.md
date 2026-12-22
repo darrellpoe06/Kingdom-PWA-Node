@@ -23,6 +23,8 @@ Rewritten whole on forgotten peoples and the history men tell, weighed by the Wo
 4. **As written**: the wise men unnumbered, unnamed and uncrowned (Matthew 2:1, 2:11); Magog a son of Japheth with no color recorded (Genesis 10:2). **Slavery in every hand**: Exodus 21:16; 1 Timothy 1:10. **A true witness**: Exodus 20:16; Proverbs 12:17; 14:5. **Glory in knowing Him**: Jeremiah 9:23, 9:24; 1 Corinthians 1:29; Romans 12:3; Philippians 3:7, 3:8; Ecclesiastes 7:10.
 5. Every field carries **WHY HE ALLOWS IT** (Psalms 10:14; 9:9; Daniel 2:21; Luke 1:52; Galatians 6:7; 3:28; Revelation 5:9; 7:9) and **WEIGHED BY THE WORD**: the narrator near in refusing erasure and in saying slavery belongs to no single race; partly far where claims outrun sources and worth is placed in ancestry. No contempt.
 
+The adult lesson cites its source, maker and link (DR-2035), and `a-sent-in-lesson-is-not-credited-to-darrell.test.js` now holds L464 with L453 and L457, the rebuilt lessons.
+
 ## What was measured
 
 | what | measured |
