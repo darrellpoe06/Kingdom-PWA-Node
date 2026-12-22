@@ -49,7 +49,7 @@ const chip = {
   muted: `${chipCls} border-[#B8B4AC] text-[#5A5751] bg-white`,
 };
 
-const COVENANT = 'Your passwords are locked on this device with your passphrase before they leave it. The server holds only the locked form; nobody at Family Operating Systems, and nobody with the database, can read them. Nobody can reset the passphrase either, because nobody else has it: keep the encrypted backup.';
+const COVENANT = 'Your passwords are locked on this device with your passphrase before they leave it. The server holds only the locked form; nobody at PoeTech, and nobody with the database, can read them. Nobody can reset the passphrase either, because nobody else has it: keep the encrypted backup.';
 
 function Strength({ value }) {
   const s = passwordStrength(value);

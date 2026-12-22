@@ -121,15 +121,15 @@
  "inf8-church-stack": {
   "verdict": "ANSWERS-LATE-OR-BURIED",
   "reason": "The answer (PoeTech, because the industry left the gap) is implied mid-opening; the rest catalogs the stack; ends on Psalm 127, never plainly naming who builds.",
-  "open": "THE QUESTION IN THE TITLE. Who builds a church's tech when no one else will? We do. For years COLG, the church we serve, could not get real technology support from the broader industry, and that gap is exactly why Family Operating Systems exists. We carry the home stack across the parking lot and build it for the church, and we build it for Him. Here is what that stack holds.",
-  "close": "BACK TO THE QUESTION. Who builds a church's tech when no one else will? Family Operating Systems does, starting with COLG, its named first community. We carry the same sovereign stack across the parking lot: its own NAS with an encrypted offsite backup, the Sanctuary LED wall, the broadcast chain, and member and financial data kept staff-gated. Then we document all of it so any church in the same gap can receive it as a gift. And over every builder stands the Lord: unless He builds the house, the builders labor in vain (Psalm 127:1).",
+  "open": "THE QUESTION IN THE TITLE. Who builds a church's tech when no one else will? We do. For years COLG, the church we serve, could not get real technology support from the broader industry, and that gap is exactly why PoeTech exists. We carry the home stack across the parking lot and build it for the church, and we build it for Him. Here is what that stack holds.",
+  "close": "BACK TO THE QUESTION. Who builds a church's tech when no one else will? PoeTech does, starting with COLG, its named first community. We carry the same sovereign stack across the parking lot: its own NAS with an encrypted offsite backup, the Sanctuary LED wall, the broadcast chain, and member and financial data kept staff-gated. Then we document all of it so any church in the same gap can receive it as a gift. And over every builder stands the Lord: unless He builds the house, the builders labor in vain (Psalm 127:1).",
   "teen": {
-   "open": "Who helps a church with technology when nobody else will? Family Operating Systems does, starting with our own church.",
-   "close": "So Family Operating Systems builds the church's tech, because the gap was real. And we write it all down so other churches can have it too."
+   "open": "Who helps a church with technology when nobody else will? PoeTech does, starting with our own church.",
+   "close": "So PoeTech builds the church's tech, because the gap was real. And we write it all down so other churches can have it too."
   },
   "senior": {
-   "open": "The title asks who will build a church's technology when the wider industry will not. Family Operating Systems was formed to answer exactly that gap, beginning with COLG, its named first community.",
-   "close": "So the answer is Family Operating Systems, carrying its home stack to the church and documenting it so any church in the same situation can receive it. We build, and the Lord builds the house (Psalm 127:1)."
+   "open": "The title asks who will build a church's technology when the wider industry will not. PoeTech was formed to answer exactly that gap, beginning with COLG, its named first community.",
+   "close": "So the answer is PoeTech, carrying its home stack to the church and documenting it so any church in the same situation can receive it. We build, and the Lord builds the house (Psalm 127:1)."
   }
  }
 }

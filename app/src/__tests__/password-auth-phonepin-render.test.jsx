@@ -68,7 +68,7 @@ describe('the church door wears the church, not PoeTech (DR-0174)', () => {
 
   it('with NO brand: PoeTech front door is unchanged', async () => {
     await mount({ mode: 'signup' });
-    expect(container.textContent).toContain('Family Operating Systems');
+    expect(container.textContent).toContain('PoeTech');
     expect(container.querySelector('img[src="/lovecorner-icon-192.png"]')).toBeNull();
   });
 });

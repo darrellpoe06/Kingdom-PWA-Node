@@ -94,12 +94,12 @@ export default function ConferenceRegister() {
             className="w-full flex items-center justify-between gap-2 text-left text-sm font-semibold text-[#1A1815] min-h-[44px] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
             style={{ fontFamily: '"Fraunces", serif' }}
           >
-            <span>What is this app? · About Family Operating Systems</span>
+            <span>What is this app? · About PoeTech</span>
             <span aria-hidden="true" className="text-[#B85838] text-lg leading-none">{aboutOpen ? '−' : '+'}</span>
           </button>
           <div id="about-poetech" hidden={!aboutOpen} className="mt-3 space-y-3">
             <p className="text-[0.8125rem] text-[#1A1815] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
-              This registration is part of <span className="font-semibold">Family Operating Systems</span> — a platform built for {conf.host} and our community. The Assembly is just the start: the free app brings the conference, church resources, and a way to stay connected together in one place.
+              This registration is part of <span className="font-semibold">PoeTech</span> — a platform built for {conf.host} and our community. The Assembly is just the start: the free app brings the conference, church resources, and a way to stay connected together in one place.
             </p>
             <p className="text-[0.8125rem] text-[#1A1815] leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
               We build to <span className="font-semibold">serve the community, not to extract from it</span>: your information stays with the church — never sold, never shared, never used for ads. You decide what you share.
@@ -111,7 +111,7 @@ export default function ConferenceRegister() {
         </div>
 
         <p className="text-[0.6875rem] text-[#5A5751] mt-4" style={{ fontFamily: '"Fraunces", serif' }}>
-          Questions? Reach a church leader. Built and powered by Family Operating Systems for {conf.host} — from Family Operating Systems to our community.
+          Questions? Reach a church leader. Built and powered by PoeTech for {conf.host} — from PoeTech to our community.
         </p>
       </div>
     </div>

@@ -101,7 +101,7 @@ export const DEFAULT_ARTWORK = [
  */
 export function cardIdentity(w) {
   const loc = w && w.location ? w.location : null;
-  if (!loc || typeof loc.pathname !== 'string') return { artist: 'Family Operating Systems', artwork: DEFAULT_ARTWORK };
+  if (!loc || typeof loc.pathname !== 'string') return { artist: 'PoeTech', artwork: DEFAULT_ARTWORK };
   const door = currentDoor(loc.pathname, loc.search || '');
   return { artist: door.label, artwork: doorArtwork(loc.pathname, loc.search || '') };
 }

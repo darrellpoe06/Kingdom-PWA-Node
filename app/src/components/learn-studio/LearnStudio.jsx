@@ -371,9 +371,11 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
       </div>
       <h1 className="ls-cover-title">{p.displayTitle}</h1>
       {/* The author's complete original title, directly under the new title. */}
-      <p className="ls-original" data-testid="original-title">
-        {p.originalTitle}
-      </p>
+      {String(p.originalTitle || '').trim() !== String(p.displayTitle || '').trim() && (
+        <p className="ls-original" data-testid="original-title">
+          {p.originalTitle}
+        </p>
+      )}
       <p className="ls-cover-meta">
         {p.courseTitle} · Lesson {p.number ?? ''}
         {p.duration ? ` · ${p.duration} to listen` : ''}
@@ -744,7 +746,7 @@ export default function LearnStudio({
                     fixedCourse={courseKey}
                     order={order}
                     onlyIds={partIds}
-                    onListen={listen}
+                    onListen={(x) => read(x, 'play')}
                     listTestId="course-list"
                     markFor={markFor}
                     onVersion={version}

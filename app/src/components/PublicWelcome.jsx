@@ -169,7 +169,7 @@ export default function PublicWelcome({ catalog = LEARN_CATALOG, placement = 'to
       <div className="px-4 py-3 space-y-2">
         <p className="text-sm text-[#1A1815] leading-relaxed" style={SERIF}>
           This is <strong>The Love Corner</strong> — the study and stewardship space of
-          <strong> The Church of the Living God</strong>, built on Family Operating Systems. It exists so that
+          <strong> The Church of the Living God</strong>, built on PoeTech. It exists so that
           Yahweh’s Word comes first, in plain language, to anyone who wants it: a teenager on a
           phone, an elder who would rather listen than read, a family at a kitchen table. Every
           teaching opens with Scripture, every verse is quoted word-for-word from the KJV, and

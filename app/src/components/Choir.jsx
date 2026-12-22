@@ -526,7 +526,7 @@ function RosterPanel({ members, invites = [], canEdit, onAdd, onRemove, onInvite
       {canEdit && onInvite && (
         <div className="bg-[#FAF8F4] border border-[#5A6E3D] p-3 mb-3">
           <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A6E3D] font-semibold mb-1">Invite a member to the choir</div>
-          <p className="text-[0.6875rem] text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>Send an email invite. When they sign in to Family Operating Systems they'll see the Choir tab. Use "Co-director" for someone who should edit.</p>
+          <p className="text-[0.6875rem] text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>Send an email invite. When they sign in to PoeTech they'll see the Choir tab. Use "Co-director" for someone who should edit.</p>
           <div className="flex items-end gap-2 flex-wrap">
             <div className="flex-1 min-w-[180px]"><label className={LABEL} htmlFor="ci-email">Email</label><input id="ci-email" type="email" className={FIELD} value={inv.email} onChange={(e) => setInv((p) => ({ ...p, email: e.target.value }))} placeholder="member@email.com" /></div>
             <div><label className={LABEL} htmlFor="ci-role">Access</label>

@@ -122,7 +122,7 @@ export default function HelpWalkthrough({ setView, setChurchView, setBooksView }
       )}
 
       <Modal open={openTour} onClose={() => setOpenTour(false)} labelledBy="tour-title" maxWidthClass="max-w-md">
-        <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1 pr-8">Welcome to Family Operating Systems</div>
+        <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1 pr-8">Welcome to PoeTech</div>
         <h2 id="tour-title" className="text-xl sm:text-2xl text-[#1A1815] leading-tight pr-6" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>
           The quick tour
         </h2>

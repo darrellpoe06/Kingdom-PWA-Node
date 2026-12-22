@@ -74,14 +74,14 @@ export default function PromptHistory({ deps = LIVE, refreshKey = 0 }) {
         </div>
       </div>
       <p className="text-[0.6875rem] text-[#5A5751] italic mt-1" style={SERIF}>
-        Every lesson and Family Operating Systems request you send is kept here, dated, with how often you used it. Anything else is kept when you choose Save as prompt. Only you can see these.
+        Every lesson and PoeTech request you send is kept here, dated, with how often you used it. Anything else is kept when you choose Save as prompt. Only you can see these.
       </p>
       {said && <p role="status" className="text-[0.6875rem] text-[#5A6E3D] mt-1" style={SERIF}>{said}</p>}
       {!state.ok && state.reason !== 'loading' && (
         <p className="text-[0.6875rem] text-[#B85838] mt-2" style={SERIF} data-testid="prompt-unavailable">Your prompts could not be read ({state.reason}). Sign in, then reopen this page.</p>
       )}
       {state.ok && state.rows.length === 0 && (
-        <p className="text-[0.6875rem] text-[#5A5751] mt-2" style={SERIF}>Nothing kept yet. Send a lesson or a Family Operating Systems request above, or choose Save as prompt.</p>
+        <p className="text-[0.6875rem] text-[#5A5751] mt-2" style={SERIF}>Nothing kept yet. Send a lesson or a PoeTech request above, or choose Save as prompt.</p>
       )}
       {state.ok && state.rows.length > 0 && shown.length === 0 && (
         <p className="text-[0.6875rem] text-[#5A5751] mt-2" style={SERIF}>No prompt shares a word with that search.</p>

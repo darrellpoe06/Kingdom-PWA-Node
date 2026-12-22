@@ -26,7 +26,7 @@ export function SalesFooterBanner({ currentView, setView }) {
 
   const pitches = [
     { headline: '6 weeks, not 6 months.', detail: 'Want this velocity for your project? Faster + better than the big team because we\'re intimate.', cta: 'See three ways to work together' },
-    { headline: 'Pay us to get done now.', detail: 'Hourly · Retainer · Equity-shadow. Operators who ship, not consultants who slide-deck.', cta: 'View Family Operating Systems Services →' },
+    { headline: 'Pay us to get done now.', detail: 'Hourly · Retainer · Equity-shadow. Operators who ship, not consultants who slide-deck.', cta: 'View PoeTech Services →' },
     { headline: 'Dev/ops AND business.', detail: 'Rare combination. We understand your stack and your P&L. Same call, same person, same week.', cta: 'See what we can build →' },
     { headline: 'Built to run lean.', detail: 'Lower price reflects lower overhead, not lower quality. No partner-track hours, no junior handoffs.', cta: 'Get a quote →' },
     { headline: 'Intimate by design.', detail: 'You talk to the people doing the work. No account managers. No telephone game. The person you call codes.', cta: 'Start a conversation →' },
@@ -53,7 +53,7 @@ export function SalesFooterBanner({ currentView, setView }) {
     <section className="mt-10 mb-2">
       <div className="bg-white border border-[#B85838] hover:border-[#1A1815] transition-colors">
         <div className="px-3 py-1 border-b border-[#E8E4DC] flex items-baseline justify-between gap-2">
-          <div className="text-[0.5625rem] uppercase tracking-[0.25em] text-[#5A5751]">⌾ Family Operating Systems Services · Built lean, priced fair</div>
+          <div className="text-[0.5625rem] uppercase tracking-[0.25em] text-[#5A5751]">⌾ PoeTech Services · Built lean, priced fair</div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1">
               {pitches.map((_, i) => (

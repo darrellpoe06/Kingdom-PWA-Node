@@ -1131,6 +1131,22 @@
       "notes": ""
     },
     {
+      "id": "noah-by-name-and-play-reads",
+      "date": "2026-12-22",
+      "task": "Known Bible names in lessons, and Play and titles open the lesson as asked",
+      "drs": [
+        "DR-2183",
+        "DR-2184"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 10,
+      "notes": "Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "lesson-ll429-nas-43639e8b",
       "date": "2026-12-16",
       "task": "L429 Systemic Racism and Its Impact on Society: a Living Lesson built on the NAS by the lesson builder from row(s) e1aff195, written by tower-right",
@@ -3364,6 +3380,21 @@
       "notes": "Root cause of the stalled hosted copy found in the mirror read; fix, tests, census line, record."
     },
     {
+      "id": "rent-zero-never-erases",
+      "date": "2026-12-22",
+      "task": "A newer cloud row carrying 0 overwrote typed rents and mortgages; money fields now keep the typed figure",
+      "drs": [
+        "DR-2177"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": "Rebuilt from held PR 2478. Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "ll501-lest-thy-brother-should-seem-vile-the-sentence-that-never",
       "date": "2026-12-19",
       "task": "L501 Lest Thy Brother Should Seem Vile: a Living Lesson from an app lesson row on a lecture about mass incarceration and the record after release, whole-Word retrieval first",
@@ -4951,6 +4982,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": "Darrell: Explain the before and after in a lesson."
+    },
+    {
+      "id": "poetech-is-the-name",
+      "date": "2026-12-22",
+      "task": "The PoeTech name put back across the app after DR-2095 replaced it with the description",
+      "drs": [
+        "DR-2178"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": "Reversal of 3293 on current main. Wall-clock is the session's own reading, no token meter."
     },
     {
       "id": "lesson-ll454-nas-b5cd7901",

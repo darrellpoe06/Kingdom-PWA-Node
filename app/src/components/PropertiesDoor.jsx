@@ -691,7 +691,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           {chosen.id === 'landlord' ? (
             <p className="pp-panel-note" data-testid="landlord-note">
               Sign in or create a profile, and you choose how to run your doors: <strong>Poe Properties by itself</strong>,
-              or <strong>the full app</strong> with the properties inside it. Already on a landlord&rsquo;s team? The same
+              or <strong>the full PoeTech app</strong> with the properties inside it. Already on a landlord&rsquo;s team? The same
               sign-in takes you to your seat.
             </p>
           ) : (

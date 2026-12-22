@@ -58,7 +58,7 @@ import { GENERATIVE_VISUAL_PIPELINE } from '../lib/venue-cast.js';
 import { buildEternalProcessingCourses, wordFirstLead } from '../lib/eternal-algorithms-course.js';
 import { buildLessonArc, sessionMinutesFromFlow, readAloudTextFromArc, LESSON_ARC } from '../lib/lesson-flow.js';
 import { courseDuration, formatDuration } from '../lib/course-duration.js';
-import { formatLessonText, lessonPoints, lessonSectionPlan } from '../lib/lesson-format.js';
+import { formatLessonText, lessonPoints, lessonSectionPlan } from '../lib/lesson-format.js'; import { withClearNames } from '../lib/clear-names.js';
 import { walkState, stepParagraph, stepPoint } from '../lib/lesson-walk.js';
 import { useOpenWithTheWord } from '../lib/show-the-word.js';
 import { setReadTarget, clearReadTarget, requestRead } from '../lib/read-target.js';
@@ -305,11 +305,11 @@ const DIAGRAMS = {
     </svg>
   ),
   'network-vlans': (
-    <svg viewBox="0 0 680 140" role="img" aria-label="The gateway is the internet door and the inside walls; VLANs separate family, COLG, TLC, properties, Family Operating Systems" className="w-full h-auto">
+    <svg viewBox="0 0 680 140" role="img" aria-label="The gateway is the internet door and the inside walls; VLANs separate family, COLG, TLC, properties, PoeTech" className="w-full h-auto">
       <title>The gateway and its VLAN walls</title>
       {diagramBox(250, 8, 180, 'Gateway (UCG-Max)', 'internet door + walls', '#FAF8F4', '#1A1815')}
       <line x1="340" y1="52" x2="340" y2="70" stroke="#B85838" strokeWidth="2" />
-      {['Family', 'COLG', 'TLC', 'Properties', 'Family Operating Systems'].map((l, i) => (
+      {['Family', 'COLG', 'TLC', 'Properties', 'PoeTech'].map((l, i) => (
         <g key={l}>
           <rect x={20 + i * 130} y={78} width="118" height="44" fill="#FAF8F4" stroke="#5A6E3D" strokeWidth="1.5" />
           <text x={79 + i * 130} y={104} textAnchor="middle" fontSize="10" fontWeight="600" fill="#1A1815" fontFamily="Fraunces, serif">{l}</text>
@@ -789,7 +789,7 @@ export function lessonSections(items, rhythm = SECTION_RHYTHM) {
 // different points on one screen were all called 1. A single-text caller passes
 // nothing and the text plans itself, exactly as before.
 export function LessonProse({ text, plan = null, className = 'text-xs text-[#1A1815]' }) {
-  const { items } = formatLessonText(text, plan);
+  const { items } = formatLessonText(withClearNames(text), plan);
   if (!items.length) return null;
   const serif = { fontFamily: '"Fraunces", serif' };
   // THE TAIL IS A DROPDOWN (DR-1372): "the asking others for their testimony
@@ -4222,7 +4222,7 @@ function CourseView({
 
       {!focusModule && (
       <p className="text-[0.6875rem] text-[#5A5751] mt-5" style={{ fontFamily: '"Fraunces", serif' }}>
-        Taught by Darrell Poe · The Church of the Living God · built on Family Operating Systems. The first community we serve, the way we serve every community after.
+        Taught by Darrell Poe · The Church of the Living God · built on PoeTech. The first community we serve, the way we serve every community after.
       </p>
       )}
       </div>
@@ -4432,7 +4432,7 @@ function ChurchLearn({
   // The nonce makes a second tap on the same title work.
   const [presentRequest, setPresentRequest] = useState(null);
   const playLesson = (courseKey, lessonId) => {
-    if (viaStudio(courseKey, lessonId, { mode: 'listen' })) return;
+    if (viaStudio(courseKey, lessonId, { mode: 'read', play: true })) return; // the words open and the voice begins (DR-2184)
     setActiveKey(courseKey);
     // The course's own view answers a Play request, and it is mounted only on
     // the Lessons area (DR-1183). From Latest (DR-1251) the area has to come
@@ -4865,7 +4865,7 @@ function ChurchLearn({
   }, [courses]);
   const readVersion = (courseKey, lessonId, versionId) => {
     if (typeof setAgeBand === 'function' && versionId) setAgeBand(versionId);
-    if (viaStudio(courseKey, lessonId, { mode: 'read', level: versionId })) return;
+    if (viaStudio(courseKey, lessonId, { mode: 'read', level: versionId, top: true })) return;
     if (learnLevel && learnLevel !== 'auto' && typeof setLearnLevel === 'function') setLearnLevel('auto');
     resumeNow({ courseKey, lessonId });
     requestRead(lessonId, { startSentence: 0 });
@@ -4879,7 +4879,7 @@ function ChurchLearn({
   // through the opener it registers; with none (classic view, or a lesson it cannot open) the classic path runs exactly as before.
   const studioOpenRef = React.useRef(null);
   const viaStudio = (courseKey, lessonId, opts) => !!(studioOpenRef.current && courseKey && lessonId && studioOpenRef.current(courseKey, lessonId, opts || {}));
-  const openLessonFromList = (k, id) => { if (!viaStudio(k, id)) openLessonClassic(k, id); };
+  const openLessonFromList = (k, id) => { if (!viaStudio(k, id, { mode: 'read', top: true })) openLessonClassic(k, id); };
   const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); };
   // A TAPPED LESSON OPENS THE LESSON (2026-12-01): the new look's opener answers first; a request waits for the catalog.
   const answerOpen = useOpenLessonRequest({ courses, viaStudio, resumeNow });
@@ -5184,7 +5184,7 @@ function ChurchLearn({
             { id: 'browse', label: 'Browse', explain: 'Another way in: pick an area, then a course, then a lesson. One screen at a time.', render: () => null },
             { id: 'find', label: 'Find', explain: dept ? 'Search this course by title, topic, or verse.' : 'Search every course by title, topic, or verse, or browse the whole shelf.', render: () => null },
             { id: 'record', label: recordHead && recordHead.lessonsRead > 0 ? `Record · ${recordHead.lessonsRead}` : 'Record', explain: classRecordSummary, render: () => null },
-            { id: 'downloads', label: 'Downloads', explain: dept ? (courseOpen ? `Download ${active.meta.title}, every lesson at the levels chosen.` : 'Downloads of a chosen course.') : 'This course’s download, and every finished lesson in the app, counted live, in one download.', render: () => null },
+            { id: 'downloads', label: 'Downloads', explain: dept ? (courseOpen ? `Download ${active.meta.title}, every lesson at the levels chosen.` : 'Downloads of a chosen course.') : 'This course’s download, and every finished lesson in the PoeTech App, counted live, in one download.', render: () => null },
           ];
           return (
             <div className="mb-3" data-testid="learn-areas">
@@ -5826,7 +5826,7 @@ function ChurchLearn({
             by learn-catalog-render.test.jsx. */}
         {learnArea === 'downloads' && courses.length > 1 && !lessonFocus && !dept && (
           <p className="text-[0.6875rem] uppercase tracking-wider text-[#5A5751] mb-2">
-            {courses.length} courses · {courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons — every finished lesson in the app, in one place
+            {courses.length} courses · {courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons — every finished lesson in the PoeTech App, in one place
           </p>
         )}
         {/* DOWNLOAD EVERY LESSON (DR-0722) — sized first, paused and resumed, skipping what is here. */}

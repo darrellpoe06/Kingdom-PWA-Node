@@ -61,7 +61,7 @@ function Opportunities({ opportunities, totals, skillProfiles = [], addSkillProf
       endDate: endIso,
       status: projectStatus,
       domain: 'business-poetech',
-      description: `Auto-created from Dev/Ops opportunity matcher.${projectStatus === 'tbd' ? '\n\n⚐ TBD · parked because the family is already at or near capacity. Promote to Active from Projects tab when bandwidth opens up.' : ''}\n\nOpportunity: ${op.title} (${op.category})\nSkill tags: ${op.skillTags.join(', ')}\nTypical earnings: $${op.earningsLow}–$${op.earningsHigh}/mo · ${op.hoursPerWeek} hrs/wk\nStartup cost: $${op.startupCost} · time to first dollar: ${op.timeToFirstDollar}\n\nExample to model: ${op.example}\n\nFamily Operating Systems wraps you with: ${op.techStack}`,
+      description: `Auto-created from Dev/Ops opportunity matcher.${projectStatus === 'tbd' ? '\n\n⚐ TBD · parked because the family is already at or near capacity. Promote to Active from Projects tab when bandwidth opens up.' : ''}\n\nOpportunity: ${op.title} (${op.category})\nSkill tags: ${op.skillTags.join(', ')}\nTypical earnings: $${op.earningsLow}–$${op.earningsHigh}/mo · ${op.hoursPerWeek} hrs/wk\nStartup cost: $${op.startupCost} · time to first dollar: ${op.timeToFirstDollar}\n\nExample to model: ${op.example}\n\nPoeTech wraps you with: ${op.techStack}`,
       hoursPerWeek: op.hoursPerWeek,
       entityId: 'e-personal',
       contractorIds: [],
@@ -74,7 +74,7 @@ function Opportunities({ opportunities, totals, skillProfiles = [], addSkillProf
       entityId: 'e-personal',
       projectId: '', // user can link to the new project after the auto-created project gets its id
       contractorName: '', contractorEmail: '', contractorPhone: '',
-      scopeOfWork: `Build the tech stack to wrap ${profile.name} into the "${op.title}" path.\n\nWhat Family Operating Systems delivers: ${op.techStack}`,
+      scopeOfWork: `Build the tech stack to wrap ${profile.name} into the "${op.title}" path.\n\nWhat PoeTech delivers: ${op.techStack}`,
       deliverables: '',
       materials: '',
       schedule: `Discovery within 1 week. Build target: ${endIso}.`,
@@ -284,9 +284,9 @@ function Opportunities({ opportunities, totals, skillProfiles = [], addSkillProf
         <>
       {/* DEMOTED — was the lead, now the answer to "I picked one, who builds it?" */}
       <section className="bg-[#FAF8F4] border border-[#1A1815] p-4 sm:p-5">
-        <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1">Picked one? Here's how Family Operating Systems wraps it.</div>
+        <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1">Picked one? Here's how PoeTech wraps it.</div>
         <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
-          The four engagement models below are how Family Operating Systems actually builds the technology around an option you pick — from a Saturday hobbyist setup up through full enterprise transformation.
+          The four engagement models below are how PoeTech actually builds the technology around an option you pick — from a Saturday hobbyist setup up through full enterprise transformation.
         </p>
       </section>
       <PoeTechDifferentiation />
@@ -321,9 +321,9 @@ function Opportunities({ opportunities, totals, skillProfiles = [], addSkillProf
       {/* HERO — orient the user */}
       <section className="bg-white border border-[#1A1815] p-5 sm:p-6">
         <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] mb-1 font-medium">Dev/Ops · Your Entrepreneurial Options</div>
-        <h2 className="text-2xl sm:text-3xl" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Your skills · what's working for people like you · how Family Operating Systems wraps it.</h2>
+        <h2 className="text-2xl sm:text-3xl" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>Your skills · what's working for people like you · how PoeTech wraps it.</h2>
         <p className="text-sm leading-relaxed mt-2 text-[#5A5751] max-w-prose" style={{ fontFamily: '"Fraunces", serif' }}>
-          Add the skills, hours, and situation of each person in your household. We match them against curated entrepreneurial paths that real people run today, with what Family Operating Systems can build to wrap that path in tech. <strong>You're seeing {optionsPerProfile} option{optionsPerProfile === 1 ? '' : 's'} per person at your tier.</strong>
+          Add the skills, hours, and situation of each person in your household. We match them against curated entrepreneurial paths that real people run today, with what PoeTech can build to wrap that path in tech. <strong>You're seeing {optionsPerProfile} option{optionsPerProfile === 1 ? '' : 's'} per person at your tier.</strong>
         </p>
       </section>
 
@@ -400,7 +400,7 @@ function PoeTechDifferentiation() {
     {
       kind: 'Bundled',
       title: 'Unified across life and work',
-      detail: 'Financial + Practice + Projects + Spiritual + Community in one tool. Most competitors do ONE domain well (Stessa for rentals, QuickBooks for books, Practice Better for clinics). Family Operating Systems is the only platform organized around a family rather than a function.',
+      detail: 'Financial + Practice + Projects + Spiritual + Community in one tool. Most competitors do ONE domain well (Stessa for rentals, QuickBooks for books, Practice Better for clinics). PoeTech is the only platform organized around a family rather than a function.',
       strength: 'Medium'
     },
   ];
@@ -476,7 +476,7 @@ function LowHangingFruit() {
       revenue: '$5-15K/yr',
       window: 'Quarter 1-2',
       who: 'Darrell',
-      detail: 'You already teach at COLG. Quarterly workshop series on faith-integrated stewardship. Love offering $25-50 × 20-50 attendees × 4 events/yr. Also drives Loved Ones tier sign-ups and warm market for Family Operating Systems.',
+      detail: 'You already teach at COLG. Quarterly workshop series on faith-integrated stewardship. Love offering $25-50 × 20-50 attendees × 4 events/yr. Also drives Loved Ones tier sign-ups and warm market for PoeTech.',
     },
     {
       name: 'Affiliate revenue from tools we recommend',
@@ -487,7 +487,7 @@ function LowHangingFruit() {
       detail: 'Acuity, Stripe, Cloudflare, KDP, hosting providers — all have affiliate programs. We recommend them anyway. Sign up, get unique links, use in product + briefs. $0 work after setup. Recurring passively.',
     },
     {
-      name: 'Family Operating Systems Stewardship Newsletter',
+      name: 'PoeTech Stewardship Newsletter',
       effort: 'Medium (weekly)',
       revenue: '$500-2K/mo within 6mo',
       window: 'Quarter 2',
@@ -516,7 +516,7 @@ function LowHangingFruit() {
       revenue: '$200-2K/mo passive',
       window: 'Quarter 2',
       who: 'Setup once',
-      detail: 'Productize the contractor scope templates as standalone PDF downloads. $19-49 each. Sold to non-subscribers who want the document without the app. Gumroad or Family Operating Systems Bookstore. Drives subscription upgrades.',
+      detail: 'Productize the contractor scope templates as standalone PDF downloads. $19-49 each. Sold to non-subscribers who want the document without the app. Gumroad or PoeTech Bookstore. Drives subscription upgrades.',
     },
     {
       // 2026-06-02 refactored per tier-review Decision 3 (commit 4cb55b9). The
@@ -525,12 +525,12 @@ function LowHangingFruit() {
       // Projects + Legal) while offering LESS. Do NOT ship it as a tier. The real seam
       // is the $39->$89 jump for the 4-10-door landlord who does not want Legal/Projects
       // -- served by a per-property add-on on PoeTech+, not a new overshooting tier.
-      name: 'Plus Per-Property Add-On',
+      name: 'PoeTech+ Per-Property Add-On',
       effort: 'Low (add-on, not a new tier)',
-      revenue: '+$8/door above 3 (Plus extension)',
+      revenue: '+$8/door above 3 (PoeTech+ extension)',
       window: 'Phase 5 (with billing)',
       who: 'Product',
-      detail: 'Serve the 4-10-door landlord who has outgrown Plus (3 properties) but does not need Household\'s Legal Matters / Projects. Instead of a "Small Landlord" tier that would cost more than Household for fewer features, add a metered +$8/door add-on on top of Plus ($39). Keeps the flat-vs-per-unit moat intact: a 6-door landlord pays $39 + 3x$8 = $63, still well under Household $89, and steps up to Household only when they want the document vault or multi-domain Projects.',
+      detail: 'Serve the 4-10-door landlord who has outgrown PoeTech+ (3 properties) but does not need Household\'s Legal Matters / Projects. Instead of a "Small Landlord" tier that would cost more than Household for fewer features, add a metered +$8/door add-on on top of PoeTech+ ($39). Keeps the flat-vs-per-unit moat intact: a 6-door landlord pays $39 + 3x$8 = $63, still well under Household $89, and steps up to Household only when they want the document vault or multi-domain Projects.',
     },
   ];
 
@@ -591,8 +591,8 @@ function PoeTechServicesPortfolio() {
       name: 'Revenue Share · 1099 Partnership',
       tagline: 'Equity-like stake in the resulting business. We build together. Split the profits.',
       pricing: '20%–49% ownership (negotiable based on lift)',
-      best: 'For founders whose idea is strong but capital is short. We do situational analysis, build, and grow it together. Aligned incentives — Family Operating Systems wins when you win.',
-      includes: ['All Retainer features','Full situational analysis + market research','Full build · ongoing iteration','Strategic operations support','Family Operating Systems holds 1099 ownership stake in resulting LLC','Profits split per agreed structure'],
+      best: 'For founders whose idea is strong but capital is short. We do situational analysis, build, and grow it together. Aligned incentives — PoeTech wins when you win.',
+      includes: ['All Retainer features','Full situational analysis + market research','Full build · ongoing iteration','Strategic operations support','PoeTech holds 1099 ownership stake in resulting LLC','Profits split per agreed structure'],
       forWho: 'Founders who would otherwise have to dilute themselves into venture capital. The Yahweh-approves alternative: keep ownership in the community, not Sand Hill Road.',
       color: 'border-[#5A6E3D]',
     },
@@ -609,9 +609,9 @@ function PoeTechServicesPortfolio() {
 
   return (
     <section>
-      <SectionTitle eyebrow="Family Operating Systems Services">Four Ways to Work Together</SectionTitle>
+      <SectionTitle eyebrow="PoeTech Services">Four Ways to Work Together</SectionTitle>
       <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-        The product (the Family Operating Systems app) compounds over years. The services pay the bills this month and the next, and seeds business systems for organizations and individuals who have ideas but need a trained team to bring them to life. <strong>You see us. You talk to us. The personal touch is the point.</strong>
+        PoeTech-the-product (Family OS app) compounds over years. PoeTech-the-services pays the bills this month and the next, and seeds business systems for organizations and individuals who have ideas but need a trained team to bring them to life. <strong>You see us. You talk to us. The personal touch is the point.</strong>
       </p>
 
       {/* v27: Why Hire Us — direct positioning callout */}
@@ -662,7 +662,7 @@ function PoeTechServicesPortfolio() {
           <div className="bg-[#FAF8F4] border border-[#5A6E3D] p-4">
             <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#5A6E3D] font-semibold mb-1">Family · Small Business · Founders</div>
             <p className="text-sm mb-2" style={{ fontFamily: '"Fraunces", serif' }}>
-              Accessible by design. Foundation tier free forever. Loved Ones free Plus for life (first 100 COLG families). Subscriptions $39–$249/mo. Community tier free for families in need (sponsor-funded).
+              Accessible by design. Foundation tier free forever. Loved Ones free PoeTech+ for life (first 100 COLG families). Subscriptions $39–$249/mo. Community tier free for families in need (sponsor-funded).
             </p>
             <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>
               No one is priced out of stewardship.
@@ -710,7 +710,7 @@ function PoeTechServicesPortfolio() {
 
       {/* Annual revenue scenarios */}
       <div className="bg-white border border-[#1A1815] p-5 mt-4">
-        <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-medium mb-2">Year-Ahead Visibility · Family Operating Systems Services Revenue</div>
+        <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-medium mb-2">Year-Ahead Visibility · PoeTech Services Revenue</div>
         <p className="text-sm leading-relaxed mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
           What this looks like over 12 months as a portfolio mix:
         </p>
@@ -733,7 +733,7 @@ function PoeTechServicesPortfolio() {
           </div>
         </div>
         <p className="text-xs text-[#5A5751] italic mt-3" style={{ fontFamily: '"Fraunces", serif' }}>
-          This is the bridge from where the Poes are today to where the product reaches scale. Services revenue covers operations and funds the build for the family OS without diluting ownership. Patient capital, compounded.
+          This is the bridge from where the Poes are today to where PoeTech-the-product reaches scale. Services revenue covers operations and funds the build for the family OS without diluting ownership. Patient capital, compounded.
         </p>
       </div>
 
@@ -741,7 +741,7 @@ function PoeTechServicesPortfolio() {
       <div className="bg-white border-2 border-dashed border-[#B85838] p-5 mt-4">
         <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-medium mb-2">⚡ Active Conversations</div>
         <p className="text-sm leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
-          Two warm prospects are already interested — each with business background and some tech experience, both looking for the personal touch Family Operating Systems offers. Treat them as Project or Retainer engagements first; convert to Revenue Share when fit becomes obvious. See "Active This Year" below for the entries.
+          Two warm prospects are already interested — each with business background and some tech experience, both looking for the personal touch PoeTech offers. Treat them as Project or Retainer engagements first; convert to Revenue Share when fit becomes obvious. See "Active This Year" below for the entries.
         </p>
       </div>
     </section>
@@ -764,23 +764,23 @@ function PoeTechProjections() {
   const milestones = [
     { customers: 100,       year: 1,  context: 'Warm market · Loved Ones tier · Church + family network', poeFamily: 'Still paying down personal debt' },
     { customers: 1000,      year: 2,  context: 'Word of mouth from first 100 · early product-led growth', poeFamily: 'Consumer debt-free path clearly working' },
-    { customers: 10000,     year: 4,  context: 'Crossed into mainstream awareness · Marketing module live', poeFamily: `~7 of ${FAMILY_MINISTRIES.poeProperties.rentals} rentals paid off · Real income from Family Operating Systems` },
-    { customers: 100000,    year: 7,  context: 'Calendly was here at year 7 · Family Operating Systems hardware DTC viable', poeFamily: 'All rentals owned free · Compounding from Family Operating Systems equity' },
+    { customers: 10000,     year: 4,  context: 'Crossed into mainstream awareness · Marketing module live', poeFamily: `~7 of ${FAMILY_MINISTRIES.poeProperties.rentals} rentals paid off · Real income from PoeTech` },
+    { customers: 100000,    year: 7,  context: 'Calendly was here at year 7 · PoeTech hardware DTC viable', poeFamily: 'All rentals owned free · Compounding from PoeTech equity' },
     { customers: 1000000,   year: 10, context: 'Major SaaS scale · Mission-level impact across families', poeFamily: 'Generational wealth · Full Sabbath rest possible' },
   ];
 
   return (
     <section>
-      <SectionTitle eyebrow="The business">Projections · The Invisible View</SectionTitle>
+      <SectionTitle eyebrow="PoeTech Business">Projections · The Invisible View</SectionTitle>
       <p className="text-sm text-[#5A5751] leading-relaxed max-w-prose mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-        What's currently invisible: the revenue Family Operating Systems generates as it reaches more families. Below: customer milestone projections with realistic time horizons, and what they unlock for the Poe family and every family using the platform. <strong>This is for all families who own their own data — multiple paths to succeed, multiple ways to be fruitful.</strong>
+        What's currently invisible: the revenue PoeTech generates as it reaches more families. Below: customer milestone projections with realistic time horizons, and what they unlock for the Poe family and every family using the platform. <strong>This is for all families who own their own data — multiple paths to succeed, multiple ways to be fruitful.</strong>
       </p>
 
       <div className="bg-white border border-[#1A1815] p-5 mb-4">
         <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] mb-3">Customer Tier Mix · Current Pricing</div>
         <div className="space-y-2.5">
           <TierSlider label="Foundation (free)" value={foundationPct} setValue={setFoundationPct} price={0} />
-          <TierSlider label="Plus ($39/mo)" value={plusPct} setValue={setPlusPct} price={39} />
+          <TierSlider label="PoeTech+ ($39/mo)" value={plusPct} setValue={setPlusPct} price={39} />
           <TierSlider label="Family ($89/mo)" value={familyPct} setValue={setFamilyPct} price={89} />
           <TierSlider label="Premium ($149/mo)" value={premiumPct} setValue={setPremiumPct} price={149} />
           <TierSlider label="Business ($249/mo)" value={businessPct} setValue={setBusinessPct} price={249} />
@@ -863,9 +863,9 @@ function PoeTechProjections() {
 
       <div className="bg-white border border-[#1A1815] p-5 mt-4">
         <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] mb-2 font-medium">Multiple Paths to Be Fruitful</div>
-        <h3 className="text-lg mb-2" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>What every family on Family Operating Systems can do</h3>
+        <h3 className="text-lg mb-2" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>What every family on PoeTech can do</h3>
         <p className="text-sm leading-relaxed mb-3" style={{ fontFamily: '"Fraunces", serif' }}>
-          Each Family Operating Systems subscriber owns their data and gets the tools that compound their stewardship. The same patterns work for any family — not just ours.
+          Each PoeTech subscriber owns their data and gets the tools that compound their stewardship. The same patterns work for any family — not just ours.
         </p>
         <ul className="text-sm space-y-1.5 text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
           <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Debt freedom</strong> via avalanche + pressure slider — typical family saves $5K-$50K in interest</span></li>
@@ -873,7 +873,7 @@ function PoeTechProjections() {
           <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Practice Operations</strong> for small business owners — inquiry capture, source attribution, conversion tracking</span></li>
           <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Scope of Work mediation</strong> — fair contractor agreements protect both sides</span></li>
           <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Marketplace participation</strong> (future) — earn from vendor positions or refer business</span></li>
-          <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Hardware DTC</strong> (future) — IoT sensors with a data pipeline we control</span></li>
+          <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Hardware DTC</strong> (future) — IoT sensors with PoeTech-controlled data pipeline</span></li>
           <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Education tracking</strong> for kids — apprenticeship curricula, goal-setting, progress</span></li>
           <li className="flex gap-2"><span className="text-[#B85838]">·</span><span><strong>Generational wealth path</strong> — own your data, own your assets, own your future</span></li>
         </ul>

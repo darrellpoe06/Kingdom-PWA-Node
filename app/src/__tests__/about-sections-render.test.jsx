@@ -56,7 +56,7 @@ describe('About — sideways section tabs', () => {
   it('shows How it works by default (the first look) and lazily mounts other panels only when opened', () => {
     const { host, cleanup } = mount();
     // Default panel: the How-it-works opener is present (Darrell 2026-07-18).
-    expect(host.textContent).toContain('How Family Operating Systems works');
+    expect(host.textContent).toContain('How PoeTech works');
     // Pricing copy is NOT in the DOM yet — it is no longer the default (lazy mount).
     expect(host.textContent).not.toContain('What you actually get');
 
@@ -64,7 +64,7 @@ describe('About — sideways section tabs', () => {
     const pricingTab = host.querySelector('#about-tab-pricing');
     act(() => { pricingTab.click(); });
     expect(host.textContent).toContain('What you actually get');
-    expect(host.textContent).not.toContain('How Family Operating Systems works');
+    expect(host.textContent).not.toContain('How PoeTech works');
     cleanup();
   });
 

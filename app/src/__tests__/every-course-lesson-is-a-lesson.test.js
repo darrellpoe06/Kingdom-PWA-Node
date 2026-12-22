@@ -41,9 +41,6 @@ const words = (t) =>
     .filter(Boolean).length;
 
 // The recorded debt (2026-11-26). Shrink-only.
-// 2026-12-19: dsi4-how-modules-connect left the list when the app's name
-// became Family Operating Systems (DR-2095); its adult text now measures at
-// or above the floor.
 const SHORT_DEBT = [
   'sovereign-ai/sov1-generator-in-the-garage',
   'sovereign-ai/sov2-what-a-model-costs-to-run',
@@ -106,6 +103,7 @@ const SHORT_DEBT = [
   'software-project-management/spm10-handover-and-the-runbook',
   'software-project-management/spm11-unsupported-cannot-be-patched',
   'software-project-management/spm12-the-button-you-turn-on',
+  'datasystems/dsi4-how-modules-connect',
   'datasystems/dsi10-running-a-service',
   'datasystems/dsi12-voice-and-help',
   'handed-forward/succ1-mission-not-map',

@@ -609,7 +609,7 @@ export default function TVTime({ email = null }) {
       persist(next);
       const after = STATUSES.reduce((n, st) => n + bucketShows(next, customCatalog(next))[st.key].length, 0);
       setImportMsg(`Restored — ${Math.max(0, after - before)} added from your backup.`);
-    } catch { setImportMsg('That file wasn’t a Family Operating Systems backup or a TV Time export.'); }
+    } catch { setImportMsg('That file wasn’t a PoeTech backup or a TV Time export.'); }
   };
 
   const anyTracked = STATUSES.some((st) => buckets[st.key].length);
@@ -617,10 +617,10 @@ export default function TVTime({ email = null }) {
 
   return (
     <div className="w-full">
-      <SectionTitle eyebrow="Shows & movies · check off every episode · talk it · watch it through The Way">TV Time</SectionTitle>
+      <SectionTitle eyebrow="Shows & movies · check off every episode · talk it · watch it through The Way">PoeTech TV Time</SectionTitle>
 
       <p className="text-sm text-[#1A1815] mb-2" style={serif}>
-        Keep up with your shows and movies and talk about them with your people. Look one up — a show’s seasons come in and you check off each episode; a movie is a single tap to mark watched. It lives in the app (a website you install on any phone or computer), so it’s not going anywhere.
+        Keep up with your shows and movies and talk about them with your people. Look one up — a show’s seasons come in and you check off each episode; a movie is a single tap to mark watched. It lives in the PoeTech App (a website you install on any phone or computer), so it’s not going anywhere.
       </p>
       <p className="text-[0.6875rem] text-[#5A5751] mb-3" style={serif}>
         {email ? <span className="text-[#5A6E3D]">Your list follows your sign-in across your devices</span> : <span>Your list is saved on this device</span>}; <span className="text-[#5A6E3D]">circle sharing is live — start or join a circle in “Your circle” below to share your tagged shows</span>. Show info + posters: {TV_SOURCE.name}; movies: {MOVIE_SOURCE.name}.

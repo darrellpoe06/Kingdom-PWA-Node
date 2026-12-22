@@ -118,6 +118,7 @@ export default function LearnStudioPreview({
   useHistoryValue(active ? active.lesson.id : null, closeActive, { base: null, key: 'ls-lesson' });
   const [experienceMode, setExperienceMode] = useState('watch');
   const [experienceLevel, setExperienceLevel] = useState('adult');
+  const [arrival, setArrival] = useState({ play: false, top: false, n: 0 }); // how the door was tapped (DR-2184)
   const catalog = useMemo(() => allLessons(courses), [courses]);
   // A lesson still waiting for its own picture opens on the house's STANDARD picture for its subject
   // (the department's approved topic cover, as its card already shows), never an empty box (2026-11-30:
@@ -176,7 +177,7 @@ export default function LearnStudioPreview({
     return lesson && courseKey && onOpenLesson(courseKey, lesson.id);
   };
   const opens = (lesson) => ownerDevice && hasOwnText(lesson);
-  const open = (lesson, course, mode, level) => {
+  const open = (lesson, course, mode, level, { play = false, top = false } = {}) => {
     // Recently opened is shared with the classic page (lib/ux-signals.js): a lesson opened here counts there too.
     try {
       recordUse(lesson && lesson.id);
@@ -188,14 +189,29 @@ export default function LearnStudioPreview({
     setExperienceLevel(LEVELS.includes(kept) ? kept : 'adult');
     // A door that names no mode opens the way the reader last used a lesson (DR-1808).
     setExperienceMode(LESSON_MODES.includes(mode) ? mode : lastLessonMode('read'));
+    setArrival((a) => ({ play, top, n: a.n + 1 }));
     setActive({ lesson, course });
+    if (!top) return;
+    try {
+      window.scrollTo(0, 0);
+    } catch {
+      /* no window (tests) */
+    }
   };
   // Darrell, 2026-11-25: "I like the new look until a user chooses the play or
   // read button -- they should keep the new look of the system." Read / Watch
   // Video / Listen / an age chip open the Experience in the matching mode.
-  const openRead = (lesson, course, mode) => (opens(lesson) ? open(lesson, course, mode === 'video' ? 'watch' : mode === 'read' ? 'read' : null, null) : toClassic(lesson, course));
-  const openListen = (lesson, course) => (opens(lesson) ? open(lesson, course, 'listen', null) : toClassic(lesson, course));
-  const openVersion = (lesson, course, v) => (opens(lesson) ? open(lesson, course, 'read', v || 'adult') : toClassic(lesson, course));
+  // Darrell, 2026-12-22 (DR-2184): "when a user hits play should begin to actually Open the lesson and
+  // start reading it with voice... if you hit the link instead of play it opens to the top of the read
+  // version". A title opens Read at its first words; Play opens the words with the voice reading them;
+  // Listen and Watch Video begin too, each on its own screen. Continue is the door back to the place.
+  const openRead = (lesson, course, mode) => {
+    if (!opens(lesson)) return toClassic(lesson, course);
+    if (mode === 'video') return open(lesson, course, 'watch', null, { play: true });
+    return open(lesson, course, 'read', null, mode === 'play' ? { play: true } : { top: true });
+  };
+  const openListen = (lesson, course) => (opens(lesson) ? open(lesson, course, 'listen', null, { play: true }) : toClassic(lesson, course));
+  const openVersion = (lesson, course, v) => (opens(lesson) ? open(lesson, course, 'read', v || 'adult', { top: true }) : toClassic(lesson, course));
   // A More Lessons row stays in the new look too; only a lesson with no text
   // of its own (or one not in this catalog) goes to the classic reader.
   const openOther = (courseKey, lessonId) => {
@@ -208,10 +224,10 @@ export default function LearnStudioPreview({
   // Record, Play...) opens in the Experience too. Returns false when it cannot
   // (not the owner device, or no words), so the classic path runs instead.
   const openerRef = useRef(null);
-  openerRef.current = (courseKey, lessonId, { mode = null, level = null } = {}) => {
+  openerRef.current = (courseKey, lessonId, { mode = null, level = null, play = false, top = false } = {}) => {
     const hit = catalog.find((x) => x.lesson.id === lessonId && courseKeyOf(x.course) === courseKey);
     if (!hit || !opens(hit.lesson)) return false;
-    open(hit.lesson, hit.course, mode, LEVELS.includes(level) ? level : null);
+    open(hit.lesson, hit.course, mode, LEVELS.includes(level) ? level : null, { play, top });
     return true;
   };
   // A lesson a reload left open opens again on its place (DR-1808); closing it forgets it.
@@ -239,7 +255,9 @@ export default function LearnStudioPreview({
     return (
       <LessonExperienceBoundary onExit={closeLesson}>
         <LessonExperience
-          key={active.lesson.id}
+          key={`${active.lesson.id}:${arrival.n}`}
+          autoPlay={arrival.play}
+          fromTop={arrival.top}
           lesson={active.lesson}
           record={activeRecord}
           onExit={backToLessons}

@@ -80,7 +80,7 @@ export const LEGACY_PROVISIONS_META = {
   },
   blurb: 'The three provisions that decide whether an inheritance survives: the family constitution the trust POINTS AT (principles travel with the money, or the money leaves), the spendthrift provision (the wall against creditors, lawsuits, a bad deal, and the wrong marriage — because the asset is owned by the trust, not by the beneficiary personally), and forced income production (an heir who only takes is being trained to consume the thing they were given to steward). Free, in full, with the working system beside it — no seat to claim, no email to surrender, no upsell.',
   care: LEGACY_PROVISIONS_CARE_NOTE,
-  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on Family Operating Systems. The soul first, then the finances. We hand down principles WITH the money, we build a wall the wolves cannot cross, and we require the next hand to produce before it takes — then we teach your house to do the same. Teaching, not legal advice: your own attorney drafts the instrument._',
+  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on PoeTech. The soul first, then the finances. We hand down principles WITH the money, we build a wall the wolves cannot cross, and we require the next hand to produce before it takes — then we teach your house to do the same. Teaching, not legal advice: your own attorney drafts the instrument._',
 };
 
 export const LEGACY_PROVISIONS_SESSION_FLOW = [

@@ -246,7 +246,7 @@ export function DoorCamerasTab({ door, place = null, people = [], onChange, rent
           {token && list.status === 'ready' && list.cameras.length > 0 && rentalId && instanceId && (
             <CameraAccessDesk instanceId={instanceId} rentalId={rentalId} doorName={doorGrantName(target)} cameras={offered} token={token} people={people} />
           )}
-          <p className="text-[0.625rem] mt-2 text-[#5A5751]" style={serif}>Every grant on every camera, with who last used it, is in Family Operating Systems &rarr; Cameras &rarr; Who can see.</p>
+          <p className="text-[0.625rem] mt-2 text-[#5A5751]" style={serif}>Every grant on every camera, with who last used it, is in PoeTech &rarr; Cameras &rarr; Who can see.</p>
         </div>
       ); return (<>
       {shared.state === 'shared' ? (
@@ -291,13 +291,13 @@ export function DoorCamerasTab({ door, place = null, people = [], onChange, rent
       {!door && !place ? (
         <p className="text-xs mt-2 text-[#5A5751]" style={serif}>Pick a door above; the cameras are shared per door, never to the whole portfolio.</p>
       ) : !token ? (
-        <p className="text-xs mt-2 text-[#5A5751]" style={serif}>This device holds no family camera key, so it cannot mint a grant. Open Cameras in Family Operating Systems once on a family device, then come back here.</p>
+        <p className="text-xs mt-2 text-[#5A5751]" style={serif}>This device holds no family camera key, so it cannot mint a grant. Open Cameras in PoeTech once on a family device, then come back here.</p>
       ) : list.status === 'loading' ? (
         <p className="text-xs mt-2 text-[#5A5751]" style={serif}>Reading the camera list from the NAS…</p>
       ) : list.status !== 'ready' ? (
         <p className="text-xs mt-2 text-[#B85838]" style={serif}>The NAS did not answer the camera list ({list.status}); nothing can be shared until it does.</p>
       ) : list.cameras.length === 0 ? (
-        <p className="text-xs mt-2 text-[#B85838]" style={serif} data-testid="door-cameras-none">The NAS answered and lists no cameras. Add them in Family Operating Systems &rarr; Cameras, then come back here.</p>
+        <p className="text-xs mt-2 text-[#B85838]" style={serif} data-testid="door-cameras-none">The NAS answered and lists no cameras. Add them in PoeTech &rarr; Cameras, then come back here.</p>
       ) : (
         <>
           {role === 'manager' ? (
@@ -380,7 +380,7 @@ export function TenantCamerasTab({ door, renderCameras = null, rentalId = null, 
       <>
       <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="door-cameras-given">
         <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">Cameras given to you</h3>
-        <p className="text-xs mt-1 text-[#5A5751]" style={serif}>The cameras the owner gives you by name show below, live, right here in Poe Properties; no Family Operating Systems app needed. You see only what was given to you, until the day it ends or it is taken back.</p>
+        <p className="text-xs mt-1 text-[#5A5751]" style={serif}>The cameras the owner gives you by name show below, live, right here in Poe Properties; no PoeTech app needed. You see only what was given to you, until the day it ends or it is taken back.</p>
       </section>
       {ask}
       </>

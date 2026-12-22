@@ -275,7 +275,7 @@ const INCIDENT_MOVES = {
 // through the same shell handlers it uses; the work order then closes as
 // 'converted', its words kept in its log.
 export const MOVE_TARGETS = [
-  { key: 'poetech', label: 'Family Operating Systems: a feature or requirements', done: 'Family Operating Systems (a build directive)' },
+  { key: 'poetech', label: 'PoeTech: a feature or requirements', done: 'PoeTech (a build directive)' },
   { key: 'pastor', label: 'A note the pastors see', done: 'the pastors' },
   { key: 'prayer', label: 'The prayer list', done: 'the prayer list' },
   { key: 'private', label: 'My Thinking Space (private)', done: 'your Thinking Space' },

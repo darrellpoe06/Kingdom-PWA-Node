@@ -19,7 +19,7 @@
 import { relayThought } from './agent-inbox-sync.js';
 import { uploadFeedback } from './feedback-sync.js';
 
-export const POETECH_REQUEST_AREA = 'Family Operating Systems request';
+export const POETECH_REQUEST_AREA = 'PoeTech request';
 
 /** { relayed, filed, reason } — filed = it reached the steward's feedback queue. */
 export async function sendPoeTechRequest({ body, directiveId = null, relay = relayThought, upload = uploadFeedback } = {}) {

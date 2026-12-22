@@ -1,4 +1,4 @@
-// L517 — As It Was in the Days of Noe: One Taken and One Left, the Last Trump, and the Books That Are Not the Word (DR-2107).
+// L517 — As It Was in the Days of Noah: One Taken and One Left, the Last Trump, and the Books That Are Not the Word (DR-2107).
 // From app row 91431672-4352-4af4-b46d-5f4ed7daad68, sent with only the link: machine captions of a narrated teaching video
 // by an unnamed narrator for the channel My Only Tablet, arguing from books kept by the Ethiopian Orthodox Tewahedo Church
 // (Enoch, Jubilees, Fourth Ezra and the Apocalypse of Peter) beside the words of Jesus and Paul. Those books are not the Word
@@ -29,8 +29,8 @@ export const UNCHECKED =
 
 export default {
   id: 'll517-as-it-was-in-the-days-of-noe-one-taken-and-one-left-the-last',
-  title: 'As It Was in the Days of Noe: One Taken and One Left, the Last Trump, and the Books That Are Not the Word',
-  bigIdea: `AS IT WAS IN THE DAYS OF NOE: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. A video argues from books the Ethiopian church kept that one taken, one left does not mean what many were taught. Those books are not the Word, and the Word does not need them: Jesus explained His own saying in the very next breath. "And as it was in the days of Noe, so shall it be also in the days of the Son of man." (Luke 17:26) "and the flood came, and destroyed them all" (Luke 17:27).`,
+  title: 'As It Was in the Days of Noah: One Taken and One Left, the Last Trump, and the Books That Are Not the Word',
+  bigIdea: `AS IT WAS IN THE DAYS OF NOAH: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. A video argues from books the Ethiopian church kept that one taken, one left does not mean what many were taught. Those books are not the Word, and the Word does not need them: Jesus explained His own saying in the very next breath. "And as it was in the days of Noe, so shall it be also in the days of the Son of man." (Luke 17:26) "and the flood came, and destroyed them all" (Luke 17:27).`,
   inApp: `This week, do four things. Read Matthew 24:36-42 and Luke 17:26-37 aloud, whole, before you read anything about them ("searched the scriptures daily, whether those things were so" (Acts 17:11)). Read 1 Thessalonians 4:13-18 and notice what you would hear ("with a shout, with the voice of the archangel, and with the trump of God" (1 Thessalonians 4:16)). Pray Jesus' own prayer for His people ("I pray not that thou shouldest take them out of the world, but that thou shouldest keep them from the evil." (John 17:15)). And comfort someone who is afraid of the end ("Wherefore comfort one another with these words." (1 Thessalonians 4:18)). Provenance, stated plainly: the row holds machine captions of one narrated video; the books he reads beside Scripture are not the Word, and his history is his own account.`,
   anchor: {
     ref: 'Luke 17:26; Luke 17:27; Matthew 24:37; Matthew 24:38; Matthew 24:39; Matthew 24:40; Matthew 24:41; Matthew 24:42; Luke 17:34; Luke 17:35; Luke 17:36; Luke 17:37; Matthew 24:28; 2 Peter 2:5; Matthew 24:22; Mark 13:20; Matthew 24:29; Matthew 24:30; Matthew 24:31; 1 Thessalonians 4:16; 1 Thessalonians 4:17; 1 Thessalonians 4:18; 1 Corinthians 15:51; 1 Corinthians 15:52; Matthew 25:6; Acts 28:15; Revelation 1:7; Acts 1:11; John 17:15; Revelation 3:10; John 16:33; Matthew 5:5; Revelation 21:3; Genesis 5:24; Jude 1:14; Deuteronomy 4:2; 2 Timothy 3:16; Acts 17:11; Acts 8:27; John 1:29',
@@ -59,7 +59,7 @@ export default {
       verse: 'John 17:15',
     },
   ],
-  lesson: `AS IT WAS IN THE DAYS OF NOE: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD.
+  lesson: `AS IT WAS IN THE DAYS OF NOAH: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD.
 
 THE WORD FIRST. Before any book or chart, hear the saying in the chapter Jesus gave it. He began with Noah: "But as the days of Noe were, so shall also the coming of the Son of man be." (Matthew 24:37) "For as in the days that were before the flood they were eating and drinking, marrying and giving in marriage, until the day that Noe entered into the ark," (Matthew 24:38) "And knew not until the flood came, and took them all away; so shall also the coming of the Son of man be." (Matthew 24:39) And only then: "Then shall two be in the field; the one shall be taken, and the other left." (Matthew 24:40) "Two women shall be grinding at the mill; the one shall be taken, and the other left." (Matthew 24:41) "Watch therefore: for ye know not what hour your Lord doth come." (Matthew 24:42) In the sentence just before one taken, the flood is what came and took them all away. Noah, the one the Word calls "a preacher of righteousness" (2 Peter 2:5), was the one who stayed, kept safe in the ark.
 
@@ -91,7 +91,7 @@ NEIGHBORS, NOT REPEATED. Enoch, the watchers and the giants are taught in By Fai
 
 TALK ABOUT IT TOGETHER. Parents, read Matthew 24:37-42 with your children tonight and ask them one question: what took the people away in Noah's day? Listen to the end. Ask your parents what they were taught about the end times when they were young, and whether it made them afraid. Ask a friend to read 1 Thessalonians 4:16-18 with you this week, and pray for one another with comfort.`,
   levels: {
-    child: `AS IT WAS IN THE DAYS OF NOE: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. That is a long name. This lesson is about what Jesus said will happen when He comes back.
+    child: `AS IT WAS IN THE DAYS OF NOAH: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. That is a long name. This lesson is about what Jesus said will happen when He comes back.
 
 FIRST, THE BIBLE. Jesus talked about Noah. Noe is how the old Bible spells Noah. Jesus said, "And as it was in the days of Noe, so shall it be also in the days of the Son of man" (Luke 17:26) Then He told what happened in Noah's day. The flood came, and Noah was safe in the ark.
 
@@ -120,7 +120,7 @@ COMFORT. Some people are scared of the end of the world. The Bible says to comfo
 JESUS. Jesus is the Lamb of Yahweh. He is coming back, and He loves His people.
 
 TRY THIS TODAY. Grown-ups, read the story of Noah with the children and ask what kept Noah safe. Kids, ask your parents if they were ever scared about Jesus coming back, and what helped them. Tell a friend that Jesus will keep His people safe, and pray with that friend.`,
-    youth: `AS IT WAS IN THE DAYS OF NOE: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. You may have seen movies or heard sermons about people suddenly vanishing. This lesson reads what Jesus actually said, in the chapter He said it.
+    youth: `AS IT WAS IN THE DAYS OF NOAH: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. You may have seen movies or heard sermons about people suddenly vanishing. This lesson reads what Jesus actually said, in the chapter He said it.
 
 THE WORD FIRST. Jesus started with Noah: "And as it was in the days of Noe, so shall it be also in the days of the Son of man" (Luke 17:26) Then in Matthew: people were eating and marrying until the flood "came, and took them all away" (Matthew 24:39). The very next words: "Then shall two be in the field; the one shall be taken, and the other left" (Matthew 24:40). In the chapter, the flood is what took people away, and Noah was the one left, safe.
 
@@ -153,7 +153,7 @@ WHAT TO DO. When someone shows you a chart or a video about the end, open the ch
 JESUS. Jesus is the Lamb of Yahweh, and He's coming back for His people.
 
 TALK ABOUT IT TOGETHER. Parents, ask your kids one question tonight: what took people away in Noah's day? Listen first, then read Matthew 24:37-42 together. Kids, ask your parents what they were taught about Jesus' return when they were your age. Talk with a friend about reading verses in context, and pray for each other.`,
-    teen: `AS IT WAS IN THE DAYS OF NOE: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. End-times content is everywhere online, charts, novels and channels promising hidden books. This lesson reads one taken, one left in the chapters Jesus said it.
+    teen: `AS IT WAS IN THE DAYS OF NOAH: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. End-times content is everywhere online, charts, novels and channels promising hidden books. This lesson reads one taken, one left in the chapters Jesus said it.
 
 THE STANDARD. "And as it was in the days of Noe, so shall it be also in the days of the Son of man" (Luke 17:26) In Matthew's version, the people "knew not until the flood came, and took them all away" (Matthew 24:39), and then, immediately: "Then shall two be in the field; the one shall be taken, and the other left" (Matthew 24:40). In the context Jesus gives, the flood takes; Noah, the preacher of righteousness, is left and kept.
 
@@ -184,7 +184,7 @@ THE HABIT. The best defense against end-times confusion is boring and powerful: 
 THE LAMB. Jesus, the Lamb of Yahweh, is the One coming, and "Wherefore comfort one another with these words" (1 Thessalonians 4:18).
 
 TALK ABOUT IT TOGETHER. Parents, ask your teenage children one honest question tonight: what have you seen online about the end times that worried you? Listen to the end, then read Matthew 24:36-42 together. Teens, ask your parents what they were taught about the end times and how it shaped them. Talk with a friend about reading the whole chapter before believing a claim, and pray for each other.`,
-    senior: `AS IT WAS IN THE DAYS OF NOE: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. Many of us grew up on charts, sermons and novels about believers vanishing from cars and planes, and some of us carried a quiet fear of being left behind for years, so this lesson reads the saying in the chapters where Jesus spoke it.
+    senior: `AS IT WAS IN THE DAYS OF NOAH: ONE TAKEN AND ONE LEFT, THE LAST TRUMP, AND THE BOOKS THAT ARE NOT THE WORD. Many of us grew up on charts, sermons and novels about believers vanishing from cars and planes, and some of us carried a quiet fear of being left behind for years, so this lesson reads the saying in the chapters where Jesus spoke it.
 
 THE WORD BEFORE THE VOICES. Our Savior began with Noah, "And as it was in the days of Noe, so shall it be also in the days of the Son of man" (Luke 17:26), and in Matthew He said that the people "knew not until the flood came, and took them all away" (Matthew 24:39), before He said, "Then shall two be in the field; the one shall be taken, and the other left" (Matthew 24:40). In the chapter itself, the flood is what took them, and Noah was left and kept.
 

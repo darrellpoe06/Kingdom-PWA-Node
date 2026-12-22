@@ -160,7 +160,7 @@ export function bookFromAlgorithms(entries, { nowIso, title } = {}) {
     id: 'book-eternal-algorithms',
     title: asStr(title) || 'Eternal Algorithms',
     subtitle: 'Frameworks the Word gives — and the outcomes they yield',
-    author: 'Darrell Poe / Family Operating Systems',
+    author: 'Darrell Poe / PoeTech',
     frontMatter: 'Patterns from Scripture, paired with the real-life outcome each one produces.',
     sources: asArr(entries).map(algorithmToSource),
     scriptureResolver: kjvResolver,

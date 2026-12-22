@@ -199,6 +199,6 @@ export function landlordView({ tenancies = [], maintenance = [], rent = [], noti
 
 // One-line summary the surface + help can show for the relationship.
 export function rentSafetyNote() {
-  return 'Family Operating Systems records rent; it never moves money. The tenant pays through the ' +
+  return 'PoeTech records rent; it never moves money. The tenant pays through the ' +
     "owner's processor or hand, then records it here, and the owner confirms receipt.";
 }

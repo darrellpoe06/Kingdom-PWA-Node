@@ -189,7 +189,7 @@ function ConferenceModuleInner() {
         <div className="flex items-center gap-2 mt-1.5">
           <button type="button" onClick={sendFeedback} className={btnDark}>Send feedback</button>
           {fbSent === 'sent' && <span className="text-[0.6875rem] text-[#5A6E3D] font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>✓ Received — thank you, Bishop.</span>}
-          {fbSent === 'offline' && <span className="text-[0.6875rem] text-[#8A6E1F] font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>Couldn’t reach Family Operating Systems just now — please mention it to Darrell directly.</span>}
+          {fbSent === 'offline' && <span className="text-[0.6875rem] text-[#8A6E1F] font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>Couldn’t reach PoeTech just now — please mention it to Darrell directly.</span>}
         </div>
       </div>
     </section>

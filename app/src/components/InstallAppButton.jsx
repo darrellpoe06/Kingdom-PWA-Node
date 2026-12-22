@@ -70,7 +70,7 @@ export default function InstallAppButton({ className = '' }) {
         onClick={tap}
         disabled={phase === 'installing'}
         aria-expanded={stepsOpen}
-        title="Put Family Operating Systems on this device — opens like a regular app"
+        title="Put PoeTech on this device — opens like a regular app"
         className="text-[0.625rem] uppercase tracking-wider px-2 py-1.5 border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white disabled:opacity-60 font-semibold whitespace-nowrap flex items-center gap-1 focus:outline focus:outline-2 focus:outline-[#B85838]"
       >
         <UiIcon name="phone" />

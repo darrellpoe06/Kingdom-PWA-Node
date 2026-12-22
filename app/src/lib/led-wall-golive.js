@@ -156,7 +156,7 @@ export const LOWER_THIRDS = {
       how: 'Downstream Keyer (DSK): load the lower-third PNG (with alpha) into a Media Player, assign DSK1, cut with the DSK ON AIR button.',
     },
     {
-      name: 'Sovereign Family Operating Systems route (already built — #322 / ndi-output.js)',
+      name: 'Sovereign PoeTech route (already built — #322 / ndi-output.js)',
       how: 'The app renders a transparent keyed bar at ?output=1&kind=lower-third&name=...&role=... -> OBS Browser Source (transparent) -> DistroAV publishes NDI "POETECH (Lower-Third)" -> key it in the broadcast compositor.',
     },
   ],

@@ -301,11 +301,11 @@ export const DECIDED_NEVER = /\b(money|pay|paid|payment|giving|give|gave|donat\w
 // --- Ownership: the role that carries a note, never an invented person ----------
 export function ownerRoleFor(category, area = '') {
   const a = String(area || '').toLowerCase();
-  if (category === 'fix') return 'The Family Operating Systems agent, through the gated lane';
+  if (category === 'fix') return 'The PoeTech agent, through the gated lane';
   if (category === 'ask') return 'You';
   if (/^(church|choir|pulpit)/.test(a)) return 'The church office stewards (owner or admin of the church space)';
   if (/^tlc/.test(a)) return 'The TLC office stewards (owner or admin of the practice)';
-  return 'The Family Operating Systems stewards (owner or admin)';
+  return 'The PoeTech stewards (owner or admin)';
 }
 
 const basisOf = (kind, extra = {}) => ({ kind, version: CATEGORIZER_VERSION, ...extra });

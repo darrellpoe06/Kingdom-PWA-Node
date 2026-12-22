@@ -160,7 +160,7 @@ export default function PersonalizeSheet({ open, onClose, theme, setTheme, isOwn
           </p>
           <div className="lch-row">
             <button type="button" onClick={reset} className={`lch-pill ${FOCUS}`} data-testid="lch-reset">
-              {poetech ? "Reset to the app's look" : "Reset to the church's look"}
+              {poetech ? "Reset to PoeTech's look" : "Reset to the church's look"}
             </button>
             <button type="button" onClick={onClose} className={`lch-pill lch-pill-gold ${FOCUS}`} data-testid="lch-done">
               Done
