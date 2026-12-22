@@ -59,6 +59,13 @@ export const JOURNEYS = Object.freeze([
     what: 'a lesson card on the Learning Zone page, tapped, opens that same lesson, never Learn home (the 2026-12-01 wrong-landing miss)',
   },
   {
+    id: 'latest-title-and-play-by-taps',
+    runner: 'app-journeys',
+    family: 'church',
+    status: 'active',
+    what: 'from the Learning Zone through All Lessons: a title opens the lesson at the top of Read with Read Aloud on the first screen, and Play opens it with the voice reading (the 2026-12-22 landed-in-the-quiz miss)',
+  },
+  {
     id: 'institute-buttons-by-taps',
     runner: 'app-journeys',
     family: 'church',
