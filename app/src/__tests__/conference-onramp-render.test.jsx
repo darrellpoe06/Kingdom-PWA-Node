@@ -66,6 +66,6 @@ describe('ConferenceAccountOnRamp renders the OPTIONAL account on-ramp', () => {
   it('already signed in (in-app front door): auto-links and confirms in place', async () => {
     h.state.uid = 'user-naomi';
     await mount({ regId: 'reg-1', name: 'Naomi' });
-    expect(container.textContent).toMatch(/Added to your Family Operating Systems account/i);
+    expect(container.textContent).toMatch(/Added to your PoeTech account/i);
   });
 });

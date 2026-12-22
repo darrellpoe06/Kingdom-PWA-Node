@@ -1,7 +1,7 @@
 {
   "name": "TLC Therapy Solutions",
   "short_name": "TLC Therapy",
-  "description": "TLC Therapy Solutions — faith-integrated therapy, online & in-person. Christina Poe, LCSW + clinical team. Match a preferred provider and book online. Powered by Family Operating Systems.",
+  "description": "TLC Therapy Solutions — faith-integrated therapy, online & in-person. Christina Poe, LCSW + clinical team. Match a preferred provider and book online. Powered by PoeTech.",
   "id": "/tlc/",
   "start_url": "/tlc/app/?tlc=1",
   "scope": "/tlc/",

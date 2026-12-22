@@ -43,7 +43,7 @@ describe('the sender reads each outcome', () => {
     expect(text()).toContain('What changed: The bus page title is spelled right.');
     expect(byTestId('receipt-reason')[0].textContent).toBe('Reason: The app does not send email about feedback.');
     expect(byTestId('intake-outcome-cite')[0].textContent).toMatch(/DR-0900/);
-    expect(text()).toMatch(/Carried by: The Family Operating Systems stewards/);
+    expect(text()).toMatch(/Carried by: The PoeTech stewards/);
     expect(byTestId('intake-outcome-window')[0].textContent).toMatch(/measured over the last 5 merged/);
     expect(text()).toContain('A little more: where in the app, and what happened?');
   });

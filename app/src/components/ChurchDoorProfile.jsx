@@ -242,7 +242,7 @@ export function AddAChurch({ onAdded }) {
     <Card testId="add-a-church">
       <div className="text-sm font-semibold text-[#1A1815]" style={serif}>Add a church to the platform</div>
       <p className="text-xs text-[#5A5751] mt-0.5 leading-relaxed" style={serif}>
-        One call makes the church’s own space, names its first leader, and seats you as its Family Operating Systems steward. The leader signs in with the email below and is its {role === 'owner' ? 'owner' : 'admin'} from that moment — no invite to expire. Calling it again for the same short name adds another leader and changes nothing else.
+        One call makes the church’s own space, names its first leader, and seats you as its PoeTech steward. The leader signs in with the email below and is its {role === 'owner' ? 'owner' : 'admin'} from that moment — no invite to expire. Calling it again for the same short name adds another leader and changes nothing else.
       </p>
       <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
         <div>

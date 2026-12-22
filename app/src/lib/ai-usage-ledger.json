@@ -4878,6 +4878,21 @@
       "notes": "Darrell: Explain the before and after in a lesson."
     },
     {
+      "id": "poetech-is-the-name",
+      "date": "2026-12-22",
+      "task": "The PoeTech name put back across the app after DR-2095 replaced it with the description",
+      "drs": [
+        "DR-2178"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": "Reversal of 3293 on current main. Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "lesson-ll454-nas-b5cd7901",
       "date": "2026-12-16",
       "task": "L454 Economic Security and Justice — A Biblical Perspective: a Living Lesson built on the NAS by the lesson builder from row(s) 522f755c, written by tower-left",

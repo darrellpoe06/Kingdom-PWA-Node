@@ -82,7 +82,7 @@ export function ProfileMenu({
     { key: 'profile', label: 'My Profile', onSelect: () => setProfileOpen(true) },
     { key: 'church', label: 'My Church', chip: isOffice ? 'office' : null, onSelect: () => onGo('my-record') },
     { key: 'notifications', label: 'Notifications', onSelect: onNotifications },
-    { key: 'subscription', label: 'Subscription', chipMuted: 'Plus', onSelect: onSubscription },
+    { key: 'subscription', label: 'Subscription', chipMuted: 'PoeTech+', onSelect: onSubscription },
     // TWO ROWS, EACH GOING WHERE IT SAYS (DR-1579). One row named
     // "Messages / Contact" opened the church's About section and no
     // messages at all (Darrell 2026-11-18: "Messages and contacts

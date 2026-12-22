@@ -29,7 +29,7 @@ export function linkErrorMessage(e) {
   if (/rate-limited/i.test(t)) return 'Too many sign-in codes were asked for just now. Wait a minute, then try again.';
   if (/sign-in-required/i.test(t)) return 'Sign in on this phone first, then approve.';
   if (/not-configured/i.test(t)) return 'Phone sign-in is not switched on for this site yet. Use Google or your phone number and PIN below.';
-  if (/Failed to fetch|NetworkError|network/i.test(t)) return 'We could not reach Family Operating Systems. Check the connection and try again.';
+  if (/Failed to fetch|NetworkError|network/i.test(t)) return 'We could not reach PoeTech. Check the connection and try again.';
   return 'Something went wrong starting phone sign-in. Try again, or use another way below.';
 }
 

@@ -261,4 +261,4 @@ export function provisionRequest({ slug, name, leaderEmail, leaderRole = 'owner'
 /** The remaining constraint, stated where the steward reads it rather than
  *  discovered after a sale. */
 export const DOOR_CONSTRAINT =
-  'A new church is met through the app’s Church tab. Its own installable door (its own icon and home-screen name, like /lovecorner/app/) is a build step Family Operating Systems runs for it — not yet a form.';
+  'A new church is met through the PoeTech app’s Church tab. Its own installable door (its own icon and home-screen name, like /lovecorner/app/) is a build step PoeTech runs for it — not yet a form.';

@@ -43,7 +43,7 @@ describe('SalesFooterBanner — hidden on overview, dismissible elsewhere', () =
 
   it('renders a PoeTech Services pitch on other views', async () => {
     await mount(SalesFooterBanner, { currentView: 'opportunities', setView: () => {} });
-    expect(container.textContent).toContain('Family Operating Systems Services');
+    expect(container.textContent).toContain('PoeTech Services');
   });
 
   it('dismisses to nothing when the dismiss button is clicked', async () => {

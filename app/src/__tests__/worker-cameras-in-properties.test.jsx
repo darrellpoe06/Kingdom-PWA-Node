@@ -182,7 +182,7 @@ describe('the worker\'s own Cameras tab in Poe Properties', () => {
     expect(H.saved).toEqual([TOKEN]);
     expect(container.textContent).not.toContain('the household');
     expect(container.textContent).not.toContain('has not shared any camera with this door');
-    expect(q('door-cameras-given').textContent).toMatch(/no Family Operating Systems app needed/);
+    expect(q('door-cameras-given').textContent).toMatch(/no PoeTech app needed/);
     expect(q('ask-for-cameras-live').textContent).toContain('Given to you: 805 Porch, 805 Basement, until taken back');
   });
 

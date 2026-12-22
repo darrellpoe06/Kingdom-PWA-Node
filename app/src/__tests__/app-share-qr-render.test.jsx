@@ -36,7 +36,7 @@ describe('AppShareQR — renders a scannable code for the canonical join URL', (
     await mount(AppShareQR);
     const svg = container.querySelector('svg');
     expect(svg).not.toBeNull();
-    expect(svg.getAttribute('aria-label')).toContain('Family Operating Systems');
+    expect(svg.getAttribute('aria-label')).toContain('PoeTech');
   });
 
   it('encodes the CANONICAL public production URL, labelled for scanning', () => {

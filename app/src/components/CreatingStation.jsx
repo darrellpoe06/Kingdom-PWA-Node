@@ -95,7 +95,7 @@ function HandoffPanel({ cls }) {
     try { await navigator.clipboard.writeText(url); setCopied('Copied.'); } catch { setCopied('Copy did not work here. The link is below to select.'); }
   };
   const share = async () => {
-    try { await navigator.share({ title: 'Continue in Family Operating Systems', url }); } catch { /* the person closed the sheet */ }
+    try { await navigator.share({ title: 'Continue in PoeTech', url }); } catch { /* the person closed the sheet */ }
   };
   return (
     <div data-testid="station-handoff">

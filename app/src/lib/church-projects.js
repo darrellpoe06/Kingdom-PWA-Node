@@ -116,7 +116,7 @@ export const SEED_PROJECTS = [
   makeProject({ id: 'seed-cproj-assembly', title: '77th National Assembly', areaId: 'events', stage: 'execute', owner: 'Conference team', dueOn: '2026-07-15T00:00:00.000Z', notes: 'Program transcribed in the Event Center; runs Jul 15–16.', createdIso: '2026-07-10T00:00:00.000Z' }),
   makeProject({ id: 'seed-cproj-bus', title: 'Bus / Van Ministry', areaId: 'ministries', stage: 'execute', owner: 'Ministry lead', notes: 'Routes + riders; shipped to the app.', createdIso: '2026-07-12T00:00:00.000Z' }),
   makeProject({ id: 'seed-cproj-infra', title: 'Church infrastructure plan', areaId: 'facilities', stage: 'plan', owner: 'IT / facilities', notes: 'Network, devices, and the media/AI node plan.', createdIso: '2026-06-23T00:00:00.000Z' }),
-  makeProject({ id: 'seed-cproj-lovecorner', title: 'Love Corner branded door', areaId: 'digital', stage: 'plan', owner: 'Family Operating Systems', notes: 'The church’s own-named install; opens publicly pending Bishop Gwin + Governor sign-off.', createdIso: '2026-07-11T00:00:00.000Z' }),
+  makeProject({ id: 'seed-cproj-lovecorner', title: 'Love Corner branded door', areaId: 'digital', stage: 'plan', owner: 'PoeTech', notes: 'The church’s own-named install; opens publicly pending Bishop Gwin + Governor sign-off.', createdIso: '2026-07-11T00:00:00.000Z' }),
   makeProject({ id: 'seed-cproj-outreach', title: 'Community outreach', areaId: 'outreach', stage: 'research', owner: 'Outreach ministry', notes: 'Who the church can serve and reach next.', createdIso: '2026-07-13T00:00:00.000Z' }),
 ];
 

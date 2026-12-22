@@ -466,7 +466,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
       });
     }
     const subject = `Ministry interest — ${ministryInterest.interest || 'general'}`;
-    const body = `Name: ${ministryInterest.name}\nEmail: ${ministryInterest.email}\nMinistry of interest: ${ministryInterest.interest}\nSkills / availability:\n${ministryInterest.skills}\n\nSent from Family Operating Systems · Church tab.`;
+    const body = `Name: ${ministryInterest.name}\nEmail: ${ministryInterest.email}\nMinistry of interest: ${ministryInterest.interest}\nSkills / availability:\n${ministryInterest.skills}\n\nSent from PoeTech Family OS · Church tab.`;
     // Open the church's Stay Connected page so the parishioner can paste/forward;
     // when contactEmail is set, open a proper mailto instead.
     if (c.contactEmail) {
@@ -1188,13 +1188,13 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
             <span className="text-[0.625rem] uppercase tracking-wider px-2 py-1 border border-[#5A6E3D] text-[#5A6E3D] shrink-0">Default</span>
           </div>
         </div>
-        <p className="text-xs text-[#5A5751] mt-3" style={{ fontFamily: '"Fraunces", serif' }}>More churches coming as they join Family Operating Systems.</p>
+        <p className="text-xs text-[#5A5751] mt-3" style={{ fontFamily: '"Fraunces", serif' }}>More churches coming as they join PoeTech.</p>
         <div className="mt-2">
           <button type="button" onClick={() => { setShowInviteForm(!showInviteForm); setInviteSent(false); setInviteError(''); }} className="text-xs uppercase tracking-wider px-3 py-2 border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white focus:outline focus:outline-2 focus:outline-[#B85838]">{showInviteForm ? '× Close' : 'Your church not here? Invite them'}</button>
         </div>
         {showInviteForm && !inviteSent && (
           <div className="mt-3 bg-[#FAF8F4] border border-[#B85838] p-3 space-y-2">
-            <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Tell us about your church home and we'll reach out about joining the Family Operating Systems partner directory.</p>
+            <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Tell us about your church home and we'll reach out about joining the PoeTech partner directory.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><label htmlFor="inv-church" className={labelCls}>Church name</label><input id="inv-church" className={fieldCls} value={inviteForm.churchName} onChange={e => setInviteForm({ ...inviteForm, churchName: e.target.value })} /></div>
               <div><label htmlFor="inv-city" className={labelCls}>City / state</label><input id="inv-city" className={fieldCls} value={inviteForm.city} onChange={e => setInviteForm({ ...inviteForm, city: e.target.value })} /></div>
@@ -1223,7 +1223,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
         )}
         {inviteSent && (
           <p className="mt-3 text-sm bg-[#FAF8F4] border border-[#5A6E3D] p-3" style={{ fontFamily: '"Fraunces", serif' }}>
-            Thank you — we'll reach out about joining the Family Operating Systems partner directory. Partner churches are Word-first, non-denominational in posture, and Christ-confessing.
+            Thank you — we'll reach out about joining the PoeTech partner directory. Partner churches are Word-first, non-denominational in posture, and Christ-confessing.
           </p>
         )}
       </section>

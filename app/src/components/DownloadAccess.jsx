@@ -32,7 +32,7 @@ import {
   setDownloadsOpen,
 } from '../lib/lesson-download-access.js';
 
-export const DOWNLOAD_IS_PAID = 'Downloading a lesson is part of Plus, or a one-time Download Pass. Reading and ▶ Play stay free for everyone.';
+export const DOWNLOAD_IS_PAID = 'Downloading a lesson is part of PoeTech+, or a one-time Download Pass. Reading and ▶ Play stay free for everyone.';
 export const DOWNLOADS_CLOSED = 'Downloads are closed right now. Reading and ▶ Play stay free for everyone. You can ask the administration for a copy.';
 export const DOWNLOAD_CHECK_FAILED = 'Your plan could not be checked just now, so downloads stay shut. Reading and ▶ Play stay free for everyone.';
 
@@ -245,7 +245,7 @@ function DownloadNeedsPurchaseOpen({ label, compact, access, recheck, client, fe
       data-testid="download-needs-purchase"
       className={`${BTN} border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white`}
     >
-      {label}: {unknown ? 'check your plan' : 'Plus or pass'}
+      {label}: {unknown ? 'check your plan' : 'PoeTech+ or pass'}
     </button>
   );
   return (
@@ -339,7 +339,7 @@ export function DownloadsSwitch({ flip = setDownloadsOpen }) {
     const r = await flip(client, !isOpen);
     setBusy(false);
     if (r && r.ok) {
-      setNote(r.open ? 'Downloads are open. Plus and Download Pass holders can download.' : 'Downloads are closed for everyone.');
+      setNote(r.open ? 'Downloads are open. PoeTech+ and Download Pass holders can download.' : 'Downloads are closed for everyone.');
     } else {
       setNote(r && r.why === 'not-governor' ? 'Only the Governor can change this.' : 'The switch did not answer, so nothing changed. Try again in a moment.');
     }

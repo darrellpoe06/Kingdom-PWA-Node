@@ -27,14 +27,14 @@ export const DOOR_TABS = [
   { id: 'moore',    label: 'Moore Divahs', blurb: 'Custom clothing · scrub caps · custom shoes · sewing classes' },
   { id: 'practice', label: 'The Practice', blurb: 'TLC Therapy Solutions — faith-aware counseling and wellness' },
   { id: 'church',   label: 'The Church',   blurb: 'The Church of the Living God — Champaign-Urbana' },
-  { id: 'poetech',  label: 'Family Operating Systems',      blurb: 'The platform behind this app — built for families and businesses like yours' },
+  { id: 'poetech',  label: 'PoeTech',      blurb: 'The platform behind this app — built for families and businesses like yours' },
 ];
 
 // The REAL subscriber tier ladder (source: entitlements.js order + the in-app
 // ARPU model's monthly prices). Do not edit here without editing the source.
 export const POETECH_TIERS = [
   { key: 'foundation',   label: 'Foundation',   monthly: 0,   blurb: 'Start free — the core tools, no card.' },
-  { key: 'poetech-plus', label: 'Plus', monthly: 39,  blurb: 'The full app for one household — books, projects, planning.' },
+  { key: 'poetech-plus', label: 'PoeTech Plus', monthly: 39,  blurb: 'The full app for one household — books, projects, planning.' },
   { key: 'family',       label: 'Family',       monthly: 89,  blurb: 'The family suite — shared stewardship across the household.' },
   { key: 'premium',      label: 'Premium',      monthly: 149, blurb: 'Everything, plus the advanced planning + media surfaces.' },
   { key: 'business',     label: 'Business',     monthly: 249, blurb: 'Run a business on it — CRM, orders, inventory, KPIs.' },

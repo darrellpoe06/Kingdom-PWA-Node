@@ -218,6 +218,6 @@ export function voicesPresent(refs) {
 }
 
 export const VOICES_SOURCE = {
-  name: 'Family Operating Systems red-letter voices',
+  name: 'PoeTech red-letter voices',
   note: 'Yahweh’s voices in red across the whole Bible — the Son’s words from the public-domain eBible.org red-letter KJV, the Father’s and the Holy Spirit’s wherever the verse itself names Him as the speaker — every quote verified verbatim against the shipped KJV (DR-1103).',
 };

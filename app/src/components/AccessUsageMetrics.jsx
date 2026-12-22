@@ -511,7 +511,7 @@ export default function AccessUsageMetrics() {
         <p className={note}>Loading access &amp; usage…</p>
         {slow && (
           <div className="mt-2">
-            <p className={note}>This is taking longer than usual — another open Family Operating Systems tab may be holding the connection. It’ll resolve on its own, or you can try again.</p>
+            <p className={note}>This is taking longer than usual — another open PoeTech tab may be holding the connection. It’ll resolve on its own, or you can try again.</p>
             <button
               type="button"
               onClick={load}
