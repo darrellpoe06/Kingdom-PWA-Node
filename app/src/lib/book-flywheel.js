@@ -36,7 +36,7 @@ export const BUSINESS_LENS = {
     funnel: 'church',
   },
   poetech: {
-    label: 'Family Operating Systems',
+    label: 'PoeTech',
     promise: 'Sovereign tools that build kings, not slaves.',
     cta: 'See what the app does the page cannot.',
     funnel: 'poetech',

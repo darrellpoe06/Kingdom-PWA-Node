@@ -574,7 +574,7 @@ export function exportCurriculumMarkdownFor(course, startISO = null) {
     lines.push('');
   });
 
-  lines.push(meta.footer || '_Taught by Darrell Poe · The Church of the Living God · built on Family Operating Systems._');
+  lines.push(meta.footer || '_Taught by Darrell Poe · The Church of the Living God · built on PoeTech._');
   lines.push('');
   return lines.join('\n');
 }

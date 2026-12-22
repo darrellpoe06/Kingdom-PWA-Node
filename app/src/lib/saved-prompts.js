@@ -31,7 +31,7 @@ export const SORTS = Object.freeze([
 // remembered by a send carries its destination (lesson, poetech, prayer…);
 // a row kept by "Save as prompt" carries none and is its own type, "saved".
 export const SAVED_TYPE = 'saved';
-const TYPE_LABELS = Object.freeze({ poetech: 'Family Operating Systems', saved: 'Saved', lesson: 'Lesson', prayer: 'Prayer', pastor: 'Pastor', serve: 'Serve', work: 'Work', counseling: 'Counseling', private: 'Private' });
+const TYPE_LABELS = Object.freeze({ poetech: 'PoeTech', saved: 'Saved', lesson: 'Lesson', prayer: 'Prayer', pastor: 'Pastor', serve: 'Serve', work: 'Work', counseling: 'Counseling', private: 'Private' });
 /** The type key of one row: its destination, else "saved". */
 export function promptType(row) {
   const d = String((row && row.destination) || '').trim().toLowerCase();

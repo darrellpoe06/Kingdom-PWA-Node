@@ -384,7 +384,7 @@ describe('the card, from his own words', () => {
     await mount();
     expect(host.textContent).toContain('Filed from your words');
     expect(host.textContent).not.toContain('Could not be looked into');
-    expect(host.querySelector('[data-testid="research-filed-from-words"]').textContent).toMatch(/A build request for the app/);
+    expect(host.querySelector('[data-testid="research-filed-from-words"]').textContent).toMatch(/A build request for the PoeTech App/);
   });
   it('an answer made of his own words never carries the web-search sentence', async () => {
     store.rows = [

@@ -134,7 +134,7 @@ describe('the course picker comes FIRST on the Learn tab', () => {
     mount();
     openArea('downloads'); // the catalog line is the Downloads area's (DR-1190)
     const line = [...container.querySelectorAll('p')]
-      .find((p) => /every finished lesson in the app/i.test(p.textContent || ''));
+      .find((p) => /every finished lesson in the PoeTech App/i.test(p.textContent || ''));
     expect(line, 'the catalog line must exist').toBeTruthy();
     expect(isBefore(picker(), line), 'the picker must precede the catalog line').toBe(true);
   });

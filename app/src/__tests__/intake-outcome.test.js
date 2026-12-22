@@ -248,7 +248,7 @@ describe('real work, and unknown stays unknown', () => {
   it('the owner is a role, from the area', () => {
     expect(ownerRoleFor('work', 'church-bus')).toMatch(/church office/);
     expect(ownerRoleFor('work', 'tlc')).toMatch(/TLC office/);
-    expect(ownerRoleFor('work', 'books')).toMatch(/Family Operating Systems stewards/);
+    expect(ownerRoleFor('work', 'books')).toMatch(/PoeTech stewards/);
     expect(ownerRoleFor('fix', 'x')).toMatch(/agent/);
   });
 });
@@ -307,7 +307,7 @@ describe('what the sender reads, state by state', () => {
   it('on the board gives the owner role and a measured window', () => {
     const o = out({ id: 'a', text: 'Not working: my transactions disappeared after reload', which_tab: 'books' });
     expect(o).toMatchObject({ key: 'on-board', label: 'On the board' });
-    expect(o.owner).toMatch(/Family Operating Systems stewards/);
+    expect(o.owner).toMatch(/PoeTech stewards/);
     expect(o.window).toMatch(/measured over the last 5 merged/);
   });
   it('being worked on when a steward picked it up', () => {

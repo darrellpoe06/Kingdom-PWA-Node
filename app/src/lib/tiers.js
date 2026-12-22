@@ -10,7 +10,7 @@
 export const TIER_ORDER = ['foundation', 'poetech-plus', 'family', 'premium', 'business'];
 export const TIER_LABEL = {
   'foundation':   'Foundation (free)',
-  'poetech-plus': 'Plus ($39/mo)',
+  'poetech-plus': 'PoeTech+ ($39/mo)',
   // 2026-06-02 rename per tier-review (commits d3733f5 / 4cb55b9): "Family" read as
   // the default/for-everyone tier and bounced a single-adult beta user (Freddie) who
   // saw $89 as the headline price. "Household" keeps the warmth while dropping the
@@ -19,7 +19,7 @@ export const TIER_LABEL = {
   // TIER_ORDER, aliases, and all gating are untouched.
   'family':       'Household ($89/mo)',
   'premium':      'Premium ($149/mo)',
-  'business':     'Business ($249/mo)',
+  'business':     'PoeTech Business ($249/mo)',
 };
 // Special tier names mapped to their effective standard tier for gating.
 export const TIER_ALIASES = {

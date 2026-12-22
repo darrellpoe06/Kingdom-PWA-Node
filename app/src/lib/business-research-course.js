@@ -115,7 +115,7 @@ export const BUSINESS_RESEARCH_META = {
   },
   blurb: 'The second course of the Business department. Business Wars, the Wondery podcast hosted by David Brown, retells the rivalries that shaped what we buy — Netflix against Blockbuster, Microsoft against the browser makers, Boeing against Airbus, Disney buying Marvel — as drama, and it says so: the unauthorized, real story. This course takes the drama as its doorway and teaches the craft beneath it: count the cost before you believe a plan, go to the filing before the retelling, find the second witness, sort the reenactment from the document, keep a just weight, trace the correction, know what the Word has already settled, and write the case in order with its sources. The ninth lesson follows the money to the oil beneath every rivalry: the two shocks on the Federal Reserve’s own record, the nation’s figures from the Energy Information Administration, the Standard Oil opinion, and the reserve. Every verse verbatim; every voice fetched from its record.',
   care: BUSINESS_RESEARCH_CARE_NOTE,
-  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on Family Operating Systems. Course two of the Business department. Count the cost; establish every word at the mouth of two or three witnesses; write it plain upon tables._',
+  footer: '_Taught by Darrell Poe · the Poe family + The Church of the Living God · built on PoeTech. Course two of the Business department. Count the cost; establish every word at the mouth of two or three witnesses; write it plain upon tables._',
 };
 
 export const BUSINESS_RESEARCH_SESSION_FLOW = [

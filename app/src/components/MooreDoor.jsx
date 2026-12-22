@@ -528,7 +528,7 @@ function PoeTechTab() {
       <div>
         <h2 className="text-lg font-bold text-[#1A1815]" style={SERIF}>The platform behind this app</h2>
         <p className="mt-1 text-sm text-[#5A5751]">
-          This Moore Divahs app runs on Family Operating Systems — one platform for a family&rsquo;s money, projects, church life,
+          This Moore Divahs app runs on PoeTech — one platform for a family&rsquo;s money, projects, church life,
           and businesses. Built to serve, never to extract: your data is yours, exportable, never sold.
         </p>
       </div>
@@ -810,7 +810,7 @@ export default function MooreDoor({ business = null }) {
           </div>
         </nav>
         <footer className="mt-10 text-center text-xs text-[#5A5751]">
-          A family of businesses · Powered by Family Operating Systems
+          A family of businesses · Powered by PoeTech
         </footer>
       </div>
     </div>

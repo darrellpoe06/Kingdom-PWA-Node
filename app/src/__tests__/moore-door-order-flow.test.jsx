@@ -99,7 +99,7 @@ describe('the door opens on her work, not on a chooser', () => {
       if (n === main) break;
       before.appendChild(n.cloneNode(true));
     }
-    for (const sibling of ['The Practice', 'The Church', 'Family Operating Systems']) {
+    for (const sibling of ['The Practice', 'The Church', 'PoeTech']) {
       expect(before.textContent, `"${sibling}" is still offered above the fold`).not.toContain(sibling);
     }
   });
@@ -111,7 +111,7 @@ describe('the door opens on her work, not on a chooser', () => {
     // After <main> in document order — that is what "bottom of the page" means.
     const main = container.querySelector('main');
     expect(main.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    for (const sibling of ['The Practice', 'The Church', 'Family Operating Systems']) {
+    for (const sibling of ['The Practice', 'The Church', 'PoeTech']) {
       expect(nav.textContent).toContain(sibling);
     }
     // Her own door is not offered as a destination while she is already on it.

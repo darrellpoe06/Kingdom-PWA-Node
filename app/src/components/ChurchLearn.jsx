@@ -305,11 +305,11 @@ const DIAGRAMS = {
     </svg>
   ),
   'network-vlans': (
-    <svg viewBox="0 0 680 140" role="img" aria-label="The gateway is the internet door and the inside walls; VLANs separate family, COLG, TLC, properties, Family Operating Systems" className="w-full h-auto">
+    <svg viewBox="0 0 680 140" role="img" aria-label="The gateway is the internet door and the inside walls; VLANs separate family, COLG, TLC, properties, PoeTech" className="w-full h-auto">
       <title>The gateway and its VLAN walls</title>
       {diagramBox(250, 8, 180, 'Gateway (UCG-Max)', 'internet door + walls', '#FAF8F4', '#1A1815')}
       <line x1="340" y1="52" x2="340" y2="70" stroke="#B85838" strokeWidth="2" />
-      {['Family', 'COLG', 'TLC', 'Properties', 'Family Operating Systems'].map((l, i) => (
+      {['Family', 'COLG', 'TLC', 'Properties', 'PoeTech'].map((l, i) => (
         <g key={l}>
           <rect x={20 + i * 130} y={78} width="118" height="44" fill="#FAF8F4" stroke="#5A6E3D" strokeWidth="1.5" />
           <text x={79 + i * 130} y={104} textAnchor="middle" fontSize="10" fontWeight="600" fill="#1A1815" fontFamily="Fraunces, serif">{l}</text>
@@ -4222,7 +4222,7 @@ function CourseView({
 
       {!focusModule && (
       <p className="text-[0.6875rem] text-[#5A5751] mt-5" style={{ fontFamily: '"Fraunces", serif' }}>
-        Taught by Darrell Poe · The Church of the Living God · built on Family Operating Systems. The first community we serve, the way we serve every community after.
+        Taught by Darrell Poe · The Church of the Living God · built on PoeTech. The first community we serve, the way we serve every community after.
       </p>
       )}
       </div>
@@ -5184,7 +5184,7 @@ function ChurchLearn({
             { id: 'browse', label: 'Browse', explain: 'Another way in: pick an area, then a course, then a lesson. One screen at a time.', render: () => null },
             { id: 'find', label: 'Find', explain: dept ? 'Search this course by title, topic, or verse.' : 'Search every course by title, topic, or verse, or browse the whole shelf.', render: () => null },
             { id: 'record', label: recordHead && recordHead.lessonsRead > 0 ? `Record · ${recordHead.lessonsRead}` : 'Record', explain: classRecordSummary, render: () => null },
-            { id: 'downloads', label: 'Downloads', explain: dept ? (courseOpen ? `Download ${active.meta.title}, every lesson at the levels chosen.` : 'Downloads of a chosen course.') : 'This course’s download, and every finished lesson in the app, counted live, in one download.', render: () => null },
+            { id: 'downloads', label: 'Downloads', explain: dept ? (courseOpen ? `Download ${active.meta.title}, every lesson at the levels chosen.` : 'Downloads of a chosen course.') : 'This course’s download, and every finished lesson in the PoeTech App, counted live, in one download.', render: () => null },
           ];
           return (
             <div className="mb-3" data-testid="learn-areas">
@@ -5826,7 +5826,7 @@ function ChurchLearn({
             by learn-catalog-render.test.jsx. */}
         {learnArea === 'downloads' && courses.length > 1 && !lessonFocus && !dept && (
           <p className="text-[0.6875rem] uppercase tracking-wider text-[#5A5751] mb-2">
-            {courses.length} courses · {courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons — every finished lesson in the app, in one place
+            {courses.length} courses · {courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons — every finished lesson in the PoeTech App, in one place
           </p>
         )}
         {/* DOWNLOAD EVERY LESSON (DR-0722) — sized first, paused and resumed, skipping what is here. */}

@@ -62,7 +62,7 @@ export default function PoeTechPlusButton({ client = supabase, fetchImpl }) {
   if (paid && tierMeets(paid, PLUS_TIER)) {
     return (
       <div data-testid="poetech-plus" data-state="member">
-        <p className="text-xs text-[#1A1815] mt-2">Plus is yours. Thank you.</p>
+        <p className="text-xs text-[#1A1815] mt-2">PoeTech+ is yours. Thank you.</p>
         <button type="button" disabled={busy} onClick={() => go(openPlusPortal)} className={`${btn} border-[#1A1815] text-[#1A1815] hover:bg-[#FAF8F4]`}>
           Manage or cancel
         </button>
@@ -97,7 +97,7 @@ export default function PoeTechPlusButton({ client = supabase, fetchImpl }) {
   if (open === false) {
     return (
       <p data-testid="poetech-plus" data-state="not-open" className="text-[0.6875rem] text-[#5A5751] mt-2">
-        Plus checkout opens soon. Every lesson stays open meanwhile.
+        PoeTech+ checkout opens soon. Every lesson stays open meanwhile.
       </p>
     );
   }

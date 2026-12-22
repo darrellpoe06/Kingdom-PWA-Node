@@ -133,7 +133,7 @@ export default function ConferenceAccountOnRamp({ regId = null, name = '', email
     return (
       <div className="mt-4 pt-4 border-t border-[#E8E4DC]" aria-live="polite">
         <p className="text-sm font-semibold text-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }}>
-          ✓ Added to your Family Operating Systems account
+          ✓ Added to your PoeTech account
         </p>
         <p className="text-xs text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
           Your registration is connected to your account, so it’ll be right there when you open the app.
@@ -167,7 +167,7 @@ export default function ConferenceAccountOnRamp({ regId = null, name = '', email
         Your church, all in one place
       </h4>
       <p className="text-xs text-[#5A5751] mt-1 mb-3 leading-relaxed" style={{ fontFamily: '"Fraunces", serif' }}>
-        Create a free Family Operating Systems account and your registration, Assembly updates, and church resources stay together in one app — built for our community, never sold. Totally optional; you’re already registered.
+        Create a free PoeTech account and your registration, Assembly updates, and church resources stay together in one app — built for our community, never sold. Totally optional; you’re already registered.
       </p>
 
       {error && <p className="text-xs text-[#7A1F1F] mb-2" role="alert" aria-live="assertive">{error}</p>}

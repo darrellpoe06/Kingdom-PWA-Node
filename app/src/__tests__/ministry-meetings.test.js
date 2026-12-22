@@ -19,7 +19,7 @@ describe('shape + labels', () => {
   it('maps a row and labels providers/status', () => {
     const m = toMeetingShape({ id: 'm1', ministry: 'bus', title: 'Sync', provider: 'poetech-obs', duration_min: 45, participant_cap: 10, host_user_id: 'u1', status: 'scheduled' }, 'u1');
     expect(m).toMatchObject({ ministry: 'bus', title: 'Sync', provider: 'poetech-obs', durationMin: 45, participantCap: 10, mine: true });
-    expect(meetingProviderLabel('poetech-obs')).toBe('Family Operating Systems (OBS)');
+    expect(meetingProviderLabel('poetech-obs')).toBe('PoeTech (OBS)');
     expect(meetingStatusLabel('live')).toBe('Live');
   });
 });

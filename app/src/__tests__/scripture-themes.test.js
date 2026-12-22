@@ -62,7 +62,7 @@ describe('the thematic markers are well-formed', () => {
   });
 
   it('carries its provenance (our legend, grounded in the source)', () => {
-    expect(THEMES_SOURCE.name).toMatch(/Family Operating Systems/);
+    expect(THEMES_SOURCE.name).toMatch(/PoeTech/);
     expect(THEMES_SOURCE.basis).toMatch(/Worldview/);
   });
 });

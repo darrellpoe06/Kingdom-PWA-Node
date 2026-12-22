@@ -47,7 +47,7 @@ describe('the plan', () => {
       poetech: async () => ({}),
     });
     expect(createdLine(out)).toBe('Sent as research. Not sent as a lesson (signed-out); the words are still here to try again.');
-    expect(createdLine([{ id: 'lesson', ok: true }, { id: 'build', ok: true }])).toBe('Sent as a lesson and a build for Family Operating Systems.');
+    expect(createdLine([{ id: 'lesson', ok: true }, { id: 'build', ok: true }])).toBe('Sent as a lesson and a build for PoeTech.');
   });
 });
 

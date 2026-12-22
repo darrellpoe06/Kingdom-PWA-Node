@@ -414,7 +414,7 @@ function StudyEditionEntry({ refStr }) {
           {clar ? (
             <div className="border-2 border-dashed border-[#B85838] bg-[#FAF8F4]">
               <div className="text-[0.625rem] uppercase tracking-[0.2em] text-[#B85838] px-3 py-1.5 font-semibold border-b border-dashed border-[#B85838]">
-                Clarification — Family Operating Systems Study Edition · study notes, not Scripture
+                Clarification — PoeTech Study Edition · study notes, not Scripture
               </div>
               <div className="p-3 space-y-2.5" style={serif}>
                 {clar.plain && <p className="text-sm text-[#1A1815] leading-relaxed">{clar.plain}</p>}

@@ -105,7 +105,7 @@ function Markets({ watchlist, addWatchlistSymbol, removeWatchlistSymbol, userTie
     // indices (^spx) pass through untouched.
     if (/^[a-z]{1,5}$/.test(s)) s = `${s}.us`;
     if (watchlist.includes(s)) { setInputError(`${s} is already on your watchlist.`); return; }
-    if (atCap) { setInputError(`Foundation tier holds ${capLabel} tickers. Upgrade to Plus for unlimited.`); return; }
+    if (atCap) { setInputError(`Foundation tier holds ${capLabel} tickers. Upgrade to PoeTech+ for unlimited.`); return; }
     setInputError('');
     addWatchlistSymbol(s);
     setInput('');

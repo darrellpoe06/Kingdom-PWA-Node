@@ -545,7 +545,7 @@ function MeetingsPanel({ meetings, canEdit, reportSkip }) {
     <div className="space-y-4">
       <div className="border border-[#E8E4DC] bg-[#FAF8F4] p-3">
         <p className="text-xs text-[#5A5751]">
-          Sovereign Family Operating Systems meetings — our own, on our on-site stack (the Synology NAS today; the 5&times;RTX&nbsp;3090 rig
+          Sovereign PoeTech meetings — our own, on our on-site stack (the Synology NAS today; the 5&times;RTX&nbsp;3090 rig
           the infrastructure project is building). Two rooms, sized to that hardware: the <b>main meeting space</b> (admin
           staff &amp; monthly meetings, up to {spaceCap('main')} people — it takes the whole stack, so nothing else runs
           alongside it) and <b>ministry meetings</b> (working meetings, up to {spaceCap('ministry')}). "Count the cost,

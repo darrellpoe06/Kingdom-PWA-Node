@@ -160,7 +160,7 @@ export default function AddMyVoice({ deps = null, recorder = null }) {
             <p className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]" style={MONO}>{VOICE_PASSAGE.translation} — {VOICE_PASSAGE.ref}</p>
             {VOICE_PASSAGE.verses.map((v, i) => <p key={i} className="text-sm text-[#1A1815]" style={SERIF}><sup className="text-[#5A5751]">{i + 1}</sup> {v}</p>)}
           </blockquote>
-          {!rec.micSupported && <p className="text-[0.75rem] text-[#5A5751] italic" style={SERIF}>This browser cannot record audio. Open Family Operating Systems in Chrome or Safari to add your voice.</p>}
+          {!rec.micSupported && <p className="text-[0.75rem] text-[#5A5751] italic" style={SERIF}>This browser cannot record audio. Open PoeTech in Chrome or Safari to add your voice.</p>}
           {rec.micSupported && (
             <div className="flex items-center gap-2 flex-wrap">
               {!rec.recording && <button type="button" disabled={busy} onClick={begin} data-testid="voice-record-start" className={`${BTN} border-[#B85838] text-[#B85838]`}>{take ? 'Record again' : 'Start reading'}</button>}

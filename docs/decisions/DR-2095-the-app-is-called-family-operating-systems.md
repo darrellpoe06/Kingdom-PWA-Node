@@ -1,7 +1,7 @@
 # DR-2095: The app is called Family Operating Systems
 
 **Date:** 2026-12-19
-**Status:** Accepted
+**Status:** Superseded by DR-2178 (PoeTech is the name; this phrase describes the tool)
 **Tier:** B (front-door identity: the name every reader sees)
 **Type:** change
 **Area:** visible text across `app/src` (components, lessons, help, store), `app/index.html`, `app/public/manifest.webmanifest`, the door manifests, `app/public/watchdog.js`, the tests that pin that text, and the generated `help-freshness.json`, `learn-integrity-baseline.json` and lesson-title audit

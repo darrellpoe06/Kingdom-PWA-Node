@@ -1218,7 +1218,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     const gate = canPostToBooks(rentRow);
     if (!gate.ok) { say(`Not posted: ${gate.reason}`); return; }
     if (!books || typeof books.postEntry !== 'function') {
-      say('Posting to the books happens in the app, where the books live.');
+      say('Posting to the books happens in the PoeTech app, where the books live.');
       return;
     }
     const entry = bookEntryFor(rentRow);
@@ -2453,7 +2453,7 @@ function RentTab({ rent, door, role, face, onReport, onConfirm, onPost, booksAva
           {waiting.length === 0 ? <Empty>Every confirmed payment has been posted.</Empty> : waiting.map((r) => (
             <div key={r.id} className="border-b border-[#F0EDE6] py-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm text-[#1A1815]" style={serif}>${Number(r.amount || 0).toFixed(2)}{r.for_period ? ` · ${r.for_period}` : ''}</span>
-              <Btn tone="primary" onClick={() => onPost(r)}>{booksAvailable ? 'Post to books' : 'Post in Family Operating Systems'}</Btn>
+              <Btn tone="primary" onClick={() => onPost(r)}>{booksAvailable ? 'Post to books' : 'Post in PoeTech'}</Btn>
             </div>
           ))}
         </Card>
