@@ -7448,6 +7448,21 @@
       "notes": "53 reading batches fanned to subagents; validator + gate checked every addition"
     },
     {
+      "id": "ll532-he-removeth-kings",
+      "date": "2026-12-22",
+      "task": "L532 He Removeth Kings (DR-2138)",
+      "drs": [
+        "DR-2138"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-2031-the-learn-home-opens-on-its-tools",
       "date": "2026-12-17",
       "task": "Learn home tools panel first and open",
