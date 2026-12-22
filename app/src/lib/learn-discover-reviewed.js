@@ -189,7 +189,7 @@ export const REVIEWED = Object.freeze({
     'll374-',
     // L375 (DR-1811, 2026-12-08): identity in the King's story, suffering before reigning; devotional. Its wealth movement is one of sixteen, not the lesson's subject.
     'll375-',
-    // ll456 Jesus' Appearance, Challenging Eurocentric Views (DR-2001): how the Word itself describes Him (Revelation 1:14; Daniel 7:9), taught from the text.
+    // ll456 Made Like unto His Brethren (DR-2179, rebuilt from DR-2001): the Son's lineage and His glory in the visions in their setting (Hebrews 2:17; Revelation 1:14), one new man (Ephesians 2:15).
     'll456-',
   ],
   // The Prophetic Voices historians, kept on History by name now that the course is not shelved there whole (DR-1775).

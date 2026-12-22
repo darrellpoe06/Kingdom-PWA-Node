@@ -1745,6 +1745,21 @@
       "notes": "One strip, above what it controls, in both views. Proven to catch: restoring the split fails the reported case on document order."
     },
     {
+      "id": "l456-rebuild",
+      "date": "2026-12-22",
+      "task": "L456 rebuilt in place: made like unto his brethren",
+      "drs": [
+        "DR-2179"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "one-person-one-record",
       "date": "2026-12-01",
       "task": "The Record area showed one person's record twice with different numbers (204 vs 222 lessons, 115 vs 134 exams); the panel now counts over the mounted catalog like the record strip already did",
