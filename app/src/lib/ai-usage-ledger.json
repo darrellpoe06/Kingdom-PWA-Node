@@ -11551,6 +11551,21 @@
       "notes": "Traced to the sentence cut and the chip stops making a wordless NAS piece that handed the rest to the phone; tests proven against origin/main; books fold summary skipped in the mixed case (L140)."
     },
     {
+      "id": "sov138-no-smith-found",
+      "date": "2026-12-22",
+      "task": "sov138: there was no smith found",
+      "drs": [
+        "DR-2191"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lessons-process-language-b1",
       "date": "2026-11-26",
       "task": "Lessons state what the record shows, not our research errand: triage of 151, gate + shrink-only debt list, batch 1 (13 lessons researched and rewritten)",
