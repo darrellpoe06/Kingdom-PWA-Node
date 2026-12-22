@@ -189,7 +189,7 @@ export const REVIEWED = Object.freeze({
   history: ['ll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
     // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
     'll393-',
-    // ll450 Europe's Challenges and Yahweh's Judgment (DR-1994): nations judged for their actions, aid, integration and economic decline read by the Word; the world as it is.
+    // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
     'll450-',
     // ll452 Divers Weights and Divers Measures (rebuilt in place, DR-2155; first DR-1997): many voices on race, one balance for all (Proverbs 20:10; Ezekiel 18:20; Acts 10:34); the world as it is.
     'll452-',
