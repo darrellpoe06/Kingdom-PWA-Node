@@ -1478,6 +1478,21 @@
       "notes": "From a phone screenshot of the More menu"
     },
     {
+      "id": "l429-fold",
+      "date": "2026-12-22",
+      "task": "Fold L429 into L382 (DR-2164)",
+      "drs": [
+        "DR-2164"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-1a24717b56e23709",
       "date": "2026-12-08",
       "task": "sov114 An open letter in his hand: the stricter default, the checker chooses how a token is checked; two proven-to-catch selftest checks added to the sovereign key minter",
@@ -1835,6 +1850,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 6,
       "notes": "Found while landing pm21 (PR #3040, DR-1787)."
+    },
+    {
+      "id": "l443-rebuild",
+      "date": "2026-12-22",
+      "task": "L443 rebuilt in place: giving honour unto the wife",
+      "drs": [
+        "DR-2167"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll522-not-fables",
@@ -2659,6 +2689,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 8,
       "notes": "Tokens not metered in this session."
+    },
+    {
+      "id": "l547-the-labourer-is-worthy",
+      "date": "2026-12-22",
+      "task": "L547: the labourer is worthy of his hire",
+      "drs": [
+        "DR-2171"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "a-present-base-can-still-be-stale",
@@ -3535,6 +3580,21 @@
       "costUsd": null,
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
+      "id": "l548-freely-give",
+      "date": "2026-12-22",
+      "task": "L548: freely ye have received, freely give",
+      "drs": [
+        "DR-2172"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -6582,6 +6642,21 @@
       "notes": "Wall-clock is approximate (one long session with waits on CI); no token meter was exposed to the session."
     },
     {
+      "id": "l550-woe-unrighteous-decrees",
+      "date": "2026-12-22",
+      "task": "L550: woe unto them that decree unrighteous decrees",
+      "drs": [
+        "DR-2174"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov130-one-thing-is-needful",
       "date": "2026-12-19",
       "task": "sov130 One Thing Is Needful: a Sovereign A.I. week from an app lesson row on one agent with skills replacing many bots, whole-Word retrieval first, built by its generator",
@@ -6994,6 +7069,21 @@
       "notes": "Darrell: the months are not populating in the next month (Migdal screenshot)"
     },
     {
+      "id": "l546-without-form-and-void",
+      "date": "2026-12-22",
+      "task": "L546: without form and void",
+      "drs": [
+        "DR-2170"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll385",
       "date": "2026-12-09",
       "task": "Build L385, The Africans Who Were Always in the Picture, from app row 41ef8fcc (DR-1840)",
@@ -7006,6 +7096,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "l450-retitle",
+      "date": "2026-12-22",
+      "task": "Retitle L450 so it no longer opens like L480 (DR-2165)",
+      "drs": [
+        "DR-2165"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 1,
       "notes": ""
     },
     {
@@ -7781,6 +7886,21 @@
       "notes": ""
     },
     {
+      "id": "l442-rebuild",
+      "date": "2026-12-22",
+      "task": "L442 rebuilt in place: none of them can redeem his brother",
+      "drs": [
+        "DR-2166"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "aris-road-comes-home",
       "date": "2026-11-24",
       "task": "Ari's LLM server had no installer and /llm no Funnel row; an installer, a unit, a fail-closed key gate and the recorded row",
@@ -8004,6 +8124,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 1,
       "notes": "Code facts read on main; file upload not confirmed."
+    },
+    {
+      "id": "l454-rebuild",
+      "date": "2026-12-22",
+      "task": "L454 rebuilt in place: just weights and corners left for the gleaner",
+      "drs": [
+        "DR-2169"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll327-let-there-be-search-made",
@@ -8339,6 +8474,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 4,
       "notes": "The widened parser surfaced the Immich PostgreSQL 14 pin, recorded in-use-past-eol with a blocker and a date."
+    },
+    {
+      "id": "l549-restore-in-meekness",
+      "date": "2026-12-22",
+      "task": "L549: restore such an one in the spirit of meekness",
+      "drs": [
+        "DR-2173"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1879-subject-records",
@@ -9424,6 +9574,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 9,
       "notes": "Row becabb87. History checked on reference pages; britannica.com and dts.edu unreachable; dates reported, re-review 2027-01-20."
+    },
+    {
+      "id": "l447-rebuild",
+      "date": "2026-12-22",
+      "task": "L447 rebuilt in place: the truth will come to the light",
+      "drs": [
+        "DR-2168"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1463-ll303-what-good-is",

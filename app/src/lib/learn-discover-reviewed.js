@@ -43,7 +43,7 @@ export const REVIEWED = Object.freeze({
     'll422-',
     // ll435 The Healing Touch, Overcoming Spiritual Blindness (DR-1985): Bishop Gwin's Wednesday study on the eyes He opens; faith teaching.
     'll435-',
-    // ll447 The Kingdom of Yahweh and Social Justice, Part 1 (DR-1989): serving the least is serving Him (Matthew 25:40); His kingdom is not of this world (John 18:36); faith teaching.
+    // ll447 The Truth Will Come to the Light (DR-2168, rebuilt from DR-1989): the least of these (Matthew 25:40), the innocent convicted (Proverbs 17:15), the light not hidden (Matthew 5:15); faith teaching.
     'll447-',
     // ll453 None Other Name Under Heaven (DR-2089, rebuilt; DR-1998 house-built): Jesus the only way (John 14:6; Acts 4:12), carried in love to every stranger; faith.
     'll453-',
@@ -126,6 +126,12 @@ export const REVIEWED = Object.freeze({
     'll543-',
     // ll544 Set Thy Face Against Gog (DR-2162): Ezekiel 38-39 read whole, the names the Word leaves unmapped, a prophecy that recruits no army (Ezekiel 38:2, 38:23; Revelation 20:8; Luke 9:56).
     'll544-',
+    // ll546 Without Form and Void (DR-2170): Genesis 1:1-2 read as written, the gap left where the Word leaves it (Deuteronomy 29:29), the last Adam (1 Corinthians 15:45); Bible study.
+    'll546-',
+    // ll547 The Labourer Is Worthy of His Hire (DR-2171): who built the land and the honor owed (Luke 10:7; Romans 13:7), one blood (Acts 17:26); Bible study.
+    'll547-',
+    // ll550 Woe unto Them That Decree Unrighteous Decrees (DR-2174): hatred seeking power (Isaiah 10:1; Psalms 94:20), one blood (Acts 17:26), evil overcome with good (Romans 12:21); Bible study.
+    'll550-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
@@ -217,7 +223,8 @@ export const REVIEWED = Object.freeze({
   leadership: ['ll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
-  marriage: ['ll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
+  // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
+  marriage: ['ll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   parenting: ['ll484-', 'll153-', 'll294-'],
   purpose: ['ll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
@@ -228,7 +235,7 @@ export const REVIEWED = Object.freeze({
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
   // ll494 Exact No More Than That Which Is Appointed (DR-2058): the house bill paid in full and checked for a just measure; money.
   money: ['ll494-', 'll440-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
-    // ll454 Economic Security and Justice (DR-1999): mercy to the poor and justice that is not perverted (Proverbs 14:31; Exodus 23:6); money and the poor.
+    // ll454 Just Weights and Corners Left for the Gleaner (DR-2169, rebuilt from DR-1999): just weights (Proverbs 11:1), the hireling's wages (Leviticus 19:13), gleaning and jubilee (Leviticus 23:22; 25:10); money and the poor.
     'll454-',
     // ll459 Restore, I Pray You, Even This Day (DR-2088, rebuilt; DR-2005 house-built): the IMF, the World Bank and Africa's debt weighed by the Word (Psalms 24:1; Proverbs 22:7; Nehemiah 5:11).
     'll459-'],
@@ -236,7 +243,8 @@ export const REVIEWED = Object.freeze({
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
   // ll504 It Is Good That a Man Bear the Yoke in His Youth (DR-2072): learning before earning, serving well, money kept a servant; business.
   // ll505 Yet No Man Remembered That Same Poor Man (DR-2073): credit owed to those whose labor others build on, a charge held as a charge; business.
-  business: ['ll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  // ll548 Freely Ye Have Received, Freely Give (DR-2172): gifts, wages and tools (Matthew 10:8, 10:10), systems made for the person (Mark 2:27).
+  business: ['ll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

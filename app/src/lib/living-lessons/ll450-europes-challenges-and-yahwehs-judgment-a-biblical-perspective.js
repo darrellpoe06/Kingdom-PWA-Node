@@ -1,5 +1,5 @@
-// L450 — REBUILT IN PLACE 2026-12-22 (DR-2156, under DR-2084 with DR-1370): Righteousness Exalteth a Nation: Europe's
-// Troubles as Reported, Babel Read as Written, and His Verdicts in His Own Words. The house-built L450 (DR-1994, which
+// L450 — REBUILT IN PLACE 2026-12-22 (DR-2156, under DR-2084 with DR-1370): His Verdicts in His Own Words: Europe's
+// Troubles as Reported, Babel Read as Written, and the Righteousness That Exalts a Nation (retitled 2026-12-22, DR-2165). The house-built L450 (DR-1994, which
 // stays) quoted a verse three times in one field, said a sentence twice, named Europe's troubles in our own voice as
 // Yahweh's judgment, and read Ezekiel 7:23, spoken to the land of Israel, as if spoken to Europe. All three are corrected
 // here: what the clips report about Europe is stated as reported; what Yahweh says about nations is quoted in His own
@@ -29,8 +29,8 @@ export const UNCHECKED =
 
 export default {
   id: 'll450-europes-challenges-and-yahwehs-judgment-a-biblical-perspective',
-  title: 'Righteousness Exalteth a Nation: Europe’s Troubles as Reported, Babel Read as Written, and His Verdicts in His Own Words',
-  bigIdea: `RIGHTEOUSNESS EXALTETH A NATION: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND HIS VERDICTS IN HIS OWN WORDS. Two hosts play a montage of politicians and commentators saying Europe is collapsing, and then say it is all biblical, like Babel. The Word does not let us hand down Yahweh's verdict on a nation in our own voice. It lets Him speak. "Righteousness exalteth a nation: but sin is a reproach to any people" (Proverbs 14:34). His verdicts on the nations of Amos's day were spoken by name, for named deeds: "For three transgressions of Damascus, and for four, I will not turn away the punishment thereof" (Amos 1:3). Babel's builders said "let us make us a name, lest we be scattered abroad" (Genesis 11:4). And His word to any nation is still "If that nation, against whom I have pronounced, turn from their evil, I will repent of the evil that I thought to do unto them" (Jeremiah 18:8).`,
+  title: 'His Verdicts in His Own Words: Europe’s Troubles as Reported, Babel Read as Written, and the Righteousness That Exalts a Nation',
+  bigIdea: `HIS VERDICTS IN HIS OWN WORDS: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND THE RIGHTEOUSNESS THAT EXALTS A NATION. Two hosts play a montage of politicians and commentators saying Europe is collapsing, and then say it is all biblical, like Babel. The Word does not let us hand down Yahweh's verdict on a nation in our own voice. It lets Him speak. "Righteousness exalteth a nation: but sin is a reproach to any people" (Proverbs 14:34). His verdicts on the nations of Amos's day were spoken by name, for named deeds: "For three transgressions of Damascus, and for four, I will not turn away the punishment thereof" (Amos 1:3). Babel's builders said "let us make us a name, lest we be scattered abroad" (Genesis 11:4). And His word to any nation is still "If that nation, against whom I have pronounced, turn from their evil, I will repent of the evil that I thought to do unto them" (Jeremiah 18:8).`,
   inApp: `This week, do four things. Read Genesis 11:1-9 slowly and write down what the builders said they wanted. Read Amos 1:3-2:8 and list the deeds Yahweh names, and notice that He judged His own people by the same standard. Pray by name for the leaders of one nation you have heard criticized this week ("For kings, and for all that are in authority" (1 Timothy 2:2)). And do one act of peace in your own street ("Blessed are the peacemakers" (Matthew 5:9)). Provenance, stated plainly: the row holds a reaction video; its claims about nations, leaders and peoples are the speakers’, its figures are reported, and the Word is quoted where it speaks.`,
   anchor: {
     ref: 'Proverbs 14:34; Genesis 9:1; Genesis 11:1; Genesis 11:4; Genesis 11:6; Genesis 11:7; Genesis 11:8; Genesis 11:9; Amos 1:3; Amos 1:9; Amos 1:11; Amos 1:13; Amos 2:1; Amos 2:4; Amos 2:6; Jeremiah 18:7; Jeremiah 18:8; Proverbs 29:4; Psalms 22:28; Daniel 2:21; Proverbs 22:7; Habakkuk 2:6; Habakkuk 2:8; Isaiah 10:1; Isaiah 10:2; Exodus 22:21; Leviticus 19:33; Proverbs 25:21; Proverbs 16:18; James 4:6; Acts 17:26; Proverbs 22:2; Psalms 146:3; 1 Timothy 2:1; 1 Timothy 2:2; Luke 12:30; Luke 12:31; Isaiah 2:4; Ecclesiastes 8:11; Psalms 46:9; Matthew 5:9',
@@ -59,7 +59,7 @@ export default {
       verse: '1 Timothy 2:1',
     },
   ],
-  lesson: `RIGHTEOUSNESS EXALTETH A NATION: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND HIS VERDICTS IN HIS OWN WORDS.
+  lesson: `HIS VERDICTS IN HIS OWN WORDS: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND THE RIGHTEOUSNESS THAT EXALTS A NATION.
 
 THE WORD FIRST. The Word has one sentence for every nation on earth: "Righteousness exalteth a nation: but sin is a reproach to any people." (Proverbs 14:34) It says what holds a land up and what pulls it down: "The king by judgment establisheth the land: but he that receiveth gifts overthroweth it." (Proverbs 29:4) And it says who rules over all of them: "For the kingdom is the LORD’s: and he is the governor among the nations." (Psalms 22:28) "And he changeth the times and the seasons: he removeth kings, and setteth up kings: he giveth wisdom unto the wise, and knowledge to them that know understanding:" (Daniel 2:21) That is the frame. Within it, a believer may report what nations do, and must let Yahweh alone pronounce His verdict, in His own words.
 
@@ -83,7 +83,7 @@ THE LAMB. Jesus, the Lamb of Yahweh, is the King of every nation, and the gospel
 
 TALK ABOUT IT TOGETHER. Parents, ask your children what they have heard about other countries this week, and listen before you read Proverbs 14:34 together. Ask your parents or grandparents which nations they saw rise or fall in their lifetimes and what they learned. Read Genesis 11:1-9 with a friend, and pray together for the leaders of one nation.`,
   levels: {
-    child: `RIGHTEOUSNESS EXALTETH A NATION: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND HIS VERDICTS IN HIS OWN WORDS. That is a long name. This lesson is about countries, a famous tower, and how only Yahweh judges nations.
+    child: `HIS VERDICTS IN HIS OWN WORDS: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND THE RIGHTEOUSNESS THAT EXALTS A NATION. That is a long name. This lesson is about countries, a famous tower, and how only Yahweh judges nations.
 
 FIRST, THE BIBLE. The Bible says, "Righteousness exalteth a nation: but sin is a reproach to any people" (Proverbs 14:34) That means doing right makes a country strong, and doing wrong brings shame to any people.
 
@@ -116,7 +116,7 @@ WEIGHED BY THE WORD. Asking people to be responsible and to feed the hungry is n
 JESUS. Jesus is the Lamb of Yahweh. He is King over every country.
 
 TRY THIS TODAY. Grown-ups, read Genesis 11:4 with the children and ask what the builders wanted. Kids, ask your parents about a country they would like to pray for. Tell a friend that Yahweh made all nations of one blood, and pray together.`,
-    youth: `RIGHTEOUSNESS EXALTETH A NATION: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND HIS VERDICTS IN HIS OWN WORDS. A reaction video says Europe is collapsing and calls it biblical. The Bible lets us report what nations do, but only Yahweh pronounces His verdict on them.
+    youth: `HIS VERDICTS IN HIS OWN WORDS: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND THE RIGHTEOUSNESS THAT EXALTS A NATION. A reaction video says Europe is collapsing and calls it biblical. The Bible lets us report what nations do, but only Yahweh pronounces His verdict on them.
 
 THE WORD FIRST. "Righteousness exalteth a nation: but sin is a reproach to any people" (Proverbs 14:34). A king who judges rightly holds his land up; one who takes bribes overthrows it. Yahweh removes kings and sets them up.
 
@@ -147,7 +147,7 @@ WEIGHED BY THE WORD. Speakers who ask for responsibility and food for the hungry
 JESUS. Jesus is the Lamb of Yahweh, King over every nation.
 
 TALK ABOUT IT TOGETHER. Parents, ask your children which countries they hear criticized and why. Ask your parents which nations they've seen rise or fall. Read Amos 1-2 with a friend and notice how Yahweh judged His own people too, and pray together.`,
-    teen: `RIGHTEOUSNESS EXALTETH A NATION: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND HIS VERDICTS IN HIS OWN WORDS. A montage of politicians and pundits says Europe is collapsing, and two hosts call it biblical. The Word draws a line the video crosses: we may report what nations do; only Yahweh pronounces His verdict.
+    teen: `HIS VERDICTS IN HIS OWN WORDS: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND THE RIGHTEOUSNESS THAT EXALTS A NATION. A montage of politicians and pundits says Europe is collapsing, and two hosts call it biblical. The Word draws a line the video crosses: we may report what nations do; only Yahweh pronounces His verdict.
 
 THE WORD FIRST. "Righteousness exalteth a nation: but sin is a reproach to any people" (Proverbs 14:34). Proverbs 29:4 says the king who judges rightly establishes the land and the one who takes gifts overthrows it. Psalms 22:28 and Daniel 2:21 put every ruler under Him.
 
@@ -178,7 +178,7 @@ WEIGHED BY THE WORD. Speakers asking for responsibility, honest accounting and f
 JESUS. Jesus is the Lamb of Yahweh and the King of the nations.
 
 TALK ABOUT IT TOGETHER. Parents, read Amos 1:3-2:8 with your children and ask why Yahweh judged His own people by the same standard. Ask your parents how they decide what to believe about other countries. Ask a friend to read Genesis 11 with you, and pray for one nation's leaders together.`,
-    senior: `RIGHTEOUSNESS EXALTETH A NATION: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND HIS VERDICTS IN HIS OWN WORDS. Many of us have watched nations rise and fall and have heard many voices call each turn a judgment from heaven, and this lesson sets one such video beside the Word's own careful line.
+    senior: `HIS VERDICTS IN HIS OWN WORDS: EUROPE’S TROUBLES AS REPORTED, BABEL READ AS WRITTEN, AND THE RIGHTEOUSNESS THAT EXALTS A NATION. Many of us have watched nations rise and fall and have heard many voices call each turn a judgment from heaven, and this lesson sets one such video beside the Word's own careful line.
 
 THE WORD FIRST. "Righteousness exalteth a nation: but sin is a reproach to any people" (Proverbs 14:34). The king who judges rightly establishes the land, and Yahweh is governor among the nations, removing kings and setting them up.
 
