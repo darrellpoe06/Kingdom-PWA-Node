@@ -8111,6 +8111,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter. Corrected through the builder's own mend, no writer run."
     },
     {
+      "id": "l348-l322-trims",
+      "date": "2026-12-22",
+      "task": "L348 and L322 trimmed: each point said once",
+      "drs": [
+        "DR-2185"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov74",
       "date": "2026-11-12",
       "task": "sov74, with all thy getting get understanding: the Sovereign A.I. week built from a video on A.I. in schools, taught Word-first and tied to the learner record settled the same night",
