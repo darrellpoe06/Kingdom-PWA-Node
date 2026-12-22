@@ -7811,6 +7811,21 @@
       "notes": ""
     },
     {
+      "id": "l442-rebuild",
+      "date": "2026-12-22",
+      "task": "L442 rebuilt in place: none of them can redeem his brother",
+      "drs": [
+        "DR-2166"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "aris-road-comes-home",
       "date": "2026-11-24",
       "task": "Ari's LLM server had no installer and /llm no Funnel row; an installer, a unit, a fail-closed key gate and the recorded row",
