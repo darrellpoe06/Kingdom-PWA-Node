@@ -5882,6 +5882,21 @@
       "notes": "Darrell: use it for potential properties we are looking to purchase; other users will want it"
     },
     {
+      "id": "ll530-charity",
+      "date": "2026-12-22",
+      "task": "L530 Charity Shall Cover the Multitude of Sins (DR-2136)",
+      "drs": [
+        "DR-2136"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "builder-lesson-digit-points",
       "date": "2026-12-16",
       "task": "Builder lessons write '1. TITLE.' and the formatter cut the '1.' off, so the title became point 1 and a number dangled before each point; the author's digits now number the points when they are the structure",
