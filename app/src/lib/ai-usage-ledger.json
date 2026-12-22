@@ -4026,6 +4026,21 @@
       "notes": "Closes DR-1736 section 5. Area carried on the same handed-over store, consumed by ChurchLearn's own onTool; a want filter stops the child studio swallowing the parent's area. Proven to catch twice: 3 of 11 cases land on learn-area-tab-latest without the hand-over, and the real ld-browse-all button posts nothing with the old wiring."
     },
     {
+      "id": "ll534-nineveh",
+      "date": "2026-12-22",
+      "task": "L534 Should Not I Spare Nineveh (DR-2146)",
+      "drs": [
+        "DR-2146"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "main-was-red-four-days",
       "date": "2026-11-30",
       "task": "main had been red four days with its tip unmoved, so every branch inherited the failure; one squash shipped the DR-1689 process-language gate together with 18 lessons it refuses, and the pv-price title-answer quoted words the sourced lesson never holds",

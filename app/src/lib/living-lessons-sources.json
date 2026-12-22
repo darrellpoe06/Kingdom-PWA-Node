@@ -1651,5 +1651,18 @@
     "maker": "WSJ Events"
    }
   ]
+ },
+ "ll534": {
+  "rows": [
+   "b852dd1b-eff9-43e0-8a9e-eb535861e47f"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/_v4TObRZciI",
+    "title": "Debunking the Zionist Myths That Hijacked Christianity: The Rapture, War and God’s Chosen People",
+    "maker": "Tucker Carlson"
+   }
+  ]
  }
 }

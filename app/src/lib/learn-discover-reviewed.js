@@ -106,6 +106,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // ll534 Should Not I Spare Nineveh (DR-2146): the sign of Jonah, the Seed that is Christ, and mercy to the enemy city (Jonah 4:11; Galatians 3:16; Matthew 12:40).
+    'll534-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
