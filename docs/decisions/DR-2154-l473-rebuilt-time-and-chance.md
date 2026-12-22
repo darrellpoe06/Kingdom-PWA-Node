@@ -22,6 +22,8 @@ Rewritten whole on what the Word says of chance and Yahweh's hand over it, weigh
 3. **Where her steps meet the Word**: diligence (Proverbs 10:4; 14:23; 6:6; 22:29; Ecclesiastes 9:10; 11:4, 11:6), the crew and counsel (Ecclesiastes 4:9, 4:10; Proverbs 15:22; 18:16), thanks (Luke 17:15, 17:16), kind words (Proverbs 15:1; 17:17); **where they part**: the incentive equation (Luke 6:35; 14:12, 14:14) and tomorrow (James 4:13-15; Proverbs 27:1).
 4. Every field carries **WHY HE ALLOWS IT** (the hard worker laid off, the child with nothing, the bottom: Matthew 10:29, 10:30; Psalms 31:15; Proverbs 24:16; Romans 8:28 with its condition kept) and **WEIGHED BY THE WORD**: the guest near on diligence, follow-through, counsel, thanks, kind words and learning from failure, partly far in a map of luck that never names the Giver (Proverbs 16:33) and in success on the other side of fear (2 Timothy 1:7); the host near in his hope through a hard season, partly far in the incentive equation and in the mind making heaven or hell.
 
+5. **Credit kept (DR-2035, DR-2096)**: the guest is named as her episode's own title names her, Dr. Tina Seelig, and the earlier correction note and source line (title, maker, link) are carried forward in `inApp`, as `research-lessons-credit-their-speakers.test.js` requires.
+
 ## What was measured
 
 | what | measured |
