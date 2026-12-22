@@ -1,7 +1,7 @@
 // L471 — REBUILT IN PLACE 2026-12-22 (DR-2181, under DR-2084): Judge Not According to the Appearance: a Man Who Stopped a
 // Gun, the Shot That Followed, and How the Word Weighs Force. The house-built L471 (DR-2018, which stays) quoted two
 // verses twice and said three sentences twice in one field and had neither WEIGHED BY THE WORD nor WHY HE ALLOWS IT; the
-// file name, id, ORDER 471 and ADDED 2026-12-16 are kept. Sent in from app row 652d7839-18fc-4402-b741-6b722a535f25: a
+// file name, id, ORDER 471 and ADDED 2026-12-17 are kept. Sent in from app row 652d7839-18fc-4402-b741-6b722a535f25: a
 // narrated documentary (narrator unnamed) on the 2022 police shooting in San Jose, California, in which officer Mark
 // McNamara shot college football player K'aun Green seconds after Green wrestled a gun from a man in a restaurant fight,
 // with clips of the officer under oath, body-camera audio, news reports, a chief's briefing, a federal appeals hearing,
@@ -26,7 +26,7 @@
 // re-taught. This lesson's own angle: a man who stopped a gun and was shot, and how the Word weighs force and the
 // judgment of it.
 export const ORDER = 471;
-export const ADDED = '2026-12-16';
+export const ADDED = '2026-12-17';
 
 // UNCHECKED: what was not read back from its source this session.
 export const UNCHECKED =

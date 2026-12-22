@@ -2,7 +2,7 @@
 // Says of the Sale and the Seller, and the Way to Forgive That Names the Wrong. The house-built L467 (DR-2014, which stays)
 // repeated itself and TAUGHT A VERSE FOR A CLAIM IT DOES NOT MAKE (it used Leviticus 19:23, the law of fruit trees in the
 // land, as Yahweh's Word on slavery), and had neither WEIGHED BY THE WORD nor WHY HE ALLOWS IT; the file name, id, ORDER 467
-// and ADDED 2026-12-16 are kept. Sent in from app row 933b100b-b2e0-4f22-8538-b71f4b9a716d: a reaction-and-commentary video
+// and ADDED 2026-12-17 are kept. Sent in from app row 933b100b-b2e0-4f22-8538-b71f4b9a716d: a reaction-and-commentary video
 // by two hosts (one schooled in Kenya) playing clips on the claim that Africans sold the ancestors of black Americans into
 // slavery. No Scripture is cited in the video. DR-0100: the trans-Atlantic slave trade and African rulers' part in selling
 // captives are documented history, stated plainly; every figure, date and apology claim in the clips is tiered as reported.
@@ -24,7 +24,7 @@
 // old footage and the builders) and L377 (one blood, every nation) are named here, not re-taught. This lesson's own angle:
 // who sold whom, and what the Word says of the sale, the seller and the way to forgive.
 export const ORDER = 467;
-export const ADDED = '2026-12-16';
+export const ADDED = '2026-12-17';
 
 // UNCHECKED: what was not read back from its source this session.
 export const UNCHECKED =

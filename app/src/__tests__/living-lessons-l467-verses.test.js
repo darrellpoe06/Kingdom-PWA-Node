@@ -12,7 +12,7 @@ livingLessonGate({
   ADDED,
   UNCHECKED,
   order: 467,
-  added: '2026-12-16',
+  added: '2026-12-17',
   spine: [
     ['Exodus 21:16', 'he that stealeth a man, and selleth him'],
     ['Genesis 37:28', 'sold Joseph to the Ishmeelites for twenty pieces of silver'],

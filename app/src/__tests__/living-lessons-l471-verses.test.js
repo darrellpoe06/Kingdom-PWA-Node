@@ -12,7 +12,7 @@ livingLessonGate({
   ADDED,
   UNCHECKED,
   order: 471,
-  added: '2026-12-16',
+  added: '2026-12-17',
   spine: [
     ['John 7:24', 'Judge not according to the appearance, but judge righteous judgment'],
     ['Deuteronomy 1:17', 'Ye shall not respect persons in judgment'],

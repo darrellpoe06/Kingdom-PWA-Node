@@ -4,7 +4,7 @@
 **Status:** Accepted
 **Tier:** A (one lesson rewritten in its kept file; its verse test rewritten; one baseline entry removed; two shelf entries; content only)
 **Type:** lesson
-**Area:** `app/src/lib/living-lessons/ll471-using-yahwehs-word-for-judgment-a-case-study-in-law-and-morality.js` (file name, id, ORDER 471 and ADDED 2026-12-16 kept), `app/src/__tests__/living-lessons-l471-verses.test.js`, `lesson-repetition-baseline.json`, `a-lesson-does-not-repeat-itself.test.js`, `learn-discover-reviewed.js` (L471 on the leadership shelf; L464, DR-2180, on the history shelf)
+**Area:** `app/src/lib/living-lessons/ll471-using-yahwehs-word-for-judgment-a-case-study-in-law-and-morality.js` (file name, id, ORDER 471 and ADDED 2026-12-17 kept), `app/src/__tests__/living-lessons-l471-verses.test.js`, `lesson-repetition-baseline.json`, `a-lesson-does-not-repeat-itself.test.js`, `learn-discover-reviewed.js` (L471 on the leadership shelf; L464, DR-2180, on the history shelf)
 **Sent in by:** the intake session's train 16 (TEACHING 3, REBUILD IN PLACE), under DR-2084; app lesson row `652d7839-18fc-4402-b741-6b722a535f25`.
 **Reserved:** `refs/heads/reserve/dr-2181` on origin.
 **Pairs with:** DR-2018 (the house-built record, which stays), L515 and L506 (named), DR-2084, DR-0100, DR-0610, DR-0076, DR-1913
