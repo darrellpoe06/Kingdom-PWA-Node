@@ -1116,6 +1116,21 @@
       "notes": ""
     },
     {
+      "id": "ll542-justice-and-judgment",
+      "date": "2026-12-22",
+      "task": "L542 Justice and Judgment Are the Habitation of Thy Throne (DR-2160)",
+      "drs": [
+        "DR-2160"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll429-nas-43639e8b",
       "date": "2026-12-16",
       "task": "L429 Systemic Racism and Its Impact on Society: a Living Lesson built on the NAS by the lesson builder from row(s) e1aff195, written by tower-right",
@@ -1493,6 +1508,21 @@
       "notes": ""
     },
     {
+      "id": "ll540-not-giving-heed-to-fables",
+      "date": "2026-12-22",
+      "task": "L540 Not Giving Heed to Fables (DR-2158)",
+      "drs": [
+        "DR-2158"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov131-let-us-rise-up-and-build",
       "date": "2026-12-19",
       "task": "sov131 Let Us Rise Up and Build: a Sovereign A.I. week from an app lesson row on a construction-robot company profile, whole-Word retrieval first, built by its generator",
@@ -1586,6 +1616,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 2,
       "notes": "Probe exit 0; banner 0.69x/0.68x/0.59x; whole width drawn at every width."
+    },
+    {
+      "id": "l452-rebuild",
+      "date": "2026-12-22",
+      "task": "Rebuild L452 in place, Divers Weights and Divers Measures (DR-2155)",
+      "drs": [
+        "DR-2155"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "learn-functions-in-new-look",
@@ -3676,6 +3721,21 @@
       "notes": "Lesson train 10, PR #3297"
     },
     {
+      "id": "l441-rebuild",
+      "date": "2026-12-22",
+      "task": "Rebuild L441 in place, At the Mouth of Two Witnesses (DR-2157)",
+      "drs": [
+        "DR-2157"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll402-i-was-sick-and-ye-visited-me",
       "date": "2026-12-15",
       "task": "L402 I Was Sick and Ye Visited Me: a Living Lesson from an app lesson row on health care and race, Word first, the 1896 record taught plainly, contested points named once",
@@ -4557,6 +4617,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "ll543-judgment-begins-at-his-house",
+      "date": "2026-12-22",
+      "task": "L543 Judgment Begins at His House (DR-2161)",
+      "drs": [
+        "DR-2161"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1397-title-never-crushed",
       "date": "2026-11-10",
       "task": "A lesson row's title keeps a 12rem floor in the Latest and course lists, so Continue and Play wrap below it at large text sizes instead of crushing it",
@@ -5228,6 +5303,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 0.5,
       "notes": "Public repo: minutes free; CI is 1336 of about 1500 runner minutes"
+    },
+    {
+      "id": "l449-fold",
+      "date": "2026-12-22",
+      "task": "Fold L449 into L393 (DR-2153)",
+      "drs": [
+        "DR-2153"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "dr-1876-lesson-not-zombie",
@@ -6754,6 +6844,21 @@
       "notes": "Darrell: Lesson (search note on Joel 2:28 and Acts 2:17)"
     },
     {
+      "id": "ll544-set-thy-face-against-gog",
+      "date": "2026-12-22",
+      "task": "L544 Set Thy Face Against Gog (DR-2162)",
+      "drs": [
+        "DR-2162"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "nas-clock-guard-dr-1892",
       "date": "2026-12-15",
       "task": "The NAS puts its own sync clock and tailnet interface back after a DSM update: a systemd guard, its tests and record",
@@ -7077,6 +7182,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "Found proving #3126's merge with prove-deploy."
+    },
+    {
+      "id": "ll541-neither-fear-ye-their-fear",
+      "date": "2026-12-22",
+      "task": "L541 Neither Fear Ye Their Fear (DR-2159)",
+      "drs": [
+        "DR-2159"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll506-one-manner-of-law-the-word-person-in-the-fourteenth",
@@ -11026,6 +11146,21 @@
       "notes": ""
     },
     {
+      "id": "l450-rebuild",
+      "date": "2026-12-22",
+      "task": "Rebuild L450 in place, Righteousness Exalteth a Nation (DR-2156)",
+      "drs": [
+        "DR-2156"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov82-how-beautiful-are-the-feet",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 82 built from one word over a forwarded ByteByteGo newsletter (Data Movement Strategies In System Design), all four age bands, 41-case gate",
@@ -11203,6 +11338,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
+      "id": "l473-rebuild",
+      "date": "2026-12-22",
+      "task": "Rebuild L473 in place, Time and Chance (DR-2154)",
+      "drs": [
+        "DR-2154"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {

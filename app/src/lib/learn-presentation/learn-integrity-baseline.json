@@ -8508,13 +8508,13 @@
    "department": "Living Lessons",
    "position": 389,
    "title": "He That Answereth a Matter Before He Heareth It: Blame Before the Facts and the Apology That Mends",
-   "contentSha": "f24bba530e28370b5e6d968d8f3033e9da0f2b3339404f946b8c090cc12a7d4c",
+   "contentSha": "c1d66aafcaeafbd35641400f1aae801a513d2407883aa9121d5a6a056e59b658",
    "versions": {
-    "child": "47169ff31f4d0ee30faff823a94b42a52a782ccbfafe9da9f8bf8f7cde742c70",
-    "youth": "40f39783ce4adce60021d46ce2ebfed0b95bbbaf7d47a2b7ecebb00701c31317",
-    "teen": "f89a2566034dcc2ef8be81bcda784a0242ecd75c1cb136225453578d3b644b1a",
-    "adult": "1bad8373698116d141eda37a0fc8d8fd88f163ed355ad958d979dc962df0f283",
-    "senior": "3db5f95f43b6382ec661b7f64a9aa3ec577f8065a183b553adde220b149a41c6"
+    "child": "cdaa313ba132c5091ec39d5cb93b3502439f347d0c242fab28a8ba5db58ca55f",
+    "youth": "354afd67a83b1101548967950ff311cbf4851e7f45120f752547094220af9b7f",
+    "teen": "d4fe3e2a4d15e8c14f8d92565d64600e74c2c4d67c942409acfc99a1e4a769f8",
+    "adult": "27c37c14accdf3145f80750d73c918be851ccd3eae777b7edd1f218a87e39f1c",
+    "senior": "bf174a0db11d6a98ed17ffccec71522bbcf9ece1cbe1fa6bd834d33e64118e07"
    }
   },
   {

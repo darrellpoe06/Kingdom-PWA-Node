@@ -102,7 +102,7 @@ export const REVIEWED = Object.freeze({
     'll305-',
     'll328-',
     'll336-',
-    // ll473 Understanding Luck Through Biblical Principles (DR-2020): time and chance (Ecclesiastes 9:11), planning gain without Him (James 4:13), and committing the work to Yahweh (Proverbs 16:3); providence over luck, a faith lesson, placed 2026-12-18.
+    // ll473 Time and Chance (rebuilt in place, DR-2154; first DR-2020): time and chance and the lot in the lap (Ecclesiastes 9:11; Proverbs 16:33), the diligent hand, and the Giver of every good gift (James 1:17).
     'll473-',
   ],
   bible: [
@@ -116,6 +116,16 @@ export const REVIEWED = Object.freeze({
     'll537-',
     // ll538 Consider the Vision (DR-2150): Daniel 9 sending the reader back to chapter 8 and Jeremiah, naming what we assume, parting in peace (Daniel 9:2, 9:23; Proverbs 18:17; Ephesians 4:3).
     'll538-',
+    // ll540 Not Giving Heed to Fables (DR-2158): who is a Jew by the Word and Abraham’s seed in Christ, bloodline claims tested by the names the Bible gives (Romans 2:29; Galatians 3:29; 1 Timothy 1:4).
+    'll540-',
+    // ll541 Neither Fear Ye Their Fear (DR-2159): hidden-plot teaching after a hero’s death, whom to fear, and the teacher known by his fruit (Isaiah 8:12, 8:13; Matthew 7:20).
+    'll541-',
+    // ll542 Justice and Judgment Are the Habitation of Thy Throne (DR-2160): one word pair through the Word, the plumbline in His hand, a church owned by no party (Psalms 89:14; Amos 5:24; 7:8).
+    'll542-',
+    // ll543 Judgment Begins at His House (DR-2161): when the world mocks the church’s excesses, the bride is still His, and the believer goes inward and stands (1 Peter 4:17; Ephesians 5:25; Psalms 139:23).
+    'll543-',
+    // ll544 Set Thy Face Against Gog (DR-2162): Ezekiel 38-39 read whole, the names the Word leaves unmapped, a prophecy that recruits no army (Ezekiel 38:2, 38:23; Revelation 20:8; Luke 9:56).
+    'll544-',
     // ll531 This Day Is This Scripture Fulfilled (DR-2137): Isaiah read at Nazareth, the prophecies that spoke of Him, and Luke's certainty (Luke 4:21; Isaiah 53:5; Luke 1:4).
     'll531-',
     // ll455 The Children of the Promise Are Counted (DR-2091, rebuilt; DR-2000 house-built): who is Israel by the Word, darkness as deeds; Bible.
@@ -187,12 +197,11 @@ export const REVIEWED = Object.freeze({
   // ll501 Lest Thy Brother Should Seem Vile (DR-2065): mass incarceration and the sentence that never ends, weighed by Deuteronomy 25:3; history.
   // ll506 One Manner of Law (DR-2074): the Fourteenth Amendment's word person beside the Law's one law, the freedmen's schools; history.
   history: ['ll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
-    // ll449 The Importance of Accountability and Unity Among Black Communities (DR-1993): waiting for the facts before judging,
-    // repentance and unity across the community, as ll428 teaches its peace and autonomy; the world as it is.
-    'll449-',
-    // ll450 Europe's Challenges and Yahweh's Judgment (DR-1994): nations judged for their actions, aid, integration and economic decline read by the Word; the world as it is.
+    // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
+    'll393-',
+    // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
     'll450-',
-    // ll452 Equality Before Yahweh, Challenging Racism and Systemic Injustice (DR-1997): all are equal before Him (Acts 10:34) and love thy neighbour (Matthew 22:39), beside ll428 and ll449; the world as it is.
+    // ll452 Divers Weights and Divers Measures (rebuilt in place, DR-2155; first DR-1997): many voices on race, one balance for all (Proverbs 20:10; Ezekiel 18:20; Acts 10:34); the world as it is.
     'll452-',
     // ll460 If Sinners Entice Thee (DR-2098, rebuilt; DR-2006 house-built): a hate group's recruiting and clean face refused by one blood and one law (Proverbs 1:10; Acts 17:26; Numbers 15:15); the world as it is.
     'll460-',
@@ -204,7 +213,8 @@ export const REVIEWED = Object.freeze({
     'll468-'],
   // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
-  leadership: ['ll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // ll441 At the Mouth of Two Witnesses (rebuilt in place, DR-2157): a senator's case weighed by the Word's rule for witnesses and rulers (Deuteronomy 19:15; 2 Samuel 23:3); leadership.
+  leadership: ['ll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   marriage: ['ll530-', 'll21-', 'll253-', 'll256-', 'll294-'],

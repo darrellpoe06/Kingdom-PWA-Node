@@ -194,6 +194,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll381-they-shall-not-build-and-another-inhabit-the-freedom-towns',
     why: 'Folded into L381, which teaches the same sent-in documentary (DR-2145).',
   }),
+  'll449-the-importance-of-accountability-and-unity-among-black-communities': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll393-he-that-answereth-a-matter-before-he-heareth-it-blame-before',
+    why: 'Folded into L393 (DR-2153): one sent-in row, one lesson.',
+  }),
 });
 
 /**
