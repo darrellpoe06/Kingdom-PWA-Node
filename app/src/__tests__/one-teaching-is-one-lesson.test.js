@@ -237,7 +237,10 @@ describe('a retired lesson still answers its own link', () => {
     const OLD436 = 'll436-pursuing-justice-with-unconditional-love';
     // 2026-12-22 (DR-2143): L444 folded into ll400.
     const OLD444 = 'll444-understanding-history-through-the-lens-of-scripture-part-1-the-shaping-of';
-    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444]);
+    // 2026-12-22 (DR-2144): L445 folded into ll378.
+    const OLD445 = 'll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship';
+    expect(Object.keys(RETIRED_LESSONS)).toEqual([OLD, OLD431, OLD423, OLD409, OLD426, OLD425, OLD427, OLD428, OLD430, OLD433, OLD434, OLD436, OLD444, OLD445]);
+    expect(RETIRED_LESSONS[OLD445].lessonId).toBe('ll378-unto-edifying-not-into-the-air');
     expect(RETIRED_LESSONS[OLD444].lessonId).toBe('ll400-liberty-proclaimed-and-taken-back-reconstruction-and-the');
     expect(RETIRED_LESSONS[OLD436].lessonId).toBe('ll398-mercy-rejoiceth-against-judgment-the-all-season-soldier');
     expect(RETIRED_LESSONS[OLD434].lessonId).toBe('ll396-the-ear-trieth-words-the-speaker-who-was-uninvited');

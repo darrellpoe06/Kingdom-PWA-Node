@@ -9154,6 +9154,21 @@
       "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
     },
     {
+      "id": "l445-fold",
+      "date": "2026-12-22",
+      "task": "Fold L445 into L378 (DR-2144)",
+      "drs": [
+        "DR-2144"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "matrix-0319-renter-seat-2026-11-13",
       "date": "2026-11-13",
       "task": "The matrix's one-person-one-house leg red on two runs: the 0319 smoke seated a renter role instance_members never had; the smoke now seats viewer and the withdraw CI bootstrap carries the live eight-role wall, proven to catch locally",

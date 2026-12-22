@@ -174,7 +174,10 @@ const numbered = (mods) => mods.map((m) => {
 // 444 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
 // 235, 423 and 431: L444 was folded into L400 (DR-2143; FOLDED_AWAY and the
 // RETIRED_LESSONS redirect). No `ll444` will exist again.
-const KNOWN_MISSING = [211, 212, 235, 409, 423, 425, 426, 427, 428, 430, 431, 433, 434, 436, 444];
+// 445 IS A PERMANENT GAP as of 2026-12-22, made on purpose the same way as
+// 235, 423 and 431: L445 was folded into L378 (DR-2144; FOLDED_AWAY and the
+// RETIRED_LESSONS redirect). No `ll445` will exist again.
+const KNOWN_MISSING = [211, 212, 235, 409, 423, 425, 426, 427, 428, 430, 431, 433, 434, 436, 444, 445];
 
 describe('every lesson id is shaped ll<number>-<slug>', () => {
   it('no lesson carries an unparseable id', () => {

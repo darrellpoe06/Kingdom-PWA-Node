@@ -184,6 +184,11 @@ export const RETIRED_LESSONS = Object.freeze({
     lessonId: 'll400-liberty-proclaimed-and-taken-back-reconstruction-and-the',
     why: 'Folded into L400, which teaches the same sent-in conversation (DR-2143).',
   }),
+  'll445-the-biblical-purpose-and-proper-practice-of-tongues-in-church-worship': Object.freeze({
+    courseKey: 'living-lessons',
+    lessonId: 'll378-unto-edifying-not-into-the-air',
+    why: 'Folded into L378, which teaches the same sent-in study (DR-2144).',
+  }),
 });
 
 /**
