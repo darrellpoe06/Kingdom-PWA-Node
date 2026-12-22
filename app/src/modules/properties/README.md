@@ -18,6 +18,9 @@ can fall behind.
 | `cloud.js` | RLS-scoped I/O. **No instance filter** — the database scopes every read, which is what lets a non-member (a tenant, a family member, a 1099 worker) use the app at all. |
 | `PropertiesApp.jsx` | The role-resolved workspace both doors render. |
 | `pet-policy.js` | The house pet policy, held once (DR-2105): the figures, the eight requirements, the advertisement, the lease term and the sums. The lease, the application, the listing card and the pet approval addendum all import from it. Change a number here and nowhere else. |
+| `RoomCount.jsx` | Bedrooms, full bathrooms and half bathrooms as plus and minus counts on the door's edit form (DR-2114). It writes the same room rows the Rooms tab writes; there is no second number. |
+| `RoomsTab.jsx` | The Rooms tab: the size counted from the rooms, one-tap adds, and add, edit, remove and put back for each room. Exported through `DoorTabs.jsx`. |
+| `tab-kit.jsx` | The button, card and empty line the door tabs are drawn with. |
 | `readiness.js` | Pure engine for the guest-ready checklist: the 181-item template, the merge of template + real rows, the tallies and the row/patch builders. No I/O. |
 | `ReadinessTab.jsx` | The checklist surface — dashboard, per-area progress, the three views, add/edit/delete, reset. |
 

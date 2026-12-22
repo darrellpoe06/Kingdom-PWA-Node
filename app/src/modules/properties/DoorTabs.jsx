@@ -16,14 +16,14 @@
 //   bed/bath figure is COUNTED from the rows on screen, so what the header
 //   claims and what the list shows cannot disagree.
 // =============================================================================
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { buildPropertyTimeline, turnPhotos, latestAtDoor, doorEvents } from './timeline.js';
 import { cadenceChoice } from './cadence.js';
-import {
-  liveRooms, archivedRooms, buildRoom, seedRooms, archiveRoom, restoreRoom,
-  roomBoard, unitSize, sizeChange, ROOM_KINDS, STARTER_SETS,
-} from './rooms.js';
+import { liveRooms } from './rooms.js';
+import { Btn, Card, Empty } from './tab-kit.jsx';
+// The Rooms tab has its own file (DR-2114); it is still reached from here.
+export { default as RoomsTab } from './RoomsTab.jsx';
 import { paymentLedger, gaps, discrepancies, accuracy, totals } from './payments.js';
 import { buildEdit } from './staging.js';
 import { applyUrl, applyUrlDisplay, cardCaption } from './apply-link.js';
@@ -32,6 +32,7 @@ import { shelfOrder, doorLabel } from './showcase.js';
 import { sameApartment } from './apartment.js';
 import { moneyLine, dollarsLong } from './door-money.js';
 import { AreaEditor } from './AreaMap.jsx';
+import RoomCount from './RoomCount.jsx';
 import { buildingOptions, pickedBuilding, formatAddress } from './address.js';
 import { fetchChannels, hasBridgeToken, nasRoad, fetchChannelPhotos, fetchLibrary, fetchListingPhoto, fetchLibraryPhoto, nasSource, nasLibrarySource, thisMonth } from '../../lib/nas-photos.js';
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
@@ -68,32 +69,6 @@ export function statusWord(x) {
   if (x.rented) return 'Rented';
   return x.listed ? 'Advertised' : 'Available';
 }
-
-const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
-  <button
-    type="button" onClick={onClick} disabled={disabled}
-    className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40 ${
-      tone === 'primary' ? 'bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]'
-        : 'bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]'}`}
-    {...rest}
-  >{children}</button>
-);
-
-const Card = ({ title, children, right }) => (
-  <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3">
-    {(title || right) && (
-      <div className="flex items-baseline justify-between gap-3 mb-2">
-        {title && <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">{title}</h3>}
-        {right}
-      </div>
-    )}
-    {children}
-  </section>
-);
-
-const Empty = ({ children }) => (
-  <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed">{children}</p>
-);
 
 const when = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'no date recorded');
 
@@ -259,151 +234,6 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
           </Card>
         );
       })}
-    </>
-  );
-}
-
-/**
- * Rooms. Adding one is a row, not a deploy — and the bed/bath figure in the
- * header is COUNTED from the list below it, so the two cannot disagree.
- */
-export function RoomsTab({
-  door, rooms = [], photos = [], canManage = false, onAdd, onPatch, busy = false,
-}) {
-  const [name, setName] = useState('');
-  const [kind, setKind] = useState('');
-  const [error, setError] = useState('');
-
-  const board = useMemo(() => roomBoard(rooms, photos), [rooms, photos]);
-  const size = useMemo(() => unitSize(rooms), [rooms]);
-  const live = useMemo(() => liveRooms(rooms), [rooms]);
-  const archived = useMemo(() => archivedRooms(rooms), [rooms]);
-
-  const preview = useMemo(() => {
-    if (!name.trim()) return null;
-    try {
-      const next = buildRoom({ instanceId: door?.instance_id, rentalRef: door?.id, name, kind: kind || undefined }, rooms);
-      return sizeChange(rooms, [...rooms, { ...next, id: '__preview__' }]);
-    } catch { return null; }
-  }, [name, kind, rooms, door]);
-
-  const add = () => {
-    setError('');
-    try {
-      const row = buildRoom({ instanceId: door?.instance_id, rentalRef: door?.id, name, kind: kind || undefined }, rooms);
-      onAdd?.(row);
-      setName('');
-      setKind('');
-    } catch (e) { setError(e.message); }
-  };
-
-  const remove = (room) => {
-    setError('');
-    try {
-      const r = archiveRoom(room, { photos });
-      if (typeof window !== 'undefined' && !window.confirm(r.statement)) return;
-      onPatch?.(room.id, r.patch);
-    } catch (e) { setError(e.message); }
-  };
-
-  const restore = (room) => {
-    setError('');
-    try { onPatch?.(room.id, restoreRoom(room, rooms)); } catch (e) { setError(e.message); }
-  };
-
-  return (
-    <>
-      <Card title="This unit" right={<span className="text-[0.6875rem] text-[#6B665E]">counted from the rooms</span>}>
-        <p className="text-[0.9375rem] text-[#1A1815]">{size.label}</p>
-        <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed mt-1">
-          {live.length === 0
-            ? 'No rooms recorded yet. Add them below, or start from a template — nothing here needs a code change.'
-            : `${board.statement} Add a bedroom and this door becomes a ${size.bedrooms + 1}-bedroom everywhere it is shown, including its listing.`}
-        </p>
-        {canManage && live.length === 0 && (
-          <div className="flex flex-wrap gap-2 mt-3">
-            {Object.keys(STARTER_SETS).map((t) => (
-              <Btn key={t} onClick={() => seedRooms({ instanceId: door?.instance_id, rentalRef: door?.id, propertyType: t }, rooms).forEach((r) => onAdd?.(r))} disabled={busy}>
-                Start from {t}
-              </Btn>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {canManage && (
-        <Card title="Add a room">
-          <div className="flex flex-wrap gap-2 items-end">
-            <label className="flex-1 min-w-[10rem]">
-              <span className="block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1">Name</span>
-              <input
-                type="text" value={name} onChange={(e) => setName(e.target.value)}
-                placeholder="Bedroom 3"
-                className="w-full border border-[#E8E4DC] px-2 py-2 text-[0.875rem] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-              />
-            </label>
-            <label className="min-w-[8rem]">
-              <span className="block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1">Kind</span>
-              <select
-                value={kind} onChange={(e) => setKind(e.target.value)}
-                className="w-full border border-[#E8E4DC] px-2 py-2 text-[0.875rem] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-              >
-                <option value="">From the name</option>
-                {ROOM_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
-              </select>
-            </label>
-            <Btn tone="primary" onClick={add} disabled={busy || !name.trim()}>Add</Btn>
-          </div>
-          {preview?.changed && (
-            <p className="text-[0.8125rem] text-[#1A1815] leading-relaxed mt-2">{preview.statement}</p>
-          )}
-          {error && <p className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mt-2">{error}</p>}
-        </Card>
-      )}
-
-      <Card title="Rooms">
-        {board.rooms.length === 0 ? <Empty>No rooms yet.</Empty> : (
-          <ul className="space-y-2">
-            {board.rooms.map(({ room, count }) => (
-              <li key={room.id} className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E8E4DC] pb-2 last:border-0">
-                <span className="text-[0.875rem] text-[#1A1815]">
-                  {room.name}
-                  <span className="text-[0.6875rem] text-[#6B665E]"> · {room.kind}</span>
-                </span>
-                <span className="text-[0.6875rem] text-[#6B665E]">
-                  {count === 0 ? 'no photos' : `${count} photo${count === 1 ? '' : 's'}`}
-                </span>
-                {canManage && <Btn onClick={() => remove(room)} disabled={busy}>Remove</Btn>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
-
-      {board.unfiled.length > 0 && (
-        <Card title="Not yet in a room">
-          <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed">
-            {board.unfiled.length} picture{board.unfiled.length === 1 ? '' : 's'} at this door {board.unfiled.length === 1 ? 'is' : 'are'} not
-            filed to a room. Shown here so the pile stays somebody&rsquo;s job.
-          </p>
-        </Card>
-      )}
-
-      {archived.length > 0 && (
-        <Card title="Removed rooms">
-          <p className="text-[0.8125rem] text-[#6B665E] leading-relaxed mb-2">
-            These are no longer offered when filing a picture. Their history stays on the record.
-          </p>
-          <ul className="space-y-2">
-            {archived.map((room) => (
-              <li key={room.id} className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[0.875rem] text-[#6B665E]">{room.name}</span>
-                {canManage && <Btn onClick={() => restore(room)} disabled={busy}>Put back</Btn>}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
     </>
   );
 }
@@ -1345,6 +1175,9 @@ function EditRental({ rental, onSave, busy, knownBuildings = [], archive = '' })
         <label><span className={lbl}>State</span>
           <input type="text" className={field} value={f.state} onChange={set('state')} />
         </label>
+        {/* THE SIZE, ON THE FORM THE DOOR IS EDITED IN (DR-2114). It was only
+            on the Rooms tab, so from here it read as a feature that had gone. */}
+        <RoomCount rental={rental} />
         {/* WHAT THIS DOOR IS OFFERED AS, BY SEASON (DR-1009). Darrell: "a check
             box for if/when we offer something more than short stays... for the
             seasons we decided"; "all of the above can also be an option... the
@@ -2027,6 +1860,7 @@ export function GalleryTab({
   );
   const sharedPhotos = useMemo(() => [...(apartmentShared || []), ...placedBuilding], [apartmentShared, placedBuilding]);
   const sharedOrder = useMemo(() => ({ ...(buildingPlaced || {}), ...(apartmentOrder || {}) }), [buildingPlaced, apartmentOrder]);
+  const addRef = useRef(null);
   const [f, setF] = useState(() => ({ caption: '', kind: rememberedKind(), roomId: '', takenOn: nowLocalInput() }));
   const [knownNames, setKnownNames] = useState([]);
   useEffect(() => {
@@ -2356,263 +2190,19 @@ export function GalleryTab({
 
   return (
     <>
+      {/* THE PICTURES LEAD THEIR OWN TAB (DR-2117). Darrell, 2026-12-20, on
+          709 Commercial St: the pictures were "below the images in the
+          database... hiding it from workers", then "Fix it so its at the
+          top". A full screen of form stood above 56 pictures. The form and
+          the NAS archive now follow them, one tap away from here. */}
       {canAdd && (
-        <Card title="Add a picture">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div className="sm:col-span-2">
-              <span className={lbl}>Pictures</span>
-              <div className="flex flex-wrap gap-2">
-                {/* THE CAMERA, DIRECTLY. capture="environment" opens the back
-                    camera on a phone instead of a chooser; a desktop browser
-                    ignores it and offers files, which is the right fallback. */}
-                <label className={`${pickBtn} bg-[#2F5D50] text-white border-[#2F5D50]`}>
-                  Take a photo
-                  <input
-                    type="file" accept="image/*" capture="environment" className="sr-only"
-                    aria-label="Take a photo with the camera"
-                    onChange={(e) => { pick(e.target.files, { captured: true }); e.target.value = ''; }}
-                  />
-                </label>
-                <label className={`${pickBtn} border-[#1A1815] text-[#1A1815] bg-white`}>
-                  Choose from this phone
-                  <input
-                    type="file" accept="image/*" multiple className="sr-only"
-                    aria-label="Choose pictures already on this device"
-                    onChange={(e) => { pick(e.target.files); e.target.value = ''; }}
-                  />
-                </label>
-              </div>
-              <span className="block text-[0.75rem] text-[#6B665E] mt-1">Take as many as you like — they queue up below, each with its own caption.</span>
-            </div>
-            <div className="sm:col-span-2">
-              <span className={lbl}>Caption for the set</span>
-              <CaptionField
-                value={f.caption} onChange={(v) => setF((p) => ({ ...p, caption: v }))}
-                placeholder="What these show, if one line covers them all" label="the caption for the set"
-                options={knownNames}
-              />
-            </div>
-            <label><span className={lbl}>What is it</span>
-              <select
-                className={field} value={f.kind}
-                data-testid="photo-kind"
-                onChange={(e) => {
-                  rememberKind(e.target.value);
-                  setF((p) => ({ ...p, kind: e.target.value }));
-                  // "Maybe choosing a move out conditions should show those
-                  // images" — saying what you are about to add is also saying
-                  // what you want to look at (DR-0908).
-                  setOnly(e.target.value);
-                }}
-              >
-                {/* The two purposes are SEPARATE and named, because they are
-                    not two flavours of one thing (DR-0906). */}
-                <optgroup label="A record — stays inside the app">
-                  {RECORD_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
-                </optgroup>
-                <optgroup label="Advertising — a stranger can see this">
-                  {ADVERTISING_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
-                </optgroup>
-              </select>
-            </label>
-            {/* THE DAY THEY WERE TAKEN (DR-0908). Optional, and never a gate —
-                an upload is not refused for want of a date. Empty means the
-                record says "unknown" rather than claiming the upload day,
-                which is what it did before and is how a move-out set from
-                three weeks ago sorted as though it were taken this minute. */}
-            <label><span className={lbl}>When were these taken</span>
-              <div className="flex items-center gap-2">
-                <input
-                  type="datetime-local" className={field} value={f.takenOn}
-                  data-testid="photo-taken-on"
-                  max={nowLocalInput()}
-                  onChange={(e) => setF((p) => ({ ...p, takenOn: e.target.value }))}
-                />
-                {f.takenOn && (
-                  <button
-                    type="button" onClick={() => setF((p) => ({ ...p, takenOn: '' }))}
-                    data-testid="photo-taken-clear"
-                    className="text-[0.625rem] uppercase tracking-wider px-2 py-2 min-h-[36px] border border-[#E8E4DC] text-[#6B665E] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-                  >Unknown</button>
-                )}
-              </div>
-              <span className="block text-[0.625rem] text-[#6B665E] mt-0.5">
-                {f.takenOn
-                  ? 'These sort by this, not by when they were uploaded. Change it if the set is from another day.'
-                  : 'Left unknown. The record will say the day is not known rather than guessing the upload day.'}
-              </span>
-            </label>
-            {/* A DROPDOWN NEVER DEAD-ENDS (2026-08-28). On a door with no rooms
-                this offered exactly one choice — "Not a specific room" — with no
-                way to make one without abandoning the pictures already queued.
-                Choosing "Add a room" opens a box right here; the room is created
-                and selected without leaving the form. */}
-            <label><span className={lbl}>Room</span>
-              <select
-                className={field}
-                value={f.roomId}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (v === '__add__') { setNewRoom(' '); return; }
-                  setNewRoom('');
-                  setF((p) => ({ ...p, roomId: v }));
-                }}
-              >
-                <option value="">{live.length ? 'Not a specific room' : 'No rooms yet — not a specific room'}</option>
-                {live.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                {onAddRoom && <option value="__add__">+ Add a room…</option>}
-              </select>
-            </label>
-            {newRoom !== '' && onAddRoom && (
-              <label className="sm:col-span-2"><span className={lbl}>New room</span>
-                <div className="flex gap-2 flex-wrap">
-                  <input
-                    type="text" className={`${field} flex-1`} autoFocus
-                    value={newRoom.trim()} placeholder="Kitchen, Bedroom 1, Porch…"
-                    onChange={(e) => setNewRoom(e.target.value || ' ')}
-                  />
-                  <Btn
-                    tone="primary" disabled={busy || !newRoom.trim()}
-                    onClick={async () => {
-                      const name = newRoom.trim();
-                      if (!name) return;
-                      const created = await onAddRoom(name);
-                      // Select it the moment it exists, so the picture he already
-                      // queued lands in the room he just made.
-                      if (created?.id) setF((p) => ({ ...p, roomId: created.id }));
-                      setNewRoom('');
-                    }}
-                  >Add room</Btn>
-                  <Btn onClick={() => setNewRoom('')}>Cancel</Btn>
-                </div>
-              </label>
-            )}
-          </div>
-          {pending.length > 0 && (
-            <ul className="mt-2 space-y-2">
-              {pending.map((pic) => (
-                <li key={pic.key} className="flex items-start gap-2 text-[0.8125rem] text-[#6B665E]">
-                  <img src={pic.thumbUrl || pic.dataUrl} alt="" className="h-12 w-12 object-cover border border-[#E8E4DC] shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <CaptionField
-                      value={pic.caption} onChange={(v) => captionOf(pic.key, v)}
-                      placeholder="Say or type what this one shows" label={`the caption for ${pic.name}`}
-                      options={knownNames}
-                    />
-                    <span className="block leading-snug mt-0.5">{pic.name} — about {Math.round(pic.bytes / 1024)}KB{pic.takenAt ? ' · taken just now' : ''}</span>
-                  </div>
-                  <button
-                    type="button" onClick={() => drop(pic.key)}
-                    aria-label={`Remove ${pic.name}`}
-                    className="text-[0.75rem] uppercase tracking-wider text-[#8C2F2F] px-2 py-1 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-                  >Remove</button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {/* ADVERTISING SAYS SO, LOUDLY. This sentence existed and was grey
-              body text under a control that DEFAULTED to advertising, so it
-              read as reassurance rather than as a warning. It is now the
-              exception, shown only when a person has deliberately chosen the
-              one public kind, and it is marked. */}
-          {isAdvertising(f.kind) && (
-            <p
-              className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mt-1 border-l-2 border-[#8C2F2F] pl-2"
-              data-testid="advertising-warning"
-              role="status"
-            >
-              <strong>This is advertising, not a record.</strong> A <strong>listing</strong> picture is the
-              only kind a stranger can ever see — and only while this door is advertised and nobody lives
-              in it. For a move-out set, damage, or a before and after, pick one of the record kinds above
-              and it stays inside the app.
-            </p>
-          )}
-          {error && <p className="text-[0.8125rem] text-[#8C2F2F] mt-2">{error}</p>}
-
-          {/* THE PROGRESS BAR (DR-0908). Darrell asked for it by name, and the
-              reason is not decoration: the writes stall (see cloud.js's
-              deadline note), and a button that only greys out is how a person
-              decides the app has hung. A bar that MOVES says the difference
-              between working and stuck. */}
-          {saving && savedSoFar && (
-            <div className="mt-2" data-testid="upload-progress">
-              <div
-                role="progressbar"
-                aria-valuemin={0} aria-valuemax={savedSoFar.total} aria-valuenow={savedSoFar.done}
-                aria-label="Saving pictures"
-                className="h-2 w-full bg-[#E8E4DC] border border-[#E8E4DC]"
-              >
-                <div
-                  className="h-full bg-[#2F5D50]"
-                  style={{ width: `${Math.round((savedSoFar.done / Math.max(1, savedSoFar.total)) * 100)}%` }}
-                />
-              </div>
-              <p className="text-[0.75rem] text-[#6B665E] mt-1">
-                Saving {savedSoFar.done} of {savedSoFar.total} — each one is written before the next starts,
-                so nothing is lost if this is interrupted.
-              </p>
-            </div>
-          )}
-
-          {/* THE FINALIZE LIST. Stays until dismissed, names every file, and
-              says WHERE the saved ones went — "or store it in the prechosen
-              location", which it does: the kind and room chosen above. */}
-          {report && (
-            <div className="mt-2 border border-[#E8E4DC] bg-white p-2" data-testid="upload-report">
-              <p className="text-[0.625rem] uppercase tracking-[0.25em] text-[#2F5D50] mb-1">
-                {report.lost.length ? 'Some did not save' : 'Added'}
-              </p>
-              <p className="text-[0.8125rem] text-[#1A1815]">
-                <strong>{report.saved.length} of {report.total}</strong> saved
-                {report.where.door ? <> to <strong>{report.where.door}</strong></> : null}
-                {' '}as <strong>{String(report.where.kind).replace(/-/g, ' ')}</strong>
-                {report.where.room ? <> in <strong>{report.where.room}</strong></> : ', not filed to a room'}.
-              </p>
-              {report.saved.length > 0 && (
-                <ul className="mt-1 text-[0.75rem] text-[#6B665E]" data-testid="upload-report-saved">
-                  {report.saved.map((n) => <li key={n}>{n} — saved</li>)}
-                </ul>
-              )}
-              {report.lost.length > 0 && (
-                <ul className="mt-1 text-[0.75rem] text-[#8C2F2F]" data-testid="upload-report-lost">
-                  {report.lost.map((l) => <li key={l.name}>{l.name} — NOT saved ({l.why}) · still in the list above</li>)}
-                </ul>
-              )}
-              <button
-                type="button" onClick={() => setReport(null)}
-                data-testid="upload-report-dismiss"
-                className="mt-1 text-[0.625rem] uppercase tracking-wider text-[#2F5D50] px-2 py-1 min-h-[32px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-              >Done</button>
-            </div>
-          )}
-          <div className="mt-2 flex items-center gap-2 flex-wrap">
-            {/* SAYING WHERE IT HAS GOT TO (DR-0907). Fourteen photographs
-                saved one at a time is a real wait, and a button that only
-                greys out is how a person decides it has hung and leaves —
-                which, before this change, genuinely lost the ones not yet
-                written. */}
-            <Btn
-              tone="primary" onClick={submit}
-              disabled={busy || saving || !pending.length}
-              data-testid="add-to-gallery"
-            >
-              {saving
-                ? `Saving ${savedSoFar ? `${savedSoFar.done} of ${savedSoFar.total}` : ''}\u2026`.replace('  ', ' ')
-                : (pending.length > 1 ? `Add ${pending.length} to the gallery` : 'Add to the gallery')}
-            </Btn>
-            {/* A DISABLED CONTROL SAYS WHY. A greyed button with no sentence
-                beside it is the app refusing without explaining itself. */}
-            {!pending.length && (
-              <span className="text-[0.8125rem] text-[#6B665E]">Take or choose at least one picture to enable this.</span>
-            )}
-          </div>
-        </Card>
+        <div className="mb-3">
+          <Btn
+            tone="primary" data-testid="gallery-jump-to-add"
+            onClick={() => addRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })}
+          >Add a picture ↓</Btn>
+        </div>
       )}
-
-      {canAdd && hasBridgeToken() && (
-        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone} />
-      )}
-
       {/* WHAT IS THIS DOOR'S AND WHAT IS SHARED (DR-1022). Darrell read
           "PICTURES (3)" over a door whose buttons said "Tick all 40 shown"
           and concluded 37 were gone; they were in the shared card below.
@@ -3004,6 +2594,264 @@ export function GalleryTab({
           onPlace={onPlaceBuilding} onUnplace={onUnplaceBuilding}
           nextPosition={Math.max(0, ...Object.values(sharedOrder || {}).map(Number).filter(Number.isFinite)) + 10}
         />
+      )}
+
+      <div ref={addRef} data-testid="gallery-add-anchor" />
+      {canAdd && (
+        <Card title="Add a picture">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="sm:col-span-2">
+              <span className={lbl}>Pictures</span>
+              <div className="flex flex-wrap gap-2">
+                {/* THE CAMERA, DIRECTLY. capture="environment" opens the back
+                    camera on a phone instead of a chooser; a desktop browser
+                    ignores it and offers files, which is the right fallback. */}
+                <label className={`${pickBtn} bg-[#2F5D50] text-white border-[#2F5D50]`}>
+                  Take a photo
+                  <input
+                    type="file" accept="image/*" capture="environment" className="sr-only"
+                    aria-label="Take a photo with the camera"
+                    onChange={(e) => { pick(e.target.files, { captured: true }); e.target.value = ''; }}
+                  />
+                </label>
+                <label className={`${pickBtn} border-[#1A1815] text-[#1A1815] bg-white`}>
+                  Choose from this phone
+                  <input
+                    type="file" accept="image/*" multiple className="sr-only"
+                    aria-label="Choose pictures already on this device"
+                    onChange={(e) => { pick(e.target.files); e.target.value = ''; }}
+                  />
+                </label>
+              </div>
+              <span className="block text-[0.75rem] text-[#6B665E] mt-1">Take as many as you like — they queue up below, each with its own caption.</span>
+            </div>
+            <div className="sm:col-span-2">
+              <span className={lbl}>Caption for the set</span>
+              <CaptionField
+                value={f.caption} onChange={(v) => setF((p) => ({ ...p, caption: v }))}
+                placeholder="What these show, if one line covers them all" label="the caption for the set"
+                options={knownNames}
+              />
+            </div>
+            <label><span className={lbl}>What is it</span>
+              <select
+                className={field} value={f.kind}
+                data-testid="photo-kind"
+                onChange={(e) => {
+                  rememberKind(e.target.value);
+                  setF((p) => ({ ...p, kind: e.target.value }));
+                  // "Maybe choosing a move out conditions should show those
+                  // images" — saying what you are about to add is also saying
+                  // what you want to look at (DR-0908).
+                  setOnly(e.target.value);
+                }}
+              >
+                {/* The two purposes are SEPARATE and named, because they are
+                    not two flavours of one thing (DR-0906). */}
+                <optgroup label="A record — stays inside the app">
+                  {RECORD_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
+                </optgroup>
+                <optgroup label="Advertising — a stranger can see this">
+                  {ADVERTISING_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
+                </optgroup>
+              </select>
+            </label>
+            {/* THE DAY THEY WERE TAKEN (DR-0908). Optional, and never a gate —
+                an upload is not refused for want of a date. Empty means the
+                record says "unknown" rather than claiming the upload day,
+                which is what it did before and is how a move-out set from
+                three weeks ago sorted as though it were taken this minute. */}
+            <label><span className={lbl}>When were these taken</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="datetime-local" className={field} value={f.takenOn}
+                  data-testid="photo-taken-on"
+                  max={nowLocalInput()}
+                  onChange={(e) => setF((p) => ({ ...p, takenOn: e.target.value }))}
+                />
+                {f.takenOn && (
+                  <button
+                    type="button" onClick={() => setF((p) => ({ ...p, takenOn: '' }))}
+                    data-testid="photo-taken-clear"
+                    className="text-[0.625rem] uppercase tracking-wider px-2 py-2 min-h-[36px] border border-[#E8E4DC] text-[#6B665E] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                  >Unknown</button>
+                )}
+              </div>
+              <span className="block text-[0.625rem] text-[#6B665E] mt-0.5">
+                {f.takenOn
+                  ? 'These sort by this, not by when they were uploaded. Change it if the set is from another day.'
+                  : 'Left unknown. The record will say the day is not known rather than guessing the upload day.'}
+              </span>
+            </label>
+            {/* A DROPDOWN NEVER DEAD-ENDS (2026-08-28). On a door with no rooms
+                this offered exactly one choice — "Not a specific room" — with no
+                way to make one without abandoning the pictures already queued.
+                Choosing "Add a room" opens a box right here; the room is created
+                and selected without leaving the form. */}
+            <label><span className={lbl}>Room</span>
+              <select
+                className={field}
+                value={f.roomId}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (v === '__add__') { setNewRoom(' '); return; }
+                  setNewRoom('');
+                  setF((p) => ({ ...p, roomId: v }));
+                }}
+              >
+                <option value="">{live.length ? 'Not a specific room' : 'No rooms yet — not a specific room'}</option>
+                {live.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                {onAddRoom && <option value="__add__">+ Add a room…</option>}
+              </select>
+            </label>
+            {newRoom !== '' && onAddRoom && (
+              <label className="sm:col-span-2"><span className={lbl}>New room</span>
+                <div className="flex gap-2 flex-wrap">
+                  <input
+                    type="text" className={`${field} flex-1`} autoFocus
+                    value={newRoom.trim()} placeholder="Kitchen, Bedroom 1, Porch…"
+                    onChange={(e) => setNewRoom(e.target.value || ' ')}
+                  />
+                  <Btn
+                    tone="primary" disabled={busy || !newRoom.trim()}
+                    onClick={async () => {
+                      const name = newRoom.trim();
+                      if (!name) return;
+                      const created = await onAddRoom(name);
+                      // Select it the moment it exists, so the picture he already
+                      // queued lands in the room he just made.
+                      if (created?.id) setF((p) => ({ ...p, roomId: created.id }));
+                      setNewRoom('');
+                    }}
+                  >Add room</Btn>
+                  <Btn onClick={() => setNewRoom('')}>Cancel</Btn>
+                </div>
+              </label>
+            )}
+          </div>
+          {pending.length > 0 && (
+            <ul className="mt-2 space-y-2">
+              {pending.map((pic) => (
+                <li key={pic.key} className="flex items-start gap-2 text-[0.8125rem] text-[#6B665E]">
+                  <img src={pic.thumbUrl || pic.dataUrl} alt="" className="h-12 w-12 object-cover border border-[#E8E4DC] shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <CaptionField
+                      value={pic.caption} onChange={(v) => captionOf(pic.key, v)}
+                      placeholder="Say or type what this one shows" label={`the caption for ${pic.name}`}
+                      options={knownNames}
+                    />
+                    <span className="block leading-snug mt-0.5">{pic.name} — about {Math.round(pic.bytes / 1024)}KB{pic.takenAt ? ' · taken just now' : ''}</span>
+                  </div>
+                  <button
+                    type="button" onClick={() => drop(pic.key)}
+                    aria-label={`Remove ${pic.name}`}
+                    className="text-[0.75rem] uppercase tracking-wider text-[#8C2F2F] px-2 py-1 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                  >Remove</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* ADVERTISING SAYS SO, LOUDLY. This sentence existed and was grey
+              body text under a control that DEFAULTED to advertising, so it
+              read as reassurance rather than as a warning. It is now the
+              exception, shown only when a person has deliberately chosen the
+              one public kind, and it is marked. */}
+          {isAdvertising(f.kind) && (
+            <p
+              className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mt-1 border-l-2 border-[#8C2F2F] pl-2"
+              data-testid="advertising-warning"
+              role="status"
+            >
+              <strong>This is advertising, not a record.</strong> A <strong>listing</strong> picture is the
+              only kind a stranger can ever see — and only while this door is advertised and nobody lives
+              in it. For a move-out set, damage, or a before and after, pick one of the record kinds above
+              and it stays inside the app.
+            </p>
+          )}
+          {error && <p className="text-[0.8125rem] text-[#8C2F2F] mt-2">{error}</p>}
+
+          {/* THE PROGRESS BAR (DR-0908). Darrell asked for it by name, and the
+              reason is not decoration: the writes stall (see cloud.js's
+              deadline note), and a button that only greys out is how a person
+              decides the app has hung. A bar that MOVES says the difference
+              between working and stuck. */}
+          {saving && savedSoFar && (
+            <div className="mt-2" data-testid="upload-progress">
+              <div
+                role="progressbar"
+                aria-valuemin={0} aria-valuemax={savedSoFar.total} aria-valuenow={savedSoFar.done}
+                aria-label="Saving pictures"
+                className="h-2 w-full bg-[#E8E4DC] border border-[#E8E4DC]"
+              >
+                <div
+                  className="h-full bg-[#2F5D50]"
+                  style={{ width: `${Math.round((savedSoFar.done / Math.max(1, savedSoFar.total)) * 100)}%` }}
+                />
+              </div>
+              <p className="text-[0.75rem] text-[#6B665E] mt-1">
+                Saving {savedSoFar.done} of {savedSoFar.total} — each one is written before the next starts,
+                so nothing is lost if this is interrupted.
+              </p>
+            </div>
+          )}
+
+          {/* THE FINALIZE LIST. Stays until dismissed, names every file, and
+              says WHERE the saved ones went — "or store it in the prechosen
+              location", which it does: the kind and room chosen above. */}
+          {report && (
+            <div className="mt-2 border border-[#E8E4DC] bg-white p-2" data-testid="upload-report">
+              <p className="text-[0.625rem] uppercase tracking-[0.25em] text-[#2F5D50] mb-1">
+                {report.lost.length ? 'Some did not save' : 'Added'}
+              </p>
+              <p className="text-[0.8125rem] text-[#1A1815]">
+                <strong>{report.saved.length} of {report.total}</strong> saved
+                {report.where.door ? <> to <strong>{report.where.door}</strong></> : null}
+                {' '}as <strong>{String(report.where.kind).replace(/-/g, ' ')}</strong>
+                {report.where.room ? <> in <strong>{report.where.room}</strong></> : ', not filed to a room'}.
+              </p>
+              {report.saved.length > 0 && (
+                <ul className="mt-1 text-[0.75rem] text-[#6B665E]" data-testid="upload-report-saved">
+                  {report.saved.map((n) => <li key={n}>{n} — saved</li>)}
+                </ul>
+              )}
+              {report.lost.length > 0 && (
+                <ul className="mt-1 text-[0.75rem] text-[#8C2F2F]" data-testid="upload-report-lost">
+                  {report.lost.map((l) => <li key={l.name}>{l.name} — NOT saved ({l.why}) · still in the list above</li>)}
+                </ul>
+              )}
+              <button
+                type="button" onClick={() => setReport(null)}
+                data-testid="upload-report-dismiss"
+                className="mt-1 text-[0.625rem] uppercase tracking-wider text-[#2F5D50] px-2 py-1 min-h-[32px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+              >Done</button>
+            </div>
+          )}
+          <div className="mt-2 flex items-center gap-2 flex-wrap">
+            {/* SAYING WHERE IT HAS GOT TO (DR-0907). Fourteen photographs
+                saved one at a time is a real wait, and a button that only
+                greys out is how a person decides it has hung and leaves —
+                which, before this change, genuinely lost the ones not yet
+                written. */}
+            <Btn
+              tone="primary" onClick={submit}
+              disabled={busy || saving || !pending.length}
+              data-testid="add-to-gallery"
+            >
+              {saving
+                ? `Saving ${savedSoFar ? `${savedSoFar.done} of ${savedSoFar.total}` : ''}\u2026`.replace('  ', ' ')
+                : (pending.length > 1 ? `Add ${pending.length} to the gallery` : 'Add to the gallery')}
+            </Btn>
+            {/* A DISABLED CONTROL SAYS WHY. A greyed button with no sentence
+                beside it is the app refusing without explaining itself. */}
+            {!pending.length && (
+              <span className="text-[0.8125rem] text-[#6B665E]">Take or choose at least one picture to enable this.</span>
+            )}
+          </div>
+        </Card>
+      )}
+
+      {canAdd && hasBridgeToken() && (
+        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone} />
       )}
 
       {open !== null && viewable.length > 0 && (
