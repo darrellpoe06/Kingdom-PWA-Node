@@ -11747,6 +11747,21 @@
       "notes": "Roads job green in 31 s; loops-health read 20 loops off the NAS."
     },
     {
+      "id": "l594-weep-with-them-2250",
+      "date": "2026-12-23",
+      "task": "L594 Weep With Them That Weep",
+      "drs": [
+        "DR-2250"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-downloads-are-paid",
       "date": "2026-11-24",
       "task": "Every way of taking a lesson away (offline download, Copy lesson, curriculum export) now needs PoeTech+ or the one-time Download Pass on the existing one-off checkout; reading and Play stay free",

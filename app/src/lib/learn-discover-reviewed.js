@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L594 which deaths a country mourns: weep with them that weep (DR-2250)
+    'll594-',
     // ll585 Until the Time That His Word Came (DR-2238): a man freed after nearly two decades, a judge's mercy, the son who told the truth, Joseph in the prison (Psalms 105:19; Exodus 23:7; Isaiah 61:1).
     'll585-',
     // ll584 Unto Them Were Committed the Oracles (DR-2237): who chose the sixty-six, by the Word's own witness; four accounts of one Gospel; L487, L491, L492 named (Romans 3:2; Luke 24:44; 2 Peter 1:21).
