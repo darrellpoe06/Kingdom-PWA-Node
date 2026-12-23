@@ -6649,6 +6649,24 @@
       "notes": "Row c671009b-04ee-4482-b5ef-921cb7f50d67. Primary sources read: the project's README, the bundle's model card and manifest, the base model's card. Wall clock is this session's own estimate; tokens and dollars null, no meter exposed."
     },
     {
+      "id": "lesson-ll592-nas-304a4d8d",
+      "date": "2026-12-23",
+      "task": "L592 Yahweh's Judgment and Vengeance: a Living Lesson built on the NAS by the lesson builder from row(s) 80fea0b6, written by tower-right",
+      "drs": [
+        "DR-2245"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 128855,
+        "out": 23244
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1415-every-property-and-the-asset",
       "date": "2026-11-10",
       "task": "Every property listed first even with no mortgage on file, figures saved to the record on one button, the asset pay-down view, and the calculator as one row of sub-tabs; measured in Chromium",
