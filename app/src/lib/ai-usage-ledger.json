@@ -5378,6 +5378,21 @@
       "notes": "Darrell's spoken teaching, 2026-11-10."
     },
     {
+      "id": "who-fixed-what",
+      "date": "2026-12-23",
+      "task": "Who fixed what, how fast and whether it held, and the property workflow in one page",
+      "drs": [
+        "DR-2264"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1403-what-programs-you",
       "date": "2026-11-10",
       "task": "L298 What Programs You: a spoken teaching on daily systems, the root, strongholds, reasoning with Yahweh, and believing Him first; four bands, verses verbatim",
