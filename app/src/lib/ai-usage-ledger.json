@@ -117,6 +117,24 @@
       "notes": "Ratified ~16:37Z, pushed 17:00:31Z. Includes a full 136-case browser sweep run (469 s) and two selftest misses fixed."
     },
     {
+      "id": "lesson-ll563-nas-c902791c",
+      "date": "2026-12-22",
+      "task": "L563 The Bible Is BLACK History: a Living Lesson built on the NAS by the lesson builder from row(s) dee9b745, written by tower-right",
+      "drs": [
+        "DR-2206"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 173916,
+        "out": 27986
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "house-devices-watch-dr-1882",
       "date": "2026-12-15",
       "task": "The house says which machines it can still reach: a NAS rider that rings once when an expected machine goes dark, with its tests, witness and record",
