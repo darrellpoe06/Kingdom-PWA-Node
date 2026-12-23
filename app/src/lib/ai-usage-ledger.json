@@ -9359,6 +9359,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l572-servant-which-is-escaped",
+      "date": "2026-12-22",
+      "task": "L572: the servant which is escaped",
+      "drs": [
+        "DR-2220"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "bishop-gwin-lessons-his-words",
       "date": "2026-12-01",
       "task": "Bishop Gwin's lessons teach what he said: four rebuilt and ten new from his recorded messages, his lines held to the house's transcripts, his portrait on each",
