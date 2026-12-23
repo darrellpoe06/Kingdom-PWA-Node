@@ -10367,6 +10367,21 @@
       "notes": ""
     },
     {
+      "id": "l559-when-thy-son-asketh",
+      "date": "2026-12-22",
+      "task": "L559: when thy son asketh thee in time to come",
+      "drs": [
+        "DR-2202"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov79-promotion-cometh-not-from-the-east",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 79 built from one word over a forwarded business digest, all four age bands, 51-case gate",
