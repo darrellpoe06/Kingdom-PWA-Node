@@ -51,7 +51,10 @@ import { measureRepetition, measureLessonRepetition, isOverCeiling, QUOTE_CEILIN
 // 41: L467 rebuilt in place (DR-2182).
 // 39: L348 and L322 trimmed, each sentence said once (DR-2185), the train's target.
 // 35: L73, L140, L254 and L304 trimmed, each verse quoted at most twice (DR-2195), the train's target.
-const PINNED_BASELINE_SIZE = 35;
+// 28: L126, L128, L139, L151, L206, L247 and L258 trimmed, each sentence said once (DR-2207), the train's target.
+// 2026-12-23 (train 19): 15: L131, L138, L142, L172, L173, L174, L175, L177, L192, L193, L209, L245 and L248 trimmed,
+// each sentence said once (DR-2223), the train's target; the fifteen left are the church's lessons.
+const PINNED_BASELINE_SIZE = 15;
 
 describe('a lesson does not repeat itself', () => {
   const byId = new Map(LIVING_LESSONS_MODULES.map((L) => [L.id, L]));

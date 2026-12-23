@@ -972,6 +972,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l579-pray-in-spirit-2230",
+      "date": "2026-12-23",
+      "task": "L579 Praying Always in the Spirit",
+      "drs": [
+        "DR-2230"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "d13-clean-workflows",
       "date": "2026-11-05",
       "task": "Shared probe harness, two callers, workflow register with brake counts in Admin, YAML ceiling",
@@ -1959,6 +1974,21 @@
       "notes": "A reorder of two workflows was withdrawn before commit."
     },
     {
+      "id": "seven-lessons-trimmed-2207",
+      "date": "2026-12-22",
+      "task": "Seven lessons trimmed: each sentence said once",
+      "drs": [
+        "DR-2207"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "re-review-2026-12-07",
       "date": "2026-12-07",
       "task": "Re-reviewed what came due after #3030: tar re-read and re-dated, three research holds (Darby closed as its 14 lessons), eol-register fails an unknown status; the parallel re-review that #3030 landed first was taken from main",
@@ -2344,6 +2374,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 10,
       "notes": "Pew and AEI hosts refused (proxy 403); Pew figures taught as reported from the page text read on our own machine; the rest left out. Tiers are in the record."
+    },
+    {
+      "id": "l580-heathen-rage-2231",
+      "date": "2026-12-23",
+      "task": "L580 Why Do the Heathen Rage",
+      "drs": [
+        "DR-2231"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll535-faithful-and-true",
@@ -3424,6 +3469,21 @@
       "notes": ""
     },
     {
+      "id": "l578-no-other-gods-2229",
+      "date": "2026-12-23",
+      "task": "L578 Thou Shalt Have No Other Gods Before Me",
+      "drs": [
+        "DR-2229"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-renumber-leaves-the-pointer-alone",
       "date": "2026-11-06",
       "task": "renumber-decision-record.mjs has claimed since DR-1021 that the Next ID pointer is the resolver's, and its bare-id rewrite moved that line whenever the pointer held the number being renumbered -- the normal case; the line is now held back and a stale mention is reported rather than fixed",
@@ -3494,6 +3554,21 @@
       ],
       "prs": [],
       "model": "claude-opus-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "sov142-multitude-of-counsellors",
+      "date": "2026-12-22",
+      "task": "sov142: in the multitude of counsellors",
+      "drs": [
+        "DR-2217"
+      ],
+      "prs": [],
+      "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1,
@@ -3813,6 +3888,21 @@
       "notes": ""
     },
     {
+      "id": "l566-nothing-covered",
+      "date": "2026-12-22",
+      "task": "L566: nothing covered that shall not be revealed",
+      "drs": [
+        "DR-2211"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "money-daily-plan-2026-12-15",
       "date": "2026-12-15",
       "task": "Money: day-by-day payment plan over the engine timeline",
@@ -3993,6 +4083,21 @@
       "notes": ""
     },
     {
+      "id": "l577-whosoever-2228",
+      "date": "2026-12-23",
+      "task": "L577 Whosoever Will",
+      "drs": [
+        "DR-2228"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1872-near-cards",
       "date": "2026-12-15",
       "task": "Speed the slow Learn render tests with a test-only IntersectionObserver",
@@ -4133,6 +4238,21 @@
       "notes": "Thread 1a24625d17277cf9. Proven to catch: a planted 3072-bit store key and a planted ML-KEM name each turned a house pin red."
     },
     {
+      "id": "l569-formed-to-be-inhabited",
+      "date": "2026-12-22",
+      "task": "L569: He formed it to be inhabited",
+      "drs": [
+        "DR-2216"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll326-touch-not-mine-anointed",
       "date": "2026-11-18",
       "task": "L326 Touch Not Mine Anointed: Darrell's spoken questions on anointing, prophets, who receives the Spirit, and how Yahweh joins Himself to a life, answered Word first",
@@ -4161,6 +4281,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell 2026-11-13 from the live door; five cases proven to catch"
+    },
+    {
+      "id": "l567-blessed-be-egypt",
+      "date": "2026-12-22",
+      "task": "L567: blessed be Egypt My people",
+      "drs": [
+        "DR-2213"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "new-look-for-every-member",
@@ -4659,6 +4794,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken the same day; built the same session."
+    },
+    {
+      "id": "l570-no-respecter-of-persons",
+      "date": "2026-12-22",
+      "task": "L570: no respecter of persons",
+      "drs": [
+        "DR-2218"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1823-census-carries-the-reason",
@@ -6259,6 +6409,21 @@
       "notes": "vercel.com, airbnb.tech, careersatdoordash.com, zapier.com refused by proxy; every figure taught as reported"
     },
     {
+      "id": "l80-second-witness-2232",
+      "date": "2026-12-23",
+      "task": "L80 second witness: Peter and Judas",
+      "drs": [
+        "DR-2232"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll515",
       "date": "2026-12-20",
       "task": "L515 In Righteousness Shalt Thou Judge (DR-2104)",
@@ -6287,6 +6452,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 8,
       "notes": "Generator scripts/sov108-fill.mjs; four bands by hand; house trace of nas-mcp, hooks, mail reader"
+    },
+    {
+      "id": "l564-they-shall-never-perish",
+      "date": "2026-12-22",
+      "task": "L564: they shall never perish",
+      "drs": [
+        "DR-2208"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1413-mortgage-calculator",
@@ -6989,6 +7169,21 @@
       "notes": ""
     },
     {
+      "id": "l571-the-land-is-mine",
+      "date": "2026-12-22",
+      "task": "L571: the land is Mine",
+      "drs": [
+        "DR-2219"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-rule-was-already-his",
       "date": "2026-11-24",
       "task": "The builder kept quoting speakers where only Scripture may be quoted; now a span the KJV corpus does not hold loses its quotes deterministically, and a teaching gets four attempts instead of two",
@@ -7002,6 +7197,21 @@
       "wallClockHours": 1.1,
       "estimateWithoutAiHours": 5,
       "notes": "The question had been put to Darrell three times; lesson_writer.py had already answered it twice. A span the corpus DOES hold keeps its quotes: a reference is never guessed. Caught 3 ways."
+    },
+    {
+      "id": "l576-sweat-2227",
+      "date": "2026-12-23",
+      "task": "L576 In the Sweat of Thy Face",
+      "drs": [
+        "DR-2227"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1420-record-in-readers-name",
@@ -7219,6 +7429,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: Lesson (search note on Joel 2:28 and Acts 2:17)"
+    },
+    {
+      "id": "l568-feed-the-flock",
+      "date": "2026-12-22",
+      "task": "L568: feed the flock, not by force",
+      "drs": [
+        "DR-2215"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll544-set-thy-face-against-gog",
@@ -9270,6 +9495,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l572-servant-which-is-escaped",
+      "date": "2026-12-22",
+      "task": "L572: the servant which is escaped",
+      "drs": [
+        "DR-2220"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "bishop-gwin-lessons-his-words",
       "date": "2026-12-01",
       "task": "Bishop Gwin's lessons teach what he said: four rebuilt and ten new from his recorded messages, his lines held to the house's transcripts, his portrait on each",
@@ -9968,6 +10208,21 @@
       "notes": ""
     },
     {
+      "id": "l581-iron-blunt-2233",
+      "date": "2026-12-23",
+      "task": "L581 If the Iron Be Blunt",
+      "drs": [
+        "DR-2233"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1463-ll303-what-good-is",
       "date": "2026-11-13",
       "task": "L303 What Good Is: being good and doing good are one (Psalms 119:68)",
@@ -10070,6 +10325,21 @@
       "costUsd": null,
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "l574-two-masters-2225",
+      "date": "2026-12-23",
+      "task": "L574 No Man Can Serve Two Masters",
+      "drs": [
+        "DR-2225"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -11234,6 +11504,21 @@
       "notes": "Word first on Matthew 7:25-27 and 1 Corinthians 3:13. House measured: proven-to-catch count, deploy fault-injection tests, site-health steady state, weekly NAS restore drill, the second road on 2026-11-13 run logs. Gap recorded: no deliberate road-closing drill. Held for sov84; sov83 landed mid-build and was merged in, numbers re-derived on the merged tree."
     },
     {
+      "id": "thirteen-lessons-trimmed-2223",
+      "date": "2026-12-23",
+      "task": "Thirteen lessons trimmed: each sentence said once",
+      "drs": [
+        "DR-2223"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "probe-stale-not-fresh",
       "date": "2026-12-08",
       "task": "The site probe stopped labelling a stale build fresh, after its own mislabel nearly made me report the site current",
@@ -11636,6 +11921,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 16,
       "notes": "Darrell 2026-11-18: fix it so we don't need anything. NAS speed measured on the box by the installer, not here (Hugging Face unreachable from the sandbox)."
+    },
+    {
+      "id": "l575-princes-2226",
+      "date": "2026-12-23",
+      "task": "L575 Put Not Your Trust in Princes",
+      "drs": [
+        "DR-2226"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-ll404-remove-not-the-ancient-landmark",
