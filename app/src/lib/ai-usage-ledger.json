@@ -6409,6 +6409,21 @@
       "notes": "vercel.com, airbnb.tech, careersatdoordash.com, zapier.com refused by proxy; every figure taught as reported"
     },
     {
+      "id": "l80-second-witness-2232",
+      "date": "2026-12-23",
+      "task": "L80 second witness: Peter and Judas",
+      "drs": [
+        "DR-2232"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll515",
       "date": "2026-12-20",
       "task": "L515 In Righteousness Shalt Thou Judge (DR-2104)",
