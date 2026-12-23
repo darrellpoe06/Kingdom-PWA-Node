@@ -49,7 +49,10 @@ import { motionBehavior } from '../lib/gentle-motion.js';
 import { isInstituteStudioOn, courseCovers } from '../lib/institute-studio.js';
 import { myAccomplishments, lessonIndex } from '../lib/institute-record.js';
 import { setLearnAreaHint } from '../lib/learn-landing.js';
-import { LEARN_CATALOG } from '../lib/learn-catalog.js';
+import { wholeCatalogWithLessons } from '../lib/whole-catalog.js';
+import { catalogIndex, recordRows, placesOfReader } from '../lib/one-record.js';
+import { rowToRecord } from '../lib/learner-records.js';
+import { useCurriculumOverlay } from '../lib/lesson-store.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 const STATUS_WORD = Object.freeze({ applied: 'Applied', accepted: 'Accepted', withdrawn: 'Withdrawn', completed: 'Completed' });
@@ -512,10 +515,32 @@ export default function ChurchInstitute({
   const goLearn = () => {
     if (setChurchView) setChurchView('learn');
   };
-  const lessonTitles = useMemo(() => (studio && myUserId ? lessonIndex(LEARN_CATALOG) : null), [studio, myUserId]);
+  const library = useCurriculumOverlay(wholeCatalogWithLessons());
+  const lessonTitles = useMemo(() => (studio && myUserId ? lessonIndex(library) : null), [studio, myUserId, library]);
+  // THE SAME ROWS LEARN COUNTS (DR-2269), so the Institute and Learn show one record.
+  const myRows = useMemo(
+    () =>
+      myUserId
+        ? recordRows({
+            records: (learnerRecords || []).map(rowToRecord).filter((r) => r.userId === myUserId),
+            userId: myUserId,
+            places: placesOfReader(listPlaces(), myUserId),
+            progress: progress || {},
+            quizState: quizState || {},
+            index: catalogIndex(library),
+          })
+        : [],
+    [myUserId, learnerRecords, progress, quizState, library]
+  );
+  // courseKey → { read, total }: what each course card says about this reader.
+  const courseProgress = useMemo(() => {
+    const out = new Map(library.map((c) => [c.key || c.meta.key, { read: 0, total: c.schedule.length }]));
+    for (const r of myRows) if (r.completedAt && !r.activity && out.has(r.courseKey)) out.get(r.courseKey).read += 1;
+    return out;
+  }, [library, myRows]);
   const myRecord = useMemo(
-    () => (lessonTitles ? myAccomplishments({ records: learnerRecords || [], quizState: quizState || {}, progress: progress || {}, index: lessonTitles, userId: myUserId }) : null),
-    [lessonTitles, myUserId, learnerRecords, quizState, progress]
+    () => (lessonTitles ? myAccomplishments({ records: myRows, index: lessonTitles, userId: myUserId }) : null),
+    [lessonTitles, myUserId, myRows]
   );
   const catalog = useMemo(() => new Map(programs.flatMap((p) => p.list.map(({ course }) => [course.key, course]))), [programs]);
   // A studio button OPENS a section AND TAKES THE READER TO IT (Darrell 2026-11-25, from the
@@ -632,6 +657,7 @@ export default function ChurchInstitute({
                           items={p.list}
                           covers={covers}
                           started={started}
+                          progress={courseProgress}
                           programKey={p.key}
                           label={`${p.title} courses`}
                           testid={`institute-program-cards-${p.key}`}
@@ -697,6 +723,7 @@ export default function ChurchInstitute({
                     items={mine.map(({ course, required }) => ({ course, required, note: alsoIn(course.key, p.key) }))}
                     covers={covers}
                     started={started}
+                    progress={courseProgress}
                     programKey={p.key}
                     label={`${p.title} courses`}
                     testid={`institute-course-cards-${p.key}`}

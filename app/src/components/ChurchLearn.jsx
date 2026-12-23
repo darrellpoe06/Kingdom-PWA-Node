@@ -43,6 +43,8 @@
 // but scaling to ~1.5x at Largest. New reading text here uses rem, never px.
 import React, { useState, useRef, useMemo, useCallback } from 'react';
 import { LEARN_LANDING_AREA, useLearnLanding, takeLearnAreaHint, DEEP_LINK_AREAS } from '../lib/learn-landing.js';
+import { catalogIndex, recordRows, placesOfReader } from '../lib/one-record.js';
+import { useFileFinishedPlaces } from '../lib/use-file-finished-places.js';
 import { subscribeLearnDestination, takeLearnDestination } from '../lib/learn-destination.js';
 import {
   CLASS_META, PROPOSED_COHORT_START, SESSION_FLOW,
@@ -164,7 +166,7 @@ import { useFlowMode, useChromeAutoHide, announceStep, landStep, stepInView, FLO
 import LearnersPanel from './LearnersPanel.jsx';
 import RecordStrip from './RecordStrip.jsx';
 import { recordHeadline } from '../lib/record-headline.js';
-import { aggregateLearnerRecords } from '../lib/learner-records.js';
+import { aggregateLearnerRecords, rowToRecord } from '../lib/learner-records.js';
 import PoeTechShowcase from './PoeTechShowcase.jsx'; // DR-1428: a PoeTech subject points home from the Love Corner
 import LessonVideo from './LessonVideo.jsx'; // DR-1448: the lesson's walk-through, when one is recorded
 import { LESSON_DIAGRAMS } from './lesson-diagrams.jsx'; // DR-1611: lesson figures authored outside this file
@@ -1829,6 +1831,7 @@ function CourseView({
   // DR-1255: the learner's own cloud record for a lesson, and the door that
   // reads one version of it (courseKey, lessonId, versionId).
   myRecordFor = null,
+  currentUserId = null,
   onReadVersion = null,
   isGovernor = false,
   onLaunch = null,
@@ -2108,7 +2111,7 @@ function CourseView({
   const filedReads = React.useRef(new Set());
   const fileFinishedPlaces = React.useCallback(() => {
     if (!signedIn || typeof toggleModule !== 'function') return;
-    for (const p of listPlaces({ courseKey: course.key })) {
+    for (const p of placesOfReader(listPlaces({ courseKey: course.key }), currentUserId)) {
       if (!placeIsFinished(p) && !placeFinishes(p)) continue;
       const read = versionsRead(p);
       const rec = typeof myRecordFor === 'function' ? myRecordFor(p.lessonId) : null;
@@ -2120,7 +2123,7 @@ function CourseView({
       filedReads.current.add(key);
       try { toggleModule(p.lessonId, course.key, { versionsRead: read }); } catch (_) { /* the reading stands either way */ }
     }
-  }, [signedIn, toggleModule, course.key, progress, myRecordFor]);
+  }, [signedIn, toggleModule, course.key, progress, myRecordFor, currentUserId]);
   React.useEffect(() => { fileFinishedPlaces(); }, [fileFinishedPlaces]);
   // ... and the moment any reader finishes a place (DR-1251): the in-space
   // reader's last sentence, the guide's last unit, the deck's last part.
@@ -4618,9 +4621,25 @@ function ChurchLearn({
   // before anyone opens it, and says plainly when it holds nothing.
   // The library's own live summary line (DR-1266), on the fold before it opens.
   const libraryLine = React.useMemo(() => censusLine(censusLibrary(courses)), [courses]);
+  // ONE RECORD, COUNTED ONCE (DR-2269): the strip, the tab, the class record
+  // and its panel all read these rows, so no two can show a different number.
+  const [devicePlaces, setDevicePlaces] = useState(() => listPlaces());
+  React.useEffect(() => { setDevicePlaces(listPlaces()); }, [placesTick]);
+  const myPlaces = React.useMemo(() => placesOfReader(devicePlaces, currentUserId), [devicePlaces, currentUserId]);
+  const recordIndex = React.useMemo(() => catalogIndex(courses), [courses]);
+  const oneRecord = React.useMemo(() => (signedIn
+    ? recordRows({ records: (Array.isArray(learnerRecords) ? learnerRecords : []).map(rowToRecord), userId: currentUserId, places: myPlaces, progress, quizState, index: recordIndex, ageBand })
+    : []), [signedIn, learnerRecords, currentUserId, myPlaces, progress, quizState, recordIndex, ageBand]);
+  // THE RECORD, ANNOUNCED (DR-1261), from those same rows.
+  const recordHead = React.useMemo(() => (signedIn
+    ? recordHeadline({ records: oneRecord.filter((r) => !currentUserId || !r.userId || r.userId === currentUserId), courses, ageBand })
+    : null), [signedIn, oneRecord, currentUserId, courses, ageBand]);
+  // Every finished reading on this device reaches the account, whichever course is open.
+  const rowFor = React.useCallback((id) => (Array.isArray(learnerRecords) ? learnerRecords : []).find((r) => r && r.lessonId === id && (!currentUserId || r.userId === currentUserId)) || null, [learnerRecords, currentUserId]);
+  useFileFinishedPlaces({ ready: signedIn && !!currentUserId && Array.isArray(learnerRecords) && learnerRecords.length > 0, places: myPlaces, recordFor: rowFor, file: toggleModule });
   const classRecordSummary = React.useMemo(() => {
     if (!signedIn) return 'sign in and your record is kept here';
-    const rows = Array.isArray(learnerRecords) ? learnerRecords : [];
+    const rows = oneRecord;
     // NEVER SAY NOTHING WAS READ WHILE THE DEVICE SAYS OTHERWISE (2026-10-10).
     // The lesson list was showing "✓ FINISHED" on a lesson at the moment this
     // line read "nothing read yet" — two surfaces, one device, contradicting
@@ -4633,24 +4652,12 @@ function ChurchLearn({
       if (!read) return 'nothing read yet';
       return `${read} lesson${read === 1 ? '' : 's'} finished on this device, syncing to your record`;
     }
-    const { learners, totals } = aggregateLearnerRecords(rows, { courseTotals: courseLessonTotals });
+    const { learners, totals } = aggregateLearnerRecords(rows, { courseTotals: courseLessonTotals, knownLessonIds: new Set(recordIndex.keys()) });
     const score = totals.examsTaken ? `, average ${totals.avgQuizPct}%` : ', no exam answered yet';
     const who = isGovernor && learners.length > 1 ? `${learners.length} learners, ` : '';
     return `${who}${totals.lessonsRead} lesson${totals.lessonsRead === 1 ? '' : 's'} read${score}`;
-  }, [signedIn, learnerRecords, courseLessonTotals, isGovernor]);
-  // THE RECORD, ANNOUNCED (DR-1261): one headline for THIS learner from his
-  // own rows, the device's places, the shell's merged maps and the mounted
-  // catalog — read under the lessons bar on every area, and on the Record
-  // tab's own label. Recomputed when a row arrives, a place changes, or the
-  // catalog mounts; never while signed out (the record is his account's).
-  const [devicePlaces, setDevicePlaces] = useState(() => listPlaces());
-  React.useEffect(() => { setDevicePlaces(listPlaces()); }, [placesTick]);
+  }, [signedIn, oneRecord, recordIndex, courseLessonTotals, isGovernor]);
   const studioRec = React.useMemo(() => studioRecord(devicePlaces, progress), [devicePlaces, progress]); // the new look reads the SAME record (DR-1662)
-  const recordHead = React.useMemo(() => {
-    if (!signedIn) return null;
-    const rows = (Array.isArray(learnerRecords) ? learnerRecords : []).filter((r) => r && (!currentUserId || r.userId === currentUserId));
-    return recordHeadline({ records: rows, places: devicePlaces, courses, progress, quizState, ageBand });
-  }, [signedIn, learnerRecords, currentUserId, courses, progress, quizState, ageBand, devicePlaces]);
   const active = (chosenCourse && (!dept || dept.courses.some((c) => c.key === chosenCourse.key)))
     ? chosenCourse
     : (dept ? (dept.courses[0] || defaultCourse) : defaultCourse);
@@ -5969,7 +5976,7 @@ function ChurchLearn({
           </summary>
           <div className="px-3 pb-3">
             <LearnersPanel
-              records={learnerRecords}
+              records={oneRecord}
               currentUserId={currentUserId}
               isGovernor={isGovernor}
               signedIn={signedIn}
@@ -6007,6 +6014,7 @@ function ChurchLearn({
           arrival, and until then the one list above is the page (DR-1183). */}
       {(learnArea === 'lessons' || lessonFocus) && courseOpen && (
       <CourseView
+        currentUserId={currentUserId}
         key={active.key}
         course={active}
         signedIn={signedIn}
