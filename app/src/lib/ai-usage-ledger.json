@@ -4705,6 +4705,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "l570-no-respecter-of-persons",
+      "date": "2026-12-22",
+      "task": "L570: no respecter of persons",
+      "drs": [
+        "DR-2218"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1823-census-carries-the-reason",
       "date": "2026-12-08",
       "task": "The census names each house writer and why it is silent",
