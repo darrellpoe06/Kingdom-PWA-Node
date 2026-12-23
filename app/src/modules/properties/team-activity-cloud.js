@@ -6,7 +6,12 @@ const LATEST = 500;
 export async function loadTeamActivity(client = supabase) {
   try {
     const [e, r] = await Promise.all([
-      client.from('door_events').select('id, subject, subject_id, event, from_value, to_value, detail, at, by_user').not('by_user', 'is', null).order('at', { ascending: false }).limit(LATEST),
+      client
+        .from('door_events')
+        .select('id, subject, subject_id, event, from_value, to_value, detail, at, by_user')
+        .not('by_user', 'is', null)
+        .order('at', { ascending: false })
+        .limit(LATEST),
       client.from('tenant_maintenance_requests').select('id, title'),
     ]);
     if (e.error) return { ok: false, reason: 'read-failed', error: e.error.message };

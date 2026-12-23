@@ -18,7 +18,16 @@ const invites = [
   { claimed_by: null, role_label: 'manager', display_name: 'Never signed in' },
 ];
 const requests = [{ id: 'j', title: 'Sink leaks' }];
-const e = (id, by_user, at, event, to_value, subject = 'work') => ({ id, by_user, at, event, to_value, subject, subject_id: subject === 'work' ? 'j' : 'r', detail: {} });
+const e = (id, by_user, at, event, to_value, subject = 'work') => ({
+  id,
+  by_user,
+  at,
+  event,
+  to_value,
+  subject,
+  subject_id: subject === 'work' ? 'j' : 'r',
+  detail: {},
+});
 const events = [
   e(1, 'm', '2026-12-20T10:00:00Z', 'assigned', 'Sample Worker'),
   e(2, 'w', '2026-12-21T10:00:00Z', 'status', 'resolved'),
@@ -51,7 +60,9 @@ describe('what the team did', () => {
   });
 
   it('a failed read says so and is not an empty list', async () => {
-    const refused = { from: () => ({ select: () => ({ not: () => ({ order: () => ({ limit: async () => ({ error: { message: 'no' } }) }) }), then: (f) => f({ data: [] }) }) }) };
+    const refused = {
+      from: () => ({ select: () => ({ not: () => ({ order: () => ({ limit: async () => ({ error: { message: 'no' } }) }) }), then: (f) => f({ data: [] }) }) }),
+    };
     expect((await loadTeamActivity(refused)).ok).toBe(false);
     host = document.body.appendChild(document.createElement('div'));
     root = createRoot(host);

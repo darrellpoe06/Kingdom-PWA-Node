@@ -16,7 +16,7 @@ export default function TeamActivity({ invites = [], io = CLOUD }) {
   return (
     <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="team-activity">
       <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2">What your team did</h3>
-      <p className="text-sm text-[#5A5751] mb-2">Your manager and each worker, change by change. Only you see this list.</p>
+      <p className="text-sm text-[#5A5751] mb-2">Your manager and each worker, change by change. Only the owners see this list.</p>
       {at.bad && (
         <p role="alert" className="text-sm text-[#8C2F2F] mb-2">
           It could not be read just now. Press Check again.
@@ -27,7 +27,9 @@ export default function TeamActivity({ invites = [], io = CLOUD }) {
         <details key={p.id} className="border-b border-[#E8E4DC] py-1">
           <summary className="cursor-pointer min-h-[44px] py-2 text-sm text-[#1A1815]">
             <strong>{p.name}</strong>, {p.role}
-            <span className="block text-[0.8125rem] text-[#5A5751]">{p.lines.length ? `Last: ${p.lines[0].said}, ${new Date(p.lines[0].at).toLocaleString()}` : 'Nothing yet.'}</span>
+            <span className="block text-[0.8125rem] text-[#5A5751]">
+              {p.lines.length ? `Last: ${p.lines[0].said}, ${new Date(p.lines[0].at).toLocaleString()}` : 'Nothing yet.'}
+            </span>
           </summary>
           <ul className="text-[0.8125rem] text-[#1A1815] pb-2">
             {p.lines.slice(0, FIRST).map((l) => (
