@@ -235,8 +235,9 @@ describe('the wiring the screens depend on', () => {
   const app = read('modules', 'properties', 'PropertiesApp.jsx');
 
   it('PROVEN-TO-CATCH: the invite form collects a name and sends it', () => {
-    expect(app).toContain('data-testid="invite-name"');
-    expect(app).toContain('displayName: name.trim()');
+    const people = read('modules', 'properties', 'PeopleTab.jsx'); // its own file since DR-2222
+    expect(people).toContain('data-testid="invite-name"');
+    expect(people).toContain('displayName: name.trim()');
   });
 
   it('the confirmation names the person, not an empty string', () => {
@@ -247,7 +248,7 @@ describe('the wiring the screens depend on', () => {
   });
 
   it('revoke is wired to the surface that grants access', () => {
-    expect(app).toContain('revokeInvite(person.id)');
+    expect(app).toContain('revokeInvite(person.ids)');
   });
 
   it('activeDoor never silently falls back to a DIFFERENT property', () => {

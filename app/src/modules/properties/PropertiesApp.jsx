@@ -20,7 +20,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   resolveFace, buildHistory, newestFirst, forThisTenancy, tenancyHasTenant, buildJobDoc, buildTenancyNote, changeSummary,
   unseenByThisFace, unreadNote,
-  DOC_FOLLOWUPS, FOLLOWUP_LABELS, CAPABILITY_LABELS, ROLE_CEILING, defaultInviteCapabilities,
+  DOC_FOLLOWUPS, FOLLOWUP_LABELS, ROLE_CEILING,
   canPostToBooks, rentRecordToBookEntry, unpostedRent, alreadyInBooks, coLivingTag } from './model.js';
 import {
   claimPropertyAccess, loadMyDoors, loadMyGrants, loadMyHousehold, loadDoorRecord,
@@ -31,7 +31,7 @@ import {
 import { moneyByDoor, moneyLine } from './door-money.js';
 import { DoorMoneyCard, RecordPayment } from './DoorMoney.jsx';
 import { StayDesk } from './Booking.jsx';
-import { peopleOnDoor, whyNotReady, namesByUserId } from './people.js';
+import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, setInviteCapabilities } from './people-cloud.js';
 import { MAINTENANCE_TRANSITIONS, PRIORITY, buildMaintenanceRequest } from '../../lib/tenant-portal.js';
 import { smsHref, telHref } from '../../lib/dispatch.js';
 import { workerRoster, someoneElse, dispatchText, dispatchRecord, myJobs, dispatchable } from './dispatch-roster.js';
@@ -80,12 +80,12 @@ import { buildRoom } from './rooms.js';
 import { tenancyRowForDoor, tenancyForTenantInvite, advertisedPriceFollows } from './staging.js';
 import { areaKeyFor, describeAddress, linkToAddress } from './addressing.js';
 import { addressNow, useAddress } from './use-address.js';
-import supabase, { phoneLoginEmail } from '../../lib/supabase.js';
+import supabase from '../../lib/supabase.js';
 import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
-import { POE_PROPERTIES, LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
+import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
 import { placeDoorsOnTheMap } from './place-on-map.js';
 import { holdTheRecords } from './hold-the-record.js';
 import { PROPERTY_CHANNELS } from '../../lib/nas-photos.js';
@@ -878,13 +878,17 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // real or previewed, read this tenancy's rows from the day it became theirs
   // and never the landlord's own door notes; every other face reads the door.
   const tenantFace = role === 'tenant' || role === 'household';
-  const seen = useMemo(() => (tenantFace ? forThisTenancy(record, activeDoor) : record), [tenantFace, record, activeDoor]);
+  const seen = useMemo(() => {
+    const held = tenantFace ? forThisTenancy(record, activeDoor) : record;
+    // A preview shows what that face is given: never the family's own notes (0357).
+    return role === 'owner' ? held : { ...held, notes: (held.notes || []).filter((n) => !n.family_only) };
+  }, [tenantFace, record, activeDoor, role]);
   const seenChanges = useMemo(() => {
     if (!tenantFace) return changes;
     const ids = new Set([...seen.requests, ...seen.rent].map((x) => x.id));
     return changes.filter((e) => ids.has(e.subject_id));
   }, [tenantFace, seen, changes]);
-  const doorNotes = useMemo(() => (role === 'owner' || role === 'manager' ? doorData.propertyNotes || [] : []), [role, doorData.propertyNotes]);
+  const doorNotes = useMemo(() => (role === 'owner' ? doorData.propertyNotes || [] : []), [role, doorData.propertyNotes]);
   const history = useMemo(
     () => newestFirst(buildHistory({ ...seen, propertyNotes: doorNotes, changes: seenChanges, names: speakerNames })),
     [seen, doorNotes, seenChanges, speakerNames],
@@ -1064,13 +1068,13 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     refresh();
   };
 
-  const addNote = async (body) => {
+  const addNote = async (body, familyOnly = false) => {
     if (!body.trim()) return;
     if (!workDoor) { say(WHY_NO_DOOR['no-door']); return; }
     const res = await postNote(buildTenancyNote({
-      instanceId: workDoor.instanceId, tenancyId: workDoor.tenancyId, rentalId: workDoor.rentalId, authorRole: realRole, body,
+      instanceId: workDoor.instanceId, tenancyId: workDoor.tenancyId, rentalId: workDoor.rentalId, authorRole: realRole, body, familyOnly,
     }));
-    say(res.ok ? 'Note added to the record.' : `Not saved: ${res.reason}`);
+    say(res.ok ? (familyOnly ? 'Note added. Only the family sees it.' : 'Note added to the record.') : `Not saved: ${res.reason}`);
     refresh();
   };
 
@@ -1772,7 +1776,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             return <ThreadTab messages={seen.messages} names={speakerNames} onSend={sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
-            return <HistoryTab history={history} onNote={addNote}
+            return <HistoryTab history={history} onNote={addNote} family={role === 'owner'}
               unread={unreadNote(record.unreadable)} unseen={unseenByThisFace(role, grants, { since: seen.since })} />;
           case 'rent':
             return (
@@ -1877,10 +1881,21 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 say(res.ok ? `${who} is on this door. They get access the moment they sign in ${howIn}.` : `Not written: ${res.reason === 'no-capabilities' ? 'check at least one thing they may do' : res.reason}`);
                 if (res.ok) refresh();
               }}
-              onRevoke={async (person) => {
-                const res = await revokeInvite(person.id);
-                say(res.ok ? `${person.name} no longer has access to this door.` : `Not removed: ${res.reason}`);
+              onRevoke={role !== 'owner' ? null : async (person) => {
+                const res = await revokeInvite(person.ids);
+                say(res.ok ? `${person.name} no longer has access to this door. If you gave them cameras, take those back on the Cameras tab.` : `Not removed: ${res.reason}`);
                 if (res.ok) refresh();
+              }}
+              onRestore={role !== 'owner' ? null : async (person) => {
+                const res = await giveAccessBack(person.ids);
+                say(res.ok ? `${person.name} has their access back.` : `Not given back: ${res.reason}`);
+                if (res.ok) refresh();
+              }}
+              onCapabilities={role !== 'owner' ? null : async (person, caps) => {
+                const res = await setInviteCapabilities(person.roleIds, person.roleLabel, caps);
+                say(res.ok ? `Saved: what ${person.name} may do on this door.` : `Not saved: ${res.reason === 'no-capabilities' ? 'check at least one thing, or take away their access' : res.reason}`);
+                if (res.ok) refresh();
+                return res;
               }} />
               {/* WHO SEES WHAT (DR-1198): the evaluated matrix, read where
                   people are invited, one face at a time. */}
@@ -2371,8 +2386,9 @@ function ThreadTab({ messages, names = null, onSend, unread = null }) {
   );
 }
 
-function HistoryTab({ history, onNote, unread = null, unseen = [] }) {
+function HistoryTab({ history, onNote, unread = null, unseen = [], family = false }) {
   const [body, setBody] = useState('');
+  const [familyOnly, setFamilyOnly] = useState(false);
   return (
     <>
       {/* HISTORICAL ACCURACY (DR-0876). This panel says "Everything that has
@@ -2390,9 +2406,15 @@ function HistoryTab({ history, onNote, unread = null, unseen = [] }) {
         </div>
       )}
       <Card title="Add to the record">
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder="A note anyone on this door can read later" aria-label="Add a note"
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={familyOnly ? 'A note only the family reads' : 'A note anyone on this door can read later'} aria-label="Add a note"
           className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
-        <Btn tone="primary" disabled={!body.trim()} onClick={() => { onNote(body); setBody(''); }}>Add note</Btn>
+        {family && (
+          <label className="flex items-center gap-2 text-xs py-1 mb-1 min-h-[44px]" style={serif}>
+            <input type="checkbox" checked={familyOnly} onChange={(e) => setFamilyOnly(e.target.checked)} data-testid="note-family-only" />
+            <span>Only the family sees this (not a manager, a 1099 worker or a tenant)</span>
+          </label>
+        )}
+        <Btn tone="primary" disabled={!body.trim()} onClick={() => { onNote(body, family && familyOnly); setBody(''); }}>Add note</Btn>
       </Card>
       <Card title={`History (${history.length})`}>
         {history.length === 0 ? <Empty>Nothing has happened on this door yet.</Empty> : history.map((e) => (
@@ -2460,126 +2482,6 @@ function RentTab({ rent, door, role, face, onReport, onConfirm, onPost, booksAva
           ))}
         </Card>
       )}
-    </>
-  );
-}
-
-function PeopleTab({ door, place, invites = [], onInvite, onRevoke }) {
-  // Email OR cell phone (Darrell, 2026-08-26). Many tenants and 1099 workers
-  // have no email at all — that is the whole premise of the phone+PIN door
-  // (DR-0172), and an invite that only accepts email locks those people out of
-  // their own place.
-  //
-  // And a NAME (Darrell, 2026-10-10: "Names?!!!!"). The column, the writer and
-  // the Dispatch roster all carried display_name; this form never asked for it,
-  // so everyone invited from inside the door became a phone number for good.
-  // See people.js for the full trace (DR-0869).
-  const [by, setBy] = useState('phone');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [roleLabel, setRoleLabel] = useState('tenant');
-  const [caps, setCaps] = useState(() => defaultInviteCapabilities('tenant')); // start CHECKED for a worker (DR-1594)
-  const ceiling = ROLE_CEILING[roleLabel] || [];
-  const toggle = (c) => setCaps((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
-  const identified = by === 'phone' ? !!phoneLoginEmail(phone) : email.includes('@');
-  const blocked = whyNotReady({ name, identified, by, door: !!place, role: roleLabel, caps });
-  const { people, removed } = useMemo(
-    () => peopleOnDoor(invites, { instanceId: door?.instance_id || null, tenancyId: door?.id || null, scopeRef: door?.rental_ref || null }),
-    [invites, door],
-  );
-  // The invitation still has to REACH them. No gateway sends it (DR-0313): the
-  // landlord's own messaging app does, with the door link already written.
-  const inviteText = `You've been added to ${door?.property_label || 'your place'} on Poe Properties. Open ${POE_PROPERTIES.shareUrl} and sign in with this number to see your unit, report anything broken, and message us.`;
-  return (
-    <>
-    <Card title={`On this door (${people.length})`}>
-      {people.length === 0 ? (
-        <Empty>Nobody has been invited to this door yet. Add the first person below — a tenant, their family, a 1099 worker, or a manager.</Empty>
-      ) : people.map((p) => (
-        <div key={p.key} className="border-b border-[#F0EDE6] py-2" data-testid="door-person">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-sm text-[#1A1815]" style={serif}>{p.name}</span>
-            <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">
-              {p.roleName} · {p.joined ? `signed in ${when(p.joinedAt)}` : 'has not signed in yet'}
-            </span>
-          </div>
-          <div className="text-xs text-[#5A5751]" style={serif}>
-            {p.contact.label ? (p.contact.kind === 'phone' ? <a href={telHref(p.contact.phone)} className="underline">{p.contact.label}</a> : p.contact.label) : 'No way to reach them on file'}
-            {p.everywhere ? ' · every door' : ''}
-            {p.grants.length > 0 ? ` · ${p.grants.join(' · ')}` : ''}
-          </div>
-          {onRevoke && (
-            <Btn onClick={() => onRevoke(p)}>Take away access</Btn>
-          )}
-        </div>
-      ))}
-      {removed.length > 0 && (
-        <p className="text-[0.625rem] text-[#8A867E] mt-2" data-testid="door-people-removed">
-          Access removed: {removed.map((p) => p.name).join(', ')}.
-        </p>
-      )}
-    </Card>
-    <Card title="Invite someone to this door">
-      <div className="flex gap-1 mb-2">
-        <Btn tone={by === 'phone' ? 'primary' : 'ghost'} onClick={() => setBy('phone')}>By cell phone</Btn>
-        <Btn tone={by === 'email' ? 'primary' : 'ghost'} onClick={() => setBy('email')}>By email</Btn>
-      </div>
-      <input value={name} onChange={(e) => setName(e.target.value)} type="text" placeholder="Their name" aria-label="Their name"
-        data-testid="invite-name"
-        className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
-      {by === 'phone' ? (
-        <>
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" placeholder="(555) 555-5555" aria-label="Their cell phone"
-            className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-1" style={serif} />
-          <p className="text-xs text-[#5A5751] mb-2" style={serif}>
-            They sign in with this number and a 6-digit PIN they choose — no email needed. A phone is collected, not text-verified, so use a number you know is theirs.
-          </p>
-        </>
-      ) : (
-        <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="their email" aria-label="Their email"
-          className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
-      )}
-      <select value={roleLabel} onChange={(e) => { setRoleLabel(e.target.value); setCaps(defaultInviteCapabilities(e.target.value)); }} aria-label="What they are"
-        className="text-xs border border-[#E8E4DC] px-2 py-2 bg-white mb-2" style={serif}>
-        <option value="tenant">Tenant (the lease signer)</option>
-        <option value="household">Household member (their family)</option>
-        <option value="field_worker">1099 worker</option>
-        <option value="manager">Property manager</option>
-      </select>
-      {ceiling.length > 0 && (
-        <div className="mb-2">
-          {ceiling.map((c) => (
-            <label key={c} className="flex items-center gap-2 text-xs py-1" style={serif}>
-              <input type="checkbox" checked={caps.includes(c)} onChange={() => toggle(c)} data-testid={`invite-cap-${c}`} />
-              <span>{CAPABILITY_LABELS[c] || c}</span>
-            </label>
-          ))}
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Btn tone="primary" disabled={!!blocked}
-          onClick={() => {
-            onInvite({ email: by === 'email' ? email : '', phone: by === 'phone' ? phone : '', roleLabel, capabilities: caps, displayName: name.trim() });
-            setName(''); setEmail(''); setPhone(''); setCaps(defaultInviteCapabilities(roleLabel));
-          }}>
-          Write the invitation
-        </Btn>
-        {by === 'phone' && (
-          <a
-            href={identified ? smsHref(phone, inviteText) : undefined}
-            className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 border ${identified ? 'border-[#E8E4DC] text-[#1A1815]' : 'pointer-events-none opacity-40 border-[#E8E4DC]'}`}
-          >Text them the link</a>
-        )}
-      </div>
-      {/* A greyed-out button that does not say why is the defect Darrell met.
-          The reason is always on screen when the button cannot be pressed. */}
-      {blocked && <p className="text-xs text-[#8A6510] mt-2" style={serif} data-testid="invite-blocked">{blocked}</p>}
-      <p className="text-xs text-[#5A5751] mt-2" style={serif}>
-        The invitation grants nothing by itself. They get exactly what is checked here, only after they sign in
-        {by === 'phone' ? ' with that same cell number' : ' to that same email address'} — and you can take it away at any time.
-      </p>
-    </Card>
     </>
   );
 }

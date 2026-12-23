@@ -1,0 +1,217 @@
+// =============================================================================
+// PeopleTab — who is on this door, what each may do, and the invitation
+// =============================================================================
+// Moved out of PropertiesApp.jsx with DR-2222. Darrell, 2026-12-22: "make sure
+// our manager, Earlene, is able to use this... she's not able to see what we're
+// doing... unless we say she can see. And we also have check marks on those."
+//
+// The check marks used to be asked once, on the invitation, and could never be
+// changed. They are here beside each person now, and the database rebuilds what
+// that person holds from them (0357), as it does when access is taken away or
+// given back. Only the owner is handed the three buttons.
+// =============================================================================
+import React, { useMemo, useState } from 'react';
+import { CAPABILITY_LABELS, ROLE_CEILING, defaultInviteCapabilities } from './model.js';
+import { peopleOnDoor, whyNotReady } from './people.js';
+import { POE_PROPERTIES } from './config.js';
+import { phoneLoginEmail } from '../../lib/supabase.js';
+import { smsHref, telHref } from '../../lib/dispatch.js';
+
+const serif = { fontFamily: '"Fraunces", serif' };
+const when = (iso) => (iso ? new Date(iso).toLocaleString() : 'undated');
+const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    disabled={disabled}
+    className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[44px] mr-2 mt-1 border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40 ${
+      tone === 'primary' ? 'bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]' : 'bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]'
+    }`}
+    {...rest}
+  >
+    {children}
+  </button>
+);
+const Card = ({ title, children }) => (
+  <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3">
+    <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50] mb-2">{title}</h3>
+    {children}
+  </section>
+);
+const Empty = ({ children }) => (
+  <p className="text-xs text-[#5A5751]" style={serif}>
+    {children}
+  </p>
+);
+
+/** One person's check marks, opened in place, saved together. */
+function WhatTheyMayDo({ person, onSave }) {
+  const [open, setOpen] = useState(false);
+  const [caps, setCaps] = useState(person.capabilities);
+  const [busy, setBusy] = useState(false);
+  if (!open) {
+    return (
+      <Btn
+        onClick={() => {
+          setCaps(person.capabilities);
+          setOpen(true);
+        }}
+        aria-expanded="false"
+      >
+        Change what they may do
+      </Btn>
+    );
+  }
+  return (
+    <fieldset className="border border-[#E8E4DC] p-2 my-2" data-testid="person-check-marks">
+      <legend className="text-xs px-1">What {person.name} may do on this door</legend>
+      {ROLE_CEILING[person.roleLabel].map((c) => (
+        <label key={c} className="flex items-center gap-2 text-xs min-h-[44px]" style={serif}>
+          <input
+            type="checkbox"
+            checked={caps.includes(c)}
+            onChange={() => setCaps((now) => (now.includes(c) ? now.filter((x) => x !== c) : [...now, c]))}
+            data-testid={`person-cap-${c}`}
+          />
+          <span>{CAPABILITY_LABELS[c] || c}</span>
+        </label>
+      ))}
+      {caps.length === 0 && <p className="text-xs text-[#8A6510]">With nothing checked they would sign in to an empty app. Take away their access instead.</p>}
+      <Btn
+        tone="primary"
+        disabled={busy || caps.length === 0}
+        onClick={async () => {
+          setBusy(true);
+          const res = await onSave(person, caps);
+          setBusy(false);
+          if (res && res.ok) setOpen(false);
+        }}
+      >
+        {busy ? 'Saving…' : 'Save'}
+      </Btn>
+      <Btn onClick={() => setOpen(false)}>Cancel</Btn>
+    </fieldset>
+  );
+}
+
+export default function PeopleTab({ door, place, invites = [], onInvite, onRevoke = null, onRestore = null, onCapabilities = null }) {
+  // Email OR cell phone (Darrell, 2026-08-26). Many tenants and 1099 workers
+  // have no email at all — that is the whole premise of the phone+PIN door
+  // (DR-0172), and an invite that only accepts email locks those people out of
+  // their own place.
+  //
+  // And a NAME (Darrell, 2026-10-10: "Names?!!!!"). The column, the writer and
+  // the Dispatch roster all carried display_name; this form never asked for it,
+  // so everyone invited from inside the door became a phone number for good.
+  // See people.js for the full trace (DR-0869).
+  const [by, setBy] = useState('phone');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [roleLabel, setRoleLabel] = useState('tenant');
+  const [caps, setCaps] = useState(() => defaultInviteCapabilities('tenant')); // start CHECKED for a worker (DR-1594)
+  const ceiling = ROLE_CEILING[roleLabel] || [];
+  const toggle = (c) => setCaps((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
+  const identified = by === 'phone' ? !!phoneLoginEmail(phone) : email.includes('@');
+  const blocked = whyNotReady({ name, identified, by, door: !!place, role: roleLabel, caps });
+  const { people, removed } = useMemo(
+    () => peopleOnDoor(invites, { instanceId: door?.instance_id || null, tenancyId: door?.id || null, scopeRef: door?.rental_ref || null }),
+    [invites, door],
+  );
+  // The invitation still has to REACH them. No gateway sends it (DR-0313): the
+  // landlord's own messaging app does, with the door link already written.
+  const inviteText = `You've been added to ${door?.property_label || 'your place'} on Poe Properties. Open ${POE_PROPERTIES.shareUrl} and sign in with this number to see your unit, report anything broken, and message us.`;
+  return (
+    <>
+    <Card title={`On this door (${people.length})`}>
+      {people.length === 0 ? (
+        <Empty>Nobody has been invited to this door yet. Add the first person below — a tenant, their family, a 1099 worker, or a manager.</Empty>
+      ) : people.map((p) => (
+        <div key={p.key} className="border-b border-[#F0EDE6] py-2" data-testid="door-person">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-sm text-[#1A1815]" style={serif}>{p.name}</span>
+            <span className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">
+              {p.roleName} · {p.joined ? `signed in ${when(p.joinedAt)}` : 'has not signed in yet'}
+            </span>
+          </div>
+          <div className="text-xs text-[#5A5751]" style={serif}>
+            {p.contact.label ? (p.contact.kind === 'phone' ? <a href={telHref(p.contact.phone)} className="underline">{p.contact.label}</a> : p.contact.label) : 'No way to reach them on file'}
+            {p.everywhere ? ' · every door' : ''}
+            {p.grants.length > 0 ? ` · ${p.grants.join(' · ')}` : ''}
+          </div>
+          {onCapabilities && (ROLE_CEILING[p.roleLabel] || []).length > 0 && <WhatTheyMayDo person={p} onSave={onCapabilities} />}
+          {onRevoke && <Btn onClick={() => onRevoke(p)}>Take away access</Btn>}
+        </div>
+      ))}
+      {removed.length > 0 && (
+        <div className="text-xs text-[#5A5751] mt-2" data-testid="door-people-removed">
+          <div>Access removed: {removed.map((p) => p.name).join(', ')}.</div>
+          {onRestore && removed.map((p) => (
+            <Btn key={p.id} onClick={() => onRestore(p)}>Give {p.name} access back</Btn>
+          ))}
+        </div>
+      )}
+    </Card>
+    <Card title="Invite someone to this door">
+      <div className="flex gap-1 mb-2">
+        <Btn tone={by === 'phone' ? 'primary' : 'ghost'} onClick={() => setBy('phone')}>By cell phone</Btn>
+        <Btn tone={by === 'email' ? 'primary' : 'ghost'} onClick={() => setBy('email')}>By email</Btn>
+      </div>
+      <input value={name} onChange={(e) => setName(e.target.value)} type="text" placeholder="Their name" aria-label="Their name"
+        data-testid="invite-name"
+        className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
+      {by === 'phone' ? (
+        <>
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="tel" placeholder="(555) 555-5555" aria-label="Their cell phone"
+            className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-1" style={serif} />
+          <p className="text-xs text-[#5A5751] mb-2" style={serif}>
+            They sign in with this number and a 6-digit PIN they choose — no email needed. A phone is collected, not text-verified, so use a number you know is theirs.
+          </p>
+        </>
+      ) : (
+        <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="their email" aria-label="Their email"
+          className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
+      )}
+      <select value={roleLabel} onChange={(e) => { setRoleLabel(e.target.value); setCaps(defaultInviteCapabilities(e.target.value)); }} aria-label="What they are"
+        className="text-xs border border-[#E8E4DC] px-2 py-2 bg-white mb-2" style={serif}>
+        <option value="tenant">Tenant (the lease signer)</option>
+        <option value="household">Household member (their family)</option>
+        <option value="field_worker">1099 worker</option>
+        <option value="manager">Property manager</option>
+      </select>
+      {ceiling.length > 0 && (
+        <div className="mb-2">
+          {ceiling.map((c) => (
+            <label key={c} className="flex items-center gap-2 text-xs py-1" style={serif}>
+              <input type="checkbox" checked={caps.includes(c)} onChange={() => toggle(c)} data-testid={`invite-cap-${c}`} />
+              <span>{CAPABILITY_LABELS[c] || c}</span>
+            </label>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Btn tone="primary" disabled={!!blocked}
+          onClick={() => {
+            onInvite({ email: by === 'email' ? email : '', phone: by === 'phone' ? phone : '', roleLabel, capabilities: caps, displayName: name.trim() });
+            setName(''); setEmail(''); setPhone(''); setCaps(defaultInviteCapabilities(roleLabel));
+          }}>
+          Write the invitation
+        </Btn>
+        {by === 'phone' && (
+          <a
+            href={identified ? smsHref(phone, inviteText) : undefined}
+            className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 border ${identified ? 'border-[#E8E4DC] text-[#1A1815]' : 'pointer-events-none opacity-40 border-[#E8E4DC]'}`}
+          >Text them the link</a>
+        )}
+      </div>
+      {/* A greyed-out button that does not say why is the defect Darrell met.
+          The reason is always on screen when the button cannot be pressed. */}
+      {blocked && <p className="text-xs text-[#8A6510] mt-2" style={serif} data-testid="invite-blocked">{blocked}</p>}
+      <p className="text-xs text-[#5A5751] mt-2" style={serif}>
+        The invitation grants nothing by itself. They get exactly what is checked here, only after they sign in
+        {by === 'phone' ? ' with that same cell number' : ' to that same email address'} — and you can take it away at any time.
+      </p>
+    </Card>
+    </>
+  );
+}

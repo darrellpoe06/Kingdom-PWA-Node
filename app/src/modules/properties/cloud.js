@@ -572,8 +572,10 @@ export async function loadInvites(client = supabase) {
 /** Revoke an invitation that has not been claimed (or after). Owner/admin only. */
 export async function revokeInvite(id, client = supabase) {
   try {
-    const { error } = await client.from('property_access_invites').update({ revoked: true }).eq('id', id);
-    return error ? no('write-failed', error) : ok();
+    // Every invitation that puts them on this door (DR-2222); no row changed means the database refused.
+    const { data, error } = await client.from('property_access_invites').update({ revoked: true }).in('id', Array.isArray(id) ? id : [id]).select('id');
+    if (error) return no('write-failed', error);
+    return data && data.length ? ok() : no('only the owner can change this');
   } catch (e) { return no('unexpected', e); }
 }
 

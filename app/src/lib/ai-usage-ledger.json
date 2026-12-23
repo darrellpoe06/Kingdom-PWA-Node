@@ -9330,6 +9330,21 @@
       "notes": ""
     },
     {
+      "id": "taking-away-access",
+      "date": "2026-12-23",
+      "task": "Removing a person really ends their access; editable check marks; family-only notes",
+      "drs": [
+        "DR-2222"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 14,
+      "notes": "Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "sov76-the-model-in-your-hand",
       "date": "2026-11-12",
       "task": "sov76, the model in your hand: the Sovereign A.I. week built from the ByteByteGo send Darrell forwarded on 2026-10-27 with one word above it, Lesson (Gmail thread 1a17e0a2846ca5b7), taught Word-first from Deuteronomy 30:11-14 in eight movements, with all four age bands, 204 quoted spans filled from the KJV corpus on disk, and a 44-case gate proven to catch five ways",
