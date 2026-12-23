@@ -20,6 +20,7 @@
 import React from 'react';
 import { useTextSize, stepTextSizeKey, DEFAULT_TEXT_SIZE } from '../lib/text-size.js';
 import UiIcon from './UiIcon.jsx';
+import BrandMark from './shell/BrandMark.jsx';
 
 export default function TextSizeControl({ variant = 'header', className = '' }) {
   const [active, setSize, steps] = useTextSize();
@@ -240,7 +241,9 @@ export function BrandLockup({ name = '', tagline = '', nameTestId = 'collapsed-s
   const t = String(tagline || '').trim();
   if (!n) return null;
   return (
-    <span className={`brand-lockup min-w-0 flex flex-col leading-tight ${className}`}>
+    <span className={`brand-lockup min-w-0 flex items-center gap-2 ${className}`}>
+      <BrandMark name={n} size={28} />
+      <span className="min-w-0 flex flex-col leading-tight">
       <span
         data-testid={nameTestId}
         className="text-[#1A1815] font-semibold break-words"
@@ -257,6 +260,7 @@ export function BrandLockup({ name = '', tagline = '', nameTestId = 'collapsed-s
           {t}
         </span>
       )}
+      </span>
     </span>
   );
 }
