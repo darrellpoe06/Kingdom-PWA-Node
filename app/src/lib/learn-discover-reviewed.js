@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll568 Feed the Flock, Not by Force (DR-2215): how the Word measures a shepherd and protects the flock, a crime sent to the law (1 Peter 5:2; Ezekiel 34:4; Matthew 18:6; Romans 13:4).
+    'll568-',
     // ll567 Blessed Be Egypt My People, and Assyria the Work of My Hands (DR-2213): Assyria in Yahweh’s own words, read in setting, and every nation before the Lamb (Isaiah 19:25; Jonah 4:11; Revelation 7:9).
     'll567-',
     // ll564 They Shall Never Perish (DR-2208): His keeping and His warnings read together, the soils and the vine, the believer who still confesses (John 10:28; Hebrews 3:13).
