@@ -2376,6 +2376,21 @@
       "notes": "Pew and AEI hosts refused (proxy 403); Pew figures taught as reported from the page text read on our own machine; the rest left out. Tiers are in the record."
     },
     {
+      "id": "l580-heathen-rage-2231",
+      "date": "2026-12-23",
+      "task": "L580 Why Do the Heathen Rage",
+      "drs": [
+        "DR-2231"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll535-faithful-and-true",
       "date": "2026-12-22",
       "task": "L535 Faithful and True (DR-2147)",
