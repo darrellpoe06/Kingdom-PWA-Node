@@ -2180,5 +2180,30 @@
     "maker": "Senate hearing recording"
    }
   ]
+ },
+ "ll587": {
+  "rows": [
+   "1d96d3a1-3fb2-4fb6-9c65-2280a9e6399e",
+   "345db6de-3e60-42d6-96b8-f2cc7676c62e",
+   "f3ec21c4-0302-493f-a007-0a049591b64b"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/8K0Uz2FqayM",
+    "title": "A cable news interview on the override of a veto of a second records bill",
+    "maker": "Cable news broadcast"
+   },
+   {
+    "link": "https://youtu.be/kIoHkjX80lg",
+    "title": "A cable news segment reading from the veto statement",
+    "maker": "Cable news broadcast"
+   },
+   {
+    "link": "https://youtu.be/v74fMT915VI",
+    "title": "A cable news live report on the Senate override vote",
+    "maker": "Cable news broadcast"
+   }
+  ]
  }
 }
