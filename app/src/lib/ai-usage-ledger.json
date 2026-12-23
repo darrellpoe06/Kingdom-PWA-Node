@@ -10122,6 +10122,21 @@
       "notes": ""
     },
     {
+      "id": "l597-through-wisdom-2254",
+      "date": "2026-12-23",
+      "task": "L597 Through Wisdom Is an House Builded",
+      "drs": [
+        "DR-2254"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll481-ye-shall-know-them-by-their-fruits-auditing-the-source-code",
       "date": "2026-12-18",
       "task": "L481 Ye Shall Know Them by Their Fruits: a Living Lesson rebuilt from an app lesson row holding the course document Auditing the Source Code, whole-Word retrieval first, each point taught once",
