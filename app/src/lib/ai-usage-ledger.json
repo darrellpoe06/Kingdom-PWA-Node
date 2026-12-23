@@ -2064,6 +2064,21 @@
       "notes": ""
     },
     {
+      "id": "l591-prove-all-things-2244",
+      "date": "2026-12-23",
+      "task": "L591 Prove All Things",
+      "drs": [
+        "DR-2244"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "no-session-guesses-an-account",
       "date": "2026-11-24",
       "task": "Recorded the two tailnets, their logins and machines, the fix that restored sign-in, and the standing rule that no session guesses an account; memory entry added",
@@ -3166,6 +3181,21 @@
       "notes": ""
     },
     {
+      "id": "l587-rather-reprove-2240",
+      "date": "2026-12-23",
+      "task": "L587 Rather Reprove Them",
+      "drs": [
+        "DR-2240"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "spm12-the-button-you-turn-on",
       "date": "2026-11-06",
       "task": "spm12, the twelfth lesson of Software Project Management, built from an IT Brew issue forwarded with one word: three items named as one shape, anchored on Deuteronomy 22:8's battlement, with a 42-case gate that holds every quoted span against the KJV corpus on disk and nine proven-to-catch breaks",
@@ -3888,6 +3918,21 @@
       "notes": ""
     },
     {
+      "id": "l589-mind-to-work-2242",
+      "date": "2026-12-23",
+      "task": "L589 The People Had a Mind to Work",
+      "drs": [
+        "DR-2242"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l566-nothing-covered",
       "date": "2026-12-22",
       "task": "L566: nothing covered that shall not be revealed",
@@ -4553,6 +4598,21 @@
       "notes": "Tower path only for the part rules"
     },
     {
+      "id": "l585-his-word-came-2238",
+      "date": "2026-12-23",
+      "task": "L585 Until the Time That His Word Came",
+      "drs": [
+        "DR-2238"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "one-place-one-set-of-sections",
       "date": "2026-11-26",
       "task": "The new lesson screen uses the lesson's section plan and its one shared place; Read lists sections with you-are-here; Listen chapters numbered and marked",
@@ -4854,6 +4914,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken the same day; built the same session."
+    },
+    {
+      "id": "l586-lying-lips-2239",
+      "date": "2026-12-23",
+      "task": "L586 Lying Lips Are Abomination",
+      "drs": [
+        "DR-2239"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "google-door-asks-google-first-2026-11-30",
@@ -6634,6 +6709,21 @@
       "notes": "No token meter in this session; tokens and cost are null. The notice's CVE details are reported by one notice, not yet checked against each vendor advisory; whether any third-party NAS image bundles Java is not verified; re-review 2026-12-07."
     },
     {
+      "id": "l584-oracles-2237",
+      "date": "2026-12-23",
+      "task": "L584 Unto Them Were Committed the Oracles",
+      "drs": [
+        "DR-2237"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "builder-code-re-offers-its-rows",
       "date": "2026-11-30",
       "task": "DR-1696's repair retry was live and had been offered not one row: all 40 waiting teachings had spent their budget under the previous builder code. The code is now recorded with the claim, and a row refused by older code earns one more attempt",
@@ -6754,6 +6844,21 @@
       "notes": ""
     },
     {
+      "id": "l590-after-their-families-2243",
+      "date": "2026-12-23",
+      "task": "L590 After Their Families",
+      "drs": [
+        "DR-2243"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov127-the-honour-of-kings-is-to-search-out-a-matter",
       "date": "2026-12-15",
       "task": "Sovereign A.I. week 127 from an app lesson row (0d659ae2-e1f8-4ca7-992f-1e07839d23ec): a live firewall audit against PCI DSS, Word first, four bands, verse generator, pinned gate, decision record",
@@ -6845,6 +6950,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 2,
       "notes": "The audit date passed and turned the gate red on main and every PR; measured both remaining services as compose stacks reached on every path."
+    },
+    {
+      "id": "l588-heads-for-reward-2241",
+      "date": "2026-12-23",
+      "task": "L588 The Heads Thereof Judge for Reward",
+      "drs": [
+        "DR-2241"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1418-row-says-read",
@@ -7526,6 +7646,21 @@
       "task": "L519 Peace, Be Still (DR-2116)",
       "drs": [
         "DR-2116"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "sov143-count-the-cost-2236",
+      "date": "2026-12-23",
+      "task": "sov143 Sitteth not down first, and counteth the cost",
+      "drs": [
+        "DR-2236"
       ],
       "prs": [],
       "model": "unrecorded",
@@ -11211,6 +11346,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 14,
       "notes": "Thread 1a1f08b0a6ba3fec. One item of a many-story daily; every company claim taught as reported; re-review 2026-12-21."
+    },
+    {
+      "id": "l583-one-witness-2235",
+      "date": "2026-12-23",
+      "task": "L583 One Witness Shall Not Rise Up",
+      "drs": [
+        "DR-2235"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "learn-tab-opens-its-front-page",

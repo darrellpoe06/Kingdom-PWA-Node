@@ -2122,5 +2122,140 @@
     "maker": "Amigoscode"
    }
   ]
+ },
+ "ll583": {
+  "rows": [
+   "e9a5fec5-2fdf-4b9c-a0a5-572c8d84aba1"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/ne6BM94nJ44",
+    "title": "A podcast clip speculating that a famous singer is secretly a witch",
+    "maker": "A Christian talk podcast (East Tennessee)"
+   }
+  ]
+ },
+ "ll584": {
+  "rows": [
+   "2b43de8d-b6b0-45ec-bff8-7ac1e9a5ecb2"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/96kIo93axNs",
+    "title": "Contradictions in the Bible, who chose the 66 books, and the books left out",
+    "maker": "Dominic Amponsah (interview podcast)"
+   }
+  ]
+ },
+ "ll585": {
+  "rows": [
+   "2ebf254f-ce99-4aa7-9512-6e8af445d6a3"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/q9lTnCJX55c",
+    "title": "A judge speaks to Andrew Hayes as he is released after nearly two decades",
+    "maker": "Courtroom recording"
+   }
+  ]
+ },
+ "ll586": {
+  "rows": [
+   "0a2a949d-a0dc-4348-9803-6c47802ca327",
+   "2f70c6cc-d3f8-4add-b217-098d45eb8d1b"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/m1U2pjodG5k",
+    "title": "Cable news commentary with clips of a Senate hearing on advanced chips reaching China",
+    "maker": "Cable news broadcast"
+   },
+   {
+    "link": "https://youtu.be/dKltNrwpy00",
+    "title": "A cut of the same Senate committee hearing",
+    "maker": "Senate hearing recording"
+   }
+  ]
+ },
+ "ll587": {
+  "rows": [
+   "1d96d3a1-3fb2-4fb6-9c65-2280a9e6399e",
+   "345db6de-3e60-42d6-96b8-f2cc7676c62e",
+   "f3ec21c4-0302-493f-a007-0a049591b64b"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/8K0Uz2FqayM",
+    "title": "A cable news interview on the override of a veto of a second records bill",
+    "maker": "Cable news broadcast"
+   },
+   {
+    "link": "https://youtu.be/kIoHkjX80lg",
+    "title": "A cable news segment reading from the veto statement",
+    "maker": "Cable news broadcast"
+   },
+   {
+    "link": "https://youtu.be/v74fMT915VI",
+    "title": "A cable news live report on the Senate override vote",
+    "maker": "Cable news broadcast"
+   }
+  ]
+ },
+ "ll588": {
+  "rows": [
+   "50e29535-8c8e-401e-829c-36eaf642a2ff"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/9hihNmbEWOE",
+    "title": "A cable news highlights reel on the G20 summit and the charge of grift",
+    "maker": "Cable news broadcast"
+   }
+  ]
+ },
+ "ll589": {
+  "rows": [
+   "083ed999-1537-4d6a-8c54-9453b413289d"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/De1sHRDSBUA",
+    "title": "A short history reel on the 1968 call for black capitalism",
+    "maker": "Instagram creator"
+   }
+  ]
+ },
+ "ll590": {
+  "rows": [
+   "32dc7044-4fb2-4845-b305-eac221227cfd"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/Dgz39nZB12V",
+    "title": "A commentary reel on a reported plan to drop race and ethnicity from the 2030 census",
+    "maker": "Instagram creator"
+   }
+  ]
+ },
+ "ll591": {
+  "rows": [
+   "a1e7c9ea-a563-430c-9a6d-d18af3cc7071"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/DhDivGxt6XQ",
+    "title": "A health account's reel warning about mRNA injections and selling a detox guide",
+    "maker": "Instagram health account"
+   }
+  ]
  }
 }
