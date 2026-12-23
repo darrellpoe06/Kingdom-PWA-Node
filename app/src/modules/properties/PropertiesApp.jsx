@@ -1698,8 +1698,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               rooms={doorData.rooms} photos={doorData.photos}
               canManage={role === 'owner' || role === 'manager'}
-              onAdd={async (row) => { await addRoom(row); loadDoorData(); }}
-              onPatch={async (id, patch) => { await patchRoom(id, patch); loadDoorData(); }}
+              onAdd={async (row) => { const r = await addRoom(row); loadDoorData(); return r; }}
+              onPatch={async (id, patch) => { const r = await patchRoom(id, patch); loadDoorData(); return r; }}
             />
           );
           case 'overview': return <PortfolioTab rentals={rentals} tenancies={doors} strict={Boolean(preview)} onOpen={(id, to) => { setActiveId(id); setTab(face.tabs.some((t) => t.id === to && !t.locked) ? to : 'history'); }} />; // every door at once (DR-1530)
