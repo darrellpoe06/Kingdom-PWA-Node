@@ -58,6 +58,9 @@ describe('header layout — the 2026-07-28 collapse fix holds', () => {
   it('the display title still never ellipsis-cuts (the 2026-07-06 rule rides along)', () => {
     // The h1 keeps whitespace-nowrap with the full-name / clean-brand swap.
     expect(block).toMatch(/<h1 className="ts-chrome-region[^"]*whitespace-nowrap/);
-    expect(block).toContain('Family Operating Systems');
+    // PoeTech is the name, with its logo on the left (DR-2178, DR-2209). The longer phrase only explains it.
+    expect(block.indexOf('<BrandMark')).toBeGreaterThan(-1);
+    expect(block.indexOf('<BrandMark')).toBeLessThan(block.indexOf('Family Operating Systems'));
+    expect(block).toMatch(/\{!churchBrand && <span[^>]*>Family Operating Systems<\/span>\}/);
   });
 });

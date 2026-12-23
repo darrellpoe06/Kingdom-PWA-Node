@@ -67,15 +67,15 @@ describe('the collapsed header row names the door', () => {
     const shell = readFileSync(join(HERE, '..', 'poe-financial-mvp-v28.jsx'), 'utf8');
     // The row carries the header's own lockup (Darrell 2026-09-24): the same
     // name the header shows at tablet width, and the same tagline beneath it.
-    expect(shell).toMatch(/<TextSizeEscapeHatch [^\n]*siteName=\{churchBrand \? 'The Love Corner' : 'Family Operating Systems'\}/);
-    expect(shell).toMatch(/\{churchBrand \? 'The Love Corner' : 'Family Operating Systems'\}<\/span>/);
+    expect(shell).toMatch(/<TextSizeEscapeHatch [^\n]*siteName=\{churchBrand \? 'The Love Corner' : 'PoeTech'\}/);
+    expect(shell).toMatch(/<BrandMark name=\{churchBrand \? 'The Love Corner' : 'PoeTech'\} \/>\{churchBrand \? 'The Love Corner' : 'PoeTech'\}/);
     expect(shell).toMatch(/<TextSizeEscapeHatch [^\n]*siteTagline=\{churchBrand \? 'The Church of the Living God' : 'Life · Soul · Money · Family'\}/);
     expect(shell).toMatch(/\{churchBrand \? 'The Church of the Living God' : 'Life · Soul · Money · Family'\}/);
   });
 
   it('carries the tagline under the name, and draws no empty tagline', async () => {
-    const el = await mount(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {}, siteName: 'Family Operating Systems', siteTagline: 'Life · Soul · Money · Family' });
-    expect(el.querySelector('[data-testid="collapsed-site-name"]').textContent).toBe('Family Operating Systems');
+    const el = await mount(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {}, siteName: 'PoeTech', siteTagline: 'Life · Soul · Money · Family' });
+    expect(el.querySelector('[data-testid="collapsed-site-name"]').textContent).toBe('PoeTech');
     expect(el.querySelector('[data-testid="collapsed-site-tagline"]').textContent).toBe('Life · Soul · Money · Family');
     // The name wraps; it is never cut off mid-word (the 2026-07-06 rule).
     expect(el.querySelector('[data-testid="collapsed-site-name"]').className).not.toMatch(/truncate/);
@@ -99,7 +99,7 @@ describe('the collapsed row keeps the brand when it rides inside the one-tab row
   });
 
   it('standalone (every other door), it reads exactly as before', async () => {
-    const el = await mount(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {}, siteName: 'Family Operating Systems' });
+    const el = await mount(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {}, siteName: 'PoeTech' });
     const rowEl = el.querySelector('[data-testid="collapsed-row"]');
     expect(rowEl.className).toMatch(/border-t border-\[#E8E4DC\]/);
     expect(rowEl.className).not.toMatch(/ts-hatch-inline/);
@@ -111,7 +111,7 @@ describe('on a phone the text sizes are one dropdown in the corner', () => {
   // smaller screen or a drop down with all options?" / "Keeping the screen
   // real-estate as clear as possible?"
   it('offers all five sizes in one dropdown, and choosing one sets the size', async () => {
-    const el = await mount(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {}, siteName: 'Family Operating Systems', siteTagline: 'Life · Soul · Money · Family' });
+    const el = await mount(TextSizeEscapeHatch, { collapsed: true, onShowHeader: () => {}, siteName: 'PoeTech', siteTagline: 'Life · Soul · Money · Family' });
     const sel = el.querySelector('[data-testid="text-size-compact"]');
     expect(sel, 'the compact dropdown renders on the collapsed row').toBeTruthy();
     expect([...sel.options].map((o) => o.textContent)).toEqual(['A', 'A+', 'A++', 'A+++', 'A44']);

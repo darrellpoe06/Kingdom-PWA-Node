@@ -5903,6 +5903,21 @@
       "notes": "No token meter in this session; tokens and cost are null. PR number recorded after push."
     },
     {
+      "id": "poetech-logo-in-the-header",
+      "date": "2026-12-22",
+      "task": "The PoeTech logo and name in every header, notification and offline page",
+      "drs": [
+        "DR-2209"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": "Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "the-towers-write-the-lessons",
       "date": "2026-12-07",
       "task": "Each CUDA tower is a house lesson writer, asked in order before the NAS model; a refused house draft waits for Claude; the house writer is sent room for a whole lesson",
