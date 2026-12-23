@@ -4856,6 +4856,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll603-nas-059f8014",
+      "date": "2026-12-23",
+      "task": "L603 The Origins and Development of Religions: a Living Lesson built on the NAS by the lesson builder from row(s) 7cf61715, written by tower-right",
+      "drs": [
+        "DR-2260"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 196556,
+        "out": 29915
+      },
+      "costUsd": null,
+      "wallClockHours": 0.52,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1390-lesson",
       "date": "2026-11-10",
       "task": "Living Lesson from Darrell's spoken teaching of 2026-11-10 (DR-1390): five bands, KJV anchors fetched on disk, generated gate",
