@@ -2205,5 +2205,18 @@
     "maker": "Cable news broadcast"
    }
   ]
+ },
+ "ll588": {
+  "rows": [
+   "50e29535-8c8e-401e-829c-36eaf642a2ff"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/9hihNmbEWOE",
+    "title": "A cable news highlights reel on the G20 summit and the charge of grift",
+    "maker": "Cable news broadcast"
+   }
+  ]
  }
 }
