@@ -2218,5 +2218,18 @@
     "maker": "Cable news broadcast"
    }
   ]
+ },
+ "ll589": {
+  "rows": [
+   "083ed999-1537-4d6a-8c54-9453b413289d"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/De1sHRDSBUA",
+    "title": "A short history reel on the 1968 call for black capitalism",
+    "maker": "Instagram creator"
+   }
+  ]
  }
 }

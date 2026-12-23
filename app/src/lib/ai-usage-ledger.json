@@ -3903,6 +3903,21 @@
       "notes": ""
     },
     {
+      "id": "l589-mind-to-work-2242",
+      "date": "2026-12-23",
+      "task": "L589 The People Had a Mind to Work",
+      "drs": [
+        "DR-2242"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l566-nothing-covered",
       "date": "2026-12-22",
       "task": "L566: nothing covered that shall not be revealed",
