@@ -2034,6 +2034,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll606-nas-4a6fb020",
+      "date": "2026-12-23",
+      "task": "L606 The State of the Earth Before Adam and Eve: a Living Lesson built on the NAS by the lesson builder from row(s) 2e431176, written by tower-right",
+      "drs": [
+        "DR-2268"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 177109,
+        "out": 27051
+      },
+      "costUsd": null,
+      "wallClockHours": 0.58,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov126-a-mans-gift-maketh-room-for-him",
       "date": "2026-12-15",
       "task": "Sovereign A.I. week 126 from an app lesson row (082adc70-d145-4e67-a8c9-89f0af6fe639): the card-security assessor road and transferable gifts, Word first, four bands, verse generator, pinned gate, decision record",
