@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L596 strongholds and the empty house: freedom by continuing in His Word (DR-2252)
+    'll596-',
     // L595 two friends from one prison camp: iron sharpeneth iron, one measure (DR-2251)
     'll595-',
     // L594 which deaths a country mourns: weep with them that weep (DR-2250)

@@ -8361,6 +8361,21 @@
       "notes": "Spoken teaching, captured and shipped the same session. Tokens not metered in this session."
     },
     {
+      "id": "l596-empty-swept-2252",
+      "date": "2026-12-23",
+      "task": "L596 Empty, Swept, and Garnished",
+      "drs": [
+        "DR-2252"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "church-name-gate-allowed",
       "date": "2026-12-08",
       "task": "Traced the gate-refused lesson rows to a gate/repair pair no attempt count could clear, and allowed the church's proper name",
