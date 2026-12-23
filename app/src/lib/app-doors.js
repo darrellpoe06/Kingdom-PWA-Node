@@ -69,10 +69,11 @@ export const DOORS = [
   {
     path: PERSONAL_DOOR,
     key: 'poetech',
-    label: 'Family Operating Systems',
+    label: 'PoeTech',
     instances: ['poe-family'],
     icon: '/icon-192.png',
     icon512: '/icon-512.png',
+    mark: '/icon-maskable-192.png', // the dark P a phone's home screen shows; the header wears it (DR-2209)
   },
   {
     path: '/lovecorner/app/',

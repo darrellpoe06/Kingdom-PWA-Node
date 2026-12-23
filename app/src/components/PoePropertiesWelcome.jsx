@@ -201,7 +201,8 @@ export const WELCOME_CSS = `
 .pp-form fieldset{border:0;padding:0;margin:0 0 calc(1 * var(--ts-fixed,1rem))}
 .pp-form legend{display:block;font-size:.6875rem;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--pp-red);margin:0 0 calc(0.4 * var(--ts-fixed,1rem));padding:0}
 .pp-form label{display:block;font-size:.875rem;font-weight:600;color:var(--pp-ink);margin:0 0 calc(0.75 * var(--ts-fixed,1rem))}
-.pp-form input,.pp-form select{display:block;width:100%;margin-top:calc(0.3 * var(--ts-fixed,1rem));border:1px solid var(--pp-line);border-radius:calc(0.6 * var(--ts-fixed,1rem));background:var(--pp-card);color:var(--pp-ink);padding:calc(0.6 * var(--ts-fixed,1rem)) calc(0.75 * var(--ts-fixed,1rem));min-height:calc(2.75 * var(--ts-fixed,1rem));font-size:1rem;font-weight:400;font-family:var(--pp-sans)}
+.pp-form input,.pp-form select,.pp-form textarea{color-scheme:light;display:block;width:100%;margin-top:calc(0.3 * var(--ts-fixed,1rem));border:1px solid var(--pp-line)!important;border-radius:calc(0.6 * var(--ts-fixed,1rem));background:var(--pp-card)!important;color:var(--pp-ink)!important;padding:calc(0.6 * var(--ts-fixed,1rem)) calc(0.75 * var(--ts-fixed,1rem));min-height:calc(2.75 * var(--ts-fixed,1rem));font-size:1rem;font-weight:400;font-family:var(--pp-sans)}
+[data-theme="midnight"] .pp-form input,[data-theme="midnight"] .pp-form select,[data-theme="midnight"] .pp-form textarea{color-scheme:dark}
 .pp-form input:focus-visible,.pp-form select:focus-visible{outline:2px solid var(--pp-red);outline-offset:2px}
 .pp-form .pp-help{display:block;font-size:.8125rem;font-weight:400;color:var(--pp-muted);margin-top:calc(0.2 * var(--ts-fixed,1rem))}
 .pp-auth{max-width:calc(36 * var(--ts-fixed,1rem))}

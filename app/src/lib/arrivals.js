@@ -36,6 +36,8 @@
 //                    pm13, car1-6) never had one, so they never rang.
 //   job-new          a work order was sent to you, a 1099 worker (DR-1594):
 //                    one per open job my_assigned_work_orders() returns
+//   application-new  someone applied for a home (DR-2214): one per application still
+//                    marked New that the database lets this person read
 //   service-new      a recording landed on the church channel (the channel's own
 //                    public feed through /api/church-recent, the feed the Past
 //                    sermons tab plays from). Darrell 2026-11-18: "when BG has a
@@ -55,7 +57,7 @@ import { lessonQuery } from './lesson-links.js';
 import { jobLanding } from './assigned-work.js';
 import { LIVING_LESSONS_KEY } from './lessons-for-situation.js';
 
-export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new']);
+export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new']);
 
 /** The kinds a screen marks seen when it opens. One source for every screen. */
 export const SCREEN_KINDS = Object.freeze({
@@ -70,6 +72,8 @@ export const SCREEN_KINDS = Object.freeze({
   church: ['service-new'],
   // A 1099 worker's own work orders, opened in Poe Properties (DR-1594).
   'properties-jobs': ['job-new'],
+  // Applications to rent, opened by the landlord in Poe Properties (DR-2214).
+  'properties-applications': ['application-new'],
 });
 
 // ── new in the catalog ───────────────────────────────────────────────────────
@@ -265,6 +269,20 @@ export function feedbackArrivals(items) {
   return out;
 }
 
+/** Applications to rent still marked New, for the landlord who may read them (loadApplications rows). */
+export function applicationArrivals(rows) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.id && r.status === 'submitted')
+    .map((r) => ({
+      kind: 'application-new',
+      id: `application-new:${r.id}`,
+      at: iso(r.created_at),
+      title: 'Someone applied to rent',
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}. Opens in Applications.`,
+      screen: 'properties-applications',
+    }));
+}
+
 /** The one row for unread direct messages, from the DM watcher's event detail. */
 export function messageArrival({ count = 0, newest = null } = {}) {
   const n = Number(count) || 0;
@@ -283,8 +301,8 @@ export function messageArrival({ count = 0, newest = null } = {}) {
 }
 
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;
@@ -438,6 +456,7 @@ export function newSince(items, knownIds) {
 export function arrivalLanding({ pathname = '', search = '', item } = {}) {
   if (!item) return null;
   if (item.kind === 'message') return messageLandingHere({ pathname, search, peerUserId: item.peerUserId });
+  if (item.kind === 'application-new') return '/properties/app/?p=applications'; // the landlord's list (DR-2214)
   if (item.kind === 'job-new') return jobLanding(item); // the Poe Properties door, whichever door he is in (DR-1594)
   const door = currentDoor(pathname, search).path;
   if (item.screen === 'your-lessons') return `${door}?view=create&panel=your-lessons`;
