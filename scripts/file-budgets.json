@@ -555,6 +555,13 @@
       "why": "DR-1827: pm22 (Draw it out) spliced by scripts/pm22-fill.mjs, all four bands; every added line is the generated module literal. Raised to the measured size, not above it."
     },
     {
+      "file": "app/src/lib/project-management-course.js",
+      "from": 2488,
+      "to": 2671,
+      "date": "2026-12-23",
+      "why": "DR-2200: pm23 (In all labour there is profit) spliced by scripts/pm23-fill.mjs, all four bands; every added line is the generated module literal. Raised to the measured size, not above it."
+    },
+    {
       "file": "app/src/lib/sovereign-ai-class.js",
       "from": 16861,
       "to": 17045,
@@ -657,7 +664,7 @@
     "app/src/components/Projects.jsx": 1939,
     "app/src/components/PracticeLearn.jsx": 1804,
     "app/src/lib/presentable.js": 1527,
-    "app/src/lib/project-management-course.js": 2488
+    "app/src/lib/project-management-course.js": 2671
   },
   "dirBudgets": {
     "app/src/lib/living-lessons/": 600,

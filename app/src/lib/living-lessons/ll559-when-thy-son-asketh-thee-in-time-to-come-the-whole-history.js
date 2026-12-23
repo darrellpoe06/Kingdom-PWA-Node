@@ -12,6 +12,9 @@
 // truth that sets free (John 8:32), and why He allows oppression (Exodus 3:7; Psalms 10:14; Ecclesiastes 4:1; Romans
 // 12:19; Revelation 21:4).
 //
+// CONFESSION IS NOT INHERITED GUILT: Nehemiah 9:2 and Daniel 9:8 measure confession, the living renouncing what their
+// fathers practised; Ezekiel 18:20 measures guilt, which no son inherits. Both are kept, never collapsed into one claim.
+//
 // DR-2084: Deuteronomy 6, Joshua 4 and Psalm 78 are Yahweh's commands to Israel about their own history, and the
 // confessions of Nehemiah 9 and Daniel 9 are Israel's; each is read in its setting, and its pattern (telling children
 // the whole account, confessing what is true) is taught, never a promise handed to a nation today.
@@ -37,7 +40,7 @@ export default {
   anchor: {
     ref: 'Deuteronomy 6:20',
     theme:
-      'The lesson opens on telling the children the whole account (Deuteronomy 6:20, 6:21, 6:23; Joshua 4:6, 4:7; Psalms 78:4, 78:6; Deuteronomy 32:7), assigns guilt where the Word assigns it (Ezekiel 18:20; Deuteronomy 24:16; Exodus 20:5; Numbers 14:18), lets the living confess what is true (Nehemiah 9:2; Daniel 9:8), stands with the poor (Proverbs 22:22, 22:23; Luke 4:18; Proverbs 14:31; 17:5; Galatians 2:10; James 2:5; 2 Thessalonians 3:10), names one blood and the likeness of Yahweh in every person (Acts 17:26; James 3:9), trusts the truth to free (John 8:32), and answers why He allows oppression (Exodus 3:7; Psalms 10:14; Ecclesiastes 4:1; Romans 12:19; Revelation 21:4).',
+      'The lesson opens on telling the children the whole account (Deuteronomy 6:20, 6:21, 6:23; Joshua 4:6, 4:7; Psalms 78:4, 78:6; Deuteronomy 32:7), assigns guilt where the Word assigns it (Ezekiel 18:20; Deuteronomy 24:16; Exodus 20:5; Numbers 14:18), lets the living confess what is true (Nehemiah 9:2; Daniel 9:8), renouncing the practice without ever inheriting the charge, stands with the poor (Proverbs 22:22, 22:23; Luke 4:18; Proverbs 14:31; 17:5; Galatians 2:10; James 2:5; 2 Thessalonians 3:10), names one blood and the likeness of Yahweh in every person (Acts 17:26; James 3:9), trusts the truth to free (John 8:32), and answers why He allows oppression (Exodus 3:7; Psalms 10:14; Ecclesiastes 4:1; Romans 12:19; Revelation 21:4).',
   },
   benefits: [
     `You learn that the Word tells children the whole story: "Then thou shalt say unto thy son, We were Pharaoh’s bondmen in Egypt; and the LORD brought us out of Egypt with a mighty hand:" (Deuteronomy 6:21)`,
@@ -295,7 +298,7 @@ TALK ABOUT IT TOGETHER. Grandparents, tell your grandchildren what you remember 
       `One blood ("And hath made of one blood all nations of men for to dwell on all the face of the earth, and hath determined the times before appointed, and the bounds of their habitation;" (Acts 17:26)).`,
     ],
     howToRun:
-      'Ten minutes reading Deuteronomy 6:20-23 and Joshua 4:6-7 aloud; ten on the video, the documented history stated plainly and every claim about a whole people kept as the speaker’s, naming L79, L452, L467 and L506; ten on guilt (Ezekiel 18:20; Deuteronomy 24:16; Exodus 20:5; Numbers 14:18) and confession (Nehemiah 9:2; Daniel 9:8); ten on the poor (Luke 4:18; Proverbs 14:31; 17:5; 22:22-23; 2 Thessalonians 3:10); ten on one blood and why He allows oppression (Acts 17:26; James 3:9; Exodus 3:7; Ecclesiastes 4:1; Romans 12:19; Revelation 21:4).',
+      'Ten minutes reading Deuteronomy 6:20-23 and Joshua 4:6-7 aloud; ten on the video, the documented history stated plainly and every claim about a whole people kept as the speaker’s, naming L79, L452, L467 and L506; ten on guilt (Ezekiel 18:20; Deuteronomy 24:16; Exodus 20:5; Numbers 14:18) and confession (Nehemiah 9:2; Daniel 9:8), confession renouncing the fathers’ practice while no son inherits the charge; ten on the poor (Luke 4:18; Proverbs 14:31; 17:5; 22:22-23; 2 Thessalonians 3:10); ten on one blood and why He allows oppression (Acts 17:26; James 3:9; Exodus 3:7; Ecclesiastes 4:1; Romans 12:19; Revelation 21:4).',
     discussionPrompts: [
       'What hard part of history should every child be told, and how?',
       'What is the difference between confessing the truth about our fathers and carrying their guilt?',
