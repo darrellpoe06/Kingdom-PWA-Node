@@ -10208,6 +10208,21 @@
       "notes": ""
     },
     {
+      "id": "l574-two-masters-2225",
+      "date": "2026-12-23",
+      "task": "L574 No Man Can Serve Two Masters",
+      "drs": [
+        "DR-2225"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1464-ll304-what-righteousness-is",
       "date": "2026-11-13",
       "task": "L304 What Righteousness Is: precept upon precept, seven facets as jewels",

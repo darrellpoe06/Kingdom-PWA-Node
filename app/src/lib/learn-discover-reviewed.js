@@ -267,7 +267,8 @@ export const REVIEWED = Object.freeze({
   // ll548 Freely Ye Have Received, Freely Give (DR-2172): gifts, wages and tools (Matthew 10:8, 10:10), systems made for the person (Mark 2:27).
   // ll555 Diligent in His Business (DR-2192): honest work sold to the government, the buyer known, a seller's numbers weighed (Proverbs 22:29; 11:1).
   // ll558 Be Thou Diligent to Know the State of Thy Flocks (DR-2199): what lasts, getting paid to learn, the floor under the risk (Proverbs 27:23-24; Ecclesiastes 11:2).
-  business: ['ll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  // ll574 No Man Can Serve Two Masters (DR-2225): two full-time jobs in one set of hours, telling is not permission, the small things (Matthew 6:24; Colossians 3:23; Luke 16:10).
+  business: ['ll574-', 'll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
