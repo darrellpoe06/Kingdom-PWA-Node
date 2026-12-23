@@ -20,6 +20,12 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll579 Praying Always with All Prayer in the Spirit (DR-2230): the phrase taught by the Word’s own use, the groanings He prays for us, prayer in His will; tongues with L81 and L378 (Ephesians 6:18; Jude 1:20; Romans 8:26).
+    'll579-',
+    // ll578 Thou Shalt Have No Other Gods Before Me (DR-2229): a reaction to two preachers weighed by the Word, the harsh verdicts not carried; oaths and altars, study and the Spirit, no bone of Him broken (Exodus 20:3; Acts 17:11; John 19:36).
+    'll578-',
+    // ll577 Whosoever Will (DR-2228): Romans 8 in its order, His will toward all, the wedding and Pharaoh read whole, no camp staged; Daniel 9 with L457 (Romans 8:29; 2 Peter 3:9; Revelation 22:17).
+    'll577-',
     // ll569 He Formed It to Be Inhabited (DR-2216): a home built to be lived in and the Builder named (Isaiah 45:18; Psalms 19:1; Colossians 1:17).
     'll569-',
     // ll568 Feed the Flock, Not by Force (DR-2215): how the Word measures a shepherd and protects the flock, a crime sent to the law (1 Peter 5:2; Ezekiel 34:4; Matthew 18:6; Romans 13:4).
@@ -221,7 +227,8 @@ export const REVIEWED = Object.freeze({
   // ll570 No Respecter of Persons (DR-2218): the license files at the gate to the Americas, a baptized believer ranked by lineage (Acts 10:34-35; John 1:13; 1 Samuel 16:7).
   // ll571 The Land Is Mine (DR-2219): forty acres through eight documents, titles given and taken back (Leviticus 25:23; Proverbs 22:28; 1 Kings 21).
   // ll572 The Servant Which Is Escaped (DR-2220): the cry for freedom and the law Yahweh gave for the runaway (Exodus 3:7; Deuteronomy 23:15; Romans 12:19).
-  history: ['ll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
+  // ll580 Why Do the Heathen Rage (DR-2231): the house of Herod by the Word, Esau and Jacob, no people abhorred, the kingdom that could not be stopped (Acts 4:27; Acts 12:24; Deuteronomy 23:7).
+  history: ['ll580-', 'll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
     // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
     'll393-',
     // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
@@ -240,7 +247,8 @@ export const REVIEWED = Object.freeze({
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
   // ll441 At the Mouth of Two Witnesses (rebuilt in place, DR-2157): a senator's case weighed by the Word's rule for witnesses and rulers (Deuteronomy 19:15; 2 Samuel 23:3); leadership.
   // ll471 Judge Not According to the Appearance (DR-2181): a police shooting weighed by righteous judgment (John 7:24), the ruler for good (Romans 13:4).
-  leadership: ['ll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // ll575 Put Not Your Trust in Princes (DR-2226): the empty seat at the G20, two columns kept, unity weighed by the Word (Psalms 146:3; Daniel 2:21; Philippians 2:4).
+  leadership: ['ll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
@@ -255,7 +263,8 @@ export const REVIEWED = Object.freeze({
   // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
   // ll494 Exact No More Than That Which Is Appointed (DR-2058): the house bill paid in full and checked for a just measure; money.
-  money: ['ll494-', 'll440-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
+  // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
+  money: ['ll576-', 'll494-', 'll440-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
     // ll454 Just Weights and Corners Left for the Gleaner (DR-2169, rebuilt from DR-1999): just weights (Proverbs 11:1), the hireling's wages (Leviticus 19:13), gleaning and jubilee (Leviticus 23:22; 25:10); money and the poor.
     'll454-',
     // ll459 Restore, I Pray You, Even This Day (DR-2088, rebuilt; DR-2005 house-built): the IMF, the World Bank and Africa's debt weighed by the Word (Psalms 24:1; Proverbs 22:7; Nehemiah 5:11).
@@ -267,7 +276,9 @@ export const REVIEWED = Object.freeze({
   // ll548 Freely Ye Have Received, Freely Give (DR-2172): gifts, wages and tools (Matthew 10:8, 10:10), systems made for the person (Mark 2:27).
   // ll555 Diligent in His Business (DR-2192): honest work sold to the government, the buyer known, a seller's numbers weighed (Proverbs 22:29; 11:1).
   // ll558 Be Thou Diligent to Know the State of Thy Flocks (DR-2199): what lasts, getting paid to learn, the floor under the risk (Proverbs 27:23-24; Ecclesiastes 11:2).
-  business: ['ll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  // ll574 No Man Can Serve Two Masters (DR-2225): two full-time jobs in one set of hours, telling is not permission, the small things (Matthew 6:24; Colossians 3:23; Luke 16:10).
+  // ll581 If the Iron Be Blunt (DR-2233): staying a craftsman when the tools change, the seller named, no promise of tomorrow (Ecclesiastes 10:10; Exodus 31:3; Psalms 127:1).
+  business: ['ll581-', 'll574-', 'll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
