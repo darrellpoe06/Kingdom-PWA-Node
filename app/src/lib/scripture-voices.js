@@ -140,31 +140,40 @@ const BY_REF = (() => {
 // so it renders through the same verbatim search as the hand-verified quotes
 // above. The hand-verified VOICE_QUOTES win for any verse they cover (the
 // adversary, the women, Genesis 1's exact phrasing). A book loads on demand.
-const BOOKS = new Map(); // file -> { chapters } once loaded
-const LOADING = new Map(); // file -> Promise
+const BOOKS = new Map(); // edition key -> { chapters } once loaded
+const LOADING = new Map(); // edition key -> Promise
 
-export function voiceBookLoaded(nameOrFile) {
+// THE SAME VOICES IN BOTH EDITIONS (DR-2266). A quote is a stretch of one
+// edition's words, so each edition has its own assets: the WEB's
+// (public/bible/voicesweb, scripts/build-scripture-voices-web.mjs) already
+// carry the hand-verified verses too.
+const VOICE_DIRS = { kjv: 'voices', web: 'voicesweb' };
+const bookKey = (file, edition) => (edition === 'web' ? `web:${file}` : file);
+
+export function voiceBookLoaded(nameOrFile, edition = 'kjv') {
   const meta = bookMeta(nameOrFile);
-  return Boolean(meta && BOOKS.has(meta.file));
+  return Boolean(meta && BOOKS.has(bookKey(meta.file, edition)));
 }
 
 // Load a book's voices once (shared promise). Resolves true when they are ready,
 // false when the asset is missing (the reader then shows only the hand-verified set).
-export function loadVoiceBook(nameOrFile) {
+export function loadVoiceBook(nameOrFile, edition = 'kjv') {
   const meta = bookMeta(nameOrFile);
-  if (!meta) return Promise.resolve(false);
-  if (BOOKS.has(meta.file)) return Promise.resolve(true);
-  if (!LOADING.has(meta.file)) {
-    LOADING.set(meta.file, loadBibleAsset('voices', meta.file).then((data) => {
-      LOADING.delete(meta.file);
+  const dir = VOICE_DIRS[edition];
+  if (!meta || !dir) return Promise.resolve(false);
+  const key = bookKey(meta.file, edition);
+  if (BOOKS.has(key)) return Promise.resolve(true);
+  if (!LOADING.has(key)) {
+    LOADING.set(key, loadBibleAsset(dir, meta.file).then((data) => {
+      LOADING.delete(key);
       // a voices asset keys chapters by number in an object; anything else (the
       // text's own chapter array, an error page) is not voices and is refused
       if (!data || !data.chapters || typeof data.chapters !== 'object' || Array.isArray(data.chapters)) return false;
-      BOOKS.set(meta.file, data.chapters);
+      BOOKS.set(key, data.chapters);
       return true;
     }));
   }
-  return LOADING.get(meta.file);
+  return LOADING.get(key);
 }
 
 // Test seam: forget every loaded book.
@@ -172,10 +181,10 @@ export function __resetVoiceBooks() { BOOKS.clear(); LOADING.clear(); }
 
 // The attributions for one reference: the hand-verified quotes when the verse has
 // any, otherwise the loaded book's. [{ voice, quote }] in verse order.
-function attributionsFor(ref) {
-  if (BY_REF[ref]) return BY_REF[ref];
+function attributionsFor(ref, edition = 'kjv') {
+  if (edition === 'kjv' && BY_REF[ref]) return BY_REF[ref];
   const p = parseRef(ref);
-  const book = p && BOOKS.get(p.file);
+  const book = p && BOOKS.get(bookKey(p.file, edition));
   const list = book && book[String(p.chapter)] && book[String(p.chapter)][String(p.v1)];
   if (!Array.isArray(list)) return null;
   return list.filter((e) => Array.isArray(e) && KNOWN.has(e[0])).map(([voice, quote]) => ({ voice, quote }));
@@ -186,8 +195,8 @@ function attributionsFor(ref) {
 // segmenter. A quote that is NOT found verbatim is skipped (fail-soft) — another
 // edition's text, say — and the tests make sure that never happens for the
 // shipped KJV. Quotes are searched in order, each after the last. Pure.
-export function voiceSpansFor(ref, text) {
-  const list = attributionsFor(ref);
+export function voiceSpansFor(ref, text, edition = 'kjv') {
+  const list = attributionsFor(ref, edition);
   if (!list) return [];
   const str = String(text == null ? '' : text);
   const spans = [];
@@ -204,20 +213,20 @@ export function voiceSpansFor(ref, text) {
 
 // True if a verse carries a verified voice (so the reader can show a "no voices
 // here yet" note honestly instead of an empty legend).
-export function refHasVoices(ref) {
-  const list = attributionsFor(ref);
+export function refHasVoices(ref, edition = 'kjv') {
+  const list = attributionsFor(ref, edition);
   return Array.isArray(list) && list.length > 0;
 }
 
 // The distinct voices present across a set of references, in palette order — the
 // live legend for what the reader is looking at.
-export function voicesPresent(refs) {
+export function voicesPresent(refs, edition = 'kjv') {
   const hit = new Set();
-  for (const r of refs || []) for (const q of (attributionsFor(r) || [])) hit.add(q.voice);
+  for (const r of refs || []) for (const q of (attributionsFor(r, edition) || [])) hit.add(q.voice);
   return VOICES.map((v) => v.key).filter((k) => hit.has(k));
 }
 
 export const VOICES_SOURCE = {
   name: 'PoeTech red-letter voices',
-  note: 'Yahweh’s voices in red across the whole Bible — the Son’s words from the public-domain eBible.org red-letter KJV, the Father’s and the Holy Spirit’s wherever the verse itself names Him as the speaker — every quote verified verbatim against the shipped KJV (DR-1103).',
+  note: 'Yahweh’s voices in red across the whole Bible — the Son’s words from the public-domain eBible.org red-letter KJV, the Father’s and the Holy Spirit’s wherever the verse itself names Him as the speaker — every quote verified verbatim against the shipped KJV (DR-1103), and carried onto the World English Bible, whose publisher marks the words of Jesus (DR-2266).',
 };

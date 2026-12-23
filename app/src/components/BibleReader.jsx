@@ -361,17 +361,17 @@ export default function BibleReader({ email = null }) {
   );
   // The book's voices load on demand the first time the voices view meets it; the
   // view redraws when they land (voicesReady), and reads the hand-verified set until then.
-  const [voicesReady, setVoicesReady] = useState(() => voiceBookLoaded(book));
+  const [voicesReady, setVoicesReady] = useState(() => voiceBookLoaded(book, edition));
   useEffect(() => {
     if (autoMode !== 'voices') return undefined;
     let on = true;
-    setVoicesReady(voiceBookLoaded(book));
-    loadVoiceBook(book).then((ok) => { if (on) setVoicesReady(ok); });
+    setVoicesReady(voiceBookLoaded(book, edition));
+    loadVoiceBook(book, edition).then((ok) => { if (on) setVoicesReady(ok); });
     return () => { on = false; };
-  }, [autoMode, book]);
+  }, [autoMode, book, edition]);
   const chapterVoices = useMemo(
-    // the quotes are KJV text, so another edition shows none rather than a legend with nothing colored
-    () => (autoMode === 'voices' && edition === 'kjv' ? voicesPresent(verses.map((x) => `${book} ${chapter}:${x.v}`)) : []),
+    // each edition carries its own marks, on its own words (DR-2266)
+    () => (autoMode === 'voices' ? voicesPresent(verses.map((x) => `${book} ${chapter}:${x.v}`), edition) : []),
     // voicesReady re-reads the attributions once the book's voices have loaded
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [autoMode, verses, book, chapter, voicesReady, edition],
@@ -562,7 +562,7 @@ export default function BibleReader({ email = null }) {
   }, [cast.at, cast.paused, cast.rate]);
   const playVoices = () => {
     castOn.current = true;
-    cast.play(castScript(verses, (vv) => `${book} ${chapter}:${vv}`), {
+    cast.play(castScript(verses, (vv) => `${book} ${chapter}:${vv}`, edition), {
       onDone: () => { if (castOn.current && !readOn.current()) castOn.current = false; },
     });
   };
@@ -847,7 +847,7 @@ export default function BibleReader({ email = null }) {
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Voices here:</span>
               {chapterVoices.length === 0 ? (
-                <span className="text-[0.6875rem] text-[#5A5751]" style={serif}>{edition !== 'kjv' ? 'the voices are marked on the KJV text — switch the edition to KJV to see them.' : 'no one speaks here in the Godhead’s own words — only the narration.'}</span>
+                <span className="text-[0.6875rem] text-[#5A5751]" style={serif}>no one speaks here in the Godhead’s own words — only the narration.</span>
               ) : chapterVoices.map((k) => {
                 const vc = VOICES.find((x) => x.key === k);
                 return (
@@ -911,7 +911,7 @@ export default function BibleReader({ email = null }) {
             // The auto color code for this view: theme words, or the verified
             // speaker (voices), UNDER the reader's own spans (which win on overlap).
             const autoSpans = autoMode === 'themes' ? scanThemeSpans(text)
-              : autoMode === 'voices' ? voiceSpansFor(ref, text) : [];
+              : autoMode === 'voices' ? voiceSpansFor(ref, text, edition) : [];
             const spans = autoSpans.length ? [...autoSpans, ...getSpans(marks, spanRef(ref))] : getSpans(marks, spanRef(ref));
             return (
               <React.Fragment key={v}>
