@@ -17,7 +17,7 @@ import { openLogin, submitTenantForm, myFormStatus } from './tenant-form-cloud.j
 import { loadMyLandlordSeat } from './cloud.js';
 import { formatPhone } from '../../lib/member-contact.js';
 
-const CLOUD = Object.freeze({ openLogin, submitTenantForm, myFormStatus, loadMyLandlordSeat });
+const CLOUD = Object.freeze({ openLogin, submitTenantForm, myFormStatus, loadMyLandlordSeat: () => loadMyLandlordSeat() });
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E10600]';
 const WAIT_MS = 20000;
 const late = { ok: false, reason: 'late' };
