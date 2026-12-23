@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll579 Praying Always with All Prayer in the Spirit (DR-2230): the phrase taught by the Word’s own use, the groanings He prays for us, prayer in His will; tongues with L81 and L378 (Ephesians 6:18; Jude 1:20; Romans 8:26).
+    'll579-',
     // ll578 Thou Shalt Have No Other Gods Before Me (DR-2229): a reaction to two preachers weighed by the Word, the harsh verdicts not carried; oaths and altars, study and the Spirit, no bone of Him broken (Exodus 20:3; Acts 17:11; John 19:36).
     'll578-',
     // ll577 Whosoever Will (DR-2228): Romans 8 in its order, His will toward all, the wedding and Pharaoh read whole, no camp staged; Daniel 9 with L457 (Romans 8:29; 2 Peter 3:9; Revelation 22:17).
