@@ -10,7 +10,8 @@ import { fixReport, howLong, stayedFixed } from './fix-report.js';
 
 const CLOUD = Object.freeze({ loadAllWorkOrders });
 const day = (t) => (t ? new Date(t).toLocaleDateString() : 'no date');
-const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border bg-white text-[#1A1815] border-[#E8E4DC] focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
+const btn =
+  'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border bg-white text-[#1A1815] border-[#E8E4DC] focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
 
 export default function WhoFixedWhat({ rentals = [], io = CLOUD }) {
   const [at, setAt] = useState({ report: null, busy: false, bad: '' });
