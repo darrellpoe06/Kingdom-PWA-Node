@@ -51,8 +51,8 @@ export function harness() {
           ageBand: 'adult',
           setAgeBand: () => {},
           ...props,
-        }),
-      ),
+        })
+      )
     );
   const pick = (key) => {
     const sel = container.querySelector('#learn-course-pick');
