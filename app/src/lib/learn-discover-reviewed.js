@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll564 They Shall Never Perish (DR-2208): His keeping and His warnings read together, the soils and the vine, the believer who still confesses (John 10:28; Hebrews 3:13).
+    'll564-',
     // ll560 I Am the First, and I Am the Last (DR-2203): a doorstep dialogue on the Most High, the Word explaining the Word; the Son who made all things and bears the title (Isaiah 44:6; Revelation 22:13).
     'll560-',
     // ll557 It Is Appointed unto Men Once to Die (DR-2197): a child's near-death account honored as hers; the one appointment, present with Him, try the spirits, love defined by the Son.

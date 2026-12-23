@@ -6258,6 +6258,21 @@
       "notes": "Generator scripts/sov108-fill.mjs; four bands by hand; house trace of nas-mcp, hooks, mail reader"
     },
     {
+      "id": "l564-they-shall-never-perish",
+      "date": "2026-12-22",
+      "task": "L564: they shall never perish",
+      "drs": [
+        "DR-2208"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1413-mortgage-calculator",
       "date": "2026-11-10",
       "task": "Our own mortgage and loan calculator: one engine, a drop-down of the real property mortgages and debts by entity, mounted closed in Debt Freedom and Real Estate; matched to the cent against the reference and measured in Chromium",
