@@ -185,4 +185,8 @@ END $$;
 REVOKE ALL ON FUNCTION public.save_tenancy_details(uuid, jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.save_tenancy_details(uuid, jsonb) TO authenticated;
 
+-- A viewer reads and never writes; the assistant keeps to its office (0241, 0130).
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
+
 NOTIFY pgrst, 'reload schema';
