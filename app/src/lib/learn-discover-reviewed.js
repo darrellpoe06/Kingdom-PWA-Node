@@ -274,7 +274,8 @@ export const REVIEWED = Object.freeze({
   marriage: ['ll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   // ll553 If His Son Ask Bread (DR-2187): a parent's heart in fear and war, a good gift to a child (Matthew 7:9-11; Psalms 46:1).
-  parenting: ['ll553-', 'll484-', 'll153-', 'll294-'],
+  // L598 breaking the plate at eighteen: the parents for the children (DR-2255)
+  parenting: ['ll598-', 'll553-', 'll484-', 'll153-', 'll294-'],
   purpose: ['ll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.
   // L591 a health warning and a guide for sale: prove all things, the temple kept without fear (DR-2244)

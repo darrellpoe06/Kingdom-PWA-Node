@@ -6844,6 +6844,21 @@
       "notes": "Darrell: Understanding is Mastered when the test and lessons are read in full 100%; black lions; taken-after is not understanding"
     },
     {
+      "id": "l598-parents-for-children-2255",
+      "date": "2026-12-23",
+      "task": "L598 The Parents for the Children",
+      "drs": [
+        "DR-2255"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "pm23-in-all-labour-profit",
       "date": "2026-12-22",
       "task": "pm23: in all labour there is profit",
