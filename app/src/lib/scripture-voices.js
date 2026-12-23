@@ -26,6 +26,8 @@
 
 import { bookMeta, parseRef, loadBibleAsset } from './bible-kjv.js';
 
+// On a dark page each color takes its lighter self, the same hue (DR-2266): the red
+// measured 2.6:1 there. The dark values are in theme-css.js, beside the themes.
 // The voices palette. `css` is spread onto the spoken text; every color clears
 // WCAG AA on the white verse card. Only the Godhead is red (the Blood — DR-0099);
 // the adversary is a cold grey-violet AND italic, so an evil voice is distinct
@@ -33,35 +35,35 @@ import { bookMeta, parseRef, loadBibleAsset } from './bible-kjv.js';
 export const VOICES = [
   {
     key: 'jesus', label: 'Jesus', meaning: 'the words of the Son — red-letter',
-    swatch: '#B01E1E', css: { color: '#B01E1E', fontWeight: 600 },
+    swatch: '#B01E1E', css: { color: 'var(--voice-red, #B01E1E)', fontWeight: 600 },
   },
   {
     key: 'father', label: 'The Father', meaning: 'Yahweh speaking — the Father’s own voice, in red',
-    swatch: '#B01E1E', css: { color: '#B01E1E', fontWeight: 600 },
+    swatch: '#B01E1E', css: { color: 'var(--voice-red, #B01E1E)', fontWeight: 600 },
   },
   {
     key: 'spirit', label: 'The Holy Spirit', meaning: 'the Holy Spirit speaking, in red',
-    swatch: '#B01E1E', css: { color: '#B01E1E', fontWeight: 600 },
+    swatch: '#B01E1E', css: { color: 'var(--voice-red, #B01E1E)', fontWeight: 600 },
   },
   {
     key: 'prophet', label: 'Prophet / apostle', meaning: 'a servant carrying God’s word',
-    swatch: '#1F5AA6', css: { color: '#1F5AA6', fontWeight: 600 },
+    swatch: '#1F5AA6', css: { color: 'var(--voice-prophet, #1F5AA6)', fontWeight: 600 },
   },
   {
     key: 'wisdom', label: 'Wise counsel', meaning: 'godly, faithful human words',
-    swatch: '#2F6B33', css: { color: '#2F6B33', fontWeight: 600 },
+    swatch: '#2F6B33', css: { color: 'var(--voice-wisdom, #2F6B33)', fontWeight: 600 },
   },
   {
     key: 'mary', label: 'Mary', meaning: 'Mary’s own words — a woman’s voice, heard as a woman',
-    swatch: '#6B21A8', css: { color: '#6B21A8', fontWeight: 600 },
+    swatch: '#6B21A8', css: { color: 'var(--voice-mary, #6B21A8)', fontWeight: 600 },
   },
   {
     key: 'woman', label: 'A faithful woman', meaning: 'a woman of faith speaking — Elizabeth, Ruth, Martha',
-    swatch: '#9D174D', css: { color: '#9D174D', fontWeight: 600 },
+    swatch: '#9D174D', css: { color: 'var(--voice-woman, #9D174D)', fontWeight: 600 },
   },
   {
     key: 'adversary', label: 'the adversary', meaning: 'the tempter, the deceiver — a cold, dishonored voice',
-    swatch: '#5A5570', css: { color: '#5A5570', fontStyle: 'italic' },
+    swatch: '#5A5570', css: { color: 'var(--voice-cold, #5A5570)', fontStyle: 'italic' },
   },
 ];
 

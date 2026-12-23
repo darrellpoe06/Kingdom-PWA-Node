@@ -48,7 +48,7 @@ describe('the voices palette is well-formed + red is reserved for the Godhead', 
     }
   });
   it('only the Godhead draws in red (#B01E1E) — the Father, the Son, the Holy Spirit (DR-0099, DR-1103)', () => {
-    const RED = '#b01e1e';
+    const RED = 'var(--voice-red, #b01e1e)';
     for (const v of VOICES) {
       const red = (v.swatch || '').toLowerCase() === RED
         || Object.values(v.css).some((x) => typeof x === 'string' && x.toLowerCase() === RED);

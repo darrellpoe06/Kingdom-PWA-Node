@@ -86,6 +86,21 @@ describe('the World English Bible carries the voices', () => {
     expect(await loadVoiceBook('Matthew', 'esv')).toBe(false);
   });
 
+  it('PROVEN TO CATCH: every voice color can be read on the dark themes too', async () => {
+    const { contrastRatio } = await import('../../../scripts/contrast-guard.mjs');
+    const css = readFileSync(join(process.cwd(), 'src', 'lib', 'theme-css.js'), 'utf8');
+    for (const theme of ['midnight', 'night']) {
+      const rule = css.slice(css.indexOf(`[data-theme="${theme}"]{--voice`)).split('}')[0];
+      const page = /--form-surface:(#\w{6})/.exec(rule)[1];
+      for (const v of VOICES) {
+        const name = /var\((--voice-[a-z]+), (#\w{6})\)/.exec(v.css.color);
+        expect(contrastRatio(name[2], '#FFFFFF'), `${v.key} on white`).toBeGreaterThanOrEqual(4.5);
+        const dark = new RegExp(`${name[1]}:(#\\w{6})`).exec(rule)[1];
+        for (const bg of [page, '#1C2A1F']) expect(contrastRatio(dark, bg), `${v.key} on ${theme} ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('what is red is what is heard in His voice', async () => {
     await loadVoiceBook('Matthew', 'web');
     const script = castScript([{ v: 2, text: web('Matthew', 24, 2) }], (v) => `Matthew 24:${v}`, 'web');

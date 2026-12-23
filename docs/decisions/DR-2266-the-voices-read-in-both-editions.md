@@ -31,6 +31,7 @@ A reader in modern English had no red letters. A reader of the KJV saw other men
 - **The KJV's slips are corrected by hand in its builder**, verse by verse, and the WEB is the second witness.
 - **Where the KJV set gives a verse to the Father** (Revelation 21:5-8), the WEB says the same.
 - **Yahweh's Patterns learn the WEB's forms** of the same words: redeems, savior, believes.
+- **Every voice color has a lighter self for the dark themes.** The red measured about 2.6:1 there; all six now clear 4.5:1.
 - The text of both Bibles is untouched.
 
 ## Verification
