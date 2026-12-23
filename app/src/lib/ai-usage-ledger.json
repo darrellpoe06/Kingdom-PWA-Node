@@ -4931,6 +4931,21 @@
       "notes": "Proven to catch: a mismatch envelope reads redirect_uri_mismatch, not ok. Live: an unknown client ID read invalid_client."
     },
     {
+      "id": "l595-iron-sharpeneth-2251",
+      "date": "2026-12-23",
+      "task": "L595 Iron Sharpeneth Iron",
+      "drs": [
+        "DR-2251"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1392-lesson",
       "date": "2026-11-10",
       "task": "L296 Willing and Obedient, from Darrell's spoken teaching of 2026-11-10: five bands, 36 KJV anchors, generated gate",

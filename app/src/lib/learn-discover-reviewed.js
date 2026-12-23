@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L595 two friends from one prison camp: iron sharpeneth iron, one measure (DR-2251)
+    'll595-',
     // L594 which deaths a country mourns: weep with them that weep (DR-2250)
     'll594-',
     // ll585 Until the Time That His Word Came (DR-2238): a man freed after nearly two decades, a judge's mercy, the son who told the truth, Joseph in the prison (Psalms 105:19; Exodus 23:7; Isaiah 61:1).
