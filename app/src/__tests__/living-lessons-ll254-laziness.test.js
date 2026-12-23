@@ -30,7 +30,7 @@
 // actually in your hand, not output (Ecclesiastes 9:10) — so a lesson on
 // laziness never wounds the genuinely unable.
 //
-// WHAT THE MEASURES REPORTED WHILE WRITING, before commit: adult prose 1,857
+// WHAT THE MEASURES REPORTED WHILE WRITING, before commit: adult prose 1,857 (1,862 since the DR-2195 trim, 2026-12-22)
 // words; bands child 1,165 (0.63) / youth 1,524 (0.82) / teen 1,631 (0.88) /
 // senior 2,032 (1.09) against floors 0.50 / 0.60 / 0.60 / 0.60; reading grades
 // 1.14 / 3.63 / 6.98 / 10.11, strictly rising with the child band under the
@@ -497,7 +497,7 @@ describe('L254 — four bands, each carrying the whole message', () => {
   });
 
   it('the measurement written into this file’s header is the one the corpus reports', () => {
-    expect(measured.adultWords).toBe(1857);
+    expect(measured.adultWords).toBe(1862);
     expect([measured.bands.child.share, measured.bands.youth.share, measured.bands.teen.share, measured.bands.senior.share])
       .toEqual([0.63, 0.82, 0.88, 1.09]);
   });

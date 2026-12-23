@@ -3776,11 +3776,11 @@
    "department": "Living Lessons",
    "position": 73,
    "title": "The House of El — the Borrowed Name and the Only Saviour",
-   "contentSha": "5790bd98db5fd40e2076e4d9c6004d730c0ab4de3d5fa3e9447ba5eb67e6bffc",
+   "contentSha": "ed43700f3b870300d8ffd00b56879ba92c4208df37064202fdd22201e54ea24b",
    "versions": {
     "child": "2e9a6b5e21bfbb823cdc98c3822b1ca92cb90e61aafde327c33bb9d9eadc7094",
     "teen": "7c436678fbc4ee3eb34cead41ace16cc4abb5f023467e50dfac0f4e81705ad50",
-    "adult": "f5010a854ef5dcf459c1c4ef7c25e32fdd5ad4744806cdd3ef63e42db180301c",
+    "adult": "075fa0edddf932386d4cc864ac92f0a7329a23760a54371e10d5a566698eaeea",
     "senior": "73bf05d0048a9389bc1743c2796a04b2ae7d3537dfdb7b3a83a5feb1cb07aadc"
    }
   },
@@ -4774,12 +4774,12 @@
    "department": "Living Lessons",
    "position": 140,
    "title": "The People of Judah and the People of the Way — Who They Are, Where They Are, and Whom to Listen To",
-   "contentSha": "5f6f38069e3c795753d95c1e74ea71a07c2bb9d703ab8bd29b93aa9248e00fda",
+   "contentSha": "4a4ac5560c4f4839e4795ccb618a56b227255a507978aa315ecc308b441393e1",
    "versions": {
-    "child": "803b694397ac009a73b8f4df72b6fc5062a2cb38a337821597fa6c5d1fc5201c",
+    "child": "d7ff23d2214e3d13202a490af5acad0bb93ebf7ca91a9c9229d82dd40486cb02",
     "youth": "7e664d70b4cd5d4af272f50f1d4151410cc43c8937f6d27dc001c3a4662b10ec",
     "teen": "1bb816e0842f4c809dc92130ef069ebcd6836d6bf5f19f31269abefd02cdf0f0",
-    "adult": "3157363cd76e52a2c52fa2fed248eada5b9f5dd53d988307730bb64163db40b8",
+    "adult": "07b129353ef4a2e2a893dcf334eacb1ca892d068c1cc6769ff3f43d9fe0c2d9c",
     "senior": "6cd0eb937f1c0996f0dab1797dbbbb4d68148ab4135423081a78b6f8f035efbd"
    }
   },
@@ -6438,13 +6438,13 @@
    "department": "Living Lessons",
    "position": 251,
    "title": "Laziness Is a Character Matter — the Four Domains and the Five Marks of the Sluggard",
-   "contentSha": "455ba6ead0da5874a036dda79c66334fcfb8d495837e9bdba6d58b39103da960",
+   "contentSha": "e7476a776545366dea04ee889f7da58bfe286cff8f9bcabc207ea867281abbcf",
    "versions": {
     "child": "e589f5a7c3146aa000fd6aaa36eb6f9558d57a5e99599c1270f8613bc5614b94",
-    "youth": "f004a4f1c8f5b4406556f0b763868dc6edfff7f12c8fdadcf28de8616367d4c0",
-    "teen": "55a5d6f91c68c285eaea37bf895bd02f9fb9dbd834e723764f26526b1a8cdff8",
-    "adult": "c10154374bc29f8e8a0cf34171d8d22e3a987299ff6230f3f2f248a078c9a38f",
-    "senior": "7e688bbbee687d38a0f2107699b1a7d6409ae2dd7729636f8dffcb9f0980554c"
+    "youth": "83b821a9da39639acdbd69ba24ad7e0c2db04f06762fa480a5978dd259a7455a",
+    "teen": "714642c41c9908ab39023e26feae7e7fd7ff36fbd2fa3587ff8c96f8e0e60b3b",
+    "adult": "414ffb174cda2ba99b13ca0f81810aaee81d99e9eb084aa56f1d470e9b059dbe",
+    "senior": "dd53b46aca46753ab01ee6dc222f398fcd496204182853abeb413304db35e1e1"
    }
   },
   {
@@ -7188,12 +7188,12 @@
    "department": "Living Lessons",
    "position": 301,
    "title": "What Righteousness Is — Precept upon Precept, Jewel by Jewel",
-   "contentSha": "50b2864b9530c6b52a170c2c92acb4c81ae64a305b29458d82f999ddc2d6cb02",
+   "contentSha": "b0b5ba510babd29ceb1d557d796ce757748bc0dfb45dc693753cb2653c729c62",
    "versions": {
     "child": "d68ec1de72c29e067b858a8facda4583701c2f53ca4afd6102a02546bdfc1849",
     "youth": "2ca9f68497b009b25c94a846e03d702c7253e99f10d8babfd1b9eb2d88d7a92d",
     "teen": "1c609ea88e646967f656966cd1e8e637d30ef431e9e21072bb2398e6b62e76f3",
-    "adult": "d77dbac4863e6ee7a169b2c8797d97e53088b7ac92b1651cf5d6921f56863d57",
+    "adult": "fded6ed7f2e9950f1384422e1466826000d05389b2eb4592c8f7371a335ce19d",
     "senior": "326c33ad13315455f1881f0c923469e2a54baf8e39bb3625b9de0bb0f8bbd175"
    }
   },

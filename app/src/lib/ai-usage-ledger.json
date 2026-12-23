@@ -679,6 +679,21 @@
       "notes": ""
     },
     {
+      "id": "sov140-he-digged-deep",
+      "date": "2026-12-22",
+      "task": "sov140: he digged deep",
+      "drs": [
+        "DR-2198"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll465-nas-46bab418",
       "date": "2026-12-16",
       "task": "L465 Understanding Jewish Identity and Race in Historical Context: a Living Lesson built on the NAS by the lesson builder from row(s) 9879ad8c, written by tower-left",
@@ -883,6 +898,21 @@
       "task": "Darby's slave-ship claim weighed by the Newport owners' papers, no verdict assumed",
       "drs": [
         "DR-1776"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "sov141-let-another-praise",
+      "date": "2026-12-22",
+      "task": "sov141: let another man praise thee",
+      "drs": [
+        "DR-2201"
       ],
       "prs": [],
       "model": "unrecorded",
@@ -3045,6 +3075,21 @@
       "notes": ""
     },
     {
+      "id": "l557-appointed-once-to-die",
+      "date": "2026-12-22",
+      "task": "L557: it is appointed unto men once to die",
+      "drs": [
+        "DR-2197"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "spm12-the-button-you-turn-on",
       "date": "2026-11-06",
       "task": "spm12, the twelfth lesson of Software Project Management, built from an IT Brew issue forwarded with one word: three items named as one shape, anchored on Deuteronomy 22:8's battlement, with a 42-case gate that holds every quoted span against the KJV corpus on disk and nine proven-to-catch breaks",
@@ -5152,6 +5197,21 @@
       "notes": "Reserved L333 and DR-1573 on origin with new-lesson.mjs. Verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The name and two lines are Darrell's; video not watched; re-review 2026-12-18."
     },
     {
+      "id": "l558-know-the-state-of-thy-flocks",
+      "date": "2026-12-22",
+      "task": "L558: be thou diligent to know the state of thy flocks",
+      "drs": [
+        "DR-2199"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll409-nas-2f0d35d4",
       "date": "2026-12-15",
       "task": "L409 The Faith and Community of Black Men — Part 1: Belief and Practice: a Living Lesson built on the NAS by the lesson builder from row(s) 825019ca, written by tower-left",
@@ -5923,6 +5983,21 @@
       "notes": "Probe script, parity test, record; after a night of unread records"
     },
     {
+      "id": "l560-first-and-last",
+      "date": "2026-12-22",
+      "task": "L560: I am the first, and I am the last",
+      "drs": [
+        "DR-2203"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1906-writer-told-the-rule",
       "date": "2026-12-15",
       "task": "Trace 33 days of talkTogether failures on both waiting lesson rows to a disagreement DR-0733 forbids: the gate counts three directions in six places, the writer's prompt described at most seven sentences and never named the adult band. Correct the prompt; make the agreement a test that runs the prompt's own examples through the gate's own patterns",
@@ -6421,6 +6496,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 8,
       "notes": "Darrell: Understanding is Mastered when the test and lessons are read in full 100%; black lions; taken-after is not understanding"
+    },
+    {
+      "id": "pm23-in-all-labour-profit",
+      "date": "2026-12-22",
+      "task": "pm23: in all labour there is profit",
+      "drs": [
+        "DR-2200"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "sov127-the-honour-of-kings-is-to-search-out-a-matter",
@@ -8169,6 +8259,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
+      "id": "sov139-faithful-another-mans",
+      "date": "2026-12-22",
+      "task": "sov139: faithful in that which is another man's",
+      "drs": [
+        "DR-2196"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -10277,6 +10382,21 @@
       "notes": ""
     },
     {
+      "id": "l559-when-thy-son-asketh",
+      "date": "2026-12-22",
+      "task": "L559: when thy son asketh thee in time to come",
+      "drs": [
+        "DR-2202"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov79-promotion-cometh-not-from-the-east",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 79 built from one word over a forwarded business digest, all four age bands, 51-case gate",
@@ -10655,6 +10775,21 @@
       "wallClockHours": 1.3,
       "estimateWithoutAiHours": 12,
       "notes": "Proven to catch: an altered quoted word, a bare-quoted newsletter line, the generic name, a capitalised adversary."
+    },
+    {
+      "id": "l73-l140-l254-l304-trims",
+      "date": "2026-12-22",
+      "task": "L73, L140, L254 and L304 trimmed: each verse at most twice",
+      "drs": [
+        "DR-2195"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll309-he-shall-stand-before-kings",

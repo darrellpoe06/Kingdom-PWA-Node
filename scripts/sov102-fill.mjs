@@ -68,7 +68,7 @@
 // fixed in releases dated 22 October. STILL NOT VERIFIED: the two advisory
 // pages themselves, who found them, the finder's ranking, the 69.3 percent,
 // and whether anything in the house we did not build runs PHP inside.
-// re-review: 2026-12-22.
+// re-review: 2027-03-23 (re-reviewed 2026-12-23: the sources are still unread from this environment).
 //
 // THE BANDS WERE WRITTEN BY HAND, NEVER BY A SCRIPT ON PROSE (DR-1306).
 import { readFileSync, writeFileSync } from 'node:fs';
