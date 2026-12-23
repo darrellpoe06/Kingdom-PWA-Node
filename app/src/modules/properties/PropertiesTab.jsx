@@ -52,7 +52,7 @@ export default function PropertiesTab(props) {
   const pick = (id) => { setViewAs(null); setPane(id); };
   return (
     <div data-testid="properties-tab">
-      <div className="flex flex-wrap items-center gap-2 mb-3" role="tablist" aria-label="Properties: front door or backend">
+      <div className="flex flex-wrap items-center gap-2 mb-2" role="tablist" aria-label="Properties: front door or backend">
         {PROPERTIES_PANES.map((p) => (
           <button
             key={p.id}
@@ -65,7 +65,7 @@ export default function PropertiesTab(props) {
             className={`min-h-[44px] px-4 border text-xs uppercase tracking-wider ${!viewAs && pane === p.id ? 'bg-[#2F5D50] border-[#2F5D50] text-white' : 'border-[#1A1815] text-[#1A1815]'} ${FOCUS}`}
           >{p.label}</button>
         ))}
-        <span className="text-xs text-[#5A5751]">{viewAs ? `Seeing your doors as ${SEEN_AS[viewAs]} sees them` : pane === 'front' ? 'Your front door, exactly as your tenants and applicants see it' : 'The backend your tenants never see'}</span>
+        <span className="flex-1 basis-[8rem] leading-snug text-xs text-[#5A5751]">{viewAs ? `Seeing your doors as ${SEEN_AS[viewAs]} sees them` : pane === 'front' ? 'Your front door, exactly as your tenants and applicants see it' : 'The backend your tenants never see'}</span>
       </div>
       {viewAs ? (
         <div data-testid="properties-view-as" data-role={viewAs}>

@@ -186,6 +186,11 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="lovecorner"] .border-\\[\\#E8E4DC\\]{border-color:#F2D9D5!important}
 [data-theme="lovecorner"] .text-\\[\\#1A1815\\]{color:#1A1012!important}
 [data-theme="lovecorner"] .text-\\[\\#5A5751\\]{color:#6B4440!important}
+/* FAMILY OPERATING SYSTEM, IN RED (Darrell 2026-12-22: "In Red... or another color against the color of the users choices"; DR-2221).
+   A deep red on every light theme, a light red on the black ones, and TLC's own green. Each is at least 4.5 to 1 (WCAG 2 AA). */
+.brand-explains{color:#B3261E}
+[data-theme="midnight"] .brand-explains,[data-theme="night"] .brand-explains{color:#FF6B6B}
+[data-theme="tlc"] .brand-explains{color:#2F5D4A}
 [data-theme="lovecorner"] .text-\\[\\#B85838\\]{color:#C03222!important}
 [data-theme="lovecorner"] .text-\\[\\#5A6E3D\\]{color:#5A6E3D!important}
 /* The black of the ring: strong rules stay black, the FILLS go red, which
