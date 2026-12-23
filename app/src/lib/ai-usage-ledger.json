@@ -4038,6 +4038,21 @@
       "notes": ""
     },
     {
+      "id": "l577-whosoever-2228",
+      "date": "2026-12-23",
+      "task": "L577 Whosoever Will",
+      "drs": [
+        "DR-2228"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1872-near-cards",
       "date": "2026-12-15",
       "task": "Speed the slow Learn render tests with a test-only IntersectionObserver",

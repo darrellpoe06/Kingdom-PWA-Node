@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll577 Whosoever Will (DR-2228): Romans 8 in its order, His will toward all, the wedding and Pharaoh read whole, no camp staged; Daniel 9 with L457 (Romans 8:29; 2 Peter 3:9; Revelation 22:17).
+    'll577-',
     // ll569 He Formed It to Be Inhabited (DR-2216): a home built to be lived in and the Builder named (Isaiah 45:18; Psalms 19:1; Colossians 1:17).
     'll569-',
     // ll568 Feed the Flock, Not by Force (DR-2215): how the Word measures a shepherd and protects the flock, a crime sent to the law (1 Peter 5:2; Ezekiel 34:4; Matthew 18:6; Romans 13:4).
