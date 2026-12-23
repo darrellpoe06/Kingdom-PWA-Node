@@ -12348,6 +12348,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll600-nas-e23f28d6",
+      "date": "2026-12-23",
+      "task": "L600 The Ethiopian Bible's Perspective on the Rapture: a Living Lesson built on the NAS by the lesson builder from row(s) 91431672, written by tower-right",
+      "drs": [
+        "DR-2257"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 116394,
+        "out": 23415
+      },
+      "costUsd": null,
+      "wallClockHours": 0.35,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-1a1c626ac65d010a",
       "date": "2026-12-01",
       "task": "Sovereign A.I. week 107 from one word over a system design newsletter: SLI, SLO and SLA, error budgets and burn rate, Word first on Ecclesiastes 5:5 and Matthew 5:41",
