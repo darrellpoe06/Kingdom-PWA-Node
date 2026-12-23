@@ -37,7 +37,7 @@ export default function ApplicationStatus({ id, io = CLOUD }) {
           </p>
         </div>
       )}
-      <button type="button" className="pp-btn mt-3" onClick={read} disabled={at.loading}>
+      <button type="button" className="pp-btn mt-3 focus:outline focus:outline-2 focus:outline-offset-2" onClick={read} disabled={at.loading}>
         Check again
       </button>
     </section>
