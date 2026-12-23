@@ -183,20 +183,32 @@ describe('the card on the listing — the control he tapped', () => {
     await openListing();
     await tap(cardApplies()[0]);
     expect(unitSelect().value).toBe(UNIT_A);
-    // With a boolean instead of a counter the form is already open, nothing
-    // visibly happens, and the selection changes under a form they are no
-    // longer looking at — or does not change at all.
+    const first = container.querySelector('[data-field="applicant.firstName"]');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(first, 'Pat');
+      first.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    // Back to the homes, and Apply on another one: that home, with what they typed.
+    await tap([...container.querySelectorAll('button')].find((b) => /Back to the homes/.test(b.textContent)));
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(form(), 'Back did not leave the application').toBeNull();
     await tap(cardApplies()[1]);
+    expect(container.querySelector('[data-field="applicant.firstName"]').value).toBe('Pat');
     expect(unitSelect().value).toBe(UNIT_B);
   });
 
-  it('the open form is scrolled to, so it is not opened below the fold', async () => {
+  it('PROVEN TO CATCH: the application is the whole screen, at its top, with the first box ready (DR-2247)', async () => {
     const scrolled = await openListing();
     const before = scrolled.length;
     await tap(cardApplies()[0]);
     await act(async () => { await new Promise((r) => requestAnimationFrame(r)); });
-    expect(scrolled.length, 'nothing was scrolled into view').toBeGreaterThan(before);
-    expect(scrolled[scrolled.length - 1].el).toBe(form());
+    // Darrell, 2026-12-23: "it just drops down below you. Unless you know, you don't know."
+    expect(cardApplies(), 'the homes are still on the page above it').toHaveLength(0);
+    expect(container.querySelector('[data-testid="vacancies-panel"]')).toBeNull();
+    expect(scrolled.length, 'the page was not brought to its top').toBeGreaterThan(before);
+    expect(scrolled[scrolled.length - 1].el.contains(form())).toBe(true);
+    expect(form().querySelector('h2').textContent).toMatch(/\S/);
+    expect(document.activeElement.getAttribute('data-field')).toBe('applicant.firstName');
   });
 
   it('the real application is behind it — the background questions, and never an SSN', async () => {
@@ -220,11 +232,12 @@ describe('a scanned card lands ON the application, not in front of it', () => {
     expect(unitSelect().value).toBe(UNIT_B);
   });
 
-  it('a page that merely LOADS with a scan does not also yank the view', async () => {
+  it('a scan lands on the application alone, not on the homes with it underneath', async () => {
     window.history.replaceState(null, '', `${window.location.pathname}?${APPLY_PARAM}=${UNIT_B}`);
     const scrolled = await openListing();
     await act(async () => { await new Promise((r) => requestAnimationFrame(r)); });
-    expect(scrolled, 'a plain load should not scroll; only an ASK should').toHaveLength(0);
+    expect(cardApplies()).toHaveLength(0);
+    expect(scrolled.length).toBeGreaterThan(0);
   });
 
   it('a junk id in the URL lands on the ordinary listing, not a broken form', async () => {

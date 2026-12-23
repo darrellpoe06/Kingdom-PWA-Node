@@ -165,13 +165,23 @@ describe('the signed-out door', () => {
     expect(container.textContent).toMatch(/never ask for a Social Security number here/i);
   });
 
-  it('the application will not send until the required fields are filled', async () => {
+  it('PROVEN TO CATCH: Send is never gray; it names what is missing, marks it, and goes to it (DR-2247)', async () => {
+    // Darrell, 2026-12-23: "How do we know the mandatory fields holding us up
+    // when they are all filled out already?"
     await mount();
     await click(/Looking for a place/i);
     await click(/Apply — no account needed/i);
     const send = [...container.querySelectorAll('button')].find((b) => /Send my application/i.test(b.textContent));
-    expect(send.disabled).toBe(true);
-    expect(container.textContent).toMatch(/Still needed: \d+ required field/i);
+    expect(send.disabled).toBe(false);
+    expect(container.querySelector('[data-testid="apply-missing"]')).toBeNull();
+    await click(/Send my application/i);
+    const list = container.querySelector('[data-testid="apply-missing"]');
+    expect(list.textContent).toMatch(/9 answers need you/);
+    expect(list.textContent).toMatch(/Cell phone \(Applicant\)/);
+    expect(document.activeElement.getAttribute('data-field')).toBe('applicant.firstName');
+    await click(/^Cell phone \(Applicant\)/);
+    expect(document.activeElement.getAttribute('data-field')).toBe('applicant.cellPhone');
+    expect(document.activeElement.getAttribute('aria-invalid')).toBe('true');
   });
 });
 
