@@ -2150,6 +2150,34 @@ export default function PoeFinancialSystem() {
         { sync: prayerRequestsSync, key: 'prayerRequests', localList: (latest.prayerRequests || []).filter(notDemoRow).filter(notSeedRow) },
         { sync: churchVoiceSync,    key: 'churchVoice',    localList: (latest.churchVoice || []).filter(notDemoRow).filter(notSeedRow) },
       ];
+      // Rentals live nested under inflows.rentals and carry device-local
+      // detail the v2.2 rentals table doesn't model (mortgage rate/P&I/escrow,
+      // rooms, equipment, logs, rent/actual) — merge remote columns into the
+      // local shape instead of replacing the list wholesale like the flat
+      // tables below. See rentals-sync.js for the merge rules. FIRST, not last
+      // (DR-2263): a phone read "0 doors" until every other table had landed.
+      if (cancelled) return;
+      try {
+        const result = await rentalsSync.initialSync((latest.inflows?.rentals || []).filter(notDemoRow).filter(notSeedRow));
+        if (!cancelled && result && result.merged) {
+          setData(d => {
+            const incoming = result.merged.filter(notDemoRow);
+            const current = (d.inflows?.rentals || []).filter(notDemoRow);
+            return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
+          });
+        }
+      } catch (e) {
+        syncWarn('[rentals-sync] initial sync failed', e);
+      }
+      if (cancelled) return;
+      cleanups.push(rentalsSync.subscribe((items) => {
+        setData(d => {
+          const incoming = items.filter(notDemoRow);
+          const current = (d.inflows?.rentals || []).filter(notDemoRow);
+          return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
+        });
+      }));
+
       for (const t of tables) {
         if (cancelled) return;
         try {
@@ -2198,33 +2226,6 @@ export default function PoeFinancialSystem() {
         });
         cleanups.push(unsubscribe);
       }
-
-      // Rentals live nested under inflows.rentals and carry device-local
-      // detail the v2.2 rentals table doesn't model (mortgage rate/P&I/escrow,
-      // rooms, equipment, logs, rent/actual) — merge remote columns into the
-      // local shape instead of replacing the list wholesale like the flat
-      // tables above. See rentals-sync.js for the merge rules.
-      if (cancelled) return;
-      try {
-        const result = await rentalsSync.initialSync((latest.inflows?.rentals || []).filter(notDemoRow).filter(notSeedRow));
-        if (!cancelled && result && result.merged) {
-          setData(d => {
-            const incoming = result.merged.filter(notDemoRow);
-            const current = (d.inflows?.rentals || []).filter(notDemoRow);
-            return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
-          });
-        }
-      } catch (e) {
-        syncWarn('[rentals-sync] initial sync failed', e);
-      }
-      if (cancelled) return;
-      cleanups.push(rentalsSync.subscribe((items) => {
-        setData(d => {
-          const incoming = items.filter(notDemoRow);
-          const current = (d.inflows?.rentals || []).filter(notDemoRow);
-          return { ...d, inflows: { ...d.inflows, rentals: mergeRemoteRentals(incoming.length ? current.filter(notSeedRow) : current, incoming) } };
-        });
-      }));
 
       // Live-data rails (0077) — watchlist (string set) + module interest
       // (keyed votes) don't fit the tables loop; lib/live-rails.js wires them.

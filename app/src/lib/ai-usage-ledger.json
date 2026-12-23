@@ -11957,6 +11957,21 @@
       "notes": ""
     },
     {
+      "id": "zero-doors-only-when-true",
+      "date": "2026-12-23",
+      "task": "Homes load first, and Real Estate never says zero before the records answer",
+      "drs": [
+        "DR-2263"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll431-nas-17408163",
       "date": "2026-12-16",
       "task": "L431 The Sovereignty of Yahweh in Current Events — Understanding His Judgment and Kingdom: a Living Lesson built on the NAS by the lesson builder from row(s) 6e2c27fb, written by tower-left",
