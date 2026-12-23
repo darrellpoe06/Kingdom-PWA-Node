@@ -7139,6 +7139,21 @@
       "notes": ""
     },
     {
+      "id": "apply-says-what-is-missing",
+      "date": "2026-12-23",
+      "task": "The application asks for nine answers, and Send names what is missing",
+      "drs": [
+        "DR-2247"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "sov130-one-thing-is-needful",
       "date": "2026-12-19",
       "task": "sov130 One Thing Is Needful: a Sovereign A.I. week from an app lesson row on one agent with skills replacing many bots, whole-Word retrieval first, built by its generator",
