@@ -2562,6 +2562,24 @@
       "notes": "all five came through the Research door; L447 came from his own typed words and keeps its credit"
     },
     {
+      "id": "lesson-ll605-nas-77525fc3",
+      "date": "2026-12-23",
+      "task": "L605 The Pattern of Death and Renewal — Exploring the Golden Bough: a Living Lesson built on the NAS by the lesson builder from row(s) cffcc26e, written by tower-right",
+      "drs": [
+        "DR-2262"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 142218,
+        "out": 22400
+      },
+      "costUsd": null,
+      "wallClockHours": 0.44,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "a-dormant-road-is-not-a-road",
       "date": "2026-11-06",
       "task": "A dormant road is not a road: DR-1354's claim that the IMAP credential was already in place was false, and a dormant run asked to label threads was exiting 0",
