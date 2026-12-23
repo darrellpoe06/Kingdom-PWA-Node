@@ -1959,6 +1959,21 @@
       "notes": "A reorder of two workflows was withdrawn before commit."
     },
     {
+      "id": "seven-lessons-trimmed-2207",
+      "date": "2026-12-22",
+      "task": "Seven lessons trimmed: each sentence said once",
+      "drs": [
+        "DR-2207"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "re-review-2026-12-07",
       "date": "2026-12-07",
       "task": "Re-reviewed what came due after #3030: tar re-read and re-dated, three research holds (Darby closed as its 14 lessons), eol-register fails an unknown status; the parallel re-review that #3030 landed first was taken from main",
@@ -3501,6 +3516,21 @@
       "notes": ""
     },
     {
+      "id": "sov142-multitude-of-counsellors",
+      "date": "2026-12-22",
+      "task": "sov142: in the multitude of counsellors",
+      "drs": [
+        "DR-2217"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-reader-reads-one-band",
       "date": "2026-11-06",
       "task": "A reader reads one band, so every band is checked: sov69/sov70's term gate read only the lesson body and left bigIdea and the four levels unchecked",
@@ -3810,6 +3840,21 @@
       "costUsd": null,
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
+      "id": "l566-nothing-covered",
+      "date": "2026-12-22",
+      "task": "L566: nothing covered that shall not be revealed",
+      "drs": [
+        "DR-2211"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -4133,6 +4178,21 @@
       "notes": "Thread 1a24625d17277cf9. Proven to catch: a planted 3072-bit store key and a planted ML-KEM name each turned a house pin red."
     },
     {
+      "id": "l569-formed-to-be-inhabited",
+      "date": "2026-12-22",
+      "task": "L569: He formed it to be inhabited",
+      "drs": [
+        "DR-2216"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll326-touch-not-mine-anointed",
       "date": "2026-11-18",
       "task": "L326 Touch Not Mine Anointed: Darrell's spoken questions on anointing, prophets, who receives the Spirit, and how Yahweh joins Himself to a life, answered Word first",
@@ -4161,6 +4221,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 5,
       "notes": "Darrell 2026-11-13 from the live door; five cases proven to catch"
+    },
+    {
+      "id": "l567-blessed-be-egypt",
+      "date": "2026-12-22",
+      "task": "L567: blessed be Egypt My people",
+      "drs": [
+        "DR-2213"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "new-look-for-every-member",
@@ -4659,6 +4734,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Spoken the same day; built the same session."
+    },
+    {
+      "id": "l570-no-respecter-of-persons",
+      "date": "2026-12-22",
+      "task": "L570: no respecter of persons",
+      "drs": [
+        "DR-2218"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1823-census-carries-the-reason",
@@ -6289,6 +6379,21 @@
       "notes": "Generator scripts/sov108-fill.mjs; four bands by hand; house trace of nas-mcp, hooks, mail reader"
     },
     {
+      "id": "l564-they-shall-never-perish",
+      "date": "2026-12-22",
+      "task": "L564: they shall never perish",
+      "drs": [
+        "DR-2208"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1413-mortgage-calculator",
       "date": "2026-11-10",
       "task": "Our own mortgage and loan calculator: one engine, a drop-down of the real property mortgages and debts by entity, mounted closed in Debt Freedom and Real Estate; matched to the cent against the reference and measured in Chromium",
@@ -6989,6 +7094,21 @@
       "notes": ""
     },
     {
+      "id": "l571-the-land-is-mine",
+      "date": "2026-12-22",
+      "task": "L571: the land is Mine",
+      "drs": [
+        "DR-2219"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-rule-was-already-his",
       "date": "2026-11-24",
       "task": "The builder kept quoting speakers where only Scripture may be quoted; now a span the KJV corpus does not hold loses its quotes deterministically, and a teaching gets four attempts instead of two",
@@ -7219,6 +7339,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell: Lesson (search note on Joel 2:28 and Acts 2:17)"
+    },
+    {
+      "id": "l568-feed-the-flock",
+      "date": "2026-12-22",
+      "task": "L568: feed the flock, not by force",
+      "drs": [
+        "DR-2215"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll544-set-thy-face-against-gog",
@@ -9268,6 +9403,21 @@
       "wallClockHours": 0.36,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "l572-servant-which-is-escaped",
+      "date": "2026-12-22",
+      "task": "L572: the servant which is escaped",
+      "drs": [
+        "DR-2220"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "bishop-gwin-lessons-his-words",

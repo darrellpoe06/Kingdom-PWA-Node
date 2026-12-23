@@ -20,6 +20,14 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll569 He Formed It to Be Inhabited (DR-2216): a home built to be lived in and the Builder named (Isaiah 45:18; Psalms 19:1; Colossians 1:17).
+    'll569-',
+    // ll568 Feed the Flock, Not by Force (DR-2215): how the Word measures a shepherd and protects the flock, a crime sent to the law (1 Peter 5:2; Ezekiel 34:4; Matthew 18:6; Romans 13:4).
+    'll568-',
+    // ll567 Blessed Be Egypt My People, and Assyria the Work of My Hands (DR-2213): Assyria in Yahweh’s own words, read in setting, and every nation before the Lamb (Isaiah 19:25; Jonah 4:11; Revelation 7:9).
+    'll567-',
+    // ll564 They Shall Never Perish (DR-2208): His keeping and His warnings read together, the soils and the vine, the believer who still confesses (John 10:28; Hebrews 3:13).
+    'll564-',
     // ll560 I Am the First, and I Am the Last (DR-2203): a doorstep dialogue on the Most High, the Word explaining the Word; the Son who made all things and bears the title (Isaiah 44:6; Revelation 22:13).
     'll560-',
     // ll557 It Is Appointed unto Men Once to Die (DR-2197): a child's near-death account honored as hers; the one appointment, present with Him, try the spirits, love defined by the Son.
@@ -209,7 +217,11 @@ export const REVIEWED = Object.freeze({
   // ll464 Remove Not the Old Landmark (DR-2180): forgotten peoples and the history men tell (Proverbs 23:10; Acts 17:26).
   // ll467 Sold by His Own Brethren (DR-2182): who sold whom, manstealing condemned (Exodus 21:16), Joseph's forgiveness (Genesis 50:20).
   // ll559 When Thy Son Asketh Thee in Time to Come (DR-2202): the whole history told to the children, and the guilt the Word assigns (Deuteronomy 6:21; Ezekiel 18:20).
-  history: ['ll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
+  // ll566 Nothing Covered That Shall Not Be Revealed (DR-2211): the Veiled Prophet, power behind a veil and the light that uncovers it (Luke 12:2; Ephesians 5:11-13).
+  // ll570 No Respecter of Persons (DR-2218): the license files at the gate to the Americas, a baptized believer ranked by lineage (Acts 10:34-35; John 1:13; 1 Samuel 16:7).
+  // ll571 The Land Is Mine (DR-2219): forty acres through eight documents, titles given and taken back (Leviticus 25:23; Proverbs 22:28; 1 Kings 21).
+  // ll572 The Servant Which Is Escaped (DR-2220): the cry for freedom and the law Yahweh gave for the runaway (Exodus 3:7; Deuteronomy 23:15; Romans 12:19).
+  history: ['ll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
     // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
     'll393-',
     // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
