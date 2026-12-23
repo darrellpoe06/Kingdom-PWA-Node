@@ -32,7 +32,7 @@ Every signed-out applicant was refused, whatever the screen in front of them. Th
 - **Send asks for nothing back.** The phone makes the application's id, so the exact street still opens to the person who applied.
 - **The database says whose it is** (0355): from the door it names, else Poe Properties. What the sender claims is not used, and none arrives already decided. Rows with no owner are given their door's.
 - **It rings.** A new application is an arrival on the bell and the badge, and opens Applications. Opening the tab clears it.
-- **The Applications tab** of DR-2119 ships here.
+- **The Applications tab** of DR-2119 ships here. It tells the bell by event name alone: a first draft imported the bell, which brought the lesson library with it and slowed the app's opening from 3 to 15 seconds in test (DR-1597 had said so).
 - **A send that fails keeps every answer** and says so beside Send. Before, the form was replaced by "Nothing was lost" and the answers were gone; Christina met it at 10:36 that night.
 - **The form keeps its own paper and ink** on every theme.
 - **1508 Holly Hill is in Champaign** (0356), that door only, and its area map is placed again after the deploy.

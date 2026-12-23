@@ -48,6 +48,7 @@ export const KIND_WORDS = Object.freeze({
   feedback: 'Feedback',
   'lesson-new': 'New lesson',
   'job-new': 'Work order',
+  'application-new': 'Rental application',
 });
 
 /** The plural of each kind's word, for the breakdown. */

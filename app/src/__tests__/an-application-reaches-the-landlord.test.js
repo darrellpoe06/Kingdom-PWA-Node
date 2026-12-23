@@ -13,6 +13,8 @@ import { resolve } from 'node:path';
 import { submitApplication } from '../modules/properties/cloud.js';
 import { newId } from '../modules/properties/new-id.js';
 import { applicationArrivals, arrivalLanding, combineArrivals, unseenArrivals, SCREEN_KINDS, ARRIVAL_KINDS } from '../lib/arrivals.js';
+import { APPLICATION_KINDS } from '../modules/properties/ApplicationsTab.jsx';
+import { KIND_WORDS } from '../components/ArrivalsBell.jsx';
 import { addressFromSearch } from '../modules/properties/addressing.js';
 
 const read = (p) => readFileSync(resolve(__dirname, '..', p), 'utf8');
@@ -78,6 +80,16 @@ describe('the landlord hears about it', () => {
     const url = arrivalLanding({ pathname: '/poetech-app/', search: '', item });
     expect(url).toBe('/properties/app/?p=applications');
     expect(addressFromSearch(url.slice(url.indexOf('?'))).tab).toBe('applications');
+  });
+});
+
+describe('the properties app stays light', () => {
+  it('the tab clears its own kind, has a word on the bell, and never loads the bell itself', () => {
+    expect([...APPLICATION_KINDS]).toEqual(SCREEN_KINDS['properties-applications']);
+    expect(KIND_WORDS['application-new']).toBe('Rental application');
+    for (const f of ['ApplicationsTab.jsx', 'PropertiesApp.jsx', 'MyWorkOrders.jsx', 'cloud.js']) {
+      expect(read(`modules/properties/${f}`), `${f} would bring the whole lesson library with it`).not.toMatch(/from '[^']*lib\/arrivals(-watch)?\.js'/);
+    }
   });
 });
 
