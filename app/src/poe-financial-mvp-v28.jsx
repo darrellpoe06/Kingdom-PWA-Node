@@ -3557,7 +3557,7 @@ html{scroll-padding-bottom:280px}
 ${THEME_CSS}
       `}</style>
 
-      {!churchDoorOnly && <div className="ts-chrome-region bg-[#1A1815] text-[#FAF8F4] text-center text-[0.625rem] uppercase tracking-[0.2em] py-1.5 px-3 print:hidden">Projections, not promises · Verify with licensed professionals</div>}{/* money's own line; not on the church door (DR-1483) */}
+      {!churchDoorOnly && <div className="ts-chrome-region bg-[#1A1815] text-[#FAF8F4] text-center text-[0.625rem] sm:uppercase sm:tracking-[0.2em] py-1 px-3 print:hidden">Projections, not promises · Verify with licensed professionals</div>}{/* money's own line; not on the church door (DR-1483) */}
 
       <ClaimInviteBanner />
       {persistIssue && (
@@ -4126,7 +4126,7 @@ ${THEME_CSS}
         <div className="w-full px-3 sm:px-6 lg:px-8 py-[6px] sm:py-[8px]">
           {/* Round 14 fix — Title row stacks BELOW the controls on small/medium
               screens so the tier-preview dropdown and Subscribe/Feedback buttons
-              can't crowd "Family Operating Systems." Side-by-side only on large
+              can't crowd "Family Operating System." Side-by-side only on large
               screens where there's actually room. */}
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:items-baseline">{/* One row, the brand beside the controls at every width (DR-1769). */}
             <div className="min-w-0 shrink-0 order-0 lg:min-w-[13rem]">
@@ -4140,7 +4140,7 @@ ${THEME_CSS}
                 {/* In the church view the header wears the church, not PoeTech
                     (DR-0174 — "it looks like the PoeTech App... why?"). */}
                 <span className="flex items-center gap-2"><BrandMark name={churchBrand ? 'The Love Corner' : 'PoeTech'} />{churchBrand ? 'The Love Corner' : 'PoeTech'}
-                {!churchBrand && <span className="hidden sm:inline lg:hidden text-base font-normal tracking-normal">Family Operating Systems</span>}</span>
+                {!churchBrand && <span className="brand-explains text-xs sm:text-base font-semibold tracking-normal">Family Operating System</span>}</span>
               </h1>
               <div className="ts-chrome-region text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">{churchBrand ? 'The Church of the Living God' : 'Life · Soul · Money · Family'}</div>
             </div>

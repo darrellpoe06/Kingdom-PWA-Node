@@ -11405,6 +11405,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "header-one-tidy-row",
+      "date": "2026-12-22",
+      "task": "One-row header with the name, the logo and what PoeTech is",
+      "drs": [
+        "DR-2221"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": "Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 87 built from one word over a forwarded IT Brew issue (Site unseen), all four age bands, 44-case gate",

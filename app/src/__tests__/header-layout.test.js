@@ -60,7 +60,7 @@ describe('header layout — the 2026-07-28 collapse fix holds', () => {
     expect(block).toMatch(/<h1 className="ts-chrome-region[^"]*whitespace-nowrap/);
     // PoeTech is the name, with its logo on the left (DR-2178, DR-2209). The longer phrase only explains it.
     expect(block.indexOf('<BrandMark')).toBeGreaterThan(-1);
-    expect(block.indexOf('<BrandMark')).toBeLessThan(block.indexOf('Family Operating Systems'));
-    expect(block).toMatch(/\{!churchBrand && <span[^>]*>Family Operating Systems<\/span>\}/);
+    expect(block.indexOf('<BrandMark')).toBeLessThan(block.indexOf('Family Operating System'));
+    expect(block).toMatch(/\{!churchBrand && <span[^>]*>Family Operating System<\/span>\}/);
   });
 });
