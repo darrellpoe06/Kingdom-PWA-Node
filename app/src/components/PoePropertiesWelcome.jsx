@@ -264,6 +264,7 @@ export const WELCOME_CSS = `
    scroll (measured). A narrower minimum puts two across on a phone and all
    four across from a tablet, which is what the measurement asked for. */
 .pp-re-stats{margin-top:calc(1 * var(--ts-fixed,1rem));grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(7 * var(--ts-fixed,1rem))),1fr));gap:calc(0.6 * var(--ts-fixed,1rem))}
+.pp-re-stats>.pp-stat{margin-top:0}
 .pp-stat{display:flex;flex-direction:column;gap:calc(0.15 * var(--ts-fixed,1rem));padding:calc(0.9 * var(--ts-fixed,1rem)) calc(1 * var(--ts-fixed,1rem))}
 .pp-stat-label{font-size:.625rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--pp-muted)}
 .pp-stat-value{font-family:var(--pp-serif);font-weight:700;font-size:1.5rem;line-height:1.1;letter-spacing:-.015em;color:var(--pp-ink)}
