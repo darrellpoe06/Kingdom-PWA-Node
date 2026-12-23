@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll567 Blessed Be Egypt My People, and Assyria the Work of My Hands (DR-2213): Assyria in Yahweh’s own words, read in setting, and every nation before the Lamb (Isaiah 19:25; Jonah 4:11; Revelation 7:9).
+    'll567-',
     // ll564 They Shall Never Perish (DR-2208): His keeping and His warnings read together, the soils and the vine, the believer who still confesses (John 10:28; Hebrews 3:13).
     'll564-',
     // ll560 I Am the First, and I Am the Last (DR-2203): a doorstep dialogue on the Most High, the Word explaining the Word; the Son who made all things and bears the title (Isaiah 44:6; Revelation 22:13).

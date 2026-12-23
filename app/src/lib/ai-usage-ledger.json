@@ -4162,6 +4162,21 @@
       "notes": "Darrell 2026-11-13 from the live door; five cases proven to catch"
     },
     {
+      "id": "l567-blessed-be-egypt",
+      "date": "2026-12-22",
+      "task": "L567: blessed be Egypt My people",
+      "drs": [
+        "DR-2213"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "new-look-for-every-member",
       "date": "2026-11-26",
       "task": "The new Learn, Lesson Experience and Institute default on for every member, not two personas",
