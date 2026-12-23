@@ -258,7 +258,8 @@ export const REVIEWED = Object.freeze({
   // ll586 Lying Lips Are Abomination (DR-2239): a Senate hearing in two columns, the measure for men in office, a distinction that matters, no verdict on any person (Exodus 18:21; Proverbs 12:22; Proverbs 20:10).
   // L587 second records bill and override: works of darkness reproved, the voiceless defended (DR-2240)
   // L588 summit at a resort: heads that judge for reward, the gift that blinds (DR-2241)
-  leadership: ['ll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // L590 the 2030 census report: counted by families, the just weight, one blood (DR-2243)
+  leadership: ['ll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
