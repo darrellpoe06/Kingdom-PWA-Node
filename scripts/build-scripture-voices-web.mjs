@@ -32,13 +32,15 @@ const BIBLE = join(ROOT, 'app/public/bible');
 const INDEX = JSON.parse(readFileSync(join(ROOT, 'app/src/lib/bible-kjv-index.json'), 'utf8'));
 // The hand-verified quotes, read from their own file: it is written for the app's
 // bundler and does not load in Node.
-const VOICE_QUOTES = [...readFileSync(join(ROOT, 'app/src/lib/scripture-voices.js'), 'utf8').matchAll(/\{ ref: '([^']+)', voice: '([a-z]+)', quote: '([^']*)' \}/g)].map(([, ref, voice, quote]) => ({ ref, voice, quote }));
+const VOICE_QUOTES = [
+  ...readFileSync(join(ROOT, 'app/src/lib/scripture-voices.js'), 'utf8').matchAll(/\{ ref: '([^']+)', voice: '([a-z]+)', quote: '([^']*)' \}/g),
+].map(([, ref, voice, quote]) => ({ ref, voice, quote }));
 export const SOURCE_URL = 'https://raw.githubusercontent.com/seven1m/open-bibles/master/eng-web.usfx.xml';
 // The eBible.org World English Bible (public domain) as published by open-bibles, read 2026-12-23.
 export const SOURCE_SHA256 = '5ffa2626f170a109a4a96afc90775c06f0821cb4ba81ed34e63663e085708d68';
 const USFX_IDS =
   'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(
-    ' ',
+    ' '
   );
 
 /** "MAT 24:4" -> [{ word, jesus }], from the <wj> marks. */
@@ -98,7 +100,8 @@ const plain = (w) => {
   const y = OLD_WORDS[x] || x;
   return y.length > 5 ? y.slice(0, 5) : y;
 };
-const FRAME = /[,;.]?\s*[“”"]?\s*\b(?:says|declares) (?:the Lord )?(?:Yahweh|the Lord|the Holy Spirit|the Spirit|God|your God|the King)(?: of Armies|, your (?:God|Redeemer)[^,.;”]*|, the God of [A-Z][a-z]+)?[,.;:]?/g;
+const FRAME =
+  /[,;.]?\s*[“”"]?\s*\b(?:says|declares) (?:the Lord )?(?:Yahweh|the Lord|the Holy Spirit|the Spirit|God|your God|the King)(?: of Armies|, your (?:God|Redeemer)[^,.;”]*|, the God of [A-Z][a-z]+)?[,.;:]?/g;
 
 // "The Lord Yahweh says to these bones: “Behold, ..." inside a speech already open:
 // the prophet's introduction, which the KJV's own mark leaves plain too.
@@ -138,7 +141,10 @@ export function carry(kjv, spans, web, stretches) {
   const voiceAt = (t) => spans.find(([, s, e]) => t.start >= s && t.start < e)?.[0] || '';
   const mask = k.map(voiceAt);
   const voices = [...new Set(spans.map((s) => s[0]))];
-  const pairs = align(k.map((t) => plain(t.word)), w.map((t) => plain(t.word)));
+  const pairs = align(
+    k.map((t) => plain(t.word)),
+    w.map((t) => plain(t.word))
+  );
   const known = new Map(pairs.map(([i, j]) => [j, mask[i]]));
   const covered = mask.filter(Boolean).length / Math.max(1, mask.length);
   // The words of the WEB that fall in [s, e), by the voice of the KJV word each one matched.
@@ -170,7 +176,10 @@ export function carry(kjv, spans, web, stretches) {
   // Part of the verse: from the first matched word of His, opened back to the
   // clause it stands in, to the last.
   for (const voice of voices) {
-    const js = [...known].filter(([, v]) => v === voice).map(([j]) => j).sort((a, b) => a - b);
+    const js = [...known]
+      .filter(([, v]) => v === voice)
+      .map(([j]) => j)
+      .sort((a, b) => a - b);
     if (js.length < 3) return null;
     let a = js[0];
     while (a > 0 && !known.has(a - 1) && !/[,;:.?!]$/.test(w[a - 1].word)) a -= 1;
@@ -233,7 +242,10 @@ export function buildAll(xml) {
         // Where the KJV set already settled a verse on the Father ("he that sat upon
         // the throne", Revelation 21:5), the WEB says the same, both of them red.
         const father = settled.length > 0 && settled.every(([k]) => k === 'father' || k === 'spirit');
-        const wj = jesusRuns(text, red.get(`${USFX_IDS[b]} ${c}:${v}`)).map(([s, e]) => trimmed(text, s, e)).filter(Boolean).map(([s, e]) => [father ? settled[0][0] : 'jesus', s, e]);
+        const wj = jesusRuns(text, red.get(`${USFX_IDS[b]} ${c}:${v}`))
+          .map(([s, e]) => trimmed(text, s, e))
+          .filter(Boolean)
+          .map(([s, e]) => [father ? settled[0][0] : 'jesus', s, e]);
         const others = settled.filter(([k]) => k !== 'jesus');
         let spans = [];
         if (settled.length) {
@@ -241,8 +253,22 @@ export function buildAll(xml) {
           const got = carry(old, settled, text, quoted[vi]);
           if (wj.length && !father) {
             // Scored where the publisher has already answered.
-            const said = new Set((got || []).filter(([k]) => k === 'jesus').flatMap(([, s, e]) => tokens(text).filter((t) => t.start >= s && t.start < e).map((t) => t.start)));
-            const true_ = new Set(wj.flatMap(([, s, e]) => tokens(text).filter((t) => t.start >= s && t.start < e).map((t) => t.start)));
+            const said = new Set(
+              (got || [])
+                .filter(([k]) => k === 'jesus')
+                .flatMap(([, s, e]) =>
+                  tokens(text)
+                    .filter((t) => t.start >= s && t.start < e)
+                    .map((t) => t.start)
+                )
+            );
+            const true_ = new Set(
+              wj.flatMap(([, s, e]) =>
+                tokens(text)
+                  .filter((t) => t.start >= s && t.start < e)
+                  .map((t) => t.start)
+              )
+            );
             n.colored += said.size;
             n.truth += true_.size;
             n.right += [...said].filter((x) => true_.has(x)).length;
@@ -274,8 +300,12 @@ async function main() {
   if (sha !== SOURCE_SHA256) throw new Error(`the source is not the one that was read (sha256 ${sha}); nothing written`);
   const { books, counts: n } = buildAll(xml);
   const pct = (a, b) => `${((100 * a) / b).toFixed(1)}%`;
-  console.log(`voices-web: ${n.carried} of ${n.kjvVerses} KJV verses with a voice carried (${pct(n.carried, n.kjvVerses)}); ${n.jesus} verses red by the publisher's own marks`);
-  console.log(`voices-web: the matching, scored on the words of Jesus: ${pct(n.right, n.colored)} of what it colored was right, ${pct(n.right, n.truth)} of His words found`);
+  console.log(
+    `voices-web: ${n.carried} of ${n.kjvVerses} KJV verses with a voice carried (${pct(n.carried, n.kjvVerses)}); ${n.jesus} verses red by the publisher's own marks`
+  );
+  console.log(
+    `voices-web: the matching, scored on the words of Jesus: ${pct(n.right, n.colored)} of what it colored was right, ${pct(n.right, n.truth)} of His words found`
+  );
   if (args.includes('--measure')) {
     console.log(n.plain.join('\n'));
     return;

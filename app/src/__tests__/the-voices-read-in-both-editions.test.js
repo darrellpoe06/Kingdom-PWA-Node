@@ -50,7 +50,12 @@ describe('the World English Bible carries the voices', () => {
 
   it('Matthew 24: Jesus’ answer is red, and the disciples’ question is plain', async () => {
     await loadVoiceBook('Matthew', 'web');
-    expect(colored('Matthew 24:2', web('Matthew', 24, 2))).toEqual([['jesus', 'You see all of these things, don’t you? Most certainly I tell you, there will not be left here one stone on another, that will not be thrown down.']]);
+    expect(colored('Matthew 24:2', web('Matthew', 24, 2))).toEqual([
+      [
+        'jesus',
+        'You see all of these things, don’t you? Most certainly I tell you, there will not be left here one stone on another, that will not be thrown down.',
+      ],
+    ]);
     expect(colored('Matthew 24:1', web('Matthew', 24, 1))).toEqual([]);
     expect(colored('Matthew 24:3', web('Matthew', 24, 3))).toEqual([]);
     expect(voicesPresent(['Matthew 24:1', 'Matthew 24:2'], 'web')).toEqual(['jesus']);
@@ -60,7 +65,11 @@ describe('the World English Bible carries the voices', () => {
   it('the Father and the Spirit, and never the prophet’s frame', async () => {
     await Promise.all(['Genesis', 'Isaiah', 'Ezekiel', 'Acts'].map((b) => loadVoiceBook(b, 'web')));
     expect(colored('Genesis 1:3', web('Genesis', 1, 3))).toEqual([['father', 'Let there be light']]);
-    expect(colored('Isaiah 1:18', web('Isaiah', 1, 18)).map((x) => x[1]).join(' ')).not.toMatch(/says Yahweh/);
+    expect(
+      colored('Isaiah 1:18', web('Isaiah', 1, 18))
+        .map((x) => x[1])
+        .join(' ')
+    ).not.toMatch(/says Yahweh/);
     expect(colored('Ezekiel 37:5', web('Ezekiel', 37, 5))).toEqual([['father', 'Behold, I will cause breath to enter into you, and you will live.']]);
     expect(colored('Acts 13:2', web('Acts', 13, 2))[0][0]).toBe('spirit');
   });
