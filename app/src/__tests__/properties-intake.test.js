@@ -40,7 +40,7 @@ describe('the questions are the ones on his form', () => {
   it('PROVEN TO CATCH: only what is necessary is mandatory, and the last landlord still is (DR-1199, amended by DR-2247)', () => {
     const v = validateApplication({});
     expect(v.missing).toEqual([
-      'unit.startDate', 'applicant.lastName', 'applicant.firstName', 'applicant.cellPhone',
+      'unit.startDate', 'applicant.firstName', 'applicant.lastName', 'applicant.cellPhone',
       'currentAddress.street', 'currentAddress.city',
       'currentAddress.landlordName', 'currentAddress.landlordPhone', 'currentAddress.monthlyRent',
     ]);

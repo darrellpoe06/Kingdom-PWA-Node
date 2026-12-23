@@ -178,7 +178,7 @@ describe('the signed-out door', () => {
     const list = container.querySelector('[data-testid="apply-missing"]');
     expect(list.textContent).toMatch(/9 answers need you/);
     expect(list.textContent).toMatch(/Cell phone \(Applicant\)/);
-    expect(document.activeElement.getAttribute('data-field')).toBe('unit.startDate');
+    expect(document.activeElement.getAttribute('data-field')).toBe('applicant.firstName');
     await click(/^Cell phone \(Applicant\)/);
     expect(document.activeElement.getAttribute('data-field')).toBe('applicant.cellPhone');
     expect(document.activeElement.getAttribute('aria-invalid')).toBe('true');

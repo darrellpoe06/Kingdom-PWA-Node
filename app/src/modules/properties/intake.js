@@ -73,8 +73,8 @@ export const APPLICATION_SECTIONS = Object.freeze([
   Object.freeze({
     id: 'applicant', title: 'Applicant',
     fields: [
-      F('lastName', 'Last name', 'text', { required: true }),
       F('firstName', 'First name', 'text', { required: true }),
+      F('lastName', 'Last name', 'text', { required: true }),
       F('middleInitial', 'M.I.', 'text'),
       F('ssn', 'Social Security number', 'ssn', { collect: 'out-of-band', help: 'Given directly to the landlord when screening runs — never stored in this app.' }),
       F('driversLicense', "Driver's license #", 'text', { collect: 'out-of-band', help: 'Shown to the landlord in person or through the screening provider.' }),
