@@ -15,7 +15,9 @@
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './applications.js';
-import { markArrivalsSeen, SCREEN_KINDS } from '../../lib/arrivals.js';
+// The bell's own event name, from the light file: arrivals.js itself would bring
+// the whole lesson library into the properties app (DR-1597).
+import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
 
 const WAIT_MS = 15000;
@@ -43,6 +45,9 @@ const when = (iso) => {
 // would be a new one on every render, and the read below would never rest.
 const CLOUD = { loadApplications, patchApplication };
 
+/** What this tab clears on the bell; pinned equal to SCREEN_KINDS by test. */
+export const APPLICATION_KINDS = Object.freeze(['application-new']);
+
 export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
   const [state, setState] = useState({ loading: true, ok: false, reason: '', applications: [] });
   const [open, setOpen] = useState(null);
@@ -60,7 +65,7 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
         return;
       }
       setState({ loading: false, ok: true, reason: '', applications: r.applications || [] });
-      markArrivalsSeen(SCREEN_KINDS['properties-applications']); // they are on the screen now (DR-2214)
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SEEN_EVENT, { detail: { kinds: [...APPLICATION_KINDS] } })); // they are on the screen now (DR-2214)
     } catch (e) {
       setState({ loading: false, ok: false, reason: e?.message || 'the read failed', applications: [] });
     }
