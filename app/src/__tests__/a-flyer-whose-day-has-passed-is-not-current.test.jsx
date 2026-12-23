@@ -14,7 +14,9 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const NAMES = ['youth-christmas-service-flyer.jpg', 'church-sweater-sunday-1.jpg', 'evangelist-jadawn-bryant-1.jpg', 'men-s-fellowship-06272026.jpg'];
 const PAGE = `<meta property="og:image" content="https://x/uploads/6/0/6/7/6067835/${NAMES[0]}"/><div id="wsite-content"><p>x</p></div>
 <script>window.wSlideshow && window.wSlideshow.render({elementID:"1",nav:"numbers",images:[${NAMES.map((n) => `{"url":"6/0/6/7/6067835/${n}","width":"800","height":"619"}`).join(',')}]})</script><div id="footer"></div>`;
-const digest = digestChurchSite({ events: parseChurchPage({ html: '', images: uploadPictures(PAGE), slides: slideshowPictures(PAGE), fetchedAt: '2026-12-23T21:00:00Z' }) });
+const digest = digestChurchSite({
+  events: parseChurchPage({ html: '', images: uploadPictures(PAGE), slides: slideshowPictures(PAGE), fetchedAt: '2026-12-23T21:00:00Z' }),
+});
 const EVENTS = [
   makeEvent({ name: 'Youth Christmas Service', date: '2026-12-13', time: '11:00 AM' }),
   makeEvent({ name: 'Church Sweater Day', date: '2026-12-20' }),
@@ -58,7 +60,9 @@ describe('the office’s flyers', () => {
     await show({ events: EVENTS, todayKey: '2026-12-23' });
     const board = host.querySelector('[data-testid="church-office-events"]');
     expect(board.textContent).toMatch(/^Coming up/);
-    expect(host.querySelector('[data-testid="church-office-next"]').textContent).toBe('New Year’s Eve Worship Celebration: Thursday, December 31, 2026, 10:30 PM');
+    expect(host.querySelector('[data-testid="church-office-next"]').textContent).toBe(
+      'New Year’s Eve Worship Celebration: Thursday, December 31, 2026, 10:30 PM'
+    );
     expect(host.querySelector('[data-testid="church-office-earlier"]').open).toBe(false);
     expect(host.querySelectorAll('[data-testid="church-office-flyer"]')).toHaveLength(4);
   });

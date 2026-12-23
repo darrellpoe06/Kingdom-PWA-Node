@@ -10,7 +10,9 @@
 // is an earlier one, except the very newest, which is shown as the latest and
 // never called current. Pure.
 // =============================================================================
-const COMMON = new Set('the of and in a at church day days sunday service services flyer month week annual our present presents worship event 2025 2026 2027'.split(' '));
+const COMMON = new Set(
+  'the of and in a at church day days sunday service services flyer month week annual our present presents worship event 2025 2026 2027'.split(' ')
+);
 
 const telling = (name) =>
   String(name || '')
@@ -24,7 +26,7 @@ function dayInName(path) {
   const m = /(?:^|[-_])(\d{2})(\d{2})(20\d{2})(?=[-_.]|$)/.exec(
     String(path || '')
       .split('/')
-      .pop(),
+      .pop()
   );
   return m && Number(m[1]) <= 12 && Number(m[2]) <= 31 ? `${m[3]}-${m[1]}-${m[2]}` : '';
 }
