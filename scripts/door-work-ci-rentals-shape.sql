@@ -22,3 +22,13 @@ ALTER TABLE rentals ADD COLUMN IF NOT EXISTS rent_actual numeric(12,2);
 ALTER TABLE rentals ADD COLUMN IF NOT EXISTS monthly_rent numeric(12,2);
 ALTER TABLE rentals ADD COLUMN IF NOT EXISTS tenant_name text;
 ALTER TABLE rentals ADD COLUMN IF NOT EXISTS notes text;
+-- 0141's one table that 0151's identity match reads (0141 itself needs the
+-- study tables, which this leg does not build). Copied verbatim.
+CREATE TABLE IF NOT EXISTS person_links (
+  primary_user uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  door_user    uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (primary_user, door_user),
+  CONSTRAINT person_links_distinct CHECK (primary_user <> door_user),
+  CONSTRAINT person_links_door_unique UNIQUE (door_user)
+);

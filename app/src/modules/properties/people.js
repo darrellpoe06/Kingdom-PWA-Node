@@ -90,6 +90,9 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
     const role = String(i.role_label || '');
     const person = {
       id: i.id || key,
+      // Every invitation that puts this person here; taking access away takes them all (DR-2222).
+      ids: [i.id || key],
+      roleIds: [i.id || key],
       key,
       name: personName(i),
       named: !!String(i.display_name || '').trim(),
@@ -109,14 +112,23 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
       revoked: !!i.revoked,
     };
     if (person.revoked) { removed.push(person); continue; }
-    if (seen.has(key)) continue;   // an active duplicate is one person
+    if (seen.has(key)) { // an active duplicate is one person, holding what both give
+      const one = people.find((p) => p.key === key);
+      one.ids.push(person.id);
+      if (one.roleLabel === role) {
+        one.roleIds.push(person.id);
+        one.capabilities = [...new Set([...one.capabilities, ...person.capabilities])];
+        one.grants = one.capabilities.map((c) => CAPABILITY_LABELS[c] || c);
+      }
+      continue;
+    }
     seen.add(key);
     people.push(person);
   }
   const order = (p) => (p.joined ? 0 : 1);
   people.sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
   removed.sort((a, b) => a.name.localeCompare(b.name));
-  return { people, removed };
+  return { people, removed: removed.filter((p) => !seen.has(p.key)) };
 }
 
 /**

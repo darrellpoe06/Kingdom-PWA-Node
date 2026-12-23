@@ -2303,7 +2303,7 @@
       "table": "tenancy_notes",
       "definedIn": "infra/supabase/migrations-auto/0150-poe-properties-app-invite-claim-and-household.sql",
       "rls": true,
-      "policies": 4
+      "policies": 6
     },
     {
       "table": "tenancy_worker_access",
@@ -2321,7 +2321,7 @@
       "table": "tenant_maintenance_requests",
       "definedIn": "infra/supabase/migrations-auto/0055-relationship-permissions.sql",
       "rls": true,
-      "policies": 14
+      "policies": 15
     },
     {
       "table": "tenant_members",

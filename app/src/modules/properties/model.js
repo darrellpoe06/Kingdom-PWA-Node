@@ -333,7 +333,7 @@ export function buildJobDoc({ instanceId, requestId, tenancyId, rentalId, outcom
 }
 
 /** One note on the shared relationship record (tenancy_notes, 0150). */
-export function buildTenancyNote({ instanceId, tenancyId, rentalId, requestId, authorRole, authorLabel, body } = {}) {
+export function buildTenancyNote({ instanceId, tenancyId, rentalId, requestId, authorRole, authorLabel, body, familyOnly = false } = {}) {
   const role = PROPERTY_ROLES.includes(authorRole) ? authorRole : 'tenant';
   return {
     instance_id: instanceId || null,
@@ -345,6 +345,7 @@ export function buildTenancyNote({ instanceId, tenancyId, rentalId, requestId, a
     author_role: role === 'owner' ? 'landlord' : role === 'field_worker' ? 'worker' : role,
     author_label: String(authorLabel || '').trim() || null,
     body: String(body || '').trim(),
+    ...(familyOnly ? { family_only: true } : {}), // the family's own note (0357): nobody else reads it
   };
 }
 
@@ -400,7 +401,7 @@ export function buildHistory({
     }
   }
   for (const m of messages) push('message', m, at(m.sent_at), m.body || '', speaker(m, m.from_role));
-  for (const n of notes) push('note', n, at(n.created_at), n.body || '', n.author_label || n.author_role || '');
+  for (const n of notes) push('note', n, at(n.created_at), n.body || '', `${n.author_label || n.author_role || ''}${n.family_only ? ' \u00b7 only the family sees this' : ''}`);
   for (const d of docs) {
     const head = d.outcome === 'fixed' ? 'Fixed' : `Not fixed — ${FOLLOWUP_LABELS[d.followup] || 'follow-up needed'}`;
     push('job-doc', d, at(d.created_at), d.note ? `${head}. ${d.note}` : head, 'worker');

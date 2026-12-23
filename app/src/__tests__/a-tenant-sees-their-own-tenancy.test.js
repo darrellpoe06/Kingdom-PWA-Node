@@ -101,8 +101,8 @@ describe('the screen wires it on every tenant tab (PropertiesApp)', () => {
     expect(src).toContain('rent={seen.rent} door={activeDoor}');
     expect(src).toContain('seen.notices.map(');
   });
-  it('the landlord\'s own door notes join the history for the landlord\'s faces only', () => {
-    expect(src).toContain("role === 'owner' || role === 'manager' ? doorData.propertyNotes || [] : []");
+  it('the landlord\'s own door notes join the history for the landlord alone: 0062 gives a manager none (DR-2222)', () => {
+    expect(src).toContain("role === 'owner' ? doorData.propertyNotes || [] : []");
     expect(src).toContain('propertyNotes: doorNotes');
     expect(src).not.toMatch(/buildHistory\(\{ \.\.\.record, propertyNotes: doorData\.propertyNotes/);
   });
