@@ -8638,6 +8638,21 @@
       "notes": ""
     },
     {
+      "id": "church-flyers-current",
+      "date": "2026-12-23",
+      "task": "A flyer whose day has passed is not current; the church calendar leads",
+      "drs": [
+        "DR-2267"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "aris-road-comes-home",
       "date": "2026-11-24",
       "task": "Ari's LLM server had no installer and /llm no Funnel row; an installer, a unit, a fail-closed key gate and the recorded row",
