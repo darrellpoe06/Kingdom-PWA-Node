@@ -10613,6 +10613,21 @@
       "notes": "The new test caught 3 title-is-first-line cases on its first run."
     },
     {
+      "id": "what-the-team-did",
+      "date": "2026-12-23",
+      "task": "The owner sees what the manager and each worker did",
+      "drs": [
+        "DR-2265"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "ll458-rebuild",
       "date": "2026-12-20",
       "task": "Rebuild L458 in place: A People Terrible From Their Beginning (DR-2099)",
