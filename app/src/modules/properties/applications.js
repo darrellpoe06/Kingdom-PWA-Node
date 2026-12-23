@@ -29,7 +29,10 @@ export const STATUS_LABEL = Object.freeze({
 });
 
 /** Still waiting on the landlord. */
-export const isWaiting = (app = {}) => app.status === 'submitted' || app.status === 'reviewing';
+export const isWaiting = (app = {}) => app.status === 'reviewing' || (app.status === 'submitted' && !app.imported_from);
+
+/** Brought in from the old form and not taken up again since (0359): history, not work. */
+export const isPast = (app = {}) => Boolean(app.imported_from) && app.status === 'submitted';
 
 const time = (iso) => {
   const t = Date.parse(iso || '');
@@ -51,20 +54,24 @@ export function applicationBoard(applications = [], rentals = []) {
       return {
         ...a,
         door: rental ? doorLabel(rental) : a.rental_id ? 'A door that is not on your list' : 'No door named',
-        statusLabel: STATUS_LABEL[a.status] || String(a.status || 'unknown'),
+        statusLabel: isPast(a) ? 'From your old form' : STATUS_LABEL[a.status] || String(a.status || 'unknown'),
+        past: isPast(a),
         waiting: isWaiting(a),
       };
     })
     .sort((a, b) => Number(b.waiting) - Number(a.waiting) || time(b.created_at) - time(a.created_at));
   const waiting = rows.filter((r) => r.waiting).length;
+  const past = rows.filter((r) => r.past).length;
+  const now = rows.length - past;
   return {
     rows,
     waiting,
-    decided: rows.length - waiting,
+    past,
+    decided: now - waiting,
     statement:
-      rows.length === 0
-        ? 'No application has been submitted yet.'
-        : `${rows.length} application${rows.length === 1 ? '' : 's'}: ${waiting} waiting on you, ${rows.length - waiting} decided or withdrawn.`,
+      now === 0
+        ? `No application is waiting on you.${past ? '' : ' None has been submitted yet.'}`
+        : `${now} application${now === 1 ? '' : 's'}: ${waiting} waiting on you, ${now - waiting} decided or withdrawn.`,
   };
 }
 

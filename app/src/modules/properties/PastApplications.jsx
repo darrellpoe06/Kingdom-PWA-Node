@@ -1,0 +1,94 @@
+// =============================================================================
+// PastApplications — bring in the applications kept in the old form (DR-2248)
+// =============================================================================
+// Pick the file, read what was found in plain words, press once. Nothing is
+// filed before that press, and the same file twice files nothing new.
+// =============================================================================
+import React, { useMemo, useState } from 'react';
+import { readPastApplications, textOfFile } from './past-applications.js';
+import { importPastApplications } from './applications-cloud.js';
+
+const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
+const CLOUD = Object.freeze({ importPastApplications });
+const many = (n) => `${n} application${n === 1 ? '' : 's'}`;
+
+export default function PastApplications({ rentals = [], onDone = () => {}, io = CLOUD }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState('');
+  const [bad, setBad] = useState('');
+  const found = useMemo(() => (text ? readPastApplications(text, rentals) : null), [text, rentals]);
+  const instanceId = rentals.find((r) => r?.instance_id)?.instance_id || null;
+
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setSaid('');
+    setBad('');
+    setText('');
+    try {
+      const t = await textOfFile(file);
+      const r = readPastApplications(t, rentals);
+      if (r.ok) setText(t);
+      else setBad(r.reason);
+    } catch {
+      setBad('That file could not be opened. Pick the .csv or .zip the form gave you.');
+    }
+  };
+  const bring = async () => {
+    setBusy(true);
+    setBad('');
+    const r = await io.importPastApplications(instanceId, found.rows);
+    setBusy(false);
+    if (!r.ok) {
+      setBad(`They were not brought in: ${r.error || r.reason}. Nothing was half done; press it again.`);
+      return;
+    }
+    const already = found.rows.length - r.added;
+    setSaid(`${many(r.added)} brought in.${already ? ` ${already} already here.` : ''}`);
+    setText('');
+    onDone();
+  };
+
+  return (
+    <details className="border border-[#E8E4DC] p-2 mb-2" data-testid="past-applications-in">
+      <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">Bring in applications from your old form</summary>
+      <p className="text-[0.8125rem] text-[#5A5751] my-2">
+        Open the old form, then Responses, the three dots, and Download responses. Pick that file here, just as it is.
+      </p>
+      <label className={`${btn} inline-flex items-center cursor-pointer bg-white text-[#1A1815] border-[#E8E4DC]`}>
+        Pick the file
+        <input type="file" accept=".csv,.zip,text/csv,application/zip" className="sr-only" onChange={pick} data-testid="past-file" />
+      </label>
+      {found?.ok && (
+        <div className="mt-2" data-testid="past-found">
+          <p className="text-sm text-[#1A1815]">
+            {many(found.rows.length)} found. {found.placed} matched to one of your homes; the rest keep the address they wrote.
+            {found.dropped.length > 0 && ` Left out: ${found.dropped.join(', ')}.`}
+          </p>
+          <p className="text-[0.8125rem] text-[#5A5751] my-1">
+            {found.rows
+              .slice(0, 5)
+              .map((r) => r.name)
+              .join(', ')}
+            {found.rows.length > 5 ? ` and ${found.rows.length - 5} more` : ''}
+          </p>
+          <button type="button" className={`${btn} bg-[#2F5D50] text-white border-[#2F5D50]`} disabled={busy || !instanceId} onClick={bring}>
+            {busy ? 'Bringing them in…' : `Bring in ${many(found.rows.length)}`}
+          </button>
+        </div>
+      )}
+      {said && (
+        <p role="status" className="text-sm text-[#2F5D50] mt-2">
+          {said}
+        </p>
+      )}
+      {bad && (
+        <p role="alert" className="text-sm text-[#8C2F2F] mt-2">
+          {bad}
+        </p>
+      )}
+    </details>
+  );
+}

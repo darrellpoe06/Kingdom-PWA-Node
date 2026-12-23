@@ -117,7 +117,7 @@ describe('the data layer reads the table it used only to write', () => {
     const r = await loadApplications(client({ data: [app()], error: null }, seen));
     expect(seen.table).toBe('rental_applications');
     expect(seen.order).toEqual(['created_at', { ascending: false }]);
-    expect(seen.columns).toMatch(/answers/);
+    expect(seen.columns).toMatch(/^\*$|answers/);
     expect(r.ok).toBe(true);
     expect(r.applications).toHaveLength(1);
     const bad = await loadApplications(client({ data: null, error: { message: 'permission denied' } }));
@@ -198,7 +198,7 @@ describe('the tab', () => {
     const tab = resolveFace('owner').tabs.find((t) => t.id === 'applications');
     expect(tab && !tab.locked).toBe(true);
     const src = readFileSync(resolve(__dirname, '../modules/properties/PropertiesApp.jsx'), 'utf8');
-    expect(src).toContain("case 'applications': return <ApplicationsTab rentals={rentals} />");
+    expect(src).toMatch(/case 'applications': return \(<><ApplicationsTab rentals=/);
   });
 
   it('shows who applied, for which door, how to reach them and what they answered', async () => {

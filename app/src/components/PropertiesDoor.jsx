@@ -26,6 +26,10 @@ import { WHO_OPTIONS } from '../modules/properties/model.js';
 import { readApplyTarget, readListingTarget, resolveScan } from '../modules/properties/apply-link.js';
 import { readReportToken } from '../modules/properties/guest-report.js';
 import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
+import { readHomeTarget } from '../modules/properties/tenant-form.js';
+import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx';
+import { keepMyApplication, myKeptApplication, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
+import TenantForm from '../modules/properties/TenantForm.jsx';
 import { LifeWall } from '../modules/properties/StayWall.jsx';
 import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlordSeat, claimLandlordSpace } from '../modules/properties/cloud.js';
 import { heroSlides, heroFallbackWhy } from '../modules/properties/hero-slides.js';
@@ -134,6 +138,11 @@ export default function PropertiesDoor() {
     () => (typeof window === 'undefined' ? null : readReportToken(window.location.search)),
     [],
   );
+  // A TENANT'S FORM (DR-2246): the link names the home. It holds the page through
+  // its own sign-in, so the answers are never unmounted by the login they make.
+  const home = useMemo(() => (typeof window === 'undefined' ? null : readHomeTarget(window.location.search)), []);
+  // Where an application stands, for whoever holds its link (DR-2248).
+  const standing = useMemo(() => (typeof window === 'undefined' ? null : readStatusTarget(window.location.search)), []);
   const view = doorSession(DOORS.properties, session || null);
   const shown = left ? null : view.session;
 
@@ -156,9 +165,29 @@ export default function PropertiesDoor() {
   const [theme, setTheme] = useThemePref('cream');
   const [sizeKey, setSizeKey, sizeSteps] = useTextSize();
   const headerHidden = useAutoHideHeader();
-  const [headerCollapsed, setHeaderCollapsed] = useState(() => readHeaderCollapsed(undefined, false));
+  const [headerCollapsed, setHeaderCollapsed] = useState(() => Boolean(home) || readHeaderCollapsed(undefined, false));
   const toggleHeaderChrome = () => setHeaderCollapsed((prev) => { const next = nextCollapsed(prev); writeHeaderCollapsed(next); return next; });
   const [showShare, setShowShare] = useState(false);
+
+  const wayOut = (
+    <>
+                  <button
+                    type="button"
+                    className="text-[0.625rem] uppercase tracking-wider underline text-[#5A5751] whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]"
+                    // Leaves THIS door only. Never calls supabase.auth.signOut(), so
+                    // the PoeTech app on the same phone keeps its sign-in.
+                    onClick={() => { leaveDoor(DOORS.properties); setLeft(true); }}
+                  >Sign out of Poe Properties</button>
+                  <button
+                    type="button"
+                    className="text-[0.625rem] uppercase tracking-wider underline text-[#8A867E] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                    // The real one. signOut() from lib/supabase (not
+                    // supabase.auth.signOut) opens the deliberate-sign-out window, so
+                    // the transient-logout guard does not "recover" it back in.
+                    onClick={() => { enterAllDoors(); signOut().then(() => window.location.reload()); }}
+                  >everywhere</button>
+    </>
+  );
 
   return (
     <div data-theme={theme === 'cream' ? undefined : theme} className="pp-door min-h-screen overflow-x-clip flex flex-col text-[#1A1815]">
@@ -191,25 +220,9 @@ export default function PropertiesDoor() {
               </div>
             </div>
             <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 ts-chrome-region">
-              {shown && (
-                <>
-                  <button
-                    type="button"
-                    className="text-[0.625rem] uppercase tracking-wider underline text-[#5A5751] whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    // Leaves THIS door only. Never calls supabase.auth.signOut(), so
-                    // the PoeTech app on the same phone keeps its sign-in.
-                    onClick={() => { leaveDoor(DOORS.properties); setLeft(true); }}
-                  >Sign out of Poe Properties</button>
-                  <button
-                    type="button"
-                    className="text-[0.625rem] uppercase tracking-wider underline text-[#8A867E] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    // The real one. signOut() from lib/supabase (not
-                    // supabase.auth.signOut) opens the deliberate-sign-out window, so
-                    // the transient-logout guard does not "recover" it back in.
-                    onClick={() => { enterAllDoors(); signOut().then(() => window.location.reload()); }}
-                  >everywhere</button>
-                </>
-              )}
+              {/* On a phone the way out moves into the space below: beside the
+                  name it squeezed Poe Properties down to a P (DR-2246). */}
+              {shown && <span className="hidden sm:flex items-center gap-2">{wayOut}</span>}
               <button
                 type="button"
                 onClick={toggleHeaderChrome}
@@ -228,6 +241,7 @@ export default function PropertiesDoor() {
           {!headerCollapsed && (
             <div className="pb-3 sm:pb-4">
               <p className="text-xs sm:text-sm text-[#5A5751] ts-chrome-region" style={serif}>{brand.tagline}</p>
+              {shown && <div className="sm:hidden mt-2 flex items-center gap-4 min-h-[44px] ts-chrome-region">{wayOut}</div>}
               {/* Comfort controls: theme + text size, the platform staples, from
                   the same libs the whole PoeTech app uses. */}
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5 ts-chrome-region ts-escape-hatch bg-white" role="group" aria-label="Comfort controls" data-testid="properties-door-comfort">
@@ -298,7 +312,9 @@ export default function PropertiesDoor() {
         {/* A GUEST'S CARD (DR-0898). A code scanned inside a short stay opens
             the report form, signed in or not: the guest came to say what is
             wrong, and nothing about a session changes what they may do. */}
-        {guestToken ? <GuestReportPage token={guestToken} /> : (<>
+        {guestToken ? <GuestReportPage token={guestToken} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
+          <TenantForm rentalId={home} session={session} onOpenApp={() => { enterDoor(DOORS.properties); navigate(`${POE_PROPERTIES.scope}app/?properties=1`); }} />
+        )) : (<>
         {session === undefined && (
           <p className="text-xs text-[#5A5751] p-2" style={serif}>Checking your sign-in…</p>
         )}
@@ -723,7 +739,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           ) : (
             <p className="pp-panel-note">
               Your place is tied to the email address <strong>or the cell phone number</strong> your landlord used to invite you — that
-              is how the app knows which one is yours. Nothing to set up.
+              is how the app knows which one is yours. No invitation yet? Ask us to text you the link for your home.
             </p>
           )}
           {preview && (
@@ -906,6 +922,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
   const [failed, setFailed] = useState('');
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
+  const [kept, setKept] = useState(() => (typeof window === 'undefined' ? null : myKeptApplication()));
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
   if (sent) {
@@ -914,9 +931,9 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
         <button type="button" onClick={onBack} className={`pp-back ${FOCUS_RING}`}>← Back to the homes</button>
         <div className="pp-panel" role="status" data-testid="apply-sent">
         <p className="pp-panel-lead">{sent}</p>
+        {!preview && kept && <p className="pp-panel-note"><a className="underline" href={statusUrl(kept)}>See where your application stands</a>. Save that link, or come back here on this phone.</p>}
         <p className="pp-panel-note">
-          You do not need an account for us to read this. If you want one — to follow your application and, once you are approved,
-          to reach your unit — you can make one any time from this page.
+          You do not need an account for any of this. Once you are approved, we text you the link that opens your home.
         </p>
         </div>
       </div>
@@ -951,6 +968,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
       email: values['applicant.email'], phone: values['applicant.cellPhone'], answers: values,
     });
     setBusy(false);
+    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId); setKept(res.applicationId); }
     if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. Someone will reach out about the next step.');
     else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
   };
@@ -996,6 +1014,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
           {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
         </select>
       )}
+      {!preview && kept && <p className="pp-panel-note">You sent one from this phone. <a className="underline" href={statusUrl(kept)}>See where it stands</a>.</p>}
       <p className="pp-panel-note" style={{ marginTop: 0 }}>Nine answers and you can send it. Everything after that is optional.</p>
       {sections(true)}
       <details className="mb-4" data-testid="apply-optional">

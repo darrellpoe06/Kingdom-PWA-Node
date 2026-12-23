@@ -4841,6 +4841,21 @@
       "notes": ""
     },
     {
+      "id": "past-applications-and-status",
+      "date": "2026-12-23",
+      "task": "Old applications come in as history, and an applicant can see where theirs stands",
+      "drs": [
+        "DR-2248"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "dr2139-python-advisory-dated-deferral",
       "date": "2026-12-22",
       "task": "A Python advisory with no fix is deferred with a date (DR-2139): pillow CVE-2026-137940, the pip-audit step reads live ids from the guard",
@@ -7579,6 +7594,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 5,
       "notes": "Proven to catch: WATCH is a button that opens home at worship; Full screen lays the same page over the screen."
+    },
+    {
+      "id": "tenant-form",
+      "date": "2026-12-23",
+      "task": "Current-tenant form: one link, login and answers in one send, landlord's list",
+      "drs": [
+        "DR-2246"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
       "id": "DR-1780",
