@@ -27,6 +27,8 @@ import { readApplyTarget, readListingTarget, resolveScan } from '../modules/prop
 import { readReportToken } from '../modules/properties/guest-report.js';
 import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
 import { readHomeTarget } from '../modules/properties/tenant-form.js';
+import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx';
+import { keepMyApplication, myKeptApplication, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
 import TenantForm from '../modules/properties/TenantForm.jsx';
 import { LifeWall } from '../modules/properties/StayWall.jsx';
 import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlordSeat, claimLandlordSpace } from '../modules/properties/cloud.js';
@@ -139,6 +141,8 @@ export default function PropertiesDoor() {
   // A TENANT'S FORM (DR-2246): the link names the home. It holds the page through
   // its own sign-in, so the answers are never unmounted by the login they make.
   const home = useMemo(() => (typeof window === 'undefined' ? null : readHomeTarget(window.location.search)), []);
+  // Where an application stands, for whoever holds its link (DR-2248).
+  const standing = useMemo(() => (typeof window === 'undefined' ? null : readStatusTarget(window.location.search)), []);
   const view = doorSession(DOORS.properties, session || null);
   const shown = left ? null : view.session;
 
@@ -308,7 +312,7 @@ export default function PropertiesDoor() {
         {/* A GUEST'S CARD (DR-0898). A code scanned inside a short stay opens
             the report form, signed in or not: the guest came to say what is
             wrong, and nothing about a session changes what they may do. */}
-        {guestToken ? <GuestReportPage token={guestToken} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
+        {guestToken ? <GuestReportPage token={guestToken} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
           <TenantForm rentalId={home} session={session} onOpenApp={() => { enterDoor(DOORS.properties); navigate(`${POE_PROPERTIES.scope}app/?properties=1`); }} />
         )) : (<>
         {session === undefined && (
@@ -943,6 +947,7 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
   const [failed, setFailed] = useState('');
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
+  const [kept, setKept] = useState(() => (typeof window === 'undefined' ? null : myKeptApplication()));
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
   if (!open) {
@@ -957,6 +962,7 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
     return (
       <div className="pp-panel mt-4">
         <p className="pp-panel-lead">{sent}</p>
+        {!preview && kept && <p className="pp-panel-note"><a className="underline" href={statusUrl(kept)}>See where your application stands</a>. Save that link, or come back here on this phone.</p>}
         <p className="pp-panel-note">
           You do not need an account for us to read this. If you want one — to follow your application and, once you are approved,
           to reach your unit — you can make one any time from this page.
@@ -988,6 +994,7 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
       email: values['applicant.email'], phone: values['applicant.cellPhone'], answers: values,
     });
     setBusy(false);
+    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId); setKept(res.applicationId); }
     if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. Someone will reach out about the next step.');
     else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
   };
@@ -1034,6 +1041,7 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
           {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
         </select>
       )}
+      {!preview && kept && <p className="pp-panel-note">You sent one from this phone. <a className="underline" href={statusUrl(kept)}>See where it stands</a>.</p>}
       <p className="pp-panel-lead">Nine answers and you can send it. Everything after that is optional.</p>
       {sections(true)}
       <details className="mb-4" data-testid="apply-optional">

@@ -28,9 +28,7 @@ export async function loadApplications(client = supabase) {
   try {
     const { data, error } = await client
       .from('rental_applications')
-      .select(
-        'id, instance_id, rental_id, applicant_name, applicant_email, applicant_phone, answers, status, decision_reason, decided_by, decided_at, created_at'
-      )
+      .select('*') // every column the reader may have, so a new one never breaks an older database
       .order('created_at', { ascending: false })
       .limit(500);
     if (error) return no('read-failed', error);
@@ -54,6 +52,28 @@ export async function patchApplication(id, patch = {}, client = supabase) {
     const { data, error } = await client.from('rental_applications').update(row).eq('id', id).select('id, status, decision_reason, decided_at').single();
     if (error) return no('update-failed', error);
     return ok({ application: data });
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
+/** History, filed once (0359): the landlord's old applications, with the day each was really sent. */
+export async function importPastApplications(instanceId, rows, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('import_past_applications', { p_instance: instanceId, p_rows: rows });
+    return error ? no('import-failed', error) : ok({ added: data || 0 });
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
+/** One word about the application whose id this person holds (0359). */
+export async function myApplicationStatus(id, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('my_application_status', { p_application: id });
+    if (error) return no('read-failed', error);
+    const row = Array.isArray(data) ? data[0] : data;
+    return ok({ status: row?.status || 'none', sentAt: row?.sent_at || null, decidedAt: row?.decided_at || null });
   } catch (e) {
     return no('unexpected', e);
   }

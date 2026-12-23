@@ -5,6 +5,7 @@ import supabase, { signUpWithPhonePin, signInWithPhonePin } from '../../lib/supa
 import { createTenancy, updateTenancy, inviteToProperties } from './cloud.js';
 import { tenancyForTenantInvite } from './staging.js';
 import { detailsFrom } from './tenant-form.js';
+import { detailsFromApplication } from './past-applications.js';
 
 const no = (reason, error) => ({ ok: false, reason, error: error?.message || (error ? String(error) : null) });
 
@@ -131,4 +132,25 @@ export async function readyToText({ row, name, phone }, io = { createTenancy, up
     scopeRef: t.door.rental_ref,
     displayName: who,
   });
+}
+
+/**
+ * What an application already says, put on the home its sender lives in, so
+ * nobody types it twice (DR-2248). A name or a phone on file is never changed.
+ */
+export async function fillFromApplication({ row, app }, io = { createTenancy, updateTenancy, saveTenancyDetails }) {
+  const t =
+    row.name && row.door
+      ? { ok: true, door: row.door }
+      : await tenancyFor({ rental: row.rental, door: row.door, name: row.name || app.applicant_name, phone: row.phone || app.applicant_phone }, io);
+  if (!t.ok) return t;
+  const patch = {};
+  if (!t.door.tenant_phone && app.applicant_phone) patch.tenant_phone = app.applicant_phone;
+  if (!t.door.tenant_email && app.applicant_email) patch.tenant_email = app.applicant_email;
+  if (Object.keys(patch).length) {
+    const u = await io.updateTenancy(t.door.id, patch, { summary: 'phone and email taken from their application.', instanceId: t.door.instance_id });
+    if (!u.ok) return u;
+  }
+  // What is already answered on this home stands; the application fills the gaps.
+  return io.saveTenancyDetails(t.door.id, { ...detailsFromApplication(app), ...row.answers });
 }

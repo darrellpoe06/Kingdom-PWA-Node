@@ -19,7 +19,9 @@ import {
   tenantFormText,
   tenantFormUrl,
 } from './tenant-form.js';
-import { decideTenantForm, loadTenantForms, readyToText, saveTenancyDetails, tenancyFor } from './tenant-form-cloud.js';
+import { decideTenantForm, fillFromApplication, loadTenantForms, readyToText, saveTenancyDetails, tenancyFor } from './tenant-form-cloud.js';
+import { loadApplications } from './applications-cloud.js';
+import { applicationsFor } from './past-applications.js';
 import { applyUrl } from './apply-link.js';
 import { smsHref } from '../../lib/dispatch.js';
 import { formatPhone } from '../../lib/member-contact.js';
@@ -28,7 +30,7 @@ import { SEEN_EVENT } from '../../lib/assigned-work.js';
 
 /** What this list clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const TENANT_FORM_KINDS = Object.freeze(['tenant-form-new']);
-const CLOUD = Object.freeze({ loadTenantForms, readyToText, decideTenantForm, saveTenancyDetails, tenancyFor });
+const CLOUD = Object.freeze({ loadTenantForms, loadApplications, fillFromApplication, readyToText, decideTenantForm, saveTenancyDetails, tenancyFor });
 const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
 const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]`;
 const primary = `${btn} bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]`;
@@ -88,7 +90,37 @@ function FillIn({ row, onSave, onClose }) {
   );
 }
 
-function Home({ row, busy, act }) {
+/** Their own application, already on file, so nobody types it again. */
+function FromApplication({ row, applications, busy, onUse }) {
+  const likely = useMemo(() => applicationsFor(row, applications), [row, applications]);
+  const [id, setId] = useState(likely[0]?.theirs ? likely[0].app.id : '');
+  if (!likely.length) return null;
+  return (
+    <label className="block text-xs text-[#1A1815] mt-2" data-testid={`from-application-${row.id}`}>
+      Use an application they already sent
+      <span className="flex flex-wrap gap-2 mt-1">
+        <select
+          className="flex-1 min-w-0 text-sm border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px]"
+          value={id}
+          onChange={(e) => setId(e.target.value)}
+        >
+          <option value="">Choose one</option>
+          {likely.map(({ app, theirs, here }) => (
+            <option key={app.id} value={app.id}>
+              {app.applicant_name}, {new Date(app.created_at).getFullYear()}
+              {theirs ? ' (looks like them)' : here ? ' (applied for this home)' : ''}
+            </option>
+          ))}
+        </select>
+        <button type="button" className={ghost} disabled={busy || !id} onClick={() => onUse(likely.find((l) => l.app.id === id).app)}>
+          Use it
+        </button>
+      </span>
+    </label>
+  );
+}
+
+function Home({ row, busy, act, applications }) {
   const [open, setOpen] = useState(false);
   const [filling, setFilling] = useState(false);
   const [phone, setPhone] = useState(row.phone);
@@ -124,7 +156,8 @@ function Home({ row, busy, act }) {
         </div>
       )}
 
-      {!asked && row.stands !== 'filled' && (
+      {!asked && row.stands !== 'filled' && <FromApplication row={row} applications={applications} busy={busy} onUse={(app) => act.use(row, app)} />}
+      {!asked && !row.invite?.claimed_at && (row.stands !== 'filled' || row.filledBy === 'landlord') && (
         <div className="mt-2">
           {!row.phone && (
             <label className="block text-xs text-[#1A1815] mb-2">
@@ -133,7 +166,7 @@ function Home({ row, busy, act }) {
             </label>
           )}
           <button type="button" className={`${primary} mr-2`} disabled={busy || !good} onClick={() => act.text(row, phone, href)}>
-            {row.stands === 'not-sent' ? 'Text them the form' : 'Text it again'}
+            {row.invite ? 'Text it again' : row.stands === 'filled' ? 'Text them their login' : 'Text them the form'}
           </button>
           <button type="button" className={ghost} onClick={() => act.copy(row)}>
             Copy the link
@@ -179,6 +212,7 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const [bad, setBad] = useState('');
+  const [applications, setApplications] = useState([]);
 
   const read = useCallback(async () => {
     const r = await io.loadTenantForms();
@@ -188,6 +222,8 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
         : { loading: false, ok: false, requests: [], details: [], reason: r.error || r.reason }
     );
     if (r.ok && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(SEEN_EVENT, { detail: { kinds: [...TENANT_FORM_KINDS] } }));
+    const a = await io.loadApplications?.();
+    if (a?.ok) setApplications(a.applications || []);
   }, [io]);
   useEffect(() => {
     read();
@@ -240,6 +276,11 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
         return t.ok ? io.decideTenantForm({ requestId: row.request.id, decision: 'approved', tenancyId: t.door.id }) : t;
       }, 'They are in, and their answers are on this home.'),
     no: (row) => run(() => io.decideTenantForm({ requestId: row.request.id, decision: 'denied' }), 'Turned away. Nothing was opened to them.'),
+    use: (row, app) =>
+      run(
+        () => io.fillFromApplication({ row, app }),
+        `Filled in from ${app.applicant_name}’s application. Read it over, and correct anything that has changed.`
+      ),
     fill: (row, v) =>
       run(async () => {
         const t = row.door
@@ -297,7 +338,7 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
           )}
           <ul className="space-y-2">
             {rows.map((row) => (
-              <Home key={`${row.id}-${row.stands}`} row={row} busy={busy} act={act} />
+              <Home key={`${row.id}-${row.stands}`} row={row} busy={busy} act={act} applications={applications} />
             ))}
           </ul>
         </>

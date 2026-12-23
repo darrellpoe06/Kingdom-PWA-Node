@@ -189,7 +189,7 @@ const u32 = (dv, o) => dv.getUint32(o, true);
 // record → central directory (authoritative sizes/offsets). Only `wanted` names
 // are inflated (we need ~4 of 55 CSVs). Returns { filename: text }. Fail-soft.
 export async function unzipEntries(arrayBuffer, wanted) {
-  const want = wanted instanceof Set ? wanted : new Set(wanted || []);
+  const want = typeof wanted === 'function' ? { has: wanted } : wanted instanceof Set ? wanted : new Set(wanted || []);
   const out = {};
   try {
     const bytes = new Uint8Array(arrayBuffer);

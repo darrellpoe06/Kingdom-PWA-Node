@@ -287,7 +287,7 @@ export function tenantFormArrivals(rows) {
 /** Applications to rent still marked New, for the landlord who may read them (loadApplications rows). */
 export function applicationArrivals(rows) {
   return (Array.isArray(rows) ? rows : [])
-    .filter((r) => r && r.id && r.status === 'submitted')
+    .filter((r) => r && r.id && r.status === 'submitted' && !r.imported_from) // history does not ring (0359)
     .map((r) => ({
       kind: 'application-new',
       id: `application-new:${r.id}`,
