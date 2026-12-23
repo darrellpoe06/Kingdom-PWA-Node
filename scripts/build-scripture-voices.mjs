@@ -560,12 +560,43 @@ export function tagGodheadSpeech(file, chapters, { jesusByRef = new Map() } = {}
 // ---------------------------------------------------------------------------
 // 3. Write the per-book assets.
 // ---------------------------------------------------------------------------
+// THE SOURCE'S OWN RED-LETTER SLIPS, corrected (DR-2266). The KJV file marks
+// these whole verses as Jesus speaking; read against the verse, and against the
+// WEB publisher's own marks, they are the narrator, the centurion's friends, or
+// Simon the Pharisee. null: no word of His is in the verse. Otherwise: the first
+// and last words He says in it.
+export const JESUS_CORRECTED = {
+  Matthew: {
+    '13:57': ['A prophet is not', 'his own house.'], '22:42': ['What think ye', 'whose son is he?'],
+    '24:1': null, '24:2': ['See ye not', 'be thrown down.'], '26:40': ['What, could ye', 'one hour?'],
+  },
+  Mark: {
+    '8:22': null, '8:23': null, '8:24': null, '8:25': null,
+    '8:26': ['Neither go', 'in the town.'], '8:27': ['Whom do men', 'that I am?'], '8:34': ['Whosoever will', 'follow me.'],
+  },
+  Luke: {
+    '7:1': null, '7:2': null, '7:3': null, '7:4': null, '7:5': null, '7:6': null, '7:7': null, '7:8': null,
+    '7:9': ['I say unto you', 'not in Israel.'], '7:24': ['What went ye', 'with the wind?'],
+    '7:36': null, '7:37': null, '7:38': null, '7:39': null, '7:40': ['Simon, I have', 'unto thee.'],
+    '22:61': ['Before the cock', 'me thrice.'],
+  },
+};
+
 export function buildBook(file, chapters, osisWords, osisId) {
   const jesusByRef = new Map();
   chapters.forEach((verses, ci) => verses.forEach((text, vi) => {
     const runs = jesusRuns(text, osisWords.get(`${osisId}.${ci + 1}.${vi + 1}`));
     if (runs.length) jesusByRef.set(`${ci + 1}:${vi + 1}`, runs.map(([s, e]) => ['jesus', s, e]));
   }));
+  for (const [ref, words] of Object.entries(JESUS_CORRECTED[file] || {})) {
+    jesusByRef.delete(ref);
+    if (!words) continue;
+    const [c, v] = ref.split(':').map(Number);
+    const text = chapters[c - 1][v - 1];
+    const [s, last] = [text.indexOf(words[0]), text.indexOf(words[1])];
+    if (s < 0 || last < s) throw new Error(`JESUS_CORRECTED ${file} ${ref}: those words are not in the verse`);
+    jesusByRef.set(ref, [['jesus', s, last + words[1].length]]);
+  }
   const godhead = tagGodheadSpeech(file, chapters, { jesusByRef });
   for (const [ref, spans] of readByHand(file, chapters)) godhead.set(ref, spans);
   const merged = new Map(godhead);

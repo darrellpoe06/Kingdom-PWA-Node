@@ -21,20 +21,22 @@ import { THEMES, themeMarkerStyle } from './scripture-themes.js';
 
 // The lexicon: theme key -> the KJV word forms that mark that theme. Kept
 // CONSERVATIVE and whole-word; a word belongs to at most one theme so the color
-// code stays legible. Chosen from how each theme actually reads in the KJV.
+// code stays legible. Chosen from how each theme actually reads in the KJV, with
+// the World English Bible's forms of the same words beside them (DR-2266):
+// redeemeth and redeems, saviour and savior.
 export const THEME_WORDS = {
   covenant: ['covenant', 'covenants', 'covenanted'],
-  redemption: ['redeem', 'redeemed', 'redeemeth', 'redeemer', 'redemption', 'ransom', 'ransomed', 'purchased'],
+  redemption: ['redeem', 'redeemed', 'redeemeth', 'redeems', 'redeemer', 'redemption', 'ransom', 'ransomed', 'purchased'],
   grace: ['grace', 'gracious', 'graciously'],
-  faith: ['faith', 'faithful', 'faithfulness', 'believe', 'believed', 'believeth', 'believest', 'believing', 'belief', 'trust', 'trusted', 'trusteth'],
-  kingdom: ['kingdom', 'kingdoms', 'reign', 'reigned', 'reigneth', 'throne'],
-  holiness: ['holy', 'holiness', 'sanctify', 'sanctified', 'sanctifieth', 'hallowed', 'consecrate', 'consecrated'],
-  love: ['love', 'loved', 'lovest', 'loveth', 'lovingkindness', 'beloved', 'charity', 'mercy', 'merciful', 'mercies', 'compassion'],
+  faith: ['faith', 'faithful', 'faithfulness', 'believe', 'believed', 'believeth', 'believest', 'believes', 'believing', 'belief', 'trust', 'trusted', 'trusteth', 'trusts'],
+  kingdom: ['kingdom', 'kingdoms', 'reign', 'reigned', 'reigneth', 'reigns', 'throne'],
+  holiness: ['holy', 'holiness', 'sanctify', 'sanctified', 'sanctifieth', 'sanctifies', 'hallowed', 'consecrate', 'consecrated'],
+  love: ['love', 'loved', 'lovest', 'loveth', 'loves', 'lovingkindness', 'beloved', 'charity', 'mercy', 'merciful', 'mercies', 'compassion'],
   spirit: ['spirit', 'spirits', 'ghost'],
   life: ['life', 'living', 'resurrection', 'immortality', 'immortal', 'everlasting', 'eternal'],
-  sin: ['sin', 'sins', 'sinned', 'sinneth', 'sinner', 'sinners', 'sinful', 'iniquity', 'iniquities', 'transgression', 'transgressions', 'transgress', 'transgressed', 'trespass', 'trespasses', 'wicked', 'wickedness'],
+  sin: ['sin', 'sins', 'sinned', 'sinneth', 'sinning', 'sinner', 'sinners', 'sinful', 'iniquity', 'iniquities', 'transgression', 'transgressions', 'transgress', 'transgressed', 'trespass', 'trespasses', 'wicked', 'wickedness'],
   judgment: ['judge', 'judged', 'judgeth', 'judgment', 'judgments', 'judgement', 'condemn', 'condemned', 'condemnation', 'wrath', 'vengeance', 'recompense'],
-  salvation: ['salvation', 'save', 'saved', 'saveth', 'saviour', 'deliver', 'delivered', 'delivereth', 'deliverance'],
+  salvation: ['salvation', 'save', 'saved', 'saveth', 'saves', 'saviour', 'savior', 'deliver', 'delivered', 'delivereth', 'delivers', 'deliverance'],
 };
 
 // Reverse index word -> theme key, built once. If the same word were listed under

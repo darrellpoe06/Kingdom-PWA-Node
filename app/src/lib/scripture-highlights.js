@@ -58,7 +58,7 @@ export const HIGHLIGHT_STYLES = [
     // the Godhead's own color. It never marks anything else in this palette.
     key: 'crimson', label: 'The Blood', kind: 'foreground', meaning: 'the Blood of Jesus — redemption; red belongs to the Godhead',
     swatch: '#B01E1E',
-    css: { color: '#B01E1E', fontWeight: 600 },
+    css: { color: 'var(--voice-red, #B01E1E)', fontWeight: 600 },
   },
   {
     key: 'royal', label: 'Warning', kind: 'foreground', meaning: 'rejection, wrath, the road not to take',

@@ -5877,6 +5877,21 @@
       "notes": "Public repo: minutes free; CI is 1336 of about 1500 runner minutes"
     },
     {
+      "id": "voices-in-both-editions",
+      "date": "2026-12-23",
+      "task": "Red letters and voices in the World English Bible, and 17 KJV verses corrected",
+      "drs": [
+        "DR-2266"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "l449-fold",
       "date": "2026-12-22",
       "task": "Fold L449 into L393 (DR-2153)",

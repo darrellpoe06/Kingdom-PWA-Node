@@ -70,8 +70,8 @@ export function castPitch(assignments, voiceKey) {
 // is 'narrator' for the narration and a character key for the verified quotes.
 // Reuses the same segmenter the color view uses, so what is colored is what is
 // cast — they can never drift. Pure.
-export function segmentByVoice(ref, text) {
-  const runs = segmentsForVerse(String(text == null ? '' : text), voiceSpansFor(ref, text));
+export function segmentByVoice(ref, text, edition = 'kjv') {
+  const runs = segmentsForVerse(String(text == null ? '' : text), voiceSpansFor(ref, text, edition));
   return runs.map((r) => ({ text: r.text, voice: r.style === 'none' ? 'narrator' : r.style }));
 }
 
@@ -79,11 +79,11 @@ export function segmentByVoice(ref, text) {
 // voice-tagged runs, with adjacent same-voice runs merged (so the engine speaks
 // smooth phrases, not choppy fragments). `verses` is [{ v, text }]; `refOf(v)`
 // builds the reference string. Returns [{ ref, voice, text }] in reading order.
-export function castScript(verses, refOf) {
+export function castScript(verses, refOf, edition = 'kjv') {
   const out = [];
   for (const { v, text } of (verses || [])) {
     const ref = refOf(v);
-    for (const run of segmentByVoice(ref, text)) {
+    for (const run of segmentByVoice(ref, text, edition)) {
       const trimmed = run.text;
       if (!trimmed) continue;
       const last = out[out.length - 1];
