@@ -85,6 +85,7 @@ import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
+import TeamActivity from './TeamActivity.jsx';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
 import { placeDoorsOnTheMap } from './place-on-map.js';
@@ -1901,6 +1902,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }} />
               {/* WHO SEES WHAT (DR-1198): the evaluated matrix, read where
                   people are invited, one face at a time. */}
+              {role === 'owner' && !preview && <TeamActivity invites={invites} />}
               {(role === 'owner' || role === 'manager') && <AccessMatrix />}
             </>);
           default:

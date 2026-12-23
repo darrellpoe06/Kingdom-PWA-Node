@@ -14,7 +14,8 @@ Who does each step, where in the app, what it writes, and what reads it next. On
 | 8. Send a worker | Owner or manager | Dispatch | the job, and a text from their own phone | the worker's own list | Working |
 | 9. Do the work | 1099 worker | their jobs | `request_documentation`, pictures | the job, the home's history | Working |
 | 10. Who fixed what | Owner and manager | under the Work board | reads the clock on each job | who to call next | With DR-2264 |
-| 11. Notes | Everyone on the home | History | `tenancy_notes`, with "family only" | the home's history | Working |
+| 11. What the team did | Owner only | People | reads the same clock, by person | who keeps which check marks | With DR-2265 |
+| 12. Notes | Everyone on the home | History | `tenancy_notes`, with "family only" | the home's history | Working |
 
 ## Who manages whom
 
@@ -38,4 +39,3 @@ The database enforces each of these; the screen only offers what the database al
 | A tenant's text becomes a job by itself | A phone number the app can receive on. Until then it is pasted in by hand. `re-review: 2027-01-06` |
 | What a repair cost, on the job | A cost box on the job and its place in the books. `re-review: 2026-12-30` |
 | A manager invites their own workers | A rule that lets a manager grant only what they hold. `re-review: 2026-12-30` |
-| The owner sees what a manager did, in one list | A page over `door_events`. `re-review: 2026-12-30` |
