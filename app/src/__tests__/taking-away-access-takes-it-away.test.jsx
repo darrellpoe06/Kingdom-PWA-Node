@@ -16,7 +16,17 @@ import { buildTenancyNote, buildHistory } from '../modules/properties/model.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const door = { id: 't1', instance_id: 'i1', rental_ref: 'D1' };
-const invite = (over) => ({ id: 'inv1', instance_id: 'i1', tenancy_id: 't1', email: 'manager@example.com', role_label: 'manager', display_name: 'Sample Manager', capabilities: ['request.manage', 'rentroll.view'], claimed_at: '2026-12-01T00:00:00Z', ...over });
+const invite = (over) => ({
+  id: 'inv1',
+  instance_id: 'i1',
+  tenancy_id: 't1',
+  email: 'manager@example.com',
+  role_label: 'manager',
+  display_name: 'Sample Manager',
+  capabilities: ['request.manage', 'rentroll.view'],
+  claimed_at: '2026-12-01T00:00:00Z',
+  ...over,
+});
 
 let root, host;
 const show = async (props) => {
@@ -35,7 +45,14 @@ const press = (el) => act(async () => el.dispatchEvent(new MouseEvent('click', {
 /** A database that changes `rows` rows, and remembers what it was asked. */
 const cloud = (rows) => {
   const asked = [];
-  return { asked, from: () => ({ update: (patch) => ({ in: (_, ids) => ({ select: async () => (asked.push({ patch, ids }), { data: ids.slice(0, rows).map((id) => ({ id })), error: null }) }) }) }) };
+  return {
+    asked,
+    from: () => ({
+      update: (patch) => ({
+        in: (_, ids) => ({ select: async () => (asked.push({ patch, ids }), { data: ids.slice(0, rows).map((id) => ({ id })), error: null }) }),
+      }),
+    }),
+  };
 };
 
 describe('the owner', () => {
@@ -72,7 +89,11 @@ describe('everyone else', () => {
     expect(button('Change what they may do')).toBeUndefined();
   });
   it('a write that changed nobody is said as refused, never as done', async () => {
-    for (const write of [(c) => revokeInvite(['a'], c), (c) => giveAccessBack(['a'], c), (c) => setInviteCapabilities(['a'], 'manager', ['request.manage'], c)]) {
+    for (const write of [
+      (c) => revokeInvite(['a'], c),
+      (c) => giveAccessBack(['a'], c),
+      (c) => setInviteCapabilities(['a'], 'manager', ['request.manage'], c),
+    ]) {
       expect((await write(cloud(0))).ok).toBe(false);
       expect((await write(cloud(1))).ok).toBe(true);
     }
