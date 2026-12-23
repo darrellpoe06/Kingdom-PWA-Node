@@ -132,11 +132,13 @@ describe('the report stays reported and the house is traced to its real rules', 
   });
 
   it('no tool from the countdown is named in a reader place', () => {
-    for (const p of READER_PLACES) expect(place(MODULE, p), p).not.toMatch(/Supabase|Notion|Blender|Pixel Lab|Serena|Chrome|Context 7|Upstash|Figma|Framelink|Playwright/i);
+    for (const p of READER_PLACES)
+      expect(place(MODULE, p), p).not.toMatch(/Supabase|Notion|Blender|Pixel Lab|Serena|Chrome|Context 7|Upstash|Figma|Framelink|Playwright/i);
   });
 
   it('no product, platform or vendor is named in a reader place (the tool taught as a tool)', () => {
-    for (const p of READER_PLACES) expect(place(MODULE, p), p).not.toMatch(/OpenAI|Anthropic|Claude|ChatGPT|Microsoft|GitHub|Hugging|Gemini|Google|Cursor|MCP\b/);
+    for (const p of READER_PLACES)
+      expect(place(MODULE, p), p).not.toMatch(/OpenAI|Anthropic|Claude|ChatGPT|Microsoft|GitHub|Hugging|Gemini|Google|Cursor|MCP\b/);
   });
 
   it('the adult lesson quotes no reference more than three times (DR-2010), and the earlier weeks are named', () => {

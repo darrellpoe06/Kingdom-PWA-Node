@@ -99,7 +99,6 @@ function fillDeep(value) {
 
 const REVIEW = 're-review: 2027-03-23';
 
-
 const FACTS = {
   lesson: `WHERE WE STAND ON THE FACTS. REPORTED, by the video's narrator and taught as his: that there are tens of thousands of these tool servers; the star counts and monthly search figures he gives for each; that one browser server carries more than thirty tools; which servers are official and which are community projects. None of those figures was checked against the publishers. What is plain, and taught here as plain, is how the plug works: every connected server adds its tool descriptions to what the helper reads, so more servers cost more. ${REVIEW}.`,
   child: `WHAT IS SURE AND WHAT IS NOT. A man made a video about computer helper add-ons. His numbers are his. We have not checked them. ${REVIEW}.`,

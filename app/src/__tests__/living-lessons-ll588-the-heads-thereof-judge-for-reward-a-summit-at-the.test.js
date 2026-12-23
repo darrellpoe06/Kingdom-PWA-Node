@@ -38,7 +38,9 @@ describe('L588 — two columns kept, no verdict on any person, why He allows it 
     }
   });
   it('no official, host, guest or brand is named, the off-subject segments are left out, and the empty seat stays with L575', () => {
-    expect(reader()).not.toMatch(/Trump|Putin|Zelensky|Starmer|Burnham|Barnum|Rubio|Hegseth|Blanche|Musk|Ellison|Kelly|Comey|Crowley|Nichols|Glaude|Kirby|Gaspard|Kamen|Doral|Epstein|Hanoi|South Africa/);
+    expect(reader()).not.toMatch(
+      /Trump|Putin|Zelensky|Starmer|Burnham|Barnum|Rubio|Hegseth|Blanche|Musk|Ellison|Kelly|Comey|Crowley|Nichols|Glaude|Kirby|Gaspard|Kamen|Doral|Epstein|Hanoi|South Africa/
+    );
     expect(lesson.lesson).toMatch(/L575/);
     expect(lesson.lesson).toMatch(/gives no verdict of its own on any person/);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-23/);

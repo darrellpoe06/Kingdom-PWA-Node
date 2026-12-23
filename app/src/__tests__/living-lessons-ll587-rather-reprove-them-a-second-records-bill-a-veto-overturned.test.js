@@ -38,7 +38,9 @@ describe('L587 — two columns kept, no verdict on any person, why He allows it 
     }
   });
   it('no official, host, guest or victim is named, every vote count is marked reported, and the first law is left to L437', () => {
-    expect(reader()).not.toMatch(/Trump|Raskin|Psaki|Blanche|Maxwell|Lutnick|Comey|Budd|Norman|McCary|Tuberville|Massie|Massey|Sherman|McFarland|Turner|Chris /);
+    expect(reader()).not.toMatch(
+      /Trump|Raskin|Psaki|Blanche|Maxwell|Lutnick|Comey|Budd|Norman|McCary|Tuberville|Massie|Massey|Sherman|McFarland|Turner|Chris /
+    );
     for (const text of bands().slice(0, 1).concat([lesson.levels.youth, lesson.levels.teen, lesson.levels.senior])) {
       for (const m of text.matchAll(/415 to 5/g)) {
         expect(text.slice(Math.max(0, m.index - 60), m.index)).toMatch(/reported/);
