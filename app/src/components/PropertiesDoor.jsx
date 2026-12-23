@@ -34,7 +34,7 @@ import { heroSlides, heroFallbackWhy } from '../modules/properties/hero-slides.j
 import { readWhoIntent, withWhoIntent, withoutWhoIntent, LANDLORD_PATHS, landingFor, holdsSeat, navigate } from '../modules/properties/own-space.js';
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
 import { vacancyUnits, readFailureLine } from '../modules/properties/vacancy-unit.js';
-import { APPLICATION_SECTIONS, validateApplication } from '../modules/properties/intake.js';
+import { APPLICATION_SECTIONS, validateApplication, missingInWords } from '../modules/properties/intake.js';
 // WHAT AN APPLICANT IS OWED IN WRITING (DR-0357): the criteria every
 // application is judged by and the fair-housing commitment it is read under.
 // Read live where the reader's instance can be resolved (a signed-in
@@ -942,6 +942,7 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
   // A send that failed leaves every answer where it was typed (DR-2214).
   const [failed, setFailed] = useState('');
   const [busy, setBusy] = useState(false);
+  const [tried, setTried] = useState(false);
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
   if (!open) {
@@ -965,7 +966,60 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
   }
 
   const check = validateApplication(values);
+  const missing = missingInWords(check.missing);
   const name = `${values['applicant.firstName'] || ''} ${values['applicant.lastName'] || ''}`.trim();
+  const field = (key) => box.current?.querySelector(`[data-field="${key}"]`) || null;
+  const goTo = (key) => {
+    const el = field(key);
+    if (!el) return;
+    const folded = el.closest('details'); if (folded) folded.open = true;
+    try { el.scrollIntoView({ behavior: motionBehavior(), block: 'center' }); } catch { /* focus still moves */ }
+    el.focus({ preventScroll: true });
+  };
+  const send = async () => {
+    setTried(true); setFailed('');
+    if (missing.length) {
+      goTo(missing[0].key);
+      return;
+    }
+    setBusy(true);
+    const res = await submitApplication({
+      rentalId: unit || null, name,
+      email: values['applicant.email'], phone: values['applicant.cellPhone'], answers: values,
+    });
+    setBusy(false);
+    if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. Someone will reach out about the next step.');
+    else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
+  };
+  // The needed questions first, the rest folded away under them.
+  const sections = (needed) => APPLICATION_SECTIONS.map((section) => {
+    const fields = section.fields.filter((f) => f.collect === 'app' && f.required === needed);
+    if (!fields.length) return null;
+    return (
+      <fieldset key={section.id} className="mb-3">
+        <legend>{section.title}</legend>
+        {section.note && !needed && <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>{section.note}</p>}
+        {fields.map((f) => {
+          const key = `${section.id}.${f.id}`;
+          const blank = tried && check.missing.includes(key);
+          const said = { value: values[key] || '', onChange: set(key), 'data-field': key, 'aria-invalid': blank || undefined };
+          return (
+            <label key={key}>
+              {f.label}{f.required ? ' *' : ''}{blank && <span className="pp-red"> {f.required ? 'needed' : 'check this'}</span>}
+              {f.type === 'yesno' ? (
+                <select {...said}><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select>
+              ) : f.type === 'choice' && f.options ? (
+                <select {...said}><option value="">Choose</option>{f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+              ) : (
+                <input {...said} type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'} inputMode={f.type === 'money' ? 'decimal' : undefined} />
+              )}
+              {f.help && <span className="pp-help">{f.help}</span>}
+            </label>
+          );
+        })}
+      </fieldset>
+    );
+  });
 
   return (
     <div className="pp-panel pp-form mt-4" ref={box} data-testid="apply-form">
@@ -980,59 +1034,35 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
           {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
         </select>
       )}
-      {APPLICATION_SECTIONS.map((section) => {
-        const fields = section.fields.filter((f) => f.collect === 'app');
-        if (!fields.length) return null;
-        return (
-          <fieldset key={section.id} className="mb-3">
-            <legend>{section.title}</legend>
-            {section.note && <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>{section.note}</p>}
-            {fields.map((f) => {
-              const key = `${section.id}.${f.id}`;
-              return (
-                <label key={key}>
-                  {f.label}{f.required ? ' *' : ''}
-                  {f.type === 'yesno' ? (
-                    <select value={values[key] || ''} onChange={set(key)}>
-                      <option value="">—</option><option value="no">No</option><option value="yes">Yes</option>
-                    </select>
-                  ) : (
-                    <input
-                      value={values[key] || ''} onChange={set(key)}
-                      type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'}
-                    />
-                  )}
-                  {f.help && <span className="pp-help">{f.help}</span>}
-                </label>
-              );
-            })}
-          </fieldset>
-        );
-      })}
-      {preview ? (
+      <p className="pp-panel-lead">Nine answers and you can send it. Everything after that is optional.</p>
+      {sections(true)}
+      <details className="mb-4" data-testid="apply-optional">
+        <summary className={`cursor-pointer min-h-[44px] flex items-center font-semibold underline ${FOCUS_RING}`}>Add more if you have it (optional, helps us answer sooner)</summary>
+        {sections(false)}
+      </details>
+      {preview && (
         <p className="pp-panel-note" data-testid="preview-apply-held">
-          Preview: this is the application exactly as an applicant fills it in. It is not sent from the owner&rsquo;s seat; an applicant&rsquo;s own Send puts it on your Applications tab.
+          You are signed in as the landlord. Fill it in for someone here, and Send files it on your Applications tab under their name.
         </p>
-      ) : (
-      <button
-        type="button" disabled={!check.ok || !name || busy}
-        onClick={async () => {
-          setBusy(true); setFailed('');
-          const res = await submitApplication({
-            rentalId: unit || null, name,
-            email: values['applicant.email'], phone: values['applicant.cellPhone'], answers: values,
-          });
-          setBusy(false);
-          if (res.ok) setSent('Your application is in. Someone will reach out about the next step.');
-          else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
-        }}
-        className={`pp-btn ${FOCUS_RING}`}
-      >{busy ? 'Sending…' : 'Send my application'}</button>
+      )}
+      {/* SEND NEVER SITS GRAY (DR-2247). It said "Still needed: 4 required
+          fields" and not which; four unanswered choices read as answered. */}
+      <button type="button" disabled={busy} onClick={send} className={`pp-btn ${FOCUS_RING}`}>{busy ? 'Sending…' : 'Send my application'}</button>
+      {tried && missing.length > 0 && (
+        <div role="alert" className="pp-panel-note mt-3" data-testid="apply-missing">
+          <p>{missing.length === 1 ? 'One answer needs' : `${missing.length} answers need`} you before this can send. Tap one to go to it:</p>
+          <ul>
+            {missing.map((m) => (
+              <li key={m.key}>
+                <button type="button" className={`underline min-h-[44px] text-left ${FOCUS_RING}`} onClick={() => goTo(m.key)}>
+                  {m.label} <span className="font-normal">({m.section})</span>{m.hint ? `: ${m.hint}` : ''}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {failed && <p role="alert" className="pp-panel-note" data-testid="apply-failed">{failed}</p>}
-      {!check.ok && check.missing.length > 0 && (
-        <p className="pp-panel-note">Still needed: {check.missing.length} required field{check.missing.length === 1 ? '' : 's'}.</p>
-      )}
     </div>
   );
 }
