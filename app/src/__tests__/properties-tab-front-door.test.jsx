@@ -150,7 +150,7 @@ describe('the Properties tab: the front door, then Edit', () => {
     expect(appProps.at(-1).viewAs ?? null).toBe(null);
   });
 
-  it('PROVEN TO CATCH: "Looking for a place" shows the live listings and the full application, and nothing is sent from the owner\'s seat', async () => {
+  it('PROVEN TO CATCH: "Looking for a place" shows the live listings and the full application, and an empty one is not sent from the owner\'s seat', async () => {
     const el = await mount();
     await click(el.querySelector('[data-portal="applicant"]'));
     expect(el.querySelector('[data-testid="vacancies-panel"]').textContent).toMatch(/Available now/);
@@ -159,7 +159,8 @@ describe('the Properties tab: the front door, then Edit', () => {
     expect(apply).toBeTruthy();
     await click(apply);
     expect(el.querySelector('[data-testid="preview-apply-held"]')).toBeTruthy();
-    expect([...el.querySelectorAll('button')].some((b) => b.textContent === 'Send my application')).toBe(false);
+    await click([...el.querySelectorAll('button')].find((b) => b.textContent === 'Send my application'));
+    expect(el.querySelector('[data-testid="apply-missing"]')).toBeTruthy();
     expect(sent).toEqual([]);
   });
 });

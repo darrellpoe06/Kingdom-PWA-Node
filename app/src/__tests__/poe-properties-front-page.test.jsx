@@ -196,8 +196,12 @@ describe('the two steps past the cards wear the same look (2026-10-13)', () => {
     expect(Array.from(form.querySelectorAll('legend')).length).toBeGreaterThan(0);
     const send = Array.from(form.querySelectorAll('button')).find((b) => /Send my application/.test(b.textContent));
     expect(send.className).toMatch(/pp-btn/);
-    expect(send.disabled, 'an empty application cannot be sent').toBe(true);
-    await click(back);
+    await click(send);
+    expect(el.querySelector('[data-testid="apply-missing"]'), 'an empty application is not sent, and says what is missing').toBeTruthy();
+    const back2 = Array.from(el.querySelectorAll('button')).find((b) => /Back to the homes/.test(b.textContent));
+    await click(back2);
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    await click(Array.from(el.querySelectorAll('button')).find((b) => /Back/.test(b.textContent)));
     expect(el.querySelector('.pp-cards'), 'Back returns to the six cards').toBeTruthy();
   });
 
