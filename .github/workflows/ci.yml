@@ -1621,26 +1621,14 @@ jobs:
           # the new rule, and the two disagree. 0276 guards on the table
           # existing, so it is safe anywhere after 0269.
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0276-a-guest-may-stay-as-long-as-they-like.sql; done
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0260-door-work-orders-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
-          grep -q 'DOOR WORK SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0261-guest-report-smoke.sql 2>&1 | tee "$RUNNER_TEMP/guest.txt"
-          grep -q 'GUEST REPORT SMOKE: PASS' "$RUNNER_TEMP/guest.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0262-rent-and-clock-smoke.sql 2>&1 | tee "$RUNNER_TEMP/rent.txt"
-          grep -q 'RENT AND CLOCK SMOKE: PASS' "$RUNNER_TEMP/rent.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0263-document-signing-smoke.sql 2>&1 | tee "$RUNNER_TEMP/sign.txt"
-          grep -q 'DOCUMENT SIGNING SMOKE: PASS' "$RUNNER_TEMP/sign.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0264-proof-before-paid-smoke.sql 2>&1 | tee "$RUNNER_TEMP/proof.txt"
-          grep -q 'PROOF SMOKE: PASS' "$RUNNER_TEMP/proof.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0265-door-money-smoke.sql 2>&1 | tee "$RUNNER_TEMP/money.txt"
-          grep -q 'DOOR MONEY SMOKE: PASS' "$RUNNER_TEMP/money.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0266-door-camera-access-smoke.sql 2>&1 | tee "$RUNNER_TEMP/cams.txt"
-          grep -q 'DOOR CAMERA ACCESS SMOKE: PASS' "$RUNNER_TEMP/cams.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0267-system-pictures-smoke.sql 2>&1 | tee "$RUNNER_TEMP/syspics.txt"
-          grep -q 'SYSTEM PICTURES SMOKE: PASS' "$RUNNER_TEMP/syspics.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0269-booking-calendar-smoke.sql 2>&1 | tee "$RUNNER_TEMP/booking.txt"
-          grep -q 'BOOKING CALENDAR SMOKE: PASS' "$RUNNER_TEMP/booking.txt"
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0270-area-map-smoke.sql 2>&1 | tee "$RUNNER_TEMP/area.txt"
-          grep -q 'AREA MAP SMOKE: PASS' "$RUNNER_TEMP/area.txt"
+          # 0355 (DR-2214): an application reaches its landlord. 0356's smoke runs its own migration on seeded doors, twice.
+          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0355-an-application-reaches-the-landlord.sql; done
+          for s in tests/0260-door-work-orders-smoke.sql tests/0261-guest-report-smoke.sql tests/0262-rent-and-clock-smoke.sql tests/0263-document-signing-smoke.sql \
+                   tests/0264-proof-before-paid-smoke.sql tests/0265-door-money-smoke.sql tests/0266-door-camera-access-smoke.sql tests/0267-system-pictures-smoke.sql \
+                   tests/0269-booking-calendar-smoke.sql tests/0270-area-map-smoke.sql tests/0355-application-reaches-landlord-smoke.sql tests/0356-holly-hill-town-smoke.sql; do
+            psql -v ON_ERROR_STOP=1 -f "infra/supabase/$s" 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
+            grep -q 'SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
+          done
           # 0273 (DR-0952): a shared home says so, and the separated listings
           # of one apartment share their pictures. Needs 0160 (rentable_level,
           # room_label) and 0161 (the public photo RPC), both above.

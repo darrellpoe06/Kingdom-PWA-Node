@@ -908,6 +908,22 @@
       "notes": ""
     },
     {
+      "id": "dr-2214-application-gets-through",
+      "date": "2026-12-22",
+      "task": "Rental applications reach the landlord (DR-2214)",
+      "drs": [
+        "DR-2214",
+        "DR-2119"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 2,
+      "estimateWithoutAiHours": 10,
+      "notes": "Wall-clock is the session's own reading, no token meter; carries the tab from #3300."
+    },
+    {
       "id": "sov141-let-another-praise",
       "date": "2026-12-22",
       "task": "sov141: let another man praise thee",
@@ -9375,6 +9391,21 @@
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": ""
+    },
+    {
+      "id": "dr-2119-the-landlord-can-read-an-application",
+      "date": "2026-12-20",
+      "task": "Applications tab: the landlord reads and decides the applications the public form saves",
+      "drs": [
+        "DR-2119"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "The table was written and never read"
     },
     {
       "id": "the-lane-pays-four-minutes-for-a-dead-key",
