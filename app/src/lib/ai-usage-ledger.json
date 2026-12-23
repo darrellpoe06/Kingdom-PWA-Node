@@ -4298,6 +4298,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll593-nas-8ed99603",
+      "date": "2026-12-23",
+      "task": "L593 Focus on Problem-Solving Skills — Making Your LinkedIn Profile Stand Out: a Living Lesson built on the NAS by the lesson builder from row(s) b9493c74, written by tower-right",
+      "drs": [
+        "DR-2249"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 141057,
+        "out": 22446
+      },
+      "costUsd": null,
+      "wallClockHours": 0.37,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "new-look-for-every-member",
       "date": "2026-11-26",
       "task": "The new Learn, Lesson Experience and Institute default on for every member, not two personas",
