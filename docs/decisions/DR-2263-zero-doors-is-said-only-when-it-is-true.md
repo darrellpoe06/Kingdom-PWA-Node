@@ -20,6 +20,10 @@ No door was lost. The same page, signed in on another computer at the same hour,
 - One failed lookup of the landlord's space was answered with the family's, which holds no homes, and that answer was kept until the page was reloaded.
 - Which of the two happened on his device was not observed. Both end in the screen he sent, and both are closed.
 
+## Impact
+
+A family that opens the tab and reads "0 doors" believes its records are gone, and stops trusting every other figure on the page.
+
 ## Decision
 
 - **Homes are read first**, before every other table.
