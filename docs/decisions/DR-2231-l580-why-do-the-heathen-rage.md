@@ -19,6 +19,8 @@ A one-speaker Bible and history talk (BLK SHP Bible Talk; machine captions) foll
 2. **WHY HE ALLOWS IT** in every band: the evil was Herod's, foretold with hope (Jeremiah 31:15-17), His purpose served even by rage (Psalms 76:10), every Herod died and the Child rose.
 3. **WEIGHED BY THE WORD** in every band: the speaker near in tracing each Herod by the Word, reading them through Psalm 2 as the church did (Acts 4:25-28), and ending at the open door (Mark 3:8); partly in outside history and readings the Word does not state; the Herods' recorded deeds far from His Ways; no people abhorred.
 
+4. **A shared verse re-pinned:** Genesis 25:34 now meets the appraisal course (same pottage, read for the trade); `appraisal-course.test.js` names it as the fifth shared verse with a dated comment, never loosened.
+
 ## What was measured
 
 | what | measured |
