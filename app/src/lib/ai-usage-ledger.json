@@ -664,6 +664,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll573-nas-5923a306",
+      "date": "2026-12-23",
+      "task": "L573 Addressing Church Issues with Biblical Integrity: a Living Lesson built on the NAS by the lesson builder from row(s) c06c91e9, 8f9b0cc8, written by tower-right",
+      "drs": [
+        "DR-2224"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 191619,
+        "out": 27278
+      },
+      "costUsd": null,
+      "wallClockHours": 0.56,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll503-she-considereth-a-field-and-buyeth-it-the-corner-store-the",
       "date": "2026-12-19",
       "task": "L503 She Considereth a Field, and Buyeth It: a Living Lesson from an app lesson row on Asian-owned shops in Black neighborhoods, ownership and fair dealing, whole-Word retrieval first",
