@@ -91,7 +91,7 @@ describe('the World English Bible carries the voices', () => {
     const css = readFileSync(join(process.cwd(), 'src', 'lib', 'theme-css.js'), 'utf8');
     for (const theme of ['midnight', 'night']) {
       const rule = css.slice(css.indexOf(`[data-theme="${theme}"]{--voice`)).split('}')[0];
-      const page = /--form-surface:(#\w{6})/.exec(rule)[1];
+      const page = new RegExp(`"${theme}"\\]\\{--form-surface:(#\\w{6})`).exec(css)[1];
       for (const v of VOICES) {
         const name = /var\((--voice-[a-z]+), (#\w{6})\)/.exec(v.css.color);
         expect(contrastRatio(name[2], '#FFFFFF'), `${v.key} on white`).toBeGreaterThanOrEqual(4.5);
