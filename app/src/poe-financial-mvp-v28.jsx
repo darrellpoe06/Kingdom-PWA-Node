@@ -2153,9 +2153,8 @@ export default function PoeFinancialSystem() {
       // Rentals live nested under inflows.rentals and carry device-local
       // detail the v2.2 rentals table doesn't model (mortgage rate/P&I/escrow,
       // rooms, equipment, logs, rent/actual) — merge remote columns into the
-      // local shape instead of replacing the list wholesale like the flat
-      // tables below. See rentals-sync.js for the merge rules. FIRST, not last
-      // (DR-2263): a phone read "0 doors" until every other table had landed.
+      // local shape, never replacing the list wholesale (see rentals-sync.js).
+      // FIRST, not last (DR-2263): a phone read "0 doors" until all had landed.
       if (cancelled) return;
       try {
         const result = await rentalsSync.initialSync((latest.inflows?.rentals || []).filter(notDemoRow).filter(notSeedRow));
