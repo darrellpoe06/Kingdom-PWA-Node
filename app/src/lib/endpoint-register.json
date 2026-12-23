@@ -4,7 +4,7 @@
     "functions": 34,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 332,
+    "tables": 333,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -2292,6 +2292,12 @@
       "definedIn": "infra/supabase/schema-v2.8-ops.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "tenancy_details",
+      "definedIn": "infra/supabase/migrations-auto/0358-the-tenant-form.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "tenancy_household",

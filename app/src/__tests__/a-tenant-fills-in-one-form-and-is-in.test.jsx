@@ -12,7 +12,16 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import TenantForm from '../modules/properties/TenantForm.jsx';
 import TenantForms from '../modules/properties/TenantForms.jsx';
-import { DETAIL_FIELDS, applicationText, boardStatement, detailsFrom, homesBoard, readHomeTarget, tenantFormText, tenantFormUrl } from '../modules/properties/tenant-form.js';
+import {
+  DETAIL_FIELDS,
+  applicationText,
+  boardStatement,
+  detailsFrom,
+  homesBoard,
+  readHomeTarget,
+  tenantFormText,
+  tenantFormUrl,
+} from '../modules/properties/tenant-form.js';
 import { openLogin, readyToText, tenancyFor } from '../modules/properties/tenant-form-cloud.js';
 import { tenantFormArrivals } from '../lib/arrivals.js';
 
@@ -63,7 +72,10 @@ describe('the link', () => {
   });
   it('the page and the database ask the same questions, and never for an SSN or a bank account', () => {
     const sql = readFileSync(resolve(__dirname, '../../../infra/supabase/migrations-auto/0358-the-tenant-form.sql'), 'utf8');
-    const kept = sql.match(/unnest\(ARRAY\[([^\]]+)\]\) AS k/)[1].match(/'(\w+)'/g).map((k) => k.slice(1, -1));
+    const kept = sql
+      .match(/unnest\(ARRAY\[([^\]]+)\]\) AS k/)[1]
+      .match(/'(\w+)'/g)
+      .map((k) => k.slice(1, -1));
     expect(DETAIL_FIELDS.map((f) => f.key)).toEqual(kept);
     expect(DETAIL_FIELDS.map((f) => f.label).join(' ')).not.toMatch(/social|license|routing|account number/i);
     expect(detailsFrom({ pets: ' a cat ', ssn: '000', vehicles: '' })).toEqual({ pets: 'a cat' });
@@ -102,7 +114,9 @@ describe('the tenant', () => {
     expect(at('tenant-form-waiting').textContent).toContain('Nothing else is needed from you');
   });
   it('a landlord opening his own link cannot become a tenant', async () => {
-    await show(<TenantForm rentalId={HOME} session={{ user: { id: 'u' } }} io={io({ loadMyLandlordSeat: async () => ({ ok: true, seat: { instance_id: 'i' } }) })} />);
+    await show(
+      <TenantForm rentalId={HOME} session={{ user: { id: 'u' } }} io={io({ loadMyLandlordSeat: async () => ({ ok: true, seat: { instance_id: 'i' } }) })} />
+    );
     expect(at('tenant-form-landlord')).toBeTruthy();
     expect(at('tenant-form-send')).toBeNull();
   });
@@ -124,11 +138,18 @@ describe('the landlord', () => {
 
   it('sees each lived-in home once, the one waiting for him first', () => {
     const rows = homesBoard({ rentals, doors, requests: [{ id: 'q', rental_id: 'c', status: 'pending', first_name: 'Other', last_name: 'Tenant' }] });
-    expect(rows.map((r) => [r.place, r.stands])).toEqual([['3 Sample Way', 'waiting'], ['1 Sample Way', 'not-sent']]);
+    expect(rows.map((r) => [r.place, r.stands])).toEqual([
+      ['3 Sample Way', 'waiting'],
+      ['1 Sample Way', 'not-sent'],
+    ]);
     expect(boardStatement(rows)).toBe('0 of 2 filled in. 1 waiting for your yes. 1 not sent yet.');
   });
   it('texting a home with no tenancy on file makes one, live, for the person who lives there', async () => {
-    const io2 = { createTenancy: vi.fn(async (row) => ({ ok: true, row: { id: 'new', ...row } })), updateTenancy: vi.fn(), inviteToProperties: vi.fn(async () => ({ ok: true })) };
+    const io2 = {
+      createTenancy: vi.fn(async (row) => ({ ok: true, row: { id: 'new', ...row } })),
+      updateTenancy: vi.fn(),
+      inviteToProperties: vi.fn(async () => ({ ok: true })),
+    };
     const [row] = homesBoard({ rentals, doors: [] }).filter((r) => r.id === HOME);
     expect((await readyToText({ row, phone: '2175550100' }, io2)).ok).toBe(true);
     expect(io2.createTenancy.mock.calls[0][0]).toMatchObject({ status: 'active', monthly_rent: 900, rental_ref: 'A' });
@@ -141,7 +162,14 @@ describe('the landlord', () => {
   });
   it('says yes, and the yes goes to the tenancy on that home', async () => {
     const decideTenantForm = vi.fn(async () => ({ ok: true }));
-    const cloud = { loadTenantForms: async () => ({ ok: true, details: [], requests: [{ id: 'q', rental_id: 'c', status: 'pending', first_name: 'Other', last_name: 'Tenant', phone: '2175550199', details: { pets: 'dog' } }] }), decideTenantForm };
+    const cloud = {
+      loadTenantForms: async () => ({
+        ok: true,
+        details: [],
+        requests: [{ id: 'q', rental_id: 'c', status: 'pending', first_name: 'Other', last_name: 'Tenant', phone: '2175550199', details: { pets: 'dog' } }],
+      }),
+      decideTenantForm,
+    };
     await show(<TenantForms rentals={rentals} doors={doors} io={cloud} />);
     expect(host.textContent).toContain('are not in your records');
     await press(button('Yes, let them in'));
@@ -153,7 +181,12 @@ describe('the landlord', () => {
     expect(host.textContent).toContain('not the same as there being none');
   });
   it('the bell tells him when one waits and when one is in, and not about his own yes', () => {
-    const rows = [{ id: '1', status: 'pending' }, { id: '2', status: 'approved', decided_by: null }, { id: '3', status: 'approved', decided_by: 'me' }, { id: '4', status: 'denied' }];
+    const rows = [
+      { id: '1', status: 'pending' },
+      { id: '2', status: 'approved', decided_by: null },
+      { id: '3', status: 'approved', decided_by: 'me' },
+      { id: '4', status: 'denied' },
+    ];
     expect(tenantFormArrivals(rows).map((r) => r.id)).toEqual(['tenant-form-new:1', 'tenant-form-new:2']);
   });
 });
