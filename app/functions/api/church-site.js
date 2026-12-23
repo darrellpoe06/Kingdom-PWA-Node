@@ -89,6 +89,24 @@ export function uploadPictures(html) {
   return out;
 }
 
+/**
+ * Every flyer in the page's slideshow, in the office's own order, newest first
+ * (DR-2267). The slideshow names its pictures inside a script, without the
+ * /uploads/ in front, so only the first of 26 was ever read.
+ */
+export function slideshowPictures(html) {
+  const s = String(html || '');
+  const out = [];
+  for (const at of s.matchAll(/wSlideshow\.render\(/g)) {
+    const show = s.slice(at.index, at.index + 60000).split('</script>')[0];
+    for (const m of show.matchAll(/"url":"([0-9/]+\/[A-Za-z0-9._\-/]+\.(?:jpe?g|png|gif|webp))"/gi)) {
+      const path = `/uploads/${m[1]}`;
+      if (assetUrl(path) && !out.includes(path)) out.push(path);
+    }
+  }
+  return out.slice(0, 60);
+}
+
 async function cached(context, key, make, ttl) {
   const cache = caches.default;
   const req = new Request(key, { method: 'GET' });
@@ -138,7 +156,7 @@ export async function onRequestGet(context) {
   if (!target) return err({ error: 'bad-page' }, 400);
   return cached(
     context,
-    `${url.origin}/api/church-site?page=${encodeURIComponent(page)}`,
+    `${url.origin}/api/church-site?page=${encodeURIComponent(page)}&shape=2`,
     async () => {
       let up;
       try {
@@ -148,7 +166,7 @@ export async function onRequestGet(context) {
       }
       if (!up.ok) return err({ error: `site-${up.status}` }, 502);
       const html = await up.text();
-      const body = { page, url: target, fetchedAt: new Date().toISOString(), html: contentRegion(html), images: uploadPictures(html) };
+      const body = { page, url: target, fetchedAt: new Date().toISOString(), html: contentRegion(html), images: uploadPictures(html), slides: slideshowPictures(html) };
       return new Response(JSON.stringify(body), {
         status: 200,
         headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${PAGE_TTL_S}` },

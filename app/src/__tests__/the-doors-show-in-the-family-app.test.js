@@ -74,11 +74,18 @@ describe('getDoorsInstanceId: the landlord seat wins, the family instance is the
     expect(await getPropertiesInstanceId()).toBeNull();
     expect(await getDoorsInstanceId()).toBe('inst-family');
   });
-  it('a failing landlord lookup falls back and says so, never a wrong read in silence', async () => {
-    landlord = { data: null, error: { message: 'function does not exist' } };
+  it('PROVEN TO CATCH: a failed lookup is asked again and never answered with the family instance (DR-2263)', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(await getDoorsInstanceId()).toBe('inst-family');
-    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/landlord instance lookup failed/), expect.anything());
+    landlord = { data: null, error: { message: 'connection reset' } };
+    await expect(getDoorsInstanceId()).rejects.toBeTruthy();
+    expect(rpc.mock.calls.filter(([fn]) => fn === 'my_properties_instance_role')).toHaveLength(2);
+    expect(rpc.mock.calls.some(([fn]) => fn === 'join_default_instance')).toBe(false);
+    // The sync keeps what it has, and the very next ask finds the doors' own instance.
+    const doors = createTableSync({ localKey: 'rentals', remoteTable: 'rentals', toRow: (x) => x, fromRow: (x) => x, instanceId: getDoorsInstanceId });
+    expect(await doors.fetchAll()).toBeNull();
+    landlord = { data: { instance_id: 'inst-landlord' }, error: null };
+    expect(await doors.fetchAll()).toEqual([]);
+    expect(eqCalls).toEqual([['instance_id', 'inst-landlord']]);
     warn.mockRestore();
   });
 });

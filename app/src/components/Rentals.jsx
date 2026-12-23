@@ -1911,7 +1911,7 @@ function Rentals({ rentals, entities, totals, snowballSort, setSnowballSort, sno
         <RealEstateDoor state={door} focus={doorFocus} onFocus={setDoorFocus} calc={{ rentals, entities, currentDate, plan, updateRental: readOnly ? null : updateRental }} />
 
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#1A1815] gap-2 flex-wrap">
-          <h2 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751]">Properties · {rentals.length}</h2>
+          <h2 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751]">Properties{rentals.length > 0 ? ` · ${rentals.length}` : ''}</h2>
           <button type="button" onClick={() => showPropForm ? cancelPropForm() : startAddProp()} className="text-[0.625rem] uppercase tracking-wider text-[#B85838] hover:text-[#1A1815] min-h-[44px] px-1 focus:outline focus:outline-2 focus:outline-[#B85838]">{showPropForm ? '× Cancel' : '+ Add property'}</button>
         </div>
 
