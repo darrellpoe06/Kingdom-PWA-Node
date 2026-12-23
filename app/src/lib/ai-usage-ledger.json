@@ -5954,6 +5954,24 @@
       "notes": "Thread 1a1b1676a5e5c147. Proven to catch: a planted shard line in a compose file turned the house pin red."
     },
     {
+      "id": "lesson-ll599-nas-a8b20aa1",
+      "date": "2026-12-23",
+      "task": "L599 The Importance of Informed Consent in Medical Care: a Living Lesson built on the NAS by the lesson builder from row(s) 0e221ea6, written by tower-right",
+      "drs": [
+        "DR-2256"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 154017,
+        "out": 30719
+      },
+      "costUsd": null,
+      "wallClockHours": 0.49,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "l433-fold",
       "date": "2026-12-21",
       "task": "Fold L433 into L392 (DR-2133)",
