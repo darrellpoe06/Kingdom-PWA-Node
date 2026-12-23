@@ -107,7 +107,7 @@ export function hubCameraState({ token = '', status = 'loading', cameras = [] } 
  */
 export const HUB_CAMERA_WORDS = Object.freeze({
   title: 'Your home, live',
-  advert: 'Family Operating Systems can keep a camera of your home right here: the one you choose plays live, the others wait small beneath it, and a tap keeps the one you want.',
+  advert: 'PoeTech can keep a camera of your home right here: the one you choose plays live, the others wait small beneath it, and a tap keeps the one you want.',
   advertMore: 'Recordings, who may watch and for how long, and the garage door all live in the Cameras tab, for the family and anyone the owner shares a camera with.',
   connect: 'Your camera key is on this device, but it opens no camera yet. Connect one in the Cameras tab and it plays here.',
   noAnswer: 'The camera road did not answer just now, so nothing is playing. The Cameras tab says why.',

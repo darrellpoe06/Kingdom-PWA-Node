@@ -119,7 +119,7 @@ describe('what a row says about the apps (pure)', () => {
     });
     const now = Date.now() + 60000; // a minute of margin, so day floors never straddle
     const a = doorsView(idx.get('a'), D(5), now);
-    expect(a.doors.map((d) => d.text)).toEqual(['Family Operating Systems: never', 'The Love Corner: never', 'Poe Properties: first 4d ago, last yesterday']);
+    expect(a.doors.map((d) => d.text)).toEqual(['PoeTech: never', 'The Love Corner: never', 'Poe Properties: first 4d ago, last yesterday']);
     expect(a.beforeText).toBe('3 earlier visits, app not recorded (last 1w ago)');
     expect(a.note).toContain('not since door tracking began on');
 
@@ -128,7 +128,7 @@ describe('what a row says about the apps (pure)', () => {
     expect(old.beforeText).toContain('2 earlier visits');
 
     const none = doorsView(undefined, null, now);
-    expect(none.doors.map((d) => d.text)).toEqual(['Family Operating Systems: never', 'The Love Corner: never', 'Poe Properties: never']);
+    expect(none.doors.map((d) => d.text)).toEqual(['PoeTech: never', 'The Love Corner: never', 'Poe Properties: never']);
     expect(none.note).toContain('nothing has been recorded with its app yet');
     expect(none.beforeText).toBe('');
 
@@ -207,7 +207,7 @@ describe('the Signups list says which apps each person opened, and loses nothing
     await mount();
     const lines = Array.from(container.querySelectorAll('[data-testid="signup-doors"]')).map((n) => n.textContent);
     expect(lines).toHaveLength(2);
-    expect(lines.find((l) => l.includes('Poe Properties: first 3d ago'))).toContain('Family Operating Systems: never');
+    expect(lines.find((l) => l.includes('Poe Properties: first 3d ago'))).toContain('PoeTech: never');
     expect(lines.some((l) => l.includes('Poe Properties: never'))).toBe(true);
     expect(container.querySelector('[data-testid="signup-doors-note"]').textContent).toContain('not since door tracking began on');
   });
