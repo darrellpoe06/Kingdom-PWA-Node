@@ -552,6 +552,24 @@
       "notes": "Thread 1a1e53a1dd8a94e0. Proven to catch: a planted network call and a planted import in Learn search each turn the reach scan red."
     },
     {
+      "id": "lesson-ll602-nas-e5dc4926",
+      "date": "2026-12-23",
+      "task": "L602 The Authenticity of Biblical Terms and Names: a Living Lesson built on the NAS by the lesson builder from row(s) 5952652d, written by tower-right",
+      "drs": [
+        "DR-2259"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 112776,
+        "out": 18536
+      },
+      "costUsd": null,
+      "wallClockHours": 0.34,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "d5-error-text",
       "date": "2026-11-05",
       "task": "Error-text policy, 26 sites rewritten, guard, reviewer-only detail",
