@@ -4856,6 +4856,21 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "l586-lying-lips-2239",
+      "date": "2026-12-23",
+      "task": "L586 Lying Lips Are Abomination",
+      "drs": [
+        "DR-2239"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "google-door-asks-google-first-2026-11-30",
       "date": "2026-11-30",
       "task": "Why Google sign-in is off, measured: no client ID or secret on the family server, no Google identity on hosted, runner road shut. The enable script asks Google first and refuses on an unknown client or a missing callback; the sign-in page corrected",

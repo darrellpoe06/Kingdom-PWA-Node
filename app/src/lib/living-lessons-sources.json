@@ -2161,5 +2161,24 @@
     "maker": "Courtroom recording"
    }
   ]
+ },
+ "ll586": {
+  "rows": [
+   "0a2a949d-a0dc-4348-9803-6c47802ca327",
+   "2f70c6cc-d3f8-4add-b217-098d45eb8d1b"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/m1U2pjodG5k",
+    "title": "Cable news commentary with clips of a Senate hearing on advanced chips reaching China",
+    "maker": "Cable news broadcast"
+   },
+   {
+    "link": "https://youtu.be/dKltNrwpy00",
+    "title": "A cut of the same Senate committee hearing",
+    "maker": "Senate hearing recording"
+   }
+  ]
  }
 }
