@@ -2097,6 +2097,7 @@ const NODES = [
     reads: [
       { res: 'db:tenancy_details', token: "from('tenancy_details').select" },
       { res: 'db:tenant_portal_requests', token: "from('tenant_portal_requests')" },
+      { res: 'db:rental_applications', file: 'app/src/modules/properties/applications-cloud.js', token: "from('rental_applications')" },
     ],
     seeds: ['portal-approval'],
   }),
