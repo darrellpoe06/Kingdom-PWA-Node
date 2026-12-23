@@ -15,7 +15,7 @@ A history documentary (machine captions, unverified) follows the promise of fort
 
 ## Decision
 
-1. **The Word first (DR-1913):** retrieved and taught: Leviticus 25:23, 25:10, 25:13; Proverbs 22:28, 23:10; Deuteronomy 19:14, 27:17, 24:14-15; Micah 2:2; Isaiah 5:8, 61:1; James 5:4; Matthew 5:37; Leviticus 19:13; Jeremiah 22:13; Amos 8:4; 1 Chronicles 29:15; Psalms 39:12; 1 Peter 2:11. From the Word's usage: 1 Kings 21:2-3, 21:16-19; Genesis 2:15; Micah 4:4; Proverbs 23:11, 3:27, 13:11; Psalms 24:1, 10:17, 15:4, 128:2, 37:11, 37:16; Ecclesiastes 5:4-5; Numbers 23:19; 2 Corinthians 1:20; Luke 18:7; Hebrews 11:9-10; 1 Corinthians 4:5.
+1. **The Word first (DR-1913):** retrieved and taught: Leviticus 25:23, 25:10, 25:13; Proverbs 22:28, 23:10; Deuteronomy 19:14, 27:17, 24:14-15; Micah 2:2; Isaiah 5:8, 61:1; James 5:4; Matthew 5:37; Leviticus 19:13; Jeremiah 22:13; Amos 8:4; 1 Chronicles 29:15; Psalms 39:12; 1 Peter 2:11. From the Word's usage: 1 Kings 21:2-3, 21:17, 21:19 (21:16 told in prose, so the appraisal course keeps its four shared verses); Genesis 2:15; Micah 4:4; Proverbs 23:11, 3:27, 13:11; Psalms 24:1, 10:17, 15:4, 128:2, 37:11, 37:16; Ecclesiastes 5:4-5; Numbers 23:19; 2 Corinthians 1:20; Luke 18:7; Hebrews 11:9-10; 1 Corinthians 4:5.
 2. **DR-2084:** Leviticus 25 read as given to Israel in its setting, Yahweh's pattern for land and liberty; no promise of Israel's land handed to any people today.
 3. **WHY HE ALLOWS IT** and **WEIGHED BY THE WORD** in every band: the freed men near in asking to work and in prayer; the return of land to pardoned owners while freed families lost their titles far (Proverbs 22:28; Micah 2:2); the narrator near in following the paper trail.
 
