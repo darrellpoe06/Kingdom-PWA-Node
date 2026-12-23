@@ -1868,10 +1868,10 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0314-building-picture-pool-smoke.sql 2>&1 | tee "$RUNNER_TEMP/building-pool.txt"
           grep -q 'BUILDING PICTURE POOL SMOKE: PASS' "$RUNNER_TEMP/building-pool.txt"
           # 0337 (DR-1594) a worker reads the job sent to them; 0357 (DR-2222) taking away access takes it away.
-          for f in 0151-invite-by-phone-and-linked-identity.sql 0337-a-worker-reads-the-job-sent-to-them.sql 0357-taking-away-access-takes-it-away.sql 0357-taking-away-access-takes-it-away.sql; do
+          for f in 0151-invite-by-phone-and-linked-identity.sql 0337-a-worker-reads-the-job-sent-to-them.sql 0357-taking-away-access-takes-it-away.sql 0357-taking-away-access-takes-it-away.sql 0275-a-tenant-waits-for-the-landlords-yes.sql 0358-the-tenant-form.sql 0358-the-tenant-form.sql; do
             psql -v ON_ERROR_STOP=1 -q --single-transaction -f "infra/supabase/migrations-auto/$f"
           done
-          for s in tests/0337-worker-assigned-jobs-smoke.sql tests/0357-taking-away-access-smoke.sql; do
+          for s in tests/0337-worker-assigned-jobs-smoke.sql tests/0357-taking-away-access-smoke.sql tests/0275-portal-approval-smoke.sql tests/0358-tenant-form-smoke.sql; do
             psql -v ON_ERROR_STOP=1 -f "infra/supabase/$s" 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
             grep -q 'SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
           done

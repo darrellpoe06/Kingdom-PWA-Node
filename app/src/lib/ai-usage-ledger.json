@@ -7386,6 +7386,21 @@
       "notes": "Proven to catch: WATCH is a button that opens home at worship; Full screen lays the same page over the screen."
     },
     {
+      "id": "tenant-form",
+      "date": "2026-12-23",
+      "task": "Current-tenant form: one link, login and answers in one send, landlord's list",
+      "drs": [
+        "DR-2246"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": "Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "DR-1780",
       "date": "2026-12-01",
       "task": "Opening a lesson never erases its place; the reader has chapters",

@@ -43,7 +43,7 @@ import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
 import { availableDocuments, buildDocument } from './documents.js';
-import ApplicationsTab from './ApplicationsTab.jsx';
+import ApplicationsTab from './ApplicationsTab.jsx'; import TenantForms from './TenantForms.jsx';
 import { TimelineTab, RoomsTab, DoorsBoard, GalleryTab, FilesTab, FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { SystemsTab } from './SystemsTab.jsx';
 import { EnergyTab } from './EnergyTab.jsx';
@@ -1827,7 +1827,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               </Card>
             );
           case 'documents':
-            return <DocumentsTab door={activeDoor} tenancy={activeDoor} rentalId={rentalId} onFiled={(m) => { say(m); loadDoorData(); }} />;
+            return <>{role === 'owner' && <div className="mb-3 text-sm" data-testid="documents-to-applications">Looking for an application, or a form to send? <button type="button" className="underline min-h-[44px] text-[#2F5D50] focus:outline focus:outline-2" onClick={() => setTab('applications')}>Open Applications</button></div>}<DocumentsTab door={activeDoor} tenancy={activeDoor} rentalId={rentalId} onFiled={(m) => { say(m); loadDoorData(); }} /></>;
           case 'papers':
             return <PapersPanel seat="tenant" tenancyId={tenancyHasTenant(activeDoor) ? activeDoor.id : null} instanceId={activeDoor?.instance_id || null} />;
           case 'wall':
@@ -1860,7 +1860,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               : <TenantCamerasTab door={activeDoor} renderCameras={renderCameras}
                   rentalId={askDoorId} instanceId={(activeRental || activeDoor)?.instance_id || null}
                   me={me} myName={role === 'tenant' ? activeDoor?.tenant_name || '' : ''} role={role} />;
-          case 'applications': return <ApplicationsTab rentals={rentals} />; // every application sent (DR-2119)
+          case 'applications': return (<><ApplicationsTab rentals={rentals} />{role === 'owner' && <TenantForms rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
           case 'people':
             return (<>
               <PeopleTab door={activeDoor} place={activeDoor || activeRental} invites={invites}
