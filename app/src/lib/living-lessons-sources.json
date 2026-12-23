@@ -2109,5 +2109,18 @@
     "maker": "TRACKSTARZ"
    }
   ]
+ },
+ "ll581": {
+  "rows": [
+   "a9f0fe6f-6d17-45f5-b838-9323749c163a"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/SfBbzs_2O8k",
+    "title": "A study roadmap for software engineers in the age of AI tools",
+    "maker": "Amigoscode"
+   }
+  ]
  }
 }
