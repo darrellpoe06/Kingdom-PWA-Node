@@ -20,6 +20,14 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L597 fifty years of a music: the house built by wisdom, what a song teaches (DR-2254)
+    'll597-',
+    // L596 strongholds and the empty house: freedom by continuing in His Word (DR-2252)
+    'll596-',
+    // L595 two friends from one prison camp: iron sharpeneth iron, one measure (DR-2251)
+    'll595-',
+    // L594 which deaths a country mourns: weep with them that weep (DR-2250)
+    'll594-',
     // ll585 Until the Time That His Word Came (DR-2238): a man freed after nearly two decades, a judge's mercy, the son who told the truth, Joseph in the prison (Psalms 105:19; Exodus 23:7; Isaiah 61:1).
     'll585-',
     // ll584 Unto Them Were Committed the Oracles (DR-2237): who chose the sixty-six, by the Word's own witness; four accounts of one Gospel; L487, L491, L492 named (Romans 3:2; Luke 24:44; 2 Peter 1:21).
@@ -266,7 +274,8 @@ export const REVIEWED = Object.freeze({
   marriage: ['ll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   // ll553 If His Son Ask Bread (DR-2187): a parent's heart in fear and war, a good gift to a child (Matthew 7:9-11; Psalms 46:1).
-  parenting: ['ll553-', 'll484-', 'll153-', 'll294-'],
+  // L598 breaking the plate at eighteen: the parents for the children (DR-2255)
+  parenting: ['ll598-', 'll553-', 'll484-', 'll153-', 'll294-'],
   purpose: ['ll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.
   // L591 a health warning and a guide for sale: prove all things, the temple kept without fear (DR-2244)
