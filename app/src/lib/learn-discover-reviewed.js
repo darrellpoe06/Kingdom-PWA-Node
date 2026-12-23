@@ -240,7 +240,8 @@ export const REVIEWED = Object.freeze({
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
   // ll441 At the Mouth of Two Witnesses (rebuilt in place, DR-2157): a senator's case weighed by the Word's rule for witnesses and rulers (Deuteronomy 19:15; 2 Samuel 23:3); leadership.
   // ll471 Judge Not According to the Appearance (DR-2181): a police shooting weighed by righteous judgment (John 7:24), the ruler for good (Romans 13:4).
-  leadership: ['ll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // ll575 Put Not Your Trust in Princes (DR-2226): the empty seat at the G20, two columns kept, unity weighed by the Word (Psalms 146:3; Daniel 2:21; Philippians 2:4).
+  leadership: ['ll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).

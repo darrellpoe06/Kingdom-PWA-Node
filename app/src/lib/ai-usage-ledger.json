@@ -11803,6 +11803,21 @@
       "notes": "Darrell 2026-11-18: fix it so we don't need anything. NAS speed measured on the box by the installer, not here (Hugging Face unreachable from the sandbox)."
     },
     {
+      "id": "l575-princes-2226",
+      "date": "2026-12-23",
+      "task": "L575 Put Not Your Trust in Princes",
+      "drs": [
+        "DR-2226"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll404-remove-not-the-ancient-landmark",
       "date": "2026-12-15",
       "task": "L404 Remove Not the Ancient Landmark: a Living Lesson from an app lesson row on the Tuscaloosa reel, Word first, the 1540 record taught plainly, five contested points named once",
