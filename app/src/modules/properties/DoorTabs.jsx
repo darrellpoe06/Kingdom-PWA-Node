@@ -36,7 +36,7 @@ import { buildingOptions, pickedBuilding, formatAddress } from './address.js';
 import { fetchChannels, hasBridgeToken, nasRoad, fetchChannelPhotos, fetchLibrary, fetchListingPhoto, fetchLibraryPhoto, nasSource, nasLibrarySource, thisMonth } from '../../lib/nas-photos.js';
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
 import SharpPicture, { sharpestKnown } from './SharpPicture.jsx';
-import { photoOrder, movePhoto, makeCover, pickCovers } from './photo-order.js';
+import { photoOrder, movePhoto, makeCover, pickCovers, canBeCover } from './photo-order.js';
 import { compressImageFile, isLikelyImageFile } from '../../lib/image.js';
 import { mergePictureNames, isNewPictureName } from '../../lib/work-order-pictures.js';
 import { NAMES_OPS } from './picture-names.js';
@@ -654,7 +654,7 @@ export function DoorsBoard({
         // Bed B's card leads with the bedroom while Bed A's leads with its own.
         const mine = photoOrders[r.id] || {};
         const chosenCover = borrowed
-          .filter((p) => mine[p.id] !== undefined && mine[p.id] !== null)
+          .filter((p) => canBeCover(p) && mine[p.id] !== undefined && mine[p.id] !== null)
           .sort((a, b) => mine[a.id] - mine[b.id])[0] || null;
         const cover = chosenCover || (withCover ? coverByRental.get(withCover.id) : null);
         return cover
