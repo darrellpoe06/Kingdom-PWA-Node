@@ -7491,6 +7491,21 @@
       "notes": ""
     },
     {
+      "id": "sov143-count-the-cost-2236",
+      "date": "2026-12-23",
+      "task": "sov143 Sitteth not down first, and counteth the cost",
+      "drs": [
+        "DR-2236"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll393",
       "date": "2026-12-09",
       "task": "L393 Living Lesson from app row a7df26ca: blame before the facts, Word first",
