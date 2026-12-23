@@ -58,7 +58,9 @@ const two = (n) => String(n).padStart(2, '0');
  * of such words differs from phone to phone, so it is not asked.
  */
 export function sentAt(text) {
-  const m = String(text || '').match(/(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?\s*(CDT|CST|EDT|EST|MDT|MST|PDT|PST|GMT[+-]\d{1,2}|UTC|GMT)?/i);
+  const m = String(text || '').match(
+    /(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?\s*(CDT|CST|EDT|EST|MDT|MST|PDT|PST|GMT[+-]\d{1,2}|UTC|GMT)?/i
+  );
   if (!m) return null;
   const [y, mo, d] = m[1].length === 4 ? [m[1], m[2], m[3]] : [m[3], m[1], m[2]];
   if (String(y).length !== 4 || Number(mo) > 12 || Number(d) > 31) return null;
@@ -90,7 +92,8 @@ export function homeNamed(text, rentals = []) {
     const has = placeParts(r.address || r.display_name || '');
     return has.number === want.number && (has.street === want.street || words(r.address).split(' ').includes(want.street));
   });
-  const unitOf = (r) => words(r.unit).replace(/^(apt|apartment|unit|room) /, '') || placeParts(`${r.address || ''}`).unit || placeParts(`${r.display_name || ''}`).unit;
+  const unitOf = (r) =>
+    words(r.unit).replace(/^(apt|apartment|unit|room) /, '') || placeParts(`${r.address || ''}`).unit || placeParts(`${r.display_name || ''}`).unit;
   const exact = want.unit ? same.filter((r) => unitOf(r) === want.unit) : same;
   return exact.length === 1 ? exact[0] : null;
 }
@@ -153,7 +156,8 @@ const plain = (n) => words(n);
  */
 export function applicationsFor(row = {}, applications = []) {
   const of = (a) => {
-    const theirs = (digits(row.phone).length === 10 && digits(a.applicant_phone) === digits(row.phone)) || (plain(row.name) && plain(a.applicant_name) === plain(row.name));
+    const theirs =
+      (digits(row.phone).length === 10 && digits(a.applicant_phone) === digits(row.phone)) || (plain(row.name) && plain(a.applicant_name) === plain(row.name));
     return { app: a, theirs: Boolean(theirs), here: Boolean(a.rental_id && a.rental_id === row.id) };
   };
   return (applications || [])
@@ -171,7 +175,10 @@ export function detailsFromApplication(app = {}) {
   const out = {
     household: a[lives] || [a['occupants.adults'], a['occupants.minors']].filter(Boolean).join('; '),
     pets: a['pets.describe'] || (a['pets.hasPets'] === 'no' ? 'No' : ''),
-    emergencyName: contact.replace(phone, '').replace(/[\s,/-]+$/, '').trim(),
+    emergencyName: contact
+      .replace(phone, '')
+      .replace(/[\s,/-]+$/, '')
+      .trim(),
     emergencyPhone: phone,
     emergencyRelation: a['emergency.relationship'] || '',
     vehicles: [a['vehicles.year'], a['vehicles.makeModel'], a['vehicles.license']].filter(Boolean).join(' '),

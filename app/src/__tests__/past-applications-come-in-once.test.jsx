@@ -139,14 +139,24 @@ describe('a tenant is not asked twice', () => {
 
   it('theirs is offered first, and says what the form would ask', () => {
     const list = applicationsFor({ id: HOMES[0].id, name: '', phone: '217-555-0100' }, [other, mine]);
-    expect(list.map((l) => [l.app.id, l.theirs])).toEqual([['a0', true], ['a1', false]]);
+    expect(list.map((l) => [l.app.id, l.theirs])).toEqual([
+      ['a0', true],
+      ['a1', false],
+    ]);
     expect(detailsFromApplication(mine)).toMatchObject({ pets: 'one cat', emergencyName: 'Aunt Sample', emergencyPhone: '217-555-0111' });
     expect(detailsFromApplication(mine).household).toMatch(/Child/);
   });
 
   it('PROVEN TO CATCH: what is already on file is never written over', async () => {
     const io = { updateTenancy: vi.fn(async () => ({ ok: true })), saveTenancyDetails: vi.fn(async () => ({ ok: true })), createTenancy: vi.fn() };
-    const row = { id: FOUR, name: 'Sample Tenant', phone: '', answers: { pets: 'two dogs' }, rental: HOMES[1], door: { id: 't1', instance_id: 'i1', tenant_name: 'Sample Tenant', tenant_phone: '217-555-0199' } };
+    const row = {
+      id: FOUR,
+      name: 'Sample Tenant',
+      phone: '',
+      answers: { pets: 'two dogs' },
+      rental: HOMES[1],
+      door: { id: 't1', instance_id: 'i1', tenant_name: 'Sample Tenant', tenant_phone: '217-555-0199' },
+    };
     expect((await fillFromApplication({ row, app: mine }, io)).ok).toBe(true);
     expect(io.updateTenancy.mock.calls[0][1]).toEqual({ tenant_email: 's@example.com' });
     expect(io.saveTenancyDetails.mock.calls[0][1]).toMatchObject({ pets: 'two dogs', emergencyName: 'Aunt Sample' });

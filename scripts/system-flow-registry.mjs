@@ -2100,6 +2100,19 @@ const NODES = [
     ],
     seeds: ['portal-approval'],
   }),
+  app('app/src/modules/properties/applications-cloud.js', {
+    id: 'rental-applications', name: 'An application is read, decided, and its sender can see where it stands',
+    purpose: 'Applications from the public form and the history kept in the old one (0359) sit in one list; the landlord marks and decides them; the sender reads the mark on a page of their own; a current tenant\u2019s own application fills in their tenant form.',
+    writes: [
+      { res: 'db:rental_applications', token: "from('rental_applications').update" },
+      { res: 'db:rental_applications', token: "rpc('import_past_applications'" },
+    ],
+    reads: [
+      { res: 'db:rental_applications', token: "from('rental_applications')" },
+      { res: 'db:rental_applications', token: "rpc('my_application_status'" },
+    ],
+    seeds: ['tenant-form'],
+  }),
   // The map, asked for (DR-0935, 0270, then DR-0977, 0280): the family finds a
   // door from its own address; the open shelf draws the area only on request.
   app('app/src/modules/properties/AreaMap.jsx', {
