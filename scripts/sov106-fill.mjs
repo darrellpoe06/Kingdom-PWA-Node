@@ -62,7 +62,7 @@
 // RE-REVIEWED 2026-12-15: none of the three was measured. What changed is the
 // road: a job on the house runner reached the worker tower with no key that
 // day (DR-1904), so the folders and a network-off run can now be measured
-// from the lane. re-review: 2026-12-22.
+// from the lane. re-review: 2027-03-23 (re-reviewed 2026-12-23: still unread from this environment).
 //
 // THE BANDS WERE WRITTEN BY HAND, NEVER BY A SCRIPT ON PROSE (DR-1306).
 import { readFileSync, writeFileSync } from 'node:fs';

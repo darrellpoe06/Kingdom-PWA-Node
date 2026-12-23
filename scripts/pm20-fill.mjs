@@ -48,7 +48,7 @@
 //     allowed on the environment and each answered 200. The three articles,
 //     the survey and the quote are still NOT OPENED: the forward gave no
 //     links, so each must be found by title first. Nothing above changes tier.
-//   re-review: 2026-12-22 for the articles, the survey and the quote.
+//   re-review: 2027-03-23 for the articles, the survey and the quote (re-reviewed 2026-12-23: still unread from this environment).
 //
 // THE HOUSE'S OWN WITNESS, measured rather than invented: the same-origin
 // route app/functions/n8n/[[path]].js still fronts the older webhooks while
