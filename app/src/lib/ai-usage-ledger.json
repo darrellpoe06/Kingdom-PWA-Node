@@ -6619,6 +6619,21 @@
       "notes": "No token meter in this session; tokens and cost are null. The notice's CVE details are reported by one notice, not yet checked against each vendor advisory; whether any third-party NAS image bundles Java is not verified; re-review 2026-12-07."
     },
     {
+      "id": "l584-oracles-2237",
+      "date": "2026-12-23",
+      "task": "L584 Unto Them Were Committed the Oracles",
+      "drs": [
+        "DR-2237"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "builder-code-re-offers-its-rows",
       "date": "2026-11-30",
       "task": "DR-1696's repair retry was live and had been offered not one row: all 40 waiting teachings had spent their budget under the previous builder code. The code is now recorded with the claim, and a row refused by older code earns one more attempt",

@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll584 Unto Them Were Committed the Oracles (DR-2237): who chose the sixty-six, by the Word's own witness; four accounts of one Gospel; L487, L491, L492 named (Romans 3:2; Luke 24:44; 2 Peter 1:21).
+    'll584-',
     // ll583 One Witness Shall Not Rise Up (DR-2235): witchcraft named as the Word names it, a rumor about a living person refused, the spirits tried both ways (Deuteronomy 18:12; 19:15; 1 John 4:1).
     'll583-',
     // ll579 Praying Always with All Prayer in the Spirit (DR-2230): the phrase taught by the Word’s own use, the groanings He prays for us, prayer in His will; tongues with L81 and L378 (Ephesians 6:18; Jude 1:20; Romans 8:26).
