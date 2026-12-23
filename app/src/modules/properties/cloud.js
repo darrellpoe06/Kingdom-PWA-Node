@@ -14,7 +14,7 @@
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js';
-import { inviteGrantsNothing } from './model.js';
+import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js';
 
 const ok = (extra = {}) => ({ ok: true, ...extra });
 const no = (reason, error) => ({ ok: false, reason, error: (error && error.message) || undefined });
@@ -43,27 +43,24 @@ export async function loadPublicVacancies(client = supabase) {
  * (rental_applications_no_ssn); belt and suspenders on the one field that
  * would change what this database is.
  */
-export async function submitApplication({ instanceId, rentalId, name, email, phone, answers }, client = supabase) {
+export async function submitApplication({ rentalId, name, email, phone, answers }, client = supabase) {
   const payload = { ...(answers || {}) };
   delete payload['applicant.ssn'];
   delete payload['applicant.driversLicense'];
   try {
-    const uid = await userId(client);
-    // The id comes BACK (0158). The applicant has no account, so there is no
-    // identity to check later — but the row they just created is proof they are
-    // the person who asked, and it is what unlocks the street address they were
-    // not shown while browsing. Returned to them by their own insert and to
-    // nobody else: 0152 grants no SELECT on this table.
-    const { data, error } = await client.from('rental_applications').insert({
-      instance_id: instanceId || null,
+    // THE ID IS MADE HERE, NOT ASKED FOR BACK (DR-2214). Asking the insert to return the row needs
+    // permission to READ it, which an applicant must never have, so the database refused every
+    // application whole. The id still unlocks the street address (0158); whose it is, 0355 decides.
+    const id = newId();
+    const { error } = await client.from('rental_applications').insert({
+      id,
       rental_id: rentalId || null,
       applicant_name: String(name || '').trim(),
       applicant_email: String(email || '').trim() || null,
       applicant_phone: String(phone || '').trim() || null,
       answers: payload,
-      submitted_by: uid,
-    }).select('id').single();
-    return error ? no('write-failed', error) : ok({ applicationId: data?.id || null });
+    });
+    return error ? no('write-failed', error) : ok({ applicationId: id });
   } catch (e) { return no('unexpected', e); }
 }
 

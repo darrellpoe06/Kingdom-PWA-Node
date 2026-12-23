@@ -15,6 +15,7 @@
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './applications.js';
+import { markArrivalsSeen, SCREEN_KINDS } from '../../lib/arrivals.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
 
 const WAIT_MS = 15000;
@@ -59,6 +60,7 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
         return;
       }
       setState({ loading: false, ok: true, reason: '', applications: r.applications || [] });
+      markArrivalsSeen(SCREEN_KINDS['properties-applications']); // they are on the screen now (DR-2214)
     } catch (e) {
       setState({ loading: false, ok: false, reason: e?.message || 'the read failed', applications: [] });
     }
@@ -129,7 +131,7 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
                 <li key={app.id} className="border border-[#E8E4DC] p-2" data-testid={`application-${app.id}`}>
                   <button
                     type="button"
-                    className="w-full text-left min-h-[44px]"
+                    className="w-full text-left min-h-[44px] focus:outline focus:outline-2"
                     aria-expanded={isOpen}
                     data-testid={`application-open-${app.id}`}
                     onClick={() => {

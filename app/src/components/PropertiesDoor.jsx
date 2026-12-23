@@ -927,6 +927,9 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
     }
   }, [openFor, preselect]);
   const [sent, setSent] = useState(null);
+  // A send that failed leaves every answer where it was typed (DR-2214).
+  const [failed, setFailed] = useState('');
+  const [busy, setBusy] = useState(false);
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
   if (!open) {
@@ -996,23 +999,25 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
       })}
       {preview ? (
         <p className="pp-panel-note" data-testid="preview-apply-held">
-          Preview: this is the application exactly as an applicant fills it in. It is not sent from the owner&rsquo;s seat; an applicant&rsquo;s own Send puts it on your Doors board.
+          Preview: this is the application exactly as an applicant fills it in. It is not sent from the owner&rsquo;s seat; an applicant&rsquo;s own Send puts it on your Applications tab.
         </p>
       ) : (
       <button
-        type="button" disabled={!check.ok || !name}
+        type="button" disabled={!check.ok || !name || busy}
         onClick={async () => {
+          setBusy(true); setFailed('');
           const res = await submitApplication({
             rentalId: unit || null, name,
             email: values['applicant.email'], phone: values['applicant.cellPhone'], answers: values,
           });
-          setSent(res.ok
-            ? 'Your application is in. Someone will reach out about the next step.'
-            : `That did not send (${res.reason}). Nothing was lost — try again, or call us.`);
+          setBusy(false);
+          if (res.ok) setSent('Your application is in. Someone will reach out about the next step.');
+          else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
         }}
         className={`pp-btn ${FOCUS_RING}`}
-      >Send my application</button>
+      >{busy ? 'Sending…' : 'Send my application'}</button>
       )}
+      {failed && <p role="alert" className="pp-panel-note" data-testid="apply-failed">{failed}</p>}
       {!check.ok && check.missing.length > 0 && (
         <p className="pp-panel-note">Still needed: {check.missing.length} required field{check.missing.length === 1 ? '' : 's'}.</p>
       )}
