@@ -50,8 +50,7 @@ const WEEK = 144;
 const ADDED = '2026-12-23';
 const HELD = [];
 const ID = 'sov144-rejoice-in-his-own-works';
-const TITLE =
-  'Rejoice in his own works - a founder who was a lawyer first, two sides to every matter, and the task a customer would rather keep';
+const TITLE = 'Rejoice in his own works - a founder who was a lawyer first, two sides to every matter, and the task a customer would rather keep';
 // -----------------------------------------------------------------------------
 // The corpus: one verse per token, read from the KJV files on disk
 // -----------------------------------------------------------------------------

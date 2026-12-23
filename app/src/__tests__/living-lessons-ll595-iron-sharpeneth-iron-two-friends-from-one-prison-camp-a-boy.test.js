@@ -44,4 +44,3 @@ describe('L595 — accountability and one measure together, the friend unnamed, 
     expect(UNCHECKED).toMatch(/re-review: 2027-03-23/);
   });
 });
-

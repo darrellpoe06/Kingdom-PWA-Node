@@ -46,4 +46,3 @@ describe('L598 — both sides weighed by the Word, honor both ways, why He allow
     expect(UNCHECKED).toMatch(/re-review: 2027-03-23/);
   });
 });
-

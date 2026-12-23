@@ -44,4 +44,3 @@ describe('L597 — no people blamed, the speaker unnamed, why He allows it in ev
     expect(UNCHECKED).toMatch(/re-review: 2027-03-23/);
   });
 });
-

@@ -43,4 +43,3 @@ describe('L594 — every life mourned, no grief ranked, why He allows it in ever
     expect(UNCHECKED).toMatch(/re-review: 2027-03-23/);
   });
 });
-

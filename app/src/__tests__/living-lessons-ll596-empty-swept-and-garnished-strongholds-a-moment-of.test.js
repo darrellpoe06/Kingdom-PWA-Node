@@ -47,4 +47,3 @@ describe('L596 — spirits and strongholds taught together, the teacher credited
     expect(reader()).not.toMatch(/\bDevil\b|\bSatan\b/);
   });
 });
-
