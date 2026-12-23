@@ -1116,7 +1116,7 @@ export function ChurchHome({ church, prayerRequests, addPrayerRequest, markPraye
           <ChurchArchive status={signedIn ? archiveRows.status : 'signed-out'} rows={archiveRows.rows} archivedEvents={archivedOfficeEvents} />
         )}
       </ChurchCalendar>
-      <ChurchOfficeBoard digest={office} />
+      <ChurchOfficeBoard digest={office} events={calendarEvents} todayKey={churchDateKey(new Date())} />
       {/* SERVICE TIMES + SAVE TO CALENDAR */}
       {(c.services || []).length > 0 && (
         <section aria-labelledby="svc-h">
