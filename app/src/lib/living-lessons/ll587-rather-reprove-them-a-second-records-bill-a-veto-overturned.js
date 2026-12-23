@@ -150,7 +150,7 @@ HEAR BOTH SIDES. "He that is first in his own cause seemeth just; but his neighb
 
 DON'T JUDGE EARLY. Paul said "judge nothing before the time, until the Lord come" (1 Corinthians 4:5) When Daniel's enemies searched his life, they found "none occasion nor fault" (Daniel 6:4) The light clears the innocent too.
 
-WATCH YOUR WORDS. Some hosts mocked. Paul wrote "Let no corrupt communication proceed out of your mouth" (Ephesians 4:29) You can call wrong wrong without trashing people.
+WATCH YOUR WORDS. Some hosts mocked. Paul wrote "Let no corrupt communication proceed out of your mouth" (Ephesians 4:29) You can name what is wrong without trashing people.
 
 AT YOUR SCHOOL. If a friend tells you someone is hurting them, don't keep it secret. Tell a parent, a teacher or a pastor. That's what opening your mouth for the voiceless looks like at your age.
 
