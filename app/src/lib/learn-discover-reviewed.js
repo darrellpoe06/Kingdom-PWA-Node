@@ -20,6 +20,12 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll585 Until the Time That His Word Came (DR-2238): a man freed after nearly two decades, a judge's mercy, the son who told the truth, Joseph in the prison (Psalms 105:19; Exodus 23:7; Isaiah 61:1).
+    'll585-',
+    // ll584 Unto Them Were Committed the Oracles (DR-2237): who chose the sixty-six, by the Word's own witness; four accounts of one Gospel; L487, L491, L492 named (Romans 3:2; Luke 24:44; 2 Peter 1:21).
+    'll584-',
+    // ll583 One Witness Shall Not Rise Up (DR-2235): witchcraft named as the Word names it, a rumor about a living person refused, the spirits tried both ways (Deuteronomy 18:12; 19:15; 1 John 4:1).
+    'll583-',
     // ll579 Praying Always with All Prayer in the Spirit (DR-2230): the phrase taught by the Word’s own use, the groanings He prays for us, prayer in His will; tongues with L81 and L378 (Ephesians 6:18; Jude 1:20; Romans 8:26).
     'll579-',
     // ll578 Thou Shalt Have No Other Gods Before Me (DR-2229): a reaction to two preachers weighed by the Word, the harsh verdicts not carried; oaths and altars, study and the Spirit, no bone of Him broken (Exodus 20:3; Acts 17:11; John 19:36).
@@ -228,7 +234,8 @@ export const REVIEWED = Object.freeze({
   // ll571 The Land Is Mine (DR-2219): forty acres through eight documents, titles given and taken back (Leviticus 25:23; Proverbs 22:28; 1 Kings 21).
   // ll572 The Servant Which Is Escaped (DR-2220): the cry for freedom and the law Yahweh gave for the runaway (Exodus 3:7; Deuteronomy 23:15; Romans 12:19).
   // ll580 Why Do the Heathen Rage (DR-2231): the house of Herod by the Word, Esau and Jacob, no people abhorred, the kingdom that could not be stopped (Acts 4:27; Acts 12:24; Deuteronomy 23:7).
-  history: ['ll580-', 'll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
+  // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
+  history: ['ll589-', 'll580-', 'll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
     // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
     'll393-',
     // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
@@ -248,7 +255,11 @@ export const REVIEWED = Object.freeze({
   // ll441 At the Mouth of Two Witnesses (rebuilt in place, DR-2157): a senator's case weighed by the Word's rule for witnesses and rulers (Deuteronomy 19:15; 2 Samuel 23:3); leadership.
   // ll471 Judge Not According to the Appearance (DR-2181): a police shooting weighed by righteous judgment (John 7:24), the ruler for good (Romans 13:4).
   // ll575 Put Not Your Trust in Princes (DR-2226): the empty seat at the G20, two columns kept, unity weighed by the Word (Psalms 146:3; Daniel 2:21; Philippians 2:4).
-  leadership: ['ll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // ll586 Lying Lips Are Abomination (DR-2239): a Senate hearing in two columns, the measure for men in office, a distinction that matters, no verdict on any person (Exodus 18:21; Proverbs 12:22; Proverbs 20:10).
+  // L587 second records bill and override: works of darkness reproved, the voiceless defended (DR-2240)
+  // L588 summit at a resort: heads that judge for reward, the gift that blinds (DR-2241)
+  // L590 the 2030 census report: counted by families, the just weight, one blood (DR-2243)
+  leadership: ['ll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
@@ -258,7 +269,8 @@ export const REVIEWED = Object.freeze({
   parenting: ['ll553-', 'll484-', 'll153-', 'll294-'],
   purpose: ['ll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.
-  wellness: ['ll518-', 'll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
+  // L591 a health warning and a guide for sale: prove all things, the temple kept without fear (DR-2244)
+  wellness: ['ll591-', 'll518-', 'll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
   // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
