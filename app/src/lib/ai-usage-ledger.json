@@ -3439,6 +3439,21 @@
       "notes": ""
     },
     {
+      "id": "l578-no-other-gods-2229",
+      "date": "2026-12-23",
+      "task": "L578 Thou Shalt Have No Other Gods Before Me",
+      "drs": [
+        "DR-2229"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-renumber-leaves-the-pointer-alone",
       "date": "2026-11-06",
       "task": "renumber-decision-record.mjs has claimed since DR-1021 that the Next ID pointer is the resolver's, and its bare-id rewrite moved that line whenever the pointer held the number being renumbered -- the normal case; the line is now held back and a stale mention is reported rather than fixed",
