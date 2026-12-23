@@ -82,13 +82,13 @@ JESUS, THE FAITHFUL WITNESS. Jesus, the Lamb of Yahweh and His Eternal Son, dest
 
 TALK ABOUT IT TOGETHER. Parents, ask your children what they do when they hear a rumor about someone, and read Deuteronomy 19:15 together. Ask your parents or grandparents about a rumor they once believed and later found false. Read James 4:11 with a friend, and pray together for someone you have spoken about instead of to.`,
   levels: {
-    child: `ONE WITNESS SHALL NOT RISE UP: WITCHCRAFT, A RUMOR, AND THE SPIRITS TRIED BOTH WAYS. This lesson is about witchcraft, and about being careful what we say about people.
+    child: `ONE WITNESS SHALL NOT RISE UP: A RUMOR, AND THE SPIRITS TRIED BOTH WAYS. This lesson is about magic that Yahweh forbids, and about being careful what we say about people.
 
 A PODCAST. Some men talked on a show. They wondered if a famous singer was secretly a witch. But they did not have real proof. Some of their proof was lost. They said she never said she was one.
 
-WITCHCRAFT IS WRONG. The Bible says witchcraft is wrong. Yahweh told His people not to do it. The Bible says "For all that do these things are an abomination unto the LORD" (Deuteronomy 18:12) An abomination is something Yahweh hates.
+MAGIC YAHWEH FORBIDS. The Bible says using spells and magic to get power is wrong. Yahweh told His people not to do it. The Bible says "For all that do these things are an abomination unto the LORD" (Deuteronomy 18:12) An abomination is something Yahweh hates.
 
-A LIST OF WRONG THINGS. Paul made a list of wrong things. Witchcraft is on it. The Bible says "Idolatry, witchcraft, hatred, variance" (Galatians 5:20)
+A LIST OF WRONG THINGS. Paul made a list of wrong things people do. Spells and magic are on it, right next to hating people and fighting. Yahweh wants His children to stay far away from all of them.
 
 SEVEN BROTHERS. Seven brothers tried to use Jesus' name without knowing Him. It did not work! They ran away hurt. Later, people who did magic burned their magic books. They gave their hearts to Jesus.
 
@@ -106,9 +106,9 @@ ONLY YAHWEH SEES THE HEART. People only see the outside. The Bible says "man loo
 
 GO TO THE PERSON. Jesus said if someone does wrong, go talk to them alone. Do not tell everybody else first.
 
-WHY DOES YAHWEH LET BAD THINGS LIKE WITCHCRAFT HAPPEN? People choose to do wrong. Yahweh does not make them. But Jesus came to stop the devil's work. And Yahweh gives everyone time to turn to Him. One day He will show the truth about everything.
+WHY DOES YAHWEH LET PEOPLE DO WRONG THINGS LIKE MAGIC? People choose to do wrong. Yahweh does not make them. But Jesus came to stop the devil's work. And Yahweh gives everyone time to turn to Him. One day He will show the truth about everything.
 
-WEIGHED BY THE WORD. The men on the show were right that witchcraft is wrong. They were right that you cannot be a witch and follow Jesus. But they were wrong to talk about a real person without witnesses. One man said the singer was kind, and that was fair of him.
+WEIGHED BY THE WORD. The men on the show were right that this kind of magic is wrong. They were right that you cannot be a witch and follow Jesus. But they were wrong to talk about a real person without witnesses. One man said the singer was kind, and that was fair of him.
 
 JESUS. Jesus, the Lamb of Yahweh, always told the truth. He beat the devil. We can follow Him with kind and true words.
 
