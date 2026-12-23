@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll585 Until the Time That His Word Came (DR-2238): a man freed after nearly two decades, a judge's mercy, the son who told the truth, Joseph in the prison (Psalms 105:19; Exodus 23:7; Isaiah 61:1).
+    'll585-',
     // ll584 Unto Them Were Committed the Oracles (DR-2237): who chose the sixty-six, by the Word's own witness; four accounts of one Gospel; L487, L491, L492 named (Romans 3:2; Luke 24:44; 2 Peter 1:21).
     'll584-',
     // ll583 One Witness Shall Not Rise Up (DR-2235): witchcraft named as the Word names it, a rumor about a living person refused, the spirits tried both ways (Deuteronomy 18:12; 19:15; 1 John 4:1).

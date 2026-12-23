@@ -4553,6 +4553,21 @@
       "notes": "Tower path only for the part rules"
     },
     {
+      "id": "l585-his-word-came-2238",
+      "date": "2026-12-23",
+      "task": "L585 Until the Time That His Word Came",
+      "drs": [
+        "DR-2238"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "one-place-one-set-of-sections",
       "date": "2026-11-26",
       "task": "The new lesson screen uses the lesson's section plan and its one shared place; Read lists sections with you-are-here; Listen chapters numbered and marked",
