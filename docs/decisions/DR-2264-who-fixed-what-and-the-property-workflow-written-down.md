@@ -13,6 +13,15 @@
 
 The database has stamped every step of every job since 0262 (filed, sent, fixed, opened again), and nothing added it up. The property steps were each recorded in their own decision, and no page said how they join.
 
+## What was measured
+
+- `door_events` holds filed, assigned and status changes with their time for every job; `loadAllWorkOrders` already reads them, and no screen summed them.
+- `docs/02-modules/` held no property document.
+
+## Impact
+
+Choosing whom to call rested on memory, and a repair that failed twice looked like two separate jobs.
+
 ## Decision
 
 - **"Who fixed what" sits under the Work board** for the owner and a manager. Each worker: jobs, fixed, open, the usual time to be sent and to be fixed, and whether it stayed fixed. The jobs are listed under the name.
