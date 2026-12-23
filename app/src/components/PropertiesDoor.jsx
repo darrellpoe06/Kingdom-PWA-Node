@@ -557,7 +557,24 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
   const [picked, setPicked] = useState({ id: '', pick: 0 });
   const applyFor = useCallback((rentalId) => {
     setPicked((p) => ({ id: String(rentalId || ''), pick: p.pick + 1 }));
-  }, []);
+    setApplying(true);
+    // The phone's own Back leaves the application for the homes, not the site.
+    if (!preview) { try { window.history.pushState({ applying: true }, ''); } catch { /* the page's own Back still works */ } }
+  }, [preview]);
+  // THE APPLICATION IS A PLACE, NOT A PART OF THE LIST (DR-2247). Darrell,
+  // 2026-12-23: "it needs to literally be at the exact screen so they can start
+  // filling it out... when you click on apply, it just drops down below you."
+  // Asked for, or scanned at the door, it is the whole page. What was typed is
+  // held here, so looking back at the homes loses nothing.
+  const [applying, setApplying] = useState(false);
+  const draft = React.useRef({});
+  useEffect(() => { if (scan.matched) setApplying(true); }, [scan.matched]);
+  useEffect(() => {
+    if (preview) return undefined;
+    const left = () => setApplying(false);
+    window.addEventListener('popstate', left);
+    return () => window.removeEventListener('popstate', left);
+  }, [preview]);
 
   const chosen = WHO_OPTIONS.find((w) => w.id === who) || null;
   const back = () => { setWho(null); setWantsAuth(false); };
@@ -613,6 +630,22 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           onTryAgain={() => setShelfAsk((n) => n + 1)}
         />
       </div>
+    );
+  }
+
+  if (chosen.id === 'applicant' && applying) {
+    return (
+      <ApplyForm
+        key={picked.id || 'scan'}
+        vacancies={vacancies || []}
+        preselect={picked.id || (scan.matched ? scan.unit.id : '')}
+        preview={preview}
+        draft={draft}
+        onBack={() => {
+          if (!preview && window.history.state?.applying) window.history.back();
+          else setApplying(false);
+        }}
+      />
     );
   }
 
@@ -678,14 +711,7 @@ export function SignedOutDoor({ left = false, onReturn, preview = false, onEdit 
           {addressPromise(vacancies || [])}
         </p>
         </div>
-        <BeforeYouApply />
-        <ApplyForm
-          vacancies={vacancies || []}
-          preselect={picked.id || (scan.matched ? scan.unit.id : '')}
-          openFor={picked.pick}
-          openOnLoad={scan.matched}
-          preview={preview}
-        />
+        <button type="button" onClick={() => applyFor('')} className={`pp-btn mt-4 ${FOCUS_RING}`}>Apply — no account needed</button>
       </div>
     );
   }
@@ -873,75 +899,24 @@ function BeforeYouApply() {
  * SSN is never even asked for here. Submitting needs no sign-in; an account is
  * OFFERED afterward, never required, because the application is the point.
  */
+/** Who you are, where you live now, when you want to move: the order a person answers in. */
+const ASKED_FIRST = ['applicant', 'currentAddress', 'unit'];
+
 /**
- * `openFor` — a COUNTER, not a flag. Each increment means "someone just asked
- * to apply for `preselect`": open, select it, and scroll here (DR-0902).
- *
- * THE THIRD DEFECT IN THIS JOURNEY, and the quietest. Even when the unit id
- * DID survive — a scan that worked — this form still rendered its own
- * "Apply — no account needed" button and waited. The comment below has said
- * since the code was written that preselecting "is the whole point of the
- * code", and then the person who scanned a card ON the door of the unit they
- * want had to tap Apply anyway. That is the same extra tap Darrell named on
- * the lessons: "users have to click again!!! Why?"
- *
- * A counter rather than a boolean because the second tap matters: a person
- * comparing two units taps Apply on one card, then on another. With a boolean
- * the form is already open and nothing visibly happens — the selection would
- * change silently, under a form they are no longer looking at.
+ * The whole screen is the application (DR-2247): the home's name, then the
+ * first box, ready to type in. `preselect` is the home whose Apply was tapped or
+ * whose code was scanned; `draft` keeps the answers while they look at a home.
  */
-function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false, preview = false }) {
-  const [open, setOpen] = useState(openFor > 0 || openOnLoad);
-  const [values, setValues] = useState({});
-  // A scan already said which unit. Preselecting it is the whole point of the
-  // code — otherwise the person picks their own door out of a list they did not
-  // need to see.
-  const [unit, setUnit] = useState(preselect);
+function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }) {
+  const [values, setValues] = useState(() => draft.current.values || {});
+  const [unit, setUnit] = useState(preselect || draft.current.unit || (vacancies.length === 1 ? vacancies[0].id : ''));
   const box = React.useRef(null);
-
-  // A SCAN OPENS, A TAP OPENS AND SCROLLS (DR-0902, corrected by its own test).
-  // These are two different events and the first version conflated them. A
-  // scan's unit only resolves once the vacancies list arrives, which is a
-  // second or so AFTER paint -- so driving the scroll from it yanked the view
-  // out from under someone who was reading the photos. A delayed, unasked-for
-  // jump is the jarring thing this guard exists to avoid. Opening the form is
-  // still right on a scan: that person is standing at the unit's door.
+  const top = React.useRef(null);
+  useEffect(() => { draft.current = { values, unit }; }, [draft, values, unit]);
   useEffect(() => {
-    if (openOnLoad) setOpen(true);
-  }, [openOnLoad]);
-
-  // THE SCANNED UNIT ARRIVES LATE, AND HAS TO LAND IN THE PICKER. `unit` is
-  // seeded from `preselect` at first render, and at first render a scan has
-  // resolved to nothing yet — public_vacancies is the authority on whether the
-  // card is still good, and it has not answered. So the form opened with the
-  // picker EMPTY, which is the exact failure preselect exists to prevent: the
-  // person who scanned that unit's own door picks it out of a list again.
-  // Only fills an untouched picker, so a choice already made is never
-  // overwritten underneath someone.
-  useEffect(() => {
-    if (preselect) setUnit((u) => (u || preselect));
-  }, [preselect]);
-
-  // Open AND SCROLL on every ASK — a deliberate tap, where the form may be
-  // far below what the person is looking at.
-  const asked = React.useRef(openFor);
-  useEffect(() => {
-    if (openFor === asked.current) return;
-    asked.current = openFor;
-    if (openFor <= 0) return;
-    setOpen(true);
-    if (preselect) setUnit(preselect);
-    // Next frame: the form has to exist before it can be scrolled to.
-    if (typeof window !== 'undefined' && window.requestAnimationFrame) {
-      window.requestAnimationFrame(() => {
-        try {
-          if (box.current && box.current.scrollIntoView) {
-            box.current.scrollIntoView({ behavior: motionBehavior(), block: 'start' });
-          }
-        } catch { /* a view that cannot scroll is still a usable form */ }
-      });
-    }
-  }, [openFor, preselect]);
+    try { top.current.scrollIntoView({ block: 'start' }); } catch { /* it is already the whole page */ }
+    top.current?.querySelector('[data-field]')?.focus({ preventScroll: true });
+  }, []);
   const [sent, setSent] = useState(null);
   // A send that failed leaves every answer where it was typed (DR-2214).
   const [failed, setFailed] = useState('');
@@ -950,29 +925,28 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
   const [kept, setKept] = useState(() => (typeof window === 'undefined' ? null : myKeptApplication()));
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
-  if (!open) {
-    return (
-      <button
-        type="button" onClick={() => setOpen(true)}
-        className={`pp-btn mt-4 ${FOCUS_RING}`}
-      >Apply — no account needed</button>
-    );
-  }
   if (sent) {
     return (
-      <div className="pp-panel mt-4">
+      <div className="pp-step" ref={top}>
+        <button type="button" onClick={onBack} className={`pp-back ${FOCUS_RING}`}>← Back to the homes</button>
+        <div className="pp-panel" role="status" data-testid="apply-sent">
         <p className="pp-panel-lead">{sent}</p>
         {!preview && kept && <p className="pp-panel-note"><a className="underline" href={statusUrl(kept)}>See where your application stands</a>. Save that link, or come back here on this phone.</p>}
         <p className="pp-panel-note">
-          You do not need an account for us to read this. If you want one — to follow your application and, once you are approved,
-          to reach your unit — you can make one any time from this page.
+          You do not need an account for any of this. Once you are approved, we text you the link that opens your home.
         </p>
+        </div>
       </div>
     );
   }
 
   const check = validateApplication(values);
-  const missing = missingInWords(check.missing);
+  const home = vacancies.find((v) => v.id === unit) || null;
+  const place = home ? `${home.label}${home.unit ? ` · ${home.unit}` : ''}` : '';
+  const missing = [
+    ...(vacancies.length > 0 && !unit ? [{ key: 'unit.door', label: 'Which home', section: 'at the top', hint: '' }] : []),
+    ...missingInWords(check.missing).sort((a, b) => ASKED_FIRST.indexOf(a.key.split('.')[0]) - ASKED_FIRST.indexOf(b.key.split('.')[0])),
+  ];
   const name = `${values['applicant.firstName'] || ''} ${values['applicant.lastName'] || ''}`.trim();
   const field = (key) => box.current?.querySelector(`[data-field="${key}"]`) || null;
   const goTo = (key) => {
@@ -999,7 +973,7 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
     else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
   };
   // The needed questions first, the rest folded away under them.
-  const sections = (needed) => APPLICATION_SECTIONS.map((section) => {
+  const sections = (needed) => (needed ? ASKED_FIRST.map((id) => APPLICATION_SECTIONS.find((x) => x.id === id)) : APPLICATION_SECTIONS).map((section) => {
     const fields = section.fields.filter((f) => f.collect === 'app' && f.required === needed);
     if (!fields.length) return null;
     return (
@@ -1029,20 +1003,19 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
   });
 
   return (
-    <div className="pp-panel pp-form mt-4" ref={box} data-testid="apply-form">
-      <span className="pp-kicker">Apply</span>
-      <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '1rem' }}>
-        Every adult 18 or older fills out their own. We never ask for a Social Security number here — if screening needs one,
-        a person asks you directly.
-      </p>
+    <div className="pp-step" ref={top} style={{ scrollMarginTop: '4rem' }}>
+    <button type="button" onClick={onBack} className={`pp-back ${FOCUS_RING}`}>← Back to the homes</button>
+    <div className="pp-panel pp-form" ref={box} data-testid="apply-form">
+      <span className="pp-kicker">Rental application</span>
+      <h2 className="pp-panel-title">{place || 'Apply for a home'}</h2>
       {vacancies.length > 0 && (
-        <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Which unit" className="mb-4">
-          <option value="">Which unit are you applying for?</option>
+        <select value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Which unit" className="mb-4" {...(place ? {} : { 'data-field': 'unit.door' })}>
+          <option value="">Which home are you applying for?</option>
           {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
         </select>
       )}
       {!preview && kept && <p className="pp-panel-note">You sent one from this phone. <a className="underline" href={statusUrl(kept)}>See where it stands</a>.</p>}
-      <p className="pp-panel-lead">Nine answers and you can send it. Everything after that is optional.</p>
+      <p className="pp-panel-note" style={{ marginTop: 0 }}>Nine answers and you can send it. Everything after that is optional.</p>
       {sections(true)}
       <details className="mb-4" data-testid="apply-optional">
         <summary className={`cursor-pointer min-h-[44px] flex items-center font-semibold underline ${FOCUS_RING}`}>Add more if you have it (optional, helps us answer sooner)</summary>
@@ -1071,6 +1044,12 @@ function ApplyForm({ vacancies, preselect = '', openFor = 0, openOnLoad = false,
         </div>
       )}
       {failed && <p role="alert" className="pp-panel-note" data-testid="apply-failed">{failed}</p>}
+      <p className="pp-panel-note">
+        Every adult 18 or older fills out their own. We never ask for a Social Security number here — if screening needs one,
+        a person asks you directly.
+      </p>
+    </div>
+    <BeforeYouApply />
     </div>
   );
 }

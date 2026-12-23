@@ -4766,6 +4766,21 @@
       "notes": ""
     },
     {
+      "id": "past-applications-and-status",
+      "date": "2026-12-23",
+      "task": "Old applications come in as history, and an applicant can see where theirs stands",
+      "drs": [
+        "DR-2248"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "dr2139-python-advisory-dated-deferral",
       "date": "2026-12-22",
       "task": "A Python advisory with no fix is deferred with a date (DR-2139): pillow CVE-2026-137940, the pip-audit step reads live ids from the guard",

@@ -2086,6 +2086,20 @@ const NODES = [
     ],
     seeds: ['record-clock'],
   }),
+  // One link, one page (DR-2246, 0358), and the history that fills it (DR-2248, 0359).
+  app('app/src/modules/properties/tenant-form-cloud.js', {
+    id: 'tenant-form', name: 'A current tenant fills in one form and is in',
+    purpose: 'The landlord texts a home its link; the tenant answers on one page and their login is made by sending it; the answers sit on the tenancy. The landlord may fill it in for them, or take it from an application they already sent.',
+    writes: [
+      { res: 'db:tenancy_details', token: "rpc('save_tenancy_details'" },
+      { res: 'db:tenant_portal_requests', token: "rpc('submit_tenant_form'" },
+    ],
+    reads: [
+      { res: 'db:tenancy_details', token: "from('tenancy_details').select" },
+      { res: 'db:tenant_portal_requests', token: "from('tenant_portal_requests')" },
+    ],
+    seeds: ['portal-approval'],
+  }),
   // The map, asked for (DR-0935, 0270, then DR-0977, 0280): the family finds a
   // door from its own address; the open shelf draws the area only on request.
   app('app/src/modules/properties/AreaMap.jsx', {
