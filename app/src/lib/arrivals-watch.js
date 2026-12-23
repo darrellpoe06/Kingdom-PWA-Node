@@ -26,7 +26,7 @@ import { applyAppBadge, applyTitleBadge } from './dm-notify.js';
 import { DM_UNREAD_EVENT } from './notify-readiness.js';
 import { jobArrivals } from './assigned-work.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -105,6 +105,8 @@ const defaultLoaders = {
   jobs: async () => (await import('./assigned-work.js')).loadMyAssignedWork,
   // Applications to rent (DR-2214); the database returns none to anyone but the landlord's own people.
   applications: async () => (await import('../modules/properties/applications-cloud.js')).loadApplications,
+  // The form a current tenant fills in (0358); read by the landlord's own people alone.
+  tenantForms: async () => (await import('../modules/properties/tenant-form-cloud.js')).loadTenantForms,
   services: async () => {
     const [{ parseYoutubeFeed }, { COLG_DEFAULT_CHURCH }] = await Promise.all([import('./youtube-feed.js'), import('./default-church.js')]);
     return (fetchImpl) => fetchChannelServices({ fetchImpl, channelId: COLG_DEFAULT_CHURCH.youtubeChannelId, parse: parseYoutubeFeed });
@@ -162,7 +164,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     const state = {
       uid,
       seen: loadSeen(win.localStorage, uid),
-      parts: { message: null, lessons: [], queue: [], feedback: [], catalog: [], services: [], jobs: [], applications: [] },
+      parts: { message: null, lessons: [], queue: [], feedback: [], catalog: [], services: [], jobs: [], applications: [], tenantForms: [] },
       servicesAt: 0,
       since: catalogSince(win.localStorage, uid),
       known: [],
@@ -236,6 +238,11 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         const fb = await fetchMyFeedback(client);
         if (!cancelled && fb && fb.ok) state.parts.feedback = feedbackArrivals(fb.items);
       } catch { /* a read that fails leaves the last picture standing */ }
+      try {
+        const f = await (await loaders.tenantForms())(client);
+        // A tenant reads back their own form; only somebody else's is news.
+        if (!cancelled && f && f.ok) state.parts.tenantForms = tenantFormArrivals(f.requests.filter((q) => q.requested_by !== uid));
+      } catch { /* the last picture of the forms stands */ }
       // The arrival the person tapped before this page loaded (arrivals.js,
       // OPENED_KEY): marked seen once this watcher holds it, then forgotten.
       const opened = peekArrivalOpened(win.sessionStorage);

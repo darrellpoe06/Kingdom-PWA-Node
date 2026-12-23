@@ -1,0 +1,156 @@
+// =============================================================================
+// tenant-form-cloud — sending, reading and answering the tenant form (0358)
+// =============================================================================
+import supabase, { signUpWithPhonePin, signInWithPhonePin } from '../../lib/supabase.js';
+import { createTenancy, updateTenancy, inviteToProperties } from './cloud.js';
+import { tenancyForTenantInvite } from './staging.js';
+import { detailsFrom } from './tenant-form.js';
+import { detailsFromApplication } from './past-applications.js';
+
+const no = (reason, error) => ({ ok: false, reason, error: error?.message || (error ? String(error) : null) });
+
+/**
+ * Make their login, or open the one they already have. A person who made a PIN
+ * for another door of this app types the same one here; a wrong one is said as
+ * that, never as a failed form.
+ */
+export async function openLogin({ phone, pin, name }, auth = { signUp: signUpWithPhonePin, signIn: signInWithPhonePin }) {
+  try {
+    const made = await auth.signUp(phone, pin, name);
+    if (made?.data?.session) return { ok: true };
+    const had = await auth.signIn(phone, pin);
+    if (had?.data?.session) return { ok: true };
+    const taken = /already|registered|exists/i.test(made?.error?.message || '') || !made?.error;
+    if (taken) return no('pin', had?.error);
+    return no('login', made.error);
+  } catch (e) {
+    return no('login', e);
+  }
+}
+
+export async function submitTenantForm({ rentalId, first, last, phone, email, details }, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('submit_tenant_form', {
+      p_rental: rentalId,
+      p_first: String(first || '').trim(),
+      p_last: String(last || '').trim(),
+      p_phone: String(phone || '').trim(),
+      p_email: String(email || '').trim(),
+      p_details: detailsFrom(details),
+    });
+    if (error) return no(/not taking forms/.test(error.message) ? 'closed' : 'send', error);
+    return { ok: true, state: data };
+  } catch (e) {
+    return no('send', e);
+  }
+}
+
+/** Where the signed-in person's own form stands: none, pending, more-info, denied or approved. */
+export async function myFormStatus(client = supabase) {
+  try {
+    const { data, error } = await client.rpc('my_portal_status');
+    if (error) return no('read-failed', error);
+    const row = Array.isArray(data) ? data[0] : data;
+    return { ok: true, state: row?.state || 'none', note: row?.landlord_note || '' };
+  } catch (e) {
+    return no('read-failed', e);
+  }
+}
+
+export async function loadTenantForms(client = supabase) {
+  try {
+    const [asked, told] = await Promise.all([
+      client
+        .from('tenant_portal_requests')
+        .select(
+          'id, instance_id, requested_by, rental_id, first_name, last_name, phone, email, status, details, matched_tenancy_id, linked_tenancy_id, created_at, decided_by'
+        )
+        .order('created_at', { ascending: false })
+        .limit(200),
+      client.from('tenancy_details').select('tenancy_id, instance_id, details, filled_role, updated_at').limit(500),
+    ]);
+    if (asked.error || told.error) return no('read-failed', asked.error || told.error);
+    return { ok: true, requests: asked.data || [], details: told.data || [] };
+  } catch (e) {
+    return no('read-failed', e);
+  }
+}
+
+export async function decideTenantForm({ requestId, decision, tenancyId = null, note = null }, client = supabase) {
+  try {
+    const { error } = await client.rpc('decide_portal_request', { p_request: requestId, p_decision: decision, p_tenancy: tenancyId, p_note: note });
+    return error ? no('write-failed', error) : { ok: true };
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
+export async function saveTenancyDetails(tenancyId, values, client = supabase) {
+  try {
+    const { error } = await client.rpc('save_tenancy_details', { p_tenancy: tenancyId, p_details: detailsFrom(values) });
+    return error ? no('write-failed', error) : { ok: true };
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
+/** The tenancy this tenant belongs on: theirs if there is one, made if not (DR-1167). */
+export async function tenancyFor({ rental, door, name, phone }, io = { createTenancy, updateTenancy }) {
+  // The person already named on this door is who the form is for. Matching by
+  // phone alone would make a second tenancy for them when none is on file.
+  const same = (v) =>
+    String(v || '')
+      .trim()
+      .toLowerCase();
+  if (door && door.status !== 'ended' && same(door.tenant_name) && same(door.tenant_name) === same(name)) return { ok: true, door };
+  const plan = tenancyForTenantInvite({ door, rental, instanceId: rental?.instance_id || null, invitee: { displayName: name, phone } });
+  if (!plan.ok) return plan;
+  if (plan.action === 'use') return { ok: true, door: plan.door };
+  if (plan.action === 'hold') {
+    const res = await io.updateTenancy(plan.door.id, plan.patch, {
+      summary: `Unit record is now ${plan.patch.tenant_name || 'the invited tenant'}'s tenancy; their history starts here.`,
+      instanceId: plan.door.instance_id,
+    });
+    return res.ok ? { ok: true, door: res.row || plan.door } : no(res.reason, res.error);
+  }
+  // They live there now, so the tenancy is a live one, at the rent on file.
+  const res = await io.createTenancy({ ...plan.row, status: 'active', monthly_rent: Number(rental?.monthly_rent) || 0 });
+  return res.ok ? { ok: true, door: res.row } : no(res.reason, res.error);
+}
+
+/** Before the text goes: the invitation that lets this number straight in. */
+export async function readyToText({ row, name, phone }, io = { createTenancy, updateTenancy, inviteToProperties }) {
+  if (row.invite) return { ok: true };
+  const who = String(name || row.name || 'Tenant').trim();
+  const t = await tenancyFor({ rental: row.rental, door: row.door, name: who, phone }, io);
+  if (!t.ok) return t;
+  return io.inviteToProperties({
+    instanceId: t.door.instance_id,
+    phone,
+    roleLabel: 'tenant',
+    tenancyId: t.door.id,
+    scopeRef: t.door.rental_ref,
+    displayName: who,
+  });
+}
+
+/**
+ * What an application already says, put on the home its sender lives in, so
+ * nobody types it twice (DR-2248). A name or a phone on file is never changed.
+ */
+export async function fillFromApplication({ row, app }, io = { createTenancy, updateTenancy, saveTenancyDetails }) {
+  const t =
+    row.name && row.door
+      ? { ok: true, door: row.door }
+      : await tenancyFor({ rental: row.rental, door: row.door, name: row.name || app.applicant_name, phone: row.phone || app.applicant_phone }, io);
+  if (!t.ok) return t;
+  const patch = {};
+  if (!t.door.tenant_phone && app.applicant_phone) patch.tenant_phone = app.applicant_phone;
+  if (!t.door.tenant_email && app.applicant_email) patch.tenant_email = app.applicant_email;
+  if (Object.keys(patch).length) {
+    const u = await io.updateTenancy(t.door.id, patch, { summary: 'phone and email taken from their application.', instanceId: t.door.instance_id });
+    if (!u.ok) return u;
+  }
+  // What is already answered on this home stands; the application fills the gaps.
+  return io.saveTenancyDetails(t.door.id, { ...detailsFromApplication(app), ...row.answers });
+}

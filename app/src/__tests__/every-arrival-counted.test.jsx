@@ -149,7 +149,7 @@ describe('the watcher: one combined count, dropped by the screen, rung while hid
         queue: async () => async () => data.queue,
         feedback: async () => async () => data.feedback,
         // These cases count rows; the catalog has its own (arrivals-new-lessons.test.js).
-        catalog: async () => () => catalog,
+        catalog: async () => () => catalog, tenantForms: async () => async () => ({ ok: true, requests: [] }),
       },
     });
     await flush();
@@ -210,7 +210,7 @@ describe('the watcher: one combined count, dropped by the screen, rung while hid
         stop = startArrivalsWatch(w, {
           supabase: client,
           onAuthChange: (cb) => { cb({ user: { id: 'u1' } }); return () => {}; },
-          loaders: { lessons: async () => async () => d.lessons, queue: async () => async () => d.queue, feedback: async () => async () => d.feedback, catalog: async () => () => [] },
+          loaders: { lessons: async () => async () => d.lessons, queue: async () => async () => d.queue, feedback: async () => async () => d.feedback, catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }) },
         });
         await vi.advanceTimersByTimeAsync(50);
         return { win: w, data: d };

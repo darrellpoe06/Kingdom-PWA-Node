@@ -73,7 +73,7 @@ function harness({ store = new Map(), feedback }) {
       return () => {};
     },
     loaders: {
-      catalog: async () => () => [],
+      catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }),
       services: async () => async () => null,
       jobs: async () => async () => ({ ok: true, jobs: [] }),
       lessons: async () => async () => ({ ok: true, owner: false, items: [] }),

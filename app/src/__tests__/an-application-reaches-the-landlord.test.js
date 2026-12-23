@@ -14,6 +14,7 @@ import { submitApplication } from '../modules/properties/cloud.js';
 import { newId } from '../modules/properties/new-id.js';
 import { applicationArrivals, arrivalLanding, combineArrivals, unseenArrivals, SCREEN_KINDS, ARRIVAL_KINDS } from '../lib/arrivals.js';
 import { APPLICATION_KINDS } from '../modules/properties/ApplicationsTab.jsx';
+import { TENANT_FORM_KINDS } from '../modules/properties/TenantForms.jsx';
 import { KIND_WORDS } from '../components/ArrivalsBell.jsx';
 import { addressFromSearch } from '../modules/properties/addressing.js';
 
@@ -75,7 +76,7 @@ describe('the landlord hears about it', () => {
     expect(item).toMatchObject({ kind: 'application-new', title: 'Someone applied to rent' });
     expect(item.detail).toContain('Sample Applicant');
     expect(ARRIVAL_KINDS).toContain(item.kind);
-    expect(SCREEN_KINDS['properties-applications']).toEqual(['application-new']);
+    expect(SCREEN_KINDS['properties-applications']).toContain('application-new');
     expect(unseenArrivals(combineArrivals({ applications: [item] }), { ids: [] })).toHaveLength(1);
     const url = arrivalLanding({ pathname: '/poetech-app/', search: '', item });
     expect(url).toBe('/properties/app/?p=applications');
@@ -85,9 +86,9 @@ describe('the landlord hears about it', () => {
 
 describe('the properties app stays light', () => {
   it('the tab clears its own kind, has a word on the bell, and never loads the bell itself', () => {
-    expect([...APPLICATION_KINDS]).toEqual(SCREEN_KINDS['properties-applications']);
+    expect([...APPLICATION_KINDS, ...TENANT_FORM_KINDS]).toEqual(SCREEN_KINDS['properties-applications']);
     expect(KIND_WORDS['application-new']).toBe('Rental application');
-    for (const f of ['ApplicationsTab.jsx', 'PropertiesApp.jsx', 'MyWorkOrders.jsx', 'cloud.js']) {
+    for (const f of ['TenantForms.jsx', 'TenantForm.jsx', 'ApplicationsTab.jsx', 'PropertiesApp.jsx', 'MyWorkOrders.jsx', 'cloud.js']) {
       expect(read(`modules/properties/${f}`), `${f} would bring the whole lesson library with it`).not.toMatch(/from '[^']*lib\/arrivals(-watch)?\.js'/);
     }
   });

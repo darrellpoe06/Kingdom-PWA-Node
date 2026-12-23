@@ -162,7 +162,7 @@ describe('the watcher reads the channel through the same-origin relay', () => {
         return () => {};
       },
       loaders: {
-        catalog: async () => () => [],
+        catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }),
         lessons: async () => async () => ({ ok: true, owner: false, items: [] }),
         queue: async () => async () => ({ ok: true, rows: [] }),
         feedback: async () => async () => ({ ok: true, items: [] }),
@@ -242,7 +242,7 @@ describe('a tap, not opening Church, marks a new service seen', () => {
         return () => {};
       },
       loaders: {
-        catalog: async () => () => [],
+        catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }),
         lessons: async () => async () => ({ ok: true, owner: false, items: [] }),
         queue: async () => async () => ({ ok: true, rows: [] }),
         feedback: async () => async () => ({ ok: true, items: [] }),

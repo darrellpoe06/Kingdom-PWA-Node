@@ -19,6 +19,9 @@ import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './
 // the whole lesson library into the properties app (DR-1597).
 import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
+import { statusText } from './application-status.js';
+import PastApplications from './PastApplications.jsx';
+import { smsHref } from '../../lib/dispatch.js';
 
 const WAIT_MS = 15000;
 
@@ -48,7 +51,7 @@ const CLOUD = { loadApplications, patchApplication };
 /** What this tab clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const APPLICATION_KINDS = Object.freeze(['application-new']);
 
-export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
+export default function ApplicationsTab({ rentals = [], canBringIn = false, io = CLOUD }) {
   const [state, setState] = useState({ loading: true, ok: false, reason: '', applications: [] });
   const [open, setOpen] = useState(null);
   const [deciding, setDeciding] = useState(null); // { id, status }
@@ -56,6 +59,7 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [said, setSaid] = useState('');
+  const [look, setLook] = useState('');
 
   const read = useCallback(async () => {
     try {
@@ -102,35 +106,10 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
     }
   };
 
-  return (
-    <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="applications">
-      <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
-        <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">Applications</h3>
-        <button type="button" className={ghost} onClick={read} disabled={busy || state.loading}>
-          Read again
-        </button>
-      </div>
+  const want = look.trim().toLowerCase();
+  const pastRows = board.rows.filter((a) => a.past && (!want || `${a.applicant_name} ${a.applicant_phone} ${a.applicant_email} ${a.door} ${JSON.stringify(a.answers || {})}`.toLowerCase().includes(want)));
 
-      {state.loading ? (
-        <p className="text-[0.8125rem] text-[#6B665E]" data-testid="applications-loading">
-          Reading the applications.
-        </p>
-      ) : !state.ok ? (
-        <p role="alert" className="text-[0.875rem] text-[#8C2F2F] leading-relaxed" data-testid="applications-unread">
-          The applications could not be read: {state.reason}. That is not the same as there being none. Nothing has been lost; press Read again.
-        </p>
-      ) : (
-        <>
-          <p className="text-[0.875rem] text-[#1A1815] leading-relaxed mb-2" data-testid="applications-statement">
-            {board.statement}
-          </p>
-          {said && (
-            <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">
-              {said}
-            </p>
-          )}
-          <ul className="space-y-2">
-            {board.rows.map((app) => {
+  const one = (app) => {
               const isOpen = open === app.id;
               return (
                 <li key={app.id} className="border border-[#E8E4DC] p-2" data-testid={`application-${app.id}`}>
@@ -235,6 +214,11 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
                             They withdrew
                           </button>
                         )}
+                        {!app.imported_from && app.applicant_phone && (
+                          <a className={`${ghost} inline-flex items-center`} href={smsHref(app.applicant_phone, statusText(app))} data-testid={`application-tell-${app.id}`}>
+                            Text them where it stands
+                          </a>
+                        )}
                       </div>
 
                       {deciding?.id === app.id && (
@@ -280,8 +264,52 @@ export default function ApplicationsTab({ rentals = [], io = CLOUD }) {
                   )}
                 </li>
               );
-            })}
-          </ul>
+  };
+
+  return (
+    <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="applications">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 mb-2">
+        <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">Applications</h3>
+        <button type="button" className={ghost} onClick={read} disabled={busy || state.loading}>
+          Read again
+        </button>
+      </div>
+
+      {state.loading ? (
+        <p className="text-[0.8125rem] text-[#6B665E]" data-testid="applications-loading">
+          Reading the applications.
+        </p>
+      ) : !state.ok ? (
+        <p role="alert" className="text-[0.875rem] text-[#8C2F2F] leading-relaxed" data-testid="applications-unread">
+          The applications could not be read: {state.reason}. That is not the same as there being none. Nothing has been lost; press Read again.
+        </p>
+      ) : (
+        <>
+          <p className="text-[0.875rem] text-[#1A1815] leading-relaxed mb-2" data-testid="applications-statement">
+            {board.statement}
+          </p>
+          {canBringIn && <PastApplications rentals={rentals} onDone={read} />}
+          {said && (
+            <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">
+              {said}
+            </p>
+          )}
+          <ul className="space-y-2">{board.rows.filter((a) => !a.past).map(one)}</ul>
+          {board.past > 0 && (
+            <details className="mt-3" data-testid="past-applications">
+              <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">Past applications ({board.past})</summary>
+              <input
+                type="search"
+                value={look}
+                onChange={(e) => setLook(e.target.value)}
+                placeholder="Name, phone or address"
+                aria-label="Look through past applications"
+                className="w-full border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px] text-sm mb-2"
+              />
+              <ul className="space-y-2">{pastRows.map(one)}</ul>
+              {pastRows.length === 0 && <p className="text-sm text-[#5A5751]">Nobody by that.</p>}
+            </details>
+          )}
         </>
       )}
     </section>

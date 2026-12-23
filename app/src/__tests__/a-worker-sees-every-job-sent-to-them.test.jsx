@@ -165,7 +165,7 @@ describe('a job sent to a worker rings the bell', () => {
         return () => {};
       },
       loaders: {
-        catalog: async () => () => [],
+        catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }),
         lessons: async () => async () => ({ ok: true, owner: false, items: [] }),
         queue: async () => async () => ({ ok: true, rows: [] }),
         feedback: async () => async () => ({ ok: true, items: [] }),
