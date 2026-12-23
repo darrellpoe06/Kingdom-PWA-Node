@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // ll583 One Witness Shall Not Rise Up (DR-2235): witchcraft named as the Word names it, a rumor about a living person refused, the spirits tried both ways (Deuteronomy 18:12; 19:15; 1 John 4:1).
+    'll583-',
     // ll579 Praying Always with All Prayer in the Spirit (DR-2230): the phrase taught by the Word’s own use, the groanings He prays for us, prayer in His will; tongues with L81 and L378 (Ephesians 6:18; Jude 1:20; Romans 8:26).
     'll579-',
     // ll578 Thou Shalt Have No Other Gods Before Me (DR-2229): a reaction to two preachers weighed by the Word, the harsh verdicts not carried; oaths and altars, study and the Spirit, no bone of Him broken (Exodus 20:3; Acts 17:11; John 19:36).
