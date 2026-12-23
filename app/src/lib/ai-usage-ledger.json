@@ -762,6 +762,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "one-house-has-one-rent",
+      "date": "2026-12-22",
+      "task": "A rent changed in Real Estate or Properties changes in both, proven on a real PostgreSQL",
+      "drs": [
+        "DR-2212"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": "Wall-clock is the session's own reading, no token meter."
+    },
+    {
       "id": "ll496-he-that-is-higher-than-the-highest-regardeth-the-process",
       "date": "2026-12-19",
       "task": "L496 He That Is Higher Than the Highest Regardeth: a Living Lesson from an app lesson row on an HR consultant's workplace reading of the bar exam case, whole-Word retrieval first",

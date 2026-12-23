@@ -14,7 +14,7 @@
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js';
-import { inviteGrantsNothing } from './model.js';
+import { inviteGrantsNothing } from './model.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 
 const ok = (extra = {}) => ({ ok: true, ...extra });
 const no = (reason, error) => ({ ok: false, reason, error: (error && error.message) || undefined });
@@ -1177,7 +1177,7 @@ export async function updateRental(id, patch, { summary = '' } = {}, client = su
   if (!id) return no('no-rental');
   if (!patch || Object.keys(patch).length === 0) return ok({ row: null, unchanged: true });
   try {
-    const body = { ...patch };
+    const body = stampForRealEstate(patch);
     if (summary) {
       const { data: cur } = await client.from('rentals').select('notes').eq('id', id).single();
       const stamp = new Date().toISOString().slice(0, 10);

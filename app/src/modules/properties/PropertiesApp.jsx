@@ -1154,7 +1154,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     if (on && isOwnHome(rental)) { say(offerRefusal(rental)); return; }
     const res = await updateRental(rental.id, {
       listed_at: on ? new Date().toISOString() : null,
-      listed_rent: on ? (Number(rental.listed_rent) || Number(rental.monthly_rent) || 0) : rental.listed_rent,
+      listed_rent: on ? (Number(rental.monthly_rent) || Number(rental.listed_rent) || 0) : rental.listed_rent,
     }, { summary: on ? 'advertised' : 'listing withdrawn' });
     say(res.ok
       ? (on ? 'This door is advertised now.' : 'No longer advertised.')
