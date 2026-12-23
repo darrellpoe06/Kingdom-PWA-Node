@@ -3485,6 +3485,21 @@
       "notes": ""
     },
     {
+      "id": "sov142-multitude-of-counsellors",
+      "date": "2026-12-22",
+      "task": "sov142: in the multitude of counsellors",
+      "drs": [
+        "DR-2217"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-reader-reads-one-band",
       "date": "2026-11-06",
       "task": "A reader reads one band, so every band is checked: sov69/sov70's term gate read only the lesson body and left bigIdea and the four levels unchecked",
