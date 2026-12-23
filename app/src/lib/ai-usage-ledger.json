@@ -5983,6 +5983,21 @@
       "notes": "Probe script, parity test, record; after a night of unread records"
     },
     {
+      "id": "l560-first-and-last",
+      "date": "2026-12-22",
+      "task": "L560: I am the first, and I am the last",
+      "drs": [
+        "DR-2203"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1906-writer-told-the-rule",
       "date": "2026-12-15",
       "task": "Trace 33 days of talkTogether failures on both waiting lesson rows to a disagreement DR-0733 forbids: the gate counts three directions in six places, the writer's prompt described at most seven sentences and never named the adult band. Correct the prompt; make the agreement a test that runs the prompt's own examples through the gate's own patterns",
