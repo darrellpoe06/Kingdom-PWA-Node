@@ -7,6 +7,8 @@
 // =============================================================================
 import React, { useEffect, useRef, useState } from 'react';
 import { loadChurchSite, digestHasNews, siteIsTheChurchs } from '../../lib/church-site.js';
+import { currentFlyers } from '../../lib/church-flyers.js';
+import { upcomingEvents, longDate } from '../../lib/church-calendar.js';
 import { usePictureZoom, ZoomControls } from '../PictureZoom.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -88,7 +90,7 @@ export function FullPicture({ open, onClose, closeRef }) {
   );
 }
 
-export default function ChurchOfficeBoard({ digest, heading = 'From the church office' }) {
+export default function ChurchOfficeBoard({ digest, events = [], todayKey = '', heading = 'From the church office' }) {
   const [open, setOpen] = useState(null);
   const closeRef = useRef(null);
   useEffect(() => {
@@ -96,6 +98,17 @@ export default function ChurchOfficeBoard({ digest, heading = 'From the church o
   }, [open]);
   if (!digestHasNews(digest)) return null;
   const when = readAt(digest.fetchedAt);
+  // A flyer whose day has passed is not a current event (DR-2267).
+  const flyers = currentFlyers(digest.events ? digest.events.flyers : [], events, todayKey);
+  const next = todayKey ? upcomingEvents(events, todayKey).slice(0, 4) : [];
+  const strip = (list) =>
+    list.length > 0 && (
+      <div className="lc-office-strip">
+        {list.map((f) => (
+          <Picture key={f.path} item={f} alt={`${f.name} flyer`} caption={f.name} onOpen={setOpen} testid="church-office-flyer" />
+        ))}
+      </div>
+    );
   return (
     <section className="lc-sec lc-office" aria-labelledby="lc-office-h" data-testid="church-office-board">
       <div className="lc-sec-h">
@@ -128,16 +141,32 @@ export default function ChurchOfficeBoard({ digest, heading = 'From the church o
           />
         )}
       </div>
-      {digest.events && (digest.events.flyers.length > 0 || digest.events.intro) && (
+      {(next.length > 0 || (digest.events && (digest.events.flyers.length > 0 || digest.events.intro))) && (
         <div className="lc-office-events" data-testid="church-office-events">
-          <b className="lc-h3">Current events</b>
-          {digest.events.intro && <p className="lc-p">{digest.events.intro}</p>}
-          {digest.events.flyers.length > 0 && (
-            <div className="lc-office-strip">
-              {digest.events.flyers.map((f) => (
-                <Picture key={f.path} item={f} alt={`${f.name} flyer`} caption={f.name} onOpen={setOpen} testid={`church-office-flyer`} />
+          <b className="lc-h3">{next.length > 0 || flyers.current.length > 0 ? 'Coming up' : 'Flyers from the office'}</b>
+          {next.length > 0 && (
+            <ul className="lc-p" data-testid="church-office-next">
+              {next.map((e) => (
+                <li key={e.id}>
+                  <strong>{e.name}</strong>: {longDate(e.date)}
+                  {e.time ? `, ${e.time}` : ''}
+                </li>
               ))}
-            </div>
+            </ul>
+          )}
+          {flyers.current.length > 0 && digest.events.intro && <p className="lc-p">{digest.events.intro}</p>}
+          {strip(flyers.current)}
+          {flyers.latest && (
+            <>
+              <p className="lc-p">The latest flyer the office posted:</p>
+              {strip([flyers.latest])}
+            </>
+          )}
+          {flyers.earlier.length > 0 && (
+            <details data-testid="church-office-earlier">
+              <summary className={`lc-p cursor-pointer min-h-[44px] ${FOCUS}`}>Earlier flyers ({flyers.earlier.length})</summary>
+              {strip(flyers.earlier)}
+            </details>
           )}
         </div>
       )}

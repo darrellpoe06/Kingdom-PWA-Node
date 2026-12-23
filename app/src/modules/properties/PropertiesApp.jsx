@@ -84,6 +84,7 @@ import supabase from '../../lib/supabase.js';
 import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
+import WhoFixedWhat from './WhoFixedWhat.jsx';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
 import { placeDoorsOnTheMap } from './place-on-map.js';
@@ -1766,6 +1767,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               {/* The guest card (DR-0898): the family opens it per door, so a
                   guest in a short stay can report a problem with no account. */}
               {role === 'owner' && activeRental ? <GuestLinkCard rental={activeRental} /> : null}
+              {(role === 'owner' || role === 'manager') && !preview ? <WhoFixedWhat rentals={rentals} /> : null}
               </>
             );
           case 'document':

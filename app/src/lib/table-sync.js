@@ -127,14 +127,20 @@ export async function getPropertiesInstanceId() {
   return (data && data.instance_id) || null;
 }
 
+// A LOOKUP THAT FAILED IS NOT A PERSON WITHOUT A SEAT (DR-2263). One dropped
+// request used to answer with the family instance, which holds no doors, and
+// that answer was kept until the page was reloaded: "0 doors" over real
+// ones (Darrell, 2026-12-23: "What happened to the doors"). It is asked once
+// more, and then it fails out loud; the caller keeps what it has and asks again.
 export async function getDoorsInstanceId() {
+  let id;
   try {
-    const id = await getPropertiesInstanceId();
-    if (id) return id;
+    id = await getPropertiesInstanceId();
   } catch (e) {
-    console.warn('[table-sync] landlord instance lookup failed; reading the family instance:', e);
+    console.warn('[table-sync] landlord instance lookup failed; asking once more:', e);
+    id = await getPropertiesInstanceId();
   }
-  return getTenantId();
+  return id || getTenantId();
 }
 
 export function createTableSync(spec) {
