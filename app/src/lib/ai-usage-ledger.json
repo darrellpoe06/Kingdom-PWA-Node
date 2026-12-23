@@ -4540,6 +4540,24 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "lesson-ll565-nas-81f6459e",
+      "date": "2026-12-22",
+      "task": "L565 The Assassination of Kobe Bryant — Separating Fact from Fiction: a Living Lesson built on the NAS by the lesson builder from row(s) 0fac0cb5, written by tower-right",
+      "drs": [
+        "DR-2210"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 202637,
+        "out": 28275
+      },
+      "costUsd": null,
+      "wallClockHours": 0.56,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1394-lesson",
       "date": "2026-11-10",
       "task": "Living Lesson from Darrell's spoken teaching of 2026-11-10 (DR-1394): five bands, KJV anchors fetched on disk, generated gate",
