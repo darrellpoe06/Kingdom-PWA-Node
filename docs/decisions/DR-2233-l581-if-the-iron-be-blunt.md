@@ -23,7 +23,7 @@ A one-speaker teaching video (machine captions) by a software-engineering traine
 
 | what | measured |
 | --- | --- |
-| verses | 120 quotations filled verbatim from the KJV |
+| verses | 118 quotations filled verbatim from the KJV |
 | band shares | child 0.60, youth 0.66, teen 0.64, senior 0.66; ladder 2.7 / 3.8 / 4.7 / 5.6, adult 6.3 |
 
 ## Impact
