@@ -1072,6 +1072,24 @@
       "notes": "Read from the CI log of L410 and the parity measure on the lesson itself"
     },
     {
+      "id": "lesson-ll601-nas-1657ba74",
+      "date": "2026-12-23",
+      "task": "L601 Spiritual Experiences and Divine Authority: a Living Lesson built on the NAS by the lesson builder from row(s) 67ab3cea, written by tower-right",
+      "drs": [
+        "DR-2258"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 197162,
+        "out": 24307
+      },
+      "costUsd": null,
+      "wallClockHours": 0.47,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "our-voice-is-mended-never-scripture",
       "date": "2026-12-01",
       "task": "45 teachings waiting, all at their attempt ceiling; 29 refused on generic-God-not-Yahweh though the rule is already written to the writer, with no post-write repair installed on the writer that actually builds",
