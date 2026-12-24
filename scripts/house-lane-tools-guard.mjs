@@ -21,9 +21,9 @@
 // day: 30 of them call `gh`. Every one would move green and lose a witness
 // exactly this way. A ratchet is cheaper than finding out 30 times.
 //
-// The fix in a lane is not to install anything: the REST API over `curl` with
-// GITHUB_TOKEN works identically on both runner kinds, which is what
-// inbox-lessons-waiting.yml now does.
+// The fix in a lane: go through the one join door, which brings `gh` into the
+// house (DR-2333), before the first call. A lane that does not join uses the
+// REST API over `curl`, which is what inbox-lessons-waiting.yml does.
 //
 // Pure: reads .github/workflows, no network, no writes.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -81,7 +81,11 @@ export function runsInTheHouse(jobText) {
 
 /** The absent tools this ONE job calls, ignoring comment lines. */
 export function absentToolsCalled(jobText) {
-  return ABSENT_IN_THE_HOUSE.filter(({ pattern }) => jobText.split('\n').some((line) => !/^\s*#/.test(line) && pattern.test(line))).map(({ tool, proof }) => ({
+  // Everything above the join door, or the whole job when it has none: below it, `gh` is there.
+  const lines = jobText.split('\n');
+  const door = lines.findIndex((line) => /^\s*(- )?uses:\s*\.\/\.github\/actions\/join-tailnet\s*$/.test(line));
+  const before = door < 0 ? lines : lines.slice(0, door);
+  return ABSENT_IN_THE_HOUSE.filter(({ pattern }) => before.some((line) => !/^\s*#/.test(line) && pattern.test(line))).map(({ tool, proof }) => ({
     tool,
     proof,
   }));

@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   witness:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 16
     steps:
       - name: Check secrets (no-op with instructions when absent)

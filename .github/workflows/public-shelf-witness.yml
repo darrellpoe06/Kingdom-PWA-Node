@@ -64,7 +64,7 @@ permissions:
 jobs:
   witness:
     if: ${{ vars.PUBLIC_SHELF_WITNESS_ENABLED != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 12
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -33,7 +33,7 @@ permissions:
 jobs:
   load:
     if: ${{ vars.VIDEO_STATS_ENABLED != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7

@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   observe:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 10
     steps:
       - name: Check secrets (no-op with instructions when absent)

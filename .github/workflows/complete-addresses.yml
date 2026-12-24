@@ -54,7 +54,7 @@ permissions:
 
 jobs:
   complete:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 15
     env:
       WRITE: ${{ github.event.inputs.write || 'false' }}
