@@ -304,7 +304,7 @@ Pairs with: RELEASE-TIERS.md (Tier C), LESSONS-LEARNED.md (P10 / P11 / P12), the
 
 **Order (DR-2309):** in use first, then what can be borrowed, then adding, the raw store LAST; nothing empty ahead of something there. Look at it as he will: the fullest home, the emptiest, and after switching.
 
-The human's contextual judgment becomes a standing step the system runs every time. Pairs with: P7, `feedback-surface-premise-conflicts`, DR-0060, GOVERNANCE-EXECUTION-ADVISORY.
+The human's contextual judgment becomes a standing step the system runs every time. Pairs with: P7, `feedback-surface-premise-conflicts`, DR-0060 (tenancy guard), GOVERNANCE-EXECUTION-ADVISORY.
 
 ---
 

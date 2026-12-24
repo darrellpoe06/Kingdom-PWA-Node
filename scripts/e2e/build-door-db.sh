@@ -95,6 +95,7 @@ for f in \
   0269-a-short-stay-door-has-a-booking-calendar.sql \
   0270-the-public-shelf-shows-the-area-on-a-map.sql \
   0273-a-shared-home-says-so-on-the-shelf.sql \
+  0275-a-tenant-waits-for-the-landlords-yes.sql \
   0276-a-guest-may-stay-as-long-as-they-like.sql \
   0278-a-bed-is-not-a-bedroom.sql \
   0280-the-address-shows-unless-the-family-holds-it.sql \
@@ -112,7 +113,6 @@ for f in \
   0309-a-door-shows-its-pictures-to-its-people.sql \
   0310-a-work-order-keeps-its-pictures-and-a-name-typed-once-is-offered-after.sql \
   0314-the-building-shares-one-picture-pool.sql \
-  0275-a-tenant-waits-for-the-landlords-yes.sql \
   0357-taking-away-access-takes-it-away.sql \
   0358-the-tenant-form.sql \
   0377-a-landlord-brings-in-their-records.sql; do
