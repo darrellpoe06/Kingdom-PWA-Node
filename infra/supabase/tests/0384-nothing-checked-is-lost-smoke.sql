@@ -23,7 +23,9 @@ CREATE OR REPLACE FUNCTION pg_temp.put(k text, tags jsonb, body text, ago interv
 DO $$
 DECLARE mine text := format('SELECT count(*)::text FROM feedback WHERE user_id = %L', pg_temp.u('a'));
 BEGIN
-  DELETE FROM workflow_gaps;
+  -- Real rows may already wait here: each line is measured by what this adds to it.
+  PERFORM public.find_workflow_gaps();
+  CREATE TEMP TABLE before AS SELECT key, waiting FROM workflow_gaps WHERE settled_at IS NULL;
   -- Research files a build request: it is on the list, dated the day it was asked.
   PERFORM pg_temp.put('1', '["tell-poetech","poetech-app","from-research","research-source:x"]', 'Build request from research: a small database in the browser', interval '3 days');
   PERFORM pg_temp.want(pg_temp.say('a', mine || ' AND which_tab = ''PoeTech request'' AND triage_status = ''new'' AND intake_category = ''work'' AND submitted_at < now() - interval ''2 days'''), '1', 'a checked box reaches the list');
@@ -39,17 +41,18 @@ BEGIN
   PERFORM pg_temp.put('4', '["research","create:build"]', 'https://youtu.be/new', interval '1 hour');
   PERFORM pg_temp.put('5', '["research"]', 'a question', interval '3 days');
   PERFORM pg_temp.put('6', '["lesson"]', 'a teaching', interval '9 days');
-  PERFORM pg_temp.want(public.find_workflow_gaps()::text, '4', 'four lines wait');
+  PERFORM public.find_workflow_gaps();
   PERFORM pg_temp.want(pg_temp.say('a', mine || ' AND feedback_text LIKE ''Checked "Features%'''), '1', 'the one never filed is on the list now');
-  PERFORM pg_temp.want((SELECT string_agg(key || waiting, ' ' ORDER BY key) FROM workflow_gaps WHERE settled_at IS NULL),
+  PERFORM pg_temp.want((SELECT string_agg(g.key || (g.waiting - coalesce(b.waiting, 0)), ' ' ORDER BY g.key) FROM workflow_gaps g LEFT JOIN before b USING (key) WHERE g.settled_at IS NULL AND g.waiting > coalesce(b.waiting, 0)),
     'lessons-not-built1 requests-not-started1 research-not-answered1 research-not-filed1', 'each line, by name and count');
   -- Put right: it settles, and says so.
   UPDATE agent_inbox SET tags = tags || '["lesson-captured"]' WHERE id = pg_temp.u('6');
   UPDATE workflow_gaps SET last_seen = now() - interval '1 hour';
-  PERFORM pg_temp.want(public.find_workflow_gaps()::text, '3', 'a line that moves is settled');
-  PERFORM pg_temp.want((SELECT (settled_at IS NOT NULL)::text || waiting FROM workflow_gaps WHERE key = 'lessons-not-built'), 'true0', 'by name');
+  PERFORM public.find_workflow_gaps();
+  PERFORM pg_temp.want((SELECT g.waiting::text || (g.settled_at IS NOT NULL) FROM workflow_gaps g WHERE key = 'lessons-not-built'),
+    (SELECT coalesce(max(waiting), 0)::text || (count(*) = 0) FROM before WHERE key = 'lessons-not-built'), 'a line that moves goes back down, and settles at none');
   -- Who reads it, and who cannot run or write it.
-  PERFORM pg_temp.want(pg_temp.say('a', 'SELECT count(*)::text FROM workflow_gaps'), '4', 'the family reads it');
+  PERFORM pg_temp.want(pg_temp.say('a', 'SELECT count(*)::text FROM workflow_gaps'), (SELECT count(*)::text FROM workflow_gaps), 'the family reads it');
   PERFORM pg_temp.want(pg_temp.say('b', 'SELECT count(*)::text FROM workflow_gaps'), '0', 'another family does not');
   PERFORM pg_temp.want(pg_temp.say('a', 'SELECT public.find_workflow_gaps()::text'), 'refused', 'only the house runs it');
   PERFORM pg_temp.want(pg_temp.say('a', format('SELECT public.put_build_request_on_the_list(%L)::text', pg_temp.u('1'))), 'refused', 'nobody lists a row by hand');

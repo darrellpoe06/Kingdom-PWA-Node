@@ -222,7 +222,7 @@ jobs:
           # member, viewer, assistant and outsider read none of it, nobody
           # signed in inserts into it, only the owner/admin moves a row.
           - feature: intake-outcome
-            migrations: "0127-sovereign-noise-and-thought.sql 0233-a-feedback-note-can-be-in-progress-and-fixed.sql 0236-every-intake-is-carried-to-an-outcome.sql 0384-what-was-checked-is-never-lost.sql 0384-what-was-checked-is-never-lost.sql"
+            migrations: "0233-a-feedback-note-can-be-in-progress-and-fixed.sql 0236-every-intake-is-carried-to-an-outcome.sql 0384-what-was-checked-is-never-lost.sql 0384-what-was-checked-is-never-lost.sql"
             smokes: "0236-intake-outcome-smoke.sql 0384-nothing-checked-is-lost-smoke.sql"
           # Added 2026-09-24 (DR-0613): the NAS publishes the family key; only
           # the family's own instances receive it, only the service role can
