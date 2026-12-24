@@ -44,4 +44,3 @@ describe('L620 — the Word on blood, the claims tested, why He allows it in eve
     expect(UNCHECKED).toMatch(/re-review: 2027-03-24/);
   });
 });
-
