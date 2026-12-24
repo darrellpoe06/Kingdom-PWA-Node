@@ -30,7 +30,10 @@ it('a landlord in the church app reads a count and no name; everybody else reads
   const el = document.body.appendChild(document.createElement('div'));
   const root = createRoot(el);
   await act(async () => root.render(<ArrivalsBell />));
-  const tell = (d) => act(async () => { window.dispatchEvent(new CustomEvent(ARRIVALS_EVENT, { detail: d })); });
+  const tell = (d) =>
+    act(async () => {
+      window.dispatchEvent(new CustomEvent(ARRIVALS_EVENT, { detail: d }));
+    });
   await tell({ count: 1, items: [service], rentals: 1, all });
   await act(async () => el.querySelector('[data-testid=arrivals-bell]').click());
   expect(document.body.textContent).toContain('Poe Properties has 1 waiting for you');
@@ -43,14 +46,30 @@ it('a landlord in the church app reads a count and no name; everybody else reads
 it('the watcher itself counts for the door it runs in', async () => {
   window.history.replaceState({}, '', '/lovecorner/app/');
   const none = async () => async () => ({ ok: false });
-  const query = { select: () => query, order: () => query, eq: () => query, in: () => Promise.resolve({ data: [] }), then: (f) => Promise.resolve({ data: [] }).then(f) };
+  const query = {
+    select: () => query,
+    order: () => query,
+    eq: () => query,
+    in: () => Promise.resolve({ data: [] }),
+    then: (f) => Promise.resolve({ data: [] }).then(f),
+  };
   const channel = { on: () => channel, subscribe: () => channel };
   const stop = startArrivalsWatch(window, {
     supabase: { from: () => query, channel: () => channel, removeChannel: () => {} },
-    onAuthChange: (f) => { f({ user: { id: 'u1' } }); return () => {}; },
+    onAuthChange: (f) => {
+      f({ user: { id: 'u1' } });
+      return () => {};
+    },
     loaders: {
-      lessons: none, queue: none, feedback: none, jobs: none, tenantForms: none, graceHelp: async () => async () => null,
-      catalog: async () => () => [], services: async () => async () => null, homes: async () => ({}),
+      lessons: none,
+      queue: none,
+      feedback: none,
+      jobs: none,
+      tenantForms: none,
+      graceHelp: async () => async () => null,
+      catalog: async () => () => [],
+      services: async () => async () => null,
+      homes: async () => ({}),
       applications: async () => async () => ({ ok: true, applications: [{ id: 'a1', status: 'submitted', applicant_name: 'Ann Lee' }] }),
     },
   });
