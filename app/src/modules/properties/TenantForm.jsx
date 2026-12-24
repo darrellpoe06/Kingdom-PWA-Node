@@ -13,11 +13,11 @@
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
 import { DETAIL_SECTIONS, whatIsMissing } from './tenant-form.js';
-import { openLogin, submitTenantForm, myFormStatus } from './tenant-form-cloud.js';
+import { openLogin, submitTenantForm, myFormStatus, myHomeDetails, saveTenancyDetails } from './tenant-form-cloud.js';
 import { loadMyLandlordSeat } from './cloud.js';
 import { formatPhone } from '../../lib/member-contact.js';
 
-const CLOUD = Object.freeze({ openLogin, submitTenantForm, myFormStatus, loadMyLandlordSeat: () => loadMyLandlordSeat() });
+const CLOUD = Object.freeze({ openLogin, submitTenantForm, myFormStatus, myHomeDetails, saveTenancyDetails, loadMyLandlordSeat: () => loadMyLandlordSeat() });
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E10600]';
 const WAIT_MS = 20000;
 const late = { ok: false, reason: 'late' };
@@ -57,6 +57,54 @@ export function Question({ field, value, onChange }) {
         <input type={field.type} inputMode={field.inputMode} maxLength={400} placeholder={field.placeholder} {...common} />
       )}
     </label>
+  );
+}
+
+/** What we already have for their home, to check and correct, never to type again (DR-2272). */
+function WhatWeHave({ io }) {
+  const [home, setHome] = useState(null);
+  const [v, setV] = useState({});
+  const [said, setSaid] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let on = true;
+    within(io.myHomeDetails()).then((r) => {
+      if (!on || !r?.ok || !r.tenancyId) return;
+      setHome(r);
+      setV(r.details);
+    });
+    return () => {
+      on = false;
+    };
+  }, [io]);
+  if (!home) return null;
+  const save = async () => {
+    setBusy(true);
+    const r = await within(io.saveTenancyDetails(home.tenancyId, v));
+    setBusy(false);
+    setSaid(r?.ok ? 'Saved. Thank you.' : 'That did not save. Everything you typed is still here. Press Save again.');
+  };
+  return (
+    <div className="pp-form mt-4" data-testid="what-we-have">
+      <h3 className="pp-panel-title">Is this still right?</h3>
+      <p className="pp-panel-note">This is what we have for your home. Change what is different and press Save. If it is right, you are done.</p>
+      {DETAIL_SECTIONS.map((s) => (
+        <fieldset key={s.title}>
+          <legend>{s.title}</legend>
+          {s.fields.map((f) => (
+            <Question key={f.key} field={f} value={v[f.key]} onChange={(x) => setV((p) => ({ ...p, [f.key]: x }))} />
+          ))}
+        </fieldset>
+      ))}
+      <button type="button" className={`pp-btn mt-3 ${FOCUS}`} onClick={save} disabled={busy} data-testid="what-we-have-save">
+        {busy ? 'Saving…' : 'Save'}
+      </button>
+      {said && (
+        <p role="status" className="pp-panel-note">
+          {said}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -142,6 +190,7 @@ export default function TenantForm({ rentalId, session = null, onOpenApp, io = C
               ? `Next time, sign in with ${formatPhone(who.phone) || who.phone} and your 6-digit PIN.`
               : 'Next time, sign in with your cell number and your 6-digit PIN.'}
           </p>
+          {stage === 'in' && io.myHomeDetails && <WhatWeHave io={io} />}
         </div>
       </div>
     );
@@ -154,6 +203,7 @@ export default function TenantForm({ rentalId, session = null, onOpenApp, io = C
         <span className="pp-kicker">Your home</span>
         <h2 className="pp-panel-title">Tell us about your home</h2>
         <p className="pp-panel-lead">Takes about three minutes. Press Send and you will have your own login to message us, report repairs and see your rent.</p>
+        <p className="pp-panel-note">Rented from us a while? We may already have the rest. Fill in the starred ones, press Send, and check what we have on the next page.</p>
         {landlord && (
           <p className="pp-panel-note" data-testid="tenant-form-landlord">
             This is what your tenant sees. You are signed in as the landlord, so Send is off here. To fill it in for them, use Applications, Current tenants.

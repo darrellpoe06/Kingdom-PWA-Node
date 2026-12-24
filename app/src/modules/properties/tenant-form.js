@@ -96,10 +96,13 @@ export function whatIsMissing({ first, last, phone, pin, signedIn } = {}) {
 }
 
 /** The words that travel with the link. */
-export function tenantFormText({ name = '', place = '', rentalId } = {}) {
+export function tenantFormText({ name = '', place = '', rentalId, known = false } = {}) {
   const first = String(name || '')
     .trim()
     .split(/\s+/)[0];
+  if (known) {
+    return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. We already have most of your information for ${place || 'your home'}. Open this link, add your name, cell number and a PIN, and press Send. Then check what we have and correct anything that changed. You will also be able to message us, report anything broken, and see your rent: ${tenantFormUrl(rentalId)}`;
+  }
   return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. Please fill in this short form for ${place || 'your home'}. When you press Send you will have your own login to message us, report anything broken, and see your rent: ${tenantFormUrl(rentalId)}`;
 }
 

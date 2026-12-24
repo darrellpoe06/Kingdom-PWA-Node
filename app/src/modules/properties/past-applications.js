@@ -45,6 +45,8 @@ const SAME_QUESTION = [
   [/refused to pay rent/, 'background.refusedRent'],
   [/other information you believe/, 'other.anythingElse'],
 ];
+/** Said on the window when past applications come in, so the tenants' list reads again. */
+export const APPLICATIONS_CHANGED = 'poe-applications-changed';
 const NEVER_KEPT = /social security (number|no|#)|\bssn\b|driver s? ?license|licen[sc]e number|bank account|routing number/;
 const HOME_ASKED = /address of the home|which (home|unit|property)|home you would like/;
 const WHEN_SENT = /^timestamp|^submitted (at|on)|^submission date/;
@@ -156,9 +158,13 @@ const plain = (n) => words(n);
  */
 export function applicationsFor(row = {}, applications = []) {
   const of = (a) => {
+    const here = Boolean(a.rental_id && a.rental_id === row.id);
     const theirs =
-      (digits(row.phone).length === 10 && digits(a.applicant_phone) === digits(row.phone)) || (plain(row.name) && plain(a.applicant_name) === plain(row.name));
-    return { app: a, theirs: Boolean(theirs), here: Boolean(a.rental_id && a.rental_id === row.id) };
+      (digits(row.phone).length === 10 && digits(a.applicant_phone) === digits(row.phone)) ||
+      (plain(row.name) && plain(a.applicant_name) === plain(row.name)) ||
+      // A tenant on file by first name alone, and the application was for this very home.
+      (here && plain(row.name) && !plain(row.name).includes(' ') && plain(a.applicant_name).split(' ')[0] === plain(row.name));
+    return { app: a, theirs: Boolean(theirs), here };
   };
   return (applications || [])
     .filter((a) => a?.id && a.applicant_name)
@@ -184,4 +190,27 @@ export function detailsFromApplication(app = {}) {
     vehicles: [a['vehicles.year'], a['vehicles.makeModel'], a['vehicles.license']].filter(Boolean).join(' '),
   };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+}
+
+/**
+ * Every home whose tenant's own application is already here and still has
+ * something to add: [{ row, app, adds }]. Only a match by phone, by full name,
+ * or by first name for this same home. Two different people with one name are
+ * left for the landlord to choose (DR-2272).
+ */
+export function fillPlan(rows = [], applications = []) {
+  const plan = [];
+  for (const row of rows || []) {
+    if (!row?.id || row.request) continue;
+    const theirs = applicationsFor(row, applications).filter((l) => l.theirs);
+    if (!theirs.length) continue;
+    const byPhone = theirs.filter((l) => digits(row.phone).length === 10 && digits(l.app.applicant_phone) === digits(row.phone));
+    const phones = new Set(theirs.map((l) => digits(l.app.applicant_phone)).filter(Boolean));
+    if (!byPhone.length && phones.size > 1) continue;
+    const app = (byPhone[0] || theirs[0]).app;
+    const has = detailsFromApplication(app);
+    const adds = Object.keys(has).filter((k) => !row.answers?.[k]).length + Number(!row.phone && Boolean(app.applicant_phone));
+    if (adds) plan.push({ row, app, adds });
+  }
+  return plan;
 }
