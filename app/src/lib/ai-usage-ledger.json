@@ -2709,6 +2709,21 @@
       "notes": ""
     },
     {
+      "id": "l612-one-blood-2299",
+      "date": "2026-12-23",
+      "task": "L612 Of One Blood All Nations",
+      "drs": [
+        "DR-2299"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-2105-the-pet-policy-is-held-once",
       "date": "2026-12-20",
       "task": "The Poe Properties pet policy as one source feeding the lease, the application, the listing card and a pet approval addendum",

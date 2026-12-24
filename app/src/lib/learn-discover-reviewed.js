@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L612 a man killed on a subway platform: of one blood all nations (DR-2299)
+    'll612-',
     // L597 fifty years of a music: the house built by wisdom, what a song teaches (DR-2254)
     'll597-',
     // L596 strongholds and the empty house: freedom by continuing in His Word (DR-2252)
