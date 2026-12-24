@@ -1800,20 +1800,24 @@ export function GalleryTab({
   //
   // PICTURES OPENS ON THE LISTING (DR-2304). Darrell, 2026-12-24: "default the
   // listing, so when we go in, we can see what the listing pictures look like
-  // initially... if we click something else, we can see what others". A home with
-  // no listing picture opens on every kind, so nothing it has is hidden.
+  // initially... if we click something else, we can see what others". Every home,
+  // the same (his next screen: a home with 74 pictures and no Listing tab,
+  // "Where is listings? Where is us being able to pick what we want?"): with
+  // none chosen yet, Listing holds this home's pictures to tick and move.
   const [picked, setPicked] = useState(undefined);
   const [page, setPage] = useState(0);
   const setOnly = (k) => { setPicked(k); setPage(0); setOrdering(false); };
-  const only = picked !== undefined ? picked : (allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
+  const only = picked !== undefined ? picked : ((canManage && allShots.length) || allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
   const counts = useMemo(() => {
     const m = new Map();
     for (const p of allShots) m.set(p.kind, (m.get(p.kind) || 0) + 1);
     return m;
   }, [allShots]);
+  const choosing = canManage && only === 'listing' && !counts.get('listing');
+  // A photographed paper (a payment, a letter) is never a picture of the home.
   const inKind = useMemo(
-    () => (only ? allShots.filter((p) => p.kind === only) : allShots),
-    [allShots, only],
+    () => (choosing ? allShots.filter((p) => p.kind !== 'document-scan') : only ? allShots.filter((p) => p.kind === only) : allShots),
+    [allShots, only, choosing],
   );
   const fast = useFastOrder(inKind, (ids) => onArrangePhotos(ids, startOf(ids, allShots, !only || isAdvertising(only))));
   const shown = fast.list;
@@ -1864,7 +1868,8 @@ export function GalleryTab({
     setMoving({ done: 0, total: ids.length });
     let saved = 0;
     for (const id of ids) {
-      const r = await onPatch?.(id, patch);
+      // The home is read again once, after the last one, not after each.
+      const r = await (id === ids[ids.length - 1] ? onPatch?.(id, patch) : onPatch?.(id, patch, { more: true }));
       if (!r || r.ok !== false) saved += 1;
       setMoving({ done: saved, total: ids.length });
     }
@@ -2111,7 +2116,7 @@ export function GalleryTab({
   );
   const own = view === 'own';
   // Listing first, then the kinds this home has, and the one being added.
-  const kindTabs = [...new Set([...(counts.has('listing') ? ['listing'] : []), ...counts.keys(), ...(only ? [only] : []), ...(canAdd ? [f.kind] : [])])];
+  const kindTabs = [...new Set([...(canManage || counts.has('listing') ? ['listing'] : []), ...counts.keys(), ...(only ? [only] : []), ...(canAdd ? [f.kind] : [])])];
   const tabs = (
     <div className="flex flex-wrap gap-1 mb-3" role="tablist" aria-label="Which pictures" data-testid="gallery-kinds">
       {kindTabs.map((k) => tab(`kind-${k}`, own && only === k, `${k.replace(/-/g, ' ')} (${counts.get(k) || 0})`, () => goKind(k)))}
@@ -2531,7 +2536,12 @@ export function GalleryTab({
       {/* WHAT IS THIS DOOR'S AND WHAT IS SHARED (DR-1022): the heading counts this
           home's own; what the apartment lends has its own tab, with its count. */}
       {own && (
-      <Card title={only ? `${only.replace(/-/g, ' ')} (${shown.length} of ${allShots.length})` : hasShared && sharedPhotos.length ? `Pictures (${allShots.length} of this door · ${sharedPhotos.length} more under Shared)` : `Pictures (${allShots.length})`}>
+      <Card title={only ? `${only.replace(/-/g, ' ')} (${choosing ? 0 : shown.length} of ${allShots.length})` : hasShared && sharedPhotos.length ? `Pictures (${allShots.length} of this door · ${sharedPhotos.length} more under Shared)` : `Pictures (${allShots.length})`}>
+        {choosing && shown.length > 0 && (
+          <p className="text-sm text-[#1A1815] mb-2" data-testid="gallery-choose-listing">
+            None on the listing yet. Tick the ones you want, then <strong>Move to listing</strong>.
+          </p>
+        )}
         {tickBar}
         {only && shown.length === 0 && (
           <p className="text-sm text-[#6B665E] mb-2">
@@ -2575,7 +2585,7 @@ export function GalleryTab({
           </Empty>
         ) : shown.length === 0 ? null : (
           <>
-          {canManage && onArrangePhotos && shown.length > 1 && shown.length <= 120 && !ordering && (
+          {canManage && onArrangePhotos && shown.length > 1 && shown.length <= 120 && !ordering && !choosing && (
             <div className="mb-2"><Btn onClick={() => setOrdering(true)} data-testid="set-the-order">Set the order: drag, or tap 1, 2, 3</Btn></div>
           )}
           {fast.said && <p className="text-[0.8125rem] text-[#1A1815] mb-2" role="status" data-testid="order-said">{fast.said}</p>}
@@ -2607,7 +2617,7 @@ export function GalleryTab({
                   <button type="button" onClick={() => openAt(idx)} className="block w-full cursor-zoom-in" aria-label={`Open ${p.caption || p.kind}`}>
                     <SharpPicture photo={p} loadImage={loadImage} loadThumb={loadThumb} alt={p.caption || p.kind} className="aspect-square w-full object-cover" />
                   </button>
-                  {idx === 0 && (
+                  {idx === 0 && !choosing && (
                     <span className="absolute top-1 left-1 bg-[#2F5D50] text-white text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5">Cover</span>
                   )}
                 </div>
@@ -2624,7 +2634,7 @@ export function GalleryTab({
                     </div>
                     {canManage && (
                       <>
-                        {shown.length > 1 && (
+                        {shown.length > 1 && !choosing && (
                           <div className="flex flex-wrap items-center gap-1 mt-1">
                             <Btn onClick={() => arrange({ cover: p.id })} disabled={busy || idx === 0}>Cover</Btn>
                             <Btn onClick={() => arrange({ move: p.id, dir: -1 })} disabled={busy || idx === 0} aria-label="Move earlier">←</Btn>

@@ -308,6 +308,15 @@ describe('one row of tabs inside Pictures', () => {
     for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
   }
 
+  it('PROVEN TO CATCH: a home with nothing listed opens on Listing, first, with its pictures there to tick and move', async () => {
+    await gallery([pic(1, 'turn'), pic(2, 'turn'), pic(3, 'document-scan')]);
+    const first = container.querySelector('[data-testid="gallery-kinds"] [role="tab"]');
+    expect([first.textContent, first.getAttribute('aria-selected')]).toEqual(['listing (0)', 'true']);
+    expect(container.querySelector('[data-testid="gallery-choose-ph-1"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="gallery-choose-ph-3"]'), 'a paper is not a picture of the home').toBeNull();
+    await tap(container.querySelector('[data-testid="gallery-choose-ph-1"]'));
+    expect(container.querySelector('[data-testid="gallery-move-to-listing"]').textContent).toBe('Move 1 to listing');
+  });
   it('PROVEN TO CATCH: one row of tabs, one thing under it; the NAS is not read until Archive is opened (DR-2309)', async () => {
     H.calls.length = 0;
     await gallery([pic(1, 'turn'), pic(2, 'listing')]);
