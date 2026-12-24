@@ -142,6 +142,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // 2026-12-24, train 23: the Incarnation as the Word gives it, and not beyond what is written.
+    'll618-',
     // ll534 Should Not I Spare Nineveh (DR-2146): the sign of Jonah, the Seed that is Christ, and mercy to the enemy city (Jonah 4:11; Galatians 3:16; Matthew 12:40).
     'll534-',
     // ll535 Faithful and True (DR-2147): the two white horses read each in its setting, Daniel’s image and the stone, antichrist in John’s own words (Revelation 19:11, 19:13; Daniel 2:44).
