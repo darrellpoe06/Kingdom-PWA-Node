@@ -11012,6 +11012,21 @@
       "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
     },
     {
+      "id": "checks-come-home",
+      "date": "2026-12-24",
+      "task": "The blocked checks run inside the house",
+      "drs": [
+        "DR-2333"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "l445-fold",
       "date": "2026-12-22",
       "task": "Fold L445 into L378 (DR-2144)",

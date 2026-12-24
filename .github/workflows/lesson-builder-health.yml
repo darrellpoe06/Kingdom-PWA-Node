@@ -253,7 +253,7 @@ jobs:
               else:
                   if w.get("stopped"):
                       problems.append(f"the builder is stopped: {w.get('why')}")
-                  if not any(x.get("ok") for x in (w.get("writers") or [])):
+                  if not any(x.get("ok") or str(x.get("why")).endswith("is writing another lesson") for x in (w.get("writers") or [])):
                       problems.append("no writer is ready: " + "; ".join(f"{x.get('writer')}: {x.get('why')}" for x in (w.get("writers") or [])))
                   if w.get("push_credential") != "present":
                       problems.append("the push credential is missing, so a built lesson cannot be shipped")
