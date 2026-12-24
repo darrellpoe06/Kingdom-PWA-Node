@@ -454,7 +454,14 @@
       "to": 24548,
       "dr": "DR-2277",
       "reason": "One new workflow, law-watch.yml (58 lines). Darrell asked for the laws for tenants and landlords to be reviewed perpetually, built in. It opens each law page the rental papers rest on, weekly, and keeps one rolling issue the Documents page reads. No existing workflow opens a legislature's page. Raised to the measured total."
+    },
+    {
+      "date": "2026-12-24",
+      "from": 24548,
+      "to": 24569,
+      "dr": "workflow-gaps.yml: the daily look for work that has waited too long (DR-2326). Its logic is in scripts/workflow-gaps.sh; the lane is 21 lines.",
+      "reason": "workflow-gaps.yml: the daily look for work that has waited too long (DR-2326). Its logic is in scripts/workflow-gaps.sh; the lane is 21 lines."
     }
   ],
-  "totalLines": 24548
+  "totalLines": 24569
 }

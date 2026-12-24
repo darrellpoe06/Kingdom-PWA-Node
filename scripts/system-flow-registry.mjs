@@ -1346,8 +1346,8 @@ const NODES = [
   wf('workflow-gaps.yml', {
     id: 'workflow-gaps-read', name: 'Where work has waited too long, on one issue (DR-2326)',
     purpose: 'Every day and on dispatch, in the house: asks the database to look, and keeps the names, counts and dates on one rolling issue a building session reads.',
-    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'db:workflow_gaps', token: 'workflow_gaps_receipt' }],
-    writes: [{ res: 'gh:workflow-gap', token: '--label workflow-gap' }],
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'db:workflow_gaps', file: 'scripts/workflow-gaps.sh', token: 'workflow_gaps_receipt' }],
+    writes: [{ res: 'gh:workflow-gap', file: 'scripts/workflow-gaps.sh', token: '--label workflow-gap' }],
     seeds: [],
     ends: 'A building session reads the issue first and works it (DR-2326); it closes itself when nothing waits.',
   }),
