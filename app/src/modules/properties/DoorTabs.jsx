@@ -29,7 +29,7 @@ import { buildEdit } from './staging.js';
 import { applyUrl, applyUrlDisplay, cardCaption } from './apply-link.js';
 import { isOwnHome } from './homes.js'; import { localToday } from '../../lib/giving-records.js';
 import { shelfOrder, doorLabel } from './showcase.js';
-import { sameApartment } from './apartment.js';
+import { sameApartment, buildingKey } from './apartment.js';
 import { moneyLine, dollarsLong } from './door-money.js';
 import { AreaEditor } from './AreaMap.jsx';
 import { buildingOptions, pickedBuilding, formatAddress } from './address.js';
@@ -656,8 +656,10 @@ export function DoorsBoard({
         // Bed B's card leads with the bedroom while Bed A's leads with its own.
         const mine = photoOrders[r.id] || {};
         // Or of the building: a picture placed here from another apartment (DR-1290).
+        const here = buildingKey(r.address, r.unit);
+        const inBuilding = new Set(arranged.filter((o) => here && o.instance_id === r.instance_id && buildingKey(o.address, o.unit) === here).map((o) => o.id));
         const chosenCover = photos
-          .filter((p) => p.rental_ref !== r.id && canBeCover(p) && mine[p.id] !== undefined && mine[p.id] !== null)
+          .filter((p) => p.rental_ref !== r.id && (ids.has(p.rental_ref) || inBuilding.has(p.rental_ref)) && canBeCover(p) && mine[p.id] !== undefined && mine[p.id] !== null)
           .sort((a, b) => mine[a.id] - mine[b.id])[0] || null;
         const cover = chosenCover || (withCover ? coverByRental.get(withCover.id) : null);
         return cover
