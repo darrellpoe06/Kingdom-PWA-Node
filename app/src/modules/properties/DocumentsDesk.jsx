@@ -4,7 +4,7 @@
 // record, the people and jobs a paper can be about, and a line for every blank.
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
-import { PICKED, availableDocuments, buildDocument } from './documents.js';
+import { LEASE_TERMS, PICKED, availableDocuments, buildDocument } from './documents.js';
 import { blanksIn, fillIn, isHouseNote, recordsForHome } from './home-place.js';
 import { LAW_PAGES } from './jurisdictions.js';
 import { DAY_BLANKS, HOUSE_CHOICES, defaultAnswers, leaseDates, sayDate, wholeName, yearFrom } from './document-defaults.js';
@@ -85,6 +85,7 @@ export default function DocumentsDesk({
   const [apps, setApps] = useState([]);
   const [details, setDetails] = useState({});
   const [dates, setDates] = useState(null);
+  const [utilities, setUtilities] = useState({}); // this home's own, never the next one's
   const [busy, setBusy] = useState(false);
   const [law, setLaw] = useState(null);
   useEffect(() => {
@@ -140,7 +141,7 @@ export default function DocumentsDesk({
   // Any document opens. With nobody picked, the person or the job is a line to fill in.
   const recordsOf = (id) => {
     if (PICKED.includes(id)) return { ...base, [kindOf(id)]: lists[kindOf(id)].find((x) => x.id === picked)?.row || {} };
-    return isLease(id) && base.tenancy ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end } } : base;
+    return isLease(id) && base.tenancy ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end }, leaseTerms: utilities } : base;
   };
   const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
   const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
@@ -158,6 +159,7 @@ export default function DocumentsDesk({
     setPicked('');
     setAnswers({});
     setDates(null);
+    setUtilities({});
   };
   const save = async () => {
     setBusy(true);
@@ -252,6 +254,19 @@ export default function DocumentsDesk({
                 </label>
               </div>
               <p className="text-sm text-[#5A5751] mt-1">{term.why}</p>
+              {open.id === 'lease-whole-unit' && (
+                <div className="grid gap-2 sm:grid-cols-2 mt-2">
+                  {['tenantUtilities', 'landlordUtilities'].map((k) => (
+                    <label key={k} className="block text-sm text-[#5A5751]">
+                      {say(k)}
+                      <input className={field} value={utilities[k] ?? LEASE_TERMS[k]} maxLength={400} onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })} />
+                    </label>
+                  ))}
+                </div>
+              )}
+              {open.id === 'lease-whole-unit' && rental?.unit && (
+                <p className="text-sm text-[#5A5751] mt-1">This home is one of several in its building. If you pay any bill for the building, say which one here.</p>
+              )}
             </div>
           )}
           {asked.length > 0 && (

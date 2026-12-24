@@ -21,7 +21,7 @@ A paper that was almost finished could not be handed to anyone.
 
 1. Each paper is filled from the home, the tenancy, the tenant's record, their application and the house's last choices. What is left has a line, in words.
 2. A date we do not hold is today's and can be changed. A lease still running keeps its days; one that ended or was never written starts today for a year, and the page says why. A walk through the home is dated the day it was. Birth, move-in and job dates are the past, and stay the person's to say.
-3. The lease names everyone who may live there.
+3. The lease names everyone who may live there. The tenant pays their own utilities and the landlord none, unless it is changed for that home (Darrell, the same morning).
 4. A tenant on file by first name is completed from their own application, never replaced.
 
 ## Verification

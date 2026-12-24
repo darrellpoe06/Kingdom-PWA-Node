@@ -44,8 +44,8 @@ import {
 
 /**
  * The house's standing lease terms. Only the ones with a genuinely safe default
- * are filled; everything that is a DECISION — the late fee, who pays which
- * utility, whether renter's insurance is required — is left blank on purpose, so
+ * are filled; everything that is a DECISION — the late fee, whether renter's
+ * insurance is required — is left blank on purpose, so
  * the draft asks rather than assumes. A lease that quietly invents a late fee
  * is worse than one with a blank in it.
  *
@@ -59,8 +59,9 @@ export const LEASE_TERMS = Object.freeze({
   guestDays: '14',
   entryNotice: 'at least 24 hours',
   lateFee: null,
-  tenantUtilities: null,
-  landlordUtilities: null,
+  // Darrell, 2026-12-24: "Tenants normally pay for their own utilities!!!!"
+  tenantUtilities: 'all of them: electricity, gas, water, sewer, trash and internet',
+  landlordUtilities: 'none',
   pets: PET_LEASE_TERM,
   rentersInsurance: null,
 });

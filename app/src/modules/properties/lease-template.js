@@ -121,7 +121,7 @@ export const DEFAULT_LEASE = Object.freeze([
       'Landlord delivers the Premises in a condition fit to live in and keeps the structure, roof, plumbing, electrical, heating and any appliance supplied by Landlord in working repair.',
       'Tenant keeps the Premises clean and sanitary, disposes of rubbish properly, uses the plumbing, electrical and heating as intended, and does not deliberately or negligently damage anything.',
       'Tenant does not make alterations, paint, or change locks without Landlord’s written consent. Any lock change consented to must be given to Landlord in a working key the same day.',
-      'Tenant does not use the Premises for anything unlawful, and does not create a nuisance for neighbours.',
+      'Tenant does not use the Premises for anything unlawful, and does not create a nuisance for neighbors.',
     ],
   },
   {

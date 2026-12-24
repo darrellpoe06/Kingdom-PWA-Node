@@ -100,7 +100,7 @@ describe('the house terms ask instead of assuming', () => {
   it('leaves every real decision blank', () => {
     // A lease that quietly invents a late fee is worse than one with a blank
     // in it.
-    for (const decision of ['lateFee', 'tenantUtilities', 'landlordUtilities', 'rentersInsurance']) {
+    for (const decision of ['lateFee', 'rentersInsurance']) {
       expect(LEASE_TERMS[decision], `${decision} must not be assumed`).toBe(null);
     }
   });

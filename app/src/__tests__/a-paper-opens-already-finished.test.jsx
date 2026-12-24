@@ -90,6 +90,11 @@ describe('on his screen', () => {
     const [first] = box.querySelectorAll('[data-testid="lease-days"] input');
     await type(first, '2027-01-01');
     expect(page(box)).toMatch(/begins on January 1, 2027 and ends on December 31, 2027/);
+    // "Tenants normally pay for their own utilities!!!!" (Darrell), and one home can differ.
+    expect(page(box)).toMatch(/own name: all of them: electricity, gas, water, sewer, trash and internet\./);
+    expect(page(box)).toMatch(/Landlord pays for: none\./);
+    await type([...box.querySelectorAll('[data-testid="lease-days"] input')][3], 'water');
+    expect(page(box)).toMatch(/Landlord pays for: water\./);
     await type(box.querySelector('input[aria-label="Late fee"]'), '$50 after the fifth');
     await act(async () => [...box.querySelectorAll('button')].find((b) => /^File it/.test(b.textContent)).click());
     expect(filed[0]).toMatch(/begins on January 1, 2027/);

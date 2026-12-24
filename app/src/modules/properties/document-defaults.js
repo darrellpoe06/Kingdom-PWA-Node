@@ -57,7 +57,7 @@ export function wholeName(name = '', tenant = {}, applications = []) {
 /** Blanks that are days, picked on a calendar and printed in words. */
 export const DAY_BLANKS = Object.freeze(['date', 'date of entry', 'date returned']);
 /** The house's own choices: given once, offered again on the next lease. */
-export const HOUSE_CHOICES = Object.freeze(['lateFee', 'tenantUtilities', 'landlordUtilities', 'rentersInsurance']);
+export const HOUSE_CHOICES = Object.freeze(['lateFee', 'rentersInsurance']);
 
 export function defaultAnswers({ today = '', details = {}, house = {} } = {}) {
   const pets = text(details.pets);
