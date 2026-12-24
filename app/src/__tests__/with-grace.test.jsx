@@ -13,7 +13,10 @@ vi.mock('../lib/supabase.js', () => ({
       if (db.refuse) return { error: { message: db.refuse } };
       return { data: name === 'with_grace_say' ? { user_id: 'me', instance_id: 'colg', agreed_at: 'now' } : true };
     },
-    from: (t) => { const r = Promise.resolve({ data: db.rows[t] || [] }); return { select: () => Object.assign(r, { order: () => r }) }; },
+    from: (t) => {
+      const r = Promise.resolve({ data: db.rows[t] || [] });
+      return { select: () => Object.assign(r, { order: () => r }) };
+    },
   },
 }));
 const { GraceConversation, GraceInbox } = await import('../components/WithGrace.jsx');
@@ -31,14 +34,26 @@ const show = async (node) => {
   await act(async () => {});
 };
 const button = (t) => [...el.querySelectorAll('button')].find((b) => b.textContent.includes(t));
-const press = async (t) => { await act(async () => button(t).click()); await act(async () => {}); };
-const type = async (box, v) => act(async () => {
-  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, v);
-  box.dispatchEvent(new Event('input', { bubbles: true }));
-});
+const press = async (t) => {
+  await act(async () => button(t).click());
+  await act(async () => {});
+};
+const type = async (box, v) =>
+  act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, v);
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  });
 const sent = (n) => db.calls.filter(([x]) => x === n).map(([, a]) => a);
-beforeEach(() => { db.calls = []; db.rows = {}; db.refuse = null; });
-afterEach(async () => { await act(async () => root?.unmount()); el?.remove(); root = null; });
+beforeEach(() => {
+  db.calls = [];
+  db.rows = {};
+  db.refuse = null;
+});
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  el?.remove();
+  root = null;
+});
 
 const convo = [
   { id: 'm1', mine: false, body: 'You people never listen', instanceId: 'colg' },
@@ -82,7 +97,9 @@ it('hands over only the messages that were checked', async () => {
   await act(async () => boxes[0].click());
   await type(el.querySelector('textarea'), 'He talks down to me');
   await act(async () => el.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-  expect(sent('ask_for_help')).toEqual([{ p_instance: 'colg', p_about: 'him', p_what: 'He talks down to me', p_messages: [{ id: 'm1', text: 'You people never listen' }] }]);
+  expect(sent('ask_for_help')).toEqual([
+    { p_instance: 'colg', p_about: 'him', p_what: 'He talks down to me', p_messages: [{ id: 'm1', text: 'You people never listen' }] },
+  ]);
 });
 
 it('a refusal is said, and what was written stays', async () => {
@@ -103,7 +120,18 @@ it('a family space can cut off, and has no church office to ask', async () => {
 
 it('the office answers, and the one who asked reads it', async () => {
   const names = { her: 'Dee', him: 'Sam', me: 'Me' };
-  db.rows.dm_help = [{ id: 'h1', instance_id: 'colg', asked_by: 'her', about_user: 'him', what: 'He talks down to me', messages: [{ id: 'm1', from: 'him', text: 'You people never listen' }], status: 'asked', note: '' }];
+  db.rows.dm_help = [
+    {
+      id: 'h1',
+      instance_id: 'colg',
+      asked_by: 'her',
+      about_user: 'him',
+      what: 'He talks down to me',
+      messages: [{ id: 'm1', from: 'him', text: 'You people never listen' }],
+      status: 'asked',
+      note: '',
+    },
+  ];
   await show(<GraceInbox me="me" instanceId="colg" nameFor={(i) => names[i]} />);
   expect(el.textContent).toContain('Dee asked for help with Sam');
   await type(el.querySelector('[data-testid="grace-help"] textarea'), 'We will sit down Sunday');

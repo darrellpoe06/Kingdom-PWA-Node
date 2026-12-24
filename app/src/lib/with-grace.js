@@ -16,14 +16,18 @@ export const HELP_STATUS = Object.freeze({ asked: 'Asked. Nobody has taken it ye
 
 const said = (error) => {
   const m = String((error && error.message) || '');
-  return /^[a-z].{8,140}$/.test(m) && !/function|schema|relation|column|fetch|jwt/i.test(m) ? `${m[0].toUpperCase()}${m.slice(1)}.` : 'That did not go through. Nothing changed. Try again.';
+  return /^[a-z].{8,140}$/.test(m) && !/function|schema|relation|column|fetch|jwt/i.test(m)
+    ? `${m[0].toUpperCase()}${m.slice(1)}.`
+    : 'That did not go through. Nothing changed. Try again.';
 };
 async function call(name, args, client = supabase) {
   if (!client) return { ok: false, message: 'Sign in first.' };
   try {
     const { data, error } = await client.rpc(name, args);
     return error ? { ok: false, message: said(error) } : { ok: true, data };
-  } catch (e) { return { ok: false, message: said(e) }; }
+  } catch (e) {
+    return { ok: false, message: said(e) };
+  }
 }
 async function read(table, order, client = supabase) {
   if (!client) return null;
@@ -31,8 +35,10 @@ async function read(table, order, client = supabase) {
     let q = client.from(table).select('*');
     if (order) q = q.order(order, { ascending: false });
     const { data, error } = await q;
-    return error ? null : (data || []);
-  } catch { return null; }
+    return error ? null : data || [];
+  } catch {
+    return null;
+  }
 }
 
 /** The people I cut off, as a Set; null when it could not be read. */
@@ -42,16 +48,31 @@ export async function loadCutOffs(client) {
 }
 export const cutOff = (other, yes, client) => call('cut_off', { p_other: other, p_yes: !!yes }, client);
 
-export async function loadGrace(client) { return read('with_grace', null, client); }
+export async function loadGrace(client) {
+  return read('with_grace', null, client);
+}
 export const agree = (instance, client) => call('with_grace_say', { p_instance: instance, p_agree: true }, client);
 export const openToMembers = (instance, open, client) => call('with_grace_say', { p_instance: instance, p_open: !!open, p_adult: open ? true : null }, client);
 export const confirmAdult = (instance, user, yes, client) => call('confirm_adult_member', { p_instance: instance, p_user: user, p_yes: !!yes }, client);
-export async function isChurch(instance, client) { const r = instance ? await call('is_church', { p_instance: instance }, client) : null; return !!(r && r.ok && r.data === true); }
+export async function isChurch(instance, client) {
+  const r = instance ? await call('is_church', { p_instance: instance }, client) : null;
+  return !!(r && r.ok && r.data === true);
+}
 
-export const askForHelp = (instance, about, what, messages, client) => call('ask_for_help', {
-  p_instance: instance, p_about: about, p_what: what, p_messages: messages.map((m) => ({ id: m.id, text: m.body })),
-}, client);
-export async function loadHelp(client) { return read('dm_help', 'created_at', client); }
+export const askForHelp = (instance, about, what, messages, client) =>
+  call(
+    'ask_for_help',
+    {
+      p_instance: instance,
+      p_about: about,
+      p_what: what,
+      p_messages: messages.map((m) => ({ id: m.id, text: m.body })),
+    },
+    client
+  );
+export async function loadHelp(client) {
+  return read('dm_help', 'created_at', client);
+}
 export const moveHelp = (id, status, note, client) => call('help_moves', { p_id: id, p_status: status, p_note: note ?? null }, client);
 
 /** A message that can be handed over: saved, and open on this phone. */
