@@ -39,7 +39,17 @@ const button = (words) => [...host.querySelectorAll('button')].find((b) => b.tex
 const press = (el) => act(async () => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
 const at = (id) => host.querySelector(`[data-testid="${id}"]`);
 
-const flat = (id, unit, x = {}) => ({ id, slug: id, instance_id: 'i', address: '9 Elm Street', unit, status: 'paying', property_type: 'apartment', monthly_rent: 1, ...x });
+const flat = (id, unit, x = {}) => ({
+  id,
+  slug: id,
+  instance_id: 'i',
+  address: '9 Elm Street',
+  unit,
+  status: 'paying',
+  property_type: 'apartment',
+  monthly_rent: 1,
+  ...x,
+});
 
 describe('every apartment says which one it is', () => {
   it('adds the unit only when the name does not say it', () => {
@@ -73,11 +83,28 @@ describe('the family home', () => {
 });
 
 const invite = (over) => ({
-  id: 'inv1', instance_id: 'i1', tenancy_id: null, scope_ref: '*', email: 'c@example.com', role_label: 'field_worker',
-  display_name: 'Coby Sample', capabilities: ['property.history', 'docs.add'], claimed_at: '2026-12-01T00:00:00Z', ...over,
+  id: 'inv1',
+  instance_id: 'i1',
+  tenancy_id: null,
+  scope_ref: '*',
+  email: 'c@example.com',
+  role_label: 'field_worker',
+  display_name: 'Coby Sample',
+  capabilities: ['property.history', 'docs.add'],
+  claimed_at: '2026-12-01T00:00:00Z',
+  ...over,
 });
 const people = (onCapabilities, over) =>
-  show(<PeopleTab door={{ id: 't1', instance_id: 'i1', rental_ref: 'D1' }} place={{}} onInvite={() => {}} onRevoke={() => {}} onCapabilities={onCapabilities} invites={[invite(over)]} />);
+  show(
+    <PeopleTab
+      door={{ id: 't1', instance_id: 'i1', rental_ref: 'D1' }}
+      place={{}}
+      onInvite={() => {}}
+      onRevoke={() => {}}
+      onCapabilities={onCapabilities}
+      invites={[invite(over)]}
+    />
+  );
 
 describe('a responsibility is given and taken back', () => {
   it('a 1099 worker is made a manager, keeps their own work, and can review applications', async () => {
@@ -108,7 +135,10 @@ describe('a responsibility is given and taken back', () => {
   });
   it('on call is invited on purpose; an empty worker by accident is still refused', async () => {
     const written = [];
-    const c = { auth: { getUser: async () => ({ data: { user: { id: 'me' } } }) }, from: () => ({ insert: (row) => (written.push(row), { select: () => ({ single: async () => ({ data: row, error: null }) }) }) }) };
+    const c = {
+      auth: { getUser: async () => ({ data: { user: { id: 'me' } } }) },
+      from: () => ({ insert: (row) => (written.push(row), { select: () => ({ single: async () => ({ data: row, error: null }) }) }) }),
+    };
     const base = { instanceId: 'i', phone: '2175550100', roleLabel: 'field_worker', capabilities: [] };
     expect((await inviteToProperties(base, c)).reason).toBe('no-capabilities');
     expect((await inviteToProperties({ ...base, onCall: true }, c)).ok).toBe(true);
@@ -123,19 +153,35 @@ describe('a responsibility is given and taken back', () => {
     const m = invite({ role_label: 'manager', capabilities: ['request.manage'] });
     expect(workerRoster([m])).toHaveLength(0);
     expect(workerRoster([{ ...m, capabilities: ['docs.add'] }])).toHaveLength(1);
-    expect([wayOf('manager', []), wayOf('field_worker', []), wayOf('field_worker', ['docs.add']), wayOf('tenant', [])]).toEqual(['manager', 'on-call', 'field_worker', null]);
+    expect([wayOf('manager', []), wayOf('field_worker', []), wayOf('field_worker', ['docs.add']), wayOf('tenant', [])]).toEqual([
+      'manager',
+      'on-call',
+      'field_worker',
+      null,
+    ]);
   });
 });
 
 describe('who lives here, from the applications we already have', () => {
   const rentals = [flat('four', 'Apt 4')];
   const applications = [
-    { id: 'a1', applicant_name: 'Ann First', rental_id: 'four', created_at: '2025-06-07T12:00:00Z', answers: { 'emergency.name': 'Bo' }, imported_from: 'past-form' },
+    {
+      id: 'a1',
+      applicant_name: 'Ann First',
+      rental_id: 'four',
+      created_at: '2025-06-07T12:00:00Z',
+      answers: { 'emergency.name': 'Bo' },
+      imported_from: 'past-form',
+    },
     { id: 'a2', applicant_name: 'Cy Else', rental_id: null, created_at: '2023-09-11T12:00:00Z', answers: {}, imported_from: 'past-form' },
   ];
   it('names whoever applied for the home, one tap each; everyone else is in the list; and a tap is not offered twice', async () => {
     const fill = vi.fn(async () => ({ ok: true }));
-    const io = { loadTenantForms: async () => ({ ok: true, requests: [], details: [] }), loadApplications: async () => ({ ok: true, applications }), fillFromApplication: fill };
+    const io = {
+      loadTenantForms: async () => ({ ok: true, requests: [], details: [] }),
+      loadApplications: async () => ({ ok: true, applications }),
+      fillFromApplication: fill,
+    };
     await show(<TenantForms rentals={rentals} io={io} />);
     expect(at('who-lives-here-four').textContent).toContain('Ann First, June 2025');
     expect(at('who-lives-here-four').textContent).not.toContain('Cy Else');
@@ -156,7 +202,11 @@ describe('an applicant who was not chosen hears one thing', () => {
     expect(THE_WAY.join(' ')).toMatch(/another applicant was selected\. Never give a reason/);
   });
   it('no page an applicant reads says whether we run a credit check', () => {
-    const shown = APPLICATION_SECTIONS.flatMap((x) => [x.title, x.note, ...x.fields.filter((f) => f.collect !== 'out-of-band').flatMap((f) => [f.label, f.help])]).join(' ');
+    const shown = APPLICATION_SECTIONS.flatMap((x) => [
+      x.title,
+      x.note,
+      ...x.fields.filter((f) => f.collect !== 'out-of-band').flatMap((f) => [f.label, f.help]),
+    ]).join(' ');
     expect(shown).not.toMatch(/credit (check|report|score)|background (check|report)/i);
     expect(THE_WAY.join(' ')).toMatch(/do not run credit checks, and we do not bring it up/);
   });
