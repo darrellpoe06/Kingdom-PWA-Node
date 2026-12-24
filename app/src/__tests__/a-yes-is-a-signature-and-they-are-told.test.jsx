@@ -36,7 +36,8 @@ describe('the words', () => {
   it('say it is a signature, name the signer, and say it can be shown in court', () => {
     const w = storedWords(signingWords('this rental application', ' Ann  Lee '));
     expect(w).toMatch(/^I, Ann Lee, sign this rental application\. Checking this box and pressing Send is my electronic signature/);
-    for (const part of [/same as my name signed by hand/, /true as far as I know/, /I agree to it/, /exact copy/, /in court/, /only for yourself/, /on paper/]) expect(w).toMatch(part);
+    for (const part of [/same as my name signed by hand/, /true as far as I know/, /I agree to it/, /exact copy/, /in court/, /only for yourself/, /on paper/])
+      expect(w).toMatch(part);
   });
   it('go with the form in one step, and a database not updated yet still takes the form', async () => {
     const rpc = vi.fn(async (name) => (name.endsWith('_signed') ? { error: { message: 'Could not find the function' } } : { data: 'in' }));
@@ -56,13 +57,28 @@ describe('the words', () => {
     expect(rows[1].answers).toEqual({});
   });
   it('print whole, with the fingerprint', () => {
-    const text = signatureLines({ id: 'r1', form: 'application', signer_name: 'Ann', signed_at: '2026-12-24T18:00:00Z', words: 'W', sent_hash: 'abc', sent: { answers: { 'income.employer': 'Acme' } } }, { 'income.employer': 'Employer' }).join('\n');
+    const text = signatureLines(
+      {
+        id: 'r1',
+        form: 'application',
+        signer_name: 'Ann',
+        signed_at: '2026-12-24T18:00:00Z',
+        words: 'W',
+        sent_hash: 'abc',
+        sent: { answers: { 'income.employer': 'Acme' } },
+      },
+      { 'income.employer': 'Employer' }
+    ).join('\n');
     expect(text).toMatch(/Signed by: Ann[\s\S]*Employer: Acme[\s\S]*abc/);
   });
 });
 
 describe('the applicant', () => {
-  const io = (status = 'submitted') => ({ myApplicationStatus: vi.fn(async () => ({ ok: true, status, sentAt: '2026-12-23T20:00:00Z' })), iLooked: vi.fn(), tellThisPhone: vi.fn(async () => ({ ok: true })) });
+  const io = (status = 'submitted') => ({
+    myApplicationStatus: vi.fn(async () => ({ ok: true, status, sentAt: '2026-12-23T20:00:00Z' })),
+    iLooked: vi.fn(),
+    tellThisPhone: vi.fn(async () => ({ ok: true })),
+  });
   it('keeps every application sent from the phone, not only the last', () => {
     window.localStorage.setItem('poe-properties:my-application', A); // kept the old way
     keepMyApplication(B, '709 Commercial St');
@@ -91,7 +107,11 @@ describe('the applicant', () => {
   it('an iPhone is told how, and a phone that says no is not saved', async () => {
     expect(phoneCanBeTold({ navigator: { userAgent: 'iPhone' } })).toBe('home-screen');
     const rpc = vi.fn();
-    const r = await tellThisPhone(A, { win: { Notification: { permission: 'default', requestPermission: async () => 'denied' } }, client: { rpc }, key: async () => 'k' });
+    const r = await tellThisPhone(A, {
+      win: { Notification: { permission: 'default', requestPermission: async () => 'denied' } },
+      client: { rpc },
+      key: async () => 'k',
+    });
     expect(r).toEqual({ ok: false, reason: 'not-allowed' });
     expect(rpc).not.toHaveBeenCalled();
   });
@@ -100,7 +120,9 @@ describe('the applicant', () => {
 describe('our side', () => {
   it('opens their real page, takes no action on it, and is not counted as them', async () => {
     const cloud = { myApplicationStatus: async () => ({ ok: true, status: 'submitted' }), iLooked: vi.fn(), myApplicationAnswered: vi.fn() };
-    await show(<TheirSide app={{ id: A, status: 'submitted' }} load={async () => ({ ok: true, knows: { last_looked: null, will_be_told: false } })} statusIo={cloud} />);
+    await show(
+      <TheirSide app={{ id: A, status: 'submitted' }} load={async () => ({ ok: true, knows: { last_looked: null, will_be_told: false } })} statusIo={cloud} />
+    );
     expect(host.textContent).toContain('have not opened their page yet');
     await act(async () => at('see-what-they-see').click());
     expect(host.textContent).toContain(STANDS_AS.submitted.body);

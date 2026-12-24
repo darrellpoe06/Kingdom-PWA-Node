@@ -74,7 +74,11 @@ export function SignedRecord({ subjectId, labels = {}, load = loadFormSignatures
               <pre className="text-sm whitespace-pre-wrap break-words text-[#1A1815] border border-[#E8E4DC] p-2" style={{ fontFamily: 'inherit' }}>
                 {lines.join('\n')}
               </pre>
-              <a className={`underline inline-flex items-center min-h-[44px] text-sm text-[#2F5D50] ${FOCUS}`} href={textDataUrl(lines)} download={`Signed - ${s.signer_name}.txt`}>
+              <a
+                className={`underline inline-flex items-center min-h-[44px] text-sm text-[#2F5D50] ${FOCUS}`}
+                href={textDataUrl(lines)}
+                download={`Signed - ${s.signer_name}.txt`}
+              >
                 Save this record
               </a>
             </div>

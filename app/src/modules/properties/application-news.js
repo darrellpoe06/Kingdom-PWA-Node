@@ -32,7 +32,8 @@ export async function tellThisPhone(id, { win = window, client = supabase, key =
     const allowed = win.Notification.permission === 'granted' ? 'granted' : await win.Notification.requestPermission();
     if (allowed !== 'granted') return { ok: false, reason: 'not-allowed' };
     const reg = await soon(win.navigator.serviceWorker.ready);
-    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKeyToBytes(vapid) }));
+    const sub =
+      (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidKeyToBytes(vapid) }));
     const { endpoint, keys } = sub.toJSON();
     const r = await word(() => client.rpc('tell_this_phone', { p_application: id, p_endpoint: endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth }));
     return r.ok && r.data ? { ok: true } : { ok: false, reason: 'not-saved' };

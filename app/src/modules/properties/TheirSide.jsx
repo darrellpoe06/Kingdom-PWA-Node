@@ -23,7 +23,9 @@ export default function TheirSide({ app, load = whatTheyKnow, statusIo = undefin
   }, [app.id, load]);
   return (
     <div className="mt-3 border-l-2 border-[#2F5D50] pl-3" data-testid={`their-side-${app.id}`}>
-      <p className="text-sm text-[#1A1815]">{!k ? 'Checking what they have seen…' : k.bad ? 'What they have seen could not be read just now.' : knowsLine(k.knows, app.status, STANDS_AS)}</p>
+      <p className="text-sm text-[#1A1815]">
+        {!k ? 'Checking what they have seen…' : k.bad ? 'What they have seen could not be read just now.' : knowsLine(k.knows, app.status, STANDS_AS)}
+      </p>
       <button
         type="button"
         aria-expanded={open}

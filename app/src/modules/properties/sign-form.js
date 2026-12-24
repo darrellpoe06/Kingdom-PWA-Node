@@ -31,7 +31,9 @@ export async function sendSigned(client, name, args, words) {
 export async function loadFormSignatures(subjectId, client = supabase) {
   try {
     const { data, error } = await client.from('form_signatures').select('*').eq('subject_id', subjectId).order('signed_at', { ascending: true });
-    return error ? { ok: false, reason: missing(error) || /relation/.test(error.message) ? 'the database is still being updated for this' : error.message } : { ok: true, signatures: data || [] };
+    return error
+      ? { ok: false, reason: missing(error) || /relation/.test(error.message) ? 'the database is still being updated for this' : error.message }
+      : { ok: true, signatures: data || [] };
   } catch (e) {
     return { ok: false, reason: e?.message || 'the server could not be reached' };
   }
