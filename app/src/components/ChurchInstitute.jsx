@@ -58,7 +58,8 @@ const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outlin
 const STATUS_WORD = Object.freeze({ applied: 'Applied', accepted: 'Accepted', withdrawn: 'Withdrawn', completed: 'Completed' });
 const dateWord = (iso) => {
   if (!iso) return '';
-  const d = new Date(iso);
+  // A bare date is that day here, not midnight in London: Jan 10 read as Jan 9 in Champaign.
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso}T12:00:00` : iso);
   return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 };
 
