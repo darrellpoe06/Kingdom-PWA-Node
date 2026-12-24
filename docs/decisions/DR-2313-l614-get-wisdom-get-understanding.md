@@ -1,4 +1,4 @@
-# DR-2303: L614 — Get Wisdom, Get Understanding: a City Budget, the Libraries It Nearly Cut, and Who Pays for the Common Good
+# DR-2313: L614 — Get Wisdom, Get Understanding: a City Budget, the Libraries It Nearly Cut, and Who Pays for the Common Good
 
 **Date:** 2026-12-24
 **Status:** Accepted
@@ -6,7 +6,7 @@
 **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll614-get-wisdom-get-understanding-a-city-budget-the-libraries-it.js`, its gate test, `learn-discover-reviewed.js` (leadership shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `19f0abbe-8749-4fe2-a7c6-ce61678f1ac4`; the intake session's train 22 (TEACHING 4).
-**Reserved:** `refs/heads/reserve/ll-614` and `refs/heads/reserve/dr-2303` on origin.
+**Reserved:** `refs/heads/reserve/ll-614` and `refs/heads/reserve/dr-2313` on origin.
 **Pairs with:** L309 (mentions a public library; this lesson is new), DR-2284, DR-2084, DR-0100, DR-0076
 
 ## Context

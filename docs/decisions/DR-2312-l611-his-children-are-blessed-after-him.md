@@ -1,4 +1,4 @@
-# DR-2297: L611 — His Children Are Blessed After Him: a Father's Fear for His Daughter, the Example He Sets, and a New Heart
+# DR-2312: L611 — His Children Are Blessed After Him: a Father's Fear for His Daughter, the Example He Sets, and a New Heart
 
 **Date:** 2026-12-24
 **Status:** Accepted
@@ -6,7 +6,7 @@
 **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll611-his-children-are-blessed-after-him-a-fathers-fear-for-his.js`, its gate test, `learn-discover-reviewed.js` (parenting shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `87aa35b8-7f22-4efb-aefc-8ad7a48b60d9`; the intake session's train 22 (TEACHING 1).
-**Reserved:** `refs/heads/reserve/ll-611` and `refs/heads/reserve/dr-2297` on origin.
+**Reserved:** `refs/heads/reserve/ll-611` and `refs/heads/reserve/dr-2312` on origin.
 **Pairs with:** DR-2284 (a lesson works what it was sent), DR-2084, DR-0098, DR-0076
 
 ## Context
