@@ -1629,7 +1629,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }}
               // Once, when the whole set has been through.
               onDone={async () => { await loadDoorData(); boot(); }}
-              onPatch={async (id, patch) => { const r = await patchPhoto(id, patch); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); boot(); }}
+              onPatch={async (id, patch) => { const r = await patchPhoto(id, patch); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); boot(); return r; }}
               // A room can be made from INSIDE the picture form, so a dropdown
               // with nothing in it is never a dead end (2026-08-28). Same
               // builder and same table as the Rooms tab — one way to make a
