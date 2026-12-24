@@ -55,7 +55,7 @@ export const PET_REQUIREMENTS = Object.freeze([
 ]);
 
 /**
- * The line every surface carries beside the charges. The Fair Housing Act is the
+ * The line every surface carries beside the charges. The law is the
  * reason it is never optional: a surface that prints a pet deposit without it
  * tells a person with an assistance animal that the deposit is theirs to pay.
  */

@@ -182,7 +182,7 @@ describe('the pet-deposit law is a question the registry asks, never a number it
 describe('the addendum is the written approval the policy requires', () => {
   it('is in the set, regulated, and ready for a door with a tenancy', () => {
     const spec = DOCUMENT_SET.find((d) => d.id === 'pet-addendum');
-    expect(spec.regulated).toMatch(/Fair Housing Act/);
+    expect(spec.regulated).toMatch(/Illinois law/);
     expect(availableDocuments({ door, tenancy }).find((d) => d.id === 'pet-addendum').ready).toBe(true);
     expect(buildDocument('pet-addendum', { door })).toEqual({ ok: false, reason: 'missing-tenancy' });
   });
