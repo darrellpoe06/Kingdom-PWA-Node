@@ -587,6 +587,16 @@ describe('Read Aloud inside Read mode (one continuous scroll)', () => {
     expect(scrolled.length + window.scrollBy.mock.calls.length).toBe(before);
   });
 
+  it('Auto-scroll is on when a lesson opens, even where an old tap had saved it off', () => {
+    window.localStorage.setItem('poe-lesson-experience:auto-scroll', '0');
+    openRead();
+    click(container.querySelector('.le-aloud-cta'));
+    expect(byText('Auto-scroll')[0].getAttribute('aria-pressed')).toBe('true');
+    const before = scrolled.length + window.scrollBy.mock.calls.length;
+    narrator().reach(firstSeg[4]);
+    expect(scrolled.length + window.scrollBy.mock.calls.length).toBeGreaterThan(before);
+  });
+
   it('pause, resume, rewind and speed go to the narrator', () => {
     openRead();
     click(container.querySelector('.le-aloud-cta'));

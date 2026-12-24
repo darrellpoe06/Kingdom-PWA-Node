@@ -980,7 +980,6 @@ const SCALE_KEY = 'poe-lesson-experience:read-scale';
 const BOOKMARK_KEY = (id) => `poe-lesson-experience:${id}:bookmark`;
 const SCALES = [0.9, 1, 1.15, 1.3];
 
-const AUTO_TURN_KEY = 'poe-lesson-experience:auto-scroll';
 export const PIN_PICTURE_KEY = 'poe-lesson-experience:pin-picture';
 
 function scrollToPara(el, instant = false) {
@@ -1054,7 +1053,11 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
       return next;
     });
   };
-  const [autoTurn, setAutoTurn] = useState(() => saved.get(AUTO_TURN_KEY, '1') !== '0');
+  // AUTO-SCROLL IS ON WHEN A LESSON OPENS (Darrell 2026-12-23: "Autoscroll should be default"). It was on by
+  // default and then remembered off for good after one tap, so every later lesson read on out of sight. Off now
+  // holds for the lesson it was tapped in and is never saved.
+  const [autoTurn, setAutoTurn] = useState(true);
+  useEffect(() => setAutoTurn(true), [lesson.id]);
   // THE PICTURE STAYS WITH THE WORDS (Darrell 2026-11-30: "especially the children lessons with the
   // pictures and words... sometimes we have to choose between the reader and pictures... can they
   // coexist properly"). MEASURED: the picture sits above the words, and Read Aloud scrolls the page
@@ -1193,12 +1196,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
     setMark(next);
     saved.set(BOOKMARK_KEY(lesson.id), next);
   };
-  const toggleAutoTurn = () => {
-    setAutoTurn((v) => {
-      saved.set(AUTO_TURN_KEY, v ? '0' : '1');
-      return !v;
-    });
-  };
+  const toggleAutoTurn = () => setAutoTurn((v) => !v);
 
   return (
     <section className="le-read">
