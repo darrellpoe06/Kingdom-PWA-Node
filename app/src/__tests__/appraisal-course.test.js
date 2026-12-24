@@ -503,7 +503,7 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
   // this course reads the same verse as a price set by an extreme state. The
   // same pottage again, so the fifth shared verse is named exactly; any other
   // share still fails.
-  it('shares exactly FIVE verses with the rest of the catalog, Isaiah 55:2 with sovereign-ai, Isaiah 55:1, Genesis 25:30, Genesis 25:34 and 1 Kings 21:2 with living-lessons, and each is named', () => {
+  it('shares exactly FIVE verses with the rest of the catalog, Isaiah 55:2 with sovereign-ai and with L609 (DR-2285), Isaiah 55:1, Genesis 25:30, Genesis 25:34 and 1 Kings 21:2 with living-lessons, and each is named', () => {
     const mine = versesCited(ROW);
     const outside = [];
     for (const c of LEARN_CATALOG) {
@@ -517,6 +517,7 @@ describe('FRESHNESS, measured rather than claimed (DR-0076 §4)', () => {
       'Genesis 25:30 <- living-lessons',
       'Genesis 25:34 <- living-lessons',
       'Isaiah 55:1 <- living-lessons',
+      'Isaiah 55:2 <- living-lessons',
       'Isaiah 55:2 <- sovereign-ai',
     ]);
   });

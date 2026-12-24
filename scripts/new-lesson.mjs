@@ -141,6 +141,9 @@ export const ADDED = '${added}';
 // earliest on record", plainly; name each contested point once, with what is
 // said and what the record gives, under the Word; close on the heart of Yahweh.
 // The reader never meets our research errand (DR-1689): that lives here.
+// WHAT WAS SENT (DR-2284): it was sent because it is mostly agreed with. Say plainly what it says, start from
+// what is true in it and prove that by the Word, test its numbers against the record, and correct only what the
+// Word or the record corrects. Judge fruit (John 7:24; Matthew 7:16-20) and do not condemn the person.
 export const UNCHECKED = '${W('what was not read back, which hosts refused, and re-review: YYYY-MM-DD; or delete this export')}';
 
 export default {
@@ -163,14 +166,14 @@ export default {
       kind: 'parable',
       tone: 'light',
       title: '${W('parable title')}',
-      body: '${W('an openly illustrative story with invented people, no real names (DR-0811)')} ${k}',
+      body: '${W('an openly illustrative story with invented people, no real names (DR-0811)')} Here is the point. ${W('what the story means and what to do about it this week, as He explained His own to the disciples (Mark 4:34; DR-2284)')} ${k}',
       verse: '${ref}',
     },
     {
       kind: 'parable',
       tone: 'solemn',
       title: '${W('parable title')}',
-      body: '${W('a second parable from another culture, with dignity (DR-0257)')}',
+      body: '${W('a second parable from another culture, with dignity (DR-0257)')} Here is the point. ${W('what it means and what to do about it (DR-2284)')}',
       verse: '${ref}',
     },
   ],

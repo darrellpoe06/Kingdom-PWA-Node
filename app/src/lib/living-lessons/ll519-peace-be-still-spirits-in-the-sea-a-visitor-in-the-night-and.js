@@ -1,4 +1,4 @@
-// L519 — Peace, Be Still: Spirits in the Sea, a Visitor in the Night, and the Christ Who Triumphed Over Them (DR-2116).
+// L519 — Peace, Be Still: spirits in the Sea, a Visitor in the Night, and the Christ Who Triumphed Over Them (DR-2116).
 // Sent in through lesson train 11 (TEACHING 7), under DR-2084, from app row 67ab3cea-c596-4f06-9008-6cf90caab9d8: a
 // podcast episode hosted by Katie Souza with Dr. Jason Renville (the public card's spelling), the machine transcript
 // capped at 48:16. Every claim about a marine kingdom, a night visitor, a man under the water and agencies reading
@@ -29,7 +29,7 @@ export const UNCHECKED =
 
 export default {
   id: 'll519-peace-be-still-spirits-in-the-sea-a-visitor-in-the-night-and',
-  title: 'Peace, Be Still: Spirits in the Sea, a Visitor in the Night, and the Christ Who Triumphed Over Them',
+  title: 'Peace, Be Still: spirits in the Sea, a Visitor in the Night, and the Christ Who Triumphed Over Them',
   bigIdea: `PEACE, BE STILL: SPIRITS IN THE SEA, A VISITOR IN THE NIGHT, AND THE CHRIST WHO TRIUMPHED OVER THEM. A minister on a podcast tells of a kingdom of spirits under the sea and a being that came into his bedroom in the night. The Word does not deny that there are dark powers, and it does not ask you to fear them. It tells you what Jesus did to every one of them: "having spoiled principalities and powers, he made a shew of them openly, triumphing over them in it" (Colossians 2:15).`,
   inApp: `This week, do four things. Read Mark 4:35-41 aloud at bedtime and end on His words: "Peace, be still" (Mark 4:39). When fear comes at night, say a verse before you say anything else: "I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety." (Psalms 4:8) Test the next spiritual claim you hear online by the Word, as the Bereans did ("searched the scriptures daily, whether those things were so" (Acts 17:11)). And thank Jesus out loud for one thing He has already won. Provenance, stated plainly: the row holds a podcast episode; every claim about the sea and the night is the guest's own, and none can be checked.`,
   anchor: {
@@ -208,7 +208,7 @@ TALK ABOUT IT TOGETHER. Grandparents, sit with your grandchildren and tell them 
       },
       {
         q: 'Against whom do we wrestle, according to Ephesians 6:12?',
-        options: ['Flesh and blood', 'Principalities, powers and the rulers of the darkness of this world', 'No one'],
+        options: ['Flesh and blood', 'The principalities, powers and the rulers of the darkness of this world', 'No one'],
         answer: 1,
         explain: `"For we wrestle not against flesh and blood, but against principalities, against powers, against the rulers of the darkness of this world, against spiritual wickedness in high places." (Ephesians 6:12) The enemy is real; so is the victory.`,
       },

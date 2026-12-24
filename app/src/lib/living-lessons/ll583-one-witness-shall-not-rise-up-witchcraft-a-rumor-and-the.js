@@ -1,4 +1,4 @@
-// L583 — One Witness Shall Not Rise Up: Witchcraft, a Rumor, and the Spirits Tried Both Ways (DR-2235).
+// L583 — One Witness Shall Not Rise Up: Witchcraft, a Rumor, and the spirits Tried Both Ways (DR-2235).
 // Sent in through the app (row e9a5fec5-2fdf-4b9c-a0a5-572c8d84aba1), lesson train 20 (TEACHING 1): a clip from a
 // Christian talk podcast recorded in East Tennessee, in which several hosts speculate that a famous living singer is
 // secretly a witch. Machine captions; speakers are not labelled.
@@ -24,7 +24,7 @@ export const UNCHECKED =
 
 export default {
   id: 'll583-one-witness-shall-not-rise-up-witchcraft-a-rumor-and-the',
-  title: 'One Witness Shall Not Rise Up: Witchcraft, a Rumor, and the Spirits Tried Both Ways',
+  title: 'One Witness Shall Not Rise Up: Witchcraft, a Rumor, and the spirits Tried Both Ways',
   bigIdea: `ONE WITNESS SHALL NOT RISE UP: WITCHCRAFT, A RUMOR, AND THE SPIRITS TRIED BOTH WAYS. On a podcast, several Christian hosts wonder aloud whether a famous singer is secretly a witch. The Word holds two truths at once. Witchcraft is real and forbidden: "For all that do these things are an abomination unto the LORD" (Deuteronomy 18:12) And a charge against a person still needs witnesses: "One witness shall not rise up against a man for any iniquity, or for any sin, in any sin that he sinneth: at the mouth of two witnesses, or at the mouth of three witnesses, shall the matter be established." (Deuteronomy 19:15)`,
   inApp: `This week, do four things. Read Deuteronomy 18:9-14 and Galatians 5:19-21 and settle in your heart what the Word says of witchcraft. Read Deuteronomy 19:15 and Proverbs 18:17 and think of one story about a person you repeated without a second witness. Read James 4:11 and Ephesians 4:29 and ask Yahweh to guard your mouth. And read 1 John 4:1 and try one spirit you have been trusting without testing. Provenance, stated plainly: the singer is not named, and every claim about her is the hosts' speculation, with their own doubts kept.`,
   anchor: {

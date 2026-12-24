@@ -229,7 +229,7 @@ TALK ABOUT IT TOGETHER. Grandparents, tell your grandchildren which verse has gu
         options: ['Nothing', 'The kingdom has come unto you', 'It is a trick'],
         answer: 1,
         explain:
-          '"But if I cast out devils by the Spirit of God, then the kingdom of God is come unto you." (Matthew 12:28) Spirits are real, and He is stronger.',
+          '"But if I cast out devils by the Spirit of God, then the kingdom of God is come unto you." (Matthew 12:28) Evil spirits are real, and He is stronger.',
       },
       {
         q: 'How was the man found after Jesus set him free?',

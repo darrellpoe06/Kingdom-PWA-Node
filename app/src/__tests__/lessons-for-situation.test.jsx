@@ -69,7 +69,7 @@ describe('real words reach the lessons that teach them', () => {
     expect(ids('Someone lied to me and broke a promise')[0]).toBe(L192);
   });
 
-  it('anger → Rule Your Spirit, first', () => {
+  it('anger → Rule Your spirit, first', () => {
     const r = lessonsForSituation('I got so angry I yelled at my wife last night');
     expect(r[0].lessonId).toBe(L16);
     expect(whyLine(r[0])).toMatch(/“angry”, “yelled”: anger, and ruling your own spirit\./);

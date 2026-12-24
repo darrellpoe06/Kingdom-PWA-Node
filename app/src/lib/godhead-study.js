@@ -176,7 +176,7 @@ export const GODHEAD_ALGORITHMS = [
     tags: ['human-spirit', 'creation', 'identity', 'mortality'],
   },
   {
-    id: 'gh-spirit-bears-witness-with', section: 'epistles', name: 'His Spirit Bears Witness WITH Your Spirit (two, not one)',
+    id: 'gh-spirit-bears-witness-with', section: 'epistles', name: 'His Spirit Bears Witness WITH Your spirit (two, not one)',
     refs: ['Romans 8:16', '1 Corinthians 2:11'],
     condition: 'The assurance of sonship comes from a joint testimony: "The Spirit itself beareth witness WITH our spirit." Two witnesses. And the knowing runs one direction — a man’s own spirit knows a man’s things, but "the things of God knoweth no man, but the Spirit of God."',
     consequence: 'Your spirit is a genuine witness and never the sole one; and it is not the organ that knows God’s things. His Spirit supplies that, not introspection.',
@@ -1217,7 +1217,7 @@ export const GODHEAD_ALGORITHMS = [
     tags: ['fallen-angels', 'judgment', 'chains', 'already-sentenced'],
   },
   {
-    id: 'gh-spirits-seek-a-body', section: 'gospels', name: 'Spirits Seek a House (empty is not enough — be filled)',
+    id: 'gh-spirits-seek-a-body', section: 'gospels', name: 'When spirits Seek a House (empty is not enough — be filled)',
     refs: ['Matthew 12:43-45'],
     condition: '"When the unclean spirit is gone out of a man, he walketh through dry places, seeking rest, and findeth none. Then he saith, I will return into my house from whence I came out; and when he is come, he findeth it empty, swept, and garnished" (Matthew 12:43-44).',
     consequence: 'Unclean spirits seek a "house" — they crave a body to occupy, and an empty, un-filled life invites a return worse than the first. Cleaned-out is not enough; the house must be OCCUPIED by the right Owner.',

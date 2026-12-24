@@ -77,7 +77,7 @@ THE PREACHER'S JOB. The pastor's line is the Word's line. Jesus said: "And he sa
 
 WHERE THE WORD STOPS. Some questions in this argument go past what the Word says. Moses gave the rule: "The secret things belong unto the LORD our God: but those things which are revealed belong unto us and to our children for ever, that we may do all the words of this law." (Deuteronomy 29:29) And Paul, at the end of three chapters on these very things, did not finish with a system. He finished with worship: "O the depth of the riches both of the wisdom and knowledge of God! how unsearchable are his judgments, and his ways past finding out!" (Romans 11:33)
 
-DANIEL'S SEVENTY WEEKS. The video also plays the pastor teaching that Daniel 9:27 is a seven-year treaty made by the Antichrist, and the critic reading the weeks as fulfilled in Christ. This lesson agrees with L457, He Spake of the Temple of His Body, which already reads Daniel's seventy weeks whole. Daniel was told what the weeks were for: "to finish the transgression, and to make an end of sins, and to make reconciliation for iniquity, and to bring in everlasting righteousness" (Daniel 9:24) And: "And after threescore and two weeks shall Messiah be cut off, but not for himself" (Daniel 9:26) As L457 notes, the word Antichrist does not appear in Daniel 9. Read L457 for the rest. These words were spoken to Daniel's people in their setting, and no promise in them is handed here to any nation today.
+DANIEL'S SEVENTY WEEKS. The video also plays the pastor teaching that Daniel 9:27 is a seven-year treaty made by the antichrist, and the critic reading the weeks as fulfilled in Christ. This lesson agrees with L457, He Spake of the Temple of His Body, which already reads Daniel's seventy weeks whole. Daniel was told what the weeks were for: "to finish the transgression, and to make an end of sins, and to make reconciliation for iniquity, and to bring in everlasting righteousness" (Daniel 9:24) And: "And after threescore and two weeks shall Messiah be cut off, but not for himself" (Daniel 9:26) As L457 notes, the word antichrist does not appear in Daniel 9. Read L457 for the rest. These words were spoken to Daniel's people in their setting, and no promise in them is handed here to any nation today.
 
 WHY HE ALLOWS IT. Why does Yahweh let people refuse Him, when He is not willing that any should perish? The Word puts the refusal on the one who refuses. Jesus said: "And ye will not come to me, that ye might have life." (John 5:40) He wept over a city: "O Jerusalem, Jerusalem, thou that killest the prophets, and stonest them which are sent unto thee, how often would I have gathered thy children together, even as a hen gathereth her chickens under her wings, and ye would not!" (Matthew 23:37) He gives room to turn: "And I gave her space to repent of her fornication; and she repented not." (Revelation 2:21) And His kindness is meant to lead us home: "Or despisest thou the riches of his goodness and forbearance and longsuffering; not knowing that the goodness of God leadeth thee to repentance?" (Romans 2:4) His patience is not approval. It is room to repent.
 
@@ -191,7 +191,7 @@ THE PREACHER'S LINE. "Go ye into all the world, and preach the gospel to every c
 
 WHERE IT ENDS. "The secret things belong unto the LORD our God" (Deuteronomy 29:29) Paul ended these chapters in worship: "how unsearchable are his judgments, and his ways past finding out" (Romans 11:33)
 
-DANIEL 9. On the seventy weeks, this lesson agrees with L457, which reads them whole. Daniel 9:26 says "shall Messiah be cut off, but not for himself" (Daniel 9:26) As L457 notes, the word Antichrist is not in Daniel 9.
+DANIEL 9. On the seventy weeks, this lesson agrees with L457, which reads them whole. Daniel 9:26 says "shall Messiah be cut off, but not for himself" (Daniel 9:26) As L457 notes, the word antichrist is not in Daniel 9.
 
 WHY HE ALLOWS IT. Why does He let people refuse? The Word puts the refusal on them: "And ye will not come to me, that ye might have life" (John 5:40) He gives time to turn: "And I gave her space to repent" (Revelation 2:21)
 
@@ -234,7 +234,7 @@ THE PREACHER'S CHARGE. "Go ye into all the world, and preach the gospel to every
 
 THE EDGE OF WHAT IS REVEALED. "The secret things belong unto the LORD our God" (Deuteronomy 29:29) Paul closed these chapters in worship: "O the depth of the riches both of the wisdom and knowledge of God!" (Romans 11:33)
 
-DANIEL 9. This lesson agrees with L457, which reads the seventy weeks whole. "shall Messiah be cut off, but not for himself" (Daniel 9:26) As L457 notes, the word Antichrist does not appear in Daniel 9. Read there for the full study.
+DANIEL 9. This lesson agrees with L457, which reads the seventy weeks whole. "shall Messiah be cut off, but not for himself" (Daniel 9:26) As L457 notes, the word antichrist does not appear in Daniel 9. Read there for the full study.
 
 WHY HE ALLOWS IT. Why does He permit refusal? The Word lays it at the refuser's door: "how often would I have gathered thy children together, even as a hen gathereth her chickens under her wings, and ye would not!" (Matthew 23:37) And His kindness waits: "the goodness of God leadeth thee to repentance" (Romans 2:4)
 

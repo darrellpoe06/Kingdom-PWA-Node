@@ -487,14 +487,14 @@ export const TORAH_PATTERNS = [
   },
   {
     id: 'tp-enemy-devils-molech', family: 'enemy-roll', basis: 'named',
-    name: 'Devils, molech, and the children',
+    name: 'The devils, molech, and the children',
     persons: [], enemy: 'devils',
     refs: ['Leviticus 17:7', 'Leviticus 18:21', 'Deuteronomy 32:17'],
     shows: 'The Torah says sacrifices were offered UNTO DEVILS, forbids passing seed through the fire to molech, and closes with the verdict: they sacrificed unto devils, not to God; to gods whom they knew not. Plain naming, no drama.',
   },
   {
     id: 'tp-enemy-familiar-spirits', family: 'enemy-roll', basis: 'named',
-    name: 'Familiar spirits, and the whole forbidden list',
+    name: 'The familiar spirits, and the whole forbidden list',
     persons: ['father'], enemy: 'divination',
     refs: ['Leviticus 19:31', 'Leviticus 20:27', 'Deuteronomy 18:10', 'Deuteronomy 18:12'],
     shows: 'The prohibition is repeated across three books and the reason is given: all that do these things are an abomination unto the LORD, and it is BECAUSE of these that the nations are driven out. The practice, not the people, is what condemns.',
