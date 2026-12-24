@@ -21,6 +21,6 @@ it('knows the house lanes, and is itself outside', () => {
   const lanes = houseWorkflows();
   expect(lanes).toEqual(expect.arrayContaining(['nas-health.yml', 'loops-health.yml', 'ops-queue-health.yml']));
   expect(lanes).not.toContain('house-runner-arm.yml');
-  const wf = readFileSync(join(process.cwd(), '..', '.github', 'workflows', 'site-health.yml'), 'utf8');
+  const wf = readFileSync(join(process.cwd(), '..', '.github', 'workflows', 'deploy-freshness.yml'), 'utf8');
   expect(wf).toMatch(/ {2}house:\n {4}runs-on: ubuntu-latest[\s\S]*house-answers\.mjs/);
 });

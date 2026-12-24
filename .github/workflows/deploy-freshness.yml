@@ -234,3 +234,13 @@ jobs:
           done
           echo "no dispatch needed after $WATCH_TRIES look(s)."
 
+  # Somebody outside asks whether the house still picks up its work (DR-2333).
+  house:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - name: Does the house answer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/house-answers.mjs

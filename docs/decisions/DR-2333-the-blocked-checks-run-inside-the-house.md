@@ -28,7 +28,7 @@ For two months those checks could not say whether the house was well.
 3. A house lane checks out all of the code. The tools guard fails one that does not.
 4. **A tower busy writing is a working writer.** The builder's check no longer calls that dark.
 5. The daily wall test (`rls-isolation`) reads the hosted copy, not the database the app uses. It says so when quoted.
-6. **Somebody outside listens.** A check in the house waits, and says nothing, if the house goes dark. `scripts/house-answers.mjs` runs outside every ten minutes with the site probe and opens an incident after 45 silent minutes.
+6. **Somebody outside listens.** A check in the house waits, and says nothing, if the house goes dark. `scripts/house-answers.mjs` runs outside with the deploy check and opens an incident after 45 silent minutes.
 7. A count of what waits can be read from the real database (`sovereign-read`, `waiting`). Counts, no words.
 
 ## Verification
