@@ -38,6 +38,23 @@ export const SEES = Object.freeze([
   Object.freeze({ id: 'document', field: 'can_document', label: 'Add pictures and say it is fixed' }),
 ]);
 
+/** What is good to know before anyone goes (0370, DR-2298). Every one is optional: work never waits on it. */
+export const FACTS = Object.freeze([
+  Object.freeze({ id: 'way_in', of: 'home', label: 'How to get in', hint: 'Which door, a lockbox, or who opens it', unknown: 'how to get in' }),
+  Object.freeze({ id: 'parking', of: 'home', label: 'Where to park', hint: 'Driveway, street, which side', unknown: 'where to park' }),
+  Object.freeze({ id: 'water_off', of: 'home', label: 'Where the water shuts off', hint: 'Basement, crawl space, under a sink', unknown: 'where the water shuts off' }),
+  Object.freeze({ id: 'power_off', of: 'home', label: 'Where the electric panel is', hint: 'Garage, hallway, outside wall', unknown: 'where the electric panel is' }),
+  Object.freeze({ id: 'gas_off', of: 'home', label: 'Where the gas shuts off', hint: 'At the meter, behind the stove', unknown: 'where the gas shuts off' }),
+  Object.freeze({ id: 'watch_for', of: 'home', label: 'Be careful of', hint: 'A dog, a loose step, a low ceiling', unknown: 'anything to be careful of' }),
+  Object.freeze({ id: 'who_is_home', of: 'job', label: 'Will someone be home?', hint: 'Yes after 4, or go in without them', unknown: 'if someone will be home' }),
+  Object.freeze({ id: 'best_time', of: 'job', label: 'Best time to come', hint: 'Mornings, not Sunday', unknown: 'the best time to come' }),
+  Object.freeze({ id: 'bring', of: 'job', label: 'What to bring', hint: 'Parts, tools, a ladder', unknown: 'what to bring' }),
+]);
+const filled = (facts, f) => Boolean(String(facts?.[f.id] ?? '').trim());
+export const knownFacts = (facts) => FACTS.filter((f) => filled(facts, f));
+/** What nobody has written down. How to get in is left out for someone only asked to look. */
+export const unknownFacts = (facts, { looking = false } = {}) => FACTS.filter((f) => !filled(facts, f) && !(looking && f.id === 'way_in'));
+
 export function jobUrl(token) {
   return isKey(token) ? `${CANONICAL_APP_ORIGIN}${POE_PROPERTIES.scope}?${JOB_PARAM}=${String(token).trim().toLowerCase()}` : null;
 }
@@ -103,6 +120,9 @@ export const openJobLook = (token, client = supabase) => call(client, 'open_job_
 export const jobLookMedia = (token, doc, client = supabase) => call(client, 'job_look_media', { p_token: token, p_doc: doc });
 export const answerJobLook = (token, a, client = supabase) =>
   call(client, 'answer_job_look', { p_token: token, p_can: a.can !== false, p_price: a.price || '', p_when: a.when || '', p_note: a.note || '' });
+
+export const readJobFacts = (requestId, client = supabase) => call(client, 'read_job_facts', { p_request: requestId });
+export const saveJobFacts = (requestId, facts, client = supabase) => call(client, 'save_job_facts', { p_request: requestId, p_facts: facts });
 
 /** Tell the tenant, once we know: taken care of, and by when (0368). */
 export const tellTenant = (requestId, body, expected, client = supabase) =>

@@ -6,6 +6,7 @@
 // tenant's name and number, the rent and the messages are never sent here (0367).
 // =============================================================================
 import React, { useEffect, useState } from 'react';
+import { FactsList } from './JobFacts.jsx';
 import { answerJobLook, answerLine, jobLookMedia, openJobLook } from './job-crew.js';
 
 const CLOUD = Object.freeze({ openJobLook, jobLookMedia, answerJobLook });
@@ -69,7 +70,7 @@ export default function JobLook({ token, io = CLOUD }) {
   if (state.kind === 'loading') return wrap(<p className="pp-panel-note">Opening the job…</p>);
   if (state.kind === 'failed') return wrap(<p role="alert">The job could not be opened just now. Check your signal and open the link again.</p>);
   if (state.kind === 'closed') return wrap(<p>This job is closed, or the link was turned off. Call us if you think that is a mistake.</p>);
-  const { job, place, pictures, history, part } = state.page;
+  const { job, place, pictures, history, part, facts } = state.page;
   const where = [place.address, place.unit, place.city, place.state, place.zip].filter(Boolean).join(', ');
   const send = async () => {
     setBusy(true);
@@ -107,6 +108,14 @@ export default function JobLook({ token, io = CLOUD }) {
               </figcaption>
             </figure>
           ))}
+        </section>
+      )}
+      {facts && (
+        <section>
+          <h3 className="pp-panel-title" style={{ fontSize: '1.15rem', marginTop: '1.25rem' }}>
+            Good to know before you go
+          </h3>
+          <FactsList facts={facts} looking={part === 'looking'} />
         </section>
       )}
       {history && (

@@ -21,6 +21,7 @@ import { compressImageFile, isLikelyImageFile } from '../../lib/image.js';
 import { FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { loadJobVideo } from './cloud.js';
 import { loadJobPictures } from './job-crew.js';
+import { JobFactsRead } from './JobFacts.jsx';
 import { Seen } from './JobLook.jsx';
 
 const serif = { fontFamily: '"Fraunces", serif' };
@@ -121,6 +122,7 @@ function Job({ job, canOpen, onOpen, onDocument, loadPictures }) {
         </p>
       )}
       <WhatItLooksLike jobId={job.id} load={loadPictures} />
+      <JobFactsRead requestId={job.id} />
       {PROOF[job.proof_required] && (
         <p className="text-xs text-[#8A6510] mt-1" style={serif}>
           {PROOF[job.proof_required]}.

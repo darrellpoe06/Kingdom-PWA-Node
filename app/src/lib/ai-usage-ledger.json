@@ -8260,6 +8260,21 @@
       "notes": ""
     },
     {
+      "id": "facts-before-they-go",
+      "date": "2026-12-24",
+      "task": "What a crew knows before it goes, and going without it",
+      "drs": [
+        "DR-2298"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll506-one-manner-of-law-the-word-person-in-the-fourteenth",
       "date": "2026-12-19",
       "task": "L506 One Manner of Law: a Living Lesson from an app lesson row on the Fourteenth Amendment's word person and the freedmen's schools, whole-Word retrieval first",

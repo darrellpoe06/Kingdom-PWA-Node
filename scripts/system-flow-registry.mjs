@@ -1804,8 +1804,8 @@ const NODES = [
   }),
   app('app/src/modules/properties/job-crew.js', {
     id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
-    reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }],
-    writes: [{ res: 'db:work_order_crew', token: "'add_to_job'" }],
+    reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],
+    writes: [{ res: 'db:work_order_crew', token: "'add_to_job'" }, { res: 'db:job_facts', token: "'save_job_facts'" }],
     seeds: [],
   }),
   app('app/src/modules/properties/doc-reading.js', {
