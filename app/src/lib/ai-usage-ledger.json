@@ -6020,6 +6020,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "2026-12-24-l615-sat-where-they-sat",
+      "date": "2026-12-24",
+      "task": "L615, I Sat Where They Sat: a lesson from Darrell's words, every age",
+      "drs": [
+        "DR-2314"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "tower-writes-in-parts",
       "date": "2026-12-15",
       "task": "The church tower writes a whole Living Lesson in parts with no vendor call: about 55 small calls inside an 8192 window, joined and mended in code, measured on the LEFT tower until a real teaching passed every gate",
