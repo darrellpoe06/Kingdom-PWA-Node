@@ -12063,6 +12063,21 @@
       "notes": "wallClockHours: base f31214c 21:05Z to head 716e899 22:26Z. Proven to catch: the gate line removed, lesson-downloads.test fails."
     },
     {
+      "id": "rewards-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Rewards open their exams, soonest crown first",
+      "drs": [
+        "DR-2271"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "ll538-consider-the-vision",
       "date": "2026-12-22",
       "task": "L538 Consider the Vision (DR-2150)",
