@@ -76,7 +76,31 @@ export const DAY_BLANKS = Object.freeze(['date', 'date of entry', 'date returned
 /** The house's own choices: given once, offered again on the next lease. */
 export const HOUSE_CHOICES = Object.freeze(['lateFee', 'rentersInsurance']);
 
-export function defaultAnswers({ today = '', details = {}, house = {} } = {}) {
+/**
+ * What we already know, so nobody is asked it (Darrell, 2026-12-24: "stop making work for humans"; DR-2292). His late
+ * fee is 10%. The deposit is one month's rent until a different one is on record. A law question is ours and counsel's,
+ * so the paper states it and the form never asks it.
+ */
+export const OUR_USUAL = Object.freeze({ lateFeePct: 10, rentersInsurance: 'Not required' });
+const LAW_SAID = [
+  [
+    /^Disclosures the lease must carry/,
+    'the federal lead-based paint disclosure if the home was built before 1978, the Illinois radon disclosure, and the Illinois flood disclosure. Each one that applies to this home is attached',
+  ],
+  [/^Whether a pet deposit is limited/, 'as Illinois law and the city\u2019s own rules allow'],
+];
+export const lawSaid = (blank) => LAW_SAID.find(([re]) => re.test(blank))?.[1] || '';
+const dollars = (n) => (Number(n) > 0 ? `$${Number(n).toFixed(2)}` : '');
+/** The late fee worked out, in dollars. A bare "10%" from before is worked out too; his own words are left alone. */
+export function lateFeeFor(rent, chosen = '') {
+  const said = text(chosen);
+  const only = said.match(/^(\d+(?:\.\d+)?)\s*%(?: of the monthly rent)?$/);
+  if (said && !only) return said;
+  const pct = only ? Number(only[1]) : OUR_USUAL.lateFeePct;
+  return Number(rent) > 0 ? `${dollars((Number(rent) * pct) / 100)} (${pct}% of the monthly rent)` : `${pct}% of the monthly rent`;
+}
+
+export function defaultAnswers({ today = '', details = {}, house = {}, rent = null } = {}) {
   const pets = text(details.pets);
   return Object.fromEntries(
     Object.entries({
@@ -88,7 +112,9 @@ export function defaultAnswers({ today = '', details = {}, house = {} } = {}) {
       'which month or months': sayDate(today).replace(/ \d+,/, ''),
       occupants: text(details.household),
       'name, kind, breed, color, age and weight': /^(no|none|n\/a)?$/i.test(pets) ? '' : pets,
-      ...Object.fromEntries(HOUSE_CHOICES.map((k) => [k, house[k]])),
+      deposit: dollars(rent),
+      rentersInsurance: house.rentersInsurance || OUR_USUAL.rentersInsurance,
+      lateFee: lateFeeFor(rent, house.lateFee),
     }).filter(([, v]) => text(v))
   );
 }

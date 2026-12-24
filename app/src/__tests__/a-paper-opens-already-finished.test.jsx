@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import DocumentsDesk from '../modules/properties/DocumentsDesk.jsx';
 import { DOCUMENT_IDS, buildDocument } from '../modules/properties/documents.js';
-import { leaseDates, sayDate, wholeName, yearFrom } from '../modules/properties/document-defaults.js';
+import { leaseDates, sayDate, wholeName, yearFrom, lateFeeFor } from '../modules/properties/document-defaults.js';
 import { fillPlan } from '../modules/properties/past-applications.js';
 import { fillFromApplication } from '../modules/properties/tenant-form-cloud.js';
 
@@ -138,6 +138,25 @@ describe('on his screen', () => {
     await open(box, 'Residential lease');
     await open(box, 'Residential lease');
     expect(box.querySelector('input[aria-label="Late fee"]').value).toBe('$50 after the fifth');
+  });
+  // Darrell, 2026-12-24: "We should only have to put in things we don't know... stop making work for humans", and
+  // "calculate the 10% and just put it in there."
+  it('with the home and tenant on record, the lease asks for nothing', async () => {
+    const { box } = await desk();
+    await open(box, 'Residential lease');
+    expect(box.querySelector('[data-testid="document-blanks"]')).toBeNull();
+    const rent = Number(TENANCY.monthly_rent);
+    expect(page(box)).toContain(`Security deposit: $${rent.toFixed(2)}`);
+    expect(page(box)).toContain(`$${(rent / 10).toFixed(2)} (10% of the monthly rent)`);
+    expect(page(box)).not.toMatch(/confirm against/);
+    expect(box.querySelector('[data-testid="document-left"]')).toBeNull();
+    expect(box.querySelector('[data-testid="document-filled"]').open).toBe(false);
+  });
+  it('the late fee is worked out from the rent, and his own words are left alone', () => {
+    expect(lateFeeFor(1250)).toBe('$125.00 (10% of the monthly rent)');
+    expect(lateFeeFor(1000, '10%')).toBe('$100.00 (10% of the monthly rent)');
+    expect(lateFeeFor(1000, '$50 after the fifth')).toBe('$50 after the fifth');
+    expect(lateFeeFor(null)).toBe('10% of the monthly rent');
   });
   it('no paper ever prints a name only the program knows', async () => {
     const { box } = await desk({ loadRecord: async () => ({ ok: true, details: {} }) });

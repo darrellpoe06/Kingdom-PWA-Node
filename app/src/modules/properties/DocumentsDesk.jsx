@@ -7,7 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { LEASE_TERMS, PICKED, availableDocuments, buildDocument } from './documents.js';
 import { blanksIn, fillIn, isHouseNote, recordsForHome } from './home-place.js';
 import { LAW_PAGES } from './jurisdictions.js';
-import { DAY_BLANKS, HOUSE_CHOICES, carryNote, defaultAnswers, leaseDates, sayDate, wholeName, yearFrom } from './document-defaults.js';
+import { DAY_BLANKS, HOUSE_CHOICES, carryNote, lawSaid, defaultAnswers, leaseDates, sayDate, wholeName, yearFrom } from './document-defaults.js';
 import { loadTenantRecord } from './tenant-form-cloud.js';
 import { localToday } from '../../lib/giving-records.js';
 import { fetchLawWatch, lawLine } from '../../lib/law-watch.js';
@@ -149,14 +149,21 @@ export default function DocumentsDesk({
   };
   const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
   const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
-  const known = useMemo(() => defaultAnswers({ today: day, details, house: openId ? houseChoices() : {} }), [day, details, openId]);
-  const said = { ...known, ...answers };
+  const known = useMemo(
+    () => defaultAnswers({ today: day, details, house: openId ? houseChoices() : {}, rent: base.tenancy?.monthly_rent }),
+    [day, details, openId, base]
+  );
+  const asked = open?.ok ? blanksIn(open.lines.filter((l) => !isHouseNote(l))) : [];
+  const ruled = Object.fromEntries(asked.filter(lawSaid).map((k) => [k, lawSaid(k)]));
+  const said = { ...known, ...ruled, ...answers };
   const spoken = Object.fromEntries(Object.entries(said).map(([k, v]) => [k, DAY_BLANKS.includes(k) ? sayDate(v) : v]));
   const lines = open?.ok ? fillIn(open.lines, spoken) : [];
   const page = lines.filter((l) => !isHouseNote(l));
   // A blank is printed in words, never by the template's own name for it.
   const inWords = (l) => l.replace(/\[([a-zA-Z]+)\]/g, (whole, k) => (SAID[k] ? `[${SAID[k]}]` : whole));
-  const asked = open?.ok ? blanksIn(open.lines.filter((l) => !isHouseNote(l))) : [];
+  // Asked: only what nobody has told us. The rest is filled in, and one tap away from being changed.
+  const unknown = asked.filter((k) => !known[k] && !ruled[k]);
+  const filled = asked.filter((k) => known[k] && !ruled[k]);
   const left = blanksIn(page);
   const start = (id) => {
     setOpenId(openId === id ? null : id);
@@ -189,6 +196,30 @@ export default function DocumentsDesk({
     setBusy(false);
     onFiled?.(r.ok ? `Filed to this tenancy's papers ${new Date().toLocaleString()}. Send it for signature under Files.` : `Not filed: ${r.reason}`);
   };
+  const ask = (k) => (
+    <label key={k} className="block text-sm text-[#5A5751]">
+      {say(k)}
+      {CHOICES[k] ? (
+        <select className={field} value={said[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)}>
+          <option value="">Choose</option>
+          {CHOICES[k].map(([v, words]) => (
+            <option key={v} value={v}>
+              {words}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          type={DAY_BLANKS.includes(k) ? 'date' : 'text'}
+          className={field}
+          value={said[k] || ''}
+          onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })}
+          aria-label={say(k)}
+          maxLength={400}
+        />
+      )}
+    </label>
+  );
   return (
     <>
       <section className={card} data-testid="documents-desk">
@@ -253,39 +284,7 @@ export default function DocumentsDesk({
                   </label>
                 )}
                 {isLease(open.id) && (
-                  <div className="mb-3" data-testid="lease-days">
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <label className="block text-sm text-[#5A5751]">
-                        First day of the lease
-                        <input type="date" className={field} value={runs.start} onChange={(e) => setDates({ start: e.target.value })} />
-                      </label>
-                      <label className="block text-sm text-[#5A5751]">
-                        Last day of the lease
-                        <input
-                          type="date"
-                          className={field}
-                          value={runs.end}
-                          min={runs.start}
-                          onChange={(e) => setDates({ start: runs.start, end: e.target.value })}
-                        />
-                      </label>
-                    </div>
-                    <p className="text-sm text-[#5A5751] mt-1">{term.why}</p>
-                    {open.id === 'lease-whole-unit' && (
-                      <div className="grid gap-2 sm:grid-cols-2 mt-2">
-                        {['tenantUtilities', 'landlordUtilities'].map((k) => (
-                          <label key={k} className="block text-sm text-[#5A5751]">
-                            {say(k)}
-                            <input
-                              className={field}
-                              value={utilities[k] ?? LEASE_TERMS[k]}
-                              maxLength={400}
-                              onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })}
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    )}
+                  <div className="mb-3">
                     {open.id === 'lease-by-room' && (
                       <div className="grid gap-2 sm:grid-cols-2 mt-2" data-testid="room-lease">
                         {[
@@ -324,33 +323,55 @@ export default function DocumentsDesk({
                     )}
                   </div>
                 )}
-                {asked.length > 0 && (
-                  <div className="mb-3 grid gap-2 sm:grid-cols-2" data-testid="document-blanks">
-                    {asked.map((k) => (
-                      <label key={k} className="block text-sm text-[#5A5751]">
-                        {say(k)}
-                        {CHOICES[k] ? (
-                          <select className={field} value={said[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)}>
-                            <option value="">Choose</option>
-                            {CHOICES[k].map(([v, words]) => (
-                              <option key={v} value={v}>
-                                {words}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <input
-                            type={DAY_BLANKS.includes(k) ? 'date' : 'text'}
-                            className={field}
-                            value={said[k] || ''}
-                            onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })}
-                            aria-label={say(k)}
-                            maxLength={400}
-                          />
-                        )}
-                      </label>
-                    ))}
+                {unknown.length > 0 && (
+                  <div className="mb-3" data-testid="document-blanks">
+                    <p className="text-sm font-semibold text-[#1A1815] mb-1">{unknown.length === 1 ? 'Only this is missing' : 'Only these are missing'}</p>
+                    <div className="grid gap-2 sm:grid-cols-2">{unknown.map(ask)}</div>
                   </div>
+                )}
+                {(isLease(open.id) || filled.length > 0) && (
+                  <details className="mb-3" data-testid="document-filled">
+                    <summary className="cursor-pointer text-sm text-[#1A1815] underline min-h-[44px] flex items-center">
+                      Everything else is filled in. Change something
+                    </summary>
+                    {isLease(open.id) && (
+                      <div className="mb-2" data-testid="lease-days">
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <label className="block text-sm text-[#5A5751]">
+                            First day of the lease
+                            <input type="date" className={field} value={runs.start} onChange={(e) => setDates({ start: e.target.value })} />
+                          </label>
+                          <label className="block text-sm text-[#5A5751]">
+                            Last day of the lease
+                            <input
+                              type="date"
+                              className={field}
+                              value={runs.end}
+                              min={runs.start}
+                              onChange={(e) => setDates({ start: runs.start, end: e.target.value })}
+                            />
+                          </label>
+                        </div>
+                        <p className="text-sm text-[#5A5751] mt-1">{term.why}</p>
+                        {open.id === 'lease-whole-unit' && (
+                          <div className="grid gap-2 sm:grid-cols-2 mt-2">
+                            {['tenantUtilities', 'landlordUtilities'].map((k) => (
+                              <label key={k} className="block text-sm text-[#5A5751]">
+                                {say(k)}
+                                <input
+                                  className={field}
+                                  value={utilities[k] ?? LEASE_TERMS[k]}
+                                  maxLength={400}
+                                  onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })}
+                                />
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {filled.length > 0 && <div className="grid gap-2 sm:grid-cols-2">{filled.map(ask)}</div>}
+                  </details>
                 )}
                 <pre className="text-sm whitespace-pre-wrap text-[#1A1815] border-t border-[#E8E4DC] pt-3" style={serif} data-testid="document-page">
                   {page.map(inWords).join('\n').trim()}

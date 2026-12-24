@@ -27,3 +27,5 @@ A paper that was almost finished could not be handed to anyone.
 ## Verification
 
 `a-paper-opens-already-finished.test.jsx` opens every paper and finds no program name, no raw date and today's day on each.
+
+**Amended 2026-12-24 (Darrell):** "We should only have to put in things we don't know... stop making work for humans." The form shows only what is missing; the rest is filled in and one tap from being changed. The deposit is one month's rent until another is on record. The late fee is his 10%, worked out in dollars ("$125.00 (10% of the monthly rent)"); Illinois sets no statewide number (P.A. 104-0479 as enacted), so the lease calls it ours, not the law's. A law question is never asked of him.
