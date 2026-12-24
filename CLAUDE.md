@@ -294,7 +294,9 @@ Pairs with: RELEASE-TIERS.md (Tier C), LESSONS-LEARNED.md (P10 / P11 / P12), the
 
 **The governing principle (P15):** a surface is a live view of — and a control for — real system state. The app is where the flow RUNS, not where it is drawn. When a surface and its real data don't yet connect, that gap is the work; wiring it is not optional polish.
 
-This is the structural version of "the AI should think like a human": the human's contextual judgment is captured as a standing step the system runs every time, not left to a given session's attention. Pairs with: `feedback-research-first` (P7), `feedback-surface-premise-conflicts`, DR-0060 (tenancy guard — judgment encoded as a gate), GOVERNANCE-EXECUTION-ADVISORY (the human holds lived context the model cannot see).
+**Order (DR-2309):** in use first, then what can be borrowed, then adding, the raw store LAST; nothing empty ahead of something there. Look at it as he will: the fullest home, the emptiest, and after switching.
+
+The human's contextual judgment becomes a standing step the system runs every time. Pairs with: P7, `feedback-surface-premise-conflicts`, DR-0060, GOVERNANCE-EXECUTION-ADVISORY.
 
 ---
 

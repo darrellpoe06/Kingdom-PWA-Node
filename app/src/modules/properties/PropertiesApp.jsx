@@ -1606,6 +1606,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           );
           case 'gallery': return (
             <GalleryTab
+              // A NEW HOME STARTS FRESH (2026-12-24): page 3 of one home was carried to a
+              // home with two pages, and pictures waiting on one home to the next.
+              key={rentalId || 'none'}
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               doorLabel={homeName(activeRental) || activeDoor?.property_label || ''}
               rooms={doorData.rooms} photos={doorData.photos}

@@ -29,6 +29,8 @@ He could not choose a front picture for a building he owns, with the picture sit
 
 6. **What he is working with comes first on the page:** this home's own pictures, then the shared ones, then the NAS and the building. Pictures opens on Listing; the other kinds are one tap away, and a home with no listing picture opens on every kind. The add form waits until a picture is chosen.
 7. **One archive for a building, each apartment its own look.** Every apartment at 805 reads the 805 archive, and uses the building's name when its own record names none. The front picture is chosen door by door; nothing sets another door's.
+8. **A picture the phone renamed as it sent it is found by its exact length in bytes** and the month it was sent (74 of the 121 at 709 Commercial). Two of the same length is no answer. What is still not found is one line, not a wall of file names.
+9. **A new home starts on its own first page.** Page 3 of one home was carried to a home with two, and showed nothing under a count of 66.
 
 ## Verification
 

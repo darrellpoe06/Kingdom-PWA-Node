@@ -144,7 +144,11 @@ export default function NasShelf({
       setState({ status: 'unreachable', photos: [], total: 0, ms, road: nasRoad() });
       return;
     }
+    // Past the last page (a shelf that shrank, or a place remembered from before):
+    // go to the last one there is, never an empty page under a count of 66.
+    if (!(r.photos || []).length && r.total > 0 && page > 0) { go({ page: Math.max(0, Math.ceil(r.total / PAGE) - 1) }); return; }
     setState({ status: 'ready', photos: r.photos || [], total: r.total || 0, ms, road: nasRoad() });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- go() is used only when the page is not there
   }, [readPage, page]);
   useEffect(() => {
     load();
@@ -323,6 +327,10 @@ export default function NasShelf({
   }, [shownKey]);
 
   const from = page * PAGE + 1;
+  // SENT, BUT NOT FOUND (DR-2304): a phone that renames a picture as it is sent
+  // leaves nothing to look it up by. They are one line, not a wall of file names.
+  const missing = state.photos.filter((p) => !p.thumb).length;
+  const [showMissing, setShowMissing] = useState(false);
   const pager = (where) => <PicturePager id={where} page={page} total={state.total} disabled={!!batch} onPage={(n) => go({ page: n })} />;
 
   const bigPanel = shown && (
@@ -495,8 +503,14 @@ export default function NasShelf({
             </p>
           )}
           {pager('top')}
+          {inArchive && missing > 0 && (
+            <p className="text-[0.8125rem] text-[#5A5751] my-2" data-testid="nas-missing">
+              {missing === state.photos.length ? 'None' : missing} of the {state.photos.length} on this page {missing === state.photos.length ? 'can be shown yet' : 'cannot be shown yet'}: the phone renamed them when they were sent, and the NAS has not found the picture by its new name.{' '}
+              <button type="button" className={`underline min-h-[44px] ${FOCUS}`} onClick={() => setShowMissing(!showMissing)}>{showMissing ? 'Hide their names' : 'Show their names'}</button>
+            </p>
+          )}
           <ul className="grid grid-cols-3 sm:grid-cols-6 gap-1 grid-flow-row-dense" style={{ overflowAnchor: 'none' }}>
-            {state.photos.map((p, i) => (
+            {state.photos.map((p, i) => (!p.thumb && inArchive && !showMissing ? null : (
               <Fragment key={p.id}>
                 <li className={`relative border ${open?.index === i ? 'border-2 border-[#2F5D50]' : 'border-[#E8E4DC]'}`} data-testid={`nas-tile-${p.id}`}>
                   <button
@@ -539,7 +553,7 @@ export default function NasShelf({
                 </li>
                 {open?.under === i && bigPanel}
               </Fragment>
-            ))}
+            )))}
           </ul>
           {pager('bottom')}
           {nTicked > 0 && !batch && (

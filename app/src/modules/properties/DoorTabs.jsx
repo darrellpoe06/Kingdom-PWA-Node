@@ -2096,9 +2096,10 @@ export function GalleryTab({
       {kindTabs.map((k) => tab(`kind-${k}`, own && only === k, `${k.replace(/-/g, ' ')} (${counts.get(k) || 0})`, () => goKind(k)))}
       {tab('kind-all', own && only === null, `Every kind (${allShots.length})`, () => goKind(null))}
       {hasShared && tab('place-shared', view === 'shared', sharedUnread ? 'Shared' : `Shared (${sharedPhotos.length})`, () => goPlace('shared'))}
-      {canAdd && hasBridgeToken() && tab('place-archive', view === 'archive', 'Archive', () => goPlace('archive'))}
       {canManage && (buildingUnread || buildingPhotos.length > 0) && tab('place-building', view === 'building', buildingUnread ? 'Building' : `Building (${buildingPhotos.length})`, () => goPlace('building'))}
       {canAdd && tab('place-add', view === 'add', pending.length ? `Add a picture (${pending.length} waiting)` : 'Add a picture', () => goPlace('add'))}
+      {/* LAST, ALWAYS (DR-2309): the raw store, after everything already chosen. */}
+      {canAdd && hasBridgeToken() && tab('place-archive', view === 'archive', 'Archive', () => goPlace('archive'))}
     </div>
   );
   const tickBar = (

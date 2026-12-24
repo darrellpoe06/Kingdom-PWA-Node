@@ -19,10 +19,12 @@ A person scrolled past what they did not come for, every time, to reach what the
 
 ## Decision
 
-1. **Inside Pictures, one row of tabs:** Listing, the other kinds this home has, Every kind, Shared, Archive, Building, Add a picture. Each says how many it holds when that is known. The main row of tabs is unchanged.
+1. **Inside Pictures, one row of tabs:** Listing, the other kinds this home has, Every kind, Shared, Building, Add a picture, Archive. Each says how many it holds when that is known. The main row of tabs is unchanged.
 2. **Only the chosen one is drawn.** Nothing is stacked beneath it, and the archive is read only when it is opened.
 3. **It opens on Listing.** Pictures waiting to be saved are counted on the Add tab, so leaving it never hides them.
 4. **The Way for every page of ours:** when a page holds more than one job, each job is a choice in one row at the top, not a card further down. A long list is still a list; a second job below it is the gap.
+5. **The order, on every page, for whoever builds it, person or AI:** first what is finished and in use; then what can be used as it is, from close by; then adding something new; and last the raw store it all came from. Something empty, unread or without a picture never stands ahead of something that is there. His words: "The NAS should be the last section anyway, with its empty picture section. The rest of the building should be the second section. That's obvious. Make sure you have it in the DR."
+6. **Before a page ships, look at it as he will:** on the home with the most, on the home with the least, and after switching from one to the other. All three were wrong here on 2026-12-24 and none needed him to find it.
 
 ## Verification
 
