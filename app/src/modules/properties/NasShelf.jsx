@@ -77,6 +77,7 @@ export function PicturePager({ id, page, total, disabled = false, onPage }) {
   );
 }
 
+const FRONT_SAID = 'This is the front picture of this home now. It shows to the public while the home is advertised.';
 const wait = (ms) =>
   new Promise((r) => {
     setTimeout(r, ms);
@@ -210,7 +211,7 @@ export default function NasShelf({
     const r = await fileOne(p, kind, opts);
     setBusy('');
     if (!r.ok) setNote(`Not filed: ${r.reason}.`);
-    else if (opts.front) setNote('This is the front picture of this home now.');
+    else if (opts.front) setNote(FRONT_SAID);
     else setNote(kind === 'listing' ? 'On the listing.' : `Kept as ${words(kind)}.`);
   };
   const makeFront = async (p) => {
@@ -227,7 +228,7 @@ export default function NasShelf({
     setNote('');
     const r = await onFront(id, frontOrder);
     setBusy('');
-    setNote(r?.ok === false ? `Not saved: ${reasonText(r.reason)}.` : 'This is the front picture of this home now.');
+    setNote(r?.ok === false ? `Not saved: ${reasonText(r.reason)}.` : FRONT_SAID);
   };
 
   // Write one list, counting real writes (DR-0961). Returns nothing; `b` is the

@@ -110,7 +110,7 @@ export const DOCUMENT_SET = Object.freeze([
     why: 'The agreement for one room in a rent-by-the-room house.' }),
   Object.freeze({ id: 'house-rules', title: 'House rules — shared spaces', requires: ['door'], regulated: null,
     why: 'The rules everyone keeps when the living room, kitchen or bathrooms are shared.' }),
-  Object.freeze({ id: 'pet-addendum', title: 'Pet approval addendum', requires: ['door', 'tenancy'], regulated: 'An assistance animal is not a pet under the Fair Housing Act, and no pet deposit, pet rent or pet limit may be applied to one. Whether a pet deposit is limited, or counted with the security deposit, is set by state and local law.',
+  Object.freeze({ id: 'pet-addendum', title: 'Pet approval addendum', requires: ['door', 'tenancy'], regulated: 'An assistance animal is not a pet under Illinois law (310 ILCS 120), and no pet deposit, pet rent or pet limit may be applied to one. Whether a pet deposit is limited, or counted with the security deposit, is set by state and local law.',
     why: 'The written approval the pet policy requires before an animal comes to the property.' }),
   Object.freeze({ id: 'move-in-condition', title: 'Move-in condition report', requires: ['door', 'tenancy'], regulated: null,
     why: 'What the unit looked like on day one — the record a deposit dispute turns on.' }),

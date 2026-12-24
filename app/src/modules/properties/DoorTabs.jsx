@@ -35,7 +35,7 @@ import { AreaEditor } from './AreaMap.jsx';
 import { buildingOptions, pickedBuilding, formatAddress } from './address.js';
 import { fetchChannels, hasBridgeToken, nasRoad } from '../../lib/nas-photos.js';
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
-import NasShelf from './NasShelf.jsx';
+import NasShelf, { PicturePager, PAGE } from './NasShelf.jsx';
 import BuildingPool from './BuildingPool.jsx';
 import SharpPicture, { sharpestKnown } from './SharpPicture.jsx';
 import { photoOrder, movePhoto, makeCover, pickCovers, canBeCover } from './photo-order.js';
@@ -1713,6 +1713,7 @@ export function GalleryTab({
     Promise.resolve(namesOps.load()).then((r) => { if (live && r && r.ok) setKnownNames(mergePictureNames([], r.names || [])); }).catch(() => {});
     return () => { live = false; };
   }, [namesOps]);
+  const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedSoFar, setSaved] = useState(null);
   const [report, setReport] = useState(null);
@@ -1772,7 +1773,13 @@ export function GalleryTab({
   // back" meant reading captions down a single list. The kinds already exist
   // and are already on every row; they were simply never offered as a way to
   // LOOK. `null` means every kind, which stays the default on arrival.
-  const [only, setOnly] = useState(null);
+  //
+  // A big gallery opens on its LISTING pictures (DR-2304): with 564 records on
+  // one apartment, the few that advertise it were lost among them.
+  const [picked, setPicked] = useState(undefined);
+  const [page, setPage] = useState(0);
+  const setOnly = (k) => { setPicked(k); setPage(0); };
+  const only = picked !== undefined ? picked : (allShots.length > PAGE && allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
   const counts = useMemo(() => {
     const m = new Map();
     for (const p of allShots) m.set(p.kind, (m.get(p.kind) || 0) + 1);
@@ -1782,6 +1789,8 @@ export function GalleryTab({
     () => (only ? allShots.filter((p) => p.kind === only) : allShots),
     [allShots, only],
   );
+  const pageNow = Math.min(page, Math.max(0, Math.ceil(shown.length / PAGE) - 1));
+  const onPage = shown.slice(pageNow * PAGE, (pageNow + 1) * PAGE);
   // The apartment's pictures in THIS listing's order (DR-0984): what this door
   // placed first, then the rest in the owning door's order.
   const sharedArranged = useMemo(
@@ -2062,6 +2071,12 @@ export function GalleryTab({
               </div>
               <span className="block text-[0.75rem] text-[#6B665E] mt-1">Take as many as you like — they queue up below, each with its own caption.</span>
             </div>
+          </div>
+          {/* THE FORM WAITS FOR A PICTURE (DR-2304). It stood a screen tall above
+              the pictures themselves; now it opens by itself once one is chosen. */}
+          <details open={adding || pending.length > 0 || !!error || !!report} onToggle={(e) => setAdding(e.currentTarget.open)} data-testid="add-picture-details">
+          <summary className="cursor-pointer min-h-[44px] flex items-center text-[0.8125rem] text-[#5A5751] focus:outline focus:outline-2 focus:outline-[#2F5D50]">Caption, kind, day and room</summary>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="sm:col-span-2">
               <span className={lbl}>Caption for the set</span>
               <CaptionField
@@ -2284,13 +2299,8 @@ export function GalleryTab({
               <span className="text-[0.8125rem] text-[#6B665E]">Take or choose at least one picture to enable this.</span>
             )}
           </div>
+          </details>
         </Card>
-      )}
-
-      {canAdd && hasBridgeToken() && (
-        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone}
-          frontOrder={Math.min(20, ...[...allShots.map((p) => p.sort_order), ...Object.values(sharedOrder || {})].filter((n) => Number.isFinite(n))) - 10}
-          onFront={onPatch ? (id, sort_order) => onPatch(id, { sort_order }) : null} />
       )}
 
       {/* WHAT IS THIS DOOR'S AND WHAT IS SHARED (DR-1022). Darrell read
@@ -2338,9 +2348,9 @@ export function GalleryTab({
         {canManage && allShots.length + sharedPhotos.length > 1 && (
           <div className="flex flex-wrap items-center gap-2 mb-2">
             <Btn
-              onClick={() => setChosen(new Set([...shown, ...sharedPhotos].map((p) => p.id)))}
+              onClick={() => setChosen(new Set([...onPage, ...sharedPhotos].map((p) => p.id)))}
               data-testid="gallery-choose-all"
-            >{`Tick all ${shown.length + sharedPhotos.length} shown`}</Btn>
+            >{`Tick all ${onPage.length + sharedPhotos.length} shown`}</Btn>
             {chosen.size > 0 && (
               <Btn
                 onClick={() => { setChosen(new Set()); setBulkSaid(''); }}
@@ -2510,8 +2520,10 @@ export function GalleryTab({
               : archive ? ' The family keeps this door’s archive on the NAS; what they file shows here.' : ''}
           </Empty>
         ) : shown.length === 0 ? null : (
+          <>
+          <PicturePager id="own-top" page={pageNow} total={shown.length} onPage={setPage} />
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {shown.map((p, idx) => (
+            {onPage.map((p, i) => [p, pageNow * PAGE + i]).map(([p, idx]) => (
               <li key={p.id} className="border border-[#E8E4DC] bg-white p-2">
                 <div className="relative">
                   {/* ON EVERY PICTURE, IN EVERY SECTION (DR-0961), not behind
@@ -2576,6 +2588,8 @@ export function GalleryTab({
               </li>
             ))}
           </ul>
+          <PicturePager id="own-bottom" page={pageNow} total={shown.length} onPage={setPage} />
+          </>
         )}
       </Card>
 
@@ -2675,6 +2689,16 @@ export function GalleryTab({
             </>
           )}
         </Card>
+      )}
+
+      {/* WHAT HE IS WORKING WITH COMES FIRST (DR-2304). Darrell, 2026-12-24:
+          "You shouldn't have to scroll past all those images before you get to
+          what you're working with." This home's own pictures, then what it
+          shares, and only then the places to fetch more from. */}
+      {canAdd && hasBridgeToken() && (
+        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone}
+          frontOrder={Math.min(20, ...[...allShots.map((p) => p.sort_order), ...Object.values(sharedOrder || {})].filter((n) => Number.isFinite(n))) - 10}
+          onFront={onPatch ? (id, sort_order) => onPatch(id, { sort_order, kind: 'listing' }) : null} />
       )}
 
       {canManage && (buildingUnread || buildingPhotos.length > 0) && (

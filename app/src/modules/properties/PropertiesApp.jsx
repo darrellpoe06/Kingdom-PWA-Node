@@ -62,6 +62,7 @@ import { rentLine } from './rent-pay.js';
 import { ReadinessTab } from './ReadinessTab.jsx';
 import { readinessBoardSlug } from './readiness.js';
 import { toTimelineEvents } from './systems.js';
+import { archiveOf } from './apartment.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
 import { VacancyCard } from './Storefront.jsx';
@@ -1579,7 +1580,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               sharedOrder={doorData.sharedOrder || {}}
               // FROM THE NAS (DR-1002): the archive on the record, the old list as
               // the fallback, and what this door has already filed from it.
-              archive={archives?.channels?.[rentalId] || PROPERTY_CHANNELS[activeRental?.slug] || ''}
+              archive={archiveOf(activeRental || { id: rentalId }, rentals, (r) => archives?.channels?.[r.id] || PROPERTY_CHANNELS[r.slug] || '')}
               nasFiled={doorData.nasFiled ?? null}
               onArrangeShared={async (patches) => {
                 const instanceId = activeRental?.instance_id || activeDoor?.instance_id;

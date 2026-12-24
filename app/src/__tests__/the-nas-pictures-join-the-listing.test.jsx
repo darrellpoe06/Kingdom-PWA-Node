@@ -37,7 +37,8 @@ vi.mock('../lib/nas-photos.js', async (orig) => {
   };
 });
 
-import { NasShelf } from '../modules/properties/DoorTabs.jsx';
+import { NasShelf, GalleryTab } from '../modules/properties/DoorTabs.jsx';
+import { archiveOf } from '../modules/properties/apartment.js';
 import { nasSource, nasLibrarySource, thisMonth, SOURCE_RE } from '../lib/nas-photos.js';
 
 let container, root;
@@ -232,7 +233,7 @@ describe('every picture on the NAS can be looked at and used', () => {
     expect(tile.nextElementSibling.dataset.testid, 'the large picture stays put').toBe('nas-big');
     await tap(container.querySelector('[data-testid="nas-front-20005"]'));
     expect(adds[0]).toMatchObject({ kind: 'listing', source: 'nas:805NProspect:20005', sort_order: 0 });
-    expect(noteSaid()).toBe('This is the front picture of this home now.');
+    expect(noteSaid()).toMatch(/^This is the front picture of this home now\./);
     expect(container.querySelector('[data-testid="nas-tile-20005-filed"]')).not.toBeNull();
   });
 
@@ -266,5 +267,57 @@ describe('every picture on the NAS can be looked at and used', () => {
     expect(src.indexOf('nas-file-all')).toBeGreaterThan(src.indexOf('nas-tile-'));
     expect(src).toMatch(/<details[\s\S]*nas-file-all/);
     expect(src, 'nothing here moves the screen (DR-0274)').not.toMatch(/scrollIntoView|scrollTo/);
+  });
+});
+
+// Darrell, 2026-12-24, on the Pictures tab: "From the NAS shows up ... before
+// you see the listing pictures and the pictures that you're working with. That
+// section should obviously show up first." (DR-2304)
+describe('what he is working with comes first', () => {
+  const pic = (i, kind) => ({ id: `ph-${i}`, rental_ref: 'door-g', kind, caption: `pic ${i}`, thumb_path: 'data:image/jpeg;base64,T', taken_at: '2024-12-06' });
+  async function gallery(photos) {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    await act(async () => {
+      root = createRoot(container);
+      root.render(createElement(GalleryTab, { door: { id: 'door-g', instance_id: 'inst-1' }, photos, canManage: true, canAdd: true, archive: '805NProspect', nasFiled: {}, onAdd: async () => ({ ok: true }), namesOps: null }));
+    });
+    for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
+  }
+  const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('the home\'s own pictures stand above the NAS', async () => {
+    await gallery([pic(1, 'listing'), pic(2, 'turn')]);
+    expect(before(container.querySelector('[data-testid="gallery-kinds"]'), container.querySelector('[data-testid="nas-shelf"]'))).toBe(true);
+    expect(container.querySelector('[data-testid="add-picture-details"]').open, 'the form waits for a picture').toBe(false);
+  });
+
+  it('564 records never bury the listing pictures, and are paged when asked for', async () => {
+    await gallery([...Array.from({ length: 564 }, (_, i) => pic(i, 'turn')), pic('front', 'listing')]);
+    const own = () => container.querySelectorAll('[data-testid^="gallery-choose-ph-"]');
+    expect([...own()].map((e) => e.dataset.testid)).toEqual(['gallery-choose-ph-front']);
+    await tap(container.querySelector('[data-testid="gallery-kind-all"]'));
+    expect(own()).toHaveLength(48);
+    expect(container.querySelector('[data-testid="nas-page-own-top"]').options).toHaveLength(12);
+  });
+});
+
+// Darrell, 2026-12-24: "All the images at 805 should be available for all the
+// apartments", and "Each door can have a different look from the archive picture".
+describe('one archive for the building, each apartment its own look', () => {
+  const at = (id, unit, extra = {}) => ({ id, slug: id, instance_id: 'i1', address: '805 North Prospect Avenue', unit, ...extra });
+  const doors = [at('a1', 'Apt 1'), at('a2', 'Apt 2'), { ...at('k', ''), address: '1003 Koehn Drive' }, at('x', 'Apt 9', { instance_id: 'i2' })];
+  const names = (m) => (r) => m[r.id] || '';
+  it('an apartment with no archive on its record reads its building\'s', () => {
+    expect(archiveOf(doors[1], doors, names({ a1: '805NProspect' }))).toBe('805NProspect');
+    expect(archiveOf(doors[1], doors, names({ a1: '805NProspect', a2: 'Apt2Only' })), 'its own comes first').toBe('Apt2Only');
+  });
+  it('PROVEN TO CATCH: never another building, another family, or a guess between two', () => {
+    expect(archiveOf(doors[2], doors, names({ a1: '805NProspect' }))).toBe('');
+    expect(archiveOf(doors[3], doors, names({ a1: '805NProspect' }))).toBe('');
+    expect(archiveOf(at('a3', 'Apt 3'), [...doors, at('a4', 'Apt 4')], names({ a1: 'One', a4: 'Two' }))).toBe('');
+  });
+  it('a picture made the front is a listing picture on this door alone', () => {
+    expect(readFileSync('src/modules/properties/DoorTabs.jsx', 'utf8')).toContain("onPatch(id, { sort_order, kind: 'listing' })");
   });
 });

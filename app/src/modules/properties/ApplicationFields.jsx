@@ -122,6 +122,7 @@ export function ApplicationFields({ values, set, blankNow = () => false, only = 
                 />
               )}
               {f.help && <span className="pp-help">{f.help}</span>}
+              {section.noteWhenYes?.field === f.id && values[key] === 'yes' && <span className="pp-help">{section.noteWhenYes.note}</span>}
             </label>
           );
           return (

@@ -38,7 +38,7 @@
 // standard and are kept — they exist to protect the applicant.
 // =============================================================================
 
-import { PET_APPLICATION_NOTE } from './pet-policy.js';
+import { PET_APPLICATION_NOTE, PET_QUESTION_NOTE } from './pet-policy.js';
 
 /** How a field is handled. Nothing here is decoration — each changes behavior. */
 // 'app'          — asked and stored in the app.
@@ -156,11 +156,10 @@ export const APPLICATION_SECTIONS = Object.freeze([
   }),
   Object.freeze({
     id: 'pets', title: 'Pets',
-    // THE HOUSE PET POLICY, SAID BEFORE THE QUESTION (pet-policy.js,
-    // 2026-12-20): an applicant reads what a pet costs and that it needs
-    // approval before answering, and reads that an assistance animal is not a
-    // pet before deciding whether the question is about theirs.
-    note: PET_APPLICATION_NOTE,
+    // ASKED, NEVER PROMOTED (DR-2306). The question says only that an assistance
+    // animal is not a pet; what a pet costs is said to the person who answers yes.
+    note: PET_QUESTION_NOTE,
+    noteWhenYes: Object.freeze({ field: 'hasPets', note: PET_APPLICATION_NOTE }),
     fields: [
       F('hasPets', 'Any pets?', 'yesno', { required: true }),
       F('howMany', 'How many?', 'text'),
