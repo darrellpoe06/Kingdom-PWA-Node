@@ -125,7 +125,12 @@ function Panel({ passage, onClose }) {
   }[screen];
 
   return (
-    <section className="basis-full w-full border-2 border-[#5A6E3D] bg-[#FAF8F4] text-[#1A1815] p-3 space-y-2" aria-label="Project the Word" data-testid="project-word" data-read-skip>
+    <section
+      className="basis-full w-full border-2 border-[#5A6E3D] bg-[#FAF8F4] text-[#1A1815] p-3 space-y-2"
+      aria-label="Project the Word"
+      data-testid="project-word"
+      data-read-skip
+    >
       <div className="flex items-center justify-between gap-2">
         <strong>Project the Word</strong>
         <button type="button" onClick={onClose} className={`${BTN} border-[#1A1815] bg-white`}>
@@ -149,7 +154,13 @@ function Panel({ passage, onClose }) {
         </span>
       </div>
       {here && slide && (
-        <div className="fixed inset-0 z-[70] flex flex-col bg-[#14110E] text-[#FAF8F4]" role="dialog" aria-label="The Word, on this screen" data-reading="true" data-testid="word-here">
+        <div
+          className="fixed inset-0 z-[70] flex flex-col bg-[#14110E] text-[#FAF8F4]"
+          role="dialog"
+          aria-label="The Word, on this screen"
+          data-reading="true"
+          data-testid="word-here"
+        >
           <div
             className="flex-1 overflow-y-auto"
             data-wall

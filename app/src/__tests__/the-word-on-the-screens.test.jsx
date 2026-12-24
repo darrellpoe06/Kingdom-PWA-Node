@@ -45,7 +45,10 @@ const mount = (C, props = {}) => {
   return host;
 };
 const $ = (host, id) => host.querySelector(`[data-testid="${id}"]`);
-const settle = () => act(async () => { for (let i = 0; i < 8; i += 1) await new Promise((r) => setTimeout(r, 5)); });
+const settle = () =>
+  act(async () => {
+    for (let i = 0; i < 8; i += 1) await new Promise((r) => setTimeout(r, 5));
+  });
 const tap = (el) => act(() => el.click());
 const button = (host, words) => [...host.querySelectorAll('button')].find((b) => b.textContent.trim() === words);
 const ask = async (host, passage) => {
@@ -64,7 +67,10 @@ beforeEach(() => {
   __setBibleFetcher(fromDisk);
 });
 afterEach(() => {
-  roots.forEach(([r, h]) => { act(() => r.unmount()); h.remove(); });
+  roots.forEach(([r, h]) => {
+    act(() => r.unmount());
+    h.remove();
+  });
   roots = [];
   rooms.clear();
   __setBibleFetcher(null);
@@ -93,7 +99,10 @@ describe('a passage is named the way it is said', () => {
   });
   it('the words of Jesus are marked to the last word (Matthew 24:37, WEB)', async () => {
     const got = await loadPassage('Matthew 24:37', { edition: 'web' });
-    const his = got.slides[0].verses[0].parts.filter((p) => p.voice === 'jesus').map((p) => p.text).join('');
+    const his = got.slides[0].verses[0].parts
+      .filter((p) => p.voice === 'jesus')
+      .map((p) => p.text)
+      .join('');
     expect(his).toMatch(/Son of Man be\.?$/);
   });
 });
@@ -162,7 +171,12 @@ describe('slides or the Word, in the presenter', () => {
   const deck = {
     id: 'deck',
     title: 'The message',
-    scenes: ['First point', 'Second point', 'Third point'].map((title, i) => ({ id: `s${i}`, indexLabel: `${i + 1}`, audience: { title }, notes: [{ kind: 'body', heading: 'Note', body: 'SPEAKER ONLY' }] })),
+    scenes: ['First point', 'Second point', 'Third point'].map((title, i) => ({
+      id: `s${i}`,
+      indexLabel: `${i + 1}`,
+      audience: { title },
+      notes: [{ kind: 'body', heading: 'Note', body: 'SPEAKER ONLY' }],
+    })),
   };
   it('switch to a passage and back: the deck is where it was left, and the clicker walks what is up', async () => {
     const wall = mount(AudienceWindow);
