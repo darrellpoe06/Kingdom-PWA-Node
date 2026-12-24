@@ -20,6 +20,10 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L613 four questions for every feed: the simple believeth every word (DR-2300)
+    'll613-',
+    // L612 a man killed on a subway platform: of one blood all nations (DR-2299)
+    'll612-',
     // L597 fifty years of a music: the house built by wisdom, what a song teaches (DR-2254)
     'll597-',
     // L596 strongholds and the empty house: freedom by continuing in His Word (DR-2252)
@@ -268,7 +272,8 @@ export const REVIEWED = Object.freeze({
   // L588 summit at a resort: heads that judge for reward, the gift that blinds (DR-2241)
   // L590 the 2030 census report: counted by families, the just weight, one blood (DR-2243)
   // L615 (DR-2314): seeing from the seat of the person served, asking before judging, rules weighed by who they land on; leadership.
-  leadership: ['ll615-', 'll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // L614 a city budget and its libraries: get wisdom, the ruler and the poor (DR-2313)
+  leadership: ['ll615-', 'll614-', 'll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
@@ -276,7 +281,8 @@ export const REVIEWED = Object.freeze({
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   // ll553 If His Son Ask Bread (DR-2187): a parent's heart in fear and war, a good gift to a child (Matthew 7:9-11; Psalms 46:1).
   // L598 breaking the plate at eighteen: the parents for the children (DR-2255)
-  parenting: ['ll598-', 'll553-', 'll484-', 'll153-', 'll294-'],
+  // L611 a father's fear for his daughter: his children are blessed after him (DR-2297)
+  parenting: ['ll611-', 'll598-', 'll553-', 'll484-', 'll153-', 'll294-'],
   // L607 The Truth Is Worth the Hurt: hard things as bread, desire remade, He defines good (DR-2270)
   purpose: ['ll607-', 'll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.

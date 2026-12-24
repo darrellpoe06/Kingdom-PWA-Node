@@ -2322,5 +2322,57 @@
     "maker": "Instagram podcast account"
    }
   ]
+ },
+ "ll611": {
+  "rows": [
+   "87aa35b8-7f22-4efb-aefc-8ad7a48b60d9"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/DhTny1ryeWa",
+    "title": "A father's reel answering a celebrity's fear for his daughter",
+    "maker": "Instagram creator"
+   }
+  ]
+ },
+ "ll612": {
+  "rows": [
+   "3695f32a-f3b9-4f61-8c53-514fffc00077"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/DhHp1xMtoZJ",
+    "title": "A reel answering those who blamed a whole people after a killing in New York",
+    "maker": "Instagram creator"
+   }
+  ]
+ },
+ "ll613": {
+  "rows": [
+   "a371b149-d285-4176-bc52-aad01aeaa147"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/DhS55uSivEZ",
+    "title": "A media-literacy reel on agenda-setting, framing and four questions for any feed",
+    "maker": "Instagram creator"
+   }
+  ]
+ },
+ "ll614": {
+  "rows": [
+   "19f0abbe-8749-4fe2-a7c6-ce61678f1ac4"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.instagram.com/reel/DhQuuJoxbGY",
+    "title": "A reel protesting a proposed cut to Chicago's public libraries",
+    "maker": "Instagram creator"
+   }
+  ]
  }
 }
