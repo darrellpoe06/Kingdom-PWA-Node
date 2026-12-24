@@ -327,7 +327,7 @@ function OfficeRoll({ instanceId, church, onOpen, myUserId = null }) {
                     <td className="py-1 pr-3 text-[#5A5751]">{r.standing || '—'}</td>
                     <td className="py-1 pr-3 text-[#5A5751] break-words">
                       {r.contactPreference && <span className="block text-[#1A1815]">{r.contactPreference}</span>}
-                      <span className="block break-all">{[r.contactEmail, /^(Text|Phone call)$/.test(r.contactPreference || '') && r.contactPhone].filter(Boolean).join(' · ') || r.contactPhone || '—'}</span>
+                      <span className="block [overflow-wrap:anywhere]">{[r.contactEmail, /^(Text|Phone call)$/.test(r.contactPreference || '') && r.contactPhone].filter(Boolean).join(' · ') || r.contactPhone || '—'}</span>
                       {r.user_id && r.user_id !== myUserId && (
                         <button type="button" onClick={() => setWriteTo(r)} className={`${BTN} mt-1`} aria-label={`Message ${r.fullName || 'this person'} in the app`}>Message</button>
                       )}
