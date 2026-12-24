@@ -118,6 +118,8 @@ export const DOCUMENT_SET = Object.freeze([
     why: 'What was withheld, why, and what is returned.' }),
   Object.freeze({ id: 'notice-entry', title: 'Notice of entry', requires: ['door', 'tenancy'], regulated: 'Advance-notice periods for entry are set by state law.',
     why: 'Told in advance, on the record.' }),
+  Object.freeze({ id: 'rent-plan', title: 'Rent plan: getting through it together', requires: ['tenancy'], regulated: 'Taking part of the rent after a past-due notice can change what that notice does. Counsel checks how a plan and a notice work together.',
+    why: 'For a good tenant who told us early: what is owed, what is paid when, and what they are doing about it.' }),
   Object.freeze({ id: 'notice-late-rent', title: 'Notice — rent past due', requires: ['tenancy'], regulated: 'Cure periods and the wording that must precede any further step are set by state law.',
     why: 'A plain, dated notice — never a threat.' }),
   Object.freeze({ id: 'application-approved', title: 'Application approved', requires: ['application'], regulated: null,
@@ -324,6 +326,33 @@ export function buildDocument(id, records = {}) {
         'Who is coming: [who is coming]',
       );
       blanks.push('date of entry', 'time of entry', 'reason', 'who is coming');
+      break;
+    // Darrell, 2026-12-24: "we work with and have worked with tenants to help them weather the storm."
+    case 'rent-plan':
+      lines.push(
+        `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
+        `Home: ${line(property, 'address')}`,
+        `Monthly rent: ${line(money(tenancy.monthly_rent), 'monthly rent')}`,
+        ...(tenancy.lease_start ? [`With us since: ${dateOf(tenancy.lease_start)}`] : []),
+        '',
+        'What happened: [what happened]',
+        'What Tenant is doing about it: [what the tenant is doing about it]',
+        '',
+        `Rent behind today: ${line(money(records.pastDue), 'rent behind today')}`,
+        'Tenant pays: [how much and on which days]',
+        'All caught up by: [day it is all caught up]',
+        '',
+        'Until then, Tenant tells us right away if anything changes, good or bad. We will look at it again together on [day we talk again].',
+        'While Tenant keeps this plan, Landlord does not start a court case over the rent it covers.',
+        'The rent is still owed. This plan does not lower it, and it does not change the rest of the lease.',
+        'If the plan is not kept, Landlord may go back to the lease and the notice the law requires.',
+        '',
+        'Tenant: ______________________   Date: ____________',
+        'Landlord: ______________________   Date: ____________',
+        '',
+        'Poe Properties LLC',
+      );
+      blanks.push('what happened', 'what the tenant is doing about it', 'how much and on which days', 'day it is all caught up', 'day we talk again');
       break;
     case 'notice-late-rent':
       lines.push(

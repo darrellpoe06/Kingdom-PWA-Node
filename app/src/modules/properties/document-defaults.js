@@ -63,7 +63,7 @@ export function wholeName(name = '', tenant = {}, applications = []) {
 }
 
 /** Blanks that are days, picked on a calendar and printed in words. */
-export const DAY_BLANKS = Object.freeze(['date', 'date of entry', 'date returned']);
+export const DAY_BLANKS = Object.freeze(['date', 'date of entry', 'date returned', 'day it is all caught up', 'day we talk again']);
 /** The house's own choices: given once, offered again on the next lease. */
 export const HOUSE_CHOICES = Object.freeze(['lateFee', 'rentersInsurance']);
 
@@ -74,6 +74,7 @@ export function defaultAnswers({ today = '', details = {}, house = {} } = {}) {
       date: today,
       'date returned': today,
       'date of entry': addDays(today, 1),
+      'day we talk again': addDays(today, 14),
       'which month or months': sayDate(today).replace(/ \d+,/, ''),
       occupants: text(details.household),
       'name, kind, breed, color, age and weight': /^(no|none|n\/a)?$/i.test(pets) ? '' : pets,

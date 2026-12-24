@@ -3090,6 +3090,21 @@
       "notes": ""
     },
     {
+      "id": "tell-us-early",
+      "date": "2026-12-24",
+      "task": "Tell us early, the rent plan, and court last",
+      "drs": [
+        "DR-2301"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1599-malcolm-x-in-the-title",
       "date": "2026-11-19",
       "task": "The Malcolm X lesson (L337) carries his name in its title so it can be found",

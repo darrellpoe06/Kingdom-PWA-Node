@@ -1785,7 +1785,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'dispatch':
             return <DispatchTab door={activeDoor} rental={activeRental} open={openWork} workers={workers} onDispatch={dispatchJob} />;
           case 'thread':
-            return <ThreadTab messages={seen.messages} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} onSend={role === 'field_worker' ? addNote : sendMessage}
+            return <ThreadTab messages={seen.messages} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} onSend={role === 'field_worker' ? addNote : sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
             return <>{homePeople}<HistoryTab history={history} onNote={addNote} family={role === 'owner'}
@@ -2385,7 +2385,10 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
   );
 }
 
-function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = false, me = null }) {
+/** Told early, we can work with it (DR-2301). It fills the box; the tenant reads it, changes it and sends it. */
+const TELL_US_EARLY = 'My rent may be late. What happened: \nWhat I am doing about it: \nWhen I expect to pay, and how much: ';
+
+export function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false }) {
   const [body, setBody] = useState('');
   const [marks, setMark] = useMyMarks(me);
   return (
@@ -2402,8 +2405,14 @@ function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = fal
           </div>
         ))}
       </div>
+      {tenant && !body && (
+        <div className="mb-2" data-testid="tell-us-early">
+          <p className="text-sm text-[#1A1815] mb-1">Hard month? Tell us early and we can work on it together.</p>
+          <Btn onClick={() => setBody(TELL_US_EARLY)}>Rent may be late</Btn>
+        </div>
+      )}
       {!toTeam && <ReadItOnceMore body={body} />}
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={toTeam ? 'What you saw and checked, and what you are not sure of' : 'Write a message'} aria-label={toTeam ? 'Tell the team' : 'Write a message'}
+      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={body.includes('\n') ? 5 : 2} placeholder={toTeam ? 'What you saw and checked, and what you are not sure of' : 'Write a message'} aria-label={toTeam ? 'Tell the team' : 'Write a message'}
         className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
       <Btn tone="primary" disabled={!body.trim()} onClick={() => { onSend(body); setBody(''); }}>{toTeam ? 'Tell the team' : 'Send'}</Btn>
       {toTeam && <Empty>This goes to Poe Properties, not to the tenant. We find out what is true, make the plan, and tell the tenant ourselves.</Empty>}
