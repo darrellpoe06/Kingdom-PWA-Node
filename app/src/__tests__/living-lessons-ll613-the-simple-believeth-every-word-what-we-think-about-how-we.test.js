@@ -45,4 +45,3 @@ describe('L613 — her two concepts and four questions built on, the report test
     expect(UNCHECKED).toMatch(/re-review: 2027-03-24/);
   });
 });
-

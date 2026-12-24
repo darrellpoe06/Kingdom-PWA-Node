@@ -46,4 +46,3 @@ describe('L611 — the true point built on, fruit judged without condemning, why
     expect(UNCHECKED).toMatch(/re-review: 2027-03-24/);
   });
 });
-

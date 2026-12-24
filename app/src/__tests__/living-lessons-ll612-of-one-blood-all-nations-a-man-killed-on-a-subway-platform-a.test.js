@@ -40,8 +40,9 @@ describe('L612 — the man mourned by name, no people blamed, the numbers tested
   it('the minors are not named, the Katrina claim is corrected, and the cut-off quotation is not used', () => {
     expect(reader()).not.toMatch(/Gaddist|Naizaya|Muhammad Ali|shit/);
     expect(lesson.lesson).toMatch(/THE NUMBERS TESTED/);
-    expect(lesson.lesson).toMatch(/Venezuela’s million barrels of fuel was taken up and sold, not refused|Venezuela's million barrels of fuel was taken up and sold, not refused/);
+    expect(lesson.lesson).toMatch(
+      /Venezuela’s million barrels of fuel was taken up and sold, not refused|Venezuela's million barrels of fuel was taken up and sold, not refused/
+    );
     expect(UNCHECKED).toMatch(/re-review: 2027-03-24/);
   });
 });
-

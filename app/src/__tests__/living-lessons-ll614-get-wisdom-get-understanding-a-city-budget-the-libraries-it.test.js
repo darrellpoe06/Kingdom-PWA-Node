@@ -45,4 +45,3 @@ describe('L614 — the numbers tested, the principle taught, both sides heard, w
     expect(UNCHECKED).toMatch(/re-review: 2027-03-24/);
   });
 });
-
