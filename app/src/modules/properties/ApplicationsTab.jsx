@@ -27,6 +27,7 @@ import ApplicationReview, { TheWay } from './ApplicationReview.jsx';
 import { EveryHomesPeople } from './PlacePeople.jsx';
 import { outcomeOf, tenantsOnRecord } from './place-people.js';
 import { smsHref } from '../../lib/dispatch.js';
+import { moveIn } from './tenant-form-cloud.js';
 
 const WAIT_MS = 15000;
 
@@ -51,13 +52,13 @@ const when = (iso) => {
 
 // One object for the life of the page: a default built inside the arguments
 // would be a new one on every render, and the read below would never rest.
-const CLOUD = { loadApplications, patchApplication };
+const CLOUD = { loadApplications, patchApplication, moveIn };
 const NONE = [];
 
 /** What this tab clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const APPLICATION_KINDS = Object.freeze(['application-new']);
 
-export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBringIn = false, io = CLOUD }) {
+export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBringIn = false, onMovedIn = () => {}, io = CLOUD }) {
   const [state, setState] = useState({ loading: true, ok: false, reason: '', applications: [] });
   const [open, setOpen] = useState(null);
   const [deciding, setDeciding] = useState(null); // { id, status }
@@ -112,184 +113,253 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
     }
   };
 
+  const homeOf = (app) => rentals.find((r) => r.id === app.rental_id) || null;
+  const livesAt = (r) => (r ? tenancies.find((t) => t.rental_ref === r.slug && t.instance_id === r.instance_id && t.status !== 'ended') || null : null);
+  const sameName = (a, b) =>
+    String(a || '')
+      .trim()
+      .toLowerCase() ===
+    String(b || '')
+      .trim()
+      .toLowerCase();
+  const settleIn = async (app) => {
+    setError('');
+    setSaid('');
+    setBusy(true);
+    const rental = homeOf(app);
+    const r = await io.moveIn({ app, rental, door: livesAt(rental) }).catch((e) => ({ ok: false, error: e?.message }));
+    setBusy(false);
+    if (!r?.ok) {
+      setError(`Not done: ${r?.error || r?.reason || 'the save was refused'}.`);
+      return;
+    }
+    setSaid(
+      `${app.applicant_name} is on this home, filled in from their application.${r.left?.length ? ` Still to do: ${r.left.join(', ')}. Press it again.` : ''} Their lease is ready under Documents.`
+    );
+    onMovedIn();
+    await read();
+  };
+
   const tenants = useMemo(() => tenantsOnRecord(rentals, tenancies), [rentals, tenancies]);
   const want = look.trim().toLowerCase();
-  const pastRows = board.rows.filter((a) => a.past && (!want || `${a.applicant_name} ${a.applicant_phone} ${a.applicant_email} ${a.door} ${JSON.stringify(a.answers || {})}`.toLowerCase().includes(want)));
+  const pastRows = board.rows.filter(
+    (a) =>
+      a.past &&
+      (!want || `${a.applicant_name} ${a.applicant_phone} ${a.applicant_email} ${a.door} ${JSON.stringify(a.answers || {})}`.toLowerCase().includes(want))
+  );
 
   const one = (app) => {
-              const isOpen = open === app.id;
-              const came = outcomeOf(app, tenants);
-              const blanks = isOpen && !app.past ? leftBlank(app.answers || {}) : [];
-              return (
-                <li key={app.id} className="border border-[#E8E4DC] p-2" data-testid={`application-${app.id}`}>
+    const isOpen = open === app.id;
+    const came = outcomeOf(app, tenants);
+    const blanks = isOpen && !app.past ? leftBlank(app.answers || {}) : [];
+    return (
+      <li key={app.id} className="border border-[#E8E4DC] p-2" data-testid={`application-${app.id}`}>
+        <button
+          type="button"
+          className="w-full text-left min-h-[44px] focus:outline focus:outline-2"
+          aria-expanded={isOpen}
+          data-testid={`application-open-${app.id}`}
+          onClick={() => {
+            setOpen(isOpen ? null : app.id);
+            setDeciding(null);
+            setError('');
+          }}
+        >
+          <span className="block text-[0.9375rem] text-[#1A1815]">
+            {app.applicant_name || 'No name given'}
+            <span
+              className={`ml-2 text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5 ${app.waiting ? 'bg-[#2F5D50] text-white' : 'border border-[#E8E4DC] text-[#5A5751]'}`}
+            >
+              {app.statusLabel}
+            </span>
+          </span>
+          <span className="block text-[0.8125rem] text-[#5A5751]">
+            {app.door} · sent {when(app.created_at)}
+          </span>
+          {came.got && (
+            <span className="block text-[0.8125rem] font-semibold text-[#2F5D50]" data-testid={`application-came-${app.id}`}>
+              {came.words}
+            </span>
+          )}
+        </button>
+
+        {isOpen && (
+          <div className="mt-2 border-t border-[#E8E4DC] pt-2" data-testid={`application-detail-${app.id}`}>
+            <p className="text-[0.875rem] text-[#1A1815] leading-relaxed">
+              {app.applicant_phone ? (
+                <a className="underline mr-3" href={`tel:${app.applicant_phone}`}>
+                  {app.applicant_phone}
+                </a>
+              ) : (
+                <span className="text-[#5A5751] mr-3">No phone given</span>
+              )}
+              {app.applicant_email ? (
+                <a className="underline" href={`mailto:${app.applicant_email}`}>
+                  {app.applicant_email}
+                </a>
+              ) : (
+                <span className="text-[#5A5751]">No email given</span>
+              )}
+            </p>
+
+            {answerSections(app).map((s) => (
+              <div key={s.id} className="mt-2">
+                <h4 className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">{s.title}</h4>
+                <dl className="text-[0.8125rem] leading-relaxed">
+                  {s.rows.map((r) => (
+                    <div key={r.key} className="flex flex-wrap gap-x-2">
+                      <dt className="text-[#5A5751]">
+                        {r.label}
+                        {/[?:]$/.test(r.label) ? '' : ':'}
+                      </dt>
+                      <dd className="text-[#1A1815] break-words">{r.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+
+            {!app.past && blanks.length > 0 && (
+              <div className="mt-3 border-l-2 border-[#8C2F2F] pl-3 text-sm text-[#1A1815]" data-testid={`application-blanks-${app.id}`}>
+                <p>
+                  <strong>{blanks.length} questions have no answer:</strong>{' '}
+                  {[...new Set(blanks.map((b) => b.section))]
+                    .map(
+                      (s) =>
+                        `${s} (${blanks
+                          .filter((b) => b.section === s)
+                          .map((b) => b.label.replace(/[?:]$/, ''))
+                          .join(', ')})`
+                    )
+                    .join('; ')}
+                  .
+                </p>
+                <p className="text-[#5A5751]">
+                  {app.answers?.['other.leftBlank'] ? 'They saw these and chose to send it without them.' : 'They may not have seen these questions.'}
+                </p>
+                {app.applicant_phone && app.waiting && (
+                  <a
+                    className={`${ghost} inline-flex items-center mt-1`}
+                    href={smsHref(app.applicant_phone, finishText(app))}
+                    data-testid={`application-finish-${app.id}`}
+                  >
+                    Text them to finish it
+                  </a>
+                )}
+              </div>
+            )}
+            {!app.past && <PapersSent applicationId={app.id} />}
+            {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} applications={state.applications} />}
+
+            {app.decision_reason && (
+              <p className="text-[0.8125rem] text-[#1A1815] mt-2" data-testid={`application-reason-${app.id}`}>
+                {STATUS_LABEL[app.status] || app.status}
+                {app.decided_at ? ` ${when(app.decided_at)}` : ''}: {app.decision_reason}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-2 mt-3">
+              {app.status === 'submitted' && (
+                <button type="button" className={ghost} disabled={busy} onClick={() => write(app, 'reviewing')}>
+                  Mark as being reviewed
+                </button>
+              )}
+              {app.status !== 'approved' && (
+                <button
+                  type="button"
+                  className={primary}
+                  disabled={busy}
+                  onClick={() => {
+                    setDeciding({ id: app.id, status: 'approved' });
+                    setReason('');
+                    setError('');
+                  }}
+                >
+                  Approve
+                </button>
+              )}
+              {canBringIn &&
+                app.status === 'approved' &&
+                !app.imported_from &&
+                homeOf(app) &&
+                !sameName(livesAt(homeOf(app))?.tenant_name, app.applicant_name) && (
+                  <button type="button" className={primary} disabled={busy} onClick={() => settleIn(app)}>
+                    They are moving in: set up the home
+                  </button>
+                )}
+              {app.status !== 'declined' && (
+                <button
+                  type="button"
+                  className={ghost}
+                  disabled={busy}
+                  onClick={() => {
+                    setDeciding({ id: app.id, status: 'declined' });
+                    setReason('Chose from everyone who applied for this home, by the same standard.');
+                    setError('');
+                  }}
+                >
+                  Decline
+                </button>
+              )}
+              {app.waiting && (
+                <button type="button" className={ghost} disabled={busy} onClick={() => write(app, 'withdrawn')}>
+                  They withdrew
+                </button>
+              )}
+              {!app.imported_from && app.applicant_phone && (
+                <a
+                  className={`${ghost} inline-flex items-center`}
+                  href={smsHref(app.applicant_phone, statusText(app, { chosen: someoneElseChosen(app, state.applications, rentals) }))}
+                  data-testid={`application-tell-${app.id}`}
+                >
+                  {app.status === 'declined' ? 'Text them the answer' : 'Text them where it stands'}
+                </a>
+              )}
+            </div>
+
+            {deciding?.id === app.id && (
+              <div className="mt-2" data-testid="application-decide">
+                <label className="block">
+                  <span className="block text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">
+                    For our own record. The applicant is never shown or told this.
+                  </span>
+                  <textarea
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    rows={3}
+                    data-testid="application-reason"
+                    placeholder="Income, references, payment history: the same criteria for every applicant."
+                    className="w-full border border-[#E8E4DC] px-2 py-2 text-[0.875rem] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                  />
+                </label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <button type="button" className={primary} disabled={busy} onClick={() => write(app, deciding.status, reason)}>
+                    Record it
+                  </button>
                   <button
                     type="button"
-                    className="w-full text-left min-h-[44px] focus:outline focus:outline-2"
-                    aria-expanded={isOpen}
-                    data-testid={`application-open-${app.id}`}
+                    className={ghost}
+                    disabled={busy}
                     onClick={() => {
-                      setOpen(isOpen ? null : app.id);
                       setDeciding(null);
                       setError('');
                     }}
                   >
-                    <span className="block text-[0.9375rem] text-[#1A1815]">
-                      {app.applicant_name || 'No name given'}
-                      <span
-                        className={`ml-2 text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5 ${app.waiting ? 'bg-[#2F5D50] text-white' : 'border border-[#E8E4DC] text-[#5A5751]'}`}
-                      >
-                        {app.statusLabel}
-                      </span>
-                    </span>
-                    <span className="block text-[0.8125rem] text-[#5A5751]">
-                      {app.door} · sent {when(app.created_at)}
-                    </span>
-                    {came.got && <span className="block text-[0.8125rem] font-semibold text-[#2F5D50]" data-testid={`application-came-${app.id}`}>{came.words}</span>}
+                    Cancel
                   </button>
+                </div>
+              </div>
+            )}
 
-                  {isOpen && (
-                    <div className="mt-2 border-t border-[#E8E4DC] pt-2" data-testid={`application-detail-${app.id}`}>
-                      <p className="text-[0.875rem] text-[#1A1815] leading-relaxed">
-                        {app.applicant_phone ? (
-                          <a className="underline mr-3" href={`tel:${app.applicant_phone}`}>
-                            {app.applicant_phone}
-                          </a>
-                        ) : (
-                          <span className="text-[#5A5751] mr-3">No phone given</span>
-                        )}
-                        {app.applicant_email ? (
-                          <a className="underline" href={`mailto:${app.applicant_email}`}>
-                            {app.applicant_email}
-                          </a>
-                        ) : (
-                          <span className="text-[#5A5751]">No email given</span>
-                        )}
-                      </p>
-
-                      {answerSections(app).map((s) => (
-                        <div key={s.id} className="mt-2">
-                          <h4 className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">{s.title}</h4>
-                          <dl className="text-[0.8125rem] leading-relaxed">
-                            {s.rows.map((r) => (
-                              <div key={r.key} className="flex flex-wrap gap-x-2">
-                                <dt className="text-[#5A5751]">{r.label}{/[?:]$/.test(r.label) ? '' : ':'}</dt>
-                                <dd className="text-[#1A1815] break-words">{r.value}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        </div>
-                      ))}
-
-                      {!app.past && blanks.length > 0 && (
-                        <div className="mt-3 border-l-2 border-[#8C2F2F] pl-3 text-sm text-[#1A1815]" data-testid={`application-blanks-${app.id}`}>
-                          <p><strong>{blanks.length} questions have no answer:</strong> {[...new Set(blanks.map((b) => b.section))].map((s) => `${s} (${blanks.filter((b) => b.section === s).map((b) => b.label.replace(/[?:]$/, '')).join(', ')})`).join('; ')}.</p>
-                          <p className="text-[#5A5751]">{app.answers?.['other.leftBlank'] ? 'They saw these and chose to send it without them.' : 'They may not have seen these questions.'}</p>
-                          {app.applicant_phone && app.waiting && (
-                            <a className={`${ghost} inline-flex items-center mt-1`} href={smsHref(app.applicant_phone, finishText(app))} data-testid={`application-finish-${app.id}`}>
-                              Text them to finish it
-                            </a>
-                          )}
-                        </div>
-                      )}
-                      {!app.past && <PapersSent applicationId={app.id} />}
-                      {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} applications={state.applications} />}
-
-                      {app.decision_reason && (
-                        <p className="text-[0.8125rem] text-[#1A1815] mt-2" data-testid={`application-reason-${app.id}`}>
-                          {STATUS_LABEL[app.status] || app.status}
-                          {app.decided_at ? ` ${when(app.decided_at)}` : ''}: {app.decision_reason}
-                        </p>
-                      )}
-
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        {app.status === 'submitted' && (
-                          <button type="button" className={ghost} disabled={busy} onClick={() => write(app, 'reviewing')}>
-                            Mark as being reviewed
-                          </button>
-                        )}
-                        {app.status !== 'approved' && (
-                          <button
-                            type="button"
-                            className={primary}
-                            disabled={busy}
-                            onClick={() => {
-                              setDeciding({ id: app.id, status: 'approved' });
-                              setReason('');
-                              setError('');
-                            }}
-                          >
-                            Approve
-                          </button>
-                        )}
-                        {app.status !== 'declined' && (
-                          <button
-                            type="button"
-                            className={ghost}
-                            disabled={busy}
-                            onClick={() => {
-                              setDeciding({ id: app.id, status: 'declined' });
-                              setReason('Chose from everyone who applied for this home, by the same standard.');
-                              setError('');
-                            }}
-                          >
-                            Decline
-                          </button>
-                        )}
-                        {app.waiting && (
-                          <button type="button" className={ghost} disabled={busy} onClick={() => write(app, 'withdrawn')}>
-                            They withdrew
-                          </button>
-                        )}
-                        {!app.imported_from && app.applicant_phone && (
-                          <a className={`${ghost} inline-flex items-center`} href={smsHref(app.applicant_phone, statusText(app, { chosen: someoneElseChosen(app, state.applications, rentals) }))} data-testid={`application-tell-${app.id}`}>
-                            {app.status === 'declined' ? 'Text them the answer' : 'Text them where it stands'}
-                          </a>
-                        )}
-                      </div>
-
-                      {deciding?.id === app.id && (
-                        <div className="mt-2" data-testid="application-decide">
-                          <label className="block">
-                            <span className="block text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">
-                              For our own record. The applicant is never shown or told this.
-                            </span>
-                            <textarea
-                              value={reason}
-                              onChange={(e) => setReason(e.target.value)}
-                              rows={3}
-                              data-testid="application-reason"
-                              placeholder="Income, references, payment history: the same criteria for every applicant."
-                              className="w-full border border-[#E8E4DC] px-2 py-2 text-[0.875rem] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
-                            />
-                          </label>
-                          <div className="flex flex-wrap gap-2 mt-2">
-                            <button type="button" className={primary} disabled={busy} onClick={() => write(app, deciding.status, reason)}>
-                              Record it
-                            </button>
-                            <button
-                              type="button"
-                              className={ghost}
-                              disabled={busy}
-                              onClick={() => {
-                                setDeciding(null);
-                                setError('');
-                              }}
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        </div>
-                      )}
-
-                      {error && (
-                        <p role="alert" className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mt-2" data-testid="applications-error">
-                          {error}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </li>
-              );
+            {error && (
+              <p role="alert" className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mt-2" data-testid="applications-error">
+                {error}
+              </p>
+            )}
+          </div>
+        )}
+      </li>
+    );
   };
 
   return (

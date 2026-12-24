@@ -5393,6 +5393,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "a-handoff-is-part-of-done",
+      "date": "2026-12-24",
+      "task": "Handoffs measured, required, and the first one closed",
+      "drs": [
+        "DR-2303"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "dr-1400-missing-migration-asks-the-clock",
       "date": "2026-11-10",
       "task": "When migrations are still missing, the migration reader asks the house's clock report and names the cause; the two receipts traced to work alone and together",

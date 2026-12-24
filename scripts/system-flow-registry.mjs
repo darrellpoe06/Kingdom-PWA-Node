@@ -7,6 +7,7 @@
 //            table name, default file = the node's own file);
 //   writes — the resources it writes, proven the same way;
 //   seeds  — the node(s) its output feeds next (each must share a resource).
+//            Required (DR-2303): a step with no next one says `ends: '<why>'`.
 //
 // Resources:
 //   db:<table>[#facet]   a table on the live database (facet = a slice of it,

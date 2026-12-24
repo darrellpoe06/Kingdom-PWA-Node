@@ -1872,7 +1872,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               : <TenantCamerasTab door={activeDoor} renderCameras={renderCameras}
                   rentalId={askDoorId} instanceId={(activeRental || activeDoor)?.instance_id || null}
                   me={me} myName={role === 'tenant' ? activeDoor?.tenant_name || '' : ''} role={role} />;
-          case 'applications': return (<><ApplicationsTab rentals={rentals} tenancies={doors} canBringIn={role === 'owner'} />{(role === 'owner' || (role === 'manager' && grants.includes('notice.post'))) && <TenantForms owner={role === 'owner'} rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
+          case 'applications': return (<><ApplicationsTab rentals={rentals} tenancies={doors} canBringIn={role === 'owner'} onMovedIn={() => { boot(); refresh(); }} />{(role === 'owner' || (role === 'manager' && grants.includes('notice.post'))) && <TenantForms owner={role === 'owner'} rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
           case 'people':
             return (<>
               <PeopleTab door={activeDoor} place={activeDoor || activeRental} invites={invites}

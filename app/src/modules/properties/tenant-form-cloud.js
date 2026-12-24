@@ -3,7 +3,7 @@
 // =============================================================================
 import { tellTheLandlord } from './tell-the-landlord.js';
 import supabase, { signUpWithPhonePin, signInWithPhonePin } from '../../lib/supabase.js';
-import { createTenancy, updateTenancy, inviteToProperties } from './cloud.js';
+import { createTenancy, updateTenancy, inviteToProperties, updateRental } from './cloud.js';
 import { tenancyForTenantInvite } from './staging.js';
 import { correctionsFrom, detailsFrom } from './tenant-form.js';
 import { detailsFromApplication, finishesName } from './past-applications.js';
@@ -103,7 +103,12 @@ export async function loadTenantRecord(tenancyId, client = supabase) {
 /** Every change to one tenant's record, newest first (0366). */
 export async function loadRecordChanges(tenancyId, client = supabase) {
   try {
-    const { data, error } = await client.from('tenancy_details_changes').select('id, changes, by_role, at').eq('tenancy_id', tenancyId).order('at', { ascending: false }).limit(50);
+    const { data, error } = await client
+      .from('tenancy_details_changes')
+      .select('id, changes, by_role, at')
+      .eq('tenancy_id', tenancyId)
+      .order('at', { ascending: false })
+      .limit(50);
     return error ? no('read-failed', error) : { ok: true, changes: data || [] };
   } catch (e) {
     return no('read-failed', e);
@@ -189,4 +194,43 @@ export async function fillFromApplication({ row, app }, io = { createTenancy, up
   }
   // What is already answered on this home stands; the application fills the gaps.
   return io.saveTenancyDetails(t.door.id, { ...detailsFromApplication(app), ...row.answers });
+}
+
+/**
+ * Approved, and moving in: the home takes them from their own application, and
+ * nobody types it twice (DR-2303). The same steps the desk already had, joined:
+ * the tenancy, their answers, the invitation, and the ad taken down. Someone
+ * still living there is never written over. A step that fails is named, and
+ * pressing again finishes it.
+ */
+export async function moveIn({ app, rental, door = null }, io = { createTenancy, updateTenancy, saveTenancyDetails, inviteToProperties, updateRental }) {
+  const name = String(app?.applicant_name || '').trim();
+  const same = (v) =>
+    String(v || '')
+      .trim()
+      .toLowerCase() === name.toLowerCase();
+  if (!rental) return no('no-home', { message: 'this application names no home of ours' });
+  if (door && door.tenant_name && !same(door.tenant_name))
+    return no('lived-in', { message: `${door.tenant_name} is still on this home. End that tenancy first` });
+  const t = await tenancyFor({ rental, door, name, phone: app.applicant_phone }, io);
+  if (!t.ok) return t;
+  const left = [];
+  const filled = await fillFromApplication({ row: { rental, door: { tenant_name: name, ...t.door }, name, phone: app.applicant_phone }, app }, io);
+  if (!filled?.ok) left.push('their answers were not copied');
+  if (app.applicant_phone) {
+    const asked = await io.inviteToProperties({
+      instanceId: rental.instance_id,
+      phone: app.applicant_phone,
+      roleLabel: 'tenant',
+      tenancyId: t.door.id,
+      scopeRef: t.door.rental_ref || rental.slug,
+      displayName: name,
+    });
+    if (!asked?.ok) left.push('their invitation was not made');
+  }
+  if (rental.listed_at) {
+    const down = await io.updateRental(rental.id, { listed_at: null }, { summary: `${name} is moving in; listing withdrawn` });
+    if (!down?.ok) left.push('the ad is still up');
+  }
+  return { ok: true, door: t.door, left };
 }
