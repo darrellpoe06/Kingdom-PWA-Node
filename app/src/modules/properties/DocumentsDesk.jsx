@@ -1,0 +1,141 @@
+// =============================================================================
+// DocumentsDesk — every document for a home, finished where it is opened
+// (DR-0936, DR-2276). Moved out of PropertiesApp.jsx, and given the home's own
+// record, the people and jobs a paper can be about, and a line for every blank.
+// =============================================================================
+import React, { useEffect, useMemo, useState } from 'react';
+import { PICKED, availableDocuments, buildDocument } from './documents.js';
+import { blanksIn, fillIn, isHouseNote, recordsForHome } from './home-place.js';
+import { LAW_PAGES } from './jurisdictions.js';
+import { fetchLawWatch, lawLine } from '../../lib/law-watch.js';
+import { kindForGenerated, textDataUrl } from './doc-signing.js';
+import { addDocument } from './cloud.js';
+import { loadApplications } from './applications-cloud.js';
+
+const serif = { fontFamily: '"Fraunces", serif' };
+const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
+const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]`;
+const primary = `${btn} bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]`;
+const card = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
+const field = 'w-full border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px] text-sm focus:outline focus:outline-2 focus:outline-[#2F5D50]';
+const h3 = 'text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50] mb-2';
+
+/** Blanks answered by choosing. Which notice period applies is a fact about the home. */
+const CHOICES = {
+  '5 days or 30 days': [['5 days', 'No housing voucher, and the mortgage is not federally backed: 5 days'], ['30 days', 'A housing voucher helps pay, or the mortgage is federally backed: 30 days']],
+  'repair, inspection, or showing': [['Repair', 'Repair'], ['Inspection', 'Inspection'], ['Showing the home', 'Showing the home']],
+};
+/** The template's own field names, said the way a person says them. */
+const SAID = {
+  leaseStart: 'First day of the lease', leaseEnd: 'Last day of the lease', rent: 'Monthly rent', deposit: 'Security deposit', tenant: 'Tenant\u2019s full name', property: 'Address',
+  lateFee: 'Late fee', tenantUtilities: 'Utilities the tenant pays', landlordUtilities: 'Utilities you pay', rentersInsurance: 'Is renter\u2019s insurance required?',
+};
+const say = (k) => SAID[k] || k.charAt(0).toUpperCase() + k.slice(1);
+const PICK = { application: 'Who applied', worker: 'Which worker', request: 'Which job' };
+const kindOf = (id) => (id === 'work-order' ? 'request' : id === 'contractor-1099' ? 'worker' : 'application');
+
+export default function DocumentsDesk({ rental = null, rentals = [], tenancy = null, workers = [], requests = [], onFiled, load = loadApplications, file = addDocument, watch = fetchLawWatch, today = null }) {
+  const [openId, setOpenId] = useState(null);
+  const [picked, setPicked] = useState('');
+  const [answers, setAnswers] = useState({});
+  const [apps, setApps] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [law, setLaw] = useState(null);
+  useEffect(() => {
+    let here = true;
+    watch().then((r) => here && setLaw(r), () => {});
+    return () => { here = false; };
+  }, [watch]);
+  useEffect(() => {
+    let here = true;
+    load().then((r) => here && r?.ok && setApps(r.applications), () => {});
+    return () => { here = false; };
+  }, [load]);
+  const base = useMemo(() => ({ ...recordsForHome({ rental, tenancy, rentals }), today: today || new Date().toLocaleDateString('en-CA') }), [rental, tenancy, rentals, today]);
+  const lists = {
+    application: apps.filter((a) => !rental?.id || a.rental_id === rental.id || !a.rental_id).map((a) => ({ id: a.id, label: a.applicant_name || 'No name given', row: a })),
+    worker: workers.map((w) => ({ id: w.key, label: w.name, row: w })),
+    request: requests.map((r) => ({ id: r.id, label: r.title || 'A job', row: r })),
+  };
+  // Any document opens. With nobody picked, the person or the job is a line to fill in.
+  const recordsOf = (id) => (PICKED.includes(id) ? { ...base, [kindOf(id)]: lists[kindOf(id)].find((x) => x.id === picked)?.row || {} } : base);
+  const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
+  const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
+  const lines = open?.ok ? fillIn(open.lines, answers) : [];
+  const page = lines.filter((l) => !isHouseNote(l));
+  const asked = open?.ok ? blanksIn(open.lines.filter((l) => !isHouseNote(l))) : [];
+  const left = blanksIn(page);
+  const start = (id) => { setOpenId(openId === id ? null : id); setPicked(''); setAnswers({}); };
+  const save = async () => {
+    setBusy(true);
+    const r = await file({
+      instance_id: tenancy.instance_id, tenancy_id: tenancy.id, rental_ref: rental?.id || null,
+      kind: kindForGenerated(open.id), title: open.title, storage_path: textDataUrl(lines), mime_type: 'text/plain', source: 'generated',
+    });
+    setBusy(false);
+    onFiled?.(r.ok ? `Filed to this tenancy's papers ${new Date().toLocaleString()}. Send it for signature under Files.` : `Not filed: ${r.reason}`);
+  };
+  return (
+    <>
+      <section className={card} data-testid="documents-desk">
+        <h3 className={h3}>Documents for this home</h3>
+        <p className="text-sm text-[#5A5751]" style={serif}>
+          Each one starts from what is already on record. Anything missing has a line to fill in. Every draft goes to counsel before anyone signs it.
+        </p>
+        {law && (
+          <p className={`text-sm mt-1 ${law.changed.length ? 'font-semibold text-[#8C2F2F]' : 'text-[#5A5751]'}`} role={law.changed.length ? 'alert' : undefined} data-testid="law-watch">{lawLine(law)}</p>
+        )}
+        {list.map((d) => (
+          <div key={d.id} className="border-b border-[#F0EDE6] py-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <span className="text-[0.9375rem] text-[#1A1815]" style={serif}>{d.title}</span>
+              {d.ready || d.reason === 'coliving-not-cleared'
+                ? <button type="button" className={ghost} aria-expanded={openId === d.id} onClick={() => start(d.id)}>{openId === d.id ? 'Close' : 'Open'}</button>
+                : <span className="text-[0.75rem] text-[#5A5751]">{d.reason === 'missing-room' ? 'For a home rented by the room' : 'Choose a home first'}</span>}
+            </div>
+            <div className="text-sm text-[#5A5751]" style={serif}>{d.why}</div>
+          </div>
+        ))}
+      </section>
+      {open && !open.ok && (
+        <section className={card}><h3 className={h3}>Not for this home yet</h3><p className="text-sm text-[#1A1815]" style={serif}>{open.message || 'This home is not set up for that paper.'}</p></section>
+      )}
+      {open?.ok && (
+        <section className={card} data-testid="document-open">
+          <h3 className={h3}>{open.title}</h3>
+          {PICKED.includes(open.id) && lists[kindOf(open.id)].length > 0 && (
+            <label className="block text-sm text-[#5A5751] mb-3">{PICK[kindOf(open.id)]}
+              <select className={field} value={picked} onChange={(e) => setPicked(e.target.value)} aria-label={PICK[kindOf(open.id)]}>
+                <option value="">Fill it in by hand</option>
+                {lists[kindOf(open.id)].map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+              </select>
+            </label>
+          )}
+          {asked.length > 0 && (
+            <div className="mb-3 grid gap-2 sm:grid-cols-2" data-testid="document-blanks">
+              {asked.map((k) => (
+                <label key={k} className="block text-sm text-[#5A5751]">{say(k)}
+                  {CHOICES[k] ? (
+                    <select className={field} value={answers[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)}>
+                      <option value="">Choose</option>
+                      {CHOICES[k].map(([v, words]) => <option key={v} value={v}>{words}</option>)}
+                    </select>
+                  ) : <input className={field} value={answers[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)} maxLength={400} />}
+                </label>
+              ))}
+            </div>
+          )}
+          <pre className="text-sm whitespace-pre-wrap text-[#1A1815] border-t border-[#E8E4DC] pt-3" style={serif} data-testid="document-page">{page.join('\n').trim()}</pre>
+          <details className="mt-3 text-sm text-[#5A5751]">
+            <summary className="cursor-pointer min-h-[44px] flex items-center">For you, not on the paper: the law behind it</summary>
+            {open.regulated && <p className="mb-2">{open.regulated}</p>}
+            <p className="mb-2">This is a draft. Counsel reviews it before anyone signs. It is not legal advice.</p>
+            <ul>{Object.entries(LAW_PAGES).map(([id, p]) => <li key={id}><a className="underline" href={p.url} target="_blank" rel="noreferrer">{p.name}</a>, read {p.readOn}{law?.state[id] === 'changed' ? '. It has changed since' : ''}</li>)}</ul>
+          </details>
+          {left.length > 0 && <p className="text-sm text-[#5A5751] mt-2" data-testid="document-left">Still to fill in: {left.map(say).join('; ')}.</p>}
+          {tenancy?.id && !PICKED.includes(open.id) && <button type="button" className={`${primary} mt-2`} disabled={busy} onClick={save}>{busy ? 'Filing' : 'File it with this tenant\u2019s papers'}</button>}
+        </section>
+      )}
+    </>
+  );
+}

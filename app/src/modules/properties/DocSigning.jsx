@@ -22,7 +22,8 @@ import { boundedRead } from '../../lib/bounded-read.js';
 import { loadDoorPapers, loadSignatures, requestSignatures, signDocument, addDocument, patchDocument } from './cloud.js';
 import { validityOf, STATES } from '../../lib/document-validity.js';
 import DocumentRenewals from '../../components/DocumentRenewals.jsx';
-import { sha256Hex, signingState, canSign, dataUrlText, ESIGN_CONSENT, acknowledgmentAttestation } from './doc-signing.js';
+import { sha256Hex, signingState, canSign, dataUrlText, textDataUrl, ESIGN_CONSENT, acknowledgmentAttestation } from './doc-signing.js';
+import { blanksIn, finalLines } from './home-place.js';
 
 const serif = { fontFamily: '"Fraunces", Georgia, serif' };
 const READ_MS = 8000;
@@ -97,9 +98,21 @@ function RequestForm({ doc, onDone }) {
   const [said, setSaid] = useState('');
   const generated = doc.source === 'generated';
   const signers = [tenant && 'tenant', landlord && 'landlord'].filter(Boolean);
+  // A draft carries notes meant for the family. What a tenant signs is the final
+  // copy: the notes off, nothing left blank, filed as its own paper (DR-2276).
+  const written = generated ? dataUrlText(doc.storage_path) : null;
+  const final = written === null ? [] : finalLines(written.split('\n'));
+  const left = blanksIn(final);
   const send = async () => {
-    const r = await requestSignatures(doc.id, signers, counsel);
+    let id = doc.id;
+    if (written !== null && final.join('\n') !== written) {
+      const made = await addDocument({ instance_id: doc.instance_id, tenancy_id: doc.tenancy_id, rental_ref: doc.rental_ref || null, kind: doc.kind, title: doc.title, storage_path: textDataUrl(final), mime_type: 'text/plain', source: 'generated' });
+      if (!made.ok) { setSaid(`Not sent: ${made.reason}`); return; }
+      id = made.document.id;
+    }
+    const r = await requestSignatures(id, signers, counsel);
     if (!r.ok) { setSaid(`Not sent: ${r.reason}`); return; }
+    if (id !== doc.id) await patchDocument(doc.id, { archived_at: new Date().toISOString() });
     onDone(`Sent for signature ${new Date().toLocaleString()}.`);
   };
   return (
@@ -118,7 +131,8 @@ function RequestForm({ doc, onDone }) {
           <span>Counsel has reviewed this document for legal sufficiency. (A draft the app wrote goes to counsel before anyone signs it; your name and the time are kept with this.)</span>
         </label>
       )}
-      <div className="mt-2"><Btn tone="primary" disabled={!signers.length || (generated && !counsel)} onClick={send}>Send for signature</Btn></div>
+      {left.length > 0 && <p className="text-sm text-[#1A1815] mt-2" style={serif} data-testid="request-blanks">This draft still has blanks: {left.join('; ')}. Open it again under Documents, fill them in, and file it.</p>}
+      <div className="mt-2"><Btn tone="primary" disabled={!signers.length || (generated && !counsel) || left.length > 0} onClick={send}>Send for signature</Btn></div>
       {said && <p className="text-xs text-[#B85838] mt-2" role="alert">{said}</p>}
     </div>
   );

@@ -17,7 +17,13 @@
 // So every requirement here ships with:
 //   · the CITATION to check (chapter and act, so a person knows where to look),
 //   · `status: 'unverified'` until a named human confirms it, with the date,
-//   · and NO value at all until then.
+//   · and NO value at all until somebody has read the law itself.
+// READ FROM THE LAW (2026-12-23, DR-2276). Darrell, over a notice that said "no
+// state recorded" and stopped: "ILLINOIS!!!!!!!? WHAT IS THAT?" A blank protects
+// nobody when the statute can be opened and read. `status: 'read'` carries a
+// value read from the state's own published text, with the page, the Public Act
+// it stood at, and the day. It still waits for a named person to verify it, and
+// law-watch re-reads the page every week (DR-2277).
 // A document asks this registry for a value; an unverified requirement returns a
 // NAMED BLANK carrying its citation, so the draft says "check 765 ILCS 710"
 // rather than printing a number nobody stands behind. `verify()` is how a value
@@ -72,6 +78,20 @@ const REQ = (citation, note, extra = {}) => Object.freeze({
   verifiedBy: null, verifiedAt: null, ...extra,
 });
 
+/** A value read from the published law itself: the page, the act it stood at, and the day. */
+const READ = (citation, note, value, source) => Object.freeze({ ...REQ(citation, note), value, status: 'read', source: Object.freeze(source) });
+
+/** The pages the values below were read from. law-watch checks each one still says the same. */
+export const LAW_PAGES = Object.freeze({
+  'il-rent-demand': Object.freeze({ name: '735 ILCS 5/9-209, demand for rent', url: 'https://www.ilga.gov/legislation/ilcs/documents/073500050K9-209.htm', actAt: 'P.A. 100-173', says: ['5 days after service', 'FULL PAYMENT'], readOn: '2026-12-23' }),
+  'il-deposit-return': Object.freeze({ name: '765 ILCS 710/1, Security Deposit Return Act', url: 'https://ilga.gov/legislation/ilcs/ilcs3.asp?ActID=2202', actAt: 'P.A. 103-224', says: ['30 days', '45 days'], readOn: '2026-12-23' }),
+  'il-deposit-interest': Object.freeze({ name: '765 ILCS 715/1, Security Deposit Interest Act', url: 'https://www.ilga.gov/legislation/ilcs/documents/076507150K1.htm', actAt: '88-449', says: ['25 or more'], readOn: '2026-12-23' }),
+  'il-rental-fees': Object.freeze({ name: '765 ILCS 705/35, rental fees, for leases made from January 1, 2027', url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/076507050K35.htm', actAt: 'P.A. 104-479', says: ['Rental fee transparency', 'first page', '$50'], readOn: '2026-12-23' }),
+  // The whole Act, so a section added next year is noticed the week it appears.
+  'il-landlord-tenant': Object.freeze({ name: '765 ILCS 705, the whole Landlord and Tenant Act', url: 'https://ilga.gov/legislation/ilcs/ilcs3.asp?ActID=2201', actAt: 'P.A. 104-479', says: ['flooding', 'tenant screening report'], readOn: '2026-12-23' }),
+  'us-30-day-notice': Object.freeze({ name: '15 U.S.C. 9058, 30-day notice for covered homes', url: 'https://uscode.house.gov/us/usc/t15/s9058/', actAt: 'Pub. L. 116-136', says: ['30 days', 'covered dwelling'], readOn: '2026-12-23' }),
+});
+
 /**
  * The registry. Illinois first because that is where every door is. A state
  * added later is a new key — the documents need no change.
@@ -80,12 +100,12 @@ export const JURISDICTIONS = Object.freeze({
   IL: Object.freeze({
     state: 'IL', name: 'Illinois',
     requirements: Object.freeze({
-      'deposit-return-days': REQ('765 ILCS 710 (Security Deposit Return Act)', 'Applies by building size; the deadline and what triggers it are the numbers to confirm.'),
-      'deposit-itemization-days': REQ('765 ILCS 710', 'The itemized statement and its deadline are statutory, not a courtesy.'),
-      'deposit-interest': REQ('765 ILCS 715 (Security Deposit Interest Act)', 'Whether interest is owed turns on unit count; confirm for each building.'),
+      'deposit-return-days': READ('765 ILCS 710/1 (Security Deposit Return Act)', 'Every home, whatever the size of the building, since January 1, 2024. In full if no itemized statement and receipts were given in time.', '45 days after the tenant moves out', { page: 'il-deposit-return' }),
+      'deposit-itemization-days': READ('765 ILCS 710/1', 'The itemized statement and its deadline are statutory, not a courtesy. Where it gives estimates, the paid receipts follow within 30 more days.', '30 days after the tenant moves out or the right to the home ends, whichever is later', { page: 'il-deposit-return' }),
+      'deposit-interest': READ('765 ILCS 715 (Security Deposit Interest Act)', 'Turns on how many homes are in the building or in connected buildings.', 'owed by state law only where one building, or buildings on connected lots, hold 25 or more homes', { page: 'il-deposit-interest' }),
       'entry-notice-hours': REQ('Illinois has no single statewide entry-notice statute — the lease term and any municipal ordinance govern', 'Because there is no one state number, this MUST come from the lease and the city ordinance.'),
-      'late-rent-cure-days': REQ('735 ILCS 5/9-209 (demand for rent)', 'The notice period and its required wording are statutory.'),
-      'lease-disclosures': REQ('Federal lead-based paint disclosure 42 U.S.C. §4852d / 24 CFR Part 35 for pre-1978 housing; Illinois Radon Awareness Act 420 ILCS 46', 'Which apply depends on the building’s age and county — a fact about each door, not a state default.'),
+      'late-rent-cure-days': READ('735 ILCS 5/9-209 (demand for rent) and 15 U.S.C. 9058(c)', 'The notice must also say, prominently, that only full payment stops it unless the landlord agrees otherwise in writing. The statute gives the sentence; counsel confirms ours.', 'at least 5 days after the written notice is served, or 30 days where a housing voucher helps pay the rent or the mortgage is federally backed', { page: 'il-rent-demand' }),
+      'lease-disclosures': REQ('Federal lead-based paint disclosure 42 U.S.C. §4852d / 24 CFR Part 35 for pre-1978 housing; Illinois Radon Awareness Act 420 ILCS 46; flood disclosure 765 ILCS 705/25', 'Which apply depends on the building’s age and county — a fact about each door, not a state default.'),
       'pet-deposit-rules': REQ('765 ILCS 710 and 765 ILCS 715 (the security deposit acts), and the municipal code of the door’s city', 'A refundable pet deposit is money held against damage. Confirm whether it is treated as part of the security deposit for the return deadline and for interest, and whether the city caps it.'),
       'per-room-regime': REQ('Municipal zoning and rooming-house licensing — city level, not state', 'This is the DR-029 checklist’s subject; it is cleared per parcel, never per state.'),
     }),
@@ -133,8 +153,10 @@ export function requirementsFor({ state, city } = {}) {
   for (const id of REQUIREMENT_IDS) {
     const fromCity = cityEntry && cityEntry.requirements[id];
     const fromState = jur.requirements[id];
-    const chosen = fromCity || fromState || null;
-    if (chosen) out[id] = { ...chosen, level: fromCity ? 'city' : 'state', jurisdiction: fromCity ? cityEntry.name : jur.name };
+    // A city rule nobody has read yet does not hide a state rule somebody has.
+    const useCity = fromCity && (fromCity.value || !(fromState && fromState.value));
+    const chosen = useCity ? fromCity : fromState || null;
+    if (chosen) out[id] = { ...chosen, level: useCity ? 'city' : 'state', jurisdiction: useCity ? cityEntry.name : jur.name, cityToCheck: Boolean(fromCity) && !useCity };
   }
   return {
     ok: true, state: st, city: cityEntry ? cityEntry.name : (city || null),
@@ -157,6 +179,9 @@ export function legalValue(id, place = {}) {
   }
   if (req.status === 'verified' && req.value) {
     return { value: req.value, blank: null, citation: req.citation, level: req.level, verified: true, verifiedBy: req.verifiedBy, verifiedAt: req.verifiedAt };
+  }
+  if (req.status === 'read' && req.value) {
+    return { value: req.value, blank: null, citation: req.citation, level: req.level, verified: false, read: true, page: LAW_PAGES[req.source.page], cityToCheck: req.cityToCheck };
   }
   return {
     value: null,
@@ -192,7 +217,7 @@ export function outstandingRequirements(place = {}) {
   const res = requirementsFor(place);
   if (!res.ok) return { ok: false, reason: res.reason, message: res.message, outstanding: REQUIREMENT_IDS };
   const outstanding = Object.entries(res.requirements)
-    .filter(([, r]) => r.status !== 'verified' || !r.value)
+    .filter(([, r]) => r.status !== 'verified' || !r.value) // read is not yet confirmed by a person
     .map(([id]) => id);
   return { ok: true, outstanding, total: REQUIREMENT_IDS.length, cityNote: res.cityNote };
 }

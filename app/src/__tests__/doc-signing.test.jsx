@@ -133,6 +133,27 @@ describe('the family\'s papers', () => {
     for (let i = 0; i < 6; i += 1) await act(async () => { await Promise.resolve(); });
     expect(H.requested).toEqual([{ id: 'd1', signers: ['tenant', 'landlord'], counsel: false }]);
   });
+  it('what a tenant signs is the final copy: no draft notes, nothing blank (DR-2276)', async () => {
+    const draft = (lines) => ({ ...LEASE, source: 'generated', sign_status: 'none', signers_required: [], storage_path: textDataUrl(lines) });
+    const press = async () => {
+      await click(/^Send for signature$/);
+      await check('Counsel has reviewed this document');
+      return [...container.querySelectorAll('[data-testid="request-form"] button')].find((b) => /Send for signature/.test(b.textContent));
+    };
+    H.docs = [draft(['DRAFT \u2014 a starting point', '', 'NOTICE', 'For: [which month]'])];
+    await mount(createElement(PapersPanel, { seat: 'landlord', rentalId: 'r1', tenancyIds: ['t1'], instanceId: 'i1' }));
+    expect((await press()).disabled).toBe(true);
+    expect(text()).toMatch(/still has blanks: which month/);
+    act(() => root.unmount()); container.remove();
+    H.docs = [draft(['DRAFT \u2014 a starting point', '', 'NOTICE', 'For: December'])];
+    await mount(createElement(PapersPanel, { seat: 'landlord', rentalId: 'r1', tenancyIds: ['t1'], instanceId: 'i1' }));
+    const send = await press();
+    await act(async () => { send.click(); });
+    for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
+    expect(dataUrlText(H.added[0].storage_path)).toBe('NOTICE\nFor: December');
+    expect(H.requested[0].id).toBe('new');
+    expect(H.patched[0][0]).toBe('d1');
+  });
   it('PROVEN-TO-CATCH: a generated draft cannot be sent until counsel\'s review is recorded', async () => {
     H.docs = [{ ...LEASE, source: 'generated', sign_status: 'none', signers_required: [] }];
     await mount(createElement(PapersPanel, { seat: 'landlord', rentalId: 'r1', tenancyIds: ['t1'], instanceId: 'i1' }));
