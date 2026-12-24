@@ -516,7 +516,18 @@ function Automatic({ instanceId, ops, owner }) {
   );
 }
 
-export default function EveryProperty({ instanceId, role, me = null, homes = [], onJob, onNote, onPapers = null, invites = [], ops = cloud, homesOps = undefined }) {
+export default function EveryProperty({
+  instanceId,
+  role,
+  me = null,
+  homes = [],
+  onJob,
+  onNote,
+  onPapers = null,
+  invites = [],
+  ops = cloud,
+  homesOps = undefined,
+}) {
   const worker = role === 'field_worker';
   const [tab, setTab] = useState(worker ? 'team' : 'tell');
   if (!instanceId)

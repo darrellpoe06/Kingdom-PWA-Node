@@ -10,10 +10,19 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let box;
 let root;
 const wait = async () => {
-  for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
+  for (let i = 0; i < 8; i += 1)
+    await act(async () => {
+      await Promise.resolve();
+    });
 };
 const at = (id) => box.querySelector(`[data-testid="${id}"]`);
-const tap = async (id) => { expect(at(id), id).toBeTruthy(); await act(async () => { at(id).click(); }); await wait(); };
+const tap = async (id) => {
+  expect(at(id), id).toBeTruthy();
+  await act(async () => {
+    at(id).click();
+  });
+  await wait();
+};
 const type = async (id, v) => {
   await act(async () => {
     const el = at(id);
@@ -25,21 +34,35 @@ const type = async (id, v) => {
 const mount = async (C, props) => {
   box = document.createElement('div');
   document.body.appendChild(box);
-  await act(async () => { root = createRoot(box); root.render(createElement(C, props)); });
+  await act(async () => {
+    root = createRoot(box);
+    root.render(createElement(C, props));
+  });
   await wait();
 };
-afterEach(() => { act(() => root.unmount()); box.remove(); });
+afterEach(() => {
+  act(() => root.unmount());
+  box.remove();
+});
 
 const INV = [
   { instance_id: 'i', role_label: 'manager', claimed_by: 'm', display_name: 'Pat Manager' },
   { instance_id: 'i', role_label: 'manager', claimed_by: null, display_name: 'Not signed in' },
   { instance_id: 'i', role_label: 'manager', claimed_by: 'x', display_name: 'Gone', revoked: true },
 ];
-const HOMES = [{ rental_id: 'adv', home: 'Adv', reason: 'advertised' }, { rental_id: 'job', home: 'Leaky', reason: 'job' }, { rental_id: 'ok', home: 'Settled', reason: null }];
+const HOMES = [
+  { rental_id: 'adv', home: 'Adv', reason: 'advertised' },
+  { rental_id: 'job', home: 'Leaky', reason: 'job' },
+  { rental_id: 'ok', home: 'Settled', reason: null },
+];
 
 describe('the owner chooses', () => {
   it('nothing is changed until it is saved; what would be open today is shown first', async () => {
-    const ops = { loadRules: async () => ({ ok: true, data: [] }), homesToday: async () => ({ ok: true, data: HOMES }), setHomes: vi.fn(async () => ({ ok: true })) };
+    const ops = {
+      loadRules: async () => ({ ok: true, data: [] }),
+      homesToday: async () => ({ ok: true, data: HOMES }),
+      setHomes: vi.fn(async () => ({ ok: true })),
+    };
     await mount(ManagerHomes, { instanceId: 'i', invites: INV, ops });
     expect(box.textContent).toContain('Pat Manager');
     expect(box.textContent).not.toMatch(/Not signed in|Gone/);
@@ -66,7 +89,10 @@ describe('the owner chooses', () => {
 
 describe('the manager says why', () => {
   it('a closed home opens for a day with a reason, and not without one', async () => {
-    const ops = { closedToMe: async () => ({ ok: true, data: [{ rental_id: 'ok', home: 'Settled' }] }), openHome: vi.fn(async () => ({ ok: true, data: 'said' })) };
+    const ops = {
+      closedToMe: async () => ({ ok: true, data: [{ rental_id: 'ok', home: 'Settled' }] }),
+      openHome: vi.fn(async () => ({ ok: true, data: 'said' })),
+    };
     const onOpened = vi.fn();
     await mount(ClosedHomes, { instanceId: 'i', ops, onOpened });
     await type('closed-pick', 'ok');

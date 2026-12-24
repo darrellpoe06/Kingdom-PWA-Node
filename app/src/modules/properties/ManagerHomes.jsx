@@ -34,7 +34,11 @@ function OneManager({ person, instanceId, rule, ops, onSaved }) {
     setSaid('');
     const r = await ops.setHomes(instanceId, person.id, how, [...always]);
     setBusy(false);
-    setSaid(r.ok ? `Saved. ${how === 'every' ? `${person.name} has every rental.` : `${person.name} has the open homes below, and the others when there is a reason.`}` : `Not saved: ${r.reason}.`);
+    setSaid(
+      r.ok
+        ? `Saved. ${how === 'every' ? `${person.name} has every rental.` : `${person.name} has the open homes below, and the others when there is a reason.`}`
+        : `Not saved: ${r.reason}.`
+    );
     if (r.ok) onSaved?.();
   };
   const choice = (id, words, small) => (
@@ -51,13 +55,20 @@ function OneManager({ person, instanceId, rule, ops, onSaved }) {
       <p className="text-sm font-semibold text-[#1A1815]">{person.name}</p>
       {!rule && <p className={SMALL}>Now: only the homes you invited them to, always open. Nothing changes until you save.</p>}
       <div role="radiogroup" aria-label={`Homes for ${person.name}`}>
-        {choice('reason', 'The advertised homes, and every other home when there is a reason', 'An open job, a message from the tenant, rent coming up or not in yet, or a reason they write down. It closes again when that is settled.')}
+        {choice(
+          'reason',
+          'The advertised homes, and every other home when there is a reason',
+          'An open job, a message from the tenant, rent coming up or not in yet, or a reason they write down. It closes again when that is settled.'
+        )}
         {choice('every', 'Every rental, always', 'All of them, all the time.')}
       </div>
       {homes && !homes.ok && <p className="text-sm text-[#8C2F2F]">The homes could not be read: {homes.reason}.</p>}
       {how === 'reason' && homes?.ok && (
         <>
-          <p className="text-sm text-[#1A1815] mt-2" data-testid="open-today">{`Open today: ${open} of ${list.length}. Tick any home to keep it always open.`}</p>
+          <p
+            className="text-sm text-[#1A1815] mt-2"
+            data-testid="open-today"
+          >{`Open today: ${open} of ${list.length}. Tick any home to keep it always open.`}</p>
           <ul>
             {list.map((h) => (
               <li key={h.rental_id} className="border-b border-[#E8E4DC]">
@@ -127,15 +138,19 @@ export default function ManagerHomes({ instanceId, invites = [], ops = cloud }) 
     <section className={CARD} data-testid="manager-homes">
       <h3 className={H}>Your managers and their homes</h3>
       <p className={SMALL}>
-        What they may do is on their check marks, under People. To read leases and forms they need &ldquo;See the property history and papers&rdquo;. Our own home
-        is never a manager&rsquo;s. They can message every tenant either way.
+        What they may do is on their check marks, under People. To read leases and forms they need &ldquo;See the property history and papers&rdquo;. Our own
+        home is never a manager&rsquo;s. They can message every tenant either way.
       </p>
-      {managers.length === 0 && <p className="text-sm text-[#1A1815] mt-2">No manager has signed in yet. Invite one, or make a 1099 worker a manager, under People.</p>}
+      {managers.length === 0 && (
+        <p className="text-sm text-[#1A1815] mt-2">No manager has signed in yet. Invite one, or make a 1099 worker a manager, under People.</p>
+      )}
       {rules && !rules.ok && <p className="text-sm text-[#8C2F2F] mt-2">This could not be read just now: {rules.reason}.</p>}
       {rules?.ok &&
         managers.map((p) => {
           const rule = (rules.data || []).find((r) => r.person === p.id) || null;
-          return <OneManager key={`${p.id}-${rule?.set_at || ''}`} person={p} instanceId={instanceId} rule={rule} ops={ops} onSaved={() => setAgain((n) => n + 1)} />;
+          return (
+            <OneManager key={`${p.id}-${rule?.set_at || ''}`} person={p} instanceId={instanceId} rule={rule} ops={ops} onSaved={() => setAgain((n) => n + 1)} />
+          );
         })}
     </section>
   );
@@ -172,7 +187,9 @@ export function ClosedHomes({ instanceId, onOpened, ops = cloud }) {
   return (
     <details className={CARD} data-testid="closed-homes">
       <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">{`${homes.length} other ${homes.length === 1 ? 'home is' : 'homes are'} closed right now`}</summary>
-      <p className={SMALL}>A home opens by itself when it has a job, a message from the tenant, or rent coming up. If you need one now, say why. The owner sees it.</p>
+      <p className={SMALL}>
+        A home opens by itself when it has a job, a message from the tenant, or rent coming up. If you need one now, say why. The owner sees it.
+      </p>
       <label className="block text-[0.75rem] text-[#5A5751] mt-2">
         Which home
         <select className={FIELD} value={home} data-testid="closed-pick" onChange={(e) => setHome(e.target.value)}>
@@ -186,7 +203,15 @@ export function ClosedHomes({ instanceId, onOpened, ops = cloud }) {
       </label>
       <label className="block text-[0.75rem] text-[#5A5751] mt-2">
         Why you need it
-        <input type="text" className={FIELD} maxLength={300} value={words} data-testid="closed-why" placeholder="The insurance company asked for the lease" onChange={(e) => setWords(e.target.value)} />
+        <input
+          type="text"
+          className={FIELD}
+          maxLength={300}
+          value={words}
+          data-testid="closed-why"
+          placeholder="The insurance company asked for the lease"
+          onChange={(e) => setWords(e.target.value)}
+        />
       </label>
       <button type="button" className={`${PLAIN} mt-2`} disabled={busy || !home || words.trim().length < 4} data-testid="closed-open" onClick={go}>
         {busy ? 'Opening…' : 'Open it for a day'}
