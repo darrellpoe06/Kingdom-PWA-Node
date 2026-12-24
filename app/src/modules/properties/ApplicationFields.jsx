@@ -23,7 +23,26 @@ const NOT_ASKED = {
   'background.convictedDetail': (v) => v['background.convicted'] !== 'yes',
 };
 /** Nice to have. Never listed as something they left out. */
-const MINOR = new Set(['applicant.middleInitial', 'applicant.homePhone', 'applicant.workPhone', 'vehicles.other', 'income.endDate', 'income.otherIncomeDescription', 'income.otherIncomeMonthly', 'other.heardAbout', 'other.anythingElse', 'currentAddress.dateOut', 'emergency.address', 'references.address', 'secondReference.address', 'thirdReference.address', 'fourthReference.address', 'vehicles.makeModel', 'vehicles.year', 'vehicles.license']);
+const MINOR = new Set([
+  'applicant.middleInitial',
+  'applicant.homePhone',
+  'applicant.workPhone',
+  'vehicles.other',
+  'income.endDate',
+  'income.otherIncomeDescription',
+  'income.otherIncomeMonthly',
+  'other.heardAbout',
+  'other.anythingElse',
+  'currentAddress.dateOut',
+  'emergency.address',
+  'references.address',
+  'secondReference.address',
+  'thirdReference.address',
+  'fourthReference.address',
+  'vehicles.makeModel',
+  'vehicles.year',
+  'vehicles.license',
+]);
 /** The people we call and what they pay with: the ones that decide it. */
 const CALLS = [...HOMES, 'rentalHistory', 'income', 'references', 'secondReference', 'thirdReference', 'fourthReference'];
 
@@ -50,12 +69,18 @@ export function leftBlank(values = {}, { skip = [] } = {}) {
 export function ApplicationFields({ values, set, blankNow = () => false, only = null }) {
   return IN_ORDER.map((section) => {
     if (!only && !homeAsked(values, section.id)) return null;
-    const fields = section.fields.filter((f) => f.collect === 'app' && (!only || only.includes(`${section.id}.${f.id}`)) && !NOT_ASKED[`${section.id}.${f.id}`]?.(values));
+    const fields = section.fields.filter(
+      (f) => f.collect === 'app' && (!only || only.includes(`${section.id}.${f.id}`)) && !NOT_ASKED[`${section.id}.${f.id}`]?.(values)
+    );
     if (!fields.length) return null;
     return (
       <fieldset key={section.id} className="mb-3">
         <legend>{section.title}</legend>
-        {HOMES.indexOf(section.id) > 0 && <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>{fiveYears(values, section.id)}</p>}
+        {HOMES.indexOf(section.id) > 0 && (
+          <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>
+            {fiveYears(values, section.id)}
+          </p>
+        )}
         {section.note && (
           <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>
             {section.note}
@@ -90,7 +115,11 @@ export function ApplicationFields({ values, set, blankNow = () => false, only = 
               ) : LONG.has(f.type) ? (
                 <textarea {...said} rows={3} />
               ) : (
-                <input {...said} type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'} inputMode={f.type === 'money' ? 'decimal' : f.type === 'number' ? 'numeric' : undefined} />
+                <input
+                  {...said}
+                  type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'}
+                  inputMode={f.type === 'money' ? 'decimal' : f.type === 'number' ? 'numeric' : undefined}
+                />
               )}
               {f.help && <span className="pp-help">{f.help}</span>}
             </label>
@@ -99,7 +128,12 @@ export function ApplicationFields({ values, set, blankNow = () => false, only = 
             <React.Fragment key={key}>
               {box}
               {f.na && values[key] !== NOT_APPLICABLE && (
-                <button type="button" className="underline min-h-[44px] mb-3 text-left" onClick={() => set(key)({ target: { value: NOT_APPLICABLE } })} aria-label={`Not applicable: ${f.label}, ${section.title}`}>
+                <button
+                  type="button"
+                  className="underline min-h-[44px] mb-3 text-left"
+                  onClick={() => set(key)({ target: { value: NOT_APPLICABLE } })}
+                  aria-label={`Not applicable: ${f.label}, ${section.title}`}
+                >
                   Not applicable
                 </button>
               )}
@@ -114,8 +148,13 @@ export function ApplicationFields({ values, set, blankNow = () => false, only = 
 /** Why an earlier home is being asked for, in their own numbers. */
 export function fiveYears(values, sec) {
   const n = monthsCovered(values, HOMES[HOMES.indexOf(sec) - 1]);
-  const so = n >= 12 ? `${Math.floor(n / 12)} year${n >= 24 ? 's' : ''}${n % 12 ? ` ${n % 12} month${n % 12 === 1 ? '' : 's'}` : ''}` : `${n} month${n === 1 ? '' : 's'}`;
-  return n && n < FIVE_YEARS ? `What you wrote above covers ${so}. We like to talk with your landlords from the last five years, so please add this one.` : 'We like to talk with your landlords from the last five years.';
+  const so =
+    n >= 12
+      ? `${Math.floor(n / 12)} year${n >= 24 ? 's' : ''}${n % 12 ? ` ${n % 12} month${n % 12 === 1 ? '' : 's'}` : ''}`
+      : `${n} month${n === 1 ? '' : 's'}`;
+  return n && n < FIVE_YEARS
+    ? `What you wrote above covers ${so}. We like to talk with your landlords from the last five years, so please add this one.`
+    : 'We like to talk with your landlords from the last five years.';
 }
 
 /** What they left blank, seen before it goes. They may still send it. */

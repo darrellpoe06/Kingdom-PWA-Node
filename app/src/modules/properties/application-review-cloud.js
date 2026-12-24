@@ -12,7 +12,14 @@ export async function loadCalls(applicationId, client = supabase) {
 
 export async function recordCall({ applicationId, contact, outcome, spokeTo, answers, notes }, client = supabase) {
   try {
-    const { data, error } = await client.rpc('record_application_call', { p_application: applicationId, p_contact: contact, p_outcome: outcome, p_spoke_to: spokeTo || '', p_answers: answers || {}, p_notes: notes || '' });
+    const { data, error } = await client.rpc('record_application_call', {
+      p_application: applicationId,
+      p_contact: contact,
+      p_outcome: outcome,
+      p_spoke_to: spokeTo || '',
+      p_answers: answers || {},
+      p_notes: notes || '',
+    });
     return error ? { ok: false, reason: error.message } : { ok: true, id: data };
   } catch (e) {
     return { ok: false, reason: String(e?.message || e) };

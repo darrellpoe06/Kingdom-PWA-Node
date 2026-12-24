@@ -27,30 +27,70 @@ const show = async (el) => {
   await act(async () => {});
   return box;
 };
-afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ''; delete window.__ptArrivals; vi.unstubAllGlobals(); });
-const type = async (el, value) => act(async () => {
-  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, value);
-  el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+afterEach(() => {
+  act(() => root?.unmount());
+  root = null;
+  document.body.innerHTML = '';
+  delete window.__ptArrivals;
+  vi.unstubAllGlobals();
 });
+const type = async (el, value) =>
+  act(async () => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, value);
+    el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  });
 
 const ANSWERS = {
-  'unit.startDate': '2027-01-15', 'currentAddress.street': '9 Pine', 'currentAddress.city': 'Danville', 'currentAddress.state': 'IL', 'currentAddress.dateIn': '2024-06-01',
-  'currentAddress.landlordName': 'Bo Owner', 'currentAddress.landlordPhone': '217-555-0111', 'currentAddress.monthlyRent': '700', 'currentAddress.reasonForLeaving': 'Closer to work',
-  'previousAddress.street': '4 Fir', 'previousAddress.city': 'Champaign', 'previousAddress.dateOut': '2023-12-01', 'previousAddress.landlordName': 'Di Prior', 'previousAddress.landlordPhone': '217-555-0112',
-  'references.name': 'Cy Friend', 'references.phone': '217-555-0113', 'references.relationship': 'Coworker since 2019', 'income.employer': 'Mill', 'income.monthlySalary': '3000',
+  'unit.startDate': '2027-01-15',
+  'currentAddress.street': '9 Pine',
+  'currentAddress.city': 'Danville',
+  'currentAddress.state': 'IL',
+  'currentAddress.dateIn': '2024-06-01',
+  'currentAddress.landlordName': 'Bo Owner',
+  'currentAddress.landlordPhone': '217-555-0111',
+  'currentAddress.monthlyRent': '700',
+  'currentAddress.reasonForLeaving': 'Closer to work',
+  'previousAddress.street': '4 Fir',
+  'previousAddress.city': 'Champaign',
+  'previousAddress.dateOut': '2023-12-01',
+  'previousAddress.landlordName': 'Di Prior',
+  'previousAddress.landlordPhone': '217-555-0112',
+  'references.name': 'Cy Friend',
+  'references.phone': '217-555-0113',
+  'references.relationship': 'Coworker since 2019',
+  'income.employer': 'Mill',
+  'income.monthlySalary': '3000',
 };
-const APP = { id: 'a1', applicant_name: 'Ada Sample', applicant_phone: '217-555-0100', status: 'submitted', created_at: '2026-12-23T20:00:00Z', rental_id: 'h1', answers: ANSWERS };
+const APP = {
+  id: 'a1',
+  applicant_name: 'Ada Sample',
+  applicant_phone: '217-555-0100',
+  status: 'submitted',
+  created_at: '2026-12-23T20:00:00Z',
+  rental_id: 'h1',
+  answers: ANSWERS,
+};
 
 describe('the owners and managers are told', () => {
   it('it stays counted until it is answered, whatever page has been opened', () => {
     const items = applicationArrivals([APP], { h1: '1 Oak' });
     expect(arrivalCount(items, markSeen({ ids: [] }, items, ['application-new']))).toBe(1);
-    expect(applicationArrivals([{ ...APP, status: 'reviewing' }, { ...APP, imported_from: 'past-form' }])).toEqual([]);
+    expect(
+      applicationArrivals([
+        { ...APP, status: 'reviewing' },
+        { ...APP, imported_from: 'past-form' },
+      ])
+    ).toEqual([]);
     expect(tenantFormArrivals([{ id: 't', status: 'pending', first_name: 'Bo' }])[0].waiting).toBe(true);
   });
   it('the bar says who and which home, in the family app and Poe Properties, never on a church door', async () => {
     const all = applicationArrivals([APP], { h1: '1 Oak' });
-    const at = (pathname) => ({ __ptArrivals: { all }, location: { pathname, search: '', assign: vi.fn() }, addEventListener: () => {}, removeEventListener: () => {} });
+    const at = (pathname) => ({
+      __ptArrivals: { all },
+      location: { pathname, search: '', assign: vi.fn() },
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
     expect((await show(createElement(RentalsWaiting, { win: at('/properties/app/') }))).textContent).toMatch(/Ada Sample, 1 Oak/);
     act(() => root.unmount());
     expect((await show(createElement(RentalsWaiting, { win: at('/poetech-app/') }))).textContent).toMatch(/waiting to hear/);
@@ -66,7 +106,11 @@ describe('the owners and managers are told', () => {
     window.history.replaceState({}, '', '/');
   });
   it('a phone that cannot be rung never holds up or fails the form', async () => {
-    expect(await tellTheLandlord('application', 'x', async () => { throw new Error('offline'); })).toBe(false);
+    expect(
+      await tellTheLandlord('application', 'x', async () => {
+        throw new Error('offline');
+      })
+    ).toBe(false);
     expect(await tellTheLandlord('application', '', vi.fn())).toBe(false);
   });
   it('the lock screen names the home and never the person', () => {
@@ -93,7 +137,15 @@ describe('the owners and managers are told', () => {
 
 describe('every question is seen', () => {
   const keys = APPLICATION_SECTIONS.flatMap((s) => s.fields.filter((f) => f.collect === 'app').map((f) => `${s.id}.${f.id}`));
-  const only = ['rentalHistory.lateDetail', 'rentalHistory.damageDetail', 'rentalHistory.noiseDetail', 'pets.howMany', 'pets.describe', 'background.evictedDetail', 'background.convictedDetail'];
+  const only = [
+    'rentalHistory.lateDetail',
+    'rentalHistory.damageDetail',
+    'rentalHistory.noiseDetail',
+    'pets.howMany',
+    'pets.describe',
+    'background.evictedDetail',
+    'background.convictedDetail',
+  ];
   it('all of them are on the page with nothing folded, and the needed ones say Needed', async () => {
     const box = await show(createElement(ApplicationFields, { values: {}, set: () => () => {} }));
     expect(box.querySelector('details')).toBeNull();
@@ -104,13 +156,23 @@ describe('every question is seen', () => {
   });
   it('needed: one landlord, two family references, and what pays the rent', () => {
     const { missing } = validateApplication({});
-    for (const k of ['currentAddress.landlordPhone', 'references.phone', 'secondReference.name', 'secondReference.relationship', 'income.employer', 'background.evicted']) expect(missing).toContain(k);
+    for (const k of [
+      'currentAddress.landlordPhone',
+      'references.phone',
+      'secondReference.name',
+      'secondReference.relationship',
+      'income.employer',
+      'background.evicted',
+    ])
+      expect(missing).toContain(k);
     for (const k of ['previousAddress.landlordName', 'thirdReference.name', 'fourthReference.name']) expect(missing).not.toContain(k);
   });
   it('with no landlord now, the last one they had is the one we need', () => {
     const { missing } = validateApplication({ 'currentAddress.landlordName': 'None' });
     expect(missing).toContain('previousAddress.landlordPhone');
-    expect(validateApplication({ 'currentAddress.landlordName': 'None', 'previousAddress.landlordName': 'None' }).missing).toContain('previousAddress.landlordName');
+    expect(validateApplication({ 'currentAddress.landlordName': 'None', 'previousAddress.landlordName': 'None' }).missing).toContain(
+      'previousAddress.landlordName'
+    );
   });
   it('earlier homes are asked for until they come to five years', () => {
     const now = '2026-12-23';
@@ -136,21 +198,58 @@ describe('every question is seen', () => {
 });
 
 describe('his list, 2026-12-23: every item is on the form, once', () => {
-  const field = (key) => { const [a, b] = key.split('.'); return APPLICATION_SECTIONS.find((x) => x.id === a)?.fields.find((f) => f.id === b); };
+  const field = (key) => {
+    const [a, b] = key.split('.');
+    return APPLICATION_SECTIONS.find((x) => x.id === a)?.fields.find((f) => f.id === b);
+  };
   it.each([
     ['property and move-in', ['unit.door', 'unit.startDate', 'unit.payCadence', 'unit.referredBy']],
-    ['applicant', ['applicant.firstName', 'applicant.middleInitial', 'applicant.lastName', 'applicant.birthDate', 'applicant.cellPhone', 'applicant.homePhone', 'applicant.workPhone', 'applicant.email']],
-    ...['currentAddress', 'previousAddress'].map((h) => [h, ['street', 'city', 'state', 'zip', 'dateIn', 'dateOut', 'monthlyRent', 'landlordName', 'landlordPhone', 'reasonForLeaving', 'paidOnTime'].map((f) => `${h}.${f}`)]),
-    ['work and income', ['income.employer', 'income.supervisorPhone', 'income.startDate', 'income.monthlySalary', 'income.otherIncomeDescription', 'income.otherIncomeMonthly']],
+    [
+      'applicant',
+      [
+        'applicant.firstName',
+        'applicant.middleInitial',
+        'applicant.lastName',
+        'applicant.birthDate',
+        'applicant.cellPhone',
+        'applicant.homePhone',
+        'applicant.workPhone',
+        'applicant.email',
+      ],
+    ],
+    ...['currentAddress', 'previousAddress'].map((h) => [
+      h,
+      ['street', 'city', 'state', 'zip', 'dateIn', 'dateOut', 'monthlyRent', 'landlordName', 'landlordPhone', 'reasonForLeaving', 'paidOnTime'].map(
+        (f) => `${h}.${f}`
+      ),
+    ]),
+    [
+      'work and income',
+      ['income.employer', 'income.supervisorPhone', 'income.startDate', 'income.monthlySalary', 'income.otherIncomeDescription', 'income.otherIncomeMonthly'],
+    ],
     ['screening', ['rentalHistory.late', 'background.evicted', 'rentalHistory.damage', 'rentalHistory.noise', 'occupants.howMany', 'pets.hasPets']],
-  ])('%s', (_, keys) => { for (const k of keys) expect(field(k), k).toBeTruthy(); });
+  ])('%s', (_, keys) => {
+    for (const k of keys) expect(field(k), k).toBeTruthy();
+  });
   it('no question is asked twice in a section, and nothing that was there is gone', () => {
     for (const s of APPLICATION_SECTIONS) expect(new Set(s.fields.map((f) => f.label)).size, s.id).toBe(s.fields.length);
-    for (const k of ['other.heardAbout', 'other.anythingElse', 'emergency.name', 'vehicles.makeModel', 'income.occupation', 'background.bankruptcy', 'background.convictedDetail', 'occupants.minors']) expect(field(k), k).toBeTruthy();
+    for (const k of [
+      'other.heardAbout',
+      'other.anythingElse',
+      'emergency.name',
+      'vehicles.makeModel',
+      'income.occupation',
+      'background.bankruptcy',
+      'background.convictedDetail',
+      'occupants.minors',
+    ])
+      expect(field(k), k).toBeTruthy();
   });
   it('Not applicable answers a needed question, and lifts what hangs on it', async () => {
     const values = {};
-    const set = (k) => (e) => { values[k] = e.target.value; };
+    const set = (k) => (e) => {
+      values[k] = e.target.value;
+    };
     const box = await show(createElement(ApplicationFields, { values, set }));
     await act(async () => box.querySelector('button[aria-label^="Not applicable: Employer"]').click());
     expect(values['income.employer']).toBe('Not applicable');
@@ -158,7 +257,10 @@ describe('his list, 2026-12-23: every item is on the form, once', () => {
     expect(validateApplication(values).missing).not.toContain('income.employer');
   });
   it('what they told us comes up in the calls', () => {
-    const a = { ...APP, answers: { ...ANSWERS, 'currentAddress.paidOnTime': 'once', 'rentalHistory.noise': 'yes', 'rentalHistory.noiseDetail': 'A party in 2025' } };
+    const a = {
+      ...APP,
+      answers: { ...ANSWERS, 'currentAddress.paidOnTime': 'once', 'rentalHistory.noise': 'yes', 'rentalHistory.noiseDetail': 'A party in 2025' },
+    };
     const c = callsFor(a);
     expect(c[0].questions.map((q) => q.id)).toContain('about-noise');
     expect(c.find((x) => x.id === 'landlord-1').questions.find((q) => q.id === 'paid').reported).toBe('Late once or twice');
@@ -198,7 +300,24 @@ describe('evaluating, the same way for everyone', () => {
   it('a call is written down on the screen, and the words stay when the save fails', async () => {
     const saved = [];
     let up = false;
-    const io = { loadCalls: async () => ({ ok: true, calls: [...saved] }), recordCall: async (r) => { if (!up) return { ok: false, reason: 'offline' }; saved.push({ id: 'c', application_id: 'a1', contact: r.contact, outcome: r.outcome, spoke_to: r.spokeTo, answers: r.answers, notes: r.notes, by_name: 'Manager', called_at: '2026-12-23T21:00:00Z' }); return { ok: true }; } };
+    const io = {
+      loadCalls: async () => ({ ok: true, calls: [...saved] }),
+      recordCall: async (r) => {
+        if (!up) return { ok: false, reason: 'offline' };
+        saved.push({
+          id: 'c',
+          application_id: 'a1',
+          contact: r.contact,
+          outcome: r.outcome,
+          spoke_to: r.spokeTo,
+          answers: r.answers,
+          notes: r.notes,
+          by_name: 'Manager',
+          called_at: '2026-12-23T21:00:00Z',
+        });
+        return { ok: true };
+      },
+    };
     const box = await show(createElement(ApplicationReview, { app: APP, io }));
     const row = box.querySelector('[data-testid="call-owner-1"]');
     expect(row.querySelector('a').getAttribute('href')).toMatch(/vermilionil/);

@@ -42,7 +42,13 @@ export async function readyPaper(file, kind, shrink = compressImageFile) {
 
 export async function sendPaper(applicationId, paper, client = supabase) {
   try {
-    const { error } = await client.rpc('send_application_document', { p_application: applicationId, p_kind: paper.kind, p_title: paper.title, p_mime: paper.mime, p_data: paper.data });
+    const { error } = await client.rpc('send_application_document', {
+      p_application: applicationId,
+      p_kind: paper.kind,
+      p_title: paper.title,
+      p_mime: paper.mime,
+      p_data: paper.data,
+    });
     return error ? { ok: false, reason: error.message } : { ok: true };
   } catch (e) {
     return { ok: false, reason: String(e?.message || e) };
@@ -68,7 +74,11 @@ export async function myPapers(applicationId, client = supabase) {
 /** The landlord's list: never the bytes until one is opened. */
 export async function loadPapers(applicationId, client = supabase) {
   try {
-    const { data, error } = await client.from('application_documents').select('id, kind, title, mime_type, sent_at').eq('application_id', applicationId).order('sent_at');
+    const { data, error } = await client
+      .from('application_documents')
+      .select('id, kind, title, mime_type, sent_at')
+      .eq('application_id', applicationId)
+      .order('sent_at');
     return error ? { ok: false } : { ok: true, papers: data || [] };
   } catch {
     return { ok: false };

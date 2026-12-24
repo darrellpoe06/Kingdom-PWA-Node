@@ -37,7 +37,8 @@ export function PickPapers({ papers, setPapers, held = 0 }) {
     <fieldset className="mb-3" data-testid="pick-papers">
       <legend>Pay stubs and papers</legend>
       <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>
-        Add your last two pay stubs, or a benefit or voucher letter. Cover your Social Security and bank account numbers first. Do not send your license or ID here: you will show it in person.
+        Add your last two pay stubs, or a benefit or voucher letter. Cover your Social Security and bank account numbers first. Do not send your license or ID
+        here: you will show it in person.
       </p>
       <label>
         What is it?
@@ -51,10 +52,25 @@ export function PickPapers({ papers, setPapers, held = 0 }) {
       </label>
       <label>
         Take a picture, or choose a file
-        <input type="file" multiple accept="image/*,application/pdf" onChange={pick} disabled={busy || room <= 0} aria-label="Take a picture, or choose a file" />
+        <input
+          type="file"
+          multiple
+          accept="image/*,application/pdf"
+          onChange={pick}
+          disabled={busy || room <= 0}
+          aria-label="Take a picture, or choose a file"
+        />
       </label>
-      {busy && <p className="pp-panel-note" role="status">Getting it ready…</p>}
-      {said && <p className="pp-panel-note" role="alert">{said}</p>}
+      {busy && (
+        <p className="pp-panel-note" role="status">
+          Getting it ready…
+        </p>
+      )}
+      {said && (
+        <p className="pp-panel-note" role="alert">
+          {said}
+        </p>
+      )}
       <ul>
         {papers.map((p, i) => (
           <li key={`${p.title}${i}`} className="pp-panel-note">
@@ -76,7 +92,9 @@ export function MyPapers({ applicationId, waiting = [], io = { myPapers, sendPap
   const [said, setSaid] = useState(waiting.length ? 'Some papers did not send. Press Send these papers to try again.' : '');
   const [busy, setBusy] = useState(false);
   const read = useCallback(() => io.myPapers(applicationId).then((r) => r.ok && setHave(r.papers)), [applicationId, io]);
-  useEffect(() => { read(); }, [read]);
+  useEffect(() => {
+    read();
+  }, [read]);
   const send = async () => {
     setBusy(true);
     const r = await io.sendPapers(applicationId, papers);
@@ -89,8 +107,16 @@ export function MyPapers({ applicationId, waiting = [], io = { myPapers, sendPap
     <div className="pp-form mt-3" data-testid="my-papers">
       {have?.length > 0 && <p className="pp-panel-note">Papers we have: {have.map((p) => p.title).join(', ')}.</p>}
       <PickPapers papers={papers} setPapers={setPapers} held={have?.length || 0} />
-      {said && <p className="pp-panel-note" role="status">{said}</p>}
-      {papers.length > 0 && <button type="button" className="pp-btn focus:outline focus:outline-2 focus:outline-offset-2" disabled={busy} onClick={send}>{busy ? 'Sending…' : 'Send these papers'}</button>}
+      {said && (
+        <p className="pp-panel-note" role="status">
+          {said}
+        </p>
+      )}
+      {papers.length > 0 && (
+        <button type="button" className="pp-btn focus:outline focus:outline-2 focus:outline-offset-2" disabled={busy} onClick={send}>
+          {busy ? 'Sending…' : 'Send these papers'}
+        </button>
+      )}
     </div>
   );
 }
@@ -105,10 +131,15 @@ export function PapersSent({ applicationId, io = { loadPapers, openPaper } }) {
   useEffect(() => {
     let here = true;
     io.loadPapers(applicationId).then((r) => here && setList(r.ok ? r.papers : 'failed'));
-    return () => { here = false; };
+    return () => {
+      here = false;
+    };
   }, [applicationId, io]);
   const show = async (p) => {
-    if (open?.id === p.id) { setOpen(null); return; }
+    if (open?.id === p.id) {
+      setOpen(null);
+      return;
+    }
     setSaid('');
     const r = await io.openPaper(p.id);
     if (r.ok) setOpen(r.doc);
@@ -118,17 +149,31 @@ export function PapersSent({ applicationId, io = { loadPapers, openPaper } }) {
   return (
     <section className="mt-3 border-t border-[#E8E4DC] pt-3 text-sm text-[#1A1815]" data-testid="papers-sent">
       <h4 className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">Pay stubs and papers</h4>
-      {list === 'failed' && <p role="alert" className="text-[#8C2F2F]">The papers could not be read. That is not the same as none being sent.</p>}
+      {list === 'failed' && (
+        <p role="alert" className="text-[#8C2F2F]">
+          The papers could not be read. That is not the same as none being sent.
+        </p>
+      )}
       {Array.isArray(list) && list.length === 0 && <p>None sent yet.</p>}
-      {Array.isArray(list) && list.map((p) => (
-        <div key={p.id} className="border-t border-[#E8E4DC] py-1">
-          <button type="button" className="underline min-h-[44px] text-left" aria-expanded={open?.id === p.id} onClick={() => show(p)}>
-            {label(p.kind)}: {p.title}, {new Date(p.sent_at).toLocaleDateString()}
-          </button>
-          {open?.id === p.id && (p.mime_type === 'application/pdf' ? <PdfPages blob={pdfBlob(open.storage_path)} title={p.title} /> : <img src={open.storage_path} alt={p.title} className="max-w-full border border-[#E8E4DC]" />)}
-        </div>
-      ))}
-      {said && <p role="alert" className="text-[#8C2F2F]">{said}</p>}
+      {Array.isArray(list) &&
+        list.map((p) => (
+          <div key={p.id} className="border-t border-[#E8E4DC] py-1">
+            <button type="button" className="underline min-h-[44px] text-left" aria-expanded={open?.id === p.id} onClick={() => show(p)}>
+              {label(p.kind)}: {p.title}, {new Date(p.sent_at).toLocaleDateString()}
+            </button>
+            {open?.id === p.id &&
+              (p.mime_type === 'application/pdf' ? (
+                <PdfPages blob={pdfBlob(open.storage_path)} title={p.title} />
+              ) : (
+                <img src={open.storage_path} alt={p.title} className="max-w-full border border-[#E8E4DC]" />
+              ))}
+          </div>
+        ))}
+      {said && (
+        <p role="alert" className="text-[#8C2F2F]">
+          {said}
+        </p>
+      )}
     </section>
   );
 }

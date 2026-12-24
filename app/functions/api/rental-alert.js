@@ -15,7 +15,8 @@ import { audienceQuery, expandAudience } from '../../src/lib/push-send-policy.js
 import { fanOut, buildPushPayload } from '../../src/lib/push-fanout.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const said = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const said = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 export const alertWords = (kind, place) => ({
   title: kind === 'application' ? 'New rental application' : 'A tenant filled in their form',
@@ -24,7 +25,9 @@ export const alertWords = (kind, place) => ({
 });
 
 export async function onRequestPost({ request, env = {} }) {
-  const base = String(env.SUPABASE_URL || '').trim().replace(/\/$/, '');
+  const base = String(env.SUPABASE_URL || '')
+    .trim()
+    .replace(/\/$/, '');
   const key = String(env.SUPABASE_SERVICE_KEY || '').trim();
   const vapid = { subject: env.VAPID_SUBJECT, publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
   if (!base || !key || !vapid.subject || !vapid.publicKey || !vapid.privateKey) return said({ error: 'not-configured' }, 503);
@@ -62,7 +65,9 @@ export async function onRequestPost({ request, env = {} }) {
     const sent = (await lock.json())[0];
 
     const ids = row.user_ids.map((u) => `"${u}"`).join(',');
-    const links = await call(`person_links?${new URLSearchParams({ select: 'primary_user,door_user', or: `(primary_user.in.(${ids}),door_user.in.(${ids}))` })}`).catch(() => null);
+    const links = await call(
+      `person_links?${new URLSearchParams({ select: 'primary_user,door_user', or: `(primary_user.in.(${ids}),door_user.in.(${ids}))` })}`
+    ).catch(() => null);
     const people = links?.ok ? expandAudience(row.user_ids, await links.json()) : row.user_ids;
     // Rides the `message` yes a phone already gave: "tell me when something is for me" (DR-0728).
     const devices = await call(`push_subscriptions?${audienceQuery({ topic: 'message', instanceId: row.instance_id, userIds: people })}`);

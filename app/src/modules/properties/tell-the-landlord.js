@@ -4,6 +4,11 @@
 export function tellTheLandlord(kind, key, send = typeof fetch === 'function' ? fetch : null) {
   if (!key || !send) return Promise.resolve(false);
   return Promise.resolve()
-    .then(() => send('/api/rental-alert', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, key }) }))
-    .then((r) => Boolean(r?.ok), () => false);
+    .then(() =>
+      send('/api/rental-alert', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, key }) })
+    )
+    .then(
+      (r) => Boolean(r?.ok),
+      () => false
+    );
 }
