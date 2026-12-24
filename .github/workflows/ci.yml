@@ -362,7 +362,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: npm ci
+      # The family's own clock: a payday came out a day early on it while London time passed (DR-2333).
       - run: npx vitest run --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        env: { TZ: America/Chicago }
 
   # NAS-side Python runs on the NAS's Python 3.8.15 (DR-1648, DR-0306): every
   # other leg runs 3.11+, which is how datetime.UTC shipped and broke a loop.
