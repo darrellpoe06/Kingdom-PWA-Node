@@ -1,0 +1,31 @@
+# DR-2309 — One row of tabs, one thing under it
+
+**Status:** Accepted
+**Date:** 2026-12-24
+**Declared by:** Darrell
+**Extends:** DR-0908 (look by kind), DR-0274 (never move the screen), DR-2304 (every picture can be seen)
+
+## Context
+
+On Pictures: "Why not have archive just be another tab in one of these tabs? Why do we have to have it where you got to scroll down? Why is anything in a scroll down space? ... how humans like to work." And: "not a main tab, obviously, the tab underneath the Pictures tab."
+
+## What was measured
+
+Pictures stacked five cards on one page: add a picture, the NAS, this home's own, the shared ones, and the building. The add form alone filled a phone screen, and the listing pictures began below 24 archive pictures. The NAS was read every time the page opened, wanted or not.
+
+## Impact
+
+A person scrolled past what they did not come for, every time, to reach what they did.
+
+## Decision
+
+1. **Inside Pictures, one row of tabs:** Listing, the other kinds this home has, Every kind, Shared, Archive, Building, Add a picture. Each says how many it holds when that is known. The main row of tabs is unchanged.
+2. **Only the chosen one is drawn.** Nothing is stacked beneath it, and the archive is read only when it is opened.
+3. **It opens on Listing.** Pictures waiting to be saved are counted on the Add tab, so leaving it never hides them.
+4. **The Way for every page of ours:** when a page holds more than one job, each job is a choice in one row at the top, not a card further down. A long list is still a list; a second job below it is the gap.
+
+## Verification
+
+`the-nas-pictures-join-the-listing.test.jsx` (one section on screen; no NAS read until Archive is opened), and the older gallery tests, which now choose their tab as a person would.
+
+**re-review:** 2026-12-31: the next pages that stack jobs down a scroll, starting with Doors, Documents and People.

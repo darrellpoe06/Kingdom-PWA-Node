@@ -716,6 +716,7 @@ async function run() {
     // copy refused by the database itself.
     await step('G2 a NAS picture is filed on the listing from the whole library, once', async () => {
       await op.getByRole('button', { name: /^Pictures$/ }).first().click({ timeout: 15000 });
+      await op.getByTestId('gallery-place-archive').click({ timeout: 20000 });
       await op.getByTestId('nas-shelf').waitFor({ timeout: 20000 });
       await op.getByTestId('nas-shelf-pick').selectOption('library');
       await op.getByTestId('nas-month').fill('2024-01');

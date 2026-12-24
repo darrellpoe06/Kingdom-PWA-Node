@@ -132,7 +132,7 @@ async function mountApt2(props = {}) {
     root.render(createElement(GalleryTab, {
       door: { id: 'uuid-apt-2', instance_id: 'inst-1' },
       doorLabel: '805 North Prospect Avenue Apt 2',
-      rooms: [], photos: [], canManage: true, canAdd: true,
+      rooms: [], photos: [], canManage: true, canAdd: true, openOn: 'building',
       buildingPhotos: [ENTRY, KITCHEN, APT1_BATH],
       buildingDoors: [BED_A, APT1],
       ...props,
@@ -167,9 +167,11 @@ describe('Apt 2’s gallery offers the whole building', () => {
   it('a placed picture joins this door’s shared card, says where it is from, and can be taken off', async () => {
     const onUnplace = vi.fn(async () => ({ ok: true }));
     await mountApt2({ buildingPlaced: { 'p-entry': 20 }, onUnplaceBuilding: onUnplace });
+    await act(async () => { need('gallery-place-shared').click(); });
     expect(container.textContent).toMatch(/Shared with this door \(1\)/);
     need('gallery-shared-p-entry');
     expect(need('gallery-shared-building-note').textContent).toMatch(/1 is from elsewhere in the building/);
+    await act(async () => { need('gallery-place-building').click(); });
     expect(need('building-pool-p-entry').dataset.used).toBe('true');
     expect(need('building-pool-in-use').textContent).toBe('1 in use on this door');
     await openBig('building-pool-p-entry');
@@ -182,6 +184,7 @@ describe('Apt 2’s gallery offers the whole building', () => {
       sharedPhotos: [pic('a-kitchen', 'uuid-bed-a', 'listing', 'the kitchen')],
       sharedDoors: [BED_A],
     });
+    await act(async () => { need('gallery-place-shared').click(); });
     expect(container.textContent).toMatch(/Shared with this apartment \(1\)/);
     expect(at('gallery-shared-building-note')).toBeNull();
   });

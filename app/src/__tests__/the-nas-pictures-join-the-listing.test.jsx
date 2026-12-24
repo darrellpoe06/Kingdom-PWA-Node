@@ -273,7 +273,7 @@ describe('every picture on the NAS can be looked at and used', () => {
 // Darrell, 2026-12-24, on the Pictures tab: "From the NAS shows up ... before
 // you see the listing pictures and the pictures that you're working with. That
 // section should obviously show up first." (DR-2304)
-describe('what he is working with comes first', () => {
+describe('one row of tabs inside Pictures', () => {
   const pic = (i, kind) => ({ id: `ph-${i}`, rental_ref: 'door-g', kind, caption: `pic ${i}`, thumb_path: 'data:image/jpeg;base64,T', taken_at: '2024-12-06' });
   async function gallery(photos) {
     container = document.createElement('div');
@@ -284,12 +284,23 @@ describe('what he is working with comes first', () => {
     });
     for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
   }
-  const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-  it('the home\'s own pictures stand above the NAS', async () => {
-    await gallery([pic(1, 'listing'), pic(2, 'turn')]);
-    expect(before(container.querySelector('[data-testid="gallery-kinds"]'), container.querySelector('[data-testid="nas-shelf"]'))).toBe(true);
-    expect(container.querySelector('[data-testid="add-picture-details"]').open, 'the form waits for a picture').toBe(false);
+  it('PROVEN TO CATCH: one row of tabs, one thing under it; the NAS is not read until Archive is opened (DR-2309)', async () => {
+    H.calls.length = 0;
+    await gallery([pic(1, 'turn'), pic(2, 'listing')]);
+    const tabs = () => [...container.querySelectorAll('[data-testid="gallery-kinds"] [role="tab"]')];
+    const on = () => tabs().filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.textContent);
+    expect(tabs()[0].textContent, 'Listing is first').toBe('listing (1)');
+    expect(on()).toEqual(['listing (1)']);
+    expect(container.querySelectorAll('section')).toHaveLength(1);
+    expect(H.calls).toEqual([]);
+    await tap(container.querySelector('[data-testid="gallery-place-archive"]'));
+    expect(on()).toEqual(['Archive']);
+    expect(container.querySelector('[data-testid="nas-shelf"]')).not.toBeNull();
+    expect(container.querySelectorAll('section')).toHaveLength(1);
+    await tap(container.querySelector('[data-testid="gallery-place-add"]'));
+    expect(container.querySelector('[data-testid="nas-shelf"]')).toBeNull();
+    expect(container.textContent).toContain('Take a photo');
   });
 
   it('Pictures opens on Listing for every home, and on every kind only where there is none', async () => {

@@ -355,7 +355,7 @@ describe("the door's gallery offers the names already given", () => {
     const { ops: nOps, remembered } = namesOps([{ name: 'Fan wiring' }, { name: 'Before' }]);
     const added = [];
     await mount(GalleryTab, {
-      door: { id: 'door-1', instance_id: 'inst-1' }, doorLabel: '805 Apt 2', rooms: [], photos: SHOTS, canManage: true, canAdd: true,
+      door: { id: 'door-1', instance_id: 'inst-1' }, doorLabel: '805 Apt 2', rooms: [], photos: SHOTS, canManage: true, canAdd: true, openOn: 'add',
       namesOps: nOps, onAdd: async (row) => { added.push(row); return { ok: true }; }, onDone: async () => {},
     });
     const box = container.querySelector('input[aria-label="the caption for the set"]');
