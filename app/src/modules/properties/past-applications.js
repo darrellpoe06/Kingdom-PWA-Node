@@ -196,7 +196,12 @@ export function detailsFromApplication(app = {}) {
     emergencyRelation: a['emergency.relationship'] || '',
     vehicles: [a['vehicles.year'], a['vehicles.makeModel'], a['vehicles.license']].filter(Boolean).join(' '),
   };
-  return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+  // What the record keeps is trimmed, so a blank is not something to add.
+  return Object.fromEntries(
+    Object.entries(out)
+      .map(([k, v]) => [k, String(v).trim()])
+      .filter(([, v]) => v)
+  );
 }
 
 /**

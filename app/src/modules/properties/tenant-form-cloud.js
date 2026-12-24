@@ -187,7 +187,11 @@ export async function fillFromApplication({ row, app }, io = { createTenancy, up
   if (!t.door.tenant_phone && app.applicant_phone) patch.tenant_phone = app.applicant_phone;
   if (!t.door.tenant_email && app.applicant_email) patch.tenant_email = app.applicant_email;
   // A first name on file is finished, never replaced: "Ann" becomes "Ann Lee".
-  if (finishesName(t.door.tenant_name, app)) patch.tenant_name = app.applicant_name.trim().replace(/\s+/g, ' ');
+  // The board may know them only from the home itself, with no name on the
+  // tenancy: the name goes on it too, or the same press is asked for forever (DR-2323).
+  const known = String(t.door.tenant_name || row.name || '').trim();
+  if (finishesName(known, app)) patch.tenant_name = app.applicant_name.trim().replace(/\s+/g, ' ');
+  else if (known && !String(t.door.tenant_name || '').trim()) patch.tenant_name = known;
   if (Object.keys(patch).length) {
     const u = await io.updateTenancy(t.door.id, patch, { summary: 'name, phone and email completed from their application.', instanceId: t.door.instance_id });
     if (!u.ok) return u;
