@@ -33,8 +33,8 @@ function useFit(box, key) {
     if (!wall) return;
     const floor = Math.min(window.innerHeight, wall.getBoundingClientRect().bottom) - Math.max(24, parseFloat(getComputedStyle(wall).paddingBottom) || 0);
     const at = el.getBoundingClientRect();
-    if (at.height > 0 && at.bottom > floor && fit > 0.3) setFit((f) => Math.max(0.3, f * 0.94));
-  });
+    if (at.height > 0 && at.bottom > floor && fit > 0.3) setFit(Math.max(0.3, fit * 0.94));
+  }, [box, fit, key, tick]);
   useLayoutEffect(() => {
     const again = () => setTick((t) => t + 1);
     window.addEventListener('resize', again);
