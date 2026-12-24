@@ -342,6 +342,8 @@ export function buildDocument(id, records = {}) {
         'Tenant pays: [how much and on which days]',
         'All caught up by: [day it is all caught up]',
         '',
+        'Life has hard times, and we understand that. We are carrying part of this so that Tenant can get back on their feet. We still pay for this home every month, so this plan has an end. What we need is communication, cooperation and real effort.',
+        '',
         'Until then, Tenant tells us right away if anything changes, good or bad. We will look at it again together on [day we talk again].',
         'While Tenant keeps this plan, Landlord does not start a court case over the rent it covers.',
         'The rent is still owed. This plan does not lower it, and it does not change the rest of the lease.',

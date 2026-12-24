@@ -5,7 +5,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DEFAULT_LEASE } from '../modules/properties/lease-template.js';
 import { buildDocument } from '../modules/properties/documents.js';
-import { defaultAnswers } from '../modules/properties/document-defaults.js';
+import { carryNote, defaultAnswers } from '../modules/properties/document-defaults.js';
 import { ThreadTab } from '../modules/properties/PropertiesApp.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -59,6 +59,17 @@ describe('tell us early', () => {
     expect(text).toContain('The rent is still owed.');
     expect(plan.blanks).toContain('how much and on which days');
     expect(defaultAnswers({ today: '2026-12-24' })['day we talk again']).toBe('2027-01-07');
+  });
+
+  it('what we can carry is ours to know: in the desk, never on a paper', () => {
+    expect(carryNote(900)).toContain('2 months of rent, about $1,800 here');
+    expect(defaultAnswers({ today: '2026-12-24' })['day it is all caught up']).toBe('2027-02-22');
+    const plan = buildDocument('rent-plan', { door: { address: '1 Sample St' }, tenancy: { tenant_name: 'Ada Sample', monthly_rent: 900 } }).lines.join(' ');
+    const lease = JSON.stringify(DEFAULT_LEASE);
+    for (const text of [plan, lease]) {
+      expect(text).toContain('communication, cooperation and real effort');
+      expect(text).not.toMatch(/\b(2|two) months\b/i);
+    }
   });
 
   it('a tenant gets a start on the message, and sends it himself', async () => {

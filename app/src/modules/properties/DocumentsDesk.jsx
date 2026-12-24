@@ -7,7 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { LEASE_TERMS, PICKED, availableDocuments, buildDocument } from './documents.js';
 import { blanksIn, fillIn, isHouseNote, recordsForHome } from './home-place.js';
 import { LAW_PAGES } from './jurisdictions.js';
-import { DAY_BLANKS, HOUSE_CHOICES, defaultAnswers, leaseDates, sayDate, wholeName, yearFrom } from './document-defaults.js';
+import { DAY_BLANKS, HOUSE_CHOICES, carryNote, defaultAnswers, leaseDates, sayDate, wholeName, yearFrom } from './document-defaults.js';
 import { loadTenantRecord } from './tenant-form-cloud.js';
 import { localToday } from '../../lib/giving-records.js';
 import { fetchLawWatch, lawLine } from '../../lib/law-watch.js';
@@ -143,7 +143,9 @@ export default function DocumentsDesk({
   // Any document opens. With nobody picked, the person or the job is a line to fill in.
   const recordsOf = (id) => {
     if (PICKED.includes(id)) return { ...base, [kindOf(id)]: lists[kindOf(id)].find((x) => x.id === picked)?.row || {} };
-    return isLease(id) && base.tenancy ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end }, leaseTerms: utilities, room } : base;
+    return isLease(id) && base.tenancy
+      ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end }, leaseTerms: utilities, room }
+      : base;
   };
   const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
   const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
@@ -167,7 +169,10 @@ export default function DocumentsDesk({
   const save = async () => {
     setBusy(true);
     try {
-      window.localStorage.setItem(KEPT, JSON.stringify({ ...houseChoices(), ...Object.fromEntries(HOUSE_CHOICES.filter((k) => answers[k]).map((k) => [k, answers[k]])) }));
+      window.localStorage.setItem(
+        KEPT,
+        JSON.stringify({ ...houseChoices(), ...Object.fromEntries(HOUSE_CHOICES.filter((k) => answers[k]).map((k) => [k, answers[k]])) })
+      );
     } catch {
       /* a private window: asked again next time */
     }
@@ -189,7 +194,8 @@ export default function DocumentsDesk({
       <section className={card} data-testid="documents-desk">
         <h3 className={h3}>Documents for this home</h3>
         <p className="text-sm text-[#5A5751]" style={serif}>
-          Each one opens finished from what we already know about this home and its tenant. Anything missing has a line to fill in. Every draft goes to counsel before anyone signs it.
+          Each one opens finished from what we already know about this home and its tenant. Anything missing has a line to fill in. Every draft goes to counsel
+          before anyone signs it.
         </p>
         {law && (
           <p
@@ -228,6 +234,11 @@ export default function DocumentsDesk({
             {openId === d.id && open?.ok && (
               <div className={here} data-testid="document-open">
                 <h3 className={h3}>{open.title}</h3>
+                {open.id === 'rent-plan' && (
+                  <p className="text-sm font-semibold text-[#1A1815] mb-3" data-testid="carry-note">
+                    {carryNote(tenancy?.monthly_rent || door?.monthly_rent)}
+                  </p>
+                )}
                 {PICKED.includes(open.id) && lists[kindOf(open.id)].length > 0 && (
                   <label className="block text-sm text-[#5A5751] mb-3">
                     {PICK[kindOf(open.id)]}
@@ -250,7 +261,13 @@ export default function DocumentsDesk({
                       </label>
                       <label className="block text-sm text-[#5A5751]">
                         Last day of the lease
-                        <input type="date" className={field} value={runs.end} min={runs.start} onChange={(e) => setDates({ start: runs.start, end: e.target.value })} />
+                        <input
+                          type="date"
+                          className={field}
+                          value={runs.end}
+                          min={runs.start}
+                          onChange={(e) => setDates({ start: runs.start, end: e.target.value })}
+                        />
                       </label>
                     </div>
                     <p className="text-sm text-[#5A5751] mt-1">{term.why}</p>
@@ -259,7 +276,12 @@ export default function DocumentsDesk({
                         {['tenantUtilities', 'landlordUtilities'].map((k) => (
                           <label key={k} className="block text-sm text-[#5A5751]">
                             {say(k)}
-                            <input className={field} value={utilities[k] ?? LEASE_TERMS[k]} maxLength={400} onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })} />
+                            <input
+                              className={field}
+                              value={utilities[k] ?? LEASE_TERMS[k]}
+                              maxLength={400}
+                              onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })}
+                            />
                           </label>
                         ))}
                       </div>
@@ -274,7 +296,13 @@ export default function DocumentsDesk({
                         ].map(([k, label, hint]) => (
                           <label key={k} className="block text-sm text-[#5A5751]">
                             {label}
-                            <input className={field} value={room[k]} placeholder={hint} maxLength={120} onChange={(e) => setRoom({ ...room, [k]: /rent|deposit/.test(k) ? e.target.value.replace(/[^\d.]/g, '') : e.target.value })} />
+                            <input
+                              className={field}
+                              value={room[k]}
+                              placeholder={hint}
+                              maxLength={120}
+                              onChange={(e) => setRoom({ ...room, [k]: /rent|deposit/.test(k) ? e.target.value.replace(/[^\d.]/g, '') : e.target.value })}
+                            />
                           </label>
                         ))}
                       </div>
@@ -290,7 +318,9 @@ export default function DocumentsDesk({
                       </div>
                     )}
                     {open.id === 'lease-whole-unit' && rental?.unit && (
-                      <p className="text-sm text-[#5A5751] mt-1">This home is one of several in its building. If you pay any bill for the building, say which one here.</p>
+                      <p className="text-sm text-[#5A5751] mt-1">
+                        This home is one of several in its building. If you pay any bill for the building, say which one here.
+                      </p>
                     )}
                   </div>
                 )}

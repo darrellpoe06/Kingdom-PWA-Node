@@ -176,8 +176,8 @@ export const DEFAULT_LEASE = Object.freeze([
   {
     heading: '13. If something goes wrong',
     clauses: [
-      'Tell us early. If Tenant loses work, is sick, or knows the rent will be late, Tenant tells Landlord as soon as Tenant knows, and says what happened and what Tenant is doing about it. Landlord would rather keep a good tenant than look for another.',
-      'Work it out together, in writing. Landlord and Tenant may agree to a rent plan with amounts and dates. A plan counts only when it is written and both have signed it. The rent is still owed unless the plan says otherwise, and neither side gives up any right by talking.',
+      'Tell us early. If Tenant loses work, is sick, or knows the rent will be late, Tenant tells Landlord as soon as Tenant knows, and says what happened and what Tenant is doing about it. Life has hard times, and Landlord would rather keep a good tenant than look for another.',
+      'Work it out together, in writing. Landlord and Tenant may agree to a rent plan with amounts and dates. A plan counts only when it is written and both have signed it. What Landlord asks for is communication, cooperation and real effort toward a solution. Landlord still pays the costs of the home every month, so a plan has an end date. The rent is still owed unless the plan says otherwise, and neither side gives up any right by talking.',
       'If rent is unpaid, Landlord gives written notice and the cure period the law requires: {{legal:late-rent-cure-days}}. A notice under this lease is a plain, dated statement of what is owed — never a threat.',
       'For a breach other than rent, Landlord gives written notice describing it and a reasonable time to fix it, unless the law provides otherwise.',
       'Landlord does not lock Tenant out, remove Tenant’s belongings, or shut off a utility to force Tenant to leave. Court is the last step, never the first. If it ever comes to that, possession is recovered only through the court process the law provides.',

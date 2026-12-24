@@ -62,6 +62,15 @@ export function wholeName(name = '', tenant = {}, applications = []) {
   return full.length === 1 ? full[0] : have;
 }
 
+/** "The most we can usually do is 2 months, even then it's a struggle" (Darrell, 2026-12-24; DR-2301). Ours to know, never printed. */
+export const CARRY_MONTHS = 2;
+const CARRY_DAYS = 60;
+export function carryNote(rent) {
+  const n = Number(rent);
+  const cost = n > 0 ? `, about $${(n * CARRY_MONTHS).toLocaleString('en-US')} here` : '';
+  return `Only you see this: the most we can usually carry is ${CARRY_MONTHS} months of rent${cost}. The mortgage on this home is still due each month.`;
+}
+
 /** Blanks that are days, picked on a calendar and printed in words. */
 export const DAY_BLANKS = Object.freeze(['date', 'date of entry', 'date returned', 'day it is all caught up', 'day we talk again']);
 /** The house's own choices: given once, offered again on the next lease. */
@@ -74,6 +83,7 @@ export function defaultAnswers({ today = '', details = {}, house = {} } = {}) {
       date: today,
       'date returned': today,
       'date of entry': addDays(today, 1),
+      'day it is all caught up': addDays(today, CARRY_DAYS),
       'day we talk again': addDays(today, 14),
       'which month or months': sayDate(today).replace(/ \d+,/, ''),
       occupants: text(details.household),

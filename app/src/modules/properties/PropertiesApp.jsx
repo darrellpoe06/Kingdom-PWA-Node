@@ -2407,7 +2407,7 @@ export function ThreadTab({ messages, names = null, onSend, unread = null, toTea
       </div>
       {tenant && !body && (
         <div className="mb-2" data-testid="tell-us-early">
-          <p className="text-sm text-[#1A1815] mb-1">Hard month? Tell us early and we can work on it together.</p>
+          <p className="text-sm text-[#1A1815] mb-1">Life has hard times, and we understand that. Tell us early and we can work on it together.</p>
           <Btn onClick={() => setBody(TELL_US_EARLY)}>Rent may be late</Btn>
         </div>
       )}
