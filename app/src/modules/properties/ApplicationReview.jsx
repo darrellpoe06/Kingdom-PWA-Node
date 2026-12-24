@@ -3,7 +3,7 @@
 // (DR-2283). The questions live in application-review.js.
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AGREES, NEVER_ASK, OUTCOMES, THE_WAY, affordability, ownerMatches, reviewStands } from './application-review.js';
+import { AGREES, NEVER_ASK, OUTCOMES, THE_WAY, affordability, landlordNumberSeen, ownerMatches, reviewStands } from './application-review.js';
 import { loadCalls, recordCall } from './application-review-cloud.js';
 
 const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
@@ -93,7 +93,7 @@ function CallForm({ app, contact, io, onSaved }) {
             <div key={q.id} className="mt-3">
               <label className="block text-[0.9375rem] text-[#1A1815]">
                 {q.ask}
-                {q.reported && <span className="block text-sm text-[#5A5751]">The application says: {q.reported}</span>}
+                {q.reported && <span className="block text-sm text-[#5A5751]">{looked ? 'The application says' : 'For you, not to read out. The application says'}: {q.reported}</span>}
                 <textarea
                   className={field}
                   rows={2}
@@ -164,7 +164,7 @@ function CallMade({ call, contact }) {
   );
 }
 
-export default function ApplicationReview({ app, rent = 0, io = IO }) {
+export default function ApplicationReview({ app, rent = 0, applications = [], io = IO }) {
   const [state, setState] = useState({ kind: 'loading', calls: [] });
   const [open, setOpen] = useState(null);
   const read = useCallback(async () => {
@@ -175,6 +175,7 @@ export default function ApplicationReview({ app, rent = 0, io = IO }) {
     read();
   }, [read]);
   const stands = useMemo(() => reviewStands(app, state.calls), [app, state.calls]);
+  const seen = useMemo(() => landlordNumberSeen(app, applications), [app, applications]);
   return (
     <section className="mt-3 border-t border-[#E8E4DC] pt-3" data-testid="application-review">
       <h4 className="text-[0.625rem] uppercase tracking-wider text-[#5A5751]">Checking the application</h4>
@@ -195,6 +196,16 @@ export default function ApplicationReview({ app, rent = 0, io = IO }) {
           <p className="text-[0.9375rem] text-[#1A1815]" data-testid="review-affordability">
             {affordability(app, rent, state.calls).line}
           </p>
+          {seen.length > 0 && (
+            <div className="my-2 border-l-2 border-[#8C2F2F] pl-3 text-sm text-[#1A1815]" data-testid="landlord-number-seen">
+              <strong>Check this landlord is real:</strong>
+              {seen.map((s) => (
+                <span key={s} className="block">
+                  {s}
+                </span>
+              ))}
+            </div>
+          )}
           <p className="text-sm text-[#5A5751]" data-testid="review-history">
             {stands.history}
           </p>

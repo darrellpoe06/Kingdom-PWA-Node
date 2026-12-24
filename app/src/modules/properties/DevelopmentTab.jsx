@@ -22,6 +22,7 @@
 // The work and its hours stay on PoeTech's Projects tab, named by project_ref.
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { localToday } from '../../lib/giving-records.js';
 import {
   LINE_KINDS, CHANGE_SOURCES, PROJECT_KINDS, CAPITAL_KINDS, budgetSummary, tiCheck, phaseProgress,
   valuation, dealReturns, compareBuildToRent, trackBudget, brrrr, leverage, lotSplit, maxLandPrice, arvFromComps,
@@ -50,7 +51,7 @@ const WHY = {
   failed: 'That could not be saved. Only the owner or an admin writes here.',
 };
 const say = (r) => (r && r.ok ? '' : WHY[r && r.reason] || 'Something went wrong.');
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday(); // his own day, not Greenwich's
 const pct = (v) => (v === null || v === undefined ? '—' : `${v}%`);
 const centsOrNull = (v) => { const c = toCents(v); return Number.isFinite(c) ? c : null; };
 const bpOrNull = (v) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 100));
@@ -427,7 +428,7 @@ function Team({ project, data, api, reload }) {
     setMsg('');
     setForm({
       name: (who && who.name) || '', company: (who && who.company) || '', phone: (who && who.phone) || '',
-      email: (who && who.email) || '', note: (who && who.note) || '', joinedOn: (who && who.joinedOn) || '',
+      email: (who && who.email) || '', note: (who && who.note) || '', joinedOn: who ? who.joinedOn || '' : today(),
     });
   };
   const save = async (role) => {

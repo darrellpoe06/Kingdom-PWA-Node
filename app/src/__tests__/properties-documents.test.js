@@ -48,14 +48,14 @@ describe('prepopulated from the real records', () => {
     // The lease became a real contract on 2026-08-28 (lease-template.js), so the
     // term reads as a sentence rather than a one-line summary: "begins on X and
     // ends on Y". Both dates still come from the tenancy and nowhere else.
-    expect(text).toContain('2026-09-01');
-    expect(text).toContain('2027-08-31');
+    expect(text).toContain('September 1, 2026');
+    expect(text).toContain('August 31, 2027');
     // Every remaining blank is either a statutory value to confirm against its
     // citation, or a house DECISION the records genuinely do not hold (the late
     // fee, who pays which utility). None is a field the records could have
     // filled and did not. Pets left this list on 2026-12-20, when the landlord
     // decided it (pet-policy.js): the lease no longer asks.
-    const decisions = /lateFee|Utilities|rentersInsurance/;
+    const decisions = /lateFee|Utilities|rentersInsurance|occupants/; // who lives there comes from the tenant's record (DR-2292)
     const statutory = /deposit-|entry-notice|late-rent-cure|lease-disclosures/;
     expect(doc.blanks).not.toContain('pets');
     expect(doc.blanks.every((b) => statutory.test(b) || decisions.test(b)),

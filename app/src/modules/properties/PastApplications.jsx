@@ -12,12 +12,14 @@ const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] bo
 const CLOUD = Object.freeze({ importPastApplications });
 const many = (n) => `${n} application${n === 1 ? '' : 's'}`;
 
-export default function PastApplications({ rentals = [], onDone = () => {}, io = CLOUD }) {
+export default function PastApplications({ rentals = [], here = [], onDone = () => {}, io = CLOUD }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const [bad, setBad] = useState('');
   const found = useMemo(() => (text ? readPastApplications(text, rentals) : null), [text, rentals]);
+  // They are read from where they are kept, once; a file is for a later one (Darrell, 2026-12-24).
+  const newest = here.map((a) => String(a.created_at || '')).sort().pop();
   const instanceId = rentals.find((r) => r?.instance_id)?.instance_id || null;
 
   const pick = async (e) => {
@@ -55,12 +57,16 @@ export default function PastApplications({ rentals = [], onDone = () => {}, io =
 
   return (
     <details className="border border-[#E8E4DC] p-2 mb-2" data-testid="past-applications-in">
-      <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">Bring in applications from your old form</summary>
+      <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">
+        {here.length ? `Applications from your old form: all ${here.length} are here` : 'Bring in applications from your old form'}
+      </summary>
       <p className="text-[0.8125rem] text-[#5A5751] my-2">
-        Open the old form, then Responses, the three dots, and Download responses. Pick that file here, just as it is.
+        {here.length
+          ? `They came straight from the form and are kept on your own server, the newest from ${new Date(newest).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}. Nothing to upload. If someone uses the old form after that, its file can be added here, and nothing is added twice.`
+          : 'Open the old form, then Responses, the three dots, and Download responses. Pick that file here, just as it is.'}
       </p>
       <label className={`${btn} inline-flex items-center cursor-pointer bg-white text-[#1A1815] border-[#E8E4DC]`}>
-        Pick the file
+        {here.length ? 'Add a newer file' : 'Pick the file'}
         <input type="file" accept=".csv,.zip,text/csv,application/zip" className="sr-only" onChange={pick} data-testid="past-file" />
       </label>
       {found?.ok && (

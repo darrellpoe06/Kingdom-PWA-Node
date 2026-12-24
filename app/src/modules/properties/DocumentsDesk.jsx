@@ -7,6 +7,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { PICKED, availableDocuments, buildDocument } from './documents.js';
 import { blanksIn, fillIn, isHouseNote, recordsForHome } from './home-place.js';
 import { LAW_PAGES } from './jurisdictions.js';
+import { DAY_BLANKS, HOUSE_CHOICES, defaultAnswers, leaseDates, sayDate, wholeName, yearFrom } from './document-defaults.js';
+import { loadTenantRecord } from './tenant-form-cloud.js';
+import { localToday } from '../../lib/giving-records.js';
 import { fetchLawWatch, lawLine } from '../../lib/law-watch.js';
 import { kindForGenerated, textDataUrl } from './doc-signing.js';
 import { addDocument } from './cloud.js';
@@ -31,6 +34,10 @@ const CHOICES = {
     ['Inspection', 'Inspection'],
     ['Showing the home', 'Showing the home'],
   ],
+  rentersInsurance: [
+    ['Required', 'Yes, it is required'],
+    ['Not required', 'No, it is encouraged'],
+  ],
 };
 /** The template's own field names, said the way a person says them. */
 const SAID = {
@@ -44,8 +51,18 @@ const SAID = {
   tenantUtilities: 'Utilities the tenant pays',
   landlordUtilities: 'Utilities you pay',
   rentersInsurance: 'Is renter\u2019s insurance required?',
+  occupants: 'Everyone who will live there',
 };
 const say = (k) => SAID[k] || k.charAt(0).toUpperCase() + k.slice(1);
+/** What the house decided last time, kept on this device so it is not asked twice. */
+const KEPT = 'poe-properties:lease-choices';
+const houseChoices = () => {
+  try {
+    return JSON.parse(window.localStorage.getItem(KEPT)) || {};
+  } catch {
+    return {};
+  }
+};
 const PICK = { application: 'Who applied', worker: 'Which worker', request: 'Which job' };
 const kindOf = (id) => (id === 'work-order' ? 'request' : id === 'contractor-1099' ? 'worker' : 'application');
 
@@ -59,12 +76,15 @@ export default function DocumentsDesk({
   load = loadApplications,
   file = addDocument,
   watch = fetchLawWatch,
+  loadRecord = loadTenantRecord,
   today = null,
 }) {
   const [openId, setOpenId] = useState(null);
   const [picked, setPicked] = useState('');
   const [answers, setAnswers] = useState({});
   const [apps, setApps] = useState([]);
+  const [details, setDetails] = useState({});
+  const [dates, setDates] = useState(null);
   const [busy, setBusy] = useState(false);
   const [law, setLaw] = useState(null);
   useEffect(() => {
@@ -87,10 +107,29 @@ export default function DocumentsDesk({
       here = false;
     };
   }, [load]);
-  const base = useMemo(
-    () => ({ ...recordsForHome({ rental, tenancy, rentals }), today: today || new Date().toLocaleDateString('en-CA') }),
-    [rental, tenancy, rentals, today]
-  );
+  const tenancyId = tenancy?.id || null;
+  useEffect(() => {
+    let here = true;
+    setDetails({});
+    if (tenancyId)
+      loadRecord(tenancyId).then(
+        (r) => here && r?.ok && setDetails(r.details || {}),
+        () => {}
+      );
+    return () => {
+      here = false;
+    };
+  }, [tenancyId, loadRecord]);
+  const day = today || localToday();
+  // Everything we hold about this home and its tenant, joined before a paper is opened (DR-2292).
+  const base = useMemo(() => {
+    const r = recordsForHome({ rental, tenancy, rentals });
+    const name = r.tenancy && wholeName(r.tenancy.tenant_name, { rentalId: rental?.id, phone: tenancy?.tenant_phone }, apps);
+    return { ...r, tenancy: r.tenancy && { ...r.tenancy, tenant_name: name }, details, today: day };
+  }, [rental, tenancy, rentals, day, details, apps]);
+  const term = leaseDates({ tenancy: base.tenancy, details, today: day });
+  const runs = { start: dates?.start || term.start, end: dates?.end || (dates?.start ? yearFrom(dates.start) : term.end) };
+  const isLease = (id) => id === 'lease-whole-unit' || id === 'lease-by-room';
   const lists = {
     application: apps
       .filter((a) => !rental?.id || a.rental_id === rental.id || !a.rental_id)
@@ -99,27 +138,41 @@ export default function DocumentsDesk({
     request: requests.map((r) => ({ id: r.id, label: r.title || 'A job', row: r })),
   };
   // Any document opens. With nobody picked, the person or the job is a line to fill in.
-  const recordsOf = (id) => (PICKED.includes(id) ? { ...base, [kindOf(id)]: lists[kindOf(id)].find((x) => x.id === picked)?.row || {} } : base);
+  const recordsOf = (id) => {
+    if (PICKED.includes(id)) return { ...base, [kindOf(id)]: lists[kindOf(id)].find((x) => x.id === picked)?.row || {} };
+    return isLease(id) && base.tenancy ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end } } : base;
+  };
   const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
   const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
-  const lines = open?.ok ? fillIn(open.lines, answers) : [];
+  const known = useMemo(() => defaultAnswers({ today: day, details, house: openId ? houseChoices() : {} }), [day, details, openId]);
+  const said = { ...known, ...answers };
+  const spoken = Object.fromEntries(Object.entries(said).map(([k, v]) => [k, DAY_BLANKS.includes(k) ? sayDate(v) : v]));
+  const lines = open?.ok ? fillIn(open.lines, spoken) : [];
   const page = lines.filter((l) => !isHouseNote(l));
+  // A blank is printed in words, never by the template's own name for it.
+  const inWords = (l) => l.replace(/\[([a-z]+[A-Z][A-Za-z]*)\]/g, (_, k) => `[${say(k)}]`);
   const asked = open?.ok ? blanksIn(open.lines.filter((l) => !isHouseNote(l))) : [];
   const left = blanksIn(page);
   const start = (id) => {
     setOpenId(openId === id ? null : id);
     setPicked('');
     setAnswers({});
+    setDates(null);
   };
   const save = async () => {
     setBusy(true);
+    try {
+      window.localStorage.setItem(KEPT, JSON.stringify({ ...houseChoices(), ...Object.fromEntries(HOUSE_CHOICES.filter((k) => answers[k]).map((k) => [k, answers[k]])) }));
+    } catch {
+      /* a private window: asked again next time */
+    }
     const r = await file({
       instance_id: tenancy.instance_id,
       tenancy_id: tenancy.id,
       rental_ref: rental?.id || null,
       kind: kindForGenerated(open.id),
       title: open.title,
-      storage_path: textDataUrl(lines),
+      storage_path: textDataUrl(lines.map(inWords)),
       mime_type: 'text/plain',
       source: 'generated',
     });
@@ -131,7 +184,7 @@ export default function DocumentsDesk({
       <section className={card} data-testid="documents-desk">
         <h3 className={h3}>Documents for this home</h3>
         <p className="text-sm text-[#5A5751]" style={serif}>
-          Each one starts from what is already on record. Anything missing has a line to fill in. Every draft goes to counsel before anyone signs it.
+          Each one opens finished from what we already know about this home and its tenant. Anything missing has a line to fill in. Every draft goes to counsel before anyone signs it.
         </p>
         {law && (
           <p
@@ -186,13 +239,28 @@ export default function DocumentsDesk({
               </select>
             </label>
           )}
+          {isLease(open.id) && (
+            <div className="mb-3" data-testid="lease-days">
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="block text-sm text-[#5A5751]">
+                  First day of the lease
+                  <input type="date" className={field} value={runs.start} onChange={(e) => setDates({ start: e.target.value })} />
+                </label>
+                <label className="block text-sm text-[#5A5751]">
+                  Last day of the lease
+                  <input type="date" className={field} value={runs.end} min={runs.start} onChange={(e) => setDates({ start: runs.start, end: e.target.value })} />
+                </label>
+              </div>
+              <p className="text-sm text-[#5A5751] mt-1">{term.why}</p>
+            </div>
+          )}
           {asked.length > 0 && (
             <div className="mb-3 grid gap-2 sm:grid-cols-2" data-testid="document-blanks">
               {asked.map((k) => (
                 <label key={k} className="block text-sm text-[#5A5751]">
                   {say(k)}
                   {CHOICES[k] ? (
-                    <select className={field} value={answers[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)}>
+                    <select className={field} value={said[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)}>
                       <option value="">Choose</option>
                       {CHOICES[k].map(([v, words]) => (
                         <option key={v} value={v}>
@@ -202,8 +270,9 @@ export default function DocumentsDesk({
                     </select>
                   ) : (
                     <input
+                      type={DAY_BLANKS.includes(k) ? 'date' : 'text'}
                       className={field}
-                      value={answers[k] || ''}
+                      value={said[k] || ''}
                       onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })}
                       aria-label={say(k)}
                       maxLength={400}
@@ -214,7 +283,7 @@ export default function DocumentsDesk({
             </div>
           )}
           <pre className="text-sm whitespace-pre-wrap text-[#1A1815] border-t border-[#E8E4DC] pt-3" style={serif} data-testid="document-page">
-            {page.join('\n').trim()}
+            {page.map(inWords).join('\n').trim()}
           </pre>
           <details className="mt-3 text-sm text-[#5A5751]">
             <summary className="cursor-pointer min-h-[44px] flex items-center">For you, not on the paper: the law behind it</summary>

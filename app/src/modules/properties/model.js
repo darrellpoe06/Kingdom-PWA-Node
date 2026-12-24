@@ -41,7 +41,7 @@ export const ALL_CAPABILITIES = Object.freeze(
 export const CAPABILITY_LABELS = Object.freeze({
   'request.manage': 'Manage work orders (triage, assign, close)',
   'message.tenant': 'Message tenants',
-  'notice.post': 'Post notices + see tenant contact',
+  'notice.post': 'Post notices, see tenant contact, and keep their information up to date',
   'rentroll.view': 'See the rent roll for managed doors',
   'rent.confirm': 'Confirm a payment was received',
   'rent.adjust': 'Adjust a balance owed (audited)',

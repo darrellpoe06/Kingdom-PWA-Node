@@ -172,6 +172,13 @@ export function applicationsFor(row = {}, applications = []) {
     .sort((a, b) => Number(b.theirs) - Number(a.theirs) || Number(b.here) - Number(a.here) || String(b.app.created_at).localeCompare(String(a.app.created_at)));
 }
 
+/** True when a tenant is on file by first name alone and this application has the whole name. */
+export function finishesName(name = '', app = {}) {
+  const have = plain(name);
+  const full = plain(app.applicant_name);
+  return Boolean(have && !have.includes(' ') && full.includes(' ') && full.split(' ')[0] === have);
+}
+
 /** What an application already tells us that the tenant form would ask. */
 export function detailsFromApplication(app = {}) {
   const a = app.answers || {};
@@ -209,7 +216,7 @@ export function fillPlan(rows = [], applications = []) {
     if (!byPhone.length && phones.size > 1) continue;
     const app = (byPhone[0] || theirs[0]).app;
     const has = detailsFromApplication(app);
-    const adds = Object.keys(has).filter((k) => !row.answers?.[k]).length + Number(!row.phone && Boolean(app.applicant_phone));
+    const adds = Object.keys(has).filter((k) => !row.answers?.[k]).length + Number(!row.phone && Boolean(app.applicant_phone)) + Number(finishesName(row.name, app));
     if (adds) plan.push({ row, app, adds });
   }
   return plan;

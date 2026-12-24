@@ -5115,6 +5115,22 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "properties-living-record-papers",
+      "date": "2026-12-24",
+      "task": "One living tenant record with its history; landlord number checks; every paper opens finished with today's date",
+      "drs": [
+        "DR-2291",
+        "DR-2292"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "dr-1396-evidence-on-the-nas",
       "date": "2026-11-10",
       "task": "Learning evidence kept on the NAS: migration 0316 (read_evidence_at ratchet, quiz_taken into the ledger, per-attempt SQL view), app send/read with deploy-order fallbacks, smoke section 11 proven on a real Postgres, CI step",

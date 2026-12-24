@@ -27,7 +27,7 @@ import {
 import { paymentLedger, gaps, discrepancies, accuracy, totals } from './payments.js';
 import { buildEdit } from './staging.js';
 import { applyUrl, applyUrlDisplay, cardCaption } from './apply-link.js';
-import { homeName, isOwnHome } from './homes.js';
+import { homeName, isOwnHome } from './homes.js'; import { localToday } from '../../lib/giving-records.js';
 import { shelfOrder, doorLabel } from './showcase.js';
 import { sameApartment } from './apartment.js';
 import { moneyLine, dollarsLong } from './door-money.js';
@@ -994,7 +994,7 @@ function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRe
 function StartTenancy({ rental, onStart, busy }) {
   const [f, setF] = useState({
     tenantName: '', tenantPhone: '', tenantEmail: '',
-    leaseStart: '', monthlyRent: Number(rental?.monthly_rent) > 0 ? String(rental.monthly_rent) : '',
+    leaseStart: localToday(), monthlyRent: Number(rental?.monthly_rent) > 0 ? String(rental.monthly_rent) : '',
     subsidised: false,
   });
   const set = (k) => (e) => setF((p) => ({ ...p, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));

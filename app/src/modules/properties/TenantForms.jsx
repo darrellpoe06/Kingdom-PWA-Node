@@ -14,12 +14,15 @@ import {
   STANDS,
   applicationText,
   boardStatement,
+  changeLines,
+  checkAgainText,
   homesBoard,
+  lastChecked,
   openHomes,
   tenantFormText,
   tenantFormUrl,
 } from './tenant-form.js';
-import { decideTenantForm, fillFromApplication, loadTenantForms, readyToText, saveTenancyDetails, tenancyFor } from './tenant-form-cloud.js';
+import { decideTenantForm, fillFromApplication, loadRecordChanges, loadTenantForms, readyToText, saveTenancyDetails, tenancyFor } from './tenant-form-cloud.js';
 import { loadApplications } from './applications-cloud.js';
 import { APPLICATIONS_CHANGED, applicationsFor, fillPlan } from './past-applications.js';
 import { applyUrl } from './apply-link.js';
@@ -30,7 +33,7 @@ import { SEEN_EVENT } from '../../lib/assigned-work.js';
 
 /** What this list clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const TENANT_FORM_KINDS = Object.freeze(['tenant-form-new']);
-const CLOUD = Object.freeze({ loadTenantForms, loadApplications, fillFromApplication, readyToText, decideTenantForm, saveTenancyDetails, tenancyFor });
+const CLOUD = Object.freeze({ loadTenantForms, loadApplications, fillFromApplication, readyToText, decideTenantForm, saveTenancyDetails, tenancyFor, loadRecordChanges });
 const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
 const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]`;
 const primary = `${btn} bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]`;
@@ -135,7 +138,41 @@ function FromApplication({ row, applications, busy, onUse }) {
   );
 }
 
-function Home({ row, busy, act, applications }) {
+/** What this record said before, who changed it, and when. Read when it is opened. */
+function WhatChanged({ tenancyId, load }) {
+  const [state, setState] = useState(null);
+  const open = async (e) => {
+    if (!e.currentTarget.open || state?.ok) return;
+    setState(await load(tenancyId));
+  };
+  return (
+    <details className="mt-2 text-sm" onToggle={open} data-testid="what-changed">
+      <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815]">What has changed</summary>
+      {!state ? (
+        <p className="text-[#5A5751]">Reading.</p>
+      ) : !state.ok ? (
+        <p role="alert" className="text-[#8C2F2F]">
+          The changes could not be read. Close this and open it again.
+        </p>
+      ) : state.changes.length === 0 ? (
+        <p className="text-[#5A5751]">Nothing has changed since it was first filled in.</p>
+      ) : (
+        <ul>
+          {changeLines(state.changes).map((c) => (
+            <li key={c.id} className="border-t border-[#F0EDE6] py-1 text-[#1A1815]">
+              <span className="block text-xs text-[#5A5751]">
+                {new Date(c.at).toLocaleDateString('en-US', { dateStyle: 'medium' })}, by {c.by}
+              </span>
+              {c.lines.length ? c.lines.map((l) => <span key={l} className="block">{l}</span>) : 'Checked. Nothing had changed.'}
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
+function Home({ row, busy, act, applications, owner, loadChanges }) {
   const [open, setOpen] = useState(false);
   const [filling, setFilling] = useState(false);
   const [phone, setPhone] = useState(row.phone);
@@ -144,6 +181,7 @@ function Home({ row, busy, act, applications }) {
   const shown = asked ? asked.details || {} : row.answers;
   const told = DETAIL_FIELDS.filter((f) => shown[f.key]);
   const name = asked ? `${asked.first_name} ${asked.last_name}`.trim() : row.name;
+  const checked = lastChecked(row);
   const href = good ? smsHref(phone, tenantFormText({ name, place: row.place, rentalId: row.id, known: told.length > 0 })) : '';
   return (
     <li className="border border-[#E8E4DC] p-3" data-testid={`tenant-home-${row.id}`}>
@@ -156,7 +194,18 @@ function Home({ row, busy, act, applications }) {
         {(asked?.phone || row.phone) && ` · ${formatPhone(asked?.phone || row.phone) || asked?.phone || row.phone}`}
       </div>
 
-      {asked && (
+      {checked.line && (
+        <p className={`text-xs mt-1 ${checked.due ? 'font-semibold text-[#8A6510]' : 'text-[#5A5751]'}`} data-testid="last-checked">
+          {checked.line}
+        </p>
+      )}
+      {checked.due && good && (
+        <a className={`${primary} inline-flex items-center mt-2`} href={smsHref(phone, checkAgainText({ name, place: row.place, rentalId: row.id }))}>
+          Text them to check it
+        </a>
+      )}
+
+      {owner && asked && (
         <div className="mt-2">
           <p className="text-xs text-[#1A1815] mb-1">
             {name} says they live here. Say yes only if you know them: it opens this home’s messages, repairs and rent to them.
@@ -171,8 +220,8 @@ function Home({ row, busy, act, applications }) {
         </div>
       )}
 
-      {!asked && row.stands !== 'filled' && <FromApplication row={row} applications={applications} busy={busy} onUse={(app) => act.use(row, app)} />}
-      {!asked && !row.invite?.claimed_at && (row.stands !== 'filled' || row.filledBy === 'landlord') && (
+      {owner && !asked && row.stands !== 'filled' && <FromApplication row={row} applications={applications} busy={busy} onUse={(app) => act.use(row, app)} />}
+      {owner && !asked && !row.invite?.claimed_at && (row.stands !== 'filled' || row.filledBy === 'landlord') && (
         <div className="mt-2">
           {!row.phone && (
             <label className="block text-xs text-[#1A1815] mb-2">
@@ -194,7 +243,8 @@ function Home({ row, busy, act, applications }) {
           {open ? 'Hide their answers' : 'Read their answers'}
         </button>
       )}
-      {!asked && !filling && (
+      {row.door && row.stands === 'filled' && loadChanges && <WhatChanged tenancyId={row.door.id} load={loadChanges} />}
+      {!asked && !filling && (owner || row.door) && (
         <button type="button" className={`${ghost} mt-2`} onClick={() => setFilling(true)}>
           {told.length ? 'Correct it' : 'Fill it in for them'}
         </button>
@@ -222,7 +272,7 @@ function Home({ row, busy, act, applications }) {
   );
 }
 
-export default function TenantForms({ rentals = [], doors = [], invites = [], onChanged = () => {}, io = CLOUD }) {
+export default function TenantForms({ rentals = [], doors = [], invites = [], onChanged = () => {}, owner = true, io = CLOUD }) {
   const [state, setState] = useState({ loading: true, ok: false, requests: [], details: [], reason: '' });
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
@@ -385,7 +435,7 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
               {bad}
             </p>
           )}
-          {plan.length > 0 && (
+          {owner && plan.length > 0 && (
             <div className="border-2 border-[#2F5D50] p-3 mb-2" data-testid="already-known">
               <p className="text-sm font-semibold text-[#1A1815]">
                 You already have {plan.length === 1 ? 'an application from 1 tenant' : `applications from ${plan.length} tenants`}.
@@ -405,7 +455,7 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
           )}
           <ul className="space-y-2">
             {rows.map((row) => (
-              <Home key={`${row.id}-${row.stands}`} row={row} busy={busy} act={act} applications={applications} />
+              <Home key={`${row.id}-${row.stands}`} row={row} busy={busy} act={act} applications={applications} owner={owner} loadChanges={io.loadRecordChanges} />
             ))}
           </ul>
         </>

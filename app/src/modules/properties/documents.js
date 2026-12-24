@@ -34,6 +34,7 @@
 import { ROOM_DEFAULTS, canSwitchToByRoom } from './coliving.js';
 import { FCRA_RIGHTS } from './intake.js';
 import { NOT_SELECTED } from './application-status.js';
+import { sayDate } from './document-defaults.js';
 import { legalValue } from './jurisdictions.js';
 
 import { renderLease, leaseInForce, TEMPLATE_STATUS } from './lease-template.js';
@@ -68,7 +69,7 @@ export const COUNSEL_LINE =
   'DRAFT — a starting point built from Poe Properties’ own records and recorded practice. Route to counsel for legal-sufficiency review before it is given to anyone to sign. Not legal advice.';
 
 const money = (n) => (Number.isFinite(Number(n)) && Number(n) > 0 ? `$${Number(n).toFixed(2)}` : null);
-const dateOf = (d) => (d ? String(d).slice(0, 10) : null);
+const dateOf = (d) => (d ? sayDate(String(d).slice(0, 10)) : null);
 
 /** A field the record could not fill. Named, so the gap is visible not guessed. */
 const BLANK = (label) => `[${label}]`;
@@ -117,6 +118,12 @@ export const DOCUMENT_SET = Object.freeze([
 export const DOCUMENT_IDS = Object.freeze(DOCUMENT_SET.map((d) => d.id));
 
 const CONDITION_ROOMS = ['Living room', 'Kitchen', 'Bathroom', 'Bedrooms', 'Floors and walls', 'Appliances', 'Outside and yard'];
+/** The day of the walk: the one on record when it has come, today when none is. */
+function movedOn(id, { tenancy = {}, details = {}, today = null }) {
+  const held = id === 'move-in-condition' ? tenancy.lease_start || details?.movedIn : tenancy.lease_end;
+  return held && (id === 'move-in-condition' || !today || String(held).slice(0, 10) <= today) ? held : today || held;
+}
+
 /** The ones about a person or a job the landlord picks. */
 export const PICKED = Object.freeze(['application-approved', 'application-declined', 'report-notice', 'contractor-1099', 'work-order']);
 
@@ -172,6 +179,8 @@ export function buildDocument(id, records = {}) {
   if (spec.regulated) lines.push(`REGULATED — ${spec.regulated}`, '');
 
   lines.push(`POE PROPERTIES — ${spec.title.toUpperCase()}`, '');
+  // Every paper carries the day it was written; the past-due notice has its own line.
+  if (records.today && id !== 'notice-late-rent') lines.push(`Date: ${dateOf(records.today)}`, '');
 
   switch (id) {
     case 'lease-whole-unit': {
@@ -281,7 +290,7 @@ export function buildDocument(id, records = {}) {
       lines.push(
         `Property: ${line(property, 'property address')}`,
         `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
-        `Date: ${line(dateOf(id === 'move-in-condition' ? tenancy.lease_start : tenancy.lease_end), 'date')}`,
+        `${id === 'move-in-condition' ? 'Moved in' : 'Moved out'}: ${line(dateOf(movedOn(id, records)), 'date')}`,
         '',
         'Room by room, with photographs taken the same day and filed on this home in the app.',
         ...CONDITION_ROOMS.map((r) => `${r}: [${r.toLowerCase()} condition]`),
@@ -301,11 +310,12 @@ export function buildDocument(id, records = {}) {
         `Property: ${line(property, 'property address')}`,
         `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
         `Advance notice: ${legal('entry-notice-hours')}, except in an emergency.`,
-        'Date and time of entry: [date and time of entry]',
+        'Day of entry: [date of entry]',
+        'Time of entry: [time of entry]',
         'Reason: [repair, inspection, or showing]',
         'Who is coming: [who is coming]',
       );
-      blanks.push('date and time of entry', 'reason', 'who is coming');
+      blanks.push('date of entry', 'time of entry', 'reason', 'who is coming');
       break;
     case 'notice-late-rent':
       lines.push(

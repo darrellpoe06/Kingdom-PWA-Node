@@ -192,7 +192,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                         </div>
                       )}
                       {!app.past && <PapersSent applicationId={app.id} />}
-                      {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} />}
+                      {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} applications={state.applications} />}
 
                       {app.decision_reason && (
                         <p className="text-[0.8125rem] text-[#1A1815] mt-2" data-testid={`application-reason-${app.id}`}>
@@ -315,7 +315,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
             {board.statement}
           </p>
           <TheWay />
-          {canBringIn && <PastApplications rentals={rentals} onDone={read} />}
+          {canBringIn && <PastApplications rentals={rentals} here={state.applications.filter((a) => a.imported_from)} onDone={read} />}
           {said && (
             <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">
               {said}

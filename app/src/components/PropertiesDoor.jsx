@@ -46,6 +46,7 @@ import { ApplicationFields, BeforeItGoes, IN_ORDER, leftBlank } from '../modules
 // landlord); the originals the code ships otherwise, which is what an
 // anonymous applicant sees until the office saves its own words.
 import { originalProduct } from '../lib/product-forms.js';
+import { localToday } from '../lib/giving-records.js';
 import { readProductForms } from '../lib/product-forms-sync.js';
 // THE TENANTS' VERSION OF POETECH (DR-0827): the same chrome the PoeTech shell
 // and the TLC door carry, from the same shared libs, so a tenant or a 1099
@@ -910,7 +911,8 @@ function BeforeYouApply() {
  */
 const ORDER = IN_ORDER.map((x) => x.id);
 function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }) {
-  const [values, setValues] = useState(() => draft.current.values || {});
+  // The day they want to move in starts as today; the days gone by are theirs to say (DR-2292).
+  const [values, setValues] = useState(() => ({ 'unit.startDate': localToday(), ...(draft.current.values || {}) }));
   const [unit, setUnit] = useState(preselect || draft.current.unit || (vacancies.length === 1 ? vacancies[0].id : ''));
   const box = React.useRef(null);
   const top = React.useRef(null);

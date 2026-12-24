@@ -38,7 +38,7 @@
 import { PET_LEASE_CLAUSES } from './pet-policy.js';
 
 /** Bumped whenever the default body changes, so a draft can name what it came from. */
-export const TEMPLATE_VERSION = '2026-12-23.1';
+export const TEMPLATE_VERSION = '2026-12-24.1';
 
 export const TEMPLATE_STATUS = Object.freeze({
   id: 'lease-whole-unit',
@@ -75,7 +75,7 @@ export const DEFAULT_LEASE = Object.freeze([
     clauses: [
       'This Residential Lease is made between {{landlord}} ("Landlord") and {{tenant}} ("Tenant").',
       'Landlord leases to Tenant the residential premises at {{property}} ("the Premises"), together with the fixtures and appliances in it at move-in, which are listed in the Move-In Condition Report attached to this lease and made part of it.',
-      'Only Tenant and the people named in this lease may occupy the Premises as their residence. Anyone staying longer than {{guestDays}} consecutive days must be added to this lease in writing first.',
+      'Only Tenant and these people may occupy the Premises as their residence: {{occupants}}. Anyone staying longer than {{guestDays}} consecutive days must be added to this lease in writing first.',
     ],
   },
   {
@@ -217,7 +217,7 @@ export const DEFAULT_LEASE = Object.freeze([
 
 /** Every merge field the default body uses, so a caller can see what it must supply. */
 export const MERGE_FIELDS = Object.freeze([
-  'landlord', 'tenant', 'property', 'leaseStart', 'leaseEnd', 'rent', 'rentDueDay',
+  'landlord', 'tenant', 'property', 'occupants', 'leaseStart', 'leaseEnd', 'rent', 'rentDueDay',
   'lateFee', 'deposit', 'guestDays', 'tenantUtilities', 'landlordUtilities',
   'pets', 'rentersInsurance',
 ]);

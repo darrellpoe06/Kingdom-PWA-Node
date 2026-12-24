@@ -19,6 +19,7 @@
 // point: "like all our properties."
 // =============================================================================
 import React, { useMemo, useState } from 'react';
+import { localToday } from '../../lib/giving-records.js';
 import SystemPictures from './SystemPictures.jsx';
 import {
   systemBoard, buildSystem, buildSystemEvent, retireSystem, defaultsFor,
@@ -77,7 +78,7 @@ const Pill = ({ state, children }) => {
 };
 
 const money = (n) => (n === null || n === undefined ? null : `$${Number(n).toFixed(2).replace(/\.00$/, '')}`);
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday(); // his own day, not Greenwich's
 
 export function SystemsTab({
   door, systems = [], events = [], rooms = [], canManage = false, busy = false,

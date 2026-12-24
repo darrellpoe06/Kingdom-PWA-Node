@@ -46,6 +46,7 @@ const paidAs = (a, sec) =>
 const told = (a, k, words) =>
   text(a[`rentalHistory.${k}`]) ? (yes(a[`rentalHistory.${k}`]) ? `Yes to ${words}. ${text(a[`rentalHistory.${k}Detail`])}`.trim() : `No to ${words}`) : '';
 const landlordQuestions = (a, sec) => [
+  Q('beds', 'How many bedrooms does it have, and who pays for the water and the lights? (A landlord knows.)'),
   Q('owns', 'Do you own that home, or do you manage it for the owner? Who is the owner?', place(a, sec)),
   Q('know', 'How do you know them? Are you family or friends as well as their landlord?'),
   Q('address', 'Which home did they rent from you?', place(a, sec)),
@@ -67,6 +68,7 @@ const landlordQuestions = (a, sec) => [
   Q('did', 'What did they do well?'),
   Q('didnot', 'What did they agree to that they did not do?'),
   Q('leaving', 'Why are they leaving, and did they give you notice?', text(a[`${sec}.reasonForLeaving`])),
+  Q('now', 'Do they owe you anything today? Is there a notice, or a court date?'),
   Q('again', 'Would you rent to them again? Why, or why not?'),
 ];
 
@@ -225,7 +227,8 @@ export function callsFor(app = {}) {
         name: '',
         phone: '',
         why: `Look up ${place(a, sec)} before you call, so you know the landlord is the landlord.`,
-        questions: [Q('owner', 'Whose name is on the tax record?', name), Q('parcel', 'Parcel number'), Q('billed', 'Where is the tax bill mailed?')],
+        questions: [Q('owner', 'Whose name is on the tax record?', name), Q('parcel', 'Parcel number'),
+          Q('owner-phone', 'Find the owner\u2019s number yourself: a sign, a listing, a web page. What is it?', phone), Q('billed', 'Where is the tax bill mailed?')],
       });
     }
     list.push({
@@ -233,7 +236,7 @@ export function callsFor(app = {}) {
       who: `The landlord of ${which}`,
       name,
       phone,
-      why: `${stayed ? `They lived there ${span(stayed)}. ` : ''}What they did and did not do, from the person they rented from.`,
+      why: `${stayed ? `They lived there ${span(stayed)}. ` : ''}${i ? 'They have nothing to gain now, so their word weighs the most.' : 'If they want this tenant gone, they may praise them to move them along. Weigh it against the landlord before.'}`,
       questions: landlordQuestions(a, sec),
     });
   });
@@ -328,6 +331,38 @@ export function reviewStands(app, calls = []) {
   };
 }
 
+const ten = (v) => text(v).replace(/\D/g, '').slice(-10);
+/**
+ * A landlord's number that turns up somewhere a landlord's should not: as an
+ * applicant's own number, a reference or an emergency contact, here or on any
+ * other application we hold, or under another landlord's name. Darrell,
+ * 2026-12-24: applicants "put down a fake, or a landlord that will help them
+ * scam us". It is a question to ask, never a finding.
+ */
+export function landlordNumberSeen(app = {}, applications = []) {
+  const a = app.answers || {};
+  const out = [];
+  const numbersIn = (v) => (text(v).match(/\+?1?[\s.(-]*\d{3}[\s.)-]*\d{3}[\s.-]*\d{4}/g) || []).map(ten);
+  for (const sec of HOMES) {
+    const n = ten(a[`${sec}.landlordPhone`]);
+    if (n.length !== 10) continue;
+    const who = text(a[`${sec}.landlordName`]) || 'The landlord';
+    const say = (where) => out.push(`${who}'s number is also ${where}.`);
+    if (ten(app.applicant_phone) === n) say('the applicant\u2019s own number');
+    if (numbersIn(a['emergency.name']).concat(ten(a['emergency.phone'])).includes(n)) say('their emergency contact');
+    if (REFERENCES.some((r) => numbersIn(a[`${r}.name`]).concat(ten(a[`${r}.phone`])).includes(n))) say('one of their references');
+    for (const o of applications) {
+      if (!o?.id || o.id === app.id || ten(o.applicant_phone) === ten(app.applicant_phone)) continue;
+      const b = o.answers || {};
+      const year = o.created_at ? ` in ${new Date(o.created_at).getFullYear()}` : '';
+      if (ten(o.applicant_phone) === n) say(`the number ${o.applicant_name} applied with${year}`);
+      const other = HOMES.find((h) => ten(b[`${h}.landlordPhone`]) === n);
+      if (other && ownerMatches(who, text(b[`${other}.landlordName`])) === 'differs') say(`on ${o.applicant_name}'s application${year}, as a landlord named ${text(b[`${other}.landlordName`])}`);
+    }
+  }
+  return [...new Set(out)];
+}
+
 /**
  * The rent against what they say comes in. Darrell, 2026-12-24: "we just verify
  * if you're telling us the truth about affordability" and "we want sustainable
@@ -353,7 +388,8 @@ export const THE_WAY = Object.freeze([
   'Call the applicant. Tell them we have it, and settle anything it leaves open.',
   'Look at how long they stayed in each home. We want landlords for the last five years, and we need at least one.',
   'Look up who pays the taxes on each home. The landlord they named should be the owner, or work for the owner. If not, ask.',
-  'Call every landlord, newest first. Ask what went wrong before, and what they did about it.',
+  'Expect some landlords to be made up, or to praise a tenant they want gone. Find the owner\u2019s number yourself and call that one, not only the number on the application.',
+  'Call every landlord. Ask first, and do not read them what the application says. The landlord before the last one has nothing to gain, so weigh that one the most. Ask what went wrong, and what they did about it.',
   'Call their references: four if they gave four, and two must be family. Ask how they know each other, since when, and how they treat people.',
   'Check that they told us the truth about what they can afford: work, pay and other income against the rent. A housing voucher is income like any other.',
   'We do not run credit checks, and we do not bring it up. If they ask, say we check what they wrote down.',
