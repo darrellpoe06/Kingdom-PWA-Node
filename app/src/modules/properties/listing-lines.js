@@ -32,9 +32,21 @@ export function usualLines(unit = {}) {
     u.utilities === true && { id: 'utilities', label: 'Utilities', text: 'All utilities paid.', how: 'words' },
     u.utilities === false && { id: 'utilities', label: 'Utilities', text: 'Not included: the tenant pays their own utilities.', how: 'words' },
     cadence.line && { id: 'cadence', label: 'Weekly and two-week price', text: cadence.line, how: 'fact', from: 'It comes from the weekly prices under Edit.' },
-    cadence.deal && { id: 'deal', label: 'Which price is the better deal', text: cadence.deal, how: 'fact', from: 'It comes from the weekly prices under Edit.' },
+    cadence.deal && {
+      id: 'deal',
+      label: 'Which price is the better deal',
+      text: cadence.deal,
+      how: 'fact',
+      from: 'It comes from the weekly prices under Edit.',
+    },
     { id: 'building', label: 'What the building offers', text: u.buildingNote ? `The building: ${u.buildingNote}` : '', how: 'building' },
-    stays && { id: 'stay', label: 'Short stays', text: `Short stay welcome${u.nightly ? ` · $${Number(u.nightly).toFixed(0)}/night` : ''}`, how: 'fact', from: 'It comes from the nightly price under Edit.' },
+    stays && {
+      id: 'stay',
+      label: 'Short stays',
+      text: `Short stay welcome${u.nightly ? ` · $${Number(u.nightly).toFixed(0)}/night` : ''}`,
+      how: 'fact',
+      from: 'It comes from the nightly price under Edit.',
+    },
     { id: 'note', label: 'About this home', text: u.note || '', how: 'note' },
     (u.nearby || []).length > 0 && { id: 'nearby', label: 'What is nearby', text: '', how: 'fact', from: 'It comes from the nearby list under Edit.' },
     { id: 'map', label: 'Map and street view buttons', text: '', how: 'fact', from: '' },
@@ -53,7 +65,8 @@ export function arrangeLines(unit, saved) {
   const usual = usualLines(unit);
   if (!Array.isArray(saved) || !saved.length) return usual;
   const byId = new Map(usual.map((l) => [l.id, l]));
-  const out = []; const used = new Set();
+  const out = [];
+  const used = new Set();
   for (const s of saved) {
     if (!s || used.has(s.id)) continue;
     const l = byId.get(s.id);
@@ -67,7 +80,10 @@ export function arrangeLines(unit, saved) {
   }
   usual.forEach((l, i) => {
     if (used.has(l.id)) return;
-    const before = usual.slice(0, i).reverse().find((x) => used.has(x.id));
+    const before = usual
+      .slice(0, i)
+      .reverse()
+      .find((x) => used.has(x.id));
     out.splice(before ? out.findIndex((x) => x.id === before.id) + 1 : 0, 0, l);
     used.add(l.id);
   });
@@ -79,12 +95,16 @@ export const cardLines = (unit) => arrangeLines(unit, unit?.lines).filter((l) =>
 
 /** The list to keep, or null when it is the usual card after all. */
 export function linesToSave(lines, unit) {
-  const kept = lines.filter((l) => !l.own || String(l.text || '').trim()).map((l) => ({
-    id: l.id,
-    ...((l.own || l.changed) && String(l.text || '').trim() ? { text: String(l.text).trim() } : {}),
-    ...(l.hide && !l.keep ? { hide: true } : {}),
-  }));
-  const usual = usualLines(unit).map((l) => l.id).join();
+  const kept = lines
+    .filter((l) => !l.own || String(l.text || '').trim())
+    .map((l) => ({
+      id: l.id,
+      ...((l.own || l.changed) && String(l.text || '').trim() ? { text: String(l.text).trim() } : {}),
+      ...(l.hide && !l.keep ? { hide: true } : {}),
+    }));
+  const usual = usualLines(unit)
+    .map((l) => l.id)
+    .join();
   const plain = kept.every((l) => !l.text && !l.hide) && kept.map((l) => l.id).join() === usual;
   return plain ? null : kept;
 }
@@ -95,9 +115,15 @@ export function linesToSave(lines, unit) {
  * is for; Illinois also covers how a person pays. Pets: DR-2306.
  */
 const WATCH = [
-  [/\b(no|without) (kids|children)\b|\badults only\b|\bno famil(y|ies)\b|\bperfect for (a )?(single|couple|famil)/i, 'Saying who a home is for (children, families, singles) can break fair housing law. Describe the home instead.'],
+  [
+    /\b(no|without) (kids|children)\b|\badults only\b|\bno famil(y|ies)\b|\bperfect for (a )?(single|couple|famil)/i,
+    'Saying who a home is for (children, families, singles) can break fair housing law. Describe the home instead.',
+  ],
   [/\b(christian|catholic|muslim|jewish)s? (home|only|tenant|famil|preferred)/i, 'Asking for a religion can break fair housing law.'],
-  [/\b(no|not accepting|do(es)? not (take|accept)) (section 8|vouchers?|housing choice|ssi|disability)\b/i, 'Illinois does not allow turning away vouchers or benefits as income.'],
+  [
+    /\b(no|not accepting|do(es)? not (take|accept)) (section 8|vouchers?|housing choice|ssi|disability)\b/i,
+    'Illinois does not allow turning away vouchers or benefits as income.',
+  ],
   [/\b(able[- ]bodied|no wheelchairs?|english only|no immigrants?|citizens only)\b/i, 'This can break fair housing law.'],
   [/\bpets?\b|\bdogs? welcome\b|\bcats? welcome\b/i, 'We do not advertise pets. A person with one asks, and the terms are in the lease.'],
 ];

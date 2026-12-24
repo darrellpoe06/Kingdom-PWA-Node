@@ -29,7 +29,10 @@ export function moveTo(ids, id, to) {
  */
 export function startOf(ids, all, leads) {
   const inSet = new Set(ids);
-  const others = all.filter((p) => !inSet.has(p.id) && p.sort_order !== null && p.sort_order !== undefined && p.sort_order !== '').map((p) => Number(p.sort_order)).filter(Number.isFinite);
+  const others = all
+    .filter((p) => !inSet.has(p.id) && p.sort_order !== null && p.sort_order !== undefined && p.sort_order !== '')
+    .map((p) => Number(p.sort_order))
+    .filter(Number.isFinite);
   if (!others.length) return PHOTO_STEP;
   return leads ? Math.min(PHOTO_STEP, Math.min(...others) - ids.length * PHOTO_STEP) : Math.max(0, ...others) + PHOTO_STEP;
 }
@@ -42,27 +45,56 @@ export function startOf(ids, all, leads) {
 export function useFastOrder(shown, save, { waitMs = 900 } = {}) {
   const [ids, setIds] = useState(null);
   const [said, setSaid] = useState('');
-  const latest = useRef(null); const timer = useRef(null); const out = useRef(false); const saveRef = useRef(save);
+  const latest = useRef(null);
+  const timer = useRef(null);
+  const out = useRef(false);
+  const saveRef = useRef(save);
   saveRef.current = save;
   const flush = useCallback(async () => {
-    clearTimeout(timer.current); timer.current = null;
+    clearTimeout(timer.current);
+    timer.current = null;
     const mine = latest.current;
     if (!mine || out.current) return;
-    out.current = true; setSaid('Saving the order…');
+    out.current = true;
+    setSaid('Saving the order…');
     let r;
-    try { r = await saveRef.current(mine); } catch (e) { r = { ok: false, reason: e?.message }; }
+    try {
+      r = await saveRef.current(mine);
+    } catch (e) {
+      r = { ok: false, reason: e?.message };
+    }
     out.current = false;
-    if (r?.ok === false) { latest.current = null; setIds(null); setSaid(`The order was not saved: ${r.reason || 'the database refused it'}. The pictures are back where they were.`); return; }
-    if (latest.current !== mine) { flush(); return; }
-    latest.current = null; setIds(null); setSaid('Order saved.');
+    if (r?.ok === false) {
+      latest.current = null;
+      setIds(null);
+      setSaid(`The order was not saved: ${r.reason || 'the database refused it'}. The pictures are back where they were.`);
+      return;
+    }
+    if (latest.current !== mine) {
+      flush();
+      return;
+    }
+    latest.current = null;
+    setIds(null);
+    setSaid('Order saved.');
   }, []);
-  const put = useCallback((next, now = false) => {
-    latest.current = next; setIds(next); setSaid('');
-    clearTimeout(timer.current);
-    timer.current = setTimeout(flush, now ? 0 : waitMs);
-  }, [flush, waitMs]);
+  const put = useCallback(
+    (next, now = false) => {
+      latest.current = next;
+      setIds(next);
+      setSaid('');
+      clearTimeout(timer.current);
+      timer.current = setTimeout(flush, now ? 0 : waitMs);
+    },
+    [flush, waitMs]
+  );
   // Leaving the page saves what was moved rather than losing it.
-  useEffect(() => () => { if (timer.current) flush(); }, [flush]);
+  useEffect(
+    () => () => {
+      if (timer.current) flush();
+    },
+    [flush]
+  );
   const list = useMemo(() => {
     if (!ids) return shown;
     const at = new Map(ids.map((id, i) => [id, i]));
@@ -78,15 +110,26 @@ export default function PictureOrder({ photos, loadImage, loadThumb, onDone, onC
   const [ids, setIds] = useState(() => photos.map((p) => p.id));
   const [taps, setTaps] = useState([]);
   const [held, setHeld] = useState(null);
-  const grid = useRef(null); const press = useRef(null); const heldRef = useRef(null); const dragged = useRef(false);
+  const grid = useRef(null);
+  const press = useRef(null);
+  const heldRef = useRef(null);
+  const dragged = useRef(false);
   const byId = useMemo(() => new Map(photos.map((p) => [p.id, p])), [photos]);
   const settled = (list, first) => [...first, ...list.filter((id) => !first.includes(id))];
 
   const pickUp = (id) => {
-    setIds((list) => settled(list, taps)); setTaps([]);
-    heldRef.current = id; dragged.current = true; setHeld(id);
+    setIds((list) => settled(list, taps));
+    setTaps([]);
+    heldRef.current = id;
+    dragged.current = true;
+    setHeld(id);
   };
-  const letGo = () => { clearTimeout(press.current?.timer); press.current = null; heldRef.current = null; setHeld(null); };
+  const letGo = () => {
+    clearTimeout(press.current?.timer);
+    press.current = null;
+    heldRef.current = null;
+    setHeld(null);
+  };
   const down = (id) => (e) => {
     if (e.button) return;
     dragged.current = false;
@@ -98,7 +141,11 @@ export default function PictureOrder({ photos, loadImage, loadThumb, onDone, onC
     if (!p) return;
     if (!heldRef.current) {
       if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8) return;
-      if (p.touch) { clearTimeout(p.timer); press.current = null; return; } // a scroll, not a drag
+      if (p.touch) {
+        clearTimeout(p.timer);
+        press.current = null;
+        return;
+      } // a scroll, not a drag
       pickUp(p.id);
     }
     const over = document.elementFromPoint?.(e.clientX, e.clientY)?.closest?.('[data-order-id]')?.dataset.orderId;
@@ -109,12 +156,17 @@ export default function PictureOrder({ photos, loadImage, loadThumb, onDone, onC
   useEffect(() => {
     const el = grid.current;
     if (!el) return undefined;
-    const still = (e) => { if (heldRef.current) e.preventDefault(); };
+    const still = (e) => {
+      if (heldRef.current) e.preventDefault();
+    };
     el.addEventListener('touchmove', still, { passive: false });
     return () => el.removeEventListener('touchmove', still);
   }, []);
   const tap = (id) => () => {
-    if (dragged.current) { dragged.current = false; return; }
+    if (dragged.current) {
+      dragged.current = false;
+      return;
+    }
     setTaps((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]));
   };
 
@@ -124,24 +176,53 @@ export default function PictureOrder({ photos, loadImage, loadThumb, onDone, onC
         <strong>Press and hold a picture, then drag it.</strong> Or tap them in the order you want: 1, 2, 3. The ones you do not tap follow after.
       </p>
       <div className="flex flex-wrap gap-2 mb-2">
-        <button type="button" className={MAIN} data-testid="picture-order-save" onClick={() => onDone(settled(ids, taps))}>Save this order</button>
-        {taps.length > 0 && <button type="button" className={PLAIN} onClick={() => setTaps([])}>Clear the numbers</button>}
-        <button type="button" className={PLAIN} onClick={onCancel}>Cancel</button>
+        <button type="button" className={MAIN} data-testid="picture-order-save" onClick={() => onDone(settled(ids, taps))}>
+          Save this order
+        </button>
+        {taps.length > 0 && (
+          <button type="button" className={PLAIN} onClick={() => setTaps([])}>
+            Clear the numbers
+          </button>
+        )}
+        <button type="button" className={PLAIN} onClick={onCancel}>
+          Cancel
+        </button>
       </div>
-      <ul ref={grid} className="grid grid-cols-4 sm:grid-cols-8 gap-1 select-none" style={{ overflowAnchor: 'none', WebkitTouchCallout: 'none' }} onPointerMove={move} onPointerUp={letGo} onPointerCancel={letGo}>
+      <ul
+        ref={grid}
+        className="grid grid-cols-4 sm:grid-cols-8 gap-1 select-none"
+        style={{ overflowAnchor: 'none', WebkitTouchCallout: 'none' }}
+        onPointerMove={move}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+      >
         {ids.map((id, i) => {
           const p = byId.get(id);
           const n = taps.indexOf(id);
           return (
-            <li key={id} data-order-id={id} className={`relative border-2 ${held === id ? 'border-[#2F5D50] opacity-60' : n >= 0 ? 'border-[#2F5D50]' : 'border-[#E8E4DC]'}`}>
+            <li
+              key={id}
+              data-order-id={id}
+              className={`relative border-2 ${held === id ? 'border-[#2F5D50] opacity-60' : n >= 0 ? 'border-[#2F5D50]' : 'border-[#E8E4DC]'}`}
+            >
               <button
-                type="button" className={`block w-full cursor-grab ${FOCUS}`} onPointerDown={down(id)} onClick={tap(id)}
-                onContextMenu={(e) => e.preventDefault()} data-testid={`order-${id}`}
+                type="button"
+                className={`block w-full cursor-grab ${FOCUS}`}
+                onPointerDown={down(id)}
+                onClick={tap(id)}
+                onContextMenu={(e) => e.preventDefault()}
+                data-testid={`order-${id}`}
                 aria-label={`${p.caption || 'Picture'}, place ${i + 1}${n >= 0 ? `, chosen ${n + 1}` : ''}`}
               >
-                <span className="block pointer-events-none"><SharpPicture photo={p} loadImage={loadImage} loadThumb={loadThumb} alt="" className="aspect-square w-full object-cover" /></span>
+                <span className="block pointer-events-none">
+                  <SharpPicture photo={p} loadImage={loadImage} loadThumb={loadThumb} alt="" className="aspect-square w-full object-cover" />
+                </span>
               </button>
-              <span className={`absolute top-0 left-0 px-1.5 py-0.5 text-[0.75rem] pointer-events-none ${n >= 0 ? 'bg-[#2F5D50] text-white' : 'bg-white text-[#1A1815]'}`}>{n >= 0 ? n + 1 : taps.length ? '' : i + 1}</span>
+              <span
+                className={`absolute top-0 left-0 px-1.5 py-0.5 text-[0.75rem] pointer-events-none ${n >= 0 ? 'bg-[#2F5D50] text-white' : 'bg-white text-[#1A1815]'}`}
+              >
+                {n >= 0 ? n + 1 : taps.length ? '' : i + 1}
+              </span>
             </li>
           );
         })}
