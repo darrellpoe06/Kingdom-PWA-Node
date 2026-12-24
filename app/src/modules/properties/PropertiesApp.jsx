@@ -84,7 +84,7 @@ import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobCrew f
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
-import TeamActivity from './TeamActivity.jsx';
+import TeamActivity from './TeamActivity.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
@@ -1785,7 +1785,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'dispatch':
             return <DispatchTab door={activeDoor} rental={activeRental} open={openWork} workers={workers} onDispatch={dispatchJob} />;
           case 'thread':
-            return <ThreadTab messages={seen.messages} names={speakerNames} toTeam={role === 'field_worker'} onSend={role === 'field_worker' ? addNote : sendMessage}
+            return <ThreadTab messages={seen.messages} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} onSend={role === 'field_worker' ? addNote : sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
             return <>{homePeople}<HistoryTab history={history} onNote={addNote} family={role === 'owner'}
@@ -1911,7 +1911,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }} />
               {/* WHO SEES WHAT (DR-1198): the evaluated matrix, read where
                   people are invited, one face at a time. */}
-              {role === 'owner' && !preview && <TeamActivity invites={invites} />}
+              {role === 'owner' && !preview && <><TeamActivity invites={invites} /><HowWeTalk invites={invites} /></>}
               {(role === 'owner' || role === 'manager') && <AccessMatrix />}
             </>);
           default:
@@ -2384,8 +2384,9 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
   );
 }
 
-function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = false }) {
+function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = false, me = null }) {
   const [body, setBody] = useState('');
+  const [marks, setMark] = useMyMarks(me);
   return (
     <Card title="Messages">
       {unread && <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="thread-unread">{unread}</p>}
@@ -2396,9 +2397,11 @@ function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = fal
               {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
             </div>
             <div className="text-sm text-[#1A1815]" style={serif}>{m.body}</div>
+            {me && <MarkMessage message={m} mine={m.sender_user_id === me} marked={marks.has(m.id)} onMarked={setMark} />}
           </div>
         ))}
       </div>
+      {!toTeam && <ReadItOnceMore body={body} />}
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={toTeam ? 'What you saw and checked, and what you are not sure of' : 'Write a message'} aria-label={toTeam ? 'Tell the team' : 'Write a message'}
         className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
       <Btn tone="primary" disabled={!body.trim()} onClick={() => { onSend(body); setBody(''); }}>{toTeam ? 'Tell the team' : 'Send'}</Btn>

@@ -8565,6 +8565,21 @@
       "notes": "Measured on the channel feed: aRYQsQ7zyGY (0 views) and xjzBSUYEYzc (270 views)."
     },
     {
+      "id": "properties-respect",
+      "date": "2026-12-24",
+      "task": "Messages can be marked; the owner sees how each person talks and how long tenants wait",
+      "drs": [
+        "DR-2295"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "courses-fully-completed",
       "date": "2026-11-12",
       "task": "Courses fully completed counts the row's own best pass and each course names the exams still owed",

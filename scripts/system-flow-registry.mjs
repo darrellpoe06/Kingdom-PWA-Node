@@ -1793,6 +1793,12 @@ const NODES = [
     writes: [{ res: 'db:application_documents', token: "rpc('send_application_document'" }],
     seeds: [],
   }),
+  app('app/src/modules/properties/respect.js', {
+    id: 'how-we-talk', name: 'How everyone talks to each other (DR-2295)', purpose: 'Either side marks a message that was not respectful; the owner reads it, with what came before it, by person.',
+    reads: [{ res: 'db:message_marks', token: "from('message_marks')" }, { res: 'db:tenant_messages', token: "from('tenant_messages')" }],
+    writes: [{ res: 'db:message_marks', token: "rpc('write_message_mark'" }],
+    seeds: [],
+  }),
   app('app/src/modules/properties/job-crew.js', {
     id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
     reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }],
