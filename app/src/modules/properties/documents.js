@@ -31,7 +31,7 @@
 // A blank a record cannot fill is left as a NAMED blank — `[…]` with the field
 // listed in `blanks` — never a plausible-looking invention (DR-0076).
 // =============================================================================
-import { ROOM_DEFAULTS, canSwitchToByRoom } from './coliving.js';
+import { ROOM_DEFAULTS, outstandingItems } from './coliving.js';
 import { FCRA_RIGHTS } from './intake.js';
 import { NOT_SELECTED } from './application-status.js';
 import { sayDate } from './document-defaults.js';
@@ -66,6 +66,22 @@ export const LEASE_TERMS = Object.freeze({
   rentersInsurance: null,
 });
 
+/** What is different when one co-renter leases one room. */
+export const ROOM_TERMS = Object.freeze({
+  occupants: 'nobody else',
+  tenantUtilities: 'none',
+  landlordUtilities: 'all of them: electricity, gas, water, sewer, trash and internet',
+});
+const ROOM_CLAUSES = Object.freeze([
+  '',
+  '18. One home, several leases',
+  '',
+  'Tenant leases one room. Each co-renter has a separate lease and owes only the rent on it.',
+  `Shared: ${ROOM_DEFAULTS.shared}. The house rules are attached.`,
+  'Room access is by smart lock, issued at move-in and revoked at move-out; the lock keeps an access log at the door.',
+  'There is no camera, microphone or sensor inside any room \u2014 not now and not later.',
+]);
+
 export const COUNSEL_LINE =
   'DRAFT — a starting point built from Poe Properties’ own records and recorded practice. Route to counsel for legal-sufficiency review before it is given to anyone to sign. Not legal advice.';
 
@@ -90,7 +106,7 @@ function fill(value, label) {
 export const DOCUMENT_SET = Object.freeze([
   Object.freeze({ id: 'lease-whole-unit', title: 'Residential lease — whole unit', requires: ['door', 'tenancy'], regulated: null,
     why: 'The agreement for a conventional whole-unit tenancy.' }),
-  Object.freeze({ id: 'lease-by-room', title: 'Room lease — co-living', requires: ['door', 'room', 'tenancy'], regulated: 'Per-room tenancy law differs by parcel (DR-029). This document is gated behind the co-living compliance checklist and cannot be produced until it is cleared.',
+  Object.freeze({ id: 'lease-by-room', title: 'Room lease — co-living', requires: ['door', 'tenancy'], regulated: 'Renting rooms separately can need a license, and its rules differ by city and by parcel (DR-029).',
     why: 'The agreement for one room in a rent-by-the-room house.' }),
   Object.freeze({ id: 'house-rules', title: 'House rules — shared spaces', requires: ['door'], regulated: null,
     why: 'The spec requires explicit house rules wherever living room and bathrooms are shared (DR-027).' }),
@@ -141,12 +157,11 @@ export function buildDocument(id, records = {}) {
 
   const { door = null, tenancy = null, room = null, worker = null, application = null, request = null, clearances = [] } = records;
 
-  // The co-living gate is structural here too: a room lease cannot be produced
-  // for a door whose legal regime has not been cleared (DR-029).
-  if (id === 'lease-by-room') {
-    const gate = canSwitchToByRoom(clearances);
-    if (!gate.ok) return { ok: false, reason: 'coliving-not-cleared', message: gate.message, outstanding: gate.outstanding };
-  }
+  // One family for the whole home, or one co-renter for one room: the landlord
+  // decides each time (Darrell, 2026-12-24). A room lease opens as a draft and
+  // names what the city must be asked first; switching a home to by-the-room is
+  // still held by the checklist (DR-029, coliving.js).
+  const before = id === 'lease-by-room' ? outstandingItems(clearances).map((c) => `${c.label}: ${c.question}`) : [];
 
   for (const need of spec.requires) {
     const have = { door, tenancy, room, worker, application, request }[need];
@@ -184,6 +199,7 @@ export function buildDocument(id, records = {}) {
   if (records.today && id !== 'notice-late-rent') lines.push(`Date: ${dateOf(records.today)}`, '');
 
   switch (id) {
+    case 'lease-by-room':
     case 'lease-whole-unit': {
       // THE ACTUAL CONTRACT (2026-08-28). This used to be ten lines — property,
       // tenant, term, rent, deposit — which is a cover sheet, not something
@@ -197,16 +213,19 @@ export function buildDocument(id, records = {}) {
       // for this door's state and city — so a draft says "confirm against 765
       // ILCS 710" rather than a number recalled from nowhere.
       const inForce = leaseInForce(records.leaseTemplate);
-      const values = { ...LEASE_TERMS, ...(records.leaseTerms || {}) };
+      const byRoom = id === 'lease-by-room';
+      const own = room || {};
+      // A co-renter pays for a room with the utilities in it; a family pays its own.
+      const values = { ...LEASE_TERMS, ...(byRoom ? ROOM_TERMS : {}), ...(records.leaseTerms || {}) };
       const rendered = renderLease(inForce.template, {
         value: (name) => {
           switch (name) {
-            case 'property': return property;
-            case 'tenant': return tenancy.tenant_name;
+            case 'property': return byRoom ? `${own.name || '[which room]'}, a private bedroom at ${property}, with shared use of the ${ROOM_DEFAULTS.shared}` : property;
+            case 'tenant': return byRoom ? own.tenant : tenancy.tenant_name;
             case 'leaseStart': return dateOf(tenancy.lease_start);
             case 'leaseEnd': return dateOf(tenancy.lease_end);
-            case 'rent': return money(tenancy.monthly_rent);
-            case 'deposit': return money(tenancy.deposit);
+            case 'rent': return money(byRoom ? own.monthly_rent || ROOM_DEFAULTS.monthlyRent : tenancy.monthly_rent);
+            case 'deposit': return money(byRoom ? own.deposit : tenancy.deposit);
             default: return values[name] ?? null;
           }
         },
@@ -225,23 +244,11 @@ export function buildDocument(id, records = {}) {
           : 'Template: this instance\u2019s own saved lease.',
         '',
         ...rendered.lines,
+        ...(byRoom ? ROOM_CLAUSES : []),
       );
+      if (byRoom && !own.name) blanks.push('which room');
       break;
     }
-    case 'lease-by-room':
-      lines.push(
-        `House: ${line(property, 'house address')}`,
-        `Room: ${line(room.name, 'room name')}`,
-        `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
-        `Term: ${line(dateOf(tenancy.lease_start), 'lease start')} to ${line(dateOf(tenancy.lease_end), 'lease end')}`,
-        `Monthly rent: ${line(money(room.monthly_rent || ROOM_DEFAULTS.monthlyRent), 'room rent')}${ROOM_DEFAULTS.utilitiesIncluded ? ', utilities included' : ''}.`,
-        `Occupancy for this room: up to ${room.occupancy || ROOM_DEFAULTS.occupancyMin}.`,
-        '',
-        `Shared: ${ROOM_DEFAULTS.shared}.`,
-        'Room access is by smart lock, issued at move-in and revoked at move-out; the lock keeps an access log at the door.',
-        'There is no camera, microphone or sensor inside any room — not now and not later.',
-      );
-      break;
     case 'pet-addendum': {
       // THE WRITTEN APPROVAL (pet-policy.js, requirement 1). The animal's own
       // facts are blanks a person fills, because the app holds no pet record
@@ -343,7 +350,7 @@ export function buildDocument(id, records = {}) {
         `Applicant: ${line(application.applicant_name, 'applicant name')}`,
         '',
         'Your application is approved. Next: the lease, the deposit, and a move-in date that works for you.',
-        'Once you are on the lease, the app is where you report anything broken and where every message and date is kept — for you as much as for us.',
+        'Once you are on the lease, the app is where you report anything broken, message us, and see our updates on the work and when it is expected to be done.',
       );
       break;
     case 'application-declined':
@@ -397,7 +404,7 @@ export function buildDocument(id, records = {}) {
   return {
     ok: true, needsAPick: PICKED.includes(id),
     id, title: spec.title,
-    lines, blanks,
+    lines, blanks, before,
     regulated: spec.regulated,
     // Per-party acknowledgment, timestamped — "they were told", on the record
     // (DR-0101 §7). The document is not acknowledged until a person does it.

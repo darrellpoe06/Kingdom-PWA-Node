@@ -4812,6 +4812,22 @@
       "notes": "Spoken mid-build of DR-1386."
     },
     {
+      "id": "properties-job-crew-privacy",
+      "date": "2026-12-24",
+      "task": "A job has a crew with a link, switches and answers; our notes closed to tenants; tenant updates with a day; room lease opens",
+      "drs": [
+        "DR-2293",
+        "DR-2294"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "sov118-a-wise-man-scaleth-the-city-of-the-mighty",
       "date": "2026-12-08",
       "task": "Sovereign A.I. week 118 from one word over an engineering newsletter: why a small, well-trained model can beat a big one, extra tries need a real checker, the system's share of the win, and a fair comparison",

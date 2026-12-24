@@ -1,0 +1,94 @@
+// =============================================================================
+// job-crew — everyone on a job, and what each of them sees (DR-2293, 0367)
+// =============================================================================
+// Darrell, 2026-12-24: "thorough understanding of what's going on before they
+// get there", "a second 1099 worker... for follow-up or to go help", and "take
+// people out and not allow them to see certain things". The database holds every
+// rule; this names the choices, builds the link and calls the functions.
+// =============================================================================
+import supabase from '../../lib/supabase.js';
+import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
+import { POE_PROPERTIES } from './config.js';
+
+export const JOB_PARAM = 'job';
+const isKey = (v) => /^[0-9a-f]{64}$/.test(String(v ?? '').trim().toLowerCase());
+
+export const PARTS = Object.freeze([
+  Object.freeze({ id: 'looking', label: 'Only looking: can they do it, and for how much?', short: 'Asked to look', sees: { pictures: true, history: false, document: false } }),
+  Object.freeze({ id: 'lead', label: 'Doing the job', short: 'Doing the job', sees: { pictures: true, history: true, document: true } }),
+  Object.freeze({ id: 'helper', label: 'Extra hands', short: 'Extra hands', sees: { pictures: true, history: false, document: true } }),
+  Object.freeze({ id: 'follow-up', label: 'Follow-up after the first visit', short: 'Follow-up', sees: { pictures: true, history: true, document: true } }),
+]);
+export const partOf = (id) => PARTS.find((p) => p.id === id) || PARTS[0];
+
+/** The things that are turned on or off for one person on one job. */
+export const SEES = Object.freeze([
+  Object.freeze({ id: 'pictures', field: 'sees_pictures', label: 'Pictures and video of this job' }),
+  Object.freeze({ id: 'history', field: 'sees_history', label: 'What was done at this home before' }),
+  Object.freeze({ id: 'document', field: 'can_document', label: 'Add pictures and say it is fixed' }),
+]);
+
+export function jobUrl(token) {
+  return isKey(token) ? `${CANONICAL_APP_ORIGIN}${POE_PROPERTIES.scope}?${JOB_PARAM}=${String(token).trim().toLowerCase()}` : null;
+}
+export function readJobKey(search = '') {
+  try {
+    const v = new URLSearchParams(String(search || '')).get(JOB_PARAM);
+    return isKey(v) ? v.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The text that goes with the link. Never the tenant's name or number. */
+export function crewText({ name = '', part = 'looking', title = '', token } = {}) {
+  const first = String(name || '').trim().split(/\s+/)[0];
+  const ask = part === 'looking' ? 'Can you look at this job and tell us if you can do it, how much, and when?' : 'Here is the job. Please look it over before you go. Tell us what you find, and we will tell the tenant.';
+  return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. ${ask}\n${title}\nPictures and details: ${jobUrl(token)}`;
+}
+
+/** What a crew member answered, in one line. */
+export function answerLine(a) {
+  if (!a) return '';
+  return [a.can === false ? 'Cannot do it' : 'Can do it', a.price && `price ${a.price}`, a.when && `when: ${a.when}`, a.note].filter(Boolean).join('. ');
+}
+
+const no = (reason, error) => ({ ok: false, reason, error: error?.message || null });
+async function call(client, fn, args) {
+  try {
+    const { data, error } = await client.rpc(fn, args);
+    return error ? no('refused', error) : { ok: true, data };
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+export async function loadCrew(requestIds = [], client = supabase) {
+  if (!requestIds.length) return { ok: true, crew: [] };
+  try {
+    const { data, error } = await client.from('work_order_crew').select('*').in('request_id', requestIds).order('added_at', { ascending: true });
+    return error ? no('read-failed', error) : { ok: true, crew: data || [] };
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+export const addToJob = ({ requestId, name, phone = null, userId = null, part = 'looking', sees = partOf(part).sees }, client = supabase) =>
+  call(client, 'add_to_job', { p_request: requestId, p_name: name, p_phone: phone, p_user: userId, p_part: part, p_pictures: !!sees.pictures, p_history: !!sees.history, p_document: !!sees.document });
+export const changeCrew = (id, { part = null, pictures = null, history = null, document = null, off = false } = {}, client = supabase) =>
+  call(client, 'change_job_crew', { p_crew: id, p_part: part, p_pictures: pictures, p_history: history, p_document: document, p_off: off });
+export const openJobLook = (token, client = supabase) => call(client, 'open_job_look', { p_token: token });
+export const jobLookMedia = (token, doc, client = supabase) => call(client, 'job_look_media', { p_token: token, p_doc: doc });
+export const answerJobLook = (token, a, client = supabase) =>
+  call(client, 'answer_job_look', { p_token: token, p_can: a.can !== false, p_price: a.price || '', p_when: a.when || '', p_note: a.note || '' });
+
+/** Tell the tenant, once we know: taken care of, and by when (0368). */
+export const tellTenant = (requestId, body, expected, client = supabase) => call(client, 'tell_tenant', { p_request: requestId, p_body: body || '', p_expected: expected || null });
+
+/** The pictures and video on one job, for a worker who is signed in. */
+export async function loadJobPictures(requestId, client = supabase) {
+  try {
+    const { data, error } = await client.from('request_documentation').select('id, note, image_data, has_video, created_at').eq('request_id', requestId).order('created_at', { ascending: true });
+    return error ? no('read-failed', error) : { ok: true, pictures: (data || []).filter((d) => d.image_data || d.has_video) };
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}

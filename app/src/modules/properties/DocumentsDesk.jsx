@@ -85,6 +85,7 @@ export default function DocumentsDesk({
   const [apps, setApps] = useState([]);
   const [details, setDetails] = useState({});
   const [dates, setDates] = useState(null);
+  const [room, setRoom] = useState({ name: '', tenant: '', monthly_rent: '', deposit: '' }); // one co-renter's room
   const [utilities, setUtilities] = useState({}); // this home's own, never the next one's
   const [busy, setBusy] = useState(false);
   const [law, setLaw] = useState(null);
@@ -141,7 +142,7 @@ export default function DocumentsDesk({
   // Any document opens. With nobody picked, the person or the job is a line to fill in.
   const recordsOf = (id) => {
     if (PICKED.includes(id)) return { ...base, [kindOf(id)]: lists[kindOf(id)].find((x) => x.id === picked)?.row || {} };
-    return isLease(id) && base.tenancy ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end }, leaseTerms: utilities } : base;
+    return isLease(id) && base.tenancy ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end }, leaseTerms: utilities, room } : base;
   };
   const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
   const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
@@ -203,12 +204,12 @@ export default function DocumentsDesk({
               <span className="text-[0.9375rem] text-[#1A1815]" style={serif}>
                 {d.title}
               </span>
-              {d.ready || d.reason === 'coliving-not-cleared' ? (
+              {d.ready ? (
                 <button type="button" className={ghost} aria-expanded={openId === d.id} onClick={() => start(d.id)}>
                   {openId === d.id ? 'Close' : 'Open'}
                 </button>
               ) : (
-                <span className="text-[0.75rem] text-[#5A5751]">{d.reason === 'missing-room' ? 'For a home rented by the room' : 'Choose a home first'}</span>
+                <span className="text-[0.75rem] text-[#5A5751]">Choose a home first</span>
               )}
             </div>
             <div className="text-sm text-[#5A5751]" style={serif}>
@@ -262,6 +263,31 @@ export default function DocumentsDesk({
                       <input className={field} value={utilities[k] ?? LEASE_TERMS[k]} maxLength={400} onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })} />
                     </label>
                   ))}
+                </div>
+              )}
+              {open.id === 'lease-by-room' && (
+                <div className="grid gap-2 sm:grid-cols-2 mt-2" data-testid="room-lease">
+                  {[
+                    ['name', 'Which room', 'The front bedroom'],
+                    ['tenant', 'Co-renter\u2019s full name', ''],
+                    ['monthly_rent', 'Rent for the room each month', '1000'],
+                    ['deposit', 'Security deposit', ''],
+                  ].map(([k, label, hint]) => (
+                    <label key={k} className="block text-sm text-[#5A5751]">
+                      {label}
+                      <input className={field} value={room[k]} placeholder={hint} maxLength={120} onChange={(e) => setRoom({ ...room, [k]: /rent|deposit/.test(k) ? e.target.value.replace(/[^\d.]/g, '') : e.target.value })} />
+                    </label>
+                  ))}
+                </div>
+              )}
+              {open.before?.length > 0 && (
+                <div className="border-l-2 border-[#8A6510] pl-3 mt-3 text-sm text-[#1A1815]" data-testid="before-a-room-lease">
+                  <strong>Before anyone signs, ask the city, the insurer and your lawyer:</strong>
+                  <ul>
+                    {open.before.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
               {open.id === 'lease-whole-unit' && rental?.unit && (

@@ -80,7 +80,7 @@ import { tenancyRowForDoor, tenancyForTenantInvite, advertisedPriceFollows } fro
 import { areaKeyFor, describeAddress, linkToAddress } from './addressing.js';
 import { addressNow, useAddress } from './use-address.js';
 import supabase from '../../lib/supabase.js';
-import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx';
+import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobCrew from './JobCrew.jsx'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
@@ -989,6 +989,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     let saved = 0;
     if (res.ok && res.row && res.row.id) {
       for (const f of pics) { const a = await attachPicture(res.row.id, f, ''); if (a && a.ok) saved += 1; }
+      for (const f of form.videos || []) await attachVideo(res.row.id, f, '');
     }
     say(res.ok ? `Work order filed${saved ? ` with ${saved} picture${saved === 1 ? '' : 's'}` : ''}.` : `Could not file it: ${res.reason}`);
     refresh();
@@ -1022,7 +1023,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   const attachVideo = async (requestId, file, note) => {
     if (!workDoor || !requestId || !file) return { ok: false };
     if (!/^video\//.test(file.type || '')) { say('That is not a video.'); return { ok: false }; }
-    if (file.size > VIDEO_MAX_BYTES) { say('That video is over 25 MB. Record a shorter clip (about 30 seconds) of the finished work.'); return { ok: false }; }
+    if (file.size > VIDEO_MAX_BYTES) { say('That video is over 25 MB. Record a shorter clip, about 30 seconds.'); return { ok: false }; }
     const video = await new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result || ''));
@@ -1043,7 +1044,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // they have signed in, their name always), marks it scheduled, and writes a
   // note on the door's record naming who was sent and when. The text is the
   // worker's copy; the record is the family's.
-  const dispatchJob = async (request, worker) => {
+  const dispatchJob = async (request, worker, byText = '') => {
     if (!workDoor || !request || !worker) return;
     const rec = dispatchRecord({ request, worker });
     if (!rec) { say('That work order is closed; nothing to send.'); return; }
@@ -1052,6 +1053,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     if (rec.status && rec.status !== request.status) await setWorkOrderStatus(request.id, rec.status);
     await postNote(buildTenancyNote({ instanceId: workDoor.instanceId, tenancyId: workDoor.tenancyId, rentalId: workDoor.rentalId, requestId: request.id, authorRole: realRole, body: rec.note }));
     say(`${request.title}: sent to ${worker.name}, and the record says so.`);
+    // The text opens with the link to the job itself: pictures, video, what was done before (DR-2293).
+    const on = await addToJob({ requestId: request.id, name: worker.name, phone: worker.phone, userId: worker.userId, part: 'lead', sees: partOf('lead').sees });
+    if (byText) window.location.href = smsHref(worker.phone, on.ok ? `${byText}\n${crewText({ part: 'lead', token: on.data?.token }).split('\n').pop()}` : byText);
     refresh();
   };
 
@@ -1753,7 +1757,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               <WorkTab
                 door={workDoor} place={workDoor} requests={seen.requests} open={openWork} docs={seen.docs} role={role}
                 mine={role === 'field_worker' || activeTab === 'jobs' ? myJobs(openWork, { userId: me, label: myLabel }) : null}
-                workers={workers}
+                workers={workers} notes={seen.notes} onTold={refresh}
                 canFile={role !== 'field_worker' || Boolean(workDoor && workDoor.rentalId)} canManage={role === 'owner' || role === 'manager'}
                 onFile={submitWorkOrder} onStatus={async (id, s) => { await setWorkOrderStatus(id, s); refresh(); }}
                 onAssign={async (id, label) => {
@@ -1781,7 +1785,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'dispatch':
             return <DispatchTab door={activeDoor} rental={activeRental} open={openWork} workers={workers} onDispatch={dispatchJob} />;
           case 'thread':
-            return <ThreadTab messages={seen.messages} names={speakerNames} onSend={sendMessage}
+            return <ThreadTab messages={seen.messages} names={speakerNames} toTeam={role === 'field_worker'} onSend={role === 'field_worker' ? addNote : sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
             return <>{homePeople}<HistoryTab history={history} onNote={addNote} family={role === 'owner'}
@@ -2138,11 +2142,12 @@ function ProofSetting({ request, onProof }) {
   );
 }
 
-function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, onFile, onStatus, onAssign, onDocument, onPicture, onVideo, onProof, workers = [], mine = null }) {
+function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, onFile, onStatus, onAssign, onDocument, onPicture, onVideo, onProof, onTold, notes = [], workers = [], mine = null }) {
   const [title, setTitle] = useState('');
   const [detail, setDetail] = useState('');
   const [priority, setPriority] = useState('normal');
   const [pictures, setPictures] = useState([]);
+  const [videos, setVideos] = useState([]);
   const addPics = (e) => { const fs = Array.from((e.target.files) || []); if (fs.length) setPictures((p) => [...p, ...fs]); e.target.value = ''; };
   const docsFor = (id) => (docs || []).filter((d) => d.request_id === id);
   // A worker sees THEIR jobs on this door (assigned by user id or by the name
@@ -2170,6 +2175,10 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
               Choose pictures
               <input type="file" accept="image/*" multiple className="sr-only" aria-label="Choose pictures for this report" onChange={addPics} />
             </label>
+            <label className="text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border border-[#E8E4DC] bg-white text-[#1A1815] cursor-pointer inline-flex items-center">
+              {videos.length ? 'Video ready' : 'Add a video'}
+              <input type="file" accept="video/*" className="sr-only" aria-label="Add a video to this report" onChange={(e) => { const v = e.target.files && e.target.files[0]; if (v) setVideos([v]); e.target.value = ''; }} />
+            </label>
             {pictures.length > 0 && (
               <span className="text-xs text-[#5A5751]" style={serif} data-testid="report-pictures">
                 {pictures.length} picture{pictures.length === 1 ? '' : 's'} ready
@@ -2177,7 +2186,7 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
               </span>
             )}
             <Btn tone="primary" disabled={!title.trim() || !(door || place)}
-              onClick={() => { onFile({ title, detail, priority, pictures }); setTitle(''); setDetail(''); setPriority('normal'); setPictures([]); }}>
+              onClick={() => { onFile({ title, detail, priority, pictures, videos }); setVideos([]); setTitle(''); setDetail(''); setPriority('normal'); setPictures([]); }}>
               File it
             </Btn>
           </div>
@@ -2250,6 +2259,8 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
                 {onProof && <ProofSetting request={r} onProof={onProof} />}
               </div>
             )}
+            {canManage ? (r.tenancy_id ? <TellTheTenant request={r} notes={notes} onDone={onTold} /> : null) : <LastTold request={r} notes={notes} />}
+            {canManage && <JobCrew request={r} workers={workers} onAssign={(p) => onAssign(r.id, p.name)} />}
             {role === 'field_worker' && <DocRow requestId={r.id} onDocument={onDocument} />}
           </div>
         ))}
@@ -2361,7 +2372,7 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
                   {r.status}{r.assigned_to_label ? ` \u00b7 assigned to ${r.assigned_to_label}` : ' \u00b7 not assigned'}{r.priority && r.priority !== 'normal' ? ` \u00b7 ${r.priority}` : ''}
                 </span>
               </span>
-              <a href={can ? smsHref(worker.phone, body) : undefined} onClick={() => { if (can) onDispatch(r, worker); }} data-testid="dispatch-text"
+              <a href={can ? smsHref(worker.phone, body) : undefined} onClick={(e) => { e.preventDefault(); if (can) onDispatch(r, worker, body); }} data-testid="dispatch-text"
                 className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 border focus:outline focus:outline-2 focus:outline-[#2F5D50] ${can ? 'bg-[#2F5D50] text-white border-[#2F5D50]' : 'pointer-events-none opacity-40 border-[#E8E4DC]'}`}>Text it</a>
               <a href={can ? telHref(worker.phone) : undefined} onClick={() => { if (can) onDispatch(r, worker); }}
                 className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 border focus:outline focus:outline-2 focus:outline-[#2F5D50] ${can ? 'border-[#E8E4DC] text-[#1A1815]' : 'pointer-events-none opacity-40 border-[#E8E4DC]'}`}>Call</a>
@@ -2373,7 +2384,7 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
   );
 }
 
-function ThreadTab({ messages, names = null, onSend, unread = null }) {
+function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = false }) {
   const [body, setBody] = useState('');
   return (
     <Card title="Messages">
@@ -2388,9 +2399,10 @@ function ThreadTab({ messages, names = null, onSend, unread = null }) {
           </div>
         ))}
       </div>
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder="Write a message" aria-label="Write a message"
+      <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={toTeam ? 'What you saw and checked, and what you are not sure of' : 'Write a message'} aria-label={toTeam ? 'Tell the team' : 'Write a message'}
         className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
-      <Btn tone="primary" disabled={!body.trim()} onClick={() => { onSend(body); setBody(''); }}>Send</Btn>
+      <Btn tone="primary" disabled={!body.trim()} onClick={() => { onSend(body); setBody(''); }}>{toTeam ? 'Tell the team' : 'Send'}</Btn>
+      {toTeam && <Empty>This goes to Poe Properties, not to the tenant. We find out what is true, make the plan, and tell the tenant ourselves.</Empty>}
     </Card>
   );
 }
@@ -2415,7 +2427,7 @@ function HistoryTab({ history, onNote, unread = null, unseen = [], family = fals
         </div>
       )}
       <Card title="Add to the record">
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={familyOnly ? 'A note only the family reads' : 'A note anyone on this door can read later'} aria-label="Add a note"
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={2} placeholder={familyOnly ? 'A note only the family reads' : (family ? 'A note for our team. The tenant does not read it' : 'A note for the record')} aria-label="Add a note"
           className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
         {family && (
           <label className="flex items-center gap-2 text-xs py-1 mb-1 min-h-[44px]" style={serif}>

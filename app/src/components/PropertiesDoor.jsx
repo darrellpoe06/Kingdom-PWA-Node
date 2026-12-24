@@ -26,6 +26,8 @@ import { WHO_OPTIONS } from '../modules/properties/model.js';
 import { readApplyTarget, readListingTarget, resolveScan } from '../modules/properties/apply-link.js';
 import { readReportToken } from '../modules/properties/guest-report.js';
 import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
+import JobLook from '../modules/properties/JobLook.jsx';
+import { readJobKey } from '../modules/properties/job-crew.js';
 import { readHomeTarget } from '../modules/properties/tenant-form.js';
 import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx';
 import { keepMyApplication, myKeptApplication, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
@@ -142,6 +144,7 @@ export default function PropertiesDoor() {
     () => (typeof window === 'undefined' ? null : readReportToken(window.location.search)),
     [],
   );
+  const jobKey = useMemo(() => (typeof window === 'undefined' ? null : readJobKey(window.location.search)), []); // a worker's link to one job (DR-2293)
   // A TENANT'S FORM (DR-2246): the link names the home. It holds the page through
   // its own sign-in, so the answers are never unmounted by the login they make.
   const home = useMemo(() => (typeof window === 'undefined' ? null : readHomeTarget(window.location.search)), []);
@@ -316,7 +319,7 @@ export default function PropertiesDoor() {
         {/* A GUEST'S CARD (DR-0898). A code scanned inside a short stay opens
             the report form, signed in or not: the guest came to say what is
             wrong, and nothing about a session changes what they may do. */}
-        {guestToken ? <GuestReportPage token={guestToken} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
+        {guestToken ? <GuestReportPage token={guestToken} /> : jobKey ? <JobLook token={jobKey} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
           <TenantForm rentalId={home} session={session} onOpenApp={() => { enterDoor(DOORS.properties); navigate(`${POE_PROPERTIES.scope}app/?properties=1`); }} />
         )) : (<>
         {session === undefined && (

@@ -19,6 +19,9 @@ import React, { useEffect, useState } from 'react';
 import { jobWhere, jobMapHref, SEEN_EVENT, JOB_KINDS } from '../../lib/assigned-work.js';
 import { compressImageFile, isLikelyImageFile } from '../../lib/image.js';
 import { FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
+import { loadJobVideo } from './cloud.js';
+import { loadJobPictures } from './job-crew.js';
+import { Seen } from './JobLook.jsx';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const BTN =
@@ -30,7 +33,37 @@ const PROOF = {
   'photos-and-video': 'Pictures and a video of the finished work are required before it is paid: add the picture here and the video from the door',
 };
 
-function Job({ job, canOpen, onOpen, onDocument }) {
+/** What the tenant showed, before the worker goes (DR-2293). */
+function WhatItLooksLike({ jobId, load }) {
+  const [state, setState] = useState(null);
+  useEffect(() => {
+    let on = true;
+    load(jobId).then((r) => on && setState(r));
+    return () => {
+      on = false;
+    };
+  }, [jobId, load]);
+  if (!state) return null;
+  if (!state.ok)
+    return (
+      <p role="alert" className="text-xs text-[#8C2F2F] mt-1">
+        The pictures could not be read. Pull down to read again.
+      </p>
+    );
+  if (!state.pictures.length) return null;
+  return (
+    <div className="grid grid-cols-2 gap-2 mt-2" data-testid="job-pictures">
+      {state.pictures.map((p) => (
+        <figure key={p.id} className="text-xs text-[#5A5751]">
+          <Seen item={p} load={async (id) => { const r = await loadJobVideo(id); return { ok: r.ok, data: r.video }; }} />
+          {p.note}
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+function Job({ job, canOpen, onOpen, onDocument, loadPictures }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
@@ -87,6 +120,7 @@ function Job({ job, canOpen, onOpen, onDocument }) {
           {job.detail}
         </p>
       )}
+      <WhatItLooksLike jobId={job.id} load={loadPictures} />
       {PROOF[job.proof_required] && (
         <p className="text-xs text-[#8A6510] mt-1" style={serif}>
           {PROOF[job.proof_required]}.
@@ -96,7 +130,7 @@ function Job({ job, canOpen, onOpen, onDocument }) {
         value={note}
         onChange={(e) => setNote(e.target.value)}
         type="text"
-        placeholder="What you did or found (optional)"
+        placeholder="What you saw and checked, and what you are not sure of"
         aria-label={`Note on ${job.title || 'this job'}`}
         className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mt-2"
         style={serif}
@@ -181,6 +215,7 @@ export default function MyWorkOrders({
   onOpen = () => {},
   post = async () => ({ ok: false }),
   onDone = () => {},
+  loadPictures = loadJobPictures,
 }) {
   const onDocument = async (job, doc) => {
     const r = await post(jobDocRow(job, doc));
@@ -209,7 +244,7 @@ export default function MyWorkOrders({
             : 'Nothing is assigned to you right now. When a job is sent to you it appears here, on every door, and the bell rings.'}
         </p>
       ) : (
-        jobs.map((j) => <Job key={j.id} job={j} canOpen={canOpen(j)} onOpen={onOpen} onDocument={onDocument} />)
+        jobs.map((j) => <Job key={j.id} job={j} canOpen={canOpen(j)} onOpen={onOpen} onDocument={onDocument} loadPictures={loadPictures} />)
       )}
     </section>
   );

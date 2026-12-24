@@ -130,25 +130,19 @@ describe('nothing here poses as finished or as legal advice', () => {
   });
 });
 
-describe('the co-living gate reaches the paperwork too (DR-029)', () => {
-  it('a room lease CANNOT be produced for an uncleared door', () => {
+describe('a room lease opens as a draft and says what to ask first (DR-029, DR-2293)', () => {
+  it('names every check nobody has cleared', () => {
     const r = buildDocument('lease-by-room', { door, tenancy, room });
-    expect(r.ok).toBe(false);
-    expect(r.reason).toBe('coliving-not-cleared');
-    expect(r.message).toMatch(/different legal regime/i);
-  });
-
-  it('and can once every checklist item is cleared', () => {
-    const r = buildDocument('lease-by-room', { door, tenancy, room, clearances: clearAll() });
     expect(r.ok).toBe(true);
+    expect(r.before).toHaveLength(CHECKLIST_IDS.length);
+    expect(buildDocument('lease-by-room', { door, tenancy, room, clearances: clearAll() }).before).toEqual([]);
     expect(r.lines.join('\n')).toContain('Front bedroom');
-    expect(r.lines.join('\n')).toMatch(/utilities included/);
   });
 
-  it('the room lease states the privacy line to the person living there (DR-028)', () => {
-    const r = buildDocument('lease-by-room', { door, tenancy, room, clearances: clearAll() });
-    expect(r.lines.join('\n')).toMatch(/no camera, microphone or sensor inside any room/i);
-    expect(r.lines.join('\n')).toMatch(/access log at the door/i);
+  it('states the privacy line to the person living there (DR-028)', () => {
+    const t = buildDocument('lease-by-room', { door, tenancy, room }).lines.join('\n');
+    expect(t).toMatch(/no camera, microphone or sensor inside any room/i);
+    expect(t).toMatch(/access log at the door/i);
   });
 });
 

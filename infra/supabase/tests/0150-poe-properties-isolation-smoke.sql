@@ -248,7 +248,8 @@ BEGIN
   PERFORM pg_temp.assert_write(w,
     format('INSERT INTO tenant_messages (instance_id, tenancy_id, from_role, body) VALUES (%L,%L,%L,%L)',
            inst, tenA, 'worker', 'Igniter is in; back Thursday morning.'),
-    'W speaks on the thread AS the worker', true);
+    'W speaks on the thread AS the worker', -- until 0368: a worker tells the team, and the team tells the tenant (DR-2294)
+    NOT EXISTS (SELECT 1 FROM pg_policies WHERE tablename = 'tenant_messages' AND policyname = 'tenant_messages_not_from_a_worker'));
 
   -- 6. THE BOOKS ARE THE INSTANCE'S. A rent.adjust manager may correct a balance
   --    but may NEVER stamp the posting columns.

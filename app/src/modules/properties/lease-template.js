@@ -127,7 +127,8 @@ export const DEFAULT_LEASE = Object.freeze([
   {
     heading: '7. Repairs and how they are reported',
     clauses: [
-      'Tenant reports anything broken through the Poe Properties app, where Tenant can watch the work order to done and read every message and date on it. A report by text or phone is also accepted and is entered on the same record.',
+      'Tenant reports anything broken through the Poe Properties app, where Landlord posts updates for Tenant: that the work is being taken care of, and when it is expected to be done. A report by text or phone is also accepted and is entered on the record.',
+      'What Landlord, its managers and its workers write to one another about the work is their own, and is not part of what Tenant is shown.',
       'Landlord responds to an emergency — no heat, no water, no power, a failure that makes the home unsafe — as fast as it can be got to, and to everything else within a reasonable time.',
       'Tenant reports a leak, a smell of gas, a failing smoke or carbon monoxide alarm, or water where water should not be, IMMEDIATELY. Damage that grows because it went unreported is Tenant’s.',
     ],
