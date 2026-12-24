@@ -4621,22 +4621,17 @@ function ChurchLearn({
   // before anyone opens it, and says plainly when it holds nothing.
   // The library's own live summary line (DR-1266), on the fold before it opens.
   const libraryLine = React.useMemo(() => censusLine(censusLibrary(courses)), [courses]);
-  // ONE RECORD, COUNTED ONCE (DR-2269): the strip, the tab, the class record
-  // and its panel all read these rows, so no two can show a different number.
+  // ONE RECORD, COUNTED ONCE (DR-2269, lib/one-record.js): the strip, the tab, the class record and its panel read these rows.
   const [devicePlaces, setDevicePlaces] = useState(() => listPlaces());
   React.useEffect(() => { setDevicePlaces(listPlaces()); }, [placesTick]);
   const myPlaces = React.useMemo(() => placesOfReader(devicePlaces, currentUserId), [devicePlaces, currentUserId]);
   const recordIndex = React.useMemo(() => catalogIndex(courses), [courses]);
-  const oneRecord = React.useMemo(() => (signedIn
-    ? recordRows({ records: (Array.isArray(learnerRecords) ? learnerRecords : []).map(rowToRecord), userId: currentUserId, places: myPlaces, progress, quizState, index: recordIndex, ageBand })
-    : []), [signedIn, learnerRecords, currentUserId, myPlaces, progress, quizState, recordIndex, ageBand]);
-  // THE RECORD, ANNOUNCED (DR-1261), from those same rows.
-  const recordHead = React.useMemo(() => (signedIn
-    ? recordHeadline({ records: oneRecord.filter((r) => !currentUserId || !r.userId || r.userId === currentUserId), courses, ageBand })
-    : null), [signedIn, oneRecord, currentUserId, courses, ageBand]);
+  const oneRecord = React.useMemo(() => (signedIn ? recordRows({ records: (learnerRecords || []).map(rowToRecord), userId: currentUserId, places: myPlaces, progress, quizState, index: recordIndex, ageBand }) : []),
+    [signedIn, learnerRecords, currentUserId, myPlaces, progress, quizState, recordIndex, ageBand]);
+  const recordHead = React.useMemo(() => (signedIn ? recordHeadline({ records: oneRecord.filter((r) => !currentUserId || !r.userId || r.userId === currentUserId), courses, ageBand }) : null), [signedIn, oneRecord, currentUserId, courses, ageBand]);
   // Every finished reading on this device reaches the account, whichever course is open.
-  const rowFor = React.useCallback((id) => (Array.isArray(learnerRecords) ? learnerRecords : []).find((r) => r && r.lessonId === id && (!currentUserId || r.userId === currentUserId)) || null, [learnerRecords, currentUserId]);
-  useFileFinishedPlaces({ ready: signedIn && !!currentUserId && Array.isArray(learnerRecords) && learnerRecords.length > 0, places: myPlaces, recordFor: rowFor, file: toggleModule });
+  const rowFor = React.useCallback((id) => (learnerRecords || []).find((r) => r && r.lessonId === id && (!currentUserId || r.userId === currentUserId)) || null, [learnerRecords, currentUserId]);
+  useFileFinishedPlaces({ ready: signedIn && !!currentUserId && !!(learnerRecords && learnerRecords.length), places: myPlaces, recordFor: rowFor, file: toggleModule });
   const classRecordSummary = React.useMemo(() => {
     if (!signedIn) return 'sign in and your record is kept here';
     const rows = oneRecord;
