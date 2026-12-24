@@ -309,6 +309,13 @@ function BookWritten({ book, onShow }) {
   );
 }
 
+const VIEW_KEY = 'poetech:bible-view';
+/** The view the Word opens in: the reader's own pick on this device, else the voices in red. */
+export function openingView() {
+  try { const v = window.localStorage.getItem(VIEW_KEY); return ['off', 'themes', 'voices'].includes(v) ? v : 'voices'; } catch { return 'voices'; }
+}
+const keepView = (v) => { try { window.localStorage.setItem(VIEW_KEY, v); } catch { /* this visit still has it */ } };
+
 export default function BibleReader({ email = null }) {
   // Opened from a lesson's "See all 66 books on the timeline": the wish is read
   // once, here, and cleared (lib/bible-timeline-link.js). A named book opens at
@@ -355,7 +362,9 @@ export default function BibleReader({ email = null }) {
   //   'voices' — the red-letter code: who is SPEAKING. Yahweh's voices — the
   //     Father, the Son, the Holy Spirit — in red; the tempter cold (DR-1103).
   // 'off' reads plain. The mode stays on as you read chapter to chapter.
-  const [autoMode, setAutoMode] = useState('off'); // 'off' | 'themes' | 'voices'
+  // RED-LETTER IS HOW IT OPENS (Darrell 2026-12-23, "Default the red voices";
+  // DR-2282). A reader who picks another view keeps it on this device.
+  const [autoMode, setAutoMode] = useState(openingView); // 'off' | 'themes' | 'voices'
   // Dramatized reading: play the chapter with each speaker in their own voice
   // (Darrell 2026-07-04). Cast from the same verified attribution that colors it.
   const cast = useCastRead();
@@ -831,7 +840,7 @@ export default function BibleReader({ email = null }) {
             { id: 'themes', label: 'Yahweh’s patterns' },
             { id: 'voices', label: 'The voices (red-letter)' },
           ].map((m) => (
-            <button key={m.id} type="button" onClick={() => setAutoMode(m.id)} aria-pressed={autoMode === m.id}
+            <button key={m.id} type="button" onClick={() => { setAutoMode(m.id); keepView(m.id); }} aria-pressed={autoMode === m.id}
               className={`text-[0.625rem] uppercase tracking-wider px-3 py-1.5 focus:outline focus:outline-2 focus:outline-[#B85838] ${autoMode === m.id ? 'bg-[#5A6E3D] text-white' : 'bg-white text-[#5A6E3D] hover:bg-[#FAF8F4]'}`}>
               {m.label}
             </button>
