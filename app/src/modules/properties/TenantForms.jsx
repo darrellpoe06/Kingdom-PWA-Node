@@ -21,7 +21,7 @@ import {
 } from './tenant-form.js';
 import { decideTenantForm, fillFromApplication, loadTenantForms, readyToText, saveTenancyDetails, tenancyFor } from './tenant-form-cloud.js';
 import { loadApplications } from './applications-cloud.js';
-import { applicationsFor } from './past-applications.js';
+import { APPLICATIONS_CHANGED, applicationsFor, fillPlan } from './past-applications.js';
 import { applyUrl } from './apply-link.js';
 import { smsHref } from '../../lib/dispatch.js';
 import { formatPhone } from '../../lib/member-contact.js';
@@ -129,7 +129,7 @@ function Home({ row, busy, act, applications }) {
   const shown = asked ? asked.details || {} : row.answers;
   const told = DETAIL_FIELDS.filter((f) => shown[f.key]);
   const name = asked ? `${asked.first_name} ${asked.last_name}`.trim() : row.name;
-  const href = good ? smsHref(phone, tenantFormText({ name, place: row.place, rentalId: row.id })) : '';
+  const href = good ? smsHref(phone, tenantFormText({ name, place: row.place, rentalId: row.id, known: told.length > 0 })) : '';
   return (
     <li className="border border-[#E8E4DC] p-3" data-testid={`tenant-home-${row.id}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -227,10 +227,13 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
   }, [io]);
   useEffect(() => {
     read();
+    window.addEventListener(APPLICATIONS_CHANGED, read);
+    return () => window.removeEventListener(APPLICATIONS_CHANGED, read);
   }, [read]);
 
   const rows = useMemo(() => homesBoard({ rentals, doors, invites, requests: state.requests, details: state.details }), [rentals, doors, invites, state]);
 
+  const plan = useMemo(() => fillPlan(rows, applications), [rows, applications]);
   const open = useMemo(() => openHomes(rentals), [rentals]);
 
   const run = async (work, done) => {
@@ -281,6 +284,23 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
         () => io.fillFromApplication({ row, app }),
         `Filled in from ${app.applicant_name}’s application. Read it over, and correct anything that has changed.`
       ),
+    // Each home on its own: one that fails is named, and the rest still land.
+    useAll: async () => {
+      setBusy(true);
+      setSaid('');
+      setBad('');
+      const missed = [];
+      for (const { row, app } of plan) {
+        const r = await io.fillFromApplication({ row, app });
+        if (!r?.ok) missed.push(row.place);
+      }
+      setBusy(false);
+      const done = plan.length - missed.length;
+      if (done) setSaid(`${done} home${done === 1 ? '' : 's'} filled in. Read them over and correct anything that has changed.`);
+      if (missed.length) setBad(`Not filled in: ${missed.join(', ')}. Press the button again.`);
+      await read();
+      onChanged();
+    },
     fill: (row, v) =>
       run(async () => {
         const t = row.door
@@ -335,6 +355,24 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
             <p role="alert" className="text-sm text-[#8C2F2F] mb-2">
               {bad}
             </p>
+          )}
+          {plan.length > 0 && (
+            <div className="border-2 border-[#2F5D50] p-3 mb-2" data-testid="already-known">
+              <p className="text-sm font-semibold text-[#1A1815]">
+                You already have {plan.length === 1 ? 'an application from 1 tenant' : `applications from ${plan.length} tenants`}.
+              </p>
+              <ul className="text-sm text-[#1A1815] my-1">
+                {plan.map(({ row, app }) => (
+                  <li key={row.id}>
+                    {row.place}: {app.applicant_name}, sent {new Date(app.created_at).getFullYear()}
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-[#5A5751] mb-2">This adds their phone, email, household, emergency contact, vehicle and pets. Anything already on the home stays.</p>
+              <button type="button" className={primary} disabled={busy} onClick={act.useAll}>
+                {busy ? 'Filling in…' : plan.length === 1 ? 'Fill in this home' : `Fill in all ${plan.length} homes`}
+              </button>
+            </div>
           )}
           <ul className="space-y-2">
             {rows.map((row) => (

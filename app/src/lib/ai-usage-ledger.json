@@ -712,6 +712,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "paying-is-rented-2026-12-23",
+      "date": "2026-12-23",
+      "task": "One rule for rented or empty",
+      "drs": [
+        "DR-2273"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
@@ -7454,6 +7469,22 @@
       "notes": "The question had been put to Darrell three times; lesson_writer.py had already answered it twice. A span the corpus DOES hold keeps its quotes: a reference is never guessed. Caught 3 ways."
     },
     {
+      "id": "documents-know-home-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Every document reviewed; laws read weekly",
+      "drs": [
+        "DR-2276",
+        "DR-2277"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
+    },
+    {
       "id": "l576-sweat-2227",
       "date": "2026-12-23",
       "task": "L576 In the Sweat of Thy Face",
@@ -7668,6 +7699,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
+      "id": "who-got-the-place-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Who applied, who got it, who lived there",
+      "drs": [
+        "DR-2274"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 0.3,
       "notes": ""
     },
     {
@@ -10269,6 +10315,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "tenants-known-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Current tenants filled in from their applications",
+      "drs": [
+        "DR-2272"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
       "notes": ""
     },
     {

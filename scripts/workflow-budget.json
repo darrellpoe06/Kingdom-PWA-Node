@@ -447,7 +447,14 @@
       "to": 24500,
       "dr": "DR-1931",
       "reason": "towers-stay-up.yml prints the PUBLIC half of NAS_SSH_KEY (14 lines, ssh-keygen -y, never the private half) so the one remaining hand-step can be completed. MEASURED on run 49738717767 from a house runner: both towers answer 22 and 11434 on the tailnet, this key OPENS THE NAS (dpoe@100.70.190.47 answered in the same step), and both towers refuse it with exit 255 -- valid key, simply not in their authorized_keys. Nothing in the house can write that file, because writing it needs the sign-in being refused: nas-keys=0 and all four tower password secrets unset. One elevated run per tower is the last road (DR-1159 road three), and a paste that does not carry the key cannot finish the job. Raised to the measured total, not above it."
+    },
+    {
+      "date": "2026-12-23",
+      "from": 24500,
+      "to": 24548,
+      "dr": "DR-2277",
+      "reason": "One new workflow, law-watch.yml (58 lines). Darrell asked for the laws for tenants and landlords to be reviewed perpetually, built in. It opens each law page the rental papers rest on, weekly, and keeps one rolling issue the Documents page reads. No existing workflow opens a legislature's page. Raised to the measured total."
     }
   ],
-  "totalLines": 24500
+  "totalLines": 24548
 }

@@ -55,6 +55,7 @@ export const LEASE_TERMS = Object.freeze({
   landlord: 'Poe Properties LLC',
   rentDueDay: 'first',
   guestDays: '14',
+  entryNotice: 'at least 24 hours',
   lateFee: null,
   tenantUtilities: null,
   landlordUtilities: null,
@@ -112,6 +113,10 @@ export const DOCUMENT_SET = Object.freeze([
 
 export const DOCUMENT_IDS = Object.freeze(DOCUMENT_SET.map((d) => d.id));
 
+const CONDITION_ROOMS = ['Living room', 'Kitchen', 'Bathroom', 'Bedrooms', 'Floors and walls', 'Appliances', 'Outside and yard'];
+/** The ones about a person or a job the landlord picks. */
+export const PICKED = Object.freeze(['application-approved', 'application-declined', 'contractor-1099', 'work-order']);
+
 /**
  * Build one document from the records the app already holds.
  *
@@ -149,12 +154,16 @@ export function buildDocument(id, records = {}) {
   const place = { state: door && door.state, city: door && door.city };
   const legal = (id) => {
     const v = legalValue(id, place);
-    if (v.verified) return v.value;
+    if (v.value) return v.value;
+    // No statewide number exists; this is the house's own promise (DR-2276).
+    if (id === 'entry-notice-hours' && v.citation) return LEASE_TERMS.entryNotice;
     blanks.push(v.citation ? `${id} (${v.citation})` : id);
     return v.blank;
   };
 
-  const property = door ? [door.property_label || door.display_name, door.unit_label || door.unit].filter(Boolean).join(' · ') : null;
+  const label = door ? [door.property_label || door.display_name, door.unit_label || door.unit].filter(Boolean).join(' · ') : null;
+  // The whole address, when the home's own record has it (home-place.js).
+  const property = (door && door.fullAddress) || label;
   const lines = [COUNSEL_LINE, ''];
 
   if (spec.regulated) lines.push(`REGULATED — ${spec.regulated}`, '');
@@ -190,7 +199,8 @@ export function buildDocument(id, records = {}) {
         },
         legal: (id) => {
           const v = legalValue(id, place);
-          return v.verified
+          if (!v.value && v.citation && id === 'entry-notice-hours') return { text: LEASE_TERMS.entryNotice, blank: null };
+          return v.value
             ? { text: v.value, blank: null }
             : { text: v.blank, blank: v.citation ? `${id} (${v.citation})` : id };
         },
@@ -270,14 +280,16 @@ export function buildDocument(id, records = {}) {
         `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
         `Date: ${line(dateOf(id === 'move-in-condition' ? tenancy.lease_start : tenancy.lease_end), 'date')}`,
         '',
-        'Room by room, with photographs taken the same day and filed on this door in the app.',
+        'Room by room, with photographs taken the same day and filed on this home in the app.',
+        ...CONDITION_ROOMS.map((r) => `${r}: [${r.toLowerCase()} condition]`),
+        'Keys and remotes: [how many keys and remotes]',
         ...(id === 'move-out-deposit' ? ['',
           `Deposit held: ${line(money(tenancy.deposit), 'deposit')}`,
           `Deadline to return it: ${legal('deposit-return-days')}`,
           `Deadline for the itemized statement: ${legal('deposit-itemization-days')}`,
           `Interest owed: ${legal('deposit-interest')}`,
           'Itemized: [each deduction, what it was for, and what it cost]',
-          'Returned: [amount] by [method] on [date]'] : []),
+          'Returned: [amount returned] by [how it was returned] on [date returned]'] : []),
       );
       if (id === 'move-out-deposit') blanks.push('itemized deductions', 'amount returned');
       break;
@@ -285,22 +297,32 @@ export function buildDocument(id, records = {}) {
       lines.push(
         `Property: ${line(property, 'property address')}`,
         `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
-        `Advance notice required here: ${legal('entry-notice-hours')}`,
-        'Date and time of entry: [date and time]',
+        `Advance notice: ${legal('entry-notice-hours')}, except in an emergency.`,
+        'Date and time of entry: [date and time of entry]',
         'Reason: [repair, inspection, or showing]',
+        'Who is coming: [who is coming]',
       );
-      blanks.push('entry date and time', 'reason');
+      blanks.push('date and time of entry', 'reason', 'who is coming');
       break;
     case 'notice-late-rent':
       lines.push(
+        `Date: ${line(dateOf(records.today), 'date')}`,
         `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
-        `Amount past due: ${line(money(tenancy.monthly_rent), 'amount past due')}`,
-        'Period: [which month]',
+        `Home: ${line(property, 'address')}`,
+        `Rent past due: ${line(money(records.pastDue ?? tenancy.monthly_rent), 'amount past due')}`,
+        'For: [which month or months]',
         '',
-        'This is a notice, not a threat. If something happened, tell us in the app — the conversation is on the record and we would rather work it out.',
-        `What happens next, and by when: ${legal('late-rent-cure-days')}`,
+        'Please pay the full amount within [5 days or 30 days] after you receive this notice.',
+        'If the full amount is not paid by then, your lease may be ended and we may ask the court for possession of the home.',
+        'ONLY FULL PAYMENT of the rent asked for here stops this notice. A part payment does not, unless we agree in writing to go on with the lease.',
+        '',
+        `What the law requires: ${legal('late-rent-cure-days')}.`,
+        '',
+        'This is a notice, not a threat. If something happened, tell us in the app. The conversation is on the record and we would rather work it out.',
+        '',
+        'Poe Properties LLC',
       );
-      blanks.push('period');
+      blanks.push('which month or months', '5 days or 30 days');
       break;
     case 'application-approved':
       lines.push(
@@ -350,7 +372,7 @@ export function buildDocument(id, records = {}) {
   }
 
   return {
-    ok: true,
+    ok: true, needsAPick: PICKED.includes(id),
     id, title: spec.title,
     lines, blanks,
     regulated: spec.regulated,

@@ -1341,6 +1341,20 @@ const NODES = [
     seeds: [],
   }),
 
+  wf('law-watch.yml', {
+    id: 'law-watch', name: 'The laws behind our papers, read weekly (DR-2277)',
+    purpose: 'Every week and on dispatch: opens each law page the rental papers rest on and says same, changed or unread. It edits no paper; a person reads the change.',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }],
+    writes: [{ res: 'gh:law-watch', token: '--label law-watch' }],
+    seeds: ['law-watch-surface'],
+  }),
+  app('app/src/lib/law-watch.js', {
+    id: 'law-watch-surface', name: 'Documents page, the law line',
+    purpose: 'Says on the Documents page whether a law behind a paper has changed; an unread or old reading is said, never shown as unchanged.',
+    reads: [{ res: 'gh:law-watch', token: 'labels=law-watch' }],
+    seeds: [],
+  }),
+
   // ===========================================================================
   // 11. THE DELIVERY LANE — branch → PR → gates → merge → deploy → witness
   // ===========================================================================

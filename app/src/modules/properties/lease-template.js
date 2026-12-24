@@ -38,7 +38,7 @@
 import { PET_LEASE_CLAUSES } from './pet-policy.js';
 
 /** Bumped whenever the default body changes, so a draft can name what it came from. */
-export const TEMPLATE_VERSION = '2026-12-20.1';
+export const TEMPLATE_VERSION = '2026-12-23.1';
 
 export const TEMPLATE_STATUS = Object.freeze({
   id: 'lease-whole-unit',
@@ -56,6 +56,20 @@ export const TEMPLATE_STATUS = Object.freeze({
  * living in it third, ending it last.
  */
 export const DEFAULT_LEASE = Object.freeze([
+  {
+    // FIRST PAGE, BY LAW (765 ILCS 705/35, leases made from January 1, 2027): every
+    // fee a tenant must pay stands on the lease's first page or is not owed, and the
+    // lease or the listing says whether utilities are included (DR-2276).
+    heading: 'What Tenant pays',
+    clauses: [
+      'Every fee Tenant must pay under this lease is listed here. A fee that is not listed here is not owed.',
+      'Rent: {{rent}} per month. Security deposit: {{deposit}}.',
+      'Late fee: {{lateFee}}.',
+      'Pets: {{pets}}.',
+      'Utilities Tenant pays: {{tenantUtilities}}. Utilities included in the rent: {{landlordUtilities}}.',
+      'There is no fee to renew or change this lease, to ask for a repair at any hour, to contact Landlord, for routine upkeep, or for a move-in or move-out walk-through.',
+    ],
+  },
   {
     heading: '1. The parties and the property',
     clauses: [

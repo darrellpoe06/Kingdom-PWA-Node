@@ -21,6 +21,8 @@ import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
 import { statusText } from './application-status.js';
 import PastApplications from './PastApplications.jsx';
+import { EveryHomesPeople } from './PlacePeople.jsx';
+import { outcomeOf, tenantsOnRecord } from './place-people.js';
 import { smsHref } from '../../lib/dispatch.js';
 
 const WAIT_MS = 15000;
@@ -47,11 +49,12 @@ const when = (iso) => {
 // One object for the life of the page: a default built inside the arguments
 // would be a new one on every render, and the read below would never rest.
 const CLOUD = { loadApplications, patchApplication };
+const NONE = [];
 
 /** What this tab clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const APPLICATION_KINDS = Object.freeze(['application-new']);
 
-export default function ApplicationsTab({ rentals = [], canBringIn = false, io = CLOUD }) {
+export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBringIn = false, io = CLOUD }) {
   const [state, setState] = useState({ loading: true, ok: false, reason: '', applications: [] });
   const [open, setOpen] = useState(null);
   const [deciding, setDeciding] = useState(null); // { id, status }
@@ -106,11 +109,13 @@ export default function ApplicationsTab({ rentals = [], canBringIn = false, io =
     }
   };
 
+  const tenants = useMemo(() => tenantsOnRecord(rentals, tenancies), [rentals, tenancies]);
   const want = look.trim().toLowerCase();
   const pastRows = board.rows.filter((a) => a.past && (!want || `${a.applicant_name} ${a.applicant_phone} ${a.applicant_email} ${a.door} ${JSON.stringify(a.answers || {})}`.toLowerCase().includes(want)));
 
   const one = (app) => {
               const isOpen = open === app.id;
+              const came = outcomeOf(app, tenants);
               return (
                 <li key={app.id} className="border border-[#E8E4DC] p-2" data-testid={`application-${app.id}`}>
                   <button
@@ -135,6 +140,7 @@ export default function ApplicationsTab({ rentals = [], canBringIn = false, io =
                     <span className="block text-[0.8125rem] text-[#5A5751]">
                       {app.door} · sent {when(app.created_at)}
                     </span>
+                    {came.got && <span className="block text-[0.8125rem] font-semibold text-[#2F5D50]" data-testid={`application-came-${app.id}`}>{came.words}</span>}
                   </button>
 
                   {isOpen && (
@@ -295,6 +301,7 @@ export default function ApplicationsTab({ rentals = [], canBringIn = false, io =
             </p>
           )}
           <ul className="space-y-2">{board.rows.filter((a) => !a.past).map(one)}</ul>
+          <EveryHomesPeople rentals={rentals} tenancies={tenancies} applications={state.applications} />
           {board.past > 0 && (
             <details className="mt-3" data-testid="past-applications">
               <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">Past applications ({board.past})</summary>

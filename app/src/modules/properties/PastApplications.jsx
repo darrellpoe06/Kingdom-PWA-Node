@@ -5,7 +5,7 @@
 // filed before that press, and the same file twice files nothing new.
 // =============================================================================
 import React, { useMemo, useState } from 'react';
-import { readPastApplications, textOfFile } from './past-applications.js';
+import { APPLICATIONS_CHANGED, readPastApplications, textOfFile } from './past-applications.js';
 import { importPastApplications } from './applications-cloud.js';
 
 const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
@@ -49,6 +49,8 @@ export default function PastApplications({ rentals = [], onDone = () => {}, io =
     setSaid(`${many(r.added)} brought in.${already ? ` ${already} already here.` : ''}`);
     setText('');
     onDone();
+    // The current tenants just below may now be filled in from these.
+    window.dispatchEvent(new CustomEvent(APPLICATIONS_CHANGED));
   };
 
   return (

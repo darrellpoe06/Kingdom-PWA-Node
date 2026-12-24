@@ -57,6 +57,18 @@ export async function myFormStatus(client = supabase) {
   }
 }
 
+/** What is on file for the home the signed-in tenant lives in; the wall answers with their own row alone. */
+export async function myHomeDetails(client = supabase) {
+  try {
+    const { data, error } = await client.from('tenancy_details').select('tenancy_id, details, updated_at').order('updated_at', { ascending: false }).limit(1);
+    if (error) return no('read-failed', error);
+    const row = data?.[0];
+    return { ok: true, tenancyId: row?.tenancy_id || null, details: row?.details || {} };
+  } catch (e) {
+    return no('read-failed', e);
+  }
+}
+
 export async function loadTenantForms(client = supabase) {
   try {
     const [asked, told] = await Promise.all([

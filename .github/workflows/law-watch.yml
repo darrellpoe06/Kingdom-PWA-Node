@@ -1,0 +1,49 @@
+# law-watch -- the laws behind the family's rental papers, read again every week
+# (DR-2277). Darrell, 2026-12-23: "PoeTech should be also perpetually reviewing
+# laws for tenants and landlords... built in".
+# READ-ONLY: it opens the legislature's own pages and writes one rolling issue,
+# which the app's Documents page reads. No AI, no key, no paper is edited.
+# Brakes: five pages, a 10-minute ceiling, one run at a time. On a pull request
+# it only reports, to prove the runner can reach the pages.
+name: law-watch
+
+on:
+  schedule:
+    - cron: '43 21 * * 2'
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['scripts/law-watch.mjs', '.github/workflows/law-watch.yml', 'app/src/modules/properties/jurisdictions.js']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: law-watch
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Read each law again
+        run: |
+          set -euo pipefail
+          node scripts/law-watch.mjs --selftest
+          node scripts/law-watch.mjs --out=/tmp/law.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the rolling law-watch issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          { echo "The laws behind the rental papers, read $(date -u +%FT%TZ) by run $GITHUB_RUN_ID. Nothing was edited (DR-2277)."; echo; echo '```json'; cat /tmp/law.json; echo '```'; } > /tmp/body.md
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --label law-watch --state all --search "sort:created-desc" --limit 1 --json number -q '.[0].number')
+          if [ -n "$n" ]; then gh issue edit "$n" -R "$GITHUB_REPOSITORY" --body-file /tmp/body.md; exit 0; fi
+          gh label create law-watch -R "$GITHUB_REPOSITORY" --color 5A5751 --force
+          gh issue create -R "$GITHUB_REPOSITORY" --title "Law watch (rolling, DR-2277)" --label law-watch --body-file /tmp/body.md

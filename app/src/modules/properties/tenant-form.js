@@ -9,6 +9,7 @@
 // it does not know is dropped there, so a test holds the two lists equal.
 // Nothing here asks for a Social Security number, a license or a bank account.
 // =============================================================================
+import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
 import { POE_PROPERTIES } from './config.js';
 import { isOwnHome } from './homes.js';
@@ -96,10 +97,13 @@ export function whatIsMissing({ first, last, phone, pin, signedIn } = {}) {
 }
 
 /** The words that travel with the link. */
-export function tenantFormText({ name = '', place = '', rentalId } = {}) {
+export function tenantFormText({ name = '', place = '', rentalId, known = false } = {}) {
   const first = String(name || '')
     .trim()
     .split(/\s+/)[0];
+  if (known) {
+    return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. We already have most of your information for ${place || 'your home'}. Open this link, add your name, cell number and a PIN, and press Send. Then check what we have and correct anything that changed. You will also be able to message us, report anything broken, and see your rent: ${tenantFormUrl(rentalId)}`;
+  }
   return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. Please fill in this short form for ${place || 'your home'}. When you press Send you will have your own login to message us, report anything broken, and see your rent: ${tenantFormUrl(rentalId)}`;
 }
 
@@ -131,7 +135,7 @@ export function homesBoard({ rentals = [], doors = [], invites = [], requests = 
     const invite = door ? (invites || []).find((i) => i.tenancy_id === door.id && i.role_label === 'tenant' && !i.revoked) || null : null;
     const answers = door ? (details || []).find((d) => d.tenancy_id === door.id) || null : null;
     const name = String(door?.tenant_name || rental.tenant_name || invite?.display_name || '').trim();
-    const lived = Boolean(name) || door?.status === 'active' || String(rental.status || '').toLowerCase() === 'occupied';
+    const lived = isRentedDoor(rental, door) || (Boolean(name) && !rental.listed_at);
     if (!lived && !request && !invite) continue;
     const stands = request
       ? 'waiting'
