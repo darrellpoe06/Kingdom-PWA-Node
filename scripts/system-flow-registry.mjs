@@ -1354,7 +1354,7 @@ const NODES = [
   app('app/src/lib/with-grace.js', {
     id: 'with-grace', name: 'With Grace: reaching each other with no phone number (DR-2328)', purpose: 'Cut anybody off, agree to how we speak, hand chosen messages to the church office and be answered.',
     reads: [{ res: 'db:dm_cut_offs', token: "read('dm_cut_offs'" }, { res: 'db:with_grace', token: "read('with_grace'" }, { res: 'db:dm_help', token: "read('dm_help'" }],
-    writes: [{ res: 'db:dm_cut_offs', token: "call('cut_off'" }, { res: 'db:with_grace', token: "call('with_grace_say'" }, { res: 'db:dm_help', token: "call('ask_for_help'" }],
+    writes: [{ res: 'db:dm_cut_offs', token: "call('cut_off'" }, { res: 'db:with_grace', token: "call('with_grace_say'" }, { res: 'db:dm_help', token: "'ask_for_help'" }],
     seeds: [], ends: 'The office answers in Messages and the person who asked reads it there; the bell rings both.',
   }),
   app('app/src/lib/use-church-projects.js', {
