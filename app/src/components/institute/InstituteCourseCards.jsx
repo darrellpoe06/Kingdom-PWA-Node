@@ -7,8 +7,9 @@
 // own lesson artwork (already shipped in public/learn-thumbs; nothing generated
 // or bought), the catalog title over it, Required/Open-study, who it is for,
 // and a Start or Continue invitation that opens the course in Learn through the
-// same link every lesson uses (lessonUrl). Continue appears only when this
-// device holds a saved place in that course (learn-resume): never painted.
+// same link every lesson uses (lessonUrl). Continue appears when the reader's
+// record holds a lesson of that course, or this device a saved place in it; the
+// card says how many are read (DR-2269). Never painted.
 // Studio (owner-device preview) only; the classic list is unchanged.
 import React from 'react';
 import { lessonUrl } from '../../lib/lesson-links.js';
@@ -17,7 +18,7 @@ import { PROGRAM_ART } from '../../lib/institute-studio.js';
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/';
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#CFA63C]';
 
-export default function InstituteCourseCards({ items = [], covers = new Map(), started = new Set(), programKey = null, testid, label }) {
+export default function InstituteCourseCards({ items = [], covers = new Map(), started = new Set(), progress = new Map(), programKey = null, testid, label }) {
   if (items.length === 0) {
     return (
       <p className="lc-small" data-testid={`${testid}-empty`}>
@@ -32,7 +33,9 @@ export default function InstituteCourseCards({ items = [], covers = new Map(), s
         const title = (course.meta && course.meta.title) || course.key;
         const cover = covers.get(course.key);
         const src = cover ? cover.src : fallback;
-        const going = started.has(course.key);
+        const { read = 0, total = 0 } = progress.get(course.key) || {};
+        const all = total > 0 && read >= total;
+        const going = read > 0 || started.has(course.key);
         return (
           <li key={course.key}>
             <a className={`is-ccard ${FOCUS}`} href={lessonUrl({ courseKey: course.key, course })} data-testid={`${testid}-${course.key}`}>
@@ -63,8 +66,13 @@ export default function InstituteCourseCards({ items = [], covers = new Map(), s
               <span className="is-cbody">
                 {course.meta && course.meta.audience && <small>For {course.meta.audience}</small>}
                 {note && <small className="is-cnote">{note}</small>}
+                {read > 0 && (
+                  <small className="is-cnote" data-testid={`${testid}-${course.key}-read`}>
+                    {all ? `All ${total} lessons read` : `${read} of ${total} lessons read`}
+                  </small>
+                )}
                 <span className={`is-go ${going ? 'is-go-red' : 'is-go-gold'}`} data-testid={`${testid}-${course.key}-go`}>
-                  {going ? 'Continue →' : 'Start course →'}
+                  {all ? 'Read again →' : going ? 'Continue →' : 'Start course →'}
                 </span>
               </span>
             </a>

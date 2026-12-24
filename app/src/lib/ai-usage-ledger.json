@@ -3638,6 +3638,21 @@
       "notes": "Parallel research + writer agents; Price and Darby follow in their own PRs."
     },
     {
+      "id": "one-record-2026-12-23",
+      "date": "2026-12-23",
+      "task": "One learning record on every page",
+      "drs": [
+        "DR-2269"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
+    },
+    {
       "id": "a-closed-list-is-not-a-broken-gate",
       "date": "2026-11-06",
       "task": "A closed vocabulary list is friction, not a broken gate: measured a neighbour's gate the spm12 builder reported, and the replacement I proposed would have refused seven landed lessons",
