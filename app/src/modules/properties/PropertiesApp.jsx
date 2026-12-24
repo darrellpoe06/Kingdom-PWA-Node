@@ -63,6 +63,7 @@ import { ReadinessTab } from './ReadinessTab.jsx';
 import { readinessBoardSlug } from './readiness.js';
 import { toTimelineEvents } from './systems.js';
 import { archiveOf } from './apartment.js';
+import { arrangePhotos } from './picture-order-cloud.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
 import { VacancyCard } from './Storefront.jsx';
@@ -1631,6 +1632,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               // Once, when the whole set has been through.
               onDone={async () => { await loadDoorData(); boot(); }}
               onPatch={async (id, patch) => { const r = await patchPhoto(id, patch); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); boot(); return r; }}
+              // One write, one reload, for a whole order of pictures (DR-2308).
+              onArrangePhotos={async (ids, start) => { const r = await arrangePhotos(rentalId, ids, start); if (r.ok) { await loadDoorData(); boot(); } return r; }}
               // A room can be made from INSIDE the picture form, so a dropdown
               // with nothing in it is never a dead end (2026-08-28). Same
               // builder and same table as the Rooms tab — one way to make a
@@ -1743,6 +1746,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 photoOrders={photoOrders}
                 onStart={startTenancy}
                 onListing={setListing}
+                onListingSaved={(rental, patch) => { announceRentalChange({ slug: rental.slug || null, uuid: rental.id, patch }); boot(); }}
                 onEditTenancy={editTenancy}
                 onEditRental={editRental}
                 onAddRental={role === 'owner' ? addDoor : null}

@@ -37,6 +37,8 @@ import { fetchChannels, hasBridgeToken, nasRoad } from '../../lib/nas-photos.js'
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
 import NasShelf, { PicturePager, PAGE } from './NasShelf.jsx';
 import BuildingPool from './BuildingPool.jsx';
+import ListingEditor from './ListingEditor.jsx';
+import PictureOrder, { useFastOrder, moveTo, startOf } from './PictureOrder.jsx';
 import SharpPicture, { sharpestKnown } from './SharpPicture.jsx';
 import { photoOrder, movePhoto, makeCover, pickCovers, canBeCover } from './photo-order.js';
 import { compressImageFile, isLikelyImageFile } from '../../lib/image.js';
@@ -529,7 +531,7 @@ export function DoorsBoard({
   // The family's known buildings (for the address dropdown) and each door's
   // picture archive on the NAS, {rental_id: channel} (DR-0999).
   knownBuildings = [], archives = {},
-  onPick, onStart, onListing, onEditTenancy, onEditRental, onArrange, busy = false,
+  onPick, onStart, onListing, onListingSaved, onEditTenancy, onEditRental, onArrange, busy = false,
   // A new door on the account (DR-1007): the owner's hand, null for anyone else.
   onAddRental = null,
   // What each door has brought in (DR-0903, door_money_months): moneyByDoor's
@@ -542,6 +544,7 @@ export function DoorsBoard({
   const [editing, setEditing] = useState(null);
   const [editingDoor, setEditingDoor] = useState(null);
   const [qrFor, setQrFor] = useState(null);
+  const [listingFor, setListingFor] = useState(null); // EDIT THE LISTING HERE (DR-2307)
   const [adding, setAdding] = useState(false);
   // Two views, because they answer different questions: the GRID is for
   // looking at the properties (an applicant, or the landlord picking which one
@@ -783,8 +786,14 @@ export function DoorsBoard({
                   <Btn onClick={() => setEditingDoor(editingDoor === x.rental.id ? null : x.rental.id)} disabled={busy}>
                     {editingDoor === x.rental.id ? 'Close' : 'Edit'}
                   </Btn>
+                  {!x.ownHome && (
+                    <Btn onClick={() => setListingFor(listingFor === x.rental.id ? null : x.rental.id)} data-testid={`edit-listing-${x.rental.id}`}>
+                      {listingFor === x.rental.id ? 'Close the listing' : 'Edit the listing'}
+                    </Btn>
+                  )}
                 </div>
               )}
+              {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
               {editingDoor === x.rental.id && (
                 <div className="px-2 pb-2">
                   <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
@@ -873,6 +882,11 @@ export function DoorsBoard({
                   <Btn onClick={() => onListing?.(x.rental, !x.listed)} disabled={busy}>
                     {x.listed ? 'Stop advertising' : 'Advertise'}
                   </Btn>
+                  {!x.ownHome && (
+                    <Btn onClick={() => setListingFor(listingFor === x.rental.id ? null : x.rental.id)} data-testid={`edit-listing-${x.rental.id}`}>
+                      {listingFor === x.rental.id ? 'Close the listing' : 'Edit the listing'}
+                    </Btn>
+                  )}
                   <Btn onClick={() => setOpenFor(openFor === x.rental.id ? null : x.rental.id)} disabled={busy}>
                     {openFor === x.rental.id ? 'Close' : x.rented ? 'Add the tenant' : 'Start a tenancy'}
                   </Btn>
@@ -884,6 +898,7 @@ export function DoorsBoard({
                 Advertised with no listing pictures: visitors see this door&rsquo;s card with no picture on it. In Pictures, file or re-mark the shots you want shown as &ldquo;Listing&rdquo;.
               </p>
             )}
+            {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
             {qrFor === x.rental.id && <DoorQR rental={x.rental} label={x.label} />}
             {editingDoor === x.rental.id && (
               <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
@@ -1682,6 +1697,9 @@ export function GalleryTab({
   // pool card lists the rest by which apartment holds them.
   buildingPhotos = [], buildingDoors = [], buildingPlaced = {}, buildingUnread = false,
   onPlaceBuilding = null, onUnplaceBuilding = null,
+  // ONE SAVE FOR A WHOLE ORDER (DR-2308): (ids, start) => {ok}, resolved once the
+  // page holds the new rows. Without it each move is written on its own.
+  onArrangePhotos = null,
   // FROM THE NAS (DR-1002): the door's archive name on its record (0284) and
   // which NAS pictures it has already filed ({source: photo id}); null when
   // that read failed -- unknown, never "none".
@@ -1780,17 +1798,20 @@ export function GalleryTab({
   // no listing picture opens on every kind, so nothing it has is hidden.
   const [picked, setPicked] = useState(undefined);
   const [page, setPage] = useState(0);
-  const setOnly = (k) => { setPicked(k); setPage(0); };
+  const setOnly = (k) => { setPicked(k); setPage(0); setOrdering(false); };
   const only = picked !== undefined ? picked : (allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
   const counts = useMemo(() => {
     const m = new Map();
     for (const p of allShots) m.set(p.kind, (m.get(p.kind) || 0) + 1);
     return m;
   }, [allShots]);
-  const shown = useMemo(
+  const inKind = useMemo(
     () => (only ? allShots.filter((p) => p.kind === only) : allShots),
     [allShots, only],
   );
+  const fast = useFastOrder(inKind, (ids) => onArrangePhotos(ids, startOf(ids, allShots, !only || isAdvertising(only))));
+  const shown = fast.list;
+  const [ordering, setOrdering] = useState(false);
   const pageNow = Math.min(page, Math.max(0, Math.ceil(shown.length / PAGE) - 1));
   const onPage = shown.slice(pageNow * PAGE, (pageNow + 1) * PAGE);
   // The apartment's pictures in THIS listing's order (DR-0984): what this door
@@ -1840,6 +1861,12 @@ export function GalleryTab({
   // exactly those (one for "cover", two for a nudge) through the same onPatch
   // that edits a caption. sort_order is not frozen by the 0154 trigger.
   const arrange = (intent) => {
+    if (onArrangePhotos) {
+      const ids = shown.map((p) => p.id);
+      const id = intent.cover || intent.move;
+      fast.put(moveTo(ids, id, intent.cover ? 0 : intent.to ?? ids.indexOf(id) + intent.dir));
+      return;
+    }
     const { patches } = intent.cover
       ? makeCover(shown, intent.cover)
       : movePhoto(shown, intent.move, intent.dir);
@@ -2523,6 +2550,13 @@ export function GalleryTab({
           </Empty>
         ) : shown.length === 0 ? null : (
           <>
+          {canManage && onArrangePhotos && shown.length > 1 && shown.length <= 120 && !ordering && (
+            <div className="mb-2"><Btn onClick={() => setOrdering(true)} data-testid="set-the-order">Set the order: drag, or tap 1, 2, 3</Btn></div>
+          )}
+          {fast.said && <p className="text-[0.8125rem] text-[#1A1815] mb-2" role="status" data-testid="order-said">{fast.said}</p>}
+          {ordering ? (
+            <PictureOrder photos={shown} loadImage={loadImage} loadThumb={loadThumb} onCancel={() => setOrdering(false)} onDone={(ids) => { setOrdering(false); fast.put(ids, true); }} />
+          ) : (<>
           <PicturePager id="own-top" page={pageNow} total={shown.length} onPage={setPage} />
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {onPage.map((p, i) => [p, pageNow * PAGE + i]).map(([p, idx]) => (
@@ -2570,6 +2604,15 @@ export function GalleryTab({
                             <Btn onClick={() => arrange({ cover: p.id })} disabled={busy || idx === 0}>Cover</Btn>
                             <Btn onClick={() => arrange({ move: p.id, dir: -1 })} disabled={busy || idx === 0} aria-label="Move earlier">←</Btn>
                             <Btn onClick={() => arrange({ move: p.id, dir: 1 })} disabled={busy || idx === shown.length - 1} aria-label="Move later">→</Btn>
+                            {onArrangePhotos && shown.length <= 120 && (
+                              <select
+                                className="border border-[#E8E4DC] bg-white text-[#1A1815] text-[0.8125rem] px-1 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                                value={idx} aria-label={`Place of ${p.caption || p.kind}`} data-testid={`place-${p.id}`}
+                                onChange={(e) => arrange({ move: p.id, to: Number(e.target.value) })}
+                              >
+                                {shown.map((x, n) => <option key={x.id} value={n}>{`Place ${n + 1}`}</option>)}
+                              </select>
+                            )}
                           </div>
                         )}
                         <div className="flex flex-wrap gap-1 mt-1">
@@ -2591,6 +2634,7 @@ export function GalleryTab({
             ))}
           </ul>
           <PicturePager id="own-bottom" page={pageNow} total={shown.length} onPage={setPage} />
+          </>)}
           </>
         )}
       </Card>
