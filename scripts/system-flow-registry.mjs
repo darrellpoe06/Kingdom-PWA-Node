@@ -1793,6 +1793,12 @@ const NODES = [
     writes: [{ res: 'db:application_documents', token: "rpc('send_application_document'" }],
     seeds: [],
   }),
+  app('app/src/modules/properties/job-crew.js', {
+    id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
+    reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }],
+    writes: [{ res: 'db:work_order_crew', token: "'add_to_job'" }],
+    seeds: [],
+  }),
   app('app/src/modules/properties/doc-reading.js', {
     id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
     reads: [{ res: 'db:property_document_reads', token: "from('property_document_reads')" }],
@@ -2131,9 +2137,11 @@ const NODES = [
     writes: [
       { res: 'db:tenancy_details', token: "rpc('save_tenancy_details'" },
       { res: 'db:tenant_portal_requests', token: "rpc('submit_tenant_form'" },
+      { res: 'db:tenancy_details_changes', token: "rpc('save_tenancy_details'" }, // 0366 writes the change with the record
     ],
     reads: [
       { res: 'db:tenancy_details', token: "from('tenancy_details').select" },
+      { res: 'db:tenancy_details_changes', token: "from('tenancy_details_changes')" },
       { res: 'db:tenant_portal_requests', token: "from('tenant_portal_requests')" },
       { res: 'db:rental_applications', file: 'app/src/modules/properties/applications-cloud.js', token: "from('rental_applications')" },
     ],
