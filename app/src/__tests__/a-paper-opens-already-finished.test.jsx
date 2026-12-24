@@ -144,7 +144,10 @@ describe('on his screen', () => {
     for (const b of box.querySelectorAll('[data-testid="documents-desk"] > div button')) {
       await act(async () => b.click());
       const p = box.querySelector('[data-testid="document-page"]');
-      if (p) expect(p.textContent, b.parentElement.textContent).not.toMatch(/\[[a-z]+[A-Z]|\[(deposit|rent|tenant|occupants|property)\]|undefined|null|\d{4}-\d{2}-\d{2}/);
+      if (p)
+        expect(p.textContent, b.parentElement.textContent).not.toMatch(
+          /\[[a-z]+[A-Z]|\[(deposit|rent|tenant|occupants|property)\]|undefined|null|\d{4}-\d{2}-\d{2}/
+        );
     }
   });
   it('every paper carries the day it was written', () => {

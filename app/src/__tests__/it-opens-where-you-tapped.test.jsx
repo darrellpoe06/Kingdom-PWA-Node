@@ -8,7 +8,10 @@ import DocumentsDesk from '../modules/properties/DocumentsDesk.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let root;
-afterEach(() => { act(() => root?.unmount()); document.body.innerHTML = ''; });
+afterEach(() => {
+  act(() => root?.unmount());
+  document.body.innerHTML = '';
+});
 const door = { id: 'd1', address: '1 Sample Street', city: 'Champaign', state: 'IL', monthly_rent: 900, isRented: true };
 
 describe('it opens where you tapped', () => {

@@ -7,8 +7,14 @@ import { enterChurchDoorContext } from '../lib/church-own-door.js';
 import { enterPropertiesLook } from '../components/PropertiesDoor.jsx';
 import { WELCOME_CSS } from '../components/PoePropertiesWelcome.jsx';
 
-beforeEach(() => { localStorage.clear(); setThemeScope(''); });
-afterEach(() => { localStorage.clear(); setThemeScope(''); });
+beforeEach(() => {
+  localStorage.clear();
+  setThemeScope('');
+});
+afterEach(() => {
+  localStorage.clear();
+  setThemeScope('');
+});
 
 describe('each app keeps its own look', () => {
   it('Poe Properties opens black, even on a phone where the church app is maroon', () => {
@@ -39,7 +45,8 @@ describe('each app keeps its own look', () => {
   it('a new phone gets the church its own night look, and carrying nothing breaks nothing', () => {
     enterChurchDoorContext('', { pathname: '/lovecorner/app/' });
     expect(readThemePref()).toBe('night');
-    setThemeScope(''); expect(() => carryThemeIntoScope()).not.toThrow();
+    setThemeScope('');
+    expect(() => carryThemeIntoScope()).not.toThrow();
   });
 
   it('a dark choice turns the whole page dark, never dark boxes on a white page', () => {
