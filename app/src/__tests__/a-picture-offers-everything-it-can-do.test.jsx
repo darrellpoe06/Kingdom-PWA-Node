@@ -11,7 +11,17 @@ const { GalleryTab } = await import('../modules/properties/DoorTabs.jsx');
 const { sendPicture } = await import('../modules/properties/PictureChoices.jsx');
 const { homesForPicture, openJobsAt, putOnJob } = await import('../modules/properties/picture-choices-cloud.js');
 
-const pic = (id, ref, caption, kind = 'listing') => ({ id, rental_ref: ref, kind, caption, thumb_path: 'data:image/jpeg;base64,AAAA', storage_path: 'data:image/jpeg;base64,CCCC', sort_order: 10, archived_at: null, room_id: null });
+const pic = (id, ref, caption, kind = 'listing') => ({
+  id,
+  rental_ref: ref,
+  kind,
+  caption,
+  thumb_path: 'data:image/jpeg;base64,AAAA',
+  storage_path: 'data:image/jpeg;base64,CCCC',
+  sort_order: 10,
+  archived_at: null,
+  room_id: null,
+});
 const APT4 = { id: 'apt-4', slug: 's4', display_name: 'Apt 4', instance_id: 'i', address: '805 North Prospect Avenue', unit: 'Apt 4' };
 const APT2 = { ...APT4, id: 'apt-2', slug: 's2', display_name: 'Apt 2', unit: 'Apt 2' };
 const APT1 = { ...APT4, id: 'apt-1', slug: 's1', display_name: 'Apt 1', unit: 'Apt 1' };
@@ -19,10 +29,19 @@ const APT1 = { ...APT4, id: 'apt-1', slug: 's1', display_name: 'Apt 1', unit: 'A
 let box;
 let root;
 const wait = async (n = 10) => {
-  for (let i = 0; i < n; i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 1)); });
+  for (let i = 0; i < n; i += 1)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 1));
+    });
 };
 const at = (id) => box.querySelector(`[data-testid="${id}"]`);
-const tap = async (el) => { expect(el, 'nothing to tap').toBeTruthy(); await act(async () => { el.click(); }); await wait(); };
+const tap = async (el) => {
+  expect(el, 'nothing to tap').toBeTruthy();
+  await act(async () => {
+    el.click();
+  });
+  await wait();
+};
 const type = async (el, v) => {
   await act(async () => {
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v);
@@ -30,9 +49,20 @@ const type = async (el, v) => {
     el.dispatchEvent(new Event('change', { bubbles: true }));
   });
 };
-afterEach(() => { if (root) act(() => root.unmount()); box?.remove(); root = box = null; });
+afterEach(() => {
+  if (root) act(() => root.unmount());
+  box?.remove();
+  root = box = null;
+});
 const ops = () => ({
-  homes: vi.fn(async () => ({ ok: true, homes: [{ ...APT4, lives: true, on: false }, { ...APT2, on: false }, { ...APT1, on: true }] })),
+  homes: vi.fn(async () => ({
+    ok: true,
+    homes: [
+      { ...APT4, lives: true, on: false },
+      { ...APT2, on: false },
+      { ...APT1, on: true },
+    ],
+  })),
   putOnHome: vi.fn(async () => ({ ok: true })),
   jobs: vi.fn(async () => ({ ok: true, jobs: [{ id: 'j1', title: 'Paint the hall' }], tenanted: true })),
   putOnJob: vi.fn(async ({ job, title }) => ({ ok: true, job: job || { id: 'new', title } })),
@@ -42,7 +72,19 @@ const mount = async (props) => {
   document.body.appendChild(box);
   await act(async () => {
     root = createRoot(box);
-    root.render(createElement(GalleryTab, { door: { id: 'apt-2', instance_id: 'i' }, doorLabel: '805 Apt 2', rooms: [], photos: [], canManage: true, canAdd: true, onPatch: vi.fn(), onPlaceBuilding: vi.fn(async () => ({ ok: true })), ...props }));
+    root.render(
+      createElement(GalleryTab, {
+        door: { id: 'apt-2', instance_id: 'i' },
+        doorLabel: '805 Apt 2',
+        rooms: [],
+        photos: [],
+        canManage: true,
+        canAdd: true,
+        onPatch: vi.fn(),
+        onPlaceBuilding: vi.fn(async () => ({ ok: true })),
+        ...props,
+      })
+    );
   });
   await wait();
 };
@@ -89,7 +131,13 @@ describe('the same choices on every picture', () => {
     expect(at('pic-job-save').disabled, 'a job with no name is not started').toBe(true);
     await type(at('pic-job-title'), 'Fix the step');
     await tap(at('pic-job-save'));
-    expect(o.putOnJob.mock.calls[0][0]).toMatchObject({ rentalId: 'apt-2', job: null, title: 'Fix the step', role: 'manager', image: 'data:image/jpeg;base64,CCCC' });
+    expect(o.putOnJob.mock.calls[0][0]).toMatchObject({
+      rentalId: 'apt-2',
+      job: null,
+      title: 'Fix the step',
+      role: 'manager',
+      image: 'data:image/jpeg;base64,CCCC',
+    });
     await type(at('pic-job-pick'), 'j1');
     await tap(at('pic-job-save'));
     expect(o.putOnJob.mock.calls[1][0].job.id).toBe('j1');
@@ -135,10 +183,23 @@ describe('what is read and written', () => {
     const far = { ...APT1, id: 'far', address: '709 Commercial St' };
     const other = { ...APT1, id: 'other', instance_id: 'x' };
     const r = await homesForPicture(pic('p', 'apt-4', ''), db({ rentals: [APT4, APT2, far, other], door_photo_order: [{ rental_id: 'apt-2' }] }));
-    expect(r.homes.map((h) => [h.id, h.lives, h.on])).toEqual([['apt-4', true, false], ['apt-2', false, true]]);
+    expect(r.homes.map((h) => [h.id, h.lives, h.on])).toEqual([
+      ['apt-4', true, false],
+      ['apt-2', false, true],
+    ]);
   });
   it('finished jobs are not offered', async () => {
-    const r = await openJobsAt('apt-2', db({ rentals: [APT2], tenant_maintenance_requests: [{ id: 1, status: 'resolved' }, { id: 2, status: 'submitted' }, { id: 3, status: 'declined' }] }));
+    const r = await openJobsAt(
+      'apt-2',
+      db({
+        rentals: [APT2],
+        tenant_maintenance_requests: [
+          { id: 1, status: 'resolved' },
+          { id: 2, status: 'submitted' },
+          { id: 3, status: 'declined' },
+        ],
+      })
+    );
     expect(r.jobs.map((j) => j.id)).toEqual([2]);
   });
   it('a new job is filed on this home with the picture; a picture that fails says the job was still started', async () => {

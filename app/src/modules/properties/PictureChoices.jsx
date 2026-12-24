@@ -118,7 +118,13 @@ export default function PictureChoices({
       return `On the job "${r.job.title}" now.`;
     });
   const tab = (id, text) => (
-    <button type="button" className={show === id ? MAIN : PLAIN} aria-expanded={show === id} data-testid={`pic-${id}`} onClick={() => setShow(show === id ? null : id)}>
+    <button
+      type="button"
+      className={show === id ? MAIN : PLAIN}
+      aria-expanded={show === id}
+      data-testid={`pic-${id}`}
+      onClick={() => setShow(show === id ? null : id)}
+    >
       {text}
     </button>
   );
@@ -210,7 +216,14 @@ export default function PictureChoices({
           {!job && (
             <label className="block text-[0.75rem] text-[#5A5751] mt-2">
               What needs doing
-              <input type="text" className={FIELD} value={title} data-testid="pic-job-title" placeholder="Fix the cabinet door" onChange={(e) => setTitle(e.target.value)} />
+              <input
+                type="text"
+                className={FIELD}
+                value={title}
+                data-testid="pic-job-title"
+                placeholder="Fix the cabinet door"
+                onChange={(e) => setTitle(e.target.value)}
+              />
             </label>
           )}
           <label className="block text-[0.75rem] text-[#5A5751] mt-2">
