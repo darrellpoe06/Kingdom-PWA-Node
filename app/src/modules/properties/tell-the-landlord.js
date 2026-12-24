@@ -1,0 +1,14 @@
+// After a form is saved, ask the site to ring the owners' and managers' phones
+// (DR-2278). It never holds up the person who applied and never fails their form:
+// the application is already in, and both apps show it whether or not a phone rings.
+export function tellTheLandlord(kind, key, send = typeof fetch === 'function' ? fetch : null) {
+  if (!key || !send) return Promise.resolve(false);
+  return Promise.resolve()
+    .then(() =>
+      send('/api/rental-alert', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, key }) })
+    )
+    .then(
+      (r) => Boolean(r?.ok),
+      () => false
+    );
+}

@@ -1,6 +1,7 @@
 // =============================================================================
 // tenant-form-cloud — sending, reading and answering the tenant form (0358)
 // =============================================================================
+import { tellTheLandlord } from './tell-the-landlord.js';
 import supabase, { signUpWithPhonePin, signInWithPhonePin } from '../../lib/supabase.js';
 import { createTenancy, updateTenancy, inviteToProperties } from './cloud.js';
 import { tenancyForTenantInvite } from './staging.js';
@@ -39,6 +40,7 @@ export async function submitTenantForm({ rentalId, first, last, phone, email, de
       p_details: detailsFrom(details),
     });
     if (error) return no(/not taking forms/.test(error.message) ? 'closed' : 'send', error);
+    tellTheLandlord('tenant-form', rentalId);
     return { ok: true, state: data };
   } catch (e) {
     return no('send', e);

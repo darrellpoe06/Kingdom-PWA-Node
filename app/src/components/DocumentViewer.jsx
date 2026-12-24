@@ -35,7 +35,7 @@ export function normalizeResolved(r) {
   return { ok: false, reason: 'unknown' };
 }
 
-function PdfPages({ blob, title, zoom = 1 }) {
+export function PdfPages({ blob, title, zoom = 1 }) {
   const [pdf, setPdf] = useState(null);
   const [err, setErr] = useState('');
   const [shown, setShown] = useState(PDF_FIRST_PAGES);

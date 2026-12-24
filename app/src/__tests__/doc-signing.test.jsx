@@ -22,7 +22,7 @@ import { sha256Hex, signingState, canSign, dataUrlText, textDataUrl, kindForGene
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const H = vi.hoisted(() => ({ docs: [], sigs: [], signed: [], requested: [], added: [], patched: [] }));
+const H = vi.hoisted(() => ({ docs: [], sigs: [], signed: [], requested: [], added: [], patched: [], opened: [], progress: [], reads: [], offline: false, readsDown: false }));
 vi.mock('../modules/properties/cloud.js', () => ({
   loadDoorPapers: async () => ({ ok: true, documents: H.docs }),
   loadSignatures: async () => ({ ok: true, signatures: H.sigs }),
@@ -31,6 +31,12 @@ vi.mock('../modules/properties/cloud.js', () => ({
   addDocument: async (row) => { H.added.push(row); return { ok: true, document: { id: 'new', ...row } }; },
   patchDocument: async (id, patch) => { H.patched.push([id, patch]); return { ok: true, document: { id, ...patch } }; },
 }));
+vi.mock('../modules/properties/doc-reading.js', async (real) => ({
+  ...(await real()),
+  openedDocument: async (id, version) => (H.offline ? { ok: false, reason: 'offline' } : (H.opened.push({ id, version }), { ok: true, id: `read-${H.opened.length}` })),
+  readSoFar: async (id, x) => { H.progress.push({ id, ...x }); return { ok: true }; },
+  loadReads: async () => ({ ok: !H.readsDown, reads: H.reads }),
+}));
 import { PapersPanel } from '../modules/properties/DocSigning.jsx';
 
 let container, root;
@@ -38,7 +44,7 @@ afterEach(() => {
   if (root) act(() => root.unmount());
   if (container) container.remove();
   root = container = null;
-  Object.assign(H, { docs: [], sigs: [], signed: [], requested: [], added: [], patched: [] });
+  Object.assign(H, { docs: [], sigs: [], signed: [], requested: [], added: [], patched: [], opened: [], progress: [], reads: [], offline: false, readsDown: false });
 });
 async function mount(el) {
   container = document.createElement('div');
@@ -93,6 +99,8 @@ describe('the tenant\'s papers', () => {
     await mount(createElement(PapersPanel, { seat: 'tenant', tenancyId: 't1', instanceId: 'i1' }));
     expect(text()).toContain('1 waiting for you to sign');
     await click(/^Sign it$/);
+    await act(async () => { await vi.waitFor(() => expect(H.progress.some((x) => x.end)).toBe(true), { timeout: 5000 }); });
+    expect(H.opened[0]).toEqual({ id: 'd1', version: '63134db4f89ebe9ea2d1b0806e895588f1eb4562b8508884d4a13ac3a7ff27bf' });
     expect(container.querySelector('[data-testid="doc-text"]').textContent).toBe('RESIDENTIAL LEASE Door A');
     expect(btn(/^Sign as tenant$/).disabled).toBe(true);
     await check('I have read it');

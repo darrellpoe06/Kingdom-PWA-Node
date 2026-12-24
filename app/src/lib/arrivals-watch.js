@@ -105,6 +105,14 @@ const defaultLoaders = {
   jobs: async () => (await import('./assigned-work.js')).loadMyAssignedWork,
   // Applications to rent (DR-2214); the database returns none to anyone but the landlord's own people.
   applications: async () => (await import('../modules/properties/applications-cloud.js')).loadApplications,
+  homes: async (client) => {
+    try {
+      const { data } = await client.from('rentals').select('id, display_name, address');
+      return Object.fromEntries((data || []).map((r) => [r.id, r.display_name || r.address || '']));
+    } catch {
+      return {};
+    }
+  },
   // The form a current tenant fills in (0358); read by the landlord's own people alone.
   tenantForms: async () => (await import('../modules/properties/tenant-form-cloud.js')).loadTenantForms,
   services: async () => {
@@ -172,6 +180,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       rung: loadRung(win.localStorage, uid),
       owner: false,
       loaded: false,
+      homes: {},
     };
     let cancelled = false;
     let timer = null;
@@ -219,7 +228,11 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       try {
         const loadApps = await loaders.applications();
         const a = await loadApps(client);
-        if (!cancelled && a && a.ok) state.parts.applications = applicationArrivals(a.applications);
+        if (!cancelled && a && a.ok) {
+          // The home's name, asked for only when somebody is waiting and it is not known yet.
+          if (a.applications.some((r) => r.status === 'submitted' && !r.imported_from && r.rental_id && !state.homes[r.rental_id])) state.homes = { ...state.homes, ...(await loaders.homes(client)) };
+          state.parts.applications = applicationArrivals(a.applications, state.homes);
+        }
       } catch { /* the last application picture stands */ }
       try {
         const fetchMyLessons = await loaders.lessons();
@@ -241,7 +254,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       try {
         const f = await (await loaders.tenantForms())(client);
         // A tenant reads back their own form; only somebody else's is news.
-        if (!cancelled && f && f.ok) state.parts.tenantForms = tenantFormArrivals(f.requests.filter((q) => q.requested_by !== uid));
+        if (!cancelled && f && f.ok) state.parts.tenantForms = tenantFormArrivals(f.requests.filter((q) => q.requested_by !== uid), state.homes);
       } catch { /* the last picture of the forms stands */ }
       // The arrival the person tapped before this page loaded (arrivals.js,
       // OPENED_KEY): marked seen once this watcher holds it, then forgotten.
@@ -264,6 +277,9 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       channel = client
         .channel('arrivals-agent_inbox')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_inbox' }, () => { refresh(); })
+        // Somebody applied, or a tenant sent their form (0361): heard as it lands.
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rental_applications' }, () => { refresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tenant_portal_requests' }, () => { refresh(); })
         .subscribe();
     } catch { channel = null; }
     timer = setInterval(() => { refresh(); }, ARRIVALS_HEARTBEAT_MS);
