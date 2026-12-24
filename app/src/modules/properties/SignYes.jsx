@@ -31,6 +31,18 @@ export function SignYes({ words, checked, onChange, asked = false }) {
   );
 }
 
+/** Where one press was always enough, the press is the signature, and it says so first. */
+export function PressSigns({ words }) {
+  return (
+    <div className="mt-4" data-testid="press-signs">
+      <p>
+        <strong>Your press is your signature.</strong> {words.yes}
+      </p>
+      <p className="pp-panel-note">{words.more}</p>
+    </div>
+  );
+}
+
 export function KeepCopy({ lines, name }) {
   if (!lines?.length) return null;
   return (

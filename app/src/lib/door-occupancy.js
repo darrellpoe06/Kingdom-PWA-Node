@@ -17,7 +17,7 @@ const LIVED_IN = new Set(['paying', 'late', 'partial', 'occupied']);
 export const hasTenant = (t) => Boolean(t) && !(t.status === 'pending' && !t.tenant_name && !t.tenant_user_id);
 
 export function isRentedDoor(rental, tenancy = null) {
-  if (hasTenant(tenancy)) return true;
+  if (hasTenant(tenancy) && tenancy.status !== 'ended') return true; // one that ended is history (DR-2320)
   if (!rental || rental.listed_at || rental.listedAt) return false;
   return LIVED_IN.has(
     String(rental.status || '')

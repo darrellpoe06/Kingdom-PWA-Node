@@ -26,7 +26,7 @@ The law, read 2026-12-24: a signature is a symbol or process adopted with intent
 
 ## Decision
 
-1. **A box above Send says it is a signature,** by name, in plain words: it counts as signed by hand, what I wrote is true as far as I know, where I said yes I agree. Send does not go without it.
+1. **A box above Send says it is a signature** (where one press was always enough, the press says it), by name, in plain words: it counts as signed by hand, what I wrote is true as far as I know, where I said yes I agree. Send does not go without it.
 2. **What is kept (0379), in the same step as the form:** the words, the name, an exact copy with its fingerprint, both clocks, the login if there was one. Nobody edits or deletes one, us included.
 3. **The signer gets a copy** and may use paper instead, free. Both are what the law asks for, and they are fair.
 4. **We never sign for someone.** A form we fill in for them has no signature, and says so. Each adult signs only for themselves.

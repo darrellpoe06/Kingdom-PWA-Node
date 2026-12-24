@@ -2187,6 +2187,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-24-it-is-what-it-is",
+      "date": "2026-12-24",
+      "task": "No event written that nobody said; who lives here, their number, real choices",
+      "drs": [
+        "DR-2320"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "the-nas-sees-its-own-public-road",
       "date": "2026-11-24",
       "task": "The Funnel watchdog was blind (own hostname, 502 read as up, /sb missing); now judges the public road, restores every row, brings Tailscale up, and reports its state to GitHub by repository_dispatch",

@@ -137,10 +137,14 @@ export const DOCUMENT_SET = Object.freeze([
 export const DOCUMENT_IDS = Object.freeze(DOCUMENT_SET.map((d) => d.id));
 
 const CONDITION_ROOMS = ['Living room', 'Kitchen', 'Bathroom', 'Bedrooms', 'Floors and walls', 'Appliances', 'Outside and yard'];
-/** The day of the walk: the one on record when it has come, today when none is. */
-function movedOn(id, { tenancy = {}, details = {}, today = null }) {
-  const held = id === 'move-in-condition' ? tenancy.lease_start || details?.movedIn : tenancy.lease_end;
-  return held && (id === 'move-in-condition' || !today || String(held).slice(0, 10) <= today) ? held : today || held;
+/**
+ * The day they moved in or out, only when somebody has said it (DR-2320). It was
+ * filled with today, and read "Moved out: December 24, 2026" about a man who lives
+ * there. A lease's last day is not a move-out either.
+ */
+function movedOn(id, { tenancy = {}, details = {} }) {
+  if (id === 'move-in-condition') return tenancy.lease_start || details?.movedIn || null;
+  return tenancy.status === 'ended' ? tenancy.lease_end || null : null;
 }
 
 /** The ones about a person or a job the landlord picks. */
@@ -300,7 +304,7 @@ export function buildDocument(id, records = {}) {
       lines.push(
         `Property: ${line(property, 'property address')}`,
         `Tenant: ${line(tenancy.tenant_name, 'tenant name')}`,
-        `${id === 'move-in-condition' ? 'Moved in' : 'Moved out'}: ${line(dateOf(movedOn(id, records)), 'date')}`,
+        `${id === 'move-in-condition' ? 'Moved in' : 'Moved out'}: ${line(dateOf(movedOn(id, records)), id === 'move-in-condition' ? 'day they moved in' : 'day they moved out')}`,
         '',
         'Room by room, with photographs taken the same day and filed on this home in the app.',
         ...CONDITION_ROOMS.map((r) => `${r}: [${r.toLowerCase()} condition]`),

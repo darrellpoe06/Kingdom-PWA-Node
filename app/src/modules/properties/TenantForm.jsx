@@ -13,7 +13,7 @@
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
 import { DETAIL_SECTIONS, whatIsMissing } from './tenant-form.js';
-import { KeepCopy, SignYes } from './SignYes.jsx';
+import { KeepCopy, PressSigns, SignYes } from './SignYes.jsx';
 import { myCopyLines, signingWords, storedWords } from './sign-form.js';
 import { openLogin, submitTenantForm, myFormStatus, myHomeDetails, saveTenancyDetails } from './tenant-form-cloud.js';
 import { loadMyLandlordSeat } from './cloud.js';
@@ -69,8 +69,6 @@ function WhatWeHave({ io }) {
   const [v, setV] = useState({});
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
-  const [yes, setYes] = useState(false);
-  const [asked, setAsked] = useState(false);
   useEffect(() => {
     let on = true;
     within(io.myHomeDetails()).then((r) => {
@@ -83,19 +81,13 @@ function WhatWeHave({ io }) {
     };
   }, [io]);
   if (!home) return null;
-  const words = signingWords('that what is on this page is right');
+  const words = signingWords('that what is on this page is right', '', 'Pressing the button below');
   const save = async () => {
-    setAsked(true);
-    if (!yes) return;
     setBusy(true);
     const same = JSON.stringify(v) === JSON.stringify(home.details);
     const r = await within(io.saveTenancyDetails(home.tenancyId, v, undefined, storedWords(words)));
     setBusy(false);
-    if (r?.ok) {
-      setHome({ ...home, details: v, checkedAt: new Date().toISOString() });
-      setYes(false);
-      setAsked(false);
-    }
+    if (r?.ok) setHome({ ...home, details: v, checkedAt: new Date().toISOString() });
     setSaid(r?.ok ? (same ? 'Thank you. We noted that nothing has changed.' : 'Saved. Thank you.') : 'That did not save. Everything you typed is still here. Press Save again.');
   };
   return (
@@ -111,7 +103,7 @@ function WhatWeHave({ io }) {
           ))}
         </fieldset>
       ))}
-      <SignYes words={words} checked={yes} onChange={setYes} asked={asked} />
+      <PressSigns words={words} />
       <button type="button" className={`pp-btn mt-3 ${FOCUS}`} onClick={save} disabled={busy} data-testid="what-we-have-save">
         {busy ? 'Saving…' : JSON.stringify(v) === JSON.stringify(home.details) ? 'Nothing has changed' : 'Save what changed'}
       </button>

@@ -84,7 +84,8 @@ describe('one record, kept up to date', () => {
     await show(<TenantForm rentalId="r" session={{ user: { id: 'u' } }} onOpenApp={() => {}} io={mine} />);
     expect(host.textContent).toContain('You never fill it all out again');
     await press(button('Nothing has changed'));
-    expect(save).toHaveBeenCalledWith('t1', { pets: 'one cat' });
+    expect(save.mock.calls[0].slice(0, 2)).toEqual(['t1', { pets: 'one cat' }]);
+    expect(save.mock.calls[0][3], 'and the press is their signature (DR-2318)').toMatch(/Pressing the button below is my electronic signature/);
     expect(host.textContent).toContain('We noted that nothing has changed');
   });
   it('the database keeps the change and no one can rewrite it', () => {

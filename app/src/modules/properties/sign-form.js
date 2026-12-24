@@ -9,12 +9,12 @@
 import supabase from '../../lib/supabase.js';
 
 /** Everything the signer is shown, and exactly what is stored with the signature. */
-export function signingWords(what, name = '') {
+export function signingWords(what, name = '', act = 'Checking this box and pressing Send') {
   const who = String(name || '')
     .trim()
     .replace(/\s+/g, ' ');
   return {
-    yes: `I${who ? `, ${who},` : ''} sign ${what}. Checking this box and pressing Send is my electronic signature, and it counts the same as my name signed by hand. What I wrote is true as far as I know, and where I said yes, I agree to it.`,
+    yes: `I${who ? `, ${who},` : ''} sign ${what}. ${act} is my electronic signature, and it counts the same as my name signed by hand. What I wrote is true as far as I know, and where I said yes, I agree to it.`,
     more: 'We keep an exact copy with your name, the day and the time. Either of us can show it later, in court if it ever came to that. You sign only for yourself. You can save a copy when it is sent. If you would rather do this on paper, or want a paper copy, call us. It is free.',
   };
 }

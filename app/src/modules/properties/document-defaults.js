@@ -72,7 +72,7 @@ export function carryNote(rent) {
 }
 
 /** Blanks that are days, picked on a calendar and printed in words. */
-export const DAY_BLANKS = Object.freeze(['date', 'date of entry', 'date returned', 'day it is all caught up', 'day we talk again']);
+export const DAY_BLANKS = Object.freeze(['date', 'date of entry', 'date returned', 'day they moved in', 'day they moved out', 'day it is all caught up', 'day we talk again']);
 /** The house's own choices: given once, offered again on the next lease. */
 export const HOUSE_CHOICES = Object.freeze(['lateFee', 'rentersInsurance']);
 
@@ -105,7 +105,6 @@ export function defaultAnswers({ today = '', details = {}, house = {}, rent = nu
   return Object.fromEntries(
     Object.entries({
       date: today,
-      'date returned': today,
       'date of entry': addDays(today, 1),
       'day it is all caught up': addDays(today, CARRY_DAYS),
       'day we talk again': addDays(today, 14),
