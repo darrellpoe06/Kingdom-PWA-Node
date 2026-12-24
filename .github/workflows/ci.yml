@@ -1624,10 +1624,11 @@ jobs:
           # 0354 (DR-2212) one house, one rent; 0355 (DR-2214) an application reaches its landlord; 0356's smoke runs its own migration, twice.
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0354-one-house-has-one-rent.sql; done
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0355-an-application-reaches-the-landlord.sql; done
+          for i in 1 2; do psql -v ON_ERROR_STOP=1 -q --single-transaction -f infra/supabase/migrations-auto/0360-every-paper-keeps-who-opened-it.sql; done
           for s in tests/0260-door-work-orders-smoke.sql tests/0261-guest-report-smoke.sql tests/0262-rent-and-clock-smoke.sql tests/0263-document-signing-smoke.sql \
                    tests/0264-proof-before-paid-smoke.sql tests/0265-door-money-smoke.sql tests/0266-door-camera-access-smoke.sql tests/0267-system-pictures-smoke.sql \
                    tests/0269-booking-calendar-smoke.sql tests/0270-area-map-smoke.sql tests/0354-one-house-one-rent-smoke.sql tests/0355-application-reaches-landlord-smoke.sql \
-                   tests/0356-holly-hill-town-smoke.sql; do
+                   tests/0356-holly-hill-town-smoke.sql tests/0360-document-reading-smoke.sql; do
             psql -v ON_ERROR_STOP=1 -f "infra/supabase/$s" 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
             grep -q 'SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
           done

@@ -1646,7 +1646,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 only their tenancy, so the door's tenancies are read too. */}
             {(role === 'owner' || role === 'manager') && (
               <PapersPanel seat="landlord" rentalId={rentalId} tenancyIds={(doorData.tenancies || []).map((t) => t.id)}
-                instanceId={activeRental?.instance_id || activeDoor?.instance_id || null} addEvent={addEvent} />
+                instanceId={activeRental?.instance_id || activeDoor?.instance_id || null} addEvent={addEvent}
+                everyTenant={doors.filter((t) => t.status === 'active' && tenancyHasTenant(t) && t.instance_id === (activeRental?.instance_id || activeDoor?.instance_id))} />
             )}
             </>
           );

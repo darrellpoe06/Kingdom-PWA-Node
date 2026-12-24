@@ -8,7 +8,7 @@ Who does each step, where in the app, what it writes, and what reads it next. On
 | 2. Apply | Anyone, no account | the home's Apply, a texted link, the code at the door | `rental_applications` | Applications, the bell | Working |
 | 3. Decide | Owner, or a manager given it | Applications | `rental_applications` | the applicant's own status page | Working (DR-2214); status page with DR-2248 |
 | 4. Move in | Owner | Applications, "Current tenants" | `rental_tenancies`, `tenancy_details` | the tenant's login, Rent, Messages | With DR-2246 |
-| 5. Lease and papers | Owner, then tenant | Documents | `property_documents`, signatures | the home's history | Working |
+| 5. Lease and papers | Owner, then tenant | Documents, Files, My papers | `property_documents`, `property_document_reads`, signatures | the home's history, each paper's record | Working |
 | 6. Pay rent | Tenant reports, owner confirms | Rent | `rent_records` | the books, Real Estate | Working; a card payment needs the Stripe key |
 | 7. Say what is wrong | Tenant, household, guest, worker | Work, the guest card | `tenant_maintenance_requests` | the Work board | Working |
 | 8. Send a worker | Owner or manager | Dispatch | the job, and a text from their own phone | the worker's own list | Working |
