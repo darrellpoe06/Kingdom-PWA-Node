@@ -56,17 +56,21 @@ export function readPage(page, html) {
   return { state: 'same', why: '' };
 }
 
+// WHY it did not open is kept (2026-12-24): five pages were unread for a reason
+// nobody could see, so nobody could fix it.
 async function open(url) {
+  let why = '';
   for (let i = 0; i < 2; i += 1) {
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (PoeTech law-watch)' }, signal: AbortSignal.timeout(30000) });
-      if (r.ok) return await r.text();
-    } catch {
-      /* said as unread below */
+      if (r.ok) return { html: await r.text(), why: '' };
+      why = `the site answered ${r.status}`;
+    } catch (e) {
+      why = `no answer: ${e?.cause?.code || e?.name || 'unknown'}`;
     }
     await new Promise((done) => setTimeout(done, 3000));
   }
-  return '';
+  return { html: '', why };
 }
 
 function selftest() {
@@ -94,7 +98,11 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   if (process.argv.includes('--selftest')) selftest();
   else {
     const rows = [];
-    for (const [id, p] of Object.entries(LAW_PAGES)) rows.push({ id, name: p.name, url: p.url, ...readPage(p, await open(p.url)) });
+    for (const [id, p] of Object.entries(LAW_PAGES)) {
+      const got = await open(p.url);
+      const said = readPage(p, got.html);
+      rows.push({ id, name: p.name, url: p.url, ...said, ...(got.why ? { why: `the page did not open: ${got.why}` } : {}) });
+    }
     const out = { checkedAt: new Date().toISOString(), rows };
     for (const r of rows) console.log(`${r.state.padEnd(8)} ${r.name}${r.why ? ` (${r.why})` : ''}`);
     const to = process.argv.find((a) => a.startsWith('--out='));
