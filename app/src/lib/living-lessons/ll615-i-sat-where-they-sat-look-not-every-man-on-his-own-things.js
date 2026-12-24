@@ -272,7 +272,11 @@ TALK ABOUT IT TOGETHER. Parents and grandparents, talk with your children about 
       },
       {
         q: 'You want an unfair rule changed. What keeps your own judgment fair?',
-        options: ['Favoring neither the poor nor the mighty, and bringing the record', 'Assuming every official is corrupt', 'Leaving out facts that hurt your side'],
+        options: [
+          'Favoring neither the poor nor the mighty, and bringing the record',
+          'Assuming every official is corrupt',
+          'Leaving out facts that hurt your side',
+        ],
         answer: 0,
         explain: `"thou shalt not respect the person of the poor, nor honor the person of the mighty: but in righteousness shalt thou judge thy neighbour" (Leviticus 19:15) The scale stays level even for the one we feel for.`,
       },
