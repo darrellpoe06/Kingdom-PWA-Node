@@ -131,7 +131,12 @@ export function makeCover(photos = [], id) {
 // is the cover over any unplaced one, lowest position first; when nothing is
 // placed, a listing shot beats any other kind, and the newest wins a tie.
 // Archived pictures and pictures with no door are never covers.
+// Neither is a scanned paper (2026-12-23): two homes with no listing shot led
+// with a bank form, because it was the newest picture on the door.
 const stamp = (p) => Date.parse(p.taken_at || p.uploaded_at || 0) || 0;
+
+/** May this picture stand for a home on a card? A scanned paper never may. */
+export const canBeCover = (p) => !!p && !p.archived_at && p.kind !== 'document-scan';
 
 /** Is `p` a better cover than the current `cur`? */
 function betterCover(p, cur) {
@@ -151,7 +156,7 @@ function betterCover(p, cur) {
 export function pickCovers(photos = []) {
   const m = new Map();
   for (const p of Array.isArray(photos) ? photos : []) {
-    if (!p || !p.rental_ref || p.archived_at) continue;
+    if (!canBeCover(p) || !p.rental_ref) continue;
     if (betterCover(p, m.get(p.rental_ref))) m.set(p.rental_ref, p);
   }
   return m;
