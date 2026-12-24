@@ -9005,6 +9005,21 @@
       "notes": "53 reading batches fanned to subagents; validator + gate checked every addition"
     },
     {
+      "id": "2026-12-24-properties-look",
+      "date": "2026-12-24",
+      "task": "Poe Properties look inside the PoeTech tab, with a choice",
+      "drs": [
+        "DR-2322"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "ll532-he-removeth-kings",
       "date": "2026-12-22",
       "task": "L532 He Removeth Kings (DR-2138)",

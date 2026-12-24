@@ -23,8 +23,7 @@
 import React, { Suspense, lazy, useState } from 'react';
 import PropertiesApp, { PREVIEW_ROLES } from './PropertiesApp.jsx';
 import { addressNow } from './use-address.js';
-import { WELCOME_CSS } from '../../components/PoePropertiesWelcome.jsx';
-import { useThemePref } from '../../lib/theme-css.js';
+import PropertiesLook from './PropertiesLook.jsx';
 
 const FrontDoor = lazy(() => import('../../components/PropertiesDoor.jsx').then((m) => ({ default: m.SignedOutDoor })));
 
@@ -44,14 +43,13 @@ const SEEN_AS = Object.freeze({ tenant: 'a tenant', household: 'a household memb
 
 export default function PropertiesTab(props) {
   const [pane, setPane] = useState(() => initialPane({ address: addressNow() }));
-  const [theme] = useThemePref('cream');
   // "See what they see after signing in": the same workspace with that role's
   // face, over the doors this owner reads (PropertiesApp viewAs). Not kept on
   // the device: a preview is a visit, the tab comes back to the door or Edit.
   const [viewAs, setViewAs] = useState(null);
   const pick = (id) => { setViewAs(null); setPane(id); };
   return (
-    <div data-testid="properties-tab">
+    <PropertiesLook data-testid="properties-tab">
       <div className="flex flex-wrap items-center gap-2 mb-2" role="tablist" aria-label="Properties: front door or backend">
         {PROPERTIES_PANES.map((p) => (
           <button
@@ -76,8 +74,7 @@ export default function PropertiesTab(props) {
           <PropertiesApp {...props} viewAs={viewAs} />
         </div>
       ) : pane === 'front' ? (
-        <div data-theme={theme === 'cream' ? undefined : theme} className="pp-door rounded overflow-hidden px-3 sm:px-4" data-testid="properties-front-door">
-          <style>{WELCOME_CSS}</style>
+        <div data-testid="properties-front-door">
           <Suspense fallback={<p className="text-xs p-3">Opening the front door…</p>}>
             <FrontDoor preview onEdit={() => pick('edit')} onViewAs={(r) => setViewAs(PREVIEW_ROLES.includes(r) ? r : null)} />
           </Suspense>
@@ -85,6 +82,6 @@ export default function PropertiesTab(props) {
       ) : (
         <PropertiesApp {...props} />
       )}
-    </div>
+    </PropertiesLook>
   );
 }

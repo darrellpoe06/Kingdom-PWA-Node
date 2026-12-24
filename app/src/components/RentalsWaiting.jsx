@@ -27,6 +27,8 @@ export default function RentalsWaiting({ onOpen = null, win = typeof window !== 
   }, [win]);
   // Rental work belongs to the family's app and Poe Properties, never to a church door.
   if (!items.length || !['poetech', 'properties'].includes(currentDoor(win?.location?.pathname, win?.location?.search).key)) return null;
+  // It is Poe Properties speaking, so inside PoeTech it wears that red too (DR-2322).
+  const paint = currentDoor(win?.location?.pathname, win?.location?.search).key === 'poetech' ? 'bg-[#CC1F1F]' : 'bg-[#2F5D50]';
   const n = items.length;
   const newest = items.reduce((a, b) => (Date.parse(b.at) > Date.parse(a.at) ? b : a));
   const at = Date.parse(newest.at);
@@ -35,7 +37,7 @@ export default function RentalsWaiting({ onOpen = null, win = typeof window !== 
       type="button"
       data-testid="rentals-waiting"
       onClick={() => (onOpen ? onOpen() : win.location.assign('/properties/app/?p=applications'))}
-      className="w-full text-left bg-[#2F5D50] text-white px-3 py-3 mb-3 min-h-[44px] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50]"
+      className={`w-full text-left ${paint} text-white px-3 py-3 mb-3 min-h-[44px] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
     >
       <span className="block text-base font-semibold" role="status">
         {n === 1 ? 'Someone is waiting to hear from you about a home' : `${n} rental forms are waiting on you`}
