@@ -17,7 +17,13 @@
 //   node scripts/law-watch.mjs --out=/tmp/law.json
 // =============================================================================
 import { writeFileSync } from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
+import tls from 'node:tls';
+import { X509Certificate } from 'node:crypto';
 import { LAW_PAGES } from '../app/src/modules/properties/jurisdictions.js';
+
+const AGENT = 'Mozilla/5.0 (PoeTech law-watch)';
 
 const plain = (html) =>
   String(html)
@@ -56,17 +62,64 @@ export function readPage(page, html) {
   return { state: 'same', why: '' };
 }
 
+// THE STATE'S SITE SENDS ITS OWN CERTIFICATE AND NOT THE ONE THAT SIGNED IT
+// (measured 2026-12-24: UNABLE_TO_VERIFY_LEAF_SIGNATURE on all five Illinois
+// pages). A browser fetches the missing one from the address written inside the
+// certificate; so does this. It is never trusted by itself: the page is read only
+// if the whole chain ends at a root this machine already trusts.
+const get = (mod, url, opts = {}) =>
+  new Promise((done, fail) => {
+    const q = mod.get(url, { timeout: 30000, headers: { 'User-Agent': AGENT }, ...opts }, (r) => {
+      const parts = [];
+      r.on('data', (d) => parts.push(d));
+      r.on('end', () => done({ status: r.statusCode, to: r.headers.location, body: Buffer.concat(parts) }));
+    });
+    q.on('timeout', () => q.destroy(Object.assign(new Error('timeout'), { code: 'TIMEOUT' })));
+    q.on('error', fail);
+  });
+
+/** The address of the signing certificate, as the site's own certificate gives it. */
+const signerOf = (host) =>
+  new Promise((done, fail) => {
+    // Looked at, never read from: nothing is sent or received on this connection.
+    const c = tls.connect({ host, port: 443, servername: host, rejectUnauthorized: false, timeout: 30000 }, () => {
+      const at = c.getPeerCertificate().infoAccess?.['CA Issuers - URI']?.[0];
+      c.destroy();
+      done(at);
+    });
+    c.on('timeout', () => c.destroy(new Error('timeout')));
+    c.on('error', fail);
+  });
+
+async function openWithSigner(url, hops = 0) {
+  const at = await signerOf(new URL(url).hostname);
+  if (!at) return { status: 0 };
+  const der = (await get(at.startsWith('https:') ? https : http, at)).body;
+  const r = await get(https, url, { ca: [...tls.rootCertificates, new X509Certificate(der).toString()] });
+  if (r.status >= 300 && r.status < 400 && r.to && hops < 3) return openWithSigner(new URL(r.to, url).href, hops + 1);
+  return r;
+}
+
 // WHY it did not open is kept (2026-12-24): five pages were unread for a reason
 // nobody could see, so nobody could fix it.
 async function open(url) {
   let why = '';
   for (let i = 0; i < 2; i += 1) {
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (PoeTech law-watch)' }, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(url, { headers: { 'User-Agent': AGENT }, signal: AbortSignal.timeout(30000) });
       if (r.ok) return { html: await r.text(), why: '' };
       why = `the site answered ${r.status}`;
     } catch (e) {
       why = `no answer: ${e?.cause?.code || e?.name || 'unknown'}`;
+      if (e?.cause?.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') {
+        try {
+          const r = await openWithSigner(url);
+          if (r.status === 200) return { html: r.body.toString('utf8'), why: '' };
+          why = `the site answered ${r.status}`;
+        } catch (x) {
+          why = `no answer: ${x?.code || x?.message || 'unknown'}`;
+        }
+      }
     }
     await new Promise((done) => setTimeout(done, 3000));
   }
