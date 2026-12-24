@@ -1796,7 +1796,10 @@ const NODES = [
   app('app/src/modules/properties/respect.js', {
     id: 'how-we-talk', name: 'How everyone talks to each other (DR-2295)', purpose: 'Either side marks a message that was not respectful; the owner reads it, with what came before it, by person.',
     reads: [{ res: 'db:message_marks', token: "from('message_marks')" }, { res: 'db:tenant_messages', token: "from('tenant_messages')" }],
-    writes: [{ res: 'db:message_marks', token: "rpc('write_message_mark'" }],
+    writes: [
+      { res: 'db:message_marks', token: "rpc('write_message_mark'" },
+      { res: 'db:tenant_messages', file: 'app/src/modules/properties/cloud.js', token: "from('tenant_messages')" }, // the thread itself (postMessage)
+    ],
     seeds: [],
   }),
   app('app/src/modules/properties/job-crew.js', {
