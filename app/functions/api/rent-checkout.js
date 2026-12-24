@@ -11,7 +11,8 @@
 import { verifiedBuyer } from './checkout.js';
 import { askDatabase, readAsk, rentMode, stripePage } from '../_lib/rent-money.js';
 
-const said = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const said = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 
 export async function onRequestGet({ env = {} }) {
   return said({ mode: env.SUPABASE_SERVICE_KEY && env.STRIPE_WEBHOOK_SECRET ? rentMode(env) : null });
@@ -45,18 +46,37 @@ export async function onRequestPost({ request, env = {} }) {
 
   const id = made.data.id;
   const could = async (why) => {
-    await askDatabase(env, 'online_rent_step', { p_payment: id, p_step: 'could-not-open', p_provider: 'stripe', p_ref: null, p_event: null, p_amount_cents: ask.cents, p_fee_cents: null, p_how: null, p_said: why, p_live: false });
+    await askDatabase(env, 'online_rent_step', {
+      p_payment: id,
+      p_step: 'could-not-open',
+      p_provider: 'stripe',
+      p_ref: null,
+      p_event: null,
+      p_amount_cents: ask.cents,
+      p_fee_cents: null,
+      p_how: null,
+      p_said: why,
+      p_live: false,
+    });
     return said({ error: 'processor' }, 502);
   };
   try {
     const page = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded', 'Idempotency-Key': `rent-${id}` },
-      body: stripePage({ id, label: made.data.label, cents: ask.cents, period: ask.period, origin: new URL(request.url).origin, email: who.buyer.email }).toString(),
+      body: stripePage({
+        id,
+        label: made.data.label,
+        cents: ask.cents,
+        period: ask.period,
+        origin: new URL(request.url).origin,
+        email: who.buyer.email,
+      }).toString(),
       signal: AbortSignal.timeout(12000),
     });
     const got = await page.json().catch(() => ({}));
-    if (!page.ok || !/^https:\/\/checkout\.stripe\.com\//.test(got.url || '')) return could(`Stripe answered ${page.status}${got.error?.code ? `, ${got.error.code}` : ''}`);
+    if (!page.ok || !/^https:\/\/checkout\.stripe\.com\//.test(got.url || ''))
+      return could(`Stripe answered ${page.status}${got.error?.code ? `, ${got.error.code}` : ''}`);
     return said({ url: got.url, id, mode });
   } catch {
     return could('Stripe did not answer');

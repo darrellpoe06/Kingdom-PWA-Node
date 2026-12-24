@@ -27,7 +27,8 @@ export const HOW = Object.freeze({
 });
 /** These three can go to a person or as a business payment, and only the second kind is reported by the app itself. */
 export const ASKS_BUSINESS = Object.freeze(['cashapp', 'venmo', 'paypal']);
-export const howSaid = (l) => `${HOW[l.how] || (l.how === 'app' ? 'Business payment app' : 'Not written down')}${ASKS_BUSINESS.includes(l.how) && l.business ? ', as a business payment' : ''}${l.ref ? `, ${l.ref}` : ''}`;
+export const howSaid = (l) =>
+  `${HOW[l.how] || (l.how === 'app' ? 'Business payment app' : 'Not written down')}${ASKS_BUSINESS.includes(l.how) && l.business ? ', as a business payment' : ''}${l.ref ? `, ${l.ref}` : ''}`;
 export const LINKS = Object.freeze({
   w9: 'https://www.irs.gov/forms-pubs/about-form-w-9',
   nec: 'https://www.irs.gov/forms-pubs/about-form-1099-nec',

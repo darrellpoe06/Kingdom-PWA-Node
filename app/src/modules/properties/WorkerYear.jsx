@@ -224,7 +224,9 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
                 maxLength={120}
                 placeholder="Number or note"
                 aria-label={`Confirmation number or note for ${money(l.amount)}`}
-                onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== (l.ref || '') && run(() => ops.say(l.id, l.how, l.business ?? null, e.target.value))}
+                onBlur={(e) =>
+                  e.target.value.trim() && e.target.value.trim() !== (l.ref || '') && run(() => ops.say(l.id, l.how, l.business ?? null, e.target.value))
+                }
               />
               {!l.job && (
                 <button

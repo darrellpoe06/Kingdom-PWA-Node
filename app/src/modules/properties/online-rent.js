@@ -63,7 +63,15 @@ export async function setPayHere(instanceId, on, client = supabase) {
 }
 
 export const usd = (cents) => `$${(Number(cents || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const HOW_SAID = Object.freeze({ card: 'card', applepay: 'Apple Pay', googlepay: 'Google Pay', cashapp: 'Cash App', bank: 'bank account', paypal: 'PayPal', link: 'Link' });
+export const HOW_SAID = Object.freeze({
+  card: 'card',
+  applepay: 'Apple Pay',
+  googlepay: 'Google Pay',
+  cashapp: 'Cash App',
+  bank: 'bank account',
+  paypal: 'PayPal',
+  link: 'Link',
+});
 const SAYS = {
   opened: 'The payment page was opened',
   'could-not-open': 'The payment page did not open. Nothing was charged',

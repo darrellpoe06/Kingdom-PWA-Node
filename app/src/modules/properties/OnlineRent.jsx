@@ -39,7 +39,8 @@ export function PayHere({ tenancyId, amount, period, restOn = null, note = '', r
         {busy ? 'Opening the payment page…' : `Pay ${usd(Number(amount) * 100)} here now`}
       </button>
       <p className="text-sm text-[#5A5751] mt-1">
-        Card, bank account, Cash App, Apple Pay or Google Pay, on Stripe&rsquo;s page. We never see your card or bank number. When it is paid, it is written down here by itself.
+        Card, bank account, Cash App, Apple Pay or Google Pay, on Stripe&rsquo;s page. We never see your card or bank number. When it is paid, it is written
+        down here by itself.
       </p>
       {said && (
         <p role="alert" className="text-sm text-[#8C2F2F]">

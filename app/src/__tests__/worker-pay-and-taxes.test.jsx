@@ -49,7 +49,8 @@ const opsFor = (rows) => ({
   year: vi.fn(async () => ({ ok: true, data: rows })),
   mine: vi.fn(async () => ({ ok: true, data: rows })),
   pay: vi.fn(async () => ({ ok: true })),
-  correct: vi.fn(async () => ({ ok: true })), say: vi.fn(async () => ({ ok: true })),
+  correct: vi.fn(async () => ({ ok: true })),
+  say: vi.fn(async () => ({ ok: true })),
   tax: vi.fn(async () => ({ ok: true })),
 });
 

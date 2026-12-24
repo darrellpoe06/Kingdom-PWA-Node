@@ -28,15 +28,30 @@ afterEach(() => {
   document.body.innerHTML = '';
   vi.unstubAllGlobals();
 });
-const evt = (type, object = {}, more = {}) => ({ id: 'evt_1', type, livemode: true, data: { object: { payment_intent: 'pi_1', amount_total: 60000, metadata: { kind: 'rent', rentPayment: ID }, ...object } }, ...more });
+const evt = (type, object = {}, more = {}) => ({
+  id: 'evt_1',
+  type,
+  livemode: true,
+  data: { object: { payment_intent: 'pi_1', amount_total: 60000, metadata: { kind: 'rent', rentPayment: ID }, ...object } },
+  ...more,
+});
 
 describe('what Stripe says, read plainly', () => {
   it('finished is not paid: a bank payment is on its way until it lands', () => {
     expect(rentStep(evt('checkout.session.completed', { payment_status: 'unpaid' })).p_step).toBe('paying');
-    expect(rentStep(evt('checkout.session.completed', { payment_status: 'paid' }))).toMatchObject({ p_step: 'paid', p_payment: ID, p_ref: 'pi_1', p_amount_cents: 60000, p_live: true });
+    expect(rentStep(evt('checkout.session.completed', { payment_status: 'paid' }))).toMatchObject({
+      p_step: 'paid',
+      p_payment: ID,
+      p_ref: 'pi_1',
+      p_amount_cents: 60000,
+      p_live: true,
+    });
     expect(rentStep(evt('checkout.session.async_payment_succeeded')).p_step).toBe('paid');
     expect(rentStep(evt('checkout.session.async_payment_failed')).p_step).toBe('failed');
-    expect(rentStep(evt('charge.refunded', { amount: 60000, amount_total: undefined, amount_refunded: 5000 }))).toMatchObject({ p_step: 'refunded', p_amount_cents: 5000 });
+    expect(rentStep(evt('charge.refunded', { amount: 60000, amount_total: undefined, amount_refunded: 5000 }))).toMatchObject({
+      p_step: 'refunded',
+      p_amount_cents: 5000,
+    });
   });
   it('a purchase that is not rent is left to the store', () => {
     expect(rentStep(evt('checkout.session.completed', { metadata: { kind: 'book' } }))).toBeNull();
@@ -45,7 +60,8 @@ describe('what Stripe says, read plainly', () => {
   it('names the way they paid, and the installer listens for every step', () => {
     expect(howPaid({ type: 'card', card: { wallet: { type: 'apple_pay' } } })).toBe('applepay');
     expect(howPaid({ type: 'us_bank_account' })).toBe('bank');
-    for (const e of ['checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'charge.refunded', 'charge.dispute.created']) expect(WEBHOOK_EVENTS).toContain(e);
+    for (const e of ['checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'charge.refunded', 'charge.dispute.created'])
+      expect(WEBHOOK_EVENTS).toContain(e);
   });
   it('an amount or a month that makes no sense never reaches Stripe', () => {
     expect(readAsk({ tenancyId: HOME, amount: '0', period: '2026-12' }).error).toBe('amount');
@@ -59,8 +75,22 @@ describe('what Stripe says, read plainly', () => {
 });
 
 describe('the server', () => {
-  const env = { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'w', SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_KEY: 'svc', SUPABASE_ANON_KEY: 'anon' };
-  const ask = (e = env, headers = { authorization: 'Bearer t' }) => onRequestPost({ env: e, request: new Request('https://poetech.us/api/rent-checkout', { method: 'POST', headers, body: JSON.stringify({ tenancyId: HOME, amount: '600', period: '2026-12' }) }) });
+  const env = {
+    STRIPE_SECRET_KEY: 'sk_test_x',
+    STRIPE_WEBHOOK_SECRET: 'w',
+    SUPABASE_URL: 'https://db.test',
+    SUPABASE_SERVICE_KEY: 'svc',
+    SUPABASE_ANON_KEY: 'anon',
+  };
+  const ask = (e = env, headers = { authorization: 'Bearer t' }) =>
+    onRequestPost({
+      env: e,
+      request: new Request('https://poetech.us/api/rent-checkout', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ tenancyId: HOME, amount: '600', period: '2026-12' }),
+      }),
+    });
   it('does nothing without a key, or without knowing who is paying', async () => {
     vi.stubGlobal('fetch', vi.fn());
     expect((await ask({})).status).toBe(503);
@@ -82,7 +112,14 @@ describe('the server', () => {
   });
   it('an unsigned word is not Stripe’s, and writes nothing', async () => {
     vi.stubGlobal('fetch', vi.fn());
-    const r = await hears({ env, request: new Request('https://poetech.us/api/stripe-webhook', { method: 'POST', headers: { 'stripe-signature': 't=1,v1=0' }, body: JSON.stringify(evt('checkout.session.completed', { payment_status: 'paid' })) }) });
+    const r = await hears({
+      env,
+      request: new Request('https://poetech.us/api/stripe-webhook', {
+        method: 'POST',
+        headers: { 'stripe-signature': 't=1,v1=0' },
+        body: JSON.stringify(evt('checkout.session.completed', { payment_status: 'paid' })),
+      }),
+    });
     expect(r.status).toBe(400);
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -108,7 +145,12 @@ describe('the tenant and the family', () => {
     expect(standsAt(pay([step(), step({ id: 2, step: 'paying' })]))).toMatch(/has not landed yet/);
   });
   it('shows every step with its receipt and its fee', async () => {
-    const io = { loadOnlineRent: async () => ({ ok: true, payments: [pay([step(), step({ id: 2, step: 'paid', how: 'cashapp', amount_cents: 60000, fee_cents: 1770, provider_ref: 'pi_1' })])] }) };
+    const io = {
+      loadOnlineRent: async () => ({
+        ok: true,
+        payments: [pay([step(), step({ id: 2, step: 'paid', how: 'cashapp', amount_cents: 60000, fee_cents: 1770, provider_ref: 'pi_1' })])],
+      }),
+    };
     await show(<PaymentRecord tenancyId={HOME} landed={ID} io={io} />);
     expect(at('landed').textContent).toBe('$600.00 for 2026-12: Paid.');
     expect(host.textContent).toMatch(/Paid by Cash App, \$600\.00, fee \$17\.70.*Receipt pi_1/);
