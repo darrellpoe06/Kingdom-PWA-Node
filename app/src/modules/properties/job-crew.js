@@ -65,7 +65,7 @@ export function crewText({ name = '', part = 'looking', title = '', token } = {}
 /** What a crew member answered, in one line. */
 export function answerLine(a) {
   if (!a) return '';
-  return [a.can === false ? 'Cannot do it' : 'Can do it', a.price && `price ${a.price}`, a.when && `when: ${a.when}`, a.note].filter(Boolean).join('. ');
+  return [a.can === false ? 'Cannot do it' : 'Can do it', a.price && `Price: ${a.price}`, a.when && `When: ${a.when}`, a.note].filter(Boolean).join('. ');
 }
 
 const no = (reason, error) => ({ ok: false, reason, error: error?.message || null });

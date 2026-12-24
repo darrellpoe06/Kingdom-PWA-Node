@@ -94,7 +94,7 @@ export default function JobLook({ token, io = CLOUD }) {
       {job.detail && <p style={{ whiteSpace: 'pre-wrap' }}>{job.detail}</p>}
       {pictures && (
         <section>
-          <h3>What it looks like</h3>
+          <h3 className="pp-panel-title" style={{ fontSize: '1.15rem', marginTop: '1.25rem' }}>What it looks like</h3>
           {pictures.length === 0 && <p className="pp-panel-note">No pictures yet. Ask us for one if it would help you decide.</p>}
           {pictures.map((p) => (
             <figure key={p.id} style={{ margin: '0 0 1rem' }}>
@@ -109,7 +109,7 @@ export default function JobLook({ token, io = CLOUD }) {
       )}
       {history && (
         <section>
-          <h3>What was done here before</h3>
+          <h3 className="pp-panel-title" style={{ fontSize: '1.15rem', marginTop: '1.25rem' }}>What was done here before</h3>
           {history.length === 0 && <p className="pp-panel-note">Nothing on record before this.</p>}
           <ul>
             {history.map((h) => (

@@ -152,7 +152,7 @@ export default function DocumentsDesk({
   const lines = open?.ok ? fillIn(open.lines, spoken) : [];
   const page = lines.filter((l) => !isHouseNote(l));
   // A blank is printed in words, never by the template's own name for it.
-  const inWords = (l) => l.replace(/\[([a-z]+[A-Z][A-Za-z]*)\]/g, (_, k) => `[${say(k)}]`);
+  const inWords = (l) => l.replace(/\[([a-zA-Z]+)\]/g, (whole, k) => (SAID[k] ? `[${SAID[k]}]` : whole));
   const asked = open?.ok ? blanksIn(open.lines.filter((l) => !isHouseNote(l))) : [];
   const left = blanksIn(page);
   const start = (id) => {

@@ -49,7 +49,7 @@ describe('the link', () => {
     expect(crewText({ name: 'Coby Sample', part: 'looking', title: JOB.title, token: KEY })).toMatch(
       /Hi Coby.*if you can do it, how much, and when\?.*Leak under the sink.*job=a{64}/s
     );
-    expect(answerLine({ can: true, price: '$120', when: 'Friday' })).toBe('Can do it. price $120. when: Friday');
+    expect(answerLine({ can: true, price: '$120', when: 'Friday' })).toBe('Can do it. Price: $120. When: Friday');
   });
 });
 
@@ -80,7 +80,7 @@ describe('who is on the job', () => {
     const i = io();
     const assign = vi.fn(async () => {});
     await show(<JobCrew request={JOB} io={i} onAssign={assign} />);
-    expect(host.textContent).toContain('Can do it. price $90');
+    expect(host.textContent).toContain('Can do it. Price: $90');
     expect(host.textContent).toMatch(/Izzy Extra hands, Dec 20 to Dec 22/);
     expect(host.textContent).toContain('People on this job (1)');
     await press(labelled('What was done at this home before'));
