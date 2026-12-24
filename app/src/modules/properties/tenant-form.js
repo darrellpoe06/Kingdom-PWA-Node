@@ -9,6 +9,7 @@
 // it does not know is dropped there, so a test holds the two lists equal.
 // Nothing here asks for a Social Security number, a license or a bank account.
 // =============================================================================
+import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
 import { POE_PROPERTIES } from './config.js';
 import { isOwnHome } from './homes.js';
@@ -134,7 +135,7 @@ export function homesBoard({ rentals = [], doors = [], invites = [], requests = 
     const invite = door ? (invites || []).find((i) => i.tenancy_id === door.id && i.role_label === 'tenant' && !i.revoked) || null : null;
     const answers = door ? (details || []).find((d) => d.tenancy_id === door.id) || null : null;
     const name = String(door?.tenant_name || rental.tenant_name || invite?.display_name || '').trim();
-    const lived = Boolean(name) || door?.status === 'active' || String(rental.status || '').toLowerCase() === 'occupied';
+    const lived = isRentedDoor(rental, door) || (Boolean(name) && !rental.listed_at);
     if (!lived && !request && !invite) continue;
     const stands = request
       ? 'waiting'

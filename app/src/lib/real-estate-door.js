@@ -38,6 +38,7 @@
 // Pure in, pure out: no React, no I/O, no clock beyond what is handed in.
 // Recorded as DR-1169.
 // =============================================================================
+import { isRentedDoor } from './door-occupancy.js';
 import { derivePortfolio, isPersonalProp } from './rental-portfolio.js';
 
 // The door's own words for a status that wants a person. Each key is a real
@@ -53,9 +54,10 @@ export const ATTENTION_BANDS = [
 ];
 const BAND_ORDER = Object.fromEntries(ATTENTION_BANDS.map((b, i) => [b.key, i]));
 
-// A door is EMPTY when its own status says so. Both spellings the add form
-// offers ('vacant' and 'unrented') mean the same thing to the person reading.
-const isEmpty = (r) => r && (r.status === 'vacant' || r.status === 'unrented');
+// A door is EMPTY when it is advertised, or its own status says so: the same rule
+// the Doors board reads (lib/door-occupancy.js, DR-2273). A door being fixed up
+// or sold has its own word and is not called empty here.
+const isEmpty = (r) => r && (r.status === 'vacant' || r.status === 'unrented' || ((r.listed_at || r.listedAt) && !isRentedDoor(r)));
 
 /**
  * Everything the Real Estate door shows, derived from the real rows.

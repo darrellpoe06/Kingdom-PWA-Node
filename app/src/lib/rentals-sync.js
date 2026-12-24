@@ -125,6 +125,8 @@ export function rentalFromRow(row) {
       tenantName:     row.tenant_name ?? '',
       propertyType:   PROPERTY_TYPES.has(row.property_type) ? row.property_type : 'single-family',
       status:         fromRemoteStatus(row.status),
+      // Read only: advertising is set on the Doors board. An advertised home is an empty one (DR-2273).
+      listedAt:       row.listed_at || null,
       rent:           Number(row.monthly_rent) || 0,
       actual:         Number(row.rent_actual) || 0,
       purchasePrice:  Number(row.purchase_price) || 0,

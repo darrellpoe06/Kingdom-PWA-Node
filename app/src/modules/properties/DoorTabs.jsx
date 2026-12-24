@@ -45,7 +45,7 @@ import Lightbox from '../../components/Lightbox.jsx';
 import { useDocumentViewer } from '../../components/DocumentViewer.jsx';
 import { propertyDocRecord, shelfReport } from '../../lib/document-record.js';
 import ReportActions from '../../components/ReportActions.jsx';
-import ShelfLedger from '../../components/ShelfLedger.jsx';
+import ShelfLedger from '../../components/ShelfLedger.jsx'; import { isRentedDoor } from '../../lib/door-occupancy.js';
 
 const ACCENT = '#2F5D50';
 
@@ -620,9 +620,9 @@ export function DoorsBoard({
     return {
       rental: r,
       tenancy,
-      // An empty unit's own pending record (nobody named, DR-0870) is not a
-      // rental: the door stays Available / Advertised.
-      rented: Boolean(tenancy) && !(tenancy.status === 'pending' && !tenancy.tenant_name && !tenancy.tenant_user_id),
+      // One rule with Real Estate (lib/door-occupancy.js, DR-2273): advertised is empty, paying is rented.
+      // An empty unit's own pending record (nobody named, DR-0870) is not a rental.
+      rented: isRentedDoor(r, tenancy),
       comingSoon,
       daysOut,
       availableFrom: comingSoon ? tenancy.lease_end : null,
@@ -842,7 +842,7 @@ export function DoorsBoard({
                 )}
                 <div className="text-[0.75rem] text-[#6B665E]">
                   {x.rented
-                    ? (x.tenancy.tenant_name || 'Household not named in the record')
+                    ? (x.tenancy?.tenant_name || x.rental.tenant_name || (x.tenancy ? 'Household not named in the record' : 'Tenant not written down yet'))
                     : x.tenancy ? 'Empty \u2014 its record keeps the work and messages' : 'No tenancy on this door'}
                 </div>
               </button>
@@ -855,12 +855,12 @@ export function DoorsBoard({
                   {editingDoor === x.rental.id ? 'Close' : 'Edit door'}
                 </Btn>
               )}
-              {canManage && x.rented && (
+              {canManage && x.rented && x.tenancy && (
                 <Btn onClick={() => setEditing(editing === x.tenancy.id ? null : x.tenancy.id)} disabled={busy}>
                   {editing === x.tenancy.id ? 'Close' : 'Edit tenant'}
                 </Btn>
               )}
-              {canManage && !x.rented && (
+              {canManage && !(x.rented && x.tenancy) && (
                 <div className="flex flex-wrap gap-1">
                   <Btn onClick={() => setQrFor(qrFor === x.rental.id ? null : x.rental.id)} disabled={busy}>
                     {qrFor === x.rental.id ? 'Hide code' : 'QR to apply'}
@@ -869,7 +869,7 @@ export function DoorsBoard({
                     {x.listed ? 'Stop advertising' : 'Advertise'}
                   </Btn>
                   <Btn onClick={() => setOpenFor(openFor === x.rental.id ? null : x.rental.id)} disabled={busy}>
-                    {openFor === x.rental.id ? 'Close' : 'Start a tenancy'}
+                    {openFor === x.rental.id ? 'Close' : x.rented ? 'Add the tenant' : 'Start a tenancy'}
                   </Btn>
                 </div>
               )}

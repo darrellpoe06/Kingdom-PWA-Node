@@ -712,6 +712,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "paying-is-rented-2026-12-23",
+      "date": "2026-12-23",
+      "task": "One rule for rented or empty",
+      "drs": [
+        "DR-2273"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "l373-the-wages-of-a-counsel",
       "date": "2026-12-08",
       "task": "L373 The Wages of a Counsel: a forwarded A.I. newsletter affiliate pitch built into a Word-first Living Lesson on declared interest",
@@ -7668,6 +7683,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
+      "id": "who-got-the-place-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Who applied, who got it, who lived there",
+      "drs": [
+        "DR-2274"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 0.3,
       "notes": ""
     },
     {

@@ -43,7 +43,7 @@ import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
 import { availableDocuments, buildDocument } from './documents.js';
-import ApplicationsTab from './ApplicationsTab.jsx'; import TenantForms from './TenantForms.jsx';
+import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import TenantForms from './TenantForms.jsx';
 import { TimelineTab, RoomsTab, DoorsBoard, GalleryTab, FilesTab, FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { SystemsTab } from './SystemsTab.jsx';
 import { EnergyTab } from './EnergyTab.jsx';
@@ -86,6 +86,7 @@ import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
 import TeamActivity from './TeamActivity.jsx';
+import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
 import { placeDoorsOnTheMap } from './place-on-map.js';
@@ -195,10 +196,10 @@ function DoorContext({ rental, tenancy, data = {}, open = [], onChange, onGo, ta
     // work and messages can be kept before anyone moves in (DR-0870). It is
     // not a rental: saying "Rented" there told Darrell Apt 2 was taken
     // (2026-10-10 screenshot) when nobody lives in it.
-    active && active.status === 'pending' && !active.tenant_name && !active.tenant_user_id
+    active && active.status === 'pending' && !active.tenant_name && !active.tenant_user_id && !isRentedDoor(rental, active)
       ? 'Empty \u2014 nobody living here yet'
-      : active && active.status === 'pending' ? `Moving in \u2014 ${active.tenant_name}`
-        : active ? `Rented \u2014 ${active.tenant_name || 'household not named'}` : (rental ? 'No tenancy on this door' : null),
+      : active && active.status === 'pending' && active.tenant_name ? `Moving in \u2014 ${active.tenant_name}`
+        : active ? `Rented \u2014 ${active.tenant_name || 'household not named'}` : (rental ? (isRentedDoor(rental) ? `Rented \u2014 ${rental.tenant_name || 'tenant not written down yet'}` : 'No tenancy on this door') : null),
     rent > 0 ? `$${rent.toFixed(0)}/mo` : 'no rent on record',
     // What this asset has accumulated, tenant or no tenant (DR-0903). The
     // family's face only; unknown says so, never $0.
@@ -909,6 +910,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     const own = invites.find((i) => i && i.role_label === 'field_worker' && (!me || !i.claimed_by || i.claimed_by === me));
     return own && own.display_name ? own.display_name : null;
   }, [invites, me]);
+  // Who applied, who got it, who lived there, above the home's own history (DR-2274).
+  const homePeople = (role === 'owner' || role === 'manager') && activeRental && <PlacePeople rental={activeRental} rentals={rentals} tenancies={[...(doorData.tenancies || []), ...doors]} owner={role === 'owner'} record={role === 'owner' ? moneyLine(money.doors.get(activeRental.id) || doorMoneyNone) : null} />;
   const say = (m) => { setNotice(m); setTimeout(() => setNotice(''), 6000); };
 
   // ---- actions -------------------------------------------------------------
@@ -1532,7 +1535,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 : null}
             />
           );
-          case 'timeline': return (
+          case 'timeline': return (<>{homePeople}
             <TimelineTab
               // The mechanical record joins the door's chronology rather than
               // living off to one side: a furnace replaced between two tenants
@@ -1544,7 +1547,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               // money (every tenant, and none) is on the Rent tab (DR-0903).
               rent={activeDoor ? record.rent.filter((r) => r.tenancy_id === activeDoor.id) : []}
               expectedRent={activeDoor?.monthly_rent ?? null}
-            />
+            /></>
           );
           case 'gallery': return (
             <GalleryTab
@@ -1779,8 +1782,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             return <ThreadTab messages={seen.messages} names={speakerNames} onSend={sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
-            return <HistoryTab history={history} onNote={addNote} family={role === 'owner'}
-              unread={unreadNote(record.unreadable)} unseen={unseenByThisFace(role, grants, { since: seen.since })} />;
+            return <>{homePeople}<HistoryTab history={history} onNote={addNote} family={role === 'owner'}
+              unread={unreadNote(record.unreadable)} unseen={unseenByThisFace(role, grants, { since: seen.since })} /></>;
           case 'rent':
             return (
               <RentTab
@@ -1863,7 +1866,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               : <TenantCamerasTab door={activeDoor} renderCameras={renderCameras}
                   rentalId={askDoorId} instanceId={(activeRental || activeDoor)?.instance_id || null}
                   me={me} myName={role === 'tenant' ? activeDoor?.tenant_name || '' : ''} role={role} />;
-          case 'applications': return (<><ApplicationsTab rentals={rentals} canBringIn={role === 'owner'} />{role === 'owner' && <TenantForms rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
+          case 'applications': return (<><ApplicationsTab rentals={rentals} tenancies={doors} canBringIn={role === 'owner'} />{role === 'owner' && <TenantForms rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
           case 'people':
             return (<>
               <PeopleTab door={activeDoor} place={activeDoor || activeRental} invites={invites}
