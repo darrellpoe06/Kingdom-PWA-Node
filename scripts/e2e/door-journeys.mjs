@@ -695,6 +695,7 @@ async function run() {
     if (HEIC) {
       await step('F1 a HEIC picture from a phone is converted and filed as a JPEG', async () => {
         await op.getByRole('button', { name: /^Pictures$/ }).first().click({ timeout: 15000 });
+        await op.getByTestId('gallery-place-add').click({ timeout: 20000 });
         await op.locator('input[type="file"][multiple]').first().setInputFiles({ name: '6660.heic', mimeType: '', buffer: readFileSync(HEIC) });
         await op.getByRole('button', { name: /^Add to the gallery$/ }).waitFor({ timeout: 90000 });
         const skipped = await op.getByText(/^Skipped/).count();
