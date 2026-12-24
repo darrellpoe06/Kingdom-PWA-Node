@@ -141,8 +141,7 @@ ALTER TABLE public.worker_payments ADD CONSTRAINT worker_payments_how_check CHEC
 CREATE OR REPLACE FUNCTION public.they_report_it(p_how text, p_business boolean) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
   SELECT coalesce(p_how, '') IN ('card', 'app') OR (coalesce(p_how, '') IN ('cashapp', 'venmo', 'paypal') AND coalesce(p_business, false))
 $$;
-DROP FUNCTION IF EXISTS public.worker_pay_lines(uuid);
-CREATE OR REPLACE FUNCTION public.worker_pay_lines(p_instance uuid)
+CREATE OR REPLACE FUNCTION public.worker_pay_by_name(p_instance uuid)
 RETURNS TABLE (id uuid, worker text, user_id uuid, name text, amount numeric, paid_on date, how text, business boolean, ref text, theirs boolean, what_for text, job boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   WITH said AS (
@@ -158,7 +157,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT p.id, public.worker_key(coalesce(p.user_id, s.claimed_by), p.name), coalesce(p.user_id, s.claimed_by), p.name, p.amount, p.paid_on, p.how, p.business, p.ref, public.they_report_it(p.how, p.business), p.what_for, p.job
     FROM paid p LEFT JOIN said s ON p.user_id IS NULL AND s.named = public.worker_key(NULL, p.name)
 $$;
-REVOKE ALL ON FUNCTION public.worker_pay_lines(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.worker_pay_by_name(uuid) FROM PUBLIC, anon, authenticated;
 CREATE OR REPLACE FUNCTION public.worker_year(p_instance uuid, p_year integer)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT CASE WHEN coalesce(user_role_in_instance(p_instance), '') NOT IN ('owner', 'admin') THEN NULL ELSE coalesce((
@@ -170,7 +169,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
              (SELECT t.w9_on FROM worker_tax t WHERE t.instance_id = p_instance AND t.worker = l.worker) AS w9_on,
              coalesce((SELECT t.corporation FROM worker_tax t WHERE t.instance_id = p_instance AND t.worker = l.worker), false) AS corporation,
              (SELECT t.form_given->>(p_year::text) FROM worker_tax t WHERE t.instance_id = p_instance AND t.worker = l.worker) AS form_given
-        FROM worker_pay_lines(p_instance) l WHERE extract(year FROM l.paid_on) = p_year GROUP BY l.worker) w), '[]'::jsonb) END
+        FROM worker_pay_by_name(p_instance) l WHERE extract(year FROM l.paid_on) = p_year GROUP BY l.worker) w), '[]'::jsonb) END
 $$;
 CREATE OR REPLACE FUNCTION public.my_pay_year(p_year integer)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -180,7 +179,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $
            (SELECT t.w9_on IS NOT NULL FROM worker_tax t WHERE t.instance_id = i.id AND t.worker = auth.uid()::text) AS w9,
            (SELECT t.corporation FROM worker_tax t WHERE t.instance_id = i.id AND t.worker = auth.uid()::text) AS corporation,
            (SELECT t.form_given->>(p_year::text) FROM worker_tax t WHERE t.instance_id = i.id AND t.worker = auth.uid()::text) AS given
-      FROM instances i CROSS JOIN LATERAL worker_pay_lines(i.id) l
+      FROM instances i CROSS JOIN LATERAL worker_pay_by_name(i.id) l
      WHERE auth.uid() IS NOT NULL AND l.user_id = auth.uid() AND extract(year FROM l.paid_on) = p_year
        AND i.id IN (SELECT c.instance_id FROM work_order_crew c WHERE c.user_id = auth.uid() UNION SELECT w.instance_id FROM worker_payments w WHERE w.user_id = auth.uid()
                     UNION SELECT v.instance_id FROM property_access_invites v WHERE v.claimed_by = auth.uid())
