@@ -7,10 +7,10 @@
   ],
   "summary": {
     "pages": 520,
-    "passing": 505,
+    "passing": 507,
     "trackedDebtPages": 13,
-    "regressionPages": 2,
-    "regressions": 4,
+    "regressionPages": 0,
+    "regressions": 0,
     "debtViolations": 86
   },
   "pages": [
@@ -93,24 +93,6 @@
       "regressions": 0,
       "kinds": [
         "inline-dark-text"
-      ]
-    },
-    {
-      "page": "modules/properties/BuildingPool.jsx",
-      "status": "REGRESSION",
-      "violations": 2,
-      "regressions": 2,
-      "kinds": [
-        "token-light-on-light"
-      ]
-    },
-    {
-      "page": "modules/properties/NasShelf.jsx",
-      "status": "REGRESSION",
-      "violations": 2,
-      "regressions": 2,
-      "kinds": [
-        "token-light-on-light"
       ]
     },
     {
