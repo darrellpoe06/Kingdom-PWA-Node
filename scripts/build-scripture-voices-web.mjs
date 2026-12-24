@@ -248,7 +248,8 @@ export function buildAll(xml) {
         const marked = red.get(`${USFX_IDS[b]} ${c}:${v}`) || [];
         const allHis = marked.length > 0 && marked.every((x) => x.jesus);
         const wj = (allHis ? [[0, text.replace(/[\s”’]+$/, '').length]] : jesusRuns(text, marked))
-          .map(([s, e]) => trimmed(text, s, e))
+          // His whole verse keeps its closing comma; a part of a verse is trimmed to the words.
+          .map(([s, e]) => (allHis ? [/^[\s“‘]*/.exec(text)[0].length, e] : trimmed(text, s, e)))
           .filter(Boolean)
           .map(([s, e]) => [father ? settled[0][0] : 'jesus', s, e]);
         const others = settled.filter(([k]) => k !== 'jesus');

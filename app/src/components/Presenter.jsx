@@ -824,7 +824,7 @@ export default function Presenter({
             every font size on the slide and nothing else on the screen, so the
             words for the room grow without the speaker's own panel growing
             with them. */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', overflowY: 'auto', ...slideSize.style }} onClick={() => go(1)} title="Tap to advance">
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start', padding: 'clamp(24px, 5vw, 72px)', overflowY: 'auto', ...slideSize.style }} data-wall onClick={() => go(1)} title="Tap to advance">
           <div id="presenter-slide"><AudienceSlide slide={cleanSlide} invite={followCode ? { code: followCode, url: followLink(followCode) } : null} /></div>
         </div>
         {/* Always-on speaker bar — never projected content, just the controls.

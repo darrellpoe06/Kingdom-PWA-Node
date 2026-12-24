@@ -192,3 +192,20 @@ describe('the screen', () => {
     expect(mount(AudienceSlide, { slide: { title: 'A slide' } }).querySelector('h1').textContent).toBe('A slide');
   });
 });
+
+describe('a verse too long for the wall', () => {
+  it('is drawn smaller until all of it shows, and only on a wall', async () => {
+    const got = await loadPassage('Esther 8:9', { edition: 'kjv' });
+    // The page's own layout, stood in for: the words are as tall as their size says.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+      if (this.hasAttribute('data-wall')) return { top: 0, bottom: 700, height: 700 };
+      const fit = Number(this.style.getPropertyValue('--fit') || 1);
+      return { top: 50, bottom: 50 + 1000 * fit, height: 1000 * fit };
+    });
+    const wall = mount(AudienceWindow);
+    act(() => new Channel().postMessage(got.slides[0]));
+    const fitted = Number($(wall, 'word-slide').style.getPropertyValue('--fit'));
+    expect(50 + 1000 * fitted).toBeLessThanOrEqual(676);
+    expect($(mount(AudienceSlide, { slide: got.slides[0] }), 'word-slide').style.getPropertyValue('--fit')).toBe('1');
+  });
+});

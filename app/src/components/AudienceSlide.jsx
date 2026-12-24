@@ -95,10 +95,10 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
           {hold?.kicker || 'The Church of the Living God'}
         </div>
         <h1 style={{ fontSize: SLIDE_FS('clamp(40px, 7vw, 104px)'), fontWeight: 600, lineHeight: 1.04, letterSpacing: '-0.02em', margin: 0 }}>
-          {hold?.title || 'Learning A.I. The Way'}
+          {hold?.title || 'Welcome'}
         </h1>
         <p style={{ fontSize: SLIDE_FS('clamp(16px, 1.8vw, 24px)'), color: '#CFC9BD', marginTop: 28 }}>
-          {slide ? 'Ready when you are.' : 'Waiting for the teacher to begin…'}
+          {slide ? 'Ready when you are.' : 'We will begin shortly.'}
         </p>
       </div>
     );

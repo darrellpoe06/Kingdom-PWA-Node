@@ -152,10 +152,11 @@ function Panel({ passage, onClose }) {
         <div className="fixed inset-0 z-[70] flex flex-col bg-[#14110E] text-[#FAF8F4]" role="dialog" aria-label="The Word, on this screen" data-reading="true" data-testid="word-here">
           <div
             className="flex-1 overflow-y-auto"
+            data-wall
             style={{ padding: 'clamp(20px, 5vw, 72px)', fontFamily: '"Fraunces", Georgia, serif', ...room.style }}
             onClick={() => step.current?.(1)}
           >
-            <WordSlide slide={slide} />
+            <WordSlide slide={{ ...slide, slideScale: room.scale }} />
           </div>
           <div className="ts-chrome-region flex flex-wrap items-center gap-2 p-2 border-t border-[#4A453D]">
             <button type="button" onClick={() => step.current?.(-1)} className={`${BTN} border-[#CFC9BD]`}>
