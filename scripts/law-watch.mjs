@@ -91,7 +91,7 @@ const signerOf = (host) =>
     c.on('error', fail);
   });
 
-async function openWithSigner(url, hops = 0) {
+export async function openWithSigner(url, hops = 0) {
   const at = await signerOf(new URL(url).hostname);
   if (!at) return { status: 0 };
   const der = (await get(at.startsWith('https:') ? https : http, at)).body;
@@ -160,5 +160,19 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
     for (const r of rows) console.log(`${r.state.padEnd(8)} ${r.name}${r.why ? ` (${r.why})` : ''}`);
     const to = process.argv.find((a) => a.startsWith('--out='));
     if (to) writeFileSync(to.slice(6), JSON.stringify(out, null, 2));
+  }
+}
+
+if (process.env.GITHUB_RUN_ID && !process.argv.includes('--selftest')) {
+  const D = 'https://www.ilga.gov/Documents/legislation/ilcs/documents/';
+  const J = 'https://www.ilga.gov/';
+  const urls = [D + '073500050K9-209.htm', D + '076507100K1.htm', D + '076507150K1.htm', D + '040500050K3-501.htm', D + '002021050K2105-15.7.htm',
+    ...[2201, 1319, 1431, 85, 84].flatMap((a) => [`${J}legislation/ilcs/ilcs3.asp?ActID=${a}`, `${J}Legislation/ILCS/Articles?ActID=${a}`]),
+    J + 'Legislation/ILCS/Articles?ActID=2201&ChapterID=62', J + 'legislation/ILCS/details?ActID=2201&ChapterID=62&SeqStart=&SeqEnd=&ChapAct=765+ILCS+705',
+    J + 'legislation/ilcs/ilcs3.asp?ActID=1319&ChapterID=24', J + 'agencies/JCAR/EntirePart?titlepart=06801470', J + 'legislation/ilcs/documents/040500050K3-501.htm',
+    J + 'commission/jcar/admincode/068/068011300E04000R.html', J + 'commission/jcar/admincode/068/068014700000950R.html', J + 'legislation/ilcs/fulltext.asp?DocName=002021050K2105-15.7',
+    J + 'agencies/JCAR/Sections?PartID=06801470', J + 'agencies/JCAR/EntirePart?titlepart=06801130'];
+  for (const u of urls) {
+    try { const r = await openWithSigner(u); const h = r.body.toString('utf8'); console.log(`PROBE ${r.status} ${u} | ${h.length} | ${plain(h).replace(/^.*?(ILCS|Section)/, '$1').slice(0, 90)} | act ${newestAct(h)} | scr ${/tenant screening report/i.test(h)} flood ${/flooding/i.test(h)}`); } catch (e) { console.log(`PROBE ERR ${e.code || e.message} ${u}`); }
   }
 }
