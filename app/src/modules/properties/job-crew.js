@@ -42,11 +42,29 @@ export const SEES = Object.freeze([
 export const FACTS = Object.freeze([
   Object.freeze({ id: 'way_in', of: 'home', label: 'How to get in', hint: 'Which door, a lockbox, or who opens it', unknown: 'how to get in' }),
   Object.freeze({ id: 'parking', of: 'home', label: 'Where to park', hint: 'Driveway, street, which side', unknown: 'where to park' }),
-  Object.freeze({ id: 'water_off', of: 'home', label: 'Where the water shuts off', hint: 'Basement, crawl space, under a sink', unknown: 'where the water shuts off' }),
-  Object.freeze({ id: 'power_off', of: 'home', label: 'Where the electric panel is', hint: 'Garage, hallway, outside wall', unknown: 'where the electric panel is' }),
+  Object.freeze({
+    id: 'water_off',
+    of: 'home',
+    label: 'Where the water shuts off',
+    hint: 'Basement, crawl space, under a sink',
+    unknown: 'where the water shuts off',
+  }),
+  Object.freeze({
+    id: 'power_off',
+    of: 'home',
+    label: 'Where the electric panel is',
+    hint: 'Garage, hallway, outside wall',
+    unknown: 'where the electric panel is',
+  }),
   Object.freeze({ id: 'gas_off', of: 'home', label: 'Where the gas shuts off', hint: 'At the meter, behind the stove', unknown: 'where the gas shuts off' }),
   Object.freeze({ id: 'watch_for', of: 'home', label: 'Be careful of', hint: 'A dog, a loose step, a low ceiling', unknown: 'anything to be careful of' }),
-  Object.freeze({ id: 'who_is_home', of: 'job', label: 'Will someone be home?', hint: 'Yes after 4, or go in without them', unknown: 'if someone will be home' }),
+  Object.freeze({
+    id: 'who_is_home',
+    of: 'job',
+    label: 'Will someone be home?',
+    hint: 'Yes after 4, or go in without them',
+    unknown: 'if someone will be home',
+  }),
   Object.freeze({ id: 'best_time', of: 'job', label: 'Best time to come', hint: 'Mornings, not Sunday', unknown: 'the best time to come' }),
   Object.freeze({ id: 'bring', of: 'job', label: 'What to bring', hint: 'Parts, tools, a ladder', unknown: 'what to bring' }),
 ]);

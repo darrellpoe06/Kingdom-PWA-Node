@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 339,
+    "tables": 340,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1668,6 +1668,12 @@
       "definedIn": "infra/supabase/schema-v2.4-contractor.sql",
       "rls": true,
       "policies": 6
+    },
+    {
+      "table": "job_facts",
+      "definedIn": "infra/supabase/migrations-auto/0370-what-we-know-before-they-go.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "learner_lesson_records",
