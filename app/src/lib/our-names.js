@@ -13,7 +13,5 @@ const NAMES = [
 
 /** `text` with Poe Properties, PoeTech and Darrell Poe spelled as they are. */
 export function spellOurNames(text) {
-  return NAMES.reduce((said, [heard, name, whole]) => (
-    said.replace(heard, (m) => (whole && !whole.test(m) ? 'Poe Property' : name))
-  ), String(text || ''));
+  return NAMES.reduce((said, [heard, name, whole]) => said.replace(heard, (m) => (whole && !whole.test(m) ? 'Poe Property' : name)), String(text || ''));
 }
