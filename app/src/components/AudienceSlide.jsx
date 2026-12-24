@@ -21,6 +21,7 @@
 // secondary (~9:1), #C9D9A6 green + #EBA77E orange accents (>=4.5:1).
 import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import WordSlide from './WordSlide.jsx';
 import { verseText } from '../lib/bible-kjv.js';
 
 // Invite-the-room corner card (Darrell 2026-07-24): while the congregation
@@ -100,6 +101,15 @@ export default function AudienceSlide({ slide = null, hold = null, invite = null
           {slide ? 'Ready when you are.' : 'Waiting for the teacher to begin…'}
         </p>
       </div>
+    );
+  }
+  // THE WORD ITSELF (DR-2268): a passage the operator put up, in place of the slide.
+  if (slide.kind === 'word') {
+    return (
+      <>
+        <InviteCorner invite={invite} />
+        <WordSlide slide={slide} />
+      </>
     );
   }
   return (

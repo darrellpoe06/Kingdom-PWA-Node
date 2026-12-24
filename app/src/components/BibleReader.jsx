@@ -24,6 +24,7 @@ import { crossRefsFor, XREF_SOURCE } from '../lib/bible-xref.js';
 import { THEMES, themeMarkerStyle } from '../lib/scripture-themes.js';
 import { scanThemeSpans, themesPresent } from '../lib/scripture-theme-scan.js';
 import { VOICES, cssForVoice, voiceSpansFor, voicesPresent, loadVoiceBook, voiceBookLoaded } from '../lib/scripture-voices.js';
+import ProjectWord from './ProjectWord.jsx';
 import { castScript } from '../lib/scripture-voice-cast.js';
 import { useCastRead } from '../lib/use-cast-read.js';
 import { momentsForChapter, personOf } from '../lib/scripture-godhead-moments.js';
@@ -120,6 +121,15 @@ const mono = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };
 function segCss(style) {
   const hi = cssForHighlight(style);
   return Object.keys(hi).length ? hi : cssForVoice(style);
+}
+
+// A highlight is a light plate in every theme, so the voices on it wear their
+// daylight inks: the dark themes' bright red on lavender could not be read
+// (Darrell's screenshot, 2026-12-23, Matthew 24 under his own purple).
+const ON_A_PLATE = { '--voice-red': '#B01E1E', '--voice-prophet': '#1F5AA6', '--voice-wisdom': '#2F6B33', '--voice-mary': '#6B21A8', '--voice-woman': '#9D174D', '--voice-cold': '#5A5570' };
+function plateCss(mark) {
+  const css = cssForHighlight(mark);
+  return css.backgroundColor ? { ...css, ...ON_A_PLATE } : css;
 }
 
 // Theme-chip marker css: the abbr marker always sits on a PARCHMENT PLATE when
@@ -765,6 +775,7 @@ export default function BibleReader({ email = null }) {
             className="text-[0.625rem] uppercase tracking-wider px-2 py-1 border border-[#E8E4DC] text-[#5A5751] disabled:opacity-40 hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Next ›</button>
         </div>
       </div>
+      <ProjectWord passage={`${book} ${chapter}${openVerse ? `:${openVerse}` : ''}`} />
       <BookWritten book={book} onShow={() => setTimelineOpen(true)} />
 
       {/* Chapter number grid. */}
@@ -925,7 +936,7 @@ export default function BibleReader({ email = null }) {
                     onMouseUp={(e) => onSelect(ref, e.currentTarget)} onTouchEnd={(e) => onSelect(ref, e.currentTarget)}>
                     {/* Auto spans (theme or voice) render UNDER the reader's own
                         spans — a personal highlight always wins on overlap. */}
-                    <span style={cssForHighlight(mark)}>
+                    <span style={plateCss(mark)}>
                       {segmentsForVerse(text, spans).map((seg, i) => (
                         seg.style === 'none'
                           ? <React.Fragment key={i}>{seg.text}</React.Fragment>

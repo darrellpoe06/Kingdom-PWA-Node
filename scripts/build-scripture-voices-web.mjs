@@ -242,7 +242,12 @@ export function buildAll(xml) {
         // Where the KJV set already settled a verse on the Father ("he that sat upon
         // the throne", Revelation 21:5), the WEB says the same, both of them red.
         const father = settled.length > 0 && settled.every(([k]) => k === 'father' || k === 'spirit');
-        const wj = jesusRuns(text, red.get(`${USFX_IDS[b]} ${c}:${v}`))
+        // The publisher's release and ours can order a verse's last words differently
+        // ("so will be the coming of the Son of Man" / "...of the Son of Man be"). A verse
+        // the publisher marks His from end to end is His from end to end here too.
+        const marked = red.get(`${USFX_IDS[b]} ${c}:${v}`) || [];
+        const allHis = marked.length > 0 && marked.every((x) => x.jesus);
+        const wj = (allHis ? [[0, text.replace(/[\s”’]+$/, '').length]] : jesusRuns(text, marked))
           .map(([s, e]) => trimmed(text, s, e))
           .filter(Boolean)
           .map(([s, e]) => [father ? settled[0][0] : 'jesus', s, e]);
