@@ -204,6 +204,7 @@ export function homesBoard({ rentals = [], doors = [], invites = [], requests = 
       name,
       phone: String(door?.tenant_phone || invite?.invited_phone || '').trim(),
       place: homeName(rental, door?.property_label || 'This home'),
+      livesHere: isRentedDoor(rental) && !(Date.parse(door?.lease_start || '') > Date.now()),
       stands,
     });
   }

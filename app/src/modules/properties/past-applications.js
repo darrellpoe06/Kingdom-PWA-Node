@@ -11,6 +11,7 @@
 // =============================================================================
 import { parseCsv } from '../../lib/csv.js';
 import { unzipEntries } from '../../lib/tv-time-import-zip.js';
+import { isPast } from './applications.js';
 
 const words = (h) =>
   String(h || '')
@@ -204,6 +205,9 @@ export function detailsFromApplication(app = {}) {
   );
 }
 
+/** Marked as moving in, on a home they have rented all along (their application came from the old form). */
+const stillMovingIn = (row, app) => Boolean(row.livesHere && row.door?.status === 'pending' && isPast(app));
+
 /**
  * Every home whose tenant's own application is already here and still has
  * something to add: [{ row, app, adds }]. Only a match by phone, by full name,
@@ -221,7 +225,7 @@ export function fillPlan(rows = [], applications = []) {
     if (!byPhone.length && phones.size > 1) continue;
     const app = (byPhone[0] || theirs[0]).app;
     const has = detailsFromApplication(app);
-    const adds = Object.keys(has).filter((k) => !row.answers?.[k]).length + Number(!row.phone && Boolean(app.applicant_phone)) + Number(finishesName(row.name, app));
+    const adds = Object.keys(has).filter((k) => !row.answers?.[k]).length + Number(!row.phone && Boolean(app.applicant_phone)) + Number(finishesName(row.name, app)) + Number(stillMovingIn(row, app));
     if (adds) plan.push({ row, app, adds });
   }
   return plan;
