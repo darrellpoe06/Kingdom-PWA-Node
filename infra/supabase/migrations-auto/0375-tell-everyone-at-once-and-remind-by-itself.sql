@@ -253,5 +253,7 @@ GRANT EXECUTE ON FUNCTION public.property_seat(uuid), public.may_write_to_home(u
   public.tell_everyone(uuid, text, uuid[]), public.save_reminder(uuid, text, boolean, integer, text), public.reminders_due(uuid, text, integer), public.run_property_reminders() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.run_property_reminders() TO anon;
 
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 NOTIFY pgrst, 'reload schema';
 COMMIT;
