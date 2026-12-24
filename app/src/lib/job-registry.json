@@ -1,7 +1,7 @@
 {
   "derivedFrom": ".github/workflows",
   "derivedBy": "scripts/derive-job-registry.mjs",
-  "scheduled": 40,
+  "scheduled": 41,
   "jobs": [
     {
       "file": "announce-health.yml",
@@ -92,6 +92,13 @@
       "name": "Keep PRs current",
       "crons": [
         "7,37 * * * *"
+      ]
+    },
+    {
+      "file": "law-watch.yml",
+      "name": "law-watch",
+      "crons": [
+        "43 21 * * 2"
       ]
     },
     {
