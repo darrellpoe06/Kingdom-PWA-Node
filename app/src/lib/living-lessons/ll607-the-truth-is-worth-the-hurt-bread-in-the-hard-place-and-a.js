@@ -56,7 +56,7 @@ THE HEART, AND THE NEW ONE. Good and evil both come out of people: "A good man o
 
 DO NOT LIE TO YOURSELF. The Word is plain about where lying ends: "all liars, shall have their part in the lake which burneth with fire and brimstone" (Revelation 21:8) It is just as plain about the way out: "If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness." (1 John 1:9) Part of that honesty is letting the Word say what it says. People can bury it under rules it never gave: "Making the word of God of none effect through your tradition" (Mark 7:13) So study: "Study to shew thyself approved unto God, a workman that needeth not to be ashamed, rightly dividing the word of truth." (2 Timothy 2:15)
 
-THE UNSEEN ONES KNOW THE WORD. The devil quoted a Psalm to Jesus in the wilderness: "For it is written, He shall give his angels charge over thee, to keep thee:" (Luke 4:10) Jesus answered with the Word used rightly: "And Jesus answering said unto him, It is said, Thou shalt not tempt the Lord thy God." (Luke 4:12) Someone who means you harm may know the verse. Know it better, and know the One who said it. Then the trouble in front of you does not get to tell you how to answer.
+THE UNSEEN ONES KNOW THE WORD. In the wilderness the devil quoted a Psalm to Jesus: "For it is written, He shall give his angels charge over thee, to keep thee:" (Luke 4:10) Jesus answered with the Word used rightly: "And Jesus answering said unto him, It is said, Thou shalt not tempt the Lord thy God." (Luke 4:12) Someone who means you harm may know the verse. Know it better, and know the One who said it. Then the trouble in front of you does not get to tell you how to answer.
 
 NEVER CALL HIM EVIL. Job lost nearly everything: "In all this Job sinned not, nor charged God foolishly." (Job 1:22) The evil in a hard season does not come from Him: "Let no man say when he is tempted, I am tempted of God: for God cannot be tempted with evil, neither tempteth he any man:" (James 1:13) What He does is work in it: "And we know that all things work together for good to them that love God, to them who are the called according to his purpose." (Romans 8:28) He turns rulers, good ones and bad ones: "The king’s heart is in the hand of the LORD, as the rivers of water: he turneth it whithersoever he will." (Proverbs 21:1) And He is kind even to those who hate Him: "he maketh his sun to rise on the evil and on the good" (Matthew 5:45) He does not change with the season: "Jesus Christ the same yesterday, and to day, and for ever." (Hebrews 13:8)
 
@@ -127,7 +127,7 @@ YOUR HEART NEEDS HELP. Jesus said good comes out of good treasure in the heart, 
 
 BE HONEST WITH YOURSELF. Lying to yourself keeps you stuck. If you did wrong, tell Him. He is faithful to forgive. And check what people say the Bible says against what it really says.
 
-THE ENEMY KNOWS VERSES TOO. The devil quoted a Psalm to Jesus. Jesus answered with another verse, used the right way. That is why you study. Someone can use a true verse to push you the wrong way.
+THE ENEMY KNOWS VERSES TOO. Even the devil quoted a Psalm to Jesus. Jesus answered with another verse, used the right way. That is why you study. Someone can use a true verse to push you the wrong way.
 
 STRONG AND MEEK. Meek means your strength is under His control. Moses stood up to Pharaoh, and the Bible calls him very meek. Jesus said, "I am meek and lowly in heart" (Matthew 11:29)
 
@@ -189,7 +189,7 @@ A HEART GIVEN AND NOT REPAIRED. Jesus taught that a person brings forth what is 
 
 HONESTY AT THE END OF THE DAY. Scripture is severe about lying and generous toward confession. If something has been carried privately for decades, it can be laid down today, for He is faithful and just to forgive. Honesty extends to doctrine as well. Some of what we were handed was tradition and not the text, and it is never too late to let the Word say what it says.
 
-THE ADVERSARY'S USE OF SCRIPTURE. The devil recited a Psalm to the Lord in the wilderness. The answer was Scripture rightly divided. Those who have read the Word for a lifetime are able to recognize a true verse bent toward a false end, and the younger ones need that recognition from you.
+THE ADVERSARY'S USE OF SCRIPTURE. In the wilderness the devil recited a Psalm to the Lord. The answer was Scripture rightly divided. Those who have read the Word for a lifetime are able to recognize a true verse bent toward a false end, and the younger ones need that recognition from you.
 
 NEVER CHARGING HIM FOOLISHLY. Job buried his children and did not accuse Yahweh of wrong. James is explicit that temptation to evil never originates with Him. He is able to work within what He did not author, for the good of those who love Him. Some questions will stay open until we see Him, and "we walk by faith, not by sight" (2 Corinthians 5:7)
 
