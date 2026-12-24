@@ -2033,7 +2033,7 @@
       "table": "property_documents",
       "definedIn": "infra/supabase/migrations-auto/0154-photo-captions-editable-and-archivable.sql",
       "rls": true,
-      "policies": 3
+      "policies": 4
     },
     {
       "table": "property_energy_imports",
