@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L613 four questions for every feed: the simple believeth every word (DR-2300)
+    'll613-',
     // L612 a man killed on a subway platform: of one blood all nations (DR-2299)
     'll612-',
     // L597 fifty years of a music: the house built by wisdom, what a song teaches (DR-2254)

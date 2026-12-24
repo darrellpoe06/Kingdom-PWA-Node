@@ -2142,6 +2142,21 @@
       "notes": ""
     },
     {
+      "id": "l613-simple-believeth-2300",
+      "date": "2026-12-23",
+      "task": "L613 The Simple Believeth Every Word",
+      "drs": [
+        "DR-2300"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-nas-sees-its-own-public-road",
       "date": "2026-11-24",
       "task": "The Funnel watchdog was blind (own hostname, 502 read as up, /sb missing); now judges the public road, restores every row, brings Tailscale up, and reports its state to GitHub by repository_dispatch",
