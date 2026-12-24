@@ -92,11 +92,11 @@ jobs:
       SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
       SB_ANON: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
     steps:
-      # THE CHECKOUT IS HERE FOR scripts/ops-announce.mjs (DR-0970) AND second-road-probe.sh (DR-1857).
-      # The probe below is still purely outside-in — it makes real HTTP
-      # requests to poetech.us and reads nothing from the tree. The bell at
-      # the end needs the repo because its decision now lives in a tested
-      # script instead of a `curl` line that could not fail.
+      # The app's own reminders (DR-2310): the switches and every brake are in the database (0375); this only asks.
+      - run: 'echo "reminders: $(curl -sS --max-time 30 -X POST -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" -H "Content-Type: application/json" -d "{}" https://poetech.us/sb/rest/v1/rpc/run_property_reminders | head -c 200)"'
+        continue-on-error: true
+      # The checkout is for scripts/ops-announce.mjs (DR-0970) and second-road-probe.sh (DR-1857). The probe
+      # itself stays outside-in: real HTTP requests to poetech.us, nothing read from the tree.
       - uses: actions/checkout@v7
       - name: Probe the live site
         id: probe
@@ -1182,8 +1182,3 @@ jobs:
           else
             gh issue create --repo "$REPO" --title "$title" --body "$line"
           fi
-      - name: Ask whether a property reminder is due (DR-2310; the family's switches and every brake are in the database, 0375)
-        if: always()
-        run: |
-          A="$(curl -sS --max-time 30 -X POST -H "apikey: ${SB_ANON:-}" -H "Authorization: Bearer ${SB_ANON:-}" -H 'Content-Type: application/json' -d '{}' https://poetech.us/sb/rest/v1/rpc/run_property_reminders || true)"
-          if [[ "$A" =~ ^[0-9]+$ ]]; then echo "reminders sent: $A"; else echo "::warning::the reminders were not asked for: ${A:0:200}"; fi
