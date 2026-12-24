@@ -1182,3 +1182,8 @@ jobs:
           else
             gh issue create --repo "$REPO" --title "$title" --body "$line"
           fi
+      - name: Ask whether a property reminder is due (DR-2310; the family's switches and every brake are in the database, 0375)
+        if: always()
+        run: |
+          A="$(curl -sS --max-time 30 -X POST -H "apikey: ${SB_ANON:-}" -H "Authorization: Bearer ${SB_ANON:-}" -H 'Content-Type: application/json' -d '{}' https://poetech.us/sb/rest/v1/rpc/run_property_reminders || true)"
+          if [[ "$A" =~ ^[0-9]+$ ]]; then echo "reminders sent: $A"; else echo "::warning::the reminders were not asked for: ${A:0:200}"; fi

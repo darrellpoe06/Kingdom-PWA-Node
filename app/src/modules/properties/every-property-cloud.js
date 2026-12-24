@@ -39,7 +39,7 @@ export const saveReminder = (instanceId, r, c = supabase) =>
   ask(c.rpc('save_reminder', { p_instance: instanceId, p_kind: r.kind, p_on: r.on, p_days: r.days, p_words: r.words }));
 export const remindersDue = (instanceId, kind, days, c = supabase) => ask(c.rpc('reminders_due', { p_instance: instanceId, p_kind: kind, p_days: days }));
 
-// Opening the app is one of the two clocks (the other is property-reminders.yml).
+// Opening the app is one of the two clocks (the other is a step in site-health.yml).
 // It asks for nothing and chooses nothing; the database sends each one once.
 let ran = false;
 export function runReminders(c = supabase) {
