@@ -309,7 +309,7 @@ describe('the second display carries the room s size too', () => {
     // ...and named in the broadcast effect so the change does not wait for the
     // next slide. A speaker enlarges the words because the back row cannot read
     // THIS one.
-    expect(s).toMatch(/\[idx, age, reveal, slideSize\.scale, sendCurrent\]/);
+    expect(s).toMatch(/\[idx, age, reveal, slideSize\.scale, word, wordMode, sendCurrent\]/);
   });
 
   it('the projector applies it, and a slide without one renders exactly as before', () => {
