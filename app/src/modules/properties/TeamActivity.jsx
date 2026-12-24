@@ -11,15 +11,20 @@ export default function TeamActivity({ invites = [], io = CLOUD }) {
   const read = async () => {
     setAt((s) => ({ ...s, busy: true }));
     const r = await io.loadTeamActivity();
-    setAt({ people: r.ok ? teamActivity({ ...r, invites }) : null, busy: false, bad: !r.ok });
+    setAt({ people: r.ok ? teamActivity({ ...r, invites }) : null, busy: false, bad: !r.ok, unread: !!r.unread });
   };
   return (
     <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="team-activity">
       <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2">What your team did</h3>
-      <p className="text-sm text-[#5A5751] mb-2">Your manager and each worker, change by change. Only the owners see this list.</p>
+      <p className="text-sm text-[#5A5751] mb-2">Your manager and each worker: what they changed, which home&rsquo;s records and papers they opened, and why. Only the owners see this list.</p>
       {at.bad && (
         <p role="alert" className="text-sm text-[#8C2F2F] mb-2">
           It could not be read just now. Press Check again.
+        </p>
+      )}
+      {at.unread && (
+        <p role="alert" className="text-sm text-[#8C2F2F] mb-2">
+          Which records they opened could not be read just now, so this list is not complete.
         </p>
       )}
       {at.people?.length === 0 && <p className="text-sm text-[#5A5751] mb-2">Nobody you invited has signed in yet.</p>}

@@ -178,7 +178,7 @@ describe('a property\'s pictures', () => {
   // warning; it was the standing state. Named here rather than quietly
   // adjusted.
   it('opens on a RECORD, never on advertising', () => {
-    const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage />);
+    const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage />);
     const kind = host.querySelector('[data-testid="photo-kind"]');
     expect(kind, 'no kind picker').toBeTruthy();
     expect(RECORD_KINDS).toContain(kind.value);
@@ -216,7 +216,7 @@ describe('a property\'s pictures', () => {
         seen.push(row.caption);
         return seen.length === 2 ? { ok: false, reason: 'write-failed' } : { ok: true };
       };
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
       await queue(host, ['a.jpg', 'b.jpg', 'c.jpg']);
       expect(host.querySelectorAll('li img').length, 'the picker did not queue three').toBe(3);
 
@@ -249,7 +249,7 @@ describe('a property\'s pictures', () => {
 
     it('when every picture saves, the queue empties and nothing is claimed lost', async () => {
       const onAdd = async () => ({ ok: true });
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
       await queue(host, ['a.jpg', 'b.jpg']);
       const add = host.querySelector('[data-testid="add-to-gallery"]');
       await act(async () => {
@@ -265,7 +265,7 @@ describe('a property\'s pictures', () => {
 
     it('an onAdd that answers nothing is treated as saved, as every caller before this did', async () => {
       const onAdd = async () => undefined;
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
       await queue(host, ['a.jpg']);
       const add = host.querySelector('[data-testid="add-to-gallery"]');
       await act(async () => {
@@ -279,7 +279,7 @@ describe('a property\'s pictures', () => {
 
     it('an onAdd that THROWS keeps the picture rather than losing it', async () => {
       const onAdd = async () => { throw new Error('network gone'); };
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
       await queue(host, ['a.jpg']);
       const add = host.querySelector('[data-testid="add-to-gallery"]');
       await act(async () => {
@@ -343,7 +343,7 @@ describe('a property\'s pictures', () => {
 
     it('the kind being ADDED is always offered, even with none of it yet', () => {
       // Picking a kind must never lead to a strip that has forgotten it.
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={mixed} canManage />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={mixed} canManage />);
       const kind = host.querySelector('[data-testid="photo-kind"]');
       act(() => {
         const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
@@ -352,11 +352,12 @@ describe('a property\'s pictures', () => {
       });
       const strip = host.querySelector('[data-testid="gallery-kinds"]');
       expect(strip.textContent).toMatch(/damage \(0\)/);
+      act(() => host.querySelector('[data-testid="gallery-kind-damage"]').click());
       expect(txt(host)).toMatch(/No damage pictures at this door yet/);
     });
 
     it('choosing what to ADD also points the view at it', () => {
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={mixed} canManage />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={mixed} canManage />);
       const kind = host.querySelector('[data-testid="photo-kind"]');
       act(() => {
         const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
@@ -373,7 +374,7 @@ describe('a property\'s pictures', () => {
     it('PROVEN-TO-CATCH: a typed day reaches taken_at, which is what sorts them', async () => {
       const rows = [];
       const onAdd = async (row) => { rows.push(row); return { ok: true }; };
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
       // The CHOSEN input, not the camera one. A photo captured in the app
       // this second stamps its own takenAt and should; the whole point of a
       // typed date is the set chosen from the phone, which has none.
@@ -418,7 +419,7 @@ describe('a property\'s pictures', () => {
     it('it DEFAULTS to today, and the default is what gets written', async () => {
       const rows = [];
       const onAdd = async (row) => { rows.push(row); return { ok: true }; };
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
       // The CHOSEN input, not the camera one. A photo captured in the app
       // this second stamps its own takenAt and should; the whole point of a
       // typed date is the set chosen from the phone, which has none.
@@ -445,7 +446,7 @@ describe('a property\'s pictures', () => {
     it('and "Unknown" clears it, so a set from a day he cannot recall is not dated a lie', async () => {
       const rows = [];
       const onAdd = async (row) => { rows.push(row); return { ok: true }; };
-      const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
+      const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage onAdd={onAdd} />);
       const input = host.querySelector('input[type="file"][multiple]');
       Object.defineProperty(input, 'files', {
         value: [new File([new Uint8Array([1])], 'a.jpg', { type: 'image/jpeg' })], configurable: true,
@@ -561,7 +562,7 @@ describe('a property\'s pictures', () => {
   });
 
   it('PROVEN-TO-CATCH: choosing advertising SAYS it is advertising', () => {
-    const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage />);
+    const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage />);
     const kind = host.querySelector('[data-testid="photo-kind"]');
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
@@ -575,7 +576,7 @@ describe('a property\'s pictures', () => {
   });
 
   it('the two purposes are separate GROUPS in the picker, not one flat list', () => {
-    const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage />);
+    const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage />);
     const groups = [...host.querySelectorAll('[data-testid="photo-kind"] optgroup')].map((g) => g.label);
     expect(groups).toHaveLength(2);
     expect(groups[0]).toMatch(/record/i);
@@ -628,7 +629,7 @@ describe('a property\'s pictures', () => {
   });
 
   it('lets a 1099 worker who may ADD file pictures without handing him the landlord\'s controls (0185)', () => {
-    const host = render(<GalleryTab door={door} rooms={rooms} photos={[photo(), photo({ id: 'p2', caption: 'Bath' })]} canManage={false} canAdd />);
+    const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[photo(), photo({ id: 'p2', caption: 'Bath' })]} canManage={false} canAdd />);
     expect(txt(host)).toMatch(/Add a picture/);
     expect(txt(host)).toMatch(/Take a photo/);
     expect(byText(host, /^Remove$/)).toBeUndefined();
@@ -637,7 +638,7 @@ describe('a property\'s pictures', () => {
   });
 
   it('opens the camera directly on a phone, and still takes a whole batch from storage', () => {
-    const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage />);
+    const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage />);
     const inputs = [...host.querySelectorAll('input[type="file"]')];
     const camera = inputs.find((i) => i.getAttribute('capture') === 'environment');
     const files = inputs.find((i) => i.hasAttribute('multiple'));
@@ -649,7 +650,7 @@ describe('a property\'s pictures', () => {
   });
 
   it('offers to SPEAK a caption where the browser can hear, and stays type-only where it cannot', () => {
-    const typeOnly = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage />);
+    const typeOnly = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage />);
     expect(byText(typeOnly, /^Speak$/)).toBeUndefined();
     expect(typeOnly.querySelector('input[aria-label="the caption for the set"]')).toBeTruthy();
 
@@ -657,7 +658,7 @@ describe('a property\'s pictures', () => {
     class FakeSR { start() {} stop() {} }
     window.SpeechRecognition = FakeSR;
     try {
-      const canHear = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage />);
+      const canHear = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage />);
       const speak = byText(canHear, /^Speak$/);
       expect(speak).toBeTruthy();
       expect(speak.getAttribute('aria-label')).toMatch(/Speak the caption for the set/);
@@ -685,7 +686,7 @@ describe('a property\'s pictures', () => {
   });
 
   it('will not save with no file chosen', () => {
-    const host = render(<GalleryTab door={door} rooms={rooms} photos={[]} canManage />);
+    const host = render(<GalleryTab openOn="add" door={door} rooms={rooms} photos={[]} canManage />);
     expect(byText(host, /Add to the gallery/).disabled).toBe(true);
   });
 

@@ -29,8 +29,8 @@ import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
 import JobLook from '../modules/properties/JobLook.jsx';
 import { readJobKey } from '../modules/properties/job-crew.js';
 import { readHomeTarget } from '../modules/properties/tenant-form.js';
-import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx';
-import { keepMyApplication, myKeptApplication, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
+import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx'; import { KeepCopy, SignYes } from '../modules/properties/SignYes.jsx'; import { myCopyLines, signingWords, storedWords } from '../modules/properties/sign-form.js';
+import { keepMyApplication, myKeptApplications, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
 import TenantForm from '../modules/properties/TenantForm.jsx';
 import { LifeWall } from '../modules/properties/StayWall.jsx';
 import { loadPublicVacancies, loadVacancyPhotos, submitApplication, loadMyLandlordSeat, claimLandlordSpace } from '../modules/properties/cloud.js';
@@ -916,6 +916,7 @@ function BeforeYouApply() {
  * whose code was scanned; `draft` keeps the answers while they look at a home.
  */
 const ORDER = IN_ORDER.map((x) => x.id);
+const APPLICATION_LABELS = Object.fromEntries(IN_ORDER.flatMap((s) => s.fields.map((f) => [`${s.id}.${f.id}`, `${s.title}, ${f.label}`])));
 function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }) {
   // The day they want to move in starts as today; the days gone by are theirs to say (DR-2292).
   const [values, setValues] = useState(() => ({ 'unit.startDate': localToday(), ...(draft.current.values || {}) }));
@@ -935,7 +936,9 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
   const [looking, setLooking] = useState(false);
   const [papers, setPapers] = useState([]);
   const [papersFor, setPapersFor] = useState(null);
-  const [kept, setKept] = useState(() => (typeof window === 'undefined' ? null : myKeptApplication()));
+  const [kept, setKept] = useState(() => (typeof window === 'undefined' ? [] : myKeptApplications()));
+  const [yes, setYes] = useState(false);
+  const [copy, setCopy] = useState(null);
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
   if (sent) {
@@ -944,7 +947,9 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
         <button type="button" onClick={onBack} className={`pp-back ${FOCUS_RING}`}>← Back to the homes</button>
         <div className="pp-panel" role="status" data-testid="apply-sent">
         <p className="pp-panel-lead">{sent}</p>
-        {!preview && kept && <p className="pp-panel-note"><a className="underline" href={statusUrl(kept)}>See where your application stands</a>. Save that link, or come back here on this phone.</p>}
+        <KeepCopy lines={copy} name="My rental application" />
+        {!preview && kept[0] && <p className="pp-panel-note"><a className={`pp-btn ${FOCUS_RING}`} href={statusUrl(kept[0].id)}>See where it stands, and get told when it moves</a></p>}
+        {!preview && kept[0] && <p className="pp-panel-note">Save that link, or come back here on this phone.</p>}
         {papersFor && <MyPapers applicationId={papersFor} waiting={papers} />}
         <p className="pp-panel-note">
           You do not need an account for any of this. Once you are approved, we text you the link that opens your home.
@@ -962,6 +967,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
     ...missingInWords(check.missing).sort((a, b) => ORDER.indexOf(a.key.split('.')[0]) - ORDER.indexOf(b.key.split('.')[0])),
   ];
   const name = `${values['applicant.firstName'] || ''} ${values['applicant.lastName'] || ''}`.trim();
+  const words = signingWords('this rental application', name);
   const field = (key) => box.current?.querySelector(`[data-field="${key}"]`) || null;
   const goTo = (key) => {
     const el = field(key);
@@ -976,6 +982,8 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
       goTo(missing[0].key);
       return;
     }
+    // A yes is a signature (DR-2318). Our own people filling it in never sign for someone.
+    if (!preview && !yes) { goTo('sign.yes'); return; }
     // SEEN BEFORE IT GOES (DR-2280): what is blank is listed, and sending it so is their own choice.
     if (blanks.length && asItIs !== true) { setLooking(true); return; }
     setBusy(true);
@@ -983,13 +991,14 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
       rentalId: unit || null, name,
       email: values['applicant.email'], phone: values['applicant.cellPhone'],
       answers: blanks.length ? { ...values, 'other.leftBlank': blanks.map((b) => `${b.label} (${b.section})`).join('; ') } : values,
+      signed: preview ? '' : storedWords(words),
     });
     // The application is in first. Its papers follow; any that fail wait on the next page to be sent again.
     if (res.ok && res.applicationId && papers.length) setPapers((await sendPapers(res.applicationId, papers)).left);
     setBusy(false);
     if (res.ok && res.applicationId) setPapersFor(res.applicationId);
-    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId); setKept(res.applicationId); }
-    if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. Someone will reach out about the next step.');
+    if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId, place); setKept(myKeptApplications()); setCopy(myCopyLines({ what: 'rental application', name, words: storedWords(words), answers: { Home: place, ...values }, labels: APPLICATION_LABELS })); }
+    if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. We read every one ourselves, and we will call or text you about the next step.');
     else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
   };
   return (
@@ -1004,7 +1013,11 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
           {vacancies.map((v) => <option key={v.id} value={v.id}>{v.label}{v.unit ? ` · ${v.unit}` : ''}</option>)}
         </select>
       )}
-      {!preview && kept && <p className="pp-panel-note">You sent one from this phone. <a className="underline" href={statusUrl(kept)}>See where it stands</a>.</p>}
+      {!preview && kept.length > 0 && (
+        <p className="pp-panel-note" data-testid="kept-applications">{kept.length === 1 ? 'You sent one from this phone. ' : `You sent ${kept.length} from this phone. `}
+          {kept.map((k, i) => <a key={k.id} className="underline mr-3 inline-flex items-center min-h-[44px]" href={statusUrl(k.id)}>{k.place ? `Where ${k.place} stands` : kept.length > 1 ? `Where number ${kept.length - i} stands` : 'See where it stands'}</a>)}
+        </p>
+      )}
       <p className="pp-panel-note" style={{ marginTop: 0 }}>Every question is on this page. The ones marked <span className="pp-red font-semibold">Needed</span> must be answered before it can send. We call your landlords and your references before we decide.</p>
       <ApplicationFields values={values} set={set} blankNow={(key) => tried && check.missing.includes(key)} />
       <PickPapers papers={papers} setPapers={setPapers} />
@@ -1013,6 +1026,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
           You are signed in as the landlord. Fill it in for someone here, and Send files it on your Applications tab under their name.
         </p>
       )}
+      {!preview && <SignYes words={words} checked={yes} onChange={setYes} asked={tried && missing.length === 0} />}
       {/* SEND NEVER SITS GRAY (DR-2247). It said "Still needed: 4 required
           fields" and not which; four unanswered choices read as answered. */}
       <button type="button" disabled={busy} onClick={() => send()} className={`pp-btn ${FOCUS_RING}`}>{busy ? 'Sending…' : 'Send my application'}</button>

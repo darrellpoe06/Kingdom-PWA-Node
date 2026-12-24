@@ -6,6 +6,7 @@
 // These two are the landlord's side, which did not exist until now.
 // =============================================================================
 import supabase from '../../lib/supabase.js';
+import { sendSigned } from './sign-form.js';
 
 const ok = (extra = {}) => ({ ok: true, ...extra });
 const no = (reason, error) => ({ ok: false, reason, error: (error && error.message) || undefined });
@@ -79,9 +80,9 @@ export async function myApplicationAnswered(id, client = supabase) {
 }
 
 /** The applicant fills in what they left blank. What they already said is never changed. */
-export async function finishMyApplication(id, answers, client = supabase) {
+export async function finishMyApplication(id, answers, client = supabase, words = '') {
   try {
-    const { data, error } = await client.rpc('finish_my_application', { p_application: id, p_answers: answers });
+    const { data, error } = await sendSigned(client, 'finish_my_application', { p_application: id, p_answers: answers }, words);
     return error ? no('write-failed', error) : ok({ filled: data || 0 });
   } catch (e) {
     return no('unexpected', e);

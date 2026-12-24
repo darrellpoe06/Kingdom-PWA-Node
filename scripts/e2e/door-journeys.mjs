@@ -695,6 +695,7 @@ async function run() {
     if (HEIC) {
       await step('F1 a HEIC picture from a phone is converted and filed as a JPEG', async () => {
         await op.getByRole('button', { name: /^Pictures$/ }).first().click({ timeout: 15000 });
+        await op.getByTestId('gallery-place-add').click({ timeout: 20000 });
         await op.locator('input[type="file"][multiple]').first().setInputFiles({ name: '6660.heic', mimeType: '', buffer: readFileSync(HEIC) });
         await op.getByRole('button', { name: /^Add to the gallery$/ }).waitFor({ timeout: 90000 });
         const skipped = await op.getByText(/^Skipped/).count();
@@ -716,6 +717,7 @@ async function run() {
     // copy refused by the database itself.
     await step('G2 a NAS picture is filed on the listing from the whole library, once', async () => {
       await op.getByRole('button', { name: /^Pictures$/ }).first().click({ timeout: 15000 });
+      await op.getByTestId('gallery-place-archive').click({ timeout: 20000 });
       await op.getByTestId('nas-shelf').waitFor({ timeout: 20000 });
       await op.getByTestId('nas-shelf-pick').selectOption('library');
       await op.getByTestId('nas-month').fill('2024-01');
@@ -918,8 +920,28 @@ async function run() {
       await form.getByLabel('Monthly rent').fill('900');
       await form.getByTestId('add-door-save').click();
       await waitFor(() => sql(`SELECT slug || '|' || display_name || '|' || property_type || '|' || coalesce(monthly_rent::text, '') FROM rentals WHERE instance_id = (SELECT id FROM instances WHERE slug = 'll-${NEWLL_HEX}')`) === 'r-12elmstreetapt2|12 Elm Street Apt 2|duplex|900.00', 'the first door to land on the landlord\'s space');
-      await lp.getByText('12 Elm Street').first().waitFor({ timeout: 20000 });
+      // The home is chosen in the picker, beside Every property (DR-2310): read what it shows.
+      await waitFor(async () => /12 Elm Street/.test(await lp.getByTestId('door-picker').evaluate((el) => el.selectedOptions[0]?.textContent || '').catch(() => '')), 'the new home to be the one chosen');
       await lp.screenshot({ path: join(SHOTS, 'L1-first-door.png'), fullPage: true });
+    });
+    // L2. THEIR OWN RECORDS COME WITH THEM (DR-2316): a list from another app, picked as
+    // it is, becomes a home, its tenant and a payment, and the same file adds nothing twice.
+    await step('L2 the new landlord brings in their own list, once', async () => {
+      const mine = `(SELECT id FROM instances WHERE slug = 'll-${NEWLL_HEX}')`;
+      const list = (name, text) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
+      await lp.getByTestId('door-picker').selectOption('every');
+      await lp.getByTestId('every-tab-records').click({ timeout: 15000 });
+      for (const [round, want] of [['first', '1 home, 1 tenant'], ['second', 'nothing new']]) {
+        await lp.getByTestId('bring-file').setInputFiles(list('rent-roll.csv', 'Property,Resident,Lease Start,Rent,SSN\n"9 Pine Rd Apt 4, Urbana, IL 61801",Di Fox,2026-02-01,"$1,100.00",123-45-6789\n'));
+        await lp.getByTestId('bring-go').click({ timeout: 15000 });
+        await waitFor(async () => (await lp.getByTestId('bring-said').innerText().catch(() => '')).includes(want), `the ${round} time to say "${want}"`);
+      }
+      await lp.getByTestId('bring-file').setInputFiles(list('payments.csv', 'Date,Tenant,Amount Paid\n3/1/2026,Di Fox,1100\n'));
+      await lp.getByTestId('bring-go').click({ timeout: 15000 });
+      await waitFor(() => sql(`SELECT t.tenant_name || '|' || r.amount || '|' || r.status FROM rent_records r JOIN rental_tenancies t ON t.id = r.tenancy_id WHERE r.instance_id = ${mine}`) === 'Di Fox|1100|confirmed', 'the payment to land on its tenant');
+      const held = sql(`SELECT count(*) || '|' || (SELECT count(*) FROM rental_tenancies WHERE instance_id = ${mine}) || '|' || (SELECT count(*) FROM tenancy_notes WHERE instance_id = ${mine} AND body LIKE '%123-45%') FROM rentals WHERE instance_id = ${mine}`);
+      if (held !== '2|1|0') throw new Error(`homes, tenants and SSNs read "${held}", not 2|1|0`);
+      await lp.screenshot({ path: join(SHOTS, 'L2-brought-in.png'), fullPage: true });
     });
   } finally {
     clearTimeout(killer);

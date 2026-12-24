@@ -37,6 +37,9 @@ import { fetchChannels, hasBridgeToken, nasRoad } from '../../lib/nas-photos.js'
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
 import NasShelf, { PicturePager, PAGE } from './NasShelf.jsx';
 import BuildingPool from './BuildingPool.jsx';
+import PictureChoices from './PictureChoices.jsx';
+import ListingEditor from './ListingEditor.jsx';
+import PictureOrder, { useFastOrder, moveTo, startOf } from './PictureOrder.jsx';
 import SharpPicture, { sharpestKnown } from './SharpPicture.jsx';
 import { photoOrder, movePhoto, makeCover, pickCovers, canBeCover } from './photo-order.js';
 import { compressImageFile, isLikelyImageFile } from '../../lib/image.js';
@@ -529,7 +532,7 @@ export function DoorsBoard({
   // The family's known buildings (for the address dropdown) and each door's
   // picture archive on the NAS, {rental_id: channel} (DR-0999).
   knownBuildings = [], archives = {},
-  onPick, onStart, onListing, onEditTenancy, onEditRental, onArrange, busy = false,
+  onPick, onStart, onListing, onListingSaved, onEditTenancy, onEditRental, onArrange, busy = false,
   // A new door on the account (DR-1007): the owner's hand, null for anyone else.
   onAddRental = null,
   // What each door has brought in (DR-0903, door_money_months): moneyByDoor's
@@ -542,6 +545,7 @@ export function DoorsBoard({
   const [editing, setEditing] = useState(null);
   const [editingDoor, setEditingDoor] = useState(null);
   const [qrFor, setQrFor] = useState(null);
+  const [listingFor, setListingFor] = useState(null); // EDIT THE LISTING HERE (DR-2307)
   const [adding, setAdding] = useState(false);
   // Two views, because they answer different questions: the GRID is for
   // looking at the properties (an applicant, or the landlord picking which one
@@ -783,8 +787,14 @@ export function DoorsBoard({
                   <Btn onClick={() => setEditingDoor(editingDoor === x.rental.id ? null : x.rental.id)} disabled={busy}>
                     {editingDoor === x.rental.id ? 'Close' : 'Edit'}
                   </Btn>
+                  {!x.ownHome && (
+                    <Btn onClick={() => setListingFor(listingFor === x.rental.id ? null : x.rental.id)} data-testid={`edit-listing-${x.rental.id}`}>
+                      {listingFor === x.rental.id ? 'Close the listing' : 'Edit the listing'}
+                    </Btn>
+                  )}
                 </div>
               )}
+              {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
               {editingDoor === x.rental.id && (
                 <div className="px-2 pb-2">
                   <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
@@ -873,6 +883,11 @@ export function DoorsBoard({
                   <Btn onClick={() => onListing?.(x.rental, !x.listed)} disabled={busy}>
                     {x.listed ? 'Stop advertising' : 'Advertise'}
                   </Btn>
+                  {!x.ownHome && (
+                    <Btn onClick={() => setListingFor(listingFor === x.rental.id ? null : x.rental.id)} data-testid={`edit-listing-${x.rental.id}`}>
+                      {listingFor === x.rental.id ? 'Close the listing' : 'Edit the listing'}
+                    </Btn>
+                  )}
                   <Btn onClick={() => setOpenFor(openFor === x.rental.id ? null : x.rental.id)} disabled={busy}>
                     {openFor === x.rental.id ? 'Close' : x.rented ? 'Add the tenant' : 'Start a tenancy'}
                   </Btn>
@@ -884,6 +899,7 @@ export function DoorsBoard({
                 Advertised with no listing pictures: visitors see this door&rsquo;s card with no picture on it. In Pictures, file or re-mark the shots you want shown as &ldquo;Listing&rdquo;.
               </p>
             )}
+            {listingFor === x.rental.id && <ListingEditor rental={x.rental} onClose={() => setListingFor(null)} onSaved={(patch) => onListingSaved?.(x.rental, patch)} />}
             {qrFor === x.rental.id && <DoorQR rental={x.rental} label={x.label} />}
             {editingDoor === x.rental.id && (
               <EditRental knownBuildings={knownBuildings} archive={archives?.[x.rental.id] || ''}
@@ -1682,6 +1698,12 @@ export function GalleryTab({
   // pool card lists the rest by which apartment holds them.
   buildingPhotos = [], buildingDoors = [], buildingPlaced = {}, buildingUnread = false,
   onPlaceBuilding = null, onUnplaceBuilding = null,
+  // ONE SAVE FOR A WHOLE ORDER (DR-2308): (ids, start) => {ok}, resolved once the
+  // page holds the new rows. Without it each move is written on its own.
+  onArrangePhotos = null,
+  // Which of the Pictures tabs to open on: 'add', 'archive', 'building', 'shared',
+  // or null for this home's own (Listing first).
+  openOn = null,
   // FROM THE NAS (DR-1002): the door's archive name on its record (0284) and
   // which NAS pictures it has already filed ({source: photo id}); null when
   // that read failed -- unknown, never "none".
@@ -1690,6 +1712,9 @@ export function GalleryTab({
   // tab opens, offered under every caption box, and a new one remembered when
   // a picture carrying it is saved. Injected in tests.
   namesOps = NAMES_OPS,
+  // Who a job started from a picture is from, and the reads and writes behind the
+  // picture's choices (DR-2311). Injected in tests.
+  actAs = 'landlord', pictureOps = undefined,
 }) {
   // Every picture opened or saved here carries the Poe Properties band and a
   // QR to this unit's listing (DR-0941): "all downloaded materials have our
@@ -1713,7 +1738,6 @@ export function GalleryTab({
     Promise.resolve(namesOps.load()).then((r) => { if (live && r && r.ok) setKnownNames(mergePictureNames([], r.names || [])); }).catch(() => {});
     return () => { live = false; };
   }, [namesOps]);
-  const [adding, setAdding] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedSoFar, setSaved] = useState(null);
   const [report, setReport] = useState(null);
@@ -1776,21 +1800,38 @@ export function GalleryTab({
   //
   // PICTURES OPENS ON THE LISTING (DR-2304). Darrell, 2026-12-24: "default the
   // listing, so when we go in, we can see what the listing pictures look like
-  // initially... if we click something else, we can see what others". A home with
-  // no listing picture opens on every kind, so nothing it has is hidden.
+  // initially... if we click something else, we can see what others". Every home,
+  // the same (his next screen: a home with 74 pictures and no Listing tab,
+  // "Where is listings? Where is us being able to pick what we want?"): with
+  // none chosen yet, Listing holds this home's pictures to tick and move.
   const [picked, setPicked] = useState(undefined);
   const [page, setPage] = useState(0);
-  const setOnly = (k) => { setPicked(k); setPage(0); };
-  const only = picked !== undefined ? picked : (allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
+  const setOnly = (k) => { setPicked(k); setPage(0); setOrdering(false); };
+  const only = picked !== undefined ? picked : ((canManage && allShots.length) || allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
   const counts = useMemo(() => {
     const m = new Map();
     for (const p of allShots) m.set(p.kind, (m.get(p.kind) || 0) + 1);
     return m;
   }, [allShots]);
-  const shown = useMemo(
-    () => (only ? allShots.filter((p) => p.kind === only) : allShots),
-    [allShots, only],
+  const choosing = canManage && only === 'listing' && !counts.get('listing');
+  // A photographed paper (a payment, a letter) is never a picture of the home.
+  const inKind = useMemo(
+    () => (choosing ? allShots.filter((p) => p.kind !== 'document-scan') : only ? allShots.filter((p) => p.kind === only) : allShots),
+    [allShots, only, choosing],
   );
+  const fast = useFastOrder(inKind, (ids) => onArrangePhotos(ids, startOf(ids, allShots, !only || isAdvertising(only))));
+  const shown = fast.list;
+  const [ordering, setOrdering] = useState(false);
+  // ONE ROW OF TABS, ONE THING UNDER IT (DR-2309). Darrell, 2026-12-24: "Why not
+  // have archive just be another tab in one of these tabs?... why is anything in
+  // a scroll down space?" The kinds, what is shared, the NAS archive, the
+  // building and adding a picture are all tabs; only the one chosen is drawn,
+  // and the archive is not read from the NAS until it is opened.
+  const [place, setPlace] = useState(openOn);
+  const hasShared = canManage && (sharedUnread || sharedPhotos.length > 0);
+  const view = place || (!allShots.length && hasShared ? 'shared' : 'own');
+  const goKind = (k) => { setOnly(k); setPlace('own'); };
+  const goPlace = (p) => { setPlace(p); setOrdering(false); };
   const pageNow = Math.min(page, Math.max(0, Math.ceil(shown.length / PAGE) - 1));
   const onPage = shown.slice(pageNow * PAGE, (pageNow + 1) * PAGE);
   // The apartment's pictures in THIS listing's order (DR-0984): what this door
@@ -1820,14 +1861,15 @@ export function GalleryTab({
     // card below it (DR-0963). Still NOT every photo on the door -- a tick
     // left behind in another kind tab must not be dragged along, which is the
     // rule `shown` was carrying before the shared card existed.
-    const visible = [...shown, ...sharedPhotos];
+    const visible = view === 'shared' ? sharedPhotos : shown;
     const ids = visible.filter((p) => chosen.has(p.id)).map((p) => p.id);
     if (!ids.length) return;
     setBulkSaid('');
     setMoving({ done: 0, total: ids.length });
     let saved = 0;
     for (const id of ids) {
-      const r = await onPatch?.(id, patch);
+      // The home is read again once, after the last one, not after each.
+      const r = await (id === ids[ids.length - 1] ? onPatch?.(id, patch) : onPatch?.(id, patch, { more: true }));
       if (!r || r.ok !== false) saved += 1;
       setMoving({ done: saved, total: ids.length });
     }
@@ -1840,6 +1882,12 @@ export function GalleryTab({
   // exactly those (one for "cover", two for a nudge) through the same onPatch
   // that edits a caption. sort_order is not frozen by the 0154 trigger.
   const arrange = (intent) => {
+    if (onArrangePhotos) {
+      const ids = shown.map((p) => p.id);
+      const id = intent.cover || intent.move;
+      fast.put(moveTo(ids, id, intent.cover ? 0 : intent.to ?? ids.indexOf(id) + intent.dir));
+      return;
+    }
     const { patches } = intent.cover
       ? makeCover(shown, intent.cover)
       : movePhoto(shown, intent.move, intent.dir);
@@ -2028,6 +2076,23 @@ export function GalleryTab({
   // Open a picture: draw what we have at once, then swap in the full image the
   // moment it arrives. A picture whose bytes cannot be fetched stays at its
   // thumbnail rather than going blank.
+  // EVERYTHING A PICTURE CAN DO, the same set wherever it is opened (DR-2311).
+  const [more, setMore] = useState(null);
+  const choicesFor = (p, getImage = null) => (
+    <PictureChoices
+      key={p.id || p.key} photo={p} caption={p.caption || ''} rentalId={doorId} role={actAs}
+      getImage={getImage || (async () => p.storage_path || (await loadImage?.(p.id)) || '')}
+      fileName={stampFileName([doorLabel, p.caption].filter(Boolean).join(' '))}
+      stamp={stamp} onChanged={onDone} {...(pictureOps ? { ops: pictureOps } : {})}
+      editor={onPatch ? (row) => <PhotoEditor photo={row} rooms={row.rental_ref === doorId ? live : []} busy={busy} onAddRoom={row.rental_ref === doorId ? onAddRoom : null} onSave={(patch) => onPatch(row.id, patch)} /> : null}
+      onRemove={onPatch ? (row) => {
+        if (typeof window !== 'undefined' && !window.confirm('Take this out of the gallery of every home that uses it? Nothing is deleted.')) return;
+        onPatch(row.id, { archived_at: new Date().toISOString() });
+      } : null}
+    />
+  );
+  const moreRow = (p) => more === p.id && <li key={`${p.id}-more`} className="col-span-full border-2 border-[#2F5D50] bg-white p-2">{choicesFor(p)}</li>;
+  const moreBtn = (p) => <Btn onClick={() => setMore(more === p.id ? null : p.id)} data-testid={`more-${p.id}`} aria-expanded={more === p.id}>{more === p.id ? 'Less' : 'More'}</Btn>;
   const openAt = async (idx) => {
     setOpen(idx);
     const p = viewable[idx];
@@ -2043,9 +2108,177 @@ export function GalleryTab({
   const pickBtn = 'inline-flex items-center justify-center text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-[#2F5D50]';
   const roomName = (id) => rooms.find((r) => r.id === id)?.name || null;
 
+  const tab = (id, on, words, go) => (
+    <button
+      key={id} type="button" role="tab" aria-selected={on} onClick={go} data-testid={`gallery-${id}`}
+      className={`text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] ${on ? 'bg-[#2F5D50] text-white border-[#2F5D50]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}
+    >{words}</button>
+  );
+  const own = view === 'own';
+  // Listing first, then the kinds this home has, and the one being added.
+  const kindTabs = [...new Set([...(canManage || counts.has('listing') ? ['listing'] : []), ...counts.keys(), ...(only ? [only] : []), ...(canAdd ? [f.kind] : [])])];
+  const tabs = (
+    <div className="flex flex-wrap gap-1 mb-3" role="tablist" aria-label="Which pictures" data-testid="gallery-kinds">
+      {kindTabs.map((k) => tab(`kind-${k}`, own && only === k, `${k.replace(/-/g, ' ')} (${counts.get(k) || 0})`, () => goKind(k)))}
+      {tab('kind-all', own && only === null, `Every kind (${allShots.length})`, () => goKind(null))}
+      {hasShared && tab('place-shared', view === 'shared', sharedUnread ? 'Shared' : `Shared (${sharedPhotos.length})`, () => goPlace('shared'))}
+      {canManage && (buildingUnread || buildingPhotos.length > 0) && tab('place-building', view === 'building', buildingUnread ? 'Building' : `Building (${buildingPhotos.length})`, () => goPlace('building'))}
+      {canAdd && tab('place-add', view === 'add', pending.length ? `Add a picture (${pending.length} waiting)` : 'Add a picture', () => goPlace('add'))}
+      {/* LAST, ALWAYS (DR-2309): the raw store, after everything already chosen. */}
+      {canAdd && hasBridgeToken() && tab('place-archive', view === 'archive', 'Archive', () => goPlace('archive'))}
+    </div>
+  );
+  const tickBar = (
+    <>
+        {/* TICK THEM AND MOVE THEM (DR-0949, DR-0951, DR-0961). No arming
+            step: the checkmarks are on the pictures themselves, in whichever
+            kind tab he is looking at, and the first button names the move he
+            actually keeps making. */}
+        {/* BED B HAS NO PICTURES OF ITS OWN and must still get the buttons
+            (DR-0963): gating this on `allShots.length > 1` alone would have
+            shipped a shared card with nothing able to act on it, which is the
+            half-feature he has now caught me at twice. */}
+        {canManage && allShots.length + sharedPhotos.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <Btn
+              onClick={() => setChosen(new Set((view === 'shared' ? sharedPhotos : onPage).map((p) => p.id)))}
+              data-testid="gallery-choose-all"
+            >{`Tick all ${(view === 'shared' ? sharedPhotos : onPage).length} shown`}</Btn>
+            {chosen.size > 0 && (
+              <Btn
+                onClick={() => { setChosen(new Set()); setBulkSaid(''); }}
+                data-testid="gallery-choose-none"
+              >Untick all</Btn>
+            )}
+            <span className="text-[0.75rem] text-[#5A5751]" data-testid="gallery-chosen-count">
+              {chosen.size === 0 ? 'Tick the pictures you want to move' : `${chosen.size} ticked`}
+            </span>
+            {/* THE ONE-TAP PATH, NAMED FOR WHAT IT DOES. Everything else on
+                this bar is still here; this is simply the move he asked for by
+                name, without going through a field picker and a kind picker
+                first. It carries the same red sentence underneath, because it
+                is the same change: a record becoming advertising (DR-0906). */}
+            {chosen.size > 0 && (
+              <Btn
+                tone="primary" disabled={busy || !!moving}
+                data-testid="gallery-move-to-listing"
+                onClick={() => applyToChosen({ kind: 'listing' }, (saved, total) => `${saved} of ${total} are now listing.`)}
+              >{moving ? `Moving ${moving.done} of ${moving.total}…` : `Move ${chosen.size} to listing`}</Btn>
+            )}
+            {/* THE RED SENTENCE RIDES THE BUTTON IT BELONGS TO (DR-0906,
+                DR-0961). The one-tap path is one tap from public, so the
+                warning is on screen whenever that button is. The field-picker
+                path keeps its own warning for the OTHER advertising kinds,
+                and excludes 'listing' so the two never stack. */}
+            {chosen.size > 0 && (
+              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-move-to-listing-warning">
+                <strong>Moving to listing makes them advertising.</strong> A listing picture
+                is the only kind a stranger can see — and only while this door is advertised
+                and nobody lives in it. The pictures are not copied; these same ones move.
+              </p>
+            )}
+            {chosen.size > 0 && (
+              <>
+                <select
+                  className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
+                  value={bulkField} aria-label="What to set for the chosen pictures"
+                  data-testid="gallery-bulk-field"
+                  onChange={(e) => setBulkField(e.target.value)}
+                >
+                  <option value="room">Set the room</option>
+                  <option value="kind">Set what it is</option>
+                </select>
+                {bulkField === 'room' ? (
+                  <select
+                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
+                    value={bulkRoom} aria-label="Room for the chosen pictures"
+                    data-testid="gallery-bulk-room"
+                    onChange={(e) => setBulkRoom(e.target.value)}
+                  >
+                    <option value="">Not a specific room</option>
+                    {live.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                ) : (
+                  /* THE SAME TWO NAMED GROUPS AS THE ADD PANEL (DR-0906): they
+                     are not two flavours of one thing. */
+                  <select
+                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
+                    value={bulkKind} aria-label="What the chosen pictures are"
+                    data-testid="gallery-bulk-kind"
+                    onChange={(e) => setBulkKind(e.target.value)}
+                  >
+                    <optgroup label="A record — stays inside the app">
+                      {RECORD_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
+                    </optgroup>
+                    <optgroup label="Advertising — a stranger can see this">
+                      {ADVERTISING_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
+                    </optgroup>
+                  </select>
+                )}
+                <Btn
+                  tone="primary" disabled={busy || !!moving}
+                  data-testid="gallery-bulk-apply"
+                  onClick={() => {
+                    const patch = bulkField === 'kind'
+                      ? { kind: bulkKind }
+                      : { room_id: bulkRoom || null };
+                    const where = bulkField === 'kind'
+                      ? bulkKind.replace(/-/g, ' ')
+                      : (bulkRoom
+                        ? (live.find((r) => r.id === bulkRoom)?.name || 'that room')
+                        : 'no specific room');
+                    return applyToChosen(patch, (saved, total) => (
+                      bulkField === 'kind'
+                        ? `${saved} of ${total} are now ${where}.`
+                        : `${saved} of ${total} filed to ${where}.`
+                    ));
+                  }}
+                >{moving
+                  ? `Moving ${moving.done} of ${moving.total}…`
+                  : (bulkField === 'kind' ? `Change ${chosen.size}` : `File ${chosen.size} here`)}</Btn>
+              </>
+            )}
+            {/* HOW FAR IT HAS GOT (DR-0961). A real bar driven by the loop's
+                own counter, not a spinner: eighteen pictures is eighteen
+                separate writes and a long enough wait to abandon. */}
+            {moving && (
+              <div className="w-full" data-testid="gallery-move-progress">
+                <div className="h-2 w-full bg-[#E8E4DC]" role="progressbar"
+                  aria-valuenow={moving.done} aria-valuemin={0} aria-valuemax={moving.total}
+                  aria-label="Moving the ticked pictures">
+                  <div className="h-2 bg-[#2F5D50]" style={{ width: `${Math.round((moving.done / Math.max(moving.total, 1)) * 100)}%` }} />
+                </div>
+                <span className="text-[0.75rem] text-[#5A5751]">
+                  {`Moving ${moving.done} of ${moving.total}… don’t leave this screen.`}
+                </span>
+              </div>
+            )}
+            {chosen.size > 0 && bulkField === 'kind' && isAdvertising(bulkKind) && bulkKind !== 'listing' && (
+              /* THE SAME EXCEPTION IN THE SAME RED REGISTER as the add panel
+                 (DR-0906). Turning records into advertising is exactly what he
+                 asked for — "move pictures to the advertisement sections ...
+                 I don't want to have to re-upload when we already have them" —
+                 and it is also the one change that makes a picture of the
+                 inside of a place publicly visible. Offered, and said plainly,
+                 on the same screen as the button. */
+              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-bulk-advertising">
+                <strong>This makes them advertising.</strong> A listing picture is the only
+                kind a stranger can see — and only while this door is advertised and nobody
+                lives in it. The pictures are not copied; these same ones move.
+              </p>
+            )}
+            {bulkSaid && (
+              <span className="text-[0.75rem] text-[#2F5D50]" data-testid="gallery-bulk-said">{bulkSaid}</span>
+            )}
+          </div>
+        )}
+    </>
+  );
+
   return (
     <>
-      {canAdd && (
+      {tabs}
+      {canAdd && view === 'add' && (
         <Card title="Add a picture">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="sm:col-span-2">
@@ -2074,10 +2307,6 @@ export function GalleryTab({
               <span className="block text-[0.75rem] text-[#6B665E] mt-1">Take as many as you like — they queue up below, each with its own caption.</span>
             </div>
           </div>
-          {/* THE FORM WAITS FOR A PICTURE (DR-2304). It stood a screen tall above
-              the pictures themselves; now it opens by itself once one is chosen. */}
-          <details open={adding || pending.length > 0 || !!error || !!report} onToggle={(e) => setAdding(e.currentTarget.open)} data-testid="add-picture-details">
-          <summary className="cursor-pointer min-h-[44px] flex items-center text-[0.8125rem] text-[#5A5751] focus:outline focus:outline-2 focus:outline-[#2F5D50]">Caption, kind, day and room</summary>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div className="sm:col-span-2">
               <span className={lbl}>Caption for the set</span>
@@ -2301,186 +2530,19 @@ export function GalleryTab({
               <span className="text-[0.8125rem] text-[#6B665E]">Take or choose at least one picture to enable this.</span>
             )}
           </div>
-          </details>
         </Card>
       )}
 
-      {/* WHAT IS THIS DOOR'S AND WHAT IS SHARED (DR-1022). Darrell read
-          "PICTURES (3)" over a door whose buttons said "Tick all 40 shown"
-          and concluded 37 were gone; they were in the shared card below.
-          The heading now says both counts when the apartment lends any. */}
-      <Card title={only
-        ? `${only.replace(/-/g, ' ')} (${shown.length} of ${allShots.length})`
-        : (sharedPhotos.length ? `Pictures (${allShots.length} of this door · ${sharedPhotos.length} shared with the apartment, below)` : `Pictures (${allShots.length})`)}>
-        {/* LOOK BY KIND (DR-0908). Only the kinds this door actually has, so
-            the strip never offers an empty answer. "Every kind" stays first
-            and is the default. */}
-        {allShots.length > 0 && (
-          <div className="flex flex-wrap gap-1 mb-2" role="tablist" aria-label="Which pictures" data-testid="gallery-kinds">
-            <button
-              type="button" role="tab" aria-selected={only === null}
-              onClick={() => setOnly(null)}
-              data-testid="gallery-kind-all"
-              className={`text-[0.625rem] uppercase tracking-wider px-2 py-1 min-h-[32px] border ${
-                only === null ? 'bg-[#2F5D50] text-white border-[#2F5D50]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}
-            >Every kind ({allShots.length})</button>
-            {/* EVERY OPTION SHOWS ITS IMAGES (DR-0908). Darrell: "All options
-                show their images". So the kinds this door HAS are listed with
-                their counts, and the one currently being looked at or added is
-                always listed too — picking a kind must never lead to a strip
-                that has forgotten it. */}
-            {[...new Set([...counts.keys(), ...(only ? [only] : []), f.kind])].map((k) => (
-              <button
-                key={k} type="button" role="tab" aria-selected={only === k}
-                onClick={() => setOnly(k)}
-                className={`text-[0.625rem] uppercase tracking-wider px-2 py-1 min-h-[32px] border ${
-                  only === k ? 'bg-[#2F5D50] text-white border-[#2F5D50]' : 'bg-white text-[#1A1815] border-[#E8E4DC]'}`}
-              >{k.replace(/-/g, ' ')} ({counts.get(k) || 0})</button>
-            ))}
-          </div>
+      {/* WHAT IS THIS DOOR'S AND WHAT IS SHARED (DR-1022): the heading counts this
+          home's own; what the apartment lends has its own tab, with its count. */}
+      {own && (
+      <Card title={only ? `${only.replace(/-/g, ' ')} (${choosing ? 0 : shown.length} of ${allShots.length})` : hasShared && sharedPhotos.length ? `Pictures (${allShots.length} of this door · ${sharedPhotos.length} more under Shared)` : `Pictures (${allShots.length})`}>
+        {choosing && shown.length > 0 && (
+          <p className="text-sm text-[#1A1815] mb-2" data-testid="gallery-choose-listing">
+            None on the listing yet. Tick the ones you want, then <strong>Move to listing</strong>.
+          </p>
         )}
-        {/* TICK THEM AND MOVE THEM (DR-0949, DR-0951, DR-0961). No arming
-            step: the checkmarks are on the pictures themselves, in whichever
-            kind tab he is looking at, and the first button names the move he
-            actually keeps making. */}
-        {/* BED B HAS NO PICTURES OF ITS OWN and must still get the buttons
-            (DR-0963): gating this on `allShots.length > 1` alone would have
-            shipped a shared card with nothing able to act on it, which is the
-            half-feature he has now caught me at twice. */}
-        {canManage && allShots.length + sharedPhotos.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <Btn
-              onClick={() => setChosen(new Set([...onPage, ...sharedPhotos].map((p) => p.id)))}
-              data-testid="gallery-choose-all"
-            >{`Tick all ${onPage.length + sharedPhotos.length} shown`}</Btn>
-            {chosen.size > 0 && (
-              <Btn
-                onClick={() => { setChosen(new Set()); setBulkSaid(''); }}
-                data-testid="gallery-choose-none"
-              >Untick all</Btn>
-            )}
-            <span className="text-[0.75rem] text-[#5A5751]" data-testid="gallery-chosen-count">
-              {chosen.size === 0 ? 'Tick the pictures you want to move' : `${chosen.size} ticked`}
-            </span>
-            {/* THE ONE-TAP PATH, NAMED FOR WHAT IT DOES. Everything else on
-                this bar is still here; this is simply the move he asked for by
-                name, without going through a field picker and a kind picker
-                first. It carries the same red sentence underneath, because it
-                is the same change: a record becoming advertising (DR-0906). */}
-            {chosen.size > 0 && (
-              <Btn
-                tone="primary" disabled={busy || !!moving}
-                data-testid="gallery-move-to-listing"
-                onClick={() => applyToChosen({ kind: 'listing' }, (saved, total) => `${saved} of ${total} are now listing.`)}
-              >{moving ? `Moving ${moving.done} of ${moving.total}…` : `Move ${chosen.size} to listing`}</Btn>
-            )}
-            {/* THE RED SENTENCE RIDES THE BUTTON IT BELONGS TO (DR-0906,
-                DR-0961). The one-tap path is one tap from public, so the
-                warning is on screen whenever that button is. The field-picker
-                path keeps its own warning for the OTHER advertising kinds,
-                and excludes 'listing' so the two never stack. */}
-            {chosen.size > 0 && (
-              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-move-to-listing-warning">
-                <strong>Moving to listing makes them advertising.</strong> A listing picture
-                is the only kind a stranger can see — and only while this door is advertised
-                and nobody lives in it. The pictures are not copied; these same ones move.
-              </p>
-            )}
-            {chosen.size > 0 && (
-              <>
-                <select
-                  className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
-                  value={bulkField} aria-label="What to set for the chosen pictures"
-                  data-testid="gallery-bulk-field"
-                  onChange={(e) => setBulkField(e.target.value)}
-                >
-                  <option value="room">Set the room</option>
-                  <option value="kind">Set what it is</option>
-                </select>
-                {bulkField === 'room' ? (
-                  <select
-                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
-                    value={bulkRoom} aria-label="Room for the chosen pictures"
-                    data-testid="gallery-bulk-room"
-                    onChange={(e) => setBulkRoom(e.target.value)}
-                  >
-                    <option value="">Not a specific room</option>
-                    {live.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                  </select>
-                ) : (
-                  /* THE SAME TWO NAMED GROUPS AS THE ADD PANEL (DR-0906): they
-                     are not two flavours of one thing. */
-                  <select
-                    className="text-sm border border-[#E8E4DC] px-2 py-2 bg-white text-[#1A1815]"
-                    value={bulkKind} aria-label="What the chosen pictures are"
-                    data-testid="gallery-bulk-kind"
-                    onChange={(e) => setBulkKind(e.target.value)}
-                  >
-                    <optgroup label="A record — stays inside the app">
-                      {RECORD_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
-                    </optgroup>
-                    <optgroup label="Advertising — a stranger can see this">
-                      {ADVERTISING_KINDS.map((k) => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
-                    </optgroup>
-                  </select>
-                )}
-                <Btn
-                  tone="primary" disabled={busy || !!moving}
-                  data-testid="gallery-bulk-apply"
-                  onClick={() => {
-                    const patch = bulkField === 'kind'
-                      ? { kind: bulkKind }
-                      : { room_id: bulkRoom || null };
-                    const where = bulkField === 'kind'
-                      ? bulkKind.replace(/-/g, ' ')
-                      : (bulkRoom
-                        ? (live.find((r) => r.id === bulkRoom)?.name || 'that room')
-                        : 'no specific room');
-                    return applyToChosen(patch, (saved, total) => (
-                      bulkField === 'kind'
-                        ? `${saved} of ${total} are now ${where}.`
-                        : `${saved} of ${total} filed to ${where}.`
-                    ));
-                  }}
-                >{moving
-                  ? `Moving ${moving.done} of ${moving.total}…`
-                  : (bulkField === 'kind' ? `Change ${chosen.size}` : `File ${chosen.size} here`)}</Btn>
-              </>
-            )}
-            {/* HOW FAR IT HAS GOT (DR-0961). A real bar driven by the loop's
-                own counter, not a spinner: eighteen pictures is eighteen
-                separate writes and a long enough wait to abandon. */}
-            {moving && (
-              <div className="w-full" data-testid="gallery-move-progress">
-                <div className="h-2 w-full bg-[#E8E4DC]" role="progressbar"
-                  aria-valuenow={moving.done} aria-valuemin={0} aria-valuemax={moving.total}
-                  aria-label="Moving the ticked pictures">
-                  <div className="h-2 bg-[#2F5D50]" style={{ width: `${Math.round((moving.done / Math.max(moving.total, 1)) * 100)}%` }} />
-                </div>
-                <span className="text-[0.75rem] text-[#5A5751]">
-                  {`Moving ${moving.done} of ${moving.total}… don’t leave this screen.`}
-                </span>
-              </div>
-            )}
-            {chosen.size > 0 && bulkField === 'kind' && isAdvertising(bulkKind) && bulkKind !== 'listing' && (
-              /* THE SAME EXCEPTION IN THE SAME RED REGISTER as the add panel
-                 (DR-0906). Turning records into advertising is exactly what he
-                 asked for — "move pictures to the advertisement sections ...
-                 I don't want to have to re-upload when we already have them" —
-                 and it is also the one change that makes a picture of the
-                 inside of a place publicly visible. Offered, and said plainly,
-                 on the same screen as the button. */
-              <p className="w-full text-[0.75rem] text-[#B85838] leading-snug" data-testid="gallery-bulk-advertising">
-                <strong>This makes them advertising.</strong> A listing picture is the only
-                kind a stranger can see — and only while this door is advertised and nobody
-                lives in it. The pictures are not copied; these same ones move.
-              </p>
-            )}
-            {bulkSaid && (
-              <span className="text-[0.75rem] text-[#2F5D50]" data-testid="gallery-bulk-said">{bulkSaid}</span>
-            )}
-          </div>
-        )}
+        {tickBar}
         {only && shown.length === 0 && (
           <p className="text-sm text-[#6B665E] mb-2">
             No {only.replace(/-/g, ' ')} pictures at this door yet.
@@ -2518,14 +2580,21 @@ export function GalleryTab({
           <Empty>
             No pictures filed to this door&rsquo;s record yet.
             {canAdd && hasBridgeToken() && archive
-              ? ' This door’s NAS archive is below: file some or all, and everyone on this door sees them.'
+              ? ' Open Archive above: pick some or all, and everyone on this door sees them.'
               : archive ? ' The family keeps this door’s archive on the NAS; what they file shows here.' : ''}
           </Empty>
         ) : shown.length === 0 ? null : (
           <>
+          {canManage && onArrangePhotos && shown.length > 1 && shown.length <= 120 && !ordering && !choosing && (
+            <div className="mb-2"><Btn onClick={() => setOrdering(true)} data-testid="set-the-order">Set the order: drag, or tap 1, 2, 3</Btn></div>
+          )}
+          {fast.said && <p className="text-[0.8125rem] text-[#1A1815] mb-2" role="status" data-testid="order-said">{fast.said}</p>}
+          {ordering ? (
+            <PictureOrder photos={shown} loadImage={loadImage} loadThumb={loadThumb} onCancel={() => setOrdering(false)} onDone={(ids) => { setOrdering(false); fast.put(ids, true); }} />
+          ) : (<>
           <PicturePager id="own-top" page={pageNow} total={shown.length} onPage={setPage} />
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {onPage.map((p, i) => [p, pageNow * PAGE + i]).map(([p, idx]) => (
+            {onPage.map((p, i) => [p, pageNow * PAGE + i]).flatMap(([p, idx]) => [
               <li key={p.id} className="border border-[#E8E4DC] bg-white p-2">
                 <div className="relative">
                   {/* ON EVERY PICTURE, IN EVERY SECTION (DR-0961), not behind
@@ -2548,7 +2617,7 @@ export function GalleryTab({
                   <button type="button" onClick={() => openAt(idx)} className="block w-full cursor-zoom-in" aria-label={`Open ${p.caption || p.kind}`}>
                     <SharpPicture photo={p} loadImage={loadImage} loadThumb={loadThumb} alt={p.caption || p.kind} className="aspect-square w-full object-cover" />
                   </button>
-                  {idx === 0 && (
+                  {idx === 0 && !choosing && (
                     <span className="absolute top-1 left-1 bg-[#2F5D50] text-white text-[0.625rem] uppercase tracking-wider px-1.5 py-0.5">Cover</span>
                   )}
                 </div>
@@ -2565,15 +2634,25 @@ export function GalleryTab({
                     </div>
                     {canManage && (
                       <>
-                        {shown.length > 1 && (
+                        {shown.length > 1 && !choosing && (
                           <div className="flex flex-wrap items-center gap-1 mt-1">
                             <Btn onClick={() => arrange({ cover: p.id })} disabled={busy || idx === 0}>Cover</Btn>
                             <Btn onClick={() => arrange({ move: p.id, dir: -1 })} disabled={busy || idx === 0} aria-label="Move earlier">←</Btn>
                             <Btn onClick={() => arrange({ move: p.id, dir: 1 })} disabled={busy || idx === shown.length - 1} aria-label="Move later">→</Btn>
+                            {onArrangePhotos && shown.length <= 120 && (
+                              <select
+                                className="border border-[#E8E4DC] bg-white text-[#1A1815] text-[0.8125rem] px-1 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                                value={idx} aria-label={`Place of ${p.caption || p.kind}`} data-testid={`place-${p.id}`}
+                                onChange={(e) => arrange({ move: p.id, to: Number(e.target.value) })}
+                              >
+                                {shown.map((x, n) => <option key={x.id} value={n}>{`Place ${n + 1}`}</option>)}
+                              </select>
+                            )}
                           </div>
                         )}
                         <div className="flex flex-wrap gap-1 mt-1">
                           <Btn onClick={() => setEditing(p.id)} disabled={busy}>Edit</Btn>
+                          {moreBtn(p)}
                           <Btn
                             disabled={busy}
                             onClick={() => {
@@ -2587,13 +2666,16 @@ export function GalleryTab({
                     )}
                   </>
                 )}
-              </li>
-            ))}
+              </li>,
+              moreRow(p),
+            ])}
           </ul>
           <PicturePager id="own-bottom" page={pageNow} total={shown.length} onPage={setPage} />
+          </>)}
           </>
         )}
       </Card>
+      )}
 
       {/* =====================================================================
           THE REST OF THE APARTMENT (DR-0963)
@@ -2610,8 +2692,9 @@ export function GalleryTab({
           has now refused twice). Working on one here works on the real row,
           which serves both doors at once, and that is the point of a shared
           home rather than a limitation of it. */}
-      {canManage && (sharedUnread || sharedPhotos.length > 0) && (
+      {hasShared && view === 'shared' && (
         <Card title={placedBuilding.length ? `Shared with this door (${sharedPhotos.length})` : `Shared with this apartment (${sharedPhotos.length})`}>
+          {tickBar}
           {sharedUnread ? (
             /* A READ THAT FAILED IS NOT AN APARTMENT WITH NO PICTURES
                (DR-0946). Saying "none" here would be the same invented
@@ -2642,7 +2725,7 @@ export function GalleryTab({
               </p>
               )}
               <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {sharedArranged.map((p, i) => (
+                {sharedArranged.flatMap((p, i) => [
                   <li key={p.id} className="border border-[#E8E4DC] bg-white p-2" data-testid={`gallery-shared-${p.id}`}>
                     <div className="relative">
                       {canManage && (
@@ -2685,28 +2768,26 @@ export function GalleryTab({
                         <Btn onClick={() => arrangeShared(makeCover(sharedArranged, p.id))} disabled={i === 0}>Make this listing&rsquo;s cover</Btn>
                       </div>
                     )}
-                  </li>
-                ))}
+                    {canManage && <div className="mt-1">{moreBtn(p)}</div>}
+                  </li>,
+                  moreRow(p),
+                ])}
               </ul>
             </>
           )}
         </Card>
       )}
 
-      {/* WHAT HE IS WORKING WITH COMES FIRST (DR-2304). Darrell, 2026-12-24:
-          "You shouldn't have to scroll past all those images before you get to
-          what you're working with." This home's own pictures, then what it
-          shares, and only then the places to fetch more from. */}
-      {canAdd && hasBridgeToken() && (
-        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone}
+      {canAdd && hasBridgeToken() && view === 'archive' && (
+        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone} kinds={RECORD_KINDS} choices={choicesFor}
           frontOrder={Math.min(20, ...[...allShots.map((p) => p.sort_order), ...Object.values(sharedOrder || {})].filter((n) => Number.isFinite(n))) - 10}
           onFront={onPatch ? (id, sort_order) => onPatch(id, { sort_order, kind: 'listing' }) : null} />
       )}
 
-      {canManage && (buildingUnread || buildingPhotos.length > 0) && (
+      {canManage && view === 'building' && (buildingUnread || buildingPhotos.length > 0) && (
         <BuildingPool
           photos={buildingPhotos} doors={buildingDoors} placed={buildingPlaced}
-          unread={buildingUnread} loadImage={loadImage} loadThumb={loadThumb}
+          unread={buildingUnread} loadImage={loadImage} loadThumb={loadThumb} choices={choicesFor}
           onPlace={onPlaceBuilding} onUnplace={onUnplaceBuilding}
           nextPosition={Math.max(0, ...Object.values(sharedOrder || {}).map(Number).filter(Number.isFinite)) + 10}
           // A door's own listing pictures lead its listing (0314), so a borrowed

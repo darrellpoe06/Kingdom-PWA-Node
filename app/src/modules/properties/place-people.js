@@ -49,7 +49,7 @@ export function tenantsOnRecord(rentals = [], tenancies = []) {
       place: home ? label(home) : t.property_label || 'a home not on your list',
       from: t.lease_start || null,
       to: t.lease_end || null,
-      here: !hasEnded(t),
+      here: !hasEnded(t, tenancies),
       coming: t.status === 'pending',
     });
   }

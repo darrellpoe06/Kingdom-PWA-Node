@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 340,
+    "tables": 352,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -720,6 +720,18 @@
       "definedIn": "infra/supabase/migrations-auto/0364-an-applicant-sends-their-papers.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "application_looks",
+      "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "application_phones",
+      "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "audit_log",
@@ -1520,6 +1532,12 @@
       "policies": 4
     },
     {
+      "table": "form_signatures",
+      "definedIn": "infra/supabase/migrations-auto/0379-a-yes-is-a-signature.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "giving_reconciliations",
       "definedIn": "infra/supabase/schema-v2.7-church.sql",
       "rls": true,
@@ -1546,6 +1564,12 @@
     {
       "table": "home_accounts",
       "definedIn": "infra/supabase/migrations-auto/0303-home-accounts-ready-for-every-family-member.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "home_openings",
+      "definedIn": "infra/supabase/migrations-auto/0376-a-managers-homes-and-who-opened-what.sql",
       "rls": true,
       "policies": 1
     },
@@ -1764,6 +1788,12 @@
       "definedIn": "infra/supabase/schema-v2.2-rentals.sql",
       "rls": true,
       "policies": 6
+    },
+    {
+      "table": "manager_homes",
+      "definedIn": "infra/supabase/migrations-auto/0376-a-managers-homes-and-who-opened-what.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "market_watchlist",
@@ -2060,6 +2090,18 @@
       "policies": 8
     },
     {
+      "table": "property_reminder_log",
+      "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "property_reminder_rules",
+      "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "property_rooms",
       "definedIn": "infra/supabase/migrations-auto/0153-property-timeline-photos.sql",
       "rls": true,
@@ -2076,6 +2118,12 @@
       "definedIn": "infra/supabase/migrations-auto/0156-our-own-home-is-not-a-rental-door.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "property_team_messages",
+      "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "purchase_order_lines",
@@ -2118,6 +2166,18 @@
       "definedIn": "infra/supabase/migrations-auto/0052-systems-of-record.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "record_import_rows",
+      "definedIn": "infra/supabase/migrations-auto/0377-a-landlord-brings-in-their-records.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "record_imports",
+      "definedIn": "infra/supabase/migrations-auto/0377-a-landlord-brings-in-their-records.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "recurring_obligations",
@@ -2652,6 +2712,18 @@
       "definedIn": "infra/supabase/migrations-auto/0367-a-job-and-its-crew.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "worker_payments",
+      "definedIn": "infra/supabase/migrations-auto/0378-what-each-worker-was-paid-this-year.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "worker_tax",
+      "definedIn": "infra/supabase/migrations-auto/0378-what-each-worker-was-paid-this-year.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "workflow_settings",

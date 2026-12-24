@@ -13,10 +13,13 @@
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
 import { DETAIL_SECTIONS, whatIsMissing } from './tenant-form.js';
+import { KeepCopy, PressSigns, SignYes } from './SignYes.jsx';
+import { myCopyLines, signingWords, storedWords } from './sign-form.js';
 import { openLogin, submitTenantForm, myFormStatus, myHomeDetails, saveTenancyDetails } from './tenant-form-cloud.js';
 import { loadMyLandlordSeat } from './cloud.js';
 import { formatPhone } from '../../lib/member-contact.js';
 
+const QUESTIONS = Object.fromEntries(DETAIL_SECTIONS.flatMap((s) => s.fields.map((f) => [f.key, f.label])));
 const CLOUD = Object.freeze({ openLogin, submitTenantForm, myFormStatus, myHomeDetails, saveTenancyDetails, loadMyLandlordSeat: () => loadMyLandlordSeat() });
 const FOCUS = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E10600]';
 const WAIT_MS = 20000;
@@ -78,10 +81,11 @@ function WhatWeHave({ io }) {
     };
   }, [io]);
   if (!home) return null;
+  const words = signingWords('that what is on this page is right', '', 'Pressing the button below');
   const save = async () => {
     setBusy(true);
     const same = JSON.stringify(v) === JSON.stringify(home.details);
-    const r = await within(io.saveTenancyDetails(home.tenancyId, v));
+    const r = await within(io.saveTenancyDetails(home.tenancyId, v, undefined, storedWords(words)));
     setBusy(false);
     if (r?.ok) setHome({ ...home, details: v, checkedAt: new Date().toISOString() });
     setSaid(r?.ok ? (same ? 'Thank you. We noted that nothing has changed.' : 'Saved. Thank you.') : 'That did not save. Everything you typed is still here. Press Save again.');
@@ -99,6 +103,7 @@ function WhatWeHave({ io }) {
           ))}
         </fieldset>
       ))}
+      <PressSigns words={words} />
       <button type="button" className={`pp-btn mt-3 ${FOCUS}`} onClick={save} disabled={busy} data-testid="what-we-have-save">
         {busy ? 'Saving…' : JSON.stringify(v) === JSON.stringify(home.details) ? 'Nothing has changed' : 'Save what changed'}
       </button>
@@ -120,6 +125,8 @@ export default function TenantForm({ rentalId, session = null, onOpenApp, io = C
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
   const [tried, setTried] = useState(false);
+  const [yes, setYes] = useState(false);
+  const [copy, setCopy] = useState(null);
 
   // Someone coming back to the link is told where they stand, not asked twice.
   // A landlord opening the link he is about to send must not become a tenant.
@@ -143,13 +150,15 @@ export default function TenantForm({ rentalId, session = null, onOpenApp, io = C
     };
   }, [uid, io]);
 
+  const fullName = `${who.first} ${who.last}`.trim();
+  const words = signingWords('this form about my home', fullName);
   const need = useMemo(() => whatIsMissing({ ...who, signedIn }), [who, signedIn]);
   const set = (k) => (e) => setWho((p) => ({ ...p, [k]: e.target.value }));
 
   const send = async () => {
     setTried(true);
     setFailed('');
-    if (need.length || busy) return;
+    if (need.length || busy || !yes) return;
     setBusy(true);
     if (!signedIn) {
       const login = await within(io.openLogin({ phone: who.phone, pin: who.pin, name: `${who.first} ${who.last}`.trim() }));
@@ -159,12 +168,13 @@ export default function TenantForm({ rentalId, session = null, onOpenApp, io = C
         return;
       }
     }
-    const res = await within(io.submitTenantForm({ rentalId, ...who, details: answers }));
+    const res = await within(io.submitTenantForm({ rentalId, ...who, details: answers, signed: storedWords(words) }));
     setBusy(false);
     if (!res?.ok) {
       setFailed(WHY[res?.reason] || WHY.send);
       return;
     }
+    setCopy(myCopyLines({ what: 'tenant form', name: fullName, words: storedWords(words), answers: { Phone: who.phone, Email: who.email, ...answers }, labels: QUESTIONS }));
     setStage(res.state === 'in' ? 'in' : 'waiting');
   };
 
@@ -188,6 +198,7 @@ export default function TenantForm({ rentalId, session = null, onOpenApp, io = C
               Your landlord checks it and says yes. Nothing else is needed from you. Come back to this same link any time to see if you are in.
             </p>
           )}
+          <KeepCopy lines={copy} name="My tenant form" />
           <p className="pp-panel-note">
             {who.phone
               ? `Next time, sign in with ${formatPhone(who.phone) || who.phone} and your 6-digit PIN.`
@@ -260,6 +271,7 @@ export default function TenantForm({ rentalId, session = null, onOpenApp, io = C
           </fieldset>
         ))}
         <p className="pp-panel-note">Only the starred ones are needed. We never ask for your Social Security number or a bank account here.</p>
+        {!landlord && <SignYes words={words} checked={yes} onChange={setYes} asked={tried && need.length === 0} />}
         {!landlord && (
           <button type="button" className={`pp-btn mt-3 ${FOCUS}`} onClick={send} disabled={busy} data-testid="tenant-form-send">
             {busy ? 'Sending…' : 'Send'}

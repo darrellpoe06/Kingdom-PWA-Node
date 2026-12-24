@@ -96,7 +96,7 @@ const show = (field, v) => {
  */
 export function answerSections(app = {}, sections = APPLICATION_SECTIONS) {
   const answers = app.answers && typeof app.answers === 'object' ? app.answers : {};
-  const used = new Set(['other.leftBlank']); // said above the answers, in words (DR-2280)
+  const used = new Set(['other.leftBlank', 'signed.words', 'signed.device']); // said above the answers, in words (DR-2280)
   const out = [];
   for (const s of sections) {
     const rows = [];

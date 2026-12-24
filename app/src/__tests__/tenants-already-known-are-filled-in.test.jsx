@@ -121,7 +121,7 @@ describe('the tenant corrects, and does not fill it out again', () => {
       pets.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => $(host, 'what-we-have-save').click());
-    expect(save).toHaveBeenCalledWith('t1', { pets: 'One cat', emergencyPhone: '217-555-0111' });
+    expect(save.mock.calls[0].slice(0, 2)).toEqual(['t1', { pets: 'One cat', emergencyPhone: '217-555-0111' }]);
     expect(host.textContent).toContain('Saved. Thank you.');
   });
 });

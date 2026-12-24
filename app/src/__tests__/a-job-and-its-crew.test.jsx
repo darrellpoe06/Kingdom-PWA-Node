@@ -130,6 +130,10 @@ describe('what the worker sees before going', () => {
     expect(host.textContent).toContain('Please tell us, not the tenant, what it might be');
     await type(labelled('How much'), '$90');
     await press(button('Send'));
+    expect(answerJobLook, 'a yes is signed first (DR-2318)').not.toHaveBeenCalled();
+    await press(host.querySelector('[data-field="sign.yes"]'));
+    await press(button('Send'));
+    expect(answerJobLook.mock.calls[0][3]).toMatch(/my electronic signature/);
     expect(answerJobLook.mock.calls[0][1]).toMatchObject({ can: true, price: '$90' });
   });
   it('a link that was turned off says so', async () => {

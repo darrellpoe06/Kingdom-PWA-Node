@@ -49,7 +49,16 @@ export function inWords(e = {}, titles = new Map()) {
  * @param {object[]} args.requests jobs, for their titles
  * @returns {object[]} each person with their lines, most recent first
  */
-export function teamActivity({ events = [], invites = [], requests = [] } = {}) {
+const OPENED = Object.freeze({
+  every: 'one of their homes',
+  always: 'always open to them',
+  advertised: 'advertised',
+  job: 'a job there is open',
+  message: 'the tenant wrote',
+  rent: 'rent is coming up or not in yet',
+});
+
+export function teamActivity({ events = [], invites = [], requests = [], openings = [], reads = [], papers = [], homes = [] } = {}) {
   const titles = new Map((requests || []).map((r) => [r.id, r.title]));
   const people = new Map();
   for (const i of invites || []) {
@@ -65,5 +74,12 @@ export function teamActivity({ events = [], invites = [], requests = [] } = {}) 
   }
   const latest = [...(events || [])].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   for (const e of latest) people.get(e.by_user)?.lines.push({ id: e.id, at: e.at, said: inWords(e, titles) });
+  // WHO LOOKED, AND WHY (DR-2315): opening a home's records, and opening a paper.
+  const place = new Map((homes || []).map((h) => [h.id, h.display_name || h.address]));
+  const paper = new Map((papers || []).map((d) => [d.id, d.title]));
+  for (const o of openings || [])
+    people.get(o.person)?.lines.push({ id: o.id, at: o.at, said: `opened ${place.get(o.rental_id) || 'a home'} (${o.reason === 'said' ? `their reason: ${o.said}` : OPENED[o.reason] || o.reason})` });
+  for (const d of reads || []) people.get(d.reader_user_id)?.lines.push({ id: d.id, at: d.opened_at, said: `read a paper: ${paper.get(d.document_id) || 'a paper'}` });
+  for (const p of people.values()) p.lines.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   return [...people.values()].sort((a, b) => String(b.lines[0]?.at || '').localeCompare(String(a.lines[0]?.at || '')) || a.name.localeCompare(b.name));
 }

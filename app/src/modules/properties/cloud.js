@@ -13,7 +13,7 @@
 // widen it and never tries. A person with no access gets [] , not an error.
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
-import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js';
+import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 
 const ok = (extra = {}) => ({ ok: true, ...extra });
@@ -33,7 +33,7 @@ export async function loadPublicVacancies(client = supabase) {
       const reason = /function .*public_vacancies.* does not exist/i.test(msg) ? 'not-enabled-yet' : 'rpc-error';
       return no(reason, error);
     }
-    return ok({ vacancies: data || [] });
+    return ok({ vacancies: await withListingLines(data || [], client) });
   } catch (e) { return no('unexpected', e); }
 }
 
@@ -43,8 +43,8 @@ export async function loadPublicVacancies(client = supabase) {
  * (rental_applications_no_ssn); belt and suspenders on the one field that
  * would change what this database is.
  */
-export async function submitApplication({ rentalId, name, email, phone, answers }, client = supabase) {
-  const payload = { ...(answers || {}) };
+export async function submitApplication({ rentalId, name, email, phone, answers, signed = '' }, client = supabase) {
+  const payload = { ...(answers || {}), ...(signed ? { 'signed.words': signed, 'signed.device': new Date().toISOString() } : {}) };
   delete payload['applicant.ssn'];
   delete payload['applicant.driversLicense'];
   try {

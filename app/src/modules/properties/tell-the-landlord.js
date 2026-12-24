@@ -12,3 +12,6 @@ export function tellTheLandlord(kind, key, send = typeof fetch === 'function' ? 
       () => false
     );
 }
+
+/** The applicant's own phone, if they asked for it (DR-2319). The database checks that it really moved. */
+export const tellTheApplicant = (id, send) => tellTheLandlord('application-moved', id, send);

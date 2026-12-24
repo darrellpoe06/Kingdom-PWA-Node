@@ -205,6 +205,29 @@ describe('every picture on the NAS can be looked at and used', () => {
     expect(container.querySelector('[data-testid="nas-shelf-timing"]').textContent).toContain('1537 to 1571 of 1571');
   });
 
+  // Darrell, 2026-12-24, "97 to 96 of 66 pictures. Nothing here.": "What is happening?!!!!"
+  it('PROVEN TO CATCH: a page that is not there goes to the last one that is, and a new home starts fresh', async () => {
+    H.archivePhotos = MANY;
+    const d = newDoor('shrank');
+    await mount({ door: d, archive: '709CommercialSt', nasFiled: {}, onAdd: async () => ({ ok: true }) });
+    await pick('nas-page-top', '2');
+    await act(async () => root.unmount()); container.remove();
+    H.archivePhotos = MANY.slice(0, 66);
+    await mount({ door: d, archive: '709CommercialSt', nasFiled: {}, onAdd: async () => ({ ok: true }) });
+    expect(container.querySelector('[data-testid="nas-shelf-timing"]').textContent).toContain('49 to 66 of 66');
+    expect(container.querySelectorAll('[data-testid^="nas-open-"]')).toHaveLength(18);
+    expect(readFileSync('src/modules/properties/PropertiesApp.jsx', 'utf8')).toMatch(/<GalleryTab\s+(\/\/[^\n]*\s+)*key=\{rentalId/);
+  });
+
+  it('pictures the NAS cannot find are one line, not a wall of file names', async () => {
+    H.archivePhotos = [{ ...MANY[0] }, { ...MANY[1], thumb: null, name: '1000012002.jpg' }];
+    await mount({ door: newDoor('gone'), archive: '709CommercialSt', nasFiled: {}, onAdd: async () => ({ ok: true }) });
+    expect(container.textContent).not.toContain('1000012002');
+    expect(container.querySelector('[data-testid="nas-missing"]').textContent).toContain('1 of the 2 on this page cannot be shown yet');
+    await tap(container.querySelector('[data-testid="nas-missing"] button'));
+    expect(container.textContent).toContain('1000012002');
+  });
+
   it('a month and a word find the front door', async () => {
     H.archivePhotos = MANY; H.months = [{ month: '2024-12', count: 900 }, { month: '2023-05', count: 671 }];
     await mount({ door: newDoor(2), archive: '805NProspect', nasFiled: {}, onAdd: async () => ({ ok: true }) });
@@ -273,7 +296,7 @@ describe('every picture on the NAS can be looked at and used', () => {
 // Darrell, 2026-12-24, on the Pictures tab: "From the NAS shows up ... before
 // you see the listing pictures and the pictures that you're working with. That
 // section should obviously show up first." (DR-2304)
-describe('what he is working with comes first', () => {
+describe('one row of tabs inside Pictures', () => {
   const pic = (i, kind) => ({ id: `ph-${i}`, rental_ref: 'door-g', kind, caption: `pic ${i}`, thumb_path: 'data:image/jpeg;base64,T', taken_at: '2024-12-06' });
   async function gallery(photos) {
     container = document.createElement('div');
@@ -284,12 +307,33 @@ describe('what he is working with comes first', () => {
     });
     for (let i = 0; i < 8; i += 1) await act(async () => { await Promise.resolve(); });
   }
-  const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
-  it('the home\'s own pictures stand above the NAS', async () => {
-    await gallery([pic(1, 'listing'), pic(2, 'turn')]);
-    expect(before(container.querySelector('[data-testid="gallery-kinds"]'), container.querySelector('[data-testid="nas-shelf"]'))).toBe(true);
-    expect(container.querySelector('[data-testid="add-picture-details"]').open, 'the form waits for a picture').toBe(false);
+  it('PROVEN TO CATCH: a home with nothing listed opens on Listing, first, with its pictures there to tick and move', async () => {
+    await gallery([pic(1, 'turn'), pic(2, 'turn'), pic(3, 'document-scan')]);
+    const first = container.querySelector('[data-testid="gallery-kinds"] [role="tab"]');
+    expect([first.textContent, first.getAttribute('aria-selected')]).toEqual(['listing (0)', 'true']);
+    expect(container.querySelector('[data-testid="gallery-choose-ph-1"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="gallery-choose-ph-3"]'), 'a paper is not a picture of the home').toBeNull();
+    await tap(container.querySelector('[data-testid="gallery-choose-ph-1"]'));
+    expect(container.querySelector('[data-testid="gallery-move-to-listing"]').textContent).toBe('Move 1 to listing');
+  });
+  it('PROVEN TO CATCH: one row of tabs, one thing under it; the NAS is not read until Archive is opened (DR-2309)', async () => {
+    H.calls.length = 0;
+    await gallery([pic(1, 'turn'), pic(2, 'listing')]);
+    const tabs = () => [...container.querySelectorAll('[data-testid="gallery-kinds"] [role="tab"]')];
+    const on = () => tabs().filter((t) => t.getAttribute('aria-selected') === 'true').map((t) => t.textContent);
+    expect(tabs()[0].textContent, 'Listing is first').toBe('listing (1)');
+    expect(tabs().at(-1).textContent, 'PROVEN TO CATCH: the raw archive is last, always (DR-2309)').toBe('Archive');
+    expect(on()).toEqual(['listing (1)']);
+    expect(container.querySelectorAll('section')).toHaveLength(1);
+    expect(H.calls).toEqual([]);
+    await tap(container.querySelector('[data-testid="gallery-place-archive"]'));
+    expect(on()).toEqual(['Archive']);
+    expect(container.querySelector('[data-testid="nas-shelf"]')).not.toBeNull();
+    expect(container.querySelectorAll('section')).toHaveLength(1);
+    await tap(container.querySelector('[data-testid="gallery-place-add"]'));
+    expect(container.querySelector('[data-testid="nas-shelf"]')).toBeNull();
+    expect(container.textContent).toContain('Take a photo');
   });
 
   it('Pictures opens on Listing for every home, and on every kind only where there is none', async () => {

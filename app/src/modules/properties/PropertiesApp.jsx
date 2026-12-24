@@ -63,6 +63,11 @@ import { ReadinessTab } from './ReadinessTab.jsx';
 import { readinessBoardSlug } from './readiness.js';
 import { toTimelineEvents } from './systems.js';
 import { archiveOf } from './apartment.js';
+import { arrangePhotos } from './picture-order-cloud.js';
+import EveryProperty from './EveryProperty.jsx';
+import BringRecords from './BringRecords.jsx';
+import ManagerHomes, { ClosedHomes } from './ManagerHomes.jsx'; import { openHome } from './manager-homes-cloud.js';
+import { runReminders } from './every-property-cloud.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
 import { VacancyCard } from './Storefront.jsx';
@@ -81,7 +86,7 @@ import { tenancyRowForDoor, tenancyForTenantInvite, advertisedPriceFollows } fro
 import { areaKeyFor, describeAddress, linkToAddress } from './addressing.js';
 import { addressNow, useAddress } from './use-address.js';
 import supabase from '../../lib/supabase.js';
-import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
+import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { MyPayYear } from './WorkerYear.jsx'; import WhoLivesHere from './WhoLivesHere.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
@@ -325,7 +330,11 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   const opened = useRef(addressNow()).current;
   const [activeId, setActiveId] = useState(opened.door || '');
   const [record, setRecord] = useState({ requests: [], messages: [], notes: [], docs: [], rent: [], notices: [] });
-  const [tab, setTab] = useState(opened.tab || '');
+  const [tab, setTabOnly] = useState(opened.tab || '');
+  // EVERY PROPERTY (DR-2310): the first choice in the property list. It belongs to
+  // no one home, so choosing a home or a tab leaves it.
+  const [every, setEvery] = useState(false);
+  const setTab = useCallback((t) => { setEvery(false); setTabOnly(t); }, []);
   // A RELOAD IS A NUMBER, NOT A BUSY FLAG (DR-0934 finding). Until 2026-10-10
   // refresh() wrote a timestamp into `busy`, nothing ever cleared it, and five
   // tabs read Boolean(busy): after the first save that refreshed (a payment, a
@@ -860,7 +869,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     // and this drops the ones this person is not shown.
     if (at.tab && face.tabs.some((t) => t.id === at.tab)) setTab(at.tab);
     if (at.door) setActiveId(at.door);
-  }, [face.tabs]));
+  }, [face.tabs, setTab]));
 
   // The page, in words, for a report: "Guest ready, on 805 N Prospect Apt 2".
   const activeDoorName = useMemo(() => {
@@ -1088,6 +1097,32 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     refresh();
   };
 
+  // One job or one note, on one home, for the page that does every home (DR-2310).
+  // The same two writes the home's own tabs make.
+  const seesEvery = !preview && (role === 'owner' || role === 'manager' || role === 'field_worker');
+  const everyInstance = activeRental?.instance_id || activeDoor?.instance_id || rentals[0]?.instance_id || doors[0]?.instance_id || null;
+  // WHO OPENED WHICH HOME, AND WHY (DR-2315): written when somebody we let in opens
+  // one. The database says the reason; the family's own opening is not written.
+  const opener = !preview && (role === 'manager' || role === 'field_worker');
+  useEffect(() => { if (opener && rentalId && !every) openHome(rentalId); }, [opener, rentalId, every]);
+  const onEveryHome = {
+    where: (rentalId) => {
+      const home = rentals.find((x) => x.id === rentalId);
+      const lives = doors.find((d) => d.status === 'active' && d.instance_id === home?.instance_id && (d.rental_ref === home?.slug || d.rental_ref === home?.id));
+      return { instanceId: home?.instance_id, tenancyId: lives?.id || null, rentalId };
+    },
+    job: async (id, form) => {
+      const w = onEveryHome.where(id);
+      const built = buildMaintenanceRequest({ ...form, tenancyId: w.tenancyId });
+      return fileWorkOrder({ instance_id: w.instanceId, tenancy_id: w.tenancyId, rental_id: w.rentalId, created_by_role: realRole === 'owner' ? 'landlord' : 'manager', title: built.title, detail: built.detail || null, area: null, priority: built.priority, status: 'submitted' });
+    },
+    note: async (id, { body, familyOnly }) => {
+      const w = onEveryHome.where(id);
+      return postNote(buildTenancyNote({ instanceId: w.instanceId, tenancyId: w.tenancyId, rentalId: w.rentalId, authorRole: realRole, body, familyOnly }));
+    },
+  };
+  useEffect(() => { if (realRole === 'owner' || realRole === 'manager') runReminders(); }, [realRole]);
+
   const documentJob = async (requestId, outcome, followup, note) => {
     if (!workDoor) return;
     const res = await postJobDoc(buildJobDoc({
@@ -1192,10 +1227,17 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     say(res.ok ? 'Saved.' : `Not saved: ${res.reason}`);
     if (res.ok) {
       announceRentalChange({ slug: res.row?.slug || null, uuid: res.row?.id || null, patch: fields });
+      setActiveId(res.row?.id || ''); // the home just added is the one in hand, and the picker says so
       boot();
     }
     return res;
   };
+
+  // THEIR OWN RECORDS, BROUGHT IN (DR-2316): the first thing beside "add a home" for
+  // somebody new, and a tab of Every property after that.
+  const bringRecords = role === 'owner' && !preview ? (
+    <BringRecords instanceId={seat?.instance_id || rentals[0]?.instance_id || null} rentals={rawRentals} tenancies={doors} onDone={() => { boot(); refresh(); }} />
+  ) : null;
 
   const editRental = async (id, patch, summary) => {
     // The advertised price follows the rent (staging.js advertisedPriceFollows).
@@ -1390,7 +1432,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             </select>
           </label>
         )}
-        {doorChoices.length > 1 ? (
+        {doorChoices.length > 1 || (seesEvery && doorChoices.length) ? (
           <select
             // STRAIGHT TO ITS PICTURES (DR-0985). Darrell, 2026-10-13, on this
             // picker: "the drop down doesn't go directly to that page... it
@@ -1398,13 +1440,17 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             // way to get to the same thing as going down the list in the screen
             // to see the image first". A face with no Pictures tab keeps its
             // own landing tab.
-            value={doorChoiceValue} onChange={(e) => {
+            value={every ? 'every' : doorChoiceValue} onChange={(e) => {
+              if (e.target.value === 'every') { setEvery(true); return; }
               setActiveId(e.target.value);
               setTab(face.tabs.some((t) => t.id === 'gallery' && !t.locked) ? 'gallery' : '');
             }}
             className="text-xs border border-[#E8E4DC] px-2 py-1 bg-white" style={serif} aria-label="Choose a door"
             data-testid="door-picker"
           >
+            {/* A picker with nothing chosen shows its first line; it must not say one was. */}
+            {!every && !doorChoiceValue && <option value="">Choose a home</option>}
+            {seesEvery && <option value="every">Every property</option>}
             {doorChoices.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
           </select>
         ) : (
@@ -1418,7 +1464,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       <div className="flex flex-wrap gap-1 mb-3">
         {/* DR-1627: this face's places as one sheet; door only, PoeTech's own menu lists Properties. */ surface === 'door' && <DoorMapButton appName="Poe Properties" groups={doorMapGroup('Poe Properties', face.tabs, activeTab, { icon: 'home' })} onGo={(it) => setTab(it.id)} />}
         {face.tabs.map((t) => (
-          <Btn key={t.id} tone={activeTab === t.id ? 'primary' : 'ghost'} aria-current={activeTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+          <Btn key={t.id} tone={!every && activeTab === t.id ? 'primary' : 'ghost'} aria-current={!every && activeTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
             {t.label}{t.locked ? ' · locked' : ''}
           </Btn>
         ))}
@@ -1497,7 +1543,16 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           So every door-scoped tab now carries the door's name, and says plainly
           when none is chosen instead of rendering an empty surface that looks
           like a property with no rooms. */}
-      {DOOR_SCOPED.has(activeTab) && (
+      {!preview && role === 'manager' && <ClosedHomes instanceId={everyInstance} onOpened={(id) => { setActiveId(id); refresh(); }} />}
+      {every && seesEvery && (
+        <EveryProperty
+          instanceId={everyInstance} role={role} me={me}
+          homes={rentals.filter((x) => !isOwnHome(x) && x.instance_id === everyInstance).map((x) => ({ id: x.id, home: homeName(x) }))}
+          onJob={onEveryHome.job} onNote={onEveryHome.note} onPapers={() => setTab('documents')} invites={invites}
+          records={role === 'owner' ? bringRecords : null}
+        />
+      )}
+      {!every && DOOR_SCOPED.has(activeTab) && (
         <DoorContext
           rental={activeRental}
           tenancy={activeDoor}
@@ -1525,7 +1580,10 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         <MyWorkOrders jobs={openAssigned(assigned.jobs)} state={assigned.state} canOpen={(j) => [...doors, ...rentals].some((d) => d.id === jobDoorId(j))}
           onOpen={(j) => { setActiveId(jobDoorId(j)); setTab('jobs'); }} post={postJobDoc} onDone={refresh} />
       )}
+      {!preview && (realRole === 'field_worker' || (realRole === 'manager' && activeTab === 'jobs')) && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && <MyPayYear />}
+      {!every && (role === 'owner' || role === 'manager') && ['rent', 'documents', 'people'].includes(activeTab) && activeRental && !isOwnHome(activeRental) && <WhoLivesHere key={activeRental.id} tenancy={activeDoor} rental={activeRental} owner={role === 'owner' && !preview} go={(t) => face.tabs.some((x) => x.id === t && !x.locked) && setTab(t)} onChanged={() => { boot(); refresh(); }} />}
       {(() => {
+        if (every && seesEvery) return null; // it is drawn above, and nothing of one home with it
         const current = face.tabs.find((t) => t.id === activeTab);
         if (current?.locked) {
           return <Card title={current.label}><Empty>{current.lockReason}</Empty></Card>;
@@ -1567,6 +1625,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           );
           case 'gallery': return (
             <GalleryTab
+              // A NEW HOME STARTS FRESH (2026-12-24): page 3 of one home was carried to a
+              // home with two pages, and pictures waiting on one home to the next.
+              key={rentalId || 'none'}
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               doorLabel={homeName(activeRental) || activeDoor?.property_label || ''}
               rooms={doorData.rooms} photos={doorData.photos}
@@ -1610,7 +1671,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }}
               // "I could not read these" is never "there are none" (DR-0946).
               unread={(doorData.unreadable || []).includes('photos')}
-              canManage={role === 'owner' || role === 'manager'}
+              canManage={role === 'owner' || role === 'manager'} actAs={role === 'owner' ? 'landlord' : 'manager'}
               // A 1099 worker delegated "Add job documentation" files pictures
               // to the door he is sent to (0185); he does not arrange or archive.
               canAdd={role === 'owner' || role === 'manager' || (role === 'field_worker' && grants.includes('docs.add'))}
@@ -1630,7 +1691,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }}
               // Once, when the whole set has been through.
               onDone={async () => { await loadDoorData(); boot(); }}
-              onPatch={async (id, patch) => { const r = await patchPhoto(id, patch); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); boot(); return r; }}
+              onPatch={async (id, patch, { more = false } = {}) => { const r = await patchPhoto(id, patch); if (more && r.ok) return r; say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); boot(); return r; }}
+              // One write, one reload, for a whole order of pictures (DR-2308).
+              onArrangePhotos={async (ids, start) => { const r = await arrangePhotos(rentalId, ids, start); if (r.ok) { await loadDoorData(); boot(); } return r; }}
               // A room can be made from INSIDE the picture form, so a dropdown
               // with nothing in it is never a dead end (2026-08-28). Same
               // builder and same table as the Rooms tab — one way to make a
@@ -1743,11 +1806,13 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 photoOrders={photoOrders}
                 onStart={startTenancy}
                 onListing={setListing}
+                onListingSaved={(rental, patch) => { announceRentalChange({ slug: rental.slug || null, uuid: rental.id, patch }); boot(); }}
                 onEditTenancy={editTenancy}
                 onEditRental={editRental}
                 onAddRental={role === 'owner' ? addDoor : null}
                 onArrange={arrangeDoor}
               />
+              {rentals.length === 0 && bringRecords}
               {/* The tenancy list and the staged drafts are the landlord's
                   desk; a worker sees the doors above and nothing of the leases. */}
               {(role === 'owner' || role === 'manager') && (
@@ -1883,7 +1948,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               : <TenantCamerasTab door={activeDoor} renderCameras={renderCameras}
                   rentalId={askDoorId} instanceId={(activeRental || activeDoor)?.instance_id || null}
                   me={me} myName={role === 'tenant' ? activeDoor?.tenant_name || '' : ''} role={role} />;
-          case 'applications': return (<><ApplicationsTab rentals={rentals} tenancies={doors} canBringIn={role === 'owner'} onMovedIn={() => { boot(); refresh(); }} />{(role === 'owner' || (role === 'manager' && grants.includes('notice.post'))) && <TenantForms owner={role === 'owner'} rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
+          case 'applications': return (<><ApplicationsTab rentals={rentals} instanceId={seat?.instance_id || null} tenancies={doors} canBringIn={role === 'owner'} onMovedIn={() => { boot(); refresh(); }} />{(role === 'owner' || (role === 'manager' && grants.includes('notice.post'))) && <TenantForms owner={role === 'owner'} rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
           case 'people':
             return (<>
               <PeopleTab door={activeDoor} place={activeDoor || activeRental} invites={invites}
@@ -1922,7 +1987,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }} />
               {/* WHO SEES WHAT (DR-1198): the evaluated matrix, read where
                   people are invited, one face at a time. */}
-              {role === 'owner' && !preview && <TeamActivity invites={invites} />} {role === 'owner' && !preview && <HowWeTalk invites={invites} />}
+              {role === 'owner' && !preview && <TeamActivity invites={invites} />} {role === 'owner' && !preview && <ManagerHomes instanceId={everyInstance} invites={invites} />} {role === 'owner' && !preview && <HowWeTalk invites={invites} />}
               {(role === 'owner' || role === 'manager') && <AccessMatrix />}
             </>);
           default:

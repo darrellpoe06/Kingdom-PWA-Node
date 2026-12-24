@@ -22,6 +22,7 @@ import {
   tenantFormText,
   tenantFormUrl,
 } from './tenant-form.js';
+import { SignedRecord } from './SignYes.jsx';
 import { decideTenantForm, fillFromApplication, loadRecordChanges, loadTenantForms, readyToText, saveTenancyDetails, tenancyFor } from './tenant-form-cloud.js';
 import { loadApplications } from './applications-cloud.js';
 import { APPLICATIONS_CHANGED, applicationsFor, fillPlan } from './past-applications.js';
@@ -33,6 +34,7 @@ import { SEEN_EVENT } from '../../lib/assigned-work.js';
 
 /** What this list clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const TENANT_FORM_KINDS = Object.freeze(['tenant-form-new']);
+const LABELS = Object.fromEntries(DETAIL_SECTIONS.flatMap((s) => s.fields.map((f) => [f.key, f.label])));
 const CLOUD = Object.freeze({ loadTenantForms, loadApplications, fillFromApplication, readyToText, decideTenantForm, saveTenancyDetails, tenancyFor, loadRecordChanges });
 const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
 const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A1815]`;
@@ -243,6 +245,8 @@ function Home({ row, busy, act, applications, owner, loadChanges }) {
           {open ? 'Hide their answers' : 'Read their answers'}
         </button>
       )}
+      {told.length > 0 && row.request && <SignedRecord subjectId={row.request.id} labels={LABELS} />}
+      {row.door && row.stands === 'filled' && <SignedRecord subjectId={row.door.id} labels={LABELS} />}
       {row.door && row.stands === 'filled' && loadChanges && <WhatChanged tenancyId={row.door.id} load={loadChanges} />}
       {!asked && !filling && (owner || row.door) && (
         <button type="button" className={`${ghost} mt-2`} onClick={() => setFilling(true)}>

@@ -9,6 +9,7 @@ import { blanksIn, fillIn, isHouseNote, recordsForHome } from './home-place.js';
 import { LAW_PAGES } from './jurisdictions.js';
 import { DAY_BLANKS, HOUSE_CHOICES, carryNote, lawSaid, defaultAnswers, leaseDates, sayDate, wholeName, yearFrom } from './document-defaults.js';
 import { loadTenantRecord } from './tenant-form-cloud.js';
+import { livesHere } from './WhoLivesHere.jsx';
 import { localToday } from '../../lib/giving-records.js';
 import { fetchLawWatch, lawLine } from '../../lib/law-watch.js';
 import { kindForGenerated, textDataUrl } from './doc-signing.js';
@@ -70,6 +71,16 @@ const here = 'mt-3 border-l-4 border-[#2F5D50] pl-3 pb-2';
 const PICK = { application: 'Who applied', worker: 'Which worker', request: 'Which job' };
 const kindOf = (id) => (id === 'work-order' ? 'request' : id === 'contractor-1099' ? 'worker' : 'application');
 
+/** Each paper under what is really happening, so the one for leaving is never beside the one for living here. */
+const WHEN = [
+  ['While they live here', ['lease-whole-unit', 'lease-by-room', 'house-rules', 'pet-addendum', 'notice-entry', 'work-order']],
+  ['The day they move in', ['move-in-condition']],
+  ['When rent is behind', ['rent-plan', 'notice-late-rent']],
+  ['Only when they are moving out', ['move-out-deposit']],
+  ['Someone who applied', ['application-approved', 'application-declined', 'report-notice']],
+  ['Someone who works for us', ['contractor-1099']],
+];
+
 export default function DocumentsDesk({
   rental = null,
   rentals = [],
@@ -87,6 +98,7 @@ export default function DocumentsDesk({
   today = null,
 }) {
   const [openId, setOpenId] = useState(null);
+  const [leavingYes, setLeavingYes] = useState(false);
   const [picked, setPicked] = useState('');
   const [answers, setAnswers] = useState({});
   const [apps, setApps] = useState([]);
@@ -194,7 +206,10 @@ export default function DocumentsDesk({
   const unknown = asked.filter((k) => !known[k] && !ruled[k]);
   const filled = asked.filter((k) => known[k] && !ruled[k]);
   const left = blanksIn(page);
+  // A paper about somebody leaving is not opened over somebody who lives here until it is said (DR-2320).
+  const asksFirst = (id) => openId === id && id === 'move-out-deposit' && livesHere(tenancy) && !leavingYes;
   const start = (id) => {
+    setLeavingYes(false);
     setOpenId(openId === id ? null : id);
     setPicked('');
     setAnswers({});
@@ -266,41 +281,7 @@ export default function DocumentsDesk({
       )}
     </label>
   );
-  return (
-    <>
-      <section className={card} data-testid="documents-desk">
-        <h3 className={h3}>Documents for this home</h3>
-        <p className="text-sm text-[#5A5751]" style={serif}>
-          Each one opens finished from what we already know about this home and its tenant. Anything missing has a line to fill in. Every draft goes to counsel
-          before anyone signs it.
-        </p>
-        {law && (
-          <p
-            className={`text-sm mt-1 ${law.changed.length ? 'font-semibold text-[#8C2F2F]' : 'text-[#5A5751]'}`}
-            role={law.changed.length ? 'alert' : undefined}
-            data-testid="law-watch"
-          >
-            {lawLine(law)}
-          </p>
-        )}
-        {!house.ok && (
-          <p role="alert" className="text-sm text-[#8C2F2F] my-2" data-testid="house-lease-unread">
-            Your own lease could not be read just now, so a lease opened here has the standard words. Open this page again before you file one.
-          </p>
-        )}
-        {canEditLease && businessId && house.ok && (
-          <details className="border-b border-[#E8E4DC]" data-testid="our-lease">
-            <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815] underline">Change our lease and our usual terms</summary>
-            <HouseLease
-              key={house.read ? 'read' : 'reading'}
-              instanceId={businessId}
-              lease={house.lease}
-              usual={{ lateFee: '10%', rentersInsurance: 'Not required', ...LEASE_TERMS_SHOWN, ...houseChoices() }}
-              onSaved={(lease) => setHouse({ ok: true, read: true, lease })}
-            />
-          </details>
-        )}
-        {list.map((d) => (
+  const row = (d) => (
           <div key={d.id} className="border-b border-[#E8E4DC] py-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-[0.9375rem] text-[#1A1815]" style={serif}>
@@ -325,7 +306,22 @@ export default function DocumentsDesk({
                 </p>
               </div>
             )}
-            {openId === d.id && open?.ok && (
+            {asksFirst(d.id) && (
+              <div className={here} data-testid="is-it-a-move-out">
+                <p className="text-[0.9375rem] text-[#1A1815]" style={serif}>
+                  Is {tenancy.tenant_name} moving out?
+                </p>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <button type="button" className={primary} data-testid="no-lives-here" onClick={() => start(d.id)}>
+                    No, they live here
+                  </button>
+                  <button type="button" className={ghost} data-testid="yes-moving-out" onClick={() => setLeavingYes(true)}>
+                    Yes, they are moving out
+                  </button>
+                </div>
+              </div>
+            )}
+            {openId === d.id && open?.ok && !asksFirst(d.id) && (
               <div className={here} data-testid="document-open">
                 <h3 className={h3}>{open.title}</h3>
                 {open.id === 'rent-plan' && (
@@ -461,15 +457,57 @@ export default function DocumentsDesk({
                   </p>
                 )}
                 {tenancy?.id && !PICKED.includes(open.id) && (
-                  <button type="button" className={`${primary} mt-2`} disabled={busy} onClick={save}>
-                    {busy ? 'Filing' : 'File it with this tenant\u2019s papers'}
+                  <button type="button" className={`${primary} mt-2`} disabled={busy || left.includes('day they moved out')} onClick={save}>
+                    {left.includes('day they moved out') ? 'Say the day they moved out first' : busy ? 'Filing' : 'File it with this tenant\u2019s papers'}
                   </button>
                 )}
               </div>
             )}
           </div>
+  );
+  return (
+    <>
+      <section className={card} data-testid="documents-desk">
+        <h3 className={h3}>Documents for this home</h3>
+        <p className="text-sm text-[#5A5751]" style={serif}>
+          Each one opens finished from what we already know about this home and its tenant. Anything missing has a line to fill in. Every draft goes to counsel
+          before anyone signs it.
+        </p>
+        {law && (
+          <p
+            className={`text-sm mt-1 ${law.changed.length ? 'font-semibold text-[#8C2F2F]' : 'text-[#5A5751]'}`}
+            role={law.changed.length ? 'alert' : undefined}
+            data-testid="law-watch"
+          >
+            {lawLine(law)}
+          </p>
+        )}
+        {!house.ok && (
+          <p role="alert" className="text-sm text-[#8C2F2F] my-2" data-testid="house-lease-unread">
+            Your own lease could not be read just now, so a lease opened here has the standard words. Open this page again before you file one.
+          </p>
+        )}
+        {canEditLease && businessId && house.ok && (
+          <details className="border-b border-[#E8E4DC]" data-testid="our-lease">
+            <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815] underline">Change our lease and our usual terms</summary>
+            <HouseLease
+              key={house.read ? 'read' : 'reading'}
+              instanceId={businessId}
+              lease={house.lease}
+              usual={{ lateFee: '10%', rentersInsurance: 'Not required', ...LEASE_TERMS_SHOWN, ...houseChoices() }}
+              onSaved={(lease) => setHouse({ ok: true, read: true, lease })}
+            />
+          </details>
+        )}
+        {WHEN.map(([when, ids]) => (
+          <React.Fragment key={when}>
+            <h4 className="text-sm font-semibold text-[#1A1815] mt-4">{when}</h4>
+            {list.filter((d) => ids.includes(d.id)).map(row)}
+          </React.Fragment>
         ))}
+        {list.filter((d) => !WHEN.some(([, ids]) => ids.includes(d.id))).map(row)}
       </section>
     </>
   );
 }
+
