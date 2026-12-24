@@ -44,4 +44,3 @@ describe('L619 — his question answered, the claims tested, why He allows it in
     expect(UNCHECKED).toMatch(/re-review: 2027-03-24/);
   });
 });
-
