@@ -524,7 +524,8 @@ export default function EveryProperty({
   onJob,
   onNote,
   onPapers = null,
-  invites = [], records = null,
+  invites = [],
+  records = null,
   ops = cloud,
   homesOps = undefined,
 }) {

@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 345,
+    "tables": 347,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -2148,6 +2148,18 @@
       "definedIn": "infra/supabase/migrations-auto/0052-systems-of-record.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "record_import_rows",
+      "definedIn": "infra/supabase/migrations-auto/0377-a-landlord-brings-in-their-records.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "record_imports",
+      "definedIn": "infra/supabase/migrations-auto/0377-a-landlord-brings-in-their-records.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "recurring_obligations",

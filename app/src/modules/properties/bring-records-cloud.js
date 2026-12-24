@@ -14,7 +14,15 @@ async function ask(go) {
     return { ok: false, reason: why(e) };
   }
 }
-export const bringIn = (instanceId, file, rows, c = supabase) => ask(() => c.rpc('import_landlord_records', { p_instance: instanceId, p_file: file, p_rows: rows }));
+export const bringIn = (instanceId, file, rows, c = supabase) =>
+  ask(() => c.rpc('import_landlord_records', { p_instance: instanceId, p_file: file, p_rows: rows }));
 export const takeOut = (importId, c = supabase) => ask(() => c.rpc('undo_landlord_import', { p_import: importId }));
 export const broughtIn = (instanceId, c = supabase) =>
-  ask(() => c.from('record_imports').select('id, file_name, counts, brought_at, undone_at').eq('instance_id', instanceId).order('brought_at', { ascending: false }).limit(20));
+  ask(() =>
+    c
+      .from('record_imports')
+      .select('id, file_name, counts, brought_at, undone_at')
+      .eq('instance_id', instanceId)
+      .order('brought_at', { ascending: false })
+      .limit(20)
+  );

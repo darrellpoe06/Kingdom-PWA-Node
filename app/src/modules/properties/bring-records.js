@@ -17,7 +17,8 @@ const words = (h) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-export const NEVER_KEPT = /social security|\bssn\b|driver s? ?licen[sc]e|licen[sc]e (no|number)|bank account|account number|routing|card number|\bpin\b|password/;
+export const NEVER_KEPT =
+  /social security|\bssn\b|driver s? ?licen[sc]e|licen[sc]e (no|number)|bank account|account number|routing|card number|\bpin\b|password/;
 
 export const KINDS = Object.freeze({
   homes: 'Homes, and who lives in them',
@@ -35,7 +36,11 @@ export const FIELDS = Object.freeze([
   ['start', 'Lease start or move-in', /(lease|rental) (start|begin|from)|move ?in|start date|^start$|begin date|^from$|lease date/],
   ['end', 'Lease end or move-out', /(lease|rental) (end|expir|to)|move ?out|end date|^end$|expir|^to$|vacated/],
   ['deposit', 'Deposit', /deposit(?! date)/],
-  ['on', 'Day it was paid or done', /(payment|paid|received|transaction|service|repair|completed|work) (date|on|day)|date (paid|received|completed|of)|^date$|^day$|^paid on$|^completed$/],
+  [
+    'on',
+    'Day it was paid or done',
+    /(payment|paid|received|transaction|service|repair|completed|work) (date|on|day)|date (paid|received|completed|of)|^date$|^day$|^paid on$|^completed$/,
+  ],
   ['period', 'Month it was for', /^month$|for month|period|rent month|month of/],
   ['amount', 'Amount paid', /amount (paid|received)|payment amount|^payment$|^paid$|^amount$|^received$|^total( paid)?$|^credit$/],
   ['rent', 'Monthly rent', /rent/],
@@ -64,7 +69,12 @@ const iso = (y, m, d) => {
   return t.getUTCFullYear() === Y && t.getUTCMonth() === Number(m) - 1 && t.getUTCDate() === Number(d) ? `${Y}-${two(m)}-${two(d)}` : '';
 };
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const monthNo = (w) => MONTHS.indexOf(String(w || '').slice(0, 3).toLowerCase()) + 1;
+const monthNo = (w) =>
+  MONTHS.indexOf(
+    String(w || '')
+      .slice(0, 3)
+      .toLowerCase()
+  ) + 1;
 
 /** A day as people write it, as 2026-03-02; '' when it is not one. */
 export function dayOf(v) {
@@ -107,7 +117,9 @@ export function moneyOf(v) {
 
 /** "805 N Prospect Ave Apt 2, Champaign, IL 61820" in its parts. */
 export function addressParts(text, unit = '') {
-  let s = String(text || '').replace(/\s+/g, ' ').trim();
+  let s = String(text || '')
+    .replace(/\s+/g, ' ')
+    .trim();
   const out = { address: '', unit: String(unit ?? '').trim(), city: '', state: '', zip: '' };
   const zip = s.match(/[ ,]+(\d{5})(?:-\d{4})?$/);
   if (zip) {
@@ -129,14 +141,32 @@ export function addressParts(text, unit = '') {
     s = s.slice(0, u.index);
     if (!out.unit) out.unit = u[1];
   }
-  out.unit = out.unit.replace(/^(apartment|apt)\.? ?#?/i, 'Apt ').replace(/^#\s*/, 'Apt ').replace(/\s+/g, ' ').trim();
+  out.unit = out.unit
+    .replace(/^(apartment|apt)\.? ?#?/i, 'Apt ')
+    .replace(/^#\s*/, 'Apt ')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (/^([A-Za-z]?\d{1,4}[A-Za-z]?|[A-Za-z])$/.test(out.unit)) out.unit = `Apt ${out.unit}`;
   out.address = s.replace(/[ ,]+$/, '');
   return out;
 }
 
-const slugOf = ({ address = '', unit = '' }) => `r-${`${address} ${unit}`.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 48) || 'door'}`;
-const TYPES = [[/duplex/, 'duplex'], [/town/, 'townhouse'], [/condo/, 'condo'], [/multi|apart|plex/, 'multi-family'], [/commerc|office|retail/, 'commercial'], [/land|lot/, 'land'], [/single|house/, 'single-family']];
+const slugOf = ({ address = '', unit = '' }) =>
+  `r-${
+    `${address} ${unit}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 48) || 'door'
+  }`;
+const TYPES = [
+  [/duplex/, 'duplex'],
+  [/town/, 'townhouse'],
+  [/condo/, 'condo'],
+  [/multi|apart|plex/, 'multi-family'],
+  [/commerc|office|retail/, 'commercial'],
+  [/land|lot/, 'land'],
+  [/single|house/, 'single-family'],
+];
 
 /**
  * One sheet as rows of cells: which row holds the headings, what each column is,
@@ -170,7 +200,17 @@ export function readSheet(name, cells = [], shown = cells) {
     columns[columns.indexOf('rent')] = 'amount';
     return { name, kind: 'payments', headings, columns, dropped, rows: cells.slice(at + 1), shown: shown.slice(at + 1), firstLine: at + 2 };
   }
-  return { name, kind, headings, columns, dropped, rows: cells.slice(at + 1), shown: shown.slice(at + 1), firstLine: at + 2, ...(kind === 'skip' ? { why: 'It has no address column, so we cannot tell which home each line is about.' } : {}) };
+  return {
+    name,
+    kind,
+    headings,
+    columns,
+    dropped,
+    rows: cells.slice(at + 1),
+    shown: shown.slice(at + 1),
+    firstLine: at + 2,
+    ...(kind === 'skip' ? { why: 'It has no address column, so we cannot tell which home each line is about.' } : {}),
+  };
 }
 
 /**
@@ -213,7 +253,10 @@ export function planImport(sheets = [], { rentals = [], tenancies = [], today = 
         else if (s.headings[c] && !s.dropped.includes(s.headings[c])) more.push(`${s.headings[c]}: ${text}`);
       });
       if (!Object.keys(g).length) return;
-      const str = (f) => String(g[f] ?? '').replace(/\s+/g, ' ').trim();
+      const str = (f) =>
+        String(g[f] ?? '')
+          .replace(/\s+/g, ' ')
+          .trim();
       lines.push({ s, line: s.firstLine + i, g, str, more, name: str('name') || `${str('firstName')} ${str('lastName')}`.trim() });
     });
   }
@@ -249,7 +292,21 @@ export function planImport(sheets = [], { rentals = [], tenancies = [], today = 
     const start = dayOf(l.g.start);
     const end = dayOf(l.g.end);
     know(l.name, slug);
-    tenants.push({ kind: 'tenant', key: `${slug}|${words(l.name)}|${start}`, home: slug, line: l.line, name: l.name, phone: l.str('phone'), email: l.str('email'), start, end, rent, deposit: moneyOf(l.g.deposit), ended: /former|past|moved|ended|inactive|evicted/.test(words(l.str('status'))) || Boolean(end && end < today && tenantAfter(lines, l, slug, here, end)), more: [l.str('memo'), ...l.more].filter(Boolean).join('; ') });
+    tenants.push({
+      kind: 'tenant',
+      key: `${slug}|${words(l.name)}|${start}`,
+      home: slug,
+      line: l.line,
+      name: l.name,
+      phone: l.str('phone'),
+      email: l.str('email'),
+      start,
+      end,
+      rent,
+      deposit: moneyOf(l.g.deposit),
+      ended: /former|past|moved|ended|inactive|evicted/.test(words(l.str('status'))) || Boolean(end && end < today && tenantAfter(lines, l, slug, here, end)),
+      more: [l.str('memo'), ...l.more].filter(Boolean).join('; '),
+    });
   }
 
   const seen = new Map();
@@ -260,7 +317,21 @@ export function planImport(sheets = [], { rentals = [], tenancies = [], today = 
       slug = here(p) || slugOf(p);
       if (!homes.has(slug) && !(rentals || []).some((r) => r.slug === slug)) {
         if (/^(sub ?)?totals?\b/.test(words(l.str('address')))) continue;
-        homes.set(slug, { kind: 'home', key: slug, home: slug, line: l.line, address: p.address, unit: p.unit, city: l.str('city') || p.city, state: l.str('state') || p.state, zip: p.zip, name: `${p.address}${p.unit ? ` ${p.unit}` : ''}`, type: '', rent: '', isNew: true });
+        homes.set(slug, {
+          kind: 'home',
+          key: slug,
+          home: slug,
+          line: l.line,
+          address: p.address,
+          unit: p.unit,
+          city: l.str('city') || p.city,
+          state: l.str('state') || p.state,
+          zip: p.zip,
+          name: `${p.address}${p.unit ? ` ${p.unit}` : ''}`,
+          type: '',
+          rent: '',
+          isNew: true,
+        });
       }
     } else {
       const at = byName.get(words(l.name));
@@ -286,7 +357,18 @@ export function planImport(sheets = [], { rentals = [], tenancies = [], today = 
       const base = `${slug}|${on}|${amount}|${words(l.name)}`;
       const n = (seen.get(base) || 0) + 1; // two alike in one file are two payments
       seen.set(base, n);
-      later.push({ kind: 'payment', key: `${base}|${n}`, home: slug, line: l.line, name: l.name, on, amount, period, method: l.str('method').slice(0, 60), memo: [l.str('memo'), ...l.more].filter(Boolean).join('; ').slice(0, 500) });
+      later.push({
+        kind: 'payment',
+        key: `${base}|${n}`,
+        home: slug,
+        line: l.line,
+        name: l.name,
+        on,
+        amount,
+        period,
+        method: l.str('method').slice(0, 60),
+        memo: [l.str('memo'), ...l.more].filter(Boolean).join('; ').slice(0, 500),
+      });
     } else {
       const title = l.str('title') || l.str('memo');
       if (!title) {
@@ -298,14 +380,31 @@ export function planImport(sheets = [], { rentals = [], tenancies = [], today = 
       const n = (seen.get(base) || 0) + 1;
       seen.set(base, n);
       const paid = moneyOf(l.g.amount);
-      later.push({ kind: 'repair', key: `${base}|${n}`, home: slug, line: l.line, title: title.slice(0, 200), detail: [l.str('title') ? l.str('memo') : '', paid && `Cost: $${paid}`, ...l.more].filter(Boolean).join('; ').slice(0, 2000), on, done: on, open: /open|pending|in progress|not done|waiting|scheduled/.test(words(l.str('status'))) });
+      later.push({
+        kind: 'repair',
+        key: `${base}|${n}`,
+        home: slug,
+        line: l.line,
+        title: title.slice(0, 200),
+        detail: [l.str('title') ? l.str('memo') : '', paid && `Cost: $${paid}`, ...l.more].filter(Boolean).join('; ').slice(0, 2000),
+        on,
+        done: on,
+        open: /open|pending|in progress|not done|waiting|scheduled/.test(words(l.str('status'))),
+      });
     }
   }
   const rows = [...homes.values(), ...tenants, ...later];
   return {
     rows,
     leftOut,
-    counts: { newHomes: [...homes.values()].filter((h) => h.isNew).length, knownHomes: [...homes.values()].filter((h) => !h.isNew).length, tenants: tenants.length, past: tenants.filter((t) => t.ended).length, payments: later.filter((x) => x.kind === 'payment').length, repairs: later.filter((x) => x.kind === 'repair').length },
+    counts: {
+      newHomes: [...homes.values()].filter((h) => h.isNew).length,
+      knownHomes: [...homes.values()].filter((h) => !h.isNew).length,
+      tenants: tenants.length,
+      past: tenants.filter((t) => t.ended).length,
+      payments: later.filter((x) => x.kind === 'payment').length,
+      repairs: later.filter((x) => x.kind === 'repair').length,
+    },
   };
 }
 

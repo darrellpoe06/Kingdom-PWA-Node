@@ -17,10 +17,27 @@ const SMALL = 'text-[0.8125rem] text-[#5A5751]';
 const n = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const EXAMPLE = toCsv(
   ['Address', 'Unit', 'City', 'State', 'ZIP', 'Tenant', 'Phone', 'Email', 'Lease start', 'Lease end', 'Monthly rent', 'Deposit'],
-  [{ Address: '12 Elm Street', Unit: '2', City: 'Urbana', State: 'IL', ZIP: '61801', Tenant: 'Example Tenant', Phone: '217-555-0100', Email: 'tenant@example.com', 'Lease start': '2026-01-01', 'Lease end': '2026-12-31', 'Monthly rent': '900', Deposit: '900' }]
+  [
+    {
+      Address: '12 Elm Street',
+      Unit: '2',
+      City: 'Urbana',
+      State: 'IL',
+      ZIP: '61801',
+      Tenant: 'Example Tenant',
+      Phone: '217-555-0100',
+      Email: 'tenant@example.com',
+      'Lease start': '2026-01-01',
+      'Lease end': '2026-12-31',
+      'Monthly rent': '900',
+      Deposit: '900',
+    },
+  ]
 );
 const sum = (c = {}) =>
-  [c.home && n(c.home, 'home'), c.tenant && n(c.tenant, 'tenant'), c.payment && n(c.payment, 'payment'), c.repair && n(c.repair, 'repair')].filter(Boolean).join(', ') || 'nothing new';
+  [c.home && n(c.home, 'home'), c.tenant && n(c.tenant, 'tenant'), c.payment && n(c.payment, 'payment'), c.repair && n(c.repair, 'repair')]
+    .filter(Boolean)
+    .join(', ') || 'nothing new';
 
 function OneSheet({ sheet, onChange }) {
   const [open, setOpen] = useState(false);
@@ -132,7 +149,10 @@ export default function BringRecords({ instanceId, rentals = [], tenancies = [],
     setBusy('');
     setSure('');
     if (!r.ok) setBad(`Not taken out: ${r.reason}.`);
-    else setSaid(`${n(r.data.gone, 'record')} taken back out.${r.data.kept ? ` ${r.data.kept} kept, because somebody has used ${r.data.kept === 1 ? 'it' : 'them'} since.` : ''}`);
+    else
+      setSaid(
+        `${n(r.data.gone, 'record')} taken back out.${r.data.kept ? ` ${r.data.kept} kept, because somebody has used ${r.data.kept === 1 ? 'it' : 'them'} since.` : ''}`
+      );
     setAgain((v) => v + 1);
     onDone();
   };
@@ -161,7 +181,17 @@ export default function BringRecords({ instanceId, rentals = [], tenancies = [],
       {plan && plan.rows.length > 0 && (
         <div className="mt-3" data-testid="bring-found">
           <p className="text-sm text-[#1A1815]">
-            Found: {[c.newHomes && n(c.newHomes, 'new home'), c.knownHomes && `${n(c.knownHomes, 'home')} already here`, c.tenants && `${n(c.tenants, 'tenant')}${c.past ? ` (${c.past} from the past)` : ''}`, c.payments && n(c.payments, 'payment'), c.repairs && n(c.repairs, 'repair')].filter(Boolean).join(', ')}.
+            Found:{' '}
+            {[
+              c.newHomes && n(c.newHomes, 'new home'),
+              c.knownHomes && `${n(c.knownHomes, 'home')} already here`,
+              c.tenants && `${n(c.tenants, 'tenant')}${c.past ? ` (${c.past} from the past)` : ''}`,
+              c.payments && n(c.payments, 'payment'),
+              c.repairs && n(c.repairs, 'repair'),
+            ]
+              .filter(Boolean)
+              .join(', ')}
+            .
           </p>
           <ul className={`${SMALL} my-1`}>
             {plan.rows
@@ -171,7 +201,8 @@ export default function BringRecords({ instanceId, rentals = [], tenancies = [],
               .map((r) => (
                 <li key={`${r.kind}-${r.key}`}>
                   {r.kind === 'home' && `Home: ${r.name}${r.city ? `, ${r.city}` : ''}`}
-                  {r.kind === 'tenant' && `Tenant: ${r.name}, ${plan.rows.find((h) => h.kind === 'home' && h.home === r.home)?.name || ''}${r.start ? `, from ${r.start}` : ''}${r.rent ? `, $${r.rent} a month` : ''}${r.ended ? ', past' : ''}`}
+                  {r.kind === 'tenant' &&
+                    `Tenant: ${r.name}, ${plan.rows.find((h) => h.kind === 'home' && h.home === r.home)?.name || ''}${r.start ? `, from ${r.start}` : ''}${r.rent ? `, $${r.rent} a month` : ''}${r.ended ? ', past' : ''}`}
                   {r.kind === 'payment' && `Payment: $${r.amount} on ${r.on}${r.name ? ` from ${r.name}` : ''}`}
                   {r.kind === 'repair' && `Repair: ${r.title}${r.on ? `, ${r.on}` : ''}`}
                 </li>
