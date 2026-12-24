@@ -5733,7 +5733,7 @@
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 75,
+      "wallClockHours": 0.4,
       "estimateWithoutAiHours": 16,
       "notes": ""
     },
