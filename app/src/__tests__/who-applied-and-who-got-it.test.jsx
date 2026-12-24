@@ -23,7 +23,15 @@ const TEN = [
   { id: 't2', rental_ref: 'elm', instance_id: 'i', tenant_name: 'Cal Elsewhere', status: 'active' },
   { id: 't3', rental_ref: 'ash', instance_id: 'i', tenant_name: '', status: 'pending' },
 ];
-const app = (id, name, home, x = {}) => ({ id, applicant_name: name, rental_id: home, status: 'submitted', created_at: '2026-01-10T18:00:00Z', answers: { 'old.question': `kept for ${id}` }, ...x });
+const app = (id, name, home, x = {}) => ({
+  id,
+  applicant_name: name,
+  rental_id: home,
+  status: 'submitted',
+  created_at: '2026-01-10T18:00:00Z',
+  answers: { 'old.question': `kept for ${id}` },
+  ...x,
+});
 const APPS = [
   app('a1', 'Ada Sample', 'h1', { applicant_phone: '(217) 555-0101', imported_from: 'past-form' }),
   app('a2', 'Ben Before', 'h1', { created_at: '2023-12-01T18:00:00Z', imported_from: 'past-form' }),
@@ -34,7 +42,11 @@ const APPS = [
   app('a7', 'Flo Past', 'h1', { imported_from: 'past-form' }),
 ];
 const everyone = tenantsOnRecord(HOMES, TEN);
-const came = (id) => outcomeOf(APPS.find((a) => a.id === id), everyone).words;
+const came = (id) =>
+  outcomeOf(
+    APPS.find((a) => a.id === id),
+    everyone
+  ).words;
 
 describe('what came of each application', () => {
   it('says who got the place, who moved out, and who lives in another home', () => {
@@ -77,10 +89,14 @@ const show = async (el) => {
   await act(async () => {});
   return box;
 };
-afterEach(() => { act(() => root?.unmount()); document.body.innerHTML = ''; });
+afterEach(() => {
+  act(() => root?.unmount());
+  document.body.innerHTML = '';
+});
 
 describe('on the screen', () => {
-  const place = (x) => createElement(PlacePeople, { rental: HOMES[0], rentals: HOMES, tenancies: TEN, owner: true, load: async () => ({ ok: true, applications: APPS }), ...x });
+  const place = (x) =>
+    createElement(PlacePeople, { rental: HOMES[0], rentals: HOMES, tenancies: TEN, owner: true, load: async () => ({ ok: true, applications: APPS }), ...x });
   it('the home shows them, and the application opens where it is', async () => {
     const box = await show(place());
     expect(box.textContent).toMatch(/Lives here now.*Ada Sample.*Lived here before.*Ben Before.*Who applied \(5\)/s);

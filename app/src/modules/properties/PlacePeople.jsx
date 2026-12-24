@@ -46,26 +46,49 @@ function Said({ app }) {
   );
 }
 
-const stay = (t) => [t.from ? `from ${day(t.from)}` : 'move-in day not written down', t.to ? `${t.here ? 'lease ends' : 'to'} ${day(t.to)}` : ''].filter(Boolean).join(', ');
+const stay = (t) =>
+  [t.from ? `from ${day(t.from)}` : 'move-in day not written down', t.to ? `${t.here ? 'lease ends' : 'to'} ${day(t.to)}` : ''].filter(Boolean).join(', ');
 
 export function HomePeople({ rental, rentals = [], tenancies = [], applications = [], canReadApplications = true, record = null }) {
   const p = useMemo(() => peopleOfHome({ rental, rentals, tenancies, applications }), [rental, rentals, tenancies, applications]);
   const person = (t) => (
     <li key={t.id} className="border-t border-[#E8E4DC] py-2">
       <span className="block text-[0.9375rem] text-[#1A1815]">{t.name}</span>
-      <span className="block text-[0.8125rem] text-[#5A5751]">{stay(t)}{t.application ? ` · applied ${day(t.application.created_at)}` : ''}</span>
-      {t.phone && <a className="underline text-[0.8125rem] text-[#1A1815]" href={`tel:${t.phone}`}>{t.phone}</a>}
-      {t.application && <div><Said app={t.application} /></div>}
+      <span className="block text-[0.8125rem] text-[#5A5751]">
+        {stay(t)}
+        {t.application ? ` · applied ${day(t.application.created_at)}` : ''}
+      </span>
+      {t.phone && (
+        <a className="underline text-[0.8125rem] text-[#1A1815]" href={`tel:${t.phone}`}>
+          {t.phone}
+        </a>
+      )}
+      {t.application && (
+        <div>
+          <Said app={t.application} />
+        </div>
+      )}
     </li>
   );
   return (
     <div data-testid="home-people">
       <h4 className={head}>Lives here now</h4>
-      {p.now.length ? <ul>{p.now.map(person)}</ul> : (
+      {p.now.length ? (
+        <ul>{p.now.map(person)}</ul>
+      ) : (
         <p className="text-[0.875rem] text-[#1A1815]">{isRentedDoor(rental) ? 'Rented. The tenant is not written down yet.' : 'Nobody. This home is empty.'}</p>
       )}
-      {record && <p className="text-[0.8125rem] text-[#5A5751]" data-testid="home-people-record">{record}</p>}
-      {p.before.length > 0 && (<><h4 className={head}>Lived here before</h4><ul>{p.before.map(person)}</ul></>)}
+      {record && (
+        <p className="text-[0.8125rem] text-[#5A5751]" data-testid="home-people-record">
+          {record}
+        </p>
+      )}
+      {p.before.length > 0 && (
+        <>
+          <h4 className={head}>Lived here before</h4>
+          <ul>{p.before.map(person)}</ul>
+        </>
+      )}
       {canReadApplications && (
         <>
           <h4 className={head}>Who applied{p.applicants.length ? ` (${p.applicants.length})` : ''}</h4>
@@ -93,21 +116,35 @@ export default function PlacePeople({ rental, rentals, tenancies, owner = false,
   const [got, setGot] = useState({ state: 'loading', rows: [] });
   useEffect(() => {
     let here = true;
-    const read = () => load().then(
-      (r) => here && setGot(r?.ok ? { state: 'ok', rows: r.applications } : { state: 'failed', rows: [] }),
-      () => here && setGot({ state: 'failed', rows: [] }),
-    );
+    const read = () =>
+      load().then(
+        (r) => here && setGot(r?.ok ? { state: 'ok', rows: r.applications } : { state: 'failed', rows: [] }),
+        () => here && setGot({ state: 'failed', rows: [] })
+      );
     read();
     window.addEventListener(APPLICATIONS_CHANGED, read);
-    return () => { here = false; window.removeEventListener(APPLICATIONS_CHANGED, read); };
+    return () => {
+      here = false;
+      window.removeEventListener(APPLICATIONS_CHANGED, read);
+    };
   }, [load]);
   if (!rental?.id || isOwnHome(rental)) return null;
   return (
     <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="place-people">
       <h3 className="text-[0.625rem] uppercase tracking-[0.25em] font-semibold text-[#2F5D50]">Who applied and who lived here</h3>
-      {got.state === 'failed' && <p role="alert" className="text-[0.8125rem] text-[#8C2F2F] mt-2">The applications could not be read just now. That is not the same as there being none.</p>}
-      <HomePeople rental={rental} rentals={rentals} tenancies={tenancies} applications={got.rows} record={record}
-        canReadApplications={got.state === 'ok' && (owner || got.rows.length > 0)} />
+      {got.state === 'failed' && (
+        <p role="alert" className="text-[0.8125rem] text-[#8C2F2F] mt-2">
+          The applications could not be read just now. That is not the same as there being none.
+        </p>
+      )}
+      <HomePeople
+        rental={rental}
+        rentals={rentals}
+        tenancies={tenancies}
+        applications={got.rows}
+        record={record}
+        canReadApplications={got.state === 'ok' && (owner || got.rows.length > 0)}
+      />
     </section>
   );
 }
@@ -116,7 +153,7 @@ export default function PlacePeople({ rental, rentals, tenancies, owner = false,
 export function EveryHomesPeople({ rentals = [], tenancies = [], applications = [] }) {
   const homes = useMemo(
     () => (rentals || []).filter((r) => r?.id && !isOwnHome(r)).map((r) => ({ r, p: peopleOfHome({ rental: r, rentals, tenancies, applications }) })),
-    [rentals, tenancies, applications],
+    [rentals, tenancies, applications]
   );
   if (!homes.length) return null;
   return (

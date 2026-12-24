@@ -18,12 +18,18 @@ import { hasEnded } from './timeline.js';
 import { hasTenant } from '../../lib/door-occupancy.js';
 
 const label = (r) => String(r?.display_name || r?.address || 'another home').trim();
-const digits = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+const digits = (p) =>
+  String(p || '')
+    .replace(/\D/g, '')
+    .slice(-10);
 const newest = (a, b) => String(b || '').localeCompare(String(a || ''));
 
 const homeOf = (tenancy, rentals) =>
   (rentals || []).find(
-    (r) => tenancy.rental_ref && (tenancy.rental_ref === r.slug || tenancy.rental_ref === r.id) && (!tenancy.instance_id || !r.instance_id || tenancy.instance_id === r.instance_id)
+    (r) =>
+      tenancy.rental_ref &&
+      (tenancy.rental_ref === r.slug || tenancy.rental_ref === r.id) &&
+      (!tenancy.instance_id || !r.instance_id || tenancy.instance_id === r.instance_id)
   ) || null;
 
 /** Everyone who holds or held a home, across every home: [{ id, name, phone, home, place, from, to, here }]. */
@@ -35,9 +41,15 @@ export function tenantsOnRecord(rentals = [], tenancies = []) {
     seen.add(t.id);
     const home = homeOf(t, rentals);
     out.push({
-      id: t.id, name: String(t.tenant_name).trim(), phone: t.tenant_phone || '', home: home?.id || null,
+      id: t.id,
+      name: String(t.tenant_name).trim(),
+      phone: t.tenant_phone || '',
+      home: home?.id || null,
       place: home ? label(home) : t.property_label || 'a home not on your list',
-      from: t.lease_start || null, to: t.lease_end || null, here: !hasEnded(t), coming: t.status === 'pending',
+      from: t.lease_start || null,
+      to: t.lease_end || null,
+      here: !hasEnded(t),
+      coming: t.status === 'pending',
     });
   }
   // A name kept on the home itself, with no tenancy written for it yet.
@@ -62,7 +74,8 @@ const samePerson = (tenant, app) => {
 /** What came of one application: { got, words, tenant }. */
 export function outcomeOf(app, tenants = []) {
   const theirs = tenants.filter((t) => samePerson(t, app));
-  const pick = theirs.find((t) => t.home === app.rental_id && t.here) || theirs.find((t) => t.home === app.rental_id) || theirs.find((t) => t.here) || theirs[0] || null;
+  const pick =
+    theirs.find((t) => t.home === app.rental_id && t.here) || theirs.find((t) => t.home === app.rental_id) || theirs.find((t) => t.here) || theirs[0] || null;
   if (pick) {
     const same = pick.home === app.rental_id;
     if (pick.here && pick.coming) return { got: true, tenant: pick, words: same ? 'Got the place, moving in' : `Moving in to ${pick.place}` };
@@ -80,7 +93,13 @@ export function peopleOfHome({ rental, rentals = [], tenancies = [], application
   const everyone = tenantsOnRecord(all, tenancies);
   const lived = everyone
     .filter((t) => t.home === rental.id)
-    .map((t) => ({ ...t, application: (applications || []).filter((a) => a?.id && samePerson(t, a)).sort((a, b) => Number(b.rental_id === t.home) - Number(a.rental_id === t.home) || newest(a.created_at, b.created_at))[0] || null }));
+    .map((t) => ({
+      ...t,
+      application:
+        (applications || [])
+          .filter((a) => a?.id && samePerson(t, a))
+          .sort((a, b) => Number(b.rental_id === t.home) - Number(a.rental_id === t.home) || newest(a.created_at, b.created_at))[0] || null,
+    }));
   const applicants = (applications || [])
     .filter((a) => a?.id && a.rental_id === rental.id)
     .sort((a, b) => newest(a.created_at, b.created_at))
@@ -102,5 +121,7 @@ export function peopleLine(p, { rented = false } = {}) {
     who,
     p.applicants.length ? `${n(p.applicants.length, 'person', 'people')} applied${got ? `, ${got} got it` : ''}` : null,
     p.before.length ? `${n(p.before.length, 'tenant')} before` : null,
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }

@@ -8,7 +8,17 @@ import { homesBoard } from '../modules/properties/tenant-form.js';
 import { doorState } from '../lib/real-estate-door.js';
 import { rentalFromRow } from '../lib/rentals-sync.js';
 
-const home = (id, x = {}) => ({ id, slug: id, instance_id: 'i', address: `${id} Street`, display_name: id, status: 'paying', property_type: 'single-family', monthly_rent: 900, ...x });
+const home = (id, x = {}) => ({
+  id,
+  slug: id,
+  instance_id: 'i',
+  address: `${id} Street`,
+  display_name: id,
+  status: 'paying',
+  property_type: 'single-family',
+  monthly_rent: 900,
+  ...x,
+});
 const LISTED = { listed_at: '2026-12-01T00:00:00Z' };
 const HOMES = [
   ...['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id) => home(id)),
@@ -35,7 +45,11 @@ describe('rented or empty, by one rule', () => {
 
 describe('every page gives the same answer', () => {
   it('Current tenants lists all eight, named or not, and none that is advertised', () => {
-    expect(homesBoard({ rentals: HOMES }).map((r) => r.id).sort()).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'late']);
+    expect(
+      homesBoard({ rentals: HOMES })
+        .map((r) => r.id)
+        .sort()
+    ).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'late']);
   });
   it('Real Estate counts the same three empty', () => {
     const s = doorState({ rentals: HOMES.map(rentalFromRow), entities: [] });

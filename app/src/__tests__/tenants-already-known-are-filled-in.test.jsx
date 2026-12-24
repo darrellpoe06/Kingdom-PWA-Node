@@ -10,7 +10,14 @@ import TenantForms from '../modules/properties/TenantForms.jsx';
 import TenantForm from '../modules/properties/TenantForm.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const app = (id, name, x = {}) => ({ id, applicant_name: name, applicant_phone: '', created_at: '2023-03-05T00:00:00Z', answers: { 'pets.hasPets': 'no', 'emergency.name': 'Aunt 217-555-0111' }, ...x });
+const app = (id, name, x = {}) => ({
+  id,
+  applicant_name: name,
+  applicant_phone: '',
+  created_at: '2023-03-05T00:00:00Z',
+  answers: { 'pets.hasPets': 'no', 'emergency.name': 'Aunt 217-555-0111' },
+  ...x,
+});
 const row = (id, name, x = {}) => ({ id, name, phone: '', place: `Home ${id}`, answers: {}, request: null, ...x });
 
 let undo = [];
@@ -51,7 +58,14 @@ describe('who is matched to a home', () => {
 });
 
 describe('the landlord fills them all in with one press', () => {
-  const RENTALS = ['1', '2'].map((n) => ({ id: `r${n}`, slug: `s${n}`, instance_id: 'i', display_name: `Home ${n}`, status: 'occupied', tenant_name: n === '1' ? 'Sam Doe' : 'Pat Roe' }));
+  const RENTALS = ['1', '2'].map((n) => ({
+    id: `r${n}`,
+    slug: `s${n}`,
+    instance_id: 'i',
+    display_name: `Home ${n}`,
+    status: 'occupied',
+    tenant_name: n === '1' ? 'Sam Doe' : 'Pat Roe',
+  }));
   const io = (apps) => ({
     loadTenantForms: vi.fn(async () => ({ ok: true, requests: [], details: [] })),
     loadApplications: vi.fn(async () => ({ ok: true, applications: apps })),
@@ -66,7 +80,10 @@ describe('the landlord fills them all in with one press', () => {
     expect(box.textContent).toMatch(/Home 1: Sam Doe, sent 2023/);
     await act(async () => box.querySelector('button').click());
     await settle();
-    expect(cloud.fillFromApplication.mock.calls.map(([x]) => [x.row.id, x.app.id])).toEqual([['r1', 'a'], ['r2', 'b']]);
+    expect(cloud.fillFromApplication.mock.calls.map(([x]) => [x.row.id, x.app.id])).toEqual([
+      ['r1', 'a'],
+      ['r2', 'b'],
+    ]);
     expect(host.textContent).toMatch(/1 home filled in/);
     expect(host.textContent).toMatch(/Not filled in: Home 2/);
   });

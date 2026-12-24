@@ -19,5 +19,9 @@ export const hasTenant = (t) => Boolean(t) && !(t.status === 'pending' && !t.ten
 export function isRentedDoor(rental, tenancy = null) {
   if (hasTenant(tenancy)) return true;
   if (!rental || rental.listed_at || rental.listedAt) return false;
-  return LIVED_IN.has(String(rental.status || '').trim().toLowerCase());
+  return LIVED_IN.has(
+    String(rental.status || '')
+      .trim()
+      .toLowerCase()
+  );
 }
