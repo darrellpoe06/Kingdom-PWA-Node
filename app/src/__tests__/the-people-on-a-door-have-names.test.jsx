@@ -104,7 +104,7 @@ describe('who is on this door', () => {
       invite({ id: 'b', display_name: 'Rita Alvarez', role_label: 'tenant', invited_phone: '2175550144' }),
     ], scope);
     expect(people.map((p) => `${p.name} · ${p.roleName}`))
-      .toEqual(['Marcus Webb · 1099 worker', 'Rita Alvarez · Tenant']);
+      .toEqual(['Marcus Webb · On call', 'Rita Alvarez · Tenant']);
   });
 
   it('keeps another door\'s people off this door', () => {

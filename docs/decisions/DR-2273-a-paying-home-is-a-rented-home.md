@@ -34,4 +34,4 @@ No home's record was changed.
 
 ## Follow-through, 2026-12-23
 
-Read on the live site after the merge: Doors said 8 rented and 3 available, and Overview still said 1 lived in of 12. Overview now asks the same rule, and counts the family's own home as lived in.
+Read on the live site after the merge: Doors said 8 rented and 3 available, and Overview still said 1 lived in of 12. Overview now asks the same rule. It also counted the family's own home, which was wrong: DR-2288.

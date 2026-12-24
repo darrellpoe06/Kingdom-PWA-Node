@@ -5721,6 +5721,23 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "properties-home-roles-decline",
+      "date": "2026-12-24",
+      "task": "Old applications brought in; unit in every home name; who lives here; the family home closed to every door; on call, worker or manager; no reason to an applicant",
+      "drs": [
+        "DR-2288",
+        "DR-2289",
+        "DR-2290"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 75,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "a-tap-on-a-lesson-opens-the-lesson",
       "date": "2026-12-01",
       "task": "A tap on a lesson was made to open the lesson by skipping the card at five classic doors. CI refused it: six cases in three files showed the level row, the Start/Continue button and the route to the exam all gone. Withdrawn whole, test and all; the ask stands and is dated",

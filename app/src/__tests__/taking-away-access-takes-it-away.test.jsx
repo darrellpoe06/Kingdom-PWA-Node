@@ -10,7 +10,7 @@ import { createRoot } from 'react-dom/client';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import PeopleTab from '../modules/properties/PeopleTab.jsx';
 import { peopleOnDoor } from '../modules/properties/people.js';
-import { giveAccessBack, setInviteCapabilities } from '../modules/properties/people-cloud.js';
+import { giveAccessBack, setPropertyRole } from '../modules/properties/people-cloud.js';
 import { revokeInvite } from '../modules/properties/cloud.js';
 import { buildTenancyNote, buildHistory } from '../modules/properties/model.js';
 
@@ -47,6 +47,7 @@ const cloud = (rows) => {
   const asked = [];
   return {
     asked,
+    rpc: async (fn, args) => (asked.push({ fn, args }), { data: rows, error: null }),
     from: () => ({
       update: (patch) => ({
         in: (_, ids) => ({ select: async () => (asked.push({ patch, ids }), { data: ids.slice(0, rows).map((id) => ({ id })), error: null }) }),
@@ -92,7 +93,7 @@ describe('everyone else', () => {
     for (const write of [
       (c) => revokeInvite(['a'], c),
       (c) => giveAccessBack(['a'], c),
-      (c) => setInviteCapabilities(['a'], 'manager', ['request.manage'], c),
+      (c) => setPropertyRole(['a'], 'manager', ['request.manage'], '', c),
     ]) {
       expect((await write(cloud(0))).ok).toBe(false);
       expect((await write(cloud(1))).ok).toBe(true);
@@ -100,9 +101,9 @@ describe('everyone else', () => {
   });
   it('a check mark outside the role never reaches the database, and none at all is refused', async () => {
     const c = cloud(1);
-    await setInviteCapabilities(['a'], 'field_worker', ['docs.add', 'rent.adjust'], c);
-    expect(c.asked[0].patch).toEqual({ capabilities: ['docs.add'] });
-    expect((await setInviteCapabilities(['a'], 'manager', [], c)).reason).toBe('no-capabilities');
+    await setPropertyRole(['a'], 'field_worker', ['docs.add', 'rent.adjust'], '', c);
+    expect(c.asked[0].args).toMatchObject({ p_role: 'field_worker', p_capabilities: ['docs.add'] });
+    expect((await setPropertyRole(['a'], 'manager', [], '', c)).reason).toBe('no-capabilities');
   });
 });
 

@@ -27,7 +27,7 @@ import {
 import { paymentLedger, gaps, discrepancies, accuracy, totals } from './payments.js';
 import { buildEdit } from './staging.js';
 import { applyUrl, applyUrlDisplay, cardCaption } from './apply-link.js';
-import { isOwnHome } from './homes.js';
+import { homeName, isOwnHome } from './homes.js';
 import { shelfOrder, doorLabel } from './showcase.js';
 import { sameApartment } from './apartment.js';
 import { moneyLine, dollarsLong } from './door-money.js';
@@ -1885,7 +1885,7 @@ export function NasShelf({ door, archive = '', nasFiled = null, recordKind = 'mo
 // this gallery only, never to a stranger (0314).
 const POOL_PAGE = 24;
 function doorName(d) {
-  return (d && (d.display_name || d.unit || d.address)) || 'another door';
+  return homeName(d, 'another door');
 }
 function BuildingPool({ photos = [], doors = [], placed = {}, unread = false, loadImage, loadThumb, onPlace, onUnplace, nextPosition = 10 }) {
   const [which, setWhich] = useState('all');

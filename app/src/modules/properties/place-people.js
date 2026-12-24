@@ -15,9 +15,10 @@
 import { applicationsFor } from './past-applications.js';
 import { isPast, STATUS_LABEL } from './applications.js';
 import { hasEnded } from './timeline.js';
+import { homeName } from './homes.js';
 import { hasTenant } from '../../lib/door-occupancy.js';
 
-const label = (r) => String(r?.display_name || r?.address || 'another home').trim();
+const label = (r) => homeName(r, 'another home');
 const digits = (p) =>
   String(p || '')
     .replace(/\D/g, '')

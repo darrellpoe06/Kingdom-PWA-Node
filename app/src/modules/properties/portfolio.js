@@ -22,7 +22,7 @@
 // =============================================================================
 
 import { hasTenant, isRentedDoor } from '../../lib/door-occupancy.js';
-import { isOwnHome } from './homes.js';
+import { homeName, isOwnHome } from './homes.js';
 
 /** A work order in one of these states is done; every other state is open. */
 export const CLOSED_WORK = Object.freeze(['resolved', 'declined', 'cancelled']);
@@ -49,7 +49,7 @@ export const UNTIED = '__untied__';
 
 /** The door's name as the Doors board and the picker write it. */
 export function portfolioDoorLabel(r) {
-  return [r?.display_name || r?.address, r?.unit].filter(Boolean).join(' · ') || 'Unnamed door';
+  return homeName(r, 'Unnamed door');
 }
 
 /**
@@ -139,10 +139,11 @@ function summarize(row, clock) {
     id: row.id,
     label: row.label,
     untied: row.id === UNTIED,
+    ownHome: isOwnHome(row.rental),
     address: row.rental ? [row.rental.address, row.rental.city, row.rental.state].filter(Boolean).join(', ') : '',
     tenant: active?.tenant_name || row.rental?.tenant_name || '',
-    // One rule with Doors and Real Estate (DR-2273); the family's own home is lived in too.
-    occupied: Boolean(active) || isOwnHome(row.rental) || isRentedDoor(row.rental, row.tenancies.find(hasTenant)),
+    // One rule with Doors and Real Estate (DR-2273).
+    occupied: Boolean(active) || isRentedDoor(row.rental, row.tenancies.find(hasTenant)),
     open,
     openCount: open.length,
     urgentCount: urgent,
@@ -184,6 +185,15 @@ export function sortPortfolio(rows = [], key = 'attention') {
       name: byName,
     }[key] || null;
   return list.sort(cmp || ((a, b) => b.attention - a.attention || byName(a, b)));
+}
+
+/**
+ * The rental doors, and the family's own home apart from them. Darrell,
+ * 2026-12-24: "One house is mine and should not be showing for others". It is
+ * never counted as a door (0156, DR-1169); its records stay one tap away.
+ */
+export function apartFromHome(rows = []) {
+  return { doors: rows.filter((r) => !r.ownHome), homes: rows.filter((r) => r.ownHome) };
 }
 
 /** Only the doors with something going on, when the reader asks for that. */

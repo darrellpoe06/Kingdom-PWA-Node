@@ -328,18 +328,39 @@ export function reviewStands(app, calls = []) {
   };
 }
 
+/**
+ * The rent against what they say comes in. Darrell, 2026-12-24: "we just verify
+ * if you're telling us the truth about affordability" and "we want sustainable
+ * income from tenants". It is arithmetic, never a verdict: no share is called
+ * too high here, and whether the pay was confirmed is said beside it.
+ */
+export function affordability(app = {}, rent = 0, calls = []) {
+  const a = app.answers || {};
+  const amount = (v) => Number((/\d[\d,]*(\.\d+)?/.exec(text(v)) || ['0'])[0].replace(/,/g, '')) || 0;
+  const income = [].concat(a['income.monthlySalary'] ?? [], a['income.otherIncomeMonthly'] ?? []).reduce((sum, v) => sum + amount(v), 0);
+  const due = Number(rent) || 0;
+  if (!income) return { income: 0, share: null, line: 'They did not write down what comes in each month. Ask, so we know they can keep this home.' };
+  const share = due ? Math.round((due / income) * 100) : null;
+  const work = calls.filter((c) => c.application_id === app.id && c.contact === 'work' && c.outcome === 'spoke');
+  const agrees = work.map((c) => c.answers?.pay?.agrees).filter(Boolean).pop();
+  const checked = agrees === 'same' ? 'Their work confirmed it.' : agrees === 'differs' ? 'Their work did not confirm it. Ask them.' : 'Not confirmed yet: look at their pay stubs or call their work.';
+  const says = `They wrote $${income.toLocaleString('en-US')} coming in each month.`;
+  return { income, share, line: `${says} ${share === null ? 'No rent is set on this home.' : `The rent is ${share}% of it.`} ${checked}` };
+}
+
 /** The whole way, for whoever opens Applications. */
 export const THE_WAY = Object.freeze([
   'Call the applicant. Tell them we have it, and settle anything it leaves open.',
   'Look at how long they stayed in each home. We want landlords for the last five years, and we need at least one.',
   'Look up who pays the taxes on each home. The landlord they named should be the owner, or work for the owner. If not, ask.',
-  'Call every landlord, newest first.',
+  'Call every landlord, newest first. Ask what went wrong before, and what they did about it.',
   'Call their references: four if they gave four, and two must be family. Ask how they know each other, since when, and how they treat people.',
-  'Check their work and income. A housing voucher is income like any other.',
+  'Check that they told us the truth about what they can afford: work, pay and other income against the rent. A housing voucher is income like any other.',
+  'We do not run credit checks, and we do not bring it up. If they ask, say we check what they wrote down.',
   'Write down what each person says as they say it, and mark whether it matches the application.',
   'Read it all together. Ask the applicant about anything that does not match before deciding.',
-  'Decide, with the reason. Use the same standard for everyone.',
-  'Tell them. If a credit or background report was any part of a no, send the notice the law requires, under Documents.',
+  'Compare everyone who applied for the home, by the same measures, and choose the least risky: can they afford it, did they tell the truth, and how did they leave the last places.',
+  'Tell the rest one thing: another applicant was selected. Never give a reason, in writing or on the phone. The reason stays in our own record.',
 ]);
 
 /** What Illinois and federal fair housing law keep out of the decision, so out of the call. */

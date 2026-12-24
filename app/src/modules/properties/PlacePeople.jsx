@@ -9,7 +9,7 @@ import { peopleLine, peopleOfHome } from './place-people.js';
 import { answerSections } from './applications.js';
 import { loadApplications } from './applications-cloud.js';
 import { APPLICATIONS_CHANGED } from './past-applications.js';
-import { isOwnHome } from './homes.js';
+import { homeName, isOwnHome } from './homes.js';
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 
 const head = 'text-[0.625rem] uppercase tracking-wider text-[#5A5751] mt-3 mb-1';
@@ -162,7 +162,7 @@ export function EveryHomesPeople({ rentals = [], tenancies = [], applications = 
       {homes.map(({ r, p }) => (
         <details key={r.id} className="border-t border-[#E8E4DC]">
           <summary className="cursor-pointer min-h-[44px] py-2 text-sm text-[#1A1815]">
-            {r.display_name || r.address}
+            {homeName(r)}
             <span className="block text-[0.8125rem] text-[#5A5751]">{peopleLine(p, { rented: isRentedDoor(r) })}</span>
           </summary>
           <HomePeople rental={r} rentals={rentals} tenancies={tenancies} applications={applications} />

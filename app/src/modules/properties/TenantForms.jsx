@@ -95,9 +95,23 @@ function FromApplication({ row, applications, busy, onUse }) {
   const likely = useMemo(() => applicationsFor(row, applications), [row, applications]);
   const [id, setId] = useState(likely[0]?.theirs ? likely[0].app.id : '');
   if (!likely.length) return null;
+  const sent = (app) => new Date(app.created_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  // Nobody is named on this home: whoever applied for it is one tap away.
+  const here = row.name ? [] : likely.filter((l) => l.here).slice(0, 5);
   return (
+    <>
+    {here.length > 0 && (
+      <div className="mt-2" data-testid={`who-lives-here-${row.id}`}>
+        <p className="text-xs text-[#1A1815]">Who lives here? These people applied for this home. Tap the one who moved in.</p>
+        {here.map(({ app }) => (
+          <button key={app.id} type="button" className={`${ghost} mr-2 mt-1`} disabled={busy} onClick={() => onUse(app)}>
+            {app.applicant_name}, {sent(app)}
+          </button>
+        ))}
+      </div>
+    )}
     <label className="block text-xs text-[#1A1815] mt-2" data-testid={`from-application-${row.id}`}>
-      Use an application they already sent
+      {row.name ? 'Use an application they already sent' : here.length ? 'Or choose from everyone who ever applied' : 'Who lives here? Choose from everyone who ever applied'}
       <span className="flex flex-wrap gap-2 mt-1">
         <select
           className="flex-1 min-w-0 text-sm border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px]"
@@ -107,7 +121,7 @@ function FromApplication({ row, applications, busy, onUse }) {
           <option value="">Choose one</option>
           {likely.map(({ app, theirs, here }) => (
             <option key={app.id} value={app.id}>
-              {app.applicant_name}, {new Date(app.created_at).getFullYear()}
+              {app.applicant_name}, {sent(app)}
               {theirs ? ' (looks like them)' : here ? ' (applied for this home)' : ''}
             </option>
           ))}
@@ -117,6 +131,7 @@ function FromApplication({ row, applications, busy, onUse }) {
         </button>
       </span>
     </label>
+    </>
   );
 }
 
@@ -213,6 +228,9 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
   const [said, setSaid] = useState('');
   const [bad, setBad] = useState('');
   const [applications, setApplications] = useState([]);
+  // Filled a moment ago. The homes above are read again on their own time, and
+  // until they are, a second press would write the same person twice.
+  const [justFilled, setJustFilled] = useState({});
 
   const read = useCallback(async () => {
     const r = await io.loadTenantForms();
@@ -231,9 +249,15 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
     return () => window.removeEventListener(APPLICATIONS_CHANGED, read);
   }, [read]);
 
-  const rows = useMemo(() => homesBoard({ rentals, doors, invites, requests: state.requests, details: state.details }), [rentals, doors, invites, state]);
+  const rows = useMemo(
+    () =>
+      homesBoard({ rentals, doors, invites, requests: state.requests, details: state.details }).map((r) =>
+        justFilled[r.id] && !r.request && r.stands !== 'filled' ? { ...r, stands: 'filled', filledBy: 'landlord', name: r.name || justFilled[r.id] } : r
+      ),
+    [rentals, doors, invites, state, justFilled]
+  );
 
-  const plan = useMemo(() => fillPlan(rows, applications), [rows, applications]);
+  const plan = useMemo(() => fillPlan(rows, applications).filter((p) => !justFilled[p.row.id]), [rows, applications, justFilled]);
   const open = useMemo(() => openHomes(rentals), [rentals]);
 
   const run = async (work, done) => {
@@ -281,7 +305,11 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
     no: (row) => run(() => io.decideTenantForm({ requestId: row.request.id, decision: 'denied' }), 'Turned away. Nothing was opened to them.'),
     use: (row, app) =>
       run(
-        () => io.fillFromApplication({ row, app }),
+        async () => {
+          const r = await io.fillFromApplication({ row, app });
+          if (r?.ok) setJustFilled((p) => ({ ...p, [row.id]: app.applicant_name }));
+          return r;
+        },
         `Filled in from ${app.applicant_name}’s application. Read it over, and correct anything that has changed.`
       ),
     // Each home on its own: one that fails is named, and the rest still land.
@@ -293,6 +321,7 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
       for (const { row, app } of plan) {
         const r = await io.fillFromApplication({ row, app });
         if (!r?.ok) missed.push(row.place);
+        else setJustFilled((p) => ({ ...p, [row.id]: app.applicant_name }));
       }
       setBusy(false);
       const done = plan.length - missed.length;

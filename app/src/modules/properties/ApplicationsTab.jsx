@@ -19,7 +19,7 @@ import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './
 // the whole lesson library into the properties app (DR-1597).
 import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
-import { finishText, statusText } from './application-status.js';
+import { finishText, statusText, someoneElseChosen } from './application-status.js';
 import { PapersSent } from './ApplicationPapers.jsx';
 import { leftBlank } from './ApplicationFields.jsx';
 import PastApplications from './PastApplications.jsx';
@@ -192,7 +192,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                         </div>
                       )}
                       {!app.past && <PapersSent applicationId={app.id} />}
-                      {!app.past && <ApplicationReview app={app} />}
+                      {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} />}
 
                       {app.decision_reason && (
                         <p className="text-[0.8125rem] text-[#1A1815] mt-2" data-testid={`application-reason-${app.id}`}>
@@ -214,6 +214,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                             disabled={busy}
                             onClick={() => {
                               setDeciding({ id: app.id, status: 'approved' });
+                              setReason('');
                               setError('');
                             }}
                           >
@@ -227,6 +228,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                             disabled={busy}
                             onClick={() => {
                               setDeciding({ id: app.id, status: 'declined' });
+                              setReason('Chose from everyone who applied for this home, by the same standard.');
                               setError('');
                             }}
                           >
@@ -239,8 +241,8 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                           </button>
                         )}
                         {!app.imported_from && app.applicant_phone && (
-                          <a className={`${ghost} inline-flex items-center`} href={smsHref(app.applicant_phone, statusText(app))} data-testid={`application-tell-${app.id}`}>
-                            Text them where it stands
+                          <a className={`${ghost} inline-flex items-center`} href={smsHref(app.applicant_phone, statusText(app, { chosen: someoneElseChosen(app, state.applications, rentals) }))} data-testid={`application-tell-${app.id}`}>
+                            {app.status === 'declined' ? 'Text them the answer' : 'Text them where it stands'}
                           </a>
                         )}
                       </div>
@@ -249,7 +251,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                         <div className="mt-2" data-testid="application-decide">
                           <label className="block">
                             <span className="block text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">
-                              The criterion this rests on ({deciding.status === 'approved' ? 'approval' : 'decline'})
+                              For our own record. The applicant is never shown or told this.
                             </span>
                             <textarea
                               value={reason}

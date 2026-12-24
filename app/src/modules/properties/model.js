@@ -24,6 +24,7 @@ export const ROLE_CEILING = Object.freeze({
   manager: Object.freeze([
     'request.manage', 'message.tenant', 'notice.post',
     'rentroll.view', 'rent.confirm', 'rent.adjust', 'application.review',
+    'property.history', 'docs.add', // a 1099 worker may be the manager, and still documents jobs (0365)
   ]),
   field_worker: Object.freeze(['property.history', 'docs.add']),
   tenant: Object.freeze([]),     // a tenant's reach is their tenancy, not a grant
@@ -83,6 +84,23 @@ export function inviteGrantsNothing(role, requested = []) {
 }
 
 /**
+ * THE THREE WAYS SOMEONE WORKS FOR THE FAMILY (DR-2289). Darrell, 2026-12-24:
+ * "the ability to give and take that responsibility from our manager and even a
+ * 1099 worker... sometimes 1099 only does one job a year or two". On call holds
+ * no check mark on purpose: the jobs sent to them reach them (0337, 0357).
+ */
+export const WAYS_TO_WORK = Object.freeze([
+  Object.freeze({ id: 'on-call', role: 'field_worker', label: 'On call: only the jobs I send' }),
+  Object.freeze({ id: 'field_worker', role: 'field_worker', label: '1099 worker' }),
+  Object.freeze({ id: 'manager', role: 'manager', label: 'Manager' }),
+]);
+
+export function wayOf(role, caps = []) {
+  if (role === 'manager') return 'manager';
+  return role === 'field_worker' ? (caps.length ? 'field_worker' : 'on-call') : null;
+}
+
+/**
  * Intersect a requested capability set with the role's ceiling. The SAME rule the
  * database's claim_property_access() enforces — kept here so the invite UI cannot
  * even OFFER something the server would drop (and the test proves they agree).
@@ -128,8 +146,8 @@ export const WORKER_TABS = [
   // "Add job documentation" now reaches the door itself, so the doors he is
   // delegated to are listed and their pictures can be filed from his phone.
   TAB('doors', 'My doors', 'The doors I am sent to, with their pictures.', 'docs.add'),
-  TAB('jobs', 'My jobs', 'The work orders assigned to me.', 'property.history'),
-  TAB('document', 'Document it', 'Fixed, or not fixed and why — two taps and a photo.', 'docs.add'),
+  TAB('jobs', 'My jobs', 'The work orders assigned to me.'),
+  TAB('document', 'Document it', 'Fixed, or not fixed and why — two taps and a photo.'),
   TAB('gallery', 'Pictures', 'Before and after, room by room — take a photo and say what it shows.', 'docs.add'),
   TAB('history', 'Property history', 'What this door has needed before.', 'property.history'),
   TAB('thread', 'Job messages', 'The thread for a job the landlord opened to me.'),
@@ -262,9 +280,14 @@ export function unreadNote(unreadable = []) {
  */
 export function resolveFace(role, grants = []) {
   const held = new Set(grants);
-  const base = role === 'tenant' || role === 'household' ? TENANT_TABS
+  let base = role === 'tenant' || role === 'household' ? TENANT_TABS
     : role === 'field_worker' ? WORKER_TABS
     : MANAGER_TABS;
+  // A manager who also does the work keeps his own jobs and his own paperwork.
+  if (role === 'manager' && held.has('docs.add')) {
+    const at = base.findIndex((t) => t.id === 'dispatch') + 1;
+    base = [...base.slice(0, at), ...WORKER_TABS.filter((t) => t.id === 'jobs' || t.id === 'document'), ...base.slice(at)];
+  }
   // THE OWNER HOLDS EVERY CAPABILITY BY BEING THE OWNER. His ceiling in
   // ROLE_CEILING is [] because he is an instance member, not a delegate — the
   // database grants him everything through user_role_in_instance, never

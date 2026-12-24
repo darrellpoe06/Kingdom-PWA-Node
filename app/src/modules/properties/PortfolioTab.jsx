@@ -21,7 +21,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadPortfolioPulse } from './portfolio-cloud.js';
 import { boundedRead, READ_TIMEOUT_MS } from '../../lib/bounded-read.js';
-import { portfolioRows, sortPortfolio, activeOnly, portfolioTotals, allOpenWork, latestFeed, agoLabel, SORTS, UNTIED } from './portfolio.js';
+import { portfolioRows, sortPortfolio, activeOnly, apartFromHome, portfolioTotals, allOpenWork, latestFeed, agoLabel, SORTS, UNTIED } from './portfolio.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const VIEWS = Object.freeze([
@@ -98,19 +98,22 @@ export default function PortfolioTab({
   }, [read]);
 
   const clock = now ?? Date.now();
-  const rows = useMemo(
+  const every = useMemo(
     () => portfolioRows({ rentals, tenancies, requests: state.requests, messages: state.messages, rent: state.rent, now: clock, strict }),
     // clock is read once per data change on purpose; ages need not tick live.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [rentals, tenancies, state.requests, state.messages, state.rent, strict]
   );
+  const { doors: rows, homes } = useMemo(() => apartFromHome(every), [every]);
   const totals = useMemo(() => portfolioTotals(rows), [rows]);
   const shown = useMemo(() => sortPortfolio(onlyActive ? activeOnly(rows) : rows, sort), [rows, sort, onlyActive]);
   const openWork = useMemo(() => allOpenWork(rows), [rows]);
-  const feed = useMemo(
-    () => latestFeed({ rentals, tenancies, requests: state.requests, messages: state.messages, strict }, 40),
-    [rentals, tenancies, state.requests, state.messages, strict]
-  );
+  const feed = useMemo(() => {
+    const ours = new Set(homes.map((h) => h.id));
+    return latestFeed({ rentals, tenancies, requests: state.requests, messages: state.messages, strict }, 80)
+      .filter((i) => !ours.has(i.doorId))
+      .slice(0, 40);
+  }, [rentals, tenancies, state.requests, state.messages, strict, homes]);
 
   const go = (doorId, tab) => {
     if (onOpen && doorId && doorId !== UNTIED) onOpen(doorId, tab);
@@ -164,7 +167,7 @@ export default function PortfolioTab({
         <>
           <dl className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-3" data-testid="portfolio-kpis">
             {[
-              ['Doors', `${totals.doors}`, `${totals.occupied} lived in`],
+              ['Doors', `${totals.doors}`, `${totals.occupied} rented`],
               ['Open work', `${totals.open}`, `${totals.urgent} urgent or high`],
               ['Waiting on you', `${totals.awaiting}`, 'last word was theirs'],
               ['To confirm', `${totals.toConfirm}`, 'payments reported'],
@@ -179,6 +182,20 @@ export default function PortfolioTab({
               </div>
             ))}
           </dl>
+
+          {homes.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              data-testid="portfolio-own-home"
+              onClick={() => go(h.id, h.openCount ? 'board' : 'history')}
+              className="block w-full text-left border border-[#E8E4DC] p-2 mb-3 min-h-[44px] text-xs text-[#5A5751] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#2F5D50]"
+              style={serif}
+            >
+              <span className="text-[#1A1815]">{h.label}</span> · our home, not a rental. Not counted above, and only the family sees it.
+              {h.openCount ? ` ${h.openCount} open work.` : ''}
+            </button>
+          ))}
 
           <div className="mb-2" role="group" aria-label="View">
             {VIEWS.map((v) => (

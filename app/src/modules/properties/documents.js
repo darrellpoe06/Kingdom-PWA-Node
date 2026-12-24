@@ -20,9 +20,9 @@
 // until an attorney signs the template off (then a DR flips it), exactly as the
 // client build agreement does. Three of them are REGULATED in ways that bite,
 // and each says which law and why:
-//   · the decline letter is an FCRA adverse-action notice when a consumer
-//     report touched the decision — wrong or missing, that is a statutory
-//     violation, not a style problem;
+//   · the report notice is owed when a paid consumer report touched the
+//     decision — wrong or missing, that is a statutory violation. The letter to
+//     everyone else says another applicant was selected, and never why;
 //   · every screening document rides the Fair Housing consistency rule
 //     (DR-0101 §7) — same criteria, every applicant, reason on the record;
 //   · the per-room lease is a DIFFERENT legal regime per parcel (DR-029) and is
@@ -33,6 +33,7 @@
 // =============================================================================
 import { ROOM_DEFAULTS, canSwitchToByRoom } from './coliving.js';
 import { FCRA_RIGHTS } from './intake.js';
+import { NOT_SELECTED } from './application-status.js';
 import { legalValue } from './jurisdictions.js';
 
 import { renderLease, leaseInForce, TEMPLATE_STATUS } from './lease-template.js';
@@ -103,8 +104,10 @@ export const DOCUMENT_SET = Object.freeze([
     why: 'A plain, dated notice — never a threat.' }),
   Object.freeze({ id: 'application-approved', title: 'Application approved', requires: ['application'], regulated: null,
     why: 'The offer, with what happens next.' }),
-  Object.freeze({ id: 'application-declined', title: 'Application declined — adverse action notice', requires: ['application'], regulated: 'When a consumer report touched the decision, the FCRA REQUIRES an adverse-action notice naming the agency, that the agency did not make the decision, and the applicant’s right to a free copy and to dispute. Missing or wrong is a statutory violation.',
-    why: 'The decline, with the applicant’s rights stated because the law requires it.' }),
+  Object.freeze({ id: 'application-declined', title: 'Application not selected', requires: ['application'], regulated: null,
+    why: 'Another applicant was selected. No reason is printed, ever.' }),
+  Object.freeze({ id: 'report-notice', title: 'Report notice (not used: we do not buy reports)', requires: ['application'], regulated: 'When a credit or background report from a company was any part of a no, the FCRA REQUIRES a notice naming the agency, that the agency did not make the decision, and the applicant’s right to a free copy and to dispute. Missing or wrong is a statutory violation. It does not ask for the landlord’s reason.',
+    why: 'We do not run credit checks, so this stays unused. It is here only if we ever pay a company for a report and it counts.' }),
   Object.freeze({ id: 'contractor-1099', title: 'Independent contractor agreement (1099)', requires: ['worker'], regulated: 'Worker classification is legally consequential — a contractor who is treated as an employee is one regardless of what the paper says. Counsel reviews the classification, not just the wording.',
     why: 'The scope, the pay, and the independence that makes it a 1099.' }),
   Object.freeze({ id: 'work-order', title: 'Work order', requires: ['door', 'request'], regulated: null,
@@ -115,7 +118,7 @@ export const DOCUMENT_IDS = Object.freeze(DOCUMENT_SET.map((d) => d.id));
 
 const CONDITION_ROOMS = ['Living room', 'Kitchen', 'Bathroom', 'Bedrooms', 'Floors and walls', 'Appliances', 'Outside and yard'];
 /** The ones about a person or a job the landlord picks. */
-export const PICKED = Object.freeze(['application-approved', 'application-declined', 'contractor-1099', 'work-order']);
+export const PICKED = Object.freeze(['application-approved', 'application-declined', 'report-notice', 'contractor-1099', 'work-order']);
 
 /**
  * Build one document from the records the app already holds.
@@ -336,15 +339,24 @@ export function buildDocument(id, records = {}) {
       lines.push(
         `Applicant: ${line(application.applicant_name, 'applicant name')}`,
         '',
-        `Decision: declined. Reason: ${line(application.decision_reason, 'the documented criterion this rests on')}`,
+        `Thank you for applying. ${NOT_SELECTED}`,
+        'You are welcome to apply for another home.',
         '',
-        'If a consumer report was part of this decision, the law gives you these rights:',
+        'Poe Properties LLC',
+      );
+      break;
+    case 'report-notice':
+      lines.push(
+        `Applicant: ${line(application.applicant_name, 'applicant name')}`,
+        '',
+        'A report from a consumer reporting agency was part of our decision on your application. The law gives you these rights:',
         ...FCRA_RIGHTS.map((r) => `• ${r}`),
         '',
         'The consumer reporting agency did not make this decision and cannot tell you why it was made.',
         'Agency contacted: [name, address and phone of the agency actually used]',
+        'If a credit score was used: [the score, its range, its date, and the main things that lowered it, from the report]',
       );
-      blanks.push('consumer reporting agency details');
+      blanks.push('consumer reporting agency details', 'the credit score, if one was used');
       break;
     case 'contractor-1099':
       lines.push(

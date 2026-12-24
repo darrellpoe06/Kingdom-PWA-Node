@@ -25,6 +25,7 @@ import { supabase, onAuthChange } from './supabase.js';
 import { applyAppBadge, applyTitleBadge } from './dm-notify.js';
 import { DM_UNREAD_EVENT } from './notify-readiness.js';
 import { jobArrivals } from './assigned-work.js';
+import { homeName } from '../modules/properties/homes.js';
 import {
   ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
@@ -107,8 +108,8 @@ const defaultLoaders = {
   applications: async () => (await import('../modules/properties/applications-cloud.js')).loadApplications,
   homes: async (client) => {
     try {
-      const { data } = await client.from('rentals').select('id, display_name, address');
-      return Object.fromEntries((data || []).map((r) => [r.id, r.display_name || r.address || '']));
+      const { data } = await client.from('rentals').select('id, display_name, address, unit');
+      return Object.fromEntries((data || []).map((r) => [r.id, homeName(r)]));
     } catch {
       return {};
     }

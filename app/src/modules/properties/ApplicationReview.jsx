@@ -3,7 +3,7 @@
 // (DR-2283). The questions live in application-review.js.
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { AGREES, NEVER_ASK, OUTCOMES, THE_WAY, ownerMatches, reviewStands } from './application-review.js';
+import { AGREES, NEVER_ASK, OUTCOMES, THE_WAY, affordability, ownerMatches, reviewStands } from './application-review.js';
 import { loadCalls, recordCall } from './application-review-cloud.js';
 
 const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
@@ -164,7 +164,7 @@ function CallMade({ call, contact }) {
   );
 }
 
-export default function ApplicationReview({ app, io = IO }) {
+export default function ApplicationReview({ app, rent = 0, io = IO }) {
   const [state, setState] = useState({ kind: 'loading', calls: [] });
   const [open, setOpen] = useState(null);
   const read = useCallback(async () => {
@@ -191,6 +191,9 @@ export default function ApplicationReview({ app, io = IO }) {
         <>
           <p className="text-[0.9375rem] text-[#1A1815]" data-testid="review-line">
             {stands.line}
+          </p>
+          <p className="text-[0.9375rem] text-[#1A1815]" data-testid="review-affordability">
+            {affordability(app, rent, state.calls).line}
           </p>
           <p className="text-sm text-[#5A5751]" data-testid="review-history">
             {stands.history}

@@ -225,6 +225,8 @@ describe('the tab', () => {
     await mount(t);
     await tap(at('application-open-a1'));
     await tap(button('Decline'));
+    expect(at('application-reason').value).toMatch(/^Chose from everyone/); // ready to record (DR-2290)
+    await type(at('application-reason'), '');
     await tap(button('Record it'));
     expect(t.writes).toEqual([]);
     expect(at('applications-error').textContent).toMatch(/criterion/);

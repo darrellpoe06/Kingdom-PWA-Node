@@ -31,7 +31,7 @@ import {
 import { moneyByDoor, moneyLine } from './door-money.js';
 import { DoorMoneyCard, RecordPayment } from './DoorMoney.jsx';
 import { StayDesk } from './Booking.jsx';
-import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, setInviteCapabilities } from './people-cloud.js';
+import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, setPropertyRole } from './people-cloud.js';
 import { MAINTENANCE_TRANSITIONS, PRIORITY, buildMaintenanceRequest } from '../../lib/tenant-portal.js';
 import { smsHref, telHref } from '../../lib/dispatch.js';
 import { workerRoster, someoneElse, dispatchText, dispatchRecord, myJobs, dispatchable } from './dispatch-roster.js';
@@ -62,7 +62,7 @@ import { rentLine } from './rent-pay.js';
 import { ReadinessTab } from './ReadinessTab.jsx';
 import { readinessBoardSlug } from './readiness.js';
 import { toTimelineEvents } from './systems.js';
-import { isOwnHome, offerRefusal } from './homes.js';
+import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
 import { VacancyCard } from './Storefront.jsx';
 import { vacancyUnits } from './vacancy-unit.js';
@@ -138,7 +138,7 @@ const DOOR_SCOPED = new Set([
  * having to look for.
  */
 function DoorContext({ rental, tenancy, data = {}, open = [], onChange, onGo, tabs = [], activeTab, canPick = true, money = null }) {
-  const label = rental?.display_name || rental?.address || tenancy?.property_label || null;
+  const label = homeName(rental) || tenancy?.property_label || null;
   const where = rental
     ? [rental.address, rental.unit, rental.city, rental.state].filter(Boolean).join(', ')
     : [tenancy?.property_label, tenancy?.unit_label].filter(Boolean).join(' \u00b7 ');
@@ -767,6 +767,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     if (rawGrants.includes('request.manage') || rawGrants.includes('rentroll.view')) return 'manager';
     if (rawGrants.includes('docs.add') || rawGrants.includes('property.history')) return 'field_worker';
     if (assigned.jobs.length > 0 && !rawRentals.length && !seatIsOwner(seat)) return 'field_worker'; // sent a job, no grant (DR-1594)
+    if (!rawRentals.length && !activeDoor && !seatIsOwner(seat) && invites.some((i) => i && i.role_label === 'field_worker' && !i.revoked && i.claimed_by && i.claimed_by === me)) return 'field_worker'; // on call, nothing sent yet (DR-2289)
     // A LANDLORD IS A LANDLORD BEFORE HE HAS A TENANT (fixed 2026-08-27). This
     // branch used to require `activeDoor`, i.e. an existing TENANCY — so an
     // owner with 12 properties and no tenancy rows fell through to 'tenant' and
@@ -783,7 +784,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       return surface === 'poetech' ? 'owner' : 'tenant';
     }
     return 'tenant';
-  }, [rawGrants, rawHousehold, activeDoor, surface, rawRentals, seat, assigned]);
+  }, [rawGrants, rawHousehold, activeDoor, surface, rawRentals, seat, assigned, invites, me]);
   const role = previewing ? viewAs : realRole;
 
   // The landlord's faces read every tenancy this door has had (DR-1167); the
@@ -906,7 +907,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // The name this worker was invited under, so a job assigned by name before
   // they ever signed in is still theirs.
   const myLabel = useMemo(() => {
-    const own = invites.find((i) => i && i.role_label === 'field_worker' && (!me || !i.claimed_by || i.claimed_by === me));
+    const own = invites.find((i) => i && ['field_worker', 'manager'].includes(i.role_label) && (!me || !i.claimed_by || i.claimed_by === me));
     return own && own.display_name ? own.display_name : null;
   }, [invites, me]);
   // Who applied, who got it, who lived there, above the home's own history (DR-2274).
@@ -1505,7 +1506,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         </div>
       )}
 
-      {realRole === 'field_worker' && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && (
+      {(realRole === 'field_worker' || (realRole === 'manager' && activeTab === 'jobs')) && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && (
         <MyWorkOrders jobs={openAssigned(assigned.jobs)} state={assigned.state} canOpen={(j) => [...doors, ...rentals].some((d) => d.id === jobDoorId(j))}
           onOpen={(j) => { setActiveId(jobDoorId(j)); setTab('jobs'); }} post={postJobDoc} onDone={refresh} />
       )}
@@ -1527,7 +1528,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'readiness': return (
             <ReadinessTab
               boardSlug={readinessBoardSlug(rentalId || rentalRef)}
-              boardTitle={activeRental?.display_name || activeRental?.address || rentalRef || 'This door'}
+              boardTitle={homeName(activeRental) || rentalRef || 'This door'}
               rooms={doorData.rooms}
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               onAddRoom={role === 'owner' || role === 'manager'
@@ -1552,7 +1553,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'gallery': return (
             <GalleryTab
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
-              doorLabel={activeRental?.display_name || activeRental?.address || activeDoor?.property_label || ''}
+              doorLabel={homeName(activeRental) || activeDoor?.property_label || ''}
               rooms={doorData.rooms} photos={doorData.photos}
               // THE REST OF THE APARTMENT (DR-0963), kept separate so the
               // gallery can say whose they are instead of implying this door
@@ -1669,7 +1670,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             return role === 'owner'
               ? <EnergyTab door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
                   canManage canTakeBack
-                  doorLabel={activeRental?.display_name || activeRental?.address || activeDoor?.property_label || ''} />
+                  doorLabel={homeName(activeRental) || activeDoor?.property_label || ''} />
               : (
                 <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3">
                   <p className="text-[0.875rem] text-[#1A1815]">This door{'\u2019'}s meter record belongs to its owner and is not shared with a delegated manager.</p>
@@ -1688,7 +1689,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               onEvent={async (row) => { const r = await addSystemEvent(row); say(r.ok ? 'Recorded.' : `Not saved: ${r.reason}`); loadDoorData(); }}
               onSeed={async (rows) => { for (const row of rows) await addSystem(row); say(`Added ${rows.length}.`); loadDoorData(); }}
               photos={doorData.photos}
-              doorLabel={activeRental?.display_name || activeRental?.address || activeDoor?.property_label || ''}
+              doorLabel={homeName(activeRental) || activeDoor?.property_label || ''}
               loadThumb={oneThumb}
               loadImage={oneImage}
               onAddPictures={async (rows) => {
@@ -1708,7 +1709,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               onPatch={async (id, patch) => { await patchRoom(id, patch); loadDoorData(); }}
             />
           );
-          case 'overview': return <PortfolioTab rentals={rentals} tenancies={doors} strict={Boolean(preview)} onOpen={(id, to) => { setActiveId(id); setTab(face.tabs.some((t) => t.id === to && !t.locked) ? to : 'history'); }} />; // every door at once (DR-1530)
+          case 'overview': return <PortfolioTab rentals={role === 'owner' ? rentals : rentals.filter((r) => !isOwnHome(r))} tenancies={doors} strict={Boolean(preview)} onOpen={(id, to) => { setActiveId(id); setTab(face.tabs.some((t) => t.id === to && !t.locked) ? to : 'history'); }} />; // every door at once (DR-1530)
           case 'doors': return (
             <>
               <DoorsBoard
@@ -1751,7 +1752,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               <>
               <WorkTab
                 door={workDoor} place={workDoor} requests={seen.requests} open={openWork} docs={seen.docs} role={role}
-                mine={role === 'field_worker' ? myJobs(openWork, { userId: me, label: myLabel }) : null}
+                mine={role === 'field_worker' || activeTab === 'jobs' ? myJobs(openWork, { userId: me, label: myLabel }) : null}
                 workers={workers}
                 canFile={role !== 'field_worker' || Boolean(workDoor && workDoor.rentalId)} canManage={role === 'owner' || role === 'manager'}
                 onFile={submitWorkOrder} onStatus={async (id, s) => { await setWorkOrderStatus(id, s); refresh(); }}
@@ -1791,7 +1792,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 rent={seen.rent} door={activeDoor} role={role} face={face} booksAvailable={!!books}
                 changes={changes} instanceId={workDoor?.instanceId || null}
                 money={activeRental ? money.doors.get(activeRental.id) || doorMoneyNone : null}
-                doorLabel={activeRental?.display_name || activeRental?.address || activeDoor?.property_label || 'this door'}
+                doorLabel={homeName(activeRental) || activeDoor?.property_label || 'this door'}
                 onRecordReceived={workDoor ? async (row) => {
                   // "How to add payments to the historical events?" (DR-0903):
                   // money the family received, on the door, tenant or not, on
@@ -1898,9 +1899,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 say(res.ok ? `${person.name} has their access back.` : `Not given back: ${res.reason}`);
                 if (res.ok) refresh();
               }}
-              onCapabilities={role !== 'owner' ? null : async (person, caps) => {
-                const res = await setInviteCapabilities(person.roleIds, person.roleLabel, caps);
-                say(res.ok ? `Saved: what ${person.name} may do on this door.` : `Not saved: ${res.reason === 'no-capabilities' ? 'check at least one thing, or take away their access' : res.reason}`);
+              onCapabilities={role !== 'owner' ? null : async (person, caps, { role: as = person.roleLabel, name = '' } = {}) => {
+                const res = await setPropertyRole(person.roleIds, as, caps, name);
+                say(res.ok ? `Saved: what ${name || person.name} may do${person.everywhere ? ' on every rental' : ' on this door'}.` : `Not saved: ${res.reason === 'no-capabilities' ? 'check at least one thing, or take away their access' : res.reason}`);
                 if (res.ok) refresh();
                 return res;
               }} />

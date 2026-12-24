@@ -109,7 +109,7 @@ describe('nothing here poses as finished or as legal advice', () => {
   });
 
   it('a regulated document names the law and why it bites', () => {
-    const declined = buildDocument('application-declined', { application: { applicant_name: 'A', decision_reason: 'Income is 2.1x rent; our documented minimum is 3x.' } });
+    const declined = buildDocument('report-notice', { application: { applicant_name: 'A', decision_reason: 'Income is 2.1x rent; our documented minimum is 3x.' } });
     expect(declined.regulated).toMatch(/FCRA/);
     expect(declined.lines.join('\n')).toMatch(/REGULATED — /);
     expect(declined.lines.join('\n')).toMatch(/right to dispute incomplete or inaccurate information/i);
@@ -117,11 +117,12 @@ describe('nothing here poses as finished or as legal advice', () => {
     expect(declined.lines.join('\n')).toMatch(/agency did not make this decision/i);
   });
 
-  it('the decline carries the documented criterion, or names it as the blank it is', () => {
-    const withReason = buildDocument('application-declined', { application: { applicant_name: 'A', decision_reason: 'Prior landlord confirmed a balance left owing.' } });
-    expect(withReason.lines.join('\n')).toContain('Prior landlord confirmed a balance left owing.');
-    const without = buildDocument('application-declined', { application: { applicant_name: 'A' } });
-    expect(without.blanks).toContain('the documented criterion this rests on');
+  it('no paper to an applicant ever prints our reason (Darrell, 2026-12-24)', () => {
+    const application = { applicant_name: 'A', decision_reason: 'Prior landlord confirmed a balance left owing.' };
+    for (const id of ['application-declined', 'report-notice']) {
+      expect(buildDocument(id, { application }).lines.join('\n')).not.toMatch(/balance left owing|Reason:/);
+    }
+    expect(buildDocument('application-declined', { application }).lines.join('\n')).toMatch(/choose from everyone who applied/);
   });
 
   it('the contractor agreement names classification as the risk, not the wording', () => {

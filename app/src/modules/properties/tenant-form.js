@@ -12,7 +12,7 @@
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
 import { POE_PROPERTIES } from './config.js';
-import { isOwnHome } from './homes.js';
+import { homeName, isOwnHome } from './homes.js';
 import { applyUrl } from './apply-link.js';
 
 export const HOME_PARAM = 'home';
@@ -156,7 +156,7 @@ export function homesBoard({ rentals = [], doors = [], invites = [], requests = 
       filledBy: answers?.filled_role || null,
       name,
       phone: String(door?.tenant_phone || invite?.invited_phone || '').trim(),
-      place: String(rental.display_name || rental.address || door?.property_label || 'This home').trim(),
+      place: homeName(rental, door?.property_label || 'This home'),
       stands,
     });
   }
@@ -167,7 +167,7 @@ export function homesBoard({ rentals = [], doors = [], invites = [], requests = 
 export function openHomes(rentals = []) {
   return (rentals || [])
     .filter((r) => r?.id && r.listed_at && !isOwnHome(r))
-    .map((r) => ({ id: r.id, place: String(r.display_name || r.address || 'This home').trim() }));
+    .map((r) => ({ id: r.id, place: homeName(r, 'This home') }));
 }
 
 export function applicationText({ place = '', rentalId } = {}) {

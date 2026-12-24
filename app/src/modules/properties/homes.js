@@ -51,6 +51,20 @@ export function isOwnHome(row) {
   return status === OWN_HOME_STATUS || OWN_HOME_TYPES.includes(type);
 }
 
+/**
+ * What a home is called wherever one line names it: its street, and its unit
+ * when the street does not already say it. Two apartments at one address read
+ * as two homes ("805 North Prospect Avenue" was both Apt 2 and Apt 4).
+ */
+export function homeName(row, fallback = '') {
+  const base = String(row?.display_name || row?.address || '').trim();
+  const unit = String(row?.unit || '').trim();
+  if (!unit) return base || fallback;
+  if (!base) return unit;
+  const plain = (v) => ` ${v.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  return plain(base).includes(plain(unit)) ? base : `${base} ${/^[a-z0-9]{1,3}$/i.test(unit) ? `Apt ${unit}` : unit}`;
+}
+
 /** The complement, said out loud so call sites read as intent, not negation. */
 export const isRentalDoor = (row) => !isOwnHome(row);
 
