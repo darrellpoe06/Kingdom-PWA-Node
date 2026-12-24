@@ -46,17 +46,36 @@ describe('the link', () => {
     expect(readJobKey(new URL(jobUrl(KEY)).search)).toBe(KEY);
     expect(jobUrl('nope')).toBeNull();
     expect(readJobKey('?job=abc')).toBeNull();
-    expect(crewText({ name: 'Coby Sample', part: 'looking', title: JOB.title, token: KEY })).toMatch(/Hi Coby.*if you can do it, how much, and when\?.*Leak under the sink.*job=a{64}/s);
+    expect(crewText({ name: 'Coby Sample', part: 'looking', title: JOB.title, token: KEY })).toMatch(
+      /Hi Coby.*if you can do it, how much, and when\?.*Leak under the sink.*job=a{64}/s
+    );
     expect(answerLine({ can: true, price: '$120', when: 'Friday' })).toBe('Can do it. price $120. when: Friday');
   });
 });
 
 describe('who is on the job', () => {
   const crew = [
-    { id: 'c1', request_id: 'j1', name: 'Coby', phone: '2175550100', part: 'looking', sees_pictures: true, sees_history: false, can_document: false, token: KEY, added_at: '2026-12-24T12:00:00Z', opened_at: 'x', answer: { can: true, price: '$90' } },
+    {
+      id: 'c1',
+      request_id: 'j1',
+      name: 'Coby',
+      phone: '2175550100',
+      part: 'looking',
+      sees_pictures: true,
+      sees_history: false,
+      can_document: false,
+      token: KEY,
+      added_at: '2026-12-24T12:00:00Z',
+      opened_at: 'x',
+      answer: { can: true, price: '$90' },
+    },
     { id: 'c2', request_id: 'j1', name: 'Izzy', part: 'helper', token: KEY, added_at: '2026-12-20T12:00:00Z', ended_at: '2026-12-22T12:00:00Z' },
   ];
-  const io = () => ({ loadCrew: vi.fn(async () => ({ ok: true, crew })), addToJob: vi.fn(async () => ({ ok: true, data: { token: KEY } })), changeCrew: vi.fn(async () => ({ ok: true })) });
+  const io = () => ({
+    loadCrew: vi.fn(async () => ({ ok: true, crew })),
+    addToJob: vi.fn(async () => ({ ok: true, data: { token: KEY } })),
+    changeCrew: vi.fn(async () => ({ ok: true })),
+  });
   it('shows what they answered, changes what they see, gives them the job, and takes them off; whoever left stays in the history', async () => {
     const i = io();
     const assign = vi.fn(async () => {});
@@ -82,15 +101,22 @@ describe('who is on the job', () => {
     expect(boxes.map((b) => b.checked)).toEqual([true, false, true]);
     await press(boxes[0]);
     await press(button('Add them'));
-    expect(i.addToJob).toHaveBeenCalledWith(expect.objectContaining({ requestId: 'j1', name: 'Mo', part: 'helper', sees: { pictures: false, history: false, document: true } }));
+    expect(i.addToJob).toHaveBeenCalledWith(
+      expect.objectContaining({ requestId: 'j1', name: 'Mo', part: 'helper', sees: { pictures: false, history: false, document: true } })
+    );
     expect(PARTS.map((p) => p.id)).toEqual(['looking', 'lead', 'helper', 'follow-up']);
   });
 });
 
 describe('what the worker sees before going', () => {
   const page = {
-    part: 'looking', job: { title: JOB.title, detail: 'Water on the floor', priority: 'high', created_at: '2026-12-24T12:00:00Z' },
-    place: { address: '1 Oak', city: 'Danville', state: 'IL' }, pictures: [{ id: 'p1', picture: true, at: '2026-12-24T12:00:00Z', note: 'here' }, { id: 'v1', video: true, at: '2026-12-24T12:00:00Z' }],
+    part: 'looking',
+    job: { title: JOB.title, detail: 'Water on the floor', priority: 'high', created_at: '2026-12-24T12:00:00Z' },
+    place: { address: '1 Oak', city: 'Danville', state: 'IL' },
+    pictures: [
+      { id: 'p1', picture: true, at: '2026-12-24T12:00:00Z', note: 'here' },
+      { id: 'v1', video: true, at: '2026-12-24T12:00:00Z' },
+    ],
     history: [{ title: 'Old leak', at: '2025-01-02T12:00:00Z', did: 'New trap', status: 'resolved' }],
   };
   it('the pictures, the video, what was done before, and three answers back', async () => {
@@ -111,7 +137,12 @@ describe('what the worker sees before going', () => {
     expect(host.textContent).toMatch(/closed, or the link was turned off/);
   });
   it('a worker who is signed in sees the tenant’s pictures on My work orders', async () => {
-    await show(<MyWorkOrders jobs={[{ id: 'j1', title: 'Leak', priority: 'normal', status: 'scheduled' }]} loadPictures={async () => ({ ok: true, pictures: [{ id: 'p', image_data: 'data:image/jpeg;base64,AA', note: 'under the sink' }] })} />);
+    await show(
+      <MyWorkOrders
+        jobs={[{ id: 'j1', title: 'Leak', priority: 'normal', status: 'scheduled' }]}
+        loadPictures={async () => ({ ok: true, pictures: [{ id: 'p', image_data: 'data:image/jpeg;base64,AA', note: 'under the sink' }] })}
+      />
+    );
     expect(at('job-pictures').querySelector('img').alt).toBe('under the sink');
   });
 });
@@ -127,7 +158,15 @@ describe('what the tenant is told', () => {
     expect(tell).toHaveBeenCalledWith('j1', 'We are taking care of it.', '2027-01-04');
   });
   it('they read the last update, never a note of ours', async () => {
-    await show(<LastTold request={JOB} notes={[{ request_id: 'j1', for_tenant: true, body: 'Expected by January 4, 2027.' }, { request_id: 'j1', body: 'Could be the roof' }]} />);
+    await show(
+      <LastTold
+        request={JOB}
+        notes={[
+          { request_id: 'j1', for_tenant: true, body: 'Expected by January 4, 2027.' },
+          { request_id: 'j1', body: 'Could be the roof' },
+        ]}
+      />
+    );
     expect(at('tenant-update').textContent).toBe('Expected by January 4, 2027.');
   });
   it('the lease promises the updates and keeps our messages ours', () => {
@@ -140,7 +179,16 @@ describe('what the tenant is told', () => {
 describe('one family, or a co-renter', () => {
   const HOME = { id: 'h1', slug: 'h1', address: '1 Oak Street', city: 'Danville', state: 'IL', monthly_rent: 900 };
   it('a room lease opens, names the room and the co-renter, and includes the utilities', async () => {
-    await show(<DocumentsDesk rental={HOME} rentals={[HOME]} today="2026-12-24" watch={async () => null} load={async () => ({ ok: true, applications: [] })} loadRecord={async () => ({ ok: true, details: {} })} />);
+    await show(
+      <DocumentsDesk
+        rental={HOME}
+        rentals={[HOME]}
+        today="2026-12-24"
+        watch={async () => null}
+        load={async () => ({ ok: true, applications: [] })}
+        loadRecord={async () => ({ ok: true, details: {} })}
+      />
+    );
     await press([...at('documents-desk').children].find((d) => d.textContent.startsWith('Room lease')).querySelector('button'));
     await type(labelled('Which room'), 'The front bedroom');
     await type(labelled('Co-renter'), 'Lee Roomer');

@@ -57,7 +57,11 @@ describe('one record, kept up to date', () => {
   const rentals = [{ id: 'r', slug: 'r', instance_id: 'i', address: '9 Elm', status: 'paying', property_type: 'house' }];
   const doors = [{ id: 't1', instance_id: 'i', rental_ref: 'r', status: 'active', tenant_name: 'Ann Lee', tenant_phone: '2175550100' }];
   const io = {
-    loadTenantForms: async () => ({ ok: true, requests: [], details: [{ tenancy_id: 't1', details: { pets: 'one cat' }, filled_role: 'landlord', checked_at: '2020-01-02T00:00:00Z', checked_role: 'tenant' }] }),
+    loadTenantForms: async () => ({
+      ok: true,
+      requests: [],
+      details: [{ tenancy_id: 't1', details: { pets: 'one cat' }, filled_role: 'landlord', checked_at: '2020-01-02T00:00:00Z', checked_role: 'tenant' }],
+    }),
     loadApplications: async () => ({ ok: true, applications: [] }),
     loadRecordChanges: async () => ({ ok: true, changes: [] }),
   };
@@ -72,8 +76,10 @@ describe('one record, kept up to date', () => {
   it('a tenant with nothing to change says so in one press', async () => {
     const save = vi.fn(async () => ({ ok: true }));
     const mine = {
-      loadMyLandlordSeat: async () => ({ ok: true, seat: null }), myFormStatus: async () => ({ ok: true, state: 'approved' }),
-      myHomeDetails: async () => ({ ok: true, tenancyId: 't1', details: { pets: 'one cat' }, checkedAt: '2025-01-02T12:00:00Z' }), saveTenancyDetails: save,
+      loadMyLandlordSeat: async () => ({ ok: true, seat: null }),
+      myFormStatus: async () => ({ ok: true, state: 'approved' }),
+      myHomeDetails: async () => ({ ok: true, tenancyId: 't1', details: { pets: 'one cat' }, checkedAt: '2025-01-02T12:00:00Z' }),
+      saveTenancyDetails: save,
     };
     await show(<TenantForm rentalId="r" session={{ user: { id: 'u' } }} onOpenApp={() => {}} io={mine} />);
     expect(host.textContent).toContain('You never fill it all out again');
@@ -90,18 +96,36 @@ describe('one record, kept up to date', () => {
 
 describe('is the landlord real', () => {
   const app = {
-    id: 'me', applicant_name: 'Dee Moss', applicant_phone: '217-555-0101',
+    id: 'me',
+    applicant_name: 'Dee Moss',
+    applicant_phone: '217-555-0101',
     answers: {
-      'currentAddress.street': '1 Oak', 'currentAddress.landlordName': 'Pat Roe', 'currentAddress.landlordPhone': '(217) 555-0199',
-      'previousAddress.street': '2 Fir', 'previousAddress.landlordName': 'Lou Kay', 'previousAddress.landlordPhone': '217-555-0177',
-      'references.name': 'Sis, 217 555 0199, sister', 
+      'currentAddress.street': '1 Oak',
+      'currentAddress.landlordName': 'Pat Roe',
+      'currentAddress.landlordPhone': '(217) 555-0199',
+      'previousAddress.street': '2 Fir',
+      'previousAddress.landlordName': 'Lou Kay',
+      'previousAddress.landlordPhone': '217-555-0177',
+      'references.name': 'Sis, 217 555 0199, sister',
     },
   };
   it('names a landlord’s number found where it should not be', () => {
     const others = [
       { id: 'o1', applicant_name: 'Al Fox', applicant_phone: '217 555 0177', created_at: '2024-05-05T12:00:00Z', answers: {} },
-      { id: 'o2', applicant_name: 'Bea Orr', applicant_phone: '217 555 0133', created_at: '2025-05-05T12:00:00Z', answers: { 'currentAddress.landlordPhone': '2175550199', 'currentAddress.landlordName': 'Kim Vale' } },
-      { id: 'o3', applicant_name: 'Dee Moss', applicant_phone: '2175550101', created_at: '2023-05-05T12:00:00Z', answers: { 'currentAddress.landlordPhone': '2175550199', 'currentAddress.landlordName': 'Someone Else' } },
+      {
+        id: 'o2',
+        applicant_name: 'Bea Orr',
+        applicant_phone: '217 555 0133',
+        created_at: '2025-05-05T12:00:00Z',
+        answers: { 'currentAddress.landlordPhone': '2175550199', 'currentAddress.landlordName': 'Kim Vale' },
+      },
+      {
+        id: 'o3',
+        applicant_name: 'Dee Moss',
+        applicant_phone: '2175550101',
+        created_at: '2023-05-05T12:00:00Z',
+        answers: { 'currentAddress.landlordPhone': '2175550199', 'currentAddress.landlordName': 'Someone Else' },
+      },
     ];
     const seen = landlordNumberSeen(app, others);
     expect(seen).toEqual([
@@ -111,7 +135,14 @@ describe('is the landlord real', () => {
     ]);
   });
   it('one landlord with two honest tenants is not a question', () => {
-    const same = [{ id: 'o', applicant_name: 'Bo', applicant_phone: '1', answers: { 'currentAddress.landlordPhone': '2175550177', 'currentAddress.landlordName': 'Lou Kay' } }];
+    const same = [
+      {
+        id: 'o',
+        applicant_name: 'Bo',
+        applicant_phone: '1',
+        answers: { 'currentAddress.landlordPhone': '2175550177', 'currentAddress.landlordName': 'Lou Kay' },
+      },
+    ];
     expect(landlordNumberSeen({ ...app, answers: { ...app.answers, 'references.name': '' } }, same)).toEqual([]);
   });
   it('the landlord before weighs the most, and the number is found, not taken', () => {

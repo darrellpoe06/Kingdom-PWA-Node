@@ -22,7 +22,8 @@ function Person({ c, title, busy, act }) {
   return (
     <li className="border-t border-[#F0EDE6] py-2" data-testid="crew-person">
       <div className="text-sm text-[#1A1815]">
-        {c.name} <span className="text-xs text-[#5A5751]">
+        {c.name}{' '}
+        <span className="text-xs text-[#5A5751]">
           {partOf(c.part).short}, {day(c.added_at)}
           {off ? ` to ${day(c.ended_at)}` : c.opened_at ? '. Opened it' : '. Has not opened it yet'}
         </span>

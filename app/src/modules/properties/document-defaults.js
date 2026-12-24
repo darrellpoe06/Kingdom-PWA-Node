@@ -16,7 +16,9 @@ const text = (v) => String(v ?? '').trim();
 /** "2026-12-24" -> "December 24, 2026"; anything else as it was written. */
 export function sayDate(v) {
   const m = ISO.exec(text(v));
-  return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : text(v);
+  return m
+    ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' })
+    : text(v);
 }
 
 export function addDays(iso, n) {
@@ -41,7 +43,11 @@ export function leaseDates({ tenancy = null, details = {}, today = '' } = {}) {
   const since = details?.movedIn ? ` They moved in ${sayDate(details.movedIn)}.` : '';
   if (start && (end ? end >= today : yearFrom(start) >= today)) return { start, end: end || yearFrom(start), why: `From the record.${since}` };
   const fresh = { start: today, end: yearFrom(today) };
-  if (end || start) return { ...fresh, why: `The lease on record ${end ? `ended ${sayDate(end)}` : `started ${sayDate(start)}`}, so this new one starts today for a year.${since} Change either day.` };
+  if (end || start)
+    return {
+      ...fresh,
+      why: `The lease on record ${end ? `ended ${sayDate(end)}` : `started ${sayDate(start)}`}, so this new one starts today for a year.${since} Change either day.`,
+    };
   return { ...fresh, why: `No lease dates were on record, so this one starts today for a year.${since} Change either day.` };
 }
 
@@ -50,7 +56,9 @@ export function wholeName(name = '', tenant = {}, applications = []) {
   const have = text(name);
   if (!have || have.includes(' ')) return have;
   const theirs = applicationsFor({ id: tenant.rentalId, name: have, phone: tenant.phone }, applications).filter((l) => l.theirs);
-  const full = [...new Set(theirs.map((l) => text(l.app.applicant_name).replace(/\s+/g, ' ')))].filter((n) => n.toLowerCase().split(' ')[0] === have.toLowerCase());
+  const full = [...new Set(theirs.map((l) => text(l.app.applicant_name).replace(/\s+/g, ' ')))].filter(
+    (n) => n.toLowerCase().split(' ')[0] === have.toLowerCase()
+  );
   return full.length === 1 ? full[0] : have;
 }
 

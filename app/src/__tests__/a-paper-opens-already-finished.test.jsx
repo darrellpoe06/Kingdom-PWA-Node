@@ -13,13 +13,33 @@ import { fillFromApplication } from '../modules/properties/tenant-form-cloud.js'
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const TODAY = '2026-12-24';
 const HOME = { id: 'h1', slug: 'h1', instance_id: 'i', address: '1 Oak Street', city: 'Danville', state: 'IL', monthly_rent: 900 };
-const TENANCY = { id: 't1', instance_id: 'i', rental_ref: 'h1', tenant_name: 'Ada', tenant_phone: '2175550100', monthly_rent: 900, deposit: 900, status: 'active' };
-const APP = { id: 'a1', rental_id: 'h1', applicant_name: 'Ada Sample', applicant_phone: '(217) 555-0100', created_at: '2023-12-22T12:00:00Z', answers: {}, imported_from: 'past-form' };
+const TENANCY = {
+  id: 't1',
+  instance_id: 'i',
+  rental_ref: 'h1',
+  tenant_name: 'Ada',
+  tenant_phone: '2175550100',
+  monthly_rent: 900,
+  deposit: 900,
+  status: 'active',
+};
+const APP = {
+  id: 'a1',
+  rental_id: 'h1',
+  applicant_name: 'Ada Sample',
+  applicant_phone: '(217) 555-0100',
+  created_at: '2023-12-22T12:00:00Z',
+  answers: {},
+  imported_from: 'past-form',
+};
 const DETAILS = { household: 'Ada and two children', movedIn: '2024-01-05', pets: 'No' };
 
 describe('which day', () => {
   it('a lease still running keeps its own days; none, or one that ended, starts today for a year', () => {
-    expect(leaseDates({ tenancy: { lease_start: '2026-02-01', lease_end: '2027-01-31' }, today: TODAY })).toMatchObject({ start: '2026-02-01', end: '2027-01-31' });
+    expect(leaseDates({ tenancy: { lease_start: '2026-02-01', lease_end: '2027-01-31' }, today: TODAY })).toMatchObject({
+      start: '2026-02-01',
+      end: '2027-01-31',
+    });
     const none = leaseDates({ tenancy: {}, details: DETAILS, today: TODAY });
     expect(none).toMatchObject({ start: TODAY, end: '2027-12-23' });
     expect(none.why).toMatch(/moved in January 5, 2024/);
@@ -46,7 +66,10 @@ describe('the whole name', () => {
     const row = { id: 'h1', name: 'Ada', phone: '2175550100', door: TENANCY, answers: {}, stands: 'filled' };
     expect(fillPlan([row], [APP])).toHaveLength(1);
     let wrote;
-    await fillFromApplication({ row, app: APP }, { updateTenancy: async (_, p) => ((wrote = p), { ok: true }), saveTenancyDetails: async () => ({ ok: true }) });
+    await fillFromApplication(
+      { row, app: APP },
+      { updateTenancy: async (_, p) => ((wrote = p), { ok: true }), saveTenancyDetails: async () => ({ ok: true }) }
+    );
     expect(wrote.tenant_name).toBe('Ada Sample');
   });
 });
@@ -63,16 +86,29 @@ const desk = async (over = {}) => {
   const filed = [];
   await act(async () =>
     root.render(
-      <DocumentsDesk rental={HOME} rentals={[HOME]} tenancy={TENANCY} today={TODAY} watch={async () => null}
-        load={async () => ({ ok: true, applications: [APP] })} loadRecord={async () => ({ ok: true, details: DETAILS })}
-        file={async (r) => (filed.push(decodeURIComponent(r.storage_path)), { ok: true })} {...over} />
+      <DocumentsDesk
+        rental={HOME}
+        rentals={[HOME]}
+        tenancy={TENANCY}
+        today={TODAY}
+        watch={async () => null}
+        load={async () => ({ ok: true, applications: [APP] })}
+        loadRecord={async () => ({ ok: true, details: DETAILS })}
+        file={async (r) => (filed.push(decodeURIComponent(r.storage_path)), { ok: true })}
+        {...over}
+      />
     )
   );
   await act(async () => {});
   return { box, filed };
 };
 const open = (box, title) =>
-  act(async () => [...box.querySelectorAll('[data-testid="documents-desk"] > div')].find((d) => d.textContent.startsWith(title)).querySelector('button').click());
+  act(async () =>
+    [...box.querySelectorAll('[data-testid="documents-desk"] > div')]
+      .find((d) => d.textContent.startsWith(title))
+      .querySelector('button')
+      .click()
+  );
 const page = (box) => box.querySelector('[data-testid="document-page"]').textContent;
 const type = (el, v) =>
   act(async () => {

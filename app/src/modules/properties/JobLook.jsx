@@ -75,7 +75,9 @@ export default function JobLook({ token, io = CLOUD }) {
     setBusy(true);
     const r = await io.answerJobLook(token, a);
     setBusy(false);
-    setSaid(r.ok && r.data ? `Sent: ${answerLine(a)}. You can change it here any time.` : 'That did not send. Everything you typed is still here. Press Send again.');
+    setSaid(
+      r.ok && r.data ? `Sent: ${answerLine(a)}. You can change it here any time.` : 'That did not send. Everything you typed is still here. Press Send again.'
+    );
   };
   return wrap(
     <>

@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 336,
+    "tables": 338,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -2183,7 +2183,7 @@
       "table": "request_documentation",
       "definedIn": "infra/supabase/migrations-auto/0075-delegated-property-management.sql",
       "rls": true,
-      "policies": 7
+      "policies": 10
     },
     {
       "table": "review_cadences",
@@ -2333,6 +2333,12 @@
       "table": "tenancy_details",
       "definedIn": "infra/supabase/migrations-auto/0358-the-tenant-form.sql",
       "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "tenancy_details_changes",
+      "definedIn": "infra/supabase/migrations-auto/0366-one-living-record-for-every-tenant.sql",
+      "rls": true,
       "policies": 1
     },
     {
@@ -2345,7 +2351,7 @@
       "table": "tenancy_notes",
       "definedIn": "infra/supabase/migrations-auto/0150-poe-properties-app-invite-claim-and-household.sql",
       "rls": true,
-      "policies": 6
+      "policies": 7
     },
     {
       "table": "tenancy_worker_access",
@@ -2363,7 +2369,7 @@
       "table": "tenant_maintenance_requests",
       "definedIn": "infra/supabase/migrations-auto/0055-relationship-permissions.sql",
       "rls": true,
-      "policies": 15
+      "policies": 16
     },
     {
       "table": "tenant_members",
@@ -2375,7 +2381,7 @@
       "table": "tenant_messages",
       "definedIn": "infra/supabase/migrations-auto/0055-relationship-permissions.sql",
       "rls": true,
-      "policies": 6
+      "policies": 7
     },
     {
       "table": "tenant_notices",
@@ -2626,6 +2632,12 @@
     {
       "table": "weight_entries",
       "definedIn": "infra/supabase/migrations-auto/0164-road-to-150-program-weight-and-water.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "work_order_crew",
+      "definedIn": "infra/supabase/migrations-auto/0367-a-job-and-its-crew.sql",
       "rls": true,
       "policies": 1
     },
