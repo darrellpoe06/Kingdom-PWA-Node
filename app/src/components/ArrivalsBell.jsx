@@ -193,6 +193,15 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
           </li>
         ))}
       </ul>
+      {Number(snap.rentals) > 0 && (
+        <button
+          type="button" data-testid="arrivals-rentals"
+          onClick={() => { setOpen(false); win.location.assign('/properties/app/?p=applications'); }}
+          className="mt-3 w-full text-left p-2.5 border border-[#1A1815] min-h-[44px] text-sm text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+        >
+          Poe Properties has {snap.rentals} waiting for you. Open it there. Only the people who run it see this line.
+        </button>
+      )}
     </Modal>
   );
 

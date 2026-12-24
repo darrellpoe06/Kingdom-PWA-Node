@@ -2362,6 +2362,21 @@
       "notes": ""
     },
     {
+      "id": "each-door-own-business",
+      "date": "2026-12-24",
+      "task": "Each door lists its own business",
+      "drs": [
+        "DR-2329"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "voice-answer-is-the-voices",
       "date": "2026-11-18",
       "task": "The reader's voice probe requires the voice's own answer (clone:true or a named engine); the witness names who answered on the public road",

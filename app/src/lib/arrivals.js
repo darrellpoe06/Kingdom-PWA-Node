@@ -473,6 +473,21 @@ export function unseenArrivals(items, seen) {
   return (Array.isArray(items) ? items : []).filter((it) => isUnseen(it, seen));
 }
 
+// Rental business is Poe Properties' (DR-2329). The database already gives it only to the
+// people who run it; this keeps it off a church screen somebody else may be looking at.
+export const RENTAL_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new']);
+const RENTAL_DOORS = ['poetech', 'properties'];
+
+/** What this door lists and counts, and how many rental items wait at Poe Properties instead. */
+export function arrivalsAtDoor(items, { pathname = '', search = '' } = {}) {
+  const list = Array.isArray(items) ? items : [];
+  const door = currentDoor(pathname, search).key;
+  const rental = (it) => !!it && RENTAL_KINDS.includes(it.kind);
+  if (door === 'properties') return { here: list.filter((it) => rental(it) || it?.kind === 'message'), rentals: 0 };
+  if (RENTAL_DOORS.includes(door)) return { here: list, rentals: 0 };
+  return { here: list.filter((it) => !rental(it)), rentals: list.filter(rental).length };
+}
+
 /** The number on the icon and the bell: unread messages plus every other unseen item. */
 export function arrivalCount(items, seen) {
   let n = 0;
@@ -519,6 +534,10 @@ export function arrivalLanding({ pathname = '', search = '', item } = {}) {
 /** The words a local notification carries for a non-message arrival. */
 export function arrivalNotification(item) {
   if (!item) return null;
+  // A lock screen is public: an applicant's or a tenant's name never goes on one (DR-2329).
+  if (item.kind === 'application-new' || item.kind === 'tenant-form-new') {
+    return { title: 'Poe Properties', body: 'Something is waiting for you in Applications.', tag: `poetech-arrival:${item.id}` };
+  }
   return {
     title: String(item.title || 'Something new arrived'),
     body: String(item.detail || 'Open the app to see it.').slice(0, 160),

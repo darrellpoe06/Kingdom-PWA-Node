@@ -27,7 +27,7 @@ import { DM_UNREAD_EVENT } from './notify-readiness.js';
 import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -138,10 +138,11 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
   const publish = (state, loaded = true) => {
     const all = combineArrivals(state.parts);
     const items = unseenArrivals(all, state.seen);
-    const count = arrivalCount(all, state.seen);
+    const at = arrivalsAtDoor(items, win.location);
+    const count = arrivalCount(at.here, state.seen);
     applyTitleBadge(win.document, badgeText(count));
     applyAppBadge(win.navigator, count);
-    const snapshot = { count, items, all, uid: state.uid };
+    const snapshot = { count, items: at.here, rentals: at.rentals, all, uid: state.uid };
     win.__ptArrivals = snapshot;
     try {
       win.dispatchEvent(new win.CustomEvent(ARRIVALS_EVENT, { detail: snapshot }));
