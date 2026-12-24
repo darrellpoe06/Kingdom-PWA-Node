@@ -1774,12 +1774,14 @@ export function GalleryTab({
   // and are already on every row; they were simply never offered as a way to
   // LOOK. `null` means every kind, which stays the default on arrival.
   //
-  // A big gallery opens on its LISTING pictures (DR-2304): with 564 records on
-  // one apartment, the few that advertise it were lost among them.
+  // PICTURES OPENS ON THE LISTING (DR-2304). Darrell, 2026-12-24: "default the
+  // listing, so when we go in, we can see what the listing pictures look like
+  // initially... if we click something else, we can see what others". A home with
+  // no listing picture opens on every kind, so nothing it has is hidden.
   const [picked, setPicked] = useState(undefined);
   const [page, setPage] = useState(0);
   const setOnly = (k) => { setPicked(k); setPage(0); };
-  const only = picked !== undefined ? picked : (allShots.length > PAGE && allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
+  const only = picked !== undefined ? picked : (allShots.some((p) => p.kind === 'listing') ? 'listing' : null);
   const counts = useMemo(() => {
     const m = new Map();
     for (const p of allShots) m.set(p.kind, (m.get(p.kind) || 0) + 1);

@@ -292,6 +292,15 @@ describe('what he is working with comes first', () => {
     expect(container.querySelector('[data-testid="add-picture-details"]').open, 'the form waits for a picture').toBe(false);
   });
 
+  it('Pictures opens on Listing for every home, and on every kind only where there is none', async () => {
+    await gallery([pic(1, 'turn'), pic(2, 'listing')]);
+    expect(container.querySelector('[data-testid="gallery-choose-ph-2"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="gallery-choose-ph-1"]')).toBeNull();
+    await act(async () => root.unmount()); container.remove();
+    await gallery([pic(1, 'turn'), pic(3, 'inspection')]);
+    expect(container.querySelectorAll('[data-testid^="gallery-choose-ph-"]')).toHaveLength(2);
+  });
+
   it('564 records never bury the listing pictures, and are paged when asked for', async () => {
     await gallery([...Array.from({ length: 564 }, (_, i) => pic(i, 'turn')), pic('front', 'listing')]);
     const own = () => container.querySelectorAll('[data-testid^="gallery-choose-ph-"]');

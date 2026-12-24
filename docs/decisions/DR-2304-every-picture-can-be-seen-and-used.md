@@ -27,7 +27,7 @@ He could not choose a front picture for a building he owns, with the picture sit
 4. **"Make this the front picture"** is one tap: filed as a listing picture and placed first. One already on the home is moved, not copied. From the building's pool it is offered while the door has no listing picture of its own.
 5. **Copying everything is folded away** and says it is not needed for looking. It saves each page as it reads it, asks a slow page up to three times, keeps what landed, and goes on from there when pressed again.
 
-6. **What he is working with comes first on the page:** this home's own pictures, then the shared ones, then the NAS and the building. A home with more than 48 opens on its listing pictures. The add form waits until a picture is chosen.
+6. **What he is working with comes first on the page:** this home's own pictures, then the shared ones, then the NAS and the building. Pictures opens on Listing; the other kinds are one tap away, and a home with no listing picture opens on every kind. The add form waits until a picture is chosen.
 7. **One archive for a building, each apartment its own look.** Every apartment at 805 reads the 805 archive, and uses the building's name when its own record names none. The front picture is chosen door by door; nothing sets another door's.
 
 ## Verification
