@@ -110,6 +110,7 @@ for f in \
   0289-a-stay-picture-joins-the-wall-with-the-familys-yes.sql \
   0290-a-listing-list-never-carries-the-bytes.sql \
   0291-borrowing-goes-both-ways.sql \
+  0306-a-tenant-sees-their-own-tenancy-from-the-day-it-became-theirs.sql \
   0309-a-door-shows-its-pictures-to-its-people.sql \
   0310-a-work-order-keeps-its-pictures-and-a-name-typed-once-is-offered-after.sql \
   0314-the-building-shares-one-picture-pool.sql \
