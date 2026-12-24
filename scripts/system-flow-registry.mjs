@@ -504,6 +504,7 @@ const NODES = [
       { res: 'db:agent_inbox#lesson', token: 'def waiting_query' },
     ],
     writes: [
+      { res: 'db:workflow_gaps', token: 'rpc/find_workflow_gaps' },
       { res: 'db:agent_inbox#lesson-queue-census', token: 'def publish' },
     ],
     seeds: ['lesson-queue-census-read'],
@@ -1342,6 +1343,19 @@ const NODES = [
     seeds: [],
   }),
 
+  wf('workflow-gaps.yml', {
+    id: 'workflow-gaps-read', name: 'Where work has waited too long, on one issue (DR-2326)',
+    purpose: 'Every day and on dispatch, in the house: asks the database to look, and keeps the names, counts and dates on one rolling issue a building session reads.',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }, { res: 'db:workflow_gaps', token: 'workflow_gaps_receipt' }],
+    writes: [{ res: 'gh:workflow-gap', token: '--label workflow-gap' }],
+    seeds: [],
+    ends: 'A building session reads the issue first and works it (DR-2326); it closes itself when nothing waits.',
+  }),
+  app('app/src/components/AriGaps.jsx', {
+    id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
+    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }], writes: [], seeds: [],
+    ends: 'The owners read what waits, and since when.',
+  }),
   wf('law-watch.yml', {
     id: 'law-watch', name: 'The laws behind our papers, read weekly (DR-2277)',
     purpose: 'Every week and on dispatch: opens each law page the rental papers rest on and says same, changed or unread. It edits no paper; a person reads the change.',
@@ -2758,8 +2772,9 @@ const RESOURCES = {
   'db:church_calendar_reads': { label: 'which office pictures have been read onto the calendar', sink: 'The daily reader reads each kept calendar and flyer once; this is its memory, read by its next pull (DR-1644).' },
   'db:ministry_ops': { label: 'the church office\u2019s calendar events and ministry operations', sink: 'Members read the calendar and the office reads its operations in the app; an archived event is read in the archive (DR-1596).' },
   'db:direct_messages': { label: 'Messages', sink: 'The member reads the Message in their own Messages thread and may reply; a reply is an ordinary Message to Darrell (DR-0639).' },
+  'gh:workflow-gap': { label: 'work that has waited too long, on one rolling issue', sink: 'Read first by a building session, by its label; closed by the same run when nothing waits (DR-2326).' },
   'db:agent_inbox#poetech': { label: 'PoeTech requests relayed to the inbox', proof: { ts: 'created_at', fresh: 60, where: "tags ? 'tell-poetech'" },
-    open: { blocker: 'Nothing reads these rows (measured 2026-09-24: no code, NAS job or routine reads the tell-poetech tag). The same words now also reach the feedback queue; this relay retires once a PoeTech request is seen landing there on the live database, not before (never dismantle what may still deliver until its replacement is proven).', reReview: '2026-10-01' } },
+    sink: 'The database puts each one on the feedback list as it lands (0384 build_request_filed), and find_workflow_gaps() puts back any it missed (DR-2326).' },
   'hosted:lesson-mirror': { label: 'lessons carried to the cloud reader (DR-0614)' },
   'hosted:lesson-progress': { label: 'the lesson builder\u2019s progress on the hosted copy: captured, its PR, the lesson id (DR-0672)' },
   'db:agent_inbox#lesson-progress': { label: 'lessons the builder has captured', proof: { ts: 'created_at', fresh: 30, where: "tags ? 'lesson-captured'" } },
