@@ -80,7 +80,7 @@ import { tenancyRowForDoor, tenancyForTenantInvite, advertisedPriceFollows } fro
 import { areaKeyFor, describeAddress, linkToAddress } from './addressing.js';
 import { addressNow, useAddress } from './use-address.js';
 import supabase from '../../lib/supabase.js';
-import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
+import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
@@ -1267,6 +1267,16 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         const res = await markRentPosted(row.id, entry.id);
         if (res && res.ok) posted += 1;
       }
+      // What we paid for a job takes the same road (0372, DR-2303). Already there from the bank: tied to it, never added again.
+      const paid = await boundedRead(loadUnpostedPay(), 8000, { ok: false });
+      for (const row of ((paid && paid.ok && paid.data) || []).slice(0, POST_SWEEP_MAX)) {
+        const home = (rawRentals || []).find((x) => x && x.id === row.rental_id) || null;
+        const there = payAlreadyInBooks(books.transactions, row);
+        const entry = payToBookEntry(row, { place: home ? home.display_name || home.address : '', entitySlug: home ? home.entity_slug : null });
+        if (!there) books.postEntry(entry);
+        const res = await markPayPosted(row.id, there || entry.id);
+        if (res && res.ok && res.data) posted += 1;
+      }
       if (posted) refresh();
     })().catch(() => { sweeping.current = false; });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2261,7 +2271,7 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
             )}
             {canManage ? (r.tenancy_id ? <TellTheTenant request={r} notes={notes} onDone={onTold} /> : null) : <LastTold request={r} notes={notes} />}
             {canManage && <JobFacts request={r} />}
-            {canManage && <JobCrew request={r} workers={workers} onAssign={(p) => onAssign(r.id, p.name)} />}
+            {canManage && <JobCrew canPay={role === 'owner'} request={r} workers={workers} onAssign={(p) => onAssign(r.id, p.name)} />}
             {role === 'field_worker' && <DocRow requestId={r.id} onDocument={onDocument} />}
           </div>
         ))}

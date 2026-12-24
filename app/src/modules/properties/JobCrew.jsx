@@ -2,7 +2,8 @@
 // JobCrew — who is on this job: add, choose what they see, take off (DR-2293)
 // =============================================================================
 import React, { useCallback, useEffect, useState } from 'react';
-import { PARTS, SEES, addToJob, answerLine, changeCrew, crewText, loadCrew, partOf } from './job-crew.js';
+import { PARTS, SEES, addToJob, answerLine, changeCrew, crewText, loadCrew, partOf, payCrew, priceSaid } from './job-crew.js';
+import { localToday } from '../../lib/giving-records.js';
 import { phoneLoginEmail } from '../../lib/supabase.js';
 import { smsHref } from '../../lib/dispatch.js';
 
@@ -11,12 +12,63 @@ const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A
 const primary = `${btn} bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]`;
 const field = 'block w-full text-sm border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px] mt-1';
 const day = (v) => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-const CLOUD = Object.freeze({ loadCrew, addToJob, changeCrew });
+const CLOUD = Object.freeze({ loadCrew, addToJob, changeCrew, payCrew });
 const go = (href) => {
   if (href && typeof window !== 'undefined') window.location.href = href;
 };
 
-function Person({ c, title, busy, act }) {
+/** What we paid them. It starts at what they said it would cost, and goes to the books and the 1099 total by itself. */
+function Paid({ c, busy, act }) {
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState(c.paid_amount || priceSaid(c.answer));
+  const [on, setOn] = useState(c.paid_on || localToday());
+  if (c.paid_amount && !open)
+    return (
+      <p className="text-sm text-[#1A1815]" data-testid="crew-paid">
+        Paid ${Number(c.paid_amount).toFixed(2)} on {day(`${c.paid_on}T12:00:00`)}.{' '}
+        {c.paid_tx_id ? 'In the books.' : 'It goes to the books when PoeTech opens.'}{' '}
+        {!c.paid_tx_id && (
+          <button type="button" className="underline min-h-[44px] focus:outline focus:outline-2" onClick={() => setOpen(true)}>
+            Change
+          </button>
+        )}
+      </p>
+    );
+  if (!open)
+    return (
+      <button type="button" className={`${ghost} mt-1`} onClick={() => setOpen(true)}>
+        We paid them
+      </button>
+    );
+  return (
+    <div className="flex flex-wrap items-end gap-2 mt-1" data-testid="crew-pay">
+      <label className="text-xs text-[#5A5751]">
+        How much ($)
+        <input className={field} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
+      </label>
+      <label className="text-xs text-[#5A5751]">
+        The day
+        <input className={field} type="date" value={on} max={localToday()} onChange={(e) => setOn(e.target.value)} />
+      </label>
+      <button
+        type="button"
+        className={primary}
+        disabled={busy || !(Number(amount) > 0)}
+        onClick={async () => {
+          const r = await act.pay(c, Number(amount), on);
+          if (r?.ok) setOpen(false);
+        }}
+      >
+        Save
+      </button>
+      <button type="button" className={ghost} onClick={() => setOpen(false)}>
+        Cancel
+      </button>
+    </div>
+  );
+}
+
+function Person({ c, title, busy, act, canPay }) {
   const off = Boolean(c.ended_at);
   const said = answerLine(c.answer);
   return (
@@ -29,6 +81,7 @@ function Person({ c, title, busy, act }) {
         </span>
       </div>
       {said && <p className="text-sm font-semibold text-[#2F5D50]">{said}</p>}
+      {canPay && c.part !== 'looking' && <Paid key={`${c.paid_amount}-${c.paid_tx_id}`} c={c} busy={busy} act={act} />}
       {!off && (
         <>
           <fieldset>
@@ -61,7 +114,7 @@ function Person({ c, title, busy, act }) {
   );
 }
 
-export default function JobCrew({ request, workers = [], onAssign = async () => {}, io = CLOUD }) {
+export default function JobCrew({ request, workers = [], onAssign = async () => {}, canPay = false, io = CLOUD }) {
   const [state, setState] = useState(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -81,6 +134,7 @@ export default function JobCrew({ request, workers = [], onAssign = async () => 
     return r;
   };
   const act = {
+    pay: (c, amount, on) => run(() => io.payCrew(c.id, amount, on)),
     change: (c, patch) => run(() => io.changeCrew(c.id, patch)),
     choose: async (c) => {
       const r = await run(() => io.changeCrew(c.id, { part: 'lead', ...partOf('lead').sees }));
@@ -112,7 +166,7 @@ export default function JobCrew({ request, workers = [], onAssign = async () => 
       )}
       <ul>
         {crew.map((c) => (
-          <Person key={c.id} c={c} title={request.title} busy={busy} act={act} />
+          <Person key={c.id} c={c} title={request.title} busy={busy} act={act} canPay={canPay} />
         ))}
       </ul>
       {!adding ? (

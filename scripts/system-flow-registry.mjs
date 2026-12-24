@@ -1808,6 +1808,7 @@ const NODES = [
     reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],
     writes: [{ res: 'db:work_order_crew', token: "'add_to_job'" }, { res: 'db:job_facts', token: "'save_job_facts'" }],
     seeds: [],
+    ends: 'What was paid goes to the family ledger through the books\' own writer (job-pay-reaches-the-books.test.jsx); the rest is read on the Work board by whoever runs the job.',
   }),
   app('app/src/modules/properties/doc-reading.js', {
     id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',

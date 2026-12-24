@@ -9,6 +9,7 @@
 import supabase from '../../lib/supabase.js';
 import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
 import { POE_PROPERTIES } from './config.js';
+import { payeeKey } from '../../lib/categorize.js';
 
 export const JOB_PARAM = 'job';
 const isKey = (v) =>
@@ -134,6 +135,50 @@ export const addToJob = ({ requestId, name, phone = null, userId = null, part = 
   });
 export const changeCrew = (id, { part = null, pictures = null, history = null, document = null, off = false } = {}, client = supabase) =>
   call(client, 'change_job_crew', { p_crew: id, p_part: part, p_pictures: pictures, p_history: history, p_document: document, p_off: off });
+/** What we paid them for this job. The family writes it; the books take it by themselves (0372, DR-2303). */
+export const payCrew = (id, amount, on, client = supabase) => call(client, 'pay_job_crew', { p_crew: id, p_amount: amount, p_on: on || null });
+export const loadUnpostedPay = (client = supabase) => call(client, 'unposted_job_pay', {});
+export const markPayPosted = (id, tx, client = supabase) => call(client, 'job_pay_posted', { p_crew: id, p_tx: tx });
+/** The books entry: money out, on this home, in the name the 1099 total looks for. */
+export function payToBookEntry(row = {}, { place = '', entitySlug = null } = {}) {
+  return {
+    id: `jobpay-${row.id}`,
+    date: String(row.paid_on || '').slice(0, 10),
+    description: `${row.name}: ${row.title}${place ? ` at ${place}` : ''}`,
+    amount: -Math.abs(Number(row.paid_amount) || 0),
+    type: 'expense',
+    category: 'professional', // one of the books' own; any other word would be counted as "other"
+    entityOverride: entitySlug,
+    linkedToKind: row.rental_id ? 'rental' : null,
+    linkedToId: row.rental_id || null,
+    source: 'poe-properties',
+    sourceRecordId: row.id,
+  };
+}
+/** The same payment, already in the books from the bank: that much, out, in their name, within a week. Its id, or null. */
+export function payAlreadyInBooks(transactions = [], row = {}) {
+  const cents = Math.round((Number(row.paid_amount) || 0) * 100);
+  const day = Date.parse(row.paid_on || '');
+  const names = payeeKey(row.name)
+    .split(' ')
+    .filter((t) => t.length > 1);
+  if (!cents || !Number.isFinite(day) || !names.length) return null;
+  const hit = (transactions || []).find((t) => {
+    if (!t || Math.round((Number(t.amount) || 0) * 100) !== -cents || Math.abs(Date.parse(t.date) - day) > 7 * 86400000) return false;
+    const said = payeeKey(t.description || t.desc || '').split(' ');
+    return names.every((x) => said.includes(x));
+  });
+  return hit?.id || null;
+}
+/** The dollars in what they said it would cost: "$90", "about 90 dollars". Two numbers is a question, not an answer. */
+export function priceSaid(answer) {
+  const found =
+    String(answer?.price || '')
+      .replace(/,/g, '')
+      .match(/\d+(?:\.\d{1,2})?/g) || [];
+  return found.length === 1 ? found[0] : '';
+}
+
 export const openJobLook = (token, client = supabase) => call(client, 'open_job_look', { p_token: token });
 export const jobLookMedia = (token, doc, client = supabase) => call(client, 'job_look_media', { p_token: token, p_doc: doc });
 export const answerJobLook = (token, a, client = supabase) =>

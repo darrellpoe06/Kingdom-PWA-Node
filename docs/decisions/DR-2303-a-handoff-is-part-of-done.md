@@ -25,9 +25,10 @@ Every gap is a person carrying information by hand from one screen to the next, 
 4. **Join what we have before building anything new.** Look for the part that already does it first.
 5. **Iterate from data and feedback.** The next gap to close is chosen by the live counts, by what people report in the app, and by what a crew, tenant or applicant had to ask us for.
 6. First one closed: approve, then one tap sets up the home from their application (tenancy, answers, invitation, ad down). Someone still living there is never written over.
+7. Second one closed: what we paid a worker is written once, on the job, starting at the price they gave. It goes to the books on that home and into the 1099 total by itself, and is tied to the bank's own row when that came in first (0372). A tenant, a worker and a manager never see it.
 
 ## Verification
 
-`system-flow-graph.test.jsx` (a blank is caught, the list cannot grow) and `approved-hands-off-to-the-home.test.jsx`.
+`system-flow-graph.test.jsx` (a blank is caught, the list cannot grow) and `approved-hands-off-to-the-home.test.jsx`; `job-pay-reaches-the-books.test.jsx` and the 0372 smoke.
 
 **re-review:** 2026-12-31, and weekly until the owed list is empty: how many left, and which were closed.
