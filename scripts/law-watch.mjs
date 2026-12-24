@@ -37,7 +37,8 @@ const act = (s) => {
 /** The newest Illinois Public Act named in the page's own source lines. */
 export function newestAct(text) {
   let best = '';
-  for (const line of plain(text).matchAll(/\(Source: ([^)]*)\)/g)) for (const m of line[1].matchAll(/\b\d{2,3}-\d{1,4}\b/g)) if (act(m[0]) > act(best)) best = m[0];
+  for (const line of plain(text).matchAll(/\(Source: ([^)]*)\)/g))
+    for (const m of line[1].matchAll(/\b\d{2,3}-\d{1,4}\b/g)) if (act(m[0]) > act(best)) best = m[0];
   return best;
 }
 
@@ -49,7 +50,8 @@ export function readPage(page, html) {
   // A page with none of our words is the wrong page or an error page, not a new law.
   if (page.says?.length && gone.length === page.says.length) return { state: 'unread', why: 'the page opened without the law on it' };
   const newest = newestAct(html);
-  if (!page.actAt.startsWith('Pub.') && act(newest) > act(page.actAt)) return { state: 'changed', why: `now stands at Public Act ${newest}; we read it at ${page.actAt}` };
+  if (!page.actAt.startsWith('Pub.') && act(newest) > act(page.actAt))
+    return { state: 'changed', why: `now stands at Public Act ${newest}; we read it at ${page.actAt}` };
   if (gone.length) return { state: 'changed', why: `no longer says: ${gone.join('; ')}` };
   return { state: 'same', why: '' };
 }
@@ -69,11 +71,16 @@ async function open(url) {
 
 function selftest() {
   const page = { actAt: 'P.A. 100-173', says: ['5 days after service'] };
-  const law = (src, words = 'not less than 5 days after service thereof') => `<p>${'The law. '.repeat(60)}${words}</p><p>(Source: P.A. ${src}, eff. 1-1-18.)</p>`;
+  const law = (src, words = 'not less than 5 days after service thereof') =>
+    `<p>${'The law. '.repeat(60)}${words}</p><p>(Source: P.A. ${src}, eff. 1-1-18.)</p>`;
   const cases = [
     ['the same page reads the same', readPage(page, law('100-173')).state, 'same'],
     ['a newer act is caught', readPage(page, law('100-173; 105-12')).state, 'changed'],
-    ['a new number of days is caught', readPage({ ...page, says: ['5 days after service', 'demand'] }, law('100-173', 'a demand, 10 days after service')).state, 'changed'],
+    [
+      'a new number of days is caught',
+      readPage({ ...page, says: ['5 days after service', 'demand'] }, law('100-173', 'a demand, 10 days after service')).state,
+      'changed',
+    ],
     ['an empty answer is unread, never unchanged', readPage(page, '').state, 'unread'],
     ['an error page is unread, never a new law', readPage(page, `<p>${'Access denied. '.repeat(60)}</p>`).state, 'unread'],
   ];

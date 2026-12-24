@@ -10,8 +10,29 @@ import { DOCUMENT_IDS, PICKED, buildDocument } from '../modules/properties/docum
 import DocumentsDesk from '../modules/properties/DocumentsDesk.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const HOME = { id: 'h1', slug: 'oak', address: '1 Oak Street', unit: 'Apt 2', city: 'Danville', state: 'Illinois', zip: '61832', monthly_rent: 900, tenant_name: 'Ada Sample' };
-const TENANCY = { id: 't1', instance_id: 'i', rental_ref: 'oak', property_label: '1 Oak', tenant_name: 'Ada Sample', monthly_rent: 900, deposit: 900, lease_start: '2026-02-01', lease_end: '2027-01-31', status: 'active' };
+const HOME = {
+  id: 'h1',
+  slug: 'oak',
+  address: '1 Oak Street',
+  unit: 'Apt 2',
+  city: 'Danville',
+  state: 'Illinois',
+  zip: '61832',
+  monthly_rent: 900,
+  tenant_name: 'Ada Sample',
+};
+const TENANCY = {
+  id: 't1',
+  instance_id: 'i',
+  rental_ref: 'oak',
+  property_label: '1 Oak',
+  tenant_name: 'Ada Sample',
+  monthly_rent: 900,
+  deposit: 900,
+  lease_start: '2026-02-01',
+  lease_end: '2027-01-31',
+  status: 'active',
+};
 
 describe('where a home is', () => {
   it('the home’s own state, then its address, then the one all the other homes share', () => {
@@ -31,7 +52,13 @@ describe('where a home is', () => {
 
 describe('every document, for a home in Illinois', () => {
   const base = recordsForHome({ rental: HOME, tenancy: TENANCY, rentals: [HOME] });
-  const all = { ...base, today: '2026-12-23', application: { applicant_name: 'Dee Person' }, worker: { name: 'Sam Fix', trade: 'HVAC' }, request: { title: 'Furnace' } };
+  const all = {
+    ...base,
+    today: '2026-12-23',
+    application: { applicant_name: 'Dee Person' },
+    worker: { name: 'Sam Fix', trade: 'HVAC' },
+    request: { title: 'Furnace' },
+  };
   it.each(DOCUMENT_IDS.filter((id) => id !== 'lease-by-room'))('%s opens and never says it does not know the state', (id) => {
     const d = buildDocument(id, all);
     expect(d.ok).toBe(true);
@@ -76,16 +103,35 @@ const show = async (props) => {
   return box;
 };
 const press = async (box, re) => act(async () => [...box.querySelectorAll('button')].find((b) => re.test(b.textContent)).click());
-const pick = async (el, value) => act(async () => {
-  Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, value);
-  el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+const pick = async (el, value) =>
+  act(async () => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, value);
+    el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  });
+afterEach(() => {
+  act(() => root?.unmount());
+  document.body.innerHTML = '';
 });
-afterEach(() => { act(() => root?.unmount()); document.body.innerHTML = ''; });
 
 describe('on the screen', () => {
   const filed = [];
-  const props = { rental: HOME, rentals: [HOME], tenancy: TENANCY, load: async () => ({ ok: true, applications: [{ id: 'a1', rental_id: 'h1', applicant_name: 'Dee Person' }] }), file: async (r) => { filed.push(r); return { ok: true }; } };
-  const openTitle = async (box, title) => act(async () => [...box.querySelectorAll('[data-testid="documents-desk"] > div')].find((d) => d.textContent.startsWith(title)).querySelector('button').click());
+  const props = {
+    rental: HOME,
+    rentals: [HOME],
+    tenancy: TENANCY,
+    load: async () => ({ ok: true, applications: [{ id: 'a1', rental_id: 'h1', applicant_name: 'Dee Person' }] }),
+    file: async (r) => {
+      filed.push(r);
+      return { ok: true };
+    },
+  };
+  const openTitle = async (box, title) =>
+    act(async () =>
+      [...box.querySelectorAll('[data-testid="documents-desk"] > div')]
+        .find((d) => d.textContent.startsWith(title))
+        .querySelector('button')
+        .click()
+    );
   it('a notice is finished on the page and filed whole', async () => {
     const box = await show(props);
     await openTitle(box, 'Notice — rent past due');

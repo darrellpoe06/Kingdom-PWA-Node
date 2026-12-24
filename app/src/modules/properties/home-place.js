@@ -31,26 +31,42 @@ export function fullAddress(rental = {}, rentals = []) {
   const state = stateOfHome(rental, rentals);
   const has = (part) => part && new RegExp(`\\b${part.replace(/[^a-z0-9 ]/gi, '.')}\\b`, 'i').test(street);
   const city = text(rental?.city);
-  const tail = [city && !has(city) ? city : '', [state && !has(state) && !inAddress(street) ? state : '', text(rental?.zip) && !has(text(rental.zip)) ? text(rental.zip) : ''].filter(Boolean).join(' ')];
+  const tail = [
+    city && !has(city) ? city : '',
+    [state && !has(state) && !inAddress(street) ? state : '', text(rental?.zip) && !has(text(rental.zip)) ? text(rental.zip) : ''].filter(Boolean).join(' '),
+  ];
   return [street, unit && !has(unit) ? unit : '', ...tail].filter(Boolean).join(', ');
 }
 
 /** The home and its tenant as one set of records for buildDocument. */
 export function recordsForHome({ rental = null, tenancy = null, rentals = [] } = {}) {
-  const door = rental || tenancy
-    ? { ...(rental || {}), property_label: tenancy?.property_label || rental?.display_name || rental?.address || '', unit_label: tenancy?.unit_label || rental?.unit || '',
-        state: stateOfHome(rental || {}, rentals), city: rental?.city || '', fullAddress: fullAddress(rental || {}, rentals) || null }
-    : null;
-  const held = tenancy || rental
-    ? { ...(tenancy || {}), tenant_name: text(tenancy?.tenant_name) || text(rental?.tenant_name) || '', monthly_rent: Number(tenancy?.monthly_rent) || Number(rental?.monthly_rent) || null }
-    : null;
+  const door =
+    rental || tenancy
+      ? {
+          ...(rental || {}),
+          property_label: tenancy?.property_label || rental?.display_name || rental?.address || '',
+          unit_label: tenancy?.unit_label || rental?.unit || '',
+          state: stateOfHome(rental || {}, rentals),
+          city: rental?.city || '',
+          fullAddress: fullAddress(rental || {}, rentals) || null,
+        }
+      : null;
+  const held =
+    tenancy || rental
+      ? {
+          ...(tenancy || {}),
+          tenant_name: text(tenancy?.tenant_name) || text(rental?.tenant_name) || '',
+          monthly_rent: Number(tenancy?.monthly_rent) || Number(rental?.monthly_rent) || null,
+        }
+      : null;
   return { door, tenancy: held };
 }
 
 /** Every blank a page of text still has, once each, in order: "[tenant name]" -> "tenant name". */
 export function blanksIn(lines = []) {
   const out = [];
-  for (const l of Array.isArray(lines) ? lines : String(lines).split('\n')) for (const m of l.matchAll(/\[([^[\]\n]{2,})\]/g)) if (!out.includes(m[1])) out.push(m[1]);
+  for (const l of Array.isArray(lines) ? lines : String(lines).split('\n'))
+    for (const m of l.matchAll(/\[([^[\]\n]{2,})\]/g)) if (!out.includes(m[1])) out.push(m[1]);
   return out;
 }
 

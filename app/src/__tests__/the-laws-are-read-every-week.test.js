@@ -17,7 +17,9 @@ describe('reading a law again', () => {
     for (const [id, p] of Object.entries(LAW_PAGES)) {
       expect(p.says.length, id).toBeGreaterThan(0);
       expect(readPage(p, '').state).toBe('unread');
-      expect(readPage(p, `<p>${'x '.repeat(400)}${p.says.join(' ')} (Source: P.A. 199-1, eff.)</p>`).state, id).toBe(p.actAt.startsWith('Pub.') ? 'same' : 'changed');
+      expect(readPage(p, `<p>${'x '.repeat(400)}${p.says.join(' ')} (Source: P.A. 199-1, eff.)</p>`).state, id).toBe(
+        p.actAt.startsWith('Pub.') ? 'same' : 'changed'
+      );
     }
     for (const r of Object.values(JURISDICTIONS.IL.requirements)) if (r.source) expect(LAW_PAGES[r.source.page]).toBeTruthy();
   });
@@ -33,7 +35,11 @@ describe('what the Documents page says', () => {
     expect(lawLine(parseLawWatch('nothing here', NOW))).toMatch(/could not be shown/);
   });
   it('a failed read never says unchanged', async () => {
-    const w = await fetchLawWatch({ fetch: async () => { throw new Error('offline'); } });
+    const w = await fetchLawWatch({
+      fetch: async () => {
+        throw new Error('offline');
+      },
+    });
     expect(lawLine(w)).not.toMatch(/not changed/);
   });
 });
@@ -41,5 +47,6 @@ describe('what the Documents page says', () => {
 it('the lease lists what a tenant pays before anything else (765 ILCS 705/35)', () => {
   expect(DEFAULT_LEASE[0].heading).toBe('What Tenant pays');
   const t = DEFAULT_LEASE[0].clauses.join(' ');
-  for (const w of ['{{rent}}', '{{deposit}}', '{{lateFee}}', '{{pets}}', '{{tenantUtilities}}', '{{landlordUtilities}}', 'not listed here is not owed']) expect(t).toContain(w);
+  for (const w of ['{{rent}}', '{{deposit}}', '{{lateFee}}', '{{pets}}', '{{tenantUtilities}}', '{{landlordUtilities}}', 'not listed here is not owed'])
+    expect(t).toContain(w);
 });
