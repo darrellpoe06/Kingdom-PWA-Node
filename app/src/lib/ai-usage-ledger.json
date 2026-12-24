@@ -7794,6 +7794,21 @@
       "notes": "The question had been put to Darrell three times; lesson_writer.py had already answered it twice. A span the corpus DOES hold keeps its quotes: a reference is never guessed. Caught 3 ways."
     },
     {
+      "id": "2026-12-24-one-church-board",
+      "date": "2026-12-24",
+      "task": "One shared church project board",
+      "drs": [
+        "DR-2327"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "documents-know-home-2026-12-23",
       "date": "2026-12-23",
       "task": "Every document reviewed; laws read weekly",

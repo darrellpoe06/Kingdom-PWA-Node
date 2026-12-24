@@ -1351,6 +1351,12 @@ const NODES = [
     seeds: [],
     ends: 'A building session reads the issue first and works it (DR-2326); it closes itself when nothing waits.',
   }),
+  app('app/src/lib/use-church-projects.js', {
+    id: 'church-projects', name: 'The church\u2019s one project board (DR-2327)', purpose: 'Everybody in the church reads one board; the office changes it; what a steward\u2019s phone held before comes in once.',
+    reads: [{ res: 'db:church_projects', token: "rpc('church_board'" }],
+    writes: [{ res: 'db:church_projects', token: "from('church_projects')" }],
+    seeds: [], ends: 'Read by the whole church on the Projects tab.',
+  }),
   app('app/src/components/AriGaps.jsx', {
     id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
     reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }], writes: [], seeds: [],
