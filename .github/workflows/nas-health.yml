@@ -54,9 +54,6 @@ jobs:
           fi
       - name: Check out (the join-tailnet action lives in this repo)
         uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/actions
-          sparse-checkout-cone-mode: false
       - name: Outside-in transport proof (the runner IS the outside)
         # No `if`, and BEFORE the join: pure curl, needs no key (DR-1513, pinned by app/src/__tests__/the-keyless-eye-does-not-wait-on-a-network-key.test.js).
         env:

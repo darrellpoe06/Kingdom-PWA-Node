@@ -99,6 +99,12 @@ export function scan(dir = DIR) {
     for (const job of jobsOf(text)) {
       if (!runsInTheHouse(job.text)) continue;
       inHouse += 1;
+      if (/^\s*sparse-checkout:/m.test(job.text)) {
+        findings.push(
+          `${file} job \`${job.name}\` runs in the house and checks out only part of the code. The folder is kept between jobs, ` +
+            'so the next lane finds files missing (run 51677219572). Check out all of it.'
+        );
+      }
       for (const { tool, proof } of absentToolsCalled(job.text)) {
         findings.push(
           `${file} job \`${job.name}\` runs in the house and calls \`${tool}\`, which the house runners do not have (${proof}). ` +

@@ -40,6 +40,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      - name: Join the tailnet (to reach the live database)
+        uses: ./.github/actions/join-tailnet
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          authkey: ${{ secrets.TS_AUTHKEY }}
       - name: Read the channel's public feed
         run: |
           set -euo pipefail
@@ -47,12 +53,6 @@ jobs:
           curl -fsSL --max-time 30 "$URL" -o feed.xml
           echo "feed: $(wc -c < feed.xml) bytes, $(grep -c '<entry' feed.xml) entries"
           node scripts/video-stats-feed.mjs sql < feed.xml > stats.sql
-      - name: Join the tailnet (to reach the live database)
-        uses: ./.github/actions/join-tailnet
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          authkey: ${{ secrets.TS_AUTHKEY }}
       - name: Upsert the reach onto the live service record
         env:
           NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
