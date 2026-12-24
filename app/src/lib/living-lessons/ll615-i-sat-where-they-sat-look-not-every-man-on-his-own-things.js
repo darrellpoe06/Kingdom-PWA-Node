@@ -83,6 +83,8 @@ TALK ABOUT IT TOGETHER. Parents, talk with your children about a time you judged
   levels: {
     child: `I SAT WHERE THEY SAT: LOOK NOT EVERY MAN ON HIS OWN THINGS.
 
+It is about the question Jesus asked a blind man, and about good people called evil.
+
 This lesson is about seeing how things look to someone else. Yahweh wants us to care that much.
 
 WHO SAID THIS. Darrell told us this idea. Someone made a page for people to use. It made sense to the one who made it. But the people who used it felt lost! Darrell said to look at it the way they do. That is good for a page. It is good for a friend too.
@@ -120,6 +122,8 @@ JESUS. Jesus is Yahweh, and He came to sit where we sit. He was a baby. He got t
 TALK ABOUT IT TOGETHER. Parents, talk with your children about a time you guessed wrong about a person. Ask your grandparents what they wish people had asked them. Read Mark 10:46-52 with a friend and act it out.`,
     youth: `I SAT WHERE THEY SAT: LOOK NOT EVERY MAN ON HIS OWN THINGS.
 
+It is about the question Jesus asked a blind man, and about good people called evil for how they look.
+
 Have you ever walked into a new school and had no idea where anything was? Everyone who already knew the building thought it was easy. You were the one who could see what was confusing about it.
 
 WHERE THIS CAME FROM. Darrell spoke this lesson into the app after someone built a page that made perfect sense to the builder and none to the people using it. His point: quit assuming, and look at it as the person who has to use it. Then he said the same thing about how we treat each other.
@@ -155,6 +159,8 @@ JESUS. He didn't just imagine being human. He became one, and He "took upon him 
 TALK ABOUT IT TOGETHER. Parents, talk with your children about a rule at home that looks different from a kid's side. Ask your parents or grandparents about a time they were blamed for something they didn't do. Read Job 2:11-13 with a friend, then talk while the other one listens for five full minutes and gives no advice.`,
     teen: `I SAT WHERE THEY SAT: LOOK NOT EVERY MAN ON HIS OWN THINGS.
 
+It turns on the question Jesus asked a blind man, and on good people called evil for how they look.
+
 People will read you today in about a second: your hair, your hoodie, your skin, who you came in with. You will do the same to them. This lesson is about what to do in the second after that.
 
 WHERE THIS CAME FROM. Darrell spoke it into the app after watching a tool get built around the builder's logic while the people it was meant for got lost in it. He called for putting yourself in other people's shoes, really caring, noticing the details, and refusing to assume or project. He then connected it to something heavier: good people treated as dangerous because of their looks, and dangerous people excused.
@@ -187,6 +193,8 @@ JESUS. He was profiled by His hometown, lied about under oath, and executed whil
 
 TALK ABOUT IT TOGETHER. Parents, talk with your children about what people assume when they see them, and listen all the way through the answer. Ask your parents or grandparents about a time a rule or a rumor cost them something. Read Mark 10:46-52 with a friend, and tell each other about one person you have never actually asked.`,
     senior: `I SAT WHERE THEY SAT: LOOK NOT EVERY MAN ON HIS OWN THINGS.
+
+It turns on the question Jesus asked a blind man by the road, and on good people called evil for how they look.
 
 You have lived long enough to have been misread by experts. A clerk has talked past you to your daughter, a doctor has answered a question you never asked, and somebody has rearranged your house, your church or your benefits for your own good and left you hunting for what had always been there. This lesson honors what that taught you and asks you to spend it on others.
 
