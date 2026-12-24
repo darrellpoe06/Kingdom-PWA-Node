@@ -12325,6 +12325,21 @@
       "notes": "Reserved L330 and DR-1567 on origin with new-lesson.mjs. 278 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The video was not reachable and not watched; the speakers' claims ride UNCHECKED as theirs, re-review 2026-12-18."
     },
     {
+      "id": "2026-12-24-filled-in-once",
+      "date": "2026-12-24",
+      "task": "Fill in this home sticks after one press",
+      "drs": [
+        "DR-2323"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "l446-fold",
       "date": "2026-12-22",
       "task": "Fold L446 into L381 (DR-2145)",

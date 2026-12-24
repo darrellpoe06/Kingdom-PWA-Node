@@ -67,7 +67,7 @@ import { arrangePhotos } from './picture-order-cloud.js';
 import EveryProperty from './EveryProperty.jsx';
 import BringRecords from './BringRecords.jsx';
 import ManagerHomes, { ClosedHomes } from './ManagerHomes.jsx'; import { openHome } from './manager-homes-cloud.js';
-import { runReminders } from './every-property-cloud.js';
+import { runReminders } from './every-property-cloud.js'; import { keepWhoLivesHere } from './keep-who-lives-here.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
 import { VacancyCard } from './Storefront.jsx';
@@ -1122,6 +1122,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     },
   };
   useEffect(() => { if (realRole === 'owner' || realRole === 'manager') runReminders(); }, [realRole]);
+  // What we already know about a tenant is kept, without a press (DR-2323). An owner's own screen only.
+  useEffect(() => { if (realRole === 'owner' && !preview && rentals.length && doors.length) keepWhoLivesHere({ rentals, doors, invites }).then((k) => { if (k.length) { boot(); refresh(); } }); }, [realRole, preview, rentals.length, doors.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const documentJob = async (requestId, outcome, followup, note) => {
     if (!workDoor) return;

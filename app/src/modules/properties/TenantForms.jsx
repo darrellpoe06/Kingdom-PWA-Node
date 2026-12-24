@@ -26,6 +26,7 @@ import { SignedRecord } from './SignYes.jsx';
 import { decideTenantForm, fillFromApplication, loadRecordChanges, loadTenantForms, readyToText, saveTenancyDetails, tenancyFor } from './tenant-form-cloud.js';
 import { loadApplications } from './applications-cloud.js';
 import { APPLICATIONS_CHANGED, applicationsFor, fillPlan } from './past-applications.js';
+import { stillGains, takenAway } from './keep-who-lives-here.js';
 import { applyUrl } from './apply-link.js';
 import { smsHref } from '../../lib/dispatch.js';
 import { formatPhone } from '../../lib/member-contact.js';
@@ -311,7 +312,20 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
     [rentals, doors, invites, state, justFilled]
   );
 
-  const plan = useMemo(() => fillPlan(rows, applications).filter((p) => !justFilled[p.row.id]), [rows, applications, justFilled]);
+  const offers = useMemo(() => fillPlan(rows, applications).filter((p) => !justFilled[p.row.id]), [rows, applications, justFilled]);
+  // An answer somebody took away is not offered back (DR-2323).
+  const [gone, setGone] = useState({});
+  useEffect(() => {
+    let on = true;
+    for (const { row } of offers) {
+      if (row.door && Object.keys(row.answers).length && io.loadRecordChanges)
+        io.loadRecordChanges(row.door.id).then((r) => on && r?.ok && setGone((g) => ({ ...g, [row.id]: takenAway(r.changes, row.answers) })));
+    }
+    return () => {
+      on = false;
+    };
+  }, [offers, io]);
+  const plan = useMemo(() => offers.filter((p) => stillGains(p, gone[p.row.id])), [offers, gone]);
   const open = useMemo(() => openHomes(rentals), [rentals]);
 
   const run = async (work, done) => {
@@ -373,7 +387,7 @@ export default function TenantForms({ rentals = [], doors = [], invites = [], on
       setBad('');
       const missed = [];
       for (const { row, app } of plan) {
-        const r = await io.fillFromApplication({ row, app });
+        const r = await io.fillFromApplication({ row, app, leave: gone[row.id] });
         if (!r?.ok) missed.push(row.place);
         else setJustFilled((p) => ({ ...p, [row.id]: app.applicant_name }));
       }

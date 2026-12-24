@@ -11,6 +11,7 @@
 // =============================================================================
 import { parseCsv } from '../../lib/csv.js';
 import { unzipEntries } from '../../lib/tv-time-import-zip.js';
+import { isPast } from './applications.js';
 
 const words = (h) =>
   String(h || '')
@@ -196,8 +197,16 @@ export function detailsFromApplication(app = {}) {
     emergencyRelation: a['emergency.relationship'] || '',
     vehicles: [a['vehicles.year'], a['vehicles.makeModel'], a['vehicles.license']].filter(Boolean).join(' '),
   };
-  return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
+  // What the record keeps is trimmed, so a blank is not something to add.
+  return Object.fromEntries(
+    Object.entries(out)
+      .map(([k, v]) => [k, String(v).trim()])
+      .filter(([, v]) => v)
+  );
 }
+
+/** Marked as moving in, on a home they have rented all along (their application came from the old form). */
+const stillMovingIn = (row, app) => Boolean(row.livesHere && row.door?.status === 'pending' && isPast(app));
 
 /**
  * Every home whose tenant's own application is already here and still has
@@ -216,7 +225,7 @@ export function fillPlan(rows = [], applications = []) {
     if (!byPhone.length && phones.size > 1) continue;
     const app = (byPhone[0] || theirs[0]).app;
     const has = detailsFromApplication(app);
-    const adds = Object.keys(has).filter((k) => !row.answers?.[k]).length + Number(!row.phone && Boolean(app.applicant_phone)) + Number(finishesName(row.name, app));
+    const adds = Object.keys(has).filter((k) => !row.answers?.[k]).length + Number(!row.phone && Boolean(app.applicant_phone)) + Number(finishesName(row.name, app)) + Number(stillMovingIn(row, app));
     if (adds) plan.push({ row, app, adds });
   }
   return plan;
