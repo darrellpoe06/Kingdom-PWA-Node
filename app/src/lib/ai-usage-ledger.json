@@ -4827,6 +4827,22 @@
       "notes": ""
     },
     {
+      "id": "2026-12-24-signed-forms-and-applicant",
+      "date": "2026-12-24",
+      "task": "Forms signed by a yes; applicant told, their page seen",
+      "drs": [
+        "DR-2318",
+        "DR-2319"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "one-place-one-set-of-sections",
       "date": "2026-11-26",
       "task": "The new lesson screen uses the lesson's section plan and its one shared place; Read lists sections with you-are-here; Listen chapters numbered and marked",

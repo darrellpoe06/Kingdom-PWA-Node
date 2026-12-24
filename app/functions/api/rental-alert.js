@@ -24,6 +24,24 @@ export const alertWords = (kind, place) => ({
   url: '/properties/app/?p=applications',
 });
 
+// The word itself is never on a lock screen: only that there is news.
+export const NEWS = { title: 'News about your rental application', body: 'Tap to see where it stands with Poe Properties.' };
+
+/** An applicant with no account asked this phone to be told (DR-2319, 0380). The database says whether it really moved. */
+async function tellApplicant({ id, call, vapid }) {
+  const found = await call('rpc/application_news_for', { method: 'POST', body: JSON.stringify({ p_application: id }) });
+  if (!found.ok) return said({ error: 'unreachable' }, 502);
+  const phones = await found.json();
+  if (!phones.length) return said({ ok: true });
+  const words = { ...NEWS, url: `/properties/app/?application=${id}` };
+  const once = `application-moved:${id}:${phones[0].status}:${phones[0].moved_at}`;
+  const lock = await call('push_sends', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify([{ instance_id: phones[0].instance_id, topic: 'rental', dedupe_key: once, ...words }]) });
+  if (lock.status === 409) return said({ ok: true });
+  if (!lock.ok) return said({ error: 'unreachable' }, 502);
+  await fanOut({ subscriptions: phones, payload: buildPushPayload({ kind: 'rental', ...words, tag: `application:${id}` }), vapid, dedupeKey: once, fetchImpl: fetch });
+  return said({ ok: true });
+}
+
 export async function onRequestPost({ request, env = {} }) {
   const base = String(env.SUPABASE_URL || '')
     .trim()
@@ -38,7 +56,7 @@ export async function onRequestPost({ request, env = {} }) {
   } catch {
     return said({ error: 'bad-json' }, 400);
   }
-  if (!['application', 'tenant-form'].includes(ask?.kind) || !UUID.test(ask?.key || '')) return said({ error: 'bad-request' }, 400);
+  if (!['application', 'tenant-form', 'application-moved'].includes(ask?.kind) || !UUID.test(ask?.key || '')) return said({ error: 'bad-request' }, 400);
 
   const call = (path, init = {}) =>
     fetch(`${base}/rest/v1/${path}`, {
@@ -47,6 +65,7 @@ export async function onRequestPost({ request, env = {} }) {
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json', ...(init.headers || {}) },
     });
   try {
+    if (ask.kind === 'application-moved') return await tellApplicant({ id: ask.key, call, vapid });
     const found = await call('rpc/landlord_alert_for', { method: 'POST', body: JSON.stringify({ p_kind: ask.kind, p_key: ask.key }) });
     if (!found.ok) return said({ error: 'unreachable' }, 502);
     const row = (await found.json())[0];

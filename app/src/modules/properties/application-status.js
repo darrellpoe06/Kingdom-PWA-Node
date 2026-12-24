@@ -21,22 +21,29 @@ export function readStatusTarget(search = '') {
   return ID.test(id || '') ? id.toLowerCase() : null;
 }
 
-export function keepMyApplication(id) {
+const ALL = `${KEPT}s`;
+/** Every application sent from this phone, newest first. One kept only the last, and lost the first (DR-2319). */
+export function myKeptApplications() {
   try {
+    const last = window.localStorage.getItem(KEPT);
+    const all = JSON.parse(window.localStorage.getItem(ALL) || '[]').filter((k) => ID.test(k?.id || ''));
+    return ID.test(last || '') && !all.some((k) => k.id === last) ? [{ id: last, place: '' }, ...all] : all;
+  } catch {
+    return [];
+  }
+}
+
+export function keepMyApplication(id, place = '') {
+  try {
+    const all = [{ id, place }, ...myKeptApplications().filter((k) => k.id !== id)].slice(0, 20);
+    window.localStorage.setItem(ALL, JSON.stringify(all));
     window.localStorage.setItem(KEPT, id);
   } catch {
     /* a private window: the link itself still works */
   }
 }
 
-export function myKeptApplication() {
-  try {
-    const id = window.localStorage.getItem(KEPT);
-    return ID.test(id || '') ? id : null;
-  } catch {
-    return null;
-  }
-}
+export const myKeptApplication = () => myKeptApplications()[0]?.id || null;
 
 /**
  * The whole answer to someone who was not chosen. Darrell, 2026-12-24: "we just
@@ -57,9 +64,9 @@ export function someoneElseChosen(app = {}, applications = [], rentals = []) {
 
 /** What each mark says to the applicant. A reason is never sent to this page. */
 export const STANDS_AS = Object.freeze({
-  submitted: { title: 'We have it', body: 'Your application is in. We have not started on it yet.' },
-  reviewing: { title: 'Being reviewed', body: 'We are looking at your application now. Someone will call or text you about the next step.' },
-  approved: { title: 'Approved', body: 'You are approved. Someone will call or text you about moving in.' },
+  submitted: { title: 'We have it', body: 'Your application is in, and it is safe with us. We read every one ourselves. When we start on yours, this page will say Being reviewed. You do not need to do anything else.' },
+  reviewing: { title: 'Being reviewed', body: 'We are looking at your application now. We call your landlords and references, so please let them know to expect us. Then we call or text you.' },
+  approved: { title: 'Approved', body: 'You are approved. We will call or text you about the lease and moving in, and send you the link that opens your home. That is when you make your login: your cell number and a PIN.' },
   declined: { title: 'Not selected', body: `Thank you for applying. ${NOT_SELECTED} You are welcome to apply for another home.` },
   withdrawn: { title: 'Withdrawn', body: 'This application is closed. If that is not right, call us.' },
 });

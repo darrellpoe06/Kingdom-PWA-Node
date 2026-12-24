@@ -2,6 +2,7 @@
 // tenant-form-cloud — sending, reading and answering the tenant form (0358)
 // =============================================================================
 import { tellTheLandlord } from './tell-the-landlord.js';
+import { sendSigned } from './sign-form.js';
 import supabase, { signUpWithPhonePin, signInWithPhonePin } from '../../lib/supabase.js';
 import { createTenancy, updateTenancy, inviteToProperties, updateRental } from './cloud.js';
 import { tenancyForTenantInvite } from './staging.js';
@@ -29,16 +30,16 @@ export async function openLogin({ phone, pin, name }, auth = { signUp: signUpWit
   }
 }
 
-export async function submitTenantForm({ rentalId, first, last, phone, email, details }, client = supabase) {
+export async function submitTenantForm({ rentalId, first, last, phone, email, details, signed = '' }, client = supabase) {
   try {
-    const { data, error } = await client.rpc('submit_tenant_form', {
+    const { data, error } = await sendSigned(client, 'submit_tenant_form', {
       p_rental: rentalId,
       p_first: String(first || '').trim(),
       p_last: String(last || '').trim(),
       p_phone: String(phone || '').trim(),
       p_email: String(email || '').trim(),
       p_details: detailsFrom(details),
-    });
+    }, signed);
     if (error) return no(/not taking forms/.test(error.message) ? 'closed' : 'send', error);
     tellTheLandlord('tenant-form', rentalId);
     return { ok: true, state: data };
@@ -124,9 +125,9 @@ export async function decideTenantForm({ requestId, decision, tenancyId = null, 
   }
 }
 
-export async function saveTenancyDetails(tenancyId, values, client = supabase) {
+export async function saveTenancyDetails(tenancyId, values, client = supabase, words = '') {
   try {
-    const { error } = await client.rpc('save_tenancy_details', { p_tenancy: tenancyId, p_details: correctionsFrom(values) });
+    const { error } = await sendSigned(client, 'save_tenancy_details', { p_tenancy: tenancyId, p_details: correctionsFrom(values) }, words);
     return error ? no('write-failed', error) : { ok: true };
   } catch (e) {
     return no('unexpected', e);

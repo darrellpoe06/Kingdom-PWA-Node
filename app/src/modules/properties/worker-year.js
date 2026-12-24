@@ -31,14 +31,23 @@ export function dueDay(year) {
   while ([0, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
-export const daySaid = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+export const daySaid = (iso) =>
+  new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 /** Where one worker stands for one year. `about` is true while a later year's limit is not published here. */
 export function standing(w = {}, year) {
   const t = necThresholdForYear(year);
   const counted = Number(w.counted) || 0;
   const reached = counted >= t.amount;
-  return { limit: t.amount, about: t.approximate, counted, reached, needsForm: reached && !w.corporation, left: Math.max(0, t.amount - counted), needsW9: !w.w9_on && !w.w9 && counted > 0 };
+  return {
+    limit: t.amount,
+    about: t.approximate,
+    counted,
+    reached,
+    needsForm: reached && !w.corporation,
+    left: Math.max(0, t.amount - counted),
+    needsW9: !w.w9_on && !w.w9 && counted > 0,
+  };
 }
 
 /** What is still to be done, for the owner, in the order to do it. */
@@ -66,7 +75,20 @@ async function ask(go) {
 export const OPS = Object.freeze({
   year: (instanceId, year, c = supabase) => ask(() => c.rpc('worker_year', { p_instance: instanceId, p_year: year })),
   mine: (year, c = supabase) => ask(() => c.rpc('my_pay_year', { p_year: year })),
-  pay: (instanceId, p, c = supabase) => ask(() => c.rpc('write_worker_payment', { p_instance: instanceId, p_worker: p.worker, p_name: p.name, p_amount: p.amount, p_on: p.on, p_how: p.how, p_for: p.what })),
+  pay: (instanceId, p, c = supabase) =>
+    ask(() =>
+      c.rpc('write_worker_payment', { p_instance: instanceId, p_worker: p.worker, p_name: p.name, p_amount: p.amount, p_on: p.on, p_how: p.how, p_for: p.what })
+    ),
   correct: (id, how, remove = false, c = supabase) => ask(() => c.rpc('correct_worker_payment', { p_id: id, p_how: how, p_remove: remove })),
-  tax: (instanceId, t, c = supabase) => ask(() => c.rpc('set_worker_tax', { p_instance: instanceId, p_worker: t.worker, p_w9_on: t.w9_on, p_corporation: t.corporation, p_year: t.year ?? null, p_given: t.given ?? null })),
+  tax: (instanceId, t, c = supabase) =>
+    ask(() =>
+      c.rpc('set_worker_tax', {
+        p_instance: instanceId,
+        p_worker: t.worker,
+        p_w9_on: t.w9_on,
+        p_corporation: t.corporation,
+        p_year: t.year ?? null,
+        p_given: t.given ?? null,
+      })
+    ),
 });

@@ -1835,6 +1835,26 @@ const NODES = [
     seeds: [],
     ends: 'Read by every page of the home it lands on; the list of files, and taking one back out, are on the page itself.',
   }),
+  app('app/src/modules/properties/sign-form.js', {
+    id: 'form-signatures', name: 'A yes on a form is a signature (DR-2318)', purpose: 'Each form a person sends is kept as they signed it: the words, an exact copy, the name and the clock.',
+    reads: [{ res: 'db:form_signatures', token: "from('form_signatures')" }],
+    writes: [{ res: 'db:form_signatures', token: '_signed`' }],
+    seeds: [],
+    ends: "Read on the application, the tenant's home and the job it belongs to; saved or printed from there. Nobody edits or deletes one.",
+  }),
+  app('app/src/modules/properties/application-news.js', {
+    id: 'application-news', name: 'An applicant is told, and we see what they know (DR-2319)', purpose: "The applicant's phone is told when the application moves, and the landlord sees when their page was last opened and what it said.",
+    reads: [
+      { res: 'db:application_looks', token: "'what_they_know'" },
+      { res: 'db:application_phones', token: "'what_they_know'" },
+    ],
+    writes: [
+      { res: 'db:application_looks', token: "'i_looked_at_my_application'" },
+      { res: 'db:application_phones', token: "'tell_this_phone'" },
+    ],
+    seeds: [],
+    ends: 'One line on the application, and one alert to the phone that asked, sent by /api/rental-alert.',
+  }),
   app('app/src/modules/properties/worker-year.js', {
     id: 'worker-year', name: 'What each worker was paid this year, for their taxes and ours (DR-2317)', purpose: "Pay for jobs and other pay become one total a worker and the owner both read, with what the tax rule asks of each.",
     reads: [

@@ -6,6 +6,7 @@
 // people out and not allow them to see certain things". The database holds every
 // rule; this names the choices, builds the link and calls the functions.
 // =============================================================================
+import { sendSigned } from './sign-form.js';
 import supabase from '../../lib/supabase.js';
 import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
 import { POE_PROPERTIES } from './config.js';
@@ -181,8 +182,8 @@ export function priceSaid(answer) {
 
 export const openJobLook = (token, client = supabase) => call(client, 'open_job_look', { p_token: token });
 export const jobLookMedia = (token, doc, client = supabase) => call(client, 'job_look_media', { p_token: token, p_doc: doc });
-export const answerJobLook = (token, a, client = supabase) =>
-  call(client, 'answer_job_look', { p_token: token, p_can: a.can !== false, p_price: a.price || '', p_when: a.when || '', p_note: a.note || '' });
+export const answerJobLook = (token, a, client = supabase, words = '') =>
+  call({ rpc: (name, args) => sendSigned(client, name, args, words) }, 'answer_job_look', { p_token: token, p_can: a.can !== false, p_price: a.price || '', p_when: a.when || '', p_note: a.note || '' });
 
 export const readJobFacts = (requestId, client = supabase) => call(client, 'read_job_facts', { p_request: requestId });
 export const saveJobFacts = (requestId, facts, client = supabase) => call(client, 'save_job_facts', { p_request: requestId, p_facts: facts });

@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { PARTS, SEES, addToJob, answerLine, changeCrew, crewText, loadCrew, partOf, payCrew, priceSaid } from './job-crew.js';
 import { localToday } from '../../lib/giving-records.js';
+import { SignedRecord } from './SignYes.jsx';
 import { HOW, OPS as PAY } from './worker-year.js';
 import { phoneLoginEmail } from '../../lib/supabase.js';
 import { smsHref } from '../../lib/dispatch.js';
@@ -93,6 +94,7 @@ function Person({ c, title, busy, act, canPay }) {
         </span>
       </div>
       {said && <p className="text-sm font-semibold text-[#2F5D50]">{said}</p>}
+      {said && canPay && <SignedRecord subjectId={c.id} />}
       {canPay && c.part !== 'looking' && <Paid key={`${c.paid_amount}-${c.paid_tx_id}`} c={c} busy={busy} act={act} />}
       {!off && (
         <>

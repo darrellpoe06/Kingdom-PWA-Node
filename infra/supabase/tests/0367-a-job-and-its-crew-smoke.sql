@@ -37,7 +37,7 @@ BEGIN
   PERFORM pg_temp.stranger();
   page := open_job_look(look ->> 'token');
   IF page #>> '{job,title}' <> 'Leak under the sink' OR page #>> '{place,address}' <> '1 Job Way' OR jsonb_array_length(page -> 'pictures') <> 1 OR page -> 'history' <> 'null'::jsonb THEN RAISE EXCEPTION 'the page reads %', page; END IF;
-  IF page::text ~ 'Private Tenant|5550367|777' THEN RAISE EXCEPTION 'the page names the tenant or the rent: %', page; END IF;
+  IF page::text ~ 'Private Tenant|5550367|\m777\M' THEN RAISE EXCEPTION 'the page names the tenant or the rent: %', page; END IF;
   IF job_look_media(look ->> 'token', pic) IS NULL OR job_look_media(look ->> 'token', other) IS NOT NULL OR job_look_media(repeat('0', 64), pic) IS NOT NULL THEN RAISE EXCEPTION 'the pictures are not this job''s'; END IF;
   IF NOT answer_job_look(look ->> 'token', true, '$120', 'Friday', 'I have the part') THEN RAISE EXCEPTION 'the answer was refused'; END IF;
   BEGIN PERFORM 1 FROM work_order_crew; RAISE EXCEPTION 'a stranger reads the crew'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;

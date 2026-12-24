@@ -20,6 +20,8 @@ import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './
 import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
 import { finishText, statusText, someoneElseChosen } from './application-status.js';
+import TheirSide from './TheirSide.jsx';
+import { tellTheApplicant } from './tell-the-landlord.js';
 import { PapersSent } from './ApplicationPapers.jsx';
 import { leftBlank } from './ApplicationFields.jsx';
 import PastApplications from './PastApplications.jsx';
@@ -102,6 +104,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
     try {
       const r = await within(io.patchApplication(app.id, plan.patch), 'The save');
       if (!r?.ok) throw new Error(`That was not saved: ${r?.error || r?.reason || 'the database refused it'}.`);
+      if (['reviewing', 'approved', 'declined'].includes(status)) tellTheApplicant(app.id);
       setSaid(plan.statement);
       setDeciding(null);
       setReason('');
@@ -248,6 +251,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
                 )}
               </div>
             )}
+            {!app.past && <TheirSide key={app.status} app={app} />}
             {!app.past && <PapersSent applicationId={app.id} />}
             {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} applications={state.applications} />}
 

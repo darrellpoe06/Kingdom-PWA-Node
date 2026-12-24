@@ -7,6 +7,8 @@
 // =============================================================================
 import React, { useEffect, useState } from 'react';
 import { FactsList } from './JobFacts.jsx';
+import { KeepCopy, SignYes } from './SignYes.jsx';
+import { myCopyLines, signingWords, storedWords } from './sign-form.js';
 import { answerJobLook, answerLine, jobLookMedia, openJobLook } from './job-crew.js';
 
 const CLOUD = Object.freeze({ openJobLook, jobLookMedia, answerJobLook });
@@ -48,6 +50,8 @@ export default function JobLook({ token, io = CLOUD }) {
   const [a, setA] = useState({ can: true, price: '', when: '', note: '' });
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
+  const [yes, setYes] = useState(false);
+  const [asked, setAsked] = useState(false);
   useEffect(() => {
     let on = true;
     io.openJobLook(token).then((r) => {
@@ -72,9 +76,12 @@ export default function JobLook({ token, io = CLOUD }) {
   if (state.kind === 'closed') return wrap(<p>This job is closed, or the link was turned off. Call us if you think that is a mistake.</p>);
   const { job, place, pictures, history, part, facts } = state.page;
   const where = [place.address, place.unit, place.city, place.state, place.zip].filter(Boolean).join(', ');
+  const words = signingWords('this answer about the job');
   const send = async () => {
+    setAsked(true);
+    if (a.can !== false && !yes) return;
     setBusy(true);
-    const r = await io.answerJobLook(token, a);
+    const r = await io.answerJobLook(token, a, undefined, a.can === false ? '' : storedWords(words));
     setBusy(false);
     setSaid(
       r.ok && r.data ? `Sent: ${answerLine(a)}. You can change it here any time.` : 'That did not send. Everything you typed is still here. Press Send again.'
@@ -160,9 +167,13 @@ export default function JobLook({ token, io = CLOUD }) {
         </label>
       </fieldset>
       <p className="pp-panel-note">Please tell us, not the tenant, what it might be. We find out what is true, make the plan, and tell the tenant ourselves.</p>
+      {a.can !== false && <SignYes words={words} checked={yes} onChange={setYes} asked={asked} />}
       <button type="button" className={`pp-btn mt-3 ${FOCUS}`} disabled={busy} onClick={send}>
         {busy ? 'Sending…' : 'Send'}
       </button>
+      {said.startsWith('Sent') && a.can !== false && (
+        <KeepCopy lines={myCopyLines({ what: `answer about ${job.title}`, name: 'me', words: storedWords(words), answers: { price: a.price, when: a.when, note: a.note } })} name="My answer about the job" />
+      )}
       {said && (
         <p role="status" className="pp-panel-note">
           {said}

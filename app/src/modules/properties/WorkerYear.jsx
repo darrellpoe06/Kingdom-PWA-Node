@@ -62,12 +62,13 @@ export function MyPayYear({ ops = OPS, today = localToday() }) {
         return (
           <div key={p.payer} className="mt-2" data-testid="my-pay">
             <p className="text-sm text-[#1A1815]">
-              <strong>{p.payer}</strong> paid you {money(Number(p.counted) + Number(p.not_counted))} in {year}, in {p.lines.length} {p.lines.length === 1 ? 'payment' : 'payments'}.
+              <strong>{p.payer}</strong> paid you {money(Number(p.counted) + Number(p.not_counted))} in {year}, in {p.lines.length}{' '}
+              {p.lines.length === 1 ? 'payment' : 'payments'}.
             </p>
             {s.needsW9 && (
               <p className="text-sm text-[#1A1815] mt-1" data-testid="my-w9">
-                Please fill in and sign a W-9 and hand it to us in person. It has your tax number, so do not type it here or text it. Without it, the law can make us hold back part of your
-                pay for tax. <Out to={LINKS.w9}>Get the W-9 from the IRS</Out>
+                Please fill in and sign a W-9 and hand it to us in person. It has your tax number, so do not type it here or text it. Without it, the law can
+                make us hold back part of your pay for tax. <Out to={LINKS.w9}>Get the W-9 from the IRS</Out>
               </p>
             )}
             {s.needsForm && !p.form_given && (
@@ -76,10 +77,17 @@ export function MyPayYear({ ops = OPS, today = localToday() }) {
                 {s.about ? ' (the last limit we have checked)' : ''}, so you will get a Form 1099-NEC from us by {daySaid(dueDay(year))}.
               </p>
             )}
-            {p.form_given && <p className="text-sm text-[#1A1815] mt-1">Your {year} Form 1099-NEC was given to you on {daySaid(p.form_given)}. If you cannot find it, tell us.</p>}
-            {!s.needsForm && <p className={`${SMALL} mt-1`}>You may not get a tax form from us for this amount. It is still income: it goes on your taxes either way.</p>}
+            {p.form_given && (
+              <p className="text-sm text-[#1A1815] mt-1">
+                Your {year} Form 1099-NEC was given to you on {daySaid(p.form_given)}. If you cannot find it, tell us.
+              </p>
+            )}
+            {!s.needsForm && (
+              <p className={`${SMALL} mt-1`}>You may not get a tax form from us for this amount. It is still income: it goes on your taxes either way.</p>
+            )}
             <p className={`${SMALL} mt-1`}>
-              Nothing was held back for tax. Many workers set some of each payment aside, and some pay the IRS four times a year. A tax preparer can tell you what fits you.
+              Nothing was held back for tax. Many workers set some of each payment aside, and some pay the IRS four times a year. A tax preparer can tell you
+              what fits you.
             </p>
             <details className={SMALL}>
               <summary className="cursor-pointer min-h-[44px] flex items-center">Every payment</summary>
@@ -92,7 +100,16 @@ export function MyPayYear({ ops = OPS, today = localToday() }) {
             <ReportActions
               label="Keep a copy"
               filenameBase={`my-pay-${year}`}
-              buildModel={() => ({ title: `Pay received in ${year}`, subtitle: `From ${p.payer}`, meta: [{ label: 'Total', value: money(Number(p.counted) + Number(p.not_counted)) }, { label: 'This is', value: 'a list of payments, not a tax form' }], columns: COLUMNS, groups: [{ label: p.payer, rows: linesOf(p.lines) }] })}
+              buildModel={() => ({
+                title: `Pay received in ${year}`,
+                subtitle: `From ${p.payer}`,
+                meta: [
+                  { label: 'Total', value: money(Number(p.counted) + Number(p.not_counted)) },
+                  { label: 'This is', value: 'a list of payments, not a tax form' },
+                ],
+                columns: COLUMNS,
+                groups: [{ label: p.payer, rows: linesOf(p.lines) }],
+              })}
             />
           </div>
         );
@@ -137,7 +154,14 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
         </ul>
       )}
       <label className="flex items-center gap-3 min-h-[44px] text-sm text-[#1A1815]">
-        <input type="checkbox" className="w-5 h-5" checked={!!w.w9_on} disabled={busy} data-testid="w9" onChange={(e) => tax({ w9_on: e.target.checked ? localToday() : null })} />
+        <input
+          type="checkbox"
+          className="w-5 h-5"
+          checked={!!w.w9_on}
+          disabled={busy}
+          data-testid="w9"
+          onChange={(e) => tax({ w9_on: e.target.checked ? localToday() : null })}
+        />
         <span>We have their signed W-9{w.w9_on ? `, since ${daySaid(w.w9_on)}` : ''}</span>
       </label>
       <label className="flex items-center gap-3 min-h-[44px] text-sm text-[#1A1815]">
@@ -146,7 +170,14 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
       </label>
       {s.needsForm && (
         <label className="flex items-center gap-3 min-h-[44px] text-sm text-[#1A1815]">
-          <input type="checkbox" className="w-5 h-5" checked={!!w.form_given} disabled={busy} data-testid="form-given" onChange={(e) => tax({ year, given: e.target.checked ? localToday() : null })} />
+          <input
+            type="checkbox"
+            className="w-5 h-5"
+            checked={!!w.form_given}
+            disabled={busy}
+            data-testid="form-given"
+            onChange={(e) => tax({ year, given: e.target.checked ? localToday() : null })}
+          />
           <span>
             Their {year} form was given to them and filed with the IRS{w.form_given ? `, ${daySaid(w.form_given)}` : ''}
           </span>
@@ -158,7 +189,14 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
           {w.lines.map((l) => (
             <li key={l.id} className="flex flex-wrap items-center gap-2 py-1">
               <span>{`${daySaid(l.on)}: ${money(l.amount)}${l.for ? `, ${l.for}` : ''}`}</span>
-              <select className="border border-[#E8E4DC] bg-white text-[#1A1815] px-2 min-h-[44px]" value={l.how || ''} disabled={busy} aria-label={`How ${money(l.amount)} was paid`} data-testid={`how-${l.id}`} onChange={(e) => run(() => ops.correct(l.id, e.target.value))}>
+              <select
+                className="border border-[#E8E4DC] bg-white text-[#1A1815] px-2 min-h-[44px]"
+                value={l.how || ''}
+                disabled={busy}
+                aria-label={`How ${money(l.amount)} was paid`}
+                data-testid={`how-${l.id}`}
+                onChange={(e) => run(() => ops.correct(l.id, e.target.value))}
+              >
                 {!l.how && <option value="">How was it paid?</option>}
                 {Object.entries(HOW).map(([k, v]) => (
                   <option key={k} value={k}>
@@ -167,7 +205,12 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
                 ))}
               </select>
               {!l.job && (
-                <button type="button" className={PLAIN} disabled={busy} onClick={() => window.confirm('Take this payment off the list?') && run(() => ops.correct(l.id, null, true))}>
+                <button
+                  type="button"
+                  className={PLAIN}
+                  disabled={busy}
+                  onClick={() => window.confirm('Take this payment off the list?') && run(() => ops.correct(l.id, null, true))}
+                >
                   It was a mistake
                 </button>
               )}
@@ -193,7 +236,13 @@ export default function WorkerYear({ instanceId, invites = [], ops = OPS, today 
   }, [instanceId, load]);
   const workers = (r?.ok && r.data) || [];
   const due = workers.filter((w) => standing(w, year).needsForm);
-  const known = [...new Map((invites || []).filter((i) => ['field_worker', 'manager'].includes(i.role_label) && i.claimed_by && !i.revoked && i.display_name).map((i) => [i.claimed_by, i.display_name])).entries()];
+  const known = [
+    ...new Map(
+      (invites || [])
+        .filter((i) => ['field_worker', 'manager'].includes(i.role_label) && i.claimed_by && !i.revoked && i.display_name)
+        .map((i) => [i.claimed_by, i.display_name])
+    ).entries(),
+  ];
   const add = async () => {
     const name = form.who ? known.find(([id]) => id === form.who)?.[1] : form.name.trim();
     const res = await ops.pay(instanceId, { worker: form.who, name, amount: Number(form.amount), on: form.on, how: form.how, what: form.what.trim() });
@@ -233,14 +282,24 @@ export default function WorkerYear({ instanceId, invites = [], ops = OPS, today 
             <ReportActions
               label="For your tax preparer"
               filenameBase={`worker-pay-${year}`}
-              buildModel={() => ({ title: `Worker pay, ${year}`, subtitle: 'Every payment written down in Poe Properties', meta: [{ label: 'Workers who need a Form 1099-NEC', value: due.map((w) => `${w.name} ${money(w.counted)}`).join('; ') || 'none' }], columns: COLUMNS, groups: workers.map((w) => ({ label: w.name, rows: linesOf(w.lines) })) })}
+              buildModel={() => ({
+                title: `Worker pay, ${year}`,
+                subtitle: 'Every payment written down in Poe Properties',
+                meta: [{ label: 'Workers who need a Form 1099-NEC', value: due.map((w) => `${w.name} ${money(w.counted)}`).join('; ') || 'none' }],
+                columns: COLUMNS,
+                groups: workers.map((w) => ({ label: w.name, rows: linesOf(w.lines) })),
+              })}
             />
           )}
         </>
       )}
       <div className="border-t border-[#E8E4DC] mt-3 pt-3" data-testid="pay-form">
         <p className="text-sm font-semibold text-[#1A1815]">Write down a payment that was not for one job</p>
-        <p className={SMALL}>Pay for a job is written on the job, with We paid them, and is counted here by itself. Either one goes to the books by itself. Pay written only in Money, by hand or from the bank, is not in this total: write it here too. The books match the two by name, amount and day, so it is not counted twice there.</p>
+        <p className={SMALL}>
+          Pay for a job is written on the job, with We paid them, and is counted here by itself. Either one goes to the books by itself. Pay written only in
+          Money, by hand or from the bank, is not in this total: write it here too. The books match the two by name, amount and day, so it is not counted twice
+          there.
+        </p>
         <div className="grid gap-2 sm:grid-cols-2 mt-2">
           <label className={SMALL}>
             Who
@@ -261,7 +320,13 @@ export default function WorkerYear({ instanceId, invites = [], ops = OPS, today 
           )}
           <label className={SMALL}>
             How much ($)
-            <input className={FIELD} inputMode="decimal" value={form.amount} data-testid="pay-amount" onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/[^\d.]/g, '') })} />
+            <input
+              className={FIELD}
+              inputMode="decimal"
+              value={form.amount}
+              data-testid="pay-amount"
+              onChange={(e) => setForm({ ...form, amount: e.target.value.replace(/[^\d.]/g, '') })}
+            />
           </label>
           <label className={SMALL}>
             The day
@@ -282,7 +347,13 @@ export default function WorkerYear({ instanceId, invites = [], ops = OPS, today 
             <input className={FIELD} value={form.what} placeholder="Mowing in June" onChange={(e) => setForm({ ...form, what: e.target.value })} />
           </label>
         </div>
-        <button type="button" className={`${MAIN} mt-2`} disabled={!(Number(form.amount) > 0) || (!form.who && !form.name.trim()) || !form.on} data-testid="pay-save" onClick={add}>
+        <button
+          type="button"
+          className={`${MAIN} mt-2`}
+          disabled={!(Number(form.amount) > 0) || (!form.who && !form.name.trim()) || !form.on}
+          data-testid="pay-save"
+          onClick={add}
+        >
           Write it down
         </button>
         {said && (
@@ -295,15 +366,24 @@ export default function WorkerYear({ instanceId, invites = [], ops = OPS, today 
         <summary className="cursor-pointer min-h-[44px] flex items-center text-[#1A1815]">How to send the forms</summary>
         <ol className="list-decimal pl-5 space-y-1">
           <li>
-            Get each worker&rsquo;s signed W-9, on paper, and keep it locked up. Their tax number is never typed into this page. <Out to={LINKS.w9}>The W-9</Out>
+            Get each worker&rsquo;s signed W-9, on paper, and keep it locked up. Their tax number is never typed into this page.{' '}
+            <Out to={LINKS.w9}>The W-9</Out>
           </li>
           <li>
-            File free at the IRS, which also makes the worker&rsquo;s copy. It needs a code the IRS can take up to 45 days to give, so ask for it early. <Out to={LINKS.iris}>IRS free filing (IRIS)</Out>
+            File free at the IRS, which also makes the worker&rsquo;s copy. It needs a code the IRS can take up to 45 days to give, so ask for it early.{' '}
+            <Out to={LINKS.iris}>IRS free filing (IRIS)</Out>
           </li>
-          <li>No code in time? A tax preparer or a paid filing service can file without yours, and fewer than 10 forms may go on the IRS&rsquo;s own paper forms, ordered from the IRS. A copy printed from a website is not accepted.</li>
-          <li>Give the worker their copy by the same day, then tick it above. Keep everything three years or more. Illinois asks for these only when it writes to you.</li>
           <li>
-            Someone you direct like an employee, with your hours and your tools, may be an employee and not a 1099 worker. Ask your tax preparer. <Out to={LINKS.nec}>The IRS&rsquo;s instructions</Out>
+            No code in time? A tax preparer or a paid filing service can file without yours, and fewer than 10 forms may go on the IRS&rsquo;s own paper forms,
+            ordered from the IRS. A copy printed from a website is not accepted.
+          </li>
+          <li>
+            Give the worker their copy by the same day, then tick it above. Keep everything three years or more. Illinois asks for these only when it writes to
+            you.
+          </li>
+          <li>
+            Someone you direct like an employee, with your hours and your tools, may be an employee and not a 1099 worker. Ask your tax preparer.{' '}
+            <Out to={LINKS.nec}>The IRS&rsquo;s instructions</Out>
           </li>
         </ol>
       </details>

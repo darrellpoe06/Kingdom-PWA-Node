@@ -74,6 +74,7 @@ function SignForm({ doc, role, onDone }) {
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} aria-label="I agree to sign electronically" />
         <span>{ESIGN_CONSENT}</span>
       </label>
+      {role === 'tenant' && <p className="text-sm text-[#1A1815] mt-2" style={serif}>We keep the exact paper you signed with your name, the day and the time, and either of us can show it later, in court if it ever came to that. It stays in your Documents. If you would rather sign on paper, or want a paper copy, call us. It is free.</p>}
       <label className="block text-xs text-[#5A5751] mt-2">Your full legal name
         <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Your full legal name" className={`${field} block w-full`} style={serif} maxLength={120} />
       </label>

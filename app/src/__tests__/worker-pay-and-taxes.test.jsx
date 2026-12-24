@@ -32,8 +32,26 @@ const put = (el, value) =>
     el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
   });
 const line = (o = {}) => ({ id: 'p1', amount: 2100, on: '2026-05-01', how: 'check', for: 'Roof', job: true, ...o });
-const who = (o = {}) => ({ worker: 'u1', name: 'Cal Worker', signs_in: true, counted: 2100, not_counted: 0, how_unknown: 0, lines: [line()], w9_on: null, corporation: false, form_given: null, ...o });
-const opsFor = (rows) => ({ year: vi.fn(async () => ({ ok: true, data: rows })), mine: vi.fn(async () => ({ ok: true, data: rows })), pay: vi.fn(async () => ({ ok: true })), correct: vi.fn(async () => ({ ok: true })), tax: vi.fn(async () => ({ ok: true })) });
+const who = (o = {}) => ({
+  worker: 'u1',
+  name: 'Cal Worker',
+  signs_in: true,
+  counted: 2100,
+  not_counted: 0,
+  how_unknown: 0,
+  lines: [line()],
+  w9_on: null,
+  corporation: false,
+  form_given: null,
+  ...o,
+});
+const opsFor = (rows) => ({
+  year: vi.fn(async () => ({ ok: true, data: rows })),
+  mine: vi.fn(async () => ({ ok: true, data: rows })),
+  pay: vi.fn(async () => ({ ok: true })),
+  correct: vi.fn(async () => ({ ok: true })),
+  tax: vi.fn(async () => ({ ok: true })),
+});
 
 describe('the rule', () => {
   it('is $2,000 for 2026 and $600 for 2025, at the line and not only past it', () => {
@@ -48,14 +66,21 @@ describe('the rule', () => {
   });
   it('asks nothing of a corporation but keeps the W-9 first', () => {
     expect(standing({ counted: 9000, corporation: true }, 2026).needsForm).toBe(false);
-    expect(toDo(who({ how_unknown: 2 }), 2026)).toEqual(['Get their signed W-9 now', 'Say how 2 payments were made', 'Send their 2026 Form 1099-NEC by February 1, 2027']);
+    expect(toDo(who({ how_unknown: 2 }), 2026)).toEqual([
+      'Get their signed W-9 now',
+      'Say how 2 payments were made',
+      'Send their 2026 Form 1099-NEC by February 1, 2027',
+    ]);
     expect(toDo(who({ w9_on: '2026-05-01', form_given: '2027-01-15' }), 2026)).toEqual([]);
   });
 });
 
 describe('the owner', () => {
   it('sees who needs a form, the day, and marks the W-9', async () => {
-    const ops = opsFor([who(), who({ worker: 'n:dee', name: 'Dee', counted: 90, signs_in: false, lines: [line({ id: 'p2', amount: 90, how: null, job: false })], how_unknown: 1 })]);
+    const ops = opsFor([
+      who(),
+      who({ worker: 'n:dee', name: 'Dee', counted: 90, signs_in: false, lines: [line({ id: 'p2', amount: 90, how: null, job: false })], how_unknown: 1 }),
+    ]);
     await show(<WorkerYear instanceId="i" ops={ops} today="2026-12-24" />);
     expect(one('year-says').textContent).toMatch(/1 worker needs a 2026 Form 1099-NEC\. Due February 1, 2027/);
     await click(all('w9')[0]);
@@ -70,7 +95,9 @@ describe('the owner', () => {
   });
   it('writes down pay for someone with an account by their account', async () => {
     const ops = opsFor([]);
-    await show(<WorkerYear instanceId="i" ops={ops} today="2026-12-24" invites={[{ role_label: 'field_worker', claimed_by: 'u1', display_name: 'Cal Worker' }]} />);
+    await show(
+      <WorkerYear instanceId="i" ops={ops} today="2026-12-24" invites={[{ role_label: 'field_worker', claimed_by: 'u1', display_name: 'Cal Worker' }]} />
+    );
     await put(one('pay-who'), 'u1');
     await put(one('pay-amount'), '$120');
     await click(one('pay-save'));
