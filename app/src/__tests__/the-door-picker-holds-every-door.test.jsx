@@ -121,7 +121,9 @@ describe('the landlord door picker', () => {
     // The board's order (showcase_order), and the board's name for every door.
     expect(options[0]).toBe('805 North Prospect Avenue Apt 12');
     expect(options[11]).toBe('805 North Prospect Avenue Apt 1');
-    expect(options).not.toContain('805 North Prospect Avenue Apt 1');
+    // One name for a home, everywhere: never the same door written two ways.
+    expect(new Set(options).size).toBe(12);
+    expect(options.join()).not.toContain('·');
   });
 
   it('picking a door with no tenancy selects it', async () => {
