@@ -1,5 +1,6 @@
 // Somebody outside asks whether the house still picks up its work (DR-2333).
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { houseVerdict, houseWorkflows } from '../../../scripts/house-answers.mjs';
 
@@ -20,6 +21,6 @@ it('knows the house lanes, and is itself outside', () => {
   const lanes = houseWorkflows();
   expect(lanes).toEqual(expect.arrayContaining(['nas-health.yml', 'loops-health.yml', 'ops-queue-health.yml']));
   expect(lanes).not.toContain('house-runner-arm.yml');
-  const wf = readFileSync(new URL('../../../.github/workflows/site-health.yml', import.meta.url), 'utf8');
+  const wf = readFileSync(join(process.cwd(), '..', '.github', 'workflows', 'site-health.yml'), 'utf8');
   expect(wf).toMatch(/ {2}house:\n {4}runs-on: ubuntu-latest[\s\S]*house-answers\.mjs/);
 });
