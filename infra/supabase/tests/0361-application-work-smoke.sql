@@ -1,5 +1,5 @@
 -- 0361-0363 SMOKE -- who is told, what a call keeps, and finishing an application
--- (DR-2278, DR-2279, DR-2280). One transaction, ROLLS BACK.
+-- (DR-2278, DR-2283, DR-2280). One transaction, ROLLS BACK.
 -- PASS prints 'APPLICATION WORK SMOKE: PASS'.
 BEGIN;
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, created_at, updated_at)

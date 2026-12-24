@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0362 -- every call about an applicant is written down (DR-2279)
+-- 0362 -- every call about an applicant is written down (DR-2283)
 -- =============================================================================
 -- Darrell 2026-12-23: "The process should be to call the landlord, call the
 -- references, and take notes about everything that they say. Ask questions,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS public.application_calls (
 );
 CREATE INDEX IF NOT EXISTS application_calls_app_idx ON public.application_calls(application_id, called_at);
 COMMENT ON TABLE public.application_calls IS
-  'DR-2279: one row per call made about an applicant, never written over. Written only by record_application_call.';
+  'DR-2283: one row per call made about an applicant, never written over. Written only by record_application_call.';
 REVOKE ALL ON public.application_calls FROM anon, authenticated;
 GRANT SELECT ON public.application_calls TO authenticated;
 ALTER TABLE public.application_calls ENABLE ROW LEVEL SECURITY;

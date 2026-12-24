@@ -380,7 +380,7 @@ export const PROTECTED_CLASS_TERMS = Object.freeze([
   'national origin', 'nationality', 'disability', 'disabled', 'handicap',
   'children', 'pregnan', 'ethnic', 'accent', 'church', 'muslim', 'christian',
   // Illinois adds these to the federal list (Illinois Human Rights Act; IDHR's
-  // housing list, read 2026-12-23, DR-2279). A voucher is income like any other.
+  // housing list, read 2026-12-23, DR-2283). A voucher is income like any other.
   'ancestry', 'sexual orientation', 'marital', 'married', 'military', 'veteran', 'order of protection',
   'immigra', 'citizenship', 'undocumented', 'arrest', 'source of income', 'section 8', 'voucher', 'housing assistance',
 ]);

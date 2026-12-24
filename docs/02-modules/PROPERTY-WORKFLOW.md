@@ -6,7 +6,7 @@ Who does each step, where in the app, what it writes, and what reads it next. On
 | --- | --- | --- | --- | --- | --- |
 | 1. List a home | Owner | Properties, Doors | `rentals`, `property_photos` | the public listing | Working |
 | 2. Apply | Anyone, no account | the home's Apply, a texted link, the code at the door | `rental_applications`, `application_documents` | Applications, the bar in both apps, the owners' and managers' phones | Working; the phone alert waits on a real phone (DR-2278) |
-| 3. Evaluate and decide | Owner, or a manager given it | Applications: the calls, the tax record, then the decision | `application_calls`, `rental_applications` | the applicant's own status page | Working (DR-2279); the steps are at the top of Applications |
+| 3. Evaluate and decide | Owner, or a manager given it | Applications: the calls, the tax record, then the decision | `application_calls`, `rental_applications` | the applicant's own status page | Working (DR-2283); the steps are at the top of Applications |
 | 4. Move in | Owner | Applications, "Current tenants" | `rental_tenancies`, `tenancy_details` | the tenant's login, Rent, Messages | With DR-2246 |
 | 5. Lease and papers | Owner, then tenant | Documents, Files, My papers | `property_documents`, `property_document_reads`, signatures | the home's history, each paper's record | Working |
 | 6. Pay rent | Tenant reports, owner confirms | Rent | `rent_records` | the books, Real Estate | Working; a card payment needs the Stripe key |
