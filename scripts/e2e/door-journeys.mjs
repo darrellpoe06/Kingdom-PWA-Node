@@ -924,6 +924,25 @@ async function run() {
       await waitFor(async () => /12 Elm Street/.test(await lp.getByTestId('door-picker').evaluate((el) => el.selectedOptions[0]?.textContent || '').catch(() => '')), 'the new home to be the one chosen');
       await lp.screenshot({ path: join(SHOTS, 'L1-first-door.png'), fullPage: true });
     });
+    // L2. THEIR OWN RECORDS COME WITH THEM (DR-2316): a list from another app, picked as
+    // it is, becomes a home, its tenant and a payment, and the same file adds nothing twice.
+    await step('L2 the new landlord brings in their own list, once', async () => {
+      const mine = `(SELECT id FROM instances WHERE slug = 'll-${NEWLL_HEX}')`;
+      const list = (name, text) => ({ name, mimeType: 'text/csv', buffer: Buffer.from(text) });
+      await lp.getByTestId('door-picker').selectOption('every');
+      await lp.getByTestId('every-tab-records').click({ timeout: 15000 });
+      for (const [round, want] of [['first', '1 home, 1 tenant'], ['second', 'nothing new']]) {
+        await lp.getByTestId('bring-file').setInputFiles(list('rent-roll.csv', 'Property,Resident,Lease Start,Rent,SSN\n"9 Pine Rd Apt 4, Urbana, IL 61801",Di Fox,2026-02-01,"$1,100.00",123-45-6789\n'));
+        await lp.getByTestId('bring-go').click({ timeout: 15000 });
+        await waitFor(async () => (await lp.getByTestId('bring-said').innerText().catch(() => '')).includes(want), `the ${round} time to say "${want}"`);
+      }
+      await lp.getByTestId('bring-file').setInputFiles(list('payments.csv', 'Date,Tenant,Amount Paid\n3/1/2026,Di Fox,1100\n'));
+      await lp.getByTestId('bring-go').click({ timeout: 15000 });
+      await waitFor(() => sql(`SELECT t.tenant_name || '|' || r.amount || '|' || r.status FROM rent_records r JOIN rental_tenancies t ON t.id = r.tenancy_id WHERE r.instance_id = ${mine}`) === 'Di Fox|1100|confirmed', 'the payment to land on its tenant');
+      const held = sql(`SELECT count(*) || '|' || (SELECT count(*) FROM rental_tenancies WHERE instance_id = ${mine}) || '|' || (SELECT count(*) FROM tenancy_notes WHERE instance_id = ${mine} AND body LIKE '%123-45%') FROM rentals WHERE instance_id = ${mine}`);
+      if (held !== '2|1|0') throw new Error(`homes, tenants and SSNs read "${held}", not 2|1|0`);
+      await lp.screenshot({ path: join(SHOTS, 'L2-brought-in.png'), fullPage: true });
+    });
   } finally {
     clearTimeout(killer);
     // A fault that stays behind makes the NEXT run prove the wrong thing

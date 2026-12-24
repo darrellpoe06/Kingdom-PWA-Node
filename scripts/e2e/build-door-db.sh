@@ -111,7 +111,11 @@ for f in \
   0291-borrowing-goes-both-ways.sql \
   0309-a-door-shows-its-pictures-to-its-people.sql \
   0310-a-work-order-keeps-its-pictures-and-a-name-typed-once-is-offered-after.sql \
-  0314-the-building-shares-one-picture-pool.sql; do
+  0314-the-building-shares-one-picture-pool.sql \
+  0275-a-tenant-waits-for-the-landlords-yes.sql \
+  0357-taking-away-access-takes-it-away.sql \
+  0358-the-tenant-form.sql \
+  0377-a-landlord-brings-in-their-records.sql; do
   for i in 1 2; do P -f "$MIG/$f"; done
 done
 

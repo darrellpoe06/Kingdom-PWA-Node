@@ -58,7 +58,7 @@ const NONE = [];
 /** What this tab clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const APPLICATION_KINDS = Object.freeze(['application-new']);
 
-export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBringIn = false, onMovedIn = () => {}, io = CLOUD }) {
+export default function ApplicationsTab({ instanceId = null, rentals = [], tenancies = NONE, canBringIn = false, onMovedIn = () => {}, io = CLOUD }) {
   const [state, setState] = useState({ loading: true, ok: false, reason: '', applications: [] });
   const [open, setOpen] = useState(null);
   const [deciding, setDeciding] = useState(null); // { id, status }
@@ -385,7 +385,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
             {board.statement}
           </p>
           <TheWay />
-          {canBringIn && <PastApplications rentals={rentals} here={state.applications.filter((a) => a.imported_from)} onDone={read} />}
+          {canBringIn && <PastApplications instanceId={instanceId} rentals={rentals} here={state.applications.filter((a) => a.imported_from)} onDone={read} />}
           {said && (
             <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">
               {said}

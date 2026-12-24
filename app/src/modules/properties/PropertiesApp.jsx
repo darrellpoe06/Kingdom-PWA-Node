@@ -65,6 +65,7 @@ import { toTimelineEvents } from './systems.js';
 import { archiveOf } from './apartment.js';
 import { arrangePhotos } from './picture-order-cloud.js';
 import EveryProperty from './EveryProperty.jsx';
+import BringRecords from './BringRecords.jsx';
 import ManagerHomes, { ClosedHomes } from './ManagerHomes.jsx'; import { openHome } from './manager-homes-cloud.js';
 import { runReminders } from './every-property-cloud.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
@@ -1226,10 +1227,17 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     say(res.ok ? 'Saved.' : `Not saved: ${res.reason}`);
     if (res.ok) {
       announceRentalChange({ slug: res.row?.slug || null, uuid: res.row?.id || null, patch: fields });
+      setActiveId(res.row?.id || ''); // the home just added is the one in hand, and the picker says so
       boot();
     }
     return res;
   };
+
+  // THEIR OWN RECORDS, BROUGHT IN (DR-2316): the first thing beside "add a home" for
+  // somebody new, and a tab of Every property after that.
+  const bringRecords = role === 'owner' && !preview ? (
+    <BringRecords instanceId={seat?.instance_id || rentals[0]?.instance_id || null} rentals={rawRentals} tenancies={doors} onDone={() => { boot(); refresh(); }} />
+  ) : null;
 
   const editRental = async (id, patch, summary) => {
     // The advertised price follows the rent (staging.js advertisedPriceFollows).
@@ -1440,6 +1448,8 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             className="text-xs border border-[#E8E4DC] px-2 py-1 bg-white" style={serif} aria-label="Choose a door"
             data-testid="door-picker"
           >
+            {/* A picker with nothing chosen shows its first line; it must not say one was. */}
+            {!every && !doorChoiceValue && <option value="">Choose a home</option>}
             {seesEvery && <option value="every">Every property</option>}
             {doorChoices.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
           </select>
@@ -1539,6 +1549,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           instanceId={everyInstance} role={role} me={me}
           homes={rentals.filter((x) => !isOwnHome(x) && x.instance_id === everyInstance).map((x) => ({ id: x.id, home: homeName(x) }))}
           onJob={onEveryHome.job} onNote={onEveryHome.note} onPapers={() => setTab('documents')} invites={invites}
+          records={role === 'owner' ? bringRecords : null}
         />
       )}
       {!every && DOOR_SCOPED.has(activeTab) && (
@@ -1799,6 +1810,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 onAddRental={role === 'owner' ? addDoor : null}
                 onArrange={arrangeDoor}
               />
+              {rentals.length === 0 && bringRecords}
               {/* The tenancy list and the staged drafts are the landlord's
                   desk; a worker sees the doors above and nothing of the leases. */}
               {(role === 'owner' || role === 'manager') && (
@@ -1934,7 +1946,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               : <TenantCamerasTab door={activeDoor} renderCameras={renderCameras}
                   rentalId={askDoorId} instanceId={(activeRental || activeDoor)?.instance_id || null}
                   me={me} myName={role === 'tenant' ? activeDoor?.tenant_name || '' : ''} role={role} />;
-          case 'applications': return (<><ApplicationsTab rentals={rentals} tenancies={doors} canBringIn={role === 'owner'} onMovedIn={() => { boot(); refresh(); }} />{(role === 'owner' || (role === 'manager' && grants.includes('notice.post'))) && <TenantForms owner={role === 'owner'} rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
+          case 'applications': return (<><ApplicationsTab rentals={rentals} instanceId={seat?.instance_id || null} tenancies={doors} canBringIn={role === 'owner'} onMovedIn={() => { boot(); refresh(); }} />{(role === 'owner' || (role === 'manager' && grants.includes('notice.post'))) && <TenantForms owner={role === 'owner'} rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
           case 'people':
             return (<>
               <PeopleTab door={activeDoor} place={activeDoor || activeRental} invites={invites}

@@ -1818,6 +1818,18 @@ const NODES = [
     ],
     seeds: ['how-we-talk'],
   }),
+  app('app/src/modules/properties/bring-records-cloud.js', {
+    id: 'bring-records', name: 'A landlord brings in their records (DR-2316)', purpose: 'A spreadsheet the landlord already keeps becomes homes, tenants, payments and repairs, all in one step, and can be taken back out.',
+    reads: [{ res: 'db:record_imports', token: "from('record_imports')" }],
+    writes: [
+      { res: 'db:record_imports', token: "'import_landlord_records'" },
+      { res: 'db:rentals', token: "'import_landlord_records'" },
+      { res: 'db:rental_tenancies', token: "'import_landlord_records'" },
+      { res: 'db:rent_records', token: "'import_landlord_records'" },
+      { res: 'db:tenant_maintenance_requests', token: "'import_landlord_records'" },
+    ],
+    seeds: ['every-property'],
+  }),
   app('app/src/modules/properties/manager-homes-cloud.js', {
     id: 'manager-homes', name: "A manager's homes, and who opened what (DR-2315)", purpose: 'The owner chooses which homes a manager has and when; opening one writes who, when and why.',
     reads: [

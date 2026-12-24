@@ -12114,6 +12114,21 @@
       "notes": "Held rows asked separately so the waiting definition stays pinned to lesson-inbox-waiting.sql; abandoned vs running by 0347's own 90-minute window and the same held-since fallback. Absent, never zero. Proven to catch: removing the held key raises KeyError."
     },
     {
+      "id": "2026-12-24-bring-records",
+      "date": "2026-12-24",
+      "task": "A landlord brings in homes, tenants, payments and repairs from their own file",
+      "drs": [
+        "DR-2316"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
       "id": "DR-1693",
       "date": "2026-11-26",
       "task": "The Bible keeps its place",

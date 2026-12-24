@@ -524,7 +524,7 @@ export default function EveryProperty({
   onJob,
   onNote,
   onPapers = null,
-  invites = [],
+  invites = [], records = null,
   ops = cloud,
   homesOps = undefined,
 }) {
@@ -545,6 +545,7 @@ export default function EveryProperty({
         ['note', 'A note on every home'],
         ['auto', 'Automatic'],
         ...(role === 'owner' ? [['managers', 'Managers’ homes']] : []),
+        ...(records ? [['records', 'Bring in records']] : []),
       ];
   return (
     <div data-testid="every-property">
@@ -572,6 +573,7 @@ export default function EveryProperty({
       {tab === 'team' && <Team instanceId={instanceId} ops={ops} me={me} worker={worker} />}
       {tab === 'job' && <OnEach key="job" what="job" homes={homes} onEach={onJob} owner={role === 'owner'} />}
       {tab === 'note' && <OnEach key="note" what="note" homes={homes} onEach={onNote} owner={role === 'owner'} />}
+      {tab === 'records' && records}
       {tab === 'managers' && <ManagerHomes instanceId={instanceId} invites={invites} {...(homesOps ? { ops: homesOps } : {})} />}
       {tab === 'auto' && <Automatic instanceId={instanceId} ops={ops} owner={role === 'owner'} />}
     </div>

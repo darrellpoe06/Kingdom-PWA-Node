@@ -12,7 +12,7 @@ const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] bo
 const CLOUD = Object.freeze({ importPastApplications });
 const many = (n) => `${n} application${n === 1 ? '' : 's'}`;
 
-export default function PastApplications({ rentals = [], here = [], onDone = () => {}, io = CLOUD }) {
+export default function PastApplications({ instanceId: mine = null, rentals = [], here = [], onDone = () => {}, io = CLOUD }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
@@ -20,7 +20,8 @@ export default function PastApplications({ rentals = [], here = [], onDone = () 
   const found = useMemo(() => (text ? readPastApplications(text, rentals) : null), [text, rentals]);
   // They are read from where they are kept, once; a file is for a later one (Darrell, 2026-12-24).
   const newest = here.map((a) => String(a.created_at || '')).sort().pop();
-  const instanceId = rentals.find((r) => r?.instance_id)?.instance_id || null;
+  // A new landlord has a space before they have a home in it (DR-2316).
+  const instanceId = rentals.find((r) => r?.instance_id)?.instance_id || mine;
 
   const pick = async (e) => {
     const file = e.target.files?.[0];
