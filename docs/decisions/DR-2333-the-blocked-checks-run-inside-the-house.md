@@ -17,6 +17,8 @@ A gap analysis asked which background checks were red, and why, grouped by cause
 - **Two new faults came with the move.** The house has no `gh`. And 11 lanes checked out part of the code into a folder the house keeps, so the next lane found its scripts missing.
 - What the reopened road said the same hour: the left tower does not answer, so 115 lessons wait on one writer; 5 shipped in the last day. No member's lesson waits for review. `rentals.monthly_rent` may not be empty, so the import repair (DR-2331) is needed.
 
+- Tests ran only on London time. On Champaign time a payday after the November clock change came out one day early (`recurring-payments.js`).
+
 ## Impact
 
 For two months those checks could not say whether the house was well.
