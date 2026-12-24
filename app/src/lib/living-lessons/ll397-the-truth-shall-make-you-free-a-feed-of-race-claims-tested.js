@@ -125,7 +125,7 @@ export default {
       },
       {
         q: 'According to Ephesians 6:12, who do we not wrestle against?',
-        options: ['Principalities and powers', 'Spiritual wickedness', 'Flesh and blood'],
+        options: ['The principalities and powers', 'Spiritual wickedness', 'Flesh and blood'],
         answer: 2,
         explain:
           '"For we wrestle not against flesh and blood, but against principalities, against powers, against the rulers of the darkness of this world, against spiritual wickedness in high places." (Ephesians 6:12) No people is the enemy, so we pray for all of them.',

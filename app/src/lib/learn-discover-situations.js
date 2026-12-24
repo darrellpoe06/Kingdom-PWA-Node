@@ -609,7 +609,7 @@ export const SITUATIONS = [
       'll109-how-we-know-yahwehs-love-taste-see-hear-touch-experienced-at-every-age', // Can You Taste, See, Hear, and Touch Yahweh's Love? Five Senses, Every
       'll36-fruit-root-and-the-empty-house', // Strange Fruit, Hidden Roots: Why Cutting Off the Bad Fruit Often Fails
       'll59-not-by-measure-all-of-him-from-day-one', // Do You Get a Slice of the Holy Spirit, or All of Him From the Start? W
-      'll56-the-person-of-the-holy-spirit-seek-the-deliverer-not-deliverance', // Are You Chasing Demons or Hosting the King? What Yahweh's Word Says Ab
+      'll56-the-person-of-the-holy-spirit-seek-the-deliverer-not-deliverance', // Are You Chasing demons or Hosting the King? What Yahweh's Word Says Ab
       'ea-gh-fruit-no-law', // No Law Can Forbid This Life: How Yahweh's Spirit Grows Fruit Instead o
       'ea-gh-keep-yourself-by-the-word', // Not One Big Decision, But One Small Step: How Daily Obedience to Yahwe
       'll96-doers-of-the-word-competence-by-doing-and-the-minds-tactics-daily', // Can You Know the Word Without Doing It? Why James Says Doing Is the Do
@@ -695,7 +695,7 @@ export const SITUATIONS = [
     say: ['holy spirit', 'hear the spirit', 'led by the spirit', 'walk in the spirit'],
     lessons: [
       'll58-the-wind-you-can-hear-perceiving-the-holy-spirit', // Can You Really Sense the Holy Spirit? Learning to Read Yahweh's Wind W
-      'll56-the-person-of-the-holy-spirit-seek-the-deliverer-not-deliverance', // Are You Chasing Demons or Hosting the King? What Yahweh's Word Says Ab
+      'll56-the-person-of-the-holy-spirit-seek-the-deliverer-not-deliverance', // Are You Chasing demons or Hosting the King? What Yahweh's Word Says Ab
       'll59-not-by-measure-all-of-him-from-day-one', // Do You Get a Slice of the Holy Spirit, or All of Him From the Start? W
       'ea-gh-fruit-no-law', // No Law Can Forbid This Life: How Yahweh's Spirit Grows Fruit Instead o
       'll217-the-holy-spirit-brings-a-sound-mind-not-confusion-his-clarity-the-eyes-of-the-heart-and-the-word-as-the-only-source', // Is Your Mind Running on Noise? How the Holy Spirit Brings Clarity, Ope

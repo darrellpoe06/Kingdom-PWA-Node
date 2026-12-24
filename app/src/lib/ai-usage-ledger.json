@@ -9995,6 +9995,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "only-the-holy-spirit-2026-12-23",
+      "date": "2026-12-23",
+      "task": "The only capital Spirit is the Holy Spirit",
+      "drs": [
+        "DR-2286"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 0.1,
+      "notes": ""
+    },
+    {
       "id": "read-place-survives-the-landing",
       "date": "2026-11-26",
       "task": "Read mode keeps the saved paragraph when a lesson is reopened: page settling no longer overwrites the place; Read says where it picked up",

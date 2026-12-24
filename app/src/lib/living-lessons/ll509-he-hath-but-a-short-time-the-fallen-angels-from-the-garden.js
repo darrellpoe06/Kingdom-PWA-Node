@@ -253,7 +253,7 @@ TALK ABOUT IT TOGETHER. Parents and grandparents, ask your children and grandchi
       },
       {
         q: 'What does Ephesians 6:12 say we do not wrestle against?',
-        options: ['Principalities', 'Flesh and blood', 'Spiritual wickedness'],
+        options: ['The principalities', 'Flesh and blood', 'Spiritual wickedness'],
         answer: 1,
         explain:
           '"For we wrestle not against flesh and blood, but against principalities, against powers, against the rulers of the darkness of this world, against spiritual wickedness in high places." (Ephesians 6:12) Our neighbors are not the enemy.',

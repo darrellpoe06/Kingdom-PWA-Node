@@ -1,4 +1,4 @@
-// L346 — Better Than He That Taketh a City: Ruling Your Spirit When the Word Is Twisted (DR-1698). Darrell spoke this
+// L346 — Better Than He That Taketh a City: Ruling Your spirit When the Word Is Twisted (DR-1698). Darrell spoke this
 // teaching into the app on 2026-11-26 as a voice note, a prayer that ended in Jesus’ name; it is rendered here for its
 // meaning, never word for word, and never in double quotes (DR-0331). The family-table section was added at his word the
 // same day and is kept general on purpose: no person, faith or occasion from his own home is named.
@@ -14,7 +14,7 @@ export const UNCHECKED =
 
 export default {
   id: 'll346-better-than-he-that-taketh-a-city-ruling-your-spirit-when',
-  title: 'Better Than He That Taketh a City — Ruling Your Spirit When the Word Is Twisted',
+  title: 'Better Than He That Taketh a City — Ruling Your spirit When the Word Is Twisted',
   bigIdea:
     'BETTER THAN HE THAT TAKETH A CITY: RULING YOUR SPIRIT WHEN THE WORD IS TWISTED. It stings when someone claims the Word says what it never says, and it stings again when you show them the page and they move the goalposts. The sting comes from loving the truth, and that is not the sin; what we do next is the test. The Word says the one who rules his own spirit is stronger than an army, and Jesus showed us how. "He that is slow to anger is better than the mighty; and he that ruleth his spirit than he that taketh a city." (Proverbs 16:32)',
   inApp:
