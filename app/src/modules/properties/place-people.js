@@ -66,6 +66,9 @@ const isTheirs = (tenant, app) => applicationsFor({ id: tenant.home, name: tenan
 
 /** Two different phone numbers are two different people, whatever the names say. */
 const samePerson = (tenant, app) => {
+  // On a past application a manager cannot open, the database has compared the numbers.
+  if (app.same_phone?.includes(tenant.id)) return true;
+  if (app.other_phone?.includes(tenant.id)) return false;
   const a = digits(tenant.phone);
   const b = digits(app.applicant_phone);
   if (a.length === 10 && b.length === 10 && a !== b) return false;

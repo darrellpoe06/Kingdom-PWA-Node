@@ -50,6 +50,7 @@ const opsFor = (rows) => ({
   mine: vi.fn(async () => ({ ok: true, data: rows })),
   pay: vi.fn(async () => ({ ok: true })),
   correct: vi.fn(async () => ({ ok: true })),
+  say: vi.fn(async () => ({ ok: true })),
   tax: vi.fn(async () => ({ ok: true })),
 });
 
@@ -86,7 +87,15 @@ describe('the owner', () => {
     await click(all('w9')[0]);
     expect(ops.tax).toHaveBeenCalledWith('i', expect.objectContaining({ worker: 'u1', corporation: false }));
     await put(one('how-p2'), 'card');
-    expect(ops.correct).toHaveBeenCalledWith('p2', 'card');
+    expect(ops.say).toHaveBeenCalledWith('p2', 'card');
+  });
+  it('names each app, and asks what decides who reports it', async () => {
+    const ops = opsFor([who({ lines: [line({ id: 'p3', how: 'cashapp', business: null, ref: '#A1' })] })]);
+    await show(<WorkerYear instanceId="i" ops={ops} today="2026-12-24" />);
+    const names = [...one('how-p3').options].map((o) => o.textContent).join();
+    for (const n of ['Cash App', 'Zelle', 'Venmo', 'PayPal', 'Apple Cash', 'Money order']) expect(names).toContain(n);
+    await put(one('business-p3'), 'yes');
+    expect(ops.say).toHaveBeenCalledWith('p3', 'cashapp', true);
   });
   it('opens on last year in January, when the forms are due', async () => {
     const ops = opsFor([]);

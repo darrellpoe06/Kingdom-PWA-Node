@@ -14,7 +14,7 @@ const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A
 const primary = `${btn} bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]`;
 const field = 'block w-full text-sm border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px] mt-1';
 const day = (v) => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-const CLOUD = Object.freeze({ loadCrew, addToJob, changeCrew, payCrew, sayHow: PAY.correct });
+const CLOUD = Object.freeze({ loadCrew, addToJob, changeCrew, payCrew, sayHow: PAY.say });
 const go = (href) => {
   if (href && typeof window !== 'undefined') window.location.href = href;
 };

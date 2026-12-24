@@ -18,6 +18,7 @@
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
 import { boundedRead } from '../../lib/bounded-read.js';
+import { PayHere, PayHereSwitch } from './OnlineRent.jsx';
 import { loadPayeeForTenancy, loadRentPayee, saveRentPayee } from './cloud.js';
 import {
   PAY_METHODS, methodsOffered, payLink, payInstruction, rentDue, buildRentReport, dollars,
@@ -63,7 +64,7 @@ export function PayRent({ tenancy, rent = [], onReport, openUrl = (u) => window.
   useEffect(() => { setAmount(due.remaining > 0 ? due.remaining.toFixed(2) : ''); }, [due.remaining]);
 
   const offered = methodsOffered(payee);
-  const choices = offered.length ? offered : PAY_METHODS.filter((m) => ['cash', 'zelle', 'cashapp', 'square', 'deposit', 'check', 'venmo'].includes(m.id));
+  const choices = offered.length ? [...offered, ...PAY_METHODS.filter((m) => !m.needs)] : PAY_METHODS;
   const report = buildRentReport({
     amount, period, method, remainingBefore: due.remaining, promisedOn, note, today: localDay(),
   });
@@ -121,6 +122,7 @@ export function PayRent({ tenancy, rent = [], onReport, openUrl = (u) => window.
         </label>
       </div>
       {errors.amount && <p className="text-xs text-[#B85838]">{errors.amount}</p>}
+      <PayHere tenancyId={tenancy?.id} amount={amount} period={period} restOn={promisedOn || null} note={note} ready={!report.partial || Boolean(promisedOn)} />
       <p className="text-xs text-[#5A5751] mb-1">How are you paying?</p>
       <div className="flex flex-wrap gap-1 mb-2" role="group" aria-label="How are you paying">
         {choices.map((m) => (
@@ -173,11 +175,13 @@ const PAYEE_FIELDS = [
 export function PayeeCard({ instanceId }) {
   const [form, setForm] = useState(null);
   const [said, setSaid] = useState('');
+  const [here, setHere] = useState(false);
   useEffect(() => {
     let live = true;
     boundedRead(loadRentPayee(instanceId), READ_MS).then((r) => {
       if (!live) return;
       const p = (r.ok && r.payee) || {};
+      setHere(p.pay_here === true);
       setForm(Object.fromEntries(PAYEE_FIELDS.map(([k]) => [k, p[k] || ''])));
     });
     return () => { live = false; };
@@ -200,6 +204,7 @@ export function PayeeCard({ instanceId }) {
       </div>
       <div className="mt-2"><Btn tone="primary" onClick={save}>Save</Btn></div>
       {said && <p className="text-xs text-[#5A5751] mt-2" role="status">{said}</p>}
+      <PayHereSwitch instanceId={instanceId} on={here} />
     </section>
   );
 }

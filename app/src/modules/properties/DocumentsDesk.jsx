@@ -138,7 +138,7 @@ export default function DocumentsDesk({
   useEffect(() => {
     let here = true;
     load().then(
-      (r) => here && r?.ok && setApps(r.applications),
+      (r) => here && r?.ok && setApps(r.applications.filter((a) => !a.closed)),
       () => {}
     );
     return () => {

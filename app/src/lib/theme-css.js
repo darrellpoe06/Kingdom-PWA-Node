@@ -916,6 +916,19 @@ export function readThemePref(fallback = DEFAULT_THEME) {
     return v && THEME_KEYS.has(v) ? v : miss;
   } catch { return miss; }
 }
+/** The look another door was last left in on this device, or its own first look (DR-2322). Reads only. */
+export function themeOfScope(scope, first) {
+  try {
+    const v = localStorage.getItem(`${THEME_PREF_KEY}:${scope}`);
+    return THEME_KEYS.has(v) ? v : first;
+  } catch { return first; }
+}
+/** Choose that door's look from here; it opens in it next time, there and here. */
+export function saveThemeOfScope(scope, theme) {
+  try {
+    if (THEME_KEYS.has(theme)) localStorage.setItem(`${THEME_PREF_KEY}:${scope}`, theme);
+  } catch { /* private mode: it holds until the page closes */ }
+}
 export function saveThemePref(theme) {
   try {
     if (typeof localStorage !== 'undefined' && THEME_KEYS.has(theme)) localStorage.setItem(themePrefKey(), theme);

@@ -14,6 +14,7 @@
 // "none".
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import PastApplicationDoor, { WhoOpened } from './PastApplicationDoor.jsx';
 import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './applications.js';
 // The bell's own event name, from the light file: arrivals.js itself would bring
 // the whole lesson library into the properties app (DR-1597).
@@ -186,7 +187,12 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
           )}
         </button>
 
-        {isOpen && (
+        {isOpen && app.closed && (
+          <div className="mt-2 border-t border-[#E8E4DC] pt-2">
+            <PastApplicationDoor app={app} />
+          </div>
+        )}
+        {isOpen && !app.closed && (
           <div className="mt-2 border-t border-[#E8E4DC] pt-2" data-testid={`application-detail-${app.id}`}>
             <p className="text-[0.875rem] text-[#1A1815] leading-relaxed">
               {app.applicant_phone ? (
@@ -251,6 +257,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
                 )}
               </div>
             )}
+            {canBringIn && app.imported_from && <WhoOpened applicationId={app.id} />}
             {!app.past && <TheirSide key={app.status} app={app} />}
             {!app.past && <PapersSent applicationId={app.id} />}
             {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} applications={state.applications} />}
