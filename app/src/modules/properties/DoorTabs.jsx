@@ -37,6 +37,7 @@ import { fetchChannels, hasBridgeToken, nasRoad } from '../../lib/nas-photos.js'
 import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
 import NasShelf, { PicturePager, PAGE } from './NasShelf.jsx';
 import BuildingPool from './BuildingPool.jsx';
+import PictureChoices from './PictureChoices.jsx';
 import ListingEditor from './ListingEditor.jsx';
 import PictureOrder, { useFastOrder, moveTo, startOf } from './PictureOrder.jsx';
 import SharpPicture, { sharpestKnown } from './SharpPicture.jsx';
@@ -1711,6 +1712,9 @@ export function GalleryTab({
   // tab opens, offered under every caption box, and a new one remembered when
   // a picture carrying it is saved. Injected in tests.
   namesOps = NAMES_OPS,
+  // Who a job started from a picture is from, and the reads and writes behind the
+  // picture's choices (DR-2311). Injected in tests.
+  actAs = 'landlord', pictureOps = undefined,
 }) {
   // Every picture opened or saved here carries the Poe Properties band and a
   // QR to this unit's listing (DR-0941): "all downloaded materials have our
@@ -2067,6 +2071,23 @@ export function GalleryTab({
   // Open a picture: draw what we have at once, then swap in the full image the
   // moment it arrives. A picture whose bytes cannot be fetched stays at its
   // thumbnail rather than going blank.
+  // EVERYTHING A PICTURE CAN DO, the same set wherever it is opened (DR-2311).
+  const [more, setMore] = useState(null);
+  const choicesFor = (p, getImage = null) => (
+    <PictureChoices
+      key={p.id || p.key} photo={p} caption={p.caption || ''} rentalId={doorId} role={actAs}
+      getImage={getImage || (async () => p.storage_path || (await loadImage?.(p.id)) || '')}
+      fileName={stampFileName([doorLabel, p.caption].filter(Boolean).join(' '))}
+      stamp={stamp} onChanged={onDone} {...(pictureOps ? { ops: pictureOps } : {})}
+      editor={onPatch ? (row) => <PhotoEditor photo={row} rooms={row.rental_ref === doorId ? live : []} busy={busy} onAddRoom={row.rental_ref === doorId ? onAddRoom : null} onSave={(patch) => onPatch(row.id, patch)} /> : null}
+      onRemove={onPatch ? (row) => {
+        if (typeof window !== 'undefined' && !window.confirm('Take this out of the gallery of every home that uses it? Nothing is deleted.')) return;
+        onPatch(row.id, { archived_at: new Date().toISOString() });
+      } : null}
+    />
+  );
+  const moreRow = (p) => more === p.id && <li key={`${p.id}-more`} className="col-span-full border-2 border-[#2F5D50] bg-white p-2">{choicesFor(p)}</li>;
+  const moreBtn = (p) => <Btn onClick={() => setMore(more === p.id ? null : p.id)} data-testid={`more-${p.id}`} aria-expanded={more === p.id}>{more === p.id ? 'Less' : 'More'}</Btn>;
   const openAt = async (idx) => {
     setOpen(idx);
     const p = viewable[idx];
@@ -2563,7 +2584,7 @@ export function GalleryTab({
           ) : (<>
           <PicturePager id="own-top" page={pageNow} total={shown.length} onPage={setPage} />
           <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {onPage.map((p, i) => [p, pageNow * PAGE + i]).map(([p, idx]) => (
+            {onPage.map((p, i) => [p, pageNow * PAGE + i]).flatMap(([p, idx]) => [
               <li key={p.id} className="border border-[#E8E4DC] bg-white p-2">
                 <div className="relative">
                   {/* ON EVERY PICTURE, IN EVERY SECTION (DR-0961), not behind
@@ -2621,6 +2642,7 @@ export function GalleryTab({
                         )}
                         <div className="flex flex-wrap gap-1 mt-1">
                           <Btn onClick={() => setEditing(p.id)} disabled={busy}>Edit</Btn>
+                          {moreBtn(p)}
                           <Btn
                             disabled={busy}
                             onClick={() => {
@@ -2634,8 +2656,9 @@ export function GalleryTab({
                     )}
                   </>
                 )}
-              </li>
-            ))}
+              </li>,
+              moreRow(p),
+            ])}
           </ul>
           <PicturePager id="own-bottom" page={pageNow} total={shown.length} onPage={setPage} />
           </>)}
@@ -2692,7 +2715,7 @@ export function GalleryTab({
               </p>
               )}
               <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {sharedArranged.map((p, i) => (
+                {sharedArranged.flatMap((p, i) => [
                   <li key={p.id} className="border border-[#E8E4DC] bg-white p-2" data-testid={`gallery-shared-${p.id}`}>
                     <div className="relative">
                       {canManage && (
@@ -2735,8 +2758,10 @@ export function GalleryTab({
                         <Btn onClick={() => arrangeShared(makeCover(sharedArranged, p.id))} disabled={i === 0}>Make this listing&rsquo;s cover</Btn>
                       </div>
                     )}
-                  </li>
-                ))}
+                    {canManage && <div className="mt-1">{moreBtn(p)}</div>}
+                  </li>,
+                  moreRow(p),
+                ])}
               </ul>
             </>
           )}
@@ -2744,7 +2769,7 @@ export function GalleryTab({
       )}
 
       {canAdd && hasBridgeToken() && view === 'archive' && (
-        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone}
+        <NasShelf door={door} archive={archive} nasFiled={nasFiled} recordKind={isAdvertising(f.kind) ? rememberedKind() : f.kind} onAdd={onAdd} onDone={onDone} kinds={RECORD_KINDS} choices={choicesFor}
           frontOrder={Math.min(20, ...[...allShots.map((p) => p.sort_order), ...Object.values(sharedOrder || {})].filter((n) => Number.isFinite(n))) - 10}
           onFront={onPatch ? (id, sort_order) => onPatch(id, { sort_order, kind: 'listing' }) : null} />
       )}
@@ -2752,7 +2777,7 @@ export function GalleryTab({
       {canManage && view === 'building' && (buildingUnread || buildingPhotos.length > 0) && (
         <BuildingPool
           photos={buildingPhotos} doors={buildingDoors} placed={buildingPlaced}
-          unread={buildingUnread} loadImage={loadImage} loadThumb={loadThumb}
+          unread={buildingUnread} loadImage={loadImage} loadThumb={loadThumb} choices={choicesFor}
           onPlace={onPlaceBuilding} onUnplace={onUnplaceBuilding}
           nextPosition={Math.max(0, ...Object.values(sharedOrder || {}).map(Number).filter(Number.isFinite)) + 10}
           // A door's own listing pictures lead its listing (0314), so a borrowed

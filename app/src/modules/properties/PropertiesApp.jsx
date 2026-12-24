@@ -1652,7 +1652,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }}
               // "I could not read these" is never "there are none" (DR-0946).
               unread={(doorData.unreadable || []).includes('photos')}
-              canManage={role === 'owner' || role === 'manager'}
+              canManage={role === 'owner' || role === 'manager'} actAs={role === 'owner' ? 'landlord' : 'manager'}
               // A 1099 worker delegated "Add job documentation" files pictures
               // to the door he is sent to (0185); he does not arrange or archive.
               canAdd={role === 'owner' || role === 'manager' || (role === 'field_worker' && grants.includes('docs.add'))}

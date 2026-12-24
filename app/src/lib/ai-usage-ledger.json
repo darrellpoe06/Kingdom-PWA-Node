@@ -3353,6 +3353,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-24-picture-choices",
+      "date": "2026-12-24",
+      "task": "Every picture offers everything it can do",
+      "drs": [
+        "DR-2311"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll397-fold-l426",
       "date": "2026-12-20",
       "task": "Fold L426 into L397 (DR-2110)",

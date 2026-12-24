@@ -89,6 +89,9 @@ export default function NasShelf({
   archive = '',
   nasFiled = null,
   recordKind = 'move-in-condition',
+  // What a kept picture can be, and everything else it can do (DR-2311).
+  kinds = null,
+  choices = null,
   frontOrder = 10,
   onAdd,
   onDone,
@@ -116,6 +119,7 @@ export default function NasShelf({
   const [state, setState] = useState({ status: 'idle', photos: [], total: 0, ms: 0, road: '' });
   const [open, setOpen] = useState(null); // {under, index}: the tile tapped, the picture shown
   const [big, setBig] = useState({ key: '', src: '', why: '' });
+  const [keepAs, setKeepAs] = useState(recordKind);
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
   const [ticked, setTicked] = useState(() => new Set());
@@ -386,15 +390,33 @@ export default function NasShelf({
             <button type="button" className={PLAIN} disabled={!!busy || !!batch} data-testid={`nas-use-${shown.id}`} onClick={() => file(shown, 'listing')}>
               Use on the listing
             </button>
-            <button type="button" className={PLAIN} disabled={!!busy || !!batch} data-testid={`nas-keep-${shown.id}`} onClick={() => file(shown, recordKind)}>
-              Keep as a record ({words(recordKind)})
+            <button type="button" className={PLAIN} disabled={!!busy || !!batch} data-testid={`nas-keep-${shown.id}`} onClick={() => file(shown, kinds ? keepAs : recordKind)}>
+              Keep as a record ({words(kinds ? keepAs : recordKind)})
             </button>
+            {kinds && (
+              <label className="text-[0.75rem] text-[#5A5751]">
+                A record of what
+                <select className={FIELD} value={keepAs} data-testid="nas-keep-as" onChange={(e) => setKeepAs(e.target.value)}>
+                  {kinds.map((k) => (
+                    <option key={k} value={k}>
+                      {words(k)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </>
         )}
         <button type="button" className={PLAIN} data-testid="nas-big-close" onClick={() => setOpen(null)}>
           Close
         </button>
       </div>
+      {choices &&
+        choices({ key: shownKey, caption: shown.text || '' }, async () => {
+          if (big.key === shownKey && big.src) return big.src;
+          const g = await fetchBig(shown);
+          return g.ok ? g.image : '';
+        })}
       {note && (
         <p className="text-sm mt-2 text-[#1A1815]" data-testid="nas-big-note">
           {note}
