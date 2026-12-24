@@ -67,6 +67,27 @@ export async function importPastApplications(instanceId, rows, client = supabase
   }
 }
 
+/** Which questions an applicant has already answered, by name only (0363). */
+export async function myApplicationAnswered(id, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('my_application_answered', { p_application: id });
+    const row = Array.isArray(data) ? data[0] : data;
+    return error || !row ? no('read-failed', error) : ok({ answered: row.answered || [], open: Boolean(row.open) });
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
+/** The applicant fills in what they left blank. What they already said is never changed. */
+export async function finishMyApplication(id, answers, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('finish_my_application', { p_application: id, p_answers: answers });
+    return error ? no('write-failed', error) : ok({ filled: data || 0 });
+  } catch (e) {
+    return no('unexpected', e);
+  }
+}
+
 /** One word about the application whose id this person holds (0359). */
 export async function myApplicationStatus(id, client = supabase) {
   try {

@@ -46,8 +46,20 @@ import { PET_APPLICATION_NOTE } from './pet-policy.js';
 // 'derived'      — the app already knows it (the door, the date).
 const F = (id, label, type, opts = {}) => Object.freeze({
   id, label, type, collect: opts.collect || 'app', required: !!opts.required,
-  help: opts.help || '', options: opts.options || null, repeat: opts.repeat || 1,
+  help: opts.help || '', options: opts.options || null, repeat: opts.repeat || 1, na: !!opts.na,
 });
+
+// NOT APPLICABLE IS AN ANSWER (Darrell, 2026-12-23): "make essential screening
+// information required while allowing applicants to select 'Not Applicable' where
+// appropriate". `na` puts that button beside the box; it is what None always meant.
+export const NOT_APPLICABLE = 'Not applicable';
+const YES_NO_NA = [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }, { value: 'na', label: 'Not applicable: I have never rented' }];
+const PAID = [
+  { value: 'always', label: 'Always on time' },
+  { value: 'once', label: 'Late once or twice' },
+  { value: 'often', label: 'Late more than twice' },
+  { value: 'na', label: NOT_APPLICABLE },
+];
 
 export const APPLICATION_SECTIONS = Object.freeze([
   Object.freeze({
@@ -58,7 +70,8 @@ export const APPLICATION_SECTIONS = Object.freeze([
       F('rent', 'Rent', 'money', { collect: 'derived' }),
       // ANY CADENCE (DR-1003): the renter says how they would like to pay,
       // having read the true month beside each price on the card.
-      F('payCadence', 'How you would like to pay', 'choice', {
+      F('payCadence', 'How often you would like to pay', 'choice', {
+        required: true,
         options: [
           { value: 'monthly', label: 'Monthly' },
           { value: 'weekly', label: 'Weekly' },
@@ -66,7 +79,7 @@ export const APPLICATION_SECTIONS = Object.freeze([
         ],
         help: 'The listing shows what each comes to in a month; monthly is usually the better deal.',
       }),
-      F('startDate', 'Start date', 'date', { required: true }),
+      F('startDate', 'Date you want to move in', 'date', { required: true }),
       F('referredBy', 'Agent / referred by', 'text'),
     ],
   }),
@@ -78,9 +91,9 @@ export const APPLICATION_SECTIONS = Object.freeze([
       F('middleInitial', 'M.I.', 'text'),
       F('ssn', 'Social Security number', 'ssn', { collect: 'out-of-band', help: 'Given directly to the landlord when screening runs — never stored in this app.' }),
       F('driversLicense', "Driver's license #", 'text', { collect: 'out-of-band', help: 'Shown to the landlord in person or through the screening provider.' }),
-      F('birthDate', 'Birth date', 'date'),
-      F('homePhone', 'Home phone', 'tel'),
-      F('workPhone', 'Work phone', 'tel'),
+      F('birthDate', 'Birth date', 'date', { required: true }),
+      F('homePhone', 'Home phone, if you have one', 'tel'),
+      F('workPhone', 'Work phone, if you have one', 'tel'),
       F('email', 'Email', 'email', { help: 'Optional — a cell phone works instead.' }),
       F('cellPhone', 'Cell phone', 'tel', { required: true, help: 'This is how you sign in to Poe Properties once you are approved.' }),
     ],
@@ -90,10 +103,10 @@ export const APPLICATION_SECTIONS = Object.freeze([
     fields: [
       F('street', 'Street address', 'text', { required: true }),
       F('city', 'City', 'text', { required: true }),
-      F('state', 'State', 'text'),
-      F('zip', 'ZIP', 'text'),
-      F('dateIn', 'Date in', 'date'),
-      F('dateOut', 'Date out', 'date'),
+      F('state', 'State', 'text', { required: true }),
+      F('zip', 'ZIP', 'text', { required: true }),
+      F('dateIn', 'Date you moved in', 'date', { required: true }),
+      F('dateOut', 'Date you are moving out', 'date'),
       // WHO THEY RENT FROM, AND WHAT THEY PAY — MANDATORY (Darrell, 2026-10-21,
       // DR-1199: "we do need their last landlord's name and phone number
       // directly from them so we can at least have someone telling us who they
@@ -101,33 +114,42 @@ export const APPLICATION_SECTIONS = Object.freeze([
       // mandatory as well... to guarantee that we have the information to
       // validate the people who are applying"). The validator refuses the
       // application without them; the form marks them with the asterisk.
-      F('landlordName', 'Landlord name', 'text', { required: true, help: 'No landlord now? Write None, and leave the next two blank.' }),
+      F('landlordName', 'Landlord name', 'text', { required: true, na: true, help: 'The owner, or whoever manages it for the owner. No landlord now? Press Not applicable, and give us the last one you had, below.' }),
       F('landlordPhone', 'Landlord phone', 'tel', { required: true }),
       F('monthlyRent', 'Monthly rent', 'money', { required: true }),
-      F('reasonForLeaving', 'Reason for leaving', 'text'),
+      F('paidOnTime', 'How did you pay the rent there?', 'choice', { options: PAID, required: true }),
+      F('reasonForLeaving', 'Reason for leaving', 'text', { required: true, na: true }),
     ],
   }),
-  Object.freeze({
-    id: 'previousAddress', title: 'Previous address',
-    // Mandatory from 2026-10-21 (DR-1199) until 2026-12-23: "make only what is
-    // necessary" (DR-2247). Still asked, no longer in the way.
+  // THE LAST FIVE YEARS (Darrell, 2026-12-23, DR-2280): "the last 5 years is what
+  // we prefer... if you only got a landlord for 1 year, well, we want you to give
+  // us more landlords, However, we're going to make it mandatory for just 1".
+  // Each earlier home is asked only while the ones above it cover less than five.
+  ...[
+    ['previousAddress', 'The home before that'],
+    ['earlierAddress', 'The home before that one'],
+    ['earliestAddress', 'And the one before'],
+  ].map(([id, title]) => Object.freeze({
+    id, title,
     fields: [
       F('street', 'Street address', 'text'),
       F('city', 'City', 'text'),
       F('state', 'State', 'text'),
       F('zip', 'ZIP', 'text'),
-      F('dateIn', 'Date in', 'date'),
-      F('dateOut', 'Date out', 'date'),
-      F('landlordName', 'Landlord name', 'text'),
+      F('dateIn', 'Date you moved in', 'date'),
+      F('dateOut', 'Date you moved out', 'date'),
+      F('landlordName', 'Landlord name', 'text', { na: true }),
       F('landlordPhone', 'Landlord phone', 'tel'),
       F('monthlyRent', 'Monthly rent', 'money'),
+      F('paidOnTime', 'How did you pay the rent there?', 'choice', { options: PAID }),
       F('reasonForLeaving', 'Reason for leaving', 'text'),
     ],
-  }),
+  })),
   Object.freeze({
     id: 'occupants', title: 'Other occupants',
     note: 'Names and birth dates of everyone who will live in the unit.',
     fields: [
+      F('howMany', 'How many people will live there, counting you?', 'number', { required: true }),
       F('adults', 'Occupants 18 or older (name + birth date)', 'people'),
       F('minors', 'Occupants under 18 (name + birth date)', 'people'),
     ],
@@ -140,7 +162,7 @@ export const APPLICATION_SECTIONS = Object.freeze([
     // pet before deciding whether the question is about theirs.
     note: PET_APPLICATION_NOTE,
     fields: [
-      F('hasPets', 'Any pets?', 'yesno'),
+      F('hasPets', 'Any pets?', 'yesno', { required: true }),
       F('howMany', 'How many?', 'text'),
       F('describe', 'Describe', 'text', { help: 'For each pet: kind, breed, age and weight.' }),
     ],
@@ -149,14 +171,14 @@ export const APPLICATION_SECTIONS = Object.freeze([
     id: 'income', title: 'Employment & income',
     fields: [
       F('occupation', 'Occupation', 'text', { repeat: 2 }),
-      F('employer', 'Employer / company', 'text', { repeat: 2 }),
-      F('monthlySalary', 'Monthly salary', 'money', { repeat: 2 }),
+      F('employer', 'Employer / company', 'text', { repeat: 2, required: true, na: true, help: 'No job now? Press Not applicable, and tell us below what pays the rent. A benefit, a voucher or support counts the same.' }),
+      F('monthlySalary', 'Monthly pay', 'money', { repeat: 2, required: true }),
       F('supervisorName', 'Supervisor name', 'text', { repeat: 2 }),
-      F('supervisorPhone', 'Supervisor phone', 'tel', { repeat: 2 }),
-      F('startDate', 'Start date', 'date', { repeat: 2 }),
-      F('endDate', 'End date', 'date', { repeat: 2 }),
-      F('otherIncomeDescription', 'Other income — description', 'text', { repeat: 2 }),
-      F('otherIncomeMonthly', 'Other income — monthly', 'money', { repeat: 2 }),
+      F('supervisorPhone', 'Employer’s phone (your supervisor or the office)', 'tel', { repeat: 2, required: true }),
+      F('startDate', 'Date you started there', 'date', { repeat: 2, required: true, help: 'This tells us how long you have worked there.' }),
+      F('endDate', 'Last day, if you have left', 'date', { repeat: 2 }),
+      F('otherIncomeDescription', 'Other income: what it is', 'text', { repeat: 2, required: true }),
+      F('otherIncomeMonthly', 'Other income: how much a month', 'money', { repeat: 2, required: true }),
     ],
   }),
   Object.freeze({
@@ -168,15 +190,24 @@ export const APPLICATION_SECTIONS = Object.freeze([
       F('relationship', 'Relationship', 'text', { repeat: 2 }),
     ],
   }),
-  Object.freeze({
-    id: 'references', title: 'Personal references',
+  // FOUR REFERENCES, TWO OF THEM FAMILY (Darrell, 2026-12-23): "4 personal
+  // references, 2 family and 2 friend, but minimum 2 family. You can have all
+  // family, but you minimally need 2 family members, and that is mandatory."
+  ...[
+    ['references', 'Reference 1: a family member', true],
+    ['secondReference', 'Reference 2: a family member', true],
+    ['thirdReference', 'Reference 3: a friend or family member', false],
+    ['fourthReference', 'Reference 4: a friend or family member', false],
+  ].map(([id, title, required]) => Object.freeze({
+    id, title,
+    note: required ? 'We call them. Somebody who does not live with you.' : 'We would like four. A friend, or more family.',
     fields: [
-      F('name', 'Name', 'text', { repeat: 2 }),
-      F('address', 'Address', 'text', { repeat: 2 }),
-      F('phone', 'Phone', 'tel', { repeat: 2 }),
-      F('relationship', 'Relationship', 'text', { repeat: 2 }),
+      F('name', 'Name', 'text', { required }),
+      F('phone', 'Phone', 'tel', { required }),
+      F('relationship', required ? 'How are they related to you?' : 'How do you know them, and since when?', 'text', { required }),
+      F('address', 'City and state they live in', 'text'),
     ],
-  }),
+  })),
   Object.freeze({
     id: 'vehicles', title: 'Vehicles',
     fields: [
@@ -193,15 +224,29 @@ export const APPLICATION_SECTIONS = Object.freeze([
       F('anythingElse', 'Anything else that would help us evaluate this application', 'longtext'),
     ],
   }),
+  // HIS SCREENING LIST (2026-12-23): late rent, evictions, damage, noise. Evictions
+  // are already asked under Background and are not asked twice.
+  Object.freeze({
+    id: 'rentalHistory', title: 'Rental history',
+    note: 'Everyone is asked the same questions. A "yes" is a conversation, not an automatic no. Your landlords are asked too, so tell us first.',
+    fields: [
+      F('late', 'Have you paid rent late in the last five years?', 'choice', { options: YES_NO_NA, required: true }),
+      F('lateDetail', 'If yes: how many times, and what happened', 'longtext'),
+      F('damage', 'Has a landlord ever charged you for damage, or kept a deposit because of it?', 'choice', { options: YES_NO_NA, required: true }),
+      F('damageDetail', 'If yes: where the damage was, and what happened', 'longtext'),
+      F('noise', 'Has anyone ever complained about noise or a disturbance at your home?', 'choice', { options: YES_NO_NA, required: true }),
+      F('noiseDetail', 'If yes: where the noise was, and what happened', 'longtext'),
+    ],
+  }),
   Object.freeze({
     id: 'background', title: 'Background',
     note: 'A "yes" is not an automatic decline — it is a conversation.',
     fields: [
-      F('bankruptcy', 'Have you ever filed for bankruptcy?', 'yesno'),
-      F('refusedRent', 'Have you ever willfully refused to pay rent when due?', 'yesno'),
-      F('evicted', 'Have you ever been evicted, or left a tenancy owing money?', 'yesno'),
+      F('bankruptcy', 'Have you ever filed for bankruptcy?', 'yesno', { required: true }),
+      F('refusedRent', 'Have you ever willfully refused to pay rent when due?', 'yesno', { required: true }),
+      F('evicted', 'Have you ever been evicted, or left a tenancy owing money?', 'yesno', { required: true }),
       F('evictedDetail', 'If yes — property name, city, state, and landlord name', 'longtext'),
-      F('convicted', 'Have you ever been convicted of a crime?', 'yesno'),
+      F('convicted', 'Have you ever been convicted of a crime?', 'yesno', { required: true }),
       F('convictedDetail', 'If yes — type of offense, county, and state', 'longtext'),
     ],
   }),
@@ -241,8 +286,53 @@ export function applicationFieldIds(sections = APPLICATION_SECTIONS) {
 }
 
 /** "None", "n/a", "I own it", "with family": nobody to call, and no rent to name. */
-const NO_LANDLORD = /^\s*(none|no|nobody|n\/?a|not renting|(?:i )?(?:own|do ?n[o'’]?t rent)|owner|self|(?:(?:i )?live )?(?:with )?(?:my )?(?:family|parents?)|shelter)\b/i;
-const NEEDS_A_LANDLORD = ['currentAddress.landlordPhone', 'currentAddress.monthlyRent'];
+export const NO_LANDLORD = /^\s*(none|no|nobody|n\/?a|not applicable|not renting|(?:i )?(?:own|do ?n[o'’]?t rent)|owner|self|(?:(?:i )?live )?(?:with )?(?:my )?(?:family|parents?)|shelter)\b/i;
+const NONE = /^\s*(none|no|n\/?a|not applicable|never|unemployed|retired|not working)\b/i;
+const word = (values, key) => String(values[key] || '');
+/** Every home, newest first. */
+export const HOMES = Object.freeze(['currentAddress', 'previousAddress', 'earlierAddress', 'earliestAddress']);
+export const FIVE_YEARS = 60;
+
+const months = (from, to) => {
+  const a = Date.parse(from || '');
+  const b = Date.parse(to || '');
+  return Number.isFinite(a) && Number.isFinite(b) && b > a ? (b - a) / (30.4375 * 86400000) : 0;
+};
+/** How long one home was lived in, in months. Now, for the one they are in. */
+export function monthsAt(values = {}, sec, today = new Date().toISOString()) {
+  const out = word(values, `${sec}.dateOut`);
+  return Math.round(months(word(values, `${sec}.dateIn`), sec === 'currentAddress' && (!out || out > today) ? today : out));
+}
+/** Months the homes down to and including `last` cover. */
+export const monthsCovered = (values = {}, last = 'earliestAddress', today) => HOMES.slice(0, HOMES.indexOf(last) + 1).reduce((n, h) => n + monthsAt(values, h, today), 0);
+
+const named = (values, sec) => Boolean(word(values, `${sec}.landlordName`).trim()) && !NO_LANDLORD.test(word(values, `${sec}.landlordName`));
+
+/** An earlier home is asked for while the ones after it come to less than five years. */
+export function homeAsked(values = {}, sec = '', today = undefined) {
+  const at = HOMES.indexOf(sec);
+  if (at <= 0) return true;
+  if (HOMES.slice(at).some((h) => word(values, `${h}.street`).trim())) return true;
+  if (at > 1 && !word(values, `${HOMES[at - 1]}.dateIn`)) return false;
+  return monthsCovered(values, HOMES[at - 1], today) < FIVE_YEARS;
+}
+
+/** Needed because of another answer: with no landlord now, the last one they had. */
+const alsoNeeded = (values, key) => {
+  const [sec, id] = key.split('.');
+  return sec === 'previousAddress' && ['street', 'city', 'landlordName', 'landlordPhone'].includes(id) && NO_LANDLORD.test(word(values, 'currentAddress.landlordName')) && !HOMES.slice(2).some((h) => named(values, h));
+};
+
+/** Required, unless another answer means there is nothing to say. */
+export function notNeeded(values = {}, key = '') {
+  const [sec, id] = key.split('.');
+  if (['landlordPhone', 'monthlyRent', 'paidOnTime'].includes(id) && NO_LANDLORD.test(word(values, `${sec}.landlordName`)) && !alsoNeeded(values, key)) return true;
+  const noJob = NONE.test(word(values, 'income.employer'));
+  if (['income.monthlySalary', 'income.supervisorPhone', 'income.startDate'].includes(key)) return noJob;
+  if (key === 'income.otherIncomeDescription' || key === 'income.otherIncomeMonthly') return !noJob;
+  return false;
+}
+export const isNeeded = (f, values, key) => (f.required && !notNeeded(values, key)) || alsoNeeded(values, key);
 
 /** Each missing answer by the words on the page, with its section, in page order. */
 export function missingInWords(missing = [], sections = APPLICATION_SECTIONS) {
@@ -252,7 +342,7 @@ export function missingInWords(missing = [], sections = APPLICATION_SECTIONS) {
     const field = section?.fields.find((f) => f.id === fid);
     // A date with only its month typed is empty to the page and looks full to a
     // person, so a date always says what a whole one is.
-    const hint = field?.type !== 'date' ? '' : field.required ? 'month, day and year' : 'that date has not happened yet';
+    const hint = field?.type !== 'date' ? '' : fid === 'birthDate' ? 'month, day and year; a date that has not happened yet does not count' : 'month, day and year';
     return { key, label: field?.label || fid, section: section?.title || '', hint };
   });
 }
@@ -267,14 +357,13 @@ export function validateApplication(values = {}, sections = APPLICATION_SECTIONS
   const refused = [];
   // His own test on 2026-12-23 was taken with a birth date in 2080.
   const today = new Date().toISOString().slice(0, 10);
-  const noLandlord = NO_LANDLORD.test(String(values['currentAddress.landlordName'] || ''));
   for (const s of sections) {
     for (const f of s.fields) {
       const key = `${s.id}.${f.id}`;
       const v = values[key];
       const filled = v !== undefined && v !== null && String(v).trim() !== '';
       if (f.collect === 'out-of-band' && filled) refused.push(key);
-      if (f.required && f.collect === 'app' && !filled && !(noLandlord && NEEDS_A_LANDLORD.includes(key))) missing.push(key);
+      if (f.collect === 'app' && (!filled || (alsoNeeded(values, key) && f.id === 'landlordName' && !named(values, s.id))) && isNeeded(f, values, key)) missing.push(key);
       if (f.id === 'birthDate' && filled && String(values[key]) > today) missing.push(key);
     }
   }
@@ -290,6 +379,10 @@ export const PROTECTED_CLASS_TERMS = Object.freeze([
   'race', 'color', 'religion', 'religious', 'sex', 'gender', 'familial status',
   'national origin', 'nationality', 'disability', 'disabled', 'handicap',
   'children', 'pregnan', 'ethnic', 'accent', 'church', 'muslim', 'christian',
+  // Illinois adds these to the federal list (Illinois Human Rights Act; IDHR's
+  // housing list, read 2026-12-23, DR-2279). A voucher is income like any other.
+  'ancestry', 'sexual orientation', 'marital', 'married', 'military', 'veteran', 'order of protection',
+  'immigra', 'citizenship', 'undocumented', 'arrest', 'source of income', 'section 8', 'voucher', 'housing assistance',
 ]);
 
 export function screenDecisionReason(reason = '') {
@@ -297,7 +390,7 @@ export function screenDecisionReason(reason = '') {
   const hit = PROTECTED_CLASS_TERMS.find((t) => text.includes(t));
   if (hit) {
     return { ok: false, refused: true, term: hit,
-      message: `A decision cannot be recorded on "${hit}" — the Fair Housing Act forbids it. Record the documented criterion the decision actually rests on (income, references, payment history, or the background answers).` };
+      message: `A decision cannot be recorded on "${hit}" — fair housing law forbids it. Record the documented criterion the decision actually rests on (income, references, payment history, or the background answers).` };
   }
   if (text.trim().length < 10) {
     return { ok: false, refused: false, message: 'Name the criterion this decision rests on — every applicant gets the same criteria, and the reason is part of the record.' };

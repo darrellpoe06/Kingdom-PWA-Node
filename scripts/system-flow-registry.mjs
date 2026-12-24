@@ -1775,6 +1775,30 @@ const NODES = [
     writes: [{ res: 'gh:secret', token: 'VITE_N8N_BEARER' }, { res: 'http:announce', token: 'ops-announce' }],
     seeds: ['site-health'],
   }),
+  app('app/functions/api/rental-alert.js', {
+    id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application and rings their phones once; the words name the home, never the person.',
+    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }],
+    writes: [{ res: 'push:phone', token: 'fanOut' }],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/application-review-cloud.js', {
+    id: 'application-calls', name: 'Calls about an applicant (DR-2279)', purpose: 'Every call to a landlord, reference or employer, and every tax record looked up, kept as its own row beside what the applicant wrote.',
+    reads: [{ res: 'db:application_calls', token: "from('application_calls')" }],
+    writes: [{ res: 'db:application_calls', token: "rpc('record_application_call'" }],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/application-papers.js', {
+    id: 'application-papers', name: 'Pay stubs and papers with an application (DR-2281)', purpose: 'An applicant sends pay stubs and letters by their application\u2019s own id; whoever may read the application opens them.',
+    reads: [{ res: 'db:application_documents', token: "from('application_documents')" }],
+    writes: [{ res: 'db:application_documents', token: "rpc('send_application_document'" }],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/doc-reading.js', {
+    id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
+    reads: [{ res: 'db:property_document_reads', token: "from('property_document_reads')" }],
+    writes: [{ res: 'db:property_document_reads', token: "rpc('property_document_opened'" }],
+    seeds: [],
+  }),
   app('app/functions/api/push-send.js', {
     id: 'push-send', name: 'Push sender (buzzes a phone)', purpose: 'Sends a notification to the devices that asked for it.',
     reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'http:push-send', token: 'fault' }],

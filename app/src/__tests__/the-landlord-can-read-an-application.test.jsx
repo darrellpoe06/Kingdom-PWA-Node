@@ -61,8 +61,8 @@ describe('the rows, in the order they are worked', () => {
   it('an answer keeps its question, a choice its label, and an unknown key is still shown', () => {
     const s = answerSections(app());
     const flat = s.flatMap((x) => x.rows.map((r) => `${x.title} | ${r.label} | ${r.value}`));
-    expect(flat).toContain('The place applied for | Start date | 2027-01-01');
-    expect(flat).toContain('The place applied for | How you would like to pay | Every two weeks');
+    expect(flat).toContain('The place applied for | Date you want to move in | 2027-01-01');
+    expect(flat).toContain('The place applied for | How often you would like to pay | Every two weeks');
     expect(flat).toContain('Other answers | old.question | kept');
     expect(flat.some((l) => /pets\.howMany|\| 1$/.test(l))).toBe(true);
   });
@@ -71,7 +71,7 @@ describe('the rows, in the order they are worked', () => {
 describe('a decision carries its reason', () => {
   it('approve and decline are refused without a criterion, and on a protected class', () => {
     expect(() => planDecision(app(), { status: 'declined', reason: 'no' })).toThrow(/criterion/);
-    expect(() => planDecision(app(), { status: 'declined', reason: 'because of their religion and church' })).toThrow(/Fair Housing/);
+    expect(() => planDecision(app(), { status: 'declined', reason: 'because of their religion and church' })).toThrow(/fair housing/);
     expect(() => planDecision(app(), { status: 'sold' })).toThrow(/not a status/);
     expect(() => planDecision(app(), { status: 'submitted' })).toThrow(/already/);
   });
@@ -209,7 +209,7 @@ describe('the tab', () => {
     const detail = at('application-detail-a1');
     expect(detail.querySelector('a[href="tel:2175550100"]')).not.toBeNull();
     expect(detail.querySelector('a[href="mailto:applicant@example.com"]')).not.toBeNull();
-    expect(detail.textContent).toMatch(/Start date:2027-01-01/);
+    expect(detail.textContent).toMatch(/Date you want to move in:2027-01-01/);
     expect(detail.textContent).toMatch(/old\.question:kept/);
   });
 

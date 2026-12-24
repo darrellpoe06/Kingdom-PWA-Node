@@ -43,7 +43,7 @@ import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
 import DocumentsDesk from './DocumentsDesk.jsx';
-import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import TenantForms from './TenantForms.jsx';
+import ApplicationsTab from './ApplicationsTab.jsx'; import PlacePeople from './PlacePeople.jsx'; import RentalsWaiting from '../../components/RentalsWaiting.jsx'; import TenantForms from './TenantForms.jsx';
 import { TimelineTab, RoomsTab, DoorsBoard, GalleryTab, FilesTab, FULL_MAX_WIDTH, FULL_QUALITY } from './DoorTabs.jsx';
 import { SystemsTab } from './SystemsTab.jsx';
 import { EnergyTab } from './EnergyTab.jsx';
@@ -1398,6 +1398,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         )}
       </div>
 
+      {!preview && (role === 'owner' || role === 'manager') && activeTab !== 'applications' && surface === 'door' && <RentalsWaiting onOpen={() => setTab('applications')} />}
       <div className="flex flex-wrap gap-1 mb-3">
         {/* DR-1627: this face's places as one sheet; door only, PoeTech's own menu lists Properties. */ surface === 'door' && <DoorMapButton appName="Poe Properties" groups={doorMapGroup('Poe Properties', face.tabs, activeTab, { icon: 'home' })} onGo={(it) => setTab(it.id)} />}
         {face.tabs.map((t) => (

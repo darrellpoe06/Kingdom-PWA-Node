@@ -36,7 +36,10 @@ import { heroSlides, heroFallbackWhy } from '../modules/properties/hero-slides.j
 import { readWhoIntent, withWhoIntent, withoutWhoIntent, LANDLORD_PATHS, landingFor, holdsSeat, navigate } from '../modules/properties/own-space.js';
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
 import { vacancyUnits, readFailureLine } from '../modules/properties/vacancy-unit.js';
-import { APPLICATION_SECTIONS, validateApplication, missingInWords } from '../modules/properties/intake.js';
+import { validateApplication, missingInWords } from '../modules/properties/intake.js';
+import { MyPapers, PickPapers } from '../modules/properties/ApplicationPapers.jsx';
+import { sendPapers } from '../modules/properties/application-papers.js';
+import { ApplicationFields, BeforeItGoes, IN_ORDER, leftBlank } from '../modules/properties/ApplicationFields.jsx';
 // WHAT AN APPLICANT IS OWED IN WRITING (DR-0357): the criteria every
 // application is judged by and the fair-housing commitment it is read under.
 // Read live where the reader's instance can be resolved (a signed-in
@@ -899,14 +902,13 @@ function BeforeYouApply() {
  * SSN is never even asked for here. Submitting needs no sign-in; an account is
  * OFFERED afterward, never required, because the application is the point.
  */
-/** Who you are, where you live now, when you want to move: the order a person answers in. */
-const ASKED_FIRST = ['applicant', 'currentAddress', 'unit'];
 
 /**
  * The whole screen is the application (DR-2247): the home's name, then the
  * first box, ready to type in. `preselect` is the home whose Apply was tapped or
  * whose code was scanned; `draft` keeps the answers while they look at a home.
  */
+const ORDER = IN_ORDER.map((x) => x.id);
 function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }) {
   const [values, setValues] = useState(() => draft.current.values || {});
   const [unit, setUnit] = useState(preselect || draft.current.unit || (vacancies.length === 1 ? vacancies[0].id : ''));
@@ -922,6 +924,9 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
   const [failed, setFailed] = useState('');
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
+  const [looking, setLooking] = useState(false);
+  const [papers, setPapers] = useState([]);
+  const [papersFor, setPapersFor] = useState(null);
   const [kept, setKept] = useState(() => (typeof window === 'undefined' ? null : myKeptApplication()));
   const set = (key) => (e) => setValues((p) => ({ ...p, [key]: e.target.value }));
 
@@ -932,6 +937,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
         <div className="pp-panel" role="status" data-testid="apply-sent">
         <p className="pp-panel-lead">{sent}</p>
         {!preview && kept && <p className="pp-panel-note"><a className="underline" href={statusUrl(kept)}>See where your application stands</a>. Save that link, or come back here on this phone.</p>}
+        {papersFor && <MyPapers applicationId={papersFor} waiting={papers} />}
         <p className="pp-panel-note">
           You do not need an account for any of this. Once you are approved, we text you the link that opens your home.
         </p>
@@ -945,63 +951,39 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
   const place = home ? `${home.label}${home.unit ? ` · ${home.unit}` : ''}` : '';
   const missing = [
     ...(vacancies.length > 0 && !unit ? [{ key: 'unit.door', label: 'Which home', section: 'at the top', hint: '' }] : []),
-    ...missingInWords(check.missing).sort((a, b) => ASKED_FIRST.indexOf(a.key.split('.')[0]) - ASKED_FIRST.indexOf(b.key.split('.')[0])),
+    ...missingInWords(check.missing).sort((a, b) => ORDER.indexOf(a.key.split('.')[0]) - ORDER.indexOf(b.key.split('.')[0])),
   ];
   const name = `${values['applicant.firstName'] || ''} ${values['applicant.lastName'] || ''}`.trim();
   const field = (key) => box.current?.querySelector(`[data-field="${key}"]`) || null;
   const goTo = (key) => {
     const el = field(key);
     if (!el) return;
-    const folded = el.closest('details'); if (folded) folded.open = true;
     try { el.scrollIntoView({ behavior: motionBehavior(), block: 'center' }); } catch { /* focus still moves */ }
     el.focus({ preventScroll: true });
   };
-  const send = async () => {
+  const blanks = leftBlank(values);
+  const send = async (asItIs = false) => {
     setTried(true); setFailed('');
     if (missing.length) {
       goTo(missing[0].key);
       return;
     }
+    // SEEN BEFORE IT GOES (DR-2280): what is blank is listed, and sending it so is their own choice.
+    if (blanks.length && asItIs !== true) { setLooking(true); return; }
     setBusy(true);
     const res = await submitApplication({
       rentalId: unit || null, name,
-      email: values['applicant.email'], phone: values['applicant.cellPhone'], answers: values,
+      email: values['applicant.email'], phone: values['applicant.cellPhone'],
+      answers: blanks.length ? { ...values, 'other.leftBlank': blanks.map((b) => `${b.label} (${b.section})`).join('; ') } : values,
     });
+    // The application is in first. Its papers follow; any that fail wait on the next page to be sent again.
+    if (res.ok && res.applicationId && papers.length) setPapers((await sendPapers(res.applicationId, papers)).left);
     setBusy(false);
+    if (res.ok && res.applicationId) setPapersFor(res.applicationId);
     if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId); setKept(res.applicationId); }
     if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. Someone will reach out about the next step.');
     else setFailed('That did not send. Everything you typed is still here: press Send again, or call us.');
   };
-  // The needed questions first, the rest folded away under them.
-  const sections = (needed) => (needed ? ASKED_FIRST.map((id) => APPLICATION_SECTIONS.find((x) => x.id === id)) : APPLICATION_SECTIONS).map((section) => {
-    const fields = section.fields.filter((f) => f.collect === 'app' && f.required === needed);
-    if (!fields.length) return null;
-    return (
-      <fieldset key={section.id} className="mb-3">
-        <legend>{section.title}</legend>
-        {section.note && !needed && <p className="pp-panel-note" style={{ marginTop: 0, marginBottom: '.6rem' }}>{section.note}</p>}
-        {fields.map((f) => {
-          const key = `${section.id}.${f.id}`;
-          const blank = tried && check.missing.includes(key);
-          const said = { value: values[key] || '', onChange: set(key), 'data-field': key, 'aria-invalid': blank || undefined };
-          return (
-            <label key={key}>
-              {f.label}{f.required ? ' *' : ''}{blank && <span className="pp-red"> {f.required ? 'needed' : 'check this'}</span>}
-              {f.type === 'yesno' ? (
-                <select {...said}><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select>
-              ) : f.type === 'choice' && f.options ? (
-                <select {...said}><option value="">Choose</option>{f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
-              ) : (
-                <input {...said} type={f.type === 'date' ? 'date' : f.type === 'email' ? 'email' : f.type === 'tel' ? 'tel' : 'text'} inputMode={f.type === 'money' ? 'decimal' : undefined} />
-              )}
-              {f.help && <span className="pp-help">{f.help}</span>}
-            </label>
-          );
-        })}
-      </fieldset>
-    );
-  });
-
   return (
     <div className="pp-step" ref={top} style={{ scrollMarginTop: '4rem' }}>
     <button type="button" onClick={onBack} className={`pp-back ${FOCUS_RING}`}>← Back to the homes</button>
@@ -1015,12 +997,9 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
         </select>
       )}
       {!preview && kept && <p className="pp-panel-note">You sent one from this phone. <a className="underline" href={statusUrl(kept)}>See where it stands</a>.</p>}
-      <p className="pp-panel-note" style={{ marginTop: 0 }}>Nine answers and you can send it. Everything after that is optional.</p>
-      {sections(true)}
-      <details className="mb-4" data-testid="apply-optional">
-        <summary className={`cursor-pointer min-h-[44px] flex items-center font-semibold underline ${FOCUS_RING}`}>Add more if you have it (optional, helps us answer sooner)</summary>
-        {sections(false)}
-      </details>
+      <p className="pp-panel-note" style={{ marginTop: 0 }}>Every question is on this page. The ones marked <span className="pp-red font-semibold">Needed</span> must be answered before it can send. We call your landlords and your references before we decide.</p>
+      <ApplicationFields values={values} set={set} blankNow={(key) => tried && check.missing.includes(key)} />
+      <PickPapers papers={papers} setPapers={setPapers} />
       {preview && (
         <p className="pp-panel-note" data-testid="preview-apply-held">
           You are signed in as the landlord. Fill it in for someone here, and Send files it on your Applications tab under their name.
@@ -1028,7 +1007,9 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
       )}
       {/* SEND NEVER SITS GRAY (DR-2247). It said "Still needed: 4 required
           fields" and not which; four unanswered choices read as answered. */}
-      <button type="button" disabled={busy} onClick={send} className={`pp-btn ${FOCUS_RING}`}>{busy ? 'Sending…' : 'Send my application'}</button>
+      <button type="button" disabled={busy} onClick={() => send()} className={`pp-btn ${FOCUS_RING}`}>{busy ? 'Sending…' : 'Send my application'}</button>
+      {!tried && missing.length > 0 && <p className="pp-panel-note" data-testid="apply-count">{missing.length} needed {missing.length === 1 ? 'answer' : 'answers'} to go.</p>}
+      {looking && missing.length === 0 && blanks.length > 0 && <BeforeItGoes blanks={blanks} goTo={goTo} onSend={() => send(true)} busy={busy} ring={FOCUS_RING} />}
       {tried && missing.length > 0 && (
         <div role="alert" className="pp-panel-note mt-3" data-testid="apply-missing">
           <p>{missing.length === 1 ? 'One answer needs' : `${missing.length} answers need`} you before this can send. Tap one to go to it:</p>

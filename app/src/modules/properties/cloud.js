@@ -13,6 +13,7 @@
 // widen it and never tries. A person with no access gets [] , not an error.
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
+import { tellTheLandlord } from './tell-the-landlord.js';
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 
@@ -60,7 +61,8 @@ export async function submitApplication({ rentalId, name, email, phone, answers 
       applicant_phone: String(phone || '').trim() || null,
       answers: payload,
     });
-    return error ? no('write-failed', error) : ok({ applicationId: id });
+    if (error) return no('write-failed', error);
+    tellTheLandlord('application', id); return ok({ applicationId: id });
   } catch (e) { return no('unexpected', e); }
 }
 

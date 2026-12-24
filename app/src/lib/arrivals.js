@@ -271,7 +271,10 @@ export function feedbackArrivals(items) {
 }
 
 /** A current tenant's form, waiting for a yes or already in by invitation (0358). */
-export function tenantFormArrivals(rows) {
+/** The home a form was for, by the names the caller holds. */
+const placeOf = (r, homes) => String(homes?.[r.rental_id] || '').trim();
+
+export function tenantFormArrivals(rows, homes = {}) {
   return (Array.isArray(rows) ? rows : [])
     .filter((r) => r && r.id && (r.status === 'pending' || (r.status === 'approved' && !r.decided_by)))
     .map((r) => ({
@@ -280,12 +283,16 @@ export function tenantFormArrivals(rows) {
       at: iso(r.created_at),
       title: r.status === 'pending' ? 'A tenant is waiting for your yes' : 'A tenant filled in their form',
       detail: `${`${r.first_name || ''} ${r.last_name || ''}`.trim() || 'No name given'}. Opens in Applications.`,
+      // Counted until it is answered, whatever has been opened (DR-2278).
+      waiting: r.status === 'pending',
+      who: `${r.first_name || ''} ${r.last_name || ''}`.trim() || 'No name given',
+      place: placeOf(r, homes),
       screen: 'properties-applications',
     }));
 }
 
 /** Applications to rent still marked New, for the landlord who may read them (loadApplications rows). */
-export function applicationArrivals(rows) {
+export function applicationArrivals(rows, homes = {}) {
   return (Array.isArray(rows) ? rows : [])
     .filter((r) => r && r.id && r.status === 'submitted' && !r.imported_from) // history does not ring (0359)
     .map((r) => ({
@@ -293,7 +300,10 @@ export function applicationArrivals(rows) {
       id: `application-new:${r.id}`,
       at: iso(r.created_at),
       title: 'Someone applied to rent',
-      detail: `${String(r.applicant_name || '').trim() || 'No name given'}. Opens in Applications.`,
+      detail: `${String(r.applicant_name || '').trim() || 'No name given'}${placeOf(r, homes) ? `, ${placeOf(r, homes)}` : ''}. Opens in Applications.`,
+      waiting: true, // until it is marked reviewed or decided (DR-2278)
+      who: String(r.applicant_name || '').trim() || 'No name given',
+      place: placeOf(r, homes),
       screen: 'properties-applications',
     }));
 }
@@ -431,6 +441,7 @@ export function clearArrivalOpened(storage) {
 export function isUnseen(item, seen) {
   if (!item) return false;
   if (item.kind === 'message') return (Number(item.count) || 0) > 0;
+  if (item.waiting) return true; // a person waiting on an answer is not answered by a page being opened (DR-2278)
   return !((seen && seen.ids) || []).includes(item.id);
 }
 
