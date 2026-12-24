@@ -11153,6 +11153,21 @@
       "notes": ""
     },
     {
+      "id": "l611-children-blessed-2297",
+      "date": "2026-12-23",
+      "task": "L611 His Children Are Blessed After Him",
+      "drs": [
+        "DR-2297"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-right-tower-rests-for-the-sunday-service",
       "date": "2026-12-15",
       "task": "The builder does not ask the right tower during the Sunday service",
