@@ -64,7 +64,7 @@ permissions:
 jobs:
   witness:
     if: ${{ vars.PUBLIC_SHELF_WITNESS_ENABLED != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 12
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -151,7 +151,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw"
           npm init -y >/dev/null 2>&1
           npm i --no-audit --no-fund playwright-core@1.47.2 >/dev/null 2>&1
-          npx --yes playwright@1.47.2 install chromium >/dev/null 2>&1
+          npx --yes playwright@1.47.2 install --with-deps chromium >/dev/null 2>&1
           cp "$GITHUB_WORKSPACE/scripts/public-shelf-rules.mjs" .
           cp "$GITHUB_WORKSPACE/scripts/public-shelf-witness.mjs" .
           OUT_DIR="$GITHUB_WORKSPACE/shots" node public-shelf-witness.mjs | tee /tmp/shelf.txt

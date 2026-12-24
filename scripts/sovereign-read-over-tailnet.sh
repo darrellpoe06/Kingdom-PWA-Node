@@ -86,8 +86,8 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting)"; exit 2 ;;
 esac
 case "$DAYS" in
   ''|*[!0-9]*) echo "::error::days must be a whole number, got '$DAYS'"; exit 2 ;;
@@ -263,6 +263,13 @@ elif [ "$MODE" = "dm_keys" ]; then
               FROM public.direct_messages
              WHERE created_at >= now() - (${DAYS} || ' days')::interval
              GROUP BY 1, 2, 3) d"
+elif [ "$MODE" = "waiting" ]; then
+  # HOW MANY WAIT, AND WHAT THE HOMES TABLE ASKS FOR (DR-2333). Counts and rules; no words, no names.
+  echo "---WAITING---"
+  psql_q "SELECT 'lessons waiting: ' || count(*) || ', oldest ' || coalesce(min(created_at)::date::text, 'none') || ', newest ' || coalesce(max(created_at)::date::text, 'none')
+            || ', by a member: ' || count(*) FILTER (WHERE lower(coalesce((SELECT u.email FROM auth.users u WHERE u.id = a.created_by), '')) <> ALL (public.lesson_governor_emails()) AND a.created_by IS NOT NULL)
+            FROM agent_inbox a WHERE a.tags @> '[\"lesson\"]'::jsonb AND NOT (a.tags ?| array['lesson-approved', 'lesson-declined', 'voice-failed'])"
+  psql_q "SELECT 'rentals.' || column_name || ' may be empty: ' || is_nullable || ', starts as: ' || coalesce(column_default, 'nothing') FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'rentals' AND column_name IN ('monthly_rent', 'property_type')"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.

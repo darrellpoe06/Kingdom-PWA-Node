@@ -113,3 +113,24 @@ describe('a tool is listed only with proof it is missing', () => {
     expect(ABSENT_IN_THE_HOUSE.map((e) => e.tool)).toContain('gh');
   });
 });
+
+describe('the join door brings gh and a whole copy of the code (DR-2333)', () => {
+  const lane = (steps) => `name: x\njobs:\n  one:\n    runs-on: house\n    steps:\n${steps}`;
+  const DOOR = '      - uses: ./.github/actions/join-tailnet\n';
+  const GH = '      - run: gh issue list\n';
+  it('gh after the door is there; before it, it is not', () => {
+    expect(absentToolsCalled(jobsOf(lane(DOOR + GH))[0].text)).toEqual([]);
+    expect(absentToolsCalled(jobsOf(lane(GH + DOOR))[0].text)).toHaveLength(1);
+  });
+  it('the door itself fetches gh by its published sum and puts missing files back', () => {
+    const door = readFileSync(join(ROOT, '.github', 'actions', 'join-tailnet', 'action.yml'), 'utf8');
+    expect(door).toMatch(/912fdb1ca29cb005fb746fc5d2b787a289078923a29d0f9ec19a0b00272ded00.*sha256sum -c/);
+    expect(door).toContain('--no-skip-worktree');
+  });
+  it('no house lane takes part of the code', () => {
+    const { mkdtempSync, writeFileSync } = require('node:fs');
+    const dir = mkdtempSync(join(require('node:os').tmpdir(), 'house-'));
+    writeFileSync(join(dir, 'a.yml'), lane('      - uses: actions/checkout@v7\n        with:\n          sparse-checkout: scripts\n'));
+    expect(scan(dir).findings[0]).toContain('only part of the code');
+  });
+});

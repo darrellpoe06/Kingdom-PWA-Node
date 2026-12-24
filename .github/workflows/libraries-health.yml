@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   witness:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 10
     steps:
       - name: Check secrets (no-op with instructions when absent)
@@ -45,9 +45,6 @@ jobs:
 
       - name: Check out (the join-tailnet action lives in this repo)
         uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/actions
-          sparse-checkout-cone-mode: false
       - name: Join the tailnet (ephemeral)
         if: steps.gate.outputs.go == 'true'
         uses: ./.github/actions/join-tailnet
