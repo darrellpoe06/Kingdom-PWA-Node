@@ -51,7 +51,9 @@ export function DocReader({ doc, onEnd = null, onRecorded = null }) {
       const r = await openedDocument(doc.id, await sha256Hex(url));
       if (here) setState(r.ok ? { id: r.id, failed: '' } : { id: null, failed: r.reason });
     })();
-    return () => { here = false; };
+    return () => {
+      here = false;
+    };
   }, [doc.id, url, again]);
 
   const look = useCallback(async () => {
@@ -76,18 +78,29 @@ export function DocReader({ doc, onEnd = null, onRecorded = null }) {
   return (
     <div data-testid="doc-reader">
       <div ref={el} onScroll={look} className={box} tabIndex={0} role="region" aria-label={doc.title}>
-        {kind === 'text' && <pre className="text-sm whitespace-pre-wrap text-[#1A1815]" style={serif} data-testid="doc-text">{text}</pre>}
+        {kind === 'text' && (
+          <pre className="text-sm whitespace-pre-wrap text-[#1A1815]" style={serif} data-testid="doc-text">
+            {text}
+          </pre>
+        )}
         {kind === 'image' && <img src={url} alt={doc.title} className="max-w-full" onLoad={look} />}
         {kind === 'pdf' && blob && <PdfPages blob={blob} title={doc.title} />}
         {(kind === 'other' || (kind === 'pdf' && !blob)) && (
           <p className="text-sm text-[#1A1815]" style={serif}>
-            This kind of file cannot be shown here, so it cannot be signed here. <a href={url} download={doc.title} className="underline text-[#2F5D50]">Save {doc.title}</a>, or ask for it as a PDF.
+            This kind of file cannot be shown here, so it cannot be signed here.{' '}
+            <a href={url} download={doc.title} className="underline text-[#2F5D50]">
+              Save {doc.title}
+            </a>
+            , or ask for it as a PDF.
           </p>
         )}
       </div>
       {state.failed && (
         <p role="alert" className="text-sm text-[#B85838] mt-2" data-testid="reading-not-recorded">
-          We could not record that you opened this. <button type="button" className="underline min-h-[44px]" onClick={() => setAgain((n) => n + 1)}>Try again</button>
+          We could not record that you opened this.{' '}
+          <button type="button" className="underline min-h-[44px]" onClick={() => setAgain((n) => n + 1)}>
+            Try again
+          </button>
         </p>
       )}
     </div>

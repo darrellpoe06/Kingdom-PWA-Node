@@ -13,11 +13,22 @@ export async function sendToEach(doc, tenants, counsel, io = { addDocument, load
   if (!held.ok) return { ...out, failed: tenants.map((t) => t.tenant_name) };
   for (const t of tenants) {
     const has = held.documents.find((d) => d.tenancy_id === t.id && d.storage_path === doc.storage_path);
-    if (has && has.sign_status !== 'none') { out.had.push(t.tenant_name); continue; }
-    const made = has ? { ok: true, document: has } : await io.addDocument({
-      instance_id: t.instance_id, tenancy_id: t.id, kind: doc.kind, title: doc.title, storage_path: doc.storage_path,
-      mime_type: doc.mime_type || null, byte_size: doc.byte_size || null, source: doc.source || 'upload',
-    });
+    if (has && has.sign_status !== 'none') {
+      out.had.push(t.tenant_name);
+      continue;
+    }
+    const made = has
+      ? { ok: true, document: has }
+      : await io.addDocument({
+          instance_id: t.instance_id,
+          tenancy_id: t.id,
+          kind: doc.kind,
+          title: doc.title,
+          storage_path: doc.storage_path,
+          mime_type: doc.mime_type || null,
+          byte_size: doc.byte_size || null,
+          source: doc.source || 'upload',
+        });
     const asked = made.ok ? await io.requestSignatures(made.document.id, ['tenant'], counsel) : made;
     (asked.ok ? out.sent : out.failed).push(t.tenant_name);
   }
@@ -34,24 +45,41 @@ export function SendToEveryTenant({ doc, tenants = [], onDone }) {
     setBusy(true);
     const r = await sendToEach(doc, tenants, counsel);
     setBusy(false);
-    const words = [r.sent.length && `Sent to ${r.sent.join(', ')}.`, r.had.length && `${r.had.join(', ')} already had it.`, r.failed.length && `Not sent to ${r.failed.join(', ')}. Try again.`].filter(Boolean).join(' ');
+    const words = [
+      r.sent.length && `Sent to ${r.sent.join(', ')}.`,
+      r.had.length && `${r.had.join(', ')} already had it.`,
+      r.failed.length && `Not sent to ${r.failed.join(', ')}. Try again.`,
+    ]
+      .filter(Boolean)
+      .join(' ');
     if (r.failed.length) setSaid(words);
     else onDone(words);
   };
   return (
     <div className="mt-2 border-l-2 border-[#2F5D50] pl-3 text-sm text-[#1A1815]" data-testid="every-tenant">
       <p>Each of these tenants gets their own copy to read and sign: {tenants.map((t) => t.tenant_name).join(', ')}.</p>
-      {noLogin.length > 0 && <p className="mt-1 text-[#5A5751]">No login yet: {noLogin.map((t) => t.tenant_name).join(', ')}. It will be waiting when they sign in.</p>}
+      {noLogin.length > 0 && (
+        <p className="mt-1 text-[#5A5751]">No login yet: {noLogin.map((t) => t.tenant_name).join(', ')}. It will be waiting when they sign in.</p>
+      )}
       {generated && (
         <label className="flex items-start gap-2 mt-2">
           <input type="checkbox" checked={counsel} onChange={(e) => setCounsel(e.target.checked)} />
           <span>Counsel has reviewed this document.</span>
         </label>
       )}
-      <button type="button" disabled={busy || (generated && !counsel)} onClick={send} className="mt-2 text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] bg-[#2F5D50] text-white border border-[#2F5D50] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#2F5D50]">
+      <button
+        type="button"
+        disabled={busy || (generated && !counsel)}
+        onClick={send}
+        className="mt-2 text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] bg-[#2F5D50] text-white border border-[#2F5D50] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+      >
         {busy ? 'Sending' : `Send to ${tenants.length} tenant${tenants.length === 1 ? '' : 's'}`}
       </button>
-      {said && <p role="alert" className="mt-2 text-[#B85838]">{said}</p>}
+      {said && (
+        <p role="alert" className="mt-2 text-[#B85838]">
+          {said}
+        </p>
+      )}
     </div>
   );
 }

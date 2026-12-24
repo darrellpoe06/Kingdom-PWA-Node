@@ -71,11 +71,22 @@ export function proofLines(doc, signatures = [], reads = []) {
   const mine = reads.filter((r) => r.document_id === doc.id);
   if (!mine.length) out.push('No opening is on record.');
   for (const r of mine)
-    out.push(`${stamp(r.opened_at)}, by the ${r.reader_role}, open ${howLong(r.seconds_open)}, ${r.reached_end_at ? `reached the end ${stamp(r.reached_end_at)}` : 'did not reach the end'}`);
+    out.push(
+      `${stamp(r.opened_at)}, by the ${r.reader_role}, open ${howLong(r.seconds_open)}, ${r.reached_end_at ? `reached the end ${stamp(r.reached_end_at)}` : 'did not reach the end'}`
+    );
   out.push('', 'SIGNATURES');
   const signed = signatures.filter((s) => s.document_id === doc.id);
   if (!signed.length) out.push('Not signed.');
-  for (const s of signed) out.push(`${s.signature}, as ${s.signer_role}, ${stamp(s.signed_at)}`, `  Agreed: ${s.attestation}`, `  Agreed: ${s.consent}`, `  Version signed: ${s.doc_version}`);
-  out.push('', 'This record shows that the paper was opened on that person\u2019s own login, how far it was taken, and what they agreed to. It cannot show what a person understood.');
+  for (const s of signed)
+    out.push(
+      `${s.signature}, as ${s.signer_role}, ${stamp(s.signed_at)}`,
+      `  Agreed: ${s.attestation}`,
+      `  Agreed: ${s.consent}`,
+      `  Version signed: ${s.doc_version}`
+    );
+  out.push(
+    '',
+    'This record shows that the paper was opened on that person\u2019s own login, how far it was taken, and what they agreed to. It cannot show what a person understood.'
+  );
   return out;
 }

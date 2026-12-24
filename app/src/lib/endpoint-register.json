@@ -4,7 +4,7 @@
     "functions": 34,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 333,
+    "tables": 334,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1974,6 +1974,12 @@
       "definedIn": "infra/supabase/migrations-auto/0150-poe-properties-app-invite-claim-and-household.sql",
       "rls": true,
       "policies": 5
+    },
+    {
+      "table": "property_document_reads",
+      "definedIn": "infra/supabase/migrations-auto/0360-every-paper-keeps-who-opened-it.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "property_document_signatures",

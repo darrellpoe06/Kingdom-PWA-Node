@@ -10,12 +10,17 @@ import { createRoot } from 'react-dom/client';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const H = vi.hoisted(() => ({ opened: [], progress: [], fail: false }));
 vi.mock('../lib/supabase.js', () => {
-  const client = { rpc: async (name, a) => {
-    if (H.fail) return { data: null, error: { message: 'offline' } };
-    if (name === 'property_document_opened') { H.opened.push(a); return { data: 'r1', error: null }; }
-    H.progress.push(a);
-    return { data: null, error: null };
-  } };
+  const client = {
+    rpc: async (name, a) => {
+      if (H.fail) return { data: null, error: { message: 'offline' } };
+      if (name === 'property_document_opened') {
+        H.opened.push(a);
+        return { data: 'r1', error: null };
+      }
+      H.progress.push(a);
+      return { data: null, error: null };
+    },
+  };
   return { default: client, supabase: client };
 });
 import { DocReader } from '../modules/properties/DocReader.jsx';
@@ -32,12 +37,27 @@ const show = async (props) => {
   document.body.appendChild(box);
   root = createRoot(box);
   await act(async () => root.render(createElement(DocReader, props)));
-  await act(async () => { await vi.waitFor(() => expect(H.opened.length + Number(H.fail)).toBeGreaterThan(0)); await new Promise((r) => setTimeout(r, 20)); });
+  await act(async () => {
+    await vi.waitFor(() => expect(H.opened.length + Number(H.fail)).toBeGreaterThan(0));
+    await new Promise((r) => setTimeout(r, 20));
+  });
   return box;
 };
-afterEach(() => { act(() => root?.unmount()); root = null; document.body.innerHTML = ''; Object.assign(H, { opened: [], progress: [], fail: false }); });
+afterEach(() => {
+  act(() => root?.unmount());
+  root = null;
+  document.body.innerHTML = '';
+  Object.assign(H, { opened: [], progress: [], fail: false });
+});
 
-const tall = (el, top) => { for (const [k, v] of [['scrollHeight', 1000], ['clientHeight', 300], ['scrollTop', top]]) Object.defineProperty(el, k, { value: v, configurable: true, writable: true }); };
+const tall = (el, top) => {
+  for (const [k, v] of [
+    ['scrollHeight', 1000],
+    ['clientHeight', 300],
+    ['scrollTop', top],
+  ])
+    Object.defineProperty(el, k, { value: v, configurable: true, writable: true });
+};
 
 describe('opening a paper', () => {
   it('is written with the exact version; a short paper is at its end at once', async () => {
@@ -84,7 +104,21 @@ describe('what the record says', () => {
     expect(readingLine(DOC, [read({ reader_role: 'landlord' })])).toBe('Not opened by the tenant yet');
   });
   it('the full record lists every opening and signature, and claims no more than it knows', () => {
-    const t = proofLines(DOC, [{ document_id: 'd1', signature: 'Ada Sample', signer_role: 'tenant', signed_at: '2026-12-21T18:05:00Z', attestation: 'I read it', consent: 'I consent', doc_version: 'abc' }], [read({ seconds_open: 240 }), read()]).join('\n');
+    const t = proofLines(
+      DOC,
+      [
+        {
+          document_id: 'd1',
+          signature: 'Ada Sample',
+          signer_role: 'tenant',
+          signed_at: '2026-12-21T18:05:00Z',
+          attestation: 'I read it',
+          consent: 'I consent',
+          doc_version: 'abc',
+        },
+      ],
+      [read({ seconds_open: 240 }), read()]
+    ).join('\n');
     expect(t.match(/by the tenant, open/g)).toHaveLength(2);
     expect(t).toMatch(/open 4 minutes/);
     expect(t).toMatch(/Ada Sample, as tenant/);
@@ -103,10 +137,21 @@ describe('one paper to every tenant', () => {
     const asked = [];
     const io = {
       loadDoorPapers: async () => ({ ok: true, documents: [{ id: 'x', tenancy_id: 't2', storage_path: DOC.storage_path, sign_status: 'signed' }] }),
-      addDocument: async (r) => { made.push(r); return r.tenancy_id === 't3' ? { ok: false } : { ok: true, document: { id: `n-${r.tenancy_id}` } }; },
-      requestSignatures: async (id, who) => { asked.push([id, who]); return { ok: true }; },
+      addDocument: async (r) => {
+        made.push(r);
+        return r.tenancy_id === 't3' ? { ok: false } : { ok: true, document: { id: `n-${r.tenancy_id}` } };
+      },
+      requestSignatures: async (id, who) => {
+        asked.push([id, who]);
+        return { ok: true };
+      },
     };
-    const r = await sendToEach({ ...DOC, kind: 'rules' }, ['t1', 't2', 't3'].map((id) => ({ id, instance_id: 'i', tenant_name: id })), false, io);
+    const r = await sendToEach(
+      { ...DOC, kind: 'rules' },
+      ['t1', 't2', 't3'].map((id) => ({ id, instance_id: 'i', tenant_name: id })),
+      false,
+      io
+    );
     expect(r).toEqual({ sent: ['t1'], had: ['t2'], failed: ['t3'] });
     expect(asked).toEqual([['n-t1', ['tenant']]]);
     expect(made[0].storage_path).toBe(DOC.storage_path);
