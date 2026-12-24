@@ -34,7 +34,7 @@ import { accessState, isPublicChurchRoute, wearsChurchBrand, isChurchLinkVisit, 
 import { pickInitialSeed } from './lib/demo-seed-choice.js';
 import { PROPOSED_COHORT_START, resolveCohort, CLASS_INTEREST_TAG, extractClassRoster } from './lib/church-classes.js';
 import { COLG_DEFAULT_CHURCH } from './lib/default-church.js';
-import { LOVE_CORNER_BRAND, enterChurchDoorContext } from './lib/church-own-door.js';
+import { LOVE_CORNER_BRAND, enterChurchDoorContext, isChurchDoorContext } from './lib/church-own-door.js';
 import { enterTlcDoorContext } from './lib/tlc-door.js';
 import TlcPublicDoor from './components/TlcPublicDoor.jsx';
 import {
