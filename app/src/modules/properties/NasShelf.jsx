@@ -352,7 +352,7 @@ export default function NasShelf({
         </button>
       </div>
       {/* One height for every picture, so Previous and Next never move the page. */}
-      <div className="h-[60vh] max-h-[30rem] bg-[#F5F1EA] flex items-center justify-center overflow-hidden">
+      <div className="h-[60vh] max-h-[30rem] bg-white flex items-center justify-center overflow-hidden">
         {(big.key === shownKey && big.src) || shown.thumb ? (
           <img
             src={(big.key === shownKey && big.src) || shown.thumb}
@@ -513,7 +513,7 @@ export default function NasShelf({
                     {p.thumb ? (
                       <img src={p.thumb} alt="" className="w-full aspect-square object-cover" loading="lazy" />
                     ) : (
-                      <span className="w-full aspect-square bg-[#F5F1EA] text-[0.6875rem] text-[#5A5751] flex items-center justify-center p-1 text-center break-all">
+                      <span className="w-full aspect-square bg-white text-[0.6875rem] text-[#5A5751] flex items-center justify-center p-1 text-center break-all">
                         {p.name || p.id}
                       </span>
                     )}

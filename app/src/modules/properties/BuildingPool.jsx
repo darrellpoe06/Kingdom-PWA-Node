@@ -83,7 +83,7 @@ export default function BuildingPool({
         </button>
       </div>
       {/* One height for every picture, so Previous and Next never move the page. */}
-      <div className="h-[60vh] max-h-[30rem] bg-[#F5F1EA] flex items-center justify-center overflow-hidden">
+      <div className="h-[60vh] max-h-[30rem] bg-white flex items-center justify-center overflow-hidden">
         <SharpPicture
           key={shown.id}
           photo={shown}
