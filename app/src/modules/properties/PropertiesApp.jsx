@@ -64,6 +64,8 @@ import { readinessBoardSlug } from './readiness.js';
 import { toTimelineEvents } from './systems.js';
 import { archiveOf } from './apartment.js';
 import { arrangePhotos } from './picture-order-cloud.js';
+import EveryProperty from './EveryProperty.jsx';
+import { runReminders } from './every-property-cloud.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
 import { VacancyCard } from './Storefront.jsx';
@@ -326,7 +328,11 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   const opened = useRef(addressNow()).current;
   const [activeId, setActiveId] = useState(opened.door || '');
   const [record, setRecord] = useState({ requests: [], messages: [], notes: [], docs: [], rent: [], notices: [] });
-  const [tab, setTab] = useState(opened.tab || '');
+  const [tab, setTabOnly] = useState(opened.tab || '');
+  // EVERY PROPERTY (DR-2310): the first choice in the property list. It belongs to
+  // no one home, so choosing a home or a tab leaves it.
+  const [every, setEvery] = useState(false);
+  const setTab = useCallback((t) => { setEvery(false); setTabOnly(t); }, []);
   // A RELOAD IS A NUMBER, NOT A BUSY FLAG (DR-0934 finding). Until 2026-10-10
   // refresh() wrote a timestamp into `busy`, nothing ever cleared it, and five
   // tabs read Boolean(busy): after the first save that refreshed (a payment, a
@@ -861,7 +867,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     // and this drops the ones this person is not shown.
     if (at.tab && face.tabs.some((t) => t.id === at.tab)) setTab(at.tab);
     if (at.door) setActiveId(at.door);
-  }, [face.tabs]));
+  }, [face.tabs, setTab]));
 
   // The page, in words, for a report: "Guest ready, on 805 N Prospect Apt 2".
   const activeDoorName = useMemo(() => {
@@ -1088,6 +1094,28 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     say(res.ok ? (familyOnly ? 'Note added. Only the family sees it.' : 'Note added to the record.') : `Not saved: ${res.reason}`);
     refresh();
   };
+
+  // One job or one note, on one home, for the page that does every home (DR-2310).
+  // The same two writes the home's own tabs make.
+  const seesEvery = !preview && (role === 'owner' || role === 'manager' || role === 'field_worker');
+  const everyInstance = activeRental?.instance_id || activeDoor?.instance_id || rentals[0]?.instance_id || doors[0]?.instance_id || null;
+  const onEveryHome = {
+    where: (rentalId) => {
+      const home = rentals.find((x) => x.id === rentalId);
+      const lives = doors.find((d) => d.status === 'active' && d.instance_id === home?.instance_id && (d.rental_ref === home?.slug || d.rental_ref === home?.id));
+      return { instanceId: home?.instance_id, tenancyId: lives?.id || null, rentalId };
+    },
+    job: async (id, form) => {
+      const w = onEveryHome.where(id);
+      const built = buildMaintenanceRequest({ ...form, tenancyId: w.tenancyId });
+      return fileWorkOrder({ instance_id: w.instanceId, tenancy_id: w.tenancyId, rental_id: w.rentalId, created_by_role: realRole === 'owner' ? 'landlord' : 'manager', title: built.title, detail: built.detail || null, area: null, priority: built.priority, status: 'submitted' });
+    },
+    note: async (id, { body, familyOnly }) => {
+      const w = onEveryHome.where(id);
+      return postNote(buildTenancyNote({ instanceId: w.instanceId, tenancyId: w.tenancyId, rentalId: w.rentalId, authorRole: realRole, body, familyOnly }));
+    },
+  };
+  useEffect(() => { if (realRole === 'owner' || realRole === 'manager') runReminders(); }, [realRole]);
 
   const documentJob = async (requestId, outcome, followup, note) => {
     if (!workDoor) return;
@@ -1391,7 +1419,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             </select>
           </label>
         )}
-        {doorChoices.length > 1 ? (
+        {doorChoices.length > 1 || (seesEvery && doorChoices.length) ? (
           <select
             // STRAIGHT TO ITS PICTURES (DR-0985). Darrell, 2026-10-13, on this
             // picker: "the drop down doesn't go directly to that page... it
@@ -1399,13 +1427,15 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             // way to get to the same thing as going down the list in the screen
             // to see the image first". A face with no Pictures tab keeps its
             // own landing tab.
-            value={doorChoiceValue} onChange={(e) => {
+            value={every ? 'every' : doorChoiceValue} onChange={(e) => {
+              if (e.target.value === 'every') { setEvery(true); return; }
               setActiveId(e.target.value);
               setTab(face.tabs.some((t) => t.id === 'gallery' && !t.locked) ? 'gallery' : '');
             }}
             className="text-xs border border-[#E8E4DC] px-2 py-1 bg-white" style={serif} aria-label="Choose a door"
             data-testid="door-picker"
           >
+            {seesEvery && <option value="every">Every property</option>}
             {doorChoices.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
           </select>
         ) : (
@@ -1419,7 +1449,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       <div className="flex flex-wrap gap-1 mb-3">
         {/* DR-1627: this face's places as one sheet; door only, PoeTech's own menu lists Properties. */ surface === 'door' && <DoorMapButton appName="Poe Properties" groups={doorMapGroup('Poe Properties', face.tabs, activeTab, { icon: 'home' })} onGo={(it) => setTab(it.id)} />}
         {face.tabs.map((t) => (
-          <Btn key={t.id} tone={activeTab === t.id ? 'primary' : 'ghost'} aria-current={activeTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
+          <Btn key={t.id} tone={!every && activeTab === t.id ? 'primary' : 'ghost'} aria-current={!every && activeTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
             {t.label}{t.locked ? ' · locked' : ''}
           </Btn>
         ))}
@@ -1498,7 +1528,14 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           So every door-scoped tab now carries the door's name, and says plainly
           when none is chosen instead of rendering an empty surface that looks
           like a property with no rooms. */}
-      {DOOR_SCOPED.has(activeTab) && (
+      {every && seesEvery && (
+        <EveryProperty
+          instanceId={everyInstance} role={role} me={me}
+          homes={rentals.filter((x) => !isOwnHome(x) && x.instance_id === everyInstance).map((x) => ({ id: x.id, home: homeName(x) }))}
+          onJob={onEveryHome.job} onNote={onEveryHome.note} onPapers={() => setTab('documents')}
+        />
+      )}
+      {!every && DOOR_SCOPED.has(activeTab) && (
         <DoorContext
           rental={activeRental}
           tenancy={activeDoor}
@@ -1527,6 +1564,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           onOpen={(j) => { setActiveId(jobDoorId(j)); setTab('jobs'); }} post={postJobDoc} onDone={refresh} />
       )}
       {(() => {
+        if (every && seesEvery) return null; // it is drawn above, and nothing of one home with it
         const current = face.tabs.find((t) => t.id === activeTab);
         if (current?.locked) {
           return <Card title={current.label}><Empty>{current.lockReason}</Empty></Card>;

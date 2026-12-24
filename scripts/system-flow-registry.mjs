@@ -1803,6 +1803,21 @@ const NODES = [
     ],
     seeds: [],
   }),
+  app('app/src/modules/properties/every-property-cloud.js', {
+    id: 'every-property', name: 'Every property at once (DR-2310)', purpose: 'One message as a private copy in each home, talk among the people who run the properties, and the reminders the app sends by itself.',
+    reads: [
+      { res: 'db:property_team_messages', token: "from('property_team_messages')" },
+      { res: 'db:property_reminder_rules', token: "from('property_reminder_rules')" },
+      { res: 'db:property_reminder_log', token: "from('property_reminder_log')" },
+    ],
+    writes: [
+      { res: 'db:tenant_messages', token: "'tell_everyone'" },
+      { res: 'db:property_team_messages', token: "'tell_the_team'" },
+      { res: 'db:property_reminder_rules', token: "'save_reminder'" },
+      { res: 'db:property_reminder_log', token: "'run_property_reminders'" },
+    ],
+    seeds: ['how-we-talk'],
+  }),
   app('app/src/modules/properties/job-crew.js', {
     id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
     reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],
