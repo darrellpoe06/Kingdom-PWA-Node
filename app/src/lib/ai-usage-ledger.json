@@ -11133,6 +11133,21 @@
       "notes": ""
     },
     {
+      "id": "l607-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Living Lesson L607, The Truth Is Worth the Hurt",
+      "drs": [
+        "DR-2270"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": ""
+    },
+    {
       "id": "bg-words-reach-the-builders",
       "date": "2026-11-18",
       "task": "Bishop Gwin's transcripts mirrored from the NAS to the hosted project so a session can build his lessons without the tailnet",
