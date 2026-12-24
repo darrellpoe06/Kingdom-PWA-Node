@@ -62,7 +62,7 @@ export default function ChurchProjects({ isChurchStaff: staffHere = false, io } 
         <p role="alert" className="text-sm text-[#7A1F1F] mb-3" data-testid="church-board-unread">
           The church’s board could not be read just now.{' '}
           {projects.length ? `This is how it stood ${new Date(board.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}, and it may have changed.` : 'That is not the same as there being no projects.'}{' '}
-          <button type="button" className="underline min-h-[44px]" onClick={board.reload}>Read again</button>
+          <button type="button" className="underline min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={board.reload}>Read again</button>
         </p>
       )}
       {board.said && <p role="status" className="text-sm text-[#3F5226] mb-3" data-testid="church-board-said">{board.said}</p>}
@@ -147,12 +147,12 @@ function ProjectCard({ project, isChurchStaff, board }) {
       {project.notes && <div className="mt-1 text-[0.6875rem] text-[#5A5751] leading-relaxed">{project.notes}</div>}
       {isChurchStaff && (
         <div className="mt-1.5 flex flex-wrap items-center gap-1">
-          {project.stage !== 'done' && <button type="button" onClick={() => board.advance(project.id)} className="border border-[#5A6E3D] bg-[#F0F4EA] text-[#3F5226] px-1.5 py-0.5 text-[0.625rem] font-semibold">Advance →</button>}
+          {project.stage !== 'done' && <button type="button" onClick={() => board.advance(project.id)} className="border border-[#5A6E3D] bg-[#F0F4EA] text-[#3F5226] px-1.5 py-0.5 text-[0.625rem] font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]">Advance →</button>}
           <select value={project.stage} onChange={(e) => board.setStage(project.id, e.target.value)} className="border border-[#C9C2B4] bg-white px-1 py-0.5 text-[0.625rem]" aria-label={`Stage for ${project.title}`}>
             {STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
-          <button type="button" onClick={() => setEditing(true)} className="px-1.5 text-[0.625rem] text-[#5A5751] underline min-h-[28px]">edit</button>
-          <button type="button" onClick={() => board.remove(project.id)} className="px-1.5 text-[0.625rem] text-[#5A5751] underline min-h-[28px]">remove</button>
+          <button type="button" onClick={() => setEditing(true)} className="px-1.5 text-[0.625rem] text-[#5A5751] underline min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]">edit</button>
+          <button type="button" onClick={() => board.remove(project.id)} className="px-1.5 text-[0.625rem] text-[#5A5751] underline min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]">remove</button>
         </div>
       )}
     </div>
@@ -226,8 +226,8 @@ function ProjectForm({ heading, press, start = null, onSave, onClose = null }) {
         <textarea value={f.notes} onChange={set('notes')} placeholder="Notes" rows={2} className="border border-[#C9C2B4] bg-white px-2 py-1 text-sm sm:col-span-2" aria-label="Notes" />
       </div>
       {error && <div className="mt-1.5 text-xs text-[#7A1F1F]">{error}</div>}
-      <button type="button" onClick={save} disabled={busy} className="mt-2 border border-[#5A6E3D] bg-[#F0F4EA] text-[#3F5226] px-3 py-1.5 text-sm font-semibold min-h-[44px]">{busy ? 'Saving…' : press}</button>
-      {onClose && <button type="button" onClick={onClose} className="mt-2 ml-2 px-3 py-1.5 text-sm text-[#5A5751] underline min-h-[44px]">Leave it as it is</button>}
+      <button type="button" onClick={save} disabled={busy} className="mt-2 border border-[#5A6E3D] bg-[#F0F4EA] text-[#3F5226] px-3 py-1.5 text-sm font-semibold min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]">{busy ? 'Saving…' : press}</button>
+      {onClose && <button type="button" onClick={onClose} className="mt-2 ml-2 px-3 py-1.5 text-sm text-[#5A5751] underline min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]">Leave it as it is</button>}
     </div>
   );
 }
