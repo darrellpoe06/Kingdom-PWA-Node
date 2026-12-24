@@ -116,8 +116,8 @@ export function GivePastApplications({ person, instanceId, ops = cloud }) {
         <span>
           Every past application, any time
           <span className={`block ${SMALL}`}>
-            Off is usual: they see who applied, when and who got the place, and an old application opens only while that person&rsquo;s new one is being decided.
-            On gives them everyone&rsquo;s old answers until you take it back. Each opening is written down for you either way.
+            Off is usual: they see who applied, when and who got the place, and an old application opens only while that person&rsquo;s new one is being
+            decided. On gives them everyone&rsquo;s old answers until you take it back. Each opening is written down for you either way.
           </span>
         </span>
       </label>
