@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 340,
+    "tables": 343,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -2060,6 +2060,18 @@
       "policies": 8
     },
     {
+      "table": "property_reminder_log",
+      "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "property_reminder_rules",
+      "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "property_rooms",
       "definedIn": "infra/supabase/migrations-auto/0153-property-timeline-photos.sql",
       "rls": true,
@@ -2076,6 +2088,12 @@
       "definedIn": "infra/supabase/migrations-auto/0156-our-own-home-is-not-a-rental-door.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "property_team_messages",
+      "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "purchase_order_lines",

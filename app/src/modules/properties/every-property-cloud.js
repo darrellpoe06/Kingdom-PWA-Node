@@ -2,20 +2,32 @@
 // (DR-2310, 0375). The database decides who may, and who is reached.
 import supabase from '../../lib/supabase.js';
 
-const why = (error) => (/does not exist|could not find the function|schema cache/i.test(error?.message || '')
-  ? 'the database is still being updated for this; try again in a few minutes'
-  : error?.message || 'the server could not be reached');
+const why = (error) =>
+  /does not exist|could not find the function|schema cache/i.test(error?.message || '')
+    ? 'the database is still being updated for this; try again in a few minutes'
+    : error?.message || 'the server could not be reached';
 async function ask(promise) {
   try {
     const { data, error } = await promise;
     return error ? { ok: false, reason: why(error) } : { ok: true, data };
-  } catch (e) { return { ok: false, reason: why(e) }; }
+  } catch (e) {
+    return { ok: false, reason: why(e) };
+  }
 }
 
 export const homesICanTell = (instanceId, c = supabase) => ask(c.rpc('homes_i_can_tell', { p_instance: instanceId }));
 export const tellEveryone = (instanceId, body, homes, c = supabase) => ask(c.rpc('tell_everyone', { p_instance: instanceId, p_body: body, p_homes: homes }));
-export const tellTheTeam = (instanceId, body, audience, c = supabase) => ask(c.rpc('tell_the_team', { p_instance: instanceId, p_body: body, p_audience: audience }));
-export const loadTeamTalk = (instanceId, c = supabase) => ask(c.from('property_team_messages').select('id, audience, sender_user_id, sender_name, from_role, body, sent_at').eq('instance_id', instanceId).order('sent_at', { ascending: false }).limit(100));
+export const tellTheTeam = (instanceId, body, audience, c = supabase) =>
+  ask(c.rpc('tell_the_team', { p_instance: instanceId, p_body: body, p_audience: audience }));
+export const loadTeamTalk = (instanceId, c = supabase) =>
+  ask(
+    c
+      .from('property_team_messages')
+      .select('id, audience, sender_user_id, sender_name, from_role, body, sent_at')
+      .eq('instance_id', instanceId)
+      .order('sent_at', { ascending: false })
+      .limit(100)
+  );
 export const loadReminders = async (instanceId, c = supabase) => {
   const [rules, log] = await Promise.all([
     ask(c.from('property_reminder_rules').select('kind, is_on, days, words').eq('instance_id', instanceId)),
@@ -23,7 +35,8 @@ export const loadReminders = async (instanceId, c = supabase) => {
   ]);
   return rules.ok ? { ok: true, rules: rules.data || [], log: log.data || [] } : rules;
 };
-export const saveReminder = (instanceId, r, c = supabase) => ask(c.rpc('save_reminder', { p_instance: instanceId, p_kind: r.kind, p_on: r.on, p_days: r.days, p_words: r.words }));
+export const saveReminder = (instanceId, r, c = supabase) =>
+  ask(c.rpc('save_reminder', { p_instance: instanceId, p_kind: r.kind, p_on: r.on, p_days: r.days, p_words: r.words }));
 export const remindersDue = (instanceId, kind, days, c = supabase) => ask(c.rpc('reminders_due', { p_instance: instanceId, p_kind: kind, p_days: days }));
 
 // Opening the app is one of the two clocks (the other is property-reminders.yml).
