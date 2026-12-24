@@ -27,7 +27,19 @@ const COURSES = [
   { key: 'c2', meta: { title: 'Two' }, schedule: ['e'].map(mod) },
 ];
 const at = '2026-12-01T00:00:00.000Z';
-const row = (lessonId, x = {}) => ({ userId: ME, lessonId, courseKey: 'c1', completedAt: at, quizPct: 100, quizPassed: true, quizAt: at, quizAttempts: 1, versionsRead: ['adult'], quizHistory: [], ...x });
+const row = (lessonId, x = {}) => ({
+  userId: ME,
+  lessonId,
+  courseKey: 'c1',
+  completedAt: at,
+  quizPct: 100,
+  quizPassed: true,
+  quizAt: at,
+  quizAttempts: 1,
+  versionsRead: ['adult'],
+  quizHistory: [],
+  ...x,
+});
 const RECORDS = [
   row('a'),
   row('b', { courseKey: null }), // filed without its course
@@ -83,7 +95,10 @@ describe('what a device holds reaches the account, and only its reader', () => {
 describe('the exams left are named', () => {
   it('the one tried and not passed comes first, then the never taken', () => {
     const w = examsWaiting(rows(), ME, catalogIndex(COURSES));
-    expect(w.map((x) => [x.lessonId, x.pct])).toEqual([['c', 25], ['e', null]]);
+    expect(w.map((x) => [x.lessonId, x.pct])).toEqual([
+      ['c', 25],
+      ['e', null],
+    ]);
     const box = draw(ExamsWaiting, { waiting: w, titleOf: (id) => `Title ${id}`, onTake: () => {} })('exams-waiting');
     expect(box.textContent).toContain('1 tried and not passed yet · 1 read with no exam taken');
     expect(box.querySelector('button').textContent).toBe('Title c (last best 25%)');
@@ -97,7 +112,14 @@ describe('the Institute', () => {
     for (const k of ['torah', 'wisdom', 'prophets', 'gospels', 'epistles', 'revelation']) expect(keys).toContain(`eternal-${k}`);
   });
   it('a course begun says Continue and how many are read', () => {
-    const at$ = draw(InstituteCourseCards, { testid: 't', items: COURSES.map((course) => ({ course })), progress: new Map([['c1', { read: 3, total: 4 }], ['c2', { read: 0, total: 1 }]]) });
+    const at$ = draw(InstituteCourseCards, {
+      testid: 't',
+      items: COURSES.map((course) => ({ course })),
+      progress: new Map([
+        ['c1', { read: 3, total: 4 }],
+        ['c2', { read: 0, total: 1 }],
+      ]),
+    });
     expect(at$('t-c1').textContent).toContain('3 of 4 lessons read');
     expect(at$('t-c1-go').textContent).toBe('Continue →');
     expect(at$('t-c2-go').textContent).toBe('Start course →');

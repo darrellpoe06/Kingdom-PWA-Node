@@ -48,7 +48,22 @@ export function recordRows({ records = [], userId = null, places = [], progress 
   };
   for (const r of Array.isArray(records) ? records : []) if (r?.lessonId) put(r);
   const mine = (id) => {
-    if (!own.has(id)) own.set(id, { userId, lessonId: id, courseKey: known.get(id).courseKey, ageBand: null, completedAt: null, quizPct: null, quizPassed: null, quizAttempts: 0, quizAt: null, versionsRead: [], quizHistory: [], onDeviceOnly: true, activity: false });
+    if (!own.has(id))
+      own.set(id, {
+        userId,
+        lessonId: id,
+        courseKey: known.get(id).courseKey,
+        ageBand: null,
+        completedAt: null,
+        quizPct: null,
+        quizPassed: null,
+        quizAttempts: 0,
+        quizAt: null,
+        versionsRead: [],
+        quizHistory: [],
+        onDeviceOnly: true,
+        activity: false,
+      });
     return own.get(id);
   };
   for (const [id, at] of Object.entries(progress || {})) {
@@ -68,7 +83,13 @@ export function recordRows({ records = [], userId = null, places = [], progress 
     if (!q || q.pct === null || q.pct === undefined || !known.has(id)) continue;
     const r = mine(id);
     if (r.quizPct !== null && r.quizPct !== undefined) continue;
-    Object.assign(r, { quizPct: Number(q.pct) || 0, quizPassed: q.passed === true, quizAt: q.at || null, quizAttempts: q.attempts || 1, quizHistory: Array.isArray(q.history) ? q.history : [] });
+    Object.assign(r, {
+      quizPct: Number(q.pct) || 0,
+      quizPassed: q.passed === true,
+      quizAt: q.at || null,
+      quizAttempts: q.attempts || 1,
+      quizHistory: Array.isArray(q.history) ? q.history : [],
+    });
   }
   const all = [...own.values(), ...others];
   for (const r of all) {

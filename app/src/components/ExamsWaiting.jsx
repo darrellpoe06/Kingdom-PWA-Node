@@ -11,10 +11,7 @@ export default function ExamsWaiting({ waiting = [], name = null, titleOf = () =
   if (!waiting.length) return null;
   const tried = waiting.filter((w) => w.pct !== null).length;
   const never = waiting.length - tried;
-  const parts = [
-    ...(tried ? [`${tried} tried and not passed yet`] : []),
-    ...(never ? [`${never} read with no exam taken`] : []),
-  ];
+  const parts = [...(tried ? [`${tried} tried and not passed yet`] : []), ...(never ? [`${never} read with no exam taken`] : [])];
   return (
     <details className="mt-2 border border-[#C9A227] rounded-xl px-3 py-1" data-testid="exams-waiting">
       <summary className="cursor-pointer min-h-[44px] flex flex-wrap items-center gap-x-2 text-sm text-[#1A1815]">
