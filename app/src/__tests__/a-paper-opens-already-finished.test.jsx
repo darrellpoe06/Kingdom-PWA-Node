@@ -50,11 +50,12 @@ describe('which day', () => {
     expect(yearFrom('2027-03-01')).toBe('2028-02-29');
     expect(sayDate('2026-01-01')).toBe('January 1, 2026');
   });
-  it('a walk through the home is dated the day it was, or today', () => {
+  it('a walk through the home is dated the day it was, and never a day nobody said (DR-2320)', () => {
     const line = (id, tenancy, details) => buildDocument(id, { door: HOME, tenancy, details, today: TODAY }).lines.join('\n');
     expect(line('move-in-condition', { ...TENANCY }, DETAILS)).toMatch(/Moved in: January 5, 2024/);
-    expect(line('move-in-condition', { ...TENANCY }, {})).toMatch(/Moved in: December 24, 2026/);
-    expect(line('move-out-deposit', { ...TENANCY, lease_end: '2027-06-30' }, {})).toMatch(/Moved out: December 24, 2026/);
+    expect(line('move-in-condition', { ...TENANCY }, {})).toMatch(/Moved in: \[day they moved in\]/);
+    expect(line('move-out-deposit', { ...TENANCY, lease_end: '2026-06-30' }, {})).toMatch(/Moved out: \[day they moved out\]/);
+    expect(line('move-out-deposit', { ...TENANCY, status: 'ended', lease_end: '2026-06-30' }, {})).toMatch(/Moved out: June 30, 2026/);
   });
 });
 

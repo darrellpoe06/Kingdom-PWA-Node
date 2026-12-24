@@ -92,6 +92,12 @@ describe('the tenant', () => {
     await fillMe();
     await type(at('home-pets'), 'One cat');
     await press(at('tenant-form-send'));
+    expect(at('sign-needed').textContent).toMatch(/Check the box/);
+    expect(cloud.submitTenantForm).not.toHaveBeenCalled();
+    await press(host.querySelector('[data-field="sign.yes"]'));
+    await press(at('tenant-form-send'));
+    expect(cloud.submitTenantForm.mock.calls[0][0].signed).toMatch(/^I, Sample .* sign this form about my home\..*in court/);
+    expect(at('keep-copy')).toBeTruthy();
     expect(cloud.openLogin).toHaveBeenCalledTimes(1);
     expect(cloud.submitTenantForm.mock.calls[0][0]).toMatchObject({ rentalId: HOME, first: 'Sample', details: { pets: 'One cat' } });
     expect(at('tenant-form-in').textContent).toContain('You are in');
@@ -103,6 +109,7 @@ describe('the tenant', () => {
     const cloud = io({ openLogin: async () => (n++ ? { ok: true } : { ok: false, reason: 'pin' }) });
     await show(<TenantForm rentalId={HOME} io={cloud} />);
     await fillMe();
+    await press(host.querySelector('[data-field="sign.yes"]'));
     await press(at('tenant-form-send'));
     expect(at('tenant-form-failed').textContent).toMatch(/PIN you chose before.*still here/);
     expect(at('home-first').value).toBe('Sample');

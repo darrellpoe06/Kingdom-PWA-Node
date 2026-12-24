@@ -28,12 +28,51 @@ import { stampImage, stampFileName } from '../../lib/brand-stamp.js';
 import { BookAStay } from './Booking.jsx';
 import { MapOnRequest, NearbyList } from './AreaMap.jsx';
 import { addressLine } from './area.js';
-import { cadenceChoice } from './cadence.js';
+import { cardLines } from './listing-lines.js';
 
 const ACCENT = '#2F5D50';
 // How many pictures the swipeable row shows before "+N" (DR-1236).
 const STRIP_MAX = 8;
 const serif = { fontFamily: '"Fraunces", serif' };
+
+// How each line of a card is drawn. The words come from listing-lines.js:
+//   rent    a short-stays-only season names no month (DR-1009)
+//   shared  said early and plainly, never buried under the rent (DR-0952), and a
+//           bed is in a shared bedroom, two to a room (DR-1003)
+//   utilities  only once somebody has said; unknown is not "no"
+//   cadence, deal  any cadence with the true month beside it (DR-1003)
+//   building  the building's, shared by every door in it
+//   map     drawn only when a visitor asks for it (DR-0977)
+//   held    the street is held back until they apply (0158)
+const LINE_LOOK = {
+  rent: ['vacancy-rent', 'text-[0.8125rem] text-[#1A1815] mt-1'],
+  shared: ['vacancy-shared-home', 'text-[0.75rem] text-[#1A1815] mt-1 leading-snug'],
+  utilities: ['vacancy-utilities', 'text-[0.75rem] text-[#5A5751]'],
+  cadence: ['vacancy-cadence', 'text-[0.75rem] text-[#1A1815] mt-1 leading-snug'],
+  deal: ['vacancy-deal', 'text-[0.75rem] text-[#2F5D50] leading-snug'],
+  building: ['vacancy-building', 'text-[0.75rem] text-[#5A5751] mt-1 leading-snug'],
+  stay: ['vacancy-stay', 'text-[0.75rem] text-[#5A5751]'],
+  held: ['vacancy-held', 'text-[0.75rem] text-[#5A5751] mt-1 leading-snug'],
+  note: ['vacancy-note', 'text-[0.75rem] text-[#5A5751] mt-1 leading-snug whitespace-pre-line'],
+};
+function CardLine({ line, unit }) {
+  if (line.id === 'nearby') return <NearbyList lines={unit.nearby} />;
+  if (line.id === 'map') {
+    return (
+      <MapOnRequest
+        area={unit.area}
+        query={unit.street ? addressLine({ street: unit.street, city: unit.city, state: unit.state }) : ''}
+        where={unit.where}
+        streetShown={Boolean(unit.street)}
+        nearby={unit.nearby}
+      />
+    );
+  }
+  const [testid, look] = LINE_LOOK[line.id] || ['vacancy-own-line', 'text-[0.75rem] text-[#1A1815] mt-1 leading-snug whitespace-pre-line'];
+  // The usual shared-home line leads in bold up to its last sentence.
+  const cut = line.id === 'shared' && !line.changed ? line.text.indexOf('.') + 1 : 0;
+  return <div className={look} data-testid={testid}>{cut ? <><strong>{line.text.slice(0, cut)}</strong>{line.text.slice(cut)}</> : line.text}</div>;
+}
 
 /**
  * One apartment on the shelf. Its photographs load per-card and independently:
@@ -172,16 +211,7 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
   // band and a QR back to THIS unit (DR-0941) — a forwarded copy advertises.
   const placeName = `${unit.label}${unit.unit ? ` ${unit.unit}` : ''}`;
   const stamp = useCallback((item) => stampImage({ src: item.src, door: placeName, link: applyUrl(unit.rentalId) }), [placeName, unit.rentalId]);
-  const size = [
-    unit.beds ? `${unit.beds} bed` : null,
-    unit.baths ? `${unit.baths} bath` : null,
-  ].filter(Boolean).join(' · ');
   const shortStay = unit.offering === 'short-term' || unit.offering === 'both';
-  // ANY CADENCE, THE TRUE MONTH BESIDE EACH (DR-1003). Darrell: "$800 a
-  // monthly however $200 weekly... sounds the same until you get a 5 week
-  // month." Printed only when the door is offered some way other than monthly.
-  // Only the co-living cadences are compared (DR-1008); the night stays its own line below.
-  const cadence = cadenceChoice({ monthly: unit.rent, weekly: unit.weekly, biweekly: unit.biweekly });
 
   return (
     <li ref={rootRef} className="border border-[#E8E4DC] bg-white overflow-hidden" data-testid={`vacancy-card-${unit.rentalId || unit.id}`}>
@@ -336,76 +366,10 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
           <div className="text-[0.75rem] text-[#1A1815]" data-testid="vacancy-street">{unit.street}</div>
         )}
         {unit.where && <div className="text-[0.75rem] text-[#5A5751]">{unit.where}</div>}
-        {/* A SHORT-STAYS-ONLY SEASON SAYS SO (DR-1009): no month, no "rent on
-            request" that implies a lease; the night and the calendar are the
-            offer. The lease prices wait on the row for their season. */}
-        <div className="text-[0.8125rem] text-[#1A1815] mt-1" data-testid="vacancy-rent">
-          {unit.offering === 'short-term' ? 'Short stays only' : unit.rent != null ? `$${unit.rent.toFixed(0)}/mo` : 'Rent on request'}
-          {size ? ` · ${size}` : ''}
-        </div>
-        {/* A SHARED HOME SAYS SO, ABOVE THE PRICE (DR-0952).
-            Darrell, 2026-10-11: "It should be noted this is a co-living
-            situation!!!!!" — and his own card read "1-bed multi-family in
-            Champaign, Illinois" for a BED in an apartment with housemates.
-            Somebody books that expecting their own place and arrives with
-            their things in a car. The cost of the omission is not a lost
-            click. It is said plainly and early, not buried under the rent. */}
-        {unit.sharedHome && (
-          <div className="text-[0.75rem] text-[#1A1815] mt-1 leading-snug" data-testid="vacancy-shared-home">
-            {/* A BED IS IN A SHARED BEDROOM, TWO TO A ROOM (DR-1003). Darrell,
-                2026-10-13: "bedroom shared, 2 to a room" — said before anyone
-                books a bed expecting a door of their own. */}
-            <strong>{unit.rentableLevel === 'room' ? 'A private room in a shared home.' : 'A bed in a shared bedroom, two to a room, in a shared home.'}</strong>
-            {' '}You would have housemates; the kitchen and bathroom are shared.
-          </div>
-        )}
-        {/* Only when somebody has actually said. NULL is not "no" (DR-0952). */}
-        {unit.utilities === true && (
-          <div className="text-[0.75rem] text-[#2F5D50]" data-testid="vacancy-utilities">All utilities paid.</div>
-        )}
-        {unit.utilities === false && (
-          <div className="text-[0.75rem] text-[#5A5751]" data-testid="vacancy-utilities">Not included: the tenant pays their own utilities.</div>
-        )}
-        {cadence.line && (
-          <div className="text-[0.75rem] text-[#1A1815] mt-1 leading-snug" data-testid="vacancy-cadence">{cadence.line}</div>
-        )}
-        {cadence.deal && (
-          <div className="text-[0.75rem] text-[#2F5D50] leading-snug" data-testid="vacancy-deal">{cadence.deal}</div>
-        )}
-        {/* WHAT THE BUILDING OFFERS (DR-1003): "805 laundry in the entry" —
-            the building's, shared by every door in it, lent by the database to
-            a door that stored none. */}
-        {unit.buildingNote && (
-          <div className="text-[0.75rem] text-[#5A5751] mt-1 leading-snug" data-testid="vacancy-building">The building: {unit.buildingNote}</div>
-        )}
-        {shortStay && (
-          <div className="text-[0.75rem] text-[#5A5751]">
-            Short stay welcome{unit.nightly ? ` · $${unit.nightly.toFixed(0)}/night` : ''}
-          </div>
-        )}
-        {unit.note && <p className="text-[0.75rem] text-[#5A5751] mt-1 leading-snug">{unit.note}</p>}
-        {/* A MAP WHEN ASKED FOR (DR-0977). "I only want a map when I want
-            it" -- no tile and no lookup until the visitor taps. The family's
-            nearby lines are words and cost nothing, so they stay. */}
-        <NearbyList lines={unit.nearby} />
-        <MapOnRequest
-          area={unit.area}
-          query={unit.street ? addressLine({ street: unit.street, city: unit.city, state: unit.state }) : ''}
-          where={unit.where}
-          streetShown={Boolean(unit.street)}
-          nearby={unit.nearby}
-        />
-        {/* SAY WHICH IT IS (0158). Until 2026-08-28 every card printed "the exact
-            address is given by a person, not published here" while the label
-            above it WAS the street — display_name is the address on all twelve
-            doors. A card now states the truth about itself: shown, or held
-            until you ask. Neither sentence is decoration; one of them is always
-            a claim the database is enforcing. */}
-        {unit.addressShown === false && (
-          <p className="text-[0.75rem] text-[#5A5751] mt-1 leading-snug">
-            Address shared when you apply — nothing to sign up for.
-          </p>
-        )}
+        {/* EVERY LINE BELOW IS THE FAMILY'S TO MOVE, REWORD OR LEAVE OFF
+            (DR-2307). The usual ones, and why each is said, are in
+            listing-lines.js; a home nobody has edited reads as it always did. */}
+        {cardLines(unit).map((line) => <CardLine key={line.id} line={line} unit={unit} />)}
         {shortStay && (
           <button
             type="button"

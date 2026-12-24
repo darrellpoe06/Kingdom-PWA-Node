@@ -46,7 +46,7 @@ export const CAPABILITY_LABELS = Object.freeze({
   'rent.confirm': 'Confirm a payment was received',
   'rent.adjust': 'Adjust a balance owed (audited)',
   'application.review': 'Review rental applications',
-  'property.history': 'See the property history',
+  'property.history': 'See the property history and papers',
   'docs.add': 'Add job documentation (photos, outcome)',
 });
 

@@ -35,6 +35,8 @@ export default function BuildingPool({
   onUnplace,
   nextPosition = 10,
   frontPosition = null,
+  // Everything else a picture can do (DR-2311): (photo) => the shared choices.
+  choices = null,
 }) {
   const [which, setWhich] = useState('all');
   const [word, setWord] = useState('');
@@ -129,6 +131,7 @@ export default function BuildingPool({
           Close
         </button>
       </div>
+      {choices && choices(shown)}
     </li>
   );
   return (

@@ -116,7 +116,8 @@ describe('a bed in a shared apartment sees the apartment’s pictures', () => {
     expect(note).toMatch(/changes the picture itself, on both listings/i);
     expect(note).not.toMatch(/never a way to give this door its own/i);
     // And the door's own count is still honestly zero.
-    expect(container.textContent).toMatch(/Pictures \(0 of this door · 3 shared with the apartment, below\)/);
+    await tap('gallery-kind-all');
+    expect(container.textContent).toMatch(/Pictures \(0 of this door · 3 more under Shared\)/);
   });
 
   it('PROVEN-TO-CATCH: the ticked apartment pictures can actually be moved', async () => {
@@ -191,20 +192,20 @@ describe('a door with its OWN pictures keeps them separate from the shared ones'
     // pictures only the 3!!" They were in the shared card below; the heading
     // now says so.
     await mountBedA();
-    expect(container.textContent).toMatch(/Pictures \(2 of this door · 1 shared with the apartment, below\)/);
+    expect(container.textContent).toMatch(/Pictures \(2 of this door · 1 more under Shared\)/);
     expect(container.textContent).not.toMatch(/Pictures \(2\)/);
+    await tap('gallery-place-shared');
     expect(container.textContent).toMatch(/Shared with this apartment \(1\)/);
   });
 
   it('a door the apartment lends nothing to keeps the plain count', async () => {
     await mountBedA({ sharedPhotos: [], sharedDoors: [] });
     expect(container.textContent).toMatch(/Pictures \(2\)/);
-    expect(container.textContent).not.toMatch(/shared with the apartment, below/);
+    expect(container.textContent).not.toMatch(/under Shared/);
   });
 
   it('PROVEN-TO-CATCH: a tick in another KIND tab is still not dragged along', async () => {
-    // The shared card is visible beside whichever kind tab is open, so it
-    // joins the move. A different kind tab is NOT visible and must not.
+    // Only what is on screen moves: a tick left on another tab stays there.
     const patches = [];
     await mountBedA({ onPatch: async (id, patch) => { patches.push([id, patch]); return { ok: true }; } });
     await check('gallery-choose-own-2');            // a move-in shot, under "every kind"
@@ -213,7 +214,8 @@ describe('a door with its OWN pictures keeps them separate from the shared ones'
     expect(listingTab, 'no listing tab to switch to').toBeTruthy();
     await act(async () => { listingTab.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     await settle(6);
-    await check('gallery-choose-b-porch');          // the shared one, still on screen
+    await tap('gallery-place-shared');
+    await check('gallery-choose-b-porch');          // the shared one, on its own tab
     await tap('gallery-move-to-listing');
     expect(patches.map(([id]) => id), 'a picture from a hidden kind tab was moved').toEqual(['b-porch']);
   });

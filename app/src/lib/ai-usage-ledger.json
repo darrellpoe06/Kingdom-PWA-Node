@@ -1165,6 +1165,21 @@
       "notes": "Built on three runner probes of the site's real markup; 21 tests; the live read is the re-review."
     },
     {
+      "id": "picture-tabs-2026-12-24",
+      "date": "2026-12-24",
+      "task": "Pictures: one row of tabs, one thing under it",
+      "drs": [
+        "DR-2309"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "ll461-rebuild-2026-12-19",
       "date": "2026-12-19",
       "task": "Rebuild L461 in place under DR-2084: a permitting law weighed by the Word, the government's act beside Yahweh's words; whole-Word retrieval first",
@@ -2169,6 +2184,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-24-it-is-what-it-is",
+      "date": "2026-12-24",
+      "task": "No event written that nobody said; who lives here, their number, real choices",
+      "drs": [
+        "DR-2320"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
       "notes": ""
     },
     {
@@ -3365,6 +3395,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-24-picture-choices",
+      "date": "2026-12-24",
+      "task": "Every picture offers everything it can do",
+      "drs": [
+        "DR-2311"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
       "notes": ""
     },
     {
@@ -4616,6 +4661,21 @@
       "notes": "Wall clock is an estimate."
     },
     {
+      "id": "every-property-2026-12-24",
+      "date": "2026-12-24",
+      "task": "Every property at once, team talk, and automatic reminders",
+      "drs": [
+        "DR-2310"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "we-do-not-need-tailscale",
       "date": "2026-12-08",
       "task": "Refuse the tailnet-key ask; road order starts with what the NAS publishes",
@@ -4779,6 +4839,22 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "2026-12-24-signed-forms-and-applicant",
+      "date": "2026-12-24",
+      "task": "Forms signed by a yes; applicant told, their page seen",
+      "drs": [
+        "DR-2318",
+        "DR-2319"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 14,
       "notes": ""
     },
     {
@@ -7412,6 +7488,21 @@
       "notes": "45/45 teaching + course; 77 verses filled verbatim."
     },
     {
+      "id": "2026-12-24-managers-homes",
+      "date": "2026-12-24",
+      "task": "Managers' homes by reason, and the log of who opened what",
+      "drs": [
+        "DR-2315"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "dr-1937-first-enoch-read-by-the-word",
       "date": "2026-12-16",
       "task": "First Enoch on its own shelf in the older-books tab, with the places in the 66 to open first",
@@ -9245,6 +9336,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 12,
       "notes": "Video https://youtu.be/g_gRHW4SJtI sent with one word, Lesson; not watched (no YouTube from this session), built from his summary and said so in every band. Hany Farid and Estonia's AI Leap checked by web search; Karmen Kisel, India and cheating figures not checked and listed. 80 spans filled from the KJV corpus. The gate caught the teen band inverting the ladder (2.77 under youth 3.72); rejoined by hand to 5.42."
+    },
+    {
+      "id": "2026-12-24-worker-taxes",
+      "date": "2026-12-24",
+      "task": "Worker pay and year-end taxes, both sides",
+      "drs": [
+        "DR-2317"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "sov97-re-review-2026-12-08",
@@ -11942,6 +12048,22 @@
       "notes": "Thread 1a1f08b0a6ba3fec. One item of a many-story daily; every company claim taught as reported; re-review 2026-12-21."
     },
     {
+      "id": "edit-listing-2026-12-24",
+      "date": "2026-12-24",
+      "task": "Edit our own listings; put pictures in order fast",
+      "drs": [
+        "DR-2307",
+        "DR-2308"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "l583-one-witness-2235",
       "date": "2026-12-23",
       "task": "L583 One Witness Shall Not Rise Up",
@@ -12111,6 +12233,21 @@
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 3,
       "notes": "Held rows asked separately so the waiting definition stays pinned to lesson-inbox-waiting.sql; abandoned vs running by 0347's own 90-minute window and the same held-since fallback. Absent, never zero. Proven to catch: removing the held key raises KeyError."
+    },
+    {
+      "id": "2026-12-24-bring-records",
+      "date": "2026-12-24",
+      "task": "A landlord brings in homes, tenants, payments and repairs from their own file",
+      "drs": [
+        "DR-2316"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
     },
     {
       "id": "DR-1693",

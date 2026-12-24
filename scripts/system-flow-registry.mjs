@@ -1803,6 +1803,86 @@ const NODES = [
     ],
     seeds: [],
   }),
+  app('app/src/modules/properties/every-property-cloud.js', {
+    id: 'every-property', name: 'Every property at once (DR-2310)', purpose: 'One message as a private copy in each home, talk among the people who run the properties, and the reminders the app sends by itself.',
+    reads: [
+      { res: 'db:property_team_messages', token: "from('property_team_messages')" },
+      { res: 'db:property_reminder_rules', token: "from('property_reminder_rules')" },
+      { res: 'db:property_reminder_log', token: "from('property_reminder_log')" },
+    ],
+    writes: [
+      { res: 'db:tenant_messages', token: "'tell_everyone'" },
+      { res: 'db:property_team_messages', token: "'tell_the_team'" },
+      { res: 'db:property_reminder_rules', token: "'save_reminder'" },
+      { res: 'db:property_reminder_log', token: "'run_property_reminders'" },
+    ],
+    seeds: ['how-we-talk'],
+  }),
+  app('app/src/modules/properties/bring-records-cloud.js', {
+    id: 'bring-records', name: 'A landlord brings in their records (DR-2316)', purpose: 'A spreadsheet the landlord already keeps becomes homes, tenants, payments and repairs, all in one step, and can be taken back out.',
+    reads: [
+      { res: 'db:record_imports', token: "from('record_imports')" },
+      { res: 'db:record_import_rows', token: "'undo_landlord_import'" }, // what a file made, read to take it back out
+    ],
+    writes: [
+      { res: 'db:record_imports', token: "'import_landlord_records'" },
+      { res: 'db:record_import_rows', token: "'import_landlord_records'" },
+      { res: 'db:rentals', token: "'import_landlord_records'" },
+      { res: 'db:rental_tenancies', token: "'import_landlord_records'" },
+      { res: 'db:rent_records', token: "'import_landlord_records'" },
+      { res: 'db:tenant_maintenance_requests', token: "'import_landlord_records'" },
+    ],
+    seeds: [],
+    ends: 'Read by every page of the home it lands on; the list of files, and taking one back out, are on the page itself.',
+  }),
+  app('app/src/modules/properties/sign-form.js', {
+    id: 'form-signatures', name: 'A yes on a form is a signature (DR-2318)', purpose: 'Each form a person sends is kept as they signed it: the words, an exact copy, the name and the clock.',
+    reads: [{ res: 'db:form_signatures', token: "from('form_signatures')" }],
+    writes: [{ res: 'db:form_signatures', token: '_signed`' }],
+    seeds: [],
+    ends: "Read on the application, the tenant's home and the job it belongs to; saved or printed from there. Nobody edits or deletes one.",
+  }),
+  app('app/src/modules/properties/application-news.js', {
+    id: 'application-news', name: 'An applicant is told, and we see what they know (DR-2319)', purpose: "The applicant's phone is told when the application moves, and the landlord sees when their page was last opened and what it said.",
+    reads: [
+      { res: 'db:application_looks', token: "'what_they_know'" },
+      { res: 'db:application_phones', token: "'what_they_know'" },
+    ],
+    writes: [
+      { res: 'db:application_looks', token: "'i_looked_at_my_application'" },
+      { res: 'db:application_phones', token: "'tell_this_phone'" },
+    ],
+    seeds: [],
+    ends: 'One line on the application, and one alert to the phone that asked, sent by /api/rental-alert.',
+  }),
+  app('app/src/modules/properties/worker-year.js', {
+    id: 'worker-year', name: 'What each worker was paid this year, for their taxes and ours (DR-2317)', purpose: "Pay for jobs and other pay become one total a worker and the owner both read, with what the tax rule asks of each.",
+    reads: [
+      { res: 'db:work_order_crew', token: "'worker_year'" },
+      { res: 'db:worker_payments', token: "'worker_year'" },
+      { res: 'db:worker_tax', token: "'worker_year'" },
+    ],
+    writes: [
+      { res: 'db:worker_payments', token: "'write_worker_payment'" },
+      { res: 'db:work_order_crew', token: "'correct_worker_payment'" },
+      { res: 'db:worker_tax', token: "'set_worker_tax'" },
+    ],
+    seeds: [],
+    ends: "The worker's own card, the owner's list and its file for the tax preparer; the pay itself goes on to the books by unposted_job_pay.",
+  }),
+  app('app/src/modules/properties/manager-homes-cloud.js', {
+    id: 'manager-homes', name: "A manager's homes, and who opened what (DR-2315)", purpose: 'The owner chooses which homes a manager has and when; opening one writes who, when and why.',
+    reads: [
+      { res: 'db:manager_homes', token: "from('manager_homes')" },
+      { res: 'db:home_openings', file: 'app/src/modules/properties/team-activity-cloud.js', token: "from('home_openings')" },
+    ],
+    writes: [
+      { res: 'db:manager_homes', token: "'set_manager_homes'" },
+      { res: 'db:home_openings', token: "'open_home'" },
+    ],
+    seeds: [],
+    ends: 'Read by the owners in What your team did, under People.',
+  }),
   app('app/src/modules/properties/job-crew.js', {
     id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
     reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],
@@ -2146,9 +2226,9 @@ const NODES = [
     id: 'tenant-form', name: 'A current tenant fills in one form and is in',
     purpose: 'The landlord texts a home its link; the tenant answers on one page and their login is made by sending it; the answers sit on the tenancy. The landlord may fill it in for them, or take it from an application they already sent.',
     writes: [
-      { res: 'db:tenancy_details', token: "rpc('save_tenancy_details'" },
-      { res: 'db:tenant_portal_requests', token: "rpc('submit_tenant_form'" },
-      { res: 'db:tenancy_details_changes', token: "rpc('save_tenancy_details'" }, // 0366 writes the change with the record
+      { res: 'db:tenancy_details', token: "'save_tenancy_details'" },
+      { res: 'db:tenant_portal_requests', token: "'submit_tenant_form'" },
+      { res: 'db:tenancy_details_changes', token: "'save_tenancy_details'" }, // 0366 writes the change with the record
     ],
     reads: [
       { res: 'db:tenancy_details', token: "from('tenancy_details').select" },

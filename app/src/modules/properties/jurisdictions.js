@@ -83,12 +83,12 @@ const READ = (citation, note, value, source) => Object.freeze({ ...REQ(citation,
 
 /** The pages the values below were read from. law-watch checks each one still says the same. */
 export const LAW_PAGES = Object.freeze({
-  'il-rent-demand': Object.freeze({ name: '735 ILCS 5/9-209, demand for rent', url: 'https://www.ilga.gov/legislation/ilcs/documents/073500050K9-209.htm', actAt: 'P.A. 100-173', says: ['5 days after service', 'FULL PAYMENT'], readOn: '2026-12-23' }),
-  'il-deposit-return': Object.freeze({ name: '765 ILCS 710/1, Security Deposit Return Act', url: 'https://ilga.gov/legislation/ilcs/ilcs3.asp?ActID=2202', actAt: 'P.A. 103-224', says: ['30 days', '45 days'], readOn: '2026-12-23' }),
-  'il-deposit-interest': Object.freeze({ name: '765 ILCS 715/1, Security Deposit Interest Act', url: 'https://www.ilga.gov/legislation/ilcs/documents/076507150K1.htm', actAt: '88-449', says: ['25 or more'], readOn: '2026-12-23' }),
+  'il-rent-demand': Object.freeze({ name: '735 ILCS 5/9-209, demand for rent', url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/073500050K9-209.htm', actAt: 'P.A. 100-173', says: ['5 days after service', 'FULL PAYMENT'], readOn: '2026-12-23' }),
+  'il-deposit-return': Object.freeze({ name: '765 ILCS 710/1, Security Deposit Return Act', url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/076507100K1.htm', actAt: 'P.A. 103-224', says: ['30 days', '45 days'], readOn: '2026-12-23' }),
+  'il-deposit-interest': Object.freeze({ name: '765 ILCS 715/1, Security Deposit Interest Act', url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/076507150K1.htm', actAt: '88-449', says: ['25 or more'], readOn: '2026-12-23' }),
   'il-rental-fees': Object.freeze({ name: '765 ILCS 705/35, rental fees, for leases made from January 1, 2027', url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/076507050K35.htm', actAt: 'P.A. 104-479', says: ['Rental fee transparency', 'first page', '$50'], readOn: '2026-12-23' }),
   // The whole Act, so a section added next year is noticed the week it appears.
-  'il-landlord-tenant': Object.freeze({ name: '765 ILCS 705, the whole Landlord and Tenant Act', url: 'https://ilga.gov/legislation/ilcs/ilcs3.asp?ActID=2201', actAt: 'P.A. 104-479', says: ['flooding', 'tenant screening report'], readOn: '2026-12-23' }),
+  'il-landlord-tenant': Object.freeze({ name: '765 ILCS 705, the whole Landlord and Tenant Act', url: 'https://www.ilga.gov/Legislation/ILCS/Articles?ActID=2201&ChapterID=62', actAt: 'P.A. 104-479', says: ['flooding', 'tenant screening report'], readOn: '2026-12-23' }),
   'us-30-day-notice': Object.freeze({ name: '15 U.S.C. 9058, 30-day notice for covered homes', url: 'https://uscode.house.gov/us/usc/t15/s9058/', actAt: 'Pub. L. 116-136', says: ['30 days', 'covered dwelling'], readOn: '2026-12-23' }),
 });
 

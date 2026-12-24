@@ -262,7 +262,7 @@ describe('uploading a set refreshes the screen ONCE, not once per picture', () =
     // throttled road.
     const saves = [];
     let refreshes = 0;
-    await mountGallery({
+    await mountGallery({ openOn: 'add', 
       photos: [],
       onAdd: async (row) => { saves.push(row.storage_path); return { ok: true }; },
       onDone: async () => { refreshes += 1; },

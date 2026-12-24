@@ -20,6 +20,8 @@ import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './
 import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
 import { finishText, statusText, someoneElseChosen } from './application-status.js';
+import TheirSide from './TheirSide.jsx';
+import { tellTheApplicant } from './tell-the-landlord.js';
 import { PapersSent } from './ApplicationPapers.jsx';
 import { leftBlank } from './ApplicationFields.jsx';
 import PastApplications from './PastApplications.jsx';
@@ -58,7 +60,7 @@ const NONE = [];
 /** What this tab clears on the bell; pinned equal to SCREEN_KINDS by test. */
 export const APPLICATION_KINDS = Object.freeze(['application-new']);
 
-export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBringIn = false, onMovedIn = () => {}, io = CLOUD }) {
+export default function ApplicationsTab({ instanceId = null, rentals = [], tenancies = NONE, canBringIn = false, onMovedIn = () => {}, io = CLOUD }) {
   const [state, setState] = useState({ loading: true, ok: false, reason: '', applications: [] });
   const [open, setOpen] = useState(null);
   const [deciding, setDeciding] = useState(null); // { id, status }
@@ -102,6 +104,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
     try {
       const r = await within(io.patchApplication(app.id, plan.patch), 'The save');
       if (!r?.ok) throw new Error(`That was not saved: ${r?.error || r?.reason || 'the database refused it'}.`);
+      if (['reviewing', 'approved', 'declined'].includes(status)) tellTheApplicant(app.id);
       setSaid(plan.statement);
       setDeciding(null);
       setReason('');
@@ -248,6 +251,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                 )}
               </div>
             )}
+            {!app.past && <TheirSide key={app.status} app={app} />}
             {!app.past && <PapersSent applicationId={app.id} />}
             {!app.past && <ApplicationReview app={app} rent={rentals.find((r) => r.id === app.rental_id)?.monthly_rent} applications={state.applications} />}
 
@@ -385,7 +389,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
             {board.statement}
           </p>
           <TheWay />
-          {canBringIn && <PastApplications rentals={rentals} here={state.applications.filter((a) => a.imported_from)} onDone={read} />}
+          {canBringIn && <PastApplications instanceId={instanceId} rentals={rentals} here={state.applications.filter((a) => a.imported_from)} onDone={read} />}
           {said && (
             <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">
               {said}
