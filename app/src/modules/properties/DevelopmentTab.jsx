@@ -22,6 +22,7 @@
 // The work and its hours stay on PoeTech's Projects tab, named by project_ref.
 // =============================================================================
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { localToday } from '../../lib/giving-records.js';
 import {
   LINE_KINDS, CHANGE_SOURCES, PROJECT_KINDS, CAPITAL_KINDS, budgetSummary, tiCheck, phaseProgress,
   valuation, dealReturns, compareBuildToRent, trackBudget, brrrr, leverage, lotSplit, maxLandPrice, arvFromComps,
@@ -31,6 +32,9 @@ import {
   setCheck, setTeamMember, projectForEngine,
 } from './development-cloud.js';
 import { SEQUENCE_READING, EMPHASIS_MEANING, VIDEO_SOURCE, VIDEO_WAYS, roleKey, teamState, nextToFind, teamWords } from './development-team.js';
+import MoneyLevelUp from '../../components/money/MoneyLevelUp.jsx';
+import { fetchSnapshot } from '../../lib/snapshot-sync.js';
+import { rentalFromRow } from '../../lib/rentals-sync.js';
 import { toCents, money } from '../../lib/door-economics.js';
 import { confirmThen } from '../../lib/confirm-action.js';
 
@@ -50,7 +54,7 @@ const WHY = {
   failed: 'That could not be saved. Only the owner or an admin writes here.',
 };
 const say = (r) => (r && r.ok ? '' : WHY[r && r.reason] || 'Something went wrong.');
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localToday(); // his own day, not Greenwich's
 const pct = (v) => (v === null || v === undefined ? '—' : `${v}%`);
 const centsOrNull = (v) => { const c = toCents(v); return Number.isFinite(c) ? c : null; };
 const bpOrNull = (v) => (v === '' || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Math.round(Number(v) * 100));
@@ -427,7 +431,7 @@ function Team({ project, data, api, reload }) {
     setMsg('');
     setForm({
       name: (who && who.name) || '', company: (who && who.company) || '', phone: (who && who.phone) || '',
-      email: (who && who.email) || '', note: (who && who.note) || '', joinedOn: (who && who.joinedOn) || '',
+      email: (who && who.email) || '', note: (who && who.note) || '', joinedOn: who ? who.joinedOn || '' : today(),
     });
   };
   const save = async (role) => {
@@ -622,6 +626,21 @@ export function Brrrr() {
   );
 }
 
+/**
+ * The Money module's own piece, bundled here the way this module is bundled in
+ * PoeTech: the same component, the same home rows, the same saved plan (DR-2302).
+ * Read here; the numbers of the build are changed in Money.
+ */
+export function OurHomes({ rentals = [], readPlan = fetchSnapshot }) {
+  const [plan, setPlan] = useState(null);
+  useEffect(() => {
+    let on = true;
+    Promise.resolve(readPlan()).then((r) => on && setPlan((r && r.payload && r.payload.data && r.payload.data.moneyPlan) || null), () => {});
+    return () => { on = false; };
+  }, [readPlan]);
+  return <MoneyLevelUp money={{ data: { inflows: { rentals: rentals.map(rentalFromRow) }, moneyPlan: plan } }} />;
+}
+
 /** The land, the bank and the cash: split the lot, then what the bank will lend and what is left to bring. */
 export function LandAndBank() {
   const [f, setF] = useState({ ltv: '70', ltc: '80', dcr: '1.25', amort: '25', sweat: '20' });
@@ -717,7 +736,7 @@ export function Comps() {
   );
 }
 
-export function DevelopmentTab({ api = DEFAULT_API }) {
+export function DevelopmentTab({ api = DEFAULT_API, rentals = [] }) {
   const [instanceId, setInstanceId] = useState(null);
   const [projects, setProjects] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -788,6 +807,7 @@ export function DevelopmentTab({ api = DEFAULT_API }) {
           <Value key={project.id} project={project} engine={engine} data={engine} api={api} reload={reload} />
         </>
       )}
+      <OurHomes rentals={rentals} />
       <BuildToRent />
       <Comps />
       <Brrrr />

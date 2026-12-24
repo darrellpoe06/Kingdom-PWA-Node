@@ -180,6 +180,9 @@ describe('a door with its OWN pictures keeps them separate from the shared ones'
       }));
     });
     await settle();
+    // Pictures opens on Listing (DR-2304); these look across every kind.
+    const every = container.querySelector('[data-testid="gallery-kind-all"]');
+    if (every) { await act(async () => { every.click(); }); await settle(); }
   }
 
   it('its own count does not include the shared ones, and the heading says where the rest are (DR-1022)', async () => {

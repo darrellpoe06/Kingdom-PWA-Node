@@ -7,6 +7,7 @@
 //            table name, default file = the node's own file);
 //   writes — the resources it writes, proven the same way;
 //   seeds  — the node(s) its output feeds next (each must share a resource).
+//            Required (DR-2303): a step with no next one says `ends: '<why>'`.
 //
 // Resources:
 //   db:<table>[#facet]   a table on the live database (facet = a slice of it,
@@ -1793,6 +1794,22 @@ const NODES = [
     writes: [{ res: 'db:application_documents', token: "rpc('send_application_document'" }],
     seeds: [],
   }),
+  app('app/src/modules/properties/respect.js', {
+    id: 'how-we-talk', name: 'How everyone talks to each other (DR-2295)', purpose: 'Either side marks a message that was not respectful; the owner reads it, with what came before it, by person.',
+    reads: [{ res: 'db:message_marks', token: "from('message_marks')" }, { res: 'db:tenant_messages', token: "from('tenant_messages')" }],
+    writes: [
+      { res: 'db:message_marks', token: "rpc('write_message_mark'" },
+      { res: 'db:tenant_messages', file: 'app/src/modules/properties/cloud.js', token: "from('tenant_messages')" }, // the thread itself (postMessage)
+    ],
+    seeds: [],
+  }),
+  app('app/src/modules/properties/job-crew.js', {
+    id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
+    reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],
+    writes: [{ res: 'db:work_order_crew', token: "'add_to_job'" }, { res: 'db:job_facts', token: "'save_job_facts'" }],
+    seeds: [],
+    ends: 'What was paid goes to the family ledger through the books\' own writer (job-pay-reaches-the-books.test.jsx); the rest is read on the Work board by whoever runs the job.',
+  }),
   app('app/src/modules/properties/doc-reading.js', {
     id: 'document-reading', name: 'Every opening of a paper (DR-2275)', purpose: 'Keeps a row each time a tenant or the family opens a paper, and how far they read; a tenant\u2019s signature rests on one.',
     reads: [{ res: 'db:property_document_reads', token: "from('property_document_reads')" }],
@@ -2131,9 +2148,11 @@ const NODES = [
     writes: [
       { res: 'db:tenancy_details', token: "rpc('save_tenancy_details'" },
       { res: 'db:tenant_portal_requests', token: "rpc('submit_tenant_form'" },
+      { res: 'db:tenancy_details_changes', token: "rpc('save_tenancy_details'" }, // 0366 writes the change with the record
     ],
     reads: [
       { res: 'db:tenancy_details', token: "from('tenancy_details').select" },
+      { res: 'db:tenancy_details_changes', token: "from('tenancy_details_changes')" },
       { res: 'db:tenant_portal_requests', token: "from('tenant_portal_requests')" },
       { res: 'db:rental_applications', file: 'app/src/modules/properties/applications-cloud.js', token: "from('rental_applications')" },
     ],

@@ -86,8 +86,9 @@ export async function nasFetch(url, init = {}, { fetchImpl = (typeof fetch === '
   return null;
 }
 
-export function propertyPhotosUrl(channel, { limit = 24, offset = 0 } = {}) {
-  return `${NAS_PHOTO_BASE}/property-photos?channel=${encodeURIComponent(channel)}&limit=${limit}&offset=${offset}`;
+export function propertyPhotosUrl(channel, { limit = 24, offset = 0, month = '', word = '' } = {}) {
+  const find = `${month ? `&month=${encodeURIComponent(month)}` : ''}${word ? `&word=${encodeURIComponent(word)}` : ''}`;
+  return `${NAS_PHOTO_BASE}/property-photos?channel=${encodeURIComponent(channel)}&limit=${limit}&offset=${offset}${find}`;
 }
 
 // Family gallery + curated-album reads join the SAME sovereign `/nas-photos`
@@ -283,20 +284,38 @@ export async function fetchLibraryPhoto(name, { max = 1920 } = {}) {
 // success, null on any failure (no token, offline, 401) — callers render
 // nothing rather than an error wall; the NAS being unreachable must never
 // degrade the rest of the page.
-export async function fetchChannelPhotos(channel, { limit = 12, offset = 0 } = {}) {
+export async function fetchChannelPhotos(channel, { limit = 12, offset = 0, month = '', word = '' } = {}) {
   const token = bridgeToken();
   if (!token || !channel) return null;
   try {
-    const resp = await nasFetch(propertyPhotosUrl(channel, { limit, offset }), {
+    const resp = await nasFetch(propertyPhotosUrl(channel, { limit, offset, month, word }), {
       headers: { authorization: `Bearer ${token}` },
-    });
+    }, { timeoutMs: 45000 });
     if (!resp || !resp.ok) return null;
     const json = await resp.json();
     const payload = Array.isArray(json) ? (json[0] || {}) : json;
+    // An older server ignores a month or a word; its answer would be the wrong
+    // pictures under the right heading, so it is refused (DR-2304).
+    if ((month && payload.month !== month) || (word && payload.word !== word)) return null;
     return { photos: payload.photos || [], total: typeof payload.total === 'number' ? payload.total : (payload.photos || []).length };
   } catch (_) {
     return null;
   }
+}
+
+/**
+ * Which months hold this archive's pictures (DR-2304): [{month, count}] newest
+ * first, or null when the server cannot say (older code, no key, no road).
+ */
+export async function fetchChannelMonths(channel) {
+  const token = bridgeToken();
+  if (!token || !channel) return null;
+  try {
+    const resp = await nasFetch(`${NAS_PHOTO_BASE}/property-photos/months?channel=${encodeURIComponent(channel)}`, { headers: { authorization: `Bearer ${token}` } }, { timeoutMs: 45000 });
+    if (!resp || !resp.ok) return null;
+    const json = await resp.json();
+    return Array.isArray(json?.months) && json.months.length ? json.months : null;
+  } catch (_) { return null; }
 }
 
 // The family-photo root (R15). 'family' is the shared family gallery; a

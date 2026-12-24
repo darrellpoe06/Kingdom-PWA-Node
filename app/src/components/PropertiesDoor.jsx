@@ -26,6 +26,8 @@ import { WHO_OPTIONS } from '../modules/properties/model.js';
 import { readApplyTarget, readListingTarget, resolveScan } from '../modules/properties/apply-link.js';
 import { readReportToken } from '../modules/properties/guest-report.js';
 import { GuestReportPage } from '../modules/properties/GuestReport.jsx';
+import JobLook from '../modules/properties/JobLook.jsx';
+import { readJobKey } from '../modules/properties/job-crew.js';
 import { readHomeTarget } from '../modules/properties/tenant-form.js';
 import ApplicationStatus from '../modules/properties/ApplicationStatus.jsx';
 import { keepMyApplication, myKeptApplication, readStatusTarget, statusUrl } from '../modules/properties/application-status.js';
@@ -46,13 +48,14 @@ import { ApplicationFields, BeforeItGoes, IN_ORDER, leftBlank } from '../modules
 // landlord); the originals the code ships otherwise, which is what an
 // anonymous applicant sees until the office saves its own words.
 import { originalProduct } from '../lib/product-forms.js';
+import { localToday } from '../lib/giving-records.js';
 import { readProductForms } from '../lib/product-forms-sync.js';
 // THE TENANTS' VERSION OF POETECH (DR-0827): the same chrome the PoeTech shell
 // and the TLC door carry, from the same shared libs, so a tenant or a 1099
 // worker gets the platform staples here too: the five themes, text size and
 // its escape hatch, the hideaway top space, the install button, the share QR,
 // read-aloud, and the post-update toast. No PoeTech monolith is imported.
-import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
+import { PROPERTIES_DEFAULT_THEME, THEME_CSS, THEMES, setThemeScope, useThemePref } from '../lib/theme-css.js';
 import { useTextSize } from '../lib/text-size.js';
 import { motionBehavior } from '../lib/gentle-motion.js';
 import { useAutoHideHeader } from '../lib/use-auto-hide-header.js';
@@ -90,6 +93,9 @@ export function addressPromise(vacancies = []) {
   if (shown === list.length) return 'The owner has chosen to show these addresses.';
   return 'Some places show their address by the owner\u2019s choice; the rest share it when you apply.';
 }
+
+/** Black the first time, then the last look chosen here. No other app's choice reaches it (DR-2297). */
+export const enterPropertiesLook = () => setThemeScope('properties', PROPERTIES_DEFAULT_THEME);
 
 export default function PropertiesDoor() {
   const [session, setSession] = useState(undefined); // undefined = still checking
@@ -141,6 +147,7 @@ export default function PropertiesDoor() {
     () => (typeof window === 'undefined' ? null : readReportToken(window.location.search)),
     [],
   );
+  const jobKey = useMemo(() => (typeof window === 'undefined' ? null : readJobKey(window.location.search)), []); // a worker's link to one job (DR-2293)
   // A TENANT'S FORM (DR-2246): the link names the home. It holds the page through
   // its own sign-in, so the answers are never unmounted by the login they make.
   const home = useMemo(() => (typeof window === 'undefined' ? null : readHomeTarget(window.location.search)), []);
@@ -165,7 +172,7 @@ export default function PropertiesDoor() {
   // is exactly why this read as "the reader can't change the system" rather
   // than "the picker is broken" — it depended on which door you were standing
   // in. useThemePref both subscribes and saves, so the effect goes with it.
-  const [theme, setTheme] = useThemePref('cream');
+  const [theme, setTheme] = useThemePref(PROPERTIES_DEFAULT_THEME);
   const [sizeKey, setSizeKey, sizeSteps] = useTextSize();
   const headerHidden = useAutoHideHeader();
   const [headerCollapsed, setHeaderCollapsed] = useState(() => Boolean(home) || readHeaderCollapsed(undefined, false));
@@ -183,7 +190,7 @@ export default function PropertiesDoor() {
                   >Sign out of Poe Properties</button>
                   <button
                     type="button"
-                    className="text-[0.625rem] uppercase tracking-wider underline text-[#8A867E] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                    className="text-[0.625rem] uppercase tracking-wider underline text-[#6B665E] focus:outline focus:outline-2 focus:outline-[#B85838]"
                     // The real one. signOut() from lib/supabase (not
                     // supabase.auth.signOut) opens the deliberate-sign-out window, so
                     // the transient-logout guard does not "recover" it back in.
@@ -315,7 +322,7 @@ export default function PropertiesDoor() {
         {/* A GUEST'S CARD (DR-0898). A code scanned inside a short stay opens
             the report form, signed in or not: the guest came to say what is
             wrong, and nothing about a session changes what they may do. */}
-        {guestToken ? <GuestReportPage token={guestToken} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
+        {guestToken ? <GuestReportPage token={guestToken} /> : jobKey ? <JobLook token={jobKey} /> : standing ? <ApplicationStatus id={standing} /> : home ? (session === undefined ? <p className="text-xs text-[#5A5751] p-2" style={serif}>One moment…</p> : (
           <TenantForm rentalId={home} session={session} onOpenApp={() => { enterDoor(DOORS.properties); navigate(`${POE_PROPERTIES.scope}app/?properties=1`); }} />
         )) : (<>
         {session === undefined && (
@@ -910,7 +917,8 @@ function BeforeYouApply() {
  */
 const ORDER = IN_ORDER.map((x) => x.id);
 function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }) {
-  const [values, setValues] = useState(() => draft.current.values || {});
+  // The day they want to move in starts as today; the days gone by are theirs to say (DR-2292).
+  const [values, setValues] = useState(() => ({ 'unit.startDate': localToday(), ...(draft.current.values || {}) }));
   const [unit, setUnit] = useState(preselect || draft.current.unit || (vacancies.length === 1 ? vacancies[0].id : ''));
   const box = React.useRef(null);
   const top = React.useRef(null);

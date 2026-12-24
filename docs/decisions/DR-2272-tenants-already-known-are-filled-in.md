@@ -27,3 +27,7 @@ Tenants were asked for what they had already given, and a home with no phone cou
 ## Verification
 
 `tenants-already-known-are-filled-in.test.jsx`, with made-up people: each kind of match, the two refusals, one failure among several, and a tenant correcting one answer. The database rules are those of 0358; nothing new was opened.
+
+## Follow-through, 2026-12-24
+
+The old form's applications were brought in, and each tenant with a sure match was filled in. Two homes at one address read the same because the unit was left out of the name; every page now uses one name with the unit in it. The page also still offered a home it had just filled; it no longer does. A home with no tenant named asks "Who lives here?" and lists whoever applied for it, one tap each. An application does not prove who moved in, so nobody is filled in without that tap.

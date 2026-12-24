@@ -319,7 +319,8 @@ if (__params.get('oauth_popup') === '1') {
   // PoeTech shell mounts the SAME module at ?view=properties, so both apps stay
   // on the same rows with no second store to fall out of sync.
   __noteDoor();
-  import('./components/PropertiesDoor.jsx').then(({ default: PropertiesDoor }) => {
+  import('./components/PropertiesDoor.jsx').then(({ default: PropertiesDoor, enterPropertiesLook }) => {
+    enterPropertiesLook();
     __root.render(<React.StrictMode><ErrorBoundary><PropertiesDoor /></ErrorBoundary></React.StrictMode>);
   }).catch((err) => { console.warn('properties door boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
 } else if (__params.get('moore') === '1' || __params.get('biz')) {

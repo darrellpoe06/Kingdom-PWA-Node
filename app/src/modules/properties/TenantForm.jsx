@@ -80,14 +80,17 @@ function WhatWeHave({ io }) {
   if (!home) return null;
   const save = async () => {
     setBusy(true);
+    const same = JSON.stringify(v) === JSON.stringify(home.details);
     const r = await within(io.saveTenancyDetails(home.tenancyId, v));
     setBusy(false);
-    setSaid(r?.ok ? 'Saved. Thank you.' : 'That did not save. Everything you typed is still here. Press Save again.');
+    if (r?.ok) setHome({ ...home, details: v, checkedAt: new Date().toISOString() });
+    setSaid(r?.ok ? (same ? 'Thank you. We noted that nothing has changed.' : 'Saved. Thank you.') : 'That did not save. Everything you typed is still here. Press Save again.');
   };
   return (
     <div className="pp-form mt-4" data-testid="what-we-have">
       <h3 className="pp-panel-title">Is this still right?</h3>
-      <p className="pp-panel-note">This is what we have for your home. Change what is different and press Save. If it is right, you are done.</p>
+      <p className="pp-panel-note">This is what we have for your home. Change only what is different. You never fill it all out again.</p>
+      {home.checkedAt && <p className="pp-panel-note">Last checked {new Date(home.checkedAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}.</p>}
       {DETAIL_SECTIONS.map((s) => (
         <fieldset key={s.title}>
           <legend>{s.title}</legend>
@@ -97,7 +100,7 @@ function WhatWeHave({ io }) {
         </fieldset>
       ))}
       <button type="button" className={`pp-btn mt-3 ${FOCUS}`} onClick={save} disabled={busy} data-testid="what-we-have-save">
-        {busy ? 'Saving…' : 'Save'}
+        {busy ? 'Saving…' : JSON.stringify(v) === JSON.stringify(home.details) ? 'Nothing has changed' : 'Save what changed'}
       </button>
       {said && (
         <p role="status" className="pp-panel-note">

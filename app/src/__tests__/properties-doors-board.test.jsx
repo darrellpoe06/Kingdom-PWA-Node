@@ -382,6 +382,16 @@ describe('a door with no pictures of its own shows its apartment\'s', () => {
     expect(apt2.textContent).not.toContain('shared with');
   });
 
+  it('DR-2304: a picture of the building placed on this door is its front picture', () => {
+    const doors = [
+      { id: 'b-2', address: '805 North Prospect Avenue', unit: 'Apt 2', city: 'Champaign', state: 'IL', status: 'vacant' },
+      { id: 'b-3', address: '805 North Prospect Avenue', unit: 'Apt 3', city: 'Champaign', state: 'IL', status: 'vacant' },
+    ];
+    const front = [{ id: 'the-front', rental_ref: 'b-3', kind: 'listing', caption: 'the front', thumb_path: 'data:image/jpeg;base64,F', taken_at: '2024-01-01' }];
+    const lead = (orders) => render(<DoorsBoard rentals={doors} tenancies={[]} photos={front} photoOrders={orders} canManage />).querySelectorAll('img[alt="the front"]').length;
+    expect(lead({})).toBe(1);
+    expect(lead({ 'b-2': { 'the-front': 0 } })).toBe(2);
+  });
   it('DR-0984: a door that chose its own cover of the apartment leads with it; Bed A keeps its own', () => {
     // Bed A's own cover is a1 (the newest of its own); Bed B chose a3.
     const host = render(<DoorsBoard rentals={apt4} tenancies={[]} photos={photos} photoOrders={{ 'bed-b': { a3: 5 } }} canManage />);

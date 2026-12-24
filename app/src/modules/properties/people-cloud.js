@@ -24,7 +24,25 @@ async function write(ids, patch, client) {
 
 export const giveAccessBack = (ids, client = supabase) => write(ids, { revoked: false }, client);
 
-export async function setInviteCapabilities(ids, roleLabel, caps, client = supabase) {
-  if (inviteGrantsNothing(roleLabel, caps)) return { ok: false, reason: 'no-capabilities' };
-  return write(ids, { capabilities: capabilitiesFor(roleLabel, caps) }, client);
+/**
+ * Make someone a manager, a 1099 worker, or on call, and set their check marks,
+ * in one write (0365). No check mark is "on call" for a worker and refused for
+ * a manager. The database asks who is pressing: only the owner changes a row.
+ */
+export async function setPropertyRole(ids, role, caps = [], name = '', client = supabase) {
+  if (!client) return { ok: false, reason: 'offline' };
+  if (!list(ids).length) return { ok: false, reason: 'nobody' };
+  if (role === 'manager' && inviteGrantsNothing(role, caps)) return { ok: false, reason: 'no-capabilities' };
+  try {
+    const { data, error } = await client.rpc('set_property_role', {
+      p_invites: list(ids),
+      p_role: role,
+      p_capabilities: capabilitiesFor(role, caps),
+      p_name: String(name || '').trim() || null,
+    });
+    if (error) return { ok: false, reason: 'write-failed', error: error.message };
+    return Number(data) > 0 ? { ok: true } : { ok: false, reason: 'only the owner can change this' };
+  } catch (e) {
+    return { ok: false, reason: 'unexpected', error: e.message };
+  }
 }

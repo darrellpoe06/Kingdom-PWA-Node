@@ -20,6 +20,7 @@ import { boundedRead } from '../../lib/bounded-read.js';
 import { loadGuestLink, openGuestLink, closeGuestLink, loadGuestDoor, submitGuestReport } from './cloud.js';
 import { reportUrl, validateGuestReport, guestCardCaption, GUEST_LIMITS } from './guest-report.js';
 import { StayWallMine } from './StayWall.jsx';
+import { homeName } from './homes.js';
 
 const serif = { fontFamily: '"Fraunces", Georgia, serif' };
 const READ_MS = 8000;
@@ -37,7 +38,7 @@ const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
 /** The family's card on a door: open, print, replace, close. */
 export function GuestLinkCard({ rental }) {
   const rentalId = rental?.id || null;
-  const label = [rental?.display_name || rental?.address, rental?.unit].filter(Boolean).join(' · ');
+  const label = homeName(rental);
   const [state, setState] = useState({ loading: true, token: null, error: '' });
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);

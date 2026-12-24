@@ -218,6 +218,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="anchor"] .text-\\[\\#1A1815\\]{color:#1B1F24!important}
 [data-theme="anchor"] .text-\\[\\#5A5751\\]{color:#555D66!important}
 [data-theme="anchor"] .text-\\[\\#B85838\\]{color:#9C4426!important}
+[data-theme="anchor"] .text-\\[\\#8A6510\\]{color:#75550C!important}
 [data-theme="anchor"] .text-\\[\\#5A6E3D\\]{color:#4F6B3A!important}
 [data-theme="anchor"] .border-\\[\\#1A1815\\]{border-color:#2B3440!important;border-radius:10px}
 [data-theme="anchor"] .bg-\\[\\#1A1815\\]{background-color:#2B3440!important;border-radius:8px}
@@ -239,6 +240,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="bedrock"] .text-\\[\\#1A1815\\]{color:#211C16!important}
 [data-theme="bedrock"] .text-\\[\\#5A5751\\]{color:#5D5346!important}
 [data-theme="bedrock"] .text-\\[\\#B85838\\]{color:#9A4A24!important}
+[data-theme="bedrock"] .text-\\[\\#8A6510\\]{color:#75550C!important}
 [data-theme="bedrock"] .text-\\[\\#5A6E3D\\]{color:#55683B!important}
 [data-theme="bedrock"] .border-\\[\\#1A1815\\]{border-color:#3A3228!important}
 [data-theme="bedrock"] .bg-\\[\\#1A1815\\]{background-color:#3A3228!important}
@@ -427,7 +429,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="midnight"] .bg-\\[\\#E8E4DC\\]{background-color:#1A1A1A!important}
 [data-theme="midnight"] .text-\\[\\#1A1815\\]{color:#E5E5E5!important}
 [data-theme="midnight"] .text-\\[\\#FAF8F4\\]{color:#E5E5E5!important}
-[data-theme="midnight"] .text-\\[\\#5A5751\\]{color:#888888!important}
+[data-theme="midnight"] .text-\\[\\#5A5751\\]{color:#A3A3A3!important}
 [data-theme="midnight"] .text-\\[\\#B85838\\]{color:#FB923C!important}
 [data-theme="midnight"] .text-\\[\\#5A6E3D\\]{color:#86EFAC!important}
 /* THE PROPERTIES MODULE'S OWN PALETTE, THEMED (2026-10-10). Darrell, on the
@@ -821,6 +823,11 @@ export const CHURCH_DEFAULT_THEME = 'night';
 // in the code. The comment lives here and not in the shell by DR-0291's trim.
 export const TLC_DEFAULT_THEME = 'tlc';
 
+// POE PROPERTIES OPENS BLACK, AND KEEPS ITS OWN CHOICE (DR-2297). Darrell, 2026-12-24, with both looks on
+// screen: "Default to this dark look... not the last one that it keeps Defaulting To". The other one was the
+// church app's night palette, read from the one key every app on the phone shared.
+export const PROPERTIES_DEFAULT_THEME = 'midnight';
+
 // THE PHONE'S OWN BARS WEAR THE THEME (DR-0744; Darrell 2026-10-01, Midnight
 // on his phone in the installed app, a white strip above the page and a white
 // strip below it: "why have the white bar at the top and another one at the
@@ -892,6 +899,14 @@ export function setThemeScope(scope, defaultTheme = '') {
   return themeScope;
 }
 export function getThemeScope() { return themeScope; }
+/** A door that used to read the shared key takes that look with it, once, so nobody's choice is lost (DR-2297). */
+export function carryThemeIntoScope() {
+  try {
+    if (!themeScope || localStorage.getItem(themePrefKey())) return;
+    const v = localStorage.getItem(THEME_PREF_KEY);
+    if (THEME_KEYS.has(v)) localStorage.setItem(themePrefKey(), v);
+  } catch { /* private mode */ }
+}
 const themePrefKey = () => (themeScope ? `${THEME_PREF_KEY}:${themeScope}` : THEME_PREF_KEY);
 
 export function readThemePref(fallback = DEFAULT_THEME) {

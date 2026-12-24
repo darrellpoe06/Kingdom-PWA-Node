@@ -1835,6 +1835,21 @@
       "notes": ""
     },
     {
+      "id": "yahweh-is-one",
+      "date": "2026-12-24",
+      "task": "Yahweh is One in every title and sentence",
+      "drs": [
+        "DR-2296"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "the-corpus-writes-the-verse",
       "date": "2026-12-01",
       "task": "The lesson queue has not moved: 45 rows at their attempt ceiling, 33 of the 36 with stored verdicts refused on not-the-verse while only 2 carry nothing but the voice fault. The writer now names the verse as a token and the builder writes the words from the KJV on disk before any gate, so a named verse cannot be misquoted",
@@ -2951,6 +2966,21 @@
       "notes": "Tokens not metered in this session."
     },
     {
+      "id": "what-our-homes-can-build",
+      "date": "2026-12-24",
+      "task": "What the homes can put toward a build, in Money",
+      "drs": [
+        "DR-2302"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l547-the-labourer-is-worthy",
       "date": "2026-12-22",
       "task": "L547: the labourer is worthy of his hire",
@@ -3072,6 +3102,21 @@
       "costUsd": null,
       "wallClockHours": 0.2,
       "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
+      "id": "tell-us-early",
+      "date": "2026-12-24",
+      "task": "Tell us early, the rent plan, and court last",
+      "drs": [
+        "DR-2301"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -4812,6 +4857,22 @@
       "notes": "Spoken mid-build of DR-1386."
     },
     {
+      "id": "properties-job-crew-privacy",
+      "date": "2026-12-24",
+      "task": "A job has a crew with a link, switches and answers; our notes closed to tenants; tenant updates with a day; room lease opens",
+      "drs": [
+        "DR-2293",
+        "DR-2294"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "sov118-a-wise-man-scaleth-the-city-of-the-mighty",
       "date": "2026-12-08",
       "task": "Sovereign A.I. week 118 from one word over an engineering newsletter: why a small, well-trained model can beat a big one, extra tries need a real checker, the system's share of the win, and a fair comparison",
@@ -5115,6 +5176,22 @@
       "notes": "Spoken the same day; built the same session."
     },
     {
+      "id": "properties-living-record-papers",
+      "date": "2026-12-24",
+      "task": "One living tenant record with its history; landlord number checks; every paper opens finished with today's date",
+      "drs": [
+        "DR-2291",
+        "DR-2292"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "dr-1396-evidence-on-the-nas",
       "date": "2026-11-10",
       "task": "Learning evidence kept on the NAS: migration 0316 (read_evidence_at ratchet, quiz_taken into the ledger, per-attempt SQL view), app send/read with deploy-order fallbacks, smoke section 11 proven on a real Postgres, CI step",
@@ -5316,6 +5393,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "a-handoff-is-part-of-done",
+      "date": "2026-12-24",
+      "task": "Handoffs measured, required, and the first one closed",
+      "drs": [
+        "DR-2303"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "dr-1400-missing-migration-asks-the-clock",
       "date": "2026-11-10",
       "task": "When migrations are still missing, the migration reader asks the house's clock report and names the cause; the two receipts traced to work alone and together",
@@ -5373,6 +5465,21 @@
       "costUsd": null,
       "wallClockHours": 0.2,
       "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
+      "id": "no-pet-ads-2026-12-24",
+      "date": "2026-12-24",
+      "task": "Pets off every listing; our names spelled right by voice",
+      "drs": [
+        "DR-2306"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
       "notes": ""
     },
     {
@@ -5719,6 +5826,23 @@
       "wallClockHours": 0.33,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "properties-home-roles-decline",
+      "date": "2026-12-24",
+      "task": "Old applications brought in; unit in every home name; who lives here; the family home closed to every door; on call, worker or manager; no reason to an applicant",
+      "drs": [
+        "DR-2288",
+        "DR-2289",
+        "DR-2290"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
     },
     {
       "id": "a-tap-on-a-lesson-opens-the-lesson",
@@ -8196,6 +8320,21 @@
       "notes": ""
     },
     {
+      "id": "facts-before-they-go",
+      "date": "2026-12-24",
+      "task": "What a crew knows before it goes, and going without it",
+      "drs": [
+        "DR-2298"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll506-one-manner-of-law-the-word-person-in-the-fourteenth",
       "date": "2026-12-19",
       "task": "L506 One Manner of Law: a Living Lesson from an app lesson row on the Fourteenth Amendment's word person and the freedmen's schools, whole-Word retrieval first",
@@ -8514,6 +8653,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
       "notes": "Measured on the channel feed: aRYQsQ7zyGY (0 views) and xjzBSUYEYzc (270 views)."
+    },
+    {
+      "id": "properties-respect",
+      "date": "2026-12-24",
+      "task": "Messages can be marked; the owner sees how each person talks and how long tenants wait",
+      "drs": [
+        "DR-2295"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "courses-fully-completed",
@@ -9196,6 +9350,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 3,
       "notes": "8 rings died at the tailnet join; DR-1431 shape applied to the bell"
+    },
+    {
+      "id": "every-picture-seen-2026-12-24",
+      "date": "2026-12-24",
+      "task": "Every NAS picture can be seen, found and made the front picture",
+      "drs": [
+        "DR-2304"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "sov91-know-the-state-of-thy-flocks",
@@ -11288,6 +11457,21 @@
       "notes": ""
     },
     {
+      "id": "our-own-lease",
+      "date": "2026-12-24",
+      "task": "The place to change our lease and usual terms",
+      "drs": [
+        "DR-2305"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "l607-2026-12-23",
       "date": "2026-12-23",
       "task": "Living Lesson L607, The Truth Is Worth the Hurt",
@@ -11483,6 +11667,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "readable-and-still",
+      "date": "2026-12-24",
+      "task": "Every look readable, colorblind measured, each app keeps its look, papers open in place",
+      "drs": [
+        "DR-2297"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 40,
       "notes": ""
     },
     {

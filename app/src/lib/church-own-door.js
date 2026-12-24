@@ -22,6 +22,7 @@
 // All three honesty rules are machine-checked by church-own-door.test.js
 // (proven-to-catch). PURE (no React, no network) — ChurchInfraPlan.jsx renders it.
 // =============================================================================
+import { CHURCH_DEFAULT_THEME, carryThemeIntoScope, setThemeScope } from './theme-css.js';
 import { SEED_DEVICES } from './church-devices.js';
 
 // When this plan was last reviewed against reality. A surface rendering the plan
@@ -100,6 +101,13 @@ export function isChurchDoorContext(search, opts = {}) {
     const sp = new URLSearchParams(s);
     return sp.get(DOOR_PARAM) === '1';
   } catch { return false; }
+}
+
+// THE CHURCH APP REMEMBERS ITS OWN LOOK (DR-2297), so its night colors never follow a person into another app.
+export function enterChurchDoorContext(search, opts) {
+  const on = isChurchDoorContext(search, opts);
+  if (on) { setThemeScope('church', CHURCH_DEFAULT_THEME); carryThemeIntoScope(); }
+  return on;
 }
 
 // --- What is TRUE about the church's current web presence (verified, sourced) --

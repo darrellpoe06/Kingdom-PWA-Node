@@ -34,6 +34,7 @@
 // The imperative bits that are worth testing (feature detection + transcript
 // parsing + the pause-vs-stop decision) are pure functions; the React hook is
 // thin glue over them.
+import { spellOurNames } from './our-names.js';
 import { useRef, useState } from 'react';
 import { holdIntake } from './intake-guard.js';
 
@@ -193,7 +194,7 @@ export function createFinalCommitter({ now = () => Date.now(), windowMs = GROWTH
         last = { text: keep, at: t };
         if (add) out.push(add);
       });
-      return tidy(out.join(' '));
+      return spellOurNames(tidy(out.join(' ')));
     },
   };
 }
@@ -229,12 +230,12 @@ export function decideOnEngineEnd({ active, startedAt, now, capMs = VOICE_SESSIO
 export function extractInterimTranscript(event) {
   const all = (event && event.results) ? Array.from(event.results) : [];
   const from = (event && typeof event.resultIndex === 'number') ? event.resultIndex : 0;
-  return all.slice(from)
+  return spellOurNames(all.slice(from)
     .filter(res => res && res.isFinal === false)
     .map(res => (res && res[0] && res[0].transcript) ? res[0].transcript : '')
     .join(' ')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim());
 }
 
 // THE PHONE THAT HEARS NOTHING (Darrell, 2026-09-24: "it shows like it's

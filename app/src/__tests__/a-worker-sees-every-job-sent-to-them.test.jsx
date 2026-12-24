@@ -287,7 +287,7 @@ describe('the module wires the list for a worker', () => {
   const src = readFileSync(join(HERE, '..', 'modules', 'properties', 'PropertiesApp.jsx'), 'utf8');
   it('reads the assigned jobs and renders them for the real field worker', () => {
     expect(src).toContain('loadMyAssignedWork(supabase)');
-    expect(src).toMatch(/realRole === 'field_worker' && showsMyWork\(/);
+    expect(src).toMatch(/realRole === 'field_worker' \|\| .*&& showsMyWork\(/);
     expect(src).toContain('jobs={openAssigned(assigned.jobs)}');
   });
   it('a person sent a job with no grant is still a field worker', () => {

@@ -136,7 +136,7 @@ describe('on the screen', () => {
     const box = await show(props);
     await openTitle(box, 'Notice — rent past due');
     expect(box.querySelector('[data-testid="document-page"]').textContent).not.toMatch(/DRAFT|REGULATED/);
-    expect(box.querySelector('[data-testid="document-left"]').textContent).toMatch(/month/);
+    expect(box.querySelector('[data-testid="document-left"]').textContent).toMatch(/5 days or 30 days/); // the month is this one until changed (DR-2292)
     await pick(box.querySelector('select[aria-label="5 days or 30 days"]'), '30 days');
     await pick(box.querySelector('input[aria-label="Which month or months"]'), 'December 2026');
     expect(box.querySelector('[data-testid="document-left"]')).toBeNull();

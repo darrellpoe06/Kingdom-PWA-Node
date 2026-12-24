@@ -69,6 +69,9 @@ async function mountGallery(props = {}) {
     }));
   });
   await settle();
+  // Pictures opens on Listing (DR-2304); these look across every kind.
+  const every = container.querySelector('[data-testid="gallery-kind-all"]');
+  if (every) { await act(async () => { every.click(); }); await settle(); }
 }
 
 const at = (id) => container.querySelector(`[data-testid="${id}"]`);
@@ -111,7 +114,7 @@ describe('moving ticked pictures to the listing', () => {
 
   it('the checkmarks are on every picture in EVERY section, not just the first tab', async () => {
     await mountGallery({});
-    // Every kind (the default view).
+    // Every kind.
     for (const id of ['in0', 'in1', 'out0', 'ad0']) {
       expect(at(`gallery-choose-${id}`), `no checkmark on ${id} under "every kind"`).toBeTruthy();
     }

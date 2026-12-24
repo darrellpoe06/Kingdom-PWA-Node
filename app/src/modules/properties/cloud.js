@@ -537,10 +537,10 @@ export function inviteIdentity({ email, phone }) {
   return { ok: true, email: addr, phone: null };
 }
 
-export async function inviteToProperties({ instanceId, email, phone, roleLabel, tenancyId, scopeRef, capabilities, displayName, relationship }, client = supabase) {
+export async function inviteToProperties({ instanceId, email, phone, roleLabel, tenancyId, scopeRef, capabilities, displayName, relationship, onCall = false }, client = supabase) {
   const id = inviteIdentity({ email, phone });
   if (!id.ok) return no(id.reason);
-  if (inviteGrantsNothing(roleLabel, capabilities || [])) return no('no-capabilities'); // signs in to nothing (DR-1594)
+  if (!(onCall && roleLabel === 'field_worker') && inviteGrantsNothing(roleLabel, capabilities || [])) return no('no-capabilities'); // signs in to nothing (DR-1594)
   try {
     const uid = await userId(client);
     const { data, error } = await client.from('property_access_invites').insert({

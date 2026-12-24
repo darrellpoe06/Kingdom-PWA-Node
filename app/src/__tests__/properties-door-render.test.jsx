@@ -176,7 +176,7 @@ describe('the signed-out door', () => {
     expect(container.querySelector('[data-testid="apply-missing"]')).toBeNull();
     await click(/Send my application/i);
     const list = container.querySelector('[data-testid="apply-missing"]');
-    expect(list.textContent).toMatch(/35 answers need you/);
+    expect(list.textContent).toMatch(/34 answers need you/);
     expect(list.textContent).toMatch(/Cell phone \(Applicant\)/);
     expect(document.activeElement.getAttribute('data-field')).toBe('applicant.firstName');
     await click(/^Cell phone \(Applicant\)/);

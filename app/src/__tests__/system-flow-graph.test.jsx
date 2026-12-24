@@ -130,6 +130,22 @@ describe('proven-to-catch — each gate fails on its planted break', () => {
     expect(gates({ nodes: [{ ...writer, seeds: ['other'] }, reader, other] })).toContain('unseeded');
   });
 
+  it('no-handoff: a step that does not say who picks up its work, unless it is owed from before or says why it ends', () => {
+    const quiet = { ...writer, seeds: [] };
+    const kinds = (node, owed) => checkGraph({ nodes: [node, { id: 'reader', name: 'R', file: 'b.js', reads: [{ res: 'db:notes' }], ends: 'a person reads it' }], resources: {} }, ctx({ owed: new Set(owed) })).filter((x) => x.gate === 'no-handoff').map((x) => x.id);
+    expect(kinds(quiet, [])).toEqual(['writer']);
+    expect(kinds(quiet, ['writer'])).toEqual([]);
+    expect(kinds({ ...quiet, ends: 'a person reads it' }, [])).toEqual([]);
+    expect(kinds(writer, [])).toEqual([]);
+    // The list only shrinks: a step that hands off now, or is gone, must come off it.
+    expect(kinds(writer, ['writer'])).toEqual(['writer']);
+    expect(kinds(writer, ['long-gone'])).toEqual(['long-gone']);
+  });
+
+  it('the owed list never grows past the day it was measured', () => {
+    expect(JSON.parse(read('scripts', 'handoffs-owed.json')).owed.length).toBeLessThanOrEqual(112);
+  });
+
   it('uncovered: a new workflow, a new NAS rider, a new table with no place', () => {
     expect(gates({ nodes: [writer, reader] }, ctx({ workflows: ['new-thing.yml'] }))).toContain('uncovered');
     expect(gates({ nodes: [writer, reader] }, ctx({ riders: ['service:new-rider'] }))).toContain('uncovered');

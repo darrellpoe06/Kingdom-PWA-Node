@@ -29,7 +29,7 @@ const URGENCY = Object.freeze({
 
 /**
  * The 1099 workers invited to this instance, from property_access_invites.
- * Only field_worker rows that are not revoked; phone from the invite or the
+ * Workers, and managers who also do jobs, that are not revoked; phone from the invite or the
  * phone-door email; the display name, else the number; claimed_by is the
  * worker's user id once they have signed in. Deduplicated, sorted by name.
  */
@@ -37,7 +37,10 @@ export function workerRoster(invites = [], { instanceId = null } = {}) {
   const out = [];
   const seen = new Set();
   for (const i of (Array.isArray(invites) ? invites : [])) {
-    if (!i || i.revoked || String(i.role_label || '') !== 'field_worker') continue;
+    if (!i || i.revoked) continue;
+    // A manager who also documents jobs can be sent one (DR-2289).
+    const works = i.role_label === 'field_worker' || (i.role_label === 'manager' && (i.capabilities || []).includes('docs.add'));
+    if (!works) continue;
     if (instanceId && i.instance_id && i.instance_id !== instanceId) continue;
     const email = String(i.email || '').trim().toLowerCase();
     const phone = normalizePhone(i.invited_phone || (isPhoneDoorEmail(email) ? phoneDoorDigits(email) : ''));
