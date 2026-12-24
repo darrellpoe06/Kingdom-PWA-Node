@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 358,
+    "tables": 361,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1353,7 +1353,7 @@
       "table": "direct_messages",
       "definedIn": "infra/supabase/migrations-auto/0096-direct-messages-security.sql",
       "rls": true,
-      "policies": 4
+      "policies": 5
     },
     {
       "table": "disclaimers_acknowledgments",
@@ -1374,10 +1374,22 @@
       "policies": 4
     },
     {
+      "table": "dm_cut_offs",
+      "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "dm_device_keys",
       "definedIn": "infra/supabase/migrations-auto/0249-a-sealed-message-opens-on-every-device-of-both-people.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "dm_help",
+      "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "dm_public_keys",
@@ -2750,6 +2762,12 @@
     {
       "table": "weight_entries",
       "definedIn": "infra/supabase/migrations-auto/0164-road-to-150-program-weight-and-water.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "with_grace",
+      "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
       "rls": true,
       "policies": 1
     },

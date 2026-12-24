@@ -9879,7 +9879,7 @@
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 60,
+      "wallClockHours": 0.5,
       "estimateWithoutAiHours": 24,
       "notes": ""
     },
