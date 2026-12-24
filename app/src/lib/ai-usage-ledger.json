@@ -12295,6 +12295,24 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "lesson-ll610-nas-6409ecb1",
+      "date": "2026-12-24",
+      "task": "L610 Recognizing and Encouraging Young Voices: a Living Lesson built on the NAS by the lesson builder from row(s) 3eeb4a08, written by tower-right",
+      "drs": [
+        "DR-2287"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 197513,
+        "out": 28156
+      },
+      "costUsd": null,
+      "wallClockHours": 0.45,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov87-cleanse-thou-me-from-secret-faults",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 87 built from one word over a forwarded IT Brew issue (Site unseen), all four age bands, 44-case gate",
