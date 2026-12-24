@@ -16,7 +16,10 @@ const r = (courseKey, lessonId, pct) => ({
   ...(pct === undefined ? { quizPct: null } : { quizPct: pct, quizPassed: pct >= 70, quizAt: at }),
 });
 const IDS = { full: ['f1', 'f2'], crown: ['c1', 'c2'], book: ['b1', 'b2'], begun: ['g1', 'g2', 'g3'], untouched: ['u1'], long: ['l1', 'l2', 'l3', 'l4', 'l5'] };
-const S = courseStanding([r('full', 'f1', 100), r('full', 'f2', 100), r('crown', 'c1', 100), r('crown', 'c2', 80), r('book', 'b1', 100), r('book', 'b2'), r('begun', 'g1', 100)], IDS);
+const S = courseStanding(
+  [r('full', 'f1', 100), r('full', 'f2', 100), r('crown', 'c1', 100), r('crown', 'c2', 80), r('book', 'b1', 100), r('book', 'b2'), r('begun', 'g1', 100)],
+  IDS
+);
 const course = (k) => S.courses.find((c) => c.courseKey === k);
 
 let done = [];
@@ -37,7 +40,12 @@ describe('each reward knows its one next tap', () => {
     expect(nextStepFor(course('full'), IDS.full)).toEqual({ kind: 'course', lessonId: null });
   });
   it('says what is left, and puts the crowns in the order they can be earned, soonest to last', () => {
-    expect([leftFor(course('book')), leftFor(course('crown')), leftFor(course('begun')), leftFor(course('full'))]).toEqual(['1 exam left', '1 exam to bring to 100%', '2 to read, 2 exams left', '']);
+    expect([leftFor(course('book')), leftFor(course('crown')), leftFor(course('begun')), leftFor(course('full'))]).toEqual([
+      '1 exam left',
+      '1 exam to bring to 100%',
+      '2 to read, 2 exams left',
+      '',
+    ]);
     expect(crownsInOrder(S).map((c) => c.courseKey)).toEqual(['book', 'untouched', 'begun', 'long']);
   });
 });
@@ -47,7 +55,10 @@ describe('on the record', () => {
     const doors = { onExam: vi.fn(), onRead: vi.fn(), onCourse: vi.fn() };
     const at$ = draw(doors);
     for (const k of ['full', 'crown', 'book', 'begun']) act(() => at$(k).querySelector('button').click());
-    expect(doors.onExam.mock.calls).toEqual([['crown', 'c2'], ['book', 'b2']]);
+    expect(doors.onExam.mock.calls).toEqual([
+      ['crown', 'c2'],
+      ['book', 'b2'],
+    ]);
     expect(doors.onRead.mock.calls).toEqual([['begun', 'g2']]);
     expect(doors.onCourse.mock.calls).toEqual([['full']]);
     expect(at$('book').textContent).toContain('Take the exam');
