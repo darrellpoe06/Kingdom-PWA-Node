@@ -1820,7 +1820,10 @@ const NODES = [
   }),
   app('app/src/modules/properties/bring-records-cloud.js', {
     id: 'bring-records', name: 'A landlord brings in their records (DR-2316)', purpose: 'A spreadsheet the landlord already keeps becomes homes, tenants, payments and repairs, all in one step, and can be taken back out.',
-    reads: [{ res: 'db:record_imports', token: "from('record_imports')" }],
+    reads: [
+      { res: 'db:record_imports', token: "from('record_imports')" },
+      { res: 'db:record_import_rows', token: "'undo_landlord_import'" }, // what a file made, read to take it back out
+    ],
     writes: [
       { res: 'db:record_imports', token: "'import_landlord_records'" },
       { res: 'db:record_import_rows', token: "'import_landlord_records'" },
