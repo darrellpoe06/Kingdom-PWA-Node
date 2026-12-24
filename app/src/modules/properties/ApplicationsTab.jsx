@@ -19,8 +19,11 @@ import { applicationBoard, answerSections, planDecision, STATUS_LABEL } from './
 // the whole lesson library into the properties app (DR-1597).
 import { SEEN_EVENT } from '../../lib/assigned-work.js';
 import { loadApplications, patchApplication } from './applications-cloud.js';
-import { statusText } from './application-status.js';
+import { finishText, statusText } from './application-status.js';
+import { PapersSent } from './ApplicationPapers.jsx';
+import { leftBlank } from './ApplicationFields.jsx';
 import PastApplications from './PastApplications.jsx';
+import ApplicationReview, { TheWay } from './ApplicationReview.jsx';
 import { EveryHomesPeople } from './PlacePeople.jsx';
 import { outcomeOf, tenantsOnRecord } from './place-people.js';
 import { smsHref } from '../../lib/dispatch.js';
@@ -116,6 +119,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
   const one = (app) => {
               const isOpen = open === app.id;
               const came = outcomeOf(app, tenants);
+              const blanks = isOpen && !app.past ? leftBlank(app.answers || {}) : [];
               return (
                 <li key={app.id} className="border border-[#E8E4DC] p-2" data-testid={`application-${app.id}`}>
                   <button
@@ -168,13 +172,27 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
                           <dl className="text-[0.8125rem] leading-relaxed">
                             {s.rows.map((r) => (
                               <div key={r.key} className="flex flex-wrap gap-x-2">
-                                <dt className="text-[#5A5751]">{r.label}:</dt>
+                                <dt className="text-[#5A5751]">{r.label}{/[?:]$/.test(r.label) ? '' : ':'}</dt>
                                 <dd className="text-[#1A1815] break-words">{r.value}</dd>
                               </div>
                             ))}
                           </dl>
                         </div>
                       ))}
+
+                      {!app.past && blanks.length > 0 && (
+                        <div className="mt-3 border-l-2 border-[#8C2F2F] pl-3 text-sm text-[#1A1815]" data-testid={`application-blanks-${app.id}`}>
+                          <p><strong>{blanks.length} questions have no answer:</strong> {[...new Set(blanks.map((b) => b.section))].map((s) => `${s} (${blanks.filter((b) => b.section === s).map((b) => b.label.replace(/[?:]$/, '')).join(', ')})`).join('; ')}.</p>
+                          <p className="text-[#5A5751]">{app.answers?.['other.leftBlank'] ? 'They saw these and chose to send it without them.' : 'They may not have seen these questions.'}</p>
+                          {app.applicant_phone && app.waiting && (
+                            <a className={`${ghost} inline-flex items-center mt-1`} href={smsHref(app.applicant_phone, finishText(app))} data-testid={`application-finish-${app.id}`}>
+                              Text them to finish it
+                            </a>
+                          )}
+                        </div>
+                      )}
+                      {!app.past && <PapersSent applicationId={app.id} />}
+                      {!app.past && <ApplicationReview app={app} />}
 
                       {app.decision_reason && (
                         <p className="text-[0.8125rem] text-[#1A1815] mt-2" data-testid={`application-reason-${app.id}`}>
@@ -294,6 +312,7 @@ export default function ApplicationsTab({ rentals = [], tenancies = NONE, canBri
           <p className="text-[0.875rem] text-[#1A1815] leading-relaxed mb-2" data-testid="applications-statement">
             {board.statement}
           </p>
+          <TheWay />
           {canBringIn && <PastApplications rentals={rentals} onDone={read} />}
           {said && (
             <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">

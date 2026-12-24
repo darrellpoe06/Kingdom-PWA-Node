@@ -46,6 +46,14 @@ export const STANDS_AS = Object.freeze({
   withdrawn: { title: 'Withdrawn', body: 'This application is closed. If that is not right, call us.' },
 });
 
+/** Asking for what was left blank, with the link that opens those questions. */
+export function finishText(app = {}) {
+  const first = String(app.applicant_name || '')
+    .trim()
+    .split(/\s+/)[0];
+  return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. Thank you for applying. Our form did not show you every question, and we need the rest before we can decide. Please open this link and fill them in: ${statusUrl(app.id)}`;
+}
+
 /** The words the landlord texts, with the link in them. */
 export function statusText(app = {}) {
   const first = String(app.applicant_name || '')

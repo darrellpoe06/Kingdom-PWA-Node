@@ -310,7 +310,7 @@
         "permissions": false
       },
       "calls": [],
-      "lines": 2039
+      "lines": 2040
     },
     {
       "file": "complete-addresses.yml",
@@ -757,7 +757,7 @@
         "permissions": true
       },
       "calls": [],
-      "lines": 50
+      "lines": 49
     },
     {
       "file": "learn-baseline-catch-up.yml",

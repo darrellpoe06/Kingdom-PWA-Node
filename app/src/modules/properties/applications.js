@@ -81,6 +81,9 @@ const show = (field, v) => {
   if (Array.isArray(v)) return v.map((x) => show(field, x)).join(', ');
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (v && typeof v === 'object') return JSON.stringify(v);
+  if (field?.type === 'yesno' && /^(yes|no)$/i.test(String(v))) return /^y/i.test(String(v)) ? 'Yes' : 'No';
+  const day = field?.type === 'date' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v));
+  if (day) return new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]), 12).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   const opt = (field?.options || []).find((o) => String(o.value) === String(v));
   return opt ? opt.label : String(v);
 };
@@ -93,7 +96,7 @@ const show = (field, v) => {
  */
 export function answerSections(app = {}, sections = APPLICATION_SECTIONS) {
   const answers = app.answers && typeof app.answers === 'object' ? app.answers : {};
-  const used = new Set();
+  const used = new Set(['other.leftBlank']); // said above the answers, in words (DR-2280)
   const out = [];
   for (const s of sections) {
     const rows = [];

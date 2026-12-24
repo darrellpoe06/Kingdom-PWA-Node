@@ -22,6 +22,9 @@ import { boundedRead } from '../../lib/bounded-read.js';
 import { loadDoorPapers, loadSignatures, requestSignatures, signDocument, addDocument, patchDocument } from './cloud.js';
 import { validityOf, STATES } from '../../lib/document-validity.js';
 import DocumentRenewals from '../../components/DocumentRenewals.jsx';
+import { DocReader } from './DocReader.jsx';
+import { SendToEveryTenant } from './SendToEveryTenant.jsx';
+import { loadReads, proofLines, readingLine } from './doc-reading.js';
 import { sha256Hex, signingState, canSign, dataUrlText, textDataUrl, ESIGN_CONSENT, acknowledgmentAttestation } from './doc-signing.js';
 import { blanksIn, finalLines } from './home-place.js';
 
@@ -41,27 +44,16 @@ const Btn = ({ children, onClick, tone = 'ghost', disabled, ...rest }) => (
   >{children}</button>
 );
 
-/** The paper itself, as the signer reads it. */
-export function DocView({ doc }) {
-  const url = String(doc?.storage_path || '');
-  const text = dataUrlText(url);
-  if (text !== null) {
-    return <pre className="text-xs whitespace-pre-wrap text-[#1A1815] border border-[#E8E4DC] p-2 max-h-96 overflow-auto" style={serif} data-testid="doc-text">{text}</pre>;
-  }
-  if (/^data:image\//.test(url)) return <img src={url} alt={doc.title} className="max-w-full border border-[#E8E4DC]" />;
-  if (/^data:application\/pdf/.test(url)) return <iframe src={url} title={doc.title} className="w-full h-96 border border-[#E8E4DC]" />;
-  return <a href={url} download={doc.title} className="text-sm underline text-[#2F5D50]">Open {doc.title}</a>;
-}
-
 /** Sign one paper as `role`. */
 function SignForm({ doc, role, onDone }) {
+  const [reached, setReached] = useState(false);
   const [read, setRead] = useState(false);
   const [consent, setConsent] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const attestation = acknowledgmentAttestation(doc.title);
-  const ready = read && consent && name.trim().length >= 2;
+  const ready = reached && read && consent && name.trim().length >= 2;
   const sign = async () => {
     setBusy(true); setSaid('');
     const version = await sha256Hex(doc.storage_path);
@@ -72,9 +64,10 @@ function SignForm({ doc, role, onDone }) {
   };
   return (
     <div className="mt-2 border-l-2 border-[#2F5D50] pl-3" data-testid="sign-form">
-      <DocView doc={doc} />
+      <DocReader doc={doc} onEnd={() => setReached(true)} />
+      {!reached && <p className="text-sm text-[#1A1815] mt-2" style={serif} data-testid="read-to-the-end">Go to the end of the paper. Then you can sign it.</p>}
       <label className="flex items-start gap-2 mt-2 text-sm text-[#1A1815]" style={serif}>
-        <input type="checkbox" checked={read} onChange={(e) => setRead(e.target.checked)} aria-label="I have read it" />
+        <input type="checkbox" disabled={!reached} checked={read} onChange={(e) => setRead(e.target.checked)} aria-label="I have read it" />
         <span>{attestation}</span>
       </label>
       <label className="flex items-start gap-2 mt-2 text-sm text-[#1A1815]" style={serif}>
@@ -86,6 +79,18 @@ function SignForm({ doc, role, onDone }) {
       </label>
       <div className="mt-2"><Btn tone="primary" disabled={!ready || busy} onClick={sign}>{busy ? 'Signing…' : `Sign as ${role}`}</Btn></div>
       {said && <p className="text-xs text-[#B85838] mt-2" role="alert">{said}</p>}
+    </div>
+  );
+}
+
+/** Every opening and every signature of one paper, to keep or hand over. */
+function Record({ doc, sigs, reads }) {
+  if (!reads.ok) return <p className="text-sm text-[#B85838] mt-2" role="alert">The record could not be read just now. Try again.</p>;
+  const lines = proofLines(doc, sigs, reads.reads);
+  return (
+    <div className="mt-2">
+      <pre className="text-sm whitespace-pre-wrap break-words text-[#1A1815] border border-[#E8E4DC] p-2" style={serif} data-testid="paper-record">{lines.join('\n')}</pre>
+      <a href={textDataUrl(lines)} download={`Record - ${doc.title}.txt`} className="inline-flex items-center min-h-[44px] text-sm underline text-[#2F5D50]">Save a copy of this record</a>
     </div>
   );
 }
@@ -240,8 +245,9 @@ function AddPaper({ instanceId, tenancyId, onDone }) {
 // with it, the door's papers propose their renewals to the calendar (DR-1163,
 // the DR-1084 surface on the door's own shelf). The family reads the expiry
 // off the paper and writes it on the row; a tenant never edits a date.
-export function PapersPanel({ seat, rentalId = null, tenancyIds = [], tenancyId = null, instanceId = null, addEvent = null, today = null }) {
+export function PapersPanel({ seat, rentalId = null, tenancyIds = [], tenancyId = null, instanceId = null, addEvent = null, today = null, everyTenant = [] }) {
   const [docs, setDocs] = useState(null);
+  const [reads, setReads] = useState({ ok: true, reads: [] });
   const [sigs, setSigs] = useState([]);
   const [openId, setOpenId] = useState(null);
   const [mode, setMode] = useState('');
@@ -254,6 +260,7 @@ export function PapersPanel({ seat, rentalId = null, tenancyIds = [], tenancyId 
     setDocs(list);
     const s = await boundedRead(loadSignatures(list.map((x) => x.id)), READ_MS, { ok: false });
     setSigs(s.ok ? s.signatures : []);
+    setReads(await boundedRead(loadReads(list.map((x) => x.id)), READ_MS, { ok: false, reads: [] }));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
 
@@ -295,6 +302,9 @@ export function PapersPanel({ seat, rentalId = null, tenancyIds = [], tenancyId 
                 Signed by the {s.role} as “{s.signature}”, {stamp(s.at)}
               </div>
             ))}
+            {d.tenancy_id && d.author_label !== 'tenant' && (
+              <div className="text-[0.75rem] text-[#5A5751]" style={serif} data-testid="paper-reading">{readingLine(d, reads.reads, reads.ok)}</div>
+            )}
             {role === 'landlord' && (() => {
               const v = validityOf(d, day);
               const watched = v.state !== STATES.unknownKind;
@@ -314,8 +324,12 @@ export function PapersPanel({ seat, rentalId = null, tenancyIds = [], tenancyId 
               <Btn onClick={() => { setOpenId(openId === d.id && mode === 'view' ? null : d.id); setMode('view'); }}>Read it</Btn>
               {mine && <Btn tone="primary" onClick={() => { setOpenId(d.id); setMode('sign'); }}>Sign it</Btn>}
               {seat === 'landlord' && st.state === 'none' && <Btn onClick={() => { setOpenId(d.id); setMode('request'); }}>Send for signature</Btn>}
+              {seat === 'landlord' && everyTenant.length > 0 && (d.source !== 'generated' || d.kind === 'rules') && <Btn onClick={() => { setOpenId(d.id); setMode('everyone'); }}>Send to every tenant</Btn>}
+              {d.tenancy_id && <Btn onClick={() => { setOpenId(openId === d.id && mode === 'record' ? null : d.id); setMode('record'); }}>Its record</Btn>}
             </div>
-            {openId === d.id && mode === 'view' && <div className="mt-2"><DocView doc={d} /></div>}
+            {openId === d.id && mode === 'view' && <div className="mt-2"><DocReader doc={d} onRecorded={load} /></div>}
+            {openId === d.id && mode === 'everyone' && <SendToEveryTenant doc={d} tenants={everyTenant} onDone={done} />}
+            {openId === d.id && mode === 'record' && <Record doc={d} sigs={sigs} reads={reads} />}
             {openId === d.id && mode === 'sign' && <SignForm doc={d} role={role} onDone={done} />}
             {openId === d.id && mode === 'request' && <RequestForm doc={d} onDone={done} />}
           </div>

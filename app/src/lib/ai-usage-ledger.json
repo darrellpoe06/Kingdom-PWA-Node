@@ -1087,6 +1087,24 @@
       "notes": "Read from the CI log of L410 and the parity measure on the lesson itself"
     },
     {
+      "id": "applications-worked-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Alerts, evaluation, open form, pay stubs",
+      "drs": [
+        "DR-2278",
+        "DR-2283",
+        "DR-2280",
+        "DR-2281"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 0.9,
+      "notes": ""
+    },
+    {
       "id": "our-voice-is-mended-never-scripture",
       "date": "2026-12-01",
       "task": "45 teachings waiting, all at their attempt ceiling; 29 refused on generic-God-not-Yahweh though the rule is already written to the writer, with no post-write repair installed on the writer that actually builds",
@@ -10584,6 +10602,21 @@
       "notes": "Row becabb87. History checked on reference pages; britannica.com and dts.edu unreachable; dates reported, re-review 2027-01-20."
     },
     {
+      "id": "red-letter-default-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Scripture opens in red-letter",
+      "drs": [
+        "DR-2282"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 0.1,
+      "notes": ""
+    },
+    {
       "id": "l447-rebuild",
       "date": "2026-12-22",
       "task": "L447 rebuilt in place: the truth will come to the light",
@@ -11512,6 +11545,21 @@
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 8,
       "notes": "Proven to catch: ll453 removed from the baseline fails the gate naming its 16-fold verse. 84 lessons over the ceiling pinned, shrink-only."
+    },
+    {
+      "id": "paper-readings-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Record of every document opening",
+      "drs": [
+        "DR-2275"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.4,
+      "notes": ""
     },
     {
       "id": "main-green-lesson-gates",

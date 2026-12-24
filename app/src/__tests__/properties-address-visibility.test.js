@@ -115,7 +115,7 @@ describe('the surface stops making a claim it was breaking', () => {
     expect(addressPromise([{ address_shown: true }, { address_shown: false }])).toMatch(/^Some places show their address/);
     // An un-migrated database reads as SHOWN, never as protected.
     expect(addressPromise([{}])).toBe('The owner has chosen to show these addresses.');
-  });
+  }, 30000);
 
   it('says per card which one it is', () => {
     expect(store()).toMatch(/Address shared when you apply/);

@@ -1,8 +1,7 @@
 # law-watch -- the laws behind the family's rental papers, read again every week
 # (DR-2277). Darrell, 2026-12-23: "PoeTech should be also perpetually reviewing
 # laws for tenants and landlords... built in".
-# READ-ONLY: it opens the legislature's own pages and writes one rolling issue,
-# which the app's Documents page reads. No AI, no key, no paper is edited.
+# READ-ONLY: it opens the law's own pages and keeps one rolling issue the Documents page reads. No AI, no key.
 # Brakes: five pages, a 10-minute ceiling, one run at a time. On a pull request
 # it only reports, to prove the runner can reach the pages.
 name: law-watch

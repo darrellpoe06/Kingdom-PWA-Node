@@ -216,11 +216,11 @@ describe('the application says the policy before it asks the question', () => {
     expect(pets.note).toMatch(/40 lbs suggested limit/);
   });
 
-  it('asks whether, how many, and what, and requires none of it', () => {
+  it('asks whether, how many, and what; only the yes or no is needed (DR-2280)', () => {
     expect(pets.fields.map((f) => f.id)).toEqual(['hasPets', 'howMany', 'describe']);
-    expect(pets.fields.every((f) => !f.required)).toBe(true);
-    // An application with no pet answers is still valid on that section.
-    expect(validateApplication({}).missing.some((k) => k.startsWith('pets.'))).toBe(false);
+    expect(pets.fields.filter((f) => f.required).map((f) => f.id)).toEqual(['hasPets']);
+    // "No" is a whole answer: nothing more about pets is asked for.
+    expect(validateApplication({ 'pets.hasPets': 'no' }).missing.some((k) => k.startsWith('pets.'))).toBe(false);
   });
 });
 
