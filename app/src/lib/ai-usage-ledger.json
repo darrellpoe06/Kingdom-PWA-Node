@@ -2502,6 +2502,21 @@
       "notes": "Measured worktree creation to the single commit on claude/the-lesson-lock-has-a-road. What is NOT on that record: the two refused label attempts that exposed the problem, the survey of nine mail workflows that found GMAIL_WATCH_APP_PASSWORD already reaching this mailbox, and the ledger-sweep measurement of 7 already-shipped threads among the 28 -- all earlier in the session. Tokens and dollars null: no meter exposed. Estimate is this session's own for a dispatch-only workflow, a pure helper, an 18-case offline suite proven to catch the BigInt rounding, a record, a session note, and two self-inflicted test defects found and fixed rather than shipped. CORRECTED by DR-1355: the clause \"found GMAIL_WATCH_APP_PASSWORD already reaching this mailbox\" above is FALSE and is left standing rather than deleted so the error is met with its correction. That survey read the workflows' CODE; the secret has never been set, and every lesson-mail-watch.yml run is a green no-op. DR-1355 corrected three prose places and two file headers and missed this one. The measurement of this task's own hours is unaffected."
     },
     {
+      "id": "word-on-screens-2026-12-23",
+      "date": "2026-12-23",
+      "task": "Project the Word on the church screens",
+      "drs": [
+        "DR-2268"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
+    },
+    {
       "id": "lessons-whole-word-first",
       "date": "2026-12-15",
       "task": "Every lesson train lesson now runs the whole-KJV verse retrieval before choosing verses",
