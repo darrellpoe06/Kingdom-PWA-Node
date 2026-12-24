@@ -8,6 +8,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PLAIN, MAIN, FIELD } from './NasShelf.jsx';
 import * as cloud from './manager-homes-cloud.js';
+import { GivePastApplications } from './PastApplicationDoor.jsx';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2';
@@ -112,6 +113,7 @@ function OneManager({ person, instanceId, rule, ops, onSaved }) {
           {said}
         </p>
       )}
+      <GivePastApplications person={person} instanceId={instanceId} ops={ops.givePast ? ops : undefined} />
     </div>
   );
 }

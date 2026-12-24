@@ -33,7 +33,14 @@ export async function loadApplications(client = supabase) {
       .order('created_at', { ascending: false })
       .limit(500);
     if (error) return no('read-failed', error);
-    return ok({ applications: data || [] });
+    // A manager also gets the history of the past ones that are the landlord's to
+    // open: who, where, when, and nothing they answered (0383, DR-2324).
+    const h = client.rpc ? await client.rpc('past_applications_history') : {};
+    const missing = h.error?.code === 'PGRST202' || h.error?.code === '42883'; // a database from before 0383 has no such list
+    if (h.error && !missing) return no('read-failed', h.error);
+    const have = new Set((data || []).map((a) => a.id));
+    const closed = (Array.isArray(h.data) ? h.data : []).filter((a) => !have.has(a.id)).map((a) => ({ ...a, answers: {}, closed: true }));
+    return ok({ applications: [...(data || []), ...closed].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))) });
   } catch (e) {
     return no('unexpected', e);
   }

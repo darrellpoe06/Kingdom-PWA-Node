@@ -178,7 +178,7 @@ export async function readyToText({ row, name, phone }, io = { createTenancy, up
  * What an application already says, put on the home its sender lives in, so
  * nobody types it twice (DR-2248). A name or a phone on file is never changed.
  */
-export async function fillFromApplication({ row, app }, io = { createTenancy, updateTenancy, saveTenancyDetails }) {
+export async function fillFromApplication({ row, app, leave = new Set() }, io = { createTenancy, updateTenancy, saveTenancyDetails }) {
   const t =
     row.name && row.door
       ? { ok: true, door: row.door }
@@ -188,13 +188,20 @@ export async function fillFromApplication({ row, app }, io = { createTenancy, up
   if (!t.door.tenant_phone && app.applicant_phone) patch.tenant_phone = app.applicant_phone;
   if (!t.door.tenant_email && app.applicant_email) patch.tenant_email = app.applicant_email;
   // A first name on file is finished, never replaced: "Ann" becomes "Ann Lee".
-  if (finishesName(t.door.tenant_name, app)) patch.tenant_name = app.applicant_name.trim().replace(/\s+/g, ' ');
+  // The board may know them only from the home itself, with no name on the
+  // tenancy: the name goes on it too, or the same press is asked for forever (DR-2323).
+  const known = String(t.door.tenant_name || row.name || '').trim();
+  if (finishesName(known, app)) patch.tenant_name = app.applicant_name.trim().replace(/\s+/g, ' ');
+  else if (known && !String(t.door.tenant_name || '').trim()) patch.tenant_name = known;
+  // Chosen for a home that is rented and not advertised: they live there now, they are not "moving in".
+  if (row.livesHere && t.door.status === 'pending') patch.status = 'active';
   if (Object.keys(patch).length) {
-    const u = await io.updateTenancy(t.door.id, patch, { summary: 'name, phone and email completed from their application.', instanceId: t.door.instance_id });
+    const u = await io.updateTenancy(t.door.id, patch, { summary: 'completed from their application: they live here.', instanceId: t.door.instance_id });
     if (!u.ok) return u;
   }
   // What is already answered on this home stands; the application fills the gaps.
-  return io.saveTenancyDetails(t.door.id, { ...detailsFromApplication(app), ...row.answers });
+  const adds = Object.fromEntries(Object.entries(detailsFromApplication(app)).filter(([k]) => !leave.has(k)));
+  return io.saveTenancyDetails(t.door.id, { ...adds, ...row.answers });
 }
 
 /**

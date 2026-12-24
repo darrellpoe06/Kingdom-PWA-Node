@@ -10702,6 +10702,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-24-past-applications",
+      "date": "2026-12-24",
+      "task": "Past applications open for the landlord; managers see the history",
+      "drs": [
+        "DR-2324"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "ll484-such-were-some-of-you-the-cycle-broken-and-the-child-covered",
       "date": "2026-12-18",
       "task": "L484 Such Were Some of You: a Living Lesson rebuilt from an app lesson row holding a public testimony, whole-Word retrieval first, every band age-right",
@@ -12353,6 +12368,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L330 and DR-1567 on origin with new-lesson.mjs. 278 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. The video was not reachable and not watched; the speakers' claims ride UNCHECKED as theirs, re-review 2026-12-18."
+    },
+    {
+      "id": "2026-12-24-filled-in-once",
+      "date": "2026-12-24",
+      "task": "Fill in this home sticks after one press",
+      "drs": [
+        "DR-2323"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
     },
     {
       "id": "l446-fold",

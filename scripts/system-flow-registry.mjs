@@ -1899,6 +1899,19 @@ const NODES = [
     seeds: [],
     ends: 'Read by the owners in What your team did, under People.',
   }),
+  app('app/src/modules/properties/past-application-cloud.js', {
+    id: 'past-applications', name: 'A past application is the landlord\u2019s to open (DR-2324)', purpose: 'A manager reads the history; one opens while that person\u2019s new application is being decided, or when the landlord gives them all; each opening is written down.',
+    reads: [
+      { res: 'db:past_application_access', token: "from('past_application_access')" },
+      { res: 'db:past_application_openings', token: "from('past_application_openings')" },
+    ],
+    writes: [
+      { res: 'db:past_application_access', token: "'give_past_applications'" },
+      { res: 'db:past_application_openings', token: "'open_past_application'" },
+    ],
+    seeds: [],
+    ends: 'The landlord reads who opened one, when and why, on the application itself.',
+  }),
   app('app/src/modules/properties/job-crew.js', {
     id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
     reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],

@@ -6,6 +6,7 @@
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
 import { peopleLine, peopleOfHome } from './place-people.js';
+import PastApplicationDoor from './PastApplicationDoor.jsx';
 import { answerSections } from './applications.js';
 import { loadApplications } from './applications-cloud.js';
 import { APPLICATIONS_CHANGED } from './past-applications.js';
@@ -23,6 +24,7 @@ const day = (v) => {
 /** Everything a person answered, folded until it is wanted. */
 function Said({ app }) {
   const [open, setOpen] = useState(false);
+  if (app.closed) return <PastApplicationDoor app={app} />;
   return (
     <>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="underline text-[0.8125rem] text-[#2F5D50] min-h-[44px]">
