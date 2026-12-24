@@ -236,7 +236,7 @@ export default function DocumentsDesk({
                 <h3 className={h3}>{open.title}</h3>
                 {open.id === 'rent-plan' && (
                   <p className="text-sm font-semibold text-[#1A1815] mb-3" data-testid="carry-note">
-                    {carryNote(tenancy?.monthly_rent || door?.monthly_rent)}
+                    {carryNote(tenancy?.monthly_rent || rental?.monthly_rent)}
                   </p>
                 )}
                 {PICKED.includes(open.id) && lists[kindOf(open.id)].length > 0 && (

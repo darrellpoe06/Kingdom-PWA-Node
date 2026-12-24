@@ -302,11 +302,11 @@ describe('every pair the band renders clears WCAG 2.1 AA in both themes', () => 
     const light = { ...tokensIn(src, '.pp-door{'), ...tokensIn(src, '.pp-door{--pp-good') };
     const midnight = {
       ...light,
-      ...tokensIn(src, '[data-theme="midnight"].pp-door{'),
-      ...tokensIn(src, '[data-theme="midnight"].pp-door{--pp-good'),
+      ...tokensIn(src, ':is([data-theme="midnight"],[data-theme="night"]).pp-door{'),
+      ...tokensIn(src, ':is([data-theme="midnight"],[data-theme="night"]).pp-door{--pp-good'),
     };
     // Every foreground this band paints, on the panel it actually sits on.
-    const FG = ['pp-ink', 'pp-muted', 'pp-red', 'pp-good', 'pp-watch'];
+    const FG = ['pp-ink', 'pp-muted', 'pp-red', 'pp-red-ink', 'pp-good', 'pp-watch'];
     const below = [];
     for (const [name, pal] of [['light', light], ['midnight', midnight]]) {
       for (const fg of FG) {
@@ -320,7 +320,7 @@ describe('every pair the band renders clears WCAG 2.1 AA in both themes', () => 
   it('the two accents it added carry a midnight remap, so neither goes dark-on-dark', () => {
     const src = css();
     expect(src).toMatch(/\.pp-door\{--pp-good:#[0-9A-Fa-f]{6};--pp-watch:#[0-9A-Fa-f]{6}\}/);
-    expect(src).toMatch(/\[data-theme="midnight"\]\.pp-door\{--pp-good:#[0-9A-Fa-f]{6};--pp-watch:#[0-9A-Fa-f]{6}\}/);
+    expect(src).toMatch(/:is\(\[data-theme="midnight"\],\[data-theme="night"\]\)\.pp-door\{--pp-good:#[0-9A-Fa-f]{6};--pp-watch:#[0-9A-Fa-f]{6}\}/);
   });
 
   it('refuses the amber that was measured and rejected', () => {

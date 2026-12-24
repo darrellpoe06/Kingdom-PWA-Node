@@ -5,17 +5,19 @@
 **Declared by:** Darrell
 **Amends:** DR-2285 (the lesson 609 title), DR-0210 (our voice)
 
-## His words
+## Context
 
 On the lesson 609 title, "The Economic Comparisons of Yahweh and of Jesus": *"Jesus Is Yahweh!!!!!!! So is The Father Yahweh!!!!! One!!!!!!"* Then: *"Holy Spirit Is Yahweh!!!!!!"* Then: *"We already know and teach that..."*
 
-## SHOULD
-
 Our teaching is that the Father, the Son and the Holy Spirit are Yahweh, and One. Every title and sentence says so.
 
-## ARE
+## What was measured
 
 Lesson 609 set Yahweh and Jesus side by side as two teachers, in its title and at all five reading levels. Lesson 395 asked about "Yahweh and His Son". Lesson 416 said "Yahweh and Jesus' Father". One lesson answer said the worship belongs to Yahweh "and the Son receives it".
+
+## Impact
+
+A title read by the church and by children taught two where the Word teaches One. It is the first thing a person reads.
 
 ## Decision
 
@@ -24,7 +26,7 @@ Lesson 609 set Yahweh and Jesus side by side as two teachers, in its title and a
 3. "The Lamb of Yahweh and His Eternal Son" stays. It is his own confession of Jesus (DR-0210).
 4. Quoted Scripture is never touched.
 
-## Proof
+## Verification
 
 `app/src/__tests__/yahweh-is-one.test.js` reads every lesson, page and answer in the app, and is shown to catch the wording that was wrong.
 
