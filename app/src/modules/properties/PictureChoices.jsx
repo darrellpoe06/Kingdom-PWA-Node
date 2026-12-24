@@ -120,7 +120,7 @@ export default function PictureChoices({
   const tab = (id, text) => (
     <button
       type="button"
-      className={show === id ? MAIN : PLAIN}
+      className={`${show === id ? MAIN : PLAIN} focus:outline focus:outline-2`}
       aria-expanded={show === id}
       data-testid={`pic-${id}`}
       onClick={() => setShow(show === id ? null : id)}

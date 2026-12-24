@@ -404,7 +404,7 @@ function OneReminder({ rule, instanceId, ops, owner, onSaved }) {
           role="switch"
           aria-checked={r.on}
           aria-label={r.label}
-          className={r.on ? MAIN : PLAIN}
+          className={`${r.on ? MAIN : PLAIN} focus:outline focus:outline-2`}
           disabled={!owner || !r.words.trim()}
           data-testid={`reminder-switch-${r.kind}`}
           onClick={() => save(!r.on)}
@@ -542,7 +542,7 @@ export default function EveryProperty({ instanceId, role, me = null, homes = [],
             type="button"
             role="tab"
             aria-selected={tab === id}
-            className={tab === id ? MAIN : PLAIN}
+            className={`${tab === id ? MAIN : PLAIN} focus:outline focus:outline-2`}
             data-testid={`every-tab-${id}`}
             onClick={() => setTab(id)}
           >

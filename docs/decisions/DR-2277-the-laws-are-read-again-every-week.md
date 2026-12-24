@@ -29,3 +29,7 @@ Limits: it covers the pages listed, not every law. City of Champaign and Danvill
 ## Verification
 
 `the-laws-are-read-every-week.test.js`, the script's own self-test, and a run on the pull request that opens the real pages.
+
+## First real run, 2026-12-24
+
+Five of the six pages were unread and the report did not say why. The reason is kept now: the state's site sends its own certificate without the one that signed it, which a browser fetches and our reader refused. The reader fetches it from the address inside the certificate and reads the page only when the whole chain ends at a trusted root. A watch is not done when it is scheduled; it is done when its first report has been read.
