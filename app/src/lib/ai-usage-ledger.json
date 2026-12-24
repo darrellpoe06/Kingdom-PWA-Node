@@ -4613,6 +4613,22 @@
       "notes": ""
     },
     {
+      "id": "lessons-work-what-was-sent-2026-12-23",
+      "date": "2026-12-23",
+      "task": "L597 and L598 rebuilt, L609, the lesson standard",
+      "drs": [
+        "DR-2284",
+        "DR-2285"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 0.6,
+      "notes": ""
+    },
+    {
       "id": "main-was-red-four-days",
       "date": "2026-11-30",
       "task": "main had been red four days with its tip unmoved, so every branch inherited the failure; one squash shipped the DR-1689 process-language gate together with 18 lessons it refuses, and the pv-price title-answer quoted words the sourced lesson never holds",

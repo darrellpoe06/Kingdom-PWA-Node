@@ -286,7 +286,8 @@ export const REVIEWED = Object.freeze({
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
   // ll494 Exact No More Than That Which Is Appointed (DR-2058): the house bill paid in full and checked for a just measure; money.
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
-  money: ['ll576-', 'll494-', 'll440-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
+  // L609 (DR-2285): the money comparisons of Yahweh and of Jesus, worked; money.
+  money: ['ll609-', 'll576-', 'll494-', 'll440-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
     // ll454 Just Weights and Corners Left for the Gleaner (DR-2169, rebuilt from DR-1999): just weights (Proverbs 11:1), the hireling's wages (Leviticus 19:13), gleaning and jubilee (Leviticus 23:22; 25:10); money and the poor.
     'll454-',
     // ll459 Restore, I Pray You, Even This Day (DR-2088, rebuilt; DR-2005 house-built): the IMF, the World Bank and Africa's debt weighed by the Word (Psalms 24:1; Proverbs 22:7; Nehemiah 5:11).

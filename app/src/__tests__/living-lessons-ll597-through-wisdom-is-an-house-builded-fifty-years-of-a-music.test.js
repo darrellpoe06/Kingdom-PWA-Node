@@ -30,16 +30,20 @@ const bands = () => [lesson.lesson, ...Object.values(lesson.levels)];
 const reader = () => JSON.stringify({ ...lesson, id: '' });
 
 describe('L597 — no people blamed, the speaker unnamed, why He allows it in every band', () => {
-  it('every band is weighed by the Word, answers why He allows it, and leaves hearts to Yahweh', () => {
+  it('every band is weighed by the Word, answers why He allows it, and judges fruit without condemning', () => {
     for (const text of bands()) {
       expect(text).toContain('WEIGHED BY THE WORD.');
       expect(text).toMatch(/WHY HE ALLOWS IT\.|WHY DOES YAHWEH LET /);
-      expect(text).toMatch(/[Oo]nly Yahweh knows hearts|verdict on (his|any) heart|verdict on any man|Yahweh judge hearts/);
+      // Judge the fruit, never dodge it, and never condemn the man (John 7:24; DR-2284).
+      expect(text).toMatch(/LOOK AT THE FRUIT\.|HOW (TO|WE) JUDGE/);
+      expect(text).toMatch(/by their fruits ye shall know them|Ye shall know them by their fruits/);
+      expect(text).not.toMatch(/no verdict on|verdict on any heart/);
     }
   });
-  it('the line singling out a people is not carried, the speaker is not named, and every band answers it with the Word', () => {
-    expect(reader()).not.toMatch(/Jewish|Jews\b|publishing house|Chaka|Zulu|exterminat|porn/i);
+  it('he is heard first (Proverbs 1), the speaker is not named, and every band corrects the one charge against a people', () => {
+    expect(reader()).not.toMatch(/publishing house|Chaka|Zulu|exterminat|porn/i);
     for (const text of bands()) expect(text).toMatch(/Deuteronomy 24:16|own sin/);
+    for (const text of bands()) expect(text).toMatch(/Proverbs 1:1[1-9]/);
     expect(lesson.lesson).toMatch(/L589 already teaches/);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-23/);
   });
