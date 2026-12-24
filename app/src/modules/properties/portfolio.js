@@ -21,6 +21,9 @@
 // totals at the top always equal the sum of the rows beneath them.
 // =============================================================================
 
+import { hasTenant, isRentedDoor } from '../../lib/door-occupancy.js';
+import { isOwnHome } from './homes.js';
+
 /** A work order in one of these states is done; every other state is open. */
 export const CLOSED_WORK = Object.freeze(['resolved', 'declined', 'cancelled']);
 export const isOpenWork = (r) => Boolean(r) && !CLOSED_WORK.includes(r.status);
@@ -138,7 +141,8 @@ function summarize(row, clock) {
     untied: row.id === UNTIED,
     address: row.rental ? [row.rental.address, row.rental.city, row.rental.state].filter(Boolean).join(', ') : '',
     tenant: active?.tenant_name || row.rental?.tenant_name || '',
-    occupied: Boolean(active),
+    // One rule with Doors and Real Estate (DR-2273); the family's own home is lived in too.
+    occupied: Boolean(active) || isOwnHome(row.rental) || isRentedDoor(row.rental, row.tenancies.find(hasTenant)),
     open,
     openCount: open.length,
     urgentCount: urgent,
