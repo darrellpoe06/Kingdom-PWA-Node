@@ -164,6 +164,11 @@ const CONFESSION_CHAPTERS = ['John 1', 'Titus 2'];
 const SHARED_BY_LATER_SIBLINGS = {
   '2 Samuel 18:18': 'll314-will-my-work-live-on',
   'Deuteronomy 23:23': 'll411-that-which-is-gone-out-of-thy-lips-promises-to-a-people-the',
+  // ADDED 2026-12-24 (L615, DR-2314): ll615 teaches Job 29:16 as doing the
+  // work before speaking -- search out how a rule harms people before naming
+  // it -- where ll274 teaches it as judgment held in trust, the cause searched
+  // out before the verdict. Two landings, one verse.
+  'Job 29:16': 'll615-i-sat-where-they-sat-look-not-every-man-on-his-own-things',
 };
 
 // The spine, pinned by literal text so a later edit cannot quietly soften it.
