@@ -45,7 +45,14 @@ describe('both sides, by the same measure', () => {
     expect(howLong(5 * 3600000)).toBe('about 5 hours');
   });
   it('an ordinary message about trash, a slow drain or a dead battery is not a problem', () => {
-    for (const s of ['The trash was not picked up', 'You are right, the drain is slow', 'The battery is dead, it will kill the lock', 'You got it, thank you', 'Assistant manager here']) expect(wordsToLookAt(s), s).toEqual([]);
+    for (const s of [
+      'The trash was not picked up',
+      'You are right, the drain is slow',
+      'The battery is dead, it will kill the lock',
+      'You got it, thank you',
+      'Assistant manager here',
+    ])
+      expect(wordsToLookAt(s), s).toEqual([]);
     for (const s of ['you are so lazy', "You're a liar", 'I will hurt you', 'that is stupid']) expect(wordsToLookAt(s).length, s).toBe(1);
   });
   it('the owner reads the words themselves and is told what is not in it', async () => {

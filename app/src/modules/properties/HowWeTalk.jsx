@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { howLong, howWeTalk, loadHowWeTalk, loadMarks, markMessage, wordsToLookAt } from './respect.js';
 
-const btn = 'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border bg-white text-[#1A1815] border-[#E8E4DC] focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
+const btn =
+  'text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] border bg-white text-[#1A1815] border-[#E8E4DC] focus:outline focus:outline-2 focus:outline-[#2F5D50] disabled:opacity-40';
 const CLOUD = Object.freeze({ loadHowWeTalk });
 
 /** Said before sending, never a stop: the person writing decides. */
@@ -51,7 +52,12 @@ export function MarkMessage({ message, mine = false, marked = false, onMarked = 
         <>
           <label className="block text-xs text-[#5A5751]">
             What was wrong with it? Only the owners read this. The person who wrote it is not told
-            <input className="block w-full text-sm border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px] mt-1" maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} />
+            <input
+              className="block w-full text-sm border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px] mt-1"
+              maxLength={500}
+              value={why}
+              onChange={(e) => setWhy(e.target.value)}
+            />
           </label>
           <button type="button" className={`${btn} mt-1 mr-2`} onClick={() => send(false)}>
             Tell the owners
@@ -101,8 +107,8 @@ export default function HowWeTalk({ invites = [], io = CLOUD }) {
     <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3" data-testid="how-we-talk">
       <h3 className="text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2">How everyone talks to each other</h3>
       <p className="text-sm text-[#5A5751] mb-2">
-        Manager, workers and tenants, by the same measure. A message is here because somebody marked it, or because of a word worth a look. Read it, and what came before it, then
-        decide. Only the owners see this. Texts and calls outside the app are not in it.
+        Manager, workers and tenants, by the same measure. A message is here because somebody marked it, or because of a word worth a look. Read it, and what
+        came before it, then decide. Only the owners see this. Texts and calls outside the app are not in it.
       </p>
       {at.bad && (
         <p role="alert" className="text-sm text-[#8C2F2F] mb-2">

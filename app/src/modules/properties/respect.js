@@ -61,7 +61,16 @@ export function howWeTalk({ messages = [], marks = [], invites = [], tenancies =
   const before = new Map();
   for (const m of [...(messages || [])].filter((x) => x?.id).sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)))) {
     const id = m.sender_user_id || `role:${m.from_role}`;
-    if (!people.has(id)) people.set(id, { id, name: names.get(id) || ROLE[m.from_role] || 'Someone', role: ROLE[m.from_role] || m.from_role, sent: 0, marked: 0, looks: [], waits: [] });
+    if (!people.has(id))
+      people.set(id, {
+        id,
+        name: names.get(id) || ROLE[m.from_role] || 'Someone',
+        role: ROLE[m.from_role] || m.from_role,
+        sent: 0,
+        marked: 0,
+        looks: [],
+        waits: [],
+      });
     const p = people.get(id);
     p.sent += 1;
     const words = wordsToLookAt(m.body);

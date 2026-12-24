@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 338,
+    "tables": 339,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1822,6 +1822,12 @@
     {
       "table": "member_subscriptions",
       "definedIn": "infra/supabase/migrations-auto/0321-a-poetech-plus-member-holds-their-own-subscription.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "message_marks",
+      "definedIn": "infra/supabase/migrations-auto/0369-we-deal-in-respect.sql",
       "rls": true,
       "policies": 1
     },
