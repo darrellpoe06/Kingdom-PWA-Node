@@ -61,7 +61,7 @@ describe('the rows, in the order they are worked', () => {
   it('an answer keeps its question, a choice its label, and an unknown key is still shown', () => {
     const s = answerSections(app());
     const flat = s.flatMap((x) => x.rows.map((r) => `${x.title} | ${r.label} | ${r.value}`));
-    expect(flat).toContain('The place applied for | Date you want to move in | 2027-01-01');
+    expect(flat).toContain('PLACE | Date you want to move in | 2027-01-01');
     expect(flat).toContain('The place applied for | How often you would like to pay | Every two weeks');
     expect(flat).toContain('Other answers | old.question | kept');
     expect(flat.some((l) => /pets\.howMany|\| 1$/.test(l))).toBe(true);
