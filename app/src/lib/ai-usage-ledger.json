@@ -2172,6 +2172,21 @@
       "notes": ""
     },
     {
+      "id": "l613-simple-believeth-2300",
+      "date": "2026-12-23",
+      "task": "L613 The Simple Believeth Every Word",
+      "drs": [
+        "DR-2300"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-nas-sees-its-own-public-road",
       "date": "2026-11-24",
       "task": "The Funnel watchdog was blind (own hostname, 502 read as up, /sb missing); now judges the public road, restores every row, brings Tailscale up, and reports its state to GitHub by repository_dispatch",
@@ -2736,6 +2751,21 @@
       "costUsd": null,
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
+      "id": "l612-one-blood-2299",
+      "date": "2026-12-23",
+      "task": "L612 Of One Blood All Nations",
+      "drs": [
+        "DR-2299"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -8160,6 +8190,21 @@
       "notes": ""
     },
     {
+      "id": "l614-get-wisdom-2303",
+      "date": "2026-12-23",
+      "task": "L614 Get Wisdom, Get Understanding",
+      "drs": [
+        "DR-2313"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll385",
       "date": "2026-12-09",
       "task": "Build L385, The Africans Who Were Always in the Picture, from app row 41ef8fcc (DR-1840)",
@@ -11378,6 +11423,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "l611-children-blessed-2297",
+      "date": "2026-12-23",
+      "task": "L611 His Children Are Blessed After Him",
+      "drs": [
+        "DR-2312"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },
