@@ -119,8 +119,8 @@ describe('the landlord door picker', () => {
     const options = [...picker.querySelectorAll('option')].map((o) => o.textContent);
     expect(options).toHaveLength(12);
     // The board's order (showcase_order), and the board's name for every door.
-    expect(options[0]).toBe('805 North Prospect Avenue · Apt 12');
-    expect(options[11]).toBe('805 North Prospect Avenue · Apt 1');
+    expect(options[0]).toBe('805 North Prospect Avenue Apt 12');
+    expect(options[11]).toBe('805 North Prospect Avenue Apt 1');
     expect(options).not.toContain('805 North Prospect Avenue Apt 1');
   });
 
