@@ -8006,6 +8006,21 @@
       "notes": ""
     },
     {
+      "id": "l614-get-wisdom-2303",
+      "date": "2026-12-23",
+      "task": "L614 Get Wisdom, Get Understanding",
+      "drs": [
+        "DR-2303"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll385",
       "date": "2026-12-09",
       "task": "Build L385, The Africans Who Were Always in the Picture, from app row 41ef8fcc (DR-1840)",
