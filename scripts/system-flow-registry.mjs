@@ -2226,9 +2226,9 @@ const NODES = [
     id: 'tenant-form', name: 'A current tenant fills in one form and is in',
     purpose: 'The landlord texts a home its link; the tenant answers on one page and their login is made by sending it; the answers sit on the tenancy. The landlord may fill it in for them, or take it from an application they already sent.',
     writes: [
-      { res: 'db:tenancy_details', token: "rpc('save_tenancy_details'" },
-      { res: 'db:tenant_portal_requests', token: "rpc('submit_tenant_form'" },
-      { res: 'db:tenancy_details_changes', token: "rpc('save_tenancy_details'" }, // 0366 writes the change with the record
+      { res: 'db:tenancy_details', token: "'save_tenancy_details'" },
+      { res: 'db:tenant_portal_requests', token: "'submit_tenant_form'" },
+      { res: 'db:tenancy_details_changes', token: "'save_tenancy_details'" }, // 0366 writes the change with the record
     ],
     reads: [
       { res: 'db:tenancy_details', token: "from('tenancy_details').select" },

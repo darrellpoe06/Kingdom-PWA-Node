@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 349,
+    "tables": 352,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -720,6 +720,18 @@
       "definedIn": "infra/supabase/migrations-auto/0364-an-applicant-sends-their-papers.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "application_looks",
+      "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "application_phones",
+      "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "audit_log",
@@ -1518,6 +1530,12 @@
       "definedIn": "infra/supabase/schema-v2.16-forecast-snapshots.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "form_signatures",
+      "definedIn": "infra/supabase/migrations-auto/0379-a-yes-is-a-signature.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "giving_reconciliations",

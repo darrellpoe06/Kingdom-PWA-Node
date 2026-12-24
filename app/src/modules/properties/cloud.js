@@ -44,7 +44,6 @@ export async function loadPublicVacancies(client = supabase) {
  * would change what this database is.
  */
 export async function submitApplication({ rentalId, name, email, phone, answers, signed = '' }, client = supabase) {
-  // The signature rides in with the answers and 0379 files it by itself, in the same step.
   const payload = { ...(answers || {}), ...(signed ? { 'signed.words': signed, 'signed.device': new Date().toISOString() } : {}) };
   delete payload['applicant.ssn'];
   delete payload['applicant.driversLicense'];
