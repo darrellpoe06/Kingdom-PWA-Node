@@ -1060,7 +1060,7 @@ function EditTenancy({ tenancy, onSave, busy }) {
     tenant_name: tenancy.tenant_name || '',
     tenant_phone: tenancy.tenant_phone || '',
     tenant_email: tenancy.tenant_email || '',
-    monthly_rent: tenancy.monthly_rent ?? '',
+    monthly_rent: tenancy.monthly_rent ?? '', deposit: Number(tenancy.deposit) > 0 ? tenancy.deposit : '',
     lease_start: tenancy.lease_start || '',
     lease_end: tenancy.lease_end || '',
   });
@@ -1069,7 +1069,7 @@ function EditTenancy({ tenancy, onSave, busy }) {
     { key: 'tenant_name', label: 'Tenant' },
     { key: 'tenant_phone', label: 'Phone' },
     { key: 'tenant_email', label: 'Email' },
-    { key: 'monthly_rent', label: 'Rent', numeric: true },
+    { key: 'monthly_rent', label: 'Rent', numeric: true }, { key: 'deposit', label: 'Deposit', numeric: true },
     { key: 'lease_start', label: 'Lease start' },
     { key: 'lease_end', label: 'Lease end' },
   ]), [tenancy, f]);
@@ -1085,7 +1085,7 @@ function EditTenancy({ tenancy, onSave, busy }) {
         </label>
         <label><span className={lbl}>Rent</span>
           <input type="text" inputMode="decimal" className={field} value={f.monthly_rent} onChange={set('monthly_rent')} />
-        </label>
+        </label><label><span className={lbl}>Deposit held</span><input type="text" inputMode="decimal" className={field} value={f.deposit} onChange={set('deposit')} /></label>
         <label><span className={lbl}>Cell phone</span>
           <input type="tel" className={field} value={f.tenant_phone} onChange={set('tenant_phone')} />
         </label>

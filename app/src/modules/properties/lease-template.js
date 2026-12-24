@@ -13,7 +13,8 @@
 // fields, preloaded so a door with a tenancy produces a document a person can
 // actually read end to end. It is DATA, not prose baked into a function, so it
 // can be edited and replaced — "unless we update it" is the requirement, and an
-// override stored per instance (0157) beats this default whenever one exists.
+// override stored per instance (0371, house-lease.js) beats this default whenever
+// one exists. Until 2026-12-24 this line named 0157, which never held one (DR-2305).
 //
 // WHAT IT IS NOT, said plainly and kept on the face of every draft: this is a
 // starting template, not advice, and not a substitute for the family's own

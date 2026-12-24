@@ -1,11 +1,12 @@
 // DR-2292. Darrell, 2026-12-24, over a lease that printed "[leaseStart] and ends
 // on [leaseEnd]": "why not the date we are in currently as a default unless it
 // is from the past?" and "We have all this data that's useful". Made-up people.
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import DocumentsDesk from '../modules/properties/DocumentsDesk.jsx';
 import { DOCUMENT_IDS, buildDocument } from '../modules/properties/documents.js';
+import { RecordPayment } from '../modules/properties/DoorMoney.jsx';
 import { leaseDates, sayDate, wholeName, yearFrom, lateFeeFor } from '../modules/properties/document-defaults.js';
 import { fillPlan } from '../modules/properties/past-applications.js';
 import { fillFromApplication } from '../modules/properties/tenant-form-cloud.js';
@@ -151,6 +152,14 @@ describe('on his screen', () => {
     expect(page(box)).not.toMatch(/confirm against/);
     expect(box.querySelector('[data-testid="document-left"]')).toBeNull();
     expect(box.querySelector('[data-testid="document-filled"]').open).toBe(false);
+  });
+  it('a payment starts at the rent on record, and is recorded only when he presses it', async () => {
+    const onRecord = vi.fn(async () => ({ ok: true }));
+    const box = document.body.appendChild(document.createElement('div'));
+    root = createRoot(box);
+    await act(async () => root.render(<RecordPayment onRecord={onRecord} hasTenancy usual={1250} />));
+    expect(box.querySelector('[aria-label="Amount received"]').value).toBe('1250');
+    expect(onRecord).not.toHaveBeenCalled();
   });
   it('the late fee is worked out from the rent, and his own words are left alone', () => {
     expect(lateFeeFor(1250)).toBe('$125.00 (10% of the monthly rent)');

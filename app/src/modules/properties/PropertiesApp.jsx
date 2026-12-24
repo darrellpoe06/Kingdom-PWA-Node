@@ -1839,7 +1839,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               </Card>
             );
           case 'documents':
-            return <>{role === 'owner' && <div className="mb-3 text-sm" data-testid="documents-to-applications">Looking for an application, or a form to send? <button type="button" className="underline min-h-[44px] text-[#2F5D50] focus:outline focus:outline-2" onClick={() => setTab('applications')}>Open Applications</button></div>}<DocumentsDesk key={rentalId || activeDoor?.id || 'none'} rental={activeRental} rentals={rentals} tenancy={activeDoor} workers={workers} requests={seen.requests} onFiled={(m) => { say(m); loadDoorData(); }} /></>;
+            return <>{role === 'owner' && <div className="mb-3 text-sm" data-testid="documents-to-applications">Looking for an application, or a form to send? <button type="button" className="underline min-h-[44px] text-[#2F5D50] focus:outline focus:outline-2" onClick={() => setTab('applications')}>Open Applications</button></div>}<DocumentsDesk key={rentalId || activeDoor?.id || 'none'} rental={activeRental} rentals={rentals} tenancy={activeDoor} workers={workers} requests={seen.requests} canEditLease={role === 'owner' && !preview} onFiled={(m) => { say(m); loadDoorData(); boot(); }} /></>;
           case 'papers':
             return <PapersPanel seat="tenant" tenancyId={tenancyHasTenant(activeDoor) ? activeDoor.id : null} instanceId={activeDoor?.instance_id || null} />;
           case 'wall':
@@ -2482,7 +2482,7 @@ function RentTab({ rent, door, role, face, onReport, onConfirm, onPost, booksAva
       {canReport && door && <PayRent tenancy={door} rent={mine} onReport={onReport} />}
       {family && money && <DoorMoneyCard summary={money} doorLabel={doorLabel} />}
       {family && (role === 'owner' || face.canWriteRent) && onRecordReceived && (
-        <RecordPayment onRecord={onRecordReceived} hasTenancy={hasTenant} tenantName={door?.tenant_name || ''} />
+        <RecordPayment onRecord={onRecordReceived} hasTenancy={hasTenant} tenantName={door?.tenant_name || ''} usual={door?.monthly_rent} />
       )}
       {role === 'owner' && instanceId && <PayeeCard instanceId={instanceId} />}
       <Card title="Payment history">

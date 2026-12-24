@@ -12,7 +12,9 @@ import { loadTenantRecord } from './tenant-form-cloud.js';
 import { localToday } from '../../lib/giving-records.js';
 import { fetchLawWatch, lawLine } from '../../lib/law-watch.js';
 import { kindForGenerated, textDataUrl } from './doc-signing.js';
-import { addDocument } from './cloud.js';
+import { addDocument, updateTenancy } from './cloud.js';
+import HouseLease from './HouseLease.jsx';
+import { loadHouseLease } from './house-lease.js';
 import { loadApplications } from './applications-cloud.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
@@ -63,6 +65,7 @@ const houseChoices = () => {
     return {};
   }
 };
+const LEASE_TERMS_SHOWN = Object.fromEntries(['rentDueDay', 'guestDays', 'tenantUtilities', 'landlordUtilities'].map((k) => [k, LEASE_TERMS[k]]));
 const here = 'mt-3 border-l-4 border-[#2F5D50] pl-3 pb-2';
 const PICK = { application: 'Who applied', worker: 'Which worker', request: 'Which job' };
 const kindOf = (id) => (id === 'work-order' ? 'request' : id === 'contractor-1099' ? 'worker' : 'application');
@@ -78,6 +81,9 @@ export default function DocumentsDesk({
   file = addDocument,
   watch = fetchLawWatch,
   loadRecord = loadTenantRecord,
+  loadHouse = loadHouseLease,
+  keepOnHome = updateTenancy,
+  canEditLease = false,
   today = null,
 }) {
   const [openId, setOpenId] = useState(null);
@@ -89,6 +95,23 @@ export default function DocumentsDesk({
   const [room, setRoom] = useState({ name: '', tenant: '', monthly_rent: '', deposit: '' }); // one co-renter's room
   const [utilities, setUtilities] = useState({}); // this home's own, never the next one's
   const [busy, setBusy] = useState(false);
+  // Our own lease and usual terms, when we have saved them (DR-2305).
+  const [house, setHouse] = useState({ ok: true, lease: null });
+  const businessId = rental?.instance_id || tenancy?.instance_id || null;
+  useEffect(() => {
+    let here = true;
+    if (businessId)
+      loadHouse(businessId).then(
+        (x) => here && setHouse({ ...x, read: true }),
+        () => here && setHouse({ ok: false })
+      );
+    return () => {
+      here = false;
+    };
+  }, [businessId, loadHouse]);
+  const ours = useMemo(() => house.lease?.terms || {}, [house]);
+  // The late fee and the insurance answer are worked out per home below, so they are not printed as they were typed.
+  const usual = Object.fromEntries(Object.entries(ours).filter(([k]) => !HOUSE_CHOICES.includes(k)));
   const [law, setLaw] = useState(null);
   useEffect(() => {
     let here = true;
@@ -144,14 +167,20 @@ export default function DocumentsDesk({
   const recordsOf = (id) => {
     if (PICKED.includes(id)) return { ...base, [kindOf(id)]: lists[kindOf(id)].find((x) => x.id === picked)?.row || {} };
     return isLease(id) && base.tenancy
-      ? { ...base, tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end }, leaseTerms: utilities, room }
+      ? {
+          ...base,
+          tenancy: { ...base.tenancy, lease_start: runs.start, lease_end: runs.end },
+          leaseTerms: { ...usual, ...utilities },
+          leaseTemplate: house.lease?.body,
+          room,
+        }
       : base;
   };
   const list = availableDocuments({ ...base, application: {}, worker: {}, request: {} });
   const open = openId ? buildDocument(openId, recordsOf(openId)) : null;
   const known = useMemo(
-    () => defaultAnswers({ today: day, details, house: openId ? houseChoices() : {}, rent: base.tenancy?.monthly_rent }),
-    [day, details, openId, base]
+    () => defaultAnswers({ today: day, details, house: openId ? { ...houseChoices(), ...ours } : {}, rent: base.tenancy?.monthly_rent }),
+    [day, details, openId, base, ours]
   );
   const asked = open?.ok ? blanksIn(open.lines.filter((l) => !isHouseNote(l))) : [];
   const ruled = Object.fromEntries(asked.filter(lawSaid).map((k) => [k, lawSaid(k)]));
@@ -193,8 +222,25 @@ export default function DocumentsDesk({
       mime_type: 'text/plain',
       source: 'generated',
     });
+    // What was settled on the lease is now what the home says (DR-2303): nobody types the days or the deposit twice.
+    let home = '';
+    if (r.ok && open.id === 'lease-whole-unit') {
+      const deposit = Number(String(said.deposit || '').replace(/[^\d.]/g, ''));
+      const patch = {
+        ...(runs.start !== tenancy.lease_start ? { lease_start: runs.start } : {}),
+        ...(runs.end !== tenancy.lease_end ? { lease_end: runs.end } : {}),
+        ...(deposit > 0 && !(Number(tenancy.deposit) > 0) ? { deposit } : {}),
+      };
+      if (Object.keys(patch).length) {
+        const k = await keepOnHome(tenancy.id, patch, {
+          summary: 'lease days and deposit kept from the lease that was filed.',
+          instanceId: tenancy.instance_id,
+        });
+        home = k?.ok ? ' The days and deposit are on the home too.' : ' The home itself was not updated: change it under Edit tenant.';
+      }
+    }
     setBusy(false);
-    onFiled?.(r.ok ? `Filed to this tenancy's papers ${new Date().toLocaleString()}. Send it for signature under Files.` : `Not filed: ${r.reason}`);
+    onFiled?.(r.ok ? `Filed to this tenancy's papers ${new Date().toLocaleString()}. Send it for signature under Files.${home}` : `Not filed: ${r.reason}`);
   };
   const ask = (k) => (
     <label key={k} className="block text-sm text-[#5A5751]">
@@ -236,6 +282,23 @@ export default function DocumentsDesk({
           >
             {lawLine(law)}
           </p>
+        )}
+        {!house.ok && (
+          <p role="alert" className="text-sm text-[#8C2F2F] my-2" data-testid="house-lease-unread">
+            Your own lease could not be read just now, so a lease opened here has the standard words. Open this page again before you file one.
+          </p>
+        )}
+        {canEditLease && businessId && house.ok && (
+          <details className="border-b border-[#E8E4DC]" data-testid="our-lease">
+            <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815] underline">Change our lease and our usual terms</summary>
+            <HouseLease
+              key={house.read ? 'read' : 'reading'}
+              instanceId={businessId}
+              lease={house.lease}
+              usual={{ lateFee: '10%', rentersInsurance: 'Not required', ...LEASE_TERMS_SHOWN, ...houseChoices() }}
+              onSaved={(lease) => setHouse({ ok: true, read: true, lease })}
+            />
+          </details>
         )}
         {list.map((d) => (
           <div key={d.id} className="border-b border-[#E8E4DC] py-2">
@@ -360,7 +423,7 @@ export default function DocumentsDesk({
                                 {say(k)}
                                 <input
                                   className={field}
-                                  value={utilities[k] ?? LEASE_TERMS[k]}
+                                  value={utilities[k] ?? ours[k] ?? LEASE_TERMS[k]}
                                   maxLength={400}
                                   onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })}
                                 />
