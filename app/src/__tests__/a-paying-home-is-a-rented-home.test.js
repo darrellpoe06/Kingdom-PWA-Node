@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { hasTenant, isRentedDoor } from '../lib/door-occupancy.js';
+import { portfolioRows, portfolioTotals } from '../modules/properties/portfolio.js';
 import { homesBoard } from '../modules/properties/tenant-form.js';
 import { doorState } from '../lib/real-estate-door.js';
 import { rentalFromRow } from '../lib/rentals-sync.js';
@@ -31,6 +32,10 @@ const HOMES = [
 describe('rented or empty, by one rule', () => {
   it('eight pay and three are advertised: 8 rented, 3 empty', () => {
     expect(HOMES.filter((h) => isRentedDoor(h)).length).toBe(8);
+  });
+  it('Overview says the same, and counts our own home as lived in (live it said 1 of 12)', () => {
+    const t = portfolioTotals(portfolioRows({ rentals: [...HOMES, home('ours', { status: 'owner-occupied', property_type: 'primary-home' })] }));
+    expect([t.doors, t.occupied]).toEqual([12, 9]);
   });
   it('a tenant on record is a tenant, even while the home is advertised for the next one', () => {
     expect(isRentedDoor(home('x', LISTED), { status: 'active', tenant_name: 'Sam Doe' })).toBe(true);

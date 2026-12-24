@@ -31,3 +31,7 @@ No home's record was changed.
 ## Verification
 
 `a-paying-home-is-a-rented-home.test.js`, with made-up homes: eight paying and three advertised give the same count on each page.
+
+## Follow-through, 2026-12-23
+
+Read on the live site after the merge: Doors said 8 rented and 3 available, and Overview still said 1 lived in of 12. Overview now asks the same rule, and counts the family's own home as lived in.
