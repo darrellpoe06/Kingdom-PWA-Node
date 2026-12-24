@@ -43,7 +43,11 @@ async function main() {
     return r.json();
   };
   const files = new Set(houseWorkflows());
-  const fileOf = (r) => String(r.path || '').split('/').pop().split('@')[0];
+  const fileOf = (r) =>
+    String(r.path || '')
+      .split('/')
+      .pop()
+      .split('@')[0];
   const [queued, recent] = await Promise.all([api('actions/runs?status=queued&per_page=100'), api('actions/runs?per_page=100')]);
   let runs = [...queued.workflow_runs, ...recent.workflow_runs].filter((r) => files.has(fileOf(r)));
   // The newest hundred can hold no house run at all; ask one lane that runs often before calling it silent.
