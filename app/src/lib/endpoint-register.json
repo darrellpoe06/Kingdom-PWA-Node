@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 356,
+    "tables": 357,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -2764,6 +2764,12 @@
       "definedIn": "infra/supabase/migrations-auto/0378-what-each-worker-was-paid-this-year.sql",
       "rls": true,
       "policies": 0
+    },
+    {
+      "table": "workflow_gaps",
+      "definedIn": "infra/supabase/migrations-auto/0384-what-was-checked-is-never-lost.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "workflow_settings",

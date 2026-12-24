@@ -28,7 +28,10 @@ it('says what waits, how many, and since when', async () => {
   expect(el.textContent).toMatch(/Features asked for: 3, the oldest since Dec 1/);
 });
 it('says what settled this week, and lets an old one go', async () => {
-  const el = await show({ ok: true, gaps: [gap({ key: 'a', settled_at: '2026-12-22T15:00:00Z' }), gap({ key: 'b', says: 'Old', settled_at: '2026-11-01T15:00:00Z' })] });
+  const el = await show({
+    ok: true,
+    gaps: [gap({ key: 'a', settled_at: '2026-12-22T15:00:00Z' }), gap({ key: 'b', says: 'Old', settled_at: '2026-11-01T15:00:00Z' })],
+  });
   expect(el.textContent).toMatch(/nothing waiting too long.*Settled Dec 22: features asked for/);
   expect(el.textContent).not.toMatch(/old$/i);
 });
@@ -40,6 +43,8 @@ it('a list that was not read claims nothing', async () => {
 it('the tag the research lane files is the tag the database listens for', () => {
   const read = (p) => readFileSync(resolve(__dirname, '../../..', p), 'utf8');
   expect(read('scripts/research-create.sh')).toMatch(/\\"tell-poetech\\",\\"poetech-app\\",\\"from-research\\"/);
-  expect(read('infra/supabase/migrations-auto/0384-what-was-checked-is-never-lost.sql')).toMatch(/NEW\.tags \? 'tell-poetech' AND NEW\.tags \? 'from-research'/);
+  expect(read('infra/supabase/migrations-auto/0384-what-was-checked-is-never-lost.sql')).toMatch(
+    /NEW\.tags \? 'tell-poetech' AND NEW\.tags \? 'from-research'/
+  );
   expect(read('infra/nas-loops/lesson-queue-census.py')).toMatch(/rpc\/find_workflow_gaps/);
 });
