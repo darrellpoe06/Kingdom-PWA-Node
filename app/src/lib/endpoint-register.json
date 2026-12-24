@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 357,
+    "tables": 358,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1042,6 +1042,12 @@
       "definedIn": "infra/supabase/migrations-auto/0297-a-church-is-added-by-a-form-not-a-migration.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "church_projects",
+      "definedIn": "infra/supabase/migrations-auto/0385-one-church-project-board.sql",
+      "rls": true,
+      "policies": 3
     },
     {
       "table": "church_service_program_changes",

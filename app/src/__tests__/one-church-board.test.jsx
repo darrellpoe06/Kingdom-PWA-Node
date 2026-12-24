@@ -19,7 +19,17 @@ function record() {
   return {
     rows,
     as: ({ member = true, office = false, down = false } = {}) => ({
-      board: async () => (down ? { error: { message: 'no signal' } } : { data: { instance: 'colg', member, can_edit: office, projects: [...rows.values()].filter((r) => !r.gone).map((r) => (member ? r : { ...r, owner: undefined, notes: undefined })) } }),
+      board: async () =>
+        down
+          ? { error: { message: 'no signal' } }
+          : {
+              data: {
+                instance: 'colg',
+                member,
+                can_edit: office,
+                projects: [...rows.values()].filter((r) => !r.gone).map((r) => (member ? r : { ...r, owner: undefined, notes: undefined })),
+              },
+            },
       bring: async (i, list) => {
         let brought = 0;
         for (const p of list) if (!rows.get(p.id)?.touched) (rows.set(p.id, { ...p, touched: true }), (brought += 1));
@@ -58,12 +68,17 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const HIS = [...SEED_PROJECTS.map((s) => (s.id === 'seed-cproj-videowall' ? seed(s.id, { stage: 'done' }) : s)), makeProject({ id: 'cproj-9', title: 'Control room', areaId: 'worship-av', stage: 'execute', dueOn: '2026-12-29T00:00:00.000Z' })];
+const HIS = [
+  ...SEED_PROJECTS.map((s) => (s.id === 'seed-cproj-videowall' ? seed(s.id, { stage: 'done' }) : s)),
+  makeProject({ id: 'cproj-9', title: 'Control room', areaId: 'worship-av', stage: 'execute', dueOn: '2026-12-29T00:00:00.000Z' }),
+];
 
 it('what only his phone held goes on the one board, and hers reads the same', async () => {
   localStorage.setItem('poetech-church-projects-v1', JSON.stringify(HIS));
   const his = await open(OFFICE, true);
-  expect(his.querySelector('[data-testid="church-board-said"]').textContent).toMatch(/^2 project changes kept only on this phone are on the church's board now/);
+  expect(his.querySelector('[data-testid="church-board-said"]').textContent).toMatch(
+    /^2 project changes kept only on this phone are on the church's board now/
+  );
   localStorage.clear(); // her phone
   const hers = await open(OFFICE, true);
   const member = await open();
