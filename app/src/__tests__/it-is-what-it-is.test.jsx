@@ -28,9 +28,23 @@ const type = (el, v) =>
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
-const T = { id: 't1', instance_id: 'i', rental_ref: 'oak', tenant_name: 'Sam Stays', tenant_phone: '2175550100', monthly_rent: 1150, lease_start: '2024-01-01', lease_end: '2025-12-31', status: 'active' };
+const T = {
+  id: 't1',
+  instance_id: 'i',
+  rental_ref: 'oak',
+  tenant_name: 'Sam Stays',
+  tenant_phone: '2175550100',
+  monthly_rent: 1150,
+  lease_start: '2024-01-01',
+  lease_end: '2025-12-31',
+  status: 'active',
+};
 const HOME = { id: 'h1', slug: 'oak', instance_id: 'i', address: '1 Oak', status: 'paying', tenant_name: 'Sam' };
-const cloud = () => ({ updateTenancy: vi.fn(async () => ({ ok: true })), updateRental: vi.fn(async () => ({ ok: true })), leavingDay: vi.fn(async () => null) });
+const cloud = () => ({
+  updateTenancy: vi.fn(async () => ({ ok: true })),
+  updateRental: vi.fn(async () => ({ ok: true })),
+  leavingDay: vi.fn(async () => null),
+});
 
 describe('a lease that ran out is not a person gone', () => {
   it('they still live there, and no history says they moved out', () => {
@@ -83,7 +97,17 @@ describe('who lives here', () => {
 
 describe('the papers', () => {
   const desk = (tenancy) =>
-    show(<DocumentsDesk rental={HOME} rentals={[HOME]} tenancy={tenancy} load={async () => ({ ok: true, applications: [] })} watch={async () => null} loadRecord={async () => ({ ok: true, details: {} })} loadHouse={async () => ({ ok: true, lease: null })} />);
+    show(
+      <DocumentsDesk
+        rental={HOME}
+        rentals={[HOME]}
+        tenancy={tenancy}
+        load={async () => ({ ok: true, applications: [] })}
+        watch={async () => null}
+        loadRecord={async () => ({ ok: true, details: {} })}
+        loadHouse={async () => ({ ok: true, lease: null })}
+      />
+    );
   const openPaper = (title) => press([...host.querySelectorAll('span')].find((s) => s.textContent === title).parentElement.querySelector('button'));
   it('the move-out paper asks first, and never says a day by itself', async () => {
     await desk(T);

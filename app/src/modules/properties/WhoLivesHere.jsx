@@ -102,7 +102,8 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
   return (
     <section className={CARD} data-testid="who-lives-here">
       <p className="text-[0.9375rem] text-[#1A1815]">
-        <strong>{name}</strong> lives here.{Number(tenancy.monthly_rent) > 0 ? ` $${Number(tenancy.monthly_rent).toLocaleString('en-US')} a month.` : ' The rent is not written down.'}
+        <strong>{name}</strong> lives here.
+        {Number(tenancy.monthly_rent) > 0 ? ` $${Number(tenancy.monthly_rent).toLocaleString('en-US')} a month.` : ' The rent is not written down.'}
       </p>
       {leaving && (
         <p className="text-sm font-semibold text-[#1A1815]" data-testid="leaving">
@@ -115,7 +116,10 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
             <a className="underline inline-flex items-center min-h-[44px] mr-4 text-[#2F5D50] focus:outline focus:outline-2" href={`tel:${phone}`}>
               Call {formatPhone(phone) || phone}
             </a>
-            <a className="underline inline-flex items-center min-h-[44px] text-[#2F5D50] focus:outline focus:outline-2" href={smsHref(phone, `Hi ${first(name)}, this is Poe Properties. `)}>
+            <a
+              className="underline inline-flex items-center min-h-[44px] text-[#2F5D50] focus:outline focus:outline-2"
+              href={smsHref(phone, `Hi ${first(name)}, this is Poe Properties. `)}
+            >
               Text them
             </a>
           </>
@@ -180,7 +184,12 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
             className={MAIN}
             disabled={busy || !who.name.trim() || (who.name.trim() === name && who.phone.trim() === phone)}
             data-testid="who-save"
-            onClick={() => save(() => patch({ tenant_name: who.name.trim(), tenant_phone: who.phone.trim() || null }, 'their name or number was corrected.'), 'Saved. Nothing else changed.')}
+            onClick={() =>
+              save(
+                () => patch({ tenant_name: who.name.trim(), tenant_phone: who.phone.trim() || null }, 'their name or number was corrected.'),
+                'Saved. Nothing else changed.'
+              )
+            }
           >
             Save
           </button>
@@ -190,22 +199,42 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
         <div className="mt-3" data-testid="say-the-day">
           <label className={SMALL}>
             {open === 'gone' ? 'The day they moved out' : 'The day they said they are leaving'}
-            <input className={FIELD} type="date" value={day} {...(open === 'gone' ? { max: today } : { min: today })} data-testid="the-day" onChange={(e) => setDay(e.target.value)} />
+            <input
+              className={FIELD}
+              type="date"
+              value={day}
+              {...(open === 'gone' ? { max: today } : { min: today })}
+              data-testid="the-day"
+              onChange={(e) => setDay(e.target.value)}
+            />
           </label>
-          <p className={`${SMALL} my-2`}>{open === 'gone' ? 'This ends their time on this home from that day.' : 'They stay the tenant until you say they have gone.'}</p>
+          <p className={`${SMALL} my-2`}>
+            {open === 'gone' ? 'This ends their time on this home from that day.' : 'They stay the tenant until you say they have gone.'}
+          </p>
           <button
             type="button"
             className={MAIN}
             disabled={busy || !day}
             data-testid="say-it"
-            onClick={open === 'gone' ? gone : () =>
-                    save(async () => {
-                      const r = await patch({ moving_out_on: day }, `${name} said they are moving out on ${sayDate(day)}.`);
-                      if (r?.ok) setLeaving(day);
-                      return r;
-                    }, `Written down: ${name} is leaving on ${sayDate(day)}.`)}
+            onClick={
+              open === 'gone'
+                ? gone
+                : () =>
+                    save(
+                      async () => {
+                        const r = await patch({ moving_out_on: day }, `${name} said they are moving out on ${sayDate(day)}.`);
+                        if (r?.ok) setLeaving(day);
+                        return r;
+                      },
+                      `Written down: ${name} is leaving on ${sayDate(day)}.`
+                    )
+            }
           >
-            {!day ? 'Choose the day first' : open === 'gone' ? `Yes, ${name} moved out on ${sayDate(day)}` : `Write down that ${name} is leaving on ${sayDate(day)}`}
+            {!day
+              ? 'Choose the day first'
+              : open === 'gone'
+                ? `Yes, ${name} moved out on ${sayDate(day)}`
+                : `Write down that ${name} is leaving on ${sayDate(day)}`}
           </button>
         </div>
       )}
