@@ -29,7 +29,6 @@ import { BookAStay } from './Booking.jsx';
 import { MapOnRequest, NearbyList } from './AreaMap.jsx';
 import { addressLine } from './area.js';
 import { cadenceChoice } from './cadence.js';
-import { PET_CARD_LINE, ASSISTANCE_ANIMAL_NOTICE } from './pet-policy.js';
 
 const ACCENT = '#2F5D50';
 // How many pictures the swipeable row shows before "+N" (DR-1236).
@@ -212,14 +211,14 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
         ) : shot || listPending ? (
           /* The list is here and this picture is on its way (DR-1016): one
              small read, not a broken frame. Or the list itself is on its way. */
-          <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] px-2 text-center" role="status" data-testid="vacancy-photo-loading">
+          <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] px-2 text-center" role="status" data-testid="vacancy-photo-loading">
             {shot ? `Loading picture ${i + 1} of ${shots.length}` : 'Loading pictures'}
           </span>
         ) : (
           /* Said plainly rather than shown as a broken frame or a stock photo of
              somewhere else — a stand-in picture of a different building is a
              lie a renter would only discover at the door. */
-          <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] px-2 text-center">
+          <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] px-2 text-center">
             Photographs coming
           </span>
         )}
@@ -366,17 +365,6 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
         )}
         {unit.utilities === false && (
           <div className="text-[0.75rem] text-[#5A5751]" data-testid="vacancy-utilities">Not included: the tenant pays their own utilities.</div>
-        )}
-        {/* THE PET POLICY, ON THE CARD (pet-policy.js, 2026-12-20). It is a
-            lease term, so a short-stays-only door does not print it. The
-            assistance-animal sentence travels with the charges every time:
-            a deposit printed alone tells a person with a service animal that
-            the deposit is theirs to pay, and it is not. */}
-        {unit.offering !== 'short-term' && (
-          <div className="text-[0.75rem] mt-1 leading-snug" data-testid="vacancy-pets">
-            <div className="text-[#1A1815]">{PET_CARD_LINE}</div>
-            <div className="text-[#5A5751]">{ASSISTANCE_ANIMAL_NOTICE}</div>
-          </div>
         )}
         {cadence.line && (
           <div className="text-[0.75rem] text-[#1A1815] mt-1 leading-snug" data-testid="vacancy-cadence">{cadence.line}</div>

@@ -562,17 +562,82 @@ def _psql(sql):
     return out.stdout.decode("utf-8", "replace")
 
 
-def query_rows(channel, limit, offset):
+# --- Finding one picture among many (DR-2304) ---------------------------------
+# "Can't find the front door view of 805... we have a nas full of images... why
+# can't I get them?!" An archive of 1,571 pictures answered newest-first, one
+# page at a time, with no way to ask for a month or a word. Both are optional
+# here and both are ECHOED in the answer, so an app talking to an older server
+# can tell the filter was not applied instead of showing the wrong pictures.
+ARCHIVE_MONTH = re.compile(r"^20\d{2}-(0[1-9]|1[0-2])$")
+# Letters, digits and spaces only: the word goes inside a quoted SQL literal.
+ARCHIVE_WORD = re.compile(r"^[A-Za-z0-9 ]{2,40}$")
+
+
+def _post_month(create_at):
+    try:
+        return datetime.fromtimestamp(int(create_at) / 1000, timezone.utc).strftime("%Y-%m")
+    except (ValueError, OverflowError, TypeError):
+        return ""
+
+
+def _finding(month, word):
+    """The extra SQL for a month and a word; '' for anything not in shape."""
+    sql = ""
+    if month and ARCHIVE_MONTH.match(month):
+        y, m = int(month[:4]), int(month[5:7])
+        start = datetime(y, m, 1, tzinfo=timezone.utc)
+        end = datetime(y + (m == 12), m % 12 + 1, 1, tzinfo=timezone.utc)
+        sql += " AND p.create_at >= %d AND p.create_at < %d" % (start.timestamp() * 1000, end.timestamp() * 1000)
+    if word and ARCHIVE_WORD.match(word):
+        sql += " AND (p.message ILIKE '%%%s%%' OR p.file_props->>'name' ILIKE '%%%s%%')" % (word, word)
+    return sql
+
+
+def _found_posts(fx, channel, month, word):
+    posts = _fixture_posts(fx, channel)
+    if month:
+        posts = [p for p in posts if _post_month(p.get("create_at", 0)) == month]
+    if word:
+        w = word.lower()
+        posts = [p for p in posts if w in str(p.get("text", "")).lower() or w in str(p.get("name", "")).lower()]
+    return posts
+
+
+def archive_months(channel):
+    """[{month, count}] newest first: when this archive's pictures were sent."""
+    fx = chat_fixture()
+    if fx is not None:
+        tally = {}
+        for p in _fixture_posts(fx, channel):
+            m = _post_month(p.get("create_at", 0))
+            if m:
+                tally[m] = tally.get(m, 0) + 1
+        return [{"month": m, "count": tally[m]} for m in sorted(tally, reverse=True)]
+    raw = _psql(
+        "SELECT to_char(to_timestamp(p.create_at / 1000) AT TIME ZONE 'UTC', 'YYYY-MM') AS m, COUNT(*) "
+        "FROM posts p JOIN channels c ON c.id = p.channel_id "
+        "WHERE c.name = '%s' AND (p.file_props->>'is_image') = 'true' "
+        "AND COALESCE(p.delete_at,0) = 0 GROUP BY 1 ORDER BY 1 DESC" % channel
+    ).strip("\x1e\n")
+    out = []
+    for rec in raw.split("\x1e"):
+        cols = rec.strip().split("\x1f")
+        if len(cols) == 2 and ARCHIVE_MONTH.match(cols[0]) and cols[1].isdigit():
+            out.append({"month": cols[0], "count": int(cols[1])})
+    return out
+
+
+def query_rows(channel, limit, offset, month="", word=""):
     fx = chat_fixture()
     if fx is not None:
         return [[str(p.get("id", "")), str(p.get("create_at", 0)), str(p.get("name", "")), str(p.get("text", ""))]
-                for p in _fixture_posts(fx, channel)[offset:offset + limit]]
+                for p in _found_posts(fx, channel, month, word)[offset:offset + limit]]
     sql = (
         "SELECT p.id, p.create_at, p.file_props->>'name', COALESCE(p.message,'') "
         "FROM posts p JOIN channels c ON c.id = p.channel_id "
         "WHERE c.name = '%s' AND (p.file_props->>'is_image') = 'true' "
-        "AND COALESCE(p.delete_at,0) = 0 "
-        "ORDER BY p.create_at DESC LIMIT %d OFFSET %d" % (channel, limit, offset)
+        "AND COALESCE(p.delete_at,0) = 0%s "
+        "ORDER BY p.create_at DESC LIMIT %d OFFSET %d" % (channel, _finding(month, word), limit, offset)
     )
     raw = _psql(sql).strip("\x1e\n")
     if not raw:
@@ -585,14 +650,14 @@ def query_rows(channel, limit, offset):
     return rows
 
 
-def total_count(channel):
+def total_count(channel, month="", word=""):
     fx = chat_fixture()
     if fx is not None:
-        return len(_fixture_posts(fx, channel))
+        return len(_found_posts(fx, channel, month, word))
     sql = (
         "SELECT COUNT(*) FROM posts p JOIN channels c ON c.id = p.channel_id "
         "WHERE c.name = '%s' AND (p.file_props->>'is_image') = 'true' "
-        "AND COALESCE(p.delete_at,0) = 0" % channel
+        "AND COALESCE(p.delete_at,0) = 0%s" % (channel, _finding(month, word))
     )
     try:
         return int((_psql(sql).strip() or "0").split("\x1e")[0].strip() or "0")
@@ -897,9 +962,9 @@ def listing_size(path, max_edge):
         return None
 
 
-def build_photos(channel, limit, offset, allow_downscale=True):
+def build_photos(channel, limit, offset, allow_downscale=True, month="", word=""):
     photos = []
-    for cid, create_at, name, text in query_rows(channel, limit, offset):
+    for cid, create_at, name, text in query_rows(channel, limit, offset, month, word):
         try:
             date = datetime.fromtimestamp(int(create_at) / 1000, timezone.utc).strftime("%Y-%m-%d")
         except (ValueError, OverflowError):
@@ -1346,6 +1411,19 @@ def make_handler(args):
                     "bytes": len(data), "image": "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii"),
                 })
                 return
+            if path.endswith("/property-photos/months") or path == "/property-photos/months":
+                if not bearer_ok(self.headers.get("Authorization"), token):
+                    self._send(401, {"error": "unauthorized", "months": []})
+                    return
+                channel = (parse_qs(parsed.query).get("channel", [""])[0] or "").strip()
+                if not SAFE_CHANNEL.match(channel):
+                    self._send(400, {"error": "bad channel", "months": []})
+                    return
+                try:
+                    self._send(200, {"months": archive_months(channel)})
+                except Exception as err:
+                    self._send(500, {"error": "months failed: %s" % type(err).__name__, "months": []})
+                return
             if not (path.endswith("/property-photos") or path == "/property-photos"):
                 self._send(404, {"error": "not found", "photos": [], "count": 0})
                 return
@@ -1363,11 +1441,18 @@ def make_handler(args):
             except ValueError:
                 self._send(400, {"error": "bad limit/offset", "photos": [], "count": 0})
                 return
+            month = (q.get("month", [""])[0] or "").strip()
+            word = (q.get("word", [""])[0] or "").strip()
+            if (month and not ARCHIVE_MONTH.match(month)) or (word and not ARCHIVE_WORD.match(word)):
+                self._send(400, {"error": "bad month/word", "photos": [], "count": 0})
+                return
             try:
-                photos = build_photos(channel, limit, offset)
+                photos = build_photos(channel, limit, offset, month=month, word=word)
                 self._send(200, {
                     "count": len(photos),
-                    "total": total_count(channel),
+                    "total": total_count(channel, month, word),
+                    "month": month,
+                    "word": word,
                     "photos": photos,
                 })
             except Exception as err:  # never leak internals; stay honest + quiet
@@ -1852,6 +1937,21 @@ def selftest():
            and body["photos"][0]["date"] == "2024-01-22" and body["photos"][0]["text"] == "the porch")
         if _road != "none":
             ok("http: the thumbnail is served (road: %s)" % _road, bool(body["photos"][0]["thumb"]) and body["photos"][0]["thumb"].startswith("data:image/jpeg;base64,"))
+        st, _h, body = _get("/property-photos/months?channel=805NProspect", bearer=False)
+        ok("http: the months of an archive need the bearer", st == 401)
+        st, _h, body = _get("/property-photos/months?channel=805NProspect")
+        ok("http: an archive says which months hold its pictures", st == 200 and body["months"] == [{"month": "2024-01", "count": 1}])
+        st, _h, body = _get("/property-photos?channel=805NProspect&month=2024-01&word=porch")
+        ok("http: a month and a word find the picture, and the answer says both were applied",
+           st == 200 and body["total"] == 1 and body["month"] == "2024-01" and body["word"] == "porch")
+        st, _h, body = _get("/property-photos?channel=805NProspect&month=2023-05")
+        ok("http: another month does not hold it", st == 200 and body["total"] == 0 and body["photos"] == [])
+        st, _h, body = _get("/property-photos?channel=805NProspect&word=x%27%3B--")
+        ok("http: CATCHES a word that is not a word (400, never into the query)", st == 400)
+        ok("find: the month is a span of time and the word a plain match",
+           _finding("2024-12", "front") == " AND p.create_at >= 1733011200000 AND p.create_at < 1735689600000"
+           " AND (p.message ILIKE '%front%' OR p.file_props->>'name' ILIKE '%front%')")
+        ok("find: CATCHES a quote in the word or a bad month: nothing is added", _finding("2024-13", "a' OR 1") == "")
         st, _h, body = _get("/property-photo?channel=805NProspect&id=9001&max=1920")
         if _road != "none":
             ok("http: one picture at listing size, long edge <= 1920 (road: %s)" % _road,

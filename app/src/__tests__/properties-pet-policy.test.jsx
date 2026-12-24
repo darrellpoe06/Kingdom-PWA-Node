@@ -12,21 +12,23 @@
 // about assistance animals, which tells a person with a service animal that
 // the deposit is theirs to pay. Each assertion here is one of those two.
 // =============================================================================
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 vi.mock('../modules/properties/cloud.js', () => ({
   loadVacancyPhotos: async () => ({ ok: true, photos: [] }),
   loadVacancyPicture: async () => ({ ok: false }),
 }));
 import { VacancyCard } from '../modules/properties/Storefront.jsx';
+import { ApplicationFields } from '../modules/properties/ApplicationFields.jsx';
 import {
   PET_POLICY,
   PET_CHARGE_ROWS,
   PET_REQUIREMENTS,
-  PET_ADVERTISEMENT,
-  PET_CARD_LINE,
+  PET_QUESTION_NOTE,
   PET_APPLICATION_NOTE,
   PET_LEASE_TERM,
   PET_LEASE_CLAUSES,
@@ -63,12 +65,6 @@ describe('the numbers are the landlord’s, exactly', () => {
     expect(PET_REQUIREMENTS[2]).toMatch(/damages exceeding the deposit/);
     expect(PET_REQUIREMENTS[6]).toMatch(/renters insurance that covers their pets/);
     expect(PET_REQUIREMENTS[7]).toMatch(/Flea treatment, odor removal/);
-  });
-
-  it('advertises what he wrote to advertise', () => {
-    expect(PET_ADVERTISEMENT).toBe(
-      'Pets are welcome with prior approval. A refundable pet deposit of $300 per pet and an additional $50 per month per pet are required. A maximum of two approved pets is permitted. Weight restrictions and additional requirements apply. Tenants are responsible for all pet-related damages.'
-    );
   });
 });
 
@@ -186,7 +182,7 @@ describe('the pet-deposit law is a question the registry asks, never a number it
 describe('the addendum is the written approval the policy requires', () => {
   it('is in the set, regulated, and ready for a door with a tenancy', () => {
     const spec = DOCUMENT_SET.find((d) => d.id === 'pet-addendum');
-    expect(spec.regulated).toMatch(/Fair Housing Act/);
+    expect(spec.regulated).toMatch(/Illinois law/);
     expect(availableDocuments({ door, tenancy }).find((d) => d.id === 'pet-addendum').ready).toBe(true);
     expect(buildDocument('pet-addendum', { door })).toEqual({ ok: false, reason: 'missing-tenancy' });
   });
@@ -207,13 +203,20 @@ describe('the addendum is the written approval the policy requires', () => {
   });
 });
 
-describe('the application says the policy before it asks the question', () => {
+describe('the application asks, and says the terms only to a person with a pet', () => {
   const pets = APPLICATION_SECTIONS.find((s) => s.id === 'pets');
 
-  it('the pets section carries the charges, the approval and the limit', () => {
-    expect(pets.note).toContain(PET_CARD_LINE);
-    expect(pets.note).toMatch(/approved in writing before it comes to the property/);
-    expect(pets.note).toMatch(/40 lbs suggested limit/);
+  it('the question carries no price and no welcome; the terms wait for a yes', () => {
+    expect(pets.note).toBe(PET_QUESTION_NOTE);
+    expect(pets.note).not.toMatch(/\$|welcome|deposit/i);
+    expect(pets.noteWhenYes).toEqual({ field: 'hasPets', note: PET_APPLICATION_NOTE });
+    expect(PET_APPLICATION_NOTE).toMatch(/written approval before it comes to the property/);
+    expect(PET_APPLICATION_NOTE).toMatch(/\$300 refundable deposit and \$50 a month per pet, 2 at most/);
+    expect(PET_APPLICATION_NOTE).toMatch(/40 lbs suggested limit/);
+    const drawn = (values) => renderToStaticMarkup(createElement(ApplicationFields, { values, set: () => () => {}, only: ['pets.hasPets'] }));
+    expect(drawn({})).not.toContain('$300');
+    expect(drawn({ 'pets.hasPets': 'no' })).not.toContain('$300');
+    expect(drawn({ 'pets.hasPets': 'yes' })).toContain('$300');
   });
 
   it('asks whether, how many, and what; only the yes or no is needed (DR-2280)', () => {
@@ -224,7 +227,8 @@ describe('the application says the policy before it asks the question', () => {
   });
 });
 
-describe('the listing card advertises it', () => {
+// Darrell, 2026-12-24: "Why are we still advertising pets... We're not promoting it."
+describe('no listing advertises pets (DR-2306)', () => {
   let container;
   let root;
   afterEach(() => {
@@ -255,21 +259,21 @@ describe('the listing card advertises it', () => {
     area: null,
     nearby: [],
   };
-  const at = (id) => container.querySelector(`[data-testid="${id}"]`);
 
-  it('a place offered on a lease prints the offer and the assistance-animal sentence together', async () => {
-    await mount(UNIT);
-    expect(at('vacancy-pets').textContent).toContain('Pets welcome with prior approval: $300 refundable deposit and $50/mo per pet, two at most.');
-    expect(at('vacancy-pets').textContent).toContain(ASSISTANCE_ANIMAL_NOTICE);
+  it('PROVEN TO CATCH: no offering says a word about pets', async () => {
+    for (const offering of ['long-term', 'both', 'short-term']) {
+      await mount({ ...UNIT, offering, nightly: 60 });
+      expect(container.textContent).toContain('Champaign');
+      expect(container.textContent, offering).not.toMatch(/\bpets?\b/i);
+      act(() => root.unmount());
+      container.remove();
+      root = container = null;
+    }
   });
 
-  it('a place offered both ways prints it too', async () => {
-    await mount({ ...UNIT, offering: 'both', nightly: 60 });
-    expect(at('vacancy-pets')).not.toBeNull();
-  });
-
-  it('a short-stays-only door does not, because the policy is a lease term', async () => {
-    await mount({ ...UNIT, offering: 'short-term', nightly: 60 });
-    expect(at('vacancy-pets')).toBeNull();
+  it('nothing outside the lease, its addendum and the application can print a pet offer', () => {
+    const files = readdirSync('src/modules/properties').filter((f) => /\.jsx?$/.test(f));
+    const offers = files.filter((f) => /pets? (are )?welcome|pet[- ]friendly/i.test(readFileSync(`src/modules/properties/${f}`, 'utf8')));
+    expect(offers).toEqual([]);
   });
 });

@@ -13,7 +13,8 @@
 // fields, preloaded so a door with a tenancy produces a document a person can
 // actually read end to end. It is DATA, not prose baked into a function, so it
 // can be edited and replaced — "unless we update it" is the requirement, and an
-// override stored per instance (0157) beats this default whenever one exists.
+// override stored per instance (0371, house-lease.js) beats this default whenever
+// one exists. Until 2026-12-24 this line named 0157, which never held one (DR-2305).
 //
 // WHAT IT IS NOT, said plainly and kept on the face of every draft: this is a
 // starting template, not advice, and not a substitute for the family's own
@@ -38,7 +39,7 @@
 import { PET_LEASE_CLAUSES } from './pet-policy.js';
 
 /** Bumped whenever the default body changes, so a draft can name what it came from. */
-export const TEMPLATE_VERSION = '2026-12-23.1';
+export const TEMPLATE_VERSION = '2026-12-24.2';
 
 export const TEMPLATE_STATUS = Object.freeze({
   id: 'lease-whole-unit',
@@ -75,7 +76,7 @@ export const DEFAULT_LEASE = Object.freeze([
     clauses: [
       'This Residential Lease is made between {{landlord}} ("Landlord") and {{tenant}} ("Tenant").',
       'Landlord leases to Tenant the residential premises at {{property}} ("the Premises"), together with the fixtures and appliances in it at move-in, which are listed in the Move-In Condition Report attached to this lease and made part of it.',
-      'Only Tenant and the people named in this lease may occupy the Premises as their residence. Anyone staying longer than {{guestDays}} consecutive days must be added to this lease in writing first.',
+      'Only Tenant and these people may occupy the Premises as their residence: {{occupants}}. Anyone staying longer than {{guestDays}} consecutive days must be added to this lease in writing first.',
     ],
   },
   {
@@ -121,13 +122,14 @@ export const DEFAULT_LEASE = Object.freeze([
       'Landlord delivers the Premises in a condition fit to live in and keeps the structure, roof, plumbing, electrical, heating and any appliance supplied by Landlord in working repair.',
       'Tenant keeps the Premises clean and sanitary, disposes of rubbish properly, uses the plumbing, electrical and heating as intended, and does not deliberately or negligently damage anything.',
       'Tenant does not make alterations, paint, or change locks without Landlord’s written consent. Any lock change consented to must be given to Landlord in a working key the same day.',
-      'Tenant does not use the Premises for anything unlawful, and does not create a nuisance for neighbours.',
+      'Tenant does not use the Premises for anything unlawful, and does not create a nuisance for neighbors.',
     ],
   },
   {
     heading: '7. Repairs and how they are reported',
     clauses: [
-      'Tenant reports anything broken through the Poe Properties app, where Tenant can watch the work order to done and read every message and date on it. A report by text or phone is also accepted and is entered on the same record.',
+      'Tenant reports anything broken through the Poe Properties app, where Landlord posts updates for Tenant: that the work is being taken care of, and when it is expected to be done. A report by text or phone is also accepted and is entered on the record.',
+      'What Landlord, its managers and its workers write to one another about the work is their own, and is not part of what Tenant is shown.',
       'Landlord responds to an emergency — no heat, no water, no power, a failure that makes the home unsafe — as fast as it can be got to, and to everything else within a reasonable time.',
       'Tenant reports a leak, a smell of gas, a failing smoke or carbon monoxide alarm, or water where water should not be, IMMEDIATELY. Damage that grows because it went unreported is Tenant’s.',
     ],
@@ -173,11 +175,13 @@ export const DEFAULT_LEASE = Object.freeze([
     ],
   },
   {
-    heading: '13. If Tenant does not keep this lease',
+    heading: '13. If something goes wrong',
     clauses: [
+      'Tell us early. If Tenant loses work, is sick, or knows the rent will be late, Tenant tells Landlord as soon as Tenant knows, and says what happened and what Tenant is doing about it. Life has hard times, and Landlord would rather keep a good tenant than look for another.',
+      'Work it out together, in writing. Landlord and Tenant may agree to a rent plan with amounts and dates. A plan counts only when it is written and both have signed it. What Landlord asks for is communication, cooperation and real effort toward a solution. Landlord still pays the costs of the home every month, so a plan has an end date. The rent is still owed unless the plan says otherwise, and neither side gives up any right by talking.',
       'If rent is unpaid, Landlord gives written notice and the cure period the law requires: {{legal:late-rent-cure-days}}. A notice under this lease is a plain, dated statement of what is owed — never a threat.',
       'For a breach other than rent, Landlord gives written notice describing it and a reasonable time to fix it, unless the law provides otherwise.',
-      'Landlord does not lock Tenant out, remove Tenant’s belongings, or shut off a utility to force Tenant to leave. Possession is recovered only through the court process the law provides.',
+      'Landlord does not lock Tenant out, remove Tenant’s belongings, or shut off a utility to force Tenant to leave. Court is the last step, never the first. If it ever comes to that, possession is recovered only through the court process the law provides.',
       'Landlord takes no action against Tenant for reporting a code violation, requesting a repair, or exercising a legal right.',
     ],
   },
@@ -217,7 +221,7 @@ export const DEFAULT_LEASE = Object.freeze([
 
 /** Every merge field the default body uses, so a caller can see what it must supply. */
 export const MERGE_FIELDS = Object.freeze([
-  'landlord', 'tenant', 'property', 'leaseStart', 'leaseEnd', 'rent', 'rentDueDay',
+  'landlord', 'tenant', 'property', 'occupants', 'leaseStart', 'leaseEnd', 'rent', 'rentDueDay',
   'lateFee', 'deposit', 'guestDays', 'tenantUtilities', 'landlordUtilities',
   'pets', 'rentersInsurance',
 ]);

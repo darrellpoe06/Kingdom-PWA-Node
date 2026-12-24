@@ -9,7 +9,7 @@
 // on purpose: a pet policy is a DECISION, and a lease that invents one is worse
 // than a lease with a blank in it. This file is that decision, made by the
 // landlord and written down in one place. The lease clause, the application,
-// the listing card and the pet approval addendum all read it from here, so a
+// and the pet approval addendum all read it from here, so a
 // number changed here changes on every surface and there is no second copy.
 //
 // WHAT IS NOT DECIDED HERE, said plainly (DR-0076):
@@ -55,21 +55,22 @@ export const PET_REQUIREMENTS = Object.freeze([
 ]);
 
 /**
- * The line every surface carries beside the charges. The Fair Housing Act is the
+ * The line every surface carries beside the charges. The law is the
  * reason it is never optional: a surface that prints a pet deposit without it
  * tells a person with an assistance animal that the deposit is theirs to pay.
  */
 export const ASSISTANCE_ANIMAL_NOTICE =
-  'A qualifying service animal or emotional support animal is not a pet under the Fair Housing Act. The pet deposit, pet rent and the pet limits do not apply to an assistance animal.';
+  'A qualifying service animal or emotional support animal is not a pet under Illinois law. The pet deposit, pet rent and the pet limits do not apply to an assistance animal.';
 
-/** What Poe Properties advertises. */
-export const PET_ADVERTISEMENT = `Pets are welcome with prior approval. A refundable pet deposit of $${PET_POLICY.depositPerPet} per pet and an additional $${PET_POLICY.monthlyRentPerPet} per month per pet are required. A maximum of two approved pets is permitted. Weight restrictions and additional requirements apply. Tenants are responsible for all pet-related damages.`;
+// WE DO NOT ADVERTISE PETS (Darrell, 2026-12-24, DR-2306): "that's just something
+// for tenants if they decide they want it. We're not promoting it." No card, no
+// ad and no welcome. The terms are said once, to the person who answered yes.
 
-/** The same offer in one line, for a listing card. */
-export const PET_CARD_LINE = `Pets welcome with prior approval: $${PET_POLICY.depositPerPet} refundable deposit and $${PET_POLICY.monthlyRentPerPet}/mo per pet, two at most.`;
+/** Said above the application's question: who should not answer yes. */
+export const PET_QUESTION_NOTE = 'A service animal or emotional support animal is not a pet. Do not count one here.';
 
-/** What the application says above its pet questions. */
-export const PET_APPLICATION_NOTE = `${PET_CARD_LINE} Dogs: ${PET_POLICY.dogWeightLimitLbs} lbs suggested limit. Every pet is approved in writing before it comes to the property. ${ASSISTANCE_ANIMAL_NOTICE}`;
+/** What the application says once a person answers that they have a pet. */
+export const PET_APPLICATION_NOTE = `A pet needs our written approval before it comes to the property. $${PET_POLICY.depositPerPet} refundable deposit and $${PET_POLICY.monthlyRentPerPet} a month per pet, ${PET_POLICY.maxPets} at most. Dogs: ${PET_POLICY.dogWeightLimitLbs} lbs suggested limit. ${ASSISTANCE_ANIMAL_NOTICE}`;
 
 /** The `{{pets}}` merge field of the lease (lease-template.js, section 10). */
 export const PET_LEASE_TERM = `allowed only with Landlord’s written approval, given before the animal enters the Premises, and no more than ${PET_POLICY.maxPets} approved pets at a time. For each approved pet Tenant pays a refundable pet deposit of $${PET_POLICY.depositPerPet} and pet rent of $${PET_POLICY.monthlyRentPerPet} per month, due with the rent. The suggested weight limit for a dog is ${PET_POLICY.dogWeightLimitLbs} lbs`;

@@ -6,6 +6,7 @@
 // =============================================================================
 import React, { useCallback, useState } from 'react';
 import { loadAllWorkOrders } from './cloud.js';
+import { homeName } from './homes.js';
 import { fixReport, howLong, stayedFixed } from './fix-report.js';
 
 const CLOUD = Object.freeze({ loadAllWorkOrders: () => loadAllWorkOrders() });
@@ -26,7 +27,7 @@ export default function WhoFixedWhat({ rentals = [], io = CLOUD }) {
   }, [io]);
   const place = (id) => {
     const r = rentals.find((x) => x.id === id);
-    return r ? r.display_name || r.address : '';
+    return r ? homeName(r) : '';
   };
   const { report, busy, bad } = at;
 

@@ -99,9 +99,10 @@ export function DoorMoneyCard({ summary, doorLabel = 'this door' }) {
  * The family's "Record a payment received". onRecord(row) writes it and
  * resolves {ok, reason}. `tenantName` prefills who it came from.
  */
-export function RecordPayment({ onRecord, tenantName = '', hasTenancy = false }) {
+export function RecordPayment({ onRecord, tenantName = '', hasTenancy = false, usual = null }) {
   const today = localDay();
-  const [amount, setAmount] = useState('');
+  // The rent we already know; change it only when it was different (Darrell, 2026-12-24).
+  const [amount, setAmount] = useState(Number(usual) > 0 ? String(usual) : '');
   const [paidOn, setPaidOn] = useState(today);
   const [period, setPeriod] = useState(today.slice(0, 7));
   const [periodTouched, setPeriodTouched] = useState(false);

@@ -49,7 +49,7 @@ BEGIN
   INSERT INTO tenancy_notes (instance_id, tenancy_id, author_user_id, author_role, body, family_only) VALUES (inst, ten, pg_temp.u('a'), 'landlord', 'Only us', true), (inst, ten, pg_temp.u('a'), 'landlord', 'Everyone', false);
   PERFORM pg_temp.back();
   PERFORM pg_temp.sees(pg_temp.u('a'), notes, 2, 'the owner reads both notes'); PERFORM pg_temp.sees(pg_temp.u('b'), notes, 1, 'the manager reads the family note');
-  PERFORM pg_temp.sees(pg_temp.u('c'), notes, 1, 'the worker reads the family note'); PERFORM pg_temp.sees(pg_temp.u('d'), notes, 1, 'the tenant reads the family note');
+  PERFORM pg_temp.sees(pg_temp.u('c'), notes, 1, 'the worker reads the family note'); PERFORM pg_temp.sees(pg_temp.u('d'), notes, CASE WHEN EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'tenancy_notes' AND column_name = 'for_tenant') THEN 0 ELSE 1 END, 'the tenant reads our note'); -- none of ours from 0368
   BEGIN
     PERFORM pg_temp.as_user(pg_temp.u('b'));
     INSERT INTO tenancy_notes (instance_id, tenancy_id, author_user_id, author_role, body, family_only) VALUES (inst, ten, pg_temp.u('b'), 'manager', 'x', true);

@@ -255,6 +255,17 @@ export function checkGraph(registry, ctx) {
     }
   }
 
+  // A HANDOFF IS PART OF DONE (DR-2303). A blank `seeds` used to pass in silence, and 112 of 284 steps were blank.
+  // A step names the next one, or says `ends: '<why>'`. Those blank on 2026-12-24 are owed, on a list that only shrinks.
+  if (ctx.owed) {
+    for (const n of nodes) {
+      const says = (n.seeds || []).length > 0 || String(n.ends || '').trim();
+      if (!says && !ctx.owed.has(n.id)) f('no-handoff', n.id, `${n.id} does not say who picks up its work: name the next step in \`seeds\`, or say why it stops with \`ends\``);
+      if (says && ctx.owed.has(n.id)) f('no-handoff', n.id, `${n.id} hands off now: take it out of scripts/handoffs-owed.json so it can never go blank again`);
+    }
+    for (const id of ctx.owed) if (!byId.has(id)) f('no-handoff', id, `${id} is on the owed list and is not a step any more: take it off`);
+  }
+
   // coverage: every workflow file, NAS rider and new table has a place
   const coveredWf = new Set(nodes.map((n) => n.workflow).filter(Boolean));
   for (const w of ctx.workflows) if (!coveredWf.has(w)) f('uncovered', w, `workflow ${w} has no declared place in the flow graph (reads, writes, what it seeds)`);
@@ -406,7 +417,8 @@ export function realContext() {
   const BORN_AFTER = baseline.after || '0233';
   const newTables = tablesByMigration().filter((x) => x.file.slice(0, 4) > BORN_AFTER);
   const mountedRoutes = parseMountedRoutes(fileText('infra/nas-transport/RECORDED-STATE.md'));
-  return { schema: readSchema(), fileText, workflows: listWorkflows(), riders: listNasRiders(), newTables, baseline, mountedRoutes };
+  const owed = new Set(JSON.parse(readFileSync(join(ROOT, 'scripts', 'handoffs-owed.json'), 'utf8')).owed);
+  return { owed, schema: readSchema(), fileText, workflows: listWorkflows(), riders: listNasRiders(), newTables, baseline, mountedRoutes };
 }
 
 export function buildFlowGraph(registry, ctx = realContext()) {
@@ -437,6 +449,7 @@ export function buildFlowGraph(registry, ctx = realContext()) {
     findings,
     summary: {
       nodes: registry.nodes.length,
+      handoffs: registry.nodes.length - (ctx.owed ? ctx.owed.size : 0),
       edges: g.edges.length,
       resources: g.resources.length,
       measured: g.resources.filter((r) => r.startsWith('gh:run:') || (((registry.resources || {})[r] || {}).proof && resTable(r))).length,

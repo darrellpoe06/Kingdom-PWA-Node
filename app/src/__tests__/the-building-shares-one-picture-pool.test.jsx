@@ -142,6 +142,7 @@ async function mountApt2(props = {}) {
 }
 const at = (id) => container.querySelector(`[data-testid="${id}"]`);
 const need = (id) => { const e = at(id); expect(e, `no [data-testid="${id}"]`).toBeTruthy(); return e; };
+const openBig = async (id) => { await act(async () => { need(id).querySelector('button').click(); }); await settle(); };
 const buttonIn = (id, label) => Array.from(need(id).querySelectorAll('button')).find((b) => b.textContent.includes(label));
 
 describe('Apt 2’s gallery offers the whole building', () => {
@@ -151,12 +152,14 @@ describe('Apt 2’s gallery offers the whole building', () => {
     expect(need('building-pool-from-p-entry').textContent).toContain('from 805 North Prospect Avenue Room 1 - Bed A');
     expect(need('building-pool-from-p-bath-1').textContent).toContain('from 805 North Prospect Avenue Apt 1');
     expect(need('building-pool-note').textContent).toMatch(/shared spaces/);
-    expect(need('building-pool-p-bath-1').textContent).toMatch(/never the listing/);
+    await openBig('building-pool-p-bath-1');
+    expect(need('building-pool-big').textContent).toMatch(/never the listing/);
   });
   it('“Use on this door” places it, after what this door already shows', async () => {
     const onPlace = vi.fn(async () => ({ ok: true }));
     await mountApt2({ onPlaceBuilding: onPlace });
-    await act(async () => { buttonIn('building-pool-p-entry', 'Use on this door').click(); });
+    await openBig('building-pool-p-entry');
+    await act(async () => { buttonIn('building-pool-big', 'Use on this door').click(); });
     await settle();
     expect(onPlace).toHaveBeenCalledWith('p-entry', expect.any(Number));
     expect(need('building-pool-said').textContent).toMatch(/on this door now/);
@@ -169,7 +172,8 @@ describe('Apt 2’s gallery offers the whole building', () => {
     expect(need('gallery-shared-building-note').textContent).toMatch(/1 is from elsewhere in the building/);
     expect(need('building-pool-p-entry').dataset.used).toBe('true');
     expect(need('building-pool-in-use').textContent).toBe('1 in use on this door');
-    await act(async () => { buttonIn('building-pool-p-entry', 'Stop using').click(); });
+    await openBig('building-pool-p-entry');
+    await act(async () => { buttonIn('building-pool-big', 'Stop using').click(); });
     await settle();
     expect(onUnplace).toHaveBeenCalledWith('p-entry');
   });
@@ -184,7 +188,7 @@ describe('Apt 2’s gallery offers the whole building', () => {
   it('one apartment at a time, and a long pool pages instead of drawing hundreds', async () => {
     const many = Array.from({ length: 30 }, (_, i) => pic(`m-${i}`, 'uuid-apt-1', 'listing', `pic ${i}`));
     await mountApt2({ buildingPhotos: [ENTRY, ...many] });
-    expect(container.querySelectorAll('[data-testid^="building-pool-m-"], [data-testid="building-pool-p-entry"]').length).toBe(24);
+    expect(container.querySelectorAll('[data-testid^="building-pool-m-"], [data-testid="building-pool-p-entry"]').length).toBe(31);
     const sel = need('building-pool-door');
     await act(async () => {
       Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(sel, 'uuid-bed-a');
@@ -193,6 +197,26 @@ describe('Apt 2’s gallery offers the whole building', () => {
     await settle();
     expect(at('building-pool-p-entry')).toBeTruthy();
     expect(at('building-pool-m-0')).toBeNull();
+  });
+  // Darrell, 2026-12-24: "Show more shows over 500 images at 24 new ones each
+  // time" (DR-2304).
+  it('the last of 586 is one choice away, a word finds one, and it can be the front picture', async () => {
+    const many = Array.from({ length: 586 }, (_, i) => pic(`m-${i}`, 'uuid-apt-1', 'listing', i === 400 ? 'the front of 805' : `pic ${i}`));
+    const onPlace = vi.fn(async () => ({ ok: true }));
+    await mountApt2({ buildingPhotos: many, onPlaceBuilding: onPlace });
+    const set = async (el, value, ev) => {
+      await act(async () => { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, value); el.dispatchEvent(new Event(ev, { bubbles: true })); });
+      await settle();
+    };
+    await set(need('nas-page-pool-top'), '12', 'change');
+    need('building-pool-m-585');
+    await set(need('building-pool-word'), 'front', 'input');
+    expect(container.querySelectorAll('[data-testid^="building-pool-m-"]')).toHaveLength(1);
+    await openBig('building-pool-m-400');
+    await act(async () => { buttonIn('building-pool-big', 'Make this the front picture').click(); });
+    await settle();
+    expect(onPlace).toHaveBeenCalledWith('m-400', 0);
+    expect(need('building-pool-said').textContent).toBe('This is the front picture of this home now.');
   });
   it('a pool that could not be read says so, never that there are none', async () => {
     await mountApt2({ buildingPhotos: [], buildingUnread: true });

@@ -11,7 +11,7 @@
 // given back. Only the owner is handed the three buttons.
 // =============================================================================
 import React, { useMemo, useState } from 'react';
-import { CAPABILITY_LABELS, ROLE_CEILING, defaultInviteCapabilities } from './model.js';
+import { CAPABILITY_LABELS, ROLE_CEILING, WAYS_TO_WORK, capabilitiesFor, defaultInviteCapabilities, wayOf } from './model.js';
 import { peopleOnDoor, whyNotReady } from './people.js';
 import { POE_PROPERTIES } from './config.js';
 import { phoneLoginEmail } from '../../lib/supabase.js';
@@ -46,45 +46,81 @@ const Empty = ({ children }) => (
   </p>
 );
 
-/** One person's check marks, opened in place, saved together. */
+/**
+ * One person's responsibility and check marks, opened in place, saved together:
+ * on call, a 1099 worker, or a manager, given and taken back here (DR-2289).
+ */
 function WhatTheyMayDo({ person, onSave }) {
   const [open, setOpen] = useState(false);
+  const [way, setWay] = useState('');
+  const [name, setName] = useState('');
   const [caps, setCaps] = useState(person.capabilities);
   const [busy, setBusy] = useState(false);
+  const start = () => {
+    setCaps(person.capabilities);
+    setWay(wayOf(person.roleLabel, person.capabilities));
+    setName(person.named ? person.name : '');
+    setOpen(true);
+  };
   if (!open) {
     return (
-      <Btn
-        onClick={() => {
-          setCaps(person.capabilities);
-          setOpen(true);
-        }}
-        aria-expanded="false"
-      >
+      <Btn onClick={start} aria-expanded="false">
         Change what they may do
       </Btn>
     );
   }
+  const role = WAYS_TO_WORK.find((w) => w.id === way)?.role || person.roleLabel;
+  const held = way === 'on-call' ? [] : capabilitiesFor(role, caps);
+  const empty = way !== 'on-call' && held.length === 0;
+  const pick = (next) => {
+    setWay(next);
+    const as = WAYS_TO_WORK.find((w) => w.id === next).role;
+    // Made a manager: a manager's usual set, and whatever they already did.
+    setCaps(as === person.roleLabel && person.capabilities.length ? person.capabilities : [...new Set([...defaultInviteCapabilities(as), ...person.capabilities])]);
+  };
+  const where = person.everywhere ? 'on every rental' : 'on this door';
   return (
     <fieldset className="border border-[#E8E4DC] p-2 my-2" data-testid="person-check-marks">
-      <legend className="text-xs px-1">What {person.name} may do on this door</legend>
-      {ROLE_CEILING[person.roleLabel].map((c) => (
-        <label key={c} className="flex items-center gap-2 text-xs min-h-[44px]" style={serif}>
-          <input
-            type="checkbox"
-            checked={caps.includes(c)}
-            onChange={() => setCaps((now) => (now.includes(c) ? now.filter((x) => x !== c) : [...now, c]))}
-            data-testid={`person-cap-${c}`}
-          />
-          <span>{CAPABILITY_LABELS[c] || c}</span>
+      <legend className="text-xs px-1">
+        What {person.name} may do {where}
+      </legend>
+      {!person.named && (
+        <label className="block text-xs mb-2" style={serif}>
+          Their name
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="block w-full text-sm border border-[#E8E4DC] px-2 py-2 mt-1" />
         </label>
-      ))}
-      {caps.length === 0 && <p className="text-xs text-[#8A6510]">With nothing checked they would sign in to an empty app. Take away their access instead.</p>}
+      )}
+      <div role="radiogroup" aria-label="How they work for you">
+        {WAYS_TO_WORK.map((w) => (
+          <label key={w.id} className="flex items-center gap-2 text-xs min-h-[44px] font-semibold" style={serif}>
+            <input type="radio" name={`way-${person.id}`} checked={way === w.id} onChange={() => pick(w.id)} data-testid={`person-way-${w.id}`} />
+            <span>{w.label}</span>
+          </label>
+        ))}
+      </div>
+      {way !== 'on-call' &&
+        ROLE_CEILING[role].map((c) => (
+          <label key={c} className="flex items-center gap-2 text-xs min-h-[44px]" style={serif}>
+            <input
+              type="checkbox"
+              checked={caps.includes(c)}
+              onChange={() => setCaps((now) => (now.includes(c) ? now.filter((x) => x !== c) : [...now, c]))}
+              data-testid={`person-cap-${c}`}
+            />
+            <span>{CAPABILITY_LABELS[c] || c}</span>
+          </label>
+        ))}
+      {way === 'on-call' && <p className="text-xs text-[#5A5751]">They see a job when you send it to them, and nothing else. Good for someone who does one or two a year.</p>}
+      {way === 'manager' && person.roleLabel !== 'manager' && (
+        <p className="text-xs text-[#5A5751]">This starts as soon as you save. Come back here to take it away.</p>
+      )}
+      {empty && <p className="text-xs text-[#8A6510]">With nothing checked they would sign in to an empty app. Choose On call, or take away their access instead.</p>}
       <Btn
         tone="primary"
-        disabled={busy || caps.length === 0}
+        disabled={busy || empty}
         onClick={async () => {
           setBusy(true);
-          const res = await onSave(person, caps);
+          const res = await onSave(person, held, { role, name: name.trim() });
           setBusy(false);
           if (res && res.ok) setOpen(false);
         }}
@@ -112,10 +148,11 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
   const [phone, setPhone] = useState('');
   const [roleLabel, setRoleLabel] = useState('tenant');
   const [caps, setCaps] = useState(() => defaultInviteCapabilities('tenant')); // start CHECKED for a worker (DR-1594)
-  const ceiling = ROLE_CEILING[roleLabel] || [];
+  const [onCall, setOnCall] = useState(false); // a worker who is sent a job now and then (DR-2289)
+  const ceiling = onCall ? [] : ROLE_CEILING[roleLabel] || [];
   const toggle = (c) => setCaps((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
   const identified = by === 'phone' ? !!phoneLoginEmail(phone) : email.includes('@');
-  const blocked = whyNotReady({ name, identified, by, door: !!place, role: roleLabel, caps });
+  const blocked = whyNotReady({ name, identified, by, door: !!place, role: roleLabel, caps, onCall });
   const { people, removed } = useMemo(
     () => peopleOnDoor(invites, { instanceId: door?.instance_id || null, tenancyId: door?.id || null, scopeRef: door?.rental_ref || null }),
     [invites, door]
@@ -151,7 +188,7 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
                 ) : (
                   'No way to reach them on file'
                 )}
-                {p.everywhere ? ' · every door' : ''}
+                {p.everywhere ? ' · every rental' : ''}
                 {p.grants.length > 0 ? ` · ${p.grants.join(' · ')}` : ''}
               </div>
               {onCapabilities && (ROLE_CEILING[p.roleLabel] || []).length > 0 && <WhatTheyMayDo person={p} onSave={onCapabilities} />}
@@ -219,10 +256,13 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
           />
         )}
         <select
-          value={roleLabel}
+          value={onCall ? 'on-call' : roleLabel}
           onChange={(e) => {
-            setRoleLabel(e.target.value);
-            setCaps(defaultInviteCapabilities(e.target.value));
+            const call = e.target.value === 'on-call';
+            const as = call ? 'field_worker' : e.target.value;
+            setOnCall(call);
+            setRoleLabel(as);
+            setCaps(call ? [] : defaultInviteCapabilities(as));
           }}
           aria-label="What they are"
           className="text-xs border border-[#E8E4DC] px-2 py-2 bg-white mb-2"
@@ -231,6 +271,7 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
           <option value="tenant">Tenant (the lease signer)</option>
           <option value="household">Household member (their family)</option>
           <option value="field_worker">1099 worker</option>
+          <option value="on-call">1099 worker, on call: only the jobs I send</option>
           <option value="manager">Property manager</option>
         </select>
         {ceiling.length > 0 && (
@@ -248,11 +289,11 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
             tone="primary"
             disabled={!!blocked}
             onClick={() => {
-              onInvite({ email: by === 'email' ? email : '', phone: by === 'phone' ? phone : '', roleLabel, capabilities: caps, displayName: name.trim() });
+              onInvite({ email: by === 'email' ? email : '', phone: by === 'phone' ? phone : '', roleLabel, capabilities: caps, displayName: name.trim(), onCall });
               setName('');
               setEmail('');
               setPhone('');
-              setCaps(defaultInviteCapabilities(roleLabel));
+              setCaps(onCall ? [] : defaultInviteCapabilities(roleLabel));
             }}
           >
             Write the invitation

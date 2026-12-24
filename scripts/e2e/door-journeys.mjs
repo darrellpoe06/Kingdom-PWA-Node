@@ -722,6 +722,7 @@ async function run() {
       await op.getByTestId(`nas-tile-${OVERPASS_PHOTO.name}`).waitFor({ timeout: 30000 });
       const timing = await op.getByTestId('nas-shelf-timing').innerText();
       if (!/read in \d+\.\d s over the same-origin road/.test(timing)) throw new Error(`the read was not timed and named: "${timing}"`);
+      await op.getByTestId(`nas-open-${OVERPASS_PHOTO.name}`).click();
       await op.getByTestId(`nas-use-${OVERPASS_PHOTO.name}`).click();
       const src = `nas:library:${OVERPASS_PHOTO.name}`;
       await waitFor(() => sql(`SELECT count(*) FROM property_photos WHERE rental_ref = '${DOOR}' AND source = '${src}' AND kind = 'listing'`) === '1', 'the NAS picture to be filed on the listing with its source', 30000);

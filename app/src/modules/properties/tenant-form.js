@@ -12,7 +12,7 @@
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { CANONICAL_APP_ORIGIN } from '../../lib/app-share.js';
 import { POE_PROPERTIES } from './config.js';
-import { isOwnHome } from './homes.js';
+import { homeName, isOwnHome } from './homes.js';
 import { applyUrl } from './apply-link.js';
 
 export const HOME_PARAM = 'home';
@@ -79,6 +79,51 @@ export function detailsFrom(values = {}) {
     if (v) out[f.key] = v.slice(0, 400);
   }
   return out;
+}
+
+/**
+ * A correction to a record already on file: every question answered, and one
+ * emptied is sent empty, so an answer can be taken away as well as changed.
+ */
+export function correctionsFrom(values = {}) {
+  const out = {};
+  for (const f of DETAIL_FIELDS) if (f.key in (values || {})) out[f.key] = String(values[f.key] ?? '').trim().slice(0, 400);
+  return out;
+}
+
+const YEAR = 365 * 86400000;
+const WHO = { tenant: 'the tenant', landlord: 'you', manager: 'your manager' };
+const monthOf = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+/**
+ * When a tenant's record was last looked at. Nobody starts over each year
+ * (Darrell, 2026-12-24): after a year it is looked at again, and "nothing
+ * changed" is one press.
+ */
+export function lastChecked(row = {}, now = Date.now()) {
+  const at = Date.parse(row.checkedAt || '');
+  if (row.stands !== 'filled' || !Number.isFinite(at)) return { due: false, line: '' };
+  const due = now - at > YEAR;
+  const by = WHO[row.checkedBy] ? ` by ${WHO[row.checkedBy]}` : '';
+  return { due, line: `Last checked ${monthOf(at)}${by}.${due ? ' It has been a year. Ask them what has changed.' : ''}` };
+}
+
+/** One line for each time the record was changed or looked at, in the words the form asks. */
+export function changeLines(changes = []) {
+  const label = (k) => (DETAIL_FIELDS.find((f) => f.key === k)?.label || k).replace(/\?$/, '');
+  return (changes || []).map((c) => ({
+    id: c.id,
+    at: c.at,
+    by: WHO[c.by_role] || c.by_role,
+    lines: Object.entries(c.changes || {}).map(([k, v]) =>
+      v?.was && v?.now ? `${label(k)}: ${v.now} (was ${v.was})` : v?.now ? `${label(k)}: ${v.now}` : `${label(k)}: taken away (was ${v?.was})`
+    ),
+  }));
+}
+
+/** Asking a tenant we know to look at what we have, once a year. */
+export function checkAgainText({ name = '', place = '', rentalId } = {}) {
+  const first = String(name || '').trim().split(/\s+/)[0];
+  return `Hi${first ? ` ${first}` : ''}, this is Poe Properties. Please take a minute to check that what we have for ${place || 'your home'} is still right. Nothing to fill out again: change only what is different. ${tenantFormUrl(rentalId)}`;
 }
 
 /** What still stops Send, in the order the page asks, in words. Empty = ready. */
@@ -154,9 +199,11 @@ export function homesBoard({ rentals = [], doors = [], invites = [], requests = 
       request,
       answers: answers?.details || {},
       filledBy: answers?.filled_role || null,
+      checkedAt: answers?.checked_at || answers?.updated_at || null,
+      checkedBy: answers?.checked_role || answers?.filled_role || null,
       name,
       phone: String(door?.tenant_phone || invite?.invited_phone || '').trim(),
-      place: String(rental.display_name || rental.address || door?.property_label || 'This home').trim(),
+      place: homeName(rental, door?.property_label || 'This home'),
       stands,
     });
   }
@@ -167,7 +214,7 @@ export function homesBoard({ rentals = [], doors = [], invites = [], requests = 
 export function openHomes(rentals = []) {
   return (rentals || [])
     .filter((r) => r?.id && r.listed_at && !isOwnHome(r))
-    .map((r) => ({ id: r.id, place: String(r.display_name || r.address || 'This home').trim() }));
+    .map((r) => ({ id: r.id, place: homeName(r, 'This home') }));
 }
 
 export function applicationText({ place = '', rentalId } = {}) {

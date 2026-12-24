@@ -66,7 +66,7 @@ export default function LessonsWalked({ userId, compact = false }) {
               ) : null}
             </ul>
           ) : null}
-          <p className="text-[0.5625rem] text-[#8A867E] mt-0.5">Times here are times tested and completed; a lesson&rsquo;s opens are not recorded per lesson, only the Learn tab&rsquo;s, under Usage.</p>
+          <p className="text-[0.5625rem] text-[#6B665E] mt-0.5">Times here are times tested and completed; a lesson&rsquo;s opens are not recorded per lesson, only the Learn tab&rsquo;s, under Usage.</p>
         </>
       ) : null}
     </div>

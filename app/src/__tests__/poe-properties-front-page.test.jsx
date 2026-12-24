@@ -223,9 +223,9 @@ describe('the two steps past the cards wear the same look (2026-10-13)', () => {
 
   it('the brand red is a true red, in the light themes and on midnight, and the red discs are solid', () => {
     expect(WELCOME_CSS).toMatch(/\.pp-door\{[^}]*--pp-red:#E00000;/);
-    expect(WELCOME_CSS).toMatch(/\[data-theme="midnight"\]\.pp-door\{[^}]*--pp-red:#FF3B3B;/);
-    expect(WELCOME_CSS).toMatch(/\.pp-disc\.is-red\{background:var\(--pp-red\);color:#FFFFFF\}/);
+    expect(WELCOME_CSS).toMatch(/\[data-theme="midnight"\][^{]*\.pp-door\{[^}]*--pp-red:#FF3B3B;/);
+    expect(WELCOME_CSS).toMatch(/\.pp-disc\.is-red\{background:var\(--pp-fill\);color:#FFFFFF\}/);
     // the shared shelf and sign-in form wear the door's red, not their own green
-    expect(WELCOME_CSS).toMatch(/\.pp-door \.text-\\\[\\#2F5D50\\\]\{color:var\(--pp-red\)!important\}/);
+    expect(WELCOME_CSS).toMatch(/\.pp-door \.text-\\\[\\#2F5D50\\\]\{color:var\(--pp-red-ink\)!important\}/);
   });
 });
