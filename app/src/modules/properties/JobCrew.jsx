@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { PARTS, SEES, addToJob, answerLine, changeCrew, crewText, loadCrew, partOf, payCrew, priceSaid } from './job-crew.js';
 import { localToday } from '../../lib/giving-records.js';
+import { HOW, OPS as PAY } from './worker-year.js';
 import { phoneLoginEmail } from '../../lib/supabase.js';
 import { smsHref } from '../../lib/dispatch.js';
 
@@ -12,7 +13,7 @@ const ghost = `${btn} bg-white text-[#1A1815] border-[#E8E4DC] hover:border-[#1A
 const primary = `${btn} bg-[#2F5D50] text-white border-[#2F5D50] hover:bg-[#1A1815] hover:border-[#1A1815]`;
 const field = 'block w-full text-sm border border-[#E8E4DC] bg-white text-[#1A1815] px-2 py-2 min-h-[44px] mt-1';
 const day = (v) => new Date(v).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-const CLOUD = Object.freeze({ loadCrew, addToJob, changeCrew, payCrew });
+const CLOUD = Object.freeze({ loadCrew, addToJob, changeCrew, payCrew, sayHow: PAY.correct });
 const go = (href) => {
   if (href && typeof window !== 'undefined') window.location.href = href;
 };
@@ -22,6 +23,7 @@ function Paid({ c, busy, act }) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState(c.paid_amount || priceSaid(c.answer));
   const [on, setOn] = useState(c.paid_on || localToday());
+  const [how, setHow] = useState(c.paid_how || 'check');
   if (c.paid_amount && !open)
     return (
       <p className="text-sm text-[#1A1815]" data-testid="crew-paid">
@@ -50,12 +52,22 @@ function Paid({ c, busy, act }) {
         The day
         <input className={field} type="date" value={on} max={localToday()} onChange={(e) => setOn(e.target.value)} />
       </label>
+      <label className="text-xs text-[#5A5751]">
+        How it was paid
+        <select className={field} value={how} data-testid="crew-pay-how" onChange={(e) => setHow(e.target.value)}>
+          {Object.entries(HOW).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
       <button
         type="button"
         className={primary}
         disabled={busy || !(Number(amount) > 0)}
         onClick={async () => {
-          const r = await act.pay(c, Number(amount), on);
+          const r = await act.pay(c, Number(amount), on, how);
           if (r?.ok) setOpen(false);
         }}
       >
@@ -134,7 +146,13 @@ export default function JobCrew({ request, workers = [], onAssign = async () => 
     return r;
   };
   const act = {
-    pay: (c, amount, on) => run(() => io.payCrew(c.id, amount, on)),
+    pay: (c, amount, on, how) =>
+      run(async () => {
+        const r = await io.payCrew(c.id, amount, on);
+        // How it was paid decides which form counts it (DR-2317). The pay is saved first and stands without it.
+        if (r?.ok && io.sayHow) await io.sayHow(c.id, how);
+        return r;
+      }),
     change: (c, patch) => run(() => io.changeCrew(c.id, patch)),
     choose: async (c) => {
       const r = await run(() => io.changeCrew(c.id, { part: 'lead', ...partOf('lead').sees }));

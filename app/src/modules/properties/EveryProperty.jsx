@@ -12,6 +12,7 @@ import { ReadItOnceMore } from './HowWeTalk.jsx';
 import * as cloud from './every-property-cloud.js';
 import { withSaved } from './reminders.js';
 import ManagerHomes from './ManagerHomes.jsx';
+import WorkerYear from './WorkerYear.jsx';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2';
@@ -528,6 +529,7 @@ export default function EveryProperty({
   records = null,
   ops = cloud,
   homesOps = undefined,
+  payOps = undefined,
 }) {
   const worker = role === 'field_worker';
   const [tab, setTab] = useState(worker ? 'team' : 'tell');
@@ -546,6 +548,7 @@ export default function EveryProperty({
         ['note', 'A note on every home'],
         ['auto', 'Automatic'],
         ...(role === 'owner' ? [['managers', 'Managers’ homes']] : []),
+        ...(role === 'owner' ? [['pay', 'Worker pay and taxes']] : []),
         ...(records ? [['records', 'Bring in records']] : []),
       ];
   return (
@@ -575,6 +578,7 @@ export default function EveryProperty({
       {tab === 'job' && <OnEach key="job" what="job" homes={homes} onEach={onJob} owner={role === 'owner'} />}
       {tab === 'note' && <OnEach key="note" what="note" homes={homes} onEach={onNote} owner={role === 'owner'} />}
       {tab === 'records' && records}
+      {tab === 'pay' && <WorkerYear instanceId={instanceId} invites={invites} {...(payOps ? { ops: payOps } : {})} />}
       {tab === 'managers' && <ManagerHomes instanceId={instanceId} invites={invites} {...(homesOps ? { ops: homesOps } : {})} />}
       {tab === 'auto' && <Automatic instanceId={instanceId} ops={ops} owner={role === 'owner'} />}
     </div>

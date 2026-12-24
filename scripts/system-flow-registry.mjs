@@ -1835,6 +1835,21 @@ const NODES = [
     seeds: [],
     ends: 'Read by every page of the home it lands on; the list of files, and taking one back out, are on the page itself.',
   }),
+  app('app/src/modules/properties/worker-year.js', {
+    id: 'worker-year', name: 'What each worker was paid this year, for their taxes and ours (DR-2317)', purpose: "Pay for jobs and other pay become one total a worker and the owner both read, with what the tax rule asks of each.",
+    reads: [
+      { res: 'db:work_order_crew', token: "'worker_year'" },
+      { res: 'db:worker_payments', token: "'worker_year'" },
+      { res: 'db:worker_tax', token: "'worker_year'" },
+    ],
+    writes: [
+      { res: 'db:worker_payments', token: "'write_worker_payment'" },
+      { res: 'db:work_order_crew', token: "'correct_worker_payment'" },
+      { res: 'db:worker_tax', token: "'set_worker_tax'" },
+    ],
+    seeds: [],
+    ends: "The worker's own card, the owner's list and its file for the tax preparer; the pay itself goes on to the books by unposted_job_pay.",
+  }),
   app('app/src/modules/properties/manager-homes-cloud.js', {
     id: 'manager-homes', name: "A manager's homes, and who opened what (DR-2315)", purpose: 'The owner chooses which homes a manager has and when; opening one writes who, when and why.',
     reads: [
