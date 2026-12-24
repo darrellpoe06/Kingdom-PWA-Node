@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { PLAIN, MAIN, FIELD } from './NasShelf.jsx';
 import ReportActions from '../../components/ReportActions.jsx';
 import { localToday } from '../../lib/giving-records.js';
-import { HOW, LINKS, OPS, daySaid, dueDay, money, standing, toDo } from './worker-year.js';
+import { ASKS_BUSINESS, HOW, LINKS, OPS, daySaid, dueDay, howSaid, money, standing, toDo } from './worker-year.js';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2';
@@ -24,7 +24,7 @@ const COLUMNS = [
   { key: 'how', label: 'How it was paid' },
   { key: 'amount', label: 'Amount', type: 'money', align: 'right' },
 ];
-const linesOf = (lines) => (lines || []).map((l) => ({ on: l.on, for: l.for || '', how: HOW[l.how] || 'Not written down', amount: Number(l.amount) }));
+const linesOf = (lines) => (lines || []).map((l) => ({ on: l.on, for: l.for || '', how: howSaid(l), amount: Number(l.amount) }));
 
 /** A worker's own page: every payment, the total, and what to do. Nothing to ask us for. */
 export function MyPayYear({ ops = OPS, today = localToday() }) {
@@ -136,7 +136,7 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
     <li className="border-t border-[#E8E4DC] py-3" data-testid={`worker-${w.worker}`}>
       <p className="text-sm text-[#1A1815]">
         <strong>{w.name}</strong>: {money(w.counted)}
-        {Number(w.not_counted) > 0 ? `, and ${money(w.not_counted)} by card or business app, which that company reports` : ''}
+        {Number(w.not_counted) > 0 ? `, and ${money(w.not_counted)} by card or as an app business payment, which that company reports` : ''}
       </p>
       <p className={SMALL} data-testid="worker-standing">
         {w.corporation
@@ -195,7 +195,7 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
                 disabled={busy}
                 aria-label={`How ${money(l.amount)} was paid`}
                 data-testid={`how-${l.id}`}
-                onChange={(e) => run(() => ops.correct(l.id, e.target.value))}
+                onChange={(e) => run(() => ops.say(l.id, e.target.value))}
               >
                 {!l.how && <option value="">How was it paid?</option>}
                 {Object.entries(HOW).map(([k, v]) => (
@@ -204,6 +204,28 @@ function OneWorker({ w, year, instanceId, ops, reload }) {
                   </option>
                 ))}
               </select>
+              {ASKS_BUSINESS.includes(l.how) && (
+                <select
+                  className="border border-[#E8E4DC] bg-white text-[#1A1815] px-2 min-h-[44px]"
+                  value={l.business == null ? '' : l.business ? 'yes' : 'no'}
+                  disabled={busy}
+                  aria-label={`Was ${money(l.amount)} sent as a business payment`}
+                  data-testid={`business-${l.id}`}
+                  onChange={(e) => run(() => ops.say(l.id, l.how, e.target.value === 'yes'))}
+                >
+                  {l.business == null && <option value="">Personal or business?</option>}
+                  <option value="no">Sent to them as a person</option>
+                  <option value="yes">Sent as goods and services, or to a business account</option>
+                </select>
+              )}
+              <input
+                className="border border-[#E8E4DC] bg-white text-[#1A1815] px-2 min-h-[44px]"
+                defaultValue={l.ref || ''}
+                maxLength={120}
+                placeholder="Number or note"
+                aria-label={`Confirmation number or note for ${money(l.amount)}`}
+                onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== (l.ref || '') && run(() => ops.say(l.id, l.how, l.business ?? null, e.target.value))}
+              />
               {!l.job && (
                 <button
                   type="button"

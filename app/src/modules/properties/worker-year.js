@@ -4,20 +4,30 @@
 // READ 2026-12-24. IRS Instructions for Forms 1099-MISC and 1099-NEC (Rev. December
 // 2026): $2,000 for payments made in 2026; furnish and file by January 31, or the
 // next business day; card and third-party network payments are on Form 1099-K, not
-// here; most corporations are excepted; a payee who gives no tax number has tax
+// here; an app payment sent as personal, Zelle and Apple Cash are ours to count; most corporations are excepted; a payee who gives no tax number has tax
 // withheld. IRS.gov/IRIS: free filing, with a control code that takes up to 45 days.
 // Illinois Department of Revenue, Publication 110: a 1099 like this one is kept
 // three years and sent only when the state asks.
 import supabase from '../../lib/supabase.js';
 import { necThresholdForYear } from '../../lib/worker-classification.js';
 
+/** Each way by its own name. Whether the app sent it as a business payment is asked apart. */
 export const HOW = Object.freeze({
   cash: 'Cash',
   check: 'Check',
-  bank: 'Bank transfer or Zelle',
+  cashapp: 'Cash App',
+  zelle: 'Zelle',
+  venmo: 'Venmo',
+  paypal: 'PayPal',
+  applecash: 'Apple Cash',
+  bank: 'Bank transfer or direct deposit',
+  'money-order': 'Money order',
   card: 'Credit or debit card',
-  app: 'Business payment app (PayPal, Venmo or Cash App business)',
+  other: 'Another way (say it in the note)',
 });
+/** These three can go to a person or as a business payment, and only the second kind is reported by the app itself. */
+export const ASKS_BUSINESS = Object.freeze(['cashapp', 'venmo', 'paypal']);
+export const howSaid = (l) => `${HOW[l.how] || (l.how === 'app' ? 'Business payment app' : 'Not written down')}${ASKS_BUSINESS.includes(l.how) && l.business ? ', as a business payment' : ''}${l.ref ? `, ${l.ref}` : ''}`;
 export const LINKS = Object.freeze({
   w9: 'https://www.irs.gov/forms-pubs/about-form-w-9',
   nec: 'https://www.irs.gov/forms-pubs/about-form-1099-nec',
@@ -79,6 +89,7 @@ export const OPS = Object.freeze({
     ask(() =>
       c.rpc('write_worker_payment', { p_instance: instanceId, p_worker: p.worker, p_name: p.name, p_amount: p.amount, p_on: p.on, p_how: p.how, p_for: p.what })
     ),
+  say: (id, how, business = null, ref = null, c = supabase) => ask(() => c.rpc('say_how_paid', { p_id: id, p_how: how, p_business: business, p_ref: ref })),
   correct: (id, how, remove = false, c = supabase) => ask(() => c.rpc('correct_worker_payment', { p_id: id, p_how: how, p_remove: remove })),
   tax: (instanceId, t, c = supabase) =>
     ask(() =>

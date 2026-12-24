@@ -30,7 +30,9 @@ export const PRICE_LOOKUP_KEY = 'poetech-plus-monthly';
 export const PRICE_CENTS = 3900;
 export const WEBHOOK_URL = 'https://poetech.us/api/stripe-webhook';
 export const WEBHOOK_API_VERSION = '2024-06-20';
-export const WEBHOOK_EVENTS = Object.freeze(['checkout.session.completed', 'invoice.paid', 'customer.subscription.updated', 'customer.subscription.deleted']);
+export const WEBHOOK_EVENTS = Object.freeze(['checkout.session.completed', 'invoice.paid', 'customer.subscription.updated', 'customer.subscription.deleted',
+  // Rent paid in the app (DR-2321): a bank payment lands days later, or fails, and money can go back.
+  'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'checkout.session.expired', 'payment_intent.payment_failed', 'charge.refunded', 'charge.dispute.created']);
 const TIMEOUT_MS = 20000;
 
 /** 'test' | 'live' | null from the key's own prefix. Pure. */

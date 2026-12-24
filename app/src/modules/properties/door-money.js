@@ -21,7 +21,6 @@ const money = (n) => Math.round(Number(n || 0) * 100) / 100;
 /** The ways the family records money it received: the tenant's ways, and Other. */
 export const RECEIVED_METHODS = Object.freeze([
   ...PAY_METHODS.map(({ id, label }) => ({ id, label })),
-  { id: 'other', label: 'Other' },
 ]);
 
 const monthKey = (v) => String(v || '').slice(0, 7);

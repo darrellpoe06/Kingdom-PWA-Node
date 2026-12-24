@@ -4281,6 +4281,21 @@
       "notes": "Lesson train 10, PR #3297"
     },
     {
+      "id": "2026-12-24-rent-paid-here",
+      "date": "2026-12-24",
+      "task": "Rent paid in the app with every step kept; each way to pay by name",
+      "drs": [
+        "DR-2321"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "l441-rebuild",
       "date": "2026-12-22",
       "task": "Rebuild L441 in place, At the Mouth of Two Witnesses (DR-2157)",

@@ -1855,6 +1855,22 @@ const NODES = [
     seeds: [],
     ends: 'One line on the application, and one alert to the phone that asked, sent by /api/rental-alert.',
   }),
+  app('app/src/modules/properties/online-rent.js', {
+    id: 'online-rent', name: 'Rent paid in the app, every step kept (DR-2321)', purpose: "A tenant pays on the processor's page; each step comes back signed and is kept, and a payment that really landed becomes the rent record.",
+    reads: [
+      { res: 'db:online_rent', token: "from('online_rent')" },
+      { res: 'db:online_rent_steps', token: 'online_rent_steps(*)' },
+      { res: 'db:rent_payee', token: "'rent_pay_here'" },
+    ],
+    writes: [
+      { res: 'db:online_rent', file: 'app/functions/api/rent-checkout.js', token: "'open_online_rent'" },
+      { res: 'db:online_rent_steps', file: 'app/functions/api/stripe-webhook.js', token: "'online_rent_step'" },
+      { res: 'db:rent_records', file: 'app/functions/api/stripe-webhook.js', token: "'online_rent_step'" },
+      { res: 'db:rent_payee', token: "'set_pay_here'" },
+    ],
+    seeds: ['rent-pay'],
+    ends: 'Read by the tenant and the family on the Rent tab, saved as a file from there; the rent itself goes on to the books as every confirmed payment does.',
+  }),
   app('app/src/modules/properties/worker-year.js', {
     id: 'worker-year', name: 'What each worker was paid this year, for their taxes and ours (DR-2317)', purpose: "Pay for jobs and other pay become one total a worker and the owner both read, with what the tax rule asks of each.",
     reads: [
