@@ -75,7 +75,7 @@ export function PickPapers({ papers, setPapers, held = 0 }) {
         {papers.map((p, i) => (
           <li key={`${p.title}${i}`} className="pp-panel-note">
             {label(p.kind)}: {p.title}{' '}
-            <button type="button" className="underline min-h-[44px] px-2" onClick={() => setPapers((all) => all.filter((_, n) => n !== i))}>
+            <button type="button" className="underline min-h-[44px] px-2 focus:outline focus:outline-2" onClick={() => setPapers((all) => all.filter((_, n) => n !== i))}>
               Take it off
             </button>
           </li>
@@ -158,7 +158,7 @@ export function PapersSent({ applicationId, io = { loadPapers, openPaper } }) {
       {Array.isArray(list) &&
         list.map((p) => (
           <div key={p.id} className="border-t border-[#E8E4DC] py-1">
-            <button type="button" className="underline min-h-[44px] text-left" aria-expanded={open?.id === p.id} onClick={() => show(p)}>
+            <button type="button" className="underline min-h-[44px] text-left focus:outline focus:outline-2" aria-expanded={open?.id === p.id} onClick={() => show(p)}>
               {label(p.kind)}: {p.title}, {new Date(p.sent_at).toLocaleDateString()}
             </button>
             {open?.id === p.id &&

@@ -98,7 +98,7 @@ export function DocReader({ doc, onEnd = null, onRecorded = null }) {
       {state.failed && (
         <p role="alert" className="text-sm text-[#B85838] mt-2" data-testid="reading-not-recorded">
           We could not record that you opened this.{' '}
-          <button type="button" className="underline min-h-[44px]" onClick={() => setAgain((n) => n + 1)}>
+          <button type="button" className="underline min-h-[44px] focus:outline focus:outline-2" onClick={() => setAgain((n) => n + 1)}>
             Try again
           </button>
         </p>

@@ -130,7 +130,7 @@ export function ApplicationFields({ values, set, blankNow = () => false, only = 
               {f.na && values[key] !== NOT_APPLICABLE && (
                 <button
                   type="button"
-                  className="underline min-h-[44px] mb-3 text-left"
+                  className="underline min-h-[44px] mb-3 text-left focus:outline focus:outline-2"
                   onClick={() => set(key)({ target: { value: NOT_APPLICABLE } })}
                   aria-label={`Not applicable: ${f.label}, ${section.title}`}
                 >
@@ -165,7 +165,7 @@ export function BeforeItGoes({ blanks, goTo, onSend, busy, ring = '' }) {
     <ul>
       {rows.map((b) => (
         <li key={b.key}>
-          <button type="button" className={`underline min-h-[44px] text-left ${ring}`} onClick={() => goTo(b.key)}>
+          <button type="button" className={`underline min-h-[44px] text-left focus:outline focus:outline-2 ${ring}`} onClick={() => goTo(b.key)}>
             {b.label} <span className="font-normal">({b.section})</span>
           </button>
         </li>
@@ -187,7 +187,7 @@ export function BeforeItGoes({ blanks, goTo, onSend, busy, ring = '' }) {
           {list(rest)}
         </>
       )}
-      <button type="button" disabled={busy} onClick={onSend} className={`pp-btn mt-3 ${ring}`} data-testid="send-as-it-is">
+      <button type="button" disabled={busy} onClick={onSend} className={`pp-btn mt-3 focus:outline focus:outline-2 ${ring}`} data-testid="send-as-it-is">
         {busy ? 'Sending…' : 'I do not have these. Send it as it is'}
       </button>
     </div>

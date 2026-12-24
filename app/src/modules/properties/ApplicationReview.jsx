@@ -182,7 +182,7 @@ export default function ApplicationReview({ app, io = IO }) {
       {state.kind === 'failed' && (
         <p role="alert" className="text-sm text-[#8C2F2F]">
           The calls could not be read. That is not the same as none being made.{' '}
-          <button type="button" className="underline min-h-[44px]" onClick={read}>
+          <button type="button" className="underline min-h-[44px] focus:outline focus:outline-2" onClick={read}>
             Read again
           </button>
         </p>

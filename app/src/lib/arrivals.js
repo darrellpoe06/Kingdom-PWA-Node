@@ -51,6 +51,7 @@
 // screen an arrival lives on marks that whole kind seen; the bell itself
 // marks nothing, so a glance at the list never silences what it lists.
 // =============================================================================
+import { ARRIVALS_EVENT } from './arrivals-event.js';
 import { arrivalText } from './notify-readiness.js';
 import { buildStageTimes } from './lesson-pipeline.js';
 import { currentDoor, messageLandingHere } from './app-doors.js';
@@ -161,7 +162,7 @@ export function serviceArrivals(videos, { since = '' } = {}) {
 }
 
 /** The in-page event the watcher raises on every change: { count, items, all }. */
-export const ARRIVALS_EVENT = 'poetech:arrivals';
+export { ARRIVALS_EVENT };
 /** The in-page event a screen raises when it opens: { kinds }. */
 export const ARRIVALS_SEEN_EVENT = 'poetech:arrivals-seen';
 

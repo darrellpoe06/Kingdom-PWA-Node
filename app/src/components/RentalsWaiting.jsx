@@ -10,7 +10,7 @@
 // one is answered: opening a page is not an answer.
 // =============================================================================
 import React, { useEffect, useState } from 'react';
-import { ARRIVALS_EVENT } from '../lib/arrivals.js';
+import { ARRIVALS_EVENT } from '../lib/arrivals-event.js';
 import { currentDoor } from '../lib/app-doors.js';
 
 const KINDS = ['application-new', 'tenant-form-new'];
