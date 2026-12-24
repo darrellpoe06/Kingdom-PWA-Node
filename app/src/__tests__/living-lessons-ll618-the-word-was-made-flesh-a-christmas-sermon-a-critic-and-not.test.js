@@ -44,4 +44,3 @@ describe('L618 — the claims tested, the Word made flesh, why He allows it in e
     expect(UNCHECKED).toMatch(/re-review: 2027-03-24/);
   });
 });
-

@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // 2026-12-24, train 23: the unseen world answered by the Word, without paranoia, sensation or superstition.
+    'll619-',
     // L613 four questions for every feed: the simple believeth every word (DR-2300)
     'll613-',
     // L612 a man killed on a subway platform: of one blood all nations (DR-2299)

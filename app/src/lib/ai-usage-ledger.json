@@ -2172,6 +2172,21 @@
       "notes": ""
     },
     {
+      "id": "l619-greater-is-he-that-is-in-you",
+      "date": "2026-12-24",
+      "task": "L619 lesson from app row 37d2d516",
+      "drs": [
+        "DR-2335"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l613-simple-believeth-2300",
       "date": "2026-12-23",
       "task": "L613 The Simple Believeth Every Word",
