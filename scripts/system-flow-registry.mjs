@@ -1818,6 +1818,19 @@ const NODES = [
     ],
     seeds: ['how-we-talk'],
   }),
+  app('app/src/modules/properties/manager-homes-cloud.js', {
+    id: 'manager-homes', name: "A manager's homes, and who opened what (DR-2315)", purpose: 'The owner chooses which homes a manager has and when; opening one writes who, when and why.',
+    reads: [
+      { res: 'db:manager_homes', token: "from('manager_homes')" },
+      { res: 'db:home_openings', file: 'app/src/modules/properties/team-activity-cloud.js', token: "from('home_openings')" },
+    ],
+    writes: [
+      { res: 'db:manager_homes', token: "'set_manager_homes'" },
+      { res: 'db:home_openings', token: "'open_home'" },
+    ],
+    seeds: [],
+    ends: 'Read by the owners in What your team did, under People.',
+  }),
   app('app/src/modules/properties/job-crew.js', {
     id: 'job-crew', name: 'A job and its crew (DR-2293, DR-2294)', purpose: 'Whoever runs a job puts people on it, chooses what each sees, reads their answers, takes them off, and tells the tenant one update with a day.',
     reads: [{ res: 'db:work_order_crew', token: "from('work_order_crew')" }, { res: 'db:job_facts', token: "'read_job_facts'" }],

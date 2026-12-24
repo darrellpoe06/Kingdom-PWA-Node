@@ -7412,6 +7412,21 @@
       "notes": "45/45 teaching + course; 77 verses filled verbatim."
     },
     {
+      "id": "2026-12-24-managers-homes",
+      "date": "2026-12-24",
+      "task": "Managers' homes by reason, and the log of who opened what",
+      "drs": [
+        "DR-2315"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "dr-1937-first-enoch-read-by-the-word",
       "date": "2026-12-16",
       "task": "First Enoch on its own shelf in the older-books tab, with the places in the 66 to open first",

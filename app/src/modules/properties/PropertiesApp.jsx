@@ -65,6 +65,7 @@ import { toTimelineEvents } from './systems.js';
 import { archiveOf } from './apartment.js';
 import { arrangePhotos } from './picture-order-cloud.js';
 import EveryProperty from './EveryProperty.jsx';
+import ManagerHomes, { ClosedHomes } from './ManagerHomes.jsx'; import { openHome } from './manager-homes-cloud.js';
 import { runReminders } from './every-property-cloud.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
@@ -1099,6 +1100,10 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // The same two writes the home's own tabs make.
   const seesEvery = !preview && (role === 'owner' || role === 'manager' || role === 'field_worker');
   const everyInstance = activeRental?.instance_id || activeDoor?.instance_id || rentals[0]?.instance_id || doors[0]?.instance_id || null;
+  // WHO OPENED WHICH HOME, AND WHY (DR-2315): written when somebody we let in opens
+  // one. The database says the reason; the family's own opening is not written.
+  const opener = !preview && (role === 'manager' || role === 'field_worker');
+  useEffect(() => { if (opener && rentalId && !every) openHome(rentalId); }, [opener, rentalId, every]);
   const onEveryHome = {
     where: (rentalId) => {
       const home = rentals.find((x) => x.id === rentalId);
@@ -1528,11 +1533,12 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           So every door-scoped tab now carries the door's name, and says plainly
           when none is chosen instead of rendering an empty surface that looks
           like a property with no rooms. */}
+      {!preview && role === 'manager' && <ClosedHomes instanceId={everyInstance} onOpened={(id) => { setActiveId(id); refresh(); }} />}
       {every && seesEvery && (
         <EveryProperty
           instanceId={everyInstance} role={role} me={me}
           homes={rentals.filter((x) => !isOwnHome(x) && x.instance_id === everyInstance).map((x) => ({ id: x.id, home: homeName(x) }))}
-          onJob={onEveryHome.job} onNote={onEveryHome.note} onPapers={() => setTab('documents')}
+          onJob={onEveryHome.job} onNote={onEveryHome.note} onPapers={() => setTab('documents')} invites={invites}
         />
       )}
       {!every && DOOR_SCOPED.has(activeTab) && (
@@ -1967,7 +1973,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }} />
               {/* WHO SEES WHAT (DR-1198): the evaluated matrix, read where
                   people are invited, one face at a time. */}
-              {role === 'owner' && !preview && <TeamActivity invites={invites} />} {role === 'owner' && !preview && <HowWeTalk invites={invites} />}
+              {role === 'owner' && !preview && <TeamActivity invites={invites} />} {role === 'owner' && !preview && <ManagerHomes instanceId={everyInstance} invites={invites} />} {role === 'owner' && !preview && <HowWeTalk invites={invites} />}
               {(role === 'owner' || role === 'manager') && <AccessMatrix />}
             </>);
           default:
