@@ -4,7 +4,7 @@
     "functions": 35,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 343,
+    "tables": 345,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1550,6 +1550,12 @@
       "policies": 1
     },
     {
+      "table": "home_openings",
+      "definedIn": "infra/supabase/migrations-auto/0376-a-managers-homes-and-who-opened-what.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "household_openers",
       "definedIn": "infra/supabase/migrations-auto/0254-the-house-openers-and-every-press-of-one.sql",
       "rls": true,
@@ -1764,6 +1770,12 @@
       "definedIn": "infra/supabase/schema-v2.2-rentals.sql",
       "rls": true,
       "policies": 6
+    },
+    {
+      "table": "manager_homes",
+      "definedIn": "infra/supabase/migrations-auto/0376-a-managers-homes-and-who-opened-what.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "market_watchlist",

@@ -920,7 +920,8 @@ async function run() {
       await form.getByLabel('Monthly rent').fill('900');
       await form.getByTestId('add-door-save').click();
       await waitFor(() => sql(`SELECT slug || '|' || display_name || '|' || property_type || '|' || coalesce(monthly_rent::text, '') FROM rentals WHERE instance_id = (SELECT id FROM instances WHERE slug = 'll-${NEWLL_HEX}')`) === 'r-12elmstreetapt2|12 Elm Street Apt 2|duplex|900.00', 'the first door to land on the landlord\'s space');
-      await lp.getByText('12 Elm Street').first().waitFor({ timeout: 20000 });
+      // The home is chosen in the picker, beside Every property (DR-2310): read what it shows.
+      await waitFor(async () => /12 Elm Street/.test(await lp.getByTestId('door-picker').evaluate((el) => el.selectedOptions[0]?.textContent || '').catch(() => '')), 'the new home to be the one chosen');
       await lp.screenshot({ path: join(SHOTS, 'L1-first-door.png'), fullPage: true });
     });
   } finally {
