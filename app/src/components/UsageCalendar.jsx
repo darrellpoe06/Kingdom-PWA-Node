@@ -57,7 +57,7 @@ export default function UsageCalendar() {
             <div className="border border-[#E8E4DC] mt-1">
               {board.map((p, i) => (
                 <div key={p.userId} className="flex flex-wrap items-center gap-2 px-2.5 py-1.5 border-b border-[#F2EEE6] last:border-b-0" data-testid="usage-person">
-                  <span className="text-[0.625rem] text-[#8A867E] w-4">{i + 1}.</span>
+                  <span className="text-[0.625rem] text-[#6B665E] w-4">{i + 1}.</span>
                   <button type="button" onClick={() => setWho((cur) => (cur === p.userId ? '' : p.userId))} aria-pressed={who === p.userId} data-testid="usage-person-name"
                     className={`basis-full sm:basis-auto sm:flex-1 min-w-0 break-words text-left text-[0.8125rem] focus:outline focus:outline-2 focus:outline-[#B85838] ${who === p.userId ? 'text-[#B85838] font-semibold' : 'text-[#1A1815]'}`}>
                     {p.name || `account ${String(p.userId).slice(0, 8)}`}
@@ -88,14 +88,14 @@ export default function UsageCalendar() {
           {grid ? (
             <div className="mt-1 overflow-x-auto" data-testid="usage-grid">
               <div className="grid gap-0.5" style={{ gridTemplateColumns: 'repeat(7, minmax(1.25rem, 1fr))' }}>
-                {WEEKDAY_SHORT.map((s) => <div key={s} className="text-[0.5rem] text-center text-[#8A867E]">{s}</div>)}
+                {WEEKDAY_SHORT.map((s) => <div key={s} className="text-[0.5rem] text-center text-[#6B665E]">{s}</div>)}
                 {grid.weeks.flat().map((c) => {
                   const level = grid.max ? c.n / grid.max : 0;
                   const bg = c.future ? 'transparent' : (c.n === 0 ? '#F2EEE6' : `rgba(90,110,61,${0.25 + 0.75 * level})`);
                   return <div key={c.day} className="h-5 border border-[#E8E4DC] text-[0.5rem] text-center leading-5 text-[#1A1815]" style={{ background: bg }} title={`${c.day}: ${c.n}`} data-day={c.day} data-n={c.n}>{c.n > 0 ? c.n : ''}</div>;
                 })}
               </div>
-              <div className="text-[0.5625rem] text-[#8A867E] mt-0.5">{grid.start} to {grid.end} · the darker the day, the more it was used · a number is that day&rsquo;s count</div>
+              <div className="text-[0.5625rem] text-[#6B665E] mt-0.5">{grid.start} to {grid.end} · the darker the day, the more it was used · a number is that day&rsquo;s count</div>
             </div>
           ) : null}
         </>

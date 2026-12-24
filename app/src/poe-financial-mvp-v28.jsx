@@ -34,7 +34,7 @@ import { accessState, isPublicChurchRoute, wearsChurchBrand, isChurchLinkVisit, 
 import { pickInitialSeed } from './lib/demo-seed-choice.js';
 import { PROPOSED_COHORT_START, resolveCohort, CLASS_INTEREST_TAG, extractClassRoster } from './lib/church-classes.js';
 import { COLG_DEFAULT_CHURCH } from './lib/default-church.js';
-import { LOVE_CORNER_BRAND, isChurchDoorContext } from './lib/church-own-door.js';
+import { LOVE_CORNER_BRAND, enterChurchDoorContext } from './lib/church-own-door.js';
 import { enterTlcDoorContext } from './lib/tlc-door.js';
 import TlcPublicDoor from './components/TlcPublicDoor.jsx';
 import {
@@ -1013,7 +1013,7 @@ export default function PoeFinancialSystem() {
   // bare ?view=church, which nav-history also writes for the in-app Church
   // tab: that collision made a RELOAD of the Church tab boot as the Love
   // Corner app (Darrell 2026-07-30). Pure signal in lib/church-own-door.js.
-  const [churchDoorOnly] = useState(() => isChurchDoorContext());
+  const [churchDoorOnly] = useState(() => enterChurchDoorContext());
   const [churchBrandRoute, poetechLessonLink] = useState(() => [isPublicChurchRoute(), isPoeTechLessonLink()])[0]; // brand follows the DOOR (DR-0290) and a PoeTech-subject lesson wears PoeTech (DR-1428)
   const churchLinkVisit = isChurchLinkVisit({ route: churchBrandRoute, view }); // ALL three interruptions (DR-0292)
   // TLC client door (Darrell 2026-07-13: "when will I be able to send a TLC

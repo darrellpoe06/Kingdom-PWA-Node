@@ -748,7 +748,7 @@ export function DoorsBoard({
                   {x.cover ? (
                     <SharpPicture photo={x.cover} loadImage={loadImage} loadThumb={loadThumb} alt={x.cover.caption || x.label} className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E]">No photo</span>
+                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E]">No photo</span>
                   )}
                 </div>
                 <div className="p-2">
@@ -814,7 +814,7 @@ export function DoorsBoard({
                 {x.cover ? (
                   <SharpPicture photo={x.cover} loadImage={loadImage} loadThumb={loadThumb} alt={x.cover.caption || x.label} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] text-center px-1">No photo</span>
+                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] text-center px-1">No photo</span>
                 )}
               </div>
               <button
@@ -947,7 +947,7 @@ function OurHomes({ rows = [], canManage = false, busy = false, onPick, onEditRe
                 {x.cover ? (
                   <SharpPicture photo={x.cover} loadImage={loadImage} loadThumb={loadThumb} alt={x.cover.caption || x.label} className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] text-center px-1">No photo</span>
+                  <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] text-center px-1">No photo</span>
                 )}
               </div>
               <button

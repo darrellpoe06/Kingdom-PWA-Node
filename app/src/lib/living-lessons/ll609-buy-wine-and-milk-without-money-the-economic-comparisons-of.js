@@ -1,4 +1,4 @@
-// L609 — Buy Wine and Milk Without Money: the economic comparisons of Yahweh and of Jesus (DR-2285).
+// L609 — Buy Wine and Milk Without Money: the economic comparisons of Yahweh, from the Prophets to the Parables (DR-2285, DR-2296).
 // Darrell, spoken into the working session 2026-12-23: Yahweh does economic comparisons, Jesus does economic
 // comparison, the servant who brought back the same money was put out, so managing and stewarding belong in the lessons.
 //
@@ -15,13 +15,13 @@ export const ADDED = '2026-12-23';
 export default {
   id: 'll609-buy-wine-and-milk-without-money-the-economic-comparisons-of',
   title:
-    'Buy Wine and Milk Without Money: The Economic Comparisons of Yahweh and of Jesus, the Three Servants by the Numbers, and the Steward’s Five Questions',
-  bigIdea: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH AND OF JESUS. Yahweh and Jesus both teach with prices, returns, debts and ledgers. This lesson works their numbers, from the bag with holes to the servant who gave back exactly what he was handed, and turns them into five questions for a home, a business or a first job. "Wherefore do ye spend money for that which is not bread?" (Isaiah 55:2) And: "Thou oughtest therefore to have put my money to the exchangers" (Matthew 25:27)`,
+    'Buy Wine and Milk Without Money: The Economic Comparisons of Yahweh, from the Prophets to the Parables, the Three Servants by the Numbers, and the Steward’s Five Questions',
+  bigIdea: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH, FROM THE PROPHETS TO THE PARABLES. Yahweh teaches with prices, returns, debts and ledgers. This lesson works His numbers, from the bag with holes to the servant who gave back exactly what he was handed, and turns them into five questions for a home, a business or a first job. "Wherefore do ye spend money for that which is not bread?" (Isaiah 55:2) And: "Thou oughtest therefore to have put my money to the exchangers" (Matthew 25:27)`,
   inApp: `This week, do four things. Read Matthew 25:14-30 and write what you have been handed in money, hours, skill and people. Read Haggai 1:5-6 and find one hole in the bag, with its cost for a year. Read Luke 14:28 and count one plan before you start it. Then set a day to answer the steward's five questions out loud with someone you trust. "Consider your ways." (Haggai 1:5) Provenance, stated plainly: Darrell spoke this lesson into the app; the worth of a talent is the common reckoning, and the growth rates are worked examples, not promises.`,
   anchor: {
     ref: 'Matthew 25:27',
     theme:
-      'The money comparisons of Yahweh and of Jesus, side by side and worked: price and worth (Isaiah 55:1-2; Proverbs 3:14), labor and result (Haggai 1:5-6; Isaiah 5:4), land priced by its harvests (Leviticus 25:14-16), clean and fruitful (Proverbs 14:4), little and right (Proverbs 16:8), the builder and the merchant (Luke 14:28; Matthew 13:45-46), the whole world and a soul (Mark 8:36), two debts (Luke 7:41; Matthew 18:24, 18:28), the widow’s share (Luke 21:3), the three servants (Matthew 25:15-30), interest and the poor (Leviticus 25:35-36), the limits (Luke 12:15, 12:20; Deuteronomy 8:18), and the account we give (Proverbs 27:23; Luke 16:10).',
+      'The money comparisons of Yahweh, by the prophets and from His own mouth in the parables, side by side and worked: price and worth (Isaiah 55:1-2; Proverbs 3:14), labor and result (Haggai 1:5-6; Isaiah 5:4), land priced by its harvests (Leviticus 25:14-16), clean and fruitful (Proverbs 14:4), little and right (Proverbs 16:8), the builder and the merchant (Luke 14:28; Matthew 13:45-46), the whole world and a soul (Mark 8:36), two debts (Luke 7:41; Matthew 18:24, 18:28), the widow’s share (Luke 21:3), the three servants (Matthew 25:15-30), interest and the poor (Leviticus 25:35-36), the limits (Luke 12:15, 12:20; Deuteronomy 8:18), and the account we give (Proverbs 27:23; Luke 16:10).',
   },
   benefits: [
     `You learn to tell price from worth: "Wherefore do ye spend money for that which is not bread?" (Isaiah 55:2)`,
@@ -45,9 +45,9 @@ export default {
       verse: 'Leviticus 25:36',
     },
   ],
-  lesson: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH AND OF JESUS.
+  lesson: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH, FROM THE PROPHETS TO THE PARABLES.
 
-WHERE THIS CAME FROM. Darrell spoke this one into the app. His point, given here for its meaning: Yahweh makes economic comparisons, and so does Jesus. The master in the parable hands money to three men, and the one who brings back only what he was given is put out. So learning to manage and to steward is a big matter, and it belongs in the lessons. Our lesson Faithful Over a Few Things teaches the joy of the master. This one sits down with the figures.
+WHERE THIS CAME FROM. Darrell spoke this one into the app. His point, given here for its meaning: Yahweh makes economic comparisons, by the prophets and again in the parables of Jesus. Jesus is Yahweh, and so is the Father, and so is the Holy Spirit: One. "I and my Father are one." (John 10:30) The master in the parable hands money to three men, and the one who brings back only what he was given is put out. So learning to manage and to steward is a big matter, and it belongs in the lessons. Our lesson Faithful Over a Few Things teaches the joy of the master. This one sits down with the figures.
 
 YAHWEH COMPARES PRICE WITH WORTH. He asks buyers a buyer's question: "Wherefore do ye spend money for that which is not bread? and your labour for that which satisfieth not?" (Isaiah 55:2) Price is what you hand over. Worth is what it does for you. A thing can be cheap and still be a waste. And His own best goods carry no price at all: "come, buy wine and milk without money and without price" (Isaiah 55:1) He sets Wisdom beside the metals market: "For the merchandise of it is better than the merchandise of silver, and the gain thereof than fine gold." (Proverbs 3:14)
 
@@ -83,11 +83,11 @@ JESUS. Jesus, the Lamb of Yahweh and His Eternal Son, made the trade nobody else
 
 TALK ABOUT IT TOGETHER. Parents, talk with your children about money this week, read Matthew 25:14-30 together, and give each child the same small sum to report on next Saturday. Ask your parents or grandparents about the best and worst money decision they ever made. Read Haggai 1:5-6 with a friend, and talk about one hole in each of your bags.`,
   levels: {
-    child: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH AND OF JESUS.
+    child: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH, FROM THE PROPHETS TO THE PARABLES.
 
-This lesson is about using what Yahweh gives us. He likes to compare things. Jesus does too.
+This lesson is about using what Yahweh gives us. He likes to compare things. Jesus is Yahweh, and He did it when He walked here with us.
 
-WHO SAID THIS. Darrell told us this idea. He said Yahweh compares prices and work. He said Jesus told a story about money and three helpers. So we should learn to take good care of things.
+WHO SAID THIS. Darrell told us this idea. He said Yahweh compares prices and work. Jesus is Yahweh, and He told a story about money and three helpers. So we should learn to take good care of things.
 
 IS IT WORTH IT? Yahweh asked, "Wherefore do ye spend money for that which is not bread?" (Isaiah 55:2) That means, why buy things that do not help you? A toy can cost a little and break in one day. Good food makes you strong. Before you buy, ask if it is worth it.
 
@@ -120,11 +120,11 @@ WEIGHED BY THE WORD. It is good to count, save and grow what we have. It is bad 
 JESUS. Jesus, the Lamb of Yahweh, paid for us. No one could buy what He gives. He gives it free.
 
 TALK ABOUT IT TOGETHER. Parents, talk with your children about the three helpers, read Matthew 25:14-30 together, and give them a coin to care for. Ask your grandparents what they saved up for when they were small. Read Luke 21:1-4 with a friend and share something you have.`,
-    youth: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH AND OF JESUS.
+    youth: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH, FROM THE PROPHETS TO THE PARABLES.
 
-Did you know Jesus talked like a business owner? So did Yahweh. They compare price and worth, work and results, what you got and what you did with it.
+Did you know Yahweh talks like a business owner? He did it through the prophets, and He did it in person, because Jesus is Yahweh. He compares price and worth, work and results, what you got and what you did with it.
 
-WHERE THIS CAME FROM. Darrell spoke this idea into the app. His point: if Yahweh and Jesus both teach by comparing money, then learning to manage it is a big deal for us too.
+WHERE THIS CAME FROM. Darrell spoke this idea into the app. His point: if Yahweh teaches by comparing money, all the way from the prophets to the parables, then learning to manage it is a big deal for us too.
 
 PRICE IS NOT WORTH. Yahweh asked, "Wherefore do ye spend money for that which is not bread? and your labour for that which satisfieth not?" (Isaiah 55:2) Think about the last thing you bought that you forgot about in a week. The price was what you paid. The worth was what it did for you. Then He says something no store says: "buy wine and milk without money and without price" (Isaiah 55:1) The best things He has are free.
 
@@ -153,11 +153,11 @@ WEIGHED BY THE WORD. Counting, saving and building are near His Ways. Greed is f
 JESUS. Jesus, the Lamb of Yahweh, paid a debt we could never pay, and He gives it to us free.
 
 TALK ABOUT IT TOGETHER. Parents, tell your kids about one time you wasted money and what you learned, and read Matthew 25:14-30 together. Ask your parents to show you one real bill and what it pays for. Read Haggai 1:5-6 with a friend and talk about one hole in each of your bags.`,
-    teen: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH AND OF JESUS.
+    teen: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH, FROM THE PROPHETS TO THE PARABLES.
 
-If you've ever been told that faith and finance don't mix, somebody skipped a lot of verses. Yahweh and Jesus both reason with prices, returns, debts and ledgers. This lesson follows their math.
+If you've ever been told that faith and finance don't mix, somebody skipped a lot of verses. Yahweh reasons with prices, returns, debts and ledgers, in the prophets and in the parables. Jesus is Yahweh, and so is the Father, and so is the Holy Spirit: One. "I and my Father are one." (John 10:30) This lesson follows His math.
 
-WHERE THIS CAME FROM. Darrell spoke it into the app: Yahweh does economic comparison, Jesus does it too, and the man who brought back exactly what he was handed lost his place. So managing and stewarding matter, and we ought to explain how they work.
+WHERE THIS CAME FROM. Darrell spoke it into the app: Yahweh does economic comparison, by the prophets and again as Jesus in the parables, and the man who brought back exactly what he was handed lost his place. So managing and stewarding matter, and we ought to explain how they work.
 
 YAHWEH'S COMPARISONS. Price against worth: "Wherefore do ye spend money for that which is not bread? and your labour for that which satisfieth not?" (Isaiah 55:2) Effort against result: "he that earneth wages earneth wages to put it into a bag with holes" (Haggai 1:6) His first instruction there isn't to earn more. It's an audit: "Consider your ways." (Haggai 1:5) Cost against output: "Where no oxen are, the crib is clean: but much increase is by the strength of the ox." (Proverbs 14:4) An empty stall costs nothing to keep up and produces nothing either. And He told Israel to price land by how many harvests were left before it went back to its family: "according to the number of the years of the fruits doth he sell unto thee" (Leviticus 25:16) That's how an investor thinks about a rental today: what will it still produce, and for how long?
 
@@ -182,11 +182,11 @@ WEIGHED BY THE WORD. Near His Ways: counting the cost, checking results, putting
 JESUS. Jesus, the Lamb of Yahweh, paid what no balance could cover, and He offers it without price.
 
 TALK ABOUT IT TOGETHER. Parents, share one real budget line with your kids and how you decided it, and read Matthew 25:14-30 together. Ask your parents which money risk they're glad they took. Read Leviticus 25:35-37 with a friend and talk about how it compares with an ad for a quick loan.`,
-    senior: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH AND OF JESUS.
+    senior: `BUY WINE AND MILK WITHOUT MONEY: THE ECONOMIC COMPARISONS OF YAHWEH, FROM THE PROPHETS TO THE PARABLES.
 
-Many of us have kept books for a household, a church or a business, whether or not anyone called it that. This lesson will feel familiar, because Yahweh and Jesus keep books too, and they teach by comparing one column with another.
+Many of us have kept books for a household, a church or a business, whether or not anyone called it that. This lesson will feel familiar, because Yahweh keeps books too, and He teaches by comparing one column with another.
 
-WHERE THIS CAME FROM. Darrell spoke this into the app. He observed that Yahweh makes economic comparisons, that Jesus does the same, and that the servant who returned the exact sum he had received was put out. Management and stewardship are therefore a large matter in the Word, and he asked that our lessons explain them.
+WHERE THIS CAME FROM. Darrell spoke this into the app. He observed that Yahweh makes economic comparisons, by the prophets and in the parables of Jesus, and that the servant who returned the exact sum he had received was put out. Jesus is Yahweh, and so is the Father, and so is the Holy Spirit: One. "I and my Father are one." (John 10:30) Management and stewardship are therefore a large matter in the Word, and he asked that our lessons explain them.
 
 HOW YAHWEH COMPARES. He compares price with worth: "Wherefore do ye spend money for that which is not bread? and your labour for that which satisfieth not?" (Isaiah 55:2) He compares labor with result: "Ye have sown much, and bring in little" (Haggai 1:6) and His remedy begins with reflection: "Consider your ways." (Haggai 1:5) He compares a small honest income with a large crooked one: "Better is a little with righteousness than great revenues without right." (Proverbs 16:8) He even set the method for pricing a field, by the harvests remaining before the jubilee: "According to the multitude of years thou shalt increase the price thereof" (Leviticus 25:16) Anyone who has bought or sold rental property has used the same reasoning, weighing the income still to come.
 
@@ -277,13 +277,13 @@ TALK ABOUT IT TOGETHER. Grandparents, tell your grandchildren about one purchase
   facilitator: {
     talkingPoints: [
       'Say at the start that Darrell spoke this lesson into the app, that the worth of a talent is the common reckoning, and that every growth rate is a worked example and not a promise.',
-      'Draw two columns, what Yahweh compares (Isaiah 55:1-2; Haggai 1:5-6; Isaiah 5:4; Leviticus 25:14-16; Proverbs 14:4, 16:8) and what Jesus compares (Luke 14:28; Matthew 13:45-46; Mark 8:36; Luke 7:41; Matthew 18:24, 18:28; Luke 21:3).',
+      'Draw two columns of what Yahweh compares, first by the prophets, the Law and the Proverbs (Isaiah 55:1-2; Haggai 1:5-6; Isaiah 5:4; Leviticus 25:14-16; Proverbs 14:4, 16:8) and then from His own mouth as Jesus (Luke 14:28; Matthew 13:45-46; Mark 8:36; Luke 7:41; Matthew 18:24, 18:28; Luke 21:3).',
       'Work the three servants on the board: 6,000 days is one talent; 300 days a year makes twenty years; five, two and one become about a hundred, forty and twenty years of pay (Matthew 25:15). Then ask what the third man could have done (Matthew 25:27).',
       'Hold the limits: the poor are not judged lazy (Luke 21:3-4), a brother in need is never income (Leviticus 25:35-36), and wealth is not the score (Luke 12:15, 12:20).',
       'This is teaching and not financial advice. Send anyone with a decision about their own savings or debt to someone qualified who can see their whole situation.',
     ],
     howToRun:
-      'About an hour. Five minutes on where it came from, ten on Yahweh’s comparisons, ten on the comparisons of Jesus, fifteen on the three servants with the arithmetic done by the group, five on interest and the poor, and fifteen for each person to answer the steward’s five questions on paper. Close with the talk-together line and a date to give account to one another.',
+      'About an hour. Five minutes on where it came from, ten on what Yahweh said by the prophets, ten on what He said in the parables as Jesus, fifteen on the three servants with the arithmetic done by the group, five on interest and the poor, and fifteen for each person to answer the steward’s five questions on paper. Close with the talk-together line and a date to give account to one another.',
     discussionPrompts: [
       'What have you bought that cost little and was worth a great deal, or the other way around?',
       'What have you buried because you were afraid, and what is the smallest first step to put it to work?',

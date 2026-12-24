@@ -1835,6 +1835,21 @@
       "notes": ""
     },
     {
+      "id": "yahweh-is-one",
+      "date": "2026-12-24",
+      "task": "Yahweh is One in every title and sentence",
+      "drs": [
+        "DR-2296"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "the-corpus-writes-the-verse",
       "date": "2026-12-01",
       "task": "The lesson queue has not moved: 45 rows at their attempt ceiling, 33 of the 36 with stored verdicts refused on not-the-verse while only 2 carry nothing but the voice fault. The writer now names the verse as a token and the builder writes the words from the KJV on disk before any gate, so a named verse cannot be misquoted",
@@ -11547,6 +11562,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "readable-and-still",
+      "date": "2026-12-24",
+      "task": "Every look readable, colorblind measured, each app keeps its look, papers open in place",
+      "drs": [
+        "DR-2297"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 40,
       "notes": ""
     },
     {

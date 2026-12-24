@@ -58,20 +58,19 @@ const lbl = 'block text-[0.625rem] uppercase tracking-wider text-[#6B665E] mb-1'
 // Amber for "unknown" on purpose: a gap in the record is a thing to go and find
 // out, not a neutral state to scroll past.
 const TONE = {
-  ok: { color: '#2F5D50', word: 'OK' },
-  due: { color: '#B8860B', word: 'Due' },
-  'near-end': { color: '#B8860B', word: 'Ageing' },
-  unknown: { color: '#8A6D1F', word: 'Unknown' },
-  overdue: { color: '#B23A2E', word: 'Overdue' },
-  'past-life': { color: '#B23A2E', word: 'Past life' },
-  none: { color: '#6B665E', word: '—' },
+  ok: { tone: 'text-[#2F5D50] border-[#2F5D50]', word: 'OK' },
+  due: { tone: 'text-[#8A6510] border-[#8A6510]', word: 'Due' },
+  'near-end': { tone: 'text-[#8A6510] border-[#8A6510]', word: 'Ageing' },
+  unknown: { tone: 'text-[#8A6510] border-[#8A6510]', word: 'Unknown' },
+  overdue: { tone: 'text-[#8C2F2F] border-[#8C2F2F]', word: 'Overdue' },
+  'past-life': { tone: 'text-[#8C2F2F] border-[#8C2F2F]', word: 'Past life' },
+  none: { tone: 'text-[#6B665E] border-[#6B665E]', word: '—' },
 };
 
 const Pill = ({ state, children }) => {
   const t = TONE[state] || TONE.none;
   return (
-    <span className="text-[0.5625rem] uppercase tracking-wider font-semibold border px-1.5 py-0.5"
-      style={{ color: t.color, borderColor: t.color }}>
+    <span className={`text-[0.6875rem] uppercase tracking-wider font-semibold border px-1.5 py-0.5 ${t.tone}`}>
       {children || t.word}
     </span>
   );
@@ -148,7 +147,7 @@ export function SystemsTab({
           guessed, because a replacement plan built on a guess is worse than one that admits the gap.
         </p>
 
-        {error && <p className="text-[0.8125rem] text-[#B23A2E] leading-relaxed mb-2">{error}</p>}
+        {error && <p className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mb-2">{error}</p>}
 
         {board.count === 0 && (
           <div>

@@ -209,7 +209,7 @@ function DoorContext({ rental, tenancy, data = {}, open = [], onChange, onGo, ta
     <div className="border-l-2 bg-white px-3 py-2 mb-3" style={{ borderColor: ACCENT }}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="min-w-0">
-          <span className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#8A867E] block">You are in</span>
+          <span className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#6B665E] block">You are in</span>
           <span className="text-[0.9375rem] text-[#1A1815]">{label}</span>
           {where && where !== label && (
             <span className="text-[0.75rem] text-[#5A5751] block leading-snug">{where}</span>
@@ -1407,7 +1407,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       <div className="flex flex-wrap gap-1 mb-3">
         {/* DR-1627: this face's places as one sheet; door only, PoeTech's own menu lists Properties. */ surface === 'door' && <DoorMapButton appName="Poe Properties" groups={doorMapGroup('Poe Properties', face.tabs, activeTab, { icon: 'home' })} onGo={(it) => setTab(it.id)} />}
         {face.tabs.map((t) => (
-          <Btn key={t.id} tone={activeTab === t.id ? 'primary' : 'ghost'} onClick={() => setTab(t.id)}>
+          <Btn key={t.id} tone={activeTab === t.id ? 'primary' : 'ghost'} aria-current={activeTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
             {t.label}{t.locked ? ' · locked' : ''}
           </Btn>
         ))}
@@ -1833,7 +1833,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                   <div key={n.id} className="border-b border-[#F0EDE6] py-2">
                     <div className="text-sm text-[#1A1815]" style={serif}>{n.title}</div>
                     {n.body && <div className="text-xs text-[#5A5751]" style={serif}>{n.body}</div>}
-                    <div className="text-[0.625rem] text-[#8A867E]">{when(n.posted_at)}</div>
+                    <div className="text-[0.625rem] text-[#6B665E]">{when(n.posted_at)}</div>
                   </div>
                 ))}
               </Card>
@@ -1911,7 +1911,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               }} />
               {/* WHO SEES WHAT (DR-1198): the evaluated matrix, read where
                   people are invited, one face at a time. */}
-              {role === 'owner' && !preview && <><TeamActivity invites={invites} /><HowWeTalk invites={invites} /></>}
+              {role === 'owner' && !preview && <TeamActivity invites={invites} />} {role === 'owner' && !preview && <HowWeTalk invites={invites} />}
               {(role === 'owner' || role === 'manager') && <AccessMatrix />}
             </>);
           default:
@@ -1979,7 +1979,7 @@ function PlacesToLive({ vacancies = [], claim, onSignIn = null, reviewer = false
             {/* The blanket claim is gone. It was false on every door (display_name
                 IS the street), and it is now a per-card fact the database
                 enforces, printed on the cards that actually hold it back. */}
-            <p className="text-[0.625rem] text-[#8A867E] mt-3" style={serif}>
+            <p className="text-[0.625rem] text-[#6B665E] mt-3" style={serif}>
               Each card says whether its address is shown or shared when you apply.
             </p>
             <SignInInvite onSignIn={onSignIn} />
@@ -2067,10 +2067,10 @@ function StagedDrafts({ staged, doors, onConfirm }) {
             {s.draft.monthlyRent ? ` · $${s.draft.monthlyRent}/mo` : ' · rent not stated'}
           </div>
           {s.missing.length > 0 && (
-            <div className="text-[0.625rem] text-[#8A867E]">Not in the record: {s.missing.join(', ')}</div>
+            <div className="text-[0.625rem] text-[#6B665E]">Not in the record: {s.missing.join(', ')}</div>
           )}
           {s.notes.map((n, j) => (
-            <div key={j} className="text-[0.625rem] text-[#8A867E]">{n}</div>
+            <div key={j} className="text-[0.625rem] text-[#6B665E]">{n}</div>
           ))}
           <div className="flex flex-wrap items-center gap-1 mt-2">
             <select
@@ -2216,7 +2216,7 @@ function WorkTab({ door, place, requests, open, docs, role, canFile, canManage, 
                 {proofState(r, docs).line}
               </div>
             )}
-            <div className="text-[0.625rem] text-[#8A867E]">{when(r.created_at)}{r.assigned_to_label ? ` · assigned to ${r.assigned_to_label}` : ''}</div>
+            <div className="text-[0.625rem] text-[#6B665E]">{when(r.created_at)}{r.assigned_to_label ? ` · assigned to ${r.assigned_to_label}` : ''}</div>
             {docsFor(r.id).map((d) => (
               <div key={d.id} className="text-xs text-[#5A5751] pl-2 border-l-2 border-[#E8E4DC] mt-1" style={serif} data-testid="job-doc">
                 {d.outcome === 'fixed' ? 'Fixed' : d.outcome === 'not_fixed' ? `Not fixed — ${FOLLOWUP_LABELS[d.followup] || 'follow-up'}` : d.has_video ? 'Video' : 'Picture'}{d.note ? `: ${d.note}` : ''}
@@ -2368,7 +2368,7 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
             <div key={r.id} className="border-b border-[#F0EDE6] py-2 flex flex-wrap items-center gap-2" data-testid="dispatch-job">
               <span className="text-sm text-[#1A1815] flex-1 min-w-[8rem]" style={serif}>
                 {r.title}
-                <span className="block text-[0.625rem] text-[#8A867E]">
+                <span className="block text-[0.625rem] text-[#6B665E]">
                   {r.status}{r.assigned_to_label ? ` \u00b7 assigned to ${r.assigned_to_label}` : ' \u00b7 not assigned'}{r.priority && r.priority !== 'normal' ? ` \u00b7 ${r.priority}` : ''}
                 </span>
               </span>
@@ -2393,7 +2393,7 @@ function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = fal
       <div className="max-h-80 overflow-y-auto mb-2">
         {messages.length === 0 ? <Empty>No messages yet.</Empty> : messages.map((m) => (
           <div key={m.id} className="border-b border-[#F0EDE6] py-2">
-            <div className="text-[0.625rem] uppercase tracking-wider text-[#8A867E]">
+            <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
               {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
             </div>
             <div className="text-sm text-[#1A1815]" style={serif}>{m.body}</div>
@@ -2425,7 +2425,7 @@ function HistoryTab({ history, onNote, unread = null, unseen = [], family = fals
       )}
       {unseen.length > 0 && (
         <div className="text-xs text-[#5A5751] mb-2" style={serif} data-testid="history-unseen">
-          <div className="text-[0.625rem] uppercase tracking-wider text-[#8A867E]">What this history does not include</div>
+          <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">What this history does not include</div>
           {unseen.map((line) => <div key={line}>· {line}</div>)}
         </div>
       )}
@@ -2443,7 +2443,7 @@ function HistoryTab({ history, onNote, unread = null, unseen = [], family = fals
       <Card title={`History (${history.length})`}>
         {history.length === 0 ? <Empty>Nothing has happened on this door yet.</Empty> : history.map((e) => (
           <div key={`${e.kind}-${e.id}`} className="border-b border-[#F0EDE6] py-2">
-            <div className="text-[0.625rem] uppercase tracking-wider text-[#8A867E]">
+            <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
               {KIND_LABEL[e.kind] || e.kind} · {when(e.at, e.undated)}{e.who ? ` · ${e.who}` : ''}
             </div>
             <div className="text-sm text-[#1A1815]" style={serif}>{e.summary}</div>
@@ -2523,10 +2523,10 @@ function PlanTab() {
           <div key={p.id} className="border-b border-[#F0EDE6] py-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-sm text-[#1A1815]" style={serif}>{p.id} · {p.title}</span>
-              <span className={`text-[0.625rem] uppercase tracking-wider ${p.state === 'built' ? 'text-[#2F5D50]' : 'text-[#8A867E]'}`}>{STATE_LABEL[p.state]}</span>
+              <span className={`text-[0.625rem] uppercase tracking-wider ${p.state === 'built' ? 'text-[#2F5D50]' : 'text-[#6B665E]'}`}>{STATE_LABEL[p.state]}</span>
             </div>
             <div className="text-xs text-[#5A5751]" style={serif}>{p.detail}</div>
-            <div className="text-[0.625rem] text-[#8A867E]">
+            <div className="text-[0.625rem] text-[#6B665E]">
               {p.evidence ? `proof: ${p.evidence}` : ''}
               {p.gate ? `gate: ${p.gate}` : ''}
               {p.whoseHand ? `whose hand: ${p.whoseHand}` : ''}
@@ -2540,7 +2540,7 @@ function PlanTab() {
           <div key={o.id} className="border-b border-[#F0EDE6] py-2">
             <div className="text-sm text-[#1A1815]" style={serif}>{o.title}</div>
             <div className="text-xs text-[#5A5751]" style={serif}>{o.detail}</div>
-            <div className="text-[0.625rem] text-[#8A867E]">re-review {o.reReview}</div>
+            <div className="text-[0.625rem] text-[#6B665E]">re-review {o.reReview}</div>
           </div>
         ))}
       </Card>

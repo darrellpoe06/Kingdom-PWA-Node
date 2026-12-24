@@ -212,14 +212,14 @@ export function VacancyCard({ unit, onApply = null, openPictures = 0, photos = u
         ) : shot || listPending ? (
           /* The list is here and this picture is on its way (DR-1016): one
              small read, not a broken frame. Or the list itself is on its way. */
-          <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] px-2 text-center" role="status" data-testid="vacancy-photo-loading">
+          <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] px-2 text-center" role="status" data-testid="vacancy-photo-loading">
             {shot ? `Loading picture ${i + 1} of ${shots.length}` : 'Loading pictures'}
           </span>
         ) : (
           /* Said plainly rather than shown as a broken frame or a stock photo of
              somewhere else — a stand-in picture of a different building is a
              lie a renter would only discover at the door. */
-          <span className="text-[0.5625rem] uppercase tracking-wider text-[#8A867E] px-2 text-center">
+          <span className="text-[0.5625rem] uppercase tracking-wider text-[#6B665E] px-2 text-center">
             Photographs coming
           </span>
         )}

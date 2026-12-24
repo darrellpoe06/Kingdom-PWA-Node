@@ -48,7 +48,7 @@ export function MonthCalendar({ year, month, taken, today, checkIn, checkOut, on
               const past = d < today;
               const chosen = checkIn && (d === checkIn || (checkOut && d >= checkIn && d < checkOut));
               const cls = isTaken ? 'bg-[#1A1815] text-[#FAF8F4] line-through'
-                : past ? 'text-[#B9B4AA]'
+                : past ? 'text-[#6B665E]'
                   : chosen ? 'bg-[#2F5D50] text-white'
                     : 'text-[#1A1815] hover:bg-[#F0EDE6]';
               return (

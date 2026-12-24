@@ -63,6 +63,7 @@ const houseChoices = () => {
     return {};
   }
 };
+const here = 'mt-3 border-l-4 border-[#2F5D50] pl-3 pb-2';
 const PICK = { application: 'Who applied', worker: 'Which worker', request: 'Which job' };
 const kindOf = (id) => (id === 'work-order' ? 'request' : id === 'contractor-1099' ? 'worker' : 'application');
 
@@ -162,6 +163,7 @@ export default function DocumentsDesk({
     setDates(null);
     setUtilities({});
   };
+  // It opens under the one that was tapped and the screen never moves: DR-0131, DR-0274.
   const save = async () => {
     setBusy(true);
     try {
@@ -199,7 +201,7 @@ export default function DocumentsDesk({
           </p>
         )}
         {list.map((d) => (
-          <div key={d.id} className="border-b border-[#F0EDE6] py-2">
+          <div key={d.id} className="border-b border-[#E8E4DC] py-2">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-[0.9375rem] text-[#1A1815]" style={serif}>
                 {d.title}
@@ -215,145 +217,145 @@ export default function DocumentsDesk({
             <div className="text-sm text-[#5A5751]" style={serif}>
               {d.why}
             </div>
-          </div>
-        ))}
-      </section>
-      {open && !open.ok && (
-        <section className={card}>
-          <h3 className={h3}>Not for this home yet</h3>
-          <p className="text-sm text-[#1A1815]" style={serif}>
-            {open.message || 'This home is not set up for that paper.'}
-          </p>
-        </section>
-      )}
-      {open?.ok && (
-        <section className={card} data-testid="document-open">
-          <h3 className={h3}>{open.title}</h3>
-          {PICKED.includes(open.id) && lists[kindOf(open.id)].length > 0 && (
-            <label className="block text-sm text-[#5A5751] mb-3">
-              {PICK[kindOf(open.id)]}
-              <select className={field} value={picked} onChange={(e) => setPicked(e.target.value)} aria-label={PICK[kindOf(open.id)]}>
-                <option value="">Fill it in by hand</option>
-                {lists[kindOf(open.id)].map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {isLease(open.id) && (
-            <div className="mb-3" data-testid="lease-days">
-              <div className="grid gap-2 sm:grid-cols-2">
-                <label className="block text-sm text-[#5A5751]">
-                  First day of the lease
-                  <input type="date" className={field} value={runs.start} onChange={(e) => setDates({ start: e.target.value })} />
-                </label>
-                <label className="block text-sm text-[#5A5751]">
-                  Last day of the lease
-                  <input type="date" className={field} value={runs.end} min={runs.start} onChange={(e) => setDates({ start: runs.start, end: e.target.value })} />
-                </label>
+            {openId === d.id && open && !open.ok && (
+              <div className={here}>
+                <h3 className={h3}>Not for this home yet</h3>
+                <p className="text-sm text-[#1A1815]" style={serif}>
+                  {open.message || 'This home is not set up for that paper.'}
+                </p>
               </div>
-              <p className="text-sm text-[#5A5751] mt-1">{term.why}</p>
-              {open.id === 'lease-whole-unit' && (
-                <div className="grid gap-2 sm:grid-cols-2 mt-2">
-                  {['tenantUtilities', 'landlordUtilities'].map((k) => (
-                    <label key={k} className="block text-sm text-[#5A5751]">
-                      {say(k)}
-                      <input className={field} value={utilities[k] ?? LEASE_TERMS[k]} maxLength={400} onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })} />
-                    </label>
-                  ))}
-                </div>
-              )}
-              {open.id === 'lease-by-room' && (
-                <div className="grid gap-2 sm:grid-cols-2 mt-2" data-testid="room-lease">
-                  {[
-                    ['name', 'Which room', 'The front bedroom'],
-                    ['tenant', 'Co-renter\u2019s full name', ''],
-                    ['monthly_rent', 'Rent for the room each month', '1000'],
-                    ['deposit', 'Security deposit', ''],
-                  ].map(([k, label, hint]) => (
-                    <label key={k} className="block text-sm text-[#5A5751]">
-                      {label}
-                      <input className={field} value={room[k]} placeholder={hint} maxLength={120} onChange={(e) => setRoom({ ...room, [k]: /rent|deposit/.test(k) ? e.target.value.replace(/[^\d.]/g, '') : e.target.value })} />
-                    </label>
-                  ))}
-                </div>
-              )}
-              {open.before?.length > 0 && (
-                <div className="border-l-2 border-[#8A6510] pl-3 mt-3 text-sm text-[#1A1815]" data-testid="before-a-room-lease">
-                  <strong>Before anyone signs, ask the city, the insurer and your lawyer:</strong>
-                  <ul>
-                    {open.before.map((b) => (
-                      <li key={b}>{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {open.id === 'lease-whole-unit' && rental?.unit && (
-                <p className="text-sm text-[#5A5751] mt-1">This home is one of several in its building. If you pay any bill for the building, say which one here.</p>
-              )}
-            </div>
-          )}
-          {asked.length > 0 && (
-            <div className="mb-3 grid gap-2 sm:grid-cols-2" data-testid="document-blanks">
-              {asked.map((k) => (
-                <label key={k} className="block text-sm text-[#5A5751]">
-                  {say(k)}
-                  {CHOICES[k] ? (
-                    <select className={field} value={said[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)}>
-                      <option value="">Choose</option>
-                      {CHOICES[k].map(([v, words]) => (
-                        <option key={v} value={v}>
-                          {words}
+            )}
+            {openId === d.id && open?.ok && (
+              <div className={here} data-testid="document-open">
+                <h3 className={h3}>{open.title}</h3>
+                {PICKED.includes(open.id) && lists[kindOf(open.id)].length > 0 && (
+                  <label className="block text-sm text-[#5A5751] mb-3">
+                    {PICK[kindOf(open.id)]}
+                    <select className={field} value={picked} onChange={(e) => setPicked(e.target.value)} aria-label={PICK[kindOf(open.id)]}>
+                      <option value="">Fill it in by hand</option>
+                      {lists[kindOf(open.id)].map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.label}
                         </option>
                       ))}
                     </select>
-                  ) : (
-                    <input
-                      type={DAY_BLANKS.includes(k) ? 'date' : 'text'}
-                      className={field}
-                      value={said[k] || ''}
-                      onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })}
-                      aria-label={say(k)}
-                      maxLength={400}
-                    />
-                  )}
-                </label>
-              ))}
-            </div>
-          )}
-          <pre className="text-sm whitespace-pre-wrap text-[#1A1815] border-t border-[#E8E4DC] pt-3" style={serif} data-testid="document-page">
-            {page.map(inWords).join('\n').trim()}
-          </pre>
-          <details className="mt-3 text-sm text-[#5A5751]">
-            <summary className="cursor-pointer min-h-[44px] flex items-center">For you, not on the paper: the law behind it</summary>
-            {open.regulated && <p className="mb-2">{open.regulated}</p>}
-            <p className="mb-2">This is a draft. Counsel reviews it before anyone signs. It is not legal advice.</p>
-            <ul>
-              {Object.entries(LAW_PAGES).map(([id, p]) => (
-                <li key={id}>
-                  <a className="underline" href={p.url} target="_blank" rel="noreferrer">
-                    {p.name}
-                  </a>
-                  , read {p.readOn}
-                  {law?.state[id] === 'changed' ? '. It has changed since' : ''}
-                </li>
-              ))}
-            </ul>
-          </details>
-          {left.length > 0 && (
-            <p className="text-sm text-[#5A5751] mt-2" data-testid="document-left">
-              Still to fill in: {left.map(say).join('; ')}.
-            </p>
-          )}
-          {tenancy?.id && !PICKED.includes(open.id) && (
-            <button type="button" className={`${primary} mt-2`} disabled={busy} onClick={save}>
-              {busy ? 'Filing' : 'File it with this tenant\u2019s papers'}
-            </button>
-          )}
-        </section>
-      )}
+                  </label>
+                )}
+                {isLease(open.id) && (
+                  <div className="mb-3" data-testid="lease-days">
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="block text-sm text-[#5A5751]">
+                        First day of the lease
+                        <input type="date" className={field} value={runs.start} onChange={(e) => setDates({ start: e.target.value })} />
+                      </label>
+                      <label className="block text-sm text-[#5A5751]">
+                        Last day of the lease
+                        <input type="date" className={field} value={runs.end} min={runs.start} onChange={(e) => setDates({ start: runs.start, end: e.target.value })} />
+                      </label>
+                    </div>
+                    <p className="text-sm text-[#5A5751] mt-1">{term.why}</p>
+                    {open.id === 'lease-whole-unit' && (
+                      <div className="grid gap-2 sm:grid-cols-2 mt-2">
+                        {['tenantUtilities', 'landlordUtilities'].map((k) => (
+                          <label key={k} className="block text-sm text-[#5A5751]">
+                            {say(k)}
+                            <input className={field} value={utilities[k] ?? LEASE_TERMS[k]} maxLength={400} onChange={(e) => setUtilities({ ...utilities, [k]: e.target.value })} />
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    {open.id === 'lease-by-room' && (
+                      <div className="grid gap-2 sm:grid-cols-2 mt-2" data-testid="room-lease">
+                        {[
+                          ['name', 'Which room', 'The front bedroom'],
+                          ['tenant', 'Co-renter\u2019s full name', ''],
+                          ['monthly_rent', 'Rent for the room each month', '1000'],
+                          ['deposit', 'Security deposit', ''],
+                        ].map(([k, label, hint]) => (
+                          <label key={k} className="block text-sm text-[#5A5751]">
+                            {label}
+                            <input className={field} value={room[k]} placeholder={hint} maxLength={120} onChange={(e) => setRoom({ ...room, [k]: /rent|deposit/.test(k) ? e.target.value.replace(/[^\d.]/g, '') : e.target.value })} />
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                    {open.before?.length > 0 && (
+                      <div className="border-l-2 border-[#8A6510] pl-3 mt-3 text-sm text-[#1A1815]" data-testid="before-a-room-lease">
+                        <strong>Before anyone signs, ask the city, the insurer and your lawyer:</strong>
+                        <ul>
+                          {open.before.map((b) => (
+                            <li key={b}>{b}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {open.id === 'lease-whole-unit' && rental?.unit && (
+                      <p className="text-sm text-[#5A5751] mt-1">This home is one of several in its building. If you pay any bill for the building, say which one here.</p>
+                    )}
+                  </div>
+                )}
+                {asked.length > 0 && (
+                  <div className="mb-3 grid gap-2 sm:grid-cols-2" data-testid="document-blanks">
+                    {asked.map((k) => (
+                      <label key={k} className="block text-sm text-[#5A5751]">
+                        {say(k)}
+                        {CHOICES[k] ? (
+                          <select className={field} value={said[k] || ''} onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })} aria-label={say(k)}>
+                            <option value="">Choose</option>
+                            {CHOICES[k].map(([v, words]) => (
+                              <option key={v} value={v}>
+                                {words}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input
+                            type={DAY_BLANKS.includes(k) ? 'date' : 'text'}
+                            className={field}
+                            value={said[k] || ''}
+                            onChange={(e) => setAnswers({ ...answers, [k]: e.target.value })}
+                            aria-label={say(k)}
+                            maxLength={400}
+                          />
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                )}
+                <pre className="text-sm whitespace-pre-wrap text-[#1A1815] border-t border-[#E8E4DC] pt-3" style={serif} data-testid="document-page">
+                  {page.map(inWords).join('\n').trim()}
+                </pre>
+                <details className="mt-3 text-sm text-[#5A5751]">
+                  <summary className="cursor-pointer min-h-[44px] flex items-center">For you, not on the paper: the law behind it</summary>
+                  {open.regulated && <p className="mb-2">{open.regulated}</p>}
+                  <p className="mb-2">This is a draft. Counsel reviews it before anyone signs. It is not legal advice.</p>
+                  <ul>
+                    {Object.entries(LAW_PAGES).map(([id, p]) => (
+                      <li key={id}>
+                        <a className="underline" href={p.url} target="_blank" rel="noreferrer">
+                          {p.name}
+                        </a>
+                        , read {p.readOn}
+                        {law?.state[id] === 'changed' ? '. It has changed since' : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+                {left.length > 0 && (
+                  <p className="text-sm text-[#5A5751] mt-2" data-testid="document-left">
+                    Still to fill in: {left.map(say).join('; ')}.
+                  </p>
+                )}
+                {tenancy?.id && !PICKED.includes(open.id) && (
+                  <button type="button" className={`${primary} mt-2`} disabled={busy} onClick={save}>
+                    {busy ? 'Filing' : 'File it with this tenant\u2019s papers'}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </section>
     </>
   );
 }

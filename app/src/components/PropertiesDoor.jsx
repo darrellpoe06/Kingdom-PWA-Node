@@ -55,7 +55,7 @@ import { readProductForms } from '../lib/product-forms-sync.js';
 // worker gets the platform staples here too: the five themes, text size and
 // its escape hatch, the hideaway top space, the install button, the share QR,
 // read-aloud, and the post-update toast. No PoeTech monolith is imported.
-import { THEME_CSS, THEMES, useThemePref } from '../lib/theme-css.js';
+import { PROPERTIES_DEFAULT_THEME, THEME_CSS, THEMES, setThemeScope, useThemePref } from '../lib/theme-css.js';
 import { useTextSize } from '../lib/text-size.js';
 import { motionBehavior } from '../lib/gentle-motion.js';
 import { useAutoHideHeader } from '../lib/use-auto-hide-header.js';
@@ -93,6 +93,9 @@ export function addressPromise(vacancies = []) {
   if (shown === list.length) return 'The owner has chosen to show these addresses.';
   return 'Some places show their address by the owner\u2019s choice; the rest share it when you apply.';
 }
+
+/** Black the first time, then the last look chosen here. No other app's choice reaches it (DR-2297). */
+export const enterPropertiesLook = () => setThemeScope('properties', PROPERTIES_DEFAULT_THEME);
 
 export default function PropertiesDoor() {
   const [session, setSession] = useState(undefined); // undefined = still checking
@@ -169,7 +172,7 @@ export default function PropertiesDoor() {
   // is exactly why this read as "the reader can't change the system" rather
   // than "the picker is broken" — it depended on which door you were standing
   // in. useThemePref both subscribes and saves, so the effect goes with it.
-  const [theme, setTheme] = useThemePref('cream');
+  const [theme, setTheme] = useThemePref(PROPERTIES_DEFAULT_THEME);
   const [sizeKey, setSizeKey, sizeSteps] = useTextSize();
   const headerHidden = useAutoHideHeader();
   const [headerCollapsed, setHeaderCollapsed] = useState(() => Boolean(home) || readHeaderCollapsed(undefined, false));
@@ -187,7 +190,7 @@ export default function PropertiesDoor() {
                   >Sign out of Poe Properties</button>
                   <button
                     type="button"
-                    className="text-[0.625rem] uppercase tracking-wider underline text-[#8A867E] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                    className="text-[0.625rem] uppercase tracking-wider underline text-[#6B665E] focus:outline focus:outline-2 focus:outline-[#B85838]"
                     // The real one. signOut() from lib/supabase (not
                     // supabase.auth.signOut) opens the deliberate-sign-out window, so
                     // the transient-logout guard does not "recover" it back in.
