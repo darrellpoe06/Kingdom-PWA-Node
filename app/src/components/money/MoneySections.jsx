@@ -43,6 +43,7 @@ import { fmt } from '../../lib/format.js';
 import MoneyBillReview from './MoneyBillReview.jsx';
 import MoneyDailyPlan from './MoneyDailyPlan.jsx';
 import MoneyHomeMortgage from './MoneyHomeMortgage.jsx';
+import MoneyLevelUp from './MoneyLevelUp.jsx';
 import MoneyLoanCalculator from './MoneyLoanCalculator.jsx';
 import MoneyArrangements from './MoneyArrangements.jsx';
 
@@ -294,6 +295,7 @@ export function MoneyGoals({ money }) {
       <Title topic="books:goals">Goals</Title>
       <p className="text-[0.8125rem] text-[#5A5751] leading-relaxed">Save toward a target or pay off a linked debt. Actual balances come from the ledger; a planned contribution is a plan, never money already set aside. Planned savings here are the pace Safe to Spend reserves when no monthly figure is entered in Settings.</p>
       <BudgetPlanner data={data} currentDate={currentDate} scope={scope === 'personal' ? 'consolidated' : scope} months={12} />
+      <MoneyLevelUp money={money} />
     </div>
   );
 }

@@ -1661,7 +1661,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             // BUILDING FROM THE GROUND UP (DR-1166). The projects live in the
             // landlord instance behind the books' wall (0305): the owner's.
             return role === 'owner'
-              ? <DevelopmentTab />
+              ? <DevelopmentTab rentals={rawRentals} />
               : (
                 <section className="bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3">
                   <p className="text-[0.875rem] text-[#1A1815]">Development projects belong to the owner and are not shared with a delegated manager.</p>

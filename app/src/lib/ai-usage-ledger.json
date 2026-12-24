@@ -2966,6 +2966,21 @@
       "notes": "Tokens not metered in this session."
     },
     {
+      "id": "what-our-homes-can-build",
+      "date": "2026-12-24",
+      "task": "What the homes can put toward a build, in Money",
+      "drs": [
+        "DR-2302"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "l547-the-labourer-is-worthy",
       "date": "2026-12-22",
       "task": "L547: the labourer is worthy of his hire",
