@@ -31,6 +31,8 @@ import PushNotifications from './PushNotifications.jsx';
 import { pushSupported } from '../lib/push-subscribe.js';
 import { useVapidPublicKey } from '../lib/push-key.js';
 import UiIcon from './UiIcon.jsx';
+import { GraceConversation, GraceInbox } from './WithGrace.jsx';
+import { loadCutOffs, spaceOf } from '../lib/with-grace.js';
 import ProfileCard, { ProfileAvatar } from './ProfileCard.jsx';
 
 // Long inputs grow with the writer (Darrell 2026-07-27: "also long inputs"):
@@ -61,6 +63,9 @@ const fmtTime = (iso) => {
 // `title` labels the panel.
 export default function DirectMessages({ roster = [], invited = [], displayName = '', title = 'Direct messages', openWithUserId = null }) {
   const [signedIn, setSignedIn] = useState(false);
+  const [me, setMe] = useState(null);
+  // The people I cut off (DR-2328). Mine alone to see.
+  const [cuts, setCuts] = useState(() => new Set());
   const [rows, setRows] = useState([]);
   const [openWith, setOpenWith] = useState(null); // otherUserId
   // The person's full profile (DR-0342) opens from their name in the thread
@@ -103,7 +108,8 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   });
   useEffect(() => { autoGrow(taRef.current); }, [draft]);
 
-  useEffect(() => onAuthChange((s) => setSignedIn(!!s)), []);
+  useEffect(() => onAuthChange((s) => { setSignedIn(!!s); setMe(s?.user?.id || null); }), []);
+  useEffect(() => { if (signedIn) loadCutOffs().then((c) => { if (c) setCuts(c); }).catch(() => {}); }, [signedIn]);
   // The subscription handle carries .refresh() — pulled the instant the user
   // acts (open, send) so the thread never waits on the realtime stream or the
   // heartbeat (measured 2026-08-22: both readers had to leave and re-enter to
@@ -191,7 +197,7 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
     const text = draft;
     setBusy(true);
     const contact = (roster || []).find((p) => p && p.userId === openWith);
-    const r = await sendDirectMessage(openWith, text, displayName, contact?.instanceId);
+    const r = await sendDirectMessage(openWith, text, displayName, spaceOf(contact, convo));
     setBusy(false);
     if (r?.sent) {
       setDraft('');
@@ -212,7 +218,9 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
       try { taRef.current?.focus(); } catch { /* noop */ }
     } else {
       setErr(r?.skipped === 'send-blocked'
-        ? 'Message not sent — you may not have a shared ministry with this person.'
+        ? (cuts.has(openWith)
+          ? 'Not sent. You cut this person off; open it again below to write to them.'
+          : 'Not sent. This person cannot be messaged here right now. The church office can help you reach them.')
         : `Message not sent (${r?.skipped || 'error'}). Your words are still in the box — try again.`);
     }
   };
@@ -312,6 +320,7 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               </div>
             </div>
           )}
+          <GraceInbox me={me} instanceId={spaceOf((roster || [])[0], rows)} nameFor={(id) => nameFor(id) || 'A member'} />
         </div>
       ) : (
         <div className="space-y-2">
@@ -395,6 +404,12 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               {busy ? 'Sending…' : 'Send'}
             </button>
           </div>
+          <GraceConversation
+            key={openWith} me={me} other={openWith} name={nameFor(openWith) || 'this person'} convo={convo}
+            instanceId={spaceOf((roster || []).find((p) => p && p.userId === openWith), convo)}
+            cut={cuts.has(openWith)}
+            onCut={(yes) => setCuts((was) => { const n = new Set(was); if (yes) n.add(openWith); else n.delete(openWith); return n; })}
+          />
         </div>
       )}
     </div>

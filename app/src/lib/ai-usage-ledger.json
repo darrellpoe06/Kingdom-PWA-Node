@@ -9869,6 +9869,21 @@
       "notes": "Stop-hook check, eleven subjects, fail-open"
     },
     {
+      "id": "with-grace-2026-12-24",
+      "date": "2026-12-24",
+      "task": "With Grace: messaging with no phone number",
+      "drs": [
+        "DR-2328"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 60,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "ll468-rebuild",
       "date": "2026-12-20",
       "task": "Rebuild L468 in place: Christ Is All, and in All (DR-2112)",

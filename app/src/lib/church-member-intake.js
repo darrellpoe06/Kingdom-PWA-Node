@@ -49,6 +49,9 @@
 import { CHURCH_MINISTRIES } from './church-ministries.js';
 import { serviceSlots } from './bus-ministry.js';
 
+// DR-2328: the first way to be reached gives nobody a phone number.
+export const IN_THE_APP = 'Message me here in the app';
+
 /** Multiselect options carry an id the record stores and words the reader sees. */
 const opt = (id, label, detail = '') => ({ id, label, detail });
 
@@ -78,8 +81,8 @@ export const CHURCH_MEMBER_SECTIONS = Object.freeze([
       { key: 'fullName', type: 'text', label: 'Your full name', required: true, feeds: 'the member roll and every greeting' },
       { key: 'preferredName', type: 'text', label: 'What you like to be called', feeds: 'how the app and the office address you' },
       { key: 'contactEmail', type: 'email', label: 'Best email', required: true, feeds: 'the roll, the invite, and anything the office sends' },
-      { key: 'contactPhone', type: 'tel', label: 'Best phone', feeds: 'the office, and a driver calling about your ride' },
-      { key: 'contactPreference', type: 'select', label: 'Best way to reach you', options: ['Text', 'Phone call', 'Email', 'In person on Sunday'], feeds: 'how the office contacts you, instead of guessing' },
+      { key: 'contactPhone', type: 'tel', label: 'Best phone', help: 'Leave this empty if you would rather be messaged here. A number is only needed for a text, a phone call, or a driver calling about your ride.', feeds: 'the office, and a driver calling about your ride' },
+      { key: 'contactPreference', type: 'select', label: 'Best way to reach you', help: 'Here in the app, nobody gets your phone number, and you can cut off anybody at any time.', options: [IN_THE_APP, 'Text', 'Phone call', 'Email', 'In person on Sunday'], feeds: 'how the office contacts you, instead of guessing' },
       { key: 'homeArea', type: 'text', label: 'Part of town you live in', help: 'A neighborhood is enough — the bus routes are planned by area.', feeds: 'the Bus Ministry route planning' },
     ],
   },

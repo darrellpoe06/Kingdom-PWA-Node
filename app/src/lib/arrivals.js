@@ -39,6 +39,8 @@
 //   tenant-form-new  a current tenant sent the form for their home (DR-2246).
 //   application-new  someone applied for a home (DR-2214): one per application still
 //                    marked New that the database lets this person read
+//   grace-help       somebody asked the church office for help with a conversation, or
+//                    the office answered (DR-2328). No name: a lock screen is public.
 //   service-new      a recording landed on the church channel (the channel's own
 //                    public feed through /api/church-recent, the feed the Past
 //                    sermons tab plays from). Darrell 2026-11-18: "when BG has a
@@ -59,7 +61,7 @@ import { lessonQuery } from './lesson-links.js';
 import { jobLanding } from './assigned-work.js';
 import { LIVING_LESSONS_KEY } from './lessons-for-situation.js';
 
-export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new']);
+export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help']);
 
 /** The kinds a screen marks seen when it opens. One source for every screen. */
 export const SCREEN_KINDS = Object.freeze({
@@ -72,6 +74,8 @@ export const SCREEN_KINDS = Object.freeze({
   lesson: ['lesson-published'],
   // The Church surface, where the recording plays (DR-1506).
   church: ['service-new'],
+  // Help asked for or answered, opened on the Messages screen (DR-2328).
+  messages: ['grace-help'],
   // A 1099 worker's own work orders, opened in Poe Properties (DR-1594).
   'properties-jobs': ['job-new'],
   // Applications to rent, opened by the landlord in Poe Properties (DR-2214).
@@ -309,6 +313,24 @@ export function applicationArrivals(rows, homes = {}) {
     }));
 }
 
+/** Help with a conversation (dm_help rows this person may read), for the office and for who asked. */
+export function graceArrivals(rows, me) {
+  return (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && r.id && (r.asked_by === me ? r.status === 'with-someone' || (r.status === 'settled' && r.note) : r.status === 'asked'))
+    .map((r) => {
+      const own = r.asked_by === me;
+      return {
+        kind: 'grace-help',
+        id: `grace-help:${r.id}:${r.status}`,
+        at: iso(own ? r.updated_at : r.created_at),
+        title: own ? 'The church answered you' : 'Somebody asked for help',
+        detail: 'With Grace. Opens in Messages.',
+        waiting: !own, // the office's is counted until somebody takes it (DR-2278)
+        screen: 'messages',
+      };
+    });
+}
+
 /** The one row for unread direct messages, from the DM watcher's event detail. */
 export function messageArrival({ count = 0, newest = null } = {}) {
   const n = Number(count) || 0;
@@ -327,8 +349,8 @@ export function messageArrival({ count = 0, newest = null } = {}) {
 }
 
 /** Every arrival, newest first. An item with no time sorts last, never first. */
-export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], tenantForms = [] } = {}) {
-  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...tenantForms];
+export function combineArrivals({ message = null, lessons = [], queue = [], feedback = [], catalog = [], services = [], jobs = [], applications = [], tenantForms = [], graceHelp = [] } = {}) {
+  const all = [...(message ? [message] : []), ...lessons, ...queue, ...feedback, ...catalog, ...services, ...jobs, ...applications, ...tenantForms, ...graceHelp];
   return all.sort((a, b) => {
     if (a.at && b.at) return a.at < b.at ? 1 : a.at > b.at ? -1 : 0;
     if (a.at) return -1;
@@ -483,6 +505,7 @@ export function newSince(items, knownIds) {
 export function arrivalLanding({ pathname = '', search = '', item } = {}) {
   if (!item) return null;
   if (item.kind === 'message') return messageLandingHere({ pathname, search, peerUserId: item.peerUserId });
+  if (item.kind === 'grace-help') return messageLandingHere({ pathname, search });
   if (item.kind === 'application-new' || item.kind === 'tenant-form-new') return '/properties/app/?p=applications'; // the landlord's list (DR-2214)
   if (item.kind === 'job-new') return jobLanding(item); // the Poe Properties door, whichever door he is in (DR-1594)
   const door = currentDoor(pathname, search).path;
