@@ -36,10 +36,14 @@ const byId = (id) => SURFACES.find((s) => s.id === id);
 
 describe('a grant OPENS something — the whole point', () => {
   it('a member with the granted key passes the church-staff gate', () => {
-    for (const id of ['devices', 'infra-plan', 'videowall', 'harvest', 'observe', 'church-projects']) {
+    for (const id of ['devices', 'infra-plan', 'videowall', 'harvest', 'observe']) {
       expect(surfaceAccess(byId(id), MEMBER).allowed, `${id} before the grant`).toBe(false);
       expect(surfaceAccess(byId(id), GRANTED).allowed, `${id} after the grant`).toBe(true);
     }
+  });
+
+  it('the project board is everybody’s to read, with no grant asked (DR-2327)', () => {
+    expect(surfaceAccess(byId('church-projects'), MEMBER).allowed).toBe(true);
   });
 
   it('the shell honours the SAME key, so nav, tile and render cannot disagree', () => {

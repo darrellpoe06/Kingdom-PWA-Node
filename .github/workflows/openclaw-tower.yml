@@ -61,7 +61,7 @@ env:
 
 jobs:
   tower:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7

@@ -418,8 +418,10 @@ describe('a claimed witness exists (the 2026-08-31 near-miss, made mechanical)',
     const wf = readFileSync(join(ROOT, '.github/workflows/ops-queue-health.yml'), 'utf-8');
     expect(wf).toMatch(/^\s*schedule:/m);
     expect(wf).toMatch(/cron:/);
-    // it must live OUTSIDE the NAS's failure domain, like harvest-health
-    expect(wf).toMatch(/runs-on:\s*ubuntu-latest/);
+    // It runs in the house, the one place that reaches the queue (DR-2333), so somebody OUTSIDE
+    // the NAS's failure domain asks whether the house still answers.
+    expect(wf).toMatch(/runs-on:\s*house/);
+    expect(readFileSync(join(ROOT, '.github', 'workflows', 'deploy-freshness.yml'), 'utf8')).toMatch(/runs-on: ubuntu-latest[\s\S]*house-answers\.mjs/);
     // and never report "cannot measure" as healthy
     expect(wf).toMatch(/never\s+reported\s+as\s+healthy|Unknown is NEVER/i);
   });

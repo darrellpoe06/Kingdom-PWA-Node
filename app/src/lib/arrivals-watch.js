@@ -27,7 +27,7 @@ import { DM_UNREAD_EVENT } from './notify-readiness.js';
 import { jobArrivals } from './assigned-work.js';
 import { homeName } from '../modules/properties/homes.js';
 import {
-  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals,
+  ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
   markIdSeen, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
@@ -116,6 +116,8 @@ const defaultLoaders = {
   },
   // The form a current tenant fills in (0358); read by the landlord's own people alone.
   tenantForms: async () => (await import('../modules/properties/tenant-form-cloud.js')).loadTenantForms,
+  // Help asked for with a conversation (DR-2328): the office's and one's own; [] for everyone else.
+  graceHelp: async () => (await import('./with-grace.js')).loadHelp,
   services: async () => {
     const [{ parseYoutubeFeed }, { COLG_DEFAULT_CHURCH }] = await Promise.all([import('./youtube-feed.js'), import('./default-church.js')]);
     return (fetchImpl) => fetchChannelServices({ fetchImpl, channelId: COLG_DEFAULT_CHURCH.youtubeChannelId, parse: parseYoutubeFeed });
@@ -136,10 +138,11 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
   const publish = (state, loaded = true) => {
     const all = combineArrivals(state.parts);
     const items = unseenArrivals(all, state.seen);
-    const count = arrivalCount(all, state.seen);
+    const at = arrivalsAtDoor(items, win.location);
+    const count = arrivalCount(at.here, state.seen);
     applyTitleBadge(win.document, badgeText(count));
     applyAppBadge(win.navigator, count);
-    const snapshot = { count, items, all, uid: state.uid };
+    const snapshot = { count, items: at.here, rentals: at.rentals, all, uid: state.uid };
     win.__ptArrivals = snapshot;
     try {
       win.dispatchEvent(new win.CustomEvent(ARRIVALS_EVENT, { detail: snapshot }));
@@ -257,6 +260,10 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         // A tenant reads back their own form; only somebody else's is news.
         if (!cancelled && f && f.ok) state.parts.tenantForms = tenantFormArrivals(f.requests.filter((q) => q.requested_by !== uid), state.homes);
       } catch { /* the last picture of the forms stands */ }
+      try {
+        const h = await (await loaders.graceHelp())(client);
+        if (!cancelled && h) state.parts.graceHelp = graceArrivals(h, uid);
+      } catch { /* the last picture stands */ }
       // The arrival the person tapped before this page loaded (arrivals.js,
       // OPENED_KEY): marked seen once this watcher holds it, then forgotten.
       const opened = peekArrivalOpened(win.sessionStorage);

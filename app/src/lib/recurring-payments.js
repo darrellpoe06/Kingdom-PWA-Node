@@ -151,7 +151,10 @@ export function detectRecurring(transactions, opts = {}) {
     if (inBand < Math.ceil(gaps.length * 0.6)) continue;
 
     const lastMs = near[near.length - 1].ms;
-    const nextExpected = new Date(lastMs + cad.days * DAY_MS);
+    // Days on the calendar, not 24-hour blocks: the week the clocks change has a longer or shorter
+    // day in it, and a payday after November's came out one day early (DR-2333).
+    const last = new Date(lastMs);
+    const nextExpected = new Date(last.getFullYear(), last.getMonth(), last.getDate() + Math.round(cad.days), last.getHours(), last.getMinutes());
     // A representative label: the most complete description seen.
     const label = near.map((r) => r.desc).sort((a, b) => b.length - a.length)[0] || key;
     out.push({

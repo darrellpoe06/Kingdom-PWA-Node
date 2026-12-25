@@ -53,7 +53,7 @@ permissions:
 jobs:
   measure:
     if: ${{ vars.SYSTEM_FLOW_PROOF_ENABLED != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

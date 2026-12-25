@@ -14,7 +14,9 @@
 // REAL DATA, NOTHING PAINTED (DR-0061): progress + lane counts derive from real
 // project records. The seed is the church's ACTUAL known initiatives at honest,
 // steward-editable stages — not invented work. PURE + DETERMINISTIC (DR-0076):
-// no localStorage / Date.now here; persistence lives in use-church-projects.js.
+// no localStorage / Date.now here; the church's one shared board is read and
+// written in use-church-projects.js (0385, DR-2327). SEED_PROJECTS is what the
+// board started from; it is never shown as the board.
 // =============================================================================
 
 const asStr = (v) => (typeof v === 'string' ? v : '');
@@ -88,12 +90,19 @@ export function projectStats(projects) {
   };
 }
 
+/** The day a project is due, as that day here (a bare date read as UTC shows the day before). */
+export function dueDay(iso) {
+  const m = asStr(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+}
+
 // Projects with a due date on/before `now` that aren't done/parked — overdue.
 export function overdueProjects(projects, nowIso) {
   const n = Date.parse(asStr(nowIso));
   return asArr(projects).filter((p) => {
     if (!p.dueOn || !stageMeta(p.stage).working) return false;
-    const t = Date.parse(p.dueOn);
+    // A due DAY: it is overdue once that whole day has passed, here.
+    const t = dueDay(p.dueOn)?.setHours(24, 0, 0, 0);
     return Number.isFinite(t) && Number.isFinite(n) && t <= n;
   });
 }

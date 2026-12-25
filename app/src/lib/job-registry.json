@@ -1,7 +1,7 @@
 {
   "derivedFrom": ".github/workflows",
   "derivedBy": "scripts/derive-job-registry.mjs",
-  "scheduled": 41,
+  "scheduled": 42,
   "jobs": [
     {
       "file": "announce-health.yml",
@@ -288,6 +288,13 @@
       "name": "voice-lite-health",
       "crons": [
         "41 13 * * *"
+      ]
+    },
+    {
+      "file": "workflow-gaps.yml",
+      "name": "workflow-gaps",
+      "crons": [
+        "41 11 * * *"
       ]
     }
   ]
