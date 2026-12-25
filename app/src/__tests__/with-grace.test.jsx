@@ -158,3 +158,11 @@ it('a reply goes to the space the conversation is in', async () => {
   expect(spaceOf({ instanceId: 'a' }, convo)).toBe('a');
   expect(await loadCutOffs(null)).toEqual(null);
 });
+
+it('shows for the church even when the first person on the list is family', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync('src/components/DirectMessages.jsx', 'utf8');
+  expect(src).toMatch(/new Set\(\[\.\.\.\(roster \|\| \[\]\), \.\.\.rows\]\.map\(\(x\) => x && x\.instanceId\)/);
+  await show(<><GraceInbox me="me" instanceId="family" nameFor={() => 'x'} /><GraceInbox me="me" instanceId="colg" nameFor={() => 'x'} /></>);
+  expect(el.querySelectorAll('[data-testid="grace-inbox"]')).toHaveLength(1);
+});

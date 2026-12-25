@@ -140,6 +140,17 @@ jobs:
           echo "authorize this public key on each tower (public half only, safe to copy):"
           ssh-keygen -y -f /tmp/k 2>/dev/null || echo "  (could not derive a public half from NAS_SSH_KEY)"
 
+      # THE HOUSE'S OWN KEY FOR THE TOWERS (DR-2338). Made on the NAS, once; the private half never
+      # leaves it and is never in GitHub. Only the public half is printed.
+      - name: The house has its own key for the towers
+        if: matrix.side == 'LEFT'
+        run: |
+          ssh -i /tmp/k -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 dpoe@100.70.190.47 'sh -s' <<'EOS'
+          umask 077; mkdir -p "$HOME/.ssh"; K="$HOME/.ssh/poetech-towers"
+          [ -s "$K" ] || ssh-keygen -q -t ed25519 -N '' -C house-to-towers -f "$K"
+          ls -l "$K" | cut -c1-10; ssh-keygen -y -f "$K"; ssh-keygen -lf "$K.pub"
+          EOS
+
       # WHAT ANSWERS NEEDS NO KEY (DR-1931). A TCP probe asks the box whether it
       # is there; it does not ask to be let in. So both ports are measured FIRST
       # and UNCONDITIONALLY, before any key is offered and whatever the key then

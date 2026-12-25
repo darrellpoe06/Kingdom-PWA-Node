@@ -43,6 +43,7 @@ permissions:
 jobs:
   sync:
     runs-on: house
+    env: { CHOKIDAR_USEPOLLING: '1' } # the NAS ran out of file watchers (run 51692606432); nothing here needs one
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7

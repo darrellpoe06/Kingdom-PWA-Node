@@ -47,6 +47,7 @@ export const KIND_WORDS = Object.freeze({
   'review-queue': 'To review',
   feedback: 'Feedback',
   'lesson-new': 'New lesson',
+  'service-new': 'New service',
   'job-new': 'Work order',
   'application-new': 'Rental application',
   'tenant-form-new': 'Tenant form',
@@ -60,6 +61,7 @@ const KIND_PLURAL = Object.freeze({
   'To review': 'to review',
   Feedback: 'feedback',
   'New lesson': 'new lessons',
+  'New service': 'new services',
   'Work order': 'work orders',
   'Request for help': 'requests for help',
 });

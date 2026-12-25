@@ -134,3 +134,10 @@ describe('the join door brings gh and a whole copy of the code (DR-2333)', () =>
     expect(scan(dir).findings[0]).toContain('only part of the code');
   });
 });
+
+it('node is there below its own setup step or the door, and nowhere above', () => {
+  const job = (...steps) => jobsOf(`name: x\njobs:\n  one:\n    runs-on: house\n    steps:\n${steps.join('')}`)[0].text;
+  const NODE = '      - run: node scripts/x.mjs\n';
+  expect(absentToolsCalled(job(NODE, '      - uses: ./.github/actions/join-tailnet\n'))).toHaveLength(1);
+  expect(absentToolsCalled(job('      - uses: actions/setup-node@v7\n', NODE))).toEqual([]);
+});

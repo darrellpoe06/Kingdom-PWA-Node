@@ -26,7 +26,7 @@
 // REST API over `curl`, which is what inbox-lessons-waiting.yml does.
 //
 // Pure: reads .github/workflows, no network, no writes.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -38,6 +38,7 @@ const DIR = join(ROOT, '.github', 'workflows');
 // only with a run id that shows it missing.
 export const ABSENT_IN_THE_HOUSE = [
   { tool: 'gh', pattern: /(^|[\s|(&;`"'])gh\s+(api|issue|pr|release|run|workflow|auth|repo|search|label)\b/, proof: 'run 49647194311' },
+  { tool: 'node', pattern: /(^|[\s|(&;`"'])node\s+(-|scripts\/|\.\/)/, proof: 'run 51691648563', setup: /uses:\s*actions\/setup-node@/ },
 ];
 
 // PER JOB, NOT PER FILE. The first version of this guard asked whether the
@@ -79,16 +80,22 @@ export function runsInTheHouse(jobText) {
   return /^\s*runs-on:\s*(house|\[\s*house\s*\]|\[\s*self-hosted\s*,\s*house\s*\])\s*$/m.test(jobText);
 }
 
+/** The text of each repository script a line runs: a tool called one file away is still called (run 51693030596). */
+function scriptsOf(line) {
+  return [...line.matchAll(/\bbash\s+((?:scripts|infra)\/[\w./-]+\.sh)/g)].map((m) => join(ROOT, m[1])).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8'));
+}
+
 /** The absent tools this ONE job calls, ignoring comment lines. */
 export function absentToolsCalled(jobText) {
-  // Everything above the join door, or the whole job when it has none: below it, `gh` is there.
+  // Everything above the join door, or the whole job when it has none: below it, the tool is there.
+  // Node is also there below its own setup step.
   const lines = jobText.split('\n');
-  const door = lines.findIndex((line) => /^\s*(- )?uses:\s*\.\/\.github\/actions\/join-tailnet\s*$/.test(line));
-  const before = door < 0 ? lines : lines.slice(0, door);
-  return ABSENT_IN_THE_HOUSE.filter(({ pattern }) => before.some((line) => !/^\s*#/.test(line) && pattern.test(line))).map(({ tool, proof }) => ({
-    tool,
-    proof,
-  }));
+  const code = (line) => !/^\s*#/.test(line);
+  const door = /^\s*(- )?uses:\s*\.\/\.github\/actions\/join-tailnet\s*(#.*)?$/;
+  return ABSENT_IN_THE_HOUSE.filter(({ pattern, setup }) => {
+    const from = lines.findIndex((line) => code(line) && (door.test(line) || (setup && setup.test(line))));
+    return (from < 0 ? lines : lines.slice(0, from)).some((line) => code(line) && (pattern.test(line) || scriptsOf(line).some((t) => t.split('\n').some((l) => code(l) && pattern.test(l)))));
+  }).map(({ tool, proof }) => ({ tool, proof }));
 }
 
 export function scan(dir = DIR) {

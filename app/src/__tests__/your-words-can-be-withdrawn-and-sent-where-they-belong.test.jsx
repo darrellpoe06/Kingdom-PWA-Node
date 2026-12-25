@@ -192,7 +192,7 @@ describe('nothing builds from a withdrawn row, anywhere on the road', () => {
   it('the NAS lesson builder refuses it by name and its two selects exclude it; the bell does not count it', () => {
     const py = SRC('infra/nas-lesson-builder/lesson_builder.py');
     expect(py).toMatch(/if "withdrawn" in tags:\s*\n(\s*#.*\n)*\s*return False, "withdrawn by its person"/);
-    expect(py).toContain(`AND NOT tags @> '[\\"withdrawn\\"]'::jsonb ORDER BY created_at ASC`);
+    expect(py).toContain(`AND NOT tags @> '[\\"withdrawn\\"]'::jsonb ORDER BY (tags ? 'build-first') DESC, created_at ASC`);
     expect(py).toContain(`AND NOT (tags ? 'withdrawn') `);
     expect(py).toContain('and "awaiting-review" not in tags and "withdrawn" not in tags)');
   });

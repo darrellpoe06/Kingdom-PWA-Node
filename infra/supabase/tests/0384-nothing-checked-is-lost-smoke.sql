@@ -43,8 +43,8 @@ BEGIN
   PERFORM pg_temp.put('6', '["lesson"]', 'a teaching', interval '9 days');
   PERFORM public.find_workflow_gaps();
   PERFORM pg_temp.want(pg_temp.say('a', mine || ' AND feedback_text LIKE ''Checked "Features%'''), '1', 'the one never filed is on the list now');
-  PERFORM pg_temp.want((SELECT string_agg(g.key || (g.waiting - coalesce(b.waiting, 0)), ' ' ORDER BY g.key) FROM workflow_gaps g LEFT JOIN before b USING (key) WHERE g.settled_at IS NULL AND g.waiting > coalesce(b.waiting, 0)),
-    'lessons-not-built1 requests-not-started1 research-not-answered1 research-not-filed1', 'each line, by name and count');
+  PERFORM pg_temp.want((SELECT string_agg(g.key || (g.waiting - coalesce(b.waiting, 0)), ' ' ORDER BY g.key) FROM workflow_gaps g LEFT JOIN before b USING (key) WHERE g.settled_at IS NULL AND g.waiting > coalesce(b.waiting, 0) AND g.key NOT LIKE 'requests-%'), -- an owner's own request no longer waits to be approved (0388)
+    'lessons-not-built1 research-not-answered1 research-not-filed1', 'each line, by name and count');
   -- Put right: it settles, and says so.
   UPDATE agent_inbox SET tags = tags || '["lesson-captured"]' WHERE id = pg_temp.u('6');
   UPDATE workflow_gaps SET last_seen = now() - interval '1 hour';

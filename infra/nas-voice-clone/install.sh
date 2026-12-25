@@ -124,12 +124,14 @@ echo "  torch present: $("$PY" -c 'import torch; print(torch.__version__)')"
 
 echo "== voice-clone install: librosa and the OpenVoice modules =="
 if ! "$PY" -c "import librosa, openvoice.models, openvoice.mel_processing, openvoice.utils" 2>/dev/null; then
-  if due "$HOME_DIR/.ov-attempt" "v1 $OV_COMMIT"; then
-    echo "$(date +%s) v1 $OV_COMMIT" > "$HOME_DIR/.ov-attempt"
+  if due "$HOME_DIR/.ov-attempt" "v2 $OV_COMMIT"; then
+    echo "$(date +%s) v2 $OV_COMMIT" > "$HOME_DIR/.ov-attempt"
     {
       echo "=== $(date -u +%FT%TZ) librosa + openvoice $OV_COMMIT ==="
       timeout 420 "$PY" -m pip install --prefer-binary "numpy<1.25" "librosa<0.11" "numba<0.59" soundfile
-      timeout 120 "$PY" -m pip install --no-deps "https://github.com/myshell-ai/OpenVoice/archive/$OV_COMMIT.tar.gz"
+      # Its label asks for Python 3.9 and this box runs 3.8. The eight modules the voice imports were
+      # read whole at this commit (2026-12-24): 3.8 syntax, and only torch, numpy and librosa besides.
+      timeout 120 "$PY" -m pip install --no-deps --ignore-requires-python "https://github.com/myshell-ai/OpenVoice/archive/$OV_COMMIT.tar.gz"
       echo "exit=$?"
     } >> "$LOG" 2>&1 || true
   fi

@@ -66,6 +66,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Join the tailnet
+        uses: ./.github/actions/join-tailnet
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
       # THE KILL BRAKE, read from main. Pure logic from brakes.mjs; no network.
       - name: Read the record (registry + ARMED-BY-RECORD) from main
         id: arm
@@ -83,13 +90,6 @@ jobs:
             console.log(JSON.stringify({ armed, errors, roles }, null, 2));
           '
           if [ -f infra/gpu-scheduler/state/STREAMING_HOLD ]; then echo "hold=--streaming-hold" >> "$GITHUB_OUTPUT"; else echo "hold=" >> "$GITHUB_OUTPUT"; fi
-
-      - name: Join the tailnet
-        uses: ./.github/actions/join-tailnet
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
-          authkey: ${{ secrets.TS_AUTHKEY }}
 
       - name: Write the key
         env:
