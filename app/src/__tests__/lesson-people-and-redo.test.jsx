@@ -88,7 +88,8 @@ describe('the reading', () => {
       expect(count(own) + count(here), level).toBeLessThanOrEqual(size.room + 60);
       for (const p of parts) expect(count(p), level).toBeLessThanOrEqual(size.part + 250);
       const everything = [here, ...parts].join('\n');
-      for (const s of kept.people.flatMap((p) => p.said)) expect(everything, `${level}: ${s.point.slice(0, 40)}`).toContain(['child', 'youth'].includes(level) ? s.young : people.saidOf(s));
+      for (const s of kept.people.flatMap((p) => p.said))
+        expect(everything, `${level}: ${s.point.slice(0, 40)}`).toContain(['child', 'youth'].includes(level) ? s.young : people.saidOf(s));
       if (level === 'child') for (const s of kept.people.flatMap((p) => p.said)) expect(everything).not.toContain(s.point);
     }
     expect(people.sittings(lesson, 'adult')).toBeGreaterThan(1);
@@ -180,15 +181,27 @@ describe('going on to the next part', () => {
   it('is offered where the lesson ends, only when there is one', async () => {
     const go = vi.fn();
     const at = (part, count) => ({ part, count: () => count, split: () => count, go });
-    await show(<LessonPartsContext.Provider value={at(1, 3)}><PartNav level="teen" /></LessonPartsContext.Provider>);
+    await show(
+      <LessonPartsContext.Provider value={at(1, 3)}>
+        <PartNav level="teen" />
+      </LessonPartsContext.Provider>
+    );
     expect(el.textContent).toContain('Part 1 of 3');
     await press('Go on to Part 2');
     expect(go).toHaveBeenCalledWith(2, 'teen');
-    await show(<LessonPartsContext.Provider value={at(3, 3)}><PartNav level="teen" /></LessonPartsContext.Provider>);
+    await show(
+      <LessonPartsContext.Provider value={at(3, 3)}>
+        <PartNav level="teen" />
+      </LessonPartsContext.Provider>
+    );
     expect(button('Go on')).toBeUndefined();
     await press('Back to the lesson');
     expect(go).toHaveBeenLastCalledWith(1, 'teen');
-    await show(<LessonPartsContext.Provider value={at(1, 1)}><PartNav level="teen" /></LessonPartsContext.Provider>);
+    await show(
+      <LessonPartsContext.Provider value={at(1, 1)}>
+        <PartNav level="teen" />
+      </LessonPartsContext.Provider>
+    );
     expect(el.textContent).toBe('');
   });
 });
@@ -201,13 +214,21 @@ describe('all of it, or in parts', () => {
       const inParts = people.peopleByAge(lesson, level, false);
       const whole = people.peopleByAge(lesson, level, true);
       expect(whole.parts).toEqual([]);
-      const lines = (t) => t.split('\n\n').map((p) => p.replace(/^DARRELL POE\. (Who [^.]+\. )?/, '')).sort();
+      const lines = (t) =>
+        t
+          .split('\n\n')
+          .map((p) => p.replace(/^DARRELL POE\. (Who [^.]+\. )?/, ''))
+          .sort();
       expect(lines(whole.here), level).toEqual(lines([inParts.here, ...inParts.parts].join('\n\n')));
     }
   });
   it('is chosen once, for every lesson after it', async () => {
     const choose = vi.fn();
-    await show(<LessonPartsContext.Provider value={{ part: 1, all: false, split: () => 3, count: () => 3, choose }}><LengthChoice level="adult" /></LessonPartsContext.Provider>);
+    await show(
+      <LessonPartsContext.Provider value={{ part: 1, all: false, split: () => 3, count: () => 3, choose }}>
+        <LengthChoice level="adult" />
+      </LessonPartsContext.Provider>
+    );
     expect(button('In 3 parts').getAttribute('aria-pressed')).toBe('true');
     await press('All of it');
     expect(choose).toHaveBeenCalledWith(true, 'adult');
@@ -217,7 +238,11 @@ describe('all of it, or in parts', () => {
     expect(people.sittings(lesson, 'adult')).toBe(1);
   });
   it('is not asked where there is only one sitting', async () => {
-    await show(<LessonPartsContext.Provider value={{ part: 1, all: false, split: () => 1, count: () => 1 }}><LengthChoice level="adult" /></LessonPartsContext.Provider>);
+    await show(
+      <LessonPartsContext.Provider value={{ part: 1, all: false, split: () => 1, count: () => 1 }}>
+        <LengthChoice level="adult" />
+      </LessonPartsContext.Provider>
+    );
     expect(el.textContent).toBe('');
   });
   it('the real reader offers it, and goes on to Part 2 and back', async () => {

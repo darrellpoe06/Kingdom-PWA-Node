@@ -32,7 +32,10 @@ export const saidOf = (s) => [stop(s.point), s.detail && stop(s.detail), s.words
 export const HOW = { 'adds to': 'This adds to', 'agrees with': 'This agrees with', 'goes against': 'This goes against' };
 
 const VERSE = /"[^"]+"\s*\([^)]+\d+:\d+[^)]*\)/;
-const words = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
+const words = (t) =>
+  String(t || '')
+    .split(/\s+/)
+    .filter(Boolean).length;
 const said = (r) => r.people.flatMap((p) => p.said.map((s, i) => ({ s, p, first: i === 0 })));
 
 // NOT TOO LONG FOR THE AGE (Darrell, 2026-12-24: "we don't want to be too long for the age of
@@ -76,7 +79,9 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
   const r = peopleOf(lesson);
   if (!r) return { here: '', parts: [] };
   const size = all ? { room: Infinity, points: Infinity, part: Infinity } : sitting(level);
-  const points = said(r).map((x, at) => ({ ...x, at, text: tell(x.s, level) })).filter((x) => x.text);
+  const points = said(r)
+    .map((x, at) => ({ ...x, at, text: tell(x.s, level) }))
+    .filter((x) => x.text);
   const own = level === 'adult' ? lesson.lesson : (lesson.levels && lesson.levels[level]) || lesson.lesson;
   let left = Math.max(0, size.room - words(own));
   const now = new Set();
@@ -99,7 +104,14 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
   if (level !== 'child') {
     if (r.works) {
       const w = r.works;
-      const t = [`HOW IT WORKS: ${caps(w.subject)}. ${w.how}`, w.crooked && `Where it goes crooked. ${w.crooked}`, w.straight && `Doing it right. ${w.straight}`, w.word].filter(Boolean).join('\n\n');
+      const t = [
+        `HOW IT WORKS: ${caps(w.subject)}. ${w.how}`,
+        w.crooked && `Where it goes crooked. ${w.crooked}`,
+        w.straight && `Doing it right. ${w.straight}`,
+        w.word,
+      ]
+        .filter(Boolean)
+        .join('\n\n');
       later.push({ t, n: words(t) });
     }
     (r.meets || []).forEach((m, i) => {
@@ -118,7 +130,10 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
     parts[parts.length - 1].push(b);
     n += b.n;
   }
-  const lead = level === 'child' ? 'WHAT THEY TOLD US.' : 'WHAT THE PEOPLE SAID. They know this from living it. Each one is heard first, and then the Word is read around it.';
+  const lead =
+    level === 'child'
+      ? 'WHAT THEY TOLD US.'
+      : 'WHAT THE PEOPLE SAID. They know this from living it. Each one is heard first, and then the Word is read around it.';
   return {
     here: here.length ? [lead, ...here].join('\n\n') : '',
     parts: parts.map((p) => {
@@ -150,5 +165,14 @@ export function partLesson(lesson, part) {
   if (part < 2) return lesson;
   const text = (level) => peopleByAge(lesson, level, false).parts[part - 2] || '';
   const levels = Object.fromEntries(LEVELS.map((l) => [l, text(l)]).filter(([, t]) => t));
-  return { ...lesson, id: `${lesson.id}-part${part}`, title: `${lesson.title}: Part ${part}`, bigIdea: '', stories: [], quiz: null, lesson: text('adult') || Object.values(levels)[0] || '', levels };
+  return {
+    ...lesson,
+    id: `${lesson.id}-part${part}`,
+    title: `${lesson.title}: Part ${part}`,
+    bigIdea: '',
+    stories: [],
+    quiz: null,
+    lesson: text('adult') || Object.values(levels)[0] || '',
+    levels,
+  };
 }
