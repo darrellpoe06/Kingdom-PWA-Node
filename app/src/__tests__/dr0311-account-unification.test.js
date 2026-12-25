@@ -140,11 +140,13 @@ describe('person-links client mirror — the door surface tells the truth', () =
     }
   });
 
-  it('AuthBanner never offers Add-email to a linked door (source gate)', () => {
+  // The old add could only fail against the person's own other account, so it was hidden here.
+  // Since DR-2377 adding that address joins the two, so every account gets the one panel.
+  it('AuthBanner says a linked door is one library, and adds through WaysIn (source gate)', () => {
     const src = readFileSync(join(HERE, '..', 'components', 'AuthBanner.jsx'), 'utf8');
     expect(src).toMatch(/isPhoneUser && linkedDoor &&/);
-    expect(src).toMatch(/isPhoneUser && !linkedDoor &&/);
-    expect(src).toMatch(/isPhoneUser && !linkedDoor && addEmailOpen &&/);
+    expect(src).toMatch(/<WaysIn \/>/);
+    expect(src).not.toMatch(/addEmailOpen/);
     expect(src).toMatch(/one library, both doors/);
   });
 });

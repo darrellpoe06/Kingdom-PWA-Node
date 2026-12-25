@@ -33,21 +33,16 @@
 // =============================================================================
 
 import React, { useEffect, useState } from 'react';
-import { onAuthChange, isPhoneLoginSession, identityLabel, promoteEmailToLogin } from '../lib/supabase.js';
-import { authErrorMessage } from '../lib/auth-error-message.js';
+import { onAuthChange, isPhoneLoginSession, identityLabel } from '../lib/supabase.js';
 import { isLinkedDoor, linkedPrimary } from '../lib/person-links.js';
 import UiIcon from './UiIcon.jsx';
 import Modal from './Modal.jsx';
+import WaysIn from './WaysIn.jsx';
 
 export default function AuthBanner() {
   const [session, setSession] = useState(null);
   // Tapping the icons opens the details dialog where the raw number/email lives.
   const [detailsOpen, setDetailsOpen] = useState(false);
-  // Phone users adding a real login email (DR-0172 follow-up, DR-0253 built).
-  const [addEmailOpen, setAddEmailOpen] = useState(false);
-  const [addEmailValue, setAddEmailValue] = useState('');
-  const [addEmailStatus, setAddEmailStatus] = useState(null); // { kind:'ok'|'err', message }
-  const [addEmailBusy, setAddEmailBusy] = useState(false);
 
   useEffect(() => {
     // onAuthChange fires immediately with the current session, so we don't
@@ -56,42 +51,10 @@ export default function AuthBanner() {
     return unsubscribe;
   }, []);
 
-  async function handleAddEmail(e) {
-    e.preventDefault();
-    setAddEmailBusy(true);
-    setAddEmailStatus(null);
-    const { error } = await promoteEmailToLogin(addEmailValue);
-    setAddEmailBusy(false);
-    if (error) {
-      // An address that already belongs to another account here is usually the
-      // READER'S OWN other account (Darrell 2026-08-20: "since we already have
-      // my email address why don't we already have it connected?") — one email
-      // per account, no duplicates, by design. Say that truth instead of the
-      // vendor's "already registered".
-      if (/already.{0,30}registered|email_exists|already.{0,30}exists/i.test(String(error.message || error.error_code || ''))) {
-        setAddEmailStatus({
-          kind: 'err',
-          message: 'That address already belongs to another PoeTech account — usually your own original one. If it is yours, you can simply sign in with it (password door); both of your accounts share the same family space, so nothing needs attaching.',
-        });
-        return;
-      }
-      // Route through the app's own voice: with SMTP deliberately absent the
-      // confirmation send fails server-side, and the raw GoTrue string reads
-      // like a mystery ("SENDING…" then vendor text — measured 2026-08-20,
-      // Darrell's Add-email attempts). authErrorMessage names the truth.
-      setAddEmailStatus({ kind: 'err', message: authErrorMessage(error, 'Could not add that email. Please try again.').text });
-      return;
-    }
-    setAddEmailStatus({ kind: 'ok', message: 'Check your inbox — tap the link we sent to confirm, then you can sign in with this email too.' });
-    setAddEmailValue('');
-  }
-
   const userEmail = session?.user?.email;
-  // A phone+PIN account with no real email yet: show the number, offer to add one.
-  // A door ALREADY LINKED to a primary identity (person_links, DR-0311) gets no
-  // "Add email" — the address it would add is its own other account, and the
-  // library is already one (measured 2026-08-20: the add could only ever fail
-  // "already registered" against himself).
+  // What the account is missing is added in WaysIn, to this same account (DR-2377).
+  // A door already linked to a primary identity (person_links, DR-0311) is said to be one
+  // library; adding that same address there now joins the two accounts instead of failing.
   const isPhoneUser = isPhoneLoginSession(session);
   const linkedDoor = isLinkedDoor(userEmail);
   const label = identityLabel(session) || userEmail;
@@ -103,7 +66,7 @@ export default function AuthBanner() {
   // A real email is attached when this is an email account, or a phone door
   // linked to its primary email identity (DR-0311). Phone-only, no email = the
   // washed-out envelope + the "Add email" offer.
-  const hasEmail = !isPhoneUser || linkedDoor;
+  const hasEmail = !isPhoneUser || linkedDoor || !/@phone\.poetech\.us$/i.test(userEmail);
 
   // Status colors: green phone when a phone identity is held; full ink envelope
   // when an email is attached; washed-out for absent.
@@ -120,7 +83,7 @@ export default function AuthBanner() {
     <div className="inline-flex items-center" data-read-skip data-auth-status>
       <button
         type="button"
-        onClick={() => { setDetailsOpen(true); setAddEmailStatus(null); }}
+        onClick={() => { setDetailsOpen(true); }}
         aria-haspopup="dialog"
         aria-expanded={detailsOpen}
         aria-label={srStatus}
@@ -145,55 +108,7 @@ export default function AuthBanner() {
             </p>
           )}
 
-          {isPhoneUser && !linkedDoor && (
-            <div className="mt-3">
-              <button
-                type="button"
-                onClick={() => { setAddEmailOpen((v) => !v); setAddEmailStatus(null); }}
-                aria-expanded={addEmailOpen}
-                className="text-[0.8125rem] underline hover:text-[#B85838] focus:outline-none focus:text-[#B85838]"
-              >
-                Add email
-              </button>
-            </div>
-          )}
-
-          {/* Phone user adding a real login email — same account, same id, no merge:
-              a verified email is attached to this account (DR-0172, DR-0253).
-              Never shown to a linked door (DR-0311): its email already exists. */}
-          {isPhoneUser && !linkedDoor && addEmailOpen && (
-            <div className="mt-2">
-              <form onSubmit={handleAddEmail} className="flex flex-col gap-2">
-                <label htmlFor="add-login-email" className="text-[0.6875rem]">
-                  Add your email (you can then sign in with it too):
-                </label>
-                <input
-                  id="add-login-email"
-                  type="email"
-                  autoComplete="email"
-                  value={addEmailValue}
-                  onChange={(e) => setAddEmailValue(e.target.value)}
-                  placeholder="you@example.com"
-                  className="text-[0.8125rem] text-[#1A1815] bg-[#FAF8F4] border border-[#3A2A24] px-2 py-1.5 rounded focus:outline focus:outline-2 focus:outline-[#B85838]"
-                />
-                <button
-                  type="submit"
-                  disabled={addEmailBusy}
-                  className="text-[0.6875rem] uppercase tracking-wider bg-[#B85838] text-[#FAF8F4] px-3 py-1.5 rounded hover:bg-[#a04d30] focus:outline focus:outline-2 focus:outline-[#1A1815] disabled:opacity-60 self-start"
-                >
-                  {addEmailBusy ? 'Sending…' : 'Send confirmation'}
-                </button>
-              </form>
-              {addEmailStatus && (
-                <p
-                  aria-live="polite"
-                  className={`text-[0.6875rem] mt-1.5 ${addEmailStatus.kind === 'ok' ? 'text-[#5A6E3D]' : 'text-[#B85838]'}`}
-                >
-                  {addEmailStatus.message}
-                </p>
-              )}
-            </div>
-          )}
+          <div className="mt-3"><WaysIn /></div>
         </div>
       </Modal>
     </div>
