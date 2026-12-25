@@ -9536,6 +9536,21 @@
       "notes": ""
     },
     {
+      "id": "l645-boast-not-against-branches",
+      "date": "2026-12-25",
+      "task": "Lesson L645 from app row 846c5a2d",
+      "drs": [
+        "DR-2372"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l442-rebuild",
       "date": "2026-12-22",
       "task": "L442 rebuilt in place: none of them can redeem his brother",
