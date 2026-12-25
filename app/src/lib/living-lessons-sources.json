@@ -2523,5 +2523,18 @@
     "maker": "Aaron Abke"
    }
   ]
+ },
+ "ll639": {
+  "rows": [
+   "0b4ec2d3-08d9-4f00-9379-5af673f2a2ff"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/AHT0jQDH8nM",
+    "title": "A Friday evening network newscast",
+    "maker": "A network evening newscast anchored by David Muir"
+   }
+  ]
  }
 }

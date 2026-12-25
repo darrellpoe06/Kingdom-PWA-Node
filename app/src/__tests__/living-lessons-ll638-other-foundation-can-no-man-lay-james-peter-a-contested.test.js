@@ -44,4 +44,3 @@ describe('L638 — the Word’s record kept apart from the history claimed, why 
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
