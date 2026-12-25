@@ -223,7 +223,7 @@ FOR THOSE WHO HAVE BELIEVED LONG. Write down one time He comforted you, taught y
 
 THE LAMB. All of His work comes to this, that He shows us Jesus: "He shall glorify me: for he shall receive of mine, and shall shew it unto you." (John 16:14) He is the Lamb of Yahweh, the Eternal Son. He bowed His head and gave up the ghost for us, and on the third day He rose. By the name you learned as a child, or by the one your grandchildren use, thank the Spirit for showing Him to you.
 
-TALK ABOUT IT TOGETHER. Parents, ask your children what they picture when you say Holy Ghost, ask the grandchildren too, and do not be hurt by the answer. Ask an elder who taught you, or remember aloud, how the saints before you spoke of Him. Tell a friend your age what the word sounds like to the young, and agree on how you will explain it.`,
+TALK ABOUT IT TOGETHER. Parents, ask your children what they picture when you say Holy Ghost, ask the grandchildren too, and do not be hurt by the answer. Ask your mother or father, if you still have them, how the saints before you spoke of Him, and if they have gone home, remember it aloud. Tell a friend your age what the word sounds like to the young, and agree on how you will explain it.`,
   },
   quiz: {
     questions: [

@@ -59,7 +59,16 @@ const haveMergeBase = (base) => quiet(['merge-base', base, 'HEAD']);
 // `run` is injected so a test can prove the sequence without the network. The
 // default shells git. Every call is tolerant: a fetch that fails is answered by
 // the next merge-base check, never by an exception.
-export function ensureBase(base, run = quiet) {
+/** Is this checkout a trimmed copy? Unknown reads as trimmed, the cheap fetch. */
+export function isTrimmed() {
+  try {
+    return execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: ROOT, encoding: 'utf8' }).trim() !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+export function ensureBase(base, run = quiet, trimmed = run === quiet ? isTrimmed() : true) {
   const has = () => run(['merge-base', base, 'HEAD']);
   const branch = base.replace(/^origin\//, '');
   const spec = `+refs/heads/${branch}:refs/remotes/${base}`;
@@ -81,7 +90,9 @@ export function ensureBase(base, run = quiet) {
   // against a `lint + guards` job that runs for minutes. So it is refreshed
   // first, every run, and the deepening below still only happens when the
   // merge base is genuinely missing.
-  run(['fetch', '--no-tags', '--depth=1', 'origin', spec]);
+  // A FULL COPY STAYS FULL (DR-2350): --depth=1 against a whole history cuts it,
+  // and every branch in that clone then refuses to merge main as unrelated.
+  run(['fetch', '--no-tags', ...(trimmed ? ['--depth=1'] : []), 'origin', spec]);
   if (has()) return true;
   for (const d of [50, 250, 1000]) {
     if (has()) return true;
