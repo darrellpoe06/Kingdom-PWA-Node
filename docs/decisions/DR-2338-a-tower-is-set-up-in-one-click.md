@@ -5,6 +5,10 @@
 - **Declared by:** Darrell ("How can we keep the tower on at all times and have control from anywhere", "should I create new admin accounts on all devices", and "Yes ... all leg work")
 - **Extends:** DR-1903 (both towers stay up), DR-1931 (a refused key is not a dark machine), DR-0012 (a person may always take the machine)
 
+## Context
+
+The left church tower went dark and nobody was there to press a button. Darrell asked how to keep it on and control it from anywhere, and whether every device needs a new admin account.
+
 ## What was measured
 
 - The LEFT tower went off overnight on 2026-12-21, and nobody was at the church.
