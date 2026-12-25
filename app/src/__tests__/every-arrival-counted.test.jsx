@@ -159,9 +159,11 @@ describe('the watcher: one combined count, dropped by the screen, rung while hid
   it('PROVEN TO CATCH: a lesson that lands in the catalog is counted and listed, and opening Learn drops it (2026-10-21)', async () => {
     const today = new Date().toISOString().slice(0, 10);
     const { win, events } = await setUp({ catalog: [{ courseKey: 'sovereign-ai', lessonId: 'sov99-a-lesson-from-today', day: today }] });
-    const last = events.at(-1);
-    expect(last.items.map((i) => i.id)).toContain('lesson-new:sovereign-ai/sov99-a-lesson-from-today');
-    expect(win.navCalls.at(-1)).toBe(4);   // the 3 row arrivals + the new lesson
+    // Waits for the count itself, not a fixed 30 ms: a busy runner read it too soon (#3398, 2026-12-24).
+    await vi.waitFor(() => {
+      expect(events.at(-1).items.map((i) => i.id)).toContain('lesson-new:sovereign-ai/sov99-a-lesson-from-today');
+      expect(win.navCalls.at(-1)).toBe(4);   // the 3 row arrivals + the new lesson
+    }, { timeout: 4000 });
     fire(win, ARRIVALS_SEEN_EVENT, { kinds: ['lesson-new'] });
     expect(win.navCalls.at(-1)).toBe(3);
   });
