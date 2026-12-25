@@ -46,4 +46,3 @@ describe('L641 — the measuring stick, the clips weighed, no party His side, wh
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
