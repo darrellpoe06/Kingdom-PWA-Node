@@ -759,6 +759,21 @@
       "notes": "17:47:50Z → 17:53:16Z."
     },
     {
+      "id": "gap-analysis-standard",
+      "date": "2026-12-24",
+      "task": "Gap analysis as standard procedure, checked",
+      "drs": [
+        "DR-2342"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll453-nas-e8a074c3",
       "date": "2026-12-16",
       "task": "L453 The Exclusivity of Salvation — Understanding Jesus as the Only Way: a Living Lesson built on the NAS by the lesson builder from row(s) fd252aba, written by tower-left",
@@ -1429,6 +1444,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "people-heard-and-redo",
+      "date": "2026-12-24",
+      "task": "People's part in lessons, kept sources, redo orders, L622",
+      "drs": [
+        "DR-2341"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 16,
       "notes": ""
     },
     {
@@ -2155,6 +2185,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "workflows-read",
+      "date": "2026-12-24",
+      "task": "Every workflow read and the false alarms mended",
+      "drs": [
+        "DR-2349"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
       "notes": ""
     },
     {
@@ -4690,6 +4735,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "17 of 17 Kids library tests."
+    },
+    {
+      "id": "2026-12-24-how-the-bible-came",
+      "date": "2026-12-24",
+      "task": "How the Bible came to us: timeline and Lesson 629",
+      "drs": [
+        "DR-2355"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "a-daily-total-is-not-a-rate",

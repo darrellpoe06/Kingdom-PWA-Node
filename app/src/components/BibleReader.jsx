@@ -35,6 +35,7 @@ import { motionBehavior } from '../lib/gentle-motion.js';
 import { RATE_STEPS } from '../lib/tts.js';
 import { SpanChart, FigureFrame } from './LessonFigures.jsx';
 import { bookTimelineFigure } from '../lib/lesson-figures.js';
+import HowTheBibleCame from './HowTheBibleCame.jsx';
 import { chartDateOf, chartAuthorOf } from '../lib/progress-of-revelation.js';
 import { takeBibleTimelineRequest } from '../lib/bible-timeline-link.js';
 import { readBiblePlace, saveBiblePlace, clearBiblePlace, openingPlace, verseAtLine } from '../lib/bible-place.js';
@@ -763,6 +764,7 @@ export default function BibleReader({ email = null }) {
         current={book}
         onPick={(bk) => { setTimelineOpen(false); setOpenVerse(null); openAt(bk, 1); }}
       />
+      <HowTheBibleCame />
 
       {/* Current book + chapter nav. */}
       <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">

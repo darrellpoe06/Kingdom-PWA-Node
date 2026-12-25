@@ -574,9 +574,17 @@ const NODES = [
       { res: 'db:lesson_versions', token: 'FROM public.lesson_versions' },
       { res: 'db:lesson_builder_settings', token: 'FROM public.lesson_builder_settings' },
       { res: 'db:lesson_parity_promotion', token: 'FROM public.lesson_parity_promotion' },
+      // DR-2341: the words behind each lesson, and what he asked to have redone.
+      { res: 'db:lesson_sources', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_sources' },
+      { res: 'db:lesson_redo_orders', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_redo_orders' },
+      { res: 'db:lesson_redo_items', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_redo_items' },
     ],
     writes: [
       { res: 'nas:lesson-builder', token: 'write_status' },
+      { res: 'db:lesson_redo_items', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'UPDATE public.lesson_redo_items' },
+      { res: 'db:lesson_redo_orders', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'INSERT INTO public.lesson_redo_orders' },
+      { res: 'db:lesson_sources', file: 'infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql', token: 'INSERT INTO lesson_sources' },
+      { res: 'db:lesson_older_versions', file: 'infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql', token: 'INSERT INTO lesson_older_versions' },
       { res: 'db:lesson_versions', token: 'INSERT INTO public.lesson_versions' },
       { res: 'db:curriculum_lessons', token: 'INSERT INTO public.curriculum_lessons' },
       { res: 'db:lesson_decisions', token: 'UPDATE public.lesson_decisions' },
@@ -2463,11 +2471,11 @@ const NODES = [
   }),
   rider('service:voice-transport', 'infra/voice-studio/install.sh', {
     id: 'voice-transport', name: 'Voice transport (the road to the studio)', purpose: 'Carries the app’s /voice requests to the studio on the tower.',
-    reads: [{ res: 'tower:voice-studio', token: 'tlcmediadpt' }, { res: 'nas:voice-clone', file: 'infra/voice-studio/voice_forwarder.py', token: '127.0.0.1:8773' }], writes: [{ res: 'http:voice', token: '/voice' }], seeds: ['voice-studio'],
+    reads: [{ res: 'tower:voice-studio', token: 'tlcmediadpt' }, { res: 'nas:voice-clone', file: 'infra/voice-studio/voice_forwarder.py', token: '127.0.0.1:8774' }], writes: [{ res: 'http:voice', token: '/voice' }], seeds: ['voice-studio'],
   }),
   rider('service:voice-clone', 'infra/nas-voice-clone/nas_clone_server.py', {
     id: 'voice-clone', name: 'My voice on the NAS (Piper + OpenVoice converter)', purpose: 'Makes the reading in the listener’s own recorded voice on the NAS CPU when the tower’s studio is dark, behind the same /voice door (DR-1538).',
-    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-clone' }], writes: [{ res: 'nas:voice-clone', token: '8773' }], seeds: ['voice-transport'],
+    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-clone' }], writes: [{ res: 'nas:voice-clone', token: '8774' }], seeds: ['voice-transport'],
   }),
   rider('service:voice-lite', 'infra/nas-voice-lite/voice_lite_server.py', {
     id: 'voice-lite', name: 'NAS audio voice (Piper)', purpose: 'Speaks a paragraph as a real audio clip on the NAS CPU, so the stand-in voice keeps playing in the background (DR-0627).',
@@ -2816,6 +2824,10 @@ const RESOURCES = {
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
   'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },
+  'db:lesson_sources': { label: 'the words behind each lesson, kept as they came (DR-2341)' },
+  'db:lesson_older_versions': { label: 'every earlier version of a redone lesson (DR-2341)', sink: 'Kept for going back and for reading how a lesson was; written by the database when a redo replaces a version.' },
+  'db:lesson_redo_orders': { label: 'what Darrell asked to have redone, and for which lessons (DR-2341)' },
+  'db:lesson_redo_items': { label: 'each lesson in a redo, where it stands and how to go back (DR-2341)' },
   'db:lesson_decisions': { label: 'Darrell\u2019s choice or merge of the versions, and its outcome (DR-0669)' },
   'db:lesson_builder_settings': { label: 'the writer mode, the backfill request, and what the builder sees (DR-0669)' },
   'db:curriculum_courses': { label: 'the NAS copy: courses', sink: 'Carried with each lesson so the copy is whole; the reader takes course facts from the bundle today (DR-0677 Phase 2 reads them).' },

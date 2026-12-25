@@ -321,10 +321,13 @@ FROM_RESEARCH_RULE = (
     "source's words on him. Credit the people who actually spoke or wrote it, by the names the source gives "
     "(the speaker, the host, the guests, the author, the channel); where the source names no one, say plainly "
     "that the speaker is not named. Say in one short sentence that this discussion was sent in for study and "
-    "that the Word is used to weigh and clarify what was said. The source is a witness to be weighed, never the "
-    "teacher: state each of its claims as what that person said, then answer it from a verse. Never teach a "
-    "claim of the source as the lesson's own point unless a verse you quote says it; where the Word says "
-    "otherwise, say so plainly and let the Word stand."
+    "that the Word is used to explain and weigh what was said. THE PEOPLE ARE HEARD (DR-2341): they have lived and "
+    "worked this for years and are telling us from the inside. Open with the Word, then let each of them say what they "
+    "came to say: their major points once each, by name, with the inside detail that shows how the thing really works "
+    "(the example, the figure, the step, the story), in our own full telling and not a one-line mention. Then explain "
+    "each from the Word. Never cut a person down to a sentence, never soften the reality they describe, and never argue "
+    "with them before they have been heard. State a claim as what that person said; where the Word says otherwise, say "
+    "so plainly and let the Word stand; where the research settles it, say what was found, apart from what they said."
 )
 RESEARCH_CREDIT = re.compile(
     r"(?i)\b(?:(?:comes?|came|drawn|taken|built)\s+from|based\s+on|by)\s+(?:a\s+|the\s+)?"
@@ -624,7 +627,7 @@ def source_note(credits):
 
 
 def build_prompt(teaching, rows, owner_ids, verses, title_hint="", feedback=(),
-                 previous_draft=None):
+                 previous_draft=None, known=""):
     """The whole prompt. `verses` is [(ref, text)] fetched verbatim from the
     repo's KJV before the call (the deterministic 'verses-fetched' stage).
 
@@ -633,7 +636,7 @@ def build_prompt(teaching, rows, owner_ids, verses, title_hint="", feedback=(),
     re-rolls every other quotation. Measured: five independent attempts per
     teaching produced the same fault classes every time.
     """
-    parts = [STANDARD, "ROW RULES", row_rules(rows, owner_ids) or "- (none)"]
+    parts = [STANDARD, "ROW RULES", (row_rules(rows, owner_ids) or "- (none)") + known]
     if verses:
         parts.append("VERSES (KJV, verbatim from this repository's corpus; quote from these exactly)")
         parts.extend('{} -- {}'.format(ref, text) for ref, text in verses)
@@ -1404,6 +1407,19 @@ class OllamaTower(Ollama):
             return "transient: the streaming hold is engaged: the towers are the stream's (DR-0012)"
         rest = service_rest(self.name)  # a lesson in progress stops at the next part
         return "transient: " + rest if rest else ""
+
+    def in_turn(self, fn):
+        """Run `fn` holding this tower's lock: one lesson at a time on a card (DR-2341)."""
+        why = self._stream_holds()
+        if why:
+            raise RuntimeError(why)
+        fh = self._take(int(self.cfg.get("wait_seconds", TOWER_WAIT_SECONDS)) if self.patient else 5)
+        if fh is None:
+            raise RuntimeError(f"transient: {self.name} is still writing another lesson")
+        try:
+            return fn()
+        finally:
+            self._give(fh)
 
     def write_in_parts(self, staged, timeout):
         """(the lesson object or None, the staged report). The tower's lock is

@@ -25,6 +25,7 @@ import {
 import { OLDER_TIMELINE, olderFilesForEpoch, jubileesBesideTheWord } from '../lib/older-writings-timeline.js';
 import { olderBookHref, requestOlderBook } from '../lib/older-book-link.js';
 import { OLDER_SHELVES } from '../lib/older-books.js';
+import HowTheBibleCame from './HowTheBibleCame.jsx';
 
 const PHASE_LABEL = {
   before: 'Before Time',
@@ -103,6 +104,8 @@ export default function BiblicalTimeline() {
         <div className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Over the whole line</div>
         {TIMELINE_FRAME_ANCHORS.map((a) => <Anchor key={a.ref} a={a} />)}
       </div>
+
+      <HowTheBibleCame />
 
       {phases.map((group) => (
         <section key={group.phase} className="mt-5" aria-label={PHASE_LABEL[group.phase]}>

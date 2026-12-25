@@ -54,6 +54,14 @@ import { createHash } from 'node:crypto';
 import RECORDS from '../app/src/lib/learn-presentation/presentation-records.json' with { type: 'json' };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** What the people a lesson came from said (DR-2341), so a search finds a lesson by them and by their trade. */
+function peopleSaid(id) {
+  const file = join(ROOT, 'app/src/lib/lesson-people', `${id}.json`);
+  if (!existsSync(file)) return '';
+  const r = JSON.parse(readFileSync(file, 'utf8'));
+  return [...r.people.flatMap((p) => [p.name, ...p.said.flatMap((s) => [s.point, s.detail || ''])]), ...Object.values(r.works || {})].join(' ');
+}
 const OUT = join(ROOT, 'app/src/lib/learn-discover-index.json');
 const WEIGHTS = join(ROOT, 'scripts/learn-discover-weights.json');
 const CHECK = process.argv.includes('--check');
@@ -111,7 +119,7 @@ export function buildIndex({ weights } = {}) {
   const flat = [];
   inv.forEach((course, ci) => {
     for (const m of course.lessons) {
-      const text = bodyText(m);
+      const text = `${bodyText(m)} ${peopleSaid(m.id)}`.trim();
       const tf = new Map();
       for (const s of stems(text)) tf.set(s, (tf.get(s) || 0) + 1);
       flat.push({ ci, m, text, tf });

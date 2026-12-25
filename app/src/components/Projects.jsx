@@ -16,7 +16,7 @@ import AriReview from './AriReview.jsx';
 import MinistryOps from './MinistryOps.jsx';
 import GovernanceQueue from './GovernanceQueue.jsx';
 import MemberLessonQueue from './MemberLessonQueue.jsx';
-import LessonReviewQueue from './LessonReviewQueue.jsx';
+import LessonRedo from './LessonRedo.jsx'; import LessonReviewQueue from './LessonReviewQueue.jsx';
 import TowerParity from './TowerParity.jsx';
 import DecisionIntelligence from './DecisionIntelligence.jsx';
 import OperationsIntelligence from './OperationsIntelligence.jsx';
@@ -426,7 +426,7 @@ function ProjectsWrapper({ projects, scopes, entities, contractors = [], addProj
             </button>
           </p>
           {/* DR-0672: lessons more than one writer wrote, waiting for his decision. */}
-          <LessonReviewQueue />
+          <LessonReviewQueue /><LessonRedo />
           {/* DR-0635: members' lessons wait here for the Governor's word. */}
           <MemberLessonQueue signedIn={!!currentUserId} />
           {/* DR-0671: how close our own towers are to the reference lessons. */}

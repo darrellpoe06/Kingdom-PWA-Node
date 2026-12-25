@@ -14,6 +14,7 @@
 // whichever view saved it. Nothing new is stored: keys and a sentence hash only,
 // this device only, exactly DR-0631's bright line.
 // =============================================================================
+import { PART_ID } from '../../lib/lesson-people.js'; // a part's place is not the lesson's place
 import { getPlaceFor, recordPlace, sentenceKeyOf, findSentence } from '../../lib/learn-resume.js';
 
 /** The course this lesson's place lives under: the record's, or the lesson's own saved place. */
@@ -40,7 +41,7 @@ export function placeParagraph({ lessonId, courseKey, segments, segPara }) {
 /** Record the reader at sentence `sentence` (the one opening their paragraph) in the shared place. */
 export function recordReadPlace({ lessonId, courseKey, segments, sentence }) {
   const course = courseFor(lessonId, courseKey);
-  if (!lessonId || !course || !segments || !(sentence >= 0) || sentence >= segments.length) return;
+  if (!lessonId || PART_ID.test(lessonId) || !course || !segments || !(sentence >= 0) || sentence >= segments.length) return;
   // A finished reading is not moved by a scroll: a move would start a new reading and clear
   // the finish just credited (DR-1386). The same guard as ChurchLearn's eye-scroll writer.
   const own = getPlaceFor(course, lessonId);
