@@ -35,8 +35,8 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 |---|---|---|
 | Email and phone | two accounts | one account |
 | Add email on a phone account | the PIN stopped working | both work |
-| Old private messages after a join | could not be opened | open on the devices that held them |
-| Darrell's two accounts | two | open: rehearsal on a live copy, then the join; re-review: 2026-12-26 |
+| Old private messages after a join | could not be read | read on the devices that held them |
+| Darrell's two accounts | two | open: rehearsed on a live copy on 2026-12-25, 22,511 rows moved and put back exactly; the join itself comes after the new way in is live; re-review: 2026-12-26 |
 | A number proven by text | no | open: costs money per text; re-review: 2027-01-15 |
 
 ## Verification
