@@ -2143,6 +2143,21 @@
       "notes": ""
     },
     {
+      "id": "workflows-read",
+      "date": "2026-12-24",
+      "task": "Every workflow read and the false alarms mended",
+      "drs": [
+        "DR-2349"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "app-does-what-it-advertises",
       "date": "2026-11-18",
       "task": "The app does what it advertises: an Aa text-size button on every screen in the Love Corner header; the church's giving channels with QR codes in the Give & Serve panel (one shared component with the Give popup); the Ask Ari card asks and opens the week's lesson with Ari answering; three tests",

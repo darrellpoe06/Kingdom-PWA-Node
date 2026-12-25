@@ -106,7 +106,7 @@ jobs:
                          first_source=(srcs[0]["url"][:200] if srcs else None),
                          model=a.get("model"), verified=a.get("verified"), error=a.get("error"))
           # Every library and record it goes to, asked one question: who answered, who did not (DR-2344).
-          import subprocess
+          import subprocess, sys
           try:
               p = subprocess.run([sys.executable, "/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-research/research_sources.py", "--check"], capture_output=True, text=True, timeout=60)
               c = json.loads(p.stdout)
