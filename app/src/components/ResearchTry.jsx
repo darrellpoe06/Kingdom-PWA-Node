@@ -44,7 +44,7 @@ export default function ResearchTry({ fetchImpl, client = supabase }) {
   return (
     <div className="mt-3 border border-[#1A1815] p-3" aria-labelledby="research-try-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 id="research-try-title" className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>Try Vane: ask the research road</h4>
+        <h4 id="research-try-title" className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>Ask our research</h4>
         <span role="status" className="text-[0.6875rem] text-[#5A5751]">
           {health.state === 'checking' && 'Checking the road…'}
           {health.state === 'live' && `Live on the NAS · answering with ${health.chat}`}
@@ -79,11 +79,17 @@ export default function ResearchTry({ fetchImpl, client = supabase }) {
         <div className="mt-2 border-t border-[#E8E4DC] pt-2">
           <p className="text-[0.6875rem] text-[#B85838]">{result.note}</p>
           <p className="mt-1 whitespace-pre-wrap text-[0.8125rem] text-[#1A1815]">{result.answer}</p>
+          {result.settled !== undefined && (
+            <p className="mt-1 text-[0.75rem] text-[#5A5751]">
+              {result.settled ? 'Two separate sources stand behind this answer, one of them the record itself.' : 'Not settled yet: it takes two separate sources, one of them the record itself.'}
+            </p>
+          )}
           <div className={`${labelCls} mt-2`}>Sources ({result.sources.length})</div>
           <ol className="mt-1 list-decimal pl-5 space-y-0.5 text-[0.75rem]">
             {result.sources.map((s) => (
               <li key={s.url}>
                 <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline text-[#1A1815] break-words">{s.title}</a>
+                {s.quote && <span className="block text-[#5A5751]">{s.by}: ‘{s.quote}’</span>}
               </li>
             ))}
           </ol>

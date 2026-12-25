@@ -2545,6 +2545,21 @@
       "notes": ""
     },
     {
+      "id": "research-real-sources",
+      "date": "2026-12-24",
+      "task": "Research goes to the libraries and records itself",
+      "drs": [
+        "DR-2344"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "dr-1863-funnel-second-door",
       "date": "2026-12-14",
       "task": "A second door for every Funnel road: NAS roads router, Pages proxy fallback, Way gate, witness",
