@@ -21,8 +21,8 @@ Element.prototype.scrollIntoView = () => {};
 const CATALOG = buildCatalogCourseDescriptors();
 const keyOf = (c) => c.key || c.meta.key;
 const rowsOf = (c) => c.schedule || [];
-let root; let box;
-afterEach(() => { act(() => root.unmount()); box.remove(); localStorage.clear(); });
+let root = null; let box;
+afterEach(() => { if (root) { act(() => root.unmount()); box.remove(); } root = null; localStorage.clear(); });
 
 const openCourse = (key, props = {}) => {
   localStorage.clear();

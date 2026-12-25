@@ -36,7 +36,7 @@ export default function CourseRewards({ standing, courseLessonIds = {}, nameOf, 
           <span className={go ? 'underline underline-offset-2' : ''}>{nameOf(courseKey)}</span>
           {left ? <span className="block text-xs text-[#5A5751]">{left}</span> : null}
         </span>
-        <span className="ml-auto max-w-full text-right text-xs font-semibold text-[#5A5751]">{left ? (go ? `${does} →` : '') : '100%'}</span>
+        <span className="ml-auto min-w-0 text-right text-xs font-semibold text-[#5A5751]">{left ? (go ? `${does} →` : '') : '100%'}</span>
         {extra.label ? <span className="sr-only">: {extra.label}</span> : null}
       </>
     );
