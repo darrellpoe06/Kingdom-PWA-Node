@@ -148,6 +148,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L652 the numbers of Genesis 5 and 11 and where the Word stops (DR-2388)
+    'll652-',
     // L648 the curse claim and the too-late claim answered (DR-2381)
     'll648-',
     // L642: the Father Jesus shows and one gospel (DR-2369)
