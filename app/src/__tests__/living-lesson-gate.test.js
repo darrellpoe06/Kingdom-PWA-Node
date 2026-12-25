@@ -182,5 +182,6 @@ describe('PROVEN TO CATCH: John 3:17 without John 3:18 (DR-2359)', () => {
     expect(halfVerdictFaults({ lesson: 'The man isn’t condemned: He came to save.' })).toHaveLength(1);
     expect(halfVerdictFaults({ lesson: 'The verdict belongs to the Son, and whoever believes on Him is not condemned (John 3:18).' })).toEqual([]);
     expect(halfVerdictFaults({ lesson: 'We judge each by its fruit and condemn no one.' })).toEqual([]);
+    expect(halfVerdictFaults({ lesson: 'No one is condemned for his ancestors.' })).toEqual([]);
   });
 });

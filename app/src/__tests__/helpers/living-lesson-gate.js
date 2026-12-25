@@ -200,12 +200,13 @@ export function spiritFaults(L) {
  * No text says that no one is condemned and stops at John 3:17 (DR-2359). The next
  * verse says who is not condemned and who is condemned already. "We condemn no one"
  * is about us and stays; a claim that a person is not condemned names John 3:18.
+ * "Condemned for his ancestors" is Ezekiel 18:20's own subject (L570) and stays.
  */
 export function halfVerdictFaults(L) {
   const out = [];
   for (const t of stringsOf(L)) {
     for (const s of ourVoice(t).split(/(?<=[.!?])\s+/)) {
-      if (/\b(no one|nobody|the (man|woman|person))\b[^.]{0,20}\b(is not|is|isn.t) condemned\b/i.test(s) && !/3:18|in Him|on Him|not true/.test(s)) out.push(s.slice(0, 140));
+      if (/\b(no one|nobody|the (man|woman|person))\b[^.]{0,20}\b(is not|is|isn.t) condemned\b(?! (for|because|by)\b)/i.test(s) && !/3:18|in Him|on Him|not true/.test(s)) out.push(s.slice(0, 140));
     }
   }
   return out;
