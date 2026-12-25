@@ -43,11 +43,19 @@ export function changedLessonTests(run = spawnSync) {
 function main() {
   const wide = lessonWideTests(readdirSync(TESTS), (f) => readFileSync(join(TESTS, f), 'utf8'));
   const all = [...new Set([...changedLessonTests(), ...wide])];
-  console.log(`check-lesson: ${all.length} test files; left to CI: ${Object.entries(SKIP).map(([f, why]) => `${f} (${why})`).join(', ')}`);
+  console.log(
+    `check-lesson: ${all.length} test files; left to CI: ${Object.entries(SKIP)
+      .map(([f, why]) => `${f} (${why})`)
+      .join(', ')}`
+  );
   if (process.argv.includes('--list')) return void console.log(all.join('\n'));
   const red = [];
   const test = (group) => {
-    const r = spawnSync('npx', ['vitest', 'run', '--maxWorkers=1', '--pool=forks', ...group.map((f) => `src/__tests__/${f}`)], { cwd: APP, encoding: 'utf8', maxBuffer: 1 << 28 });
+    const r = spawnSync('npx', ['vitest', 'run', '--maxWorkers=1', '--pool=forks', ...group.map((f) => `src/__tests__/${f}`)], {
+      cwd: APP,
+      encoding: 'utf8',
+      maxBuffer: 1 << 28,
+    });
     return { ok: r.status === 0, fails: `${r.stdout}${r.stderr}`.match(/^ ?FAIL .*$/gm) || [] };
   };
   // Small groups; a group that dies without naming a failure (out of memory) is
