@@ -12,11 +12,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 DB="full_db_ci"
 MAY_SKIP=9
-psql -q -d postgres -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"
+# KEEP_AUTH=1: the real sign-in service already made its own tables here (one-account-e2e).
+[ "${KEEP_AUTH:-}" = 1 ] || psql -q -d postgres -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"
 export PGDATABASE="$DB"
 run() { psql -q -v ON_ERROR_STOP=1 "$@"; }
 run -f scripts/door-work-ci-bootstrap.sql >/dev/null
-run -f scripts/full-db-ci-bootstrap.sql >/dev/null 2>&1
+if [ "${KEEP_AUTH:-}" = 1 ]; then psql -q -f scripts/full-db-ci-bootstrap.sql >/dev/null 2>&1; else run -f scripts/full-db-ci-bootstrap.sql >/dev/null 2>&1; fi
 cd infra/supabase
 for f in schema-v1.sql schema-v1.1-tenant-join.sql schema-v1.2-numeric-sync.sql schema-v2.1-infra.sql schema-v2.2-rentals.sql \
   schema-v2.2.1*.sql schema-v2.2.2*.sql schema-v2.3*.sql schema-v2.4*.sql schema-v2.6*.sql schema-v2.7-church.sql schema-v2.7.1*.sql \
