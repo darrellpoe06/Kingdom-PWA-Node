@@ -1491,6 +1491,24 @@
       "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
     },
     {
+      "id": "lesson-ll621-nas-52c3a502",
+      "date": "2026-12-24",
+      "task": "L621 The Unchanging Rule Amidst Shifting Governments: a Living Lesson built on the NAS by the lesson builder from row(s) 0b741281, written by tower-right",
+      "drs": [
+        "DR-2340"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 196734,
+        "out": 29895
+      },
+      "costUsd": null,
+      "wallClockHours": 0.53,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-2035-a-sent-in-lesson-never-names-darrell",
       "date": "2026-12-17",
       "task": "A sent-in lesson never names Darrell as its speaker",
