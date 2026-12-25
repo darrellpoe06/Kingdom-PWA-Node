@@ -1,4 +1,4 @@
-// The Word in our now tongue (DR-2350). Darrell, 2026-12-24, with "Holy Ghost" highlighted in a
+// The Word in our now tongue (DR-2360). Darrell, 2026-12-24, with "Holy Ghost" highlighted in a
 // lesson: "Holy Ghost or Holy Spirit... we need to really analyze that based on how we perceive it
 // in our now tongue." The King James verse is never touched. Under a verse holding a word whose
 // meaning moved, one press opens what it means now and the same verse in the World English Bible,

@@ -90,7 +90,7 @@ export function ensureBase(base, run = quiet, trimmed = run === quiet ? isTrimme
   // against a `lint + guards` job that runs for minutes. So it is refreshed
   // first, every run, and the deepening below still only happens when the
   // merge base is genuinely missing.
-  // A FULL COPY STAYS FULL (DR-2350): --depth=1 against a whole history cuts it,
+  // A FULL COPY STAYS FULL (DR-2360): --depth=1 against a whole history cuts it,
   // and every branch in that clone then refuses to merge main as unrelated.
   run(['fetch', '--no-tags', ...(trimmed ? ['--depth=1'] : []), 'origin', spec]);
   if (has()) return true;

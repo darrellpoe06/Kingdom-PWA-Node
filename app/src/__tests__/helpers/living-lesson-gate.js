@@ -196,6 +196,22 @@ export function spiritFaults(L) {
   return stringsOf(L).flatMap((t) => [SPIRITS, NOT_HIM].flatMap((re) => ourVoice(t).match(re) || []));
 }
 
+/**
+ * No text says that no one is condemned and stops at John 3:17 (DR-2359). The next
+ * verse says who is not condemned and who is condemned already. "We condemn no one"
+ * is about us and stays; a claim that a person is not condemned names John 3:18.
+ * "Condemned for his ancestors" is Ezekiel 18:20's own subject (L570) and stays.
+ */
+export function halfVerdictFaults(L) {
+  const out = [];
+  for (const t of stringsOf(L)) {
+    for (const s of ourVoice(t).split(/(?<=[.!?])\s+/)) {
+      if (/\b(no one|nobody|the (man|woman|person))\b[^.]{0,20}\b(is not|is|isn.t) condemned\b(?! (for|because|by)\b)/i.test(s) && !/3:18|in Him|on Him|not true/.test(s)) out.push(s.slice(0, 140));
+    }
+  }
+  return out;
+}
+
 /** Each place (adult and every band) sends the reader all three ways (DR-0733 / DR-0795). */
 export function directionFaults(L) {
   return placesMissingDirections(L).map((p) => `${p.place} is missing ${p.missing.join(', ')}`);
@@ -266,6 +282,7 @@ export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [
     voice: voiceFaults(L, voiceAllow),
     adversary: adversaryFaults(L),
     spirits: spiritFaults(L),
+    halfVerdict: halfVerdictFaults(L),
     directions: directionFaults(L),
     bandShares: bandShareFaults(L),
     overlap: overlapFaults(L),
@@ -331,6 +348,10 @@ export function livingLessonGate({
       expect(yahwehInQuoteFaults(L)).toEqual([]);
       expect(adversaryFaults(L)).toEqual([]);
       expect(spiritFaults(L), 'only the Holy Spirit carries a capital').toEqual([]);
+    });
+
+    it('says who is not condemned with John 3:18 beside it, never that no one is (DR-2359)', () => {
+      expect(halfVerdictFaults(L)).toEqual([]);
     });
 
     it('every double-quoted span carries its reference: spoken words are rendered, never put in quotes', () => {

@@ -1,4 +1,4 @@
-# DR-2350 — The Word in our now tongue: one press under a verse tells what an old word means today
+# DR-2360 — The Word in our now tongue: one press under a verse tells what an old word means today
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
@@ -36,3 +36,5 @@ Every lesson that quotes one of these verses gains the help at once, for every a
 ## Verification
 
 `the-word-in-our-now-tongue.test.jsx`, `format-guard.test.js`, and the lesson tests that render verses.
+
+Numbered DR-2360 on 2026-12-25: this record and Lesson 624's both landed as 2350, and this one landed second.
