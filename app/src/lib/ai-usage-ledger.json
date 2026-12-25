@@ -11895,6 +11895,21 @@
       "notes": ""
     },
     {
+      "id": "l624-he-that-gathereth-by-labour",
+      "date": "2026-12-25",
+      "task": "L624 lesson from app row 9aa36e1a",
+      "drs": [
+        "DR-2350"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov80-discovery-is-not-permission",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 80 built from one word over a forwarded engineering newsletter, all four age bands, 24-case gate",

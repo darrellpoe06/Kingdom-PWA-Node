@@ -44,4 +44,3 @@ describe('L623 — the record tested, the guard against false witness, why He al
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
