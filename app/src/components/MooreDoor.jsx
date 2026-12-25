@@ -46,6 +46,7 @@ import DoorFeedback from './DoorFeedback.jsx';
 import DoorMapButton from './shell/DoorMapButton.jsx';
 import { doorMapGroup } from '../lib/app-map.js';
 import { reportDoorFault, faultSentence, reportIfFailed } from '../lib/door-feedback-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 const fmt$ = (cents) => `$${(cents / 100).toFixed(2)}`;
@@ -257,11 +258,15 @@ function MyMessages() {
   };
   return (
     <div>
+      <form onSubmit={send} className="mb-2 flex gap-2">
+        <input aria-label="Message Shay" placeholder="Message Shay…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-3 py-2.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
+        <button type="submit" className="rounded-lg bg-[#B85838] px-4 py-2.5 text-sm font-semibold text-white">Send</button>
+      </form>
       {state.rows.length === 0
         ? <p className="text-xs text-[#5A5751]">No messages yet — say hello and Shay gets it on her board.</p>
         : (
           <div className="max-h-64 space-y-1.5 overflow-y-auto rounded-xl border border-[#E8E2D8] bg-white p-2">
-            {state.rows.map((m, i) => (
+            {newestFirst(state.rows).map((m, i) => (
               <div key={i} className={`max-w-[85%] rounded-lg px-2 py-1 text-sm ${m.sender === 'customer' ? 'ml-auto border border-[#B85838] text-[#1A1815]' : 'border border-[#E8E2D8] text-[#1A1815]'}`}>
                 <span className="block text-xs text-[#5A5751]">{m.sender === 'customer' ? 'You' : 'Moore Divahs'} · {new Date(m.created_at).toLocaleString()}</span>
                 {m.body}
@@ -269,10 +274,6 @@ function MyMessages() {
             ))}
           </div>
         )}
-      <form onSubmit={send} className="mt-2 flex gap-2">
-        <input aria-label="Message Shay" placeholder="Message Shay…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-3 py-2.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        <button type="submit" className="rounded-lg bg-[#B85838] px-4 py-2.5 text-sm font-semibold text-white">Send</button>
-      </form>
     </div>
   );
 }
