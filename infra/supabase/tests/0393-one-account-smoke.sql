@@ -127,7 +127,7 @@ BEGIN
   -- Take it apart: byte for byte what it was.
   PERFORM account_unjoin(v_join);
   SELECT string_agg(b.tbl, ' ') INTO bad FROM before_all b JOIN pg_temp.prints() a USING (tbl)
-   WHERE (a.print <> b.print) AND b.tbl <> 'instance_members';
+   WHERE a.print <> b.print;
   ASSERT bad IS NULL, 'undo did not restore: ' || bad;
   ASSERT NOT EXISTS (SELECT 1 FROM users_before b JOIN auth.users u USING (id) WHERE u.email IS DISTINCT FROM b.email OR u.encrypted_password IS DISTINCT FROM b.encrypted_password), 'undo did not restore a sign-in';
 

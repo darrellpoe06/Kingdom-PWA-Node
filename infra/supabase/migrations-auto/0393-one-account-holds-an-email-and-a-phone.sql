@@ -215,7 +215,8 @@ BEGIN
   VALUES (p_keep, p_retire, jsonb_build_object('kept', account_snapshot(p_keep), 'retired', account_snapshot(p_retire),
           'links', (SELECT coalesce(jsonb_agg(to_jsonb(l)), '[]') FROM person_links l
                      WHERE l.primary_user IN (p_keep, p_retire) OR l.door_user IN (p_keep, p_retire)),
-          'phones', (SELECT coalesce(jsonb_agg(to_jsonb(a)), '[]') FROM account_phones a WHERE a.user_id IN (p_keep, p_retire))))
+          'phones', (SELECT coalesce(jsonb_agg(to_jsonb(a)), '[]') FROM account_phones a WHERE a.user_id IN (p_keep, p_retire)),
+          'seats', (SELECT coalesce(jsonb_object_agg(m.instance_id, m.role), '{}') FROM instance_members m WHERE m.user_id = p_keep)))
   RETURNING id INTO v_join;
 
   -- Every phone and PIN of both people-sides opens the kept account.
@@ -270,10 +271,14 @@ BEGIN
     GET DIAGNOSTICS k = ROW_COUNT;
     n := n + k;
   END LOOP;
+  -- Seats the join gave the kept account go back; seats it already had keep their role.
+  DELETE FROM instance_members WHERE user_id = j.kept AND NOT (j.before->'seats' ? instance_id::text);
+  UPDATE instance_members SET role = j.before->'seats'->>instance_id::text
+   WHERE user_id = j.kept AND role IS DISTINCT FROM j.before->'seats'->>instance_id::text;
   PERFORM set_config('session_replication_role', 'origin', true);
   DELETE FROM person_links WHERE primary_user IN (j.kept, j.retired) AND door_user IN (j.kept, j.retired);
-  INSERT INTO person_links (primary_user, door_user)
-    SELECT (l->>'primary_user')::uuid, (l->>'door_user')::uuid FROM jsonb_array_elements(j.before->'links') l ON CONFLICT DO NOTHING;
+  INSERT INTO person_links (primary_user, door_user, created_at)
+    SELECT (l->>'primary_user')::uuid, (l->>'door_user')::uuid, (l->>'created_at')::timestamptz FROM jsonb_array_elements(j.before->'links') l ON CONFLICT DO NOTHING;
   DELETE FROM account_phones WHERE user_id IN (j.kept, j.retired);
   INSERT INTO account_phones (phone, user_id, pin_hash)
     SELECT p->>'phone', (p->>'user_id')::uuid, p->>'pin_hash' FROM jsonb_array_elements(j.before->'phones') p;
