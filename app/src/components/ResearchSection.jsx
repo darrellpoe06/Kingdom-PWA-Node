@@ -31,6 +31,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { fetchMyResearch, UNVERIFIED_NOTE, LANDS } from '../lib/research-items.js';
 // WHAT IT IS FOR, CHOSEN WHEN IT IS SENT (DR-1202).
+import AriGaps from './AriGaps.jsx';
 import { INTENTS, CREATE_TAG_PREFIX, intentsToSend } from '../lib/research-create.js';
 import { researchHealth } from '../lib/research.js';
 // WHAT BECAME OF THE LESSONS FILED FROM HIS LINKS (DR-1814).
@@ -314,6 +315,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
 
   return (
     <div className="space-y-4">
+      <AriGaps />
       <section className={card} aria-labelledby="research-section-title">
         <h2 id="research-section-title" className="text-lg sm:text-xl text-[#1A1815]" style={serif}>Research</h2>
         <p className="mt-1 text-sm text-[#5A5751]">
@@ -404,7 +406,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
               ))}
             </div>
             <p className="mt-1 text-[0.6875rem] text-[#5A5751]">
-              A link is all it takes: it is always researched first (its words, then a reading), and the lesson is built from that research, Word first. Tick features to also file a build request. A question with no link is answered and kept as research.
+              A link is all it takes: it is always researched first (its words, then a reading), and the lesson is built from that research, Word first. Tick features to also file a build request: it goes on the feedback list people build from, dated the day you asked, and its answer comes back under Your feedback. A question with no link is answered and kept as research.
             </p>
           </fieldset>
           <div className="mt-1 flex flex-wrap items-center gap-2">

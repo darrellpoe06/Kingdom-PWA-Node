@@ -40,7 +40,7 @@ concurrency:
 
 jobs:
   witness:
-    runs-on: ubuntu-latest
+    runs-on: house
     timeout-minutes: 12
     steps:
       # Needed since DR-1219: the outcome check is a tested script in this
@@ -253,7 +253,7 @@ jobs:
               else:
                   if w.get("stopped"):
                       problems.append(f"the builder is stopped: {w.get('why')}")
-                  if not any(x.get("ok") for x in (w.get("writers") or [])):
+                  if not any(x.get("ok") or str(x.get("why")).endswith("is writing another lesson") for x in (w.get("writers") or [])):
                       problems.append("no writer is ready: " + "; ".join(f"{x.get('writer')}: {x.get('why')}" for x in (w.get("writers") or [])))
                   if w.get("push_credential") != "present":
                       problems.append("the push credential is missing, so a built lesson cannot be shipped")
@@ -263,7 +263,7 @@ jobs:
           # -- scripts/loop-produces-or-it-is-dark.mjs, 15 cases, proven to
           # catch the exact four days this was added for.
           import subprocess
-          ready = any(x.get("ok") for x in (w.get("writers") or [])) if w.get("status_read") else None
+          ready = any(x.get("ok") or str(x.get("why")).endswith("is writing another lesson") for x in (w.get("writers") or [])) if w.get("status_read") else None
           argv = ["node", "scripts/loop-produces-or-it-is-dark.mjs",
                   "--writer-ready", "true" if ready else ("false" if ready is False else ""),
                   "--waiting", "" if w.get("waiting") is None else str(w["waiting"]),

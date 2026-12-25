@@ -50,6 +50,7 @@ export const KIND_WORDS = Object.freeze({
   'job-new': 'Work order',
   'application-new': 'Rental application',
   'tenant-form-new': 'Tenant form',
+  'grace-help': 'Request for help',
 });
 
 /** The plural of each kind's word, for the breakdown. */
@@ -60,6 +61,7 @@ const KIND_PLURAL = Object.freeze({
   Feedback: 'feedback',
   'New lesson': 'new lessons',
   'Work order': 'work orders',
+  'Request for help': 'requests for help',
 });
 
 /** Once per app launch the dock instance opens the list on its own (DR-0741). */
@@ -191,6 +193,15 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
           </li>
         ))}
       </ul>
+      {Number(snap.rentals) > 0 && (
+        <button
+          type="button" data-testid="arrivals-rentals"
+          onClick={() => { setOpen(false); win.location.assign('/properties/app/?p=applications'); }}
+          className="mt-3 w-full text-left p-2.5 border border-[#1A1815] min-h-[44px] text-sm text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+        >
+          Poe Properties has {snap.rentals} waiting for you. Open it there. Only the people who run it see this line.
+        </button>
+      )}
     </Modal>
   );
 

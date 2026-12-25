@@ -24,6 +24,7 @@ import SectionTabs from './SectionTabs.jsx';
 import UiIcon from './UiIcon.jsx';
 import TlcRecordEditor from './TlcRecordEditor.jsx';
 import TlcDocumentAcknowledge from './TlcDocumentAcknowledge.jsx';
+import DirectMessages from './DirectMessages.jsx';
 import ProductFormEditor from './ProductFormEditor.jsx';
 import { memberProgress } from '../lib/church-member-intake.js';
 import {
@@ -239,8 +240,9 @@ function Shelf({ instanceId, myUserId }) {
 // ---------------------------------------------------------------------------
 // THE ROLL, AND WHAT IT CAN HONESTLY SAY
 // ---------------------------------------------------------------------------
-function OfficeRoll({ instanceId, church, onOpen }) {
+function OfficeRoll({ instanceId, church, onOpen, myUserId = null }) {
   const [state, setState] = useState({ loading: true, rows: [], error: '' });
+  const [writeTo, setWriteTo] = useState(null);
   useEffect(() => {
     let alive = true;
     readChurchRoll(instanceId).then((res) => {
@@ -323,13 +325,25 @@ function OfficeRoll({ instanceId, church, onOpen }) {
                   <tr key={r.user_id} className="border-t border-[#F0ECE4] align-top">
                     <td className="py-1 pr-3 text-[#1A1815]">{r.fullName || '—'}</td>
                     <td className="py-1 pr-3 text-[#5A5751]">{r.standing || '—'}</td>
-                    <td className="py-1 pr-3 text-[#5A5751] break-all">{r.contactEmail || r.contactPhone || '—'}</td>
+                    <td className="py-1 pr-3 text-[#5A5751] break-words">
+                      {r.contactPreference && <span className="block text-[#1A1815]">{r.contactPreference}</span>}
+                      <span className="block [overflow-wrap:anywhere]">{[r.contactEmail, /^(Text|Phone call)$/.test(r.contactPreference || '') && r.contactPhone].filter(Boolean).join(' · ') || r.contactPhone || '—'}</span>
+                      {r.user_id && r.user_id !== myUserId && (
+                        <button type="button" onClick={() => setWriteTo(r)} className={`${BTN} mt-1`} aria-label={`Message ${r.fullName || 'this person'} in the app`}>Message</button>
+                      )}
+                    </td>
                     <td className="py-1 pr-3 text-[#5A5751]">{r.needsRide === true ? 'needs a ride' : r.canDrive === true ? 'can drive' : '—'}</td>
                     <td className="py-1 pr-3 text-[#5A5751]">{(Array.isArray(r.servingInterest) ? r.servingInterest : []).join(', ') || '—'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {writeTo && (
+          <div className="mt-3 border border-[#1A1815] p-3" data-testid="roll-message">
+            <DirectMessages key={writeTo.user_id} title={`Message ${writeTo.fullName || 'this person'}`} openWithUserId={writeTo.user_id}
+              roster={[{ userId: writeTo.user_id, displayName: writeTo.fullName || '', instanceId }]} />
           </div>
         )}
       </section>
@@ -453,7 +467,7 @@ export default function ChurchMemberSpace({ church = COLG_DEFAULT_CHURCH, myUser
 
   if (isOffice) {
     areas.push({ id: 'roll', label: 'The roll', icon: 'users', render: () => (
-      <OfficeRoll instanceId={view.instanceId} church={church} onOpen={onOpen} />
+      <OfficeRoll instanceId={view.instanceId} church={church} onOpen={onOpen} myUserId={myUserId} />
     ) });
     // THE QUESTIONS THEMSELVES. DR-0357 generalized the forms engine to every
     // product and left the EDITOR bound to TLC — so the church office could

@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 356,
+    "tables": 361,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1044,6 +1044,12 @@
       "policies": 4
     },
     {
+      "table": "church_projects",
+      "definedIn": "infra/supabase/migrations-auto/0385-one-church-project-board.sql",
+      "rls": true,
+      "policies": 3
+    },
+    {
       "table": "church_service_program_changes",
       "definedIn": "infra/supabase/migrations-auto/0043-worship-finalizers.sql",
       "rls": true,
@@ -1347,7 +1353,7 @@
       "table": "direct_messages",
       "definedIn": "infra/supabase/migrations-auto/0096-direct-messages-security.sql",
       "rls": true,
-      "policies": 4
+      "policies": 5
     },
     {
       "table": "disclaimers_acknowledgments",
@@ -1368,10 +1374,22 @@
       "policies": 4
     },
     {
+      "table": "dm_cut_offs",
+      "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "dm_device_keys",
       "definedIn": "infra/supabase/migrations-auto/0249-a-sealed-message-opens-on-every-device-of-both-people.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "dm_help",
+      "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "dm_public_keys",
@@ -2748,6 +2766,12 @@
       "policies": 1
     },
     {
+      "table": "with_grace",
+      "definedIn": "infra/supabase/migrations-auto/0386-with-grace.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "work_order_crew",
       "definedIn": "infra/supabase/migrations-auto/0367-a-job-and-its-crew.sql",
       "rls": true,
@@ -2764,6 +2788,12 @@
       "definedIn": "infra/supabase/migrations-auto/0378-what-each-worker-was-paid-this-year.sql",
       "rls": true,
       "policies": 0
+    },
+    {
+      "table": "workflow_gaps",
+      "definedIn": "infra/supabase/migrations-auto/0384-what-was-checked-is-never-lost.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "workflow_settings",

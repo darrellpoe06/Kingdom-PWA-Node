@@ -144,6 +144,7 @@ export const CI_ONLY = {
   'ci-psql.sh': 'provisions psql on the runner (apt first, else the postgres:16 image, DR-1435). Infrastructure, not a check.',
   'curriculum-cli.mjs': 'runs inside the "curriculum NAS copy" job against that job\'s live PostgreSQL service; there is no such server here.',
   'curriculum-snapshot.mjs': 'runs inside the same job: imported only for its READ_BACK_SQL, which is then executed against that PostgreSQL service.',
+  'nas-py38.sh': "it needs Docker: it fetches the NAS's own Python 3.8.15 image and runs the 3.8 checks in it (DR-2331)",
   'nas-python38-guard.py': 'must run under Python 3.8 (the NAS\'s own) and refuses any other interpreter by design; this checkout has 3.11.',
   'asset-size-guard.mjs': 'measures the built bundle, so it needs `npm run build` to have produced dist/ first — the build job runs it there.',
   'sw-nav-check.mjs': 'needs playwright-core and the built service worker in dist/; neither exists before the build job.',

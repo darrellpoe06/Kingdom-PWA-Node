@@ -25,7 +25,8 @@
 //                            works WORD FIRST and verifies every quoted verse
 //                            against the KJV, word for word (lesson_gates.py);
 //                  build  -> a PoeTech build request (`tell-poetech`), the
-//                            same row the Thinking Space files.
+//                            same row the Thinking Space files; the database
+//                            puts it on the feedback list (0384, DR-2326).
 //                Nothing sent for neither is created; it stays research.
 //   4. CONTEXT   every piece that gives the subject context -- the title, who
 //                posted it, the caption, the full words, the link, the
@@ -42,7 +43,7 @@
 
 export const INTENTS = Object.freeze({
   lesson: { id: 'lesson', label: 'A lesson', filed: 'A lesson, filed for the lesson builder (Word first, every verse checked against the KJV)' },
-  build: { id: 'build', label: 'Features for the PoeTech App', filed: 'A build request for the PoeTech App' },
+  build: { id: 'build', label: 'Features for the PoeTech App', filed: 'A build request for the PoeTech App, on the feedback list people build from' },
 });
 
 export const CREATE_TAG_PREFIX = 'create:';

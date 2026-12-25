@@ -2362,6 +2362,21 @@
       "notes": ""
     },
     {
+      "id": "each-door-own-business",
+      "date": "2026-12-24",
+      "task": "Each door lists its own business",
+      "drs": [
+        "DR-2329"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "voice-answer-is-the-voices",
       "date": "2026-11-18",
       "task": "The reader's voice probe requires the voice's own answer (clone:true or a named engine); the witness names who answered on the public road",
@@ -3381,6 +3396,21 @@
       "wallClockHours": 2.1,
       "estimateWithoutAiHours": 26,
       "notes": "Measured from the first read of CLAUDE.md to the push of claude/sov71-the-silence-that-protects. Tokens and dollars null: no meter was exposed to this session. Estimate is this session's own for a 71st course lesson with five reader versions, two parables, 35 anchors fetched verbatim from app/public/bible/kjv before a word was written, a 44-case gate with ten markers proven to catch at every site, a trust-but-verify pass that REVERSED the draft's core assumption, three regenerated or ratcheted shared files, a decision record, a session note, and one coordinator-directed renumber off a collided number. Seven defects in my own work were caught by my own gate on its first run, two of them wrong premises in the gate rather than typos."
+    },
+    {
+      "id": "live-check-found",
+      "date": "2026-12-24",
+      "task": "Repairs from the live check",
+      "drs": [
+        "DR-2331"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-ll398",
@@ -5775,6 +5805,22 @@
       "notes": "Lesson train 10, PR #3297"
     },
     {
+      "id": "2026-12-24-nothing-checked-is-lost",
+      "date": "2026-12-24",
+      "task": "Checked requests reach the list, earlier ones recovered, gap finder, DuckDB weighed",
+      "drs": [
+        "DR-2326",
+        "DR-2325"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "the-picture-does-not-block-the-lesson",
       "date": "2026-12-08",
       "task": "The pinned picture covered 30% of a Child reading by itself; it now pins only when the reader turns it on, from a chip beside Auto-scroll",
@@ -7776,6 +7822,21 @@
       "wallClockHours": 1.1,
       "estimateWithoutAiHours": 5,
       "notes": "The question had been put to Darrell three times; lesson_writer.py had already answered it twice. A span the corpus DOES hold keeps its quotes: a reference is never guessed. Caught 3 ways."
+    },
+    {
+      "id": "2026-12-24-one-church-board",
+      "date": "2026-12-24",
+      "task": "One shared church project board",
+      "drs": [
+        "DR-2327"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "documents-know-home-2026-12-23",
@@ -9838,6 +9899,21 @@
       "notes": "Stop-hook check, eleven subjects, fail-open"
     },
     {
+      "id": "with-grace-2026-12-24",
+      "date": "2026-12-24",
+      "task": "With Grace: messaging with no phone number",
+      "drs": [
+        "DR-2328"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "ll468-rebuild",
       "date": "2026-12-20",
       "task": "Rebuild L468 in place: Christ Is All, and in All (DR-2112)",
@@ -10934,6 +11010,21 @@
       "wallClockHours": 0.7,
       "estimateWithoutAiHours": 4,
       "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
+    },
+    {
+      "id": "checks-come-home",
+      "date": "2026-12-24",
+      "task": "The blocked checks run inside the house",
+      "drs": [
+        "DR-2333"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
     },
     {
       "id": "l445-fold",

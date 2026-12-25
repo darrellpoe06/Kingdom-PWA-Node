@@ -28,6 +28,7 @@ import { fetchJobsLedger } from '../lib/jobs-ledger.js';
 import JobsLedgerStrip from './JobsLedgerStrip.jsx';
 import DataIntegrityReport from './DataIntegrityReport.jsx';
 import ExposureStrip from './ExposureStrip.jsx';
+import AriGaps from './AriGaps.jsx';
 import { REPEATABLE_GOVERNANCE } from '../lib/purpose.js';
 import { localWhen } from '../lib/local-when.js';
 
@@ -420,6 +421,7 @@ export default function OpsBoard() {
       </div>
 
       {/* The site's own line — up + fresh, measured from outside (DR-0125). */}
+      <AriGaps />
       <UptimeStrip health={health} />
       <HeartbeatStrip heart={heart} />
       <QueueCensusStrip census={census} />
