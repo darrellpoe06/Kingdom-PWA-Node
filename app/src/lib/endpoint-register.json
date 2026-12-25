@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 368,
+    "tables": 369,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -746,6 +746,12 @@
     {
       "table": "application_phones",
       "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "arrivals_looked_at",
+      "definedIn": "infra/supabase/migrations-auto/0394-what-you-looked-at-is-looked-at-on-every-device.sql",
       "rls": true,
       "policies": 0
     },
