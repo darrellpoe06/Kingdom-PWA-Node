@@ -22,8 +22,7 @@ name: Lesson mail watch (event-driven intake)
 
 on:
   schedule:
-    # Every six hours, from every five minutes (DR-2345): the NAS reads the same mailbox itself
-    # and files what it finds, so this is the second witness now, not the road.
+    # The second witness now, not the road (DR-2345).
     - cron: '17 */6 * * *'
   workflow_dispatch: {}
 
