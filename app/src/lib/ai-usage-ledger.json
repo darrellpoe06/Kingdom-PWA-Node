@@ -1646,6 +1646,21 @@
       "notes": ""
     },
     {
+      "id": "l641-to-the-law-and-to-the-testimony",
+      "date": "2026-12-25",
+      "task": "Lesson L641 from an app row: the Word as the measuring stick after the midterms",
+      "drs": [
+        "DR-2368"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll417-nas-fa9f477b",
       "date": "2026-12-16",
       "task": "L417 Remembering Yahweh’s Faithfulness and Mighty Hand — An 80-Year Celebration: a Living Lesson built on the NAS by the lesson builder from row(s) 3b8d106b, written by tower-left",
@@ -3972,6 +3987,21 @@
       "notes": ""
     },
     {
+      "id": "l640-a-chosen-vessel-unto-me",
+      "date": "2026-12-25",
+      "task": "Lesson L640 from two app rows: Paul weighed by the Word, and the Blood from Jesus' own mouth",
+      "drs": [
+        "DR-2367"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-closed-list-is-not-a-broken-gate",
       "date": "2026-11-06",
       "task": "A closed vocabulary list is friction, not a broken gate: measured a neighbour's gate the spm12 builder reported, and the replacement I proposed would have refused seven landed lessons",
@@ -5266,6 +5296,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 10,
       "notes": "Traced in code and matched to two screenshots; live rows not read. Removal of false rows already written is not in this change, re-review 2026-11-21."
+    },
+    {
+      "id": "l638-other-foundation",
+      "date": "2026-12-25",
+      "task": "L638 lesson from app row 0e80376f",
+      "drs": [
+        "DR-2365"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "words-read-at-every-size",
@@ -7665,6 +7710,21 @@
       "costUsd": null,
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "l639-sentence-against-an-evil-work",
+      "date": "2026-12-25",
+      "task": "L639 lesson from app row 0b4ec2d3",
+      "drs": [
+        "DR-2366"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {

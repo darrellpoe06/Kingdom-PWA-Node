@@ -2510,5 +2510,63 @@
     "maker": "THE YELLOW MIC"
    }
   ]
+ },
+ "ll638": {
+  "rows": [
+   "0e80376f-1ac7-4b7c-b70c-3d82d435689f"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/PqPvhJwUPX8",
+    "title": "A podcast arguing James, not Peter, led the first church",
+    "maker": "Aaron Abke"
+   }
+  ]
+ },
+ "ll639": {
+  "rows": [
+   "0b4ec2d3-08d9-4f00-9379-5af673f2a2ff"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/AHT0jQDH8nM",
+    "title": "A Friday evening network newscast",
+    "maker": "A network evening newscast anchored by David Muir"
+   }
+  ]
+ },
+ "ll640": {
+  "rows": [
+   "7adc8d57-f431-4f65-a356-48f3646a12ff",
+   "feeb1c9f-d71a-49fe-9fd3-5729fb2c6e2e"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/OHb796-4AnU",
+    "title": "Nine arguments that Paul was a false apostle",
+    "maker": "Aaron Abke"
+   },
+   {
+    "link": "https://youtu.be/7loPosZWi-E",
+    "title": "A podcast reaction on Paul and the Blood",
+    "maker": "Jesus Way podcast"
+   }
+  ]
+ },
+ "ll641": {
+  "rows": [
+   "15b8d41f-e1ef-45a7-a69b-8878d317e4d3"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/D9GXxDzCHaY",
+    "title": "A streamed news panel on the religious left after the midterms",
+    "maker": "A streamed news panel"
+   }
+  ]
  }
 }

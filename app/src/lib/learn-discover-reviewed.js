@@ -144,6 +144,10 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // 2026-12-25, train 25: Paul weighed by the Word, and the Blood from Jesus' own mouth.
+    'll640-',
+    // 2026-12-25, train 25: the one foundation, James and Peter, and the traditions of men tested.
+    'll638-',
     // 2026-12-25, train 24: feasts, days and traditions read in their setting, and walking as He walked.
     'll631-',
     // 2026-12-25, train 24: the Bereans' test of a word history, and the body of Christ.
@@ -287,7 +291,9 @@ export const REVIEWED = Object.freeze({
   // L615 (DR-2314): seeing from the seat of the person served, asking before judging, rules weighed by who they land on; leadership.
   // L614 a city budget and its libraries: get wisdom, the ruler and the poor (DR-2313)
   // 2026-12-25, train 24: accountability for those who bear the sword, and the guard against false witness.
-  leadership: ['ll623-', 'll622-', 'll615-', 'll614-', 'll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
+  // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
+  leadership: ['ll641-', 'll639-', 'll623-', 'll622-', 'll615-', 'll614-', 'll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
