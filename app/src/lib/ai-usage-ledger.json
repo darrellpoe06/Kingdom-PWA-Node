@@ -4767,6 +4767,21 @@
       "notes": "Thread 1a24625d17277cf9. Proven to catch: a planted 3072-bit store key and a planted ML-KEM name each turned a house pin red."
     },
     {
+      "id": "one-lesson-page-dr2375",
+      "date": "2026-12-25",
+      "task": "One lesson page, and a course list that ends",
+      "drs": [
+        "DR-2375"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
+    },
+    {
       "id": "sov144-rejoice-own-works-2253",
       "date": "2026-12-23",
       "task": "sov144 Rejoice in His Own Works",

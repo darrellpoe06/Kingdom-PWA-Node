@@ -27,7 +27,9 @@ export { isLearnStudioOn };
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import TOPICS from '../../lib/learn-presentation/presentation-topics.json';
 import { LessonExperienceBoundary, textFor } from './LessonExperience.jsx';
+import { lessonShare } from './LessonExperienceTools.jsx';
 import LessonInParts from './LessonInParts.jsx';
+import { useScreenAwake } from '../../lib/screen-awake.js';
 import LessonPresent from './LessonPresent.jsx';
 import { lastLessonMode, LESSON_MODES } from '../../lib/learn-last-mode.js';
 import { placeVersion } from './lesson-place.js';
@@ -139,6 +141,10 @@ export default function LearnStudioPreview({
     return std ? { ...(ownRecord || {}), image: std, imageAlt: '', standardCover: true } : ownRecord;
   }, [active, ownRecord, topics, index]);
   const activeCourseKey = active ? courseKeyOf(active.course) : null;
+  // Every lesson knows its own course, with a cover of its own or not: the heart is filed under it, and
+  // a lesson on a stand-in cover (L406, 2026-12-25) opened with no heart at all.
+  const openRecord = useMemo(() => (active ? { ...(activeRecord || {}), courseKey: activeCourseKey } : null), [active, activeRecord, activeCourseKey]);
+  useScreenAwake(!!active, 'lesson'); // the screen stays on while a lesson is open, here too (DR-0439)
   // PRESENT TO THE ROOM (DR-2374): the same presenter and class screen the classic page opens.
   const [presenting, setPresenting] = useState(null); // the version on the screen, or null
   const presentLesson = (level) => {
@@ -286,7 +292,7 @@ export default function LearnStudioPreview({
           fromTop={arrival.top}
           toExam={arrival.exam}
           lesson={active.lesson}
-          record={activeRecord}
+          record={openRecord}
           onExit={backToLessons}
           lessonTools={
             // The classic space's full tools when the Learn page hands them over (DR-1674): reading
@@ -294,6 +300,7 @@ export default function LearnStudioPreview({
             lessonToolsFor
               ? lessonToolsFor(active.lesson, active.course)
               : {
+                  shareTop: lessonShare(active.lesson, active.course || {}, activeCourseKey, { top: true }),
                   place: witness.place,
                   onLevel: witness.onLevel,
                   onHeard: witness.onHeard,

@@ -28,6 +28,32 @@ export function mostLiked(rows) {
     .sort((a, b) => rows[b].likes - rows[a].likes || a.localeCompare(b));
 }
 
+/** What this person gave a heart, the most liked first. */
+export const mineLiked = (rows) => mostLiked(Object.fromEntries(Object.entries(rows || {}).filter(([, r]) => r.mine)));
+
+/** How All Lessons is sorted, remembered on this device; a door can ask for one before it opens. */
+export const ALL_SORTS = Object.freeze([
+  { key: 'newest', label: 'Newest' },
+  { key: 'hearts', label: 'Most hearts' },
+  { key: 'mine', label: 'Your hearts' },
+]);
+const SORT_KEY = 'poe-learn-all-sort';
+export function allSort() {
+  try {
+    const v = globalThis.localStorage.getItem(SORT_KEY);
+    return ALL_SORTS.some((s) => s.key === v) ? v : 'newest';
+  } catch {
+    return 'newest';
+  }
+}
+export function setAllSort(v) {
+  try {
+    globalThis.localStorage.setItem(SORT_KEY, v);
+  } catch {
+    /* a private window: this visit still has it */
+  }
+}
+
 const db = async () => (await import('./supabase.js')).supabase;
 
 /** Read the counts. A failed read keeps what is shown and is asked again next time. */

@@ -18,9 +18,14 @@
   display: inline-grid;
   font-size: 1.875rem;
 }
-.rx--card .rx-ico,
+.rx--card .rx-ico {
+  font-size: 1.75rem;
+}
 .rx--row .rx-ico {
   font-size: 1.5rem;
+}
+.rx-heart svg {
+  transition: fill 0.2s ease, color 0.2s ease;
 }
 .rx-ico .rx-bubble {
   font-size: 0.72em;
@@ -46,7 +51,7 @@
   -webkit-touch-callout: none;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.15s ease;
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 .rx:not(.rx--card, .rx--row) .rx-heart {
   display: inline-flex;
@@ -59,9 +64,14 @@
   display: inline-grid;
   font-size: 1.875rem;
 }
-.rx--card .rx-ico,
+.rx--card .rx-ico {
+  font-size: 1.75rem;
+}
 .rx--row .rx-ico {
   font-size: 1.5rem;
+}
+.rx-heart svg {
+  transition: fill 0.2s ease, color 0.2s ease;
 }
 .rx-ico .rx-bubble {
   font-size: 0.72em;
@@ -100,7 +110,7 @@
   margin-left: -5px;
 }
 .rx-pop {
-  animation: rx-pop 0.42s cubic-bezier(0.2, 1.6, 0.4, 1);
+  animation: rx-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .rx-spark {
   position: absolute;
@@ -183,16 +193,18 @@
   text-align: center;
   min-height: 1.3em;
 }
-/* On a lesson's picture. */
+/* On a lesson's picture: the heart itself, no box behind it. Its own dark fill and shadow keep it
+   clear over a bright picture. */
 .rx--card {
   position: absolute;
-  right: 6px;
+  right: 8px;
   top: 6px;
   gap: 0;
-  padding-right: 0;
-  border-radius: 999px;
-  background: rgba(15, 10, 10, 0.62);
   color: #fff;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55));
+}
+.rx--card .rx-heart[aria-pressed='false'] svg {
+  fill: rgba(15, 10, 10, 0.42);
 }
 .rx--card .rx-heart {
   width: 44px;
@@ -200,8 +212,15 @@
   font-size: 1.5rem;
 }
 .rx--card .rx-words {
-  padding-right: 12px;
-  font-size: 0.875rem;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.9);
+  margin-left: 0;
+  padding-right: 4px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.rx-tick {
+  display: inline-block;
+  animation: rx-tick 0.28s ease-out;
 }
 .rx--row {
   flex: 0 0 auto;
@@ -227,13 +246,22 @@
 }
 @keyframes rx-pop {
   0% {
-    transform: scale(0.4);
+    transform: scale(0.72);
   }
-  60% {
-    transform: scale(1.35);
+  45% {
+    transform: scale(1.24);
+  }
+  72% {
+    transform: scale(0.95);
   }
   100% {
     transform: scale(1);
+  }
+}
+@keyframes rx-tick {
+  from {
+    transform: translateY(6px);
+    opacity: 0;
   }
 }
 @keyframes rx-spark {
@@ -270,6 +298,7 @@
   .rx-pop,
   .rx-spark,
   .rx-tray,
+  .rx-tick,
   .rx-big {
     animation-duration: 0.01s;
   }

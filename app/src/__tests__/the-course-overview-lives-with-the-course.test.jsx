@@ -40,16 +40,19 @@ describe('the whole-course overview lives with the course (DR-0688)', () => {
   it('THE REPORTED CASE: Living Lessons L200 open shows its own Play and no course overview', () => {
     h.mount({ isGovernor: true });
     h.pick('living-lessons');
-    const card = h.container.querySelector('li[id^="learn-lesson-ll200-"]');
+    const card = h.container.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id^="ll200-"]');
     expect(card, 'L200 must be in the list').toBeTruthy();
-    const play = [...card.querySelectorAll('button')].find((b) => /^▶\s*Play$/.test(b.textContent.trim()));
+    const title = card.querySelector('button'); // the row's title opens the lesson; its Play reads it (DR-2375)
     act(() => {
-      play.click();
+      title.click();
     });
     expect(h.container.querySelector('[data-testid="lesson-space-bar"]'), 'L200 opened in its own space').toBeTruthy();
     expect(h.overviewButtons().length, 'no course overview above an open lesson').toBe(0);
     expect(h.container.textContent).not.toMatch(/at a glance/i);
     expect(h.onlyTheLessonsOwnPlay(), "the only play control is the lesson's own").toBe(true);
+    act(() => {
+      h.buttons().find((b) => /Start this lesson/.test(b.textContent)).click();
+    });
     // The Governor's facilitator toggle stays: it reveals THIS lesson's guide.
     expect(h.buttons().some((b) => /facilitator guide/i.test(b.textContent))).toBe(true);
     // The course-wide cohort date does not ride above the lesson.

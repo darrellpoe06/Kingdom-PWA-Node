@@ -168,7 +168,7 @@ export const LESSON_ORDERS = [
   // DR-1775: the lesson-level twin of the course sort's "Recently opened by you" (DR-0686).
   { key: 'opened', label: 'Recently opened by you' },
   // DR-2379: "allowed to see what others like the most".
-  { key: 'liked', label: 'Most liked' },
+  { key: 'liked', label: 'Most hearts' },
 ];
 // ALL LESSONS OPENS ON THE LATEST (DR-1808). Darrell 2026-12-08: "opening All Lessons should show the
 // latest list of All Lessons... in chronological order based on today's latest." A numbered course's
@@ -191,12 +191,11 @@ export function datesFollowNumbers(schedule) {
 }
 
 /** The orders this course can offer: numbered → first/newest; unnumbered → course order; every course → A to Z / Z to A; shelved → divisions too. */
-export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated, opened = false, liked = false }) {
+export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated, opened = false }) {
   return LESSON_ORDERS
     .filter((o) => {
       if (o.key === 'divisions') return !!hasSections;
       if (o.key === 'opened') return !!opened;
-      if (o.key === 'liked') return !!liked;
       if (o.key === 'course') return !numbered;
       if (o.key === 'number' || o.key === 'newest') return !!numbered;
       return true;
@@ -278,12 +277,12 @@ export function orderLessons(list, order) {
 }
 
 /** The orders a course's schedule can honestly offer, computed the one way every list computes it. */
-export function courseOrders(schedule, { opened = false, courseKey = '' } = {}) {
+export function courseOrders(schedule, { opened = false } = {}) {
   const list = Array.isArray(schedule) ? schedule : [];
   const numbered = isNumberedCourse(list);
   const dated = list.some((m) => m && m.added);
   const numberIsOldest = numbered && datesFollowNumbers(list);
-  return ordersFor({ numbered, hasSections: wantsSections(list), dated, numberIsOldest, opened, liked: !!courseKey && list.some((m) => m && likesOf('lesson', lessonLikeId(courseKey, m.id)).likes > 0) });
+  return ordersFor({ numbered, hasSections: wantsSections(list), dated, numberIsOldest, opened });
 }
 
 /** The pick if this course offers it, else the course's first order. The kept pick itself is never overwritten. */
