@@ -29,7 +29,8 @@
 // until asked.
 // Self-contained (its own event listener, its own Modal) so the frozen shell
 // mounts it with one line.
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import WhatRings from './WhatRings.jsx';
 import Modal from './Modal.jsx';
 import UiIcon from './UiIcon.jsx';
 import { ARRIVALS_EVENT, arrivalLanding, noteArrivalOpened, markItemsSeen, isPeople } from '../lib/arrivals.js';
@@ -100,6 +101,9 @@ export function breakdownText(items) {
     .join(' · ');
 }
 
+/** How many these are; a message row counts its unread messages. */
+export const madeOf = (items) => items.reduce((n, it) => n + (it.kind === 'message' ? Math.max(1, Number(it.count) || 1) : 1), 0);
+
 /** The dock button's accessible name: the number and what it is made of. */
 export function dockLabel(count, items) {
   const n = Number(count) || 0;
@@ -146,11 +150,30 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
   }, [win]);
 
   const count = Number(snap.count) || 0;
-  const items = Array.isArray(snap.items) ? snap.items : [];
-  const waiting = Array.isArray(snap.waiting) ? snap.waiting : [];
-  const looked = Array.isArray(snap.looked) ? snap.looked : [];
+  const fresh = useMemo(() => (Array.isArray(snap.items) ? snap.items : []), [snap.items]);
+  // ONE LOOK CLEARS THEM (Darrell 2026-12-25: "Why would anyone ever click each individual
+  // one if there's 5 at the same time?"). Opening the list marks all of it looked at, so the
+  // number goes at once; what was new stays in view until the list is closed, and after that
+  // it is under Already looked at, to go back to.
+  const [thisLook, setThisLook] = useState([]);
+  const items = open ? [...fresh, ...thisLook.filter((x) => !fresh.some((f) => f.id === x.id))].sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))) : fresh;
+  const waiting = (Array.isArray(snap.waiting) ? snap.waiting : []).filter((w) => !items.some((x) => x.id === w.id));
+  const looked = (Array.isArray(snap.looked) ? snap.looked : []).filter((w) => !items.some((x) => x.id === w.id));
+  const quiet = Array.isArray(snap.quiet) ? snap.quiet : [];
   const [whole, setWhole] = useState({});
-  const close = () => { setOpen(false); setWhole({}); markItemsSeen(items, win); };
+  const quietRead = useRef(false); // the quiet ones are looked at when their own fold was opened
+  const close = () => {
+    setOpen(false);
+    setWhole({});
+    setThisLook([]);
+    if (quietRead.current) markItemsSeen(quiet, win);
+    quietRead.current = false;
+  };
+  useEffect(() => {
+    if (!open || !fresh.length) return;
+    setThisLook((was) => [...fresh, ...was.filter((x) => !fresh.some((f) => f.id === x.id))]);
+    markItemsSeen(fresh, win);
+  }, [open, fresh, win]);
 
   // LANDS WHERE THEY ARE (DR-0741): the first time this launch learns that
   // something is new, the dock instance opens the list, once. The header
@@ -159,10 +182,10 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
   // recording, speaking or typing; the list opens once they are free.
   const held = useIntakeHeld();
   useEffect(() => {
-    if (!dock || !win || count === 0 || held || launchOpened(win)) return;
+    if (!dock || !win || count === 0 || snap.quietDay || held || launchOpened(win)) return;
     rememberLaunchOpened(win);
     setOpen(true);
-  }, [dock, win, count, held]);
+  }, [dock, win, count, held, snap.quietDay]);
 
   const openItem = (item) => {
     setOpen(false);
@@ -209,7 +232,7 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
     <Modal open={open} onClose={close} label="Arrivals">
       <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1 pr-8">Arrivals</div>
       <h2 className="text-xl text-[#1A1815] leading-tight pr-6" style={{ ...SERIF, fontWeight: 600 }} data-testid="arrivals-heading">
-        {count === 0 ? 'Nothing new' : `${count} new`}
+        {items.length === 0 ? 'Nothing new' : `${madeOf(items)} new`}
       </h2>
       {made && <p className="text-sm text-[#1A1815] mt-0.5" style={SERIF} data-testid="arrivals-breakdown">{made}</p>}
       {Number(snap.rentals) > 0 && (
@@ -247,45 +270,52 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
           );
         })}
       </div>
+      {quiet.length > 0 && (
+        <details className="mt-4" data-testid="arrivals-quiet" onToggle={(e) => { if (e.currentTarget.open) quietRead.current = true; }}>
+          <summary className="min-h-[44px] flex items-center cursor-pointer text-sm text-[#5A5751]">New, and kept quiet ({quiet.length}): {breakdownText(quiet)}</summary>
+          <ul className="mt-2 space-y-2">{quiet.slice(0, 30).map(row)}</ul>
+        </details>
+      )}
       {looked.length > 0 && (
-        <details className="mt-4" data-testid="arrivals-looked">
+        <details className="mt-4" data-testid="arrivals-looked" open={items.length === 0}>
           <summary className="min-h-[44px] flex items-center cursor-pointer text-sm text-[#5A5751]">Already looked at ({looked.length})</summary>
           <ul className="mt-2 space-y-2">{looked.slice(0, 30).map(row)}</ul>
         </details>
       )}
-      {items.length > 0 && (
-        <button type="button" onClick={close} data-testid="arrivals-done" className={`${BTN} mt-4 w-full justify-center min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]`}>Done. Clear these</button>
+      {snap.uid && <WhatRings choice={snap.choice} win={win} />}
+      {items.length + looked.length > 0 && (
+        <button type="button" onClick={close} data-testid="arrivals-done" className={`${BTN} mt-4 w-full justify-center min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]`}>Close</button>
       )}
     </Modal>
   );
 
   if (dock) {
-    // In the bar only while something is new: a square button like its
-    // neighbours, the number in its ring, "new" under it, and what the number
-    // is made of in its name. Nothing is drawn at zero, so the bar keeps its
-    // room for the reader.
-    if (count === 0) return list;
+    // In the bar while something is new, and after a look for as long as there is something to go
+    // back to: a square button like its neighbours, the number in its ring only when it is new.
+    if (count === 0 && !looked.length && !quiet.length && !open) return list;
     const shown = count > 99 ? '99+' : String(count);
     return (
       <>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label={dockLabel(count, items)}
+          aria-label={count ? dockLabel(count, items) : 'What you already looked at. Open the list'}
           aria-haspopup="dialog"
           aria-expanded={open}
-          title={made ? `${count} new: ${made}` : `${count} new`}
+          title={count ? (made ? `${count} new: ${made}` : `${count} new`) : 'Already looked at'}
           data-testid="dock-arrivals"
           data-count={count}
           className={`${DOCK_BTN} focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
         >
           <span aria-hidden="true" className={`relative ${DOCK_ICON}`}>
             <UiIcon name="bell" />
+            {count > 0 && (
             <span data-testid="dock-arrivals-count" className="absolute -top-1.5 -right-2.5 min-w-[1.125rem] text-center rounded-full bg-[#B85838] text-white px-1 text-[0.625rem] leading-[1.125rem] font-semibold" style={MONO}>
               {shown}
             </span>
+            )}
           </span>
-          <span className={DOCK_LABEL}>{shown} new</span>
+          <span className={DOCK_LABEL}>{count > 0 ? `${shown} new` : 'Alerts'}</span>
         </button>
         {list}
       </>

@@ -24,7 +24,7 @@ Everyone with a bell, in all three apps. An owner could miss a tenant.
 
 ## Decision
 
-1. A tapped row leaves. Closing the list clears what it listed. Both stay under "Already looked at".
+1. One look clears them. Opening the list takes the number away; what was new stays in view, and afterwards under "Already looked at", open, to go back to. (12:52 CT: "Why would anyone ever click each individual one if there's 5 at the same time?") The bell stays in the bottom bar for that, with no number on it.
 2. The marks follow the person to every device (`arrivals_look`, 0394: ids only, their own row only).
 3. The phone's shade is cleared of what was looked at. An unread message stays there and in the number until its thread is read.
 4. People come first: applicants, tenants, messages, work orders, help asked for. On the church door the Poe Properties line is above the list, with no name (DR-2329).
@@ -36,7 +36,7 @@ Everyone with a bell, in all three apps. An owner could miss a tenant.
 
 | Where | Before | After |
 |---|---|---|
-| Tap, or read and close | the number stayed | it clears |
+| Open the list | the number stayed | it clears at once |
 | Other devices, the shade | rang and showed again | cleared |
 | Tenants and applicants | under everything | above everything |
 | The shade on a real phone | not seen from here | open: seen on his phone; re-review: 2026-12-28 |

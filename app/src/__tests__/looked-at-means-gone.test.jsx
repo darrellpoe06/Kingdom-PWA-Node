@@ -10,9 +10,11 @@ import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startArrivalsWatch, clearShade } from '../lib/arrivals-watch.js';
 import { feedbackArrivals, loadSeen, markArrivalsSeen } from '../lib/arrivals.js';
+import { RING_GROUPS } from '../lib/arrival-choices.js';
 import ArrivalsBell, { arrivalGroups } from '../components/ArrivalsBell.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const ALL = { rings: Object.fromEntries(RING_GROUPS.map((g) => [g.key, true])), quiet: [] };
 const none = async () => async () => ({ ok: false });
 const answered = (n) =>
   Array.from({ length: n }, (_, i) => ({ id: `f${i}`, text: `asked ${i}`, triageStatus: 'promoted', submittedAt: `2026-12-${10 + (i % 15)}T12:00:00Z` }));
@@ -22,7 +24,7 @@ let root;
 let box;
 let feedbackReady;
 
-function start({ rows = answered(65), applications = [], rpc } = {}) {
+function start({ rows = answered(65), applications = [], services = null, rpc, choice = ALL } = {}) {
   const query = {
     select: () => query,
     order: () => query,
@@ -38,7 +40,8 @@ function start({ rows = answered(65), applications = [], rpc } = {}) {
       removeChannel: () => {},
       rpc:
         rpc ||
-        (async (_n, { p_ids }) => {
+        (async (n, { p_ids }) => {
+          if (n !== 'arrivals_look') return { data: null, error: { message: 'not asked here' } };
           server = [...new Set([...server, ...p_ids])];
           return { data: server, error: null };
         }),
@@ -47,6 +50,7 @@ function start({ rows = answered(65), applications = [], rpc } = {}) {
       f({ user: { id: 'u1' } });
       return () => {};
     },
+    choice,
     loaders: {
       lessons: async () => async () => ({ ok: true, items: [] }),
       queue: none,
@@ -60,7 +64,7 @@ function start({ rows = answered(65), applications = [], rpc } = {}) {
         return { ok: true, items: rows };
       },
       catalog: async () => () => [],
-      services: async () => async () => null,
+      services: async () => async () => services,
     },
   });
   stops.push(stop);
@@ -96,26 +100,43 @@ afterEach(() => {
 });
 
 describe('looked at means gone', () => {
-  it('opening the list and closing it takes 65 to nothing, and keeps them under Already looked at', async () => {
+  it('one look: the number goes as the list opens, the 65 stay in view, and are there to go back to', async () => {
     start();
     await settle();
     await show();
     expect(q('arrivals-count').textContent).toBe('65');
     await act(async () => q('arrivals-bell').click());
-    await act(async () => q('arrivals-done').click());
+    await settle();
     expect(q('arrivals-count')).toBeNull();
+    expect(q('arrivals-heading').textContent).toBe('65 new');
+    expect(all('arrivals-row').length).toBeGreaterThan(0);
+    await act(async () => q('arrivals-done').click());
     await act(async () => q('arrivals-bell').click());
     expect(q('arrivals-heading').textContent).toBe('Nothing new');
     expect(q('arrivals-looked').textContent).toMatch(/Already looked at \(65\)/);
+    expect(q('arrivals-looked').open, 'they are folded away where nobody would find them').toBe(true);
   });
-  it('tapping one leaves 64, and it is written down before the page can leave', async () => {
+  it('looking and leaving by tapping one clears them all, and it is written down before the page can leave', async () => {
     start();
     await settle();
     await show();
     await act(async () => q('arrivals-bell').click());
+    await settle();
     await act(async () => all('arrivals-row')[0].click());
-    expect(q('arrivals-count').textContent).toBe('64');
-    expect(loadSeen(localStorage, 'u1').ids).toHaveLength(1);
+    expect(q('arrivals-count')).toBeNull();
+    expect(loadSeen(localStorage, 'u1').ids).toHaveLength(65);
+  });
+  it('in the bottom bar the bell stays to go back to, with no number on it', async () => {
+    start();
+    await settle();
+    box = document.body.appendChild(document.createElement('div'));
+    root = createRoot(box);
+    await act(async () => root.render(createElement(ArrivalsBell, { variant: 'dock' })));
+    await settle(); // the bar opens the list by itself once, and that is a look
+    await act(async () => q('arrivals-done').click());
+    expect(q('dock-arrivals-count')).toBeNull();
+    await act(async () => q('dock-arrivals').click());
+    expect(q('arrivals-looked').textContent).toMatch(/\(65\)/);
   });
   it('PROVEN TO CATCH: a screen that opens before the rows are read still clears them', async () => {
     let ready;
@@ -156,6 +177,25 @@ describe('looked at means gone', () => {
     expect(dm.close).not.toHaveBeenCalled();
     expect(await clearShade(win, { count: 0, messages: 0 })).toBe(3);
     expect(await clearShade({}, {})).toBe(0);
+  });
+});
+
+describe('five new services (Darrell, 12:51 CT: "5 notifications will not leave now")', () => {
+  const five = Array.from({ length: 5 }, (_, i) => ({ videoId: `v${i}`, title: `Service ${i}`, published: new Date(Date.now() + i * 1000).toISOString() }));
+  it('leave when the list is closed, and stay gone after the page loads again', async () => {
+    start({ rows: [], services: five });
+    await settle();
+    await show();
+    expect(q('arrivals-count').textContent).toBe('5');
+    await act(async () => q('arrivals-bell').click());
+    await settle();
+    expect(q('arrivals-count')).toBeNull();
+    expect(all('arrivals-row').length).toBeGreaterThan(0);
+    stops.pop()();
+    delete window.__ptArrivals;
+    start({ rows: [], services: five });
+    await settle();
+    expect(window.__ptArrivals.count).toBe(0);
   });
 });
 

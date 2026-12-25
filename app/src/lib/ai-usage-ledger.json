@@ -1567,6 +1567,21 @@
       "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
     },
     {
+      "id": "each-person-picks-dr2387",
+      "date": "2026-12-25",
+      "task": "One look clears the bell; each person picks what rings",
+      "drs": [
+        "DR-2387"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-2035-a-sent-in-lesson-never-names-darrell",
       "date": "2026-12-17",
       "task": "A sent-in lesson never names Darrell as its speaker",

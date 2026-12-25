@@ -21,6 +21,7 @@
 //
 // The lesson modules carry the lesson catalog; they are imported HERE, after
 // sign-in, so the boot chunk stays as light as it was.
+import { CHOICE_EVENT, choiceOf, isQuietDay, keepChoice, loadChoice, ringsFor } from './arrival-choices.js';
 import { supabase, onAuthChange } from './supabase.js';
 import { applyAppBadge, applyTitleBadge } from './dm-notify.js';
 import { DM_UNREAD_EVENT } from './notify-readiness.js';
@@ -162,15 +163,18 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
 
   const publish = (state, loaded = true) => {
     const all = combineArrivals(state.parts);
-    const items = unseenArrivals(all, state.seen);
+    // What this person chose to ring is what counts; the rest is new too, and waits in the list (DR-2387).
+    const unseen = unseenArrivals(all, state.seen);
+    const items = unseen.filter((it) => ringsFor(it, state.choice));
     const at = arrivalsAtDoor(items, win.location);
     const count = arrivalCount(at.here, state.seen);
     applyTitleBadge(win.document, badgeText(count));
     applyAppBadge(win.navigator, count);
     const waiting = arrivalsAtDoor(stillWaiting(all, state.seen), win.location);
-    const listed = new Set([...items, ...stillWaiting(all, state.seen)].map((it) => it.id));
+    const quietNew = arrivalsAtDoor(unseen.filter((it) => !ringsFor(it, state.choice)), win.location).here;
+    const listed = new Set([...unseen, ...stillWaiting(all, state.seen)].map((it) => it.id));
     const looked = arrivalsAtDoor(all.filter((it) => !listed.has(it.id)), win.location).here;
-    const snapshot = { count, items: at.here, waiting: waiting.here, looked, rentals: at.rentals + waiting.rentals, all, uid: state.uid };
+    const snapshot = { count, items: at.here, waiting: waiting.here, looked, quiet: quietNew, choice: state.choice, quietDay: isQuietDay(state.choice), rentals: at.rentals + waiting.rentals, all, uid: state.uid };
     if (loaded) clearShade(win, { seenIds: state.seen.ids, count: count + at.rentals, messages: Number(state.parts.message?.count) || 0 });
     win.__ptArrivals = snapshot;
     try {
@@ -183,7 +187,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     // same arrival rang again after every restart of the watcher.
     const rung = new Set(state.rung);
     const added = newSince(items, state.known).filter((it) => !rung.has(it.id));
-    if (ringDecision(added, {
+    if (!isQuietDay(state.choice) && ringDecision(added, {
       hidden: win.document?.visibilityState === 'hidden',
       permission: (win.Notification && win.Notification.permission) || 'denied',
       primed: state.primed,
@@ -215,6 +219,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       loaded: false,
       early: [],
       homes: {},
+      choice: deps.choice || loadChoice(win.localStorage, uid),
     };
     let cancelled = false;
     let timer = null;
@@ -229,6 +234,29 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         saveSeen(win.localStorage, uid, state.seen);
         if (state.loaded) publish(state);
       } catch { /* the marks on this device stand */ }
+    };
+    // The person's own choice, the same on every device. Changed here, it is used at once and
+    // sent; the first time, the start itself is kept, so the server's own push agrees with it.
+    const agree = async (args) => {
+      try {
+        const { data, error } = await client.rpc('my_rings', args);
+        if (cancelled || error) return;
+        if (!data) {
+          if (!args.p_rings) await agree({ p_rings: state.choice.rings, p_quiet: state.choice.quiet });
+          return;
+        }
+        state.choice = choiceOf(data);
+        keepChoice(win.localStorage, uid, state.choice);
+        publish(state, state.loaded);
+      } catch { /* the choice on this device stands */ }
+    };
+    const onChoice = (e) => {
+      const d = e && e.detail;
+      if (!d) return;
+      state.choice = choiceOf(d);
+      keepChoice(win.localStorage, uid, state.choice);
+      publish(state, state.loaded);
+      agree({ p_rings: state.choice.rings, p_quiet: state.choice.quiet });
     };
     const onUnread = (e) => {
       const d = (e && e.detail) || {};
@@ -248,6 +276,8 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     };
     win.addEventListener(DM_UNREAD_EVENT, onUnread);
     win.addEventListener(ARRIVALS_SEEN_EVENT, onSeen);
+    win.addEventListener(CHOICE_EVENT, onChoice);
+    agree({});
 
     const refresh = async () => {
       await Promise.race([looked(state.seen.ids), new Promise((go) => { setTimeout(go, 3000); })]);
@@ -350,6 +380,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       cancelled = true;
       win.removeEventListener(DM_UNREAD_EVENT, onUnread);
       win.removeEventListener(ARRIVALS_SEEN_EVENT, onSeen);
+      win.removeEventListener(CHOICE_EVENT, onChoice);
       win.document?.removeEventListener?.('visibilitychange', onVisible);
       if (timer) clearInterval(timer);
       if (channel) { try { client.removeChannel(channel); } catch { /* noop */ } }
