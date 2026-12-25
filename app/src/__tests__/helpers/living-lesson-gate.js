@@ -271,6 +271,38 @@ export function storyFaults(L) {
   return out;
 }
 
+/** Lessons added from this day open with the issue and what King Jesus says of it (DR-2382). */
+export const KING_FROM = '2026-12-26';
+export const ISSUE = 'THE ISSUE.';
+export const KING = 'WHAT DOES KING JESUS SAY?';
+export const NO_SAYING = 'No saying of His on this is written.';
+// Where His own words are kept. Whether a span there is Him speaking is read by the writer: the
+// corpus has no mark for it, so this check cannot tell His words from another speaker's.
+const HIS_WORDS = /^(Matthew|Mark|Luke|John|Acts|1 Corinthians 11|2 Corinthians 12|Revelation)\b/;
+
+/**
+ * Darrell 2026-12-25 (L405): "what does the King Jesus Say?" Every text opens: the title, the issue
+ * in a sentence or two, then His answer in His own words, before any report of what happened. Where
+ * He left no saying on it, the text says so and gives the Word that speaks to it.
+ */
+export function kingFaults(L) {
+  const out = [];
+  for (const [where, text] of Object.entries(textsOf(L))) {
+    const parts = String(text).split('\n\n');
+    const [issue = '', king = ''] = [parts[1], parts[2]];
+    if (!issue.startsWith(ISSUE)) out.push(`${where}: the paragraph after the title is not ${ISSUE}`);
+    else if (issue.split(/\s+/).length > 45) out.push(`${where}: the issue takes more than 45 words`);
+    if (!king.startsWith(KING)) out.push(`${where}: ${KING} does not follow the issue`);
+    else {
+      const refs = quotedPairs(king).map((p) => p.ref || '');
+      const his = refs.some((r) => HIS_WORDS.test(r));
+      if (!his && !(king.includes(NO_SAYING) && refs.some(Boolean))) out.push(`${where}: no words of His are quoted, and it does not say that none are written`);
+    }
+    if (/\n\nWHAT WAS SENT\b/.test(text)) out.push(`${where}: WHAT WAS SENT is our errand; the reader is told what the reports say`);
+  }
+  return out;
+}
+
 /** All of the above, by name. */
 export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [], quotedWorks = [] } = {}) {
   const strings = stringsOf(L);
@@ -353,6 +385,12 @@ export function livingLessonGate({
     it('says who is not condemned with John 3:18 beside it, never that no one is (DR-2359)', () => {
       expect(halfVerdictFaults(L)).toEqual([]);
     });
+
+    if (added >= KING_FROM || String(L && L.lesson).includes(KING)) {
+      it('opens with the issue, then what King Jesus says of it, at every level (DR-2382)', () => {
+        expect(kingFaults(L)).toEqual([]);
+      });
+    }
 
     it('every double-quoted span carries its reference: spoken words are rendered, never put in quotes', () => {
       expect(bareQuoteFaults(L)).toEqual([]);
