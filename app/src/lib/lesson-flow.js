@@ -43,6 +43,7 @@
 // than shown empty; every word of the authored lesson survives (the chunking lives
 // in learn-framework). Claims are derived from real fields, not painted.
 // =============================================================================
+import { peopleReading } from './lesson-people.js';
 import { titleClosingFor } from './lesson-title-answers.js';
 import { segmentsWithoutTalkTail } from './talk-together.js';
 import { lessonPlanForAge, resolveForAge, DEFAULT_AGE_BAND } from './learn-framework.js';
@@ -277,6 +278,7 @@ export function readAloudTextFromArc(arc, { includeTalk = false } = {}) {
       const cut = segmentsWithoutTalkTail((a.lessonPlan && a.lessonPlan.segments) || []);
       parts.push(...cut.body);
       if (includeTalk) parts.push(...cut.talk);
+      if (a.people) parts.push(a.people); // DR-2341: the people are heard, and the Word around them
       for (const s of a.stories || []) {
         parts.push(`${storyHeading(s)}.`);
         if (s.body) parts.push(s.body);
@@ -292,9 +294,10 @@ export function readAloudTextFromArc(arc, { includeTalk = false } = {}) {
       if ((a.benefits || []).length) parts.push('What this frees in you:', ...a.benefits);
     }
   }
-  // Same ceiling the page reader uses, so the speech queue is never handed an
-  // unbounded string.
-  return parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 32000);
+  // A ceiling, so the speech queue is never handed an unbounded string. It was 32,000
+  // characters, about 35 minutes, and cut a longer lesson off without saying so; this is
+  // over four hours (Darrell 2026-12-24: "I like to listen to something for an hour or two").
+  return parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 240000);
 }
 
 // ---------------------------------------------------------------------------
@@ -445,7 +448,7 @@ export function buildLessonArc(module, opts = {}) {
     },
     teach: {
       // The title's answer, read after the stories (DR-1687).
-      audience: { lessonPlan, stories, titleClosing: titleClosingFor(m, lessonPlan && lessonPlan.levelId), hasMedia, hasHardware, hasRpe },
+      audience: { lessonPlan, stories, titleClosing: titleClosingFor(m, lessonPlan && lessonPlan.levelId), people: peopleReading(m, (lessonPlan && lessonPlan.levelId) || 'adult'), peopleFolded: !!lessonPlan && lessonPlan.levelId === 'child', hasMedia, hasHardware, hasRpe },
       facilitator: { say: talking, do: facDo('teach') },
       hasContent: lessonSegs.length > 0 || stories.length > 0 || talking.length > 0 || hasMedia || hasHardware,
     },
