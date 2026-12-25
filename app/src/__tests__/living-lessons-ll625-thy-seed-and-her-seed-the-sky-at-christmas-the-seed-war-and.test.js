@@ -41,6 +41,7 @@ describe('L625 — the date the Word does not give, the seed war, why He allows 
     expect(lesson.lesson).toMatch(/They Overcame Him by the Blood of the Lamb/);
     expect(lesson.lesson).toMatch(/not any nation today/);
     expect(lesson.lesson).toMatch(/THE NUMBERS TESTED/);
+    expect(reader()).not.toMatch(/https?:\/\//);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });

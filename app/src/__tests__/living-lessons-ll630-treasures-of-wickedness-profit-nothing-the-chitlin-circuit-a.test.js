@@ -40,6 +40,7 @@ describe('L630 — the foundation weighed, the door held open, why He allows it 
     expect(lesson.lesson).toMatch(/is a figure of speech/);
     expect(lesson.lesson).toMatch(/not in any people as a whole/);
     expect(lesson.lesson).toMatch(/THE NUMBERS TESTED/);
+    expect(reader()).not.toMatch(/https?:\/\//);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });

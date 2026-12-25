@@ -44,4 +44,3 @@ describe('L631 — each passage in its setting, the days he did not weigh, why H
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-

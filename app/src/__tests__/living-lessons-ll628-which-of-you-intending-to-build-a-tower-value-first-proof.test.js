@@ -40,6 +40,7 @@ describe('L628 — the framework tested, the scam named, why He allows it in eve
     expect(lesson.lesson).toMatch(/nothing in his teaching argues that/);
     expect(lesson.lesson).toMatch(/pre-sells 40 candles/);
     expect(lesson.lesson).toMatch(/THE NUMBERS TESTED/);
+    expect(reader()).not.toMatch(/https?:\/\//);
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
