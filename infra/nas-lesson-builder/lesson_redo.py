@@ -39,6 +39,11 @@ BATCH = int(os.environ.get("LESSON_REDO_BATCH", "8"))
 JOB_SECONDS = int(os.environ.get("LESSON_REDO_SECONDS", "2300"))
 NEEDS_SECONDS = 420
 LAND_HOURS = 24
+# LOOKED AT AGAIN, BY ITSELF (Darrell 2026-12-24: "a reevaluation process for each
+# lesson that is just a built-in process... our curriculum upgrades as time upgrades").
+LOOK_AGAIN_DAYS = int(os.environ.get("LESSON_LOOK_AGAIN_DAYS", "180"))
+LOOK_AGAIN_PER_DAY = int(os.environ.get("LESSON_LOOK_AGAIN_PER_DAY", "10"))
+AGAIN = "looked at again: "
 NO_SOURCE = "we do not hold the words this lesson came from"
 TITLE = re.compile(r"^\s*title:\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.M)
 
@@ -210,6 +215,43 @@ def catch_up(db, git, log=print):
     return n
 
 
+def due(kept, looked, today):
+    """[(lesson, why)] -- the lessons worth another look, the best reason first:
+    a newer voice met it, our standard rose, or enough time has passed.
+    `looked` is {lesson: the last day anyone looked}."""
+    import datetime
+    day = lambda t: datetime.date.fromisoformat(str(t)[:10])  # noqa: E731
+    wrote = lambda r: str((r.get("written") or {}).get("at") or "2026-01-01")[:10]  # noqa: E731
+    last = {lid: max(wrote(r), str(looked.get(lid) or "")[:10]) for lid, r in kept.items()}
+    out = {}
+    for lid, r in sorted(kept.items()):
+        for m in r.get("meets") or []:
+            if m["lesson"] in kept and m["lesson"] != lid and wrote(r) > last[m["lesson"]]:
+                who = next((p["name"] for p in r["people"]), people.UNNAMED)
+                out[m["lesson"]] = (0 if m["how"] == "goes against" else 1, "{} in lesson {} {} it".format(who, number(lid), m["how"]))
+    for lid, r in kept.items():
+        if lid in out:
+            continue
+        age = (day(today) - day(last[lid])).days
+        if (r.get("written") or {}).get("rules", 0) < people.RULES:
+            out[lid] = (2, "our standard for this part went up")
+        elif age >= LOOK_AGAIN_DAYS:
+            out[lid] = (3, "it has been {} days".format(age))
+    return [(lid, why) for lid, (_, why) in sorted(out.items(), key=lambda kv: (kv[1][0], last[kv[0]], kv[0]))]
+
+
+def look_again(db, git, today, log=print):
+    """Offer the lessons that are due, a few a day. Never while he has the standing order paused."""
+    if db.redo_known() is None:
+        return 0
+    room = LOOK_AGAIN_PER_DAY - db.redo_looked_today()
+    pick = due(kept_on_main(git), db.redo_looked(), today)[:max(0, room)]
+    n = sum(1 for lid, why in pick if db.redo_look_again(lid, AGAIN + why))
+    if n:
+        log("lesson-redo: {} lesson(s) offered for another look".format(n))
+    return n
+
+
 # --- what landed ----------------------------------------------------------------
 
 def landed(git, item):
@@ -227,7 +269,7 @@ def settle(db, git, now=None):
     out = {"live": 0, "not-passed": 0}
     for item in db.redo_sent():
         if landed(git, item):
-            db.redo_mark(item["id"], "live")
+            db.redo_mark(item["id"], "live", why=item.get("why"))
             out["live"] += 1
         elif now - item["changed"] > LAND_HOURS * 3600:
             db.redo_mark(item["id"], "not-passed", why="its checks did not pass, so the lesson stays as it was")
@@ -271,7 +313,7 @@ class Redo:
                     self._again(item, "{}: {}".format(type(e).__name__, str(e)[:160]))
                     continue
                 if files:
-                    ready.append((item, {"commit": sha, "files": files}))
+                    ready.append((item, {"commit": sha, "files": files, "was": {f: self.git.show(sha, f) for f in files}}))
             if not ready:
                 return self.report
             n = len(ready)
@@ -281,7 +323,7 @@ class Redo:
                                 self.order["id"], ", ".join(i["lesson_id"] for i, _ in ready)))
             self.git.push(wt, branch)
             for item, before in ready:
-                self.db.redo_mark(item["id"], "sent", branch=branch, before=before)
+                self.db.redo_mark(item["id"], "sent", why=item.get("why"), branch=branch, before=before)
                 self.report["done"].append(item["lesson_id"])
             return self.report
         finally:
@@ -315,6 +357,10 @@ class Redo:
                                    at=self.today, budget=max(60, self.end - self.clock() - 120))
         if record is None:
             self._again(item, why)
+            return []
+        old = kept.get(item["lesson_id"])
+        if old and str(item.get("why") or "").startswith(AGAIN) and not people.better(record, old):
+            self.db.redo_mark(item["id"], "live", why=item["why"] + ". What we have is still the better one.")
             return []
         record["written"]["redo"] = item["id"]
         path = people.DIR + item["lesson_id"] + ".json"
@@ -427,9 +473,9 @@ class RedoDb:
         rows = self.con.run(
             "UPDATE public.lesson_redo_items SET status = 'working', tries = tries + 1, changed_at = now() WHERE id IN "
             "(SELECT id FROM public.lesson_redo_items WHERE order_id = CAST(:o AS uuid) AND status = 'waiting' ORDER BY tries, position LIMIT :n) "
-            "RETURNING id::text, lesson_id, coalesce(title, lesson_id), tries, rows_from::text[], before, position", o=order["id"], n=most)
+            "RETURNING id::text, lesson_id, coalesce(title, lesson_id), tries, rows_from::text[], before, position, why", o=order["id"], n=most)
         items = [{"id": r[0], "lesson_id": r[1], "title": r[2], "tries": r[3], "rows": list(r[4] or []),
-                  "before": r[5] if isinstance(r[5], (dict, type(None))) else json.loads(r[5]), "position": r[6]} for r in rows]
+                  "before": r[5] if isinstance(r[5], (dict, type(None))) else json.loads(r[5]), "position": r[6], "why": r[7]} for r in rows]
         return order, sorted(items, key=lambda x: x["position"])
 
     def redo_mark(self, item, status, why=None, branch=None, before=None, untried=False):
@@ -439,10 +485,10 @@ class RedoDb:
             s=status, w=why, b=branch, f=json.dumps(before) if before else None, u=1 if untried else 0, i=item)
 
     def redo_sent(self):
-        rows = self.con.run("SELECT i.id::text, i.lesson_id, o.what, i.before, extract(epoch FROM i.changed_at)::float FROM public.lesson_redo_items i "
+        rows = self.con.run("SELECT i.id::text, i.lesson_id, o.what, i.before, extract(epoch FROM i.changed_at)::float, i.why FROM public.lesson_redo_items i "
                             "JOIN public.lesson_redo_orders o ON o.id = i.order_id WHERE i.status = 'sent'")
         return [{"id": r[0], "lesson_id": r[1], "what": r[2], "before": r[3] if isinstance(r[3], (dict, type(None))) else json.loads(r[3]),
-                 "changed": r[4]} for r in rows]
+                 "changed": r[4], "why": r[5]} for r in rows]
 
     def redo_close(self):
         self.con.run("UPDATE public.lesson_redo_orders o SET status = 'done', finished_at = now() WHERE o.status = 'going' AND NOT EXISTS "
@@ -455,6 +501,23 @@ class RedoDb:
             return None
         return {r[0] for r in self.con.run("SELECT DISTINCT i.lesson_id FROM public.lesson_redo_items i JOIN public.lesson_redo_orders o ON o.id = i.order_id "
                                            "WHERE o.what = 'people'")}
+
+    def redo_looked(self):
+        """{lesson: the last day its people's part was written or looked at}."""
+        return {r[0]: r[1] for r in self.con.run("SELECT i.lesson_id, max(i.changed_at)::date::text FROM public.lesson_redo_items i "
+                                                "JOIN public.lesson_redo_orders o ON o.id = i.order_id WHERE o.what = 'people' AND i.status = 'live' GROUP BY 1")}
+
+    def redo_looked_today(self):
+        return self.con.run("SELECT count(*) FROM public.lesson_redo_items WHERE why LIKE :a AND changed_at > now() - interval '1 day'", a=AGAIN + "%")[0][0]
+
+    def redo_look_again(self, lesson, why):
+        """Offer a finished lesson again. True when it was."""
+        done = self.con.run(
+            "WITH i AS (UPDATE public.lesson_redo_items SET status = 'waiting', tries = 0, why = :w, changed_at = now() WHERE id = "
+            "(SELECT i.id FROM public.lesson_redo_items i JOIN public.lesson_redo_orders o ON o.id = i.order_id WHERE i.lesson_id = :l AND o.what = 'people' "
+            " AND o.status IN ('going', 'done') AND i.status = 'live' ORDER BY i.changed_at DESC LIMIT 1) RETURNING order_id) "
+            "UPDATE public.lesson_redo_orders SET status = 'going', finished_at = NULL WHERE id IN (SELECT order_id FROM i) RETURNING id", l=lesson, w=why)
+        return bool(done)
 
     def queue_people(self, lesson_id, title, rows, asked):
         """A lesson that shipped without its people is put in the standing order for them."""

@@ -4027,6 +4027,7 @@ class Service:
             for order in db.redo_new():
                 redo.open_order(db, git, order, log=self.log)
             redo.catch_up(db, git, log=self.log)
+            redo.look_again(db, git, self.now()[:10], log=self.log)
             ready, _ = self._ready_cached()
             order, items = db.redo_take(redo.BATCH) if ready else (None, [])
             if own is not None:

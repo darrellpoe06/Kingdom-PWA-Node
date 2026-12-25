@@ -46,6 +46,9 @@ BEGIN
   PERFORM pg_temp.want(pg_temp.say(him, format('SELECT public.redo_say(%L, ''again'')', o)) , 'new', 'only by asking for it again');
   r := pg_temp.say(him, format('SELECT public.redo_go_back(%L)::text', i));
   PERFORM pg_temp.want((SELECT n.what || ':' || t.lesson_id || ':' || (t.before ->> 'commit') || ':' || t.status FROM lesson_redo_orders n JOIN lesson_redo_items t ON t.order_id = n.id WHERE n.id = r::uuid), 'back:ll1-x:abc:waiting', 'and one lesson goes back');
+  UPDATE lesson_redo_items SET before = '{"commit":"def"}' WHERE id = i; UPDATE lesson_redo_items SET before = '{"commit":"ghi"}' WHERE id = i; UPDATE lesson_redo_items SET status = 'live' WHERE id = i;
+  PERFORM pg_temp.want((SELECT string_agg(before ->> 'commit', ',' ORDER BY before ->> 'commit') FROM lesson_older_versions WHERE lesson_id = 'll1-x'), 'def,ghi', 'every earlier version is kept');
+  PERFORM pg_temp.want(pg_temp.say(her, 'SELECT count(*)::text FROM lesson_older_versions') || pg_temp.say(him, 'SELECT count(*)::text FROM lesson_older_versions WHERE lesson_id = ''ll1-x'''), '02', 'and only the steward reads them');
   RAISE NOTICE 'LESSONS REDONE SMOKE: PASS';
 END $$;
 ROLLBACK;

@@ -160,6 +160,30 @@ BEGIN
   RETURN n;
 END $$;
 
+-- Every earlier version is kept, whatever replaces it.
+CREATE TABLE IF NOT EXISTS lesson_older_versions (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lesson_id  text NOT NULL,
+  what       text NOT NULL,
+  before     jsonb NOT NULL,
+  kept_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS lesson_older_versions_lesson_idx ON lesson_older_versions (lesson_id, kept_at DESC);
+ALTER TABLE lesson_older_versions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS lesson_older_versions_read ON lesson_older_versions;
+CREATE POLICY lesson_older_versions_read ON lesson_older_versions FOR SELECT USING (public.is_lesson_steward());
+REVOKE ALL ON lesson_older_versions FROM anon, authenticated;
+GRANT SELECT ON lesson_older_versions TO authenticated;
+CREATE OR REPLACE FUNCTION public.keep_older_version() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  INSERT INTO lesson_older_versions (lesson_id, what, before)
+  SELECT NEW.lesson_id, o.what, NEW.before FROM lesson_redo_orders o WHERE o.id = NEW.order_id AND o.what <> 'back';
+  RETURN NULL;
+END $$;
+DROP TRIGGER IF EXISTS keep_older_version ON lesson_redo_items;
+CREATE TRIGGER keep_older_version AFTER UPDATE OF before ON lesson_redo_items FOR EACH ROW
+  WHEN (NEW.before IS NOT NULL AND NEW.before IS DISTINCT FROM OLD.before) EXECUTE FUNCTION public.keep_older_version();
+
 -- What he sees: each order with its counts, and its lessons.
 CREATE OR REPLACE FUNCTION public.redo_report() RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -179,6 +203,7 @@ DO $$ DECLARE f text; BEGIN
     EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated', f);
   END LOOP;
+  REVOKE ALL ON FUNCTION public.keep_older_version() FROM PUBLIC, anon, authenticated;
   REVOKE ALL ON FUNCTION public.keep_lesson_source() FROM PUBLIC, anon, authenticated;
 END $$;
 

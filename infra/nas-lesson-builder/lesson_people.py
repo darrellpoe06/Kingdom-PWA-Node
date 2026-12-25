@@ -32,6 +32,7 @@ import re
 import lesson_staged as st
 
 DIR = "app/src/lib/lesson-people/"
+RULES = 1                # raise it when this standard rises: every record under it is looked at again
 POINTS_MAX = 12          # major points, not every point
 PER_PART = 5
 OWN_WORDS_MAX = 14       # a short quotation of them, then our own telling
@@ -395,7 +396,7 @@ def write(ask, lesson, title, source, rules, corpus, credits=(), kept=None, inst
             record["works"] = works
         if meets:
             record["meets"] = meets
-        record["written"] = {"at": at, "by": writer, "asked": " ".join(str(instruction or "").split())[:400],
+        record["written"] = {"rules": RULES, "at": at, "by": writer, "asked": " ".join(str(instruction or "").split())[:400],
                              "smaller_points_left_in_the_source": left_out, "source_words": len(source.split()),
                              "characters_past_the_window": unread}
     except st.Stopped as e:
@@ -449,6 +450,20 @@ def verse_problems(text, corpus, tag):
     if any(q in bare for q in st.DOUBLE_QUOTES):
         out.append("a quotation with no reference, " + tag)
     return out
+
+
+def quality(record):
+    """What a reader gets from it: points that carry the inside detail, their own words,
+    a child's telling, how the trade works, and who it was set beside."""
+    said = [s for p in record.get("people") or [] for s in p.get("said") or []]
+    return (2 * sum(1 for s in said if s.get("detail")) + sum(1 for s in said if s.get("words")) + sum(1 for s in said if s.get("young"))
+            + len(said) + (4 if record.get("works") else 0) + 2 * len(record.get("meets") or []))
+
+
+def better(new, old):
+    """A second telling replaces the first only when it gives more and loses no one who spoke."""
+    names = lambda r: {p["name"] for p in r.get("people") or [] if p["name"] != UNNAMED}  # noqa: E731
+    return quality(new) > quality(old) and names(old) <= names(new)
 
 
 # --- one ask for any writer -----------------------------------------------------

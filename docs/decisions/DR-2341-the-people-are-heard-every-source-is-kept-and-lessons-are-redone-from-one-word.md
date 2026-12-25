@@ -30,7 +30,8 @@ Darrell: *"Stop cutting out the people I'm sending... Let them say what they're 
 4. **One order redoes many**: every lesson, lessons about something, or chosen numbers; the people's part or the whole lesson. Projects, Decisions, Redo lessons. Each lesson shows where it stands and can go back.
 5. **The first order is his own word**: the people's part for every lesson we can trace. Later lessons from any road join it by themselves.
 6. **Brakes:** one job at a time, 24 a day, 15 minutes apart, three tries a lesson, his pause and stop.
-7. **L622, Instead of Eyes**, teaches it: ask, let them finish, keep what matters, set two who differ side by side, and let the Word judge.
+7. **Each lesson is looked at again by itself** (Darrell, 19:40), ten a day at most, when there is a reason: a newer voice meets it, our standard goes up, or 180 days pass. The new one replaces the old only if it gives more and loses no one who spoke. Every earlier version is kept (`lesson_older_versions`).
+8. **L622, Instead of Eyes**, teaches it: ask, let them finish, keep what matters, set two who differ side by side, and let the Word judge.
 
 ## Gaps
 
@@ -42,6 +43,7 @@ Darrell: *"Stop cutting out the people I'm sending... Let them say what they're 
 | A lesson made by any other road | no people's part | closed: it joins the line by itself |
 | Towers off or a wrong answer | not applicable | closed: the next writer, three tries, then it says so and the lesson stays |
 | Lessons whose words we never kept | could not be redone | open: listed in the app with that reason. `re-review: 2027-01-07`, fetch the link again where one is known |
+| The lesson's own text, looked at again by itself | never | open: only its people's part is; the whole text is rewritten at his word. `re-review: 2027-01-21` |
 | Older lessons without a file of their own | could not be rewritten | open: they take the people's part, not a whole rewrite. `re-review: 2027-01-21` |
 | Courses other than Living Lessons and Sovereign A.I. | not traced to a source | open: `re-review: 2027-01-21` |
 | The house's database copy of lessons | the lesson only | open: it does not hold the people's part; the app does not read it from there. `re-review: 2027-01-14` |

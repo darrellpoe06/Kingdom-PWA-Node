@@ -288,7 +288,7 @@ class LessonsRedoneFromOneWord(unittest.TestCase):
         db, git, t = RedoStore(), Repo(), Tower()
         rep = job("people", [item()], db, git, [t]).run()
         self.assertEqual(rep["done"], [LL])
-        self.assertEqual(db.marks["i-" + LL]["before"], {"commit": "abc123", "files": [lp.DIR + LL + ".json"]})
+        self.assertEqual(db.marks["i-" + LL]["before"], {"commit": "abc123", "files": [lp.DIR + LL + ".json"], "was": {lp.DIR + LL + ".json": ""}})
         self.assertEqual((t.turns, len(git.pushed)), (1, 1))
         rec = lp.load_kept(os.path.join(git.tmp, "build1234"))[LL]
         self.assertEqual(rec["written"]["redo"], "i-" + LL)
@@ -373,6 +373,62 @@ class EveryRoadAndEveryNewLesson(unittest.TestCase):
         self.assertEqual(lr.already_heard("Bread rises twice in a warm kitchen before baking.", kept), "")
         r = [{"id": "r1", "tags": ["lesson"], "body": HEARD, "created_by": tlb.OWNER}]
         self.assertIn("Ed Hall in lesson L500", lw.build_prompt(HEARD, r, lb.OWNER_IDS, [], known=rule))
+
+
+class LookedAtAgainByItself(unittest.TestCase):
+    def rec(self, at="2026-12-01", rules=lp.RULES, meets=(), who="Ann", detail=""):
+        return {"people": [{"name": who, "said": [{"point": "p", "detail": detail}]}], "meets": list(meets), "written": {"at": at, "rules": rules}}
+
+    def test_only_with_a_reason_and_the_best_reason_first(self):
+        kept = {"ll1-a": self.rec(), "ll2-b": self.rec(), "ll3-c": self.rec(rules=0), "ll4-d": self.rec(at="2026-05-01"), "ll5-e": self.rec(),
+                "ll9-new": self.rec(at="2026-12-20", who="Rosa", meets=[{"lesson": "ll2-b", "how": "goes against"}, {"lesson": "ll1-a", "how": "adds to"}])}
+        got = lr.due(kept, {}, "2026-12-24")
+        self.assertEqual([x[0] for x in got], ["ll2-b", "ll1-a", "ll3-c", "ll4-d"])
+        self.assertEqual(got[0][1], "Rosa in lesson L9 goes against it")
+        self.assertEqual([x[0] for x in lr.due(kept, {"ll2-b": "2026-12-21", "ll1-a": "2026-12-21", "ll4-d": "2026-12-01"}, "2026-12-24")], ["ll3-c"])
+
+    def test_the_better_one_stays_and_no_one_is_lost(self):
+        thin, rich = self.rec(), self.rec(detail="the inside of it")
+        self.assertTrue(lp.better(rich, thin))
+        self.assertFalse(lp.better(thin, rich) or lp.better(thin, thin))
+        self.assertFalse(lp.better(self.rec(who="Bob", detail="the inside of it"), thin))
+
+    def test_a_second_look_that_is_no_better_changes_nothing(self):
+        db, git = RedoStore(), Repo()
+        first, _ = keep()
+        first["meets"] = [{"lesson": "ll1-a", "name": "x", "how": "adds to", "why": "y"}]
+        git.write(os.path.join(git.tmp, "build1234"), lp.DIR + LL + ".json", json.dumps(first))
+        job("people", [item(why=lr.AGAIN + "it has been 200 days")], db, git, [Tower()]).run()
+        self.assertEqual((db.marks["i-" + LL]["status"], git.pushed), ("live", []))
+        self.assertIn("still the better one", db.marks["i-" + LL]["why"])
+        job("people", [item()], db, git, [Tower()]).run()  # his own word always goes through
+        self.assertEqual(db.marks["i-" + LL]["status"], "sent")
+        self.assertIn(lp.DIR + LL + ".json", db.marks["i-" + LL]["before"]["was"])
+
+    def test_a_few_a_day_and_never_while_it_is_paused(self):
+        git, asked = Repo(), []
+        for i in range(30):
+            git.main[lp.DIR + "ll{}-x.json".format(700 + i)] = json.dumps(self.rec(rules=0))
+
+        class Db:
+            known = set()
+
+            def redo_known(self):
+                return self.known
+
+            def redo_looked(self):
+                return {}
+
+            def redo_looked_today(self):
+                return 4
+
+            def redo_look_again(self, lid, why):
+                asked.append(lid)
+                return True
+        db = Db()
+        self.assertEqual(lr.look_again(db, git, "2026-12-24", log=lambda *a: None), lr.LOOK_AGAIN_PER_DAY - 4)
+        db.known = None
+        self.assertEqual(lr.look_again(db, git, "2026-12-24", log=lambda *a: None), 0)
 
 
 class TheRewrite(unittest.TestCase):
