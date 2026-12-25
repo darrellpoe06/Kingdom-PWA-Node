@@ -2484,5 +2484,18 @@
     "maker": "The Diary Of A CEO"
    }
   ]
+ },
+ "ll630": {
+  "rows": [
+   "6e1e84d4-f36c-4082-9621-11d647c8ee7c"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/lrRInp81WGA",
+    "title": "A narrated history of the Ferguson brothers and the Chitlin Circuit",
+    "maker": "Garrison Hayes"
+   }
+  ]
  }
 }

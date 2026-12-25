@@ -43,4 +43,3 @@ describe('L628 — the framework tested, the scam named, why He allows it in eve
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
