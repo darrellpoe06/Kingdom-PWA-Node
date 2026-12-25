@@ -144,6 +144,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L642: the Father Jesus shows and one gospel (DR-2369)
+    'll642-',
     // 2026-12-25, train 25: Paul weighed by the Word, and the Blood from Jesus' own mouth.
     'll640-',
     // 2026-12-25, train 25: the one foundation, James and Peter, and the traditions of men tested.
@@ -264,7 +266,45 @@ export const REVIEWED = Object.freeze({
   // ll580 Why Do the Heathen Rage (DR-2231): the house of Herod by the Word, Esau and Jacob, no people abhorred, the kingdom that could not be stopped (Acts 4:27; Acts 12:24; Deuteronomy 23:7).
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
-  history: ['ll630-', 'll589-', 'll580-', 'll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
+  history: [
+    'll630-',
+    'll589-',
+    'll580-',
+    'll572-',
+    'll571-',
+    'll570-',
+    'll566-',
+    'll559-',
+    'll467-',
+    'll464-',
+    'll529-',
+    'll521-',
+    'll506-',
+    'll501-',
+    'll500-',
+    'll498-',
+    'll497-',
+    'll489-',
+    'll487-',
+    'll482-',
+    'll480-',
+    'll458-',
+    'pv-diop-two-cradles',
+    'pv-diop-precolonial-africa',
+    'pv-obenga-sound-laws',
+    'pv-obenga-negro-egyptian',
+    'pv-williams-ethiopias-oldest-daughter',
+    'pv-williams-the-enemy-within',
+    'pv-williams-master-plan',
+    'll71-',
+    'll149-',
+    'll251-',
+    'll259-',
+    'll260-',
+    'll262-',
+    'll266-',
+    'll267-',
+    'll387-',
     // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
     'll393-',
     // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
@@ -278,7 +318,8 @@ export const REVIEWED = Object.freeze({
     // ll465 One Law for the Stranger, No Hatred of a People (DR-2087, rebuilt; DR-2012 house-built): one blood, His law of the stranger over every nation; the world as it is.
     'll465-',
     // ll468 Christ Is All, and in All (DR-2112, rebuilt; DR-2015 house-built): pro-black and Christian answered by the Word, one blood and the new man (Acts 17:26; Colossians 3:11; Acts 6:3).
-    'll468-'],
+    'll468-',
+  ],
   // ll502 He Shall Judge the Poor of the People (DR-2066): the Word's measure for every ruler, no party; leadership.
   // ll507 She Judged Israel at That Time (DR-2075): women who lead, counsel and consensus, support with accountability; leadership.
   // ll441 At the Mouth of Two Witnesses (rebuilt in place, DR-2157): a senator's case weighed by the Word's rule for witnesses and rulers (Deuteronomy 19:15; 2 Samuel 23:3); leadership.
@@ -293,9 +334,35 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: accountability for those who bear the sword, and the guard against false witness.
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
-  leadership: ['ll641-', 'll639-', 'll623-', 'll622-', 'll615-', 'll614-', 'll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  leadership: [
+    'll641-',
+    'll639-',
+    'll623-',
+    'll622-',
+    'll615-',
+    'll614-',
+    'll590-',
+    'll588-',
+    'll587-',
+    'll586-',
+    'll575-',
+    'll471-',
+    'll441-',
+    'll532-',
+    'll451-',
+    'll507-',
+    'll515-',
+    'll437-',
+    'll502-',
+    'll3-',
+    'll12-',
+    'll38-',
+    'll75-',
+    'll253-',
+    'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
-    'll461-'],
+    'll461-',
+  ],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
   marriage: ['ll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
@@ -314,11 +381,25 @@ export const REVIEWED = Object.freeze({
   // ll494 Exact No More Than That Which Is Appointed (DR-2058): the house bill paid in full and checked for a just measure; money.
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
-  money: ['ll609-', 'll576-', 'll494-', 'll440-', 'll490-', 'll486-', 'll485-', 'll82-', 'll134-', 'll144-', 'll225-', 'll236-', 'll284-',
+  money: [
+    'll609-',
+    'll576-',
+    'll494-',
+    'll440-',
+    'll490-',
+    'll486-',
+    'll485-',
+    'll82-',
+    'll134-',
+    'll144-',
+    'll225-',
+    'll236-',
+    'll284-',
     // ll454 Just Weights and Corners Left for the Gleaner (DR-2169, rebuilt from DR-1999): just weights (Proverbs 11:1), the hireling's wages (Leviticus 19:13), gleaning and jubilee (Leviticus 23:22; 25:10); money and the poor.
     'll454-',
     // ll459 Restore, I Pray You, Even This Day (DR-2088, rebuilt; DR-2005 house-built): the IMF, the World Bank and Africa's debt weighed by the Word (Psalms 24:1; Proverbs 22:7; Nehemiah 5:11).
-    'll459-'],
+    'll459-',
+  ],
   // ll496 He That Is Higher Than the Highest Regardeth (DR-2060): the workplace decision bent out of sight, and the record the worker keeps; business.
   // ll503 She Considereth a Field, and Buyeth It (DR-2067): the corner store, ownership, fair dealing on both sides of the counter; business.
   // ll504 It Is Good That a Man Bear the Yoke in His Youth (DR-2072): learning before earning, serving well, money kept a servant; business.
@@ -330,7 +411,29 @@ export const REVIEWED = Object.freeze({
   // ll581 If the Iron Be Blunt (DR-2233): staying a craftsman when the tools change, the seller named, no promise of tomorrow (Ecclesiastes 10:10; Exodus 31:3; Psalms 127:1).
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
-  business: ['ll628-', 'll624-', 'll581-', 'll574-', 'll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  business: [
+    'll628-',
+    'll624-',
+    'll581-',
+    'll574-',
+    'll558-',
+    'll555-',
+    'll548-',
+    'll528-',
+    'll505-',
+    'll516-',
+    'll439-',
+    'll504-',
+    'll503-',
+    'll496-',
+    'll134-',
+    'll144-',
+    'll192-',
+    'll197-',
+    'll284-',
+    'll338-',
+    'll367-',
+  ],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

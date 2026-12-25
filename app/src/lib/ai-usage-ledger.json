@@ -3629,6 +3629,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l642-father-one-gospel",
+      "date": "2026-12-25",
+      "task": "Lesson L642 from app row b108f646",
+      "drs": [
+        "DR-2369"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll500-if-ye-bite-and-devour-one-another-a-death-mourned-not-used",
       "date": "2026-12-19",
       "task": "L500 If Ye Bite and Devour One Another: a Living Lesson from an app lesson row on the reaction to a subway killing and Black and Asian American solidarity, whole-Word retrieval first",
