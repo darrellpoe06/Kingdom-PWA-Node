@@ -7047,6 +7047,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll636-nas-178571b1",
+      "date": "2026-12-25",
+      "task": "L636 The Integrity of Christian Teachings: a Living Lesson built on the NAS by the lesson builder from row(s) feeb1c9f, written by tower-right",
+      "drs": [
+        "DR-2363"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 207119,
+        "out": 29493
+      },
+      "costUsd": null,
+      "wallClockHours": 0.48,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll386-not-after-the-tradition-of-men",
       "date": "2026-12-09",
       "task": "L386 Not After the Tradition of Men: an app lesson row (a video on the seven Noahide laws) tested against the Word, each claim tiered, then one Living Lesson in four bands with its gate test",
