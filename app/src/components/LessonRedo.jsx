@@ -168,7 +168,8 @@ export default function LessonRedo({ io = CLOUD }) {
       <h2 className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] font-semibold">Redo lessons</h2>
       <p className="text-sm text-[#5A5751]">
         Say it once, for one lesson or all of them. Each lesson goes back to the words you sent, {r.sources} kept so far. Nothing changes until its checks pass,
-        and any lesson can go back. The builder also looks at each lesson again by itself, when a newer voice meets it, when our standard goes up, or after six months, and keeps the better one.
+        and any lesson can go back. The builder also looks at each lesson again by itself, when a newer voice meets it, when our standard goes up, or after six
+        months, and keeps the better one.
       </p>
       <label className="block mt-2 text-sm text-[#1A1815]">
         What should change?

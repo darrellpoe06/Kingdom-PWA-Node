@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 364,
+    "tables": 365,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1774,6 +1774,12 @@
       "definedIn": "infra/supabase/migrations-auto/0243-the-lesson-builder-rings-on-the-words-keeps-every-version-and-reads-the-decision.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "lesson_older_versions",
+      "definedIn": "infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "lesson_parity",
