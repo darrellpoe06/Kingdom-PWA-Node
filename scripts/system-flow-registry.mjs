@@ -2644,6 +2644,13 @@ const NODES = [
     ],
     seeds: ['tv-signin-mint'],
   }),
+  app('app/src/lib/arrivals-watch.js', {
+    id: 'arrivals-looked-at', name: 'What you looked at (the bell, every device, DR-2378)',
+    purpose: 'A tapped or listed arrival is marked for the person, and every device of theirs stops counting it',
+    reads: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }],
+    writes: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }],
+    ends: 'The bell and the icon show what is left; the person has looked.',
+  }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
     purpose: 'Claims an approved link once with the service role and hands the TV a one-time session.',
