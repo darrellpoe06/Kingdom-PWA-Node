@@ -93,13 +93,23 @@ describe('the fingerprint and the words (pure)', () => {
   });
 });
 
+// Wait with the screen free to draw. A wait INSIDE one act() holds every redraw until it ends, so a
+// paper that loaded a moment late could never show, however long the wait (blocked three merges, 2026-12-25).
+const until = async (check) => {
+  const end = Date.now() + 15000;
+  for (;;) {
+    try { check(); return; } catch (e) { if (Date.now() > end) throw e; }
+    await act(async () => { await new Promise((r) => { setTimeout(r, 10); }); });
+  }
+};
+
 describe('the tenant\'s papers', () => {
   it('signs what waits for them with the fingerprint of what the screen showed, after both agreements and a name', async () => {
     H.docs = [LEASE];
     await mount(createElement(PapersPanel, { seat: 'tenant', tenancyId: 't1', instanceId: 'i1' }));
     expect(text()).toContain('1 waiting for you to sign');
     await click(/^Sign it$/);
-    await act(async () => { await vi.waitFor(() => expect(H.progress.some((x) => x.end)).toBe(true), { timeout: 5000 }); });
+    await until(() => expect(H.progress.some((x) => x.end)).toBe(true));
     expect(H.opened[0]).toEqual({ id: 'd1', version: '63134db4f89ebe9ea2d1b0806e895588f1eb4562b8508884d4a13ac3a7ff27bf' });
     expect(container.querySelector('[data-testid="doc-text"]').textContent).toBe('RESIDENTIAL LEASE Door A');
     expect(btn(/^Sign as tenant$/).disabled).toBe(true);
@@ -109,7 +119,7 @@ describe('the tenant\'s papers', () => {
     await click(/^Sign as tenant$/);
     // Signing first fingerprints the text (crypto.subtle, async): wait for the
     // signature itself, never a fixed number of ticks (CI shard 2, dd4bf8ae5).
-    await act(async () => { await vi.waitFor(() => expect(H.signed).toHaveLength(1), { timeout: 5000 }); });
+    await until(() => expect(H.signed).toHaveLength(1));
     expect(H.signed[0]).toMatchObject({
       documentId: 'd1', role: 'tenant', signature: 'Ana Maria Tenant',
       version: '63134db4f89ebe9ea2d1b0806e895588f1eb4562b8508884d4a13ac3a7ff27bf',
@@ -117,8 +127,7 @@ describe('the tenant\'s papers', () => {
     });
     expect(H.signed[0].consent).toMatch(/sign this document electronically/);
     expect(H.signed[0].deviceAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-    // Two waits of up to 5 s live inside; the default 5 s for the whole test lost to one of them on a busy runner.
-  }, 20_000);
+  }, 40_000);
   it('files a receipt of their own to their tenancy, marked as theirs', async () => {
     await mount(createElement(PapersPanel, { seat: 'tenant', tenancyId: 't1', instanceId: 'i1' }));
     expect(text()).toContain('Share a receipt, a picture for the record');

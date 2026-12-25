@@ -25,6 +25,7 @@
 //      drain sends it with the machine token, and migration 0246 enqueues on
 //      the tag flip (the PostgreSQL job proves the enqueue itself).
 //   5. THE RECORD — the registry entries, the CI leg, the decision on file.
+import { RING_GROUPS } from '../lib/arrival-choices.js';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -49,6 +50,8 @@ const codeOnly = (src) => String(src).replace(/\/\*[\s\S]*?\*\//g, ' ').split('\
 const MIG = '0246-every-arrival-is-counted-a-lesson-ready-or-published-enqueues-a-push.sql';
 
 // ── 1. THE WIRING ───────────────────────────────────────────────────────────
+const ALL_RING = { rings: Object.fromEntries(RING_GROUPS.map((g) => [g.key, true])), quiet: [] };
+
 describe('the wiring: started at boot, mounted in the header, one badge writer', () => {
   it('main.jsx starts the arrivals watcher right after the DM watcher it listens to', () => {
     const main = codeOnly(read(SRC, 'main.jsx'));
@@ -82,8 +85,10 @@ describe('the wiring: started at boot, mounted in the header, one badge writer',
     expect(codeOnly(read(SRC, 'components', 'FeedbackCenter.jsx'))).toMatch(/markArrivalsSeen\(SCREEN_KINDS\.feedback\)/);
   });
 
-  it('the bell never marks anything seen itself', () => {
-    expect(codeOnly(read(SRC, 'components', 'ArrivalsBell.jsx'))).not.toMatch(/markArrivalsSeen/);
+  it('one look marks what is listed, and a tap marks what was tapped (DR-2378)', () => {
+    const src = codeOnly(read(SRC, 'components', 'ArrivalsBell.jsx'));
+    expect(src).toMatch(/markItemsSeen\(\[item\], win\)/);
+    expect(src).toMatch(/if \(!open \|\| !fresh\.length\) return;[\s\S]{0,200}markItemsSeen\(fresh, win\)/);
   });
 
   it('the bell is registered as a feature, control and mount (DR-0726)', () => {
@@ -142,6 +147,7 @@ describe('the watcher: one combined count, dropped by the screen, rung while hid
     win.addEventListener(ARRIVALS_EVENT, (e) => events.push(e.detail));
     let authCb = null;
     stop = startArrivalsWatch(win, {
+      choice: ALL_RING, // this file proves the counting; what rings is each-person-picks-what-rings.test.jsx
       supabase: client,
       onAuthChange: (cb) => { authCb = cb; cb({ user: { id: 'u1', email: 'speaker@example.test' } }); return () => {}; },
       loaders: {
@@ -210,6 +216,7 @@ describe('the watcher: one combined count, dropped by the screen, rung while hid
         const w = makeWin();
         const d = { lessons: { ok: true, owner: true, items: [] }, queue: { ok: true, rows: [] }, feedback: { ok: true, items: [{ id: 'f1', triageStatus: 'fixed', submittedAt: '2026-09-30T09:00:00Z' }] } };
         stop = startArrivalsWatch(w, {
+          choice: ALL_RING,
           supabase: client,
           onAuthChange: (cb) => { cb({ user: { id: 'u1' } }); return () => {}; },
           loaders: { lessons: async () => async () => d.lessons, queue: async () => async () => d.queue, feedback: async () => async () => d.feedback, catalog: async () => () => [], tenantForms: async () => async () => ({ ok: true, requests: [] }) },
@@ -309,15 +316,15 @@ describe('the bell: the number, the list newest first, the tap', () => {
     expect(q('[data-testid="arrivals-count"]').textContent).toBe('2');
   });
 
-  it('tapping lists every arrival newest first; a row opens its screen in this door', async () => {
+  it('tapping lists every arrival, people first; a row opens its screen in this door', async () => {
     const win = makeWin();
     win.__ptArrivals = { count: 3, items, all: items };
     await mount(win);
     await act(async () => { q('[data-testid="arrivals-bell"]').click(); });
     const rows = [...document.querySelectorAll('[data-testid="arrivals-row"]')];
-    expect(rows.map((r) => r.getAttribute('data-kind'))).toEqual(['lesson-ready', 'message', 'feedback']);
+    expect(rows.map((r) => r.getAttribute('data-kind'))).toEqual(['message', 'lesson-ready', 'feedback']);
     expect(q('[data-testid="arrivals-heading"]').textContent).toBe('3 new');
-    await act(async () => { rows[0].click(); });
+    await act(async () => { rows[1].click(); });
     expect(win.location.assign).toHaveBeenCalledWith('/lovecorner/app/?view=create&panel=your-lessons');
   });
 
@@ -329,7 +336,7 @@ describe('the bell: the number, the list newest first, the tap', () => {
     await mount(win);
     await act(async () => { q('[data-testid="arrivals-bell"]').click(); });
     const rows = [...document.querySelectorAll('[data-testid="arrivals-row"]')];
-    await act(async () => { rows[1].click(); });
+    await act(async () => { rows[0].click(); });
     expect(win.location.assign).toHaveBeenCalledWith('/lovecorner/app/?view=messages&dm=11111111-2222-3333-4444-555555555555');
     await act(async () => { q('[data-testid="arrivals-bell"]').click(); });
     await act(async () => { [...document.querySelectorAll('[data-testid="arrivals-row"]')][2].click(); });
@@ -399,7 +406,7 @@ describe('the bottom bar: N new, what it is made of, and the list opens itself o
     await act(async () => { btn.click(); });
     expect(q('[data-testid="arrivals-heading"]').textContent).toBe('3 new');
     expect(q('[data-testid="arrivals-breakdown"]').textContent).toBe('2 messages · 1 lesson');
-    expect([...document.querySelectorAll('[data-testid="arrivals-row"]')].map((r) => r.getAttribute('data-kind'))).toEqual(['lesson-published', 'message']);
+    expect([...document.querySelectorAll('[data-testid="arrivals-row"]')].map((r) => r.getAttribute('data-kind'))).toEqual(['message', 'lesson-published']);
   });
 
   it('on a launch with something new, the bar opens the list by itself, once; the header instance never does', async () => {

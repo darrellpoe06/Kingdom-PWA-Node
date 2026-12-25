@@ -50,8 +50,11 @@
 // THE SEEN MARK is a set of arrival ids per account, kept in localStorage on
 // THIS DEVICE (said plainly: per device for this first cut; the Messages kind
 // is the exception, because the database holds its read state). Opening the
-// screen an arrival lives on marks that whole kind seen; the bell itself
-// marks nothing, so a glance at the list never silences what it lists.
+// screen an arrival lives on marks that whole kind seen. DR-2378 (Darrell,
+// 2026-12-25: "Notifications dont leave after reviewing them"): tapping a row
+// marks it, closing the list marks what it listed, and the marks follow the
+// person to every device (arrivals_look, 0394). A message still leaves when its
+// thread is read.
 // =============================================================================
 import { ARRIVALS_EVENT } from './arrivals-event.js';
 import { arrivalText } from './notify-readiness.js';
@@ -172,7 +175,7 @@ export const ARRIVALS_SEEN_EVENT = 'poetech:arrivals-seen';
 
 export const SEEN_KEY_PREFIX = 'poetech:arrivals-seen:';
 /** Seen ids kept per account; the oldest fall off, so the store stays small. */
-export const SEEN_CAP = 400;
+export const SEEN_CAP = 2000;
 
 const has = (tags, t) => Array.isArray(tags) && tags.includes(t);
 const iso = (s) => (s && Number.isFinite(Date.parse(s)) ? String(s) : '');
@@ -260,7 +263,7 @@ export function feedbackArrivals(items) {
     if (!f || !f.id) continue;
     const status = String(f.triageStatus || f.triage_status || 'new');
     if (status === 'new') continue;
-    const note = String(f.triageNotes || f.triage_notes || '').trim();
+    const note = String(f.triageNotes || f.triage_notes || '').replace(/\s*\(?\bDR-\d+\)?/g, '').replace(/^An owner asked for it; the asking is the yes\.?$/, 'Yes. It is on the list to be done.').trim();
     out.push({
       kind: 'feedback',
       id: `feedback:${f.id}`,
@@ -269,6 +272,7 @@ export function feedbackArrivals(items) {
       at: iso(f.submittedAt || f.submitted_at || f.createdAt),
       title: 'Your feedback was answered',
       detail: note || `Now: ${status.replace(/-/g, ' ')}.`,
+      asked: String(f.text || f.feedback_text || '').trim(),
       screen: 'feedback',
     });
   }
@@ -464,8 +468,22 @@ export function clearArrivalOpened(storage) {
 export function isUnseen(item, seen) {
   if (!item) return false;
   if (item.kind === 'message') return (Number(item.count) || 0) > 0;
-  if (item.waiting) return true; // a person waiting on an answer is not answered by a page being opened (DR-2278)
   return !((seen && seen.ids) || []).includes(item.id);
+}
+
+/** Mark these ids seen, newest kept past the cap. Pure: returns the new set. */
+export function markIdsSeen(seen, ids) {
+  const list = [...new Set([...((seen && seen.ids) || []), ...(Array.isArray(ids) ? ids : []).filter(Boolean).map(String)])];
+  return { v: 1, ids: list.slice(-SEEN_CAP) };
+}
+
+/** Somebody is waiting on this person: said first, and listed until they are answered (DR-2278). */
+export const PEOPLE_KINDS = Object.freeze(['application-new', 'tenant-form-new', 'job-new', 'message', 'grace-help', 'review-queue']);
+export const isPeople = (item) => !!item && PEOPLE_KINDS.includes(item.kind);
+
+/** Seen already, and still waiting for an answer: listed, no longer counted. */
+export function stillWaiting(items, seen) {
+  return (Array.isArray(items) ? items : []).filter((it) => it && it.waiting && !isUnseen(it, seen));
 }
 
 /** The items not yet seen, in the order given. */
@@ -549,6 +567,18 @@ export function arrivalNotification(item) {
 export function badgeText(count) {
   const n = Number(count) || 0;
   return n > 0 ? `(${n}) ` : '';
+}
+
+/** Tell the watcher these very items were looked at (a tapped row, a list that was closed). */
+export function markItemsSeen(items, win = typeof window !== 'undefined' ? window : undefined) {
+  const ids = (Array.isArray(items) ? items : [items]).filter((it) => it && it.id && it.kind !== 'message').map((it) => it.id);
+  if (!ids.length || !win || typeof win.dispatchEvent !== 'function' || typeof win.CustomEvent !== 'function') return false;
+  try {
+    win.dispatchEvent(new win.CustomEvent(ARRIVALS_SEEN_EVENT, { detail: { kinds: [], ids } }));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
