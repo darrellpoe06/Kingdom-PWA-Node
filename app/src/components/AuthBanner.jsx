@@ -53,10 +53,8 @@ export default function AuthBanner() {
 
   const userEmail = session?.user?.email;
   // What the account is missing is added in WaysIn, to this same account (DR-2377).
-  // A door ALREADY LINKED to a primary identity (person_links, DR-0311) gets no
-  // "Add email" — the address it would add is its own other account, and the
-  // library is already one (measured 2026-08-20: the add could only ever fail
-  // "already registered" against himself).
+  // A door already linked to a primary identity (person_links, DR-0311) is said to be one
+  // library; adding that same address there now joins the two accounts instead of failing.
   const isPhoneUser = isPhoneLoginSession(session);
   const linkedDoor = isLinkedDoor(userEmail);
   const label = identityLabel(session) || userEmail;

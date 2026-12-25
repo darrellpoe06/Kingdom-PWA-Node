@@ -7,7 +7,8 @@
 // the same person, its PIN or password proves it and the two become one. A person with
 // no email is never blocked by this.
 import React, { useCallback, useEffect, useState } from 'react';
-import { supabase, onAuthChange, formatPhoneDisplay } from '../lib/supabase.js';
+import { supabase, onAuthChange } from '../lib/supabase.js';
+import { formatPhoneDisplay } from '../lib/phone-number.js';
 import { myWaysIn, addPhone, addEmail, comeHome } from '../lib/one-account.js';
 
 const FIELD =
@@ -161,14 +162,14 @@ export default function WaysIn({ missingOnly = false }) {
       {row('phone', 'Cell phone', ways.phones.map(formatPhoneDisplay).join(', '))}
       {adding && <AddForm key={adding} kind={adding} onAdded={added} />}
       {done && (
-        <p role="status" className="text-sm text-[#3F5128] mt-2">
+        <p role="status" className="text-sm text-[#5A6E3D] mt-2">
           {done}
         </p>
       )}
       {missingOnly && !adding && (
         <button
           type="button"
-          className="text-sm underline min-h-[44px] text-[#5A5751]"
+          className="text-sm underline min-h-[44px] text-[#5A5751] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
           onClick={() => {
             setAway(true);
             setDone('');

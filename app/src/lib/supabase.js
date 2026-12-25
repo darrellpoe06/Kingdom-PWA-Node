@@ -28,7 +28,9 @@ import { createFailoverFetch } from './sb-failover.js';
 import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
 import { recordSignOut } from './sign-out-record.js';
 import { resolveSupabaseConfig, currentHostname, purgePreviewForeignState } from './preview-isolation.js';
-import { normalizePhone } from './phone-number.js';
+import { normalizePhone, formatPhoneDisplay } from './phone-number.js';
+
+export { formatPhoneDisplay };
 import { phoneSignIn } from './one-account.js';
 
 // PREVIEW ISOLATION (2026-10-28, lib/preview-isolation.js): on a preview host
@@ -378,15 +380,6 @@ export function isPhoneLoginSession(session) {
   const method = session && session.user && session.user.user_metadata
     ? session.user.user_metadata.login_method : undefined;
   return method === 'phone-pin' || isSyntheticPhoneEmail(email || '');
-}
-
-// Format normalized phone digits as (xxx) xxx-xxxx for display; leaves anything
-// non-standard untouched. Pure — never throws.
-export function formatPhoneDisplay(rawPhone) {
-  const d = String(rawPhone || '').replace(/\D+/g, '');
-  const local = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
-  if (local.length === 10) return `(${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6)}`;
-  return String(rawPhone || '');
 }
 
 // The friendly identity label for the signed-in strip + admin list: a phone user
