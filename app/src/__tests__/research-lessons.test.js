@@ -53,7 +53,7 @@ describe('one row', () => {
 });
 
 describe('the summary the page prints', () => {
-  const rows = [RATE, RATE, OAUTH, GATES, UNTOUCHED, DEAD_CLAIM, LIVE_CLAIM, BUILT, { id: 'x', tags: ['research'], created_at: '2026-12-01T00:00:00Z' }];
+  const rows = [RATE, { ...RATE, id: 'second' }, OAUTH, GATES, UNTOUCHED, DEAD_CLAIM, LIVE_CLAIM, BUILT, { id: 'x', tags: ['research'], created_at: '2026-12-01T00:00:00Z' }];
   const s = researchLessonSummary(rows, NOW);
 
   it('counts only lesson rows filed from research, by state', () => {
