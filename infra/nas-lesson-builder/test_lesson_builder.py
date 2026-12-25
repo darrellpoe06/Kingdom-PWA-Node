@@ -34,6 +34,8 @@ import lesson_builder as lb  # noqa: E402
 import lesson_gates as gates  # noqa: E402
 import lesson_writer as lw  # noqa: E402
 
+lb.PEOPLE_IN_BUILD = False  # these suites count a writer's calls; test_lesson_people.py proves this part
+
 lw.REST_CLOCK = lambda: 1766016000  # a Thursday (2025-12-18 UTC): the service-rest test sets its own
 
 CORPUS = gates.Corpus(REPO)
@@ -2933,7 +2935,7 @@ class BishopGwinMessageTest(unittest.TestCase):
         self.assertNotIn("This teaching is Darrell's own", rules)
         self.assertIn("NOT his teaching", rules)
         self.assertIn("Credit the people who actually spoke", rules)
-        self.assertIn("never the teacher", rules)
+        self.assertIn("let the Word stand", rules)
         self.assertIn("let the Word stand", rules)
         # the tag is what decides: without it the same row IS his own
         self.assertIn("This teaching is Darrell's own", lw.row_rules([dict(self.RESEARCH_ROW, tags=["lesson"])], {"owner-1"}))

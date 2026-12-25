@@ -28,6 +28,8 @@ export { mapSegmentsToParagraphs };
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { buildFollowMap, alignSegmentSpans, rangeFor, highlightSegment, clearReadingHighlights } from '../../lib/read-follow.js';
 import LessonStories from '../LessonStories.jsx';
+import LessonPeople from '../LessonPeople.jsx';
+import { withPeople } from '../../lib/lesson-people.js';
 import LessonNav from './LessonNav.jsx';
 import useChromeTop from './useChromeTop.js';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
@@ -131,6 +133,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   if (young) {
     return (
       <section className="le-conversation" aria-label="Stories" data-read-skip="" data-young="true">
+        {level === 'child' && <LessonPeople lesson={lesson} withGrownUp />}
         <LessonVideo lesson={lesson} />
         <LessonFigures module={lesson} />
         {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
@@ -195,7 +198,7 @@ export function readingTextFor(lesson, level) {
   // The title's answer lands after the stories (DR-1687): the reader finishes full.
   // Then the lesson ends in prayer, in Jesus' Name (Darrell 2026-12-07; lesson-prayer.js).
   // An old spelling in a quotation shows the name the reader knows (DR-2183; clear-names.js).
-  return withClearNames([withSectionBreaks(textFor(lesson, level)), storiesTextFor(lesson), titleClosingFor(lesson, level), prayerParagraph(lesson, level)].filter(Boolean).join('\n\n'));
+  return withClearNames([withPeople(withSectionBreaks(textFor(lesson, level)), lesson, level), storiesTextFor(lesson), titleClosingFor(lesson, level), prayerParagraph(lesson, level)].filter(Boolean).join('\n\n'));
 }
 
 /** Reads from `fromIdx` to the end of `segments`, by reloading the remainder
