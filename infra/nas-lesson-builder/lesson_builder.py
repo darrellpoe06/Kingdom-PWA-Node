@@ -242,7 +242,7 @@ def failed_attempts(tags):
 # decide whether to restart the service -- so the tag a row carries names the
 # very code the box was running, and `code: <sha>` in the queue census is the
 # same string. Verified 2026-12-07: both roads print 6f0d00bd2fec1499 for main.
-_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py", "lesson_staged.py", "lesson_staged_mend.py")
+_CODE_FILES = ("lesson_builder.py", "lesson_writer.py", "lesson_gates.py", "lesson_staged.py", "lesson_staged_mend.py", "lesson_people.py", "lesson_redo.py")
 _CODE_TAG = re.compile(r"^build-code:([0-9a-f]{16})$")
 
 
