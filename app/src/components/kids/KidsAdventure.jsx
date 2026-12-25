@@ -25,6 +25,7 @@ import { lessonUrl } from '../../lib/lesson-links.js';
 import { AgePacedLesson, QuizBlock } from '../ChurchLearn.jsx';
 import ColoringSheet from '../ColoringSheet.jsx';
 import { GuideBubble, ShotSlot, Shot, KidsIcon, AriStar, KZ_FOCUS } from './GuideArt.jsx';
+import { latestTurnFirst } from '../../lib/newest-first.js';
 
 /** Ari's meta for a child in the Kids Zone: child mode on, whichever course the lesson is from. */
 export function kidsTutorMeta(courseKey, band = 'child') {
@@ -138,17 +139,6 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
         <AriStar className="kz-star" /> Ask Ari about this lesson
       </h3>
       <div className="kz-chat" aria-live="polite">
-        {messages.length === 0 && <p className="lc-small">Ari only talks about this lesson and its verses. A grown-up can read everything here.</p>}
-        {messages.map((m, i) => (
-          <div key={i} className={`kz-msg ${m.role === 'user' ? 'me' : 'ari'}`} data-offline={m.offline ? 'true' : undefined}>
-            {m.content}
-            {m.why && (
-              <small className="kz-why" data-testid="ari-why">
-                For a grown-up: {m.why}
-              </small>
-            )}
-          </div>
-        ))}
         <form onSubmit={send}>
           <input
             value={draft}
@@ -162,6 +152,17 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
             {busy ? '…' : 'Ask'}
           </button>
         </form>
+        {messages.length === 0 && <p className="lc-small">Ari only talks about this lesson and its verses. A grown-up can read everything here.</p>}
+        {latestTurnFirst(messages).map((m, i) => (
+          <div key={i} className={`kz-msg ${m.role === 'user' ? 'me' : 'ari'}`} data-offline={m.offline ? 'true' : undefined}>
+            {m.content}
+            {m.why && (
+              <small className="kz-why" data-testid="ari-why">
+                For a grown-up: {m.why}
+              </small>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );
