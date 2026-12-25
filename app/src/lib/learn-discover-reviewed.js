@@ -146,6 +146,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L648 the curse claim and the too-late claim answered (DR-2381)
+    'll648-',
     // L642: the Father Jesus shows and one gospel (DR-2369)
     'll642-',
     // 2026-12-25, train 25: Paul weighed by the Word, and the Blood from Jesus' own mouth.

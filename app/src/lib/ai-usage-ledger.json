@@ -10169,6 +10169,21 @@
       "notes": "Runner tailnet key expired 2026-11-04; every research-inbox run failed at the join. Same SQL via live-sql local mode."
     },
     {
+      "id": "ll648-curse-claim",
+      "date": "2026-12-25",
+      "task": "L648 lesson answering the curse and too-late claims",
+      "drs": [
+        "DR-2381"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-failed-refresh-is-not-a-sign-out",
       "date": "2026-11-24",
       "task": "After DR-1617 deployed the app still flipped to the signed-out page on a failed fetch; getSession's null-with-error was read as a sign-out. Kept the stored session; proven-to-catch test",
