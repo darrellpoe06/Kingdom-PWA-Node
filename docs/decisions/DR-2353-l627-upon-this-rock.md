@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted
 **Tier:** A (one new lesson, its gate test, a shelf entry and a sources record; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll627-upon-this-rock-i-will-build-my-church-a-word-called.js`, its gate test, `learn-discover-reviewed.js` (bible shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `5bd98bf4-42ea-4e14-87ae-314d07bfe5f4`; the intake session's train 24 (TEACHING 4).
 **Reserved:** `refs/heads/reserve/ll-627` and `refs/heads/reserve/dr-2353` on origin.

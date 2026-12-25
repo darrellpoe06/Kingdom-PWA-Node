@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted
 **Tier:** A (one new lesson, its gate test, a shelf entry and a sources record; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll623-he-beareth-not-the-sword-in-vain-a-police-review-site-a.js`, its gate test, `learn-discover-reviewed.js` (leadership shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `2e963bdb-8c99-439a-868c-3ae2729f2394`; the intake session's train 24 (TEACHING 1).
 **Reserved:** `refs/heads/reserve/ll-623` and `refs/heads/reserve/dr-2348` on origin.

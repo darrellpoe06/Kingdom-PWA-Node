@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted
 **Tier:** A (one new lesson, its gate test, a shelf entry and a sources record; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll631-walk-even-as-he-walked-feasts-days-and-traditions-and-what.js`, its gate test, `learn-discover-reviewed.js` (bible shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `f6992c5c-1ffa-4ad8-aeca-bae50cf8f32b`; the intake session's train 24 (TEACHING 7).
 **Reserved:** `refs/heads/reserve/ll-631` and `refs/heads/reserve/dr-2357` on origin.

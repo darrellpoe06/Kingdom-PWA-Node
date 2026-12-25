@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted
 **Tier:** A (one new lesson, its gate test, a shelf entry and a sources record; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll625-thy-seed-and-her-seed-the-sky-at-christmas-the-seed-war-and.js`, its gate test, `learn-discover-reviewed.js` (bible shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app rows `79b47530-2c3a-49d0-a61d-f2134289d759` and `2fba73c5-e328-4adb-a1e6-d8bfd61fb03d` (one story, one lesson, DR-0610); the intake session's train 24 (TEACHING 3).
 **Reserved:** `refs/heads/reserve/ll-625` and `refs/heads/reserve/dr-2351` on origin.

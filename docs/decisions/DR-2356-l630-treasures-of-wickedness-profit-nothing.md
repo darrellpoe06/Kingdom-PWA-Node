@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted
 **Tier:** A (one new lesson, its gate test, a shelf entry and a sources record; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll630-treasures-of-wickedness-profit-nothing-the-chitlin-circuit-a.js`, its gate test, `learn-discover-reviewed.js` (history shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `6e1e84d4-f36c-4082-9621-11d647c8ee7c`; the intake session's train 24 (TEACHING 6).
 **Reserved:** `refs/heads/reserve/ll-630` and `refs/heads/reserve/dr-2356` on origin.

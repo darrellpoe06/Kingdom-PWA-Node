@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted
 **Tier:** A (one new lesson, its gate test, a shelf entry and a sources record; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll624-he-that-gathereth-by-labour-shall-increase-a-freight-broker.js`, its gate test, `learn-discover-reviewed.js` (business shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `9aa36e1a-5ecb-4b2c-8809-1e730a2bc5b3`; the intake session's train 24 (TEACHING 2).
 **Reserved:** `refs/heads/reserve/ll-624` and `refs/heads/reserve/dr-2350` on origin.

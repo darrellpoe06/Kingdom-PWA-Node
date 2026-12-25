@@ -3,7 +3,7 @@
 **Date:** 2026-12-25
 **Status:** Accepted
 **Tier:** A (one new lesson, its gate test, a shelf entry and a sources record; content only)
-**Type:** lesson
+- **Type:** lesson
 **Area:** `app/src/lib/living-lessons/ll628-which-of-you-intending-to-build-a-tower-value-first-proof.js`, its gate test, `learn-discover-reviewed.js` (business shelf), `living-lessons-sources.json`
 **Sent in by:** Darrell, through the app; app row `375f1ac9-47e5-4a4d-bfec-adfd7010bf25`; the intake session's train 24 (TEACHING 5).
 **Reserved:** `refs/heads/reserve/ll-628` and `refs/heads/reserve/dr-2354` on origin.
