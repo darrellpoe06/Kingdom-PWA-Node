@@ -7,7 +7,7 @@
 
 ## Context
 
-Darrell: *"Stop cutting out the people I'm sending... Let them say what they're saying and then just literally explain it with the word."* Then: *"I want to be able to change a vast swath of them from a communication of one time."* And the measure: *"I'm not saying that I need every single point... the major pieces... more weedy information... If they say the same thing 15 times, we don't want to say it 15 times... if something comes and it goes against that... we got to analyze both."*
+Darrell: *"Stop cutting out the people I'm sending... Let them say what they're saying and then just literally explain it with the word."* Then: *"I want to be able to change a vast swath of them from a communication of one time."* And the measure: *"I'm not saying that I need every single point... the major pieces... more weedy information... If they say the same thing 15 times, we don't want to say it 15 times... if something comes and it goes against that... we got to analyze both."* At 19:28: *"we don't want to be too long for the age of the person etc... we may need parts."*
 
 ## What was measured
 
@@ -19,13 +19,13 @@ Darrell: *"Stop cutting out the people I'm sending... Let them say what they're 
 ## Impact
 
 - Each lesson gets a people's part: who they are, their major points once each, the inside detail, a few of their own words, the Word around each point, how the trade runs and where it goes crooked, and which earlier voice it adds to or goes against.
-- The lesson's own text, length and age versions are not touched by it. The child's version keeps it folded, for a grown-up.
+- The lesson's own text, length and age versions are not touched by it. A child hears a child's words and one verse; the full telling is folded for a grown-up.
 - Sources stay for good. A member's own note is not copied, and words he withdrew are never built from.
 
 ## Decision
 
 1. **The people's part** is `app/src/lib/lesson-people/<lesson id>.json`, written by `lesson_people.py`. The model proposes; code refuses a quotation, a figure or a name the source does not hold, a point told twice, and a verse that is not the verse.
-2. **At most 12 major points a lesson**, and everyone who spoke keeps at least one. The count left behind is written down. Research stays apart from testimony.
+2. **At most 12 major points a lesson**, and everyone who spoke keeps at least one. The count left behind is written down. Research stays apart from testimony. **Each age has a sitting** (2,000 words for a child up to 3,500 for an adult, the lesson included): the heart of it is read there, and the rest becomes Part 2, Part 3, offered where the part before it ends. **Or all of it, straight through**: the listener chooses once and it is remembered (Darrell, 19:31: *"Give me all of it now. I like to listen to something for an hour or two... most people don't"*). The classic reader's 35-minute cut is now over four hours.
 3. **`lesson_sources`** (0389) keeps every word he sends for a lesson and every answer that came back, once, unchanged.
 4. **One order redoes many**: every lesson, lessons about something, or chosen numbers; the people's part or the whole lesson. Projects, Decisions, Redo lessons. Each lesson shows where it stands and can go back.
 5. **The first order is his own word**: the people's part for every lesson we can trace. Later lessons from any road join it by themselves.

@@ -35,7 +35,7 @@ FILED = (
     "What is said in it (transcribed on our own machines):\n" + HEARD + "\n\nNote: part of it was music.\n\nTHE READING\nOur machine thinks this is about trucks.\n\nResearch item: x")
 
 POINTS = [
-    {"name": "Rosa Delgado", "who": "a driver who has hauled freight for 31 years", "weight": 3, "words": "He never tells me what the shipper paid",
+    {"name": "Rosa Delgado", "who": "a driver who has hauled freight for 31 years", "weight": 3, "words": "He never tells me what the shipper paid", "young": "Rosa drives a big truck. She is not told how much the store paid.",
      "point": "The driver is told only what the load pays her and never what the shipper paid the broker, so she cannot know what was kept.",
      "detail": "On one load the shipper paid 3,000 dollars and she was offered 1,900."},
     {"name": "Rosa Delgado", "who": "", "weight": 1, "words": "", "detail": "",
@@ -91,7 +91,10 @@ class ThePeopleAreKept(unittest.TestCase):
         self.assertEqual(first["words"], "He never tells me what the shipper paid")
         self.assertRegex(first["word"], r'"A false balance is abomination.*" \(Proverbs 11:1\)')
         self.assertEqual(rec["works"]["subject"], "Freight brokering")
+        self.assertEqual((first["weight"], first["young"]), (3, "Rosa drives a big truck. She is not told how much the store paid."))
         self.assertEqual(lp.problems(rec, HEARD, CORPUS), [])
+        got, why = lp.read_said({"points": [dict(POINTS[0], young="word " * 60)]}, HEARD, ())
+        self.assertEqual((got[0]["young"], "too long" in why[0]), ("", True))
 
     def test_a_thing_said_again_is_told_once(self):
         rec, _ = keep()

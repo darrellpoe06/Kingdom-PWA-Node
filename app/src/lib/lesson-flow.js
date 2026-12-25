@@ -294,9 +294,10 @@ export function readAloudTextFromArc(arc, { includeTalk = false } = {}) {
       if ((a.benefits || []).length) parts.push('What this frees in you:', ...a.benefits);
     }
   }
-  // Same ceiling the page reader uses, so the speech queue is never handed an
-  // unbounded string.
-  return parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 32000);
+  // A ceiling, so the speech queue is never handed an unbounded string. It was 32,000
+  // characters, about 35 minutes, and cut a longer lesson off without saying so; this is
+  // over four hours (Darrell 2026-12-24: "I like to listen to something for an hour or two").
+  return parts.join(' ').replace(/\s+/g, ' ').trim().slice(0, 240000);
 }
 
 // ---------------------------------------------------------------------------

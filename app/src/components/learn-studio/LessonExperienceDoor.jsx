@@ -19,7 +19,8 @@
 // =============================================================================
 import { neighborLessons } from './LessonNav.jsx';
 import React, { useMemo } from 'react';
-import LessonExperience, { LessonExperienceBoundary } from './LessonExperience.jsx';
+import { LessonExperienceBoundary } from './LessonExperience.jsx';
+import LessonInParts from './LessonInParts.jsx';
 import LessonSourceCredit from './LessonSourceCredit.jsx';
 import { chosenVoiceNarrator } from '../../lib/chosen-voice-narrator.js';
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
@@ -102,7 +103,7 @@ export default function LessonExperienceDoor({
   if (!record) return null;
   return (
     <LessonExperienceBoundary onExit={onFullPage || onExit}>
-      <LessonExperience
+      <LessonInParts
         key={`${record.courseKey}/${lesson.id}`}
         lesson={lesson}
         record={record}

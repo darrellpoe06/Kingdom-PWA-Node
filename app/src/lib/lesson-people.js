@@ -31,30 +31,106 @@ const caps = (t) =>
 export const saidOf = (s) => [stop(s.point), s.detail && stop(s.detail), s.words && `In their own words: ‘${s.words}’.`].filter(Boolean).join(' ');
 export const HOW = { 'adds to': 'This adds to', 'agrees with': 'This agrees with', 'goes against': 'This goes against' };
 
-/** The same part as reading paragraphs. A child's telling already carries the teaching in a child's words. */
-export function peopleReading(lesson, level = 'adult') {
+const VERSE = /"[^"]+"\s*\([^)]+\d+:\d+[^)]*\)/;
+const words = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
+const said = (r) => r.people.flatMap((p) => p.said.map((s, i) => ({ s, p, first: i === 0 })));
+
+// NOT TOO LONG FOR THE AGE (Darrell, 2026-12-24: "we don't want to be too long for the age of
+// the person etc... we may need parts"). `room` is the most words one sitting holds with the
+// lesson in it, `points` the most the people add to that sitting, `part` the size of each part after.
+export const SITTING = Object.freeze({
+  child: { room: 2000, points: 2, part: 450 },
+  youth: { room: 2600, points: 3, part: 700 },
+  teen: { room: 3000, points: 3, part: 900 },
+  adult: { room: 3500, points: 4, part: 1200 },
+  senior: { room: 3500, points: 4, part: 1200 },
+});
+// ALL OF IT, OR IN PARTS: the listener's own choice, kept on this device (Darrell, 2026-12-24:
+// "Give me all of it now. I like to listen to something for an hour or two... most people don't").
+const LENGTH_KEY = 'poe-lesson-length';
+export const wantsAll = () => {
+  try {
+    return window.localStorage.getItem(LENGTH_KEY) === 'all';
+  } catch {
+    return false;
+  }
+};
+export const keepLength = (all) => {
+  try {
+    window.localStorage.setItem(LENGTH_KEY, all ? 'all' : 'parts');
+  } catch {
+    /* kept for this visit only */
+  }
+};
+const sitting = (level) => SITTING[level] || SITTING.adult;
+
+/** One point as this age reads it: a child hears a child's words and one verse. '' when it is not for them. */
+function tell(s, level) {
+  if (level === 'child') return s.young ? [s.young, (String(s.word).match(VERSE) || [''])[0]].filter(Boolean).join(' ') : '';
+  return [level === 'youth' && s.young ? stop(s.young) : '', saidOf(s)].filter(Boolean)[0] + (s.word ? `\n\n${s.word}` : '');
+}
+const named = (p, level) => `${caps(p.name) || 'THE SPEAKER'}. ${p.who && level !== 'child' ? `${stop(p.who[0].toUpperCase() + p.who.slice(1))} ` : ''}`;
+
+/** { here: the text for this sitting, parts: [the texts after it] }. Every point is in one of them. */
+export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
   const r = peopleOf(lesson);
-  if (!r || level === 'child') return '';
-  const out = ['WHAT THE PEOPLE SAID. They know this from living it. Each one is heard first, and then the Word is read around it.'];
-  for (const p of r.people) {
-    p.said.forEach((s, i) => {
-      out.push(`${i === 0 ? `${caps(p.name) || 'THE SPEAKER'}. ${p.who ? `${stop(p.who[0].toUpperCase() + p.who.slice(1))} ` : ''}` : ''}${saidOf(s)}`);
-      if (s.word) out.push(s.word);
+  if (!r) return { here: '', parts: [] };
+  const size = all ? { room: Infinity, points: Infinity, part: Infinity } : sitting(level);
+  const points = said(r).map((x, at) => ({ ...x, at, text: tell(x.s, level) })).filter((x) => x.text);
+  const own = level === 'adult' ? lesson.lesson : (lesson.levels && lesson.levels[level]) || lesson.lesson;
+  let left = Math.max(0, size.room - words(own));
+  const now = new Set();
+  for (const x of [...points].sort((a, b) => (b.s.weight || 2) - (a.s.weight || 2) || a.at - b.at)) {
+    if (now.size >= size.points || (now.size && words(x.text) > left)) continue;
+    now.add(x.at);
+    left -= words(x.text);
+  }
+  const print = (list) => {
+    let who = null;
+    return list.map((x) => {
+      const lead = x.p === who ? '' : named(x.p, level);
+      who = x.p;
+      return lead + x.text;
+    });
+  };
+  const here = print(points.filter((x) => now.has(x.at)));
+  // What comes after, in blocks that are never cut, packed into parts this age can finish.
+  const later = points.filter((x) => !now.has(x.at)).map((x) => ({ x, n: words(x.text) }));
+  if (level !== 'child') {
+    if (r.works) {
+      const w = r.works;
+      const t = [`HOW IT WORKS: ${caps(w.subject)}. ${w.how}`, w.crooked && `Where it goes crooked. ${w.crooked}`, w.straight && `Doing it right. ${w.straight}`, w.word].filter(Boolean).join('\n\n');
+      later.push({ t, n: words(t) });
+    }
+    (r.meets || []).forEach((m, i) => {
+      const t = `${i === 0 ? 'WHAT WE ALREADY HEARD. ' : ''}${HOW[m.how]} what ${m.name} said in ${lessonName(m.lesson)}. ${m.why}`;
+      later.push({ t, n: words(t) });
     });
   }
-  if (r.works) {
-    const w = r.works;
-    out.push(`HOW IT WORKS: ${caps(w.subject)}. ${w.how}`);
-    if (w.crooked) out.push(`Where it goes crooked. ${w.crooked}`);
-    if (w.straight) out.push(`Doing it right. ${w.straight}`);
-    out.push(w.word);
+  if (all) here.push(...later.map((b) => b.t));
+  const parts = [];
+  let n = Infinity;
+  for (const b of all ? [] : later) {
+    if (n + b.n > size.part) {
+      parts.push([]);
+      n = 0;
+    }
+    parts[parts.length - 1].push(b);
+    n += b.n;
   }
-  for (const [i, m] of (r.meets || []).entries())
-    out.push(`${i === 0 ? 'WHAT WE ALREADY HEARD. ' : ''}${HOW[m.how]} what ${m.name} said in ${lessonName(m.lesson)}. ${m.why}`);
-  return out.join('\n\n');
+  const lead = level === 'child' ? 'WHAT THEY TOLD US.' : 'WHAT THE PEOPLE SAID. They know this from living it. Each one is heard first, and then the Word is read around it.';
+  return {
+    here: here.length ? [lead, ...here].join('\n\n') : '',
+    parts: parts.map((p) => {
+      const more = print(p.filter((b) => b.x).map((b) => b.x));
+      return [...more, ...p.filter((b) => b.t).map((b) => b.t)].join('\n\n');
+    }),
+  };
 }
 
-const VERSE = /"[^"]+"\s*\([^)]+\d+:\d+[^)]*\)/;
+/** The people's part of this sitting, as reading paragraphs. */
+export const peopleReading = (lesson, level = 'adult') => peopleByAge(lesson, level).here;
+
 /** The Word first, then the people, then the rest of the teaching. Not one word of the lesson changes. */
 export function withPeople(text, lesson, level) {
   const part = peopleReading(lesson, level);
@@ -63,4 +139,16 @@ export function withPeople(text, lesson, level) {
   const word = paras.slice(0, 5).findIndex((p) => VERSE.test(p));
   const at = Math.max(1, word + 1);
   return [...paras.slice(0, at), part, ...paras.slice(at)].join('\n\n');
+}
+
+const LEVELS = ['child', 'youth', 'teen', 'senior'];
+export const PART_ID = /-part\d+$/;
+/** How many sittings this lesson takes at this age: 1 is the lesson itself. */
+export const sittings = (lesson, level, all) => 1 + peopleByAge(lesson, level, all).parts.length;
+/** Part 2, 3... as a lesson of its own, so every way of reading and hearing one works on it. */
+export function partLesson(lesson, part) {
+  if (part < 2) return lesson;
+  const text = (level) => peopleByAge(lesson, level, false).parts[part - 2] || '';
+  const levels = Object.fromEntries(LEVELS.map((l) => [l, text(l)]).filter(([, t]) => t));
+  return { ...lesson, id: `${lesson.id}-part${part}`, title: `${lesson.title}: Part ${part}`, bigIdea: '', stories: [], quiz: null, lesson: text('adult') || Object.values(levels)[0] || '', levels };
 }

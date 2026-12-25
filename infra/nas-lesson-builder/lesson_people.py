@@ -13,8 +13,9 @@ of those more interesting. Now we got to analyze both."
 ONE RECORD to a lesson: app/src/lib/lesson-people/<lesson id>.json
   sources   what was sent (title, maker, link, the inbox row it came from)
   people    each one: name, who they are, and what they said that matters --
-            the point, the inside detail, a few of their own words, and the
-            Word around it
+            the point, the inside detail, a few of their own words, the same
+            point for a child, how much it weighs, and the Word around it. The
+            app reads each age only what fits it and puts the rest in parts
   works     how the trade or system they describe runs, where it goes crooked,
             what doing it right looks like, and what the Word says to it
   meets     earlier lessons whose people add to this, agree, or go against it
@@ -35,6 +36,7 @@ POINTS_MAX = 12          # major points, not every point
 PER_PART = 5
 OWN_WORDS_MAX = 14       # a short quotation of them, then our own telling
 OWN_WORDS_PER_PERSON = 3
+YOUNG_MAX = 40           # the same point for a child
 SAME = 0.6               # two points sharing this much are one point
 RELATED = 0.10
 MEETS_MAX = 3
@@ -121,13 +123,15 @@ def said_prompt(i, n, rules, instruction):
         "- 'detail' is the inside knowledge that paints the picture: the example, the figure, the story, the step, the "
         "trick of the trade. Empty when they gave none. Never a figure or a fact they did not give.\n"
         "- 'words' is at most {} of their own words copied exactly, only where how they said it matters; else empty.\n"
+        "- 'young' tells the same point to a child of eight in at most {} words: short sentences, plain words, true, and gentle. "
+        "Empty when it is not for a child.\n"
         "- 'weight' is 3 for the heart of what they came to say, 2 for a major support, 1 for a smaller thing.\n"
         "- Leave out a private person's address, phone, accounts, sickness and family trouble.\n"
         "- 'name' is the name the text gives for whoever said it, exactly; '{}' where it gives none. 'who' is who the text "
         "says they are and how long they have done it. Never guess either.\n{}"
         'Return ONE JSON object: {{"points": [{{"name": "...", "who": "...", "point": "...", "detail": "...", "words": "...", '
-        '"weight": 3}}]}}. An empty list when this part holds nothing that matters.'
-    ).format(i, n, rules, PER_PART, OWN_WORDS_MAX, UNNAMED, steer(instruction))
+        '"young": "...", "weight": 3}}]}}. An empty list when this part holds nothing that matters.'
+    ).format(i, n, rules, PER_PART, OWN_WORDS_MAX, YOUNG_MAX, UNNAMED, steer(instruction))
 
 
 def steer(instruction):
@@ -162,7 +166,11 @@ def read_said(obj, source, credits):
             weight = min(3, max(1, int(r.get("weight") or 2)))
         except (TypeError, ValueError):
             weight = 2
-        out.append({"name": name if named else UNNAMED, "who": who, "point": point, "detail": detail,
+        young = plain(r.get("young"))
+        if len(young.split()) > YOUNG_MAX + 15 or figures_not_in(young, source):
+            faults.append("a child's telling is too long or gives a figure they did not say")
+            young = ""
+        out.append({"young": young, "name": name if named else UNNAMED, "who": who, "point": point, "detail": detail,
                     "words": own_words(r.get("words"), source), "weight": weight})
     return out, faults
 
@@ -178,8 +186,8 @@ def once_each(points, most=POINTS_MAX):
             continue
         again += 1
         twin["weight"] = max(twin["weight"], p["weight"])
-        for k in ("detail", "words", "who"):
-            twin[k] = twin[k] or p[k]
+        for k in ("detail", "words", "who", "young"):
+            twin[k] = twin.get(k) or p.get(k, "")
     best = sorted(kept, key=lambda p: (-p["weight"], p["at"]))[:most]
     # Every person who spoke keeps their weightiest point, whoever else spoke longer.
     for name in dict.fromkeys(p["name"] for p in kept):
@@ -373,7 +381,9 @@ def write(ask, lesson, title, source, rules, corpus, credits=(), kept=None, inst
                 who = {"name": p["name"], "who": p["who"], "said": []}
                 people.append(who)
             who["who"] = who["who"] or p["who"]
-            line = {"point": p["point"]}
+            line = {"point": p["point"], "weight": p["weight"]}
+            if p.get("young"):
+                line["young"] = p["young"]
             if p["detail"]:
                 line["detail"] = p["detail"]
             if p["words"] and sum(1 for s in who["said"] if s.get("words")) < OWN_WORDS_PER_PERSON:
@@ -413,7 +423,7 @@ def problems(record, source, corpus, credits=()):
             p.append("a name the source does not hold: " + who["name"])
         if s.get("words") and not own_words(s["words"], source):
             p.append("words they did not say, " + tag)
-        if figures_not_in(s["point"] + " " + s.get("detail", ""), source):
+        if figures_not_in(" ".join((s["point"], s.get("detail", ""), s.get("young", ""))), source):
             p.append("a figure they did not give, " + tag)
         if any(q in s["point"] + s.get("detail", "") for q in st.DOUBLE_QUOTES):
             p.append("double quotation marks belong to the Word, " + tag)

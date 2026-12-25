@@ -45,7 +45,7 @@ import StudyMode from './StudyMode.jsx';
 import WordFirst from './WordFirst.jsx';
 import { Icon, CoverImage, saved, KeyPoints, ScriptureList, MoreLessons } from './lesson-parts.jsx';
 export { Icon };
-import LessonEnd from './LessonEnd.jsx';
+import LessonEnd, { LengthChoice } from './LessonEnd.jsx';
 import { takeFloor, leaveFloor } from '../../lib/voice-floor.js';
 import { setReadTarget, clearReadTarget } from '../../lib/read-target.js';
 import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
@@ -198,7 +198,16 @@ export function readingTextFor(lesson, level) {
   // The title's answer lands after the stories (DR-1687): the reader finishes full.
   // Then the lesson ends in prayer, in Jesus' Name (Darrell 2026-12-07; lesson-prayer.js).
   // An old spelling in a quotation shows the name the reader knows (DR-2183; clear-names.js).
-  return withClearNames([withPeople(withSectionBreaks(textFor(lesson, level)), lesson, level), storiesTextFor(lesson), titleClosingFor(lesson, level), prayerParagraph(lesson, level)].filter(Boolean).join('\n\n'));
+  return withClearNames(
+    [
+      withPeople(withSectionBreaks(textFor(lesson, level)), lesson, level),
+      storiesTextFor(lesson),
+      titleClosingFor(lesson, level),
+      prayerParagraph(lesson, level),
+    ]
+      .filter(Boolean)
+      .join('\n\n')
+  );
 }
 
 /** Reads from `fromIdx` to the end of `segments`, by reloading the remainder
@@ -241,19 +250,22 @@ function ModePills({ mode, setMode }) {
 
 function LevelChips({ level, setLevel }) {
   return (
-    <div className="le-levels" role="group" aria-label="Reading level">
-      {LEVELS.map((l) => (
-        <button
-          key={l.key}
-          type="button"
-          aria-pressed={level === l.key}
-          className={`le-level ${level === l.key ? 'on' : ''} ${RING}`}
-          onClick={() => setLevel(l.key)}
-        >
-          {l.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="le-levels" role="group" aria-label="Reading level">
+        {LEVELS.map((l) => (
+          <button
+            key={l.key}
+            type="button"
+            aria-pressed={level === l.key}
+            className={`le-level ${level === l.key ? 'on' : ''} ${RING}`}
+            onClick={() => setLevel(l.key)}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <LengthChoice level={level} />
+    </>
   );
 }
 
@@ -563,8 +575,20 @@ export default function LessonExperience({
     setReadingOn(resumeAtRef.current > 0);
     jumpTo(resumeAtRef.current);
   }, [autoPlay, segments, jumpTo]);
-  const claimBackground = useLessonBackground({ status, position: starts[idx] || 0, duration: starts[segments.length] || 0, rate, title, album: record?.courseTitle || '',
-    controls: { play: () => play(), pause, next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)), prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)) } });
+  const claimBackground = useLessonBackground({
+    status,
+    position: starts[idx] || 0,
+    duration: starts[segments.length] || 0,
+    rate,
+    title,
+    album: record?.courseTitle || '',
+    controls: {
+      play: () => play(),
+      pause,
+      next: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, 1)),
+      prev: () => jumpTo(paragraphStep(paraMap.segPara, paraMap.firstSeg, idx, -1)),
+    },
+  });
 
   const fullscreen = useCallback(() => {
     if (full) {
@@ -966,7 +990,13 @@ export default function LessonExperience({
                 {mode === 'study' && (
                   <>
                     <ModePills mode={mode} setMode={setMode} />
-                    <StudyMode lesson={lesson} record={record} number={number} verses={verses} conversation={<LessonConversation lesson={lesson} end={false} />} />
+                    <StudyMode
+                      lesson={lesson}
+                      record={record}
+                      number={number}
+                      verses={verses}
+                      conversation={<LessonConversation lesson={lesson} end={false} />}
+                    />
                   </>
                 )}
                 <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} />
@@ -1353,7 +1383,13 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
               Auto-scroll
             </button>
             {record && record.image && record.image.src && (
-              <button type="button" aria-pressed={pinPicture} className={`le-nchip ${pinPicture ? 'on' : ''} ${RING}`} onClick={togglePin} data-testid="le-pin-picture-dock">
+              <button
+                type="button"
+                aria-pressed={pinPicture}
+                className={`le-nchip ${pinPicture ? 'on' : ''} ${RING}`}
+                onClick={togglePin}
+                data-testid="le-pin-picture-dock"
+              >
                 Picture
               </button>
             )}

@@ -40,6 +40,9 @@ const REC = {
 import * as people from '../lib/lesson-people.js';
 import LessonPeople from '../components/LessonPeople.jsx';
 import LessonRedo, { numbersOf, countsLine } from '../components/LessonRedo.jsx';
+import LessonInParts from '../components/learn-studio/LessonInParts.jsx';
+import { PartNav, LengthChoice } from '../components/learn-studio/LessonEnd.jsx';
+import { LessonPartsContext } from '../components/learn-studio/lesson-parts-context.js';
 import { sectionLeadOf } from '../components/learn-studio/lesson-sections.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
 
@@ -76,9 +79,31 @@ describe('the reading', () => {
     expect(leads[0]).toBe('WHAT THE PEOPLE SAID.');
     expect(leads.length).toBeGreaterThan(1);
   });
-  it('leaves the child’s reading alone, and a lesson with no record alone', () => {
+  it('fits the age: a child hears a child’s words, no sitting is too long, and every point is in one part or another', () => {
     const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === kept.lesson);
-    expect(people.withPeople('x', lesson, 'child')).toBe('x');
+    const count = (t) => t.split(/\s+/).filter(Boolean).length;
+    for (const [level, size] of Object.entries(people.SITTING)) {
+      const { here, parts } = people.peopleByAge(lesson, level);
+      const own = level === 'adult' ? lesson.lesson : lesson.levels[level];
+      expect(count(own) + count(here), level).toBeLessThanOrEqual(size.room + 60);
+      for (const p of parts) expect(count(p), level).toBeLessThanOrEqual(size.part + 250);
+      const everything = [here, ...parts].join('\n');
+      for (const s of kept.people.flatMap((p) => p.said)) expect(everything, `${level}: ${s.point.slice(0, 40)}`).toContain(['child', 'youth'].includes(level) ? s.young : people.saidOf(s));
+      if (level === 'child') for (const s of kept.people.flatMap((p) => p.said)) expect(everything).not.toContain(s.point);
+    }
+    expect(people.sittings(lesson, 'adult')).toBeGreaterThan(1);
+    expect(people.sittings({ id: 'll1-none' }, 'adult')).toBe(1);
+  });
+  it('Part 2 is a lesson of its own that never takes the lesson’s place', () => {
+    const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === kept.lesson);
+    const two = people.partLesson(lesson, 2);
+    expect(two.lesson).toBe(people.peopleByAge(lesson, 'adult').parts[0]);
+    expect([two.title.endsWith(': Part 2'), two.quiz, two.stories]).toEqual([true, null, []]);
+    expect(people.PART_ID.test(two.id)).toBe(true);
+    expect(people.peopleReading(two, 'adult')).toBe('');
+    expect(people.partLesson(lesson, 1)).toBe(lesson);
+  });
+  it('leaves a lesson with no record alone', () => {
     expect(people.withPeople('x', { id: 'll1-none' }, 'adult')).toBe('x');
   });
 });
@@ -149,6 +174,63 @@ const cloud = (o = [order()]) => ({
   redo: vi.fn(async () => ({ ok: true })),
   say: vi.fn(async () => ({ ok: true })),
   back: vi.fn(async () => ({ ok: true })),
+});
+
+describe('going on to the next part', () => {
+  it('is offered where the lesson ends, only when there is one', async () => {
+    const go = vi.fn();
+    const at = (part, count) => ({ part, count: () => count, split: () => count, go });
+    await show(<LessonPartsContext.Provider value={at(1, 3)}><PartNav level="teen" /></LessonPartsContext.Provider>);
+    expect(el.textContent).toContain('Part 1 of 3');
+    await press('Go on to Part 2');
+    expect(go).toHaveBeenCalledWith(2, 'teen');
+    await show(<LessonPartsContext.Provider value={at(3, 3)}><PartNav level="teen" /></LessonPartsContext.Provider>);
+    expect(button('Go on')).toBeUndefined();
+    await press('Back to the lesson');
+    expect(go).toHaveBeenLastCalledWith(1, 'teen');
+    await show(<LessonPartsContext.Provider value={at(1, 1)}><PartNav level="teen" /></LessonPartsContext.Provider>);
+    expect(el.textContent).toBe('');
+  });
+});
+
+describe('all of it, or in parts', () => {
+  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople()[0].lesson);
+  afterEach(() => window.localStorage.clear());
+  it('all of it is one reading with every part in it, at every age', () => {
+    for (const level of Object.keys(people.SITTING)) {
+      const inParts = people.peopleByAge(lesson, level, false);
+      const whole = people.peopleByAge(lesson, level, true);
+      expect(whole.parts).toEqual([]);
+      const lines = (t) => t.split('\n\n').map((p) => p.replace(/^DARRELL POE\. (Who [^.]+\. )?/, '')).sort();
+      expect(lines(whole.here), level).toEqual(lines([inParts.here, ...inParts.parts].join('\n\n')));
+    }
+  });
+  it('is chosen once, for every lesson after it', async () => {
+    const choose = vi.fn();
+    await show(<LessonPartsContext.Provider value={{ part: 1, all: false, split: () => 3, count: () => 3, choose }}><LengthChoice level="adult" /></LessonPartsContext.Provider>);
+    expect(button('In 3 parts').getAttribute('aria-pressed')).toBe('true');
+    await press('All of it');
+    expect(choose).toHaveBeenCalledWith(true, 'adult');
+    expect(people.wantsAll()).toBe(false);
+    people.keepLength(true);
+    expect(people.peopleByAge(lesson, 'adult').parts).toEqual([]);
+    expect(people.sittings(lesson, 'adult')).toBe(1);
+  });
+  it('is not asked where there is only one sitting', async () => {
+    await show(<LessonPartsContext.Provider value={{ part: 1, all: false, split: () => 1, count: () => 1 }}><LengthChoice level="adult" /></LessonPartsContext.Provider>);
+    expect(el.textContent).toBe('');
+  });
+  it('the real reader offers it, and goes on to Part 2 and back', async () => {
+    const quiet = () => ({ load() {}, play() {}, pause() {}, stop() {}, setRate() {}, onUpdate() {}, dispose() {} });
+    await show(<LessonInParts lesson={lesson} initialMode="read" initialLevel="adult" record={{ courseKey: 'living-lessons' }} createNarrator={quiet} />);
+    expect(el.textContent).toContain('WHAT THE PEOPLE SAID.');
+    await press('Go on to Part 2');
+    expect(el.textContent).toContain(people.peopleByAge(lesson, 'adult', false).parts[0].split('\n\n')[1].slice(0, 60));
+    await press('Back to the lesson');
+    await press('All of it');
+    expect(button('Go on to Part')).toBeUndefined();
+    for (const p of people.allPeople()[0].people) for (const s of p.said) expect(el.textContent).toContain(s.point);
+  });
 });
 
 describe('one word redoes many', () => {
