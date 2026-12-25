@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 362,
+    "tables": 364,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1942,6 +1942,18 @@
       "definedIn": "infra/supabase/migrations-auto/0077-live-data-rails.sql",
       "rls": true,
       "policies": 4
+    },
+    {
+      "table": "newsletter_issues",
+      "definedIn": "infra/supabase/migrations-auto/0392-newsletters-come-straight-from-gmail.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "newsletter_senders",
+      "definedIn": "infra/supabase/migrations-auto/0392-newsletters-come-straight-from-gmail.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "notification_channels",
