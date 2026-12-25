@@ -391,6 +391,8 @@ export const REVIEWED = Object.freeze({
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
   money: [
+    // L650 owning the ground you build on, and the inheritance (DR-2384)
+    'll650-',
     'll609-',
     'll576-',
     'll494-',

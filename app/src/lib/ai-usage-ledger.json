@@ -5845,6 +5845,21 @@
       "notes": ""
     },
     {
+      "id": "ll650-land-is-mine",
+      "date": "2026-12-25",
+      "task": "L650 lesson on owning the ground you build on and the inheritance",
+      "drs": [
+        "DR-2384"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1400-missing-migration-asks-the-clock",
       "date": "2026-11-10",
       "task": "When migrations are still missing, the migration reader asks the house's clock report and names the cause; the two receipts traced to work alone and together",
