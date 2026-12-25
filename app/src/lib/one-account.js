@@ -49,6 +49,28 @@ export async function phoneSignIn(client, phone, pin, opts) {
   return client.auth.setSession(t);
 }
 
+/** A phone with the password, or an email with the PIN, of an account that holds both. */
+export async function eitherWaySignIn(client, who, secret, opts) {
+  const r = await ask({ do: 'sign-in', who, secret }, opts);
+  const t = tokens(r);
+  if (!t) return { data: { session: null }, error: { message: accountWords(r.reason), reason: r.reason || 'unreachable' } };
+  return client.auth.setSession(t);
+}
+
+const HERE = 'poetech.account-here';
+/** Once a day per device: this account is open on this Wi-Fi, so its owner is trusted here. Never throws. */
+export async function noteHere(client, { storage = globalThis.localStorage, now = Date.now(), ...opts } = {}) {
+  try {
+    if (now - Number(storage.getItem(HERE) || 0) < 86400000) return false;
+    const token = await tokenOf(client);
+    if (!token || !(await ask({ do: 'here' }, { ...opts, token })).ok) return false;
+    storage.setItem(HERE, String(now));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function addPhone(client, phone, pin, opts = {}) {
   const r = await ask({ do: 'add-phone', phone, pin }, { ...opts, token: await tokenOf(client) });
   return r.ok ? r : { ...r, message: accountWords(r.reason) };
@@ -89,6 +111,9 @@ export function settleAccountOnce(client) {
     settled = Promise.race([
       myWaysIn(client)
         .then((w) => comeHome(client, w))
+        .finally(() => {
+          noteHere(client);
+        })
         .catch(() => false),
       new Promise((go) => {
         setTimeout(() => go(false), 4000);

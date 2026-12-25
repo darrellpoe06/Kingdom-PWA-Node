@@ -84,6 +84,50 @@ describe('signing in with a phone and PIN', () => {
   });
 });
 
+describe('both ways: a phone or an email, with the PIN or the password', () => {
+  const answer = (status, body) => {
+    globalThis.fetch = async (u, i) => {
+      calls.push(JSON.parse(i.body));
+      return reply(status, body);
+    };
+  };
+  it('an email opens with the PIN, and only after the password way said no', async () => {
+    answer(200, { access_token: 'a', refresh_token: 'r' });
+    expect((await S.signInWithPassword('a@b.co', '111222')).error).toBeNull();
+    expect(calls).toEqual([{ do: 'sign-in', who: 'a@b.co', secret: '111222' }]);
+    H.password = () => ({ data: { session: { user: { id: 'old' } } }, error: null });
+    expect((await S.signInWithPassword('a@b.co', '111222')).data.session.user.id).toBe('old');
+    expect(calls).toHaveLength(1);
+  });
+  it('a wrong password is a wrong password: nothing more is asked, and the answer is as it was', async () => {
+    answer(500, {});
+    expect((await S.signInWithPassword('a@b.co', 'not-the-one')).error.message).toBe('Invalid login credentials');
+    expect(calls).toHaveLength(0);
+  });
+  it('a phone opens with the password', async () => {
+    answer(200, { access_token: 'a', refresh_token: 'r' });
+    expect((await S.signInWithPhonePassword('(555) 010-0393', 'a-real-password')).error).toBeNull();
+    expect(calls).toEqual([{ do: 'sign-in', who: '(555) 010-0393', secret: 'a-real-password' }]);
+  });
+  it('too many tries names the ways that still work, and the door being down changes nothing', async () => {
+    answer(429, { error: 'wait' });
+    expect((await S.signInWithPassword('a@b.co', '111222')).error.message).toMatch(/phone number with its PIN.*still work/);
+    globalThis.fetch = async () => {
+      throw new Error('down');
+    };
+    expect((await S.signInWithPassword('a@b.co', '111222')).error.message).toBe('Invalid login credentials');
+  });
+  it('this Wi-Fi is noted once a day, for the signed-in account only', async () => {
+    const held = new Map();
+    const storage = { getItem: (k) => held.get(k) ?? null, setItem: (k, v) => held.set(k, v) };
+    answer(200, { noted: true });
+    expect(await A.noteHere(S.supabase, { storage, now: 1e12 })).toBe(true);
+    expect(await A.noteHere(S.supabase, { storage, now: 1e12 + 3600000 })).toBe(false);
+    expect(await A.noteHere(S.supabase, { storage, now: 1e12 + 90000000 })).toBe(true);
+    expect(calls).toEqual([{ do: 'here' }, { do: 'here' }]);
+  });
+});
+
 describe('a device still on the account that moved', () => {
   it('moves home by itself, and stays exactly as it is when anything is unsure', async () => {
     globalThis.fetch = async (u, i) => {

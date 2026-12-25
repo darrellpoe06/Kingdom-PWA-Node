@@ -98,8 +98,8 @@ jobs:
             migrations: "0074-tv-circle-sharing.sql 0141-account-unification-person-links.sql"
             smokes: "0074-isolation-smoke.sql"
           - feature: delegated-pm
-            migrations: "0075-delegated-property-management.sql 0150-poe-properties-app-invite-claim-and-household.sql 0151-invite-by-phone-and-linked-identity.sql 0376-a-managers-homes-and-who-opened-what.sql 0393-one-account-holds-an-email-and-a-phone.sql 0399-either-unlock-pin-opens-a-joined-account.sql"
-            smokes: "0075-isolation-smoke.sql 0393-one-account-smoke.sql 0399-either-unlock-pin-smoke.sql"
+            migrations: "0075-delegated-property-management.sql 0150-poe-properties-app-invite-claim-and-household.sql 0151-invite-by-phone-and-linked-identity.sql 0376-a-managers-homes-and-who-opened-what.sql 0393-one-account-holds-an-email-and-a-phone.sql 0399-either-unlock-pin-opens-a-joined-account.sql 0400-phone-or-email-with-the-pin-or-the-password.sql"
+            smokes: "0075-isolation-smoke.sql 0393-one-account-smoke.sql 0399-either-unlock-pin-smoke.sql 0400-either-way-in-smoke.sql"
           # The Poe Properties App's own gate (DR-0313): the invite->claim seam,
           # the tenant's family arms, the field-worker ceiling, and the books-side
           # posting guard. 0075 applies first — 0150 extends its policies.

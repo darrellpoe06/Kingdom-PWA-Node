@@ -7,6 +7,8 @@
 // The sign-in service holds one password per account, so the phone and its PIN are
 // kept beside it (migration 0393) and checked here. Four things, each its own word:
 //   phone-sign-in  { phone, pin }       number and PIN -> a session on that account
+//   sign-in        { who, secret }      a phone with the password, or an email with the PIN
+//   here           {}                   signed in: this account is open on this Wi-Fi
 //   add-phone      { phone, pin }       signed in: this phone opens my account too
 //   add-email      { email, password }  signed in: this email opens my account too
 //   come-home      {}                   a device still on an account that was joined
@@ -104,11 +106,28 @@ export async function onRequestPost({ request, env }) {
       const session = await s.session(r.body.user_id);
       return session ? json(session) : refuse();
     }
+    // Both ways (Darrell 2026-12-25). Asked only after the way that always worked said no.
+    if (what === 'sign-in') {
+      const who = asStr(body.who);
+      const r = await s.rpc('either_way_sign_in_check', {
+        p_who: who.includes('@') ? who : normalizePhone(who),
+        p_secret: typeof body.secret === 'string' ? body.secret : '',
+        p_from: from,
+      });
+      if (!r.ok || !r.body) return refuse();
+      if (!r.body.user_id) return refuse(r.body.reason);
+      const session = await s.session(r.body.user_id);
+      return session ? json(session) : refuse();
+    }
 
     // Everything below is done to the account you are in, so you must be in it.
     const me = await s.whoIs(asStr(request.headers.get('authorization')).replace(/^Bearer\s+/i, ''));
     if (!me) return json({ error: 'sign-in-required' }, 401);
 
+    if (what === 'here') {
+      const r = await s.rpc('account_here', { p_user: me, p_from: from });
+      return r.ok ? json({ noted: true }) : refuse();
+    }
     if (what === 'come-home') {
       const kept = await s.keptFor(me);
       if (!kept) return json({ home: true });

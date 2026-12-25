@@ -8,6 +8,7 @@ on:
       - 'app/functions/api/my-account.js'
       - 'infra/supabase/migrations-auto/0393-*'
       - 'infra/supabase/migrations-auto/0399-*'
+      - 'infra/supabase/migrations-auto/0400-*'
       - 'scripts/one-account-e2e*'
       - 'scripts/full-db-ci*'
       - '.github/workflows/one-account-e2e.yml'

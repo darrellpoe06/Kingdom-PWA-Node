@@ -28,6 +28,8 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 5. Refused, with nothing changed: two emails, or two sealed password vaults.
 6. A number is collected, not proven by text, as DR-0172 decided. Wrong PINs are counted per number and place, so a stranger's guesses do not lock the owner out at home.
 7. Darrell's own two accounts are NOT joined here. That is its own step, after a rehearsal on a copy of the live records.
+8. **A road that costs money never stops one that works** (Darrell 2026-12-25: "Cost money roads can't stop what works"). A text may add trust to a number. No sign-in may wait on one, and if the texts stop, every way in still opens.
+9. **Both ways** (Darrell 2026-12-25). A phone or an email opens with the PIN or the password. The old two are asked first and are untouched. The new two trust a Wi-Fi this account has been open on (8 tries in 15 minutes); everywhere else shares 20 tries a day, 3 at a time. Kept as a hash, for 90 days.
 
 ## Gaps
 
@@ -41,8 +43,8 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 | The same note saved under both accounts | either copy could show | the newest shows; the other stays on record |
 | Signing in after a join | tested against a stand-in | real sign-ins, both directions, and the undo (`one-account-e2e`) |
 | Signing in with Google after a join | not tested | open: the device moves home as any signed-in device does, not yet tried with a real Google account; re-review: 2026-12-28 |
-| The PIN with an email at sign-in | no | open: the email uses its own password, Darrell asked 2026-12-25; re-review: 2026-12-26 |
-| A number proven by text | no | open: costs money per text; re-review: 2027-01-15 |
+| The PIN with an email, the password with a phone | no | both, on an account that holds both (0400) |
+| A number proven by text | no | open: about 4 to 6 cents each, and never required (rule 8); waits on Darrell's yes to the cost; re-review: 2027-01-15 |
 
 ## Verification
 

@@ -24,7 +24,7 @@ docker run -d --name auth --network host -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_AP
   -e GOTRUE_JWT_ADMIN_ROLES=service_role -e GOTRUE_DISABLE_SIGNUP=false -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=true \
   -e GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED=true -e GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL=10 supabase/gotrue:v2.177.0
 wait_for "$E2E_AUTH_URL/health"
-KEEP_AUTH=1 bash scripts/full-db-ci.sh infra/supabase/tests/0399-either-unlock-pin-smoke.sql
+KEEP_AUTH=1 bash scripts/full-db-ci.sh infra/supabase/tests/0399-either-unlock-pin-smoke.sql infra/supabase/tests/0400-either-way-in-smoke.sql
 docker run -d --name rest --network host -e PGRST_DB_URI="postgres://authenticator:$DB" -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon \
   -e PGRST_JWT_SECRET="$E2E_JWT_SECRET" -e PGRST_JWT_AUD=authenticated -e PGRST_DB_EXTRA_SEARCH_PATH=public,extensions postgrest/postgrest:v12.2.12
 wait_for "$E2E_REST_URL/"

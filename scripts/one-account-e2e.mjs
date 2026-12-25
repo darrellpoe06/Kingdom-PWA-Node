@@ -112,6 +112,13 @@ const oneAccount = async (kept, retired, keptS, retiredS) => {
   is('the account shows both', await rpc('my_ways_in', {}, s), { email: MAIL, phones: [`1${PHONE}`], joined_into: null });
   is('a wrong sign-in PIN is refused', (await byPhone(PHONE, '000000')).error, 'no-match');
   is('a wrong password is refused', idOf(await byPassword(MAIL, 'not-the-password')), null);
+  const either = async (who, secret) => idOf((await door({ do: 'sign-in', who, secret })).body);
+  is('the email opens with the PIN', await either(MAIL, PIN), kept);
+  is('the phone opens with the password', await either(PHONE, PASS), kept);
+  is('the email does not open with another PIN', await either(MAIL, '000000'), null);
+  is('a neighbor does not open with this PIN', await either('neighbor@test.local', PIN), null);
+  is('this Wi-Fi is noted for the signed-in account', (await door({ do: 'here' }, s)).body, { noted: true });
+  is('and for nobody who is not', (await door({ do: 'here' })).status, 401);
   is('a neighbor is untouched', idOf(await byPassword('neighbor@test.local', 'neighbor-password-1')), ot);
 };
 async function linkFor(email) {
