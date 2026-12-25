@@ -56,6 +56,7 @@ function harness({ store = new Map(), feedback }) {
   let authFn = null;
   const readFeedback = vi.fn(async () => feedback());
   const stop = startArrivalsWatch(win, {
+      choice: { rings: { answers: true }, quiet: [] }, // this person chose to be rung for answers (DR-2387)
     supabase: {
       channel: () => ({
         on(_e, _f, cb) {
