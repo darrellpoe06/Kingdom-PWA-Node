@@ -13,7 +13,7 @@ livingLessonGate({
   ADDED,
   UNCHECKED,
   order: 627,
-  added: '2026-12-25',
+  added: '2026-12-24',
   // [reference, a span every text quotes]: at least five the lesson cannot teach without.
   spine: [
     ['Matthew 16:18', 'upon this rock I will build my church'],

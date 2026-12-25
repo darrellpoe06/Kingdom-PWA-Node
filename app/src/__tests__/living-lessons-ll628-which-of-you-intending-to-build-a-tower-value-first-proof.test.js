@@ -13,7 +13,7 @@ livingLessonGate({
   ADDED,
   UNCHECKED,
   order: 628,
-  added: '2026-12-25',
+  added: '2026-12-24',
   // [reference, a span every text quotes]: at least five the lesson cannot teach without.
   spine: [
     ['Luke 14:28', 'For which of you, intending to build a tower, sitteth not down first, and counteth the cost'],

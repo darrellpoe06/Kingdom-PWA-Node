@@ -19,7 +19,7 @@
 // taught as a likely result. The jab at a named politician is left out, as are the ad reads and the training pitch.
 // No Scripture was cited in the episode. SIBLING: L547 teaches the labourer worthy of his hire; this lesson is new.
 export const ORDER = 624;
-export const ADDED = '2026-12-25';
+export const ADDED = '2026-12-24';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =

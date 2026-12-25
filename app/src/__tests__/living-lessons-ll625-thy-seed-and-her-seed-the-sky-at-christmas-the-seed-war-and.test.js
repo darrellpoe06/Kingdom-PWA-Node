@@ -13,7 +13,7 @@ livingLessonGate({
   ADDED,
   UNCHECKED,
   order: 625,
-  added: '2026-12-25',
+  added: '2026-12-24',
   // [reference, a span every text quotes]: at least five the lesson cannot teach without.
   spine: [
     ['Genesis 3:15', 'between thy seed and her seed; it shall bruise thy head, and thou shalt bruise his heel'],

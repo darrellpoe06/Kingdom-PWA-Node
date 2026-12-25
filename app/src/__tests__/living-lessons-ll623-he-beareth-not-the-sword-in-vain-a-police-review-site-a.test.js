@@ -13,7 +13,7 @@ livingLessonGate({
   ADDED,
   UNCHECKED,
   order: 623,
-  added: '2026-12-25',
+  added: '2026-12-24',
   // [reference, a span every text quotes]: at least five the lesson cannot teach without.
   spine: [
     ['Romans 13:4', 'For he is the minister of God to thee for good.'],

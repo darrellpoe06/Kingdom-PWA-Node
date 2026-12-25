@@ -13,7 +13,7 @@ livingLessonGate({
   ADDED,
   UNCHECKED,
   order: 631,
-  added: '2026-12-25',
+  added: '2026-12-24',
   // [reference, a span every text quotes]: at least five the lesson cannot teach without.
   spine: [
     ['1 John 2:6', 'ought himself also so to walk, even as he walked'],

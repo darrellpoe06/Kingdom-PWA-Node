@@ -28,7 +28,7 @@
 // black preachers, a faith of India) are his and are not repeated; the occult claims are his, never fact. The lesson
 // teaches the Bereans' test and what the Word calls His people.
 export const ORDER = 627;
-export const ADDED = '2026-12-25';
+export const ADDED = '2026-12-24';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =

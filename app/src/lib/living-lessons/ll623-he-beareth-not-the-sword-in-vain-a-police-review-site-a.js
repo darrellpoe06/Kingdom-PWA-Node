@@ -25,7 +25,7 @@
 // The site, the brand and the fundraiser are never promoted. SIBLING: L515 weighs a charge against an agent in
 // Minneapolis; L471 teaches judgment by the Word; this lesson builds the record and the guard against false witness.
 export const ORDER = 623;
-export const ADDED = '2026-12-25';
+export const ADDED = '2026-12-24';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =

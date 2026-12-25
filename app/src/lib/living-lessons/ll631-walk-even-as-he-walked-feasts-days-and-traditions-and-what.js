@@ -23,7 +23,7 @@
 // own setting, never a nation today (DR-2084). SIBLING: L406 (Unto Us a Son Is Given) already teaches the Christmas date
 // and tree; this lesson builds only the Word on days, feasts and traditions.
 export const ORDER = 631;
-export const ADDED = '2026-12-25';
+export const ADDED = '2026-12-24';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =

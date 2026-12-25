@@ -25,7 +25,7 @@
 // none of it is needed to take the birth seriously. The woman read as the faithful of Israel is the Israel of the Word in
 // its own setting, never a nation today (DR-2084). Our voice keeps satan, the dragon and the accuser lowercase.
 export const ORDER = 625;
-export const ADDED = '2026-12-25';
+export const ADDED = '2026-12-24';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =

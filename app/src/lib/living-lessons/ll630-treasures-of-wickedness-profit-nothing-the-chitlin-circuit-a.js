@@ -26,7 +26,7 @@
 // The vampires are the film's folklore and the narrator's figure of speech; L620 teaches blood, and nothing here
 // teaches them as fact. The claim that famous rock acts owe their existence to the circuit is reported.
 export const ORDER = 630;
-export const ADDED = '2026-12-25';
+export const ADDED = '2026-12-24';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =

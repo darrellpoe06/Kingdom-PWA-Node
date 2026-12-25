@@ -20,7 +20,7 @@
 // business without hard work is the channel's framing, and his view that it is achievable for most is his; the income
 // figures are the speakers'. SIBLINGS: L473 and L531 came from other episodes of this channel on other subjects.
 export const ORDER = 628;
-export const ADDED = '2026-12-25';
+export const ADDED = '2026-12-24';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =
