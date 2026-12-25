@@ -2659,7 +2659,7 @@ const NODES = [
       { res: 'db:account_joins', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_joins' },
       { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_join_moves' },
     ],
-    seeds: ['sealed-messages-for-every-device'],
+    ends: 'The person is signed in to their one account; every surface reads that account by itself.',
   }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
