@@ -47,4 +47,3 @@ describe('L648 — the curse carried, no child bears the father’s guilt, never
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-

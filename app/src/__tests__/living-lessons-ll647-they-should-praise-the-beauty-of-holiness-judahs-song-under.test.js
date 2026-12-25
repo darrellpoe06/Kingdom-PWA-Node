@@ -49,4 +49,3 @@ describe('L647 — Darrell’s frame: Judah’s praise under persecution, his gu
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-

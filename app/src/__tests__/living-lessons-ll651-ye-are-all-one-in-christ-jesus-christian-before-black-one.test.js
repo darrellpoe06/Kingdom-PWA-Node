@@ -47,4 +47,3 @@ describe('L651 — one in Christ without erasing the people He made, the council
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-

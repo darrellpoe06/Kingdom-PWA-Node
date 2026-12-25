@@ -46,4 +46,3 @@ describe('L650 — the land is His, the rock and the sand, the inheritance, why 
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-

@@ -47,4 +47,3 @@ describe('L649 — honest work, the gray head and a paid word that is true, why 
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
