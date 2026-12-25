@@ -44,4 +44,3 @@ describe('L640 — nine arguments weighed, the Blood from His own mouth, why He 
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
