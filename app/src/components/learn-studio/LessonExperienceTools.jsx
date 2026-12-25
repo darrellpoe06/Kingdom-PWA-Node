@@ -28,6 +28,7 @@ import { DownloadGate } from '../DownloadAccess.jsx';
 import { LessonDownloadButton } from '../LessonDownloads.jsx';
 import CopyButton from '../CopyButton.jsx';
 import ShareButton from '../ShareButton.jsx';
+import UiIcon from '../UiIcon.jsx';
 import { lessonUrl, lessonCopyBlock, lessonSharePayload, lessonDoorFor } from '../../lib/lesson-links.js';
 import { newShareToken } from '../../lib/lesson-share.js';
 import { recordLessonShare } from '../../lib/lesson-share-record.js';
@@ -189,7 +190,7 @@ export function PresentChip({ onPresent, className = '' }) {
       data-testid="le-present"
       aria-label="Present to the room: open the presenter and the projector screen"
     >
-      Present
+      <UiIcon name="monitor" className="inline-block align-[-0.15em] mr-1" /> Present on the big screen
     </button>
   );
 }

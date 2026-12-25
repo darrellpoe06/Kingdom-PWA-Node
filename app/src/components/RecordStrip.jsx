@@ -39,7 +39,7 @@ export default function RecordStrip({ headline, onOpenRecord, onOpenLesson, onRe
       return;
     }
     if (step.lessonId && onOpenLesson) {
-      onOpenLesson(step.courseKey, step.lessonId);
+      onOpenLesson(step.courseKey, step.lessonId, step.kind);
       return;
     }
     if (onOpenRecord) onOpenRecord();

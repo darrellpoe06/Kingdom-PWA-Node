@@ -13,7 +13,9 @@ import { CROWN_VERSES } from '../lib/course-crowns.js';
 import { leftFor, crownsInOrder, nextStepFor } from '../lib/course-rewards.js';
 
 const FIRST = 5; // on the page; the rest open below, in the same order
-const ROW = 'w-full min-h-[44px] flex items-center gap-2 border border-[#C9A227] px-3 py-2 text-left text-sm text-[#1A1815]';
+// A NAME IS NEVER BROKEN APART (DR-2374): the name keeps room for whole words, and
+// when the next step does not fit beside it, the step takes the line below.
+const ROW = 'w-full min-h-[44px] flex flex-wrap items-center gap-x-2 gap-y-1 border border-[#C9A227] px-3 py-2 text-left text-sm text-[#1A1815]';
 
 export default function CourseRewards({ standing, courseLessonIds = {}, nameOf, onExam = null, onRead = null, onCourse = null }) {
   const byKey = new Map(standing.courses.map((c) => [c.courseKey, c]));
@@ -30,11 +32,11 @@ export default function CourseRewards({ standing, courseLessonIds = {}, nameOf, 
     const inside = (
       <>
         <RecordMark name={mark} size={1.2} />
-        <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">
+        <span className="grow shrink basis-[min(12rem,calc(100%_-_3rem))] min-w-0 break-words">
           <span className={go ? 'underline underline-offset-2' : ''}>{nameOf(courseKey)}</span>
           {left ? <span className="block text-xs text-[#5A5751]">{left}</span> : null}
         </span>
-        <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#5A5751]">{left ? (go ? `${does} →` : '') : '100%'}</span>
+        <span className="ml-auto min-w-0 text-right text-xs font-semibold text-[#5A5751]">{left ? (go ? `${does} →` : '') : '100%'}</span>
         {extra.label ? <span className="sr-only">: {extra.label}</span> : null}
       </>
     );

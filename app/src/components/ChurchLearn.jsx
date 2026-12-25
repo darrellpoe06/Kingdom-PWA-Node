@@ -4846,12 +4846,12 @@ function ChurchLearn({
   // begins the reading, the same door Continue uses.
   const APPLY_STAGE = Math.max(0, LESSON_ARC.findIndex((a) => a.kind === 'apply'));
   const retakeExam = (courseKey, lessonId) => {
-    if (!lessonId) return;
+    if (!lessonId || viaStudio(courseKey || active.key, lessonId, { exam: true })) return; // the exam itself, in the new look (DR-2374)
     recordPlace({ courseKey: courseKey || active.key, lessonId, stage: APPLY_STAGE, step: 0, started: true });
     resumeNow({ courseKey: courseKey || active.key, lessonId });
   };
   const readAgain = (courseKey, lessonId) => {
-    if (!lessonId) return;
+    if (!lessonId || viaStudio(courseKey || active.key, lessonId, { mode: 'read', top: true })) return; // DR-2374
     recordPlace({ courseKey: courseKey || active.key, lessonId, stage: 0, step: 0, sentence: 0, sentenceKey: '', started: true });
     resumeNow({ courseKey: courseKey || active.key, lessonId });
     requestRead(lessonId, { startSentence: 0 });
@@ -4882,7 +4882,7 @@ function ChurchLearn({
   const studioOpenRef = React.useRef(null);
   const viaStudio = (courseKey, lessonId, opts) => !!(studioOpenRef.current && courseKey && lessonId && studioOpenRef.current(courseKey, lessonId, opts || {}));
   const openLessonFromList = (k, id) => { if (!viaStudio(k, id, { mode: 'read', top: true })) openLessonClassic(k, id); };
-  const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); };
+  const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); }; const openCourseDoor = (k) => { if (!(studioOpenRef.current && studioOpenRef.current(k, null, { course: true }))) openCourseFromRecord(k); }; // DR-2374: the new look's own course page first
   // A TAPPED LESSON OPENS THE LESSON (2026-12-01): the new look's opener answers first; a request waits for the catalog.
   const answerOpen = useOpenLessonRequest({ courses, viaStudio, resumeNow });
   // START FRESH forgets ONE lesson's place — the one named on the button.
@@ -4896,7 +4896,7 @@ function ChurchLearn({
   const refreshFirst = (place) => {
     if (!place) return;
     refreshPlace({ courseKey: place.courseKey, lessonId: place.lessonId });
-    resumeNow(place);
+    if (!viaStudio(place.courseKey, place.lessonId)) resumeNow(place);
   };
 
   // Engagement-by-age: TutorPanel emits (signal, moduleId); the wrapper injects the
@@ -5233,7 +5233,7 @@ function ChurchLearn({
             <LatestLessons courses={courses} scope="every course" onOpen={openLessonFromList} onPlay={playLesson} onContinue={continueAndRead} recordFor={myRecordFor} onReadVersion={readVersion} ageBand={ageBand} />
           </div>
         )}
-        {!lessonFocus && learnArea === 'browse' && <LearnSquares courses={courses} ctx={sortCtx} onOpenLesson={openLessonFromList} onOpenCourse={openCourseFromRecord} />}
+        {!lessonFocus && learnArea === 'browse' && <LearnSquares courses={courses} ctx={sortCtx} onOpenLesson={openLessonFromList} onOpenCourse={openCourseDoor} />}
         {!lessonFocus && learnArea === 'latest' && (
           <LatestLessons
             courses={dept ? [active] : courses}
@@ -5926,7 +5926,7 @@ function ChurchLearn({
         <RecordStrip
           headline={recordHead}
           onOpenRecord={() => setLearnArea('record')}
-          onOpenLesson={(courseKey, lessonId) => resumeNow({ courseKey, lessonId })}
+          onOpenLesson={(courseKey, lessonId, kind) => kind === 'exam' ? retakeExam(courseKey, lessonId) : viaStudio(courseKey, lessonId, { mode: 'read', top: true }) || resumeNow({ courseKey, lessonId })}
           onReadVersion={readVersion}
         />
       )}
@@ -5981,7 +5981,7 @@ function ChurchLearn({
               onRetake={retakeExam}
               onReadAgain={readAgain}
               onOpenLesson={openLessonFromList}
-              onOpenCourse={openCourseFromRecord}
+              onOpenCourse={openCourseDoor}
               courseTitleOf={courseTitleOf}
             />
           </div>
