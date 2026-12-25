@@ -857,10 +857,11 @@ const NODES = [
       { res: 'db:agent_inbox#research', token: "from('agent_inbox')" },
       { res: 'db:agent_inbox#research-answer', token: 'ANSWER_TAG' },
       { res: 'http:research', file: 'app/src/components/ResearchSection.jsx', token: 'researchHealth' },
+      { res: 'db:newsletter_issues', file: 'app/src/components/Newsletters.jsx', token: "from('newsletter_issues')" },
     ],
     // DR-1202: the row carries what it is for (create:lesson / create:build).
-    writes: [{ res: 'db:agent_inbox#research', file: 'app/src/components/ResearchSection.jsx', token: "tags: ['research', ...chosen" }],
-    seeds: ['research-inbox'],
+    writes: [{ res: 'db:agent_inbox#research', file: 'app/src/components/ResearchSection.jsx', token: "tags: ['research', ...chosen" }, { res: 'db:newsletter_senders', file: 'app/src/components/Newsletters.jsx', token: "'newsletter_say'" }],
+    seeds: ['research-inbox', 'lesson-mail'],
   }),
   app('app/src/lib/photo-backup.js', {
     id: 'photo-backup', name: 'Photo backup (Immich: the phones’ photos, backed up at home)',
@@ -937,8 +938,9 @@ const NODES = [
       // The idempotence read: the `mail:` tags already on the rows, so a lost
       // state file cannot make a filed lesson look new. TAGS ONLY, never a body.
       { res: 'db:agent_inbox#lesson', token: 'def filed_tags' },
+      { res: 'db:newsletter_senders', token: 'def newsletters_on' },
     ],
-    writes: [{ res: 'db:agent_inbox#lesson', token: 'INSERT INTO public.agent_inbox' }],
+    writes: [{ res: 'db:agent_inbox#lesson', token: 'INSERT INTO public.agent_inbox' }, { res: 'db:newsletter_issues', token: 'def keep_issue' }],
     // THE REAL CONSUMER, named by the guard rather than by me. I first wrote
     // seeds: ['lesson-capture'] — plausible, because that is what the Gmail
     // WATCHER seeds — and the interconnect guard refused it: "lesson-mail says

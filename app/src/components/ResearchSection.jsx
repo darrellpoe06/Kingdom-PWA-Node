@@ -32,6 +32,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { fetchMyResearch, UNVERIFIED_NOTE, LANDS } from '../lib/research-items.js';
 // WHAT IT IS FOR, CHOSEN WHEN IT IS SENT (DR-1202).
 import AriGaps from './AriGaps.jsx';
+import Newsletters from './Newsletters.jsx';
 import { INTENTS, CREATE_TAG_PREFIX, intentsToSend } from '../lib/research-create.js';
 import { researchHealth } from '../lib/research.js';
 // WHAT BECAME OF THE LESSONS FILED FROM HIS LINKS (DR-1814).
@@ -449,6 +450,8 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           <ul className="mt-2 space-y-2">{items.map((i) => <Item key={i.id} item={i} />)}</ul>
         )}
       </section>
+
+      <Newsletters client={client} />
 
       <section className={card} aria-labelledby="research-ask-title">
         <h3 id="research-ask-title" className="text-base text-[#1A1815]" style={serif}>Ask the road one question now</h3>

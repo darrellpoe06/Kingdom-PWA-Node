@@ -4,7 +4,7 @@
 # Darrell 2026-08-25: "I would rather an event triggered event for pulls...
 # like whenever it comes from dpoe@illinois.edu... etc..."
 #
-# Every 5 minutes (GitHub's schedule floor; delivery is best-effort) this job
+# Every six hours (every five minutes until DR-2345; the NAS reads the mailbox itself) this job
 # peeks at the inbox over READ-ONLY IMAP for mail from Darrell's two addresses
 # carrying his "Lesson" marker and not yet labeled Lesson-Captured. On a hit it
 # comments on the permanent draft signal PR (#1346) — one comment per
@@ -22,7 +22,9 @@ name: Lesson mail watch (event-driven intake)
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Every six hours, from every five minutes (DR-2345): the NAS reads the same mailbox itself
+    # and files what it finds, so this is the second witness now, not the road.
+    - cron: '17 */6 * * *'
   workflow_dispatch: {}
 
 permissions:
