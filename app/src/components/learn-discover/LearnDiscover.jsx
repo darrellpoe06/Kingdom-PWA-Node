@@ -17,7 +17,8 @@
 // is the mockup's red, black and gold).
 // =============================================================================
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { setAllSort } from '../../lib/likes-store.js';
+import { setAllSort, lessonLikeId, useLikes, byHearts } from '../../lib/likes.js';
+import LikeButton from '../LikeButton.jsx';
 import './learn-discover.css';
 import INDEX from '../../lib/learn-discover-index.json';
 import DATES from '../../lib/lesson-dates.json';
@@ -49,6 +50,7 @@ const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.me
 // The first view holds the Word courses; one tap shows every course.
 const COURSE_FIRST = 8;
 const WORD_CHIP = 'the-word';
+const HEARTS_CHIP = 'most-hearts';
 const WHY = { title: 'Matches the title', verse: 'Scripture match', topic: 'On this topic', content: 'In the lesson', related: 'Related idea' };
 const EXAMPLES = [
   'Why am I always stressed?',
@@ -165,25 +167,28 @@ const Ic = {
 function LessonCard({ row, course, onOpen, reached, note }) {
   const promo = row.p && !row.stale ? row.p : '';
   return (
-    <button
-      type="button"
-      className="ld-card focus-visible:outline focus-visible:outline-2"
-      onClick={() => onOpen(course.k, row.i)}
-      data-testid="ld-lesson-card"
-      data-lesson={row.i}
-    >
-      <span className="ld-card-pic">
-        <Photo im={row.im} label={course.t} />
-        {typeof reached === 'number' ? (
-          <span className="ld-bar" aria-hidden="true">
-            <i style={{ width: `${Math.round(reached * 100)}%` }} />
-          </span>
-        ) : null}
-      </span>
-      <span className="ld-card-t">{promo || row.t}</span>
-      {promo ? <span className="ld-card-o">{row.t}</span> : null}
-      <span className="ld-card-m">{note || course.t}</span>
-    </button>
+    <div className="ld-cardbox">
+      <button
+        type="button"
+        className="ld-card focus-visible:outline focus-visible:outline-2"
+        onClick={() => onOpen(course.k, row.i)}
+        data-testid="ld-lesson-card"
+        data-lesson={row.i}
+      >
+        <span className="ld-card-pic">
+          <Photo im={row.im} label={course.t} />
+          {typeof reached === 'number' ? (
+            <span className="ld-bar" aria-hidden="true">
+              <i style={{ width: `${Math.round(reached * 100)}%` }} />
+            </span>
+          ) : null}
+        </span>
+        <span className="ld-card-t">{promo || row.t}</span>
+        {promo ? <span className="ld-card-o">{row.t}</span> : null}
+        <span className="ld-card-m">{note || course.t}</span>
+      </button>
+      <LikeButton id={lessonLikeId(course.k, row.i)} what={promo || row.t} look="card" />
+    </div>
   );
 }
 
@@ -234,10 +239,12 @@ export default function LearnDiscover({
   }, [P]);
   const depts = useMemo(() => wordDepartmentsFirst([...new Set((index.courses || []).map((c) => c.d))]), [index]);
   // The Word courses lead; the "The Word" chip shows just them, all at once.
-  const courseList = useMemo(
-    () => wordFirst(index.courses || []).filter((c) => dept === 'all' || (dept === WORD_CHIP ? isWordCourse(c) : c.d === dept)),
-    [index, dept]
-  );
+  const courseHearts = useLikes('course');
+  const courseList = useMemo(() => {
+    const every = wordFirst(index.courses || []);
+    if (dept === HEARTS_CHIP) return byHearts(every, courseHearts, (c) => c.k);
+    return every.filter((c) => dept === 'all' || (dept === WORD_CHIP ? isWordCourse(c) : c.d === dept));
+  }, [index, dept, courseHearts]);
   const coursesShown = courseAll || dept === WORD_CHIP ? courseList : courseList.slice(0, COURSE_FIRST);
   const series = useMemo(() => SERIES.map((s) => ({ ...s, rows: s.lessons.map((id) => P.byId.get(id)).filter(Boolean) })), [P]);
 
@@ -388,10 +395,26 @@ export default function LearnDiscover({
         </form>
         <p className="ld-help">Search a question, topic, scripture, or life situation (e.g., anxiety, marriage, money, purpose)</p>
         {/* The lesson list is one tap from the front of Learn (DR-2034). */}
-        <button type="button" className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2" onClick={() => { setAllSort('newest'); if (onOpenArea) onOpenArea('latest'); }} data-testid="ld-lesson-list">
+        <button
+          type="button"
+          className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2"
+          onClick={() => {
+            setAllSort('newest');
+            if (onOpenArea) onOpenArea('latest');
+          }}
+          data-testid="ld-lesson-list"
+        >
           All Lessons, Newest First
         </button>
-        <button type="button" className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2" onClick={() => { setAllSort('hearts'); if (onOpenArea) onOpenArea('latest'); }} data-testid="ld-most-hearts">
+        <button
+          type="button"
+          className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2"
+          onClick={() => {
+            setAllSort('hearts');
+            if (onOpenArea) onOpenArea('latest');
+          }}
+          data-testid="ld-most-hearts"
+        >
           Most Hearts
         </button>
         <div className="ld-chips" role="group" aria-label="Suggested questions" data-testid="ld-suggested">
@@ -638,21 +661,23 @@ export default function LearnDiscover({
                 {series.map((s) => {
                   const ph = s.rows.find((L) => L.raw.im);
                   return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      className="ld-ser focus-visible:outline focus-visible:outline-2"
-                      aria-pressed={ser === s.id}
-                      aria-label={`${s.title}, ${s.rows.length} lessons`}
-                      onClick={() => setSer(ser === s.id ? null : s.id)}
-                      data-testid="ld-series-tile"
-                      data-series={s.id}
-                    >
-                      <Photo file={SERIES_NEW_PHOTO[s.id]} im={ph && ph.raw.im} sizes={PHOTO_SIZES.series} />
-                      <span className="ld-ser-t" aria-hidden="true">
-                        {s.title}
-                      </span>
-                    </button>
+                    <div key={s.id} className="ld-serbox">
+                      <button
+                        type="button"
+                        className="ld-ser focus-visible:outline focus-visible:outline-2"
+                        aria-pressed={ser === s.id}
+                        aria-label={`${s.title}, ${s.rows.length} lessons`}
+                        onClick={() => setSer(ser === s.id ? null : s.id)}
+                        data-testid="ld-series-tile"
+                        data-series={s.id}
+                      >
+                        <Photo file={SERIES_NEW_PHOTO[s.id]} im={ph && ph.raw.im} sizes={PHOTO_SIZES.series} />
+                        <span className="ld-ser-t" aria-hidden="true">
+                          {s.title}
+                        </span>
+                      </button>
+                      <LikeButton kind="series" id={s.id} what={s.title} look="card" />
+                    </div>
                   );
                 })}
               </div>
@@ -686,6 +711,7 @@ export default function LearnDiscover({
                         style={{ width: `${Math.round((100 * serInfo.rows.filter((L) => doneSet.has(L.raw.i)).length) / Math.max(1, serInfo.rows.length))}%` }}
                       />
                     </span>
+                    <LikeButton kind="series" id={serInfo.id} what={serInfo.title} className="ld-serlike" />
                     <button
                       type="button"
                       className="ld-browse ld-browse-sm focus-visible:outline focus-visible:outline-2"
@@ -771,6 +797,18 @@ export default function LearnDiscover({
               >
                 The Word
               </button>
+              <button
+                type="button"
+                className="ld-dchip focus-visible:outline focus-visible:outline-2"
+                aria-pressed={dept === HEARTS_CHIP}
+                onClick={() => {
+                  setDept(HEARTS_CHIP);
+                  setCourseAll(false);
+                }}
+                data-testid="ld-hearts-chip"
+              >
+                Most Hearts
+              </button>
               {depts.map((d) => (
                 <button
                   key={d}
@@ -790,22 +828,24 @@ export default function LearnDiscover({
               {coursesShown.map((c) => {
                 const cv = covers.get(c.k);
                 return (
-                  <button
-                    key={c.k}
-                    type="button"
-                    className="ld-course focus-visible:outline focus-visible:outline-2"
-                    onClick={() => openCourse(c)}
-                    data-testid="ld-course"
-                    data-course={c.k}
-                  >
-                    <span className="ld-course-pic">
-                      <Photo im={cv && cv.im} label={c.t} sizes={PHOTO_SIZES.side} />
-                    </span>
-                    <span className="ld-course-body">
-                      <span className="ld-course-t">{c.t}</span>
-                      <span className="ld-course-n">{c.n} lessons</span>
-                    </span>
-                  </button>
+                  <div key={c.k} className="ld-coursebox">
+                    <button
+                      type="button"
+                      className="ld-course focus-visible:outline focus-visible:outline-2"
+                      onClick={() => openCourse(c)}
+                      data-testid="ld-course"
+                      data-course={c.k}
+                    >
+                      <span className="ld-course-pic">
+                        <Photo im={cv && cv.im} label={c.t} sizes={PHOTO_SIZES.side} />
+                      </span>
+                      <span className="ld-course-body">
+                        <span className="ld-course-t">{c.t}</span>
+                        <span className="ld-course-n">{c.n} lessons</span>
+                      </span>
+                    </button>
+                    <LikeButton kind="course" id={c.k} what={c.t} look="row" />
+                  </div>
                 );
               })}
             </div>

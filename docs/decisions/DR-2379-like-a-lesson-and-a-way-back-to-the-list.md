@@ -43,6 +43,7 @@ Every reader, signed in or not. Nothing they had is removed: the star is still t
 | Lists | no order by what people like | Most liked |
 | The end of a lesson | previous or next | the list, all lessons, previous, next |
 | The top of a lesson | the heart only where the lesson had its own cover; Share far below | the heart, + and Share on one row, on every lesson, stand-in cover or not (Darrell 2026-12-25: "Share buttons on the top of the lessons") |
+| A course, a series, and the lesson cards on the Learning Zone's home (Darrell 2026-12-25: "Heart the series?") | no heart | a heart on each, and Most Hearts orders the courses (0401) |
 | Other things to like (events, music) | none | open: which come next, from what people use; re-review: 2027-01-08 |
 
 ## Verification

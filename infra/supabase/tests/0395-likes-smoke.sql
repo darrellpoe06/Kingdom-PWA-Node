@@ -22,6 +22,10 @@ BEGIN
   ASSERT (react_to('lesson', what, 'thumbs-down') ->> 'likes')::int = 1, 'wrestling was counted as a like';
   ASSERT (react_to('lesson', what, NULL) ->> 'mine')::boolean = false, 'it could not be taken back';
   BEGIN PERFORM react_to('lesson', what, 'a"b'); RAISE EXCEPTION 'SMOKE a bad reaction was written'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  -- A course and a series (0401), each counted on its own, never as a lesson.
+  ASSERT (react_to('course', 'smoke-0395', 'like') ->> 'likes')::int = 1, 'a course could not have a heart';
+  ASSERT (react_to('series', 'smoke-0395', 'like') ->> 'likes')::int = 1, 'a series could not have a heart';
+  ASSERT (SELECT count(*) FROM liked('lesson') WHERE id = 'smoke-0395') = 0, 'a course''s heart was counted on a lesson';
   ASSERT (SELECT count(*) FROM liked('decision')) = 0, 'a family decision''s reactions were readable here';
 END $$;
 SET LOCAL ROLE anon;

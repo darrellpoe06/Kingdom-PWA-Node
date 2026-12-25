@@ -16,6 +16,7 @@ import { sortLessons, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON
 import { courseCompleteness, completenessLine } from '../../lib/lesson-completeness.js';
 import { recentUsed } from '../../lib/ux-signals.js';
 import { LessonProgressFor } from '../LessonProgressBar.jsx';
+import LikeButton from '../LikeButton.jsx';
 import { useLikes } from '../../lib/likes.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
@@ -62,13 +63,7 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
   // The part of the course the reader last chose is kept for that course (Darrell 2026-12-01: "Needs to
   // keep our last choices"); a kept part the course no longer has opens on All.
   const partKey = `lesson-part:${(course && (course.key || (course.meta && course.meta.key))) || title || ''}`;
-  const [partPick, setPartState] = useState(() =>
-    remembered(
-      partKey,
-      'all',
-      ['all', ...sections.map((x) => x.key)]
-    )
-  );
+  const [partPick, setPartState] = useState(() => remembered(partKey, 'all', ['all', ...sections.map((x) => x.key)]));
   const part = partPick === 'all' || sections.some((x) => x.key === partPick) ? partPick : 'all';
   const setPart = (v) => {
     setPartState(v);
@@ -124,6 +119,7 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
   // words, parts, Recently opened and the pickers sit above the lessons in both looks, never after them.
   const controls = (
     <>
+      {course && course.meta && <LikeButton kind="course" id={courseKey} what={meta.title || 'this course'} className="ls-course-like" />}
       {(meta.tagline || meta.audience || complete) && (
         <header className="ls-course-head" data-testid="course-view-head">
           {meta.tagline && <p className="ls-course-tagline">{meta.tagline}</p>}

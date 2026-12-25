@@ -210,3 +210,12 @@ describe('the end of a lesson', () => {
     expect(q('le-all-lessons')).toBeTruthy();
   });
 });
+
+describe('courses by hearts', () => {
+  it('the most hearts first, and the rest keep the order they had', async () => {
+    const { byHearts } = await import('../lib/likes-store.js');
+    const rows = { b: { likes: 2 }, d: { likes: 9 } };
+    expect(byHearts(['a', 'b', 'c', 'd'], rows, (x) => x)).toEqual(['d', 'b', 'a', 'c']);
+    expect(byHearts(['a', 'b'], undefined, (x) => x)).toEqual(['a', 'b']);
+  });
+});

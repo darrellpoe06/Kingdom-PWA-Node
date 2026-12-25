@@ -89,7 +89,7 @@ jobs:
             migrations: "0315-sign-ins-and-failures-are-on-the-record.sql"
             smokes: "0315-auth-events-smoke.sql"
           - feature: likes
-            migrations: "0395-anyone-can-like-a-lesson-and-see-what-is-liked-most.sql 0397-the-whole-set-of-reactions-on-a-lesson.sql 0397-the-whole-set-of-reactions-on-a-lesson.sql"
+            migrations: "0395-anyone-can-like-a-lesson-and-see-what-is-liked-most.sql 0397-the-whole-set-of-reactions-on-a-lesson.sql 0397-the-whole-set-of-reactions-on-a-lesson.sql 0401-a-course-and-a-series-can-have-a-heart.sql"
             smokes: "0395-likes-smoke.sql"
           - feature: person-doors
             migrations: "0339-each-visit-says-which-app-it-was.sql"
