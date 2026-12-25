@@ -254,7 +254,7 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
         </details>
       )}
       {items.length > 0 && (
-        <button type="button" onClick={close} data-testid="arrivals-done" className={`${BTN} mt-4 w-full justify-center min-h-[44px]`}>Done. Clear these</button>
+        <button type="button" onClick={close} data-testid="arrivals-done" className={`${BTN} mt-4 w-full justify-center min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]`}>Done. Clear these</button>
       )}
     </Modal>
   );
