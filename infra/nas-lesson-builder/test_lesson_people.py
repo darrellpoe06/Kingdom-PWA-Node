@@ -175,28 +175,28 @@ class ThePeopleAreKept(unittest.TestCase):
 
     def test_a_long_talk_keeps_the_heart_and_every_person(self):
         many = [
-            dict(
-                name="Rosa Delgado",
-                who="",
-                detail="",
-                words="",
-                weight=3,
-                point="Then came {} with {} and {}".format(
+            {
+                "name": "Rosa Delgado",
+                "who": "",
+                "detail": "",
+                "words": "",
+                "weight": 3,
+                "point": "Then came {} with {} and {}".format(
                     "cdefghijklmnopqrstuv"[i] * 4,
                     "abcdefghijklmnopqrst"[i] * 5,
                     "klmnopqrstuvwxyzabcd"[i] * 6,
                 ),
-            )
+            }
             for i in range(18)
         ]
-        one = dict(
-            name="Marcus Bell",
-            who="",
-            detail="",
-            words="",
-            weight=1,
-            point="He carries the credit while everyone else waits.",
-        )
+        one = {
+            "name": "Marcus Bell",
+            "who": "",
+            "detail": "",
+            "words": "",
+            "weight": 1,
+            "point": "He carries the credit while everyone else waits.",
+        }
         got, left = lp.once_each(many + [one])
         self.assertEqual((len(got), left), (lp.POINTS_MAX, 7))
         self.assertIn("Marcus Bell", [p["name"] for p in got])
