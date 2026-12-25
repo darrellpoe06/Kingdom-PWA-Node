@@ -27,6 +27,7 @@ Everyone who learns, in all three apps. Nothing is removed.
 4. Progress and the bar count the lessons on the page. The bar and the top of the list stand above the list again; they had been under it, so "All lessons" led to the bottom.
 5. Read and Play open the new look. What only the old page held is at the end of the lesson there.
 6. The check opens real courses and fails if a lesson is drawn twice, the facts spread under the list, or two counts disagree.
+7. A shared lesson survives the app updating itself. Seen live at 14:23 CT: the lesson opened, the new version loaded the page again, and Learn's home came up in its place.
 
 ## Gaps
 

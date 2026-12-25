@@ -251,10 +251,28 @@ export function parseLessonLink(search) {
 export const LINK_RELEASE_EVENTS = Object.freeze(['click', 'keydown']);
 let arrived = null;
 
+// THE APP UPDATING ITSELF IS NOT THE READER LEAVING (2026-12-25, seen on the live site: a shared lesson
+// opened, the new version loaded the page again, and the reader was left on Learn's home). The held link
+// is also kept for this tab for two minutes, until the reader first acts, so that one reload finds it.
+const HELD = 'poetech:arrived-link';
+export const HELD_FOR_MS = 120000;
+const tab = (win, f) => {
+  try {
+    return f(win.sessionStorage);
+  } catch (_) {
+    return null;
+  }
+};
+function heldFromReload(win) {
+  const h = tab(win, (s) => JSON.parse(s.getItem(HELD) || 'null'));
+  return h && h.link && Date.now() - h.at < HELD_FOR_MS ? h.link : null;
+}
+
 function releaseOnFirstAct(win) {
   if (!win || typeof win.addEventListener !== 'function') return;
   const release = () => {
     arrived = null;
+    tab(win, (s) => s.removeItem(HELD));
     for (const ev of LINK_RELEASE_EVENTS) win.removeEventListener(ev, release, true);
   };
   for (const ev of LINK_RELEASE_EVENTS) win.addEventListener(ev, release, true);
@@ -263,8 +281,12 @@ function releaseOnFirstAct(win) {
 export function takeLessonLink(win = typeof window !== 'undefined' ? window : null) {
   const search = (win && win.location && win.location.search) || '';
   const out = parseLessonLink(search);
-  if (!out.courseKey && !out.lessonId) return arrived ? { ...arrived } : out;
+  if (!out.courseKey && !out.lessonId) {
+    if (!arrived && (arrived = heldFromReload(win))) releaseOnFirstAct(win);
+    return arrived ? { ...arrived } : out;
+  }
   arrived = { ...out };
+  tab(win, (s) => s.setItem(HELD, JSON.stringify({ at: Date.now(), link: out })));
   releaseOnFirstAct(win);
   try {
     const url = new URL(win.location.href);
@@ -277,11 +299,13 @@ export function takeLessonLink(win = typeof window !== 'undefined' ? window : nu
 /** Tests only: forget the held link (a fresh page load). */
 // Whether this page load arrived on a lesson link that is still held. The Learn door reads it so a remount during
 // the load keeps the lesson the link named, after Learn has taken the link out of the address.
-export function hasHeldLessonLink() {
+export function hasHeldLessonLink(win = typeof window !== 'undefined' ? window : null) {
+  if (!arrived && (arrived = heldFromReload(win))) releaseOnFirstAct(win);
   return !!(arrived && (arrived.courseKey || arrived.lessonId));
 }
-export function forgetArrivedLink() {
+export function forgetArrivedLink(win = typeof window !== 'undefined' ? window : null) {
   arrived = null;
+  tab(win, (s) => s.removeItem(HELD));
 }
 
 const line = (s) => String(s == null ? '' : s).trim();
