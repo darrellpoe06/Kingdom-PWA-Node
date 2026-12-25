@@ -320,7 +320,9 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               </div>
             </div>
           )}
-          <GraceInbox me={me} instanceId={spaceOf((roster || [])[0], rows)} nameFor={(id) => nameFor(id) || 'A member'} />
+          {[...new Set([...(roster || []), ...rows].map((x) => x && x.instanceId).filter(Boolean))].map((id) => (
+            <GraceInbox key={id} me={me} instanceId={id} nameFor={(who) => nameFor(who) || 'A member'} />
+          ))}
         </div>
       ) : (
         <div className="space-y-2">

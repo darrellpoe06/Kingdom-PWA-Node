@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+      - uses: ./.github/actions/join-tailnet # brings gh into the house; no key is used there (DR-2333)
       - name: Look, and say what is found
         env:
           GH_TOKEN: ${{ github.token }}
