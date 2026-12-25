@@ -4677,6 +4677,21 @@
       "notes": "17 of 17 Kids library tests."
     },
     {
+      "id": "2026-12-24-how-the-bible-came",
+      "date": "2026-12-24",
+      "task": "How the Bible came to us: timeline and Lesson 629",
+      "drs": [
+        "DR-2355"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "a-daily-total-is-not-a-rate",
       "date": "2026-12-16",
       "task": "The bell spent 20 of 24 daily rings with five inside 39 minutes; a rate floor on re-counted waiting rows only, derived from the cap, so a row reaching a stage still rings at once",
