@@ -41,7 +41,9 @@ export function loadLikes(kind, { client = null, again = false } = {}) {
       put(kind, Object.fromEntries(data.map((r) => [r.id, rowOf(r)])));
     } catch {
       // A page can hold hundreds of hearts: one failed read is asked again in a while, not by each.
-      const t = setTimeout(() => { s.asked = null; }, 30000);
+      const t = setTimeout(() => {
+        s.asked = null;
+      }, 30000);
       if (t && t.unref) t.unref();
     }
     return s.rows;

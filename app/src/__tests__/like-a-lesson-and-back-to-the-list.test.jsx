@@ -16,7 +16,12 @@ vi.mock('../lib/supabase.js', async (real) => {
     rpc: async (name, a) => {
       H.calls.push([name, a]);
       if (name === 'liked') return { data: H.rows, error: null };
-      return H.fail ? { data: null, error: H.fail } : { data: { id: a.p_id, likes: a.p_key ? 6 : 5, mine: !!a.p_key, my_key: a.p_key, kinds: a.p_key ? { like: 5, [a.p_key]: 1 } : { like: 5 } }, error: null };
+      return H.fail
+        ? { data: null, error: H.fail }
+        : {
+            data: { id: a.p_id, likes: a.p_key ? 6 : 5, mine: !!a.p_key, my_key: a.p_key, kinds: a.p_key ? { like: 5, [a.p_key]: 1 } : { like: 5 } },
+            error: null,
+          };
     },
   };
   return { ...(await real()), supabase: client };
@@ -59,7 +64,11 @@ afterEach(() => {
 const hold = async (el, to) => {
   const ev = (t, x) => new MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: 1 });
   await act(async () => el.dispatchEvent(ev('pointerdown', 1)));
-  await act(async () => { await new Promise((r) => { setTimeout(r, 420); }); });
+  await act(async () => {
+    await new Promise((r) => {
+      setTimeout(r, 420);
+    });
+  });
   if (!to) return;
   document.elementFromPoint = () => document.querySelector(`[data-rx="${to}"]`);
   await act(async () => el.dispatchEvent(ev('pointermove', 9)));
@@ -118,7 +127,10 @@ describe('the heart', () => {
     expect(count()).toBe('You and 5 others');
   });
   it('double-tapping the picture likes it once, and never takes it back', async () => {
-    const Pic = () => { const t = useDoubleTapLike('c/ll2-b'); return createElement('div', { 'data-testid': 'pic', onDoubleClick: t.onDoubleClick }, t.burst); };
+    const Pic = () => {
+      const t = useDoubleTapLike('c/ll2-b');
+      return createElement('div', { 'data-testid': 'pic', onDoubleClick: t.onDoubleClick }, t.burst);
+    };
     await show(createElement(Pic));
     const twice = () => act(async () => q('pic').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
     await twice();
