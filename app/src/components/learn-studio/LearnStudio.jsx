@@ -20,6 +20,9 @@ import {
   interimHeadline,
   findPresentedLesson,
 } from '../../lib/learn-presentation/presentation.js';
+import LikeButton from '../LikeButton.jsx';
+import { useLikes, mostLiked, lessonLikeId } from '../../lib/likes.js';
+import { allLessons } from '../../lib/learn-presentation/presentation.js';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { lessonUrl, lessonSharePayload, lessonDoorFor, shareLink } from '../../lib/lesson-links.js';
 import { newShareToken } from '../../lib/lesson-share.js';
@@ -130,6 +133,7 @@ function Art({ p, eager = false, sizes, children }) {
 function Card({ x, onOpen }) {
   const { p } = x;
   return (
+    <div className="ls-cardbox">
     <button type="button" className={`ls-card ${RING}`} onClick={() => onOpen(x)}>
       <div className="ls-thumb">
         <Art p={p}>
@@ -144,6 +148,27 @@ function Card({ x, onOpen }) {
         {p.courseTitle} • {p.code}
       </div>
     </button>
+    <LikeButton id={lessonLikeId(p.courseKey, p.lessonId)} what={p.displayTitle} look="card" />
+    </div>
+  );
+}
+
+/** What people like most, from every course: the first shelf of its kind (DR-2379). */
+function MostLiked({ courses, index, preview, onOpen }) {
+  const rows = useLikes('lesson');
+  const items = useMemo(() => {
+    const at = new Map(allLessons(courses).map((x) => [lessonLikeId(x.course.key || (x.course.meta && x.course.meta.key), x.lesson.id), x]));
+    return mostLiked(rows)
+      .map((id) => at.get(id))
+      .filter(Boolean)
+      .slice(0, 12)
+      .map((x) => ({ ...x, p: presentLesson(x.lesson, x.course, index, { preview }) }))
+      .filter((x) => x.p);
+  }, [rows, courses, index, preview]);
+  return (
+    <div data-testid="most-liked">
+      <Row icon="star" title="Most Liked" note="Tap the heart on any lesson to add yours" items={items} onOpen={onOpen} />
+    </div>
   );
 }
 
@@ -167,7 +192,7 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
         // The compact rows every lesson list offers (Pictures | List, DR-1662): same picture, full title.
         <ol className="ls-inorder-list ls-inorder-list--list">
           {items.map((x) => (
-            <li key={`${x.p.courseKey}::${x.p.lessonId}`}>
+            <li key={`${x.p.courseKey}::${x.p.lessonId}`} className="ls-inorder-li--rx">
               <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => onOpen(x)} data-testid={`row-${x.p.lessonId}`}>
                 <MiniThumb image={x.p.image} label={x.p.code || ''} />
                 <span className="ls-inorder-t">{x.p.displayTitle}</span>
@@ -175,6 +200,7 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
                   ▶
                 </span>
               </button>
+              <LikeButton id={lessonLikeId(x.p.courseKey, x.p.lessonId)} what={x.p.displayTitle} look="row" />
             </li>
           ))}
         </ol>
@@ -801,6 +827,7 @@ export default function LearnStudio({
                   </div>
                 )}
               />
+              <MostLiked courses={courses} index={index} preview={preview} onOpen={openLesson} />
               <Row icon="star" title="Discover Something New" note="Hand-picked lessons" items={home.discover} onOpen={openLesson} />
               <Row icon="play" title="Recently Added" items={home.recentlyAdded} onOpen={openLesson} />
               {/* The picture shelves first, then the words (your record, the course list) below them (DR-1686). */}

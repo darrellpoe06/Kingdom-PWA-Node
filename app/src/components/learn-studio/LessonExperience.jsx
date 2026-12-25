@@ -31,6 +31,8 @@ import LessonStories from '../LessonStories.jsx';
 import LessonPeople from '../LessonPeople.jsx';
 import { withPeople } from '../../lib/lesson-people.js';
 import LessonNav from './LessonNav.jsx';
+import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
+import { lessonLikeId } from '../../lib/likes.js';
 import useChromeTop from './useChromeTop.js';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
 import { titleClosingFor } from '../../lib/lesson-title-answers.js';
@@ -231,7 +233,7 @@ function playFrom(engine, segments, fromIdx, offsetRef) {
 
 // Present sits under the four ways on every one of them (DR-2374): the projector and the LED wall
 // are one tap from any screen of the lesson, not only from Watch.
-function ModePills({ mode, setMode, onPresent = null }) {
+function ModePills({ mode, setMode, onPresent = null, likeId = null }) {
   return (
     <>
     <nav className="le-modes" role="tablist" aria-label="Lesson mode">
@@ -248,6 +250,7 @@ function ModePills({ mode, setMode, onPresent = null }) {
         </button>
       ))}
     </nav>
+    {likeId && <LikeButton id={likeId} className="le-like" />}
     <PresentChip onPresent={onPresent} className={`le-present ${RING}`} />
     </>
   );
@@ -300,6 +303,8 @@ export default function LessonExperience({
   initialLevel = 'adult',
   moreLessons = [],
   onOpenOther = null,
+  courseTitle = '',
+  onCourseList = null, // the lesson's own course, as a list (DR-2379)
   prevLesson = null,
   nextLesson = null,
   onFullPage = null,
@@ -311,6 +316,8 @@ export default function LessonExperience({
   fromTop = false, // opened by its title: Read starts at the first words, the kept place offered (DR-2184)
 }) {
   const [mode, setMode] = useState(initialMode);
+  const likeId = record && record.courseKey && lesson && lesson.id ? lessonLikeId(record.courseKey, lesson.id) : null;
+  const tapLike = useDoubleTapLike(likeId);
   const presentThis = onPresent ? () => onPresent(level) : null;
   // The way this lesson is being used is the way the next one opens (DR-1808).
   useEffect(() => {
@@ -767,9 +774,10 @@ export default function LessonExperience({
                 {mode === 'watch' && (
                   <section className="le-watch">
                     {/* The four ways sit in the same place in every mode: first, above the lesson (DR-1808). */}
-                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} />
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
                     <div className="le-player">
-                      <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace}>
+                      <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace} onDoubleClick={tapLike.onDoubleClick}>
+                        {tapLike.burst}
                         <CoverImage image={record?.image} alt={record?.imageAlt} className="le-stage-img" animated />
                         <div className="le-stage-scrim" aria-hidden="true" />
                         <div className="le-stage-title">
@@ -899,7 +907,7 @@ export default function LessonExperience({
                     paragraphs={paragraphs}
                     level={level}
                     setLevel={setLevel}
-                    modePills={<ModePills mode={mode} setMode={setMode} onPresent={presentThis} />}
+                    modePills={<ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />}
                     page={readPage}
                     setPage={setReadPage}
                     narration={{
@@ -923,8 +931,9 @@ export default function LessonExperience({
 
                 {mode === 'listen' && (
                   <section className="le-listen">
-                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} />
-                    <div className="le-listen-art">
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
+                    <div className="le-listen-art" onDoubleClick={tapLike.onDoubleClick}>
+                      {tapLike.burst}
                       <CoverImage image={record?.image} alt={record?.imageAlt} className="le-listen-img" />
                       <div className="le-stage-scrim" aria-hidden="true" />
                       <div className="le-listen-title">
@@ -995,7 +1004,7 @@ export default function LessonExperience({
 
                 {mode === 'study' && (
                   <>
-                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} />
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
                     <StudyMode
                       lesson={lesson}
                       record={record}
@@ -1006,7 +1015,8 @@ export default function LessonExperience({
                     />
                   </>
                 )}
-                <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} />
+                {likeId && <LikeButton id={likeId} className="le-like le-like--end" />}
+                <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit} />
               </>
             }
           </div>

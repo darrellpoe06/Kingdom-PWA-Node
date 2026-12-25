@@ -1,0 +1,279 @@
+/* The heart, and the row of reactions that opens when it is held (DR-2379). */
+.rx {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  max-width: 100%;
+}
+.rx-heart,
+.rx:not(.rx--card, .rx--row) .rx-heart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  padding: 0 8px;
+}
+.rx-ico {
+  display: inline-grid;
+  font-size: 1.875rem;
+}
+.rx--card .rx-ico,
+.rx--row .rx-ico {
+  font-size: 1.5rem;
+}
+.rx-ico .rx-bubble {
+  font-size: 0.72em;
+}
+.rx-say {
+  font-size: 1.0625rem;
+}
+.rx-more {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.875rem;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+.rx:not(.rx--card, .rx--row) .rx-heart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  padding: 0 8px;
+}
+.rx-ico {
+  display: inline-grid;
+  font-size: 1.875rem;
+}
+.rx--card .rx-ico,
+.rx--row .rx-ico {
+  font-size: 1.5rem;
+}
+.rx-ico .rx-bubble {
+  font-size: 0.72em;
+}
+.rx-say {
+  font-size: 1.0625rem;
+}
+.rx-more {
+  font-size: 1.375rem;
+  opacity: 0.75;
+}
+.rx-heart:active {
+  transform: scale(0.86);
+}
+.rx-words {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.rx-bubble {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  border-radius: 999px;
+  background: var(--rx, #b85838);
+  color: #fff;
+}
+.rx-bubbles {
+  display: inline-flex;
+  font-size: 0.9375rem;
+}
+.rx-bubbles .rx-bubble {
+  box-shadow: 0 0 0 2px var(--rx-edge, #fff);
+}
+.rx-bubbles .rx-bubble + .rx-bubble {
+  margin-left: -5px;
+}
+.rx-pop {
+  animation: rx-pop 0.42s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.rx-spark {
+  position: absolute;
+  left: 23px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  border-radius: 999px;
+  background: var(--rx, #d9486e);
+  pointer-events: none;
+  animation: rx-spark 0.55s ease-out forwards;
+}
+.rx-tray {
+  position: fixed;
+  z-index: 80;
+  max-width: calc(100vw - 16px);
+  padding: 8px;
+  border-radius: 28px;
+  background: #fff;
+  color: #1a1815;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+  transform-origin: 20% 100%;
+  animation: rx-rise 0.2s cubic-bezier(0.2, 1.4, 0.4, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rx-tray--all {
+  width: min(420px, calc(100vw - 16px));
+  border-radius: 20px;
+  max-height: 62vh;
+  overflow-y: auto;
+}
+.rx-row {
+  display: flex;
+  gap: 2px;
+  touch-action: none;
+}
+.rx-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 4px;
+}
+.rx-group-name {
+  margin: 10px 6px 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.rx-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 42px;
+  min-height: 48px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #1a1815;
+  font-size: 1.375rem;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.rx-tile small {
+  font-size: 0.75rem;
+  line-height: 1.15;
+  text-align: center;
+}
+.rx-row .rx-tile.on,
+.rx-row .rx-tile:hover {
+  transform: translateY(-7px) scale(1.25);
+}
+.rx-tile[aria-pressed='true'] {
+  background: #f0e9dc;
+}
+.rx-says {
+  margin: 2px 8px 4px;
+  font-size: 0.875rem;
+  text-align: center;
+  min-height: 1.3em;
+}
+/* On a lesson's picture. */
+.rx--card {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  gap: 0;
+  padding-right: 0;
+  border-radius: 999px;
+  background: rgba(15, 10, 10, 0.62);
+  color: #fff;
+}
+.rx--card .rx-heart {
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+}
+.rx--card .rx-words {
+  padding-right: 12px;
+  font-size: 0.875rem;
+}
+.rx--row {
+  flex: 0 0 auto;
+  gap: 0;
+}
+.rx--row .rx-heart {
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+}
+/* Double-tap the picture. */
+.rx-big {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 7.5rem;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.5));
+  pointer-events: none;
+  animation: rx-big 0.85s ease-out forwards;
+}
+@keyframes rx-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes rx-spark {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes rx-rise {
+  from {
+    transform: translateY(14px) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes rx-big {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx-pop,
+  .rx-spark,
+  .rx-tray,
+  .rx-big {
+    animation-duration: 0.01s;
+  }
+  .rx-spark {
+    display: none;
+  }
+}
