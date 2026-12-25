@@ -11,6 +11,7 @@ import { ProfileAvatar } from './ProfileCard.jsx';
 // DR-0720: Add my voice lives here, with the rest of who a person is in the
 // app. Loaded only when My profile opens, so the header that mounts this on
 // every app does not carry the recorder and its libraries at startup.
+const WaysIn = lazy(() => import('./WaysIn.jsx')); // the email and phone that open this account (DR-2377)
 const AddMyVoice = lazy(() => import('./AddMyVoice.jsx'));
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -85,6 +86,7 @@ export default function MyProfile({ initialName = '' }) {
       {status && <p className="text-xs text-[#5A5751]" role="status">{status}</p>}
       <button type="submit" disabled={busy} className={`${BTN} bg-[#1A1815] text-white hover:bg-[#B85838] disabled:opacity-50`}>{busy ? 'Saving…' : 'Save my profile'}</button>
     </form>
+    <div className="mt-4"><Suspense fallback={null}><WaysIn /></Suspense></div>
     <div className="mt-4"><Suspense fallback={null}><AddMyVoice /></Suspense></div>
     </>
   );

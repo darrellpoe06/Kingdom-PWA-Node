@@ -14,6 +14,7 @@
 // second copy of the logic and no second store, so both faces are always on the
 // same rows (Darrell: "keeping both with latest Synced data").
 // =============================================================================
+import WaysIn from './WaysIn.jsx';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import supabase, { resolveInitialSession, readPersistedSession, signOut } from '../lib/supabase.js';
 import PasswordAuth from './PasswordAuth.jsx';
@@ -338,6 +339,8 @@ export default function PropertiesDoor() {
             the address through the reload; a person who holds no landlord
             seat is offered their own space before the app, never the tenant
             face. Anyone else, and anyone with a seat, gets the app. */}
+        {/* An email and a cell phone on one account, asked for where one is missing (DR-2377). */}
+        {shown && <WaysIn missingOnly />}
         {shown && (readWhoIntent(window.location.search) === 'landlord'
           ? <OwnSpace session={shown} />
           : <PropertiesApp surface="door" renderCameras={() => <Cameras />} />)}
