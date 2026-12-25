@@ -9896,6 +9896,21 @@
       "notes": "Migration 0339 with a smoke proven to catch on PostgreSQL 16; a daily reader (Node collector on the app's own parser, Python keeper on the NAS over the tailnet) rehearsed end to end against a mock kong; archive surface and calendar wording tested with their presses."
     },
     {
+      "id": "l643-truth-and-mercy-family",
+      "date": "2026-12-25",
+      "task": "Lesson L643 from app row d045c2a9",
+      "drs": [
+        "DR-2370"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "a-timeout-does-not-kill-the-witness",
       "date": "2026-12-15",
       "task": "The site probe crashed on a curl timeout and filed 'the probe crashed before reporting' instead of the six-day-old sign-in outage it had already measured. Guarded both unguarded captures and gated the class.",

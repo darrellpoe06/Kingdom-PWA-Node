@@ -2581,5 +2581,18 @@
     "maker": "A two-host podcast (one host addressed as Aaron)"
    }
   ]
+ },
+ "ll643": {
+  "rows": [
+   "d045c2a9-f33b-46bc-be06-b902dfe31cbc"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/3BtTtGCTo3A",
+    "title": "A short teaching on a warning in Isaiah for families",
+    "maker": "A one-speaker teaching video (speaker not named)"
+   }
+  ]
  }
 }
