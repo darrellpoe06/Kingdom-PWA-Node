@@ -21,12 +21,25 @@ describe('one address, one service', () => {
   it('no two services installed at the house start at the same address', () => {
     const read = readdirSync(INFRA)
       .filter((d) => existsSync(join(INFRA, d, 'install.sh')))
-      .map((d) => [d, readdirSync(join(INFRA, d)).filter((f) => f === 'install.sh' || f.endsWith('.service')).map((f) => readFileSync(join(INFRA, d, f), 'utf8')).join('\n')]);
+      .map((d) => [
+        d,
+        readdirSync(join(INFRA, d))
+          .filter((f) => f === 'install.sh' || f.endsWith('.service'))
+          .map((f) => readFileSync(join(INFRA, d, f), 'utf8'))
+          .join('\n'),
+      ]);
     const by = addresses(read);
     expect(Object.keys(by).length).toBeGreaterThan(8);
     expect(shared(by)).toEqual([]);
   });
   it('PROVEN TO CATCH: the two that shared one', () => {
-    expect(shared(addresses([['nas-cameras', 'PORT=8773\n'], ['nas-voice-clone', 'X=1\nPORT=8773\n']]))).toEqual([['8773', ['nas-cameras', 'nas-voice-clone']]]);
+    expect(
+      shared(
+        addresses([
+          ['nas-cameras', 'PORT=8773\n'],
+          ['nas-voice-clone', 'X=1\nPORT=8773\n'],
+        ])
+      )
+    ).toEqual([['8773', ['nas-cameras', 'nas-voice-clone']]]);
   });
 });
