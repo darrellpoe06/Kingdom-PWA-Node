@@ -15,10 +15,16 @@ const LIST = {
     { id: 'l1', kind: 'lesson', at: '2026-11-12', words: 'Teach on patience', mine: true, tags: ['lesson', 'build-reason:rate-limited'] },
     { id: 'l2', kind: 'lesson', at: '2026-11-13', words: 'Teach on giving', mine: true, tags: ['lesson', 'build-reason:no seat was free on the tower'] },
   ],
-  'feedback-not-read': [{ id: 'n1', kind: 'note', at: '2026-05-27', who: 'Dee', status: 'new', words: 'The choir page is blank', mine: true }, { id: 'n2', kind: 'note', at: '2026-05-28', who: 'Al', words: null, mine: false }],
+  'feedback-not-read': [
+    { id: 'n1', kind: 'note', at: '2026-05-27', who: 'Dee', status: 'new', words: 'The choir page is blank', mine: true },
+    { id: 'n2', kind: 'note', at: '2026-05-28', who: 'Al', words: null, mine: false },
+  ],
 };
 const button = (t) => [...el.querySelectorAll('button')].find((b) => b.textContent.includes(t));
-const press = async (t) => { await act(async () => button(t).click()); await act(async () => {}); };
+const press = async (t) => {
+  await act(async () => button(t).click());
+  await act(async () => {});
+};
 const show = async (...keys) => {
   const load = vi.fn(async () => ({ ok: true, gaps: keys.map((k) => gap(k)) }));
   await act(async () => root.render(<AriGaps load={load} io={io} />));
@@ -29,7 +35,10 @@ beforeEach(() => {
   const ok = vi.fn(async () => ({ ok: true }));
   io = { items: vi.fn(async (k) => ({ ok: true, data: LIST[k] })), say: vi.fn(ok), note: vi.fn(ok), look: vi.fn(ok) };
 });
-afterEach(async () => { await act(async () => root.unmount()); el.remove(); });
+afterEach(async () => {
+  await act(async () => root.unmount());
+  el.remove();
+});
 
 it('says they go back by themselves, and opens to the reason', async () => {
   await show('lessons-not-built');
@@ -62,7 +71,10 @@ it('a no is said with its reason, and another house’s note has no words and no
   await act(async () => [...mine.querySelectorAll('button')].find((b) => b.textContent === 'No').click());
   expect(io.note).not.toHaveBeenCalled();
   const box = mine.querySelector('textarea');
-  await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'It is on the new page'); box.dispatchEvent(new Event('input', { bubbles: true })); });
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, 'It is on the new page');
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await act(async () => mine.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   expect(io.note).toHaveBeenCalledWith('n1', 'declined', 'It is on the new page');
 });
