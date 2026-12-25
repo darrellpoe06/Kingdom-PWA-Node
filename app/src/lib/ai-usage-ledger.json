@@ -8523,6 +8523,22 @@
       "notes": ""
     },
     {
+      "id": "2026-12-24-holy-ghost-now-tongue",
+      "date": "2026-12-24",
+      "task": "Holy Ghost lesson and the Word in our now tongue",
+      "drs": [
+        "DR-2350",
+        "DR-2352"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "l614-get-wisdom-2303",
       "date": "2026-12-23",
       "task": "L614 Get Wisdom, Get Understanding",
@@ -8954,6 +8970,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 10,
       "notes": "Row af39569d. Every verse from the KJV corpus; the video itself was not available and is left with a re-review date. Builds on ll81."
+    },
+    {
+      "id": "every-point-is-weighed",
+      "date": "2026-12-24",
+      "task": "Every point is weighed by the record and settled by the Word",
+      "drs": [
+        "DR-2346"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
     },
     {
       "id": "learn-pictures-first",
@@ -10630,6 +10661,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Thread 1a256eb9352adbf8. Word first on Judges 16:17 and Genesis 42:23, unused by any earlier week. The advertiser's claims reported, unverified; no product named. House measured: the secret scan read 8,406 files on every push. Open: no written list of approved tools by kind of information. Proven to catch: an altered verse word, a bare-quoted advertisement line, the generic name, a capitalized adversary, a band that only says be careful."
+    },
+    {
+      "id": "newsletters-from-gmail",
+      "date": "2026-12-24",
+      "task": "Newsletters come straight from Gmail and start lessons",
+      "drs": [
+        "DR-2345"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "lesson-ll372-a-good-name",

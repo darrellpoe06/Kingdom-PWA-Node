@@ -14,6 +14,7 @@
 // it (scripts/new-lesson.mjs writes the test that calls it).
 // living-lesson-gate.test.js plants each defect and proves each check names it.
 import { describe, it, expect } from 'vitest';
+import { NEVER_CAPITALIZED_SPIRITS } from '../../lib/typographic-theology.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { LIVING_LESSONS_MODULES, buildLivingLessonsSchedule } from '../../lib/living-lessons-class.js';
@@ -182,6 +183,19 @@ export function adversaryFaults(L) {
   );
 }
 
+/**
+ * No spirit but the Holy Spirit carries a capital, not even to open a sentence
+ * (DR-2286). One pattern, read here by each new lesson and by
+ * adversary-is-never-capitalized.test.js over the whole app. L626 opened an
+ * answer with one on 2026-12-24 and only the whole-app sweep saw it.
+ */
+export const SPIRITS = new RegExp(`\\b(${NEVER_CAPITALIZED_SPIRITS.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('|')})\\b`, 'g');
+export const NOT_HIM = /\b([Ee]vil|[Uu]nclean|[Ff]amiliar|[Ll]ying|[Ss]educing|[Ff]oul|[Dd]eaf|[Dd]umb|[Hh]uman|[Bb]roken|[Cc]ontrite|[Ww]illing|[Rr]uling [Yy]our( [Oo]wn)?|[Rr]ule [Yy]our) Spirits?\b/g;
+
+export function spiritFaults(L) {
+  return stringsOf(L).flatMap((t) => [SPIRITS, NOT_HIM].flatMap((re) => ourVoice(t).match(re) || []));
+}
+
 /** Each place (adult and every band) sends the reader all three ways (DR-0733 / DR-0795). */
 export function directionFaults(L) {
   return placesMissingDirections(L).map((p) => `${p.place} is missing ${p.missing.join(', ')}`);
@@ -251,6 +265,7 @@ export function lessonGateFaults(L, { spine = [], questions = 10, voiceAllow = [
     yahwehInQuotes: yahwehInQuoteFaults(L),
     voice: voiceFaults(L, voiceAllow),
     adversary: adversaryFaults(L),
+    spirits: spiritFaults(L),
     directions: directionFaults(L),
     bandShares: bandShareFaults(L),
     overlap: overlapFaults(L),
@@ -315,6 +330,7 @@ export function livingLessonGate({
       expect(voiceFaults(L, voiceAllow)).toEqual([]);
       expect(yahwehInQuoteFaults(L)).toEqual([]);
       expect(adversaryFaults(L)).toEqual([]);
+      expect(spiritFaults(L), 'only the Holy Spirit carries a capital').toEqual([]);
     });
 
     it('every double-quoted span carries its reference: spoken words are rendered, never put in quotes', () => {

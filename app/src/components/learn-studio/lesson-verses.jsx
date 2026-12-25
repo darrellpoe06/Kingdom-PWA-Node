@@ -4,6 +4,7 @@
 // Split out of LessonExperience.jsx (file budget). The verse text is never changed: only grouped.
 // =============================================================================
 import React from 'react';
+import NowTongue, { movedIn } from './NowTongue.jsx';
 
 // A quoted verse with its own reference, e.g. `"...text..." (Colossians 3:23)`
 // -- the EXACT original run of characters (quote marks, parens and all) is
@@ -55,9 +56,10 @@ export function verseParts(text) {
 export function renderWithVerses(text, keyPrefix) {
   return verseParts(text).map((p, i) =>
     p.verse ? (
-      <span className="le-verse" key={`${keyPrefix}-v${i}`}>
-        {p.text}
-      </span>
+      <React.Fragment key={`${keyPrefix}-v${i}`}>
+        <span className="le-verse">{p.text}</span>
+        {movedIn(p.text) && <NowTongue verse={p.text} />}
+      </React.Fragment>
     ) : (
       <span key={`${keyPrefix}-t${i}`}>{p.text}</span>
     )

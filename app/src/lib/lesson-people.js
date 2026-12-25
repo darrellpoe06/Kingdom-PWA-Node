@@ -31,6 +31,55 @@ const caps = (t) =>
 export const saidOf = (s) => [stop(s.point), s.detail && stop(s.detail), s.words && `In their own words: ‘${s.words}’.`].filter(Boolean).join(' ');
 export const HOW = { 'adds to': 'This adds to', 'agrees with': 'This agrees with', 'goes against': 'This goes against' };
 
+// WHAT THE RECORD SHOWS (DR-2346), told after the person and before the Word, which settles it.
+export const STANDS = {
+  'bears it out': 'The record bears this out.',
+  'adds to it': 'The record adds to this.',
+  'tells it differently': 'The record tells it differently.',
+};
+const sources = (r) => [...new Set((r.from || []).map((f) => f.title))].join('; ');
+export const recordOf = (s) =>
+  s.real && s.real.known
+    ? `${STANDS[s.real.stands]} ${stop(s.real.known)}${s.real.settled ? '' : ' This is one source so far, so it is not settled.'} From: ${stop(sources(s.real))}`
+    : '';
+/** How many points we looked for and have not found. Said once, and as ours. */
+export const notFoundIn = (r) => said(r).filter(({ s }) => s.real && !s.real.known).length;
+export const notFoundSays = (n) =>
+  n
+    ? `We looked for a second source on ${n === 1 ? 'one of these points' : `${n} of these points`} and have not found it yet. That is our search, not a mark against the person: they told what they have lived.`
+    : '';
+/** The signs, the steps, and the choice, before someone walks into it. */
+export function beforeText(b, level) {
+  if (!b) return '';
+  if (level === 'child') return `BEFORE YOU GO IN. ${stop(b.young)} ${(String(b.word).match(VERSE) || [''])[0]}`.trim();
+  return [
+    `BEFORE YOU WALK IN. ${level === 'youth' ? `${stop(b.young)} ` : ''}Signs to look for: ${b.signs.map(stop).join(' ')}`,
+    `What to do: ${b.do.map(stop).join(' ')}`,
+    `The choice you will face: ${b.choice}`,
+    b.word,
+  ].join('\n\n');
+}
+/**
+ * Every voice we have heard, and what checking showed: counts only, never a grade (DR-2346).
+ * What we could not find is its own count and is never held against anyone.
+ */
+export function voices(records = allPeople()) {
+  const by = new Map();
+  for (const r of records) {
+    const maker = ((r.sources || []).find((s) => s.maker) || {}).maker || '';
+    for (const { s, p } of said(r)) {
+      const key = `${p.name}|${maker}`;
+      const v = by.get(key) || { name: p.name, maker, lessons: new Set(), points: 0, borneOut: 0, differently: 0, looking: 0 };
+      v.lessons.add(r.lesson);
+      v.points += 1;
+      if (s.real && s.real.settled) v[s.real.stands === 'tells it differently' ? 'differently' : 'borneOut'] += 1;
+      else if (s.real) v.looking += 1;
+      by.set(key, v);
+    }
+  }
+  return [...by.values()].map((v) => ({ ...v, lessons: v.lessons.size })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
+}
+
 const VERSE = /"[^"]+"\s*\([^)]+\d+:\d+[^)]*\)/;
 const words = (t) =>
   String(t || '')
@@ -70,7 +119,11 @@ const sitting = (level) => SITTING[level] || SITTING.adult;
 /** One point as this age reads it: a child hears a child's words and one verse. '' when it is not for them. */
 function tell(s, level) {
   if (level === 'child') return s.young ? [s.young, (String(s.word).match(VERSE) || [''])[0]].filter(Boolean).join(' ') : '';
-  return [level === 'youth' && s.young ? stop(s.young) : '', saidOf(s)].filter(Boolean)[0] + (s.word ? `\n\n${s.word}` : '');
+  return (
+    [level === 'youth' && s.young ? stop(s.young) : '', saidOf(s)].filter(Boolean)[0] +
+    (recordOf(s) ? `\n\n${recordOf(s)}` : '') +
+    (s.word ? `\n\n${s.word}` : '')
+  );
 }
 const named = (p, level) => `${caps(p.name) || 'THE SPEAKER'}. ${p.who && level !== 'child' ? `${stop(p.who[0].toUpperCase() + p.who.slice(1))} ` : ''}`;
 
@@ -101,6 +154,7 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
   const here = print(points.filter((x) => now.has(x.at)));
   // What comes after, in blocks that are never cut, packed into parts this age can finish.
   const later = points.filter((x) => !now.has(x.at)).map((x) => ({ x, n: words(x.text) }));
+  if (level === 'child' && r.before) later.push({ t: beforeText(r.before, level), n: words(beforeText(r.before, level)) });
   if (level !== 'child') {
     if (r.works) {
       const w = r.works;
@@ -114,6 +168,8 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
         .join('\n\n');
       later.push({ t, n: words(t) });
     }
+    if (r.before) later.push({ t: beforeText(r.before, level), n: words(beforeText(r.before, level)) });
+    if (notFoundIn(r)) later.push({ t: notFoundSays(notFoundIn(r)), n: words(notFoundSays(notFoundIn(r))) });
     (r.meets || []).forEach((m, i) => {
       const t = `${i === 0 ? 'WHAT WE ALREADY HEARD. ' : ''}${HOW[m.how]} what ${m.name} said in ${lessonName(m.lesson)}. ${m.why}`;
       later.push({ t, n: words(t) });

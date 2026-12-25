@@ -30,10 +30,11 @@ import json
 import os
 import re
 
+import lesson_reality as real
 import lesson_staged as st
 
 DIR = "app/src/lib/lesson-people/"
-RULES = 1  # raise it when this standard rises: every record under it is looked at again
+RULES = 2  # raise it when this standard rises: every record under it is looked at again
 POINTS_MAX = 12  # major points, not every point
 PER_PART = 5
 OWN_WORDS_MAX = 14  # a short quotation of them, then our own telling
@@ -434,14 +435,17 @@ def once_each(points, most=POINTS_MAX):
 
 def word_prompt(title, batch, rules, instruction):
     told = "\n".join(
-        "{}. {} said: {} {}".format(i, p["name"], p["point"], p["detail"])
+        "{}. {} said: {} {}{}".format(
+            i, p["name"], p["point"], p["detail"], real.told(p)
+        )
         for i, p in enumerate(batch, 1)
     )
     return (
         f"TASK: THE WORD AROUND WHAT THEY SAID, for the lesson '{title}'.\n\nROW RULES\n{rules}\n\nWHAT THEY SAID\n{told}\n\n"
         "For EACH numbered point write 45 to 110 words that explain it from the Word: what the Word shows about the thing "
         "they are describing, where it stands with them, and where it says otherwise. Do not repeat the point, do not shrink "
-        "it, and do not scold the person. Where they name real harm, say it is harm. Place one or two verse tags in each, "
+        "it, and do not scold the person. Where they name real harm, say it is harm. Where THE RECORD is given, weigh both by the "
+        "Word: the Word settles it, over the person, over the record, and over us. Use each verse for what it says in its own chapter. Place one or two verse tags in each, "
         "written [[Book Chapter:Verse]], each as its own sentence; the builder puts the verse in. Never type a verse out. "
         f"Use a different verse for each point.\n{steer(instruction)}"
         f'Return ONE JSON object: {{"word": ["the first", "the second"]}} with exactly {len(batch)} in the same order.'
@@ -655,6 +659,9 @@ def write(
                 stopped="",
                 why="nothing they said could be read from the source",
             )
+        looked, answered = real.look_up(
+            run, title, points, source, figures_not_in, plain
+        )
         used = set()
         for i in range(0, len(points), 3):
             batch = points[i : i + 3]
@@ -683,6 +690,20 @@ def write(
         )
         if works:
             works = dict(works, word=st.render(works.get("word", ""), corpus, []))
+        before = None
+        if works:
+            before = run.part(
+                "before",
+                real.before_prompt(title, points, works, rules, steer(instruction)),
+                None,
+                as_json=True,
+                predict=1000,
+                read=lambda o: real.read_before(
+                    o, source, corpus, figures_not_in, plain
+                ),
+            )
+            if before:
+                before = dict(before, word=st.render(before["word"], corpus, []))
         near, meets = related(points, kept or {}, lesson), []
         if near:
             meets = (
@@ -713,15 +734,21 @@ def write(
                 and sum(1 for s in who["said"] if s.get("words")) < OWN_WORDS_PER_PERSON
             ):
                 line["words"] = p["words"]
+            if p.get("real"):
+                line["real"] = p["real"]
             line["word"] = p.get("word", "")
             who["said"].append(line)
         record = {"lesson": lesson, "sources": list(sources), "people": people}
         if works:
             record["works"] = works
+        if before:
+            record["before"] = before
         if meets:
             record["meets"] = meets
         record["written"] = {
-            "rules": RULES,
+            # Not looked up yet (no library answered, or no time): it is due another look.
+            "rules": RULES if answered else RULES - 1,
+            "looked_up": looked,
             "at": at,
             "by": writer,
             "asked": " ".join(str(instruction or "").split())[:400],
@@ -770,7 +797,7 @@ def problems(record, source, corpus, credits=()):
             p.append("the same point twice: " + x["point"][:50])
     if record.get("works"):
         p += verse_problems(record["works"].get("word", ""), corpus, "how it works")
-    return p
+    return p + real.problems(record, source, verse_problems, corpus)
 
 
 def verse_problems(text, corpus, tag):
@@ -799,6 +826,7 @@ def quality(record):
         + len(said)
         + (4 if record.get("works") else 0)
         + 2 * len(record.get("meets") or [])
+        + real.weight(record)
     )
 
 
