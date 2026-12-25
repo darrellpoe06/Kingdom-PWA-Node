@@ -91,7 +91,7 @@ export function absentToolsCalled(jobText) {
   // Node is also there below its own setup step.
   const lines = jobText.split('\n');
   const code = (line) => !/^\s*#/.test(line);
-  const door = /^\s*(- )?uses:\s*\.\/\.github\/actions\/join-tailnet\s*$/;
+  const door = /^\s*(- )?uses:\s*\.\/\.github\/actions\/join-tailnet\s*(#.*)?$/;
   return ABSENT_IN_THE_HOUSE.filter(({ pattern, setup }) => {
     const from = lines.findIndex((line) => code(line) && (door.test(line) || (setup && setup.test(line))));
     return (from < 0 ? lines : lines.slice(0, from)).some((line) => code(line) && (pattern.test(line) || scriptsOf(line).some((t) => t.split('\n').some((l) => code(l) && pattern.test(l)))));
