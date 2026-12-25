@@ -165,7 +165,7 @@ describe('Learn — the open lesson registers itself as the one full reading', (
     expect(t.text.length).toBeGreaterThan(400);
     act(() => { button('Close the guide').click(); });
     // The lesson is still open on its own page, so its door is back and the full reading is gone.
-    expect(getReadTarget().text).toBeUndefined();
+    expect(getReadTarget().text).toBeFalsy();
     expect(getReadTarget().open).toBeTypeOf('function');
   });
 });

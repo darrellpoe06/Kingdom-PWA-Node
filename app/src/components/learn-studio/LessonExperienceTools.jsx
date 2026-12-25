@@ -39,6 +39,27 @@ import { pacedSeen } from '../../lib/test-integrity.js';
  * Builds the tools for one lesson from CourseView's own state. LevelControl is
  * ChurchLearn's LessonLevelControl, passed in (importing it here would loop).
  */
+export function lessonShare(m, course, courseKey, { top = false } = {}) {
+  return (
+    <ShareButton
+      label={top ? <><UiIcon name="share" className="text-xl" /> Share</> : 'Share'}
+      title="Share this lesson using your usual apps"
+      className={top ? 'le-share' : ''}
+      payload={() =>
+        lessonSharePayload(m, {
+          url: lessonUrl({ courseKey, lessonId: m.id, course }),
+          courseTitle: (course.meta && course.meta.title) || '',
+          token: newShareToken(),
+          courseKey,
+          lessonId: m.id,
+          brand: lessonDoorFor(course).brand,
+        })
+      }
+      onShared={recordLessonShare}
+    />
+  );
+}
+
 export function experienceTools({
   module: m,
   course,
@@ -65,23 +86,9 @@ export function experienceTools({
   return {
     // SHARE, IN THE LESSON SCREEN (Darrell 2026-11-30: "There isn't really a share button to the new
     // system"). The classic page's own share: the lesson's note, a fresh token on the link, recorded.
-    share: (
-      <ShareButton
-        label="Share"
-        title="Share this lesson using your usual apps"
-        payload={() =>
-          lessonSharePayload(m, {
-            url: url(),
-            courseTitle: (course.meta && course.meta.title) || '',
-            token: newShareToken(),
-            courseKey,
-            lessonId: m.id,
-            brand: lessonDoorFor(course).brand,
-          })
-        }
-        onShared={recordLessonShare}
-      />
-    ),
+    share: lessonShare(m, course, courseKey),
+    // The same share, first thing on the lesson beside the heart (Darrell 2026-12-25).
+    shareTop: lessonShare(m, course, courseKey, { top: true }),
     functions,
     quizSaved,
     quizSaves,

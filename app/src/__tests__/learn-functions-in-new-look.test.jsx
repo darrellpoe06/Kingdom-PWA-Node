@@ -365,6 +365,21 @@ describe('the course page has every option the classic page has (DR-1667)', () =
   });
 });
 
+// Darrell 2026-12-25, with L406 open: "Share buttons on the top of the lessons... make sense?" That
+// lesson wears a stand-in cover, and had no heart either.
+describe('the top of every lesson has the heart and Share, beside each other', () => {
+  for (const pre of ['ll140-', 'll406-'])
+    it(`${pre}: with a cover of its own or a stand-in`, () => {
+      const id = LIVING.schedule.find((l) => l.id.startsWith(pre)).id;
+      act(() => root.render(<LearnStudioPreview courses={COURSES} onOpenLesson={vi.fn()} onExit={vi.fn()} ownerDevice initialLessonId={id} ctx={CTX} />));
+      click([...container.querySelectorAll('.ls-cover button')].find((b) => b.textContent.trim() === 'Read Lesson'));
+      const top = $('le-social');
+      expect(top.querySelector('[data-testid="like-button"]')).toBeTruthy();
+      expect(top.querySelector('.le-share').textContent).toContain('Share');
+      expect(top.compareDocumentPosition(container.querySelector('.le-read-hero')) & 4, 'above the picture and the words').toBeTruthy();
+    });
+});
+
 // Darrell 2026-11-26, on "Scattered, Never Lost" (ll140): "Big pictures are not coming through."
 // 826 of 976 records list w320 and w1920, which are not shipped; a big cover picked w1920 and broke.
 describe('every picture offers only the sizes that ship', () => {

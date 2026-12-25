@@ -238,6 +238,7 @@ function playFrom(engine, segments, fromIdx, offsetRef) {
 // Present sits under the four ways on every one of them (DR-2374): the projector and the LED wall
 // are one tap from any screen of the lesson, not only from Watch.
 function ModePills({ mode, setMode, onPresent = null, likeId = null }) {
+  const tools = React.useContext(ExperienceToolsContext);
   return (
     <>
     <nav className="le-modes" role="tablist" aria-label="Lesson mode">
@@ -254,7 +255,11 @@ function ModePills({ mode, setMode, onPresent = null, likeId = null }) {
         </button>
       ))}
     </nav>
-    {likeId && <LikeButton id={likeId} className="le-like" />}
+    {/* The heart and Share, together at the top of every way of taking the lesson (DR-2379). */}
+    <div className="le-social" data-testid="le-social">
+      {likeId && <LikeButton id={likeId} />}
+      {tools && tools.shareTop}
+    </div>
     <PresentChip onPresent={onPresent} className={`le-present ${RING}`} />
     </>
   );

@@ -1450,6 +1450,40 @@
 .le-nav-btn--list {
   border-width: 2px;
 }
+.le-social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0 0 12px;
+  position: relative;
+  --rx-edge: #120c0c;
+}
+/* Heart, + and Share on one line; what others gave sits under all three. */
+.le-social .rx {
+  display: contents;
+}
+.le-social .rx-words {
+  order: 9;
+  flex-basis: 100%;
+  text-align: center;
+}
+.le-root .le-social .le-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .le-like {
   display: flex;
   justify-content: center;
