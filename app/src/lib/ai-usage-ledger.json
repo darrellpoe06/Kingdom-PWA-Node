@@ -6940,6 +6940,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll637-nas-fcced1af",
+      "date": "2026-12-25",
+      "task": "L637 Aaron Abke on the Contradictions in Christian Doctrine: a Living Lesson built on the NAS by the lesson builder from row(s) b108f646, written by tower-right",
+      "drs": [
+        "DR-2364"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 146403,
+        "out": 24606
+      },
+      "costUsd": null,
+      "wallClockHours": 0.42,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "the-probes-clock-is-not-a-clock",
       "date": "2026-12-15",
       "task": "Closed DR-1807's cadence re-review, due today, with the measurement the six-day outage finally provided: the site probe's scheduled runs were 11-21 hours apart against a ten-minute design, including 21h27m with none across the recovery.",
