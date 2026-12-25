@@ -283,7 +283,7 @@ elif [ "$MODE" = "accounts" ]; then
             ||' signed_in_30_days='||count(*) FILTER (WHERE last_sign_in_at > now() - interval '30 days')
             ||' latest_sign_in='||coalesce(max(last_sign_in_at)::text,'none') FROM auth.users"
   echo "---PASSWORD-KIND---"
-  psql_q "SELECT left(coalesce(encrypted_password,'none'),4)||' x'||count(*) FROM auth.users GROUP BY 1"
+  psql_q "SELECT k||' x'||count(*) FROM (SELECT left(coalesce(encrypted_password,'none'),4) k FROM auth.users) x GROUP BY k"
   echo "---LINKED-PAIRS---"
   psql_q "SELECT left(primary_user::text,8)||' <- '||left(door_user::text,8)||' since '||created_at::date FROM public.person_links"
   echo "---ROWS-ON-EACH-SIDE--- (table.column primary|door)"
@@ -303,6 +303,11 @@ elif [ "$MODE" = "accounts" ]; then
              AND EXISTS (SELECT 1 FROM information_schema.tables t WHERE t.table_schema='public' AND t.table_name=c.table_name AND t.table_type='BASE TABLE')
              AND NOT EXISTS (SELECT 1 FROM pg_constraint k JOIN pg_attribute a ON a.attrelid=k.conrelid AND a.attnum=k.conkey[1]
                               WHERE k.contype='f' AND k.confrelid='auth.users'::regclass AND k.conrelid=(quote_ident(c.table_name))::regclass AND a.attname=c.column_name)"
+  echo "---SIZE---"
+  psql_q "SELECT 'database '||pg_size_pretty(pg_database_size(current_database()))||' max_locks='||current_setting('max_locks_per_transaction')||' conns='||current_setting('max_connections')"
+  psql_q "SELECT c.relname||' '||pg_size_pretty(pg_total_relation_size(c.oid)) FROM pg_class c WHERE c.relkind='r' AND c.relnamespace='public'::regnamespace ORDER BY pg_total_relation_size(c.oid) DESC LIMIT 12"
+  psql_q "SELECT 'trig '||t.tgname||' on '||c.relname||' '||t.tgenabled::text FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE t.tgenabled IN ('A','R') AND NOT t.tgisinternal"
+  psql_q "SELECT 'messages '||left(recipient_user_id::text,8)||' v1='||count(*) FILTER (WHERE body LIKE 'e2e:v1:%')||' v2='||count(*) FILTER (WHERE body LIKE 'e2e:v2:%')||' plain='||count(*) FILTER (WHERE body NOT LIKE 'e2e:%') FROM public.direct_messages WHERE recipient_user_id IN (SELECT primary_user FROM public.person_links) GROUP BY 1, recipient_user_id"
   echo "---CRYPT---"
   psql_q "SELECT coalesce(string_agg(e.extname||' in '||n.nspname,', '),'pgcrypto absent') FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE e.extname='pgcrypto'"
 elif [ "$MODE" = "instances" ]; then
