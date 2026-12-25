@@ -1447,6 +1447,25 @@
   text-align: right;
   border-color: rgba(231, 178, 60, 0.7);
 }
+.le-nav-btn--list {
+  border-width: 2px;
+}
+.le-like {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0 14px;
+}
+/* .le-root button hands every button the page's own pale ink; Like is white, so it says its own. */
+.le-root .le-like button {
+  color: #1a1815;
+}
+.le-root .le-like button[aria-pressed='true'] {
+  color: #fff;
+}
+.le-like--end {
+  margin: 20px 0 4px;
+}
 .le-nav-k {
   font-size: 0.8125rem;
   font-weight: 800;

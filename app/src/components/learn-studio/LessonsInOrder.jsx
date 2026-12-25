@@ -19,6 +19,7 @@ import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { divisionOf } from '../../lib/lesson-sections.js';
 import { courseOrders, sortLessons, offeredOrder, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON_ORDER } from '../../lib/lesson-order.js';
 import { listPlaces } from '../../lib/learn-resume.js';
+import { useLikes } from '../../lib/likes.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 export const FIRST_ROWS = 5;
@@ -34,7 +35,7 @@ export function openedTimes() {
 /** The orders a course can honestly offer, the one way every list computes them. Pure apart from the device's places. */
 export function ordersForCourse(course, opened = openedTimes()) {
   const schedule = (course && course.schedule) || [];
-  return courseOrders(schedule, { opened: schedule.some((l) => l && opened.has(l.id)) });
+  return courseOrders(schedule, { opened: schedule.some((l) => l && opened.has(l.id)), courseKey: keyOf(course) });
 }
 /** The kept pick if this course offers it, else the course's first order. */
 export function keptOrder(course, picked) {
@@ -55,6 +56,7 @@ export function orderedLessons(course, index, { order = 'number', preview = fals
     lessonOf: (x) => x.lesson,
     titleOf: (x) => x.lesson.title || x.p.displayTitle,
     openedAt: (id) => (times ? times.get(id) || 0 : 0),
+    courseKey: keyOf(course),
   });
 }
 
@@ -218,7 +220,9 @@ export default function LessonsInOrder({
     setViewState(v);
     remember('lesson-view-2', v);
   };
-  const ordered = useMemo(() => orderedLessons(course, index, { order, preview }), [course, index, order, preview]);
+  const liked = useLikes('lesson'); // Most liked re-sorts as likes come in (DR-2379)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const ordered = useMemo(() => orderedLessons(course, index, { order, preview }), [course, index, order, preview, liked]);
   const rows = useMemo(() => {
     const inPart = onlyIds ? ordered.filter((x) => onlyIds.has(x.lesson.id)) : ordered;
     return show === 'read' ? inPart.filter((x) => done.has(x.lesson.id)) : show === 'unread' ? inPart.filter((x) => !done.has(x.lesson.id)) : inPart;

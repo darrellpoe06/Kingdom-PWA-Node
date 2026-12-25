@@ -20,6 +20,9 @@ import {
   interimHeadline,
   findPresentedLesson,
 } from '../../lib/learn-presentation/presentation.js';
+import { useLikes, mostLiked, lessonLikeId } from '../../lib/likes.js';
+import UiIcon from '../UiIcon.jsx';
+import { allLessons } from '../../lib/learn-presentation/presentation.js';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { lessonUrl, lessonSharePayload, lessonDoorFor, shareLink } from '../../lib/lesson-links.js';
 import { newShareToken } from '../../lib/lesson-share.js';
@@ -142,8 +145,39 @@ function Card({ x, onOpen }) {
       <div className="ls-card-title">{p.displayTitle}</div>
       <div className="ls-card-meta">
         {p.courseTitle} • {p.code}
+        <LikeCount id={lessonLikeId(p.courseKey, p.lessonId)} />
       </div>
     </button>
+  );
+}
+
+/** How many like it, on its card. Nothing until somebody does. */
+function LikeCount({ id }) {
+  const n = (useLikes('lesson')[id] || { likes: 0 }).likes;
+  return n > 0 ? (
+    <span data-testid="card-likes" title={`${n} ${n === 1 ? 'person likes' : 'people like'} this`}>
+      {' '}
+      • <UiIcon name="heartFilled" className="inline-block align-[-0.15em]" /> {n}
+    </span>
+  ) : null;
+}
+
+/** What people like most, from every course: the first shelf of its kind (DR-2379). */
+function MostLiked({ courses, index, preview, onOpen }) {
+  const rows = useLikes('lesson');
+  const items = useMemo(() => {
+    const at = new Map(allLessons(courses).map((x) => [lessonLikeId(x.course.key || (x.course.meta && x.course.meta.key), x.lesson.id), x]));
+    return mostLiked(rows)
+      .map((id) => at.get(id))
+      .filter(Boolean)
+      .slice(0, 12)
+      .map((x) => ({ ...x, p: presentLesson(x.lesson, x.course, index, { preview }) }))
+      .filter((x) => x.p);
+  }, [rows, courses, index, preview]);
+  return (
+    <div data-testid="most-liked">
+      <Row icon="star" title="Most Liked" note="Tap Like on any lesson to add yours" items={items} onOpen={onOpen} />
+    </div>
   );
 }
 
@@ -801,6 +835,7 @@ export default function LearnStudio({
                   </div>
                 )}
               />
+              <MostLiked courses={courses} index={index} preview={preview} onOpen={openLesson} />
               <Row icon="star" title="Discover Something New" note="Hand-picked lessons" items={home.discover} onOpen={openLesson} />
               <Row icon="play" title="Recently Added" items={home.recentlyAdded} onOpen={openLesson} />
               {/* The picture shelves first, then the words (your record, the course list) below them (DR-1686). */}
