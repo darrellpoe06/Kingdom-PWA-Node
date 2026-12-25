@@ -8541,6 +8541,21 @@
       "notes": ""
     },
     {
+      "id": "l628-which-of-you-intending",
+      "date": "2026-12-25",
+      "task": "L628 lesson from app row 375f1ac9",
+      "drs": [
+        "DR-2354"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-lists-keep-last-choices",
       "date": "2026-12-01",
       "task": "The Learn home list and every course page keep the reader's last order, course and part on the device; a stale order or course falls back safely",

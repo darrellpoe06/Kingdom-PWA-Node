@@ -320,7 +320,8 @@ export const REVIEWED = Object.freeze({
   // ll574 No Man Can Serve Two Masters (DR-2225): two full-time jobs in one set of hours, telling is not permission, the small things (Matthew 6:24; Colossians 3:23; Luke 16:10).
   // ll581 If the Iron Be Blunt (DR-2233): staying a craftsman when the tools change, the seller named, no promise of tomorrow (Ecclesiastes 10:10; Exodus 31:3; Psalms 127:1).
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
-  business: ['ll624-', 'll581-', 'll574-', 'll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
+  business: ['ll628-', 'll624-', 'll581-', 'll574-', 'll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);
