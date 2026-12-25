@@ -15,14 +15,16 @@ jq -e '.gaps' /tmp/gaps.json > /dev/null || { echo "::error::no answer that can 
   echo
   jq -r 'if (.gaps|length)==0 then "Nothing has waited too long." else (.gaps[]|"- **\(.key)** \(.says): \(.waiting), oldest \(.oldest), open since \(.open_since)") end' /tmp/gaps.json
 } | tee /tmp/body.md >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"
-n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label workflow-gap --json number --jq '.[0].number // empty')
+# The house has no gh (DR-1916): the same requests, spoken directly.
+api() { curl -fsS -m 30 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/$1" "${@:2}"; }
+say() { jq -n --rawfile body /tmp/body.md --arg title "Workflow gaps: work waiting too long (rolling, DR-2326)" "$1"; }
+n=$(api 'issues?state=open&labels=workflow-gap&per_page=1' | jq -r '.[0].number // empty') || { echo "::error::the record of gaps could not be read"; exit 1; }
 if jq -e '(.gaps|length)>0' /tmp/gaps.json > /dev/null; then
-  gh label create workflow-gap --repo "$GITHUB_REPOSITORY" --color B60205 --description "Work that has waited too long (DR-2326)" 2>/dev/null || true
   if [ -n "$n" ]; then
-    gh issue edit "$n" --repo "$GITHUB_REPOSITORY" --body-file /tmp/body.md
+    say '{body: $body}' | api "issues/$n" -X PATCH -d @- > /dev/null || { echo "::error::the gaps were found and could not be written"; exit 1; }
   else
-    gh issue create --repo "$GITHUB_REPOSITORY" --title "Workflow gaps: work waiting too long (rolling, DR-2326)" --label workflow-gap --body-file /tmp/body.md
+    say '{title: $title, body: $body, labels: ["workflow-gap"]}' | api issues -X POST -d @- > /dev/null || { echo "::error::the gaps were found and could not be written"; exit 1; }
   fi
 elif [ -n "$n" ]; then
-  gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Nothing has waited too long."
+  api "issues/$n" -X PATCH -d '{"state":"closed"}' > /dev/null
 fi
