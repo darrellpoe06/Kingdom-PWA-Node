@@ -144,6 +144,12 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // 2026-12-25, train 24: feasts, days and traditions read in their setting, and walking as He walked.
+    'll631-',
+    // 2026-12-25, train 24: the Bereans' test of a word history, and the body of Christ.
+    'll627-',
+    // 2026-12-25, train 24: Revelation 12 read by the Word, the seed war and the remnant.
+    'll625-',
     // 2026-12-24, train 23: what the Word says of blood, and the only Blood that gives life.
     'll620-',
     // 2026-12-24, train 23: the Incarnation as the Word gives it, and not beyond what is written.
@@ -253,7 +259,8 @@ export const REVIEWED = Object.freeze({
   // ll572 The Servant Which Is Escaped (DR-2220): the cry for freedom and the law Yahweh gave for the runaway (Exodus 3:7; Deuteronomy 23:15; Romans 12:19).
   // ll580 Why Do the Heathen Rage (DR-2231): the house of Herod by the Word, Esau and Jacob, no people abhorred, the kingdom that could not be stopped (Acts 4:27; Acts 12:24; Deuteronomy 23:7).
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
-  history: ['ll589-', 'll580-', 'll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
+  // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
+  history: ['ll630-', 'll589-', 'll580-', 'll572-', 'll571-', 'll570-', 'll566-', 'll559-', 'll467-', 'll464-', 'll529-', 'll521-', 'll506-', 'll501-', 'll500-', 'll498-', 'll497-', 'll489-', 'll487-', 'll482-', 'll480-', 'll458-', 'pv-diop-two-cradles', 'pv-diop-precolonial-africa', 'pv-obenga-sound-laws', 'pv-obenga-negro-egyptian', 'pv-williams-ethiopias-oldest-daughter', 'pv-williams-the-enemy-within', 'pv-williams-master-plan', 'll71-', 'll149-', 'll251-', 'll259-', 'll260-', 'll262-', 'll266-', 'll267-', 'll387-',
     // ll393 He That Answereth a Matter Before He Heareth It (DR-1849; L449 folded in, DR-2153): blame before the facts, judge not, the apology that mends; the world as it is.
     'll393-',
     // ll450 Righteousness Exalteth a Nation (rebuilt in place, DR-2156; first DR-1994): Europe's troubles as reported, Babel as written, His verdicts in His own words (Proverbs 14:34; Amos 1:3; Jeremiah 18:8); the world as it is.
@@ -279,7 +286,8 @@ export const REVIEWED = Object.freeze({
   // L590 the 2030 census report: counted by families, the just weight, one blood (DR-2243)
   // L615 (DR-2314): seeing from the seat of the person served, asking before judging, rules weighed by who they land on; leadership.
   // L614 a city budget and its libraries: get wisdom, the ruler and the poor (DR-2313)
-  leadership: ['ll622-', 'll615-', 'll614-', 'll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
+  // 2026-12-25, train 24: accountability for those who bear the sword, and the guard against false witness.
+  leadership: ['ll623-', 'll622-', 'll615-', 'll614-', 'll590-', 'll588-', 'll587-', 'll586-', 'll575-', 'll471-', 'll441-', 'll532-', 'll451-', 'll507-', 'll515-', 'll437-', 'll502-', 'll3-', 'll12-', 'll38-', 'll75-', 'll253-', 'll284-',
     // ll461 To Dress It and to Keep It (DR-2092, rebuilt; DR-2007 house-built): a permitting law weighed by the Word (Genesis 2:15; Leviticus 25:23; Exodus 22:5).
     'll461-'],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
@@ -314,7 +322,9 @@ export const REVIEWED = Object.freeze({
   // ll558 Be Thou Diligent to Know the State of Thy Flocks (DR-2199): what lasts, getting paid to learn, the floor under the risk (Proverbs 27:23-24; Ecclesiastes 11:2).
   // ll574 No Man Can Serve Two Masters (DR-2225): two full-time jobs in one set of hours, telling is not permission, the small things (Matthew 6:24; Colossians 3:23; Luke 16:10).
   // ll581 If the Iron Be Blunt (DR-2233): staying a craftsman when the tools change, the seller named, no promise of tomorrow (Ecclesiastes 10:10; Exodus 31:3; Psalms 127:1).
-  business: ['ll581-', 'll574-', 'll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
+  // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
+  // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
+  business: ['ll628-', 'll624-', 'll581-', 'll574-', 'll558-', 'll555-', 'll548-', 'll528-', 'll505-', 'll516-', 'll439-', 'll504-', 'll503-', 'll496-', 'll134-', 'll144-', 'll192-', 'll197-', 'll284-', 'll338-', 'll367-'],
 });
 
 export const UNPLACED = Object.freeze(['ll317-', 'll341-']);

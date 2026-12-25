@@ -1709,6 +1709,21 @@
       "notes": "From a phone screenshot of the More menu"
     },
     {
+      "id": "l623-he-beareth-not-the-sword",
+      "date": "2026-12-25",
+      "task": "L623 lesson from app row 2e963bdb",
+      "drs": [
+        "DR-2348"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l429-fold",
       "date": "2026-12-22",
       "task": "Fold L429 into L382 (DR-2164)",
@@ -5572,6 +5587,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "l631-walk-even-as-he-walked",
+      "date": "2026-12-25",
+      "task": "L631 lesson from app row f6992c5c",
+      "drs": [
+        "DR-2357"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l555-diligent-in-his-business",
       "date": "2026-12-22",
       "task": "L555: diligent in his business",
@@ -5630,6 +5660,21 @@
       "wallClockHours": 0.75,
       "estimateWithoutAiHours": 8,
       "notes": "Darrell: Why can't we do it another way, we designed it. Applies DR-1360."
+    },
+    {
+      "id": "l627-upon-this-rock",
+      "date": "2026-12-25",
+      "task": "L627 lesson from app row 5bd98bf4",
+      "drs": [
+        "DR-2353"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "money-workbook-routing-2026-12-16",
@@ -7320,6 +7365,21 @@
       "notes": "Proven to catch 5 ways; the no-code revert exposed a hole in this change's own first test. No live proof yet: re-review 2026-12-03."
     },
     {
+      "id": "l630-treasures-of-wickedness",
+      "date": "2026-12-25",
+      "task": "L630 lesson from app row 6e1e84d4",
+      "drs": [
+        "DR-2356"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov120-the-word-is-very-nigh-unto-thee",
       "date": "2026-12-09",
       "task": "Sovereign A.I. week 120 from a video link sent through the Research page: where a giant mixture-of-experts model keeps the experts it is not using (three tiers by nearness, nothing pruned), the 512-token catch, and what the makers' own pages changed",
@@ -8614,6 +8674,21 @@
       "costUsd": null,
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
+      "id": "l628-which-of-you-intending",
+      "date": "2026-12-25",
+      "task": "L628 lesson from app row 375f1ac9",
+      "drs": [
+        "DR-2354"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -10243,6 +10318,21 @@
       "costUsd": null,
       "wallClockHours": 1.2,
       "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
+      "id": "l625-thy-seed-and-her-seed",
+      "date": "2026-12-25",
+      "task": "L625 lesson from app rows 79b47530 and 2fba73c5",
+      "drs": [
+        "DR-2351"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -12013,6 +12103,21 @@
       "costUsd": null,
       "wallClockHours": 0.4,
       "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
+      "id": "l624-he-that-gathereth-by-labour",
+      "date": "2026-12-25",
+      "task": "L624 lesson from app row 9aa36e1a",
+      "drs": [
+        "DR-2350"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
