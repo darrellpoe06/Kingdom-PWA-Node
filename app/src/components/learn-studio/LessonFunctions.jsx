@@ -75,7 +75,15 @@ export default function LessonFunctions({
       )}
       <Fold title="More with this lesson: talk together, color, search it out" testId="le-more">
         <ShowTheWordToggle />
-        <LessonMore module={lesson} course={course} schedule={course.schedule || []} signedIn={signedIn} handsOnLabel={handsOnLabel} unitNoun={noun} openLesson={openLesson} />
+        <LessonMore
+          module={lesson}
+          course={course}
+          schedule={course.schedule || []}
+          signedIn={signedIn}
+          handsOnLabel={handsOnLabel}
+          unitNoun={noun}
+          openLesson={openLesson}
+        />
       </Fold>
       {leader && lesson.facilitator && (
         <Fold title="Facilitator guide" testId="le-facilitator">

@@ -21,17 +21,37 @@ Element.prototype.scrollIntoView = () => {};
 const CATALOG = buildCatalogCourseDescriptors();
 const keyOf = (c) => c.key || c.meta.key;
 const rowsOf = (c) => c.schedule || [];
-let root = null; let box;
-afterEach(() => { if (root) { act(() => root.unmount()); box.remove(); } root = null; localStorage.clear(); });
+let root = null;
+let box;
+afterEach(() => {
+  if (root) {
+    act(() => root.unmount());
+    box.remove();
+  }
+  root = null;
+  localStorage.clear();
+});
 
 const openCourse = (key, props = {}) => {
   localStorage.clear();
   box = document.body.appendChild(document.createElement('div'));
   root = createRoot(box);
-  act(() => root.render(createElement(ChurchLearn, {
-    extraCourses: CATALOG, progress: {}, toggleModule: () => {}, quizState: {}, recordQuiz: () => {},
-    learnLevel: 'auto', setLearnLevel: () => {}, ageBand: 'adult', setAgeBand: () => {}, ...props,
-  })));
+  act(() =>
+    root.render(
+      createElement(ChurchLearn, {
+        extraCourses: CATALOG,
+        progress: {},
+        toggleModule: () => {},
+        quizState: {},
+        recordQuiz: () => {},
+        learnLevel: 'auto',
+        setLearnLevel: () => {},
+        ageBand: 'adult',
+        setAgeBand: () => {},
+        ...props,
+      })
+    )
+  );
   openLessonsArea(box);
   const pick = box.querySelector('#learn-course-pick');
   act(() => {
@@ -46,7 +66,10 @@ const long = CATALOG.filter((c) => rowsOf(c).length > 4);
 const look = [CATALOG.find((c) => keyOf(c) === 'living-lessons'), ...long.filter((c) => keyOf(c) !== 'living-lessons').slice(0, 4)];
 
 describe('a course page', () => {
-  it('there are long courses to look at', () => { expect(long.length).toBeGreaterThan(10); expect(look[0]).toBeTruthy(); });
+  it('there are long courses to look at', () => {
+    expect(long.length).toBeGreaterThan(10);
+    expect(look[0]).toBeTruthy();
+  });
 
   for (const c of look) {
     it(`${keyOf(c)}: the lessons are listed once, the list ends, and the rest is one tap away`, () => {
