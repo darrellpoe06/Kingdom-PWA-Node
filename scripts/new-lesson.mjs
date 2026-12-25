@@ -144,6 +144,7 @@ export const ADDED = '${added}';
 // WHAT WAS SENT (DR-2284): it was sent because it is mostly agreed with. Say plainly what it says, start from
 // what is true in it and prove that by the Word, test its numbers against the record, and correct only what the
 // Word or the record corrects. Judge fruit (John 7:24; Matthew 7:16-20) and do not condemn the person.
+// The verdict is the Son's (John 5:22): never say no one is condemned and stop at John 3:17; John 3:18 goes with it (DR-2359).
 export const UNCHECKED = '${W('what was not read back, which hosts refused, and re-review: YYYY-MM-DD; or delete this export')}';
 
 export default {

@@ -20,6 +20,7 @@ import {
   voiceFaults,
   adversaryFaults,
   spiritFaults,
+  halfVerdictFaults,
   directionFaults,
   bandShareFaults,
   overlapFaults,
@@ -172,5 +173,14 @@ describe('PROVEN TO CATCH: a spirit that is not Him, with a capital (DR-2286)', 
     expect(spiritFaults({ lesson: 'What does it call them? Spirits.' })).toEqual(['Spirits']);
     expect(spiritFaults({ lesson: 'an Evil Spirit, and the Holy Spirit of Yahweh' })).toEqual(['Evil Spirit']);
     expect(spiritFaults({ lesson: '"the seven Spirits of God" (Revelation 5:6), and His Spirit' })).toEqual([]);
+  });
+});
+
+describe('PROVEN TO CATCH: John 3:17 without John 3:18 (DR-2359)', () => {
+  it('names the line Darrell stopped on, and leaves the whole truth alone', () => {
+    expect(halfVerdictFaults({ lesson: 'We judge by fruit, and no one here is condemned: the Son came to save (John 3:17).' })).toHaveLength(1);
+    expect(halfVerdictFaults({ lesson: 'The man isn’t condemned: He came to save.' })).toHaveLength(1);
+    expect(halfVerdictFaults({ lesson: 'The verdict belongs to the Son, and whoever believes on Him is not condemned (John 3:18).' })).toEqual([]);
+    expect(halfVerdictFaults({ lesson: 'We judge each by its fruit and condemn no one.' })).toEqual([]);
   });
 });
