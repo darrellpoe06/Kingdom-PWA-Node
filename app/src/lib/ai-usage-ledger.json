@@ -13682,6 +13682,21 @@
       "notes": "Traced to the sentence cut and the chip stops making a wordless NAS piece that handed the rest to the phone; tests proven against origin/main; books fold summary skipped in the mixed case (L140)."
     },
     {
+      "id": "l644-old-idol-new-form",
+      "date": "2026-12-25",
+      "task": "Lesson L644 from app row bb32c734",
+      "drs": [
+        "DR-2371"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov138-no-smith-found",
       "date": "2026-12-22",
       "task": "sov138: there was no smith found",

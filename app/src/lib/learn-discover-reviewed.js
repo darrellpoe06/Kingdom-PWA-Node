@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L644: the old idol in a new form, AI and the image of Yahweh (DR-2371)
+    'll644-',
     // 2026-12-24, train 23: the unseen world answered by the Word, without paranoia, sensation or superstition.
     'll619-',
     // L613 four questions for every feed: the simple believeth every word (DR-2300)
