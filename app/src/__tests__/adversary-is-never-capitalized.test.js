@@ -38,7 +38,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { NEVER_CAPITALIZED, NEVER_CAPITALIZED_SPIRITS } from '../lib/typographic-theology.js';
+import { NEVER_CAPITALIZED } from '../lib/typographic-theology.js';
+import { SPIRITS, NOT_HIM } from './helpers/living-lesson-gate.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HERE, '..');
@@ -159,8 +160,6 @@ describe('the adversary is never capitalized in anything we author', () => {
 // were guarded and the word "spirits" was not. Quotations stay as the text has
 // them ("the seven Spirits of God", Revelation 5:6). A capital "Spirit" beside
 // a word that can only mean a man's spirit or an evil one is caught as well.
-const SPIRITS = new RegExp(`\\b(${NEVER_CAPITALIZED_SPIRITS.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join('|')})\\b`, 'g');
-const NOT_HIM = /\b([Ee]vil|[Uu]nclean|[Ff]amiliar|[Ll]ying|[Ss]educing|[Ff]oul|[Dd]eaf|[Dd]umb|[Hh]uman|[Bb]roken|[Cc]ontrite|[Ww]illing|[Rr]uling [Yy]our( [Oo]wn)?|[Rr]ule [Yy]our) Spirits?\b/g;
 // A JSON file escapes its quotes; a double-quoted span there is still a quotation.
 const spoken = (src) => ourVoice(src.replace(/\\"[\s\S]*?\\"/g, ' '));
 

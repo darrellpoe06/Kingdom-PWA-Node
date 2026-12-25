@@ -25,13 +25,15 @@ The reader learns who He is, can check the claim by opening the Bible and counti
 2. What was said is honored where it is right: the word does land wrong now, and we do have a spirit from Yahweh. Only the claim of a planted evil word is corrected, by the text.
 3. In our own talk we say Holy Spirit; the King James stays as it stands. No one is mocked for either name.
 4. Every count in the lesson is counted again by its test.
+5. **Every lesson rule runs before a lesson is sent** (Darrell, 23:27 to 23:29 CT: iterations of better, on evidence). `scripts/check-lesson.mjs` finds every test that reads the lesson catalog and runs them. The rule that only the Holy Spirit carries a capital (DR-2286) is also in each new lesson's own test.
 
 ## Gaps
 
 | Where | Before | After |
 |---|---|---|
+| Lesson rules | two lessons went red in one night, about twenty minutes after they were sent, on rules their own tests did not hold | one command runs them all first |
 | Lessons | L520 answers one claim in a paragraph | L626 teaches the word, the claim, the older Bibles and the spirit in man |
 
 ## Verification
 
-`living-lessons-ll626-*.test.js`. The manuscripts themselves were not seen; the older facts come from published sources named in the lesson file.
+`living-lessons-ll626-*.test.js`, `check-lesson.test.js`, `living-lesson-gate.test.js`. The manuscripts themselves were not seen; the older facts come from published sources named in the lesson file.

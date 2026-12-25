@@ -19,6 +19,7 @@ import {
   yahwehInQuoteFaults,
   voiceFaults,
   adversaryFaults,
+  spiritFaults,
   directionFaults,
   bandShareFaults,
   overlapFaults,
@@ -163,5 +164,13 @@ describe('a published work the lesson DECLARES is not read as a verse, and nothi
     expect(verbatimFaults([`${said} and "The joy of the LORD is your strength" (Nehemiah 8:10)`], W)).toEqual([
       '(Nehemiah 8:10) is not the verse: The joy of the LORD is your strength',
     ]);
+  });
+});
+
+describe('PROVEN TO CATCH: a spirit that is not Him, with a capital (DR-2286)', () => {
+  it('names the word L626 opened an answer with, and leaves Him and the Word alone', () => {
+    expect(spiritFaults({ lesson: 'What does it call them? Spirits.' })).toEqual(['Spirits']);
+    expect(spiritFaults({ lesson: 'an Evil Spirit, and the Holy Spirit of Yahweh' })).toEqual(['Evil Spirit']);
+    expect(spiritFaults({ lesson: '"the seven Spirits of God" (Revelation 5:6), and His Spirit' })).toEqual([]);
   });
 });
