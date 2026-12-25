@@ -4537,6 +4537,24 @@
       "notes": "prompt rule, check, proving test"
     },
     {
+      "id": "lesson-ll632-nas-b55b0b4c",
+      "date": "2026-12-25",
+      "task": "L632 Restitution and Justice in Times of Crisis: a Living Lesson built on the NAS by the lesson builder from row(s) 0b4ec2d3, written by tower-right",
+      "drs": [
+        "DR-2358"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 129404,
+        "out": 19984
+      },
+      "costUsd": null,
+      "wallClockHours": 0.33,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "downloads-switch-off",
       "date": "2026-11-25",
       "task": "Downloads were PoeTech+ or the pass; one switch now keeps every download door closed by default, with a copy request to the administration",
