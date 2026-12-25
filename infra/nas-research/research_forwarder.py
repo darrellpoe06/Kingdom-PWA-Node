@@ -25,6 +25,12 @@
 # (The Funnel mount /research is STRIPPED by tailscale, so the bare paths
 # arrive; the prefixed spellings are served too, for a proxy that does not.)
 #
+# OUR OWN ROAD FIRST (DR-2344, 2026-12-24). Every question came back 504: the web
+# search sites refuse us and Vane then ran past every limit. /ask now goes to the
+# libraries and records directly (research_sources.py), reads what they say, and
+# the tower answers from those words in one call. Vane is still asked, with the
+# time that is left, whenever our own road finds nothing to stand on.
+#
 # NOT VERIFIED, AND SAYS SO (DR-0076). Vane's [n] citation marks are the model
 # following a prompt; nothing checks that a source supports its sentence. Every
 # answer leaves here marked "verified": false, and a research answer enters a
@@ -56,6 +62,9 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import research_sources  # noqa: E402 -- the file beside this one
+
 TOKEN_FILE_DEFAULT = "/volume1/PoeTech/secrets/chat-bridge-token.txt"
 VANE_UPSTREAM_DEFAULT = "http://127.0.0.1:3017"
 # NEVER "*": this road carries a bearer. One origin is echoed, anything else
@@ -79,6 +88,7 @@ MAX_INFLIGHT = 1
 MAX_QUERY_CHARS = 4000
 MAX_BODY_BYTES = 8192
 ASK_TIMEOUT = 180
+OUR_SEARCH_SECONDS = 25   # what our own road may spend at the libraries before the tower reads
 HEALTH_TIMEOUT = 6
 SOURCES_MAX = 12
 MODES = ("speed", "balanced", "quality")
@@ -156,8 +166,11 @@ UNVERIFIED_NOTE = ("Sources are what the search returned; the answer's [n] marks
 
 def code_sha():
     try:
-        with open(os.path.abspath(__file__), "rb") as fh:
-            return hashlib.sha256(fh.read()).hexdigest()[:16]
+        both = hashlib.sha256()   # the installer's `cat` of the same two files, in this order
+        for name in (os.path.abspath(__file__), os.path.abspath(research_sources.__file__)):
+            with open(name, "rb") as fh:
+                both.update(fh.read())
+        return both.hexdigest()[:16]
     except OSError:
         return "unknown"
 
@@ -189,6 +202,10 @@ def _pick(models, preferred, fallback):
             if want in k:
                 return k
     return None
+
+
+OUR_NOTE = ("Each source's words were found in that source. Two separate sources settle a thing; "
+            "read them before relying on a sentence.")
 
 
 def choose_models(providers_doc):
@@ -430,11 +447,40 @@ class Tower:
         return True, host
 
 
-def health(vane, tower=None):
+def tower_models(tower):
+    """The chat model the tower itself holds, asked of the tower, not of Vane."""
+    with urllib.request.urlopen(tower.base() + "/api/tags", timeout=tower.timeout) as r:
+        names = [{"key": m.get("name", "")} for m in json.loads(r.read().decode("utf-8")).get("models") or []]
+    return _pick(names, CHAT_PREFERRED, CHAT_FALLBACK)
+
+
+def our_road(ask, tower, sources, timeout):
+    """The answer from the libraries and records themselves, or None when they gave nothing to stand on."""
+    if sources is None or tower is None:
+        return None
+    model = tower_models(tower)
+    if not model:
+        return None
+    got = sources.find(ask["query"], kinds=ask["sources"])
+    res = sources.answer(ask["query"], got["found"], lambda system, user: tower_chat(tower.base(), model, system, user, timeout))
+    if not res:
+        return None
+    return {"answer": res["answer"], "sources": res["sources"], "model": model, "verified": False, "note": OUR_NOTE,
+            "road": "libraries", "settled": res["settled"]}
+
+
+def health(vane, tower=None, own=False):
     if tower is not None:
         ok, why = tower.state()
         if not ok:
             return 503, {"ok": False, "reason": why, "code": code_sha()}
+    if own:
+        try:
+            model = tower_models(tower)
+        except (urllib.error.URLError, socket.timeout, OSError, ValueError):
+            model = None
+        if model:
+            return 200, {"ok": True, "chat": model, "embedding": None, "code": code_sha(), "road": "libraries", "tower": tower.state()[1]}
     try:
         doc = vane.providers()
     except (urllib.error.URLError, socket.timeout, OSError, ValueError) as e:
@@ -448,7 +494,7 @@ def health(vane, tower=None):
     return 200, out
 
 
-def make_handler(vane, token, ask_timeout=ASK_TIMEOUT, tower=None):
+def make_handler(vane, token, ask_timeout=ASK_TIMEOUT, tower=None, sources=None):
     inflight = threading.BoundedSemaphore(MAX_INFLIGHT)
 
     class Handler(BaseHTTPRequestHandler):
@@ -496,7 +542,7 @@ def make_handler(vane, token, ask_timeout=ASK_TIMEOUT, tower=None):
 
         def do_GET(self):
             if self._path() in HEALTH_PATHS:
-                code, obj = health(vane, tower)
+                code, obj = health(vane, tower, own=sources is not None and tower is not None)
                 return self._json(code, obj)
             return self._json(404, {"error": "not found"})
 
@@ -514,7 +560,8 @@ def make_handler(vane, token, ask_timeout=ASK_TIMEOUT, tower=None):
                 return self._json(503, {"error": "a question is already being answered; ask again in a minute"})
             try:
                 try:
-                    chosen, why = choose_models(vane.providers())
+                    model = tower_models(tower) if sources is not None else None
+                    chosen, why = ({"chat": model}, None) if model else choose_models(vane.providers())
                 except (urllib.error.URLError, socket.timeout, OSError, ValueError) as e:
                     return self._json(503, {"error": f"Vane is not answering: {e}"})
                 if not chosen:
@@ -591,6 +638,17 @@ def make_handler(vane, token, ask_timeout=ASK_TIMEOUT, tower=None):
             if not inflight.acquire(blocking=False):
                 return self._json(503, {"error": "a question is already being answered; ask again in a minute"})
             try:
+                began = time.monotonic()
+                try:
+                    ours = our_road(ask, tower, sources, max(30, ask_timeout - OUR_SEARCH_SECONDS))
+                except (urllib.error.URLError, socket.timeout, OSError, ValueError) as e:
+                    sys.stderr.write("research: our own road did not finish (%s); trying Vane\n" % type(e).__name__)
+                    ours = None
+                if ours:
+                    return self._json(200, ours)
+                left = ask_timeout - (time.monotonic() - began)
+                if sources is not None and left < 20:
+                    return self._json(504, {"error": f"no answer within {ask_timeout}s"})
                 try:
                     chosen, why = choose_models(vane.providers())
                 except (urllib.error.URLError, socket.timeout, OSError, ValueError) as e:
@@ -607,7 +665,7 @@ def make_handler(vane, token, ask_timeout=ASK_TIMEOUT, tower=None):
                     "stream": False,
                 }
                 try:
-                    res = vane.search(payload, ask_timeout)
+                    res = vane.search(payload, left)
                 except socket.timeout:
                     return self._json(504, {"error": f"no answer within {ask_timeout}s"})
                 except urllib.error.HTTPError as e:
@@ -929,8 +987,6 @@ def _selftest():
     write_url(tower_url + "\n")
     s, b, _ = req("GET", "/health", auth=None)
     check(s == 200, "the road comes back the moment the tower answers again")
-    gpu.shutdown()
-    gpu.server_close()
     write_url(tower_url + "\n")
 
     # --- Vane down --------------------------------------------------------
@@ -943,6 +999,30 @@ def _selftest():
     s, _, _ = req("POST", "/ask", body={"query": "anyone there?"})
     check(s == 503, "a question while Vane is down: 503, not a hang")
 
+    # OUR OWN ROAD (DR-2344): with Vane down, the libraries and the tower still answer.
+    write_url(tower_url + "\n")
+
+    class FakeLibraries:
+        found = [{"title": "The scrolls", "url": "https://www.loc.gov/item/1", "words": "The first scrolls were found in 1947 in caves near Qumran.", "by": "Library of Congress", "kind": "record", "when": ""}]
+        answer = staticmethod(research_sources.answer)
+
+        @classmethod
+        def find(cls, question, kinds=("web",)):
+            return {"asked": question, "found": cls.found, "doors": []}
+
+    srv.RequestHandlerClass = make_handler(Vane(f"http://127.0.0.1:{up.server_port}"), token, ask_timeout=40, tower=tower, sources=FakeLibraries)
+    s, b, _ = req("GET", "/health", auth=None)
+    check(s == 200 and b.get("road") == "libraries", "with Vane down, health is good on our own road")
+    state["chat"] = json.dumps({"answer": "They were found in 1947 near Qumran [1].", "from": [{"n": 1, "quote": "found in 1947 in caves near Qumran"}]})
+    s, b, _ = req("POST", "/ask", body={"query": "Where were the scrolls found?"})
+    check(s == 200 and b["sources"][0]["url"] == "https://www.loc.gov/item/1", "the libraries answer, with the source it came from")
+    check(b.get("verified") is False and b.get("settled") is False, "one source is shown and settles nothing by itself")
+    state["chat"] = json.dumps({"answer": "They were found on the moon [1].", "from": [{"n": 1, "quote": "found on the moon by astronauts"}]})
+    s, b, _ = req("POST", "/ask", body={"query": "Where were the scrolls found?"})
+    check(s != 200, "an answer whose quote no source holds never leaves this door")
+
+    gpu.shutdown()
+    gpu.server_close()
     srv.shutdown()
     print("research selftest: " + ("OK" if not failures else f"{len(failures)} FAILURE(S)"))
     return 1 if failures else 0
@@ -960,7 +1040,7 @@ def main():
     if not token:
         print("research: no family bearer token -- refusing to start an unlocked door", file=sys.stderr)
         sys.exit(2)
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Vane(a.upstream), token, tower=Tower()))
+    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Vane(a.upstream), token, tower=Tower(), sources=research_sources))
     print(f"research on 127.0.0.1:{a.port} -> {a.upstream} (code {code_sha()})")
     srv.serve_forever()
 

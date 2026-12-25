@@ -841,8 +841,8 @@ const NODES = [
     seeds: [],
   }),
   app('app/src/lib/research.js', {
-    id: 'research', name: 'Research (Vane: an answer with its sources)',
-    purpose: 'Asks one question of the research road on the NAS: Vane searches the web through our own SearxNG, answers on our own model, and returns the sources, marked unverified (DR-1101; the first tool DR-1099 brought home).',
+    id: 'research', name: 'Research (an answer with its sources)',
+    purpose: 'Asks one question of the research road on the NAS: the libraries and records themselves first (DR-2344), then Vane through our own SearxNG, answered on our own model with the sources, marked unverified (DR-1101).',
     reads: [{ res: 'device:family-key', file: 'app/src/components/ResearchTry.jsx', token: 'bridgeToken' }, { res: 'http:research', token: '/research' }],
     // Not `seeds: ['research-section']`: this module produces no row the section
     // reads back — the section imports it as a library for the road's /health
