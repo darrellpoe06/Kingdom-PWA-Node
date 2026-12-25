@@ -7605,6 +7605,21 @@
       "notes": ""
     },
     {
+      "id": "ll647-judahs-song",
+      "date": "2026-12-25",
+      "task": "L647 lesson from Darrell's notes on Judah's praise under persecution",
+      "drs": [
+        "DR-2380"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov127-the-honour-of-kings-is-to-search-out-a-matter",
       "date": "2026-12-15",
       "task": "Sovereign A.I. week 127 from an app lesson row (0d659ae2-e1f8-4ca7-992f-1e07839d23ec): a live firewall audit against PCI DSS, Word first, four bands, verse generator, pinned gate, decision record",
