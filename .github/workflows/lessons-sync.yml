@@ -61,6 +61,7 @@ jobs:
         if: steps.armed.outputs.armed == 'true'
         working-directory: app
       - name: Gate the code, then write the sync SQL (refused on any failure)
+        env: { CHOKIDAR_USEPOLLING: '1' } # the NAS ran out of file watchers (run 51691648); nothing here needs one
         if: steps.armed.outputs.armed == 'true'
         working-directory: app
         run: |
