@@ -142,6 +142,10 @@ export function mergeStudy(local, cloud) {
 
 // --- I/O: fetch / push / subscribe (owner-only via RLS; all fail-soft) --------
 
+// One person with two joined accounts can hold two copies of the same entry (DR-2377). The
+// merge keeps the last one it reads, so the newest is read last. Never dropped, only ordered.
+export const newestLast = (rows) => [...(rows || [])].sort((a, b) => String(a.updated_at || '').localeCompare(String(b.updated_at || '')));
+
 async function ownedSession() {
   try {
     const { data } = await supabase.auth.getSession();
@@ -161,7 +165,7 @@ export async function fetchStudyCloud() {
     ]);
     if (e1) { console.warn('[study-sync] entries fetch failed:', e1); return null; }
     if (e2) console.warn('[study-sync] spaces fetch failed:', e2);
-    return { rows: rows || [], label: spaces?.[0]?.label || '' };
+    return { rows: newestLast(rows), label: spaces?.[0]?.label || '' };
   } catch (err) {
     console.warn('[study-sync] fetch failed:', err);
     return null;

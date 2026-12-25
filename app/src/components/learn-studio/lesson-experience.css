@@ -1366,8 +1366,7 @@
 }
 .le-root--darkpage .le-book-lead,
 .le-root--darkpage .le-wordfirst-k,
-.le-root--darkpage .le-bb.on,
-.le-root--darkpage .le-bb--aloud {
+.le-root--darkpage .le-bb.on {
   color: #f0a79c;
 }
 .le-root--darkpage .le-quiz-opt,

@@ -468,7 +468,21 @@
       "to": 24572,
       "dr": "DR-2379",
       "reason": "Three lines: the likes check on the live database, that a signed-out person reads counts and cannot like, and that no name is in the answer (0395)."
+    },
+    {
+      "date": "2026-12-25",
+      "from": 24572,
+      "to": 24615,
+      "dr": "DR-2377",
+      "reason": "One new workflow, one-account-e2e.yml: real sign-ins before, during and after two accounts become one, on the house's own version of the sign-in service. Its logic is in scripts/one-account-e2e.sh. Raised to the measured total."
+    },
+    {
+      "date": "2026-12-25",
+      "from": 24615,
+      "to": 24616,
+      "dr": "DR-2377",
+      "reason": "One line: the real sign-in test also runs when 0400 changes (a phone or an email, with the PIN or the password)."
     }
   ],
-  "totalLines": 24572
+  "totalLines": 24616
 }

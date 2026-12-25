@@ -31,7 +31,7 @@ import { resolveSupabaseConfig, currentHostname, purgePreviewForeignState } from
 import { normalizePhone, formatPhoneDisplay } from './phone-number.js';
 
 export { formatPhoneDisplay };
-import { phoneSignIn } from './one-account.js';
+import { eitherWaySignIn, phoneSignIn } from './one-account.js';
 
 // PREVIEW ISOLATION (2026-10-28, lib/preview-isolation.js): on a preview host
 // (*.vercel.app, a Pages branch alias) the client is built against a stub that
@@ -247,7 +247,24 @@ export async function signUpWithPassword(email, password, displayName) {
 export async function signInWithPassword(email, password) {
   const v = validateSignIn(email, password);
   if (v.error) return v;
-  return supabase.auth.signInWithPassword({ email: v.email, password });
+  const first = await supabase.auth.signInWithPassword({ email: v.email, password });
+  // Six digits may be the PIN of the phone on this account (DR-2377). The password goes first.
+  if (!first.error || !/^\d{6}$/.test(password)) return first;
+  const second = await eitherWaySignIn(supabase, v.email, password);
+  if (!second.error) return second;
+  return second.error.reason === 'wait' ? { ...second, error: { ...second.error, message: WAIT_WORDS } } : first;
+}
+const WAIT_WORDS = 'Too many tries from here just now. Your phone number with its PIN, your email with its password, and Google all still work.';
+
+/** A phone number with the password of the email on the same account (DR-2377). */
+export async function signInWithPhonePassword(rawPhone, password) {
+  if (!normalizePhone(rawPhone)) return { error: { message: 'Please enter a valid phone number.' } };
+  if (!password) return { error: { message: 'Please enter your password.' } };
+  const r = await eitherWaySignIn(supabase, rawPhone, password);
+  if (!r.error) return r;
+  if (r.error.reason === 'wait') return { ...r, error: { ...r.error, message: WAIT_WORDS } };
+  if (r.error.reason === 'no-match') return { ...r, error: { ...r.error, message: 'That number and password do not match an account.' } };
+  return r;
 }
 
 // -----------------------------------------------------------------------------

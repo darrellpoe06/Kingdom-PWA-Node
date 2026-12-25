@@ -1444,6 +1444,11 @@ const NODES = [
     purpose: 'Which migrations reached the live database, read in the app.',
     reads: [{ res: 'db:_sovereign_replay', file: 'infra/supabase/migrations-auto/0235-the-migration-ledger-the-app-shows-is-the-live-ones.sql', token: 'FROM public._sovereign_replay' }], seeds: [],
   }),
+  wf('one-account-e2e.yml', {
+    id: 'one-account-e2e', name: 'Two accounts become one, with real sign-ins',
+    purpose: 'Signs in for real by phone, email and link, joins two made-up accounts both ways, and takes them apart, before a change to that road can reach a person (DR-2377).',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [], ends: 'A check. A red run stops the change that broke it.',
+  }),
   wf('pr-janitor.yml', {
     id: 'pr-janitor', name: 'PR janitor', purpose: 'Closes PRs that carry nothing beyond main.',
     reads: [{ res: 'gh:pr', token: 'gh pr list' }], writes: [], seeds: [],
@@ -2656,12 +2661,14 @@ const NODES = [
     purpose: 'Checks a number and PIN, adds the other way in, and moves a device to the account that was kept',
     reads: [
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_phones' },
+      { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'FROM account_places' },
       { res: 'db:account_joins', token: 'account_joins?retired=' },
       { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_join_moves WHERE join_id' }, // account_unjoin puts them back
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM phone_sign_in_misses' }, // slows guessing
     ],
     writes: [
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_phones' },
+      { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'INSERT INTO account_places' },
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO phone_sign_in_misses' },
       { res: 'db:account_joins', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_joins' },
       { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_join_moves' },

@@ -21,7 +21,7 @@ import React, { useState, useEffect } from 'react';
 import { authErrorMessage } from '../lib/auth-error-message.js';
 import {
   signUpWithPassword, signInWithPassword, validateCredentials, validateSignIn, sendRoyaltyLink,
-  signUpWithPhonePin, signInWithPhonePin, validatePhonePin, signInWithGoogle,
+  signUpWithPhonePin, signInWithPhonePin, signInWithPhonePassword, validatePhonePin, signInWithGoogle,
 } from '../lib/supabase.js';
 import { signInWithGooglePopup } from '../lib/oauth-popup.js';
 import { primeAuthProviders, guardProviderCached, guardProvider, resetAuthProvidersCache, cachedProviderStatus } from '../lib/auth-providers.js';
@@ -59,6 +59,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   // leading with phone+PIN there would hand them a login that cannot match
   // their invitation (caught on the door's first render check, 2026-08-26).
   const [usePhonePin, setUsePhonePin] = useState(startWith !== 'email');
+  const [phonePassword, setPhonePassword] = useState(false); // this number, with the password of the email beside it
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', phone: '', pin: '', pinConfirm: '' });
   const [error, setError] = useState('');
   // The backend's raw words, rendered SMALL under the friendly sentence so a
@@ -169,7 +170,8 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   const submitPhonePin = async (e) => {
     e.preventDefault();
     setError(''); setErrorDetail('');
-    const v = validatePhonePin(form.phone, form.pin);
+    const byPassword = !isSignup && phonePassword;
+    const v = byPassword ? {} : validatePhonePin(form.phone, form.pin);
     if (v.error) { setError(v.error.message); return; }
     if (isSignup) {
       if (!form.name.trim()) { setError('Please add your name.'); return; }
@@ -178,7 +180,9 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
     setStatus('working');
     const res = isSignup
       ? await signUpWithPhonePin(form.phone, form.pin, form.name)
-      : await signInWithPhonePin(form.phone, form.pin);
+      : byPassword
+        ? await signInWithPhonePassword(form.phone, form.password)
+        : await signInWithPhonePin(form.phone, form.pin);
     if (res.error) {
       setStatus('idle');
       const m1 = authErrorMessage(res.error, 'That didn’t work — please check your phone number and PIN.');
@@ -300,7 +304,9 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
           </>
         )}
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-          No email needed — just your phone number and a 6-digit PIN. {isSignup ? 'Have an email too? Add it after, and either one opens this account.' : 'Enter the PIN you set up.'}
+          {!isSignup && phonePassword
+            ? 'Your phone number, and the password you use with your email.'
+            : `No email needed — just your phone number and a 6-digit PIN. ${isSignup ? 'Have an email too? Add it after, and either one opens this account.' : 'Enter the PIN you set up.'}`}
         </p>
         <form onSubmit={submitPhonePin} noValidate>
           {isSignup && (
@@ -313,10 +319,22 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
             <label htmlFor="pa-phone" className={labelCls}>Cell phone number</label>
             <input id="pa-phone" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} className={inputCls} autoComplete="tel" placeholder="(555) 555-5555" />
           </div>
+          {!isSignup && phonePassword ? (
+          <div className="mb-3">
+            <label htmlFor="pa-phone-password" className={labelCls}>Your password</label>
+            <input id="pa-phone-password" type="password" value={form.password} onChange={set('password')} className={inputCls} autoComplete="current-password" />
+          </div>
+          ) : (
           <div className="mb-3">
             <label htmlFor="pa-pin" className={labelCls}>{isSignup ? 'Choose a 6-digit PIN' : 'Your 6-digit PIN'}</label>
             <input id="pa-pin" type="password" inputMode="numeric" maxLength={6} value={form.pin} onChange={set('pin')} className={inputCls} autoComplete={isSignup ? 'new-password' : 'current-password'} />
           </div>
+          )}
+          {!isSignup && (
+            <button type="button" data-testid="phone-pin-or-password" onClick={() => { setPhonePassword((x) => !x); setError(''); }} className="mb-3 min-h-[44px] text-xs text-[#5A5751] underline hover:text-[#1A1815]">
+              {phonePassword ? 'Use my 6-digit PIN' : 'Use my password with this number'}
+            </button>
+          )}
           {isSignup && (
             <div className="mb-3">
               <label htmlFor="pa-pinconfirm" className={labelCls}>Confirm your PIN</label>
@@ -413,7 +431,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
             {isSignup ? 'Create your profile' : 'Welcome back'}
           </h2>
           <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-            {isSignup ? 'Name, email, and a password — that’s it. This device stays signed in.' : 'Sign in with your email and password.'}
+            {isSignup ? 'Name, email, and a password — that’s it. This device stays signed in.' : 'Sign in with your email, and your password or your PIN.'}
           </p>
         </>
       )}
@@ -430,7 +448,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
           <input id="pa-email" type="email" value={form.email} onChange={set('email')} className={inputCls} autoComplete="email" />
         </div>
         <div className="mb-3">
-          <label htmlFor="pa-password" className={labelCls}>Password <span className="text-[#5A5751] font-normal">(at least 8 characters)</span></label>
+          <label htmlFor="pa-password" className={labelCls}>Password <span className="text-[#5A5751] font-normal">{isSignup ? '(at least 8 characters)' : 'or your 6-digit PIN'}</span></label>
           <input id="pa-password" type="password" value={form.password} onChange={set('password')} className={inputCls} autoComplete={isSignup ? 'new-password' : 'current-password'} />
         </div>
         {isSignup && (
