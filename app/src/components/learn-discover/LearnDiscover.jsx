@@ -17,6 +17,7 @@
 // is the mockup's red, black and gold).
 // =============================================================================
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { setAllSort } from '../../lib/likes-store.js';
 import './learn-discover.css';
 import INDEX from '../../lib/learn-discover-index.json';
 import DATES from '../../lib/lesson-dates.json';
@@ -387,8 +388,11 @@ export default function LearnDiscover({
         </form>
         <p className="ld-help">Search a question, topic, scripture, or life situation (e.g., anxiety, marriage, money, purpose)</p>
         {/* The lesson list is one tap from the front of Learn (DR-2034). */}
-        <button type="button" className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2" onClick={() => onOpenArea && onOpenArea('latest')} data-testid="ld-lesson-list">
+        <button type="button" className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2" onClick={() => { setAllSort('newest'); if (onOpenArea) onOpenArea('latest'); }} data-testid="ld-lesson-list">
           All Lessons, Newest First
+        </button>
+        <button type="button" className="ld-browse ld-browse-wide focus-visible:outline focus-visible:outline-2" onClick={() => { setAllSort('hearts'); if (onOpenArea) onOpenArea('latest'); }} data-testid="ld-most-hearts">
+          Most Hearts
         </button>
         <div className="ld-chips" role="group" aria-label="Suggested questions" data-testid="ld-suggested">
           {EXAMPLES.map((q) => (

@@ -21,7 +21,7 @@ import {
   findPresentedLesson,
 } from '../../lib/learn-presentation/presentation.js';
 import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
-import { useLikes, mostLiked, lessonLikeId } from '../../lib/likes.js';
+import { useLikes, mostLiked, mineLiked, lessonLikeId } from '../../lib/likes.js';
 import { allLessons } from '../../lib/learn-presentation/presentation.js';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { lessonUrl, lessonSharePayload, lessonDoorFor, shareLink } from '../../lib/lesson-links.js';
@@ -154,20 +154,20 @@ function Card({ x, onOpen }) {
 }
 
 /** What people like most, from every course: the first shelf of its kind (DR-2379). */
-function MostLiked({ courses, index, preview, onOpen }) {
+function MostLiked({ courses, index, preview, onOpen, mine = false }) {
   const rows = useLikes('lesson');
   const items = useMemo(() => {
     const at = new Map(allLessons(courses).map((x) => [lessonLikeId(x.course.key || (x.course.meta && x.course.meta.key), x.lesson.id), x]));
-    return mostLiked(rows)
+    return (mine ? mineLiked(rows) : mostLiked(rows))
       .map((id) => at.get(id))
       .filter(Boolean)
       .slice(0, 12)
       .map((x) => ({ ...x, p: presentLesson(x.lesson, x.course, index, { preview }) }))
       .filter((x) => x.p);
-  }, [rows, courses, index, preview]);
+  }, [rows, courses, index, preview, mine]);
   return (
-    <div data-testid="most-liked">
-      <Row icon="star" title="Most Liked" note="Tap the heart on any lesson to add yours" items={items} onOpen={onOpen} />
+    <div data-testid={mine ? 'your-hearts' : 'most-liked'}>
+      <Row icon="star" title={mine ? 'Your Hearts' : 'Most Hearts'} note={mine ? 'The lessons you gave a heart' : 'Tap the heart on any lesson to add yours'} items={items} onOpen={onOpen} />
     </div>
   );
 }
@@ -702,6 +702,8 @@ export default function LearnStudio({
               <div data-testid="ls-closest">
                 <Row icon="play" title="Closest to Finished" note="Started, furthest along first" items={home.closestToFinished} onOpen={openLesson} />
               </div>
+              <MostLiked courses={courses} index={index} preview={preview} onOpen={openLesson} />
+              <MostLiked mine courses={courses} index={index} preview={preview} onOpen={openLesson} />
             </div>
           )}
           <div className="ls-top">
@@ -831,7 +833,6 @@ export default function LearnStudio({
                   </div>
                 )}
               />
-              <MostLiked courses={courses} index={index} preview={preview} onOpen={openLesson} />
               <Row icon="star" title="Discover Something New" note="Hand-picked lessons" items={home.discover} onOpen={openLesson} />
               <Row icon="play" title="Recently Added" items={home.recentlyAdded} onOpen={openLesson} />
               {/* The picture shelves first, then the words (your record, the course list) below them (DR-1686). */}

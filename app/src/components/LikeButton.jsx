@@ -14,7 +14,7 @@ import UiIcon from './UiIcon.jsx';
 import ReactionIcon from './ReactionIcon.jsx';
 import AuthModal from './AuthModal.jsx';
 import { REACTION_GROUPS, reactionsInGroup, reactionDef } from '../lib/reactions.js';
-import { useLikes, react, loadLikes, whoLikes, likesOf } from '../lib/likes.js';
+import { useLike, react, loadLikes, whoLikes, likesOf } from '../lib/likes.js';
 import './reactions-live.css';
 
 const HEART = 'love';
@@ -108,7 +108,7 @@ function Tray({ at, mine, over, pick, close }) {
         aria-pressed={mine === k}
         aria-label={d.label}
         data-rx={k}
-        className={`rx-tile focus:outline focus:outline-2 focus:outline-[#B85838] ${over === k ? 'on' : ''}`}
+        className={`rx-tile focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85838] ${over === k ? 'on' : ''}`}
         onClick={() => pick(k)}
         onMouseEnter={() => setLook(k)}
         onFocus={() => setLook(k)}
@@ -153,7 +153,7 @@ function Tray({ at, mine, over, pick, close }) {
             type="button"
             role="menuitem"
             data-rx="all"
-            className={`rx-tile justify-center focus:outline focus:outline-2 focus:outline-[#B85838] ${over === 'all' ? 'on' : ''}`}
+            className={`rx-tile justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85838] ${over === 'all' ? 'on' : ''}`}
             onClick={() => setAll(true)}
           >
             <small>
@@ -195,7 +195,7 @@ export function useReact(kind, id, save = react) {
 
 /** look: '' in full, 'card' on a picture, 'row' in a list. */
 export default function LikeButton({ kind = 'lesson', id, what = 'this lesson', className = '', look = '', save = react }) {
-  const row = useLikes(kind)[id] || likesOf(kind, id);
+  const row = useLike(kind, id);
   const { go, said, modal } = useReact(kind, id, save);
   const [open, setOpen] = useState(false);
   const [over, setOver] = useState(null);
@@ -264,7 +264,7 @@ export default function LikeButton({ kind = 'lesson', id, what = 'this lesson', 
         data-testid="like-button"
         aria-pressed={row.mine}
         aria-label={`${row.mine ? `You gave ${what} ${mineDef ? mineDef.label : 'a like'}. Tap to take it back` : `Like ${what}`}. ${all ? `${all} ${all === 1 ? 'person has' : 'people have'}` : 'Be the first'}`}
-        className="rx-heart focus:outline focus:outline-2 focus:outline-[#B85838]"
+        className="rx-heart focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85838]"
         onPointerDown={down}
         onPointerUp={up}
         onPointerMove={(e) => press.current.held && setOver(under(e))}
@@ -299,7 +299,7 @@ export default function LikeButton({ kind = 'lesson', id, what = 'this lesson', 
       {!look && (
         <button
           type="button"
-          className="rx-more focus:outline focus:outline-2 focus:outline-[#B85838]"
+          className="rx-more focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B85838]"
           aria-label="More reactions"
           aria-haspopup="menu"
           aria-expanded={open}
@@ -318,7 +318,7 @@ export default function LikeButton({ kind = 'lesson', id, what = 'this lesson', 
       )}
       {(words || !look) && (
         <span className="rx-words" data-testid="like-count" aria-hidden={look ? 'true' : undefined}>
-          {look ? all || '' : words || 'Be the first. Hold for more'}
+          {look ? (all ? <span key={all} className="rx-tick">{all}</span> : '') : words || 'Be the first. Hold for more'}
         </span>
       )}
       {said && (

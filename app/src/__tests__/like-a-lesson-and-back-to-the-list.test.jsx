@@ -151,11 +151,30 @@ describe('the heart', () => {
 
 describe('what is liked most', () => {
   const lessons = ['ll1-a', 'll2-b', 'll3-c'].map((id) => ({ id, title: id }));
-  it('is an order every list offers once something is liked, and never before', async () => {
-    expect(courseOrders(lessons, { courseKey: 'c' }).map((o) => o.key)).not.toContain('liked');
+  it('is an order every list offers, and puts the most hearts first', async () => {
+    expect(courseOrders(lessons).find((o) => o.key === 'liked').label).toBe('Most hearts');
     await loadLikes('lesson');
-    expect(courseOrders(lessons, { courseKey: 'c' }).map((o) => o.key)).toContain('liked');
     expect(sortLessons(lessons, 'liked', { courseKey: 'c' }).map((l) => l.id)).toEqual(['ll2-b', 'll3-c', 'll1-a']);
+  });
+  it('All Lessons sorts by newest, most hearts, or your own, and remembers it', async () => {
+    H.rows = [{ id: 'c/ll2-b', likes: 5, mine: false }, { id: 'c/ll1-a', likes: 9, mine: true }];
+    const { default: LatestLessons } = await import('../components/LatestLessons.jsx');
+    const course = { key: 'c', meta: { title: 'C' }, schedule: ['ll1-a', 'll2-b', 'll3-c'].map((id, i) => ({ id, title: id, added: `2026-12-0${i + 1}` })) };
+    await show(createElement(LatestLessons, { courses: [course], onOpen: () => {} }));
+    const ids = () => [...box.querySelectorAll('li[data-lesson-id]')].map((x) => x.getAttribute('data-lesson-id'));
+    expect(ids()).toEqual(['ll3-c', 'll2-b', 'll1-a']);
+    await act(async () => q('all-sort-hearts').click());
+    expect(ids()).toEqual(['ll1-a', 'll2-b']);
+    await act(async () => q('all-sort-mine').click());
+    expect(ids()).toEqual(['ll1-a']);
+    expect(localStorage.getItem('poe-learn-all-sort')).toBe('mine');
+    localStorage.clear();
+  });
+  it('a tap leaves no square: the ring is for a keyboard, on every control of the app', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('src/index.css', 'utf8')).toMatch(/:focus:not\(:focus-visible\) \{\s*outline: none !important;/);
+    await show(createElement(LikeButton, { id: 'c/ll2-b', look: 'card' }));
+    expect(q('like-button').className).not.toMatch(/(^|\s)focus:outline/);
   });
   it('lists only what somebody likes, most first, and works for decisions too', () => {
     const rows = { x: { likes: 1 }, y: { likes: 4 }, z: { likes: 0 } };
