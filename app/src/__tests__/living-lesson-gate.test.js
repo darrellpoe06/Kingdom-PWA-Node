@@ -12,6 +12,7 @@ import { describe, it, expect } from 'vitest';
 import lesson, { ORDER, ADDED, UNCHECKED } from '../lib/living-lessons/ll308-only-yahweh-can-judge-me.js';
 import {
   livingLessonGate,
+  kingFaults,
   lessonGateFaults,
   spineFaults,
   verbatimFaults,
@@ -173,6 +174,21 @@ describe('PROVEN TO CATCH: a spirit that is not Him, with a capital (DR-2286)', 
     expect(spiritFaults({ lesson: 'What does it call them? Spirits.' })).toEqual(['Spirits']);
     expect(spiritFaults({ lesson: 'an Evil Spirit, and the Holy Spirit of Yahweh' })).toEqual(['Evil Spirit']);
     expect(spiritFaults({ lesson: '"the seven Spirits of God" (Revelation 5:6), and His Spirit' })).toEqual([]);
+  });
+});
+
+describe('the opening Darrell asked for: the issue, then what King Jesus says (DR-2382)', () => {
+  const T = 'A TITLE.';
+  const good = `${T}\n\nTHE ISSUE. A scale was tipped.\n\nWHAT DOES KING JESUS SAY? "Judge not according to the appearance, but judge righteous judgment." (John 7:24) Hear it first.\n\nWHAT THE REPORTS SAY. This.`;
+  const all = (t) => ({ lesson: t, levels: { child: t, youth: t, teen: t, senior: t } });
+  it('passes the good opening, and the honest one where He left no saying', () => {
+    expect(kingFaults(all(good))).toEqual([]);
+    expect(kingFaults(all(`${T}\n\nTHE ISSUE. A thing.\n\nWHAT DOES KING JESUS SAY? No saying of His on this is written. "Just balances, just weights" (Leviticus 19:36)`))).toEqual([]);
+  });
+  it('PROVEN TO CATCH: the report first, no words of His, a long issue, and our errand in a heading', () => {
+    expect(kingFaults(all(`${T}\n\nWHAT WAS SENT. A video.`))).toHaveLength(15);
+    expect(kingFaults(all(good.replace('(John 7:24)', '(Leviticus 19:36)')))).toHaveLength(5);
+    expect(kingFaults(all(good.replace('A scale was tipped.', 'word '.repeat(60))))).toHaveLength(5);
   });
 });
 

@@ -11721,6 +11721,21 @@
       "notes": ""
     },
     {
+      "id": "king-jesus-says-dr2382",
+      "date": "2026-12-25",
+      "task": "What does King Jesus say: L405 and the rule for new lessons",
+      "drs": [
+        "DR-2382"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "l447-rebuild",
       "date": "2026-12-22",
       "task": "L447 rebuilt in place: the truth will come to the light",
