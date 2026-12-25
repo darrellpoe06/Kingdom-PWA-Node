@@ -6,11 +6,11 @@
     "night"
   ],
   "summary": {
-    "pages": 542,
-    "passing": 528,
+    "pages": 543,
+    "passing": 530,
     "trackedDebtPages": 13,
-    "regressionPages": 1,
-    "regressions": 2,
+    "regressionPages": 0,
+    "regressions": 0,
     "debtViolations": 86
   },
   "pages": [
@@ -93,15 +93,6 @@
       "regressions": 0,
       "kinds": [
         "inline-dark-text"
-      ]
-    },
-    {
-      "page": "components/WaysIn.jsx",
-      "status": "REGRESSION",
-      "violations": 2,
-      "regressions": 2,
-      "kinds": [
-        "token-dark-on-dark"
       ]
     },
     {
