@@ -117,7 +117,7 @@ export function lessonNumbersTaken({ cwd = ROOT, base = 'origin/main' } = {}) {
 
 const W = (what) => `{{write: ${what}}}`;
 // Every level opens the same way (DR-2382): the issue, then what King Jesus says of it, then the lesson.
-const OPEN = `\\n\\nTHE ISSUE. ${W('the issue in one or two plain sentences')}\\n\\nWHAT DOES KING JESUS SAY? {{kjv:Matthew C:V}} ${W('His own words on it, read in their place to be sure He is the one speaking, then what they mean here; where He left none, write: No saying of His on this is written. Then give the Word that speaks to it')}\\n\\n`;
+const OPEN = `\\n\\nTHE ISSUE. ${W('the issue in one or two plain sentences')}\\n\\nWHAT DOES KING JESUS SAY? ${W('His own words on it as a kjv token, from the Gospels, read in their place to be sure He is the one speaking, then what they mean here; where He left none, write: No saying of His on this is written. Then give the Word that speaks to it')}\\n\\n`;
 
 /** Pure. The lesson file, in the newest lessons' full shape. */
 export function lessonSkeleton({ id, n, title, anchor, added, dr }) {

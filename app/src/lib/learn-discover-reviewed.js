@@ -339,6 +339,7 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    'll405-',
     'll641-',
     'll639-',
     'll623-',
