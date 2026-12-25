@@ -140,7 +140,7 @@ jobs:
           echo "authorize this public key on each tower (public half only, safe to copy):"
           ssh-keygen -y -f /tmp/k 2>/dev/null || echo "  (could not derive a public half from NAS_SSH_KEY)"
 
-      # THE HOUSE'S OWN KEY FOR THE TOWERS (DR-2334). Made on the NAS, once; the private half never
+      # THE HOUSE'S OWN KEY FOR THE TOWERS (DR-2338). Made on the NAS, once; the private half never
       # leaves it and is never in GitHub. Only the public half is printed.
       - name: The house has its own key for the towers
         if: matrix.side == 'LEFT'

@@ -36,7 +36,10 @@ param(
   [switch]$Install,
   # -Report applies nothing and prints the current state. Needs no admin, so CI
   # and anyone else can VERIFY without the rights to change anything.
-  [switch]$Report
+  [switch]$Report,
+  # -Wake is what the RIGHT tower's own task runs: when the LEFT tower is off, send it the
+  # wake packet. It lives on the church network, which is the only place that packet works.
+  [switch]$Wake
 )
 
 $ErrorActionPreference = 'Continue'
@@ -134,6 +137,48 @@ function Set-StayUp {
   }
 }
 
+# The LEFT tower writes lessons and is expected on (device-roles.json). The RIGHT one feeds the
+# wall and may be switched off by a person, so nothing ever wakes it (DR-0012).
+$script:Home_ = 'C:\ProgramData\PoeTech'
+$script:WorkerIp = '192.168.1.75'
+$script:Waker = 'livestream-main-pc'
+
+function Send-Wake {
+  param([string]$Mac)
+  $hex = $Mac -replace '[^0-9A-Fa-f]', ''
+  if ($hex.Length -ne 12) { return $false }
+  $six = for ($i = 0; $i -lt 12; $i += 2) { [Convert]::ToByte($hex.Substring($i, 2), 16) }
+  $packet = [byte[]]((,0xFF * 6) + ($six * 16))
+  $udp = New-Object System.Net.Sockets.UdpClient
+  try {
+    $udp.EnableBroadcast = $true
+    foreach ($port in 9, 7) { [void]$udp.Send($packet, $packet.Length, '255.255.255.255', $port) }
+    return $true
+  } finally { $udp.Close() }
+}
+
+function Invoke-Wake {
+  $macFile = Join-Path $script:Home_ 'left-tower-mac.txt'
+  $log = Join-Path $script:Home_ 'wake.log'
+  $stamp = Get-Date -Format 'yyyy-MM-dd'
+  if (Test-Connection -ComputerName $script:WorkerIp -Count 2 -Quiet -ErrorAction SilentlyContinue) {
+    # Awake: learn its address now, because it cannot be asked once it is off.
+    $n = Get-NetNeighbor -IPAddress $script:WorkerIp -ErrorAction SilentlyContinue | Where-Object { $_.LinkLayerAddress -match '[1-9A-Fa-f]' } | Select-Object -First 1
+    if ($n) { Set-Content -Path $macFile -Value $n.LinkLayerAddress -Encoding ASCII }
+    return 'left tower is on'
+  }
+  # Somebody wants it off: a file named leave-off.txt here is enough.
+  if (Test-Path (Join-Path $script:Home_ 'leave-off.txt')) { return 'left tower is off, and somebody asked for that' }
+  if (-not (Test-Path $macFile)) { return 'left tower is off, and its address was never learned' }
+  $today = @(Get-Content $log -ErrorAction SilentlyContinue | Where-Object { $_ -like "$stamp*" }).Count
+  if ($today -ge 3) { return 'left tower is off; three tries today did not wake it. Somebody has to look.' }
+  if (Send-Wake (Get-Content $macFile -TotalCount 1)) {
+    Add-Content -Path $log -Value ('{0} wake sent' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding ASCII
+    return 'left tower is off; wake sent'
+  }
+  return 'the saved address cannot be read'
+}
+
 function Install-StayUpTask {
   if (-not (Test-Elevated)) {
     Note-Refusal 'the scheduled task' 'registering a SYSTEM task needs an elevated session'
@@ -151,10 +196,18 @@ function Install-StayUpTask {
   $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
 
   Register-ScheduledTask -TaskName 'PoeTech-StayUp' -Action $action -Trigger $atBoot, $every6 -Principal $principal -Settings $settings -Force -Description 'Keeps this tower from sleeping and brings it back after a reboot. Never blocks a shutdown (DR-0012).' | Out-Null
+  if ($env:COMPUTERNAME -eq $script:Waker) {
+    $wake = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -ExecutionPolicy Bypass -File "{0}" -Wake' -f $target)
+    $every30 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) -RepetitionInterval (New-TimeSpan -Minutes 30)
+    Register-ScheduledTask -TaskName 'PoeTech-WakeLeft' -Action $wake -Trigger $every30 -Principal $principal -Settings $settings -Force -Description 'Wakes the LEFT tower when it is off, three tries a day at most. Put leave-off.txt in C:\ProgramData\PoeTech to stop it.' | Out-Null
+    $script:Changed += 'this tower now wakes the LEFT one when it is off (three tries a day; leave-off.txt stops it)'
+  }
   $script:Changed += 'PoeTech-StayUp registered as a SYSTEM task: at every boot and every 6 hours, with no remote call'
 }
 
 # ---------------------------------------------------------------------------
+
+if ($Wake) { Write-Output (Invoke-Wake); exit 0 }
 
 if (-not $Report) {
   Set-StayUp
