@@ -136,7 +136,7 @@ if [ -z "$BACKEND" ]; then
   # mounted only when that clone ANSWERS ready -- a path in front of nothing
   # would hang the reader and read as armed -- and the forwarder's /health
   # then passes the clone's own answer through (engine: nas-clone).
-  CLONE="$(curl -s -m 8 http://127.0.0.1:8773/health 2>/dev/null || echo '')"
+  CLONE="$(curl -s -m 8 http://127.0.0.1:8774/health 2>/dev/null || echo '')"
   if printf '%s' "$CLONE" | grep -q '"ok": true'; then
     echo "  the NAS's own clone answers ready -- /voice can carry My voice without the tower"
   else
