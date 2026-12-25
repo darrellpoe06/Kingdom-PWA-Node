@@ -1710,3 +1710,31 @@
   min-height: 44px;
   margin: -4px 0 14px;
 }
+/* What the old lesson page could do, at the end of the lesson (DR-2375). */
+.le-functions {
+  margin: 18px 0;
+}
+.le-fn,
+.le-more-sum {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #8a6d2f;
+  border-radius: 12px;
+  color: var(--le-ink);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.le-fn.on {
+  background: #5a6e3d;
+  border-color: #5a6e3d;
+  color: #fff;
+}
+.le-more {
+  margin-top: 10px;
+}
+.le-more-sum {
+  cursor: pointer;
+}
+.le-more-body {
+  padding: 12px 2px;
+}

@@ -56,6 +56,7 @@ export function experienceTools({
   quizSaved = null,
   quizSaves = false,
   onRecordQuiz = null,
+  functions = null, // what the old page could do, already built for this lesson (DR-2375)
 }) {
   const courseKey = course.key || (course.meta && course.meta.key);
   const band = AGE_BANDS.find((b) => b.id === ageBand) || AGE_BANDS.find((b) => b.id === DEFAULT_AGE_BAND) || AGE_BANDS[0];
@@ -81,6 +82,7 @@ export function experienceTools({
         onShared={recordLessonShare}
       />
     ),
+    functions,
     quizSaved,
     quizSaves,
     onRecordQuiz,

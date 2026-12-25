@@ -128,6 +128,8 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   const openFullPage = React.useContext(FullPageContext);
   const ctxLevel = React.useContext(LevelContext);
   const level = levelProp || ctxLevel;
+  const tools = React.useContext(ExperienceToolsContext);
+  const functions = (tools && tools.functions) || null;
   if (!lesson || !lesson.id) return null;
   const young = YOUNG_LEVELS.includes(level);
   if (young) {
@@ -140,6 +142,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
         <h2 className="le-conversation-title">Stories</h2>
         <p className="le-conversation-sub">The stories this lesson teaches. Posts from others are for grown-ups.</p>
         <LessonStories lesson={lesson} stories={Array.isArray(lesson.stories) ? lesson.stories : []} loadPerspectives={null} askForYours={false} />
+        {functions}
       </section>
     );
   }
@@ -153,6 +156,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
         Read what others in your space shared on this lesson, and add yours. A steward reviews each one before your space sees it.
       </p>
       <LessonStories lesson={lesson} stories={Array.isArray(lesson.stories) ? lesson.stories : []} askForYours />
+      {functions}
     </section>
   );
 }

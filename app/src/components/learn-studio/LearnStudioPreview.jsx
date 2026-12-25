@@ -28,6 +28,7 @@ import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import TOPICS from '../../lib/learn-presentation/presentation-topics.json';
 import { LessonExperienceBoundary, textFor } from './LessonExperience.jsx';
 import LessonInParts from './LessonInParts.jsx';
+import { useScreenAwake } from '../../lib/screen-awake.js';
 import LessonPresent from './LessonPresent.jsx';
 import { lastLessonMode, LESSON_MODES } from '../../lib/learn-last-mode.js';
 import { placeVersion } from './lesson-place.js';
@@ -139,6 +140,7 @@ export default function LearnStudioPreview({
     return std ? { ...(ownRecord || {}), image: std, imageAlt: '', standardCover: true } : ownRecord;
   }, [active, ownRecord, topics, index]);
   const activeCourseKey = active ? courseKeyOf(active.course) : null;
+  useScreenAwake(!!active, 'lesson'); // the screen stays on while a lesson is open, here too (DR-0439)
   // PRESENT TO THE ROOM (DR-2374): the same presenter and class screen the classic page opens.
   const [presenting, setPresenting] = useState(null); // the version on the screen, or null
   const presentLesson = (level) => {
