@@ -4882,8 +4882,7 @@ function ChurchLearn({
   const studioOpenRef = React.useRef(null);
   const viaStudio = (courseKey, lessonId, opts) => !!(studioOpenRef.current && courseKey && lessonId && studioOpenRef.current(courseKey, lessonId, opts || {}));
   const openLessonFromList = (k, id) => { if (!viaStudio(k, id, { mode: 'read', top: true })) openLessonClassic(k, id); };
-  const openCourseDoor = (k) => { if (!(studioOpenRef.current && studioOpenRef.current(k, null, { course: true }))) openCourseFromRecord(k); }; // the new look's own course page first (DR-2374)
-  const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); };
+  const openCourseFromRecord = (k) => { setResumeLessonId(null); setResumeOpenGuide(false); leaveDeptFor(k); openCourseKey(k); setLearnArea('lessons'); }; const openCourseDoor = (k) => { if (!(studioOpenRef.current && studioOpenRef.current(k, null, { course: true }))) openCourseFromRecord(k); }; // DR-2374: the new look's own course page first
   // A TAPPED LESSON OPENS THE LESSON (2026-12-01): the new look's opener answers first; a request waits for the catalog.
   const answerOpen = useOpenLessonRequest({ courses, viaStudio, resumeNow });
   // START FRESH forgets ONE lesson's place — the one named on the button.
