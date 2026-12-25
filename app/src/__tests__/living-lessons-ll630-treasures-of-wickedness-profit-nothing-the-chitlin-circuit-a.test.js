@@ -43,4 +43,3 @@ describe('L630 — the foundation weighed, the door held open, why He allows it 
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
