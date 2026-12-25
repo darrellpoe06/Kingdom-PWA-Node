@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 375,
+    "tables": 376,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -727,6 +727,12 @@
       "definedIn": "infra/supabase/migrations-auto/0211-ask-for-a-tab-and-the-office-decides.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "account_places",
+      "definedIn": "infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "accounts",

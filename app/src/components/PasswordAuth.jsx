@@ -304,7 +304,9 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
           </>
         )}
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>
-          No email needed — just your phone number and a 6-digit PIN. {isSignup ? 'Have an email too? Add it after, and either one opens this account.' : 'Enter the PIN you set up.'}
+          {!isSignup && phonePassword
+            ? 'Your phone number, and the password you use with your email.'
+            : `No email needed — just your phone number and a 6-digit PIN. ${isSignup ? 'Have an email too? Add it after, and either one opens this account.' : 'Enter the PIN you set up.'}`}
         </p>
         <form onSubmit={submitPhonePin} noValidate>
           {isSignup && (
