@@ -12,21 +12,48 @@ import { createRoot } from 'react-dom/client';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const H = vi.hoisted(() => ({ rows: [], fail: null, calls: [] }));
 vi.mock('../lib/supabase.js', async (real) => {
-  const client = { rpc: async (name, a) => { H.calls.push([name, a]); if (name === 'liked') return { data: H.rows, error: null }; return H.fail ? { data: null, error: H.fail } : { data: a.p_on ? 6 : 5, error: null }; } };
+  const client = {
+    rpc: async (name, a) => {
+      H.calls.push([name, a]);
+      if (name === 'liked') return { data: H.rows, error: null };
+      return H.fail ? { data: null, error: H.fail } : { data: a.p_on ? 6 : 5, error: null };
+    },
+  };
   return { ...(await real()), supabase: client };
 });
-vi.mock('../components/AuthModal.jsx', () => ({ default: ({ onSignedIn }) => createElement('button', { 'data-testid': 'sign-in', onClick: () => onSignedIn({}) }, 'sign in') }));
+vi.mock('../components/AuthModal.jsx', () => ({
+  default: ({ onSignedIn }) => createElement('button', { 'data-testid': 'sign-in', onClick: () => onSignedIn({}) }, 'sign in'),
+}));
 const { default: LikeButton } = await import('../components/LikeButton.jsx');
 const { default: LessonNav } = await import('../components/learn-studio/LessonNav.jsx');
 const { resetLikes, mostLiked, loadLikes } = await import('../lib/likes.js');
 const { sortLessons, courseOrders } = await import('../lib/lesson-order.js');
 const { likedRecordsFirst } = await import('../components/GovernanceQueue.jsx');
 
-let root; let box;
-const show = async (el) => { box = document.body.appendChild(document.createElement('div')); root = createRoot(box); await act(async () => root.render(el)); await act(async () => { await new Promise((r) => { setTimeout(r, 0); }); }); };
+let root;
+let box;
+const show = async (el) => {
+  box = document.body.appendChild(document.createElement('div'));
+  root = createRoot(box);
+  await act(async () => root.render(el));
+  await act(async () => {
+    await new Promise((r) => {
+      setTimeout(r, 0);
+    });
+  });
+};
 const q = (id) => box.querySelector(`[data-testid="${id}"]`);
-beforeEach(() => { H.rows = [{ id: 'c/ll2-b', likes: 5, mine: false }]; H.fail = null; H.calls = []; resetLikes(); });
-afterEach(() => { if (root) act(() => root.unmount()); root = null; document.body.innerHTML = ''; });
+beforeEach(() => {
+  H.rows = [{ id: 'c/ll2-b', likes: 5, mine: false }];
+  H.fail = null;
+  H.calls = [];
+  resetLikes();
+});
+afterEach(() => {
+  if (root) act(() => root.unmount());
+  root = null;
+  document.body.innerHTML = '';
+});
 
 describe('the like button', () => {
   it('says Like in words, and how many already do', async () => {
@@ -51,7 +78,11 @@ describe('the like button', () => {
     await act(async () => q('like-button').click());
     H.fail = null;
     await act(async () => q('sign-in').click());
-    await act(async () => { await new Promise((r) => { setTimeout(r, 0); }); });
+    await act(async () => {
+      await new Promise((r) => {
+        setTimeout(r, 0);
+      });
+    });
     expect(q('like-button').textContent).toBe('Liked6');
   });
 });
@@ -73,11 +104,25 @@ describe('what is liked most', () => {
 
 describe('the end of a lesson', () => {
   it('goes back to this course’s list, or to every lesson, beside previous and next', async () => {
-    const course = vi.fn(); const all = vi.fn(); const open = vi.fn();
-    await show(createElement(LessonNav, { next: { courseKey: 'c', lessonId: 'n', title: 'Next one' }, onOpen: open, courseTitle: 'Living Lessons', onCourseList: course, onAllLessons: all }));
+    const course = vi.fn();
+    const all = vi.fn();
+    const open = vi.fn();
+    await show(
+      createElement(LessonNav, {
+        next: { courseKey: 'c', lessonId: 'n', title: 'Next one' },
+        onOpen: open,
+        courseTitle: 'Living Lessons',
+        onCourseList: course,
+        onAllLessons: all,
+      })
+    );
     expect(q('le-course-list').textContent).toMatch(/Back to the list.*Living Lessons/);
-    act(() => q('le-course-list').click()); act(() => q('le-all-lessons').click()); act(() => q('le-next-lesson').click());
-    expect(course).toHaveBeenCalledTimes(1); expect(all).toHaveBeenCalledTimes(1); expect(open).toHaveBeenCalledWith('c', 'n');
+    act(() => q('le-course-list').click());
+    act(() => q('le-all-lessons').click());
+    act(() => q('le-next-lesson').click());
+    expect(course).toHaveBeenCalledTimes(1);
+    expect(all).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith('c', 'n');
   });
   it('a lesson with no neighbor still has the way back', async () => {
     await show(createElement(LessonNav, { onAllLessons: () => {} }));

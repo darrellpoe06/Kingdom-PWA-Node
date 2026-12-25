@@ -22,7 +22,9 @@ export const lessonLikeId = (courseKey, lessonId) => `${courseKey}/${lessonId}`;
 export const likesOf = (kind, id) => storeOf(kind).rows[id] || NONE;
 /** Every id of this kind anyone likes, the most liked first. */
 export function mostLiked(rows) {
-  return Object.keys(rows || {}).filter((id) => rows[id].likes > 0).sort((a, b) => rows[b].likes - rows[a].likes || a.localeCompare(b));
+  return Object.keys(rows || {})
+    .filter((id) => rows[id].likes > 0)
+    .sort((a, b) => rows[b].likes - rows[a].likes || a.localeCompare(b));
 }
 
 const db = async () => (await import('./supabase.js')).supabase;
