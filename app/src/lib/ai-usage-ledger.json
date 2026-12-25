@@ -8298,6 +8298,21 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
+      "id": "one-account-2026-12-25",
+      "date": "2026-12-25",
+      "task": "One account holds an email and a phone",
+      "drs": [
+        "DR-2377"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "ll457-rebuild-2026-12-19",
       "date": "2026-12-19",
       "task": "Rebuild L457 in place under DR-2084: Christ the temple, Daniel 9 read whole, the martyrs of the East honored; whole-Word retrieval first",
