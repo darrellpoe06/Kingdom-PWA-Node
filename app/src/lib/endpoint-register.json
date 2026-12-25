@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 363,
+    "tables": 362,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1944,18 +1944,6 @@
       "policies": 4
     },
     {
-      "table": "newsletter_issues",
-      "definedIn": "infra/supabase/migrations-auto/0392-newsletters-come-straight-from-gmail.sql",
-      "rls": true,
-      "policies": 1
-    },
-    {
-      "table": "newsletter_senders",
-      "definedIn": "infra/supabase/migrations-auto/0392-newsletters-come-straight-from-gmail.sql",
-      "rls": true,
-      "policies": 1
-    },
-    {
       "table": "notification_channels",
       "definedIn": "infra/supabase/schema-v2.8-ops.sql",
       "rls": true,
@@ -2086,6 +2074,12 @@
       "definedIn": "infra/supabase/schema-v2.7-church.sql",
       "rls": true,
       "policies": 6
+    },
+    {
+      "table": "priority_people",
+      "definedIn": "infra/supabase/migrations-auto/0391-the-people-you-choose-go-first.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "product_form_history",

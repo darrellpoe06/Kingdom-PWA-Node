@@ -36,7 +36,7 @@ import Newsletters from './Newsletters.jsx';
 import { INTENTS, CREATE_TAG_PREFIX, intentsToSend } from '../lib/research-create.js';
 import { researchHealth } from '../lib/research.js';
 // WHAT BECAME OF THE LESSONS FILED FROM HIS LINKS (DR-1814).
-import { fetchMyResearchLessons, researchLessonSummary, FALLBACK_HOURS } from '../lib/research-lessons.js';
+import { fetchMyResearchLessons, researchLessonSummary, paceWords } from '../lib/research-lessons.js';
 import { relayThought } from '../lib/agent-inbox-sync.js';
 import { supabase } from '../lib/supabase.js';
 import { isReviewerStranger, reviewerLensLine } from '../lib/reviewer-lens.js';
@@ -334,7 +334,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
           <div className="mt-2 border-t border-[#E8E4DC] pt-2 text-[0.75rem] text-[#1A1815]" data-testid="research-lessons">
             <div className={labelCls}>Lessons from your links</div>
             <p className="mt-1">
-              {`${lessons.sum.filed} filed: ${lessons.sum.built} built, ${lessons.sum.building} being written, ${lessons.sum.waiting} waiting.`}
+              {`${lessons.sum.filed} sent for a lesson: ${lessons.sum.built} built, ${lessons.sum.building} being written, ${lessons.sum.waiting} waiting.`}
               {lessons.sum.waiting > 0 && lessons.sum.oldestWaitingDays > 0 ? ` The oldest has waited ${lessons.sum.oldestWaitingDays} day${lessons.sum.oldestWaitingDays === 1 ? '' : 's'}.` : ''}
             </p>
             {lessons.sum.reasons.length > 0 && (
@@ -343,7 +343,7 @@ export default function ResearchSection({ fetchImpl, client = supabase, send = r
               </ul>
             )}
             {lessons.sum.waiting > 0 && (
-              <p className={`mt-1 ${noteCls}`}>{`A lesson the house machine has not written within ${FALLBACK_HOURS} hours is written by the second writer instead, two each hour, oldest first.`}</p>
+              <p className={`mt-1 ${noteCls}`}>{paceWords(lessons.sum.pace, lessons.sum.waiting)}</p>
             )}
           </div>
         )}

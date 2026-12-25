@@ -2186,6 +2186,12 @@ class Build:
         decision stage (a chosen or merged composite). The verse gate is re-run
         on the exact committed object first; a failure raises and nothing ships."""
         self.git.fetch()  # a build is half an hour: main and the reservations are read now
+        now_built = getattr(self.db, "row_tags", lambda rid: None)(self.ids[0]) or []
+        if "lesson-captured" in now_built:  # DR-2343: another writer finished it while this one wrote
+            self._store(versions if store is None else store, None)
+            self.report["outcome"] = "duplicate"
+            self._drop_worktree()
+            return self.report
         held = {k: self.git.reserved(k) for k in ("ll", "dr")}
 
         def claim(kind, n):
@@ -2618,6 +2624,29 @@ class Git:
         dr = max(dr, max_dr([self.show("refs/remotes/origin/main", INDEX)]))
         return ll, dr
 
+    def shipped_rows(self, ids):
+        """{row id: (lesson id, the day it joined)} for each waiting note a lesson on main
+        says it came from: in the lesson's own file, or the script that wrote it."""
+        ids = [i for i in ids if _UUID.match(i)]
+        if not ids:
+            return {}
+        try:
+            hits = self.g("grep", "-l", "-F", *[x for i in ids for x in ("-e", i)], "refs/remotes/origin/main", "--",
+                          PER_FILE, "app/src/lib/sovereign-ai-lessons/", "scripts/*-fill.mjs", timeout=120).splitlines()
+        except RuntimeError:
+            return {}
+        out = {}
+        for hit in hits:
+            path = hit.split(":", 1)[-1]
+            text = self.show("refs/remotes/origin/main", path)
+            name = re.search(r"const ID = '([a-z0-9-]+)'", text) if path.endswith("-fill.mjs") else None
+            lesson = name.group(1) if name else os.path.basename(path)[:-3]
+            day = re.search(r"ADDED = '(\d{4}-\d{2}-\d{2})'", text)
+            for i in ids:
+                if i in text and re.match(r"^[a-z]+\d+-", lesson):
+                    out.setdefault(i, (lesson, day.group(1) if day else datetime.date.today().isoformat()))
+        return out
+
     def catalog_texts(self):
         files = self.g("ls-tree", "-r", "--name-only", "refs/remotes/origin/main", "app/src/lib", "docs/decisions", timeout=120)
         out = []
@@ -2799,6 +2828,10 @@ class Db:
             "AND NOT tags @> '[\"withdrawn\"]'::jsonb ORDER BY (tags ? 'build-first') DESC, created_at ASC")
         return [{"id": r[0], "instance_id": r[1], "created_by": r[2], "body": r[3],
                  "tags": r[4] if isinstance(r[4], list) else json.loads(r[4] or "[]"), "created_at": r[5]} for r in rows]
+
+    def lesson_is_built(self, rid, lesson_id, day):
+        """Migration 0390 (DR-2343): this note is already that lesson. True when it was still waiting."""
+        return bool(self.con.run("SELECT public.lesson_is_built(CAST(:i AS uuid), :l, CAST(:d AS date))", i=rid, l=lesson_id, d=day)[0][0])
 
     def notify_stage(self, rid):
         """A build milestone on the lesson channel: 'stage:<id>', never a word."""
@@ -3689,6 +3722,7 @@ class Service:
         self.clock = clock
         self.stale_first_hours, self.stale_repeat_hours = stale_first_hours, stale_repeat_hours
         self.stale_sweep_seconds = stale_sweep_seconds
+        self.shipped_at = float("-inf")  # when finished lessons were last marked (DR-2343)
         self.stale_at = 0.0       # when the stale sweep last ran (clock seconds)
         self.stale_said = False   # the "no sweep function yet" line is said once
         self.dead_claim_minutes, self.dead_claim_max = dead_claim_minutes, dead_claim_max
@@ -3895,6 +3929,30 @@ class Service:
             started.append([seed["id"]])
         return started
 
+    def mark_shipped(self, git=None, force=False):
+        """A LESSON ALREADY BUILT LEAVES THE LINE (DR-2343). Sessions write lessons too, and
+        none of them marked the note: on 2026-12-24, 92 of 115 waiting notes were lessons on
+        main, and the tower was writing them again. Asked on every wake, spaced like the
+        alarm. Returns the notes marked. Never raises."""
+        now = self.clock()
+        if not force and now - self.shipped_at < self.stale_sweep_seconds:
+            return []
+        self.shipped_at = now
+        mark = getattr(self.db, "lesson_is_built", None)
+        if mark is None:
+            return []
+        try:
+            git = git or Git(self.data_dir)
+            git.fetch()
+            found = git.shipped_rows([r["id"] for r in self.db.pending()])
+            done = [rid for rid, (lesson, day) in sorted(found.items()) if mark(rid, lesson, day)]
+        except Exception as e:  # noqa: BLE001
+            self.log("lesson-builder: finished lessons could not be marked: {}".format(str(e)[:200]))
+            return []
+        if done:
+            self.log("lesson-builder: {} note(s) were already lessons and left the line (DR-2343)".format(len(done)))
+        return done
+
     def sweep_stale(self, force=False):
         """The stale-row alarm (DR-0771): ask 0252's sweep to alarm every root lesson
         row waiting past the first window, then ring the bell for each alarmed row
@@ -4095,6 +4153,7 @@ class Service:
                 self.log("lesson-builder: listening on {}".format(CHANNEL))
                 backoff = 5
                 sweep["now"] = True
+                self.mark_shipped()
                 sock = db.socket()
                 while True:
                     if sweep["now"] or self.seat_freed:
@@ -4115,6 +4174,7 @@ class Service:
                         self.consider(payload)
                     if self.wake_if_the_wait_ended():
                         sweep["now"] = True  # DR-1829: the wait ended, so the road clears now
+                    self.mark_shipped()  # DR-2343: before the next look, so nothing finished is written again
                     self.sweep_stale()  # DR-0771: a row waiting too long is alarmed, on this wake
                     if self.bell is not None:
                         self.bell.flush()  # the trailing ring of a burst
