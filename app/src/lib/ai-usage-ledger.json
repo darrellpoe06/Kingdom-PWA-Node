@@ -6623,6 +6623,21 @@
       "notes": "Darrell asked whether research lanes always produce a lesson; measured no, closed one gap, dated three holds. Tokens not metered in this session."
     },
     {
+      "id": "who-each-person-is-dr2386",
+      "date": "2026-12-25",
+      "task": "Who each person is on Choose who goes first",
+      "drs": [
+        "DR-2386"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 7,
+      "notes": ""
+    },
+    {
       "id": "dr-1408-exposure-before-any-fix",
       "date": "2026-11-10",
       "task": "Gartner exposure prioritization researched; a report-only weekly job ranks vulnerabilities by the four elements; Exposure strip on the board; dsi17 lesson",
