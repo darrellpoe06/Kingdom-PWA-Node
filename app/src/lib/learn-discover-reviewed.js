@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L651 one in Christ without erasing the people He made (DR-2385)
+    'll651-',
     // L644: the old idol in a new form, AI and the image of Yahweh (DR-2371)
     'll644-',
     // 2026-12-24, train 23: the unseen world answered by the Word, without paranoia, sensation or superstition.
