@@ -417,6 +417,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
   business: [
+    // L646: a just weight, every face, the skilled hand (DR-2373)
+    'll646-',
     'll628-',
     'll624-',
     'll581-',
