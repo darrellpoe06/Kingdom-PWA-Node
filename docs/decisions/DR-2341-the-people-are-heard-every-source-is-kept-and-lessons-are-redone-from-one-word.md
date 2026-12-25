@@ -32,7 +32,20 @@ Darrell: *"Stop cutting out the people I'm sending... Let them say what they're 
 6. **Brakes:** one job at a time, 24 a day, 15 minutes apart, three tries a lesson, his pause and stop.
 7. **L622, Instead of Eyes**, teaches it: ask, let them finish, keep what matters, set two who differ side by side, and let the Word judge.
 
-**Limits.** A whole rewrite works on lessons with their own file; older ones can take the people's part. A rewrite replaces the old text's own test with one that pins every verse of the new text. How well the towers write this part is not yet seen on a real lesson: `re-review: 2026-12-28`, read the first ten beside their sources. Lessons whose words we never kept are listed as such: `re-review: 2027-01-07`, fetch their links again where one is known.
+## Gaps
+
+| Where | Before | After |
+| --- | --- | --- |
+| Watch, Read, Listen; the classic page; saved for offline | a line or two about them | closed: the people's part, fit to the age |
+| Teacher's notes, copied text, printed course, tutor, search | nothing | closed: everything they said |
+| Someone who wants it long | a second lesson to open; the classic voice stopped at about 35 minutes | closed: all of it in one reading |
+| A lesson made by any other road | no people's part | closed: it joins the line by itself |
+| Towers off or a wrong answer | not applicable | closed: the next writer, three tries, then it says so and the lesson stays |
+| Lessons whose words we never kept | could not be redone | open: listed in the app with that reason. `re-review: 2027-01-07`, fetch the link again where one is known |
+| Older lessons without a file of their own | could not be rewritten | open: they take the people's part, not a whole rewrite. `re-review: 2027-01-21` |
+| Courses other than Living Lessons and Sovereign A.I. | not traced to a source | open: `re-review: 2027-01-21` |
+| The house's database copy of lessons | the lesson only | open: it does not hold the people's part; the app does not read it from there. `re-review: 2027-01-14` |
+| How well our towers write it | unknown | open: `re-review: 2026-12-28`, read the first ten beside their sources |
 
 ## Verification
 

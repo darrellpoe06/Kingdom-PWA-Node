@@ -20,6 +20,7 @@
 // as a translation).
 // =============================================================================
 
+import { everyWord } from './lesson-people.js';
 import { isNumberedCourse, orderLessons, lessonNumber, formatAdded } from './lesson-order.js';
 
 // Proposed start for Cohort 1. Governor-editable in-app (data.classCohort.startDate).
@@ -547,6 +548,7 @@ export function exportCurriculumMarkdownFor(course, startISO = null) {
       lines.push('');
     }
     if (m.lesson) { lines.push(`**Lesson.** ${m.lesson}`); lines.push(''); }
+    if (everyWord(m)) { lines.push(everyWord(m)); lines.push(''); }
     lines.push(`**${handsOnLabel}.** ${m.inApp}`);
     lines.push('');
     lines.push(`**Anchor — ${m.anchor.ref}.** ${m.anchor.theme}`);

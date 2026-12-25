@@ -144,7 +144,9 @@ export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {
 }
 
 /** The people's part of this sitting, as reading paragraphs. */
-export const peopleReading = (lesson, level = 'adult') => peopleByAge(lesson, level).here;
+export const peopleReading = (lesson, level = 'adult', all = wantsAll()) => peopleByAge(lesson, level, all).here;
+/** Everything they said, whatever the listener chose: for teachers, print, sharing, search and the tutor. */
+export const everyWord = (lesson, level = 'adult') => peopleReading(lesson, level, true);
 
 /** The Word first, then the people, then the rest of the teaching. Not one word of the lesson changes. */
 export function withPeople(text, lesson, level) {
