@@ -4074,6 +4074,41 @@ def spent(code=None, n=lb.MAX_ATTEMPTS, requeue=None):
     return tags
 
 
+class FinishedLessonsLeaveTheLine(unittest.TestCase):
+    """DR-2343: a note whose lesson is on main is marked built, whoever wrote it."""
+    A, B, C = ("{0}{0}{0}{0}{0}{0}{0}{0}-0000-4000-8000-000000000000".format(x) for x in "abc")
+
+    def git(self):
+        files = {lb.PER_FILE + "ll700-a-lesson.js": "// from app row {}\nexport const ADDED = '2026-12-20';".format(self.A),
+                 "scripts/pm22-fill.mjs": "// row {}\nconst ID = 'pm22-draw-it-out';\nconst ADDED = '2026-12-08';".format(self.B)}
+        g = lb.Git.__new__(lb.Git)
+        g.g = lambda *a, **k: "\n".join("refs/remotes/origin/main:" + f for f, t in files.items() if any(x in t for x in a))
+        g.show = lambda ref, path: files[path]
+        g.fetch = lambda: None
+        return g
+
+    def test_the_lesson_names_its_note(self):
+        self.assertEqual(self.git().shipped_rows([self.A, self.B, self.C, "x; rm"]),
+                         {self.A: ("ll700-a-lesson", "2026-12-20"), self.B: ("pm22-draw-it-out", "2026-12-08")})
+
+    def test_marked_once_spaced_and_one_still_waiting_is_left_alone(self):
+        db, now = FakeDb([row(self.A, "x"), row(self.C, "y")]), [1000.0]
+        db.lesson_is_built = lambda rid, lesson, day: db.add_tags(rid, ["lesson-captured", "lesson-id:" + lesson]) or True
+        s = lb.Service(db, data_dir=tempfile.mkdtemp(), clock=lambda: now[0], log=lambda *a: None)
+        self.assertEqual(s.mark_shipped(git=self.git()), [self.A])
+        self.assertEqual([r["id"] for r in db.pending()], [self.C])
+        self.assertEqual(s.mark_shipped(git=self.git()), [])  # spaced
+        del db.lesson_is_built
+        self.assertEqual(s.mark_shipped(git=self.git(), force=True), [])
+
+    def test_a_build_that_finishes_after_it_was_marked_ships_nothing(self):
+        db, git = FakeDb([row("r1", TEACHING)]), FakeGit(forbid=True)
+        db.row_tags = lambda rid: ["lesson", "lesson-captured"]
+        w = ScriptedWriter("claude", json.dumps(make_lesson()), primary=True)
+        rep = lb.Build(db.pending(), db, git, [w], CORPUS, data_dir=tempfile.mkdtemp(), build_id="late", today="2026-12-24").run()
+        self.assertEqual((rep["outcome"], git.pushed), ("duplicate", []))
+
+
 class TheCodeThatFailedIt(unittest.TestCase):
     def test_the_sha_is_the_one_install_sh_restarts_on(self):
         """install.sh:49 hashes these five files, in this order, first 16."""

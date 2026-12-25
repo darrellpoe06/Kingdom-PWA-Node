@@ -15,6 +15,20 @@ jq -e '.gaps' /tmp/gaps.json > /dev/null || { echo "::error::no answer that can 
   echo
   jq -r 'if (.gaps|length)==0 then "Nothing has waited too long." else (.gaps[]|"- **\(.key)** \(.says): \(.waiting), oldest \(.oldest), open since \(.open_since)") end' /tmp/gaps.json
 } | tee /tmp/body.md >> "${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+# IS IT REALLY WAITING? (DR-2343) A note nobody marked is counted as waiting after it was built:
+# 92 of 115 lessons were, on 2026-12-24. Each waiting id is looked for in what main holds. Ids only.
+if printf '%s' "SELECT key || '|' || id FROM public.waiting_lines();" | bash scripts/live-sql.sh '|' > /tmp/ids.txt; then
+  while IFS='|' read -r key id; do
+    [[ "$id" =~ ^[0-9a-f]{8}- ]] || continue
+    f=$(grep -rlE "\b${id%%-*}\b" docs/decisions app/src/lib/living-lessons app/src/lib/sovereign-ai-lessons 2>/dev/null | grep -v INDEX.md | head -1)
+    [ -n "$f" ] && echo "$key|$id|$(basename "$f" | cut -c1-70)"
+  done < /tmp/ids.txt > /tmp/named.txt
+  if [ -s /tmp/named.txt ]; then
+    { echo; echo "Counted as waiting, and already named by a record or a lesson (look before counting them):"; cut -d'|' -f1 /tmp/named.txt | sort | uniq -c | awk '{print "- "$2": "$1}'; echo; awk -F'|' '{print "  - "$1" "substr($2,1,8)" -> "$3}' /tmp/named.txt | head -40; } >> /tmp/body.md
+  fi
+else
+  echo "The check of what is already built could not run, so these counts may be high." >> /tmp/body.md
+fi
 # The house has no gh (DR-1916): the same requests, spoken directly.
 api() { curl -fsS -m 30 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/$1" "${@:2}"; }
 say() { jq -n --rawfile body /tmp/body.md --arg title "Workflow gaps: work waiting too long (rolling, DR-2326)" "$1"; }
