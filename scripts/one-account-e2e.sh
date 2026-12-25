@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 trap 'x=$?; [ $x = 0 ] || { docker logs auth 2>&1 | tail -40; docker logs rest 2>&1 | tail -20; }; exit $x' EXIT
 wait_for() { for _ in $(seq 40); do curl -s -o /dev/null "$1" && return; sleep 1; done; echo "::error::$1 never answered"; exit 1; }
-DB=postgres:postgres@127.0.0.1:5432/full_db_ci
+DB=postgres@127.0.0.1:5432/full_db_ci
 
 psql -q -d postgres -c 'CREATE DATABASE full_db_ci'
 psql -q -v ON_ERROR_STOP=1 <<'SQL'

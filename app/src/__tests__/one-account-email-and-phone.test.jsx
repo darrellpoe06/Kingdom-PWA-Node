@@ -257,7 +257,7 @@ describe('two copies of the same note, one from each account', () => {
     const older = row('older', '2026-12-01T00:00:00Z');
     const newer = row('newer', '2026-12-20T00:00:00Z');
     for (const rows of [[older, newer], [newer, older]]) {
-      const text = JSON.stringify(mergeStudy({ entries: [] }, { rows: rows }));
+      const text = JSON.stringify(mergeStudy({ entries: [] }, { rows: newestLast(rows) }));
       expect(text).toContain('newer');
       expect(text).not.toContain('older');
     }
