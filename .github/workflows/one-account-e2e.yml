@@ -8,7 +8,7 @@ on:
       - 'app/functions/api/my-account.js'
       - 'infra/supabase/migrations-auto/0393-*'
       - 'infra/supabase/migrations-auto/0399-*'
-      - 'scripts/one-account-e2e.mjs'
+      - 'scripts/one-account-e2e*'
       - 'scripts/full-db-ci*'
       - '.github/workflows/one-account-e2e.yml'
 permissions:
@@ -39,29 +39,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash scripts/ci-psql.sh
-      - name: The sign-in service makes its own tables
-        run: |
-          set -euo pipefail
-          psql -q -d postgres -c 'CREATE DATABASE full_db_ci'
-          psql -q -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN" -c "CREATE ROLE authenticated NOLOGIN" -c "CREATE ROLE service_role NOLOGIN BYPASSRLS" \
-            -c "CREATE ROLE supabase_auth_admin LOGIN PASSWORD 'postgres' NOINHERIT CREATEROLE" -c "CREATE ROLE authenticator LOGIN PASSWORD 'postgres' NOINHERIT" \
-            -c "GRANT anon, authenticated, service_role TO authenticator" -c "CREATE SCHEMA auth AUTHORIZATION supabase_auth_admin" \
-            -c "ALTER ROLE supabase_auth_admin SET search_path = auth" -c "GRANT ALL ON DATABASE full_db_ci TO supabase_auth_admin"
-          docker run -d --name auth --network host -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL=http://127.0.0.1:9999 \
-            -e GOTRUE_DB_DRIVER=postgres -e GOTRUE_DB_DATABASE_URL=postgres://supabase_auth_admin:postgres@127.0.0.1:5432/full_db_ci \
-            -e GOTRUE_SITE_URL=http://127.0.0.1:9999 -e GOTRUE_JWT_SECRET="$E2E_JWT_SECRET" -e GOTRUE_JWT_EXP=3600 -e GOTRUE_JWT_AUD=authenticated \
-            -e GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated -e GOTRUE_JWT_ADMIN_ROLES=service_role -e GOTRUE_DISABLE_SIGNUP=false \
-            -e GOTRUE_EXTERNAL_EMAIL_ENABLED=true -e GOTRUE_MAILER_AUTOCONFIRM=true -e GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED=true \
-            -e GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL=10 supabase/gotrue:v2.177.0
-          for i in $(seq 40); do curl -sf "$E2E_AUTH_URL/health" && break; sleep 1; done
-      - name: Every migration, on top of it
-        run: KEEP_AUTH=1 bash scripts/full-db-ci.sh infra/supabase/tests/0399-either-unlock-pin-smoke.sql
-      - name: Sign in for real, before, during and after
-        run: |
-          set -euo pipefail
-          docker run -d --name rest --network host -e PGRST_DB_URI=postgres://authenticator:postgres@127.0.0.1:5432/full_db_ci -e PGRST_DB_SCHEMAS=public \
-            -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$E2E_JWT_SECRET" -e PGRST_JWT_AUD=authenticated -e PGRST_DB_EXTRA_SEARCH_PATH=public,extensions postgrest/postgrest:v12.2.12
-          for i in $(seq 40); do curl -s -o /dev/null "$E2E_REST_URL/" && break; sleep 1; done; sleep 3
-          node scripts/one-account-e2e.mjs
-      - if: failure()
-        run: docker logs auth 2>&1 | tail -40; docker logs rest 2>&1 | tail -20
+      - run: bash scripts/one-account-e2e.sh

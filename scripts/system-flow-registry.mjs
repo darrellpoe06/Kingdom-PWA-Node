@@ -1444,6 +1444,11 @@ const NODES = [
     purpose: 'Which migrations reached the live database, read in the app.',
     reads: [{ res: 'db:_sovereign_replay', file: 'infra/supabase/migrations-auto/0235-the-migration-ledger-the-app-shows-is-the-live-ones.sql', token: 'FROM public._sovereign_replay' }], seeds: [],
   }),
+  wf('one-account-e2e.yml', {
+    id: 'one-account-e2e', name: 'Two accounts become one, with real sign-ins',
+    purpose: 'Signs in for real by phone, email and link, joins two made-up accounts both ways, and takes them apart, before a change to that road can reach a person (DR-2377).',
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [], seeds: ['db-migrate'],
+  }),
   wf('pr-janitor.yml', {
     id: 'pr-janitor', name: 'PR janitor', purpose: 'Closes PRs that carry nothing beyond main.',
     reads: [{ res: 'gh:pr', token: 'gh pr list' }], writes: [], seeds: [],
