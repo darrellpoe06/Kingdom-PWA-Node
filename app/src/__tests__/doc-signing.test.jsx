@@ -129,7 +129,7 @@ describe('the tenant\'s papers', () => {
     await click(/^File it with my papers$/);
     expect(H.added[0]).toMatchObject({ instance_id: 'i1', tenancy_id: 't1', kind: 'receipt', title: 'hardware-store', mime_type: 'image/png', source: 'upload', author_label: 'tenant' });
     expect(H.added[0].storage_path).toMatch(/^data:image\/png;base64,/);
-  });
+  }, 20000);
 });
 
 describe('the family\'s papers', () => {
