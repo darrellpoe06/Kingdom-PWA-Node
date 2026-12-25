@@ -27,6 +27,7 @@ A check that fails every night on something that works teaches everyone to stop 
 | Where | Before | After |
 |---|---|---|
 | Reading aloud with the left tower off | told a voice was ready, then 404 | told it is not, so the app uses the house's plain voice |
+| A research question asked while an update goes in | cut off (measured 21:02 CT) | the program finishes that answer, then switches over |
 | Reading in his own voice at the house | never installed: its software needs a newer Python than the NAS has | open, re-review: 2027-01-07 |
 | house-devices and node-availability | fail while the left tower is off | open: true until the tower is on, re-review: 2027-01-07 |
 | node-availability on the retired key road | fails | open: read the house's own device list instead, re-review: 2026-12-31 |
