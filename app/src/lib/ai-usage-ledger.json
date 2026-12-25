@@ -2980,6 +2980,21 @@
       "notes": ""
     },
     {
+      "id": "newest-first-2026-12-25",
+      "date": "2026-12-25",
+      "task": "Every message list latest first",
+      "drs": [
+        "DR-2376"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "l467-rebuild",
       "date": "2026-12-22",
       "task": "L467 rebuilt in place: sold by his own brethren",

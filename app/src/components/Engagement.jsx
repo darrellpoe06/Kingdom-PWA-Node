@@ -16,7 +16,7 @@
 // inputs, and aria-live regions for the verdict + the live thread.
 // =============================================================================
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SectionTitle } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { onAuthChange } from '../lib/supabase.js';
@@ -30,6 +30,7 @@ import {
   uploadTriviaAnswer, sendMessage, subscribeMessages,
   getActiveQuestion, getRecentQuestions, chooseTriviaSource,
 } from '../lib/engagement-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 // -----------------------------------------------------------------------------
 // FALLBACK trivia + sermon anchor. This is a FIXED anchor set from a specific
@@ -357,7 +358,6 @@ function MessageThread({ signedIn }) {
   // see their picture") — one cached read per person who has spoken.
   const speakerIds = useMemo(() => messages.map((m) => m && m.userId), [messages]);
   const threadProfiles = useProfiles(speakerIds);
-  const listRef = useRef(null);
 
   useEffect(() => {
     if (!signedIn) {
@@ -367,12 +367,6 @@ function MessageThread({ signedIn }) {
     const unsubscribe = subscribeMessages((items) => setMessages(items));
     return unsubscribe;
   }, [signedIn]);
-
-  // Keep the newest message in view as the thread grows.
-  useEffect(() => {
-    const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages]);
 
   async function handleSend(e) {
     e.preventDefault();
@@ -410,32 +404,43 @@ function MessageThread({ signedIn }) {
         </p>
       ) : (
         <>
+          <form onSubmit={handleSend} className="flex gap-2 flex-wrap mb-3">
+            <label htmlFor="thread-input" className="sr-only">
+              Message to the family thread
+            </label>
+            <input
+              id="thread-input"
+              type="text"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Write a message..."
+              autoComplete="off"
+              disabled={sending}
+              className="flex-grow min-w-[180px] border border-[#1A1815] px-3 py-2 text-sm text-[#1A1815] placeholder-[#5A5751] focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-60"
+            />
+            <button
+              type="submit"
+              disabled={sending || !draft.trim()}
+              className="bg-[#1A1815] text-white px-4 py-2 text-xs uppercase tracking-wider font-semibold hover:bg-[#B85838] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {sending ? 'Sending…' : 'Send'}
+            </button>
+          </form>
+          {sendError && (
+            <p role="status" className="mb-2 text-[0.6875rem] text-[#B85838]" style={{ fontFamily: '"Fraunces", serif' }}>{sendError}</p>
+          )}
           <div
-            ref={listRef}
             role="log"
             aria-live="polite"
             aria-label="Message thread"
             className="border border-[#E8E4DC] bg-[#FAF8F4] p-3 mb-3 max-h-72 overflow-y-auto space-y-2"
           >
-            {/* The house's standing WELCOME opens the thread (Darrell
-                2026-07-08: "Add an initial welcome message and filler to the
-                public space"). Rendered as the house speaking — clearly ours,
-                never a painted user message (DR-0076). */}
-            <div className="border-l-2 border-[#5A6E3D] bg-white px-2.5 py-2">
-              <span className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">The Church of the Living God · welcome</span>
-              <p className="text-sm text-[#1A1815] mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>
-                Welcome to the family thread — we&apos;re glad you&apos;re here. This is the church family&apos;s living room: say hello, share a praise report, ask for prayer, or pass a word along. Everyone signed in sees it live. To reach one person privately, use the Message a member tab.
-              </p>
-              <p className="text-[0.6875rem] text-[#5A5751] mt-1 italic" style={{ fontFamily: '"Fraunces", serif' }}>
-                A few ways to start: introduce yourself and your house · share what Yahweh did this week · ask the family to stand with you in prayer · invite someone to Sunday.
-              </p>
-            </div>
             {messages.length === 0 ? (
               <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
-                No messages from the family yet — yours can be the first. Say hello below.
+                No messages from the family yet — yours can be the first. Say hello above.
               </p>
             ) : (
-              messages.map((m) => (
+              newestFirst(messages).map((m) => (
                 <div key={m.id} className="text-sm">
                   <span className="inline-block align-middle mr-1.5">
                     <ProfileAvatar profile={threadProfiles[m.userId] || { displayName: m.displayName }} size={22} />
@@ -460,33 +465,21 @@ function MessageThread({ signedIn }) {
                 </div>
               ))
             )}
+            {/* The house's standing WELCOME stands under the family's own words (Darrell
+                2026-07-08: "Add an initial welcome message and filler to the
+                public space"). Rendered as the house speaking — clearly ours,
+                never a painted user message (DR-0076). */}
+            <div className="border-l-2 border-[#5A6E3D] bg-white px-2.5 py-2">
+              <span className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">The Church of the Living God · welcome</span>
+              <p className="text-sm text-[#1A1815] mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>
+                Welcome to the family thread — we&apos;re glad you&apos;re here. This is the church family&apos;s living room: say hello, share a praise report, ask for prayer, or pass a word along. Everyone signed in sees it live. To reach one person privately, use the Message a member tab.
+              </p>
+              <p className="text-[0.6875rem] text-[#5A5751] mt-1 italic" style={{ fontFamily: '"Fraunces", serif' }}>
+                A few ways to start: introduce yourself and your house · share what Yahweh did this week · ask the family to stand with you in prayer · invite someone to Sunday.
+              </p>
+            </div>
           </div>
 
-          <form onSubmit={handleSend} className="flex gap-2 flex-wrap">
-            <label htmlFor="thread-input" className="sr-only">
-              Message to the family thread
-            </label>
-            <input
-              id="thread-input"
-              type="text"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="Write a message..."
-              autoComplete="off"
-              disabled={sending}
-              className="flex-grow min-w-[180px] border border-[#1A1815] px-3 py-2 text-sm text-[#1A1815] placeholder-[#5A5751] focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-60"
-            />
-            <button
-              type="submit"
-              disabled={sending || !draft.trim()}
-              className="bg-[#1A1815] text-white px-4 py-2 text-xs uppercase tracking-wider font-semibold hover:bg-[#B85838] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {sending ? 'Sending…' : 'Send'}
-            </button>
-          </form>
-          {sendError && (
-            <p role="status" className="mt-2 text-[0.6875rem] text-[#B85838]" style={{ fontFamily: '"Fraunces", serif' }}>{sendError}</p>
-          )}
         </>
       )}
     </section>
