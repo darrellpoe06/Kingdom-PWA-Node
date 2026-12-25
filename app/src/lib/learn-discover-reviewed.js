@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // 2026-12-24, train 23: the unseen world answered by the Word, without paranoia, sensation or superstition.
+    'll619-',
     // L613 four questions for every feed: the simple believeth every word (DR-2300)
     'll613-',
     // L612 a man killed on a subway platform: of one blood all nations (DR-2299)
@@ -142,6 +144,10 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // 2026-12-24, train 23: what the Word says of blood, and the only Blood that gives life.
+    'll620-',
+    // 2026-12-24, train 23: the Incarnation as the Word gives it, and not beyond what is written.
+    'll618-',
     // ll534 Should Not I Spare Nineveh (DR-2146): the sign of Jonah, the Seed that is Christ, and mercy to the enemy city (Jonah 4:11; Galatians 3:16; Matthew 12:40).
     'll534-',
     // ll535 Faithful and True (DR-2147): the two white horses read each in its setting, Daniel’s image and the stone, antichrist in John’s own words (Revelation 19:11, 19:13; Daniel 2:44).
