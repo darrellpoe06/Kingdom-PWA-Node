@@ -168,7 +168,7 @@ import RecordStrip from './RecordStrip.jsx';
 import { recordHeadline } from '../lib/record-headline.js';
 import { aggregateLearnerRecords, rowToRecord } from '../lib/learner-records.js';
 import PoeTechShowcase from './PoeTechShowcase.jsx'; // DR-1428: a PoeTech subject points home from the Love Corner
-import LessonVideo from './LessonVideo.jsx'; // DR-1448: the lesson's walk-through, when one is recorded
+import LessonPeople from './LessonPeople.jsx'; import LessonVideo from './LessonVideo.jsx'; // DR-1448: the lesson's walk-through, when one is recorded
 import { LESSON_DIAGRAMS } from './lesson-diagrams.jsx'; // DR-1611: lesson figures authored outside this file
 import LearnStudioPreview, { isLearnStudioOn } from './learn-studio/LearnStudioPreview.jsx'; // the redesigned Learn: owner preview, this device only
 import LessonExperienceDoor, { isExperienceLesson } from './learn-studio/LessonExperienceDoor.jsx'; import { experienceTools } from './learn-studio/LessonExperienceTools.jsx'; // the four-mode look for lessons with their own approved cover; the classic space's own tools travel with it
@@ -1527,7 +1527,7 @@ function TutorPanel({ module, onLaunch, tutorCourseMeta = null, handsOnLabel = '
                 stay, because they ARE the teaching; the invitation to write your own
                 is a task, and a task set mid-reading takes the reader out of it. It
                 moves to the 'send' stage, after the reading is done. */}
-            <LessonStories lesson={module} stories={seg.audience.stories} askForYours={false} />
+            <LessonPeople lesson={module} withGrownUp={seg.audience.peopleFolded} /><LessonStories lesson={module} stories={seg.audience.stories} askForYours={false} />
             {seg.audience.titleClosing && <p className="mt-4 text-[0.9375rem] leading-relaxed">{seg.audience.titleClosing}</p> /* the title's answer, after the stories (DR-1687) */}
             {/* The chart the reading talks about (DR-1296), AFTER the stories and
                 folded closed (DR-1372): "a drop-down... like a story we add at the end". */}

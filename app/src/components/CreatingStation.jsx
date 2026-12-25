@@ -43,6 +43,7 @@ import LessonInbox from './LessonInbox.jsx';
 import MemberLessonQueue from './MemberLessonQueue.jsx';
 import GovernanceQueue from './GovernanceQueue.jsx';
 import LessonReviewQueue from './LessonReviewQueue.jsx';
+import LessonRedo from './LessonRedo.jsx';
 import TowerParity from './TowerParity.jsx';
 import { deriveAppDecisions } from '../lib/decisions.js';
 import { useDeviceClass } from '../lib/use-device-class.js';
@@ -194,6 +195,7 @@ export default function CreatingStation({
     decide: () => (!signedIn ? signInLine : !isGovernor ? governorLine : (
       <div className="space-y-3">
         <LessonReviewQueue />
+        <LessonRedo />
         <MemberLessonQueue signedIn={signedIn} />
       </div>
     )),

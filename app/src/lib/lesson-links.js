@@ -26,6 +26,7 @@
 //     against the room it came from.
 // =============================================================================
 
+import { everyWord } from './lesson-people.js';
 import { lessonShareText } from './lesson-format.js';
 import { SHARE_HOW_TO, lessonShareMessage, lessonSummary, withShareToken, isShareToken } from './lesson-share.js';
 import { courseDepartment } from './learn-organize.js';
@@ -341,6 +342,7 @@ export function lessonCopyBlock(module, { url = '', level = 'standard' } = {}) {
     lessonShareText(line(module.bigIdea)),
     '',
     lessonShareText(line(body)),
+    ...(everyWord(module, level) ? ['', everyWord(module, level === 'standard' ? 'adult' : level)] : []),
   ];
   if (module.anchor && module.anchor.ref) out.push('', `Anchor — ${module.anchor.ref}`);
   if (url) out.push('', url);

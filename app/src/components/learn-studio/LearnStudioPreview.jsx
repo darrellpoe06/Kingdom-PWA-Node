@@ -26,7 +26,8 @@ import { courseDepartment } from '../../lib/learn-organize.js';
 export { isLearnStudioOn };
 import RECORDS from '../../lib/learn-presentation/presentation-records.json';
 import TOPICS from '../../lib/learn-presentation/presentation-topics.json';
-import LessonExperience, { LessonExperienceBoundary, textFor } from './LessonExperience.jsx';
+import { LessonExperienceBoundary, textFor } from './LessonExperience.jsx';
+import LessonInParts from './LessonInParts.jsx';
 import { lastLessonMode, LESSON_MODES } from '../../lib/learn-last-mode.js';
 import { placeVersion } from './lesson-place.js';
 import { markLessonOpen, clearLessonOpen, lessonLeftOpen } from '../../lib/lesson-left-open.js';
@@ -260,7 +261,7 @@ export default function LearnStudioPreview({
   if (active && ownerDevice) {
     return (
       <LessonExperienceBoundary onExit={closeLesson}>
-        <LessonExperience
+        <LessonInParts
           key={`${active.lesson.id}:${arrival.n}`}
           autoPlay={arrival.play}
           fromTop={arrival.top}

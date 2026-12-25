@@ -440,7 +440,7 @@ Recorded for the ledger as **DR-0111**; the operational capstone of DRIVE-DONT-D
 
 ## Spec-Conformance Review — Say What It SHOULD Do, Then Prove We Do (DR-0219)
 
-**Before a process or feature is called "done" — and whenever anyone asks whether it works — run the four steps out loud: SHOULD (cite the documented intent, `file:line`; undocumented intent is itself a finding) → ARE (trace the real implementation end-to-end) → GAPS (name every divergence plainly, never "mostly works") → CLOSE (fix it, or a one-line why + `re-review:` date).** A standing step, run without being re-asked; never a reason to re-ask a settled question (DR-0111). Full procedure: **DR-0219**.
+**Before a process or feature is called "done" — and whenever anyone asks whether it works — run the four steps out loud: SHOULD (cite the documented intent, `file:line`; undocumented intent is itself a finding) → ARE (trace the real implementation end-to-end) → GAPS (name every divergence plainly, never "mostly works") → CLOSE (fix it, or a one-line why + `re-review:` date).** A standing step, never a re-ask (DR-0111). **Every change to how something works ships its gap analysis (DR-2342).** Full procedure: **DR-0219**.
 
 ---
 
