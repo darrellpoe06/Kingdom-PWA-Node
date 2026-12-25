@@ -149,7 +149,8 @@ export const peopleReading = (lesson, level = 'adult', all = wantsAll()) => peop
 export const everyWord = (lesson, level = 'adult') => peopleReading(lesson, level, true);
 
 /** For the one teaching it, beside the lesson's own notes. */
-export const peopleNotes = (lesson) => (everyWord(lesson) ? [{ kind: 'body', heading: 'What the people said, and the Word around it', body: everyWord(lesson) }] : []);
+export const peopleNotes = (lesson) =>
+  everyWord(lesson) ? [{ kind: 'body', heading: 'What the people said, and the Word around it', body: everyWord(lesson) }] : [];
 
 /** The Word first, then the people, then the rest of the teaching. Not one word of the lesson changes. */
 export function withPeople(text, lesson, level) {
