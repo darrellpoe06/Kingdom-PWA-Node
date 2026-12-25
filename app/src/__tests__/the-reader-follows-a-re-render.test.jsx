@@ -244,7 +244,7 @@ describe('the voice does not say a reference twice', () => {
   });
 
   it('the row ChurchLearn actually renders carries the skip', () => {
-    const src = readFileSync(resolve(__dirname, '../components/ChurchLearn.jsx'), 'utf8');
+    const src = readFileSync(resolve(__dirname, '../components/LessonMore.jsx'), 'utf8'); // drawn from here since DR-2375
     expect(src).toMatch(/data-testid="search-it-out-next" data-read-skip/);
   });
 });

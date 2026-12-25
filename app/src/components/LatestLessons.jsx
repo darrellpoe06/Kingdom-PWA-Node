@@ -51,7 +51,9 @@
 // folds the month, one control folds or opens them all, remembered on the
 // device under its own key.
 // =============================================================================
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import LikeButton from './LikeButton.jsx';
+import { useLikes, mostLiked, mineLiked, lessonLikeId, ALL_SORTS, allSort, setAllSort } from '../lib/likes.js';
 import { latestLessons, latestCountLine, catalogReadings, readingsLine, readingsMeaning, monthReadings, countWords } from '../lib/learn-organize.js';
 import { formatAdded, withMonthHeadings } from '../lib/lesson-order.js';
 import { undatedReason } from '../lib/lesson-dates.js';
@@ -66,24 +68,40 @@ export const LATEST_FOLD_KEY = 'latest:every-course';
 export default function LatestLessons({ courses, onOpen, onPlay = null, onContinue = null, recordFor = null, onReadVersion = null, ageBand = null, scope = 'every course' }) {
   const [folded, setFolded] = useState(() => rememberedFolds(LATEST_FOLD_KEY));
   const setFolds = (next) => { setFolded(next); rememberFolds(LATEST_FOLD_KEY, next); };
-  const latest = latestLessons(courses);
+  // SORTED BY HEARTS (Darrell 2026-12-25: "how can we sort based on hearts?"): newest, what
+  // everyone hearts most, or your own. The first is the list as it always was.
+  const [sort, setSort] = useState(allSort);
+  const pickSort = (k) => { setSort(k); setAllSort(k); };
+  const likes = useLikes('lesson');
+  const latest = useMemo(() => latestLessons(courses), [courses]);
   const { rows } = latest;
   if (!rows.length) return null;
+  const byId = new Map(rows.map((r) => [lessonLikeId(r.courseKey, r.lessonId), r]));
+  const hearted = sort === 'newest' ? null : (sort === 'mine' ? mineLiked(likes) : mostLiked(likes)).map((id) => byId.get(id)).filter(Boolean);
   // The lesson behind each row, for the version a band is served (an older
   // read, filed before the version was recorded, is attributed to it).
   const moduleOf = new Map();
   for (const c of courses || []) for (const m of c.schedule || []) moduleOf.set(`${c.key}::${m.id}`, m);
-  const items = withMonthHeadings(rows);
+  const items = hearted ? [] : withMonthHeadings(rows);
   const scale = catalogReadings(courses);
   const perMonth = monthReadings(items);
   const meaning = readingsMeaning(scale);
-  const shown = visibleItems(items, folded);
+  const shown = hearted || visibleItems(items, folded);
   const foldOffer = foldAllOffer(items, folded);
   return (
     <nav aria-label={`Latest lessons, ${scope}`} data-testid="learn-latest-lessons" className="mb-4 border border-[#E8E4DC] bg-[#FAF8F4] p-3">
       <div className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold mb-1">
-        Latest lessons · {scope} · newest first · <span data-testid="learn-latest-count">{rows.length}</span>
+        {hearted ? `${sort === 'mine' ? 'Your hearts' : 'Most hearts'} · ${scope} · ` : `Latest lessons · ${scope} · newest first · `}<span data-testid="learn-latest-count">{hearted ? hearted.length : rows.length}</span>
       </div>
+      <div role="group" aria-label="Sort lessons" className="flex flex-wrap gap-2 my-2" data-testid="all-sorts">
+        {ALL_SORTS.map((o) => (
+          <button key={o.key} type="button" aria-pressed={sort === o.key} data-testid={`all-sort-${o.key}`} onClick={() => pickSort(o.key)}
+            className={`min-h-[44px] px-4 rounded-full border text-sm font-semibold focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] ${sort === o.key ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#1A1815] border-[#8A857C]'}`}>
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {hearted && !hearted.length && <p className="text-base text-[#1A1815] py-3" data-testid="no-hearts">{sort === 'mine' ? 'You have not given a heart yet. Tap the heart on any lesson and it will be here.' : 'No hearts yet. Tap the heart on any lesson to be the first.'}</p>}
       <p className="text-[0.6875rem] text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>
         <span data-testid="learn-latest-line">{latestCountLine(latest, undatedReason)}</span>
       </p>
@@ -188,6 +206,7 @@ export default function LatestLessons({ courses, onOpen, onPlay = null, onContin
                 />
               );
             })() : null}
+            <LikeButton id={lessonLikeId(r.courseKey, r.lessonId)} what={r.title} look="row" />
             {/* THE SAME ▶ PLAY the course list carries: the big full-screen
                 reader on this one lesson — read it yourself, or read to you. */}
             {onPlay ? (

@@ -116,10 +116,10 @@ describe('the orders', () => {
   it('offers divisions only on a shelved course, and says "Last to first" when no day is recorded', () => {
     // DR-0686: A to Z / Z to A join every course; a dated course names its
     // by-number order "oldest first" (the same list — one option, not two).
-    expect(ordersFor({ numbered: true, hasSections: true, dated: true }).map((o) => o.key)).toEqual(['number', 'newest', 'title', 'title-desc', 'divisions']);
+    expect(ordersFor({ numbered: true, hasSections: true, dated: true }).map((o) => o.key)).toEqual(['number', 'newest', 'title', 'title-desc', 'divisions', 'liked']);
     expect(ordersFor({ numbered: true, hasSections: true, dated: true })[0].label).toBe('By number, oldest first');
-    expect(ordersFor({ numbered: true, hasSections: false, dated: false }).map((o) => o.label)).toEqual(['By number, first to last', 'Last to first', 'A to Z', 'Z to A']);
-    expect(ordersFor({ numbered: false, hasSections: false, dated: false }).map((o) => o.key)).toEqual(['course', 'title', 'title-desc']);
+    expect(ordersFor({ numbered: true, hasSections: false, dated: false }).map((o) => o.label)).toEqual(['By number, first to last', 'Last to first', 'A to Z', 'Z to A', 'Most hearts']);
+    expect(ordersFor({ numbered: false, hasSections: false, dated: false }).map((o) => o.key)).toEqual(['course', 'title', 'title-desc', 'liked']);
   });
 });
 

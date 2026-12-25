@@ -130,6 +130,8 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   const openFullPage = React.useContext(FullPageContext);
   const ctxLevel = React.useContext(LevelContext);
   const level = levelProp || ctxLevel;
+  const tools = React.useContext(ExperienceToolsContext);
+  const functions = (tools && tools.functions) || null;
   if (!lesson || !lesson.id) return null;
   const young = YOUNG_LEVELS.includes(level);
   if (young) {
@@ -142,6 +144,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
         <h2 className="le-conversation-title">Stories</h2>
         <p className="le-conversation-sub">The stories this lesson teaches. Posts from others are for grown-ups.</p>
         <LessonStories lesson={lesson} stories={Array.isArray(lesson.stories) ? lesson.stories : []} loadPerspectives={null} askForYours={false} />
+        {functions}
       </section>
     );
   }
@@ -155,6 +158,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
         Read what others in your space shared on this lesson, and add yours. A steward reviews each one before your space sees it.
       </p>
       <LessonStories lesson={lesson} stories={Array.isArray(lesson.stories) ? lesson.stories : []} askForYours />
+      {functions}
     </section>
   );
 }
@@ -234,6 +238,7 @@ function playFrom(engine, segments, fromIdx, offsetRef) {
 // Present sits under the four ways on every one of them (DR-2374): the projector and the LED wall
 // are one tap from any screen of the lesson, not only from Watch.
 function ModePills({ mode, setMode, onPresent = null, likeId = null }) {
+  const tools = React.useContext(ExperienceToolsContext);
   return (
     <>
     <nav className="le-modes" role="tablist" aria-label="Lesson mode">
@@ -250,7 +255,11 @@ function ModePills({ mode, setMode, onPresent = null, likeId = null }) {
         </button>
       ))}
     </nav>
-    {likeId && <LikeButton id={likeId} className="le-like" />}
+    {/* The heart and Share, together at the top of every way of taking the lesson (DR-2379). */}
+    <div className="le-social" data-testid="le-social">
+      {likeId && <LikeButton id={likeId} />}
+      {tools && tools.shareTop}
+    </div>
     <PresentChip onPresent={onPresent} className={`le-present ${RING}`} />
     </>
   );

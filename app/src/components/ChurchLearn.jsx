@@ -78,11 +78,11 @@ import { withDownloadAccess, DownloadGate, DownloadsSwitch } from './DownloadAcc
 import LessonShareLedger from './LessonShareLedger.jsx';
 import { LessonDownloadButton, CourseDownloadButton, AllDownloadButton, SavedMark, OfflineLevelNote, useDownloads, useOnline } from './LessonDownloads.jsx';
 import { savedReadingFor } from '../lib/lesson-downloads.js';
-import { matrixFor, matrixBlockText, readNextInvitation } from '../lib/scripture-matrix.js';
+import { matrixFor, matrixBlockText } from '../lib/scripture-matrix.js';
 import CopyButton from './CopyButton.jsx';
 import ShareButton from './ShareButton.jsx';
 import StoryLibrary from './StoryLibrary.jsx';
-import ColoringSheet, { ColoringBookButton } from './ColoringSheet.jsx';
+import { ColoringBookButton } from './ColoringSheet.jsx';
 import LessonStories, { AddPerspective } from './LessonStories.jsx';
 import { subscribeSubmissions, reviewSubmission, promoteSubmission } from '../lib/story-library.js';
 import { engagementRowsByAge } from '../lib/learn-engagement.js';
@@ -109,7 +109,7 @@ import { catalogMeta } from '../lib/learn-catalog.js'; import { withTitleAnswers
 import { courseCrossListingsFor, resolveCourseCrossListed, courseCrossListedCount } from '../lib/learn-crosslist.js';
 // THE CODE IN THE WORD (DR-0729): the verses a lesson quotes that say what a
 // command is for, shown on the lesson card (lib/word-codes.js).
-import { codesForLesson, codesSummary, CODE_FRAME } from '../lib/word-codes.js';
+import { codesForLesson, CODE_FRAME } from '../lib/word-codes.js';
 // TALK ABOUT IT TOGETHER (DR-0733): every lesson sends you to someone, parents to
 // children, children to parents, friend to friend (lib/talk-together.js).
 import { talkTogetherFor } from '../lib/talk-together.js';
@@ -153,6 +153,8 @@ import { useHistoryValue } from '../lib/nav-history.js';
 import { motionBehavior } from '../lib/gentle-motion.js';
 import UiIcon from './UiIcon.jsx';
 import WordInline from './WordInline.jsx';
+import LessonMore from './LessonMore.jsx';
+import LessonFunctions from './learn-studio/LessonFunctions.jsx';
 import LessonFigures from './LessonFigures.jsx';
 import { countWords as countReadingWords, wordsBefore, wordsIn, fractionOf, seenFraction, leftLabel, witnessLabel, minutesLeft, timeLeftLabel, READER_PROGRESS_EVENT } from '../lib/reading-progress.js';
 import LessonAnchorReference from './LessonAnchorReference.jsx';
@@ -1835,6 +1837,9 @@ function CourseView({
   onReadVersion = null,
   isGovernor = false,
   onLaunch = null,
+  inNewLook = null, // (lessonId, opts) => true when the new look opened it
+  listAbove = false, // the page already lists this course's lessons: never list them again (DR-2375)
+  folded = false, // the course's own words are put away under the list
   interestSent = false,
   onSendInterest = null,
   learnLevel = DEFAULT_LEVEL,
@@ -2263,6 +2268,7 @@ function CourseView({
   const touchDevice = useMemo(() => { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (_) { return false; } }, []);
   const lastFocusRef = React.useRef(null);
   const openLesson = (id) => {
+    if (inNewLook && inNewLook(id)) return; // a title tapped in the course list opens the new look (DR-2375)
     lastFocusRef.current = id;
     setFocusId(id);
     savePlace({ lessonId: id });
@@ -2465,7 +2471,12 @@ function CourseView({
   // the WHOLE Learn surface down — a white screen for one missing optional
   // field. Surfaced by making Living Lessons the default (2026-09-11): the
   // crash had been hiding behind the A.I. course always carrying one.
-  const prog = typeof courseProgressSummary === 'function' ? courseProgressSummary(progress) : null;
+  // COUNTED OVER THE LESSONS ON THIS PAGE (DR-2375). Living Lessons read "159 of 573" beside
+  // "601 lessons": the course's own summary counted a shorter list than the page shows.
+  const prog = typeof courseProgressSummary === 'function' && schedule.length ? (() => {
+    const done = schedule.filter((m) => progress[m.id]).length;
+    return { ...courseProgressSummary(progress), done, total: schedule.length, pct: Math.round((done / schedule.length) * 100) };
+  })() : null;
   const canSendInterest = !!onSendInterest;
   // Real assessment from the learner's record (progress + quiz passes).
   const assessment = courseAssessment(schedule, progress, quizState);
@@ -2588,7 +2599,7 @@ function CourseView({
   const sections = [
     {
       id: 'weeks',
-      label: `${U.cap}s`,
+      label: listAbove ? 'About' : `${U.cap}s`,
       icon: 'bookOpen',
       render: () => (
         <div>
@@ -3043,7 +3054,7 @@ function CourseView({
         <p className="ts-chrome-region mb-3 pl-2 border-l-2 border-[#B85838] text-[0.625rem] text-[#5A5751]" data-testid="screen-timeout-hint" style={{ fontFamily: '"Fraunces", serif' }}>{awake.hint}</p>
       )}
       <ol className="space-y-3" ref={listRef}>
-        {(focusModule ? [focusModule] : schedule).map((m, cardIndex) => {
+        {(focusModule ? [focusModule] : listAbove ? [] : schedule).map((m, cardIndex) => {
           const done = !!progress[m.id];
           const tutorOpen = openTutorId === m.id;
           // The light card (see lazyCards above): same id, same title row, a
@@ -3213,6 +3224,7 @@ function CourseView({
                 <button
                   type="button"
                   onClick={() => {
+                    if (inNewLook && inNewLook(m.id, { mode: 'read', play: true })) return; // DR-2375
                     recordUse(m.id); savePlace({ lessonId: m.id, started: true });
                     // The guide must be OPEN for the lesson to register its
                     // reading, so Play opens it and then asks for the read.
@@ -3449,375 +3461,9 @@ function CourseView({
                   those renders held ~585 MB per mount in jsdom and ran CI's
                   vitest worker out of heap (continue-a-lesson-numbers, 3 runs). */}
               {focusModule && <LessonFigures module={m} />}
-              {/* THE CODE IN THIS LESSON (DR-0729). Darrell, 2026-10-01, on
-                  Numbers 27:20: the clause where the Word says what a command is
-                  FOR is a code, and "leaders need to follow the code of conduct
-                  inside the Word." Every line is a verse this lesson quotes
-                  verbatim (lib/word-codes.js finds the clause inside the quoted
-                  span the verse gate already checks); none is invented. Shown
-                  on every lesson, with the honest count, so a reader learns to
-                  look for the clause even where a lesson's verses carry none. */}
-              {(() => {
-                const codes = codesForLesson(m);
-                return (
-                  <div className="mt-2 border-l-4 border-[#2A5A8E] bg-[#2A5A8E]/[0.06] pl-3 py-2" data-testid="lesson-codes">
-                    <div className="ts-chrome-region flex items-center justify-between gap-2 mb-1">
-                      <div className="text-[0.625rem] uppercase tracking-wider text-[#2A5A8E] font-semibold">The code in this lesson</div>
-                      {codes.length > 0 && sec('The code in this lesson', codes.map((c) => `${c.clause} (${c.ref})`).join('\n'))}
-                    </div>
-                    <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{CODE_FRAME} {codesSummary(codes)}</p>
-                    {codes.length > 0 && (
-                      <ul className="list-disc pl-4 space-y-1 mt-1">
-                        {codes.map((c, i) => (
-                          <li key={`${c.ref}-${i}`} className="text-xs text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
-                            <span className="italic">…{c.clause}</span> <span className="text-[#5A5751]">({c.ref})</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })()}
-              <div className="mt-2">
-                <p className="text-xs text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
-                  <strong className="text-[#1A1815]">{handsOnLabel}:</strong> {m.inApp}
-                </p>
-                <div className="ts-chrome-region flex justify-end mt-1">{sec(handsOnLabel, m.inApp || '')}</div>
-              </div>
-              {/* TALK ABOUT IT TOGETHER (DR-0733). Darrell, 2026-10-01: "Always
-                  prompt the parents to have the kids discuss this and vice versa
-                  have the kids prompt the parents to have conversation about
-                  Yahweh... Friends to each other... so we can all get healthy
-                  together... We should be able to see Yahweh has been right."
-                  Measured first: of the 593 lessons in the 43 courses the
-                  scan covered, 0 did both directions. Every
-                  lesson now carries three prompts; a lesson's own words are used
-                  where it wrote them, and the standing prompts stand elsewhere,
-                  never claiming to be the lesson's. */}
-              {(() => {
-                const talk = talkTogetherFor(m);
-                return (
-                  <details className="mt-2 border-l-4 border-[#B85838] bg-[#B85838]/[0.06] pl-3 py-2" data-testid="lesson-talk-together" data-own={talk.allOwn ? 'true' : 'false'}>
-                    {/* A DROPDOWN, CLOSED (DR-1372): the prompts are read when opened. */}
-                    <summary className="cursor-pointer min-h-[44px] flex items-center text-[0.625rem] uppercase tracking-wider text-[#B85838] font-semibold">
-                      Talk about it together — optional, open to see the prompts
-                    </summary>
-                    <div className="ts-chrome-region flex items-center justify-between gap-2 mb-1">
-                      {sec('Talk about it together', talk.prompts.map((p) => `${p.to}: ${p.text}`).join('\n'))}
-                    </div>
-                    <ul className="space-y-1">
-                      {talk.prompts.map((p) => (
-                        <li key={p.to} className="text-xs text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }} data-talk-to={p.to.toLowerCase()} data-talk-own={p.own ? 'true' : 'false'}>
-                          <strong>{p.to}:</strong> {p.text}
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-1 text-[0.6875rem] text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="talk-together-method">
-                      <strong className="text-[#1A1815]">The way:</strong> {talk.method.skill} {talk.method.growth}
-                    </p>
-                    <p className="mt-1 text-[0.6875rem] text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
-                      {talk.aim} <span className="italic">"{talk.verse.text}"</span> ({talk.verse.ref})
-                    </p>
-                  </details>
-                );
-              })()}
-              {/* FOR THE LITTLEST (DR-0866). Darrell, 2026-10-10: "Coloring
-                  books with words inside... that reflect the same lesson..."
-                  It sits directly under Talk About It because that is the
-                  family block, and a coloring page is how a child under nine
-                  receives the same lesson the grown-up is reading aloud. The
-                  sheet is derived from this lesson — nothing retyped. */}
-              <ColoringSheet module={m} signedIn={signedIn} />
-              {/* SEARCH IT OUT (DR-0734). Darrell, 2026-10-01: "Integrated lessons
-                  also so they make users want to learn more about Yahweh and the
-                  Word's mysteries... so we produce kings like the Word says." The
-                  honour of kings is to search out a matter (Proverbs 25:2), so
-                  every lesson ends by sending the reader deeper: the lessons in
-                  this course that stand on the same verses (derived from the
-                  anchors, never typed), three questions back into the text, and
-                  the verse. */}
-              {(() => {
-                const search = searchItOutFor(m, schedule);
-                return (
-                  <div className="mt-2 border-l-4 border-[#1A1815] bg-[#1A1815]/[0.04] pl-3 py-2" data-testid="lesson-search-it-out" data-ground={search.ground} data-next={search.next.length}>
-                    <div className="ts-chrome-region flex items-center justify-between gap-2 mb-1">
-                      <div className="text-[0.625rem] uppercase tracking-wider text-[#1A1815] font-semibold">Search it out</div>
-                      {sec('Search it out', [...search.questions, ...search.next.map((n) => `${n.title} (${n.shared.join('; ')})`)].join('\n'))}
-                    </div>
-                    <ol className="list-decimal pl-4 space-y-1">
-                      {search.questions.map((q, i) => (
-                        <li key={i} className="text-xs text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }} data-search-question>{q}</li>
-                      ))}
-                    </ol>
-                    {/* THIS ROW OF LINKS IS NOT READ ALOUD (DR-1327). Measured
-                        2026-11-05 against the real buildFollowMap: the lesson
-                        TITLE sits inside a <button>, which the reader already
-                        skips as chrome, so the only thing that reached the
-                        voice was the trailing span — "— same ground: Galatians
-                        5:22" — the same reference the prose above had just
-                        named, now with no lesson attached to it. A headless
-                        repeat of a verse the listener just heard. The three
-                        questions above and the aim + verse below are prose and
-                        are still read; this is a row of links, and
-                        `data-read-skip` is the mechanism this app already has
-                        for saying so. */}
-                    {search.next.length > 0 && (
-                      <ul className="mt-1 space-y-1" data-testid="search-it-out-next" data-read-skip>
-                        {search.next.map((n) => (
-                          <li key={n.id} className="text-xs" style={{ fontFamily: '"Fraunces", serif' }} data-search-next={n.id}>
-                            <button
-                              type="button"
-                              onClick={() => openLesson(n.id)}
-                              className="text-left underline decoration-[#B85838] text-[#1A1815] min-h-[36px] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
-                              aria-label={`Open ${n.title}`}
-                            >
-                              {n.number ? `L${n.number} · ` : ''}{n.title}
-                            </button>
-                            <span className="text-[#5A5751]"> — same ground: {n.shared.join('; ')}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <p className="mt-1 text-[0.6875rem] text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>
-                      {search.aim} <span className="italic">"{search.verse.text}"</span> ({search.verse.ref})
-                    </p>
-                  </div>
-                );
-              })()}
-              {m.anchor?.ref && (
-                <div className="mt-2" data-read-skip="true" data-testid="lesson-card-anchor">
-                  {/* NOT READ ALOUD (DR-1631): for the eye and the tap. */}
-                  {/* THE REFERENCES HERE ARE TAPPABLE, BECAUSE THEY LOOK IT.
-                      Darrell 2026-09-13, from this exact screen: "Links don't
-                      work in last played." They were plain text inside a green
-                      paragraph -- green because the PARAGRAPH is green, not
-                      because anything was a link -- so the anchor line
-                      advertised an affordance it did not have. That is the
-                      hollow-surface class (DR-0381) wearing a different coat: a
-                      surface that appears interactive and is not. WordInline
-                      opens each reference in place, which is the promise the
-                      rest of the app already makes ("Tap any verse reference to
-                      read it right here"). */}
-                  {/* THE RAW REFERENCE LIST IS NOT SHOWN TO A HUMAN AT ALL.
-                      Darrell 2026-09-14, after seeing the first two attempts:
-                      "all the lesson actual Word has been stripped and listed
-                      instead of naturally inside the lessons" and "now we humans
-                      get a computer list".
-                      `m.anchor.ref` is a semicolon-joined MACHINE string -- every
-                      reference the whole lesson stands on, eighty of them on
-                      L149. Printing it mid-lesson was a wall of green semicolons
-                      between the reader and the point; moving it to the foot was
-                      still a computer list, just later. It is gone from the
-                      reading view. What stays is what he asked for: the anchor's
-                      THEME, which is teaching, and the Word quoted INLINE
-                      throughout the prose, which is what "naturally inside the
-                      lessons" means. The reader still collapses spoken runs
-                      (DR-0391) and the presented deck keeps its closing
-                      reference slide for a speaker who wants one. */}
-                  {/* ONE FLEX ITEM, NOT TWO. WordInline renders the paragraph AND,
-                      beneath it, the verses a reader opens -- two siblings. Placed
-                      directly in this flex row those two became side-by-side
-                      COLUMNS: the anchor crushed to one word per line down the
-                      left edge while Psalms 73:26 took the width (Darrell
-                      2026-09-14, 4:34pm: "What is this how can a human do
-                      anything with this?"). The wrapper makes the pair one
-                      block-flow item, so an opened verse stacks under its
-                      sentence the way it does everywhere else. min-w-0 lets the
-                      prose wrap instead of pushing the share control off. */}
-                  {/* Full width now, with Share beneath (DR-0452) — the
-                      min-w-0 dance below existed only to stop the share control
-                      from being pushed off the row it no longer shares. */}
-                  <div className="min-w-0">
-                    <WordInline
-                      text={`Anchor — ${m.anchor.theme || ''}`}
-                      refsBelow
-                      className="text-[0.6875rem] text-[#5A6E3D]"
-                      style={{ fontFamily: '"Fraunces", serif' }}
-                    />
-                  </div>
-                  <div className="ts-chrome-region flex justify-end mt-1">{sec('Anchor', m.anchor.theme || '')}</div>
-                </div>
-              )}
-              {/* VOICES OF THE TIME (DR-0580). Darrell 2026-09-23: "History
-                  should have quoted Historical figures most important and
-                  familiar words in context of the time". Their own words,
-                  verbatim from the named record, with the year, the occasion,
-                  and why this lesson quotes them. The source is a real link —
-                  the reader is meant to check it (the course's own care note). */}
-              {Array.isArray(m.voices) && m.voices.length > 0 && (
-                <div className="mt-2 border-l-4 border-[#B85838] bg-[#B85838]/[0.06] pl-3 py-2" data-testid="lesson-voices">
-                  <div className="text-[0.625rem] uppercase tracking-wider text-[#B85838] font-semibold mb-1">
-                    Voices of the time — their own words, dated
-                  </div>
-                  {m.voices.map((v, i) => (
-                    <figure key={i} className="mb-2">
-                      <blockquote className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>“{v.words}”</blockquote>
-                      <figcaption className="text-[0.6875rem] text-[#5A5751] mt-0.5">
-                        — {v.speaker}, {v.year}. {v.where}{' '}
-                        <a href={v.source?.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#B85838]">{v.source?.title}</a>
-                        {v.note ? ` · ${v.note}` : ''}
-                      </figcaption>
-                      {v.why && <p className="text-[0.6875rem] text-[#5A5751] mt-0.5">{v.why}</p>}
-                    </figure>
-                  ))}
-                  <div className="ts-chrome-region flex justify-end mt-1">{sec('Voices of the time', m.voices.map((v) => `“${v.words}” — ${v.speaker}, ${v.year}`).join('\n'))}</div>
-                </div>
-              )}
-              {/* THE RECORD, DATED (DR-0580) — "Timelines management". Every year
-                  this lesson names is on this list with the record it can be
-                  checked against, and the gate holds both directions, so the
-                  list cannot rot as the lesson is edited. */}
-              {Array.isArray(m.timeline) && m.timeline.length > 0 && (
-                <div className="mt-2 border-l-4 border-[#5A6E3D] bg-[#5A6E3D]/[0.06] pl-3 py-2" data-testid="lesson-timeline">
-                  <div className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold mb-1">
-                    Timeline — the record, dated
-                  </div>
-                  <ol className="text-sm text-[#1A1815] space-y-1" style={{ fontFamily: '"Fraunces", serif' }}>
-                    {m.timeline.map((t, i) => (
-                      <li key={i}>
-                        <strong>{t.year}</strong> — {t.event}{' '}
-                        <span className="text-[0.6875rem] text-[#5A5751]">Record: {t.record}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="ts-chrome-region flex justify-end mt-1">{sec('Timeline', m.timeline.map((t) => `${t.year} — ${t.event} (Record: ${t.record})`).join('\n'))}</div>
-                </div>
-              )}
-              {/* WORK THE CASE (DR-0601). Darrell 2026-09-24: "not bringing data
-                  driven claims into the classroom about how to process a claim...
-                  with an actual claim... just hypothetically explaining... show
-                  historical experiences, events and situations that had risk,
-                  opportunities and constraints... economics of each for students
-                  to See How" — and "Humans behave behind closed doors and now in
-                  the light of day... the biblical scriptures also explain the same
-                  thing about us human beings." One actual claim, the dated event,
-                  what was hidden and how the record lit it, the risk, the
-                  opportunity, the constraint, the figures with their records, the
-                  competency applied step by step, and what is settled and open. */}
-              {m.workedCase && (
-                <div className="mt-2 border-l-4 border-[#1A1815] bg-[#1A1815]/[0.04] pl-3 py-2" data-testid="lesson-worked-case">
-                  <div className="text-[0.625rem] uppercase tracking-wider text-[#1A1815] font-semibold mb-1">
-                    Work the case — an actual claim, with the data
-                  </div>
-                  <blockquote className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>“{m.workedCase.claim?.words}”</blockquote>
-                  <p className="text-[0.6875rem] text-[#5A5751] mt-0.5">
-                    — {m.workedCase.claim?.by}.{' '}
-                    {m.workedCase.claim?.source?.url && <a href={m.workedCase.claim.source.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-[#B85838]">{m.workedCase.claim.source.title}</a>}
-                  </p>
-                  {m.workedCase.event && <p className="text-sm text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}><strong>The event, {m.workedCase.event.year}.</strong> {m.workedCase.event.what}</p>}
-                  {m.workedCase.closedDoors && (
-                    <div className="mt-1 text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
-                      <p><strong>Behind closed doors.</strong> {m.workedCase.closedDoors.hidden}</p>
-                      <p><strong>In the light of day.</strong> {m.workedCase.closedDoors.light}</p>
-                      <WordInline text={`The Word on it — ${m.workedCase.closedDoors.verse || ''}`} refsBelow className="text-[0.6875rem] text-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }} />
-                      {m.workedCase.closedDoors.heart && <WordInline text={`Why we do it — ${m.workedCase.closedDoors.heart}`} refsBelow className="text-[0.6875rem] text-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }} />}
-                    </div>
-                  )}
-                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-3 gap-y-1 mt-1 text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
-                    <div><dt className="text-[0.625rem] uppercase tracking-wider text-[#B85838] font-semibold">Risk</dt><dd>{m.workedCase.risk}</dd></div>
-                    <div><dt className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Opportunity</dt><dd>{m.workedCase.opportunity}</dd></div>
-                    <div><dt className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] font-semibold">Constraint</dt><dd>{m.workedCase.constraint}</dd></div>
-                  </dl>
-                  {Array.isArray(m.workedCase.economics) && m.workedCase.economics.length > 0 && (
-                    // A STACKED LIST, NOT A GRID (2026-09-24, DR-0602 live review on the
-                    // built bundle at 412px): the two-column grid gave the figure cell a
-                    // no-wrap class, so one long figure ("14.7 · 13.2 · 12.7 · 5.6 · 5.5
-                    // per cent · 80.75 million barrels · 98 countries") pushed the grid
-                    // past the phone's edge and starved the meaning column to a sliver
-                    // ~270px tall per row. Each figure now takes its own line and wraps;
-                    // the meaning and its record sit beneath it at any width. The render
-                    // pin in history-course.test.js refuses a grid or a no-wrap figure here.
-                    <div className="mt-1 text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="lesson-worked-case-economics">
-                      <div className="text-[0.625rem] uppercase tracking-wider text-[#1A1815] font-semibold">The economics — figures from the record</div>
-                      <ul className="list-none pl-0 m-0">
-                        {m.workedCase.economics.map((e, i) => (
-                          <li key={i} className="border-t border-[#E8E4DC] py-0.5">
-                            <div className="font-semibold break-words">{e.figure}</div>
-                            <div>{e.meaning} <span className="text-[0.6875rem] text-[#5A5751]">Record: {e.record}</span></div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {Array.isArray(m.workedCase.steps) && (
-                    <ol className="mt-1 list-decimal pl-5 text-sm text-[#1A1815] space-y-0.5" style={{ fontFamily: '"Fraunces", serif' }}>
-                      {m.workedCase.steps.map((st, i) => <li key={i}>{st}</li>)}
-                    </ol>
-                  )}
-                  <p className="text-sm text-[#1A1815] mt-1" style={{ fontFamily: '"Fraunces", serif' }}><strong>Settled.</strong> {m.workedCase.settled}</p>
-                  <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}><strong>Still open.</strong> {m.workedCase.stillOpen}</p>
-                  <div className="ts-chrome-region flex justify-end mt-1">{sec('Work the case', workedCaseText(m.workedCase))}</div>
-                </div>
-              )}
+              {/* The code, talk together, coloring, search it out, voices, timeline, the case and the matrix: one component, both pages (DR-2375). */}
+              <LessonMore module={m} course={course} schedule={schedule} signedIn={signedIn} handsOnLabel={handsOnLabel} unitNoun={U.noun} openLesson={openLesson} />
                 </>);
-              })()}
-              {/* THE LORD'S MATRIX (Darrell 2026-08-10) — the other lessons
-                  standing on the SAME Scripture, DERIVED from the citations in
-                  the lessons themselves so it can never claim a link that is not
-                  really there, and so it grows on its own as the series grows.
-                  A lesson read alone is a fragment; this is what makes the
-                  integration visible on the page the reader is already on. */}
-              {(() => {
-                const kin = matrixFor(m, schedule);
-                if (kin.length === 0) return null;
-                return (
-                  <div className="mt-2 border-l-4 border-[#B85838] bg-[#B85838]/[0.06] pl-3 py-2">
-                    <div className="ts-chrome-region flex items-center justify-between gap-2 mb-1">
-                      <div className="text-[0.625rem] uppercase tracking-wider text-[#B85838] font-semibold">
-                        The Lord’s Matrix — where else this Word stands
-                      </div>
-                      <ShareButton
-                        label="Share this part"
-                        title="Share where else this Word stands — with a link to this lesson"
-                        className="text-[0.625rem] uppercase tracking-wider px-2.5 min-h-[2.75rem] border border-[#E8E4DC] text-[#5A5751] hover:border-[#B85838] hover:text-[#B85838] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
-                        payload={() => sectionSharePayload(m, {
-                          label: 'The Lord’s Matrix — where else this Word stands',
-                          text: kin.map((k) => `L${ownNumber(k, schedule)} ${k.title} — same Word: ${k.shared.join(', ')}`).join('\n'),
-                          url: lessonUrl({ courseKey: course.meta.key, lessonId: m.id, course }),
-                          courseTitle: course.meta.title || '',
-                          token: newShareToken(),
-                          courseKey: course.meta.key,
-                        })}
-                        onShared={recordLessonShare}
-                      />
-                    </div>
-                    <ul className="space-y-1">
-                      {kin.map((k) => (
-                        <li key={k.id} className="text-xs text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
-                          <button
-                            type="button"
-                            onClick={() => openLesson(k.id)}
-                            className="text-left underline decoration-[#B85838]/40 hover:decoration-[#B85838]"
-                          >
-                            L{ownNumber(k, schedule)} {k.title}
-                          </button>
-                          <span className="text-[#5A5751]"> — same Word: {k.shared.join(', ')}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {/* The invitation — a reader who opens exactly ONE lesson is
-                        handed the strongest next one, with the shared Word named
-                        as the reason. Derived, so it can never invite someone to
-                        a connection that is not real. */}
-                    {(() => {
-                      const next = readNextInvitation(m, schedule);
-                      if (!next) return null;
-                      return (
-                        <p className="text-xs text-[#1A1815] mt-2" style={{ fontFamily: '"Fraunces", serif' }}>
-                          <span className="font-semibold">Read this next: </span>
-                          <button
-                            type="button"
-                            onClick={() => openLesson(next.id)}
-                            className="text-left underline decoration-[#B85838]/50 hover:decoration-[#B85838]"
-                          >
-                            L{ownNumber(next, schedule)} {next.title}
-                          </button>
-                          <span className="text-[#5A5751]"> — {next.why}</span>
-                        </p>
-                      );
-                    })()}
-                  </div>
-                );
               })()}
               </>)}
 
@@ -4119,7 +3765,7 @@ function CourseView({
   return (
     <>
       {/* ===== Screen UI (hidden when printing) ===== */}
-      <div className="print:hidden">
+      <div className={`print:hidden ${folded && !focusModule ? 'hidden' : ''}`}>
       {/* THE LESSON'S SECURE SPACE (DR-0264, Darrell 2026-08-03: "one you pick
           your lesson that should be for only that lesson... so the user can
           focus"). While a lesson is open alone, the course chrome — tagline,
@@ -4731,6 +4377,8 @@ function ChurchLearn({
   // chrome — catalog line, course picker/sort, resume banner — leaves the
   // screen so the space holds ONLY the lesson. Set by CourseView.
   const [lessonFocus, setLessonFocus] = useState(false);
+  // One list of a course's lessons, then an end (DR-2375).
+  const [aboutOpen, setAboutOpen] = useState(null); // the course whose "About this course" is open
   // A LESSON OPENED FROM ANY AREA LANDS BACK ON THE LESSONS AREA WHEN IT
   // CLOSES (DR-0880 / DR-1190): the reader leaves a lesson at the top of its
   // course's list, never on the Find box or the Continue offer they came from.
@@ -4926,6 +4574,66 @@ function ChurchLearn({
   // <main> 1440, and the lesson card 768 -- constrained by exactly this one
   // `max-w-3xl` on the section below. It was the ONLY limiter in the whole
   // ancestor chain, so that single class was the entire cause.
+  const listShown = learnArea === 'lessons' && courseOpen && courses.length > 1 && !lessonFocus && (active.schedule || []).length > 4;
+  const aboutHidden = listShown && aboutOpen !== active.key;
+  // The course's catalog line and its plain words: at the head of its list, or under its title (DR-2375).
+  const catalogLine = learnArea === 'lessons' && courseOpen && !lessonFocus && (() => {
+          const coded = departments.flatMap((d) => d.courses).find((c) => c.key === active.key);
+          if (!coded) return null;
+          return (
+            <p className="text-[0.6875rem] uppercase tracking-wider text-[#5A5751] mb-3" data-testid="course-catalog-line">
+              {coded.code} · {coded.department}{active.meta.programLevel ? ` · ${active.meta.programLevel}` : ''} · {courseLessonCount(active)} lessons
+            </p>
+          );
+        })();
+  const plainLine = learnArea === 'lessons' && courseOpen && !lessonFocus && plainWordsFor(active.key).length > 0 && (
+          <p className="text-[0.75rem] text-[#5A6E3D] mb-3" data-testid="course-plain-words">
+            <span className="uppercase tracking-wider text-[0.625rem] text-[#5A5751] mr-1.5">In plain words</span>
+            {plainWordLine(active.key)}
+          </p>
+        );
+  const lessonsBar = (
+    <>
+      {!lessonFocus && <div id="learn-all-lessons-top" data-testid="learn-all-lessons-top" aria-hidden="true" />}
+      {courses.length > 1 && !lessonFocus && (
+        <div
+          className="ts-chrome-region sticky top-0 z-30 mb-3 bg-[#FAF8F4] border border-[#1A1815] px-2 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 flex-wrap"
+          data-testid="lessons-bar"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              // The finder lives in the Find area now (DR-1190): open it, and
+              // the effect above lands the focus on the box once it mounts.
+              findFocusPending.current = true;
+              setLearnArea('find');
+              if (typeof document === 'undefined') return;
+              const box = document.getElementById('learn-lesson-find');
+              if (!box) return;
+              findFocusPending.current = false;
+              try { box.scrollIntoView({ block: 'center', behavior: motionBehavior() }); } catch (_) { /* older engines */ }
+              try { box.focus({ preventScroll: true }); } catch (_) { box.focus(); }
+            }}
+            className="text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]"
+          >
+            <UiIcon name="bookOpen" /> All<span className="hidden sm:inline"> {courseOpen ? `${unitLabels(active.meta).noun}s` : 'lessons'}</span>
+          </button>
+          <span className="text-[0.6875rem] text-[#1A1815] font-semibold" style={{ fontFamily: '"Fraunces", serif' }} data-testid="lessons-bar-where">
+            {courseOpen ? active.meta.title : 'No course chosen yet'}
+          </span>
+          {/* THIS COURSE'S CONTINUE, WHERE IT NEVER SCROLLS AWAY (DR-0631).
+              The bar is sticky, so a reader anywhere in the course's lesson
+              list is one tap from the lesson they have in progress here. */}
+          {courseOpen && <ContinueChip item={activeContinue} onContinue={continueAndRead} />}
+          <span className="text-[0.6875rem] text-[#5A5751] ml-auto" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
+            {dept || listShown
+              ? <>{courseLessonCount(active)} lessons<span className="hidden sm:inline"> · this course</span></>
+              : <>{courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons<span className="hidden sm:inline"> · {courses.length} courses</span></>}
+          </span>
+        </div>
+      )}
+    </>
+  );
   const classicLearn = (
     <section className="w-full" aria-labelledby="learn-h" data-testid={studio ? 'learn-studio-tools' : undefined}>
       <div className="print:hidden">
@@ -5311,7 +5019,10 @@ function ChurchLearn({
             chosen; DR-1182 unboxed this list, so an index of a course nobody
             chose would now be a page-long title page under "Choose a course").
             A department tab counts as a choice (DR-0432 / DR-0433). */}
-        {learnArea === 'lessons' && courseOpen && courses.length > 1 && !lessonFocus && (active.schedule || []).length > 4 && (() => {
+        {/* The landmark bar and the top of the list are the top of the list again (DR-2375): they stood
+            under it, so All lessons and the bar led to the bottom. */}
+        {listShown && lessonsBar}
+        {listShown && (() => {
           const schedule = active.schedule;
           const U = unitLabels(active.meta);
           const recentIds = recentUsed(3).filter((id) => schedule.some((m) => m.id === id));
@@ -5367,6 +5078,20 @@ function ChurchLearn({
                 <p className="text-xs text-[#5A5751] mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>
                   {active.meta.audience ? `For ${active.meta.audience}. ` : ''}{active.meta.format ? `${active.meta.format}. ` : ''}{lessonCountLabel(schedule, U)}.
                 </p>
+                {catalogLine}
+                {plainLine}
+                {wordFirstLead(active) && <p className="text-sm text-[#1A1815] mt-2 pl-2 border-l-2 border-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="course-word-first"><span className="block text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Word-first</span><strong>{wordFirstLead(active).ref}</strong>{wordFirstLead(active).frame ? ` — ${wordFirstLead(active).frame}` : ''}</p>}
+                <button
+                  type="button"
+                  data-testid="about-course-top"
+                  onClick={() => {
+                    setAboutOpen(active.key);
+                    requestAnimationFrame(() => { const el = document.getElementById('about-course'); if (el) el.scrollIntoView({ block: 'start', behavior: motionBehavior() }); });
+                  }}
+                  className="mt-2 min-h-[44px] text-sm underline underline-offset-4 text-left text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                >
+                  About this course: your progress, time, share, join, print
+                </button>
                 <PoeTechShowcase course={active} />
                 {/* IS EVERY LESSON WHAT IT SHOULD BE, COUNTED HERE (Darrell
                     2026-10-21: "make sure all lessons are what they should be...
@@ -5763,18 +5488,26 @@ function ChurchLearn({
         <h2 id="learn-h" className="text-2xl sm:text-3xl mt-1 mb-3" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>
           {courseOpen ? active.meta.title : 'Choose a course'}
         </h2>
+        {/* THE LIST ENDS WHERE IT ENDS (DR-2375). Darrell 2026-12-25: "a scroll of death forever
+            down, instead of it just being like an end to where it is... sessions, they have their
+            own space". Everything about the course waits behind one button; nothing is removed. */}
+        {listShown && (
+          <button
+            type="button"
+            aria-expanded={!aboutHidden}
+            onClick={() => setAboutOpen(aboutHidden ? active.key : null)}
+            id="about-course"
+            data-testid="about-course"
+            className="scroll-mt-20 mb-4 w-full text-left text-base px-4 py-3 min-h-[48px] border-2 border-[#1A1815] text-[#1A1815] bg-white font-semibold focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+          >
+            {aboutHidden ? '▸' : '▾'} About this course
+            <span className="block text-sm font-normal text-[#5A5751]">Your progress, how long it takes, share, join, print and stories</span>
+          </button>
+        )}
         {/* The catalog line a school prints under a course title: its code,
             its department, and its level where the course declares one
             (meta.programLevel) — never invented for a course that did not. */}
-        {learnArea === 'lessons' && courseOpen && !lessonFocus && (() => {
-          const coded = departments.flatMap((d) => d.courses).find((c) => c.key === active.key);
-          if (!coded) return null;
-          return (
-            <p className="text-[0.6875rem] uppercase tracking-wider text-[#5A5751] mb-3" data-testid="course-catalog-line">
-              {coded.code} · {coded.department}{active.meta.programLevel ? ` · ${active.meta.programLevel}` : ''} · {courseLessonCount(active)} lessons
-            </p>
-          );
-        })()}
+        {!listShown && catalogLine}
 
         {/* THE PLAIN WORDS, under the title the title keeps (DR-0519). Darrell
             2026-09-19: "I like the current titles they pull me in" AND "we are
@@ -5787,12 +5520,7 @@ function ChurchLearn({
             find this course in search (learn-organize.js buildLessonIndex), so
             the line a reader sees and the words that reach them are one thing,
             never two that drift. */}
-        {learnArea === 'lessons' && courseOpen && !lessonFocus && plainWordsFor(active.key).length > 0 && (
-          <p className="text-[0.75rem] text-[#5A6E3D] mb-3" data-testid="course-plain-words">
-            <span className="uppercase tracking-wider text-[0.625rem] text-[#5A5751] mr-1.5">In plain words</span>
-            {plainWordLine(active.key)}
-          </p>
-        )}
+        {!listShown && plainLine}
 
         {/* SHARE THE WHOLE COURSE (Darrell 2026-08-10: "I want to also share the
             whole course"). Per-lesson Share hands someone one sitting; this
@@ -5801,7 +5529,7 @@ function ChurchLearn({
             control belongs to whoever is READING the course, and burying it
             behind isGovernor is the exact mistake the time control made. The
             lesson count is counted from the live schedule, never typed. */}
-        {learnArea === 'lessons' && courseOpen && !lessonFocus && (
+        {learnArea === 'lessons' && courseOpen && !lessonFocus && !aboutHidden && (
           <div className="mb-3 flex items-center gap-2 flex-wrap">
             <ShareButton
               label="Share this course"
@@ -5879,50 +5607,13 @@ function ChurchLearn({
           do I get to the rest of the lessons?"). So the bar renders either way
           and the three things inside it that belong to a course wait for one:
           the unit noun, the course's name, and its Continue. */}
-      {!lessonFocus && <div id="learn-all-lessons-top" data-testid="learn-all-lessons-top" aria-hidden="true" />}
-      {courses.length > 1 && !lessonFocus && (
-        <div
-          className="ts-chrome-region sticky top-0 z-30 mb-3 bg-[#FAF8F4] border border-[#1A1815] px-2 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 flex-wrap"
-          data-testid="lessons-bar"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              // The finder lives in the Find area now (DR-1190): open it, and
-              // the effect above lands the focus on the box once it mounts.
-              findFocusPending.current = true;
-              setLearnArea('find');
-              if (typeof document === 'undefined') return;
-              const box = document.getElementById('learn-lesson-find');
-              if (!box) return;
-              findFocusPending.current = false;
-              try { box.scrollIntoView({ block: 'center', behavior: motionBehavior() }); } catch (_) { /* older engines */ }
-              try { box.focus({ preventScroll: true }); } catch (_) { box.focus(); }
-            }}
-            className="text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]"
-          >
-            <UiIcon name="bookOpen" /> All<span className="hidden sm:inline"> {courseOpen ? `${unitLabels(active.meta).noun}s` : 'lessons'}</span>
-          </button>
-          <span className="text-[0.6875rem] text-[#1A1815] font-semibold" style={{ fontFamily: '"Fraunces", serif' }} data-testid="lessons-bar-where">
-            {courseOpen ? active.meta.title : 'No course chosen yet'}
-          </span>
-          {/* THIS COURSE'S CONTINUE, WHERE IT NEVER SCROLLS AWAY (DR-0631).
-              The bar is sticky, so a reader anywhere in the course's lesson
-              list is one tap from the lesson they have in progress here. */}
-          {courseOpen && <ContinueChip item={activeContinue} onContinue={continueAndRead} />}
-          <span className="text-[0.6875rem] text-[#5A5751] ml-auto" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
-            {dept
-              ? <>{courseLessonCount(active)} lessons<span className="hidden sm:inline"> · this course</span></>
-              : <>{courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons<span className="hidden sm:inline"> · {courses.length} courses</span></>}
-          </span>
-        </div>
-      )}
+      {!listShown && lessonsBar}
 
       {/* THE RECORD, ANNOUNCED (DR-1261; Darrell 2026-10-27: "so users can be
           motivated to do more or finish more tests and reading"). Under the
           bar, on every area, while no lesson is open: how much is read, what
           the exams prove, and the one next step as a tap. */}
-      {signedIn && courses.length > 1 && !lessonFocus && recordHead && (
+      {signedIn && courses.length > 1 && !lessonFocus && !aboutHidden && recordHead && (
         <RecordStrip
           headline={recordHead}
           onOpenRecord={() => setLearnArea('record')}
@@ -5941,7 +5632,7 @@ function ChurchLearn({
           its opening Word; what waits while a lesson is open is the course's
           schedule furniture (the count of weeks, the cohort pill, the start
           date), which is in the course view below. */}
-      {learnArea === 'lessons' && courseOpen && (() => {
+      {learnArea === 'lessons' && courseOpen && !listShown && (() => {
         const lead = wordFirstLead(active);
         if (!lead) return null;
         return (
@@ -6019,6 +5710,9 @@ function ChurchLearn({
         onReadVersion={readVersion}
         isGovernor={isGovernor}
         onLaunch={onLaunch}
+        listAbove={listShown}
+        folded={aboutHidden}
+        inNewLook={(id, opts) => viaStudio(active.key, id, opts || { mode: 'read', top: true })}
         interestSent={!!interestSent[active.key]}
         onSendInterest={active.submitInterest}
         learnLevel={learnLevel}
@@ -6042,13 +5736,30 @@ function ChurchLearn({
     </section>
   );
   // A shared lesson link lands in the new look too (Darrell 2026-11-25): deepLink threads through as initialLessonId / initialCourseKey.
+  // EVERY FUNCTION OF THE OLD LESSON PAGE, IN THE NEW ONE (DR-2375).
+  const lessonFunctionsFor = (lesson, course, k, lo) => (
+    <LessonFunctions
+      lesson={lesson}
+      course={{ ...course, key: k }}
+      signedIn={signedIn}
+      done={!!(progress && progress[lesson.id])}
+      onDone={toggleModule ? () => { if (!(progress && progress[lesson.id])) { try { finishPlace({ courseKey: k, lessonId: lesson.id }); } catch (_) { /* the mark stands either way */ } } toggleModule(lesson.id, k); } : null}
+      launch={lesson.launch && onLaunch ? { label: launchLabel(lesson.launch), go: () => onLaunch(lesson.launch) } : null}
+      openLesson={(id) => openLessonFromList(k, id)}
+      leader={isGovernor}
+      units={unitLabels(course.meta || {})}
+      sessionMinutes={sessionMinutesFromFlow(course.sessionFlow)}
+      ageBand={ageBand}
+      levelOverride={lo}
+    />
+  );
   if (studio) {
     const onDepartment = (label) => { const d = departments.find((x) => x.label === label); if (!d) return false; setResumeLessonId(null); setResumeOpenGuide(false); setDeptId(d.id); setLearnAreaState('lessons'); return true; };
     const onTool = (area) => { setResumeLessonId(null); setResumeOpenGuide(false); setDeptId('all'); setLearnArea(area); scrollToStudioTools(); };
     return <LearnStudioPreview courses={courses} onOpenLesson={(k, id) => { setStudio(false); openLessonClassic(k, id); }} onExit={() => setStudio(false)} ownerDevice={learnStudioDefaultOn}
       initialLessonId={deepLink && deepLink.lessonId} initialCourseKey={deepLink && deepLink.courseKey} tools={classicLearn} ctx={studioRec.ctx} places={studioRec.begun} done={studioRec.done}
       continueCount={continueList.length} recordCount={recordHead ? recordHead.lessonsRead : 0} markFor={studioMarkFor({ places: devicePlaces, recordFor: myRecordFor, ageBand })}
-      quiz={{ saves: !!recordQuiz, saved: (id) => (quizState && quizState[id]) || null, record: (k, id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }} lessonToolsFor={(lesson, course) => { const k = course.key || (course.meta && course.meta.key); const lo = learnLevel && learnLevel !== 'auto' && learnLevel !== DEFAULT_AGE_BAND ? learnLevel : null; return experienceTools({ module: lesson, course: { ...course, key: k }, signedIn, ageBand, levelOverride: lo, learnLevel, setAgeBand, setLearnLevel, LevelControl: LessonLevelControl, versionCount: lessonVersionCount(lesson), savePlace: studioSavePlace({ courseKey: k, lesson, ageBand, levelOverride: lo }), quizSaved: (quizState && quizState[lesson.id]) || null, quizSaves: !!recordQuiz, onRecordQuiz: (id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }); }}
+      quiz={{ saves: !!recordQuiz, saved: (id) => (quizState && quizState[id]) || null, record: (k, id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }) }} lessonToolsFor={(lesson, course) => { const k = course.key || (course.meta && course.meta.key); const lo = learnLevel && learnLevel !== 'auto' && learnLevel !== DEFAULT_AGE_BAND ? learnLevel : null; return experienceTools({ module: lesson, course: { ...course, key: k }, signedIn, ageBand, levelOverride: lo, learnLevel, setAgeBand, setLearnLevel, LevelControl: LessonLevelControl, versionCount: lessonVersionCount(lesson), savePlace: studioSavePlace({ courseKey: k, lesson, ageBand, levelOverride: lo }), quizSaved: (quizState && quizState[lesson.id]) || null, quizSaves: !!recordQuiz, onRecordQuiz: (id, r) => fileQuizAttempt({ courseKey: k, lessonId: id, result: r, recordQuiz: recordQuiz ? (mid, res) => recordQuiz(mid, res, k) : null }), functions: lessonFunctionsFor(lesson, course, k, lo) }); }}
       onTool={onTool} registerOpener={(fn) => { studioOpenRef.current = fn; if (fn) answerOpen(); }} onCourse={(k) => { if (k) openCourseFromRecord(k); }} onDepartment={onDepartment} />;
   }
   return classicLearn;

@@ -867,6 +867,14 @@ button.lc-tile{cursor:pointer}
 .lc-field-row input[type=checkbox]{width:1.25rem;height:1.25rem;accent-color:var(--lc-red)}
 .lc-roll-row{background:var(--lc-paper);border:1px solid var(--lc-line);border-radius:.875rem;padding:.625rem .75rem;display:flex;flex-direction:column;gap:.25rem}
 
+/* A FINGER NEVER LEAVES A SQUARE (Darrell 2026-12-25: "Square around the heart... feels clunky").
+   Hundreds of controls name their ring with focus:, which a tap sets too. The ring is for a
+   keyboard and for a TV remote, which moves the focus itself: only a touch screen drops it. */
+@media (pointer: coarse) {
+  :focus:not(:focus-visible) {
+    outline: none !important;
+  }
+}
 /* =============================================================================
    Focus ring — the only thing a TV remote has instead of a cursor
    =============================================================================

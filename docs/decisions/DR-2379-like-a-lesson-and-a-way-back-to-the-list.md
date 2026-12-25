@@ -30,7 +30,8 @@ Every reader, signed in or not. Nothing they had is removed: the star is still t
    One set, from `lib/reactions.js`. True red is the Lamb's alone (DR-0099). Wrestling is kept and shown, never counted as a like.
 2. Signed out, the tap opens the sign-in and then keeps the like that was meant.
 3. Everyone sees how many. Nobody is shown who.
-4. "Most liked" is an order for every course's list and a shelf on the Learn home, once something is liked.
+4. "Most hearts" is an order for every course's list. All Lessons sorts by Newest, Most hearts or Your hearts, and remembers it. The front of Learn has a Most Hearts button; the Learn home has a shelf of each. (14:34 CT: "how can we sort based on hearts?")
+   A tap never leaves a square around a control, in any app: the ring is for a keyboard. The heart on a picture stands without a box, and a like redraws that one heart alone.
 5. Decision records carry the same Like and a "Most liked first" order.
 6. The end of a lesson says "Back to the list" for its own course, then "All lessons", then previous and next.
 
@@ -41,6 +42,7 @@ Every reader, signed in or not. Nothing they had is removed: the star is still t
 | A lesson, a card, a row, a decision record | no Like | the heart, the whole set, and the count |
 | Lists | no order by what people like | Most liked |
 | The end of a lesson | previous or next | the list, all lessons, previous, next |
+| The top of a lesson | the heart only where the lesson had its own cover; Share far below | the heart, + and Share on one row, on every lesson, stand-in cover or not (Darrell 2026-12-25: "Share buttons on the top of the lessons") |
 | Other things to like (events, music) | none | open: which come next, from what people use; re-review: 2027-01-08 |
 
 ## Verification
