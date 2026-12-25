@@ -8496,6 +8496,24 @@
       "notes": "Darrell: why do lesson links go to PoeTech; the Love Corner/PoeTech learning split"
     },
     {
+      "id": "lesson-ll622-nas-2e46da2f",
+      "date": "2026-12-24",
+      "task": "L622 The Authenticity of the Nazarene Tradition: a Living Lesson built on the NAS by the lesson builder from row(s) 0e80376f, written by tower-right",
+      "drs": [
+        "DR-2347"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 196242,
+        "out": 28859
+      },
+      "costUsd": null,
+      "wallClockHours": 0.48,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "money-review-decisions-2026-12-16",
       "date": "2026-12-16",
       "task": "Review answers, records-loaded gate and backup coverage for the staged workbook",
