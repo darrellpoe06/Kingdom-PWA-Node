@@ -15,18 +15,38 @@ import { ThreadTab } from '../modules/properties/PropertiesApp.jsx';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-let root = null; let box = null;
-afterEach(() => { if (root) act(() => root.unmount()); if (box) box.remove(); root = null; box = null; });
+let root = null;
+let box = null;
+afterEach(() => {
+  if (root) act(() => root.unmount());
+  if (box) box.remove();
+  root = null;
+  box = null;
+});
 
 describe('newestFirst', () => {
   it('puts the latest first whatever the date field is called, and leaves the given list alone', () => {
-    const rows = [{ id: 1, sent_at: '2026-01-01T10:00:00Z' }, { id: 2, sent_at: '2026-01-03T10:00:00Z' }, { id: 3, sent_at: '2026-01-02T10:00:00Z' }];
+    const rows = [
+      { id: 1, sent_at: '2026-01-01T10:00:00Z' },
+      { id: 2, sent_at: '2026-01-03T10:00:00Z' },
+      { id: 3, sent_at: '2026-01-02T10:00:00Z' },
+    ];
     expect(newestFirst(rows).map((r) => r.id)).toEqual([2, 3, 1]);
     expect(rows.map((r) => r.id)).toEqual([1, 2, 3]);
     for (const f of ['created_at', 'createdAt', 'atIso', 'at']) {
-      expect(newestFirst([{ id: 1, [f]: '2026-01-01' }, { id: 2, [f]: '2026-01-02' }])[0].id).toBe(2);
+      expect(
+        newestFirst([
+          { id: 1, [f]: '2026-01-01' },
+          { id: 2, [f]: '2026-01-02' },
+        ])[0].id
+      ).toBe(2);
     }
-    expect(newestFirst([{ id: 1, at: 5 }, { id: 2, at: 9 }])[0].id).toBe(2);
+    expect(
+      newestFirst([
+        { id: 1, at: 5 },
+        { id: 2, at: 9 },
+      ])[0].id
+    ).toBe(2);
   });
   it('two at the same moment: the later one first; no date goes last; nothing is lost', () => {
     const t = '2026-01-01T10:00:00Z';
@@ -34,14 +54,21 @@ describe('newestFirst', () => {
     expect(newestFirst(null)).toEqual([]);
   });
   it('a question keeps its answer under it, the latest question first', () => {
-    const m = [{ role: 'user', content: 'q1' }, { role: 'assistant', content: 'a1' }, { role: 'user', content: 'q2' }, { role: 'assistant', content: 'a2' }];
+    const m = [
+      { role: 'user', content: 'q1' },
+      { role: 'assistant', content: 'a1' },
+      { role: 'user', content: 'q2' },
+      { role: 'assistant', content: 'a2' },
+    ];
     expect(latestTurnFirst(m).map((x) => x.content)).toEqual(['q2', 'a2', 'q1', 'a1']);
   });
 });
 
-describe('a door\'s Messages', () => {
+describe("a door's Messages", () => {
   it('opens on the latest message, with the box to write in above it', () => {
-    box = document.createElement('div'); document.body.appendChild(box); root = createRoot(box);
+    box = document.createElement('div');
+    document.body.appendChild(box);
+    root = createRoot(box);
     const messages = [
       { id: 'a', from_role: 'tenant', sent_at: '2026-01-01T10:00:00Z', body: 'the first words' },
       { id: 'b', from_role: 'landlord', sent_at: '2026-01-05T10:00:00Z', body: 'the latest words' },
@@ -57,11 +84,13 @@ describe('a door\'s Messages', () => {
 });
 
 // Every screen, so the next message list cannot be drawn oldest first either.
-const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (
-  e.name === '__tests__' ? [] : e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.jsx') ? [join(dir, e.name)] : []));
+const files = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.name === '__tests__' ? [] : e.isDirectory() ? files(join(dir, e.name)) : e.name.endsWith('.jsx') ? [join(dir, e.name)] : []
+  );
 // Not a thread somebody reads: `why` says what it is.
 const NOT_A_THREAD = {
-  'components/ChurchLearn.jsx': 'the old lesson page\'s tutor, retired by DR-2375',
+  'components/ChurchLearn.jsx': "the old lesson page's tutor, retired by DR-2375",
   'components/Rentals.jsx': 'messages brought in from a file, ticked one by one before they are kept',
 };
 const OLDEST_FIRST = /(?:^|[\s{(.])(?:messages|convo|comments)(?:\s*\|\|\s*\[\]\))?\.map\(\(\w+(?:, \w+)?\) => \(/;
