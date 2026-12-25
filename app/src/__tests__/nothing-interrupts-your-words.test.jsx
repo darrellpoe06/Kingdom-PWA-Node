@@ -417,6 +417,6 @@ describe('every taker of the screen consults the hold', () => {
     expect(prompts).toContain('if (!confirmed || held) return null;');
     expect(prompts).toContain('if (installed || dismissed || held) return null;');
     const bell = codeOnly(read('components', 'ArrivalsBell.jsx'));
-    expect(bell).toContain('count === 0 || held || launchOpened(win)');
+    expect(bell).toContain('count === 0 || snap.quietDay || held || launchOpened(win)');
   });
 });

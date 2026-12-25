@@ -63,6 +63,7 @@ const chooseFirstCourse = () => {
 const openLesson = () => {
   mount();
   chooseFirstCourse();
+  act(() => { box.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id] button').click(); }); // the lesson's own row (DR-2375)
   act(() => { button('Start this week →').click(); });
   return getReadTarget();
 };

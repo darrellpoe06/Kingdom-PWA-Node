@@ -1211,6 +1211,21 @@
       "notes": "Built on three runner probes of the site's real markup; 21 tests; the live read is the re-review."
     },
     {
+      "id": "looked-at-means-gone-2026-12-25",
+      "date": "2026-12-25",
+      "task": "Notifications leave once looked at",
+      "drs": [
+        "DR-2378"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "l620-the-life-is-in-the-blood",
       "date": "2026-12-24",
       "task": "L620 lesson from app row 8275c3eb",
@@ -1565,6 +1580,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 0.5,
       "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
+    },
+    {
+      "id": "each-person-picks-dr2387",
+      "date": "2026-12-25",
+      "task": "One look clears the bell; each person picks what rings",
+      "drs": [
+        "DR-2387"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "dr-2035-a-sent-in-lesson-never-names-darrell",
@@ -4735,6 +4765,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Thread 1a24625d17277cf9. Proven to catch: a planted 3072-bit store key and a planted ML-KEM name each turned a house pin red."
+    },
+    {
+      "id": "one-lesson-page-dr2375",
+      "date": "2026-12-25",
+      "task": "One lesson page, and a course list that ends",
+      "drs": [
+        "DR-2375"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 14,
+      "notes": ""
     },
     {
       "id": "sov144-rejoice-own-works-2253",
@@ -11703,6 +11748,21 @@
       "costUsd": null,
       "wallClockHours": 0.1,
       "estimateWithoutAiHours": 0.1,
+      "notes": ""
+    },
+    {
+      "id": "king-jesus-says-dr2382",
+      "date": "2026-12-25",
+      "task": "What does King Jesus say: L405 and the rule for new lessons",
+      "drs": [
+        "DR-2382"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 5,
       "notes": ""
     },
     {

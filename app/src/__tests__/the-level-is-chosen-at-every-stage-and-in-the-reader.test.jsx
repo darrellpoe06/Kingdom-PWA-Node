@@ -100,6 +100,7 @@ describe('the real lesson: one row, in the Open stage, wired to the remembered b
     const row = rows.find((b) => (b.textContent || '').includes('Living Lessons'));
     if (!row) throw new Error(`Living Lessons was not offered among ${rows.length} courses`);
     act(() => { row.click(); });
+    act(() => { host.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id] button').click(); }); // the lesson's own row (DR-2375)
   };
   it('opening a lesson shows exactly ONE "Who is learning?" row, before the Open stage body, and a pick reaches setAgeBand', () => {
     const setAgeBand = vi.fn();

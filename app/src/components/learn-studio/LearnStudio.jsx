@@ -20,8 +20,8 @@ import {
   interimHeadline,
   findPresentedLesson,
 } from '../../lib/learn-presentation/presentation.js';
-import LikeButton from '../LikeButton.jsx';
-import { useLikes, mostLiked, lessonLikeId } from '../../lib/likes.js';
+import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
+import { useLikes, mostLiked, mineLiked, lessonLikeId } from '../../lib/likes.js';
 import { allLessons } from '../../lib/learn-presentation/presentation.js';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { lessonUrl, lessonSharePayload, lessonDoorFor, shareLink } from '../../lib/lesson-links.js';
@@ -154,20 +154,20 @@ function Card({ x, onOpen }) {
 }
 
 /** What people like most, from every course: the first shelf of its kind (DR-2379). */
-function MostLiked({ courses, index, preview, onOpen }) {
+function MostLiked({ courses, index, preview, onOpen, mine = false }) {
   const rows = useLikes('lesson');
   const items = useMemo(() => {
     const at = new Map(allLessons(courses).map((x) => [lessonLikeId(x.course.key || (x.course.meta && x.course.meta.key), x.lesson.id), x]));
-    return mostLiked(rows)
+    return (mine ? mineLiked(rows) : mostLiked(rows))
       .map((id) => at.get(id))
       .filter(Boolean)
       .slice(0, 12)
       .map((x) => ({ ...x, p: presentLesson(x.lesson, x.course, index, { preview }) }))
       .filter((x) => x.p);
-  }, [rows, courses, index, preview]);
+  }, [rows, courses, index, preview, mine]);
   return (
-    <div data-testid="most-liked">
-      <Row icon="star" title="Most Liked" note="Tap the heart on any lesson to add yours" items={items} onOpen={onOpen} />
+    <div data-testid={mine ? 'your-hearts' : 'most-liked'}>
+      <Row icon="star" title={mine ? 'Your Hearts' : 'Most Hearts'} note={mine ? 'The lessons you gave a heart' : 'Tap the heart on any lesson to add yours'} items={items} onOpen={onOpen} />
     </div>
   );
 }
@@ -350,6 +350,8 @@ function TopicGrid({ topics, covers, onPick }) {
 export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOpen }) {
   const { p } = x;
   const [shared, setShared] = useState(false);
+  const likeId = lessonLikeId(p.courseKey, p.lessonId);
+  const tapLike = useDoubleTapLike(likeId); // the page a shared link opens on has the heart too (DR-2379)
   // Darrell, 2026-11-25: "our share links do/should go to each lesson... the
   // new look needs to do that also... currently it doesn't." This used to
   // share window.location.href -- the generic Learn page, no course/lesson at
@@ -389,7 +391,8 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
       <button type="button" className={`ls-back ${RING}`} onClick={onBack}>
         ‹ Back to Learn
       </button>
-      <div className="ls-cover-art">
+      <div className="ls-cover-art" onDoubleClick={tapLike.onDoubleClick}>
+        {tapLike.burst}
         <Art p={p} eager sizes="100vw">
           <Headline text={p.image ? p.thumbHeadline : interimHeadline(p)} size="cover" />
         </Art>
@@ -423,6 +426,7 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
           {shared ? 'Link ready' : 'Share'}
         </button>
       </div>
+      <LikeButton id={likeId} what={p.displayTitle} className="ls-cover-like" />
       {p.versions && p.versions.length > 0 && (
         <div className="ls-ages">
           <div className="ls-ages-label">Read it for your age</div>
@@ -698,6 +702,8 @@ export default function LearnStudio({
               <div data-testid="ls-closest">
                 <Row icon="play" title="Closest to Finished" note="Started, furthest along first" items={home.closestToFinished} onOpen={openLesson} />
               </div>
+              <MostLiked courses={courses} index={index} preview={preview} onOpen={openLesson} />
+              <MostLiked mine courses={courses} index={index} preview={preview} onOpen={openLesson} />
             </div>
           )}
           <div className="ls-top">
@@ -827,7 +833,6 @@ export default function LearnStudio({
                   </div>
                 )}
               />
-              <MostLiked courses={courses} index={index} preview={preview} onOpen={openLesson} />
               <Row icon="star" title="Discover Something New" note="Hand-picked lessons" items={home.discover} onOpen={openLesson} />
               <Row icon="play" title="Recently Added" items={home.recentlyAdded} onOpen={openLesson} />
               {/* The picture shelves first, then the words (your record, the course list) below them (DR-1686). */}

@@ -2644,6 +2644,13 @@ const NODES = [
     ],
     seeds: ['tv-signin-mint'],
   }),
+  app('app/src/lib/arrivals-watch.js', {
+    id: 'arrivals-looked-at', name: 'What you looked at (the bell, every device, DR-2378)',
+    purpose: 'A tapped or listed arrival is marked for the person, and every device of theirs stops counting it',
+    reads: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }, { res: 'db:arrival_choices', token: "rpc('my_rings'" }],
+    writes: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }, { res: 'db:arrival_choices', token: "rpc('my_rings'" }],
+    ends: 'The bell and the icon show what is left; the person has looked.',
+  }),
   app('app/functions/api/my-account.js', {
     id: 'one-account', name: '/api/my-account (an email and a cell phone open one account, DR-2377)',
     purpose: 'Checks a number and PIN, adds the other way in, and moves a device to the account that was kept',

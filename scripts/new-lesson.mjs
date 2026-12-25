@@ -116,6 +116,8 @@ export function lessonNumbersTaken({ cwd = ROOT, base = 'origin/main' } = {}) {
 }
 
 const W = (what) => `{{write: ${what}}}`;
+// Every level opens the same way (DR-2382): the issue, then what King Jesus says of it, then the lesson.
+const OPEN = `\\n\\nTHE ISSUE. ${W('the issue in one or two plain sentences')}\\n\\nWHAT DOES KING JESUS SAY? ${W('His own words on it as a kjv token, from the Gospels, read in their place to be sure He is the one speaking, then what they mean here; where He left none, write: No saying of His on this is written. Then give the Word that speaks to it')}\\n\\n`;
 
 /** Pure. The lesson file, in the newest lessons' full shape. */
 export function lessonSkeleton({ id, n, title, anchor, added, dr }) {
@@ -141,7 +143,7 @@ export const ADDED = '${added}';
 // earliest on record", plainly; name each contested point once, with what is
 // said and what the record gives, under the Word; close on the heart of Yahweh.
 // The reader never meets our research errand (DR-1689): that lives here.
-// WHAT WAS SENT (DR-2284): it was sent because it is mostly agreed with. Say plainly what it says, start from
+// WHAT WAS SENT (DR-2284; the reader's heading is WHAT THE REPORTS SAY, DR-2382): it was sent because it is mostly agreed with. Say plainly what it says, start from
 // what is true in it and prove that by the Word, test its numbers against the record, and correct only what the
 // Word or the record corrects. Judge fruit (John 7:24; Matthew 7:16-20) and do not condemn the person.
 // The verdict is the Son's (John 5:22): never say no one is condemned and stop at John 3:17; John 3:18 goes with it (DR-2359).
@@ -178,12 +180,12 @@ export default {
       verse: '${ref}',
     },
   ],
-  lesson: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the adult lesson: sections in CAPITALS, each taught from the Word; where it carries history, the earliest record stated plainly, one short section naming the contested points with what is said and what the record gives, and a close on the heart of Yahweh, no longer than the teaching needs (DR-1894)')} ${k}',
+  lesson: '${title.toUpperCase().replace(/'/g, '’')}.${OPEN}${W('the adult lesson: sections in CAPITALS, each taught from the Word; where it carries history, the earliest record stated plainly, one short section naming the contested points with what is said and what the record gives, and a close on the heart of Yahweh, no longer than the teaching needs (DR-1894)')} ${k}',
   levels: {
-    child: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the child band: short sentences, under grade 5')} ${k}',
-    youth: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the youth band')} ${k}',
-    teen: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the teen band, under grade 6')} ${k}',
-    senior: '${title.toUpperCase().replace(/'/g, '’')}. ${W('the senior band')} ${k}',
+    child: '${title.toUpperCase().replace(/'/g, '’')}.${OPEN}${W('the child band: short sentences, under grade 5')} ${k}',
+    youth: '${title.toUpperCase().replace(/'/g, '’')}.${OPEN}${W('the youth band')} ${k}',
+    teen: '${title.toUpperCase().replace(/'/g, '’')}.${OPEN}${W('the teen band, under grade 6')} ${k}',
+    senior: '${title.toUpperCase().replace(/'/g, '’')}.${OPEN}${W('the senior band')} ${k}',
   },
   quiz: {
     questions: [
