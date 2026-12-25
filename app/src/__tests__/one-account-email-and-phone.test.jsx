@@ -253,11 +253,11 @@ describe('what a person sees', () => {
 describe('two copies of the same note, one from each account', () => {
   it('the newest is the one shown, whichever the server lists first', async () => {
     const { mergeStudy, newestLast } = await import('../lib/study-sync.js');
-    const row = (body, at) => ({ id: 'n1', doc: { id: 'n1', kind: 'note', title: 't', body, updatedAt: at }, deleted: false, updated_at: at });
+    const row = (body, at) => ({ id: 'n1', doc: { id: 'n1', kind: 'note', title: body, updatedAt: at }, deleted: false, updated_at: at });
     const older = row('older', '2026-12-01T00:00:00Z');
     const newer = row('newer', '2026-12-20T00:00:00Z');
     for (const rows of [[older, newer], [newer, older]]) {
-      const text = JSON.stringify(mergeStudy({ entries: [] }, { rows: newestLast(rows) }));
+      const text = JSON.stringify(mergeStudy({ entries: [] }, { rows: rows }));
       expect(text).toContain('newer');
       expect(text).not.toContain('older');
     }
