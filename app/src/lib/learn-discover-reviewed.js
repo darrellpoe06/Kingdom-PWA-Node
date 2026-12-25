@@ -144,6 +144,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // 2026-12-25, train 25: Paul weighed by the Word, and the Blood from Jesus' own mouth.
+    'll640-',
     // 2026-12-25, train 25: the one foundation, James and Peter, and the traditions of men tested.
     'll638-',
     // 2026-12-25, train 24: feasts, days and traditions read in their setting, and walking as He walked.

@@ -2536,5 +2536,24 @@
     "maker": "A network evening newscast anchored by David Muir"
    }
   ]
+ },
+ "ll640": {
+  "rows": [
+   "7adc8d57-f431-4f65-a356-48f3646a12ff",
+   "feeb1c9f-d71a-49fe-9fd3-5729fb2c6e2e"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/OHb796-4AnU",
+    "title": "Nine arguments that Paul was a false apostle",
+    "maker": "Aaron Abke"
+   },
+   {
+    "link": "https://youtu.be/7loPosZWi-E",
+    "title": "A podcast reaction on Paul and the Blood",
+    "maker": "Jesus Way podcast"
+   }
+  ]
  }
 }
