@@ -7946,6 +7946,21 @@
       "notes": ""
     },
     {
+      "id": "true-counts-and-priority",
+      "date": "2026-12-24",
+      "task": "True counts, finished lessons leave the line, priority people",
+      "drs": [
+        "DR-2343"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1420-record-in-readers-name",
       "date": "2026-11-10",
       "task": "The learner record is headed by the reader's name with who they are in the household beneath it; an exam average is no longer badged Mastered",

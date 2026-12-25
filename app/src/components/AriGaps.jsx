@@ -29,13 +29,16 @@ export const CLOUD = {
   say: (id, act) => ask('waiting_say', { p_id: id, p_act: act }),
   note: (id, status, notes) => setFeedbackTriage({ supabase, id, status, notes }),
   look: () => ask('look_for_gaps'),
+  who: () => ask('who_goes_first'),
+  first: (id, on) => ask('put_first', { p_user: id, p_first: on }),
 };
 
 /** What went wrong on each line, and what happens now without anybody asking. */
 export const REPORT = Object.freeze({
-  'requests-not-started': ['These were filed and nobody was given them.', 'What you or Christina asked for is approved by the asking and moves to the build list by itself. What is left here came from somebody else.'],
+  'requests-not-started': ['These were filed and nobody was given them.', 'What somebody on your first-in-line list asks for is approved by the asking and moves to the build list by itself.'],
   'requests-approved-not-built': ['Approved, and not built yet. Nothing used to watch this list, so a yes could be forgotten.', 'They stay on this line until each one is built or you say no. The work is ours.'],
-  'feedback-not-read': ['Notes were kept, and nothing moved them on after they arrived.', 'What you or Christina asked to be fixed moves to the build list by itself. A question waits for an answer, and a note from somebody else waits for a person to read it.'],
+  'feedback-not-read': ['Notes were kept, and nothing moved them on after they arrived.', 'What somebody on your first-in-line list asks to be fixed moves to the build list by itself. What is left here is a question, and it waits for an answer.'],
+  'from-everyone-else': ['Nothing. These are for you to know.', 'They are kept here for the main administrators, with anything reported broken at the top. Put one on the build list, or answer it, if you want to.'],
   'research-not-answered': ['The house has not looked these up yet.', 'The house asks again by itself.'],
   'research-not-filed': ['The answer came back and was never made into what you sent it for.', 'The house tries again by itself.'],
   'lessons-not-built': ['Each one says what stopped it.', 'A lesson that stopped is offered to the builder again by itself, once a week. They are written one at a time, so a long line takes days.'],
@@ -88,7 +91,7 @@ function Item({ item, io, done }) {
   const reason = whyThis(item);
   return (
     <li className="py-3 border-t border-[#E8E4DC] space-y-2" data-testid="ari-item">
-      <p className="text-xs text-[#5A5751]">{[day(item.at), item.who, item.where, item.next && 'Next in line'].filter(Boolean).join(' · ')}</p>
+      <p className="text-xs text-[#5A5751]">{[item.broken && 'Reported broken', day(item.at), item.who, item.where, item.next && 'Next in line'].filter(Boolean).join(' · ')}</p>
       {item.words === null || item.words === undefined ? (
         <p className="text-sm text-[#5A5751]">The words are kept in the place they were sent from.</p>
       ) : (
@@ -168,6 +171,38 @@ function Line({ gap, io, changed }) {
   );
 }
 
+/** Whose asking is the yes. Names and counts only; the family's owners and admins are always first. */
+function WhoGoesFirst({ io, changed }) {
+  const [got, setGot] = useState(null);
+  const [said, setSaid] = useState('');
+  const open = (e) => e.target.open && !got && io.who().then(setGot);
+  const flip = async (p) => {
+    const r = await io.first(p.id, !p.first);
+    setSaid(r.ok ? `${p.name} ${p.first ? 'is on the administrators’ list now' : 'goes first now'}.` : `That did not go through: ${r.reason}`);
+    if (r.ok) {
+      setGot(await io.who());
+      changed();
+    }
+  };
+  return (
+    <details className="mt-2 text-sm text-[#1A1815]" onToggle={open} data-testid="who-goes-first">
+      <summary className="min-h-[44px] flex items-center cursor-pointer underline focus:outline focus:outline-2 focus:outline-[#B85838]">Choose who goes first</summary>
+      <p>What these people ask for goes straight to the build list. Everyone else’s notes come to the administrators as information.</p>
+      {got && !got.ok && <p role="alert">The list did not open: {got.reason}</p>}
+      <ul>
+        {((got?.ok && got.data) || []).map((p) => (
+          <li key={p.id} className="flex items-center justify-between gap-3 py-1 border-t border-[#E8E4DC]">
+            <span>{p.name} · {p.sent} {p.sent === 1 ? 'note' : 'notes'}</span>
+            {p.always ? <span className="text-[#5A5751]">Always first</span> : <button type="button" className={BTN} aria-pressed={p.first} onClick={() => flip(p)}>{p.first ? 'Goes first' : 'Put first'}</button>}
+          </li>
+        ))}
+      </ul>
+      <p role="status">{said}</p>
+    </details>
+  );
+}
+
+const INFO = 'from-everyone-else';
 export default function AriGaps({ load = loadGaps, io = CLOUD, now = Date.now() }) {
   const [got, setGot] = useState(null);
   useEffect(() => {
@@ -179,9 +214,10 @@ export default function AriGaps({ load = loadGaps, io = CLOUD, now = Date.now() 
   }, [load]);
   // Not read, or not theirs to read: nothing is claimed either way.
   if (!got?.ok || !got.gaps.length) return null;
-  const open = got.gaps.filter((g) => !g.settled_at);
-  const settled = got.gaps.filter((g) => g.settled_at && now - Date.parse(g.settled_at) < 7 * 86400000);
-  if (!open.length && !settled.length) return null;
+  const info = got.gaps.filter((g) => !g.settled_at && g.key === INFO);
+  const open = got.gaps.filter((g) => !g.settled_at && g.key !== INFO);
+  const settled = got.gaps.filter((g) => g.settled_at && g.key !== INFO && now - Date.parse(g.settled_at) < 7 * 86400000);
+  if (!open.length && !settled.length && !info.length) return null;
   const changed = async () => {
     await io.look();
     const r = await load();
@@ -200,6 +236,8 @@ export default function AriGaps({ load = loadGaps, io = CLOUD, now = Date.now() 
           </li>
         ))}
       </ul>
+      {info.length > 0 && <ul className="mt-2 text-sm text-[#5A5751]" data-testid="ari-info">{info.map((g) => <Line key={g.key} gap={g} io={io} changed={changed} />)}</ul>}
+      <WhoGoesFirst io={io} changed={changed} />
     </section>
   );
 }
