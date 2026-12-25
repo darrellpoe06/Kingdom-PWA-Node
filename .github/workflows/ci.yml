@@ -1436,9 +1436,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0294-church-either-door-smoke.sql 2>&1 | tee "$RUNNER_TEMP/either.txt"
           grep -q 'CHURCH EITHER DOOR SMOKE: PASS' "$RUNNER_TEMP/either.txt"
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0297-church-onboarding-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
-          grep -q 'CHURCH ONBOARDING SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
-      - name: The whole database, then two accounts of one person become one and back, on every table (DR-2377)
-        run: bash scripts/full-db-ci.sh 0393-one-account-smoke.sql
+          grep -q 'CHURCH ONBOARDING SMOKE: PASS' "$RUNNER_TEMP/smoke.txt" && bash scripts/full-db-ci.sh infra/supabase/tests/0393-one-account-smoke.sql # every table (DR-2377)
 
   # A LEARNER'S RECORD: 0250'S WALLS, ON A REAL POSTGRESQL (DR-0754). 0250
   # applies twice (idempotent), then the smoke proves: a learner keeps and

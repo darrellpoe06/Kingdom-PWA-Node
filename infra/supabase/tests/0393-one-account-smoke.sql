@@ -76,7 +76,7 @@ BEGIN
   RETURN out;
 END $$;
 
-DO $smoke$
+DO $$
 DECLARE
   ph uuid := (SELECT id FROM who WHERE name = 'phone'); em uuid := (SELECT id FROM who WHERE name = 'email');
   ot uuid := (SELECT id FROM who WHERE name = 'other'); so uuid := (SELECT id FROM who WHERE name = 'solo'); m2 uuid := (SELECT id FROM who WHERE name = 'mail2');
@@ -151,11 +151,11 @@ BEGIN
   FOR n IN 1..9 LOOP PERFORM phone_sign_in_check('15550300393', '000000', 'elsewhere'); END LOOP;
   ASSERT phone_sign_in_check('15550300393', '555666', 'elsewhere')->>'reason' = 'wait', 'guessing was never slowed';
   ASSERT phone_sign_in_check('15550300393', '555666', 'home')->>'user_id' = m2::text, 'a stranger locked the owner out of his own number';
-END $smoke$;
+END $$;
 
 -- The app itself can read none of it and call none of it.
 SET LOCAL ROLE authenticated;
-DO $walls$
+DO $$
 DECLARE q text;
 BEGIN
   FOREACH q IN ARRAY ARRAY['SELECT 1 FROM account_phones', 'SELECT 1 FROM account_joins', 'SELECT 1 FROM account_join_moves', 'SELECT 1 FROM phone_sign_in_misses',
@@ -166,7 +166,7 @@ BEGIN
       RAISE EXCEPTION 'SMOKE the app reached: %', q;
     EXCEPTION WHEN insufficient_privilege THEN NULL; END;
   END LOOP;
-END $walls$;
+END $$;
 RESET ROLE;
 \echo ONE ACCOUNT SMOKE: PASS
 ROLLBACK;
