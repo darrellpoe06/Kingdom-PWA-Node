@@ -9077,6 +9077,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-25-every-door-new-look",
+      "date": "2026-12-25",
+      "task": "Exam and course links in the new look, Present on all four screens",
+      "drs": [
+        "DR-2374"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "the-house-keeps-and-reads-the-church-pictures",
       "date": "2026-11-24",
       "task": "Church archive + calendar read moved onto the NAS services-sync clock; runner road retired to a witness",

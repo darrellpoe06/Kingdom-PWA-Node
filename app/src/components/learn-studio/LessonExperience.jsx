@@ -229,8 +229,11 @@ function playFrom(engine, segments, fromIdx, offsetRef) {
   engine.play();
 }
 
-function ModePills({ mode, setMode }) {
+// Present sits under the four ways on every one of them (DR-2374): the projector and the LED wall
+// are one tap from any screen of the lesson, not only from Watch.
+function ModePills({ mode, setMode, onPresent = null }) {
   return (
+    <>
     <nav className="le-modes" role="tablist" aria-label="Lesson mode">
       {MODES.map((m) => (
         <button
@@ -245,6 +248,8 @@ function ModePills({ mode, setMode }) {
         </button>
       ))}
     </nav>
+    <PresentChip onPresent={onPresent} className={`le-present ${RING}`} />
+    </>
   );
 }
 
@@ -302,12 +307,14 @@ export default function LessonExperience({
   lessonTools = null,
   onPresent = null,
   autoPlay = false, // opened by a Play tap: the voice begins at once (DR-2184)
+  toExam = false, // opened by "Take the exam": Study, with the exam open and in view (DR-2374)
   fromTop = false, // opened by its title: Read starts at the first words, the kept place offered (DR-2184)
 }) {
   const [mode, setMode] = useState(initialMode);
+  const presentThis = onPresent ? () => onPresent(level) : null;
   // The way this lesson is being used is the way the next one opens (DR-1808).
   useEffect(() => {
-    rememberLessonMode(mode);
+    if (!(toExam && mode === initialMode)) rememberLessonMode(mode); // an exam is not how the next lesson opens
   }, [mode]);
   // THE PAGE'S OWN LIGHT (Darrell 2026-11-25: "dark mode needs to respect the wishes of the dark
   // mode... why so much white?" and "the screen's brightness is what some people really want... at
@@ -760,7 +767,7 @@ export default function LessonExperience({
                 {mode === 'watch' && (
                   <section className="le-watch">
                     {/* The four ways sit in the same place in every mode: first, above the lesson (DR-1808). */}
-                    <ModePills mode={mode} setMode={setMode} />
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} />
                     <div className="le-player">
                       <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace}>
                         <CoverImage image={record?.image} alt={record?.imageAlt} className="le-stage-img" animated />
@@ -819,7 +826,6 @@ export default function LessonExperience({
                           CC
                         </button>
                         <CaptionPlaceChip place={capPlace} onCycle={cycleCapPlace} className={RING} />
-                        <PresentChip onPresent={onPresent} className={RING} />
                         <button type="button" className={`le-chip ${RING}`} onClick={fullscreen} aria-label="Full screen">
                           ⛶
                         </button>
@@ -893,7 +899,7 @@ export default function LessonExperience({
                     paragraphs={paragraphs}
                     level={level}
                     setLevel={setLevel}
-                    modePills={<ModePills mode={mode} setMode={setMode} />}
+                    modePills={<ModePills mode={mode} setMode={setMode} onPresent={presentThis} />}
                     page={readPage}
                     setPage={setReadPage}
                     narration={{
@@ -917,7 +923,7 @@ export default function LessonExperience({
 
                 {mode === 'listen' && (
                   <section className="le-listen">
-                    <ModePills mode={mode} setMode={setMode} />
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} />
                     <div className="le-listen-art">
                       <CoverImage image={record?.image} alt={record?.imageAlt} className="le-listen-img" />
                       <div className="le-stage-scrim" aria-hidden="true" />
@@ -989,12 +995,13 @@ export default function LessonExperience({
 
                 {mode === 'study' && (
                   <>
-                    <ModePills mode={mode} setMode={setMode} />
+                    <ModePills mode={mode} setMode={setMode} onPresent={presentThis} />
                     <StudyMode
                       lesson={lesson}
                       record={record}
                       number={number}
                       verses={verses}
+                      toExam={toExam}
                       conversation={<LessonConversation lesson={lesson} end={false} />}
                     />
                   </>
