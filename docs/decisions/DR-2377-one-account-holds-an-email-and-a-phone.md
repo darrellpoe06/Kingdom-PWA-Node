@@ -38,6 +38,7 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 | Old private messages after a join | could not be read | read on the devices that held them |
 | Darrell's two accounts | two | open: rehearsed on a live copy on 2026-12-25, 22,511 rows moved and put back exactly; the join itself comes after the new way in is live; re-review: 2026-12-26 |
 | The app's unlock PIN, when both accounts had one | the kept account's only (found 2026-12-25 16:05, before anyone was joined) | either one, until a new PIN is set (0399) |
+| The same note saved under both accounts | either copy could show | the newest shows; the other stays on record |
 | Signing in after a join | tested against a stand-in | real sign-ins, both directions, and the undo (`one-account-e2e`) |
 | Signing in with Google after a join | not tested | open: the device moves home as any signed-in device does, not yet tried with a real Google account; re-review: 2026-12-28 |
 | The PIN with an email at sign-in | no | open: the email uses its own password, Darrell asked 2026-12-25; re-review: 2026-12-26 |
