@@ -20,7 +20,7 @@ import {
   interimHeadline,
   findPresentedLesson,
 } from '../../lib/learn-presentation/presentation.js';
-import LikeButton from '../LikeButton.jsx';
+import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
 import { useLikes, mostLiked, lessonLikeId } from '../../lib/likes.js';
 import { allLessons } from '../../lib/learn-presentation/presentation.js';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
@@ -350,6 +350,8 @@ function TopicGrid({ topics, covers, onPick }) {
 export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOpen }) {
   const { p } = x;
   const [shared, setShared] = useState(false);
+  const likeId = lessonLikeId(p.courseKey, p.lessonId);
+  const tapLike = useDoubleTapLike(likeId); // the page a shared link opens on has the heart too (DR-2379)
   // Darrell, 2026-11-25: "our share links do/should go to each lesson... the
   // new look needs to do that also... currently it doesn't." This used to
   // share window.location.href -- the generic Learn page, no course/lesson at
@@ -389,7 +391,8 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
       <button type="button" className={`ls-back ${RING}`} onClick={onBack}>
         ‹ Back to Learn
       </button>
-      <div className="ls-cover-art">
+      <div className="ls-cover-art" onDoubleClick={tapLike.onDoubleClick}>
+        {tapLike.burst}
         <Art p={p} eager sizes="100vw">
           <Headline text={p.image ? p.thumbHeadline : interimHeadline(p)} size="cover" />
         </Art>
@@ -423,6 +426,7 @@ export function LessonCover({ x, next, onBack, onRead, onListen, onVersion, onOp
           {shared ? 'Link ready' : 'Share'}
         </button>
       </div>
+      <LikeButton id={likeId} what={p.displayTitle} className="ls-cover-like" />
       {p.versions && p.versions.length > 0 && (
         <div className="ls-ages">
           <div className="ls-ages-label">Read it for your age</div>

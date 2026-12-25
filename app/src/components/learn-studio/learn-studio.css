@@ -402,6 +402,10 @@
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 22px 18px;
 }
+.ls-cover-like {
+  --rx-edge: #120c0c;
+  margin: 4px 0 10px;
+}
 .ls-cardbox {
   position: relative;
   min-width: 0;
