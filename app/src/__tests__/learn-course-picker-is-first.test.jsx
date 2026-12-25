@@ -124,6 +124,7 @@ describe('the course picker comes FIRST on the Learn tab', () => {
     // between the picker and that control, not whether the control exists on
     // arrival.
     openCourse();
+    act(() => container.querySelector('[data-testid="about-course"]').click()); // the course's own facts are behind one button (DR-2375)
     const share = [...container.querySelectorAll('button')]
       .find((b) => /share this course/i.test(b.textContent || ''));
     expect(share, 'the share-course control must exist').toBeTruthy();

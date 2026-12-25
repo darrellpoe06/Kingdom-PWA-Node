@@ -153,6 +153,8 @@ describe('Learn — the open lesson registers itself as the one full reading', (
     if (!row) throw new Error('the one list offered no course to open');
     act(() => { row.click(); });
     expect(getReadTarget(), 'choosing a course opens no lesson by itself').toBeNull();
+    // The course's own list, then the lesson, then its guide (one list, DR-2375).
+    act(() => { container.querySelector('[data-testid="course-lessons-first"] li[data-lesson-id="wk1-what-is-ai"] button').click(); });
     act(() => { button('Start this week →').click(); });
     const t = getReadTarget();
     expect(t).toBeTruthy();

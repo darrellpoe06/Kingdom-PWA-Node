@@ -4576,6 +4576,48 @@ function ChurchLearn({
   // ancestor chain, so that single class was the entire cause.
   const listShown = learnArea === 'lessons' && courseOpen && courses.length > 1 && !lessonFocus && (active.schedule || []).length > 4;
   const aboutHidden = listShown && aboutOpen !== active.key;
+  const lessonsBar = (
+    <>
+      {!lessonFocus && <div id="learn-all-lessons-top" data-testid="learn-all-lessons-top" aria-hidden="true" />}
+      {courses.length > 1 && !lessonFocus && (
+        <div
+          className="ts-chrome-region sticky top-0 z-30 mb-3 bg-[#FAF8F4] border border-[#1A1815] px-2 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 flex-wrap"
+          data-testid="lessons-bar"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              // The finder lives in the Find area now (DR-1190): open it, and
+              // the effect above lands the focus on the box once it mounts.
+              findFocusPending.current = true;
+              setLearnArea('find');
+              if (typeof document === 'undefined') return;
+              const box = document.getElementById('learn-lesson-find');
+              if (!box) return;
+              findFocusPending.current = false;
+              try { box.scrollIntoView({ block: 'center', behavior: motionBehavior() }); } catch (_) { /* older engines */ }
+              try { box.focus({ preventScroll: true }); } catch (_) { box.focus(); }
+            }}
+            className="text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]"
+          >
+            <UiIcon name="bookOpen" /> All<span className="hidden sm:inline"> {courseOpen ? `${unitLabels(active.meta).noun}s` : 'lessons'}</span>
+          </button>
+          <span className="text-[0.6875rem] text-[#1A1815] font-semibold" style={{ fontFamily: '"Fraunces", serif' }} data-testid="lessons-bar-where">
+            {courseOpen ? active.meta.title : 'No course chosen yet'}
+          </span>
+          {/* THIS COURSE'S CONTINUE, WHERE IT NEVER SCROLLS AWAY (DR-0631).
+              The bar is sticky, so a reader anywhere in the course's lesson
+              list is one tap from the lesson they have in progress here. */}
+          {courseOpen && <ContinueChip item={activeContinue} onContinue={continueAndRead} />}
+          <span className="text-[0.6875rem] text-[#5A5751] ml-auto" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
+            {dept || listShown
+              ? <>{courseLessonCount(active)} lessons<span className="hidden sm:inline"> · this course</span></>
+              : <>{courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons<span className="hidden sm:inline"> · {courses.length} courses</span></>}
+          </span>
+        </div>
+      )}
+    </>
+  );
   const classicLearn = (
     <section className="w-full" aria-labelledby="learn-h" data-testid={studio ? 'learn-studio-tools' : undefined}>
       <div className="print:hidden">
@@ -4961,6 +5003,9 @@ function ChurchLearn({
             chosen; DR-1182 unboxed this list, so an index of a course nobody
             chose would now be a page-long title page under "Choose a course").
             A department tab counts as a choice (DR-0432 / DR-0433). */}
+        {/* The landmark bar and the top of the list are the top of the list again (DR-2375): they stood
+            under it, so All lessons and the bar led to the bottom. */}
+        {listShown && lessonsBar}
         {listShown && (() => {
           const schedule = active.schedule;
           const U = unitLabels(active.meta);
@@ -5018,6 +5063,17 @@ function ChurchLearn({
                   {active.meta.audience ? `For ${active.meta.audience}. ` : ''}{active.meta.format ? `${active.meta.format}. ` : ''}{lessonCountLabel(schedule, U)}.
                 </p>
                 {wordFirstLead(active) && <p className="text-sm text-[#1A1815] mt-2 pl-2 border-l-2 border-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="course-word-first"><span className="block text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Word-first</span><strong>{wordFirstLead(active).ref}</strong>{wordFirstLead(active).frame ? ` — ${wordFirstLead(active).frame}` : ''}</p>}
+                <button
+                  type="button"
+                  data-testid="about-course-top"
+                  onClick={() => {
+                    setAboutOpen(active.key);
+                    requestAnimationFrame(() => { const el = document.getElementById('about-course'); if (el) el.scrollIntoView({ block: 'start', behavior: motionBehavior() }); });
+                  }}
+                  className="mt-2 min-h-[44px] text-sm underline underline-offset-4 text-left text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+                >
+                  About this course: your progress, time, share, join, print
+                </button>
                 <PoeTechShowcase course={active} />
                 {/* IS EVERY LESSON WHAT IT SHOULD BE, COUNTED HERE (Darrell
                     2026-10-21: "make sure all lessons are what they should be...
@@ -5422,8 +5478,9 @@ function ChurchLearn({
             type="button"
             aria-expanded={!aboutHidden}
             onClick={() => setAboutOpen(aboutHidden ? active.key : null)}
+            id="about-course"
             data-testid="about-course"
-            className="mb-4 w-full text-left text-base px-4 py-3 min-h-[48px] border-2 border-[#1A1815] text-[#1A1815] bg-white font-semibold focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+            className="scroll-mt-20 mb-4 w-full text-left text-base px-4 py-3 min-h-[48px] border-2 border-[#1A1815] text-[#1A1815] bg-white font-semibold focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
           >
             {aboutHidden ? '▸' : '▾'} About this course
             <span className="block text-sm font-normal text-[#5A5751]">Your progress, how long it takes, share, join, print and stories</span>
@@ -5545,44 +5602,7 @@ function ChurchLearn({
           do I get to the rest of the lessons?"). So the bar renders either way
           and the three things inside it that belong to a course wait for one:
           the unit noun, the course's name, and its Continue. */}
-      {!lessonFocus && <div id="learn-all-lessons-top" data-testid="learn-all-lessons-top" aria-hidden="true" />}
-      {courses.length > 1 && !lessonFocus && !aboutHidden && (
-        <div
-          className="ts-chrome-region sticky top-0 z-30 mb-3 bg-[#FAF8F4] border border-[#1A1815] px-2 sm:px-3 py-1.5 sm:py-2 flex items-center gap-1.5 sm:gap-2 flex-wrap"
-          data-testid="lessons-bar"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              // The finder lives in the Find area now (DR-1190): open it, and
-              // the effect above lands the focus on the box once it mounts.
-              findFocusPending.current = true;
-              setLearnArea('find');
-              if (typeof document === 'undefined') return;
-              const box = document.getElementById('learn-lesson-find');
-              if (!box) return;
-              findFocusPending.current = false;
-              try { box.scrollIntoView({ block: 'center', behavior: motionBehavior() }); } catch (_) { /* older engines */ }
-              try { box.focus({ preventScroll: true }); } catch (_) { box.focus(); }
-            }}
-            className="text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold focus:outline focus:outline-2 focus:outline-[#B85838]"
-          >
-            <UiIcon name="bookOpen" /> All<span className="hidden sm:inline"> {courseOpen ? `${unitLabels(active.meta).noun}s` : 'lessons'}</span>
-          </button>
-          <span className="text-[0.6875rem] text-[#1A1815] font-semibold" style={{ fontFamily: '"Fraunces", serif' }} data-testid="lessons-bar-where">
-            {courseOpen ? active.meta.title : 'No course chosen yet'}
-          </span>
-          {/* THIS COURSE'S CONTINUE, WHERE IT NEVER SCROLLS AWAY (DR-0631).
-              The bar is sticky, so a reader anywhere in the course's lesson
-              list is one tap from the lesson they have in progress here. */}
-          {courseOpen && <ContinueChip item={activeContinue} onContinue={continueAndRead} />}
-          <span className="text-[0.6875rem] text-[#5A5751] ml-auto" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
-            {dept
-              ? <>{courseLessonCount(active)} lessons<span className="hidden sm:inline"> · this course</span></>
-              : <>{courses.reduce((t, c) => t + ((c.schedule && c.schedule.length) || 0), 0)} lessons<span className="hidden sm:inline"> · {courses.length} courses</span></>}
-          </span>
-        </div>
-      )}
+      {!listShown && lessonsBar}
 
       {/* THE RECORD, ANNOUNCED (DR-1261; Darrell 2026-10-27: "so users can be
           motivated to do more or finish more tests and reading"). Under the

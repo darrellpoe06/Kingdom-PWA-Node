@@ -134,7 +134,8 @@ const readSrc = () => {
   const { join, dirname } = require('node:path');
   const { fileURLToPath } = require('node:url');
   const here = dirname(fileURLToPath(import.meta.url));
-  return readFileSync(join(here, '..', 'components', 'ChurchLearn.jsx'), 'utf8');
+  // The lesson's own text is drawn from LessonMore.jsx too (DR-2375).
+  return ['ChurchLearn', 'LessonMore'].map((f) => readFileSync(join(here, '..', 'components', `${f}.jsx`), 'utf8')).join('\n');
 };
 
 describe('the Anchor line in the full-screen lesson view is wired to WordInline', () => {

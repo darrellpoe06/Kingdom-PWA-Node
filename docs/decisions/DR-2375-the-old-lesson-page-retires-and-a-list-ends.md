@@ -22,9 +22,9 @@ Everyone who learns, in all three apps. Nothing is removed.
 ## Decision
 
 1. A course lists its lessons once, and the page ends there.
-2. "About this course", one button above the list, holds the rest: progress, how long, the whole-course overview, share, join, pace, paper and print, stories, the facilitator guide.
+2. "About this course", one button where the list ends and a link to it at the top, holds the rest: progress, how long, the whole-course overview, share, join, pace, paper and print, stories, the facilitator guide.
 3. The course's own verse stands at the head of the list.
-4. Progress counts the lessons on the page.
+4. Progress and the bar count the lessons on the page. The bar and the top of the list stand above the list again; they had been under it, so "All lessons" led to the bottom.
 5. Read and Play open the new look. What only the old page held is at the end of the lesson there.
 6. The check opens real courses and fails if a lesson is drawn twice, the facts spread under the list, or two counts disagree.
 

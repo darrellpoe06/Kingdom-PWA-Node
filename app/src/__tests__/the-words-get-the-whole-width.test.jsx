@@ -30,10 +30,10 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const learn = () => readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'ChurchLearn.jsx'),
+const learn = () => ['ChurchLearn', 'LessonMore'].map((f) => readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '..', 'components', `${f}.jsx`),
   'utf8',
-);
+)).join('\n'); // (DR-2375)
 
 describe('a lesson card s prose is never squeezed into a column by its Share control', () => {
   it('NO share control is a flex sibling of the prose it belongs to', () => {

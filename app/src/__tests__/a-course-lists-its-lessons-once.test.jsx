@@ -67,6 +67,13 @@ describe('a course page', () => {
     });
   }
 
+  it('About this course is reached from the top of the list too, and the bar counts this course', () => {
+    openCourse('living-lessons');
+    act(() => tid('about-course-top').click());
+    expect(tid('about-course').getAttribute('aria-expanded')).toBe('true');
+    expect(tid('lessons-bar').textContent).toContain(`${rowsOf(look[0]).length} lessons`);
+  });
+
   it('one count of lessons on one page: the progress bar counts the lessons listed', () => {
     openCourse('living-lessons');
     act(() => tid('about-course').click());
