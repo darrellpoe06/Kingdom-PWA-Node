@@ -87,8 +87,12 @@ export function settleAccountOnce(client) {
   // Opening the app never waits on this for long: past 4 seconds it goes on, and the move finishes behind it.
   if (!settled) {
     settled = Promise.race([
-      myWaysIn(client).then((w) => comeHome(client, w)).catch(() => false),
-      new Promise((go) => { setTimeout(() => go(false), 4000); }),
+      myWaysIn(client)
+        .then((w) => comeHome(client, w))
+        .catch(() => false),
+      new Promise((go) => {
+        setTimeout(() => go(false), 4000);
+      }),
     ]);
   }
   return settled;

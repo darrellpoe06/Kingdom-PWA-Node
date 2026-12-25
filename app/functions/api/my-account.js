@@ -16,10 +16,11 @@
 // a one-time token, no mail sent.
 import { normalizePhone } from '../../src/lib/phone-number.js';
 
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
-  status,
-  headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-});
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
 const asStr = (v) => (typeof v === 'string' ? v.trim() : '');
 const LIMIT_MS = 12000;
 
@@ -55,9 +56,12 @@ function server(env) {
       const g = await ask('/auth/v1/admin/generate_link', { method: 'POST', body: JSON.stringify({ type: 'magiclink', email }) });
       const hash = asStr(g.body && (g.body.hashed_token || (g.body.properties && g.body.properties.hashed_token)));
       if (!g.ok || !hash) return null;
-      const s = await ask('/auth/v1/verify', { method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body: JSON.stringify({ type: 'magiclink', token_hash: hash }) });
-      return s.ok && s.body && s.body.access_token && s.body.refresh_token
-        ? { access_token: s.body.access_token, refresh_token: s.body.refresh_token } : null;
+      const s = await ask('/auth/v1/verify', {
+        method: 'POST',
+        headers: { apikey: key, 'content-type': 'application/json' },
+        body: JSON.stringify({ type: 'magiclink', token_hash: hash }),
+      });
+      return s.ok && s.body && s.body.access_token && s.body.refresh_token ? { access_token: s.body.access_token, refresh_token: s.body.refresh_token } : null;
     },
     ready: async () => {
       const r = await ask('/rest/v1/rpc/phone_sign_in_check', { method: 'POST', body: JSON.stringify({ p_phone: '', p_pin: '', p_from: '' }) });
@@ -70,7 +74,11 @@ function server(env) {
 export async function onRequestGet({ env }) {
   const s = server(env);
   let ready = false;
-  try { ready = !!s && await s.ready(); } catch { /* not ready */ }
+  try {
+    ready = !!s && (await s.ready());
+  } catch {
+    /* not ready */
+  }
   return json({ ok: true, ready });
 }
 
@@ -80,7 +88,11 @@ export async function onRequestPost({ request, env }) {
   const s = server(env);
   if (!s) return json({ error: 'not-configured' }, 503);
   let body;
-  try { body = await request.json(); } catch { return json({ error: 'bad-json' }, 400); }
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: 'bad-json' }, 400);
+  }
   const what = asStr(body && body.do);
   const from = await sha256(`from:${request.headers.get('cf-connecting-ip') || ''}`);
   const refuse = (reason) => json({ error: reason || 'unreachable' }, STATUS[reason] || (reason ? 409 : 502));
@@ -104,9 +116,15 @@ export async function onRequestPost({ request, env }) {
       return session ? json(session) : refuse();
     }
     if (what === 'add-phone' || what === 'add-email') {
-      const r = what === 'add-phone'
-        ? await s.rpc('account_add_phone', { p_user: me, p_phone: normalizePhone(body.phone), p_pin: asStr(body.pin), p_from: from })
-        : await s.rpc('account_add_email', { p_user: me, p_email: asStr(body.email), p_password: typeof body.password === 'string' ? body.password : '', p_from: from });
+      const r =
+        what === 'add-phone'
+          ? await s.rpc('account_add_phone', { p_user: me, p_phone: normalizePhone(body.phone), p_pin: asStr(body.pin), p_from: from })
+          : await s.rpc('account_add_email', {
+              p_user: me,
+              p_email: asStr(body.email),
+              p_password: typeof body.password === 'string' ? body.password : '',
+              p_from: from,
+            });
       if (!r.ok || !r.body) return refuse();
       if (r.body.added || r.body.joined) return json({ added: true, joined: !!r.body.joined });
       return refuse(r.body.reason);

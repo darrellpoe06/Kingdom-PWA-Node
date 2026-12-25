@@ -15,8 +15,14 @@ vi.mock('@supabase/supabase-js', () => ({
   createClient: () => ({
     auth: {
       getSession: async () => ({ data: { session: H.session } }),
-      setSession: async (t) => { H.set.push(t); return { data: { session: { ...t, user: { id: 'kept' } } }, error: null }; },
-      onAuthStateChange: (cb) => { cb('SIGNED_IN', H.session); return { data: { subscription: { unsubscribe() {} } } }; },
+      setSession: async (t) => {
+        H.set.push(t);
+        return { data: { session: { ...t, user: { id: 'kept' } } }, error: null };
+      },
+      onAuthStateChange: (cb) => {
+        cb('SIGNED_IN', H.session);
+        return { data: { subscription: { unsubscribe() {} } } };
+      },
       signInWithPassword: async (x) => H.password(x),
       signUp: async (x) => H.signUp(x),
     },
@@ -34,24 +40,39 @@ const { ensureDmKeypair, sealForDevices, openSealed, sealedAccountOnDevice, held
 const reply = (status, body) => new Response(JSON.stringify(body), { status });
 const NO = { data: { session: null }, error: { message: 'Invalid login credentials' } };
 let calls;
-beforeEach(() => { calls = []; H.set = []; H.ways = null; H.password = () => NO; A.resetSettledAccount(); sessionStorage.clear(); });
+beforeEach(() => {
+  calls = [];
+  H.set = [];
+  H.ways = null;
+  H.password = () => NO;
+  A.resetSettledAccount();
+  sessionStorage.clear();
+});
 
 describe('signing in with a phone and PIN', () => {
   it('the way that has always worked goes first, and the new door is not even asked', async () => {
     H.password = () => ({ data: { session: { user: { id: 'old' } } }, error: null });
-    globalThis.fetch = async () => { calls.push(1); return reply(500, {}); };
+    globalThis.fetch = async () => {
+      calls.push(1);
+      return reply(500, {});
+    };
     expect((await S.signInWithPhonePin('(555) 010-0393', '111222')).data.session.user.id).toBe('old');
     expect(calls).toHaveLength(0);
   });
   it('an account that also has an email opens by its phone and PIN', async () => {
-    globalThis.fetch = async (u, i) => { calls.push([u, JSON.parse(i.body)]); return reply(200, { access_token: 'a', refresh_token: 'r' }); };
+    globalThis.fetch = async (u, i) => {
+      calls.push([u, JSON.parse(i.body)]);
+      return reply(200, { access_token: 'a', refresh_token: 'r' });
+    };
     const r = await S.signInWithPhonePin('(555) 010-0393', '111222');
     expect(r.error).toBeNull();
     expect(calls[0]).toEqual(['/api/my-account', { do: 'phone-sign-in', phone: '(555) 010-0393', pin: '111222' }]);
     expect(H.set).toEqual([{ access_token: 'a', refresh_token: 'r' }]);
   });
   it('the new door being down changes nothing about the old answer', async () => {
-    globalThis.fetch = async () => { throw new Error('down'); };
+    globalThis.fetch = async () => {
+      throw new Error('down');
+    };
     expect((await S.signInWithPhonePin('5550100393', '111222')).error.message).toBe('Invalid login credentials');
   });
   it('signing up again on a number that has an account opens that account, never a second', async () => {
@@ -65,7 +86,10 @@ describe('signing in with a phone and PIN', () => {
 
 describe('a device still on the account that moved', () => {
   it('moves home by itself, and stays exactly as it is when anything is unsure', async () => {
-    globalThis.fetch = async (u, i) => { calls.push(i); return reply(200, { access_token: 'k', refresh_token: 'k2' }); };
+    globalThis.fetch = async (u, i) => {
+      calls.push(i);
+      return reply(200, { access_token: 'k', refresh_token: 'k2' });
+    };
     expect(await A.comeHome(S.supabase, { joinedInto: 'kept' })).toBe(true);
     expect(calls[0].headers.authorization).toBe('Bearer mine');
     H.set = [];
@@ -83,26 +107,50 @@ describe('a device still on the account that moved', () => {
     expect(await p).toBe(false);
   });
   it('a private message sealed to this device under the earlier account still opens', async () => {
-    const store = new Map(); const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+    const store = new Map();
+    const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
     const mine = await ensureDmKeypair('earlier', { storage });
     const theirs = await ensureDmKeypair('friend', { storage: { getItem: () => null, setItem() {} } });
-    const body = await sealForDevices('peace to this house', { myPrivateJwk: theirs.privateJwk, from: { userId: 'friend', deviceId: 'd9' }, devices: [{ userId: 'earlier', deviceId: 'd1', publicJwk: mine.publicJwk }] });
+    const body = await sealForDevices('peace to this house', {
+      myPrivateJwk: theirs.privateJwk,
+      from: { userId: 'friend', deviceId: 'd9' },
+      devices: [{ userId: 'earlier', deviceId: 'd1', publicJwk: mine.publicJwk }],
+    });
     expect(sealedAccountOnDevice(body, 'kept', 'd1', { storage })).toBe('earlier');
     expect(sealedAccountOnDevice(body, 'kept', 'another-device', { storage })).toBeNull();
-    expect(await openSealed(body, { myPrivateJwk: heldDmKeypair('earlier', { storage }).privateJwk, me: { userId: 'earlier', deviceId: 'd1' }, senderPublicJwk: theirs.publicJwk })).toBe('peace to this house');
+    expect(
+      await openSealed(body, {
+        myPrivateJwk: heldDmKeypair('earlier', { storage }).privateJwk,
+        me: { userId: 'earlier', deviceId: 'd1' },
+        senderPublicJwk: theirs.publicJwk,
+      })
+    ).toBe('peace to this house');
   });
 });
 
 describe('the server door', () => {
   const env = { SUPABASE_URL: 'http://db', SUPABASE_SERVICE_KEY: 'the-service-key' };
-  const post = (body, token) => onRequestPost({ env, request: new Request('https://poetech.us/api/my-account', { method: 'POST', body: JSON.stringify(body), headers: token ? { authorization: `Bearer ${token}` } : {} }) });
-  const server = (over = {}) => { globalThis.fetch = async (u, i = {}) => { const path = String(u).replace('http://db', ''); calls.push([path, i]);
-    for (const k of Object.keys(over)) if (path.includes(k)) return over[k](i);
-    if (path.includes('/admin/users/')) return reply(200, { email: 'a@b.co' });
-    if (path.includes('generate_link')) return reply(200, { hashed_token: 'one-time' });
-    if (path.includes('/verify')) return reply(200, { access_token: 'A', refresh_token: 'R', user: {} });
-    if (path.includes('/auth/v1/user')) return i.headers.Authorization === 'Bearer good' ? reply(200, { id: 'me' }) : reply(401, {});
-    return reply(404, {}); }; };
+  const post = (body, token) =>
+    onRequestPost({
+      env,
+      request: new Request('https://poetech.us/api/my-account', {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+      }),
+    });
+  const server = (over = {}) => {
+    globalThis.fetch = async (u, i = {}) => {
+      const path = String(u).replace('http://db', '');
+      calls.push([path, i]);
+      for (const k of Object.keys(over)) if (path.includes(k)) return over[k](i);
+      if (path.includes('/admin/users/')) return reply(200, { email: 'a@b.co' });
+      if (path.includes('generate_link')) return reply(200, { hashed_token: 'one-time' });
+      if (path.includes('/verify')) return reply(200, { access_token: 'A', refresh_token: 'R', user: {} });
+      if (path.includes('/auth/v1/user')) return i.headers.Authorization === 'Bearer good' ? reply(200, { id: 'me' }) : reply(401, {});
+      return reply(404, {});
+    };
+  };
   it('a right PIN gets a session and nothing else; a wrong one gets a plain no', async () => {
     server({ phone_sign_in_check: () => reply(200, { user_id: 'u' }) });
     const ok = await post({ do: 'phone-sign-in', phone: '(555) 010-0393', pin: '111222' });
@@ -116,9 +164,13 @@ describe('the server door', () => {
   });
   it('adding or moving is only ever done to the account the caller is signed in to', async () => {
     server({ account_add_phone: () => reply(200, { added: true }) });
-    for (const what of ['add-phone', 'add-email', 'come-home']) expect((await post({ do: what, p_user: 'someone-else', phone: '5550100393', pin: '111222' }, 'bad')).status).toBe(401);
+    for (const what of ['add-phone', 'add-email', 'come-home'])
+      expect((await post({ do: what, p_user: 'someone-else', phone: '5550100393', pin: '111222' }, 'bad')).status).toBe(401);
     expect(calls.some(([p]) => p.includes('/rpc/account_'))).toBe(false);
-    expect(await (await post({ do: 'add-phone', phone: '5550100393', pin: '111222', p_user: 'someone-else' }, 'good')).json()).toEqual({ added: true, joined: false });
+    expect(await (await post({ do: 'add-phone', phone: '5550100393', pin: '111222', p_user: 'someone-else' }, 'good')).json()).toEqual({
+      added: true,
+      joined: false,
+    });
     expect(JSON.parse(calls.find(([p]) => p.includes('account_add_phone'))[1].body).p_user).toBe('me');
   });
   it('says no key, PIN or password back, and answers plainly when it is not set up', async () => {
@@ -132,18 +184,39 @@ describe('the server door', () => {
 });
 
 describe('what a person sees', () => {
-  let root; let box;
-  afterEach(() => { act(() => root.unmount()); box.remove(); });
-  const show = async (props) => { box = document.createElement('div'); document.body.append(box); root = createRoot(box); await act(async () => { root.render(createElement(WaysIn, props)); }); await act(async () => {}); };
-  const press = (words) => act(async () => { [...box.querySelectorAll('button')].find((b) => b.textContent.includes(words)).click(); });
-  const type = (id, v) => act(async () => { const el = box.querySelector(id); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); });
+  let root;
+  let box;
+  afterEach(() => {
+    act(() => root.unmount());
+    box.remove();
+  });
+  const show = async (props) => {
+    box = document.createElement('div');
+    document.body.append(box);
+    root = createRoot(box);
+    await act(async () => {
+      root.render(createElement(WaysIn, props));
+    });
+    await act(async () => {});
+  };
+  const press = (words) =>
+    act(async () => {
+      [...box.querySelectorAll('button')].find((b) => b.textContent.includes(words)).click();
+    });
+  const type = (id, v) =>
+    act(async () => {
+      const el = box.querySelector(id);
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   it('both are there: both are shown and nothing is asked', async () => {
     H.ways = { email: 'a@b.co', phones: ['15550100393'], joined_into: null };
     await show();
     expect(box.textContent).toContain('a@b.co');
     expect(box.textContent).toContain('(555) 010-0393');
     expect(box.textContent).not.toMatch(/Add (email|phone)/);
-    act(() => root.unmount()); box.remove();
+    act(() => root.unmount());
+    box.remove();
     await show({ missingOnly: true });
     expect(box.textContent).toBe('');
   });
@@ -158,12 +231,18 @@ describe('what a person sees', () => {
     H.ways = { email: 'a@b.co', phones: [], joined_into: null };
     await show();
     await press('Add phone');
-    await type('#ways-phone', '5550100393'); await type('#ways-phone-1', '111222'); await type('#ways-phone-2', '111223');
-    globalThis.fetch = async () => { calls.push(1); return reply(409, { error: 'phone-taken' }); };
+    await type('#ways-phone', '5550100393');
+    await type('#ways-phone-1', '111222');
+    await type('#ways-phone-2', '111223');
+    globalThis.fetch = async () => {
+      calls.push(1);
+      return reply(409, { error: 'phone-taken' });
+    };
     await press('Add my phone');
     expect(box.textContent).toMatch(/do not match/);
     expect(calls).toHaveLength(0);
-    await type('#ways-phone-2', '111222'); await press('Add my phone');
+    await type('#ways-phone-2', '111222');
+    await press('Add my phone');
     expect(box.textContent).toMatch(/already opens another account/);
     globalThis.fetch = async () => reply(200, { added: true, joined: true });
     await press('Add my phone');
