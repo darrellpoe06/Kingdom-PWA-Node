@@ -2374,5 +2374,44 @@
     "maker": "Instagram creator"
    }
   ]
+ },
+ "ll618": {
+  "rows": [
+   "de62ed99-5fca-4af0-b19f-43f37824170f"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/z7G9WQsCt34",
+    "title": "A reaction video answering clips of a Christmas sermon from Scripture",
+    "maker": "Scripture Over Everything"
+   }
+  ]
+ },
+ "ll619": {
+  "rows": [
+   "37d2d516-4e37-420e-9289-a62b8d779250"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/qABs3Gf_t6c",
+    "title": "A compilation podcast episode on Nephilim, demons and angels",
+    "maker": "Lecrae"
+   }
+  ]
+ },
+ "ll620": {
+  "rows": [
+   "8275c3eb-1947-4e5a-8ed5-6baf4df6e8fd"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/v0FzlTBZbIs",
+    "title": "A podcast interview on blood rituals, vampire tales and bloodlines",
+    "maker": "The Deep End w/Taylor Welch"
+   }
+  ]
  }
 }
