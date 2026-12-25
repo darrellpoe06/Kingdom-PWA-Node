@@ -37,6 +37,13 @@
 # message, and an honest no-op with no credential -- is better than inventing a
 # second pattern for the same job.
 #
+# NEWSLETTERS COME STRAIGHT IN (DR-2345). Darrell, 2026-12-24: "I want you to get
+# it out of my Gmail inbox and open it and use it. And don't make me forward it."
+# The newsletters turned on in the app (newsletter_senders) are looked for by
+# address; each new issue is opened, kept once, and starts a lesson the way his
+# forward did. Links and the lines about his own subscription are left out: a
+# newsletter's links carry the reader's own address in them.
+#
 # WHAT IT REFUSES RATHER THAN GUESSES. `agent_inbox.created_by` is a NOT NULL
 # uuid and `instance_id` references instances(id); an email carries an ADDRESS.
 # The address -> (instance, account) map is a file on the NAS beside the
@@ -88,6 +95,12 @@ IMAP_HOST = os.environ.get("LESSON_MAIL_HOST", "imap.gmail.com")
 IMAP_BOX = os.environ.get("LESSON_MAIL_BOX", '"[Gmail]/All Mail"')
 
 MAX_FAILS = 3
+NEWSLETTER_DAYS = 14        # how far back a newsletter just turned on is read
+NEWSLETTER_LESSONS = 3      # lessons a day started by newsletters; what he sends himself is never counted
+MAX_ISSUE_CHARS = 60000
+MIN_ISSUE_WORDS = 60
+STEWARDS = ("f13843f2-742b-4f8a-82af-7ecfbdc536ec", "c2a6c39a-ae99-4ff7-83c6-b927e2e7f1cc")   # is_lesson_steward()
+SEEN_NEWS = os.path.join(OUT, ".newsletters.seen.json")
 # The marker, kept as lesson-mail-watch.yml had it: Gmail's `Lesson` term
 # searched the WHOLE message, so narrowing this to the subject would silently
 # stop collecting mail that works today.
@@ -271,6 +284,79 @@ def env_value(path, name):
     return ""
 
 
+LINK = re.compile(r"[(\[<]?\s*(?:https?://|www\.)[^\s)\]>]+\s*[)\]>]?", re.I)
+ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+ABOUT_THE_SUBSCRIPTION = re.compile(
+    r"unsubscribe|manage (?:your )?(?:email )?(?:preferences|subscription)|update your (?:email )?preferences|view (?:this email |it )?(?:in (?:your )?browser|online)"
+    r"|you(?:'re| are) receiving this|this email was sent to|privacy policy|terms of (?:use|service)|was this (?:email )?forwarded", re.I)
+
+
+def html_words(raw):
+    """The readable words of an HTML-only issue, by the same page reader the research road uses."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nas-research"))
+    import link_words  # noqa: PLC0415
+    msg = BytesParser(policy=default_policy).parsebytes(raw)
+    for part in msg.walk():
+        if part.get_content_type() == "text/html" and not part.get_filename():
+            try:
+                return link_words.page_text(part.get_content())[2]
+            except (LookupError, ValueError):
+                return ""
+    return ""
+
+
+def newsletter_words(text):
+    """An issue's own words: no links, no address, nothing about the subscription."""
+    out, blank = [], True
+    for line in str(text or "").replace("\u200c", "").replace("\u00ad", "").replace("\u034f", "").splitlines():
+        if ABOUT_THE_SUBSCRIPTION.search(line) and len(line) < 400:
+            continue
+        line = re.sub(r"[ \t\u00a0\u2007\u200b\ufeff]+", " ", ADDRESS.sub("", LINK.sub(" ", line))).strip()
+        if not re.search(r"\w", line):
+            line = ""
+        if line or not blank:
+            out.append(line)
+        blank = not line
+    return "\n".join(out).strip()[:MAX_ISSUE_CHARS]
+
+
+def issue_of(raw, uid):
+    """{tag, address, subject, words, sent_at} for one newsletter, or None when it holds nothing to read."""
+    p = read_message(raw)
+    words = newsletter_words(p["body"])
+    if len(words.split()) < MIN_ISSUE_WORDS:
+        words = newsletter_words(html_words(raw))
+    if len(words.split()) < MIN_ISSUE_WORDS:
+        return None
+    try:
+        sent = email.utils.parsedate_to_datetime(p["date"]).isoformat()
+    except (TypeError, ValueError, IndexError):
+        return None
+    return {"tag": mail_tag(p["message_id"] or "uid-%s" % uid), "address": p["from"], "subject": p["subject"][:300] or "(no subject)", "words": words, "sent_at": sent}
+
+
+def newsletter_pass(mailbox, server, roster, max_issues=30, dry_run=False):
+    """Open what is new from the newsletters turned on, keep it, and start the day's lessons.
+    With nothing new it reads nothing: the mailbox is asked for these senders only."""
+    tally = {"opened": 0, "empty": 0, "lessons": 0}
+    who = next((w for a, w in sorted(roster.items()) if w.get("created_by") in STEWARDS), None)
+    on, seen = server.newsletters_on(), server.newsletter_seen()
+    for address in on:
+        for uid in mailbox.from_sender(address, NEWSLETTER_DAYS):
+            if str(uid) in seen or tally["opened"] + tally["empty"] >= max_issues:
+                continue
+            issue = issue_of(mailbox.fetch(uid), uid)
+            if issue and issue["address"] != address:
+                issue = None
+            tally["opened" if issue else "empty"] += 1
+            if issue and not dry_run:
+                server.keep_issue(issue)
+            seen[str(uid)] = 1
+    if who and not dry_run:
+        tally["lessons"] = server.start_lessons(who, NEWSLETTER_LESSONS)
+    return tally
+
+
 def load_roster(path=ROSTER):
     """{address: {instance_id, created_by}} -- the file is the only authority.
 
@@ -356,6 +442,16 @@ class Mailbox:
             raise RuntimeError("fetch failed for uid %s" % uid)
         return data[0][1]
 
+    def from_sender(self, address, days):
+        """The numbers of what this one address sent lately, newest first."""
+        since = time.strftime("%d-%b-%Y", time.gmtime(time.time() - days * 86400))
+        if not ADDRESS.fullmatch(address):
+            return []
+        typ, data = self.M.uid("SEARCH", None, "FROM", '"%s"' % address, "SINCE", since)
+        if typ != "OK" or not data or not data[0]:
+            return []
+        return sorted((int(x) for x in data[0].split()), reverse=True)
+
     def close(self):
         try:
             self.M.logout()
@@ -368,8 +464,9 @@ class Server:
     lesson builder uses (infra/nas-agent/.vendor holds pg8000; DSM root cannot
     pip)."""
 
-    def __init__(self, params):
+    def __init__(self, params, box=""):
         import pg8000.native
+        self.box, self.seen = box, {}
         self.con = pg8000.native.Connection(
             user=params["user"], password=params["password"], host=params["host"],
             port=params["port"], database=params["database"], ssl_context=None, timeout=60)
@@ -398,6 +495,29 @@ class Server:
             tags=json.dumps(row["tags"]), src=row["source"])
 
 
+    def newsletters_on(self):
+        return [r[0] for r in self.con.run("SELECT address FROM public.newsletter_senders WHERE is_on ORDER BY address")]
+
+    def newsletter_seen(self):
+        """The mail numbers already opened, so an issue is fetched once. The row's own tag is what keeps it single."""
+        try:
+            kept = json.load(open(SEEN_NEWS, encoding="utf-8"))
+        except (OSError, ValueError):
+            kept = {}
+        self.seen = kept if isinstance(kept, dict) and kept.get("box") == self.box else {"box": self.box}
+        return self.seen
+
+    def keep_issue(self, i):
+        self.con.run(
+            "INSERT INTO public.newsletter_issues (mail_tag, address, subject, words, sent_at) "
+            "VALUES (:t, :a, :s, :w, CAST(:at AS timestamptz)) ON CONFLICT (mail_tag) DO NOTHING",
+            t=i["tag"], a=i["address"], s=i["subject"], w=i["words"], at=i["sent_at"])
+
+    def start_lessons(self, who, most):
+        return self.con.run("SELECT public.newsletter_start(CAST(:i AS uuid), CAST(:c AS uuid), :m)",
+                            i=who["instance_id"], c=who["created_by"], m=most)[0][0]
+
+
 def db_params():
     """The same resolution the box agent uses, read from the stack's env."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nas-agent"))
@@ -411,6 +531,20 @@ def arg(flag, default=None):
         if i + 1 < len(sys.argv):
             return sys.argv[i + 1]
     return default
+
+
+def news_line(box, server, roster):
+    """One line on the newsletters. A fault here is said, and never costs him a lesson he sent."""
+    if server is None:
+        return "newsletters: not looked at in a dry run"
+    try:
+        n = newsletter_pass(box, server, roster)
+        with open(SEEN_NEWS + ".tmp", "w") as f:
+            json.dump(server.seen, f)
+        os.replace(SEEN_NEWS + ".tmp", SEEN_NEWS)
+        return "newsletters: opened %(opened)s, nothing to read in %(empty)s, lessons started %(lessons)s" % n
+    except Exception as e:  # noqa: BLE001
+        return "newsletters: FAILED - %s: %s" % (type(e).__name__, str(e)[:200])
 
 
 def main():
@@ -440,7 +574,7 @@ def main():
     try:
         box = Mailbox(IMAP_HOST, user, password, IMAP_BOX)
         state = load_state(box.uidvalidity)
-        server = None if dry else Server(db_params())
+        server = None if dry else Server(db_params(), box.uidvalidity)
 
         class NoWrite:
             def filed_tags(self):
@@ -452,10 +586,12 @@ def main():
         tally = run_pass(box, server or NoWrite(), state, roster,
                          max_messages, max_seconds, dry_run=dry)
         save_state(state)
+        news = news_line(box, server, roster)
         box.close()
         print("lesson-mail: seen %(seen)s filed %(filed)s skipped %(skipped)s "
               "aside %(aside)s failed %(failed)s set-aside %(set_aside)s budget '%(budget)s'"
               % tally)
+        print(news)
         for key, why in sorted(state.get("set_aside", {}).items()):
             print("  set aside uid %s: %s" % (key, why))
         # A set-aside message is a thing a person must look at, so the pass
@@ -641,6 +777,61 @@ def selftest():
         check("every function main() calls is defined in this file", _unresolved, [])
     except Exception as e:  # noqa: BLE001 - the check must never be the failure
         check("the main() name walk ran", "error: %s" % type(e).__name__, "error: never")
+
+    # Newsletters straight from Gmail (DR-2345).
+    long = "The chip makers met this week and agreed on nothing at all. " * 12
+    letter = ("Big story\r\n" + long + "\r\nRead it (https://link.example/click/abc?u=darrellpoe06@gmail.com)\r\n"
+              "This email was sent to darrellpoe06@gmail.com\r\nUnsubscribe here https://x.example/u/123")
+    news = msg(frm="Tech Brew <techbrew@morningbrew.com>", subject="Chips", body=letter, msgid="<n1@x>")
+    got = issue_of(news, 9)
+    check("an issue is opened and its words kept", "agreed on nothing" in got["words"] and got["subject"] == "Chips", True)
+    check("no link and no address of his is kept", [x for x in ("http", "darrellpoe06", "nsubscribe") if x in got["words"]], [])
+    html_only = news.replace(b"Content-Type: text/plain", b"Content-Type: text/html").replace(b"Big story", b"<style>.a{b:c}</style><h1>Big story</h1>")
+    got = issue_of(html_only, 9)
+    check("an issue that is only a web page is read too", "agreed on nothing" in got["words"] and "b:c" not in got["words"], True)
+    check("an issue with nothing to read is left alone", issue_of(msg(frm="a@b.co", body="Sale!"), 9), None)
+
+    class NewsBox:
+        fetched = []
+
+        def from_sender(self, address, days):
+            return {"techbrew@morningbrew.com": [9, 8], "itbrew@morningbrew.com": [7]}.get(address, [])
+
+        def fetch(self, uid):
+            self.fetched.append(uid)
+            return news
+
+    class NewsStore:
+        kept, asked, seen = [], [], {"box": "1", "8": 1}
+
+        def newsletters_on(self):
+            return ["itbrew@morningbrew.com", "techbrew@morningbrew.com"]
+
+        def newsletter_seen(self):
+            return self.seen
+
+        def keep_issue(self, i):
+            self.kept.append(i)
+
+        def start_lessons(self, who, most):
+            self.asked.append((who["created_by"], most))
+            return 1
+
+    nb, ns = NewsBox(), NewsStore()
+    n = newsletter_pass(nb, ns, roster)
+    check("only what is new is opened, and a letter from another address is not taken for it",
+          (nb.fetched, len(ns.kept), n), ([7, 9], 1, {"opened": 1, "empty": 1, "lessons": 1}))
+    newsletter_pass(nb, ns, roster)
+    check("with nothing new, no mail is opened", nb.fetched, [7, 9])
+    check("lessons start under his own account, three a day", ns.asked[0], ("f13843f2-742b-4f8a-82af-7ecfbdc536ec", 3))
+    newsletter_pass(nb, ns, {"m@x.co": {"instance_id": "i", "created_by": "someone-else"}})
+    check("with no steward on the roster no lesson is started", len(ns.asked), 2)
+
+    class Broken(NewsStore):
+        def newsletters_on(self):
+            raise RuntimeError("no such table")
+
+    check("a fault in the newsletters is said and stops nothing", "FAILED - RuntimeError" in news_line(nb, Broken(), roster), True)
 
     print("\nALL LESSON MAIL CHECKS PASSED." if ok else "\nLESSON MAIL CHECKS FAILED.")
     return 0 if ok else 1

@@ -112,7 +112,7 @@
       "file": "lesson-mail-watch.yml",
       "name": "Lesson mail watch (event-driven intake)",
       "crons": [
-        "*/5 * * * *"
+        "17 */6 * * *"
       ]
     },
     {
