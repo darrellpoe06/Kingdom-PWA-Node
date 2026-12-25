@@ -1375,7 +1375,7 @@ const NODES = [
   }),
   app('app/src/components/AriGaps.jsx', {
     id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
-    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }], seeds: [],
+    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }, { res: 'db:person_names', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }, { res: 'db:person_names', token: "'name_person'" }], seeds: [],
     ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
   }),
   wf('law-watch.yml', {
@@ -2643,6 +2643,13 @@ const NODES = [
       { res: 'db:device_link_rate', file: 'infra/supabase/migrations-auto/0239-the-television-signs-in-from-the-phone-in-your-hand.sql', token: 'device_link_meter' },
     ],
     seeds: ['tv-signin-mint'],
+  }),
+  app('app/src/lib/arrivals-watch.js', {
+    id: 'arrivals-looked-at', name: 'What you looked at (the bell, every device, DR-2378)',
+    purpose: 'A tapped or listed arrival is marked for the person, and every device of theirs stops counting it',
+    reads: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }, { res: 'db:arrival_choices', token: "rpc('my_rings'" }],
+    writes: [{ res: 'db:arrivals_looked_at', token: "rpc('arrivals_look'" }, { res: 'db:arrival_choices', token: "rpc('my_rings'" }],
+    ends: 'The bell and the icon show what is left; the person has looked.',
   }),
   app('app/functions/api/my-account.js', {
     id: 'one-account', name: '/api/my-account (an email and a cell phone open one account, DR-2377)',

@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { setFeedbackTriage } from '../lib/feedback-loop.js';
+import { formatPhoneDisplay } from '../lib/supabase.js';
 import { whyWaiting } from '../lib/research-lessons.js';
 
 export const loadGaps = async (client = supabase) => {
@@ -31,6 +32,8 @@ export const CLOUD = {
   look: () => ask('look_for_gaps'),
   who: () => ask('who_goes_first'),
   first: (id, on) => ask('put_first', { p_user: id, p_first: on }),
+  notes: (id, from) => ask('person_notes', { p_user: id, p_from: from }),
+  name: (id, name) => ask('name_person', { p_user: id, p_name: name }),
 };
 
 /** What went wrong on each line, and what happens now without anybody asking. */
@@ -66,7 +69,10 @@ const day = (d) => new Date(d).toLocaleDateString([], { month: 'short', day: 'nu
 const BTN = 'text-sm px-3 py-2 min-h-[44px] border border-[#1A1815] bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-50';
 const PAGE = 10;
 
-function Item({ item, io, done }) {
+/** Where a note stands, in words. */
+export const STANDS = Object.freeze({ new: 'Not answered yet', promoted: 'On the build list', 'in-progress': 'Being worked on', fixed: 'Done', reviewed: 'Read', 'needs-info': 'We asked them for more', declined: 'Said no' });
+
+function Item({ item, io, done, story = false }) {
   const [open, setOpen] = useState(false);
   const [why, setWhy] = useState(null); // the status a reason is being written for
   const [text, setText] = useState('');
@@ -103,9 +109,15 @@ function Item({ item, io, done }) {
         </p>
       )}
       {reason && <p className="text-sm text-[#1A1815]"><b>What held it up:</b> {reason}</p>}
+      {story && (
+        <p className="text-sm text-[#1A1815]" data-testid="came-of-it">
+          <b>What came of it:</b> {STANDS[item.status] || 'Not known'}{item.came_at ? `, ${day(item.came_at)}` : ''}.{item.came_of_it ? ` ${item.came_of_it.length > 300 ? `${item.came_of_it.slice(0, 300)}…` : item.came_of_it}` : ''}
+          {item.pictures > 0 ? ` They sent ${item.pictures} ${item.pictures === 1 ? 'picture' : 'pictures'}.` : ''}
+        </p>
+      )}
       {said && <p className="text-sm text-[#1A1815]" role="status">{said}</p>}
       {undo && <button type="button" disabled={busy} className={BTN} onClick={() => run(() => io.say(item.id, 'undo'), 'Put back as it was.')}>Undo</button>}
-      {item.mine && !answered && (
+      {item.mine && !answered && (!story || item.status === 'new') && (
         <div className="flex flex-wrap gap-2">
           {note && (
             <>
@@ -171,33 +183,98 @@ function Line({ gap, io, changed }) {
   );
 }
 
-/** Whose asking is the yes. Names and counts only; the family's owners and admins are always first. */
+const notes = (n) => `${n} ${n === 1 ? 'note' : 'notes'}`;
+/** What came of a person's notes, only the counts that are not zero. */
+export const cameOf = (p) =>
+  [[p.waiting, 'not answered yet'], [p.building, 'on the build list'], [p.done, 'done'], [p.read, 'read'], [p.declined, 'said no']]
+    .filter(([n]) => n > 0)
+    .map(([n, w]) => `${n} ${w}`)
+    .join(', ');
+/** What the button would do to this person's notes today. */
+export const wouldDo = (p) => {
+  if (p.always) return 'An owner of the family. What they ask for always goes straight to the build list.';
+  if (p.first) return 'What they ask for goes straight to the build list. Take them off, and their new notes come to you to read instead.';
+  return p.would_go > 0
+    ? `Put them first, and ${notes(p.would_go)} waiting now ${p.would_go === 1 ? 'goes' : 'go'} to the build list today. So does what they ask for next.`
+    : 'Nothing of theirs is waiting to be built. Put them first, and what they ask for next goes straight to the build list.';
+};
+const signs = (s) => (/^[0-9]{10}$/.test(s) ? formatPhoneDisplay(s) : s);
+
+function Person({ p, io, flip, reload, changed }) {
+  const [open, setOpen] = useState(false);
+  const [got, setGot] = useState(null);
+  const [list, setList] = useState([]);
+  const [name, setName] = useState('');
+  const [said, setSaid] = useState('');
+  const more = async () => {
+    const r = await io.notes(p.id, list.length);
+    setGot(r);
+    if (r.ok) setList([...list, ...(r.data || [])]);
+  };
+  const called = signs(p.name);
+  // Until the house has 0396 its answer is a name and a count: say only that.
+  const known = !!p.latest;
+  return (
+    <li className="py-3 border-t border-[#E8E4DC] space-y-1" data-testid="who-person">
+      <p className="text-base font-semibold break-words">{called}{p.first && <span className="font-normal text-[#5A5751]"> · {p.always ? 'Always first' : 'Goes first'}</span>}</p>
+      {known && (<>
+      <p className="break-words">{p.ties?.length ? p.ties.join('. ') : 'Not in any of your spaces.'}</p>
+      <p className="text-[#5A5751] break-words">Signs in with {(p.signs_in || []).map(signs).join(' and ') || 'an account that is gone'}</p>
+      </>)}
+      <p>{notes(p.sent)}{known ? `, ${day(p.since)} to ${day(p.latest)}` : ''}{p.places?.length ? `. Mostly about ${p.places.join(', ')}` : ''}.</p>
+      {known && <p><b>What came of them:</b> {cameOf(p)}.</p>}
+      {known && <p>{wouldDo(p)}</p>}
+      {p.named === false && (
+        <form className="flex flex-wrap items-end gap-2" onSubmit={async (e) => {
+          e.preventDefault();
+          const r = await io.name(p.id, name);
+          if (r.ok) reload();
+          else setSaid(`That did not save: ${r.reason}`);
+        }}>
+          <label className="text-sm">We have no name for this person. Do you?
+            <input value={name} maxLength={80} onChange={(e) => setName(e.target.value)} className="block mt-1 p-2 min-h-[44px] border border-[#8A857C] text-base bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" />
+          </label>
+          <button type="submit" disabled={!name.trim()} className={BTN}>Save the name</button>
+        </form>
+      )}
+      {said && <p role="alert">{said}</p>}
+      <div className="flex flex-wrap gap-2 pt-1">
+        {known && <button type="button" className={BTN} aria-expanded={open} onClick={() => { setOpen(!open); if (!open && !list.length) more(); }}>{open ? 'Close their notes' : 'Read what they wrote'}</button>}
+        {!p.always && <button type="button" className={BTN} aria-pressed={p.first} onClick={() => flip({ ...p, name: called })}>{p.first ? 'Take off the first list' : 'Put first'}</button>}
+      </div>
+      {open && (
+        <div>
+          {!got && <p role="status">Opening…</p>}
+          {got && !got.ok && <p role="alert">Their notes did not open: {got.reason}</p>}
+          <ul>{list.map((i) => <Item key={i.id} item={i} io={io} done={changed} story />)}</ul>
+          {got?.ok && list.length < p.sent && got.data?.length > 0 && <button type="button" className={BTN} onClick={more}>Show older ones ({p.sent - list.length} more)</button>}
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** Whose asking is the yes: who each one is, what they asked, and what came of it (DR-2386). */
 function WhoGoesFirst({ io, changed }) {
   const [got, setGot] = useState(null);
   const [said, setSaid] = useState('');
-  const open = (e) => e.target.open && !got && io.who().then(setGot);
+  const reload = () => io.who().then(setGot);
+  const open = (e) => e.target.open && !got && reload();
   const flip = async (p) => {
     const r = await io.first(p.id, !p.first);
     setSaid(r.ok ? `${p.name} ${p.first ? 'is on the administrators’ list now' : 'goes first now'}.` : `That did not go through: ${r.reason}`);
     if (r.ok) {
-      setGot(await io.who());
+      await reload();
       changed();
     }
   };
   return (
     <details className="mt-2 text-sm text-[#1A1815]" onToggle={open} data-testid="who-goes-first">
       <summary className="min-h-[44px] flex items-center cursor-pointer underline focus:outline focus:outline-2 focus:outline-[#B85838]">Choose who goes first</summary>
-      <p>What these people ask for goes straight to the build list. Everyone else’s notes come to the administrators as information.</p>
+      <p>A person who goes first does not wait for your yes: a fix or a feature they ask for goes straight to the build list. A question still waits for an answer. Everyone else’s notes come to you to read first.</p>
+      <p role="status" className="font-semibold">{said}</p>
       {got && !got.ok && <p role="alert">The list did not open: {got.reason}</p>}
-      <ul>
-        {((got?.ok && got.data) || []).map((p) => (
-          <li key={p.id} className="flex items-center justify-between gap-3 py-1 border-t border-[#E8E4DC]">
-            <span>{p.name} · {p.sent} {p.sent === 1 ? 'note' : 'notes'}</span>
-            {p.always ? <span className="text-[#5A5751]">Always first</span> : <button type="button" className={BTN} aria-pressed={p.first} onClick={() => flip(p)}>{p.first ? 'Goes first' : 'Put first'}</button>}
-          </li>
-        ))}
-      </ul>
-      <p role="status">{said}</p>
+      <ul>{((got?.ok && got.data) || []).map((p) => <Person key={p.id} p={p} io={io} flip={flip} reload={reload} changed={changed} />)}</ul>
     </details>
   );
 }

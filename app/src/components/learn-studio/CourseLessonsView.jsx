@@ -16,6 +16,7 @@ import { sortLessons, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON
 import { courseCompleteness, completenessLine } from '../../lib/lesson-completeness.js';
 import { recentUsed } from '../../lib/ux-signals.js';
 import { LessonProgressFor } from '../LessonProgressBar.jsx';
+import { useLikes } from '../../lib/likes.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 // '-2' (Darrell 2026-11-26, on a course page that opened in words: "Fix learn!!! Images at the top of the
@@ -44,6 +45,7 @@ export function orderCourseItems(items, order = 'number', opened = null) {
     lessonOf: (x) => x.lesson,
     titleOf,
     openedAt: (id) => (times ? times.get(id) || 0 : 0),
+    courseKey: (rows[0] && rows[0].p && rows[0].p.courseKey) || '',
   });
 }
 
@@ -107,7 +109,9 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
     setOrderState(v);
     rememberLessonOrder(courseKey, v);
   };
-  const rows = useMemo(() => orderCourseItems(items, order).filter((x) => !partIds || partIds.has(x.lesson.id)), [items, order, partIds]);
+  const liked = useLikes('lesson'); // Most liked re-sorts as likes come in (DR-2379)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const rows = useMemo(() => orderCourseItems(items, order).filter((x) => !partIds || partIds.has(x.lesson.id)), [items, order, partIds, liked]);
   const pick = (v) => {
     setView(v);
     try {

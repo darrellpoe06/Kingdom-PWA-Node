@@ -113,6 +113,7 @@ export default function LessonExperienceDoor({
         moreLessons={more}
         prevLesson={near.prev}
         nextLesson={near.next}
+        courseTitle={(course && course.meta && course.meta.title) || ''}
         onOpenOther={(courseKey, lessonId) => onOpen && onOpen(courseKey, lessonId)}
         onFullPage={onFullPage}
         lessonTools={lessonTools && { ...lessonTools, screenHint: <>{lessonTools.screenHint}<LessonSourceCredit lessonId={lesson.id} /></> }}

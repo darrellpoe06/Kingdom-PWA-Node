@@ -1447,6 +1447,18 @@
   text-align: right;
   border-color: rgba(231, 178, 60, 0.7);
 }
+.le-nav-btn--list {
+  border-width: 2px;
+}
+.le-like {
+  display: flex;
+  justify-content: center;
+  --rx-edge: #120c0c;
+  margin: 0 0 12px;
+}
+.le-like--end {
+  margin: 20px 0 4px;
+}
 .le-nav-k {
   font-size: 0.8125rem;
   font-weight: 800;

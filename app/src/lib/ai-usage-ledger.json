@@ -259,6 +259,21 @@
       "notes": ""
     },
     {
+      "id": "like-a-lesson-dr2379",
+      "date": "2026-12-25",
+      "task": "Like button, most liked, back to the list",
+      "drs": [
+        "DR-2379"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "sov129-of-making-many-books-there-is-no-end",
       "date": "2026-12-18",
       "task": "Sovereign A.I. week 129 from a forwarded A.I. newsletter (thread 1a27ef0ccfe6ccb8): eight agents per employee, the reading no agent can do for you, whole-Word retrieval first, four bands, verse generator, pinned gate, decision record",
@@ -1196,6 +1211,21 @@
       "notes": "Built on three runner probes of the site's real markup; 21 tests; the live read is the re-review."
     },
     {
+      "id": "looked-at-means-gone-2026-12-25",
+      "date": "2026-12-25",
+      "task": "Notifications leave once looked at",
+      "drs": [
+        "DR-2378"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "l620-the-life-is-in-the-blood",
       "date": "2026-12-24",
       "task": "L620 lesson from app row 8275c3eb",
@@ -1550,6 +1580,21 @@
       "wallClockHours": 0.5,
       "estimateWithoutAiHours": 0.5,
       "notes": "found by reading L446 after its cut; the mend script now leaves the reference as the subject"
+    },
+    {
+      "id": "each-person-picks-dr2387",
+      "date": "2026-12-25",
+      "task": "One look clears the bell; each person picks what rings",
+      "drs": [
+        "DR-2387"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "dr-2035-a-sent-in-lesson-never-names-darrell",
@@ -4141,6 +4186,21 @@
       "notes": ""
     },
     {
+      "id": "ll649-fine-linen",
+      "date": "2026-12-25",
+      "task": "L649 lesson on honest work in the later years and a true paid word",
+      "drs": [
+        "DR-2383"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-house-writes-first-one-build-to-a-seat",
       "date": "2026-12-15",
       "task": "DR-1914's seat count never reached the builder and house-first ran only under a vendor pause; the listener now writes house-first while a tower is here and starts one build per free seat.",
@@ -5845,6 +5905,21 @@
       "notes": ""
     },
     {
+      "id": "ll650-land-is-mine",
+      "date": "2026-12-25",
+      "task": "L650 lesson on owning the ground you build on and the inheritance",
+      "drs": [
+        "DR-2384"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1400-missing-migration-asks-the-clock",
       "date": "2026-11-10",
       "task": "When migrations are still missing, the migration reader asks the house's clock report and names the cause; the two receipts traced to work alone and together",
@@ -6636,6 +6711,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell asked whether research lanes always produce a lesson; measured no, closed one gap, dated three holds. Tokens not metered in this session."
+    },
+    {
+      "id": "who-each-person-is-dr2386",
+      "date": "2026-12-25",
+      "task": "Who each person is on Choose who goes first",
+      "drs": [
+        "DR-2386"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 7,
+      "notes": ""
     },
     {
       "id": "dr-1408-exposure-before-any-fix",
@@ -7610,6 +7700,21 @@
       "task": "L590 After Their Families",
       "drs": [
         "DR-2243"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "ll647-judahs-song",
+      "date": "2026-12-25",
+      "task": "L647 lesson from Darrell's notes on Judah's praise under persecution",
+      "drs": [
+        "DR-2380"
       ],
       "prs": [],
       "model": "unrecorded",
@@ -10136,6 +10241,21 @@
       "notes": ""
     },
     {
+      "id": "ll651-one-in-christ",
+      "date": "2026-12-25",
+      "task": "L651 lesson on one body in Christ and the people He made",
+      "drs": [
+        "DR-2385"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "derived-index-drift-gate",
       "date": "2026-11-30",
       "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",
@@ -10182,6 +10302,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 6,
       "notes": "Runner tailnet key expired 2026-11-04; every research-inbox run failed at the join. Same SQL via live-sql local mode."
+    },
+    {
+      "id": "ll648-curse-claim",
+      "date": "2026-12-25",
+      "task": "L648 lesson answering the curse and too-late claims",
+      "drs": [
+        "DR-2381"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "a-failed-refresh-is-not-a-sign-out",

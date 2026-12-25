@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 372,
+    "tables": 375,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -785,6 +785,18 @@
     {
       "table": "application_phones",
       "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "arrival_choices",
+      "definedIn": "infra/supabase/migrations-auto/0398-each-person-picks-what-rings.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "arrivals_looked_at",
+      "definedIn": "infra/supabase/migrations-auto/0394-what-you-looked-at-is-looked-at-on-every-device.sql",
       "rls": true,
       "policies": 0
     },
@@ -2119,6 +2131,12 @@
       "definedIn": "infra/supabase/migrations-auto/0141-account-unification-person-links.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "person_names",
+      "definedIn": "infra/supabase/migrations-auto/0396-who-each-person-is-and-what-they-asked.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "picture_names",
