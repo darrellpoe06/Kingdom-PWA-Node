@@ -4576,6 +4576,22 @@ function ChurchLearn({
   // ancestor chain, so that single class was the entire cause.
   const listShown = learnArea === 'lessons' && courseOpen && courses.length > 1 && !lessonFocus && (active.schedule || []).length > 4;
   const aboutHidden = listShown && aboutOpen !== active.key;
+  // The course's catalog line and its plain words: at the head of its list, or under its title (DR-2375).
+  const catalogLine = learnArea === 'lessons' && courseOpen && !lessonFocus && (() => {
+          const coded = departments.flatMap((d) => d.courses).find((c) => c.key === active.key);
+          if (!coded) return null;
+          return (
+            <p className="text-[0.6875rem] uppercase tracking-wider text-[#5A5751] mb-3" data-testid="course-catalog-line">
+              {coded.code} · {coded.department}{active.meta.programLevel ? ` · ${active.meta.programLevel}` : ''} · {courseLessonCount(active)} lessons
+            </p>
+          );
+        })();
+  const plainLine = learnArea === 'lessons' && courseOpen && !lessonFocus && plainWordsFor(active.key).length > 0 && (
+          <p className="text-[0.75rem] text-[#5A6E3D] mb-3" data-testid="course-plain-words">
+            <span className="uppercase tracking-wider text-[0.625rem] text-[#5A5751] mr-1.5">In plain words</span>
+            {plainWordLine(active.key)}
+          </p>
+        );
   const lessonsBar = (
     <>
       {!lessonFocus && <div id="learn-all-lessons-top" data-testid="learn-all-lessons-top" aria-hidden="true" />}
@@ -5062,6 +5078,8 @@ function ChurchLearn({
                 <p className="text-xs text-[#5A5751] mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>
                   {active.meta.audience ? `For ${active.meta.audience}. ` : ''}{active.meta.format ? `${active.meta.format}. ` : ''}{lessonCountLabel(schedule, U)}.
                 </p>
+                {catalogLine}
+                {plainLine}
                 {wordFirstLead(active) && <p className="text-sm text-[#1A1815] mt-2 pl-2 border-l-2 border-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="course-word-first"><span className="block text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Word-first</span><strong>{wordFirstLead(active).ref}</strong>{wordFirstLead(active).frame ? ` — ${wordFirstLead(active).frame}` : ''}</p>}
                 <button
                   type="button"
@@ -5489,15 +5507,7 @@ function ChurchLearn({
         {/* The catalog line a school prints under a course title: its code,
             its department, and its level where the course declares one
             (meta.programLevel) — never invented for a course that did not. */}
-        {learnArea === 'lessons' && courseOpen && !lessonFocus && !aboutHidden && (() => {
-          const coded = departments.flatMap((d) => d.courses).find((c) => c.key === active.key);
-          if (!coded) return null;
-          return (
-            <p className="text-[0.6875rem] uppercase tracking-wider text-[#5A5751] mb-3" data-testid="course-catalog-line">
-              {coded.code} · {coded.department}{active.meta.programLevel ? ` · ${active.meta.programLevel}` : ''} · {courseLessonCount(active)} lessons
-            </p>
-          );
-        })()}
+        {!listShown && catalogLine}
 
         {/* THE PLAIN WORDS, under the title the title keeps (DR-0519). Darrell
             2026-09-19: "I like the current titles they pull me in" AND "we are
@@ -5510,12 +5520,7 @@ function ChurchLearn({
             find this course in search (learn-organize.js buildLessonIndex), so
             the line a reader sees and the words that reach them are one thing,
             never two that drift. */}
-        {learnArea === 'lessons' && courseOpen && !lessonFocus && !aboutHidden && plainWordsFor(active.key).length > 0 && (
-          <p className="text-[0.75rem] text-[#5A6E3D] mb-3" data-testid="course-plain-words">
-            <span className="uppercase tracking-wider text-[0.625rem] text-[#5A5751] mr-1.5">In plain words</span>
-            {plainWordLine(active.key)}
-          </p>
-        )}
+        {!listShown && plainLine}
 
         {/* SHARE THE WHOLE COURSE (Darrell 2026-08-10: "I want to also share the
             whole course"). Per-lesson Share hands someone one sitting; this

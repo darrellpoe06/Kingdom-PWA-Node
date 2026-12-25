@@ -58,8 +58,8 @@ describe('a lesson card s prose is never squeezed into a column by its Share con
     expect(s).toMatch(/flex justify-end mt-1">\{sec\(opening\.own \? `The opening, for \$\{opening\.band\.label\}[^`]*`\.trim\(\) : 'The big idea', text\)\}/);
     expect(s).toMatch(/flex justify-end mt-1">\{sec\(handsOnLabel/);
     expect(s).toMatch(/flex justify-end mt-1">\{sec\('Anchor'/);
-    expect(s).toMatch(/flex justify-end mt-1">\{sec\('Voices of the time'/);
-    expect(s).toMatch(/flex justify-end mt-1">\{sec\('Timeline'/);
+    expect(s).toMatch(/flex justify-end mt-1">\s*\{sec\('Voices of the time'/);
+    expect(s).toMatch(/flex justify-end mt-1">\s*\{sec\('Timeline'/);
     expect(s).toMatch(/flex justify-end mt-1">\{sec\('Work the case'/);
   });
 

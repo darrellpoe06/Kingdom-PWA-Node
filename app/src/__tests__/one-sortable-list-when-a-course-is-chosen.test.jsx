@@ -203,8 +203,8 @@ describe('Learn opens on the list, not on a course nobody chose', () => {
   it('the course’s own blocks wait for a chosen course', () => {
     // The catalog line, the plain-words line, Share this course, the sticky
     // bar that names the course, the Word-first lead and the schedule.
-    expect(src).toMatch(/\{learnArea === 'lessons' && courseOpen && !lessonFocus && !aboutHidden && \(\(\) => \{\n\s*const coded =/);
-    expect(src).toMatch(/\{learnArea === 'lessons' && courseOpen && !lessonFocus && !aboutHidden && plainWordsFor\(active\.key\)/);
+    expect(src).toMatch(/learnArea === 'lessons' && courseOpen && !lessonFocus && \(\(\) => \{\n\s*const coded =/);
+    expect(src).toMatch(/learnArea === 'lessons' && courseOpen && !lessonFocus && plainWordsFor\(active\.key\)/);
     // The sticky landmark bar is the EXCEPTION, and deliberately so: it exists
     // because a reader browses without choosing (Christina 2026-08-31), so it
     // renders either way and the three things in it that belong to a course

@@ -170,9 +170,9 @@ describe('what is liked most', () => {
     expect(localStorage.getItem('poe-learn-all-sort')).toBe('mine');
     localStorage.clear();
   });
-  it('a tap leaves no square: the ring is for a keyboard, on every control of the app', async () => {
+  it('a tap leaves no square on a touch screen: the ring is for a keyboard and a TV remote', async () => {
     const { readFileSync } = await import('node:fs');
-    expect(readFileSync('src/index.css', 'utf8')).toMatch(/:focus:not\(:focus-visible\) \{\s*outline: none !important;/);
+    expect(readFileSync('src/index.css', 'utf8')).toMatch(/@media \(pointer: coarse\) \{\s*:focus:not\(:focus-visible\) \{\s*outline: none !important;/);
     await show(createElement(LikeButton, { id: 'c/ll2-b', look: 'card' }));
     expect(q('like-button').className).not.toMatch(/(^|\s)focus:outline/);
   });
