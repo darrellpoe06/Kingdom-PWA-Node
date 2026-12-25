@@ -44,6 +44,7 @@ export default function LessonInParts({ lesson, initialLevel, initialMode, ...pr
         lessonTools={at.part === 1 ? props.lessonTools : null}
         autoPlay={first && props.autoPlay}
         fromTop={at.part > 1 || props.fromTop}
+        toExam={first && props.toExam}
       />
     </LessonPartsContext.Provider>
   );

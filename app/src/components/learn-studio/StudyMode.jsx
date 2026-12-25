@@ -5,7 +5,7 @@
 // limit. Nothing on the screen changed. The stories block is handed in by the
 // lesson, so the two files do not import each other.
 // =============================================================================
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import StudyQuiz from './StudyQuiz.jsx';
 import AskAri from './AskAri.jsx';
 import { ARI } from '../../lib/ari.js';
@@ -35,11 +35,28 @@ function StudySection({ icon, title, open = false, children }) {
 // STUDY — the reference's study guide, filled only from the lesson's own
 // fields: anchor + verses, big idea + benefits, discussion prompts, the
 // in-app practice and the REAL quiz with its real explanations.
-export default function StudyMode({ lesson, record, number, verses, conversation = null }) {
+export default function StudyMode({ lesson, record, number, verses, conversation = null, toExam = false }) {
   const tools = React.useContext(ExperienceToolsContext);
   const [notes, setNotes] = useState(() => saved.get(NOTES_KEY(lesson.id), ''));
   const prompts = lesson.facilitator?.discussionPrompts || [];
   const questions = lesson.quiz?.questions || [];
+  // TAKE THE EXAM LANDS ON THE EXAM (DR-2374). The lesson opens at its top first (DR-2193), so this
+  // runs after the paint, and once more when the pictures above it have settled.
+  const exam = useRef(null);
+  useEffect(() => {
+    if (!toExam) return undefined;
+    const go = () => exam.current && typeof exam.current.scrollIntoView === 'function' && exam.current.scrollIntoView({ block: 'start' });
+    const timers = [setTimeout(go, 60), setTimeout(go, 500)];
+    const stop = () => timers.forEach(clearTimeout);
+    // The reader's own touch always wins.
+    window.addEventListener('touchstart', stop, { once: true, passive: true });
+    window.addEventListener('wheel', stop, { once: true, passive: true });
+    return () => {
+      stop();
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('wheel', stop);
+    };
+  }, [toExam]);
   return (
     <section className="le-study">
       <div className="le-study-hero">
@@ -89,9 +106,11 @@ export default function StudyMode({ lesson, record, number, verses, conversation
         </StudySection>
 
         {questions.length > 0 && (
-          <StudySection icon="check" title="Check Your Understanding">
-            <StudyQuiz lesson={lesson} tools={tools} />
-          </StudySection>
+          <div ref={exam} data-testid="le-exam" style={{ scrollMarginTop: 'calc(var(--le-chrome-top, 0px) + 5rem)' }}>
+            <StudySection icon="check" title="Check Your Understanding" open={toExam}>
+              <StudyQuiz lesson={lesson} tools={tools} />
+            </StudySection>
+          </div>
         )}
 
         <StudySection icon="notes" title="My Notes">

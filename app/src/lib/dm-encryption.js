@@ -231,6 +231,25 @@ export function sealedForDevice(body, userId, deviceId) {
 // key between the sending device and each receiving device) once per device.
 // A device whose key cannot be used is skipped; no usable device at all is
 // null, so the caller falls back honestly instead of sending nothing.
+/** The account this device opened the message with: mine, else an earlier one whose key this device still holds. */
+export function sealedAccountOnDevice(body, userId, deviceId, { storage = defaultStorage() } = {}) {
+  if (sealedForDevice(body, userId, deviceId)) return userId;
+  const env = sealedEnvelope(body);
+  const tail = `:${deviceId}`;
+  const ids = Object.keys((env && env.wraps) || {}).filter((k) => k.endsWith(tail)).map((k) => k.slice(0, -tail.length));
+  return ids.find((id) => heldDmKeypair(id, { storage })) || null;
+}
+
+/** A key this device already holds for an account. Never makes one. */
+export function heldDmKeypair(userId, { storage = defaultStorage() } = {}) {
+  try {
+    const held = JSON.parse((storage && storage.getItem(`${STORAGE_PREFIX}${userId}`)) || 'null');
+    return held && held.publicJwk && held.privateJwk ? held : null;
+  } catch {
+    return null;
+  }
+}
+
 // -----------------------------------------------------------------------------
 export async function sealForDevices(text, { myPrivateJwk, from, devices } = {}, { cryptoObj = defaultCrypto() } = {}) {
   if (typeof text !== 'string' || !myPrivateJwk || !from || !from.userId || !from.deviceId || !cryptoObj?.subtle) return null;

@@ -1,0 +1,44 @@
+# DR-2377 — One account holds an email and a cell phone
+
+- **Status:** Accepted
+- **Date:** 2026-12-25
+- **Declared by:** Darrell (11:08 to 11:10 CT, from his phone)
+
+## Context
+
+"I have an email address and a cell phone, and I have to have 2 separate accounts. I think that's ridiculous... all of our data to be able to be in one user account." "We prefer both, and we prefer to... get in touch with people with both." "Make sure... I do not get locked out of my own stuff." This is the road DR-1043 named and left open.
+
+## What was measured
+
+- The sign-in service holds one password per account. The phone's PIN was stored as that password on a made-up address, so a PIN and a password could never share an account.
+- On the house server at 11:25: 34 accounts, 23 by email, 11 by phone, none with both.
+- "Add email" on a phone account replaced the phone address. The PIN would have stopped working (DR-0253).
+- Of Darrell's two accounts, the phone one is the one in daily use: 322 lesson records, 1,923 pieces of feedback and 29 private messages sent, against 0, 135 and 1.
+
+## Impact
+
+Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
+
+## Decision
+
+1. A phone and its PIN are kept beside the account, hashed. The email and its password stay where they are. Either opens the same account. A phone alone is still enough.
+2. The way in that worked before is tried first. The new way answers only when the old one does not. Nobody is signed out, and no PIN or password is changed by this release.
+3. The other one is added in the account window, My Profile, or on opening Poe Properties. A number or email that already opens another account of the same person needs its own PIN or password, and then the two become one.
+4. When two accounts become one, the one signed in is kept. Every row that names the other moves, nothing is deleted, and each move is written down so it can be put back.
+5. Refused, with nothing changed: two emails, or two sealed password vaults.
+6. A number is collected, not proven by text, as DR-0172 decided. Wrong PINs are counted per number and place, so a stranger's guesses do not lock the owner out at home.
+7. Darrell's own two accounts are NOT joined here. That is its own step, after a rehearsal on a copy of the live records.
+
+## Gaps
+
+| Where | Before | After |
+|---|---|---|
+| Email and phone | two accounts | one account |
+| Add email on a phone account | the PIN stopped working | both work |
+| Old private messages after a join | could not be read | read on the devices that held them |
+| Darrell's two accounts | two | open: rehearsed on a live copy on 2026-12-25, 22,511 rows moved and put back exactly; the join itself comes after the new way in is live; re-review: 2026-12-26 |
+| A number proven by text | no | open: costs money per text; re-review: 2027-01-15 |
+
+## Verification
+
+`0393-one-account-smoke.sql` runs on the whole database, 355 tables. Rows for two made-up accounts go into the 232 of 262 account tables that accept one, the accounts are joined, checked, taken apart and compared byte for byte. `one-account-email-and-phone.test.jsx` drives the sign-in, the server door and the screen.
