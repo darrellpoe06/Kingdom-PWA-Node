@@ -1679,6 +1679,21 @@
       "notes": "From a phone screenshot of the More menu"
     },
     {
+      "id": "l623-he-beareth-not-the-sword",
+      "date": "2026-12-25",
+      "task": "L623 lesson from app row 2e963bdb",
+      "drs": [
+        "DR-2348"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l429-fold",
       "date": "2026-12-22",
       "task": "Fold L429 into L382 (DR-2164)",
