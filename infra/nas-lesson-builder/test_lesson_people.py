@@ -727,9 +727,7 @@ class LookedAtAgainByItself(unittest.TestCase):
     def test_a_few_a_day_and_never_while_it_is_paused(self):
         git, asked = Repo(), []
         for i in range(30):
-            git.main[lp.DIR + f"ll{700 + i}-x.json"] = json.dumps(
-                self.rec(rules=0)
-            )
+            git.main[lp.DIR + f"ll{700 + i}-x.json"] = json.dumps(self.rec(rules=0))
 
         class Db:
             known = set()

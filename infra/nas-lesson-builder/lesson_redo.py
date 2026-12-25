@@ -46,7 +46,9 @@ LOOK_AGAIN_DAYS = int(os.environ.get("LESSON_LOOK_AGAIN_DAYS", "180"))
 LOOK_AGAIN_PER_DAY = int(os.environ.get("LESSON_LOOK_AGAIN_PER_DAY", "10"))
 AGAIN = "looked at again: "
 NO_SOURCE = "we do not hold the words this lesson came from"
-TITLE = re.compile(r"^\s*title:\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.MULTILINE)
+TITLE = re.compile(
+    r"^\s*title:\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")", re.MULTILINE
+)
 
 SPOKEN = re.compile(r"(?m)^(?:What is said in it|What the page says) \([^\n]*\):\s*$")
 CAPTION = re.compile(r"(?m)^The caption under the post:\s*$")
@@ -283,9 +285,7 @@ def catch_up(db, git, log=print):
             )
             n += 1
     if n:
-        log(
-            f"lesson-redo: {n} newer lesson(s) joined the line for their people's part"
-        )
+        log(f"lesson-redo: {n} newer lesson(s) joined the line for their people's part")
     return n
 
 
@@ -492,8 +492,8 @@ class Redo:
         finally:
             try:
                 self.git.worktree_remove(wt)
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as e:  # noqa: BLE001
+                self.report["left_behind"] = str(e)[:120]
 
     def _again(self, item, why):
         self.db.redo_mark(

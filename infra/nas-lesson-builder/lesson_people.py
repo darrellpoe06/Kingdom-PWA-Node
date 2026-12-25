@@ -664,7 +664,7 @@ def write(
                 None,
                 as_json=True,
                 predict=1100,
-                read=lambda o, b=batch: read_word(o, len(b), corpus, used),
+                read=lambda o, b=batch, u=used: read_word(o, len(b), corpus, u),
             )
             for p, t in zip(batch, got or []):
                 p["word"] = st.render(t, corpus, [])
