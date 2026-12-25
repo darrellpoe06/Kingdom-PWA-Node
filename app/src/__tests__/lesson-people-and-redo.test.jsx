@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
 // DR-2341: the people a lesson came from are heard, the Word is read around each one, and any
 // group of lessons is redone from one word.
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
-import '@testing-library/jest-dom/vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
 
 const REC = {
   lesson: 'll900-freight',
@@ -56,22 +57,45 @@ describe('the reading', () => {
   });
 });
 
-describe('the page', () => {
-  it('shows each person, their detail, the Word, how it works, who it goes against, and where to hear them', () => {
-    render(<LessonPeople lesson={{ id: REC.lesson }} record={REC} />);
-    const [rosa, marcus] = screen.getAllByTestId('lesson-person');
-    expect(rosa).toHaveTextContent('On one load it was 3,000 dollars and she got 1,900. In their own words: ‘Ask to see the paper’.');
-    expect(rosa).toHaveTextContent('Proverbs 11:1');
-    expect(marcus).toHaveTextContent('The margin pays for carrying the credit.');
-    expect(screen.getByTestId('lesson-works')).toHaveTextContent('Where it goes crooked. Some hide the price.');
-    expect(screen.getByTestId('lesson-meets')).toHaveTextContent('This goes against what Ed Hall said in Lesson 500.');
-    expect(screen.getByRole('link', { name: /Go hear it yourself/ })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc');
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+let el;
+let root;
+beforeEach(() => {
+  el = document.body.appendChild(document.createElement('div'));
+  root = createRoot(el);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  el.remove();
+});
+const show = (node) => act(async () => root.render(node));
+const all = (id) => [...el.querySelectorAll(`[data-testid="${id}"]`)];
+const button = (t, box = el) => [...box.querySelectorAll('button')].find((b) => b.textContent.includes(t));
+const press = (t, box) => act(async () => button(t, box).click());
+const choose = (t) => act(async () => [...el.querySelectorAll('label')].find((l) => l.textContent.includes(t)).querySelector('input').click());
+const type = (sel, value) =>
+  act(async () => {
+    const f = el.querySelector(sel);
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(f), 'value').set.call(f, value);
+    f.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  it('is folded for a child, and is nothing at all where there is no record', () => {
-    const { container, rerender } = render(<LessonPeople lesson={{ id: 'x' }} record={REC} withGrownUp />);
-    expect(container.querySelector('details')).not.toHaveAttribute('open');
-    rerender(<LessonPeople lesson={{ id: 'll1-none' }} />);
-    expect(container).toBeEmptyDOMElement();
+
+describe('the page', () => {
+  it('shows each person, their detail, the Word, how it works, who it goes against, and where to hear them', async () => {
+    await show(<LessonPeople lesson={{ id: REC.lesson }} record={REC} />);
+    const [rosa, marcus] = all('lesson-person').map((p) => p.textContent);
+    expect(rosa).toContain('On one load it was 3,000 dollars and she got 1,900. In their own words: ‘Ask to see the paper’.');
+    expect(rosa).toContain('(Proverbs 11:1)');
+    expect(marcus).toContain('The margin pays for carrying the credit.');
+    expect(all('lesson-works')[0].textContent).toContain('Where it goes crooked. Some hide the price.');
+    expect(all('lesson-meets')[0].textContent).toContain('This goes against what Ed Hall said in Lesson 500.');
+    expect([...el.querySelectorAll('a')].pop().href).toBe('https://www.youtube.com/watch?v=abc');
+  });
+  it('is folded for a child, and is nothing at all where there is no record', async () => {
+    await show(<LessonPeople lesson={{ id: 'x' }} record={REC} withGrownUp />);
+    expect(el.querySelector('details').open).toBe(false);
+    await show(<LessonPeople lesson={{ id: 'll1-none' }} />);
+    expect(el.textContent).toBe('');
   });
 });
 
@@ -82,49 +106,43 @@ const cloud = (o = [order()]) => ({ report: vi.fn(async () => ({ ok: true, data:
 describe('one word redoes many', () => {
   it('sends what to change, what part, and which lessons', async () => {
     const io = cloud();
-    render(<LessonRedo io={io} />);
-    const go = await screen.findByRole('button', { name: 'Redo them' });
-    expect(go).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(/What should change/), { target: { value: 'Say how freight pays' } });
-    expect(go).toBeEnabled();
-    fireEvent.click(screen.getByLabelText('Lessons about something'));
-    expect(go).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(/About what/), { target: { value: 'freight, trucking' } });
-    fireEvent.click(screen.getByLabelText('The whole lesson, written again'));
-    fireEvent.click(go);
-    await waitFor(() => expect(io.redo).toHaveBeenCalledWith('Say how freight pays', 'whole', { kind: 'about', words: 'freight, trucking' }));
-    expect(await screen.findByText(/Got it/)).toBeInTheDocument();
+    await show(<LessonRedo io={io} />);
+    expect(button('Redo them').disabled).toBe(true);
+    await type('textarea', 'Say how freight pays');
+    expect(button('Redo them').disabled).toBe(false);
+    await choose('Lessons about something');
+    expect(button('Redo them').disabled).toBe(true);
+    await type('input:not([type])', 'freight, trucking');
+    await choose('The whole lesson, written again');
+    await press('Redo them');
+    expect(io.redo).toHaveBeenCalledWith('Say how freight pays', 'whole', { kind: 'about', words: 'freight, trucking' });
+    expect(el.textContent).toContain('Got it.');
   });
   it('reads lesson numbers however he writes them', () => {
     expect(numbersOf('612, L614 and sov 12')).toEqual(['L612', 'L614', 'S12']);
     expect(countsLine({ waiting: 9, live: 3 })).toBe('3 live · 9 waiting its turn');
   });
-  it('shows where each one stands, and pauses, stops, tries again and puts one back', async () => {
+  it('shows where each one stands, and pauses, tries again and puts one back', async () => {
     const io = cloud();
-    render(<LessonRedo io={io} />);
-    const o = await screen.findByTestId('redo-order');
-    expect(o).toHaveTextContent('3 live · 9 waiting its turn · 1 did not pass, so it stayed as it was');
-    fireEvent.click(within(o).getByRole('button', { name: 'Pause' }));
-    await waitFor(() => expect(io.say).toHaveBeenCalledWith('o1', 'pause'));
-    fireEvent.click(within(o).getByRole('button', { name: 'Try the 1 again' }));
-    await waitFor(() => expect(io.say).toHaveBeenCalledWith('o1', 'again'));
-    fireEvent.click(within(o).getByRole('button', { name: 'See each lesson' }));
-    const [one, two] = screen.getAllByTestId('redo-item');
-    expect(two).toHaveTextContent('we do not hold the words');
-    expect(within(two).queryByRole('button')).toBeNull();
-    fireEvent.click(within(one).getByRole('button', { name: /Put it back/ }));
-    await waitFor(() => expect(io.back).toHaveBeenCalledWith('i1'));
+    await show(<LessonRedo io={io} />);
+    expect(all('redo-counts')[0].textContent).toBe('3 live · 9 waiting its turn · 1 did not pass, so it stayed as it was');
+    await press('Pause');
+    await press('Try the 1 again');
+    expect(io.say.mock.calls).toEqual([['o1', 'pause'], ['o1', 'again']]);
+    await press('See each lesson');
+    const [one, two] = all('redo-item');
+    expect(two.textContent).toContain('we do not hold the words');
+    expect(two.querySelector('button')).toBeNull();
+    await press('Put it back', one);
+    expect(io.back).toHaveBeenCalledWith('i1');
   });
   it('is not there for anybody but the lesson steward', async () => {
-    const io = { ...cloud(), report: vi.fn(async () => ({ ok: false, reason: 'no' })) };
-    const { container } = render(<LessonRedo io={io} />);
-    await waitFor(() => expect(io.report).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    await show(<LessonRedo io={{ ...cloud(), report: async () => ({ ok: false, reason: 'no' }) }} />);
+    expect(el.textContent).toBe('');
   });
   it('says when it did not go through', async () => {
-    const io = { ...cloud([order({ status: 'paused', counts: {} })]), say: vi.fn(async () => ({ ok: false, reason: 'nothing was changed' })) };
-    render(<LessonRedo io={io} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Go on' }));
-    expect(await screen.findByText('That did not go through: nothing was changed')).toBeInTheDocument();
+    await show(<LessonRedo io={{ ...cloud([order({ status: 'paused', counts: {} })]), say: async () => ({ ok: false, reason: 'nothing was changed' }) }} />);
+    await press('Go on');
+    expect(el.textContent).toContain('That did not go through: nothing was changed');
   });
 });

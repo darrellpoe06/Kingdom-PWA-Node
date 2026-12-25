@@ -574,9 +574,13 @@ const NODES = [
       { res: 'db:lesson_versions', token: 'FROM public.lesson_versions' },
       { res: 'db:lesson_builder_settings', token: 'FROM public.lesson_builder_settings' },
       { res: 'db:lesson_parity_promotion', token: 'FROM public.lesson_parity_promotion' },
+      // DR-2341: the words behind each lesson, and what he asked to have redone.
+      { res: 'db:lesson_sources', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_sources' },
+      { res: 'db:lesson_redo_orders', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'FROM public.lesson_redo_orders' },
     ],
     writes: [
       { res: 'nas:lesson-builder', token: 'write_status' },
+      { res: 'db:lesson_redo_items', file: 'infra/nas-lesson-builder/lesson_redo.py', token: 'UPDATE public.lesson_redo_items' },
       { res: 'db:lesson_versions', token: 'INSERT INTO public.lesson_versions' },
       { res: 'db:curriculum_lessons', token: 'INSERT INTO public.curriculum_lessons' },
       { res: 'db:lesson_decisions', token: 'UPDATE public.lesson_decisions' },

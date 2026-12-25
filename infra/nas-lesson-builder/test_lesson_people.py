@@ -344,6 +344,34 @@ class LessonsRedoneFromOneWord(unittest.TestCase):
         self.assertIn("file of its own", db.marks["i-ll9-old"]["why"])
 
 
+class EveryRoadAndEveryNewLesson(unittest.TestCase):
+    def test_a_lesson_from_any_road_joins_the_line_once(self):
+        db, git, queued = RedoStore(), Repo(), []
+        db.queue_people = lambda *a: queued.append(a[0])
+        db.redo_known = lambda: set()
+        lr.catch_up(db, git, log=lambda *a: None)
+        self.assertEqual(queued, [LL])  # ll613-b and sov12 have no kept words
+        db.redo_known = lambda: {LL}
+        self.assertEqual(lr.catch_up(db, git, log=lambda *a: None), 0)
+        db.redo_known = lambda: set()
+        git.main[lp.DIR + LL + ".json"] = "{}"
+        self.assertEqual(lr.catch_up(db, git, log=lambda *a: None), 0)
+        del git.main[lp.DIR + LL + ".json"]
+        db.redo_known = lambda: None  # he stopped it
+        self.assertEqual(lr.catch_up(db, git, log=lambda *a: None), 0)
+
+    def test_a_new_lesson_is_written_on_what_we_already_heard(self):
+        git = Repo()
+        git.main[lp.DIR + "ll500-old.json"] = json.dumps({"people": [{"name": "Ed Hall", "said": [{"point": "A broker never keeps much of what the shipper paid the driver for a load."}]}]})
+        kept = lr.kept_on_main(git)
+        rule = lr.already_heard(HEARD, kept)
+        self.assertIn("Ed Hall in lesson L500", rule)
+        self.assertIn("weigh both", rule)
+        self.assertEqual(lr.already_heard("Bread rises twice in a warm kitchen before baking.", kept), "")
+        r = [{"id": "r1", "tags": ["lesson"], "body": HEARD, "created_by": tlb.OWNER}]
+        self.assertIn("Ed Hall in lesson L500", lw.build_prompt(HEARD, r, lb.OWNER_IDS, [], known=rule))
+
+
 class TheRewrite(unittest.TestCase):
     def test_it_keeps_its_id_its_day_and_the_rows_as_they_are(self):
         class Git(tlb.FakeGit):

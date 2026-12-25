@@ -627,7 +627,7 @@ def source_note(credits):
 
 
 def build_prompt(teaching, rows, owner_ids, verses, title_hint="", feedback=(),
-                 previous_draft=None):
+                 previous_draft=None, known=""):
     """The whole prompt. `verses` is [(ref, text)] fetched verbatim from the
     repo's KJV before the call (the deterministic 'verses-fetched' stage).
 
@@ -636,7 +636,7 @@ def build_prompt(teaching, rows, owner_ids, verses, title_hint="", feedback=(),
     re-rolls every other quotation. Measured: five independent attempts per
     teaching produced the same fault classes every time.
     """
-    parts = [STANDARD, "ROW RULES", row_rules(rows, owner_ids) or "- (none)"]
+    parts = [STANDARD, "ROW RULES", (row_rules(rows, owner_ids) or "- (none)") + known]
     if verses:
         parts.append("VERSES (KJV, verbatim from this repository's corpus; quote from these exactly)")
         parts.extend('{} -- {}'.format(ref, text) for ref, text in verses)

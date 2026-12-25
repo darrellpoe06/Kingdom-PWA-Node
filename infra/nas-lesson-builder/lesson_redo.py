@@ -165,6 +165,51 @@ def open_order(db, git, order, log=print):
     return items
 
 
+def kept_on_main(git):
+    """{lesson id: record} as main holds them: what the people have taught us so far."""
+    out = {}
+    try:
+        names = git.g("ls-tree", "--name-only", MAIN, people.DIR).splitlines()
+    except Exception:  # noqa: BLE001 -- nothing kept yet
+        return out
+    for path in names:
+        if path.endswith(".json"):
+            try:
+                out[os.path.basename(path)[:-5]] = json.loads(git.show(MAIN, path))
+            except ValueError:
+                continue
+    return out
+
+
+def already_heard(source, kept, lesson=""):
+    """The rule that sets a new lesson on what earlier people taught. '' when nothing is near."""
+    near = people.related([{"point": source, "detail": ""}], kept, lesson)
+    if not near:
+        return ""
+    return ("\n- WE ALREADY LEARNED THIS FROM OTHERS. Build on it and do not teach it again. Where this new person adds to it, agrees with "
+            "it or goes against it, say so by name, and where they go against each other weigh both:\n" +
+            "\n".join("  {} in lesson {}: {}".format(name, number(lid), text[:300]) for lid, name, text, _ in near))
+
+
+def catch_up(db, git, log=print):
+    """Every lesson with kept words and no people's part joins the standing order,
+    whichever road wrote it. Nothing is asked of anyone."""
+    have, known = set(kept_on_main(git)), db.redo_known()
+    if known is None:
+        return 0  # he stopped the standing order: nothing is added to it
+    missing = [x for x in catalog(git) if x["rows"] and x["id"] not in have and x["id"] not in known]
+    held = db.kept_rows([r for x in missing for r in x["rows"]])
+    n = 0
+    for x in missing:
+        rows = [r for r in x["rows"] if r in held]
+        if rows:
+            db.queue_people(x["id"], x["title"], rows, "Keep what the people said, in every new lesson")
+            n += 1
+    if n:
+        log("lesson-redo: {} newer lesson(s) joined the line for their people's part".format(n))
+    return n
+
+
 # --- what landed ----------------------------------------------------------------
 
 def landed(git, item):
@@ -325,10 +370,13 @@ def write_people(writers, lesson, title, source, rows, corpus, kept, instruction
 
 class RedoDb:
     def kept_rows(self, ids):
+        """Which rows we hold words for. Words he withdrew are kept and never built from."""
         ids = sorted(set(ids))
         if not ids:
             return set()
-        return {r[0] for r in self.con.run("SELECT DISTINCT row_id::text FROM public.lesson_sources WHERE row_id = ANY(CAST(:i AS uuid[]))", i=ids)}
+        return {r[0] for r in self.con.run(
+            "SELECT DISTINCT s.row_id::text FROM public.lesson_sources s WHERE s.row_id = ANY(CAST(:i AS uuid[])) AND NOT EXISTS "
+            "(SELECT 1 FROM public.agent_inbox a WHERE a.id = s.row_id AND a.tags ? 'withdrawn')", i=ids)}
 
     def source_rows(self, ids):
         """The rows as they were sent. The longest kept words of each stand, so a
@@ -339,7 +387,7 @@ class RedoDb:
             "(SELECT w.words FROM public.lesson_sources w WHERE w.kind = 'answer' AND w.about_row::text = substring(s.words from 'Research item: ([0-9a-f-]{36})') "
             " ORDER BY length(w.words) DESC LIMIT 1) "
             "FROM public.lesson_sources s LEFT JOIN public.agent_inbox a ON a.id = s.row_id "
-            "WHERE s.row_id = ANY(CAST(:i AS uuid[])) ORDER BY s.row_id, length(s.words) DESC", i=list(ids))
+            "WHERE s.row_id = ANY(CAST(:i AS uuid[])) AND NOT coalesce(a.tags ? 'withdrawn', false) ORDER BY s.row_id, length(s.words) DESC", i=list(ids))
         out = []
         for r in rows:
             tags = r[4] if isinstance(r[4], list) else json.loads(r[4] or "[]")
@@ -399,6 +447,14 @@ class RedoDb:
     def redo_close(self):
         self.con.run("UPDATE public.lesson_redo_orders o SET status = 'done', finished_at = now() WHERE o.status = 'going' AND NOT EXISTS "
                      "(SELECT 1 FROM public.lesson_redo_items i WHERE i.order_id = o.id AND i.status IN ('waiting', 'working', 'sent'))")
+
+    def redo_known(self):
+        """The lessons the people's part was already asked for, or None when he stopped the standing order."""
+        last = self.con.run("SELECT status FROM public.lesson_redo_orders WHERE what = 'people' AND scope ->> 'kind' = 'all' ORDER BY asked_at DESC LIMIT 1")
+        if last and last[0][0] in ("stopped", "paused"):
+            return None
+        return {r[0] for r in self.con.run("SELECT DISTINCT i.lesson_id FROM public.lesson_redo_items i JOIN public.lesson_redo_orders o ON o.id = i.order_id "
+                                           "WHERE o.what = 'people'")}
 
     def queue_people(self, lesson_id, title, rows, asked):
         """A lesson that shipped without its people is put in the standing order for them."""

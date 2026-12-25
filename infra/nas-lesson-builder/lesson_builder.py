@@ -1797,6 +1797,7 @@ class Build:
         self.held = []  # the numbers this build reserved on origin, given back if it does not ship
         self.report = {"build_id": self.build_id, "rows": self.ids, "stages": {}, "outcome": ""}
         self.worktree = None
+        self.heard = ""  # what earlier people taught about this (DR-2341)
         self.asked = ""  # what a redo was asked to change (DR-2341); '' on a new lesson
         self.began = time.monotonic()
         self.people_writer = redo.write_people
@@ -1936,8 +1937,9 @@ class Build:
         prior = best_previous_draft(self.group, self.data_dir, self.build_id)
         if prior is not None:
             self.report["repairing"] = True
+        self.heard = redo.already_heard(redo.fullest(self.group), redo.kept_on_main(self.git))
         prompt = writer.build_prompt(teaching, self.group, self.owners, verses,
-                                     feedback=feedback, previous_draft=prior)
+                                     feedback=feedback, previous_draft=prior, known=self.heard)
         sha = writer.sha256_text(prompt)
         # THE EDITOR FIRST (DR-1824): the closest stored draft, through today's
         # editor and every gate. A draft that now passes ships with no writer
@@ -2031,7 +2033,7 @@ class Build:
         # the video's public card; a link that cannot be read is still cited.
         self.credits = writer.source_credit(self.group)
         named_source = writer.source_rule(self.credits)
-        staged = {"teaching": teaching, "rules": writer.row_rules(self.group, self.owners) + ("\n" + named_source if named_source else "") + self._asked_rule(), "corpus": self.corpus,
+        staged = {"teaching": teaching, "rules": writer.row_rules(self.group, self.owners) + ("\n" + named_source if named_source else "") + self.heard + self._asked_rule(), "corpus": self.corpus,
                   "emailed": any(writer.is_emailed(r.get("tags")) for r in self.group),
                   "bg_message": any("bg-message" in (r.get("tags") or []) for r in self.group)}
         if house_first:
@@ -4024,6 +4026,7 @@ class Service:
             redo.settle(db, git)
             for order in db.redo_new():
                 redo.open_order(db, git, order, log=self.log)
+            redo.catch_up(db, git, log=self.log)
             ready, _ = self._ready_cached()
             order, items = db.redo_take(redo.BATCH) if ready else (None, [])
             if own is not None:

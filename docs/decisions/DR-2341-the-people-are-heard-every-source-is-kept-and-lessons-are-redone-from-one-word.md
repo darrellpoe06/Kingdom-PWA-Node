@@ -1,0 +1,39 @@
+# DR-2341: The people are heard, every source is kept, and lessons are redone from one word (with L622)
+
+- **Status:** Accepted
+- **Date:** 2026-12-24
+- **Declared by:** Darrell, spoken 18:59 to 19:04 CT
+- **Extends:** DR-1353 (names stay in, say what they said), DR-0669 (the lesson builder), DR-0216 (lessons are added to), DR-0100 (say reality plainly), DR-0098 (the Word teaches), DR-2010 (say it once)
+
+## Context
+
+Darrell: *"Stop cutting out the people I'm sending... Let them say what they're saying and then just literally explain it with the word."* Then: *"I want to be able to change a vast swath of them from a communication of one time."* And the measure: *"I'm not saying that I need every single point... the major pieces... more weedy information... If they say the same thing 15 times, we don't want to say it 15 times... if something comes and it goes against that... we got to analyze both."*
+
+## What was measured
+
+- In the 116 lessons with a "what was sent" part, that part had a middle length of 143 words and never passed 249.
+- The writer was told that a source is "a witness to be weighed, never the teacher". Nothing checked what was dropped.
+- The words of each link are kept in the filed row, apart from our research. 171 of the 252 lessons with their own file name the row they came from. Nothing stopped those words from being changed later.
+- The builder could rewrite one lesson for comparison only. Nothing could redo a group and ship it.
+
+## Impact
+
+- Each lesson gets a people's part: who they are, their major points once each, the inside detail, a few of their own words, the Word around each point, how the trade runs and where it goes crooked, and which earlier voice it adds to or goes against.
+- The lesson's own text, length and age versions are not touched by it. The child's version keeps it folded, for a grown-up.
+- Sources stay for good. A member's own note is not copied, and words he withdrew are never built from.
+
+## Decision
+
+1. **The people's part** is `app/src/lib/lesson-people/<lesson id>.json`, written by `lesson_people.py`. The model proposes; code refuses a quotation, a figure or a name the source does not hold, a point told twice, and a verse that is not the verse.
+2. **At most 12 major points a lesson**, and everyone who spoke keeps at least one. The count left behind is written down. Research stays apart from testimony.
+3. **`lesson_sources`** (0389) keeps every word he sends for a lesson and every answer that came back, once, unchanged.
+4. **One order redoes many**: every lesson, lessons about something, or chosen numbers; the people's part or the whole lesson. Projects, Decisions, Redo lessons. Each lesson shows where it stands and can go back.
+5. **The first order is his own word**: the people's part for every lesson we can trace. Later lessons from any road join it by themselves.
+6. **Brakes:** one job at a time, 24 a day, 15 minutes apart, three tries a lesson, his pause and stop.
+7. **L622, Instead of Eyes**, teaches it: ask, let them finish, keep what matters, set two who differ side by side, and let the Word judge.
+
+**Limits.** A whole rewrite works on lessons with their own file; older ones can take the people's part. A rewrite replaces the old text's own test with one that pins every verse of the new text. How well the towers write this part is not yet seen on a real lesson: `re-review: 2026-12-28`, read the first ten beside their sources. Lessons whose words we never kept are listed as such: `re-review: 2027-01-07`, fetch their links again where one is known.
+
+## Verification
+
+26 builder tests in `test_lesson_people.py`, each refusal proven to catch; the database part run twice and its smoke on a real PostgreSQL; the screens in `lesson-people-and-redo.test.jsx`; L622 through the shared lesson gate.
