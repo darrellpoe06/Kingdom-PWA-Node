@@ -65,7 +65,8 @@ export default function Newsletters({ client = supabase }) {
       setSay('Type the address the newsletter comes from, like news@example.com.');
       return;
     }
-    if (await call('newsletter_say', { p_address: address, p_on: true, p_name: add.name || null }, 'add', `${add.name || address} is on.`)) setAdd({ address: '', name: '' });
+    if (await call('newsletter_say', { p_address: address, p_on: true, p_name: add.name || null }, 'add', `${add.name || address} is on.`))
+      setAdd({ address: '', name: '' });
   }
 
   return (
@@ -97,7 +98,12 @@ export default function Newsletters({ client = supabase }) {
                 </summary>
                 <p className="whitespace-pre-wrap text-sm text-[#1A1815]">{open[i.id] || 'Opening…'}</p>
                 {!i.lesson_row && (
-                  <button type="button" className={`${BTN} my-2`} disabled={busy === i.id} onClick={() => call('newsletter_to_lesson', { p_issue: i.id }, i.id, 'Sent to become a lesson.')}>
+                  <button
+                    type="button"
+                    className={`${BTN} my-2`}
+                    disabled={busy === i.id}
+                    onClick={() => call('newsletter_to_lesson', { p_issue: i.id }, i.id, 'Sent to become a lesson.')}
+                  >
                     Make a lesson of it
                   </button>
                 )}
@@ -123,7 +129,9 @@ export default function Newsletters({ client = supabase }) {
                 aria-label={`${s.name}: ${s.is_on ? 'on, press to turn off' : 'off, press to turn on'}`}
                 className={BTN}
                 disabled={busy === s.address}
-                onClick={() => call('newsletter_say', { p_address: s.address, p_on: !s.is_on, p_name: null }, s.address, `${s.name} is ${s.is_on ? 'off' : 'on'}.`)}
+                onClick={() =>
+                  call('newsletter_say', { p_address: s.address, p_on: !s.is_on, p_name: null }, s.address, `${s.name} is ${s.is_on ? 'off' : 'on'}.`)
+                }
               >
                 {s.is_on ? 'On' : 'Off'}
               </button>

@@ -19,7 +19,8 @@ function fake({ senders = SENDERS, error = null, rpcError = null } = {}) {
   const rpc = vi.fn(async () => ({ data: true, error: rpcError }));
   const from = (t) => ({
     select: () => ({
-      order: () => (t === 'newsletter_senders' ? Promise.resolve({ data: error ? null : senders, error }) : { limit: async () => ({ data: ISSUES, error: null }) }),
+      order: () =>
+        t === 'newsletter_senders' ? Promise.resolve({ data: error ? null : senders, error }) : { limit: async () => ({ data: ISSUES, error: null }) },
       eq: () => ({ maybeSingle: async () => ({ data: { words: 'The chip makers met.' }, error: null }) }),
     }),
   });
