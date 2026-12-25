@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 361,
+    "tables": 364,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -1794,6 +1794,18 @@
       "policies": 1
     },
     {
+      "table": "lesson_redo_items",
+      "definedIn": "infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "lesson_redo_orders",
+      "definedIn": "infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "lesson_share_opens",
       "definedIn": "infra/supabase/migrations-auto/0244-a-shared-lesson-link-keeps-its-record.sql",
       "rls": true,
@@ -1802,6 +1814,12 @@
     {
       "table": "lesson_shares",
       "definedIn": "infra/supabase/migrations-auto/0244-a-shared-lesson-link-keeps-its-record.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "lesson_sources",
+      "definedIn": "infra/supabase/migrations-auto/0389-every-source-kept-and-lessons-redone-from-one-word.sql",
       "rls": true,
       "policies": 1
     },

@@ -49,7 +49,8 @@ export function peopleReading(lesson, level = 'adult') {
     if (w.straight) out.push(`Doing it right. ${w.straight}`);
     out.push(w.word);
   }
-  for (const [i, m] of (r.meets || []).entries()) out.push(`${i === 0 ? 'WHAT WE ALREADY HEARD. ' : ''}${HOW[m.how]} what ${m.name} said in ${lessonName(m.lesson)}. ${m.why}`);
+  for (const [i, m] of (r.meets || []).entries())
+    out.push(`${i === 0 ? 'WHAT WE ALREADY HEARD. ' : ''}${HOW[m.how]} what ${m.name} said in ${lessonName(m.lesson)}. ${m.why}`);
   return out.join('\n\n');
 }
 
