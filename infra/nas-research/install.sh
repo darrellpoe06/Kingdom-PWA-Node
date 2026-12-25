@@ -106,7 +106,7 @@ forwarder_follows_code() {
     echo "  unit written"
   fi
   rm -f "$TMPU"
-  CODE_SHA="$(sha256sum < "$SRC/research_forwarder.py" | cut -c1-16)"
+  CODE_SHA="$(cat "$SRC/research_forwarder.py" "$SRC/research_sources.py" | sha256sum | cut -c1-16)"
   STAMP="$DATA/.forwarder.code.sha"
   if [ "$($SUDO cat "$STAMP" 2>/dev/null)" != "$CODE_SHA" ]; then
     NEED_RESTART=1
