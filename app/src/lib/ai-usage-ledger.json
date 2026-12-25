@@ -4156,6 +4156,21 @@
       "notes": ""
     },
     {
+      "id": "ll649-fine-linen",
+      "date": "2026-12-25",
+      "task": "L649 lesson on honest work in the later years and a true paid word",
+      "drs": [
+        "DR-2383"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-house-writes-first-one-build-to-a-seat",
       "date": "2026-12-15",
       "task": "DR-1914's seat count never reached the builder and house-first ran only under a vendor pause; the listener now writes house-first while a tower is here and starts one build per free seat.",
@@ -5857,6 +5872,21 @@
       "costUsd": null,
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
+      "id": "ll650-land-is-mine",
+      "date": "2026-12-25",
+      "task": "L650 lesson on owning the ground you build on and the inheritance",
+      "drs": [
+        "DR-2384"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
       "notes": ""
     },
     {
@@ -7640,6 +7670,21 @@
       "task": "L590 After Their Families",
       "drs": [
         "DR-2243"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "ll647-judahs-song",
+      "date": "2026-12-25",
+      "task": "L647 lesson from Darrell's notes on Judah's praise under persecution",
+      "drs": [
+        "DR-2380"
       ],
       "prs": [],
       "model": "unrecorded",
@@ -10166,6 +10211,21 @@
       "notes": ""
     },
     {
+      "id": "ll651-one-in-christ",
+      "date": "2026-12-25",
+      "task": "L651 lesson on one body in Christ and the people He made",
+      "drs": [
+        "DR-2385"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "derived-index-drift-gate",
       "date": "2026-11-30",
       "task": "The derived Learn search index sat 45 lessons stale (995 of 1040) and its --check drift mode ran in no CI job; re-derived and the named gate installed",
@@ -10212,6 +10272,21 @@
       "wallClockHours": 0.9,
       "estimateWithoutAiHours": 6,
       "notes": "Runner tailnet key expired 2026-11-04; every research-inbox run failed at the join. Same SQL via live-sql local mode."
+    },
+    {
+      "id": "ll648-curse-claim",
+      "date": "2026-12-25",
+      "task": "L648 lesson answering the curse and too-late claims",
+      "drs": [
+        "DR-2381"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "a-failed-refresh-is-not-a-sign-out",
