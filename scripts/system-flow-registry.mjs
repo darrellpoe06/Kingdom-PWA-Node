@@ -841,8 +841,8 @@ const NODES = [
     seeds: [],
   }),
   app('app/src/lib/research.js', {
-    id: 'research', name: 'Research (Vane: an answer with its sources)',
-    purpose: 'Asks one question of the research road on the NAS: Vane searches the web through our own SearxNG, answers on our own model, and returns the sources, marked unverified (DR-1101; the first tool DR-1099 brought home).',
+    id: 'research', name: 'Research (an answer with its sources)',
+    purpose: 'Asks one question of the research road on the NAS: the libraries and records themselves first (DR-2344), then Vane through our own SearxNG, answered on our own model with the sources, marked unverified (DR-1101).',
     reads: [{ res: 'device:family-key', file: 'app/src/components/ResearchTry.jsx', token: 'bridgeToken' }, { res: 'http:research', token: '/research' }],
     // Not `seeds: ['research-section']`: this module produces no row the section
     // reads back — the section imports it as a library for the road's /health
@@ -1365,7 +1365,7 @@ const NODES = [
   }),
   app('app/src/components/AriGaps.jsx', {
     id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
-    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }], writes: [], seeds: [],
+    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }], seeds: [],
     ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
   }),
   wf('law-watch.yml', {
@@ -2815,6 +2815,7 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },
   'db:lesson_decisions': { label: 'Darrell\u2019s choice or merge of the versions, and its outcome (DR-0669)' },
   'db:lesson_builder_settings': { label: 'the writer mode, the backfill request, and what the builder sees (DR-0669)' },
   'db:curriculum_courses': { label: 'the NAS copy: courses', sink: 'Carried with each lesson so the copy is whole; the reader takes course facts from the bundle today (DR-0677 Phase 2 reads them).' },

@@ -2530,6 +2530,21 @@
       "notes": ""
     },
     {
+      "id": "research-real-sources",
+      "date": "2026-12-24",
+      "task": "Research goes to the libraries and records itself",
+      "drs": [
+        "DR-2344"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "dr-1863-funnel-second-door",
       "date": "2026-12-14",
       "task": "A second door for every Funnel road: NAS roads router, Pages proxy fallback, Way gate, witness",
@@ -7987,6 +8002,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "true-counts-and-priority",
+      "date": "2026-12-24",
+      "task": "True counts, finished lessons leave the line, priority people",
+      "drs": [
+        "DR-2343"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },

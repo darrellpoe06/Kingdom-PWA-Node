@@ -25,6 +25,8 @@ BEGIN
   INSERT INTO feedback (id, instance_id, user_id, display_name, which_tab, feedback_text, triage_status, intake_category, submitted_at)
   VALUES (one::uuid, (SELECT id FROM fam), pg_temp.u('c'), 'C', 'PoeTech request', 'A calendar for the choir', 'new', 'work', now() - interval '20 days'),
          (two::uuid, pg_temp.u('e'), pg_temp.u('d'), 'D', 'Home', 'Another house''s own words', 'new', 'work', now() - interval '20 days');
+  -- C and D are on the first-in-line list here (0391); what is not theirs to approve is measured below.
+  INSERT INTO priority_people (user_id) VALUES (pg_temp.u('c')), (pg_temp.u('d')) ON CONFLICT DO NOTHING;
   -- The insert guard dates and marks a note by its own rules; the day it was sent is what this measures.
   UPDATE feedback SET submitted_at = now() - interval '20 days', triage_status = 'new' WHERE id IN (one::uuid, two::uuid);
   INSERT INTO agent_inbox (id, instance_id, created_by, body, tags, source, created_at) VALUES (les::uuid, (SELECT id FROM fam), pg_temp.u('a'), 'Teach on patience', '["lesson"]', 'smoke', now() - interval '9 days');
@@ -48,6 +50,7 @@ BEGIN
   PERFORM pg_temp.want(pg_temp.say('a', pg_temp.item('requests-not-started', one, 'id')) || pg_temp.say('a', pg_temp.item('requests-approved-not-built', one, 'status')), 'gonepromoted', 'a yes that was not kept is still seen');
   PERFORM pg_temp.say('a', 'SELECT public.look_for_gaps()::text');
   PERFORM pg_temp.want((SELECT bool_and(g.waiting = (SELECT count(*) FROM public.waiting_lines() w WHERE w.key = g.key))::text FROM workflow_gaps g WHERE g.settled_at IS NULL), 'true', 'each count is the length of its list');
+  DELETE FROM priority_people WHERE user_id IN (pg_temp.u('c'), pg_temp.u('d'));
   -- An owner is not asked twice; a member's note is still read by a person; a stopped lesson goes again, once a week.
   INSERT INTO feedback (id, instance_id, user_id, display_name, which_tab, feedback_text, triage_status, intake_category) VALUES (pg_temp.u('6'), (SELECT id FROM fam), pg_temp.u('a'), 'A', 'PoeTech request', 'Mine', 'new', 'work'), (pg_temp.u('7'), (SELECT id FROM fam), pg_temp.u('c'), 'C', 'Home', 'Theirs', 'new', 'work'), (pg_temp.u('8'), (SELECT id FROM fam), pg_temp.u('a'), 'A', 'Home', 'Why is it so?', 'new', 'ask');
   UPDATE agent_inbox SET tags = '["lesson","build:failed@2026-01-01T00:00:00Z"]' WHERE id = les::uuid;

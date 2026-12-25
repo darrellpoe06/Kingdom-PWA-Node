@@ -98,3 +98,16 @@ it('every line the database can name has its report', async () => {
   expect(whyThis({ kind: 'note' })).toBe('');
   expect(reasonsOf([])).toEqual([]);
 });
+
+it('everyone else’s notes are information, and an owner chooses who goes first (DR-2343)', async () => {
+  const first = vi.fn(async () => ({ ok: true }));
+  const who = vi.fn(async () => ({ ok: true, data: [{ id: 'a', name: 'Darrell', sent: 9, first: true, always: true }, { id: 'c', name: 'Dee', sent: 3, first: false, always: false }] }));
+  await act(async () => root.render(<AriGaps load={async () => ({ ok: true, gaps: [gap('from-everyone-else', 41)] })} io={{ ...io, who, first, look: async () => ({ ok: true }) }} />));
+  expect(el.textContent).toContain('Ari found nothing waiting too long');
+  expect(el.querySelector('[data-testid="ari-info"]').textContent).toContain('41');
+  const box = el.querySelector('[data-testid="who-goes-first"]');
+  await act(async () => { box.open = true; box.dispatchEvent(new Event('toggle')); });
+  expect(box.textContent).toContain('Always first');
+  await press('Put first');
+  expect(first).toHaveBeenCalledWith('c', true);
+});
