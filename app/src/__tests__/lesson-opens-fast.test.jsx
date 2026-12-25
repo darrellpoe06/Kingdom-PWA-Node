@@ -31,9 +31,6 @@ class FakeIO {
   unobserve(el) { this.els.delete(el); }
   disconnect() { this.els.clear(); }
 }
-const bringNear = (el) => act(() => {
-  for (const o of observers) if (o.els.has(el)) o.cb([{ target: el, isIntersecting: true }]);
-});
 
 const extraCourses = buildCatalogCourseDescriptors();
 let container, root, realIO;
@@ -70,39 +67,16 @@ const mount = () => {
   }
 };
 const cards = () => [...container.querySelectorAll('ol > li[id^="learn-lesson-"]')];
+const rows = () => [...container.querySelectorAll('[data-testid="course-lessons-first"] li[data-lesson-id]')];
 const printCopy = () => container.querySelector('.hidden.print\\:block');
 
-describe('the lesson list renders what is near the reader', () => {
-  it('the first cards render in full; the rest are light cards that keep their id and title', () => {
+describe('a course page draws its lessons once (DR-2375)', () => {
+  it('every lesson is a row in the one list, and no card is drawn under it', () => {
     mount();
-    const all = cards();
-    expect(all.length).toBeGreaterThan(100); // Living Lessons, the default course
-    const light = all.filter((li) => li.hasAttribute('data-lazy-card'));
-    const full = all.filter((li) => !li.hasAttribute('data-lazy-card'));
-    expect(full.length).toBe(6);
-    expect(light.length).toBe(all.length - 6);
-    // a light card is still findable by id and says which lesson it is
-    expect(light[0].id).toMatch(/^learn-lesson-/);
-    expect(light[0].textContent).toMatch(/Lesson \d+ · /);
-    // and it is light: a handful of elements, not a full card's hundreds
-    expect(light[0].getElementsByTagName('*').length).toBeLessThan(5);
-    expect(full[0].getElementsByTagName('*').length).toBeGreaterThan(20);
-  });
-
-  it('a light card fills in when it comes near, and stays filled', () => {
-    mount();
-    const target = cards().find((li) => li.hasAttribute('data-lazy-card'));
-    const id = target.id;
-    bringNear(target);
-    const now = document.getElementById(id);
-    expect(now.hasAttribute('data-lazy-card')).toBe(false);
-    expect(now.textContent).toMatch(/Start this lesson/);
-  });
-
-  it('without IntersectionObserver every card renders in full, as before', () => {
-    window.IntersectionObserver = undefined;
-    mount();
-    expect(cards().filter((li) => li.hasAttribute('data-lazy-card')).length).toBe(0);
+    expect(rows().length).toBeGreaterThan(100); // Living Lessons
+    expect(cards()).toHaveLength(0);
+    // and a row is light: a card held hundreds of elements
+    expect(rows()[0].getElementsByTagName('*').length).toBeLessThan(20);
   });
 });
 
@@ -113,7 +87,7 @@ describe('the print-only curriculum exists only while printing', () => {
     act(() => { window.dispatchEvent(new Event('beforeprint')); });
     const p = printCopy();
     expect(p, 'mounted for printing').toBeTruthy();
-    expect(p.querySelectorAll('h2').length).toBe(cards().length);
+    expect(p.querySelectorAll('h2').length).toBe(rows().length);
     act(() => { window.dispatchEvent(new Event('afterprint')); });
     expect(printCopy()).toBeNull();
   });

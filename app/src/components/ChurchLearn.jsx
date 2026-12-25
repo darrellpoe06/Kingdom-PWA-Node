@@ -5017,7 +5017,7 @@ function ChurchLearn({
                 <p className="text-xs text-[#5A5751] mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>
                   {active.meta.audience ? `For ${active.meta.audience}. ` : ''}{active.meta.format ? `${active.meta.format}. ` : ''}{lessonCountLabel(schedule, U)}.
                 </p>
-                {wordFirstLead(active) && <p className="text-sm text-[#1A1815] mt-2 pl-2 border-l-2 border-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="course-word-first"><strong>{wordFirstLead(active).ref}</strong>{wordFirstLead(active).frame ? ` — ${wordFirstLead(active).frame}` : ''}</p>}
+                {wordFirstLead(active) && <p className="text-sm text-[#1A1815] mt-2 pl-2 border-l-2 border-[#5A6E3D]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="course-word-first"><span className="block text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Word-first</span><strong>{wordFirstLead(active).ref}</strong>{wordFirstLead(active).frame ? ` — ${wordFirstLead(active).frame}` : ''}</p>}
                 <PoeTechShowcase course={active} />
                 {/* IS EVERY LESSON WHAT IT SHOULD BE, COUNTED HERE (Darrell
                     2026-10-21: "make sure all lessons are what they should be...

@@ -114,7 +114,8 @@ describe('the message names the app the link opens', () => {
 
 describe('the surfaces that build lesson links pass the lesson’s door', () => {
   it('ChurchLearn hands every lesson and course link its course, and names the door in the share', () => {
-    const src = readFileSync(join(SRC, 'components', 'ChurchLearn.jsx'), 'utf8');
+    // The rest of a lesson lives in LessonMore.jsx, shared with the new look (DR-2375).
+    const src = ['ChurchLearn', 'LessonMore'].map((f) => readFileSync(join(SRC, 'components', `${f}.jsx`), 'utf8')).join('\n');
     const calls = src.match(/lessonUrl\(\{[^}]*\}\)/g) || [];
     expect(calls.length).toBeGreaterThanOrEqual(6);
     expect(calls.filter((c) => !/\bcourse\b/.test(c.replace(/courseKey/g, '')))).toEqual([]);
