@@ -32,7 +32,7 @@ A check that fails every night on something that works teaches everyone to stop 
 | node-availability on the retired key road | fails | open: read the house's own device list instead, re-review: 2026-12-31 |
 | lesson-builder-health | says no writer is ready | open: read after tonight's updates land, re-review: 2026-12-26 |
 | house-runner-pull, church-site-archive, openclaw-tower, fleet-census | fail | open, re-review: 2026-12-31 |
-| Who may start each workflow | repository owner and the robot only | unchanged; the review by role is open, re-review: 2026-12-31 |
+| Who may start each workflow | not known: GitHub keeps it to people with write access, and the list of them could not be read from here | open: read the list and review by role, re-review: 2026-12-31 |
 
 ## Verification
 `voice_forwarder.py --selftest` (another program at that address is never called a voice), `no-two-house-services-share-an-address.test.js`, `curriculum-round-trip.test.js` (one settled draft kept, one unexplained still drift). The Learn check, the lesson copy and the database rules are proven only by their next runs after the merge.
