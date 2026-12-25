@@ -30,7 +30,7 @@ import {
   ARRIVALS_EVENT, ARRIVALS_SEEN_EVENT, lessonArrivals, queueArrivals, feedbackArrivals, messageArrival, applicationArrivals, tenantFormArrivals, graceArrivals, arrivalsAtDoor,
   combineArrivals, loadSeen, saveSeen, markSeen, unseenArrivals, arrivalCount, badgeText, ringableIds, newSince,
   arrivalNotification, arrivalLanding, catalogArrivals, catalogSince, serviceArrivals,
-  markIdSeen, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
+  markIdSeen, markIdsSeen, stillWaiting, peekArrivalOpened, clearArrivalOpened, loadRung, addRung,
 } from './arrivals.js';
 
 export const ARRIVALS_HEARTBEAT_MS = 60000;
@@ -88,6 +88,31 @@ export async function showArrivalNotification(win, item, { registration } = {}) 
   return 'none';
 }
 
+/**
+ * Take looked-at notifications out of the phone's own shade (DR-2378). A swipe should
+ * not be needed for something already read here. At zero everything of this app's goes;
+ * otherwise only the ones whose arrival is seen, and messages stay until they are read.
+ */
+export async function clearShade(win, { seenIds = [], count = 0, messages = 0 } = {}) {
+  try {
+    const reg = win.__pwaReg;
+    if (!reg || typeof reg.getNotifications !== 'function') return 0;
+    const seen = new Set(seenIds);
+    let closed = 0;
+    for (const n of await reg.getNotifications()) {
+      const isMessage = /[?&]view=messages/.test(String((n.data && n.data.url) || '')) || n.tag === 'poetech-dm';
+      const done = isMessage ? messages === 0 : count === 0 || seen.has(String(n.tag || '').replace(/^poetech-arrival:/, ''));
+      if (done) {
+        n.close();
+        closed += 1;
+      }
+    }
+    return closed;
+  } catch {
+    return 0;
+  }
+}
+
 /** Should a local notification ring for `added` items? Hidden + granted only. */
 export function ringDecision(added, { hidden = false, permission = 'denied', primed = false } = {}) {
   return primed && Array.isArray(added) && added.length > 0 && hidden && permission === 'granted';
@@ -142,7 +167,11 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     const count = arrivalCount(at.here, state.seen);
     applyTitleBadge(win.document, badgeText(count));
     applyAppBadge(win.navigator, count);
-    const snapshot = { count, items: at.here, rentals: at.rentals, all, uid: state.uid };
+    const waiting = arrivalsAtDoor(stillWaiting(all, state.seen), win.location);
+    const listed = new Set([...items, ...stillWaiting(all, state.seen)].map((it) => it.id));
+    const looked = arrivalsAtDoor(all.filter((it) => !listed.has(it.id)), win.location).here;
+    const snapshot = { count, items: at.here, waiting: waiting.here, looked, rentals: at.rentals + waiting.rentals, all, uid: state.uid };
+    if (loaded) clearShade(win, { seenIds: state.seen.ids, count: count + at.rentals, messages: Number(state.parts.message?.count) || 0 });
     win.__ptArrivals = snapshot;
     try {
       win.dispatchEvent(new win.CustomEvent(ARRIVALS_EVENT, { detail: snapshot }));
@@ -184,12 +213,23 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
       rung: loadRung(win.localStorage, uid),
       owner: false,
       loaded: false,
+      early: [],
       homes: {},
     };
     let cancelled = false;
     let timer = null;
     let channel = null;
 
+    // This device's marks go to the person's own row, and the other devices' come back.
+    const looked = async (ids) => {
+      try {
+        const { data, error } = await client.rpc('arrivals_look', { p_ids: ids });
+        if (cancelled || error || !Array.isArray(data) || data.every((id) => state.seen.ids.includes(id))) return;
+        state.seen = markIdsSeen(state.seen, data);
+        saveSeen(win.localStorage, uid, state.seen);
+        if (state.loaded) publish(state);
+      } catch { /* the marks on this device stand */ }
+    };
     const onUnread = (e) => {
       const d = (e && e.detail) || {};
       state.parts.message = messageArrival({ count: d.next, newest: d.newest });
@@ -197,7 +237,12 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     };
     const onSeen = (e) => {
       const kinds = (e && e.detail && e.detail.kinds) || [];
-      state.seen = markSeen(state.seen, combineArrivals(state.parts), kinds);
+      state.seen = markIdsSeen(markSeen(state.seen, combineArrivals(state.parts), kinds), e && e.detail && e.detail.ids);
+      // A tap reloads the page, so the screen that opens speaks before the rows are read.
+      // That word was lost and the number stayed (Darrell, 2026-12-25: "it keeps them at
+      // 65... why?!"). It is kept, and used when the rows arrive.
+      if (!state.loaded) state.early = [...state.early, ...kinds];
+      looked(state.seen.ids);
       saveSeen(win.localStorage, uid, state.seen);
       publish(state);
     };
@@ -205,6 +250,7 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
     win.addEventListener(ARRIVALS_SEEN_EVENT, onSeen);
 
     const refresh = async () => {
+      await Promise.race([looked(state.seen.ids), new Promise((go) => { setTimeout(go, 3000); })]);
       // The catalog first, on its own: no network, so a failed row read below
       // never hides a new lesson.
       try {
@@ -273,6 +319,12 @@ export function startArrivalsWatch(win = typeof window !== 'undefined' ? window 
         clearArrivalOpened(win.sessionStorage);
       }
       if (!cancelled) {
+        if (state.early.length) {
+          state.seen = markSeen(state.seen, combineArrivals(state.parts), state.early);
+          saveSeen(win.localStorage, uid, state.seen);
+          state.early = [];
+          looked(state.seen.ids);
+        }
         state.loaded = true;
         publish(state);
       }

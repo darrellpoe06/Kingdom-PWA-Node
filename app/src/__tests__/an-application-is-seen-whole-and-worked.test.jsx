@@ -6,7 +6,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { applicationArrivals, ARRIVALS_EVENT, arrivalCount, markSeen, tenantFormArrivals } from '../lib/arrivals.js';
+import { applicationArrivals, ARRIVALS_EVENT, arrivalCount, markSeen, stillWaiting, tenantFormArrivals } from '../lib/arrivals.js';
 import RentalsWaiting from '../components/RentalsWaiting.jsx';
 import ApplicationReview from '../modules/properties/ApplicationReview.jsx';
 import { ApplicationFields, leftBlank } from '../modules/properties/ApplicationFields.jsx';
@@ -72,9 +72,12 @@ const APP = {
 };
 
 describe('the owners and managers are told', () => {
-  it('it stays counted until it is answered, whatever page has been opened', () => {
+  it('looked at, it stops adding to the number and stays listed as waiting until it is answered (DR-2378)', () => {
     const items = applicationArrivals([APP], { h1: '1 Oak' });
-    expect(arrivalCount(items, markSeen({ ids: [] }, items, ['application-new']))).toBe(1);
+    const seen = markSeen({ ids: [] }, items, ['application-new']);
+    expect(arrivalCount(items, { ids: [] })).toBe(1);
+    expect(arrivalCount(items, seen)).toBe(0);
+    expect(stillWaiting(items, seen)).toHaveLength(1);
     expect(
       applicationArrivals([
         { ...APP, status: 'reviewing' },

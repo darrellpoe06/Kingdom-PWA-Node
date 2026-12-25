@@ -143,10 +143,10 @@ describe('notified once — the arrivals watcher', () => {
 
   it('the rung store is per account and capped', () => {
     const s = memStore();
-    const many = Array.from({ length: 450 }, (_, i) => `feedback:${i}`);
+    const many = Array.from({ length: 2050 }, (_, i) => `feedback:${i}`);
     const kept = addRung(s, 'u1', [], many);
-    expect(kept).toHaveLength(400);
-    expect(kept[399]).toBe('feedback:449');
+    expect(kept).toHaveLength(2000);
+    expect(kept[1999]).toBe('feedback:2049');
     expect(loadRung(s, 'u2')).toEqual([]);
     expect(rungKey('u1')).toBe('poetech:arrivals-rung:u1');
   });

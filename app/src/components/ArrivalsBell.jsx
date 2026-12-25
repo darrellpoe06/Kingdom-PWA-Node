@@ -21,14 +21,18 @@
 // is doing. On a fresh launch with something new, the dock instance opens the
 // list once by itself, so the app lands where the arrivals are.
 //
-// It marks nothing seen. Opening the screen does (lib/arrivals.js
-// markArrivalsSeen), so glancing at the list never silences what it lists.
+// LOOKED AT MEANS GONE (DR-2378). Darrell 2026-12-25, his bell at 65: "Notifications
+// dont leave after reviewing them" / "After clicking on the notifications it keeps
+// them at 65". A tapped row leaves; closing the list clears what it listed; both are
+// kept under "Already looked at". People waiting come before everything else ("Even
+// buried the tenants notifications"), and no kind lists more than its newest three
+// until asked.
 // Self-contained (its own event listener, its own Modal) so the frozen shell
 // mounts it with one line.
 import React, { useEffect, useState } from 'react';
 import Modal from './Modal.jsx';
 import UiIcon from './UiIcon.jsx';
-import { ARRIVALS_EVENT, arrivalLanding, noteArrivalOpened } from '../lib/arrivals.js';
+import { ARRIVALS_EVENT, arrivalLanding, noteArrivalOpened, markItemsSeen, isPeople } from '../lib/arrivals.js';
 import { DOCK_BTN, DOCK_ICON, DOCK_LABEL } from '../lib/chrome-dock.js';
 import { useIntakeHeld } from '../lib/intake-guard.js';
 
@@ -108,6 +112,20 @@ function when(at) {
   return Number.isFinite(t) ? new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
 }
 
+/** How many of one kind are listed before the rest are asked for. */
+export const FEW = 3;
+
+/** The list in the order it is read: people first, then each kind newest first. */
+export function arrivalGroups(items) {
+  const list = Array.isArray(items) ? items : [];
+  const by = new Map();
+  for (const it of list.filter((x) => !isPeople(x))) {
+    const word = KIND_WORDS[it.kind] || 'New';
+    by.set(word, [...(by.get(word) || []), it]);
+  }
+  return [{ key: 'people', rows: list.filter(isPeople) }, ...[...by].map(([key, rows]) => ({ key, rows }))].filter((g) => g.rows.length);
+}
+
 function launchOpened(win) {
   try { return win.sessionStorage.getItem(LAUNCH_OPENED_KEY) === '1'; } catch { return true; }
 }
@@ -129,6 +147,10 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
 
   const count = Number(snap.count) || 0;
   const items = Array.isArray(snap.items) ? snap.items : [];
+  const waiting = Array.isArray(snap.waiting) ? snap.waiting : [];
+  const looked = Array.isArray(snap.looked) ? snap.looked : [];
+  const [whole, setWhole] = useState({});
+  const close = () => { setOpen(false); setWhole({}); markItemsSeen(items, win); };
 
   // LANDS WHERE THEY ARE (DR-0741): the first time this launch learns that
   // something is new, the dock instance opens the list, once. The header
@@ -145,6 +167,7 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
   const openItem = (item) => {
     setOpen(false);
     if (!win) return;
+    markItemsSeen([item], win); // before the page can leave
     if (item.kind === 'feedback') {
       // Replies live in the Feedback sheet the footer button opens; press it.
       try { win.document.querySelector('[aria-label="Open feedback"]')?.click(); } catch { /* no button on this face */ }
@@ -160,49 +183,78 @@ export default function ArrivalsBell({ win = typeof window !== 'undefined' ? win
   };
 
   const made = breakdownText(items);
+  const row = (it) => (
+    <li key={it.id}>
+      <button
+        type="button"
+        onClick={() => openItem(it)}
+        data-testid="arrivals-row"
+        data-kind={it.kind}
+        className="w-full text-left p-2.5 border border-[#E8E4DC] hover:border-[#B85838] hover:bg-[#FAF8F4] min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]"
+      >
+        <span className="block text-[0.625rem] uppercase tracking-wider text-[#5A5751]" style={MONO}>
+          {KIND_WORDS[it.kind] || 'New'}{it.at ? ` · ${when(it.at)}` : ''}
+        </span>
+        <span className="block text-sm font-semibold text-[#1A1815]" style={SERIF}>{it.title}</span>
+        {it.asked && <span className="block text-xs text-[#1A1815] mt-0.5 break-words" style={SERIF}>You asked: {it.asked.length > 120 ? `${it.asked.slice(0, 120)}…` : it.asked}</span>}
+        {it.detail && <span className="block text-xs text-[#5A5751] mt-0.5" style={SERIF}>{it.detail}</span>}
+        <span className="block text-[0.625rem] uppercase tracking-wider text-[#B85838] mt-1">
+          {it.kind === 'feedback' ? 'Open Feedback' : 'Open'}
+        </span>
+      </button>
+    </li>
+  );
+  const head = 'text-sm font-semibold text-[#1A1815] mt-4';
   const list = (
-    <Modal open={open} onClose={() => setOpen(false)} label="Arrivals">
+    <Modal open={open} onClose={close} label="Arrivals">
       <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#B85838] font-semibold mb-1 pr-8">Arrivals</div>
       <h2 className="text-xl text-[#1A1815] leading-tight pr-6" style={{ ...SERIF, fontWeight: 600 }} data-testid="arrivals-heading">
         {count === 0 ? 'Nothing new' : `${count} new`}
       </h2>
       {made && <p className="text-sm text-[#1A1815] mt-0.5" style={SERIF} data-testid="arrivals-breakdown">{made}</p>}
-      <p className="text-xs text-[#5A5751] mt-1" style={SERIF}>
-        Everything that came in that you have not looked at yet, newest first. Opening a screen counts as looking.
-      </p>
-      {items.length === 0 && (
-        <p className="text-sm text-[#1A1815] mt-3" style={SERIF} data-testid="arrivals-empty">You are caught up.</p>
-      )}
-      <ul className="mt-3 space-y-2" data-testid="arrivals-list">
-        {items.map((it) => (
-          <li key={it.id}>
-            <button
-              type="button"
-              onClick={() => openItem(it)}
-              data-testid="arrivals-row"
-              data-kind={it.kind}
-              className="w-full text-left p-2.5 border border-[#E8E4DC] hover:border-[#B85838] hover:bg-[#FAF8F4] min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-            >
-              <span className="block text-[0.625rem] uppercase tracking-wider text-[#5A5751]" style={MONO}>
-                {KIND_WORDS[it.kind] || 'New'}{it.at ? ` · ${when(it.at)}` : ''}
-              </span>
-              <span className="block text-sm font-semibold text-[#1A1815]" style={SERIF}>{it.title}</span>
-              {it.detail && <span className="block text-xs text-[#5A5751] mt-0.5" style={SERIF}>{it.detail}</span>}
-              <span className="block text-[0.625rem] uppercase tracking-wider text-[#B85838] mt-1">
-                {it.kind === 'feedback' ? 'Open Feedback' : 'Open'}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
       {Number(snap.rentals) > 0 && (
         <button
           type="button" data-testid="arrivals-rentals"
-          onClick={() => { setOpen(false); win.location.assign('/properties/app/?p=applications'); }}
-          className="mt-3 w-full text-left p-2.5 border border-[#1A1815] min-h-[44px] text-sm text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]"
+          onClick={() => { close(); win.location.assign('/properties/app/?p=applications'); }}
+          className="mt-3 w-full text-left p-3 min-h-[44px] bg-[#CC1F1F] text-white text-base font-semibold focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
         >
-          Poe Properties has {snap.rentals} waiting for you. Open it there. Only the people who run it see this line.
+          Poe Properties has {snap.rentals} waiting for you. Open it there.
+          <span className="block text-sm font-normal">Only the people who run it see this line.</span>
         </button>
+      )}
+      {items.length === 0 && !waiting.length && !Number(snap.rentals) && (
+        <p className="text-sm text-[#1A1815] mt-3" style={SERIF} data-testid="arrivals-empty">You are caught up.</p>
+      )}
+      {waiting.length > 0 && (
+        <section data-testid="arrivals-waiting">
+          <h3 className={head}>Still waiting on your answer</h3>
+          <ul className="mt-2 space-y-2">{waiting.map(row)}</ul>
+        </section>
+      )}
+      <div data-testid="arrivals-list">
+        {arrivalGroups(items).map((g) => {
+          const all = g.key === 'people' || whole[g.key] || g.rows.length <= FEW + 1;
+          return (
+            <section key={g.key}>
+              <h3 className={head}>{g.key === 'people' ? 'People' : breakdownText(g.rows)}</h3>
+              <ul className="mt-2 space-y-2">{(all ? g.rows : g.rows.slice(0, FEW)).map(row)}</ul>
+              {!all && (
+                <button type="button" onClick={() => setWhole({ ...whole, [g.key]: true })} data-testid="arrivals-rest" className={`${BTN} mt-2 min-h-[44px]`}>
+                  Show the other {g.rows.length - FEW}
+                </button>
+              )}
+            </section>
+          );
+        })}
+      </div>
+      {looked.length > 0 && (
+        <details className="mt-4" data-testid="arrivals-looked">
+          <summary className="min-h-[44px] flex items-center cursor-pointer text-sm text-[#5A5751]">Already looked at ({looked.length})</summary>
+          <ul className="mt-2 space-y-2">{looked.slice(0, 30).map(row)}</ul>
+        </details>
+      )}
+      {items.length > 0 && (
+        <button type="button" onClick={close} data-testid="arrivals-done" className={`${BTN} mt-4 w-full justify-center min-h-[44px]`}>Done. Clear these</button>
       )}
     </Modal>
   );

@@ -82,8 +82,10 @@ describe('the wiring: started at boot, mounted in the header, one badge writer',
     expect(codeOnly(read(SRC, 'components', 'FeedbackCenter.jsx'))).toMatch(/markArrivalsSeen\(SCREEN_KINDS\.feedback\)/);
   });
 
-  it('the bell never marks anything seen itself', () => {
-    expect(codeOnly(read(SRC, 'components', 'ArrivalsBell.jsx'))).not.toMatch(/markArrivalsSeen/);
+  it('the bell marks what was tapped and what was listed when it closed (DR-2378)', () => {
+    const src = codeOnly(read(SRC, 'components', 'ArrivalsBell.jsx'));
+    expect(src).toMatch(/markItemsSeen\(\[item\], win\)/);
+    expect(src).toMatch(/markItemsSeen\(items, win\)/);
   });
 
   it('the bell is registered as a feature, control and mount (DR-0726)', () => {
@@ -309,15 +311,15 @@ describe('the bell: the number, the list newest first, the tap', () => {
     expect(q('[data-testid="arrivals-count"]').textContent).toBe('2');
   });
 
-  it('tapping lists every arrival newest first; a row opens its screen in this door', async () => {
+  it('tapping lists every arrival, people first; a row opens its screen in this door', async () => {
     const win = makeWin();
     win.__ptArrivals = { count: 3, items, all: items };
     await mount(win);
     await act(async () => { q('[data-testid="arrivals-bell"]').click(); });
     const rows = [...document.querySelectorAll('[data-testid="arrivals-row"]')];
-    expect(rows.map((r) => r.getAttribute('data-kind'))).toEqual(['lesson-ready', 'message', 'feedback']);
+    expect(rows.map((r) => r.getAttribute('data-kind'))).toEqual(['message', 'lesson-ready', 'feedback']);
     expect(q('[data-testid="arrivals-heading"]').textContent).toBe('3 new');
-    await act(async () => { rows[0].click(); });
+    await act(async () => { rows[1].click(); });
     expect(win.location.assign).toHaveBeenCalledWith('/lovecorner/app/?view=create&panel=your-lessons');
   });
 
@@ -329,7 +331,7 @@ describe('the bell: the number, the list newest first, the tap', () => {
     await mount(win);
     await act(async () => { q('[data-testid="arrivals-bell"]').click(); });
     const rows = [...document.querySelectorAll('[data-testid="arrivals-row"]')];
-    await act(async () => { rows[1].click(); });
+    await act(async () => { rows[0].click(); });
     expect(win.location.assign).toHaveBeenCalledWith('/lovecorner/app/?view=messages&dm=11111111-2222-3333-4444-555555555555');
     await act(async () => { q('[data-testid="arrivals-bell"]').click(); });
     await act(async () => { [...document.querySelectorAll('[data-testid="arrivals-row"]')][2].click(); });
@@ -399,7 +401,7 @@ describe('the bottom bar: N new, what it is made of, and the list opens itself o
     await act(async () => { btn.click(); });
     expect(q('[data-testid="arrivals-heading"]').textContent).toBe('3 new');
     expect(q('[data-testid="arrivals-breakdown"]').textContent).toBe('2 messages · 1 lesson');
-    expect([...document.querySelectorAll('[data-testid="arrivals-row"]')].map((r) => r.getAttribute('data-kind'))).toEqual(['lesson-published', 'message']);
+    expect([...document.querySelectorAll('[data-testid="arrivals-row"]')].map((r) => r.getAttribute('data-kind'))).toEqual(['message', 'lesson-published']);
   });
 
   it('on a launch with something new, the bar opens the list by itself, once; the header instance never does', async () => {
