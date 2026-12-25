@@ -824,6 +824,22 @@
       "notes": "17:53:16Z (D7 push) to this push. A Node ESM JSON-import attribute error split the rules from the file binding."
     },
     {
+      "id": "ari-says-why",
+      "date": "2026-12-24",
+      "task": "What waits goes back through and says why; towers in one click",
+      "drs": [
+        "DR-2339",
+        "DR-2338"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "lesson-link-previews",
       "date": "2026-11-26",
       "task": "A shared lesson link previews as the lesson: picture and title, refreshing into the lesson with the same share token",

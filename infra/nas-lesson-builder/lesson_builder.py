@@ -2796,7 +2796,7 @@ class Db:
         rows = self.con.run(
             "SELECT id::text, instance_id::text, created_by::text, body, tags, created_at::text FROM public.agent_inbox "
             "WHERE tags @> '[\"lesson\"]'::jsonb AND NOT tags @> '[\"lesson-captured\"]'::jsonb "
-            "AND NOT tags @> '[\"withdrawn\"]'::jsonb ORDER BY created_at ASC")
+            "AND NOT tags @> '[\"withdrawn\"]'::jsonb ORDER BY (tags ? 'build-first') DESC, created_at ASC")
         return [{"id": r[0], "instance_id": r[1], "created_by": r[2], "body": r[3],
                  "tags": r[4] if isinstance(r[4], list) else json.loads(r[4] or "[]"), "created_at": r[5]} for r in rows]
 
