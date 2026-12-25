@@ -34,6 +34,7 @@ import UiIcon from './UiIcon.jsx';
 import { GraceConversation, GraceInbox } from './WithGrace.jsx';
 import { loadCutOffs, spaceOf } from '../lib/with-grace.js';
 import ProfileCard, { ProfileAvatar } from './ProfileCard.jsx';
+import { newestFirst } from '../lib/newest-first.js';
 
 // Long inputs grow with the writer (Darrell 2026-07-27: "also long inputs"):
 // the composer rises with its content up to a screen-friendly cap, then
@@ -90,7 +91,6 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   const [notifPerm, setNotifPerm] = useState(() => (
     typeof Notification !== 'undefined' && Notification.permission ? Notification.permission : 'unsupported'
   ));
-  const endRef = useRef(null);
   const taRef = useRef(null);
   // THE DEVICES MY SEALED MESSAGES OPEN ON (DR-0737). Each device I have
   // opened Messages on holds its own key, and every message to me is sealed
@@ -180,7 +180,6 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
   // value (read_at, stamped by the reader's device), refreshed by the same
   // three triggers the thread rides (stream, 15s heartbeat, visibility).
   const receipts = useMemo(() => receiptLabels(convo, fmtTime), [convo]);
-  useEffect(() => { try { endRef.current?.scrollIntoView({ block: 'end' }); } catch { /* noop */ } }, [convo.length, openWith]);
 
   // A message that arrives WHILE the thread is open is read the moment it
   // renders — never a stale badge for a conversation the reader is inside.
@@ -326,51 +325,6 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="border border-[#E8E4DC] bg-[#FAF8F4] rounded-2xl p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
-            {convo.length === 0 && <p className="text-xs text-[#5A5751]">No messages yet — say hello.</p>}
-            {convo.map((m) => (
-              <div key={m.id} className={`text-sm ${m.mine ? 'text-right' : 'text-left'}`}>
-                {!m.mine && <span className="inline-block align-bottom mr-1.5">{avatarFor(openWith, 20)}</span>}
-                <div className={`inline-block px-3 py-1.5 max-w-[85%] rounded-2xl ${m.locked ? 'italic text-[#5A5751] bg-white border border-dashed border-[#C9BFA8]' : m.mine ? 'bg-[#1A1815] text-white rounded-br-md' : 'bg-white border border-[#E8E4DC] text-[#1A1815] rounded-bl-md'}`}>
-                  {m.body}
-                </div>
-                <div className="text-[0.5625rem] text-[#5A5751] mt-0.5">
-                  {fmtTime(m.createdAt)}
-                  {/* Honest per-message state: sealed end-to-end vs legacy plaintext. */}
-                  {m.encrypted ? ' · encrypted' : ''}
-                </div>
-                {receipts[m.id] && (
-                  <div className="text-[0.5625rem] text-[#5A5751]" data-receipt={m.id} aria-label={`${receipts[m.id]} — ${receipts[m.id].startsWith('Seen') ? `${nameFor(openWith)} opened this` : 'on the server, not yet opened'}`}>
-                    {receipts[m.id].startsWith('Seen') ? '✓✓ ' : '✓ '}{receipts[m.id]}
-                  </div>
-                )}
-              </div>
-            ))}
-            <div ref={endRef} />
-          </div>
-          <p className="text-[0.625rem] text-[#5A5751]">
-            Sealed end-to-end for every device you and they have opened Messages on —
-            keys live on your devices, never on the server. A device that joins later
-            opens what is sent after it joined.
-          </p>
-          {devices && devices.length > 0 && (
-            <div className="text-[0.625rem] text-[#5A5751] flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="dm-devices">
-              <span>
-                Opens on {devices.length === 1 ? 'this device only' : `your ${devices.length} devices`}:{' '}
-                {devices.map((d) => (d.thisDevice ? `${d.label || 'this device'} (this one)` : (d.label || 'a device'))).join(' · ')}
-              </span>
-              {devices.filter((d) => !d.thisDevice).map((d) => (
-                <button
-                  key={d.deviceId} type="button" data-testid="dm-device-forget"
-                  onClick={async () => { await forgetDmDevice(d.deviceId); refreshDevices(); }}
-                  className="underline underline-offset-2 min-h-[36px] px-1 focus:outline focus:outline-2 focus:outline-[#B85838]"
-                  title="New messages will no longer be sealed for this device"
-                >
-                  Forget {d.label || 'that device'}
-                </button>
-              ))}
-            </div>
-          )}
           <label className="block">
             <span className={LABEL}>Message {nameFor(openWith)}</span>
             <textarea
@@ -406,6 +360,50 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               {busy ? 'Sending…' : 'Send'}
             </button>
           </div>
+          <div className="border border-[#E8E4DC] bg-[#FAF8F4] rounded-2xl p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
+            {convo.length === 0 && <p className="text-xs text-[#5A5751]">No messages yet — say hello.</p>}
+            {newestFirst(convo).map((m) => (
+              <div key={m.id} className={`text-sm ${m.mine ? 'text-right' : 'text-left'}`}>
+                {!m.mine && <span className="inline-block align-bottom mr-1.5">{avatarFor(openWith, 20)}</span>}
+                <div className={`inline-block px-3 py-1.5 max-w-[85%] rounded-2xl ${m.locked ? 'italic text-[#5A5751] bg-white border border-dashed border-[#C9BFA8]' : m.mine ? 'bg-[#1A1815] text-white rounded-br-md' : 'bg-white border border-[#E8E4DC] text-[#1A1815] rounded-bl-md'}`}>
+                  {m.body}
+                </div>
+                <div className="text-[0.5625rem] text-[#5A5751] mt-0.5">
+                  {fmtTime(m.createdAt)}
+                  {/* Honest per-message state: sealed end-to-end vs legacy plaintext. */}
+                  {m.encrypted ? ' · encrypted' : ''}
+                </div>
+                {receipts[m.id] && (
+                  <div className="text-[0.5625rem] text-[#5A5751]" data-receipt={m.id} aria-label={`${receipts[m.id]} — ${receipts[m.id].startsWith('Seen') ? `${nameFor(openWith)} opened this` : 'on the server, not yet opened'}`}>
+                    {receipts[m.id].startsWith('Seen') ? '✓✓ ' : '✓ '}{receipts[m.id]}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="text-[0.625rem] text-[#5A5751]">
+            Sealed end-to-end for every device you and they have opened Messages on —
+            keys live on your devices, never on the server. A device that joins later
+            opens what is sent after it joined.
+          </p>
+          {devices && devices.length > 0 && (
+            <div className="text-[0.625rem] text-[#5A5751] flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="dm-devices">
+              <span>
+                Opens on {devices.length === 1 ? 'this device only' : `your ${devices.length} devices`}:{' '}
+                {devices.map((d) => (d.thisDevice ? `${d.label || 'this device'} (this one)` : (d.label || 'a device'))).join(' · ')}
+              </span>
+              {devices.filter((d) => !d.thisDevice).map((d) => (
+                <button
+                  key={d.deviceId} type="button" data-testid="dm-device-forget"
+                  onClick={async () => { await forgetDmDevice(d.deviceId); refreshDevices(); }}
+                  className="underline underline-offset-2 min-h-[36px] px-1 focus:outline focus:outline-2 focus:outline-[#B85838]"
+                  title="New messages will no longer be sealed for this device"
+                >
+                  Forget {d.label || 'that device'}
+                </button>
+              ))}
+            </div>
+          )}
           <GraceConversation
             key={openWith} me={me} other={openWith} name={nameFor(openWith) || 'this person'} convo={convo}
             instanceId={spaceOf((roster || []).find((p) => p && p.userId === openWith), convo)}

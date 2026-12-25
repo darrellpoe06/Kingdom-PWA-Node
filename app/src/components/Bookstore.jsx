@@ -44,6 +44,7 @@ import { productPricing, priceLabel } from '../lib/store-pricing.js';
 import { readOpen } from '../lib/store-catalog.js';
 import { deliveryReturnPaths } from '../lib/instant-delivery.js';
 import BookReviews from './BookReviews.jsx';
+import { newestFirst } from '../lib/newest-first.js';
 
 // Themed classes, never inline hex — same law as Library.jsx (2026-07-30
 // midnight-illegibility fix); pinned by library-theme-classes.test.js.
@@ -113,19 +114,19 @@ function ConversationPanel({ product, sub, userKey }) {
   return (
     <div className="border p-2 border-[#E8E4DC]" >
       <div className="text-[0.6875rem] uppercase tracking-wider mb-1 text-[#5A5751]" >Conversation ({list.length})</div>
+      <div className="flex gap-1 mb-2">
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask a question or share…" className="flex-1 text-xs border px-2 py-1 border-[#E8E4DC]"  />
+        <button type="button" onClick={post} className={`${btn} border-[#1A1815] text-[#1A1815]`} >Post</button>
+      </div>
+      {notice && <p className="text-[0.6875rem] mt-1 text-[#B85838]" >{notice}</p>}
       <div className="space-y-1 max-h-48 overflow-y-auto mb-2">
         {list.length === 0 && <p className="text-xs text-[#5A5751]" >Be the first to start the conversation around this book.</p>}
-        {list.map((m) => (
+        {newestFirst(list).map((m) => (
           <div key={m.id} className="text-xs text-[#1A1815]" >
             <span className={`font-semibold ${m.role === 'author' ? 'text-[#B85838]' : 'text-[#1A1815]'}`}>{m.authorName}{m.role === 'author' ? ' · author' : ''}:</span> {m.body}
           </div>
         ))}
       </div>
-      <div className="flex gap-1">
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask a question or share…" className="flex-1 text-xs border px-2 py-1 border-[#E8E4DC]"  />
-        <button type="button" onClick={post} className={`${btn} border-[#1A1815] text-[#1A1815]`} >Post</button>
-      </div>
-      {notice && <p className="text-[0.6875rem] mt-1 text-[#B85838]" >{notice}</p>}
     </div>
   );
 }

@@ -2995,6 +2995,21 @@
       "notes": ""
     },
     {
+      "id": "newest-first-2026-12-25",
+      "date": "2026-12-25",
+      "task": "Every message list latest first",
+      "drs": [
+        "DR-2376"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "l467-rebuild",
       "date": "2026-12-22",
       "task": "L467 rebuilt in place: sold by his own brethren",
@@ -8281,6 +8296,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 7,
       "notes": "from the REV-0263 triage of 151 notes"
+    },
+    {
+      "id": "one-account-2026-12-25",
+      "date": "2026-12-25",
+      "task": "One account holds an email and a phone",
+      "drs": [
+        "DR-2377"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
     },
     {
       "id": "ll457-rebuild-2026-12-19",

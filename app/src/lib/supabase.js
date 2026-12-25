@@ -28,6 +28,10 @@ import { createFailoverFetch } from './sb-failover.js';
 import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
 import { recordSignOut } from './sign-out-record.js';
 import { resolveSupabaseConfig, currentHostname, purgePreviewForeignState } from './preview-isolation.js';
+import { normalizePhone, formatPhoneDisplay } from './phone-number.js';
+
+export { formatPhoneDisplay };
+import { phoneSignIn } from './one-account.js';
 
 // PREVIEW ISOLATION (2026-10-28, lib/preview-isolation.js): on a preview host
 // (*.vercel.app, a Pages branch alias) the client is built against a stub that
@@ -275,14 +279,7 @@ export async function signInWithPassword(email, password) {
 // receives mail; it only gives Supabase Auth a well-formed identifier.
 export const PHONE_LOGIN_DOMAIN = 'phone.poetech.us';
 
-// Strip a typed phone to digits; normalize a US 10-digit number to 11 (lead 1).
-// Returns '' when the digits can't be a real number. Pure.
-export function normalizePhone(raw) {
-  const digits = String(raw || '').replace(/\D+/g, '');
-  if (digits.length === 10) return '1' + digits;                 // US national → E.164 digits
-  if (digits.length >= 11 && digits.length <= 15) return digits; // already country-coded
-  return '';                                                     // too short / too long
-}
+export { normalizePhone };
 
 // The Supabase identifier for a phone login. Pure; '' in → '' out.
 export function phoneLoginEmail(rawPhone) {
@@ -309,7 +306,7 @@ export function validatePhonePin(rawPhone, pin) {
 export async function signUpWithPhonePin(rawPhone, pin, displayName) {
   const v = validatePhonePin(rawPhone, pin);
   if (v.error) return v;
-  return supabase.auth.signUp({
+  const made = await supabase.auth.signUp({
     email: v.email,
     password: v.pin,
     options: { data: {
@@ -318,13 +315,27 @@ export async function signUpWithPhonePin(rawPhone, pin, displayName) {
       login_method: 'phone-pin',
     } },
   });
+  // The number is already on an account that also has an email (DR-2377): open that one
+  // when the PIN is its own, and never start a second.
+  if (!made.error) return made;
+  const there = await phoneSignIn(supabase, rawPhone, v.pin);
+  if (!there.error) return there;
+  return /already|saving new user|phone_already/i.test(String(made.error.message || ''))
+    ? { data: { session: null }, error: { message: 'That number already has an account. Tap "Already have a profile? Sign in" and use its PIN.' } }
+    : made;
 }
 
 /** Sign in an existing phone + PIN account. Returns { data, error }. */
 export async function signInWithPhonePin(rawPhone, pin) {
   const v = validatePhonePin(rawPhone, pin);
   if (v.error) return v;
-  return supabase.auth.signInWithPassword({ email: v.email, password: v.pin });
+  // The way that has always worked goes first. An account that also has an email answers
+  // to the second (DR-2377).
+  const first = await supabase.auth.signInWithPassword({ email: v.email, password: v.pin });
+  if (!first.error) return first;
+  const second = await phoneSignIn(supabase, rawPhone, v.pin);
+  if (!second.error) return second;
+  return second.error.reason === 'wait' ? second : first;
 }
 
 /**
@@ -369,15 +380,6 @@ export function isPhoneLoginSession(session) {
   const method = session && session.user && session.user.user_metadata
     ? session.user.user_metadata.login_method : undefined;
   return method === 'phone-pin' || isSyntheticPhoneEmail(email || '');
-}
-
-// Format normalized phone digits as (xxx) xxx-xxxx for display; leaves anything
-// non-standard untouched. Pure — never throws.
-export function formatPhoneDisplay(rawPhone) {
-  const d = String(rawPhone || '').replace(/\D+/g, '');
-  const local = d.length === 11 && d[0] === '1' ? d.slice(1) : d;
-  if (local.length === 10) return `(${local.slice(0, 3)}) ${local.slice(3, 6)}-${local.slice(6)}`;
-  return String(rawPhone || '');
 }
 
 // The friendly identity label for the signed-in strip + admin list: a phone user

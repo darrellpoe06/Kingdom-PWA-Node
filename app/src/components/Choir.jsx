@@ -46,6 +46,7 @@ import { extractHeardQuote, draftWordsFromTranscript } from '../lib/choir-words.
 import { isAutoDraft } from '../lib/ari-words-training.js';
 import { fetchTranscriptsFor } from '../lib/sermon-library-sync.js';
 import { compressImageFile, fileToDataUrl } from '../lib/image.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const ROLE_OPTS = [['member', 'Member'], ['assistant', 'Assistant director'], ['director', 'Director'], ['musician', 'Musician'], ['sound', 'Sound'], ['media', 'Media'], ['tech', 'Tech']];
 const roleLabel = (r) => (ROLE_OPTS.find(([k]) => k === r)?.[1]) || r;
@@ -418,24 +419,21 @@ function SchedulePanel({ schedule, songs, absences, canEdit, onAdd, onEdit, onDe
 
 function MessagesPanel({ messages, onSend }) {
   const [draft, setDraft] = useState('');
-  const endRef = useRef(null);
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest' }); }, [messages]);
   const send = () => { const t = draft.trim(); if (!t) return; onSend(t); setDraft(''); };
   return (
     <div>
+      <div className="flex gap-2 mb-2">
+        <label className="sr-only" htmlFor="choir-msg">Message to the choir</label>
+        <input id="choir-msg" className={FIELD} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Message the choir…" />
+        <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} bg-[#1A1815] text-white font-semibold hover:bg-[#B85838] disabled:opacity-50`}>Send</button>
+      </div>
       <div className="bg-white border border-[#1A1815] p-3 max-h-80 overflow-y-auto" aria-live="polite">
-        {messages.length ? messages.map((m) => (
+        {messages.length ? newestFirst(messages).map((m) => (
           <div key={m.id} className={`mb-2 ${m.mine ? 'text-right' : ''}`}>
             <div className="text-[0.625rem] text-[#5A5751]">{m.displayName}{m.createdAt ? ` · ${new Date(m.createdAt).toLocaleString()}` : ''}</div>
             <div className={`inline-block px-2 py-1 text-sm ${m.mine ? 'bg-[#1A1815] text-white' : 'bg-[#FAF8F4] border border-[#E8E4DC]'}`} style={{ fontFamily: '"Fraunces", serif' }}>{m.body}</div>
           </div>
         )) : <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No messages yet. Post the week's focus for the choir to review.</p>}
-        <div ref={endRef} />
-      </div>
-      <div className="flex gap-2 mt-2">
-        <label className="sr-only" htmlFor="choir-msg">Message to the choir</label>
-        <input id="choir-msg" className={FIELD} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} placeholder="Message the choir…" />
-        <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} bg-[#1A1815] text-white font-semibold hover:bg-[#B85838] disabled:opacity-50`}>Send</button>
       </div>
     </div>
   );

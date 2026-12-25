@@ -98,6 +98,7 @@ import { placeDoorsOnTheMap } from './place-on-map.js';
 import { holdTheRecords } from './hold-the-record.js';
 import { PROPERTY_CHANNELS } from '../../lib/nas-photos.js';
 import DoorMapButton, { doorMapGroup } from '../../components/shell/DoorMapButton.jsx';
+import { newestFirst as latestFirst } from '../../lib/newest-first.js';
 
 const ACCENT = '#2F5D50';
 // The books sweep (DR-1211) posts at most this many rent records a pass.
@@ -2473,17 +2474,6 @@ export function ThreadTab({ messages, names = null, onSend, unread = null, toTea
   return (
     <Card title="Messages">
       {unread && <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="thread-unread">{unread}</p>}
-      <div className="max-h-80 overflow-y-auto mb-2">
-        {messages.length === 0 ? <Empty>No messages yet.</Empty> : messages.map((m) => (
-          <div key={m.id} className="border-b border-[#F0EDE6] py-2">
-            <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
-              {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
-            </div>
-            <div className="text-sm text-[#1A1815]" style={serif}>{m.body}</div>
-            {me && <MarkMessage message={m} mine={m.sender_user_id === me} marked={marks.has(m.id)} onMarked={setMark} />}
-          </div>
-        ))}
-      </div>
       {tenant && !body && (
         <div className="mb-2" data-testid="tell-us-early">
           <p className="text-sm text-[#1A1815] mb-1">Life has hard times, and we understand that. Tell us early and we can work on it together.</p>
@@ -2495,6 +2485,17 @@ export function ThreadTab({ messages, names = null, onSend, unread = null, toTea
         className="w-full text-sm border border-[#E8E4DC] px-2 py-2 mb-2" style={serif} />
       <Btn tone="primary" disabled={!body.trim()} onClick={() => { onSend(body); setBody(''); }}>{toTeam ? 'Tell the team' : 'Send'}</Btn>
       {toTeam && <Empty>This goes to Poe Properties, not to the tenant. We find out what is true, make the plan, and tell the tenant ourselves.</Empty>}
+      <div className="max-h-80 overflow-y-auto mb-2">
+        {messages.length === 0 ? <Empty>No messages yet.</Empty> : latestFirst(messages).map((m) => (
+          <div key={m.id} className="border-b border-[#F0EDE6] py-2">
+            <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
+              {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
+            </div>
+            <div className="text-sm text-[#1A1815]" style={serif}>{m.body}</div>
+            {me && <MarkMessage message={m} mine={m.sender_user_id === me} marked={marks.has(m.id)} onMarked={setMark} />}
+          </div>
+        ))}
+      </div>
     </Card>
   );
 }

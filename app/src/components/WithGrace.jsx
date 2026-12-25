@@ -16,6 +16,7 @@ import {
   moveHelp,
   openToMembers,
 } from '../lib/with-grace.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const BTN =
   'text-sm px-3 py-2 min-h-[44px] border border-[#1A1815] bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-50';
@@ -261,7 +262,7 @@ export function GraceInbox({ me, instanceId, nameFor }) {
               {HELP_STATUS[h.status]} · {day(h.created_at)}
             </p>
             <p className="text-sm text-[#1A1815] whitespace-pre-wrap break-words">{h.what}</p>
-            {(h.messages || []).map((m) => (
+            {newestFirst(h.messages).map((m) => (
               <p key={m.id} className="text-sm text-[#1A1815] border-l-2 border-[#C9BFA8] pl-2 break-words">
                 <b>{m.from === me ? 'You' : nameFor(m.from)}</b>, {day(m.at)}: {m.text}
               </p>
