@@ -17,7 +17,11 @@ export default function LessonPresent({ lesson, course, courseKey, level = 'adul
   const meta = (course && course.meta) || {};
   return (
     <Presenter
-      presentable={lessonPresentable(lesson, { level: DECK_LEVEL[level] || null, handsOnLabel: meta.handsOnLabel || 'In the app', courseTitle: meta.title || '' })}
+      presentable={lessonPresentable(lesson, {
+        level: DECK_LEVEL[level] || null,
+        handsOnLabel: meta.handsOnLabel || 'In the app',
+        courseTitle: meta.title || '',
+      })}
       initialAge={ROOM[level] || 'adult'}
       startOnScreen
       onClose={onClose}

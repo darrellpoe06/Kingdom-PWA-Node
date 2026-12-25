@@ -90,7 +90,12 @@ describe('Take the exam opens the exam, in the new look', () => {
     const out = [...box.querySelectorAll('button')].map((b) => b.textContent.trim() + '|' + (b.getAttribute('aria-label') || ''));
     expect(out.length).toBeGreaterThan(2);
     act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
-    if (!box.querySelector('.le-modes')) tap([...box.querySelectorAll('button')].find((b) => /^(×|✕|close|exit|done|back)/i.test(b.textContent.trim()) || /close|exit|end/i.test(b.getAttribute('aria-label') || '')));
+    if (!box.querySelector('.le-modes'))
+      tap(
+        [...box.querySelectorAll('button')].find(
+          (b) => /^(×|✕|close|exit|done|back)/i.test(b.textContent.trim()) || /close|exit|end/i.test(b.getAttribute('aria-label') || '')
+        )
+      );
     if (!box.querySelector('.le-modes')) act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(box.querySelector('.le-modes'), out.join('; ')).toBeTruthy();
     expect(onOpenLesson).not.toHaveBeenCalled();
@@ -119,7 +124,11 @@ describe('a course name is never broken apart', () => {
     const S = courseStanding([{ lessonId: 'a', courseKey: 'k', completedAt: at, quizPct: null }], { k: ['a', 'b'] });
     const host = document.createElement('div');
     const r = createRoot(host);
-    act(() => r.render(<CourseRewards standing={S} courseLessonIds={{ k: ['a', 'b'] }} nameOf={() => 'Leasing and Tenant Selection'} onRead={() => {}} onExam={() => {}} />));
+    act(() =>
+      r.render(
+        <CourseRewards standing={S} courseLessonIds={{ k: ['a', 'b'] }} nameOf={() => 'Leasing and Tenant Selection'} onRead={() => {}} onExam={() => {}} />
+      )
+    );
     const row = host.querySelector('[data-course="k"] button');
     expect(row.className).toMatch(/flex-wrap/);
     expect(row.innerHTML).not.toMatch(/overflow-wrap:anywhere|whitespace-nowrap/);
