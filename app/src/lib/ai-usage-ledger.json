@@ -9059,6 +9059,21 @@
       "notes": ""
     },
     {
+      "id": "ll652-generations-of-adam",
+      "date": "2026-12-25",
+      "task": "L652 lesson on the numbers of Genesis 5 and 11",
+      "drs": [
+        "DR-2388"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll506-one-manner-of-law-the-word-person-in-the-fourteenth",
       "date": "2026-12-19",
       "task": "L506 One Manner of Law: a Living Lesson from an app lesson row on the Fourteenth Amendment's word person and the freedmen's schools, whole-Word retrieval first",
