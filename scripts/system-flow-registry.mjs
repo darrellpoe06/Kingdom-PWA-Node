@@ -1375,7 +1375,7 @@ const NODES = [
   }),
   app('app/src/components/AriGaps.jsx', {
     id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
-    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }], seeds: [],
+    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }, { res: 'db:person_names', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }, { res: 'db:person_names', token: "'name_person'" }], seeds: [],
     ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
   }),
   wf('law-watch.yml', {
@@ -2643,6 +2643,23 @@ const NODES = [
       { res: 'db:device_link_rate', file: 'infra/supabase/migrations-auto/0239-the-television-signs-in-from-the-phone-in-your-hand.sql', token: 'device_link_meter' },
     ],
     seeds: ['tv-signin-mint'],
+  }),
+  app('app/functions/api/my-account.js', {
+    id: 'one-account', name: '/api/my-account (an email and a cell phone open one account, DR-2377)',
+    purpose: 'Checks a number and PIN, adds the other way in, and moves a device to the account that was kept',
+    reads: [
+      { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_phones' },
+      { res: 'db:account_joins', token: 'account_joins?retired=' },
+      { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_join_moves WHERE join_id' }, // account_unjoin puts them back
+      { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM phone_sign_in_misses' }, // slows guessing
+    ],
+    writes: [
+      { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_phones' },
+      { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO phone_sign_in_misses' },
+      { res: 'db:account_joins', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_joins' },
+      { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_join_moves' },
+    ],
+    ends: 'The person is signed in to their one account; every surface reads that account by itself.',
   }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',

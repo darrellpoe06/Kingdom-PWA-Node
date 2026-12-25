@@ -28,13 +28,13 @@ export default function ChatPane({ isPrivate = false, vendorKeysPresent = {} }) 
   const [sendState, setSendState] = useState('idle'); // idle | sending | error
   const cancelled = useRef(false);
 
-  // My rows, newest last. Owner-scoped RLS means this can only ever be mine.
+  // My rows, newest first, and the newest 200 of them (it read the OLDEST 200 before DR-2376). Owner-scoped RLS means this can only ever be mine.
   async function refresh() {
     const { data, error } = await supabase
       .from('agent_tasks')
       .select('*')
       .eq('kind', 'chat')
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
       .range(0, 199);
     if (!error && data && !cancelled.current) setRows(data);
   }
@@ -108,6 +108,30 @@ export default function ChatPane({ isPrivate = false, vendorKeysPresent = {} }) 
         })}
       </div>
 
+      {notice && (
+        <p role="status" className="mb-3" style={{ fontSize: '1rem' }}>{notice}</p>
+      )}
+
+      <form onSubmit={submit} className="flex gap-2 mb-4">
+        <label className="sr-only" htmlFor="chat-pane-input">Message the models</label>
+        <input
+          id="chat-pane-input"
+          className="flex-1 border rounded px-3"
+          style={{ fontSize: '1.0625rem', minHeight: '2.75rem' }}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Ask… (@claude / @gemini / plain = local)"
+        />
+        <button
+          type="submit"
+          className="border rounded px-4"
+          style={{ fontSize: '1.0625rem', minHeight: '2.75rem' }}
+          disabled={sendState === 'sending'}
+        >
+          {sendState === 'sending' ? 'Queuing…' : 'Send'}
+        </button>
+      </form>
+
       <div className="mb-4">
         {rows.map((row) => {
           const st = paneStateFor(row);
@@ -135,30 +159,6 @@ export default function ChatPane({ isPrivate = false, vendorKeysPresent = {} }) 
           </p>
         )}
       </div>
-
-      {notice && (
-        <p role="status" className="mb-3" style={{ fontSize: '1rem' }}>{notice}</p>
-      )}
-
-      <form onSubmit={submit} className="flex gap-2">
-        <label className="sr-only" htmlFor="chat-pane-input">Message the models</label>
-        <input
-          id="chat-pane-input"
-          className="flex-1 border rounded px-3"
-          style={{ fontSize: '1.0625rem', minHeight: '2.75rem' }}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ask… (@claude / @gemini / plain = local)"
-        />
-        <button
-          type="submit"
-          className="border rounded px-4"
-          style={{ fontSize: '1.0625rem', minHeight: '2.75rem' }}
-          disabled={sendState === 'sending'}
-        >
-          {sendState === 'sending' ? 'Queuing…' : 'Send'}
-        </button>
-      </form>
     </div>
   );
 }

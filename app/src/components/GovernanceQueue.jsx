@@ -22,6 +22,8 @@ import { DECISION_KIND } from '../lib/decisions.js';
 import { CHAIN_SLOTS, CHAIN_LABELS, CHAIN_QUESTIONS, chainCoverage } from '../lib/decision-chain.js';
 import supabase from '../lib/supabase.js';
 import ReactionBar from './ReactionBar.jsx';
+import LikeButton from './LikeButton.jsx';
+import { useLikes, mostLiked } from '../lib/likes.js';
 import HelpButton from './HelpButton.jsx';
 import { reactionsFor } from '../lib/reactions.js';
 import ReReviewTimeline from './ReReviewTimeline.jsx';
@@ -105,6 +107,12 @@ function ReviewFindings({ reviews }) {
       ))}
     </div>
   );
+}
+
+/** The records people like most, then the rest as they were (DR-2379). */
+export function likedRecordsFirst(items, rows) {
+  const n = (d) => (rows[d.id] || { likes: 0 }).likes;
+  return [...items].sort((a, b) => n(b) - n(a));
 }
 
 // Pure shape-normalizer for the decided ledger (exported for tests).
@@ -194,6 +202,8 @@ const statusColor = (s) => (s === 'superseded' ? '#8A6D3B' : s === 'accepted' ? 
 export default function GovernanceQueue({ appDecisions = [], familyInstanceId = null, signedIn = false }) {
   const { items, openCount } = normalizeGovernanceQueue(QUEUE);
   const ledger = normalizeDecisionLedger(LEDGER);
+  const drLikes = useLikes('decision-record');
+  const [likedFirst, setLikedFirst] = useState(false);
   const decisions = Array.isArray(appDecisions) ? appDecisions.filter((d) => d && d.id) : [];
 
   // In-app reactions on FAMILY/FINANCIAL decisions (Darrell 2026-07-01: "the kids
@@ -353,7 +363,13 @@ export default function GovernanceQueue({ appDecisions = [], familyInstanceId = 
           </div>
         ) : (
           <div className="space-y-2">
-            {ledger.items.map((dr) => (
+            {mostLiked(drLikes).length > 0 && (
+              <label className="flex items-center gap-2 text-sm min-h-[44px] text-[#1A1815]">
+                <input type="checkbox" checked={likedFirst} onChange={(e) => setLikedFirst(e.target.checked)} data-testid="dr-liked-first" />
+                Most liked first
+              </label>
+            )}
+            {(likedFirst ? likedRecordsFirst(ledger.items, drLikes) : ledger.items).map((dr) => (
               <details key={dr.id} className="bg-white border-l-4 border border-[#E8E4DC] group" style={{ borderLeftColor: tierColor(dr.tier) }}>
                 <summary className="p-4 cursor-pointer list-none focus:outline focus:outline-2 focus:outline-[#B85838]">
                   <div className="flex items-baseline justify-between gap-2 flex-wrap">
@@ -395,6 +411,7 @@ export default function GovernanceQueue({ appDecisions = [], familyInstanceId = 
                     </p>
                   )}
                   <DecisionChain chain={dr.chain} />
+                  <LikeButton kind="decision-record" id={dr.id} what={dr.title || dr.id} />
                 </div>
               </details>
             ))}

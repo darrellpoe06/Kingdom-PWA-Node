@@ -80,7 +80,9 @@ describe('deriving what to check, from the migrations themselves', () => {
     // Such a function cannot have been reverted TO anything, so an expectation
     // would be noise rather than a check.
     const names = deriveExpectations(dir).map((e) => e.name);
-    expect(names).not.toContain('my_identity_emails');
+    expect(names).not.toContain('account_unjoin');
+    // Defined by 0151, and again by 0393: now there IS something to be reverted to (DR-2377).
+    expect(names).toContain('my_identity_emails');
   });
 
   it('every derived expectation carries at least one marker', () => {

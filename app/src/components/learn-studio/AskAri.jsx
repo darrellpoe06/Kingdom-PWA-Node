@@ -12,6 +12,7 @@
 import React, { useRef, useState } from 'react';
 import { askTutor } from '../../lib/class-tutor.js';
 import { ARI } from '../../lib/ari.js';
+import { latestTurnFirst } from '../../lib/newest-first.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 
@@ -37,16 +38,6 @@ export default function AskAri({ lesson, ask = askTutor }) {
   const id = `le-ari-${lesson.id}`;
   return (
     <div className="le-ari" data-read-skip="" data-testid="le-ask-ari">
-      {messages.length > 0 && (
-        <div className="le-ari-thread" aria-live="polite" ref={live}>
-          {messages.map((m, i) => (
-            <p key={i} className={`le-ari-msg le-ari-msg--${m.role}`}>
-              {m.content}
-              {m.role === 'assistant' && <span className="le-ari-tag">{ARI.name} · the church's own tutor · test what it tells you</span>}
-            </p>
-          ))}
-        </div>
-      )}
       {offline && (
         <p className="le-ari-offline" aria-live="polite" data-testid="le-ari-offline">
           {ARI.name} isn't connected right now. You can still work this lesson on your own: the Scripture Focus, Key Takeaways and Reflection Questions below
@@ -76,6 +67,16 @@ export default function AskAri({ lesson, ask = askTutor }) {
         </button>
       </div>
       <p className="le-ari-honesty">{ARI.honesty}</p>
+      {messages.length > 0 && (
+        <div className="le-ari-thread" aria-live="polite" ref={live}>
+          {latestTurnFirst(messages).map((m, i) => (
+            <p key={i} className={`le-ari-msg le-ari-msg--${m.role}`}>
+              {m.content}
+              {m.role === 'assistant' && <span className="le-ari-tag">{ARI.name} · the church's own tutor · test what it tells you</span>}
+            </p>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
