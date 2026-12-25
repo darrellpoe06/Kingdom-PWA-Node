@@ -1375,7 +1375,7 @@ const NODES = [
   }),
   app('app/src/components/AriGaps.jsx', {
     id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
-    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }], seeds: [],
+    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }, { res: 'db:person_names', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }, { res: 'db:person_names', token: "'name_person'" }], seeds: [],
     ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
   }),
   wf('law-watch.yml', {

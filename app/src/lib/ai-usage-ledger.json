@@ -259,6 +259,21 @@
       "notes": ""
     },
     {
+      "id": "like-a-lesson-dr2379",
+      "date": "2026-12-25",
+      "task": "Like button, most liked, back to the list",
+      "drs": [
+        "DR-2379"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "sov129-of-making-many-books-there-is-no-end",
       "date": "2026-12-18",
       "task": "Sovereign A.I. week 129 from a forwarded A.I. newsletter (thread 1a27ef0ccfe6ccb8): eight agents per employee, the reading no agent can do for you, whole-Word retrieval first, four bands, verse generator, pinned gate, decision record",
@@ -6666,6 +6681,21 @@
       "wallClockHours": 0.6,
       "estimateWithoutAiHours": 10,
       "notes": "Darrell asked whether research lanes always produce a lesson; measured no, closed one gap, dated three holds. Tokens not metered in this session."
+    },
+    {
+      "id": "who-each-person-is-dr2386",
+      "date": "2026-12-25",
+      "task": "Who each person is on Choose who goes first",
+      "drs": [
+        "DR-2386"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 7,
+      "notes": ""
     },
     {
       "id": "dr-1408-exposure-before-any-fix",

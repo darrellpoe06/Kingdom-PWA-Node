@@ -22,11 +22,28 @@ export function neighborLessons(lesson, course, courseKey = null) {
   return { prev: pick(rows[at - 1]), next: pick(rows[at + 1]) };
 }
 
-export default function LessonNav({ prev = null, next = null, onOpen = null }) {
-  if (!onOpen || (!prev && !next)) return null;
+// BACK TO THE LIST, WHERE THE LESSON ENDS (DR-2379). Darrell 2026-12-25: "at the bottom
+// of the lessons... we need to be able to go to the list again... not only the previous
+// or next... Maybe users want to not finish a series of lessons and want to jump around".
+export default function LessonNav({ prev = null, next = null, onOpen = null, courseTitle = '', onCourseList = null, onAllLessons = null }) {
+  const ways = !!(onOpen && (prev || next));
+  if (!ways && !onCourseList && !onAllLessons) return null;
   const go = (n) => () => onOpen(n.courseKey, n.lessonId);
+  const list = (label, sub2, onClick, testid) => (
+    <button type="button" className={`le-nav-btn le-nav-btn--list ${RING}`} onClick={onClick} data-testid={testid}>
+      <span className="le-nav-k">☰ {label}</span>
+      <span className="le-nav-t">{sub2}</span>
+    </button>
+  );
   return (
-    <nav className="le-nav" aria-label="Previous and next lesson" data-read-skip="" data-testid="le-lesson-nav">
+    <>
+    {(onCourseList || onAllLessons) && (
+      <nav className="le-nav" aria-label="Back to the list of lessons" data-read-skip="" data-testid="le-lists">
+        {onCourseList && list('Back to the list', courseTitle || 'This course', onCourseList, 'le-course-list')}
+        {onAllLessons && list('All lessons', 'Every course, and what is liked most', onAllLessons, 'le-all-lessons')}
+      </nav>
+    )}
+    {ways && <nav className="le-nav" aria-label="Previous and next lesson" data-read-skip="" data-testid="le-lesson-nav">
       {prev ? (
         <button type="button" className={`le-nav-btn ${RING}`} onClick={go(prev)} data-testid="le-prev-lesson">
           <span className="le-nav-k">‹ Previous lesson</span>
@@ -47,6 +64,7 @@ export default function LessonNav({ prev = null, next = null, onOpen = null }) {
           This is the last lesson of the course.
         </span>
       )}
-    </nav>
+    </nav>}
+    </>
   );
 }

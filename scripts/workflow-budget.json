@@ -461,7 +461,14 @@
       "to": 24569,
       "dr": "workflow-gaps.yml: the daily look for work that has waited too long (DR-2326). Its logic is in scripts/workflow-gaps.sh; the lane is 21 lines.",
       "reason": "workflow-gaps.yml: the daily look for work that has waited too long (DR-2326). Its logic is in scripts/workflow-gaps.sh; the lane is 21 lines."
+    },
+    {
+      "date": "2026-12-25",
+      "from": 24569,
+      "to": 24572,
+      "dr": "DR-2379",
+      "reason": "Three lines: the likes check on the live database, that a signed-out person reads counts and cannot like, and that no name is in the answer (0395)."
     }
   ],
-  "totalLines": 24569
+  "totalLines": 24572
 }

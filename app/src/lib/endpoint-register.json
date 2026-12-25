@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 374,
+    "tables": 375,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -2131,6 +2131,12 @@
       "definedIn": "infra/supabase/migrations-auto/0141-account-unification-person-links.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "person_names",
+      "definedIn": "infra/supabase/migrations-auto/0396-who-each-person-is-and-what-they-asked.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "picture_names",
