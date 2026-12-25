@@ -163,7 +163,7 @@ describe('the real ledger — measured debt, shrink-only, and the rule for new r
   // Darrell, 2026-12-24: "Gap analysis is very important when we're making transitions like this...
   // that should be a standard operating procedure." (DR-2342)
   it(`every record from DR-${GAPS_FROM} on shows its gap analysis, and every open gap has a day`, () => {
-    const dir = join(__dirname, '../../../the records');
+    const dir = join(__dirname, '..', '..', '..', 'docs', 'decisions');
     const records = readdirSync(dir).filter((f) => Number((/^DR-(\d{4})-/.exec(f) || [])[1] || 0) >= GAPS_FROM);
     expect(records.length).toBeGreaterThanOrEqual(1);
     expect(records.flatMap((f) => gapFaults(f, readFileSync(join(dir, f), 'utf8')))).toEqual([]);
