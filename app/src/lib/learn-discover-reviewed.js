@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L651 one in Christ without erasing the people He made (DR-2385)
+    'll651-',
     // L644: the old idol in a new form, AI and the image of Yahweh (DR-2371)
     'll644-',
     // 2026-12-24, train 23: the unseen world answered by the Word, without paranoia, sensation or superstition.
@@ -146,6 +148,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L648 the curse claim and the too-late claim answered (DR-2381)
+    'll648-',
     // L642: the Father Jesus shows and one gospel (DR-2369)
     'll642-',
     // 2026-12-25, train 25: Paul weighed by the Word, and the Blood from Jesus' own mouth.
@@ -269,6 +273,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L647 Judah’s praise under persecution, Darrell’s notes (DR-2380)
+    'll647-',
     // L645: boast not against the branches, disagreement without hatred (DR-2372)
     'll645-',
     'll630-',
@@ -387,6 +393,8 @@ export const REVIEWED = Object.freeze({
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
   money: [
+    // L650 owning the ground you build on, and the inheritance (DR-2384)
+    'll650-',
     'll609-',
     'll576-',
     'll494-',
@@ -417,6 +425,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
   business: [
+    // L649 honest work in the later years and a paid word that is true (DR-2383)
+    'll649-',
     // L646: a just weight, every face, the skilled hand (DR-2373)
     'll646-',
     'll628-',

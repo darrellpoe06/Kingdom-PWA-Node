@@ -2633,5 +2633,65 @@
     "maker": "A filmmaker's how-to video (speaker not named)"
    }
   ]
+ },
+ "ll647": {
+  "rows": [
+   "66ed858c-8486-4306-815c-73b34b788ca6"
+  ],
+  "kind": "own",
+  "sources": []
+ },
+ "ll648": {
+  "rows": [
+   "34843126-efe7-4dc3-9938-8bb82cf615d3"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/eLXX0uo0uGI",
+    "title": "A compilation on the claim that Black Americans are the true Israelites",
+    "maker": "A compilation video: a commentator around clips of other speakers (channel not named)"
+   }
+  ]
+ },
+ "ll649": {
+  "rows": [
+   "554cf43a-1b9f-488e-aac3-dbe213bfd84d",
+   "839fe7a8-a0c1-4f0b-9460-4d5909482151"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/WHnyHEOH3M8",
+    "title": "A teaching and sales video on how a woman over 40 can be paid to make product videos for brands",
+    "maker": "A one-speaker teaching video by a woman who says she worked in human resources (name not given in the captions)"
+   }
+  ]
+ },
+ "ll650": {
+  "rows": [
+   "40aa2772-5c15-4b5f-a7ff-3bc6c38e7be5"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/iOZkS9dOBsg",
+    "title": "A creator’s video on a trip to a shopping-app conference and owning the land",
+    "maker": "A one-speaker creator-business video (speaker and channel not named)"
+   }
+  ]
+ },
+ "ll651": {
+  "rows": [
+   "f00752d7-4848-402f-acea-ee45dd43d312"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/kdLjvautP0A",
+    "title": "A live panel on the saying that one is a Christian before being black",
+    "maker": "A recorded live panel of black pastors and scholars (names in the captions not verified)"
+   }
+  ]
  }
 }
