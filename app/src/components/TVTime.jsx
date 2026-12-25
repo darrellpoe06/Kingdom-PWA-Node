@@ -32,6 +32,7 @@ import { TV_SHARING_ENABLED } from '../lib/tv-circle-sync.js';
 import TVCircle from './TVCircle.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { createDebouncer } from '../lib/table-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const BTN = 'text-[0.6875rem] uppercase tracking-wider px-2 py-1 focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -280,8 +281,14 @@ function ShowCard({ show, me, state, onStatus, onRate, onAddComment, onReact, on
             <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold">Watch it through The Way</span>
             <p className="text-xs text-[#1A1815]" style={serif}>{discernmentPromptFor(show.id)}</p>
           </div>
+          <div className="flex gap-1.5 mb-2">
+            <label className="sr-only" htmlFor={`cm-${show.id}`}>Add a comment</label>
+            <input id={`cm-${show.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
+              placeholder="What did you think? Keep it real…" className="flex-1 text-sm px-2 py-1 border border-[#E8E4DC] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={serif} />
+            <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white disabled:opacity-50`}>Post</button>
+          </div>
           <div className="space-y-2 mb-2">
-            {comments.length ? comments.map((c) => (
+            {comments.length ? newestFirst(comments).map((c) => (
               <div key={c.id} className="text-sm">
                 <span className="text-[0.6875rem] text-[#5A6E3D] font-semibold">{c.author}</span>
                 <p className="text-[#1A1815]" style={serif}>{c.text}</p>
@@ -299,12 +306,6 @@ function ShowCard({ show, me, state, onStatus, onRate, onAddComment, onReact, on
                 </div>
               </div>
             )) : <p className="text-xs text-[#5A5751] italic" style={serif}>No one’s said anything yet — start it off.</p>}
-          </div>
-          <div className="flex gap-1.5">
-            <label className="sr-only" htmlFor={`cm-${show.id}`}>Add a comment</label>
-            <input id={`cm-${show.id}`} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') send(); }}
-              placeholder="What did you think? Keep it real…" className="flex-1 text-sm px-2 py-1 border border-[#E8E4DC] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={serif} />
-            <button type="button" onClick={send} disabled={!draft.trim()} className={`${BTN} border border-[#B85838] text-[#B85838] hover:bg-[#B85838] hover:text-white disabled:opacity-50`}>Post</button>
           </div>
         </div>
       )}

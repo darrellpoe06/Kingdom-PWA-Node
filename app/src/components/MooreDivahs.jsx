@@ -28,6 +28,7 @@ import { parseBackfillLines, customersCsv, ordersCsv } from '../lib/moore-backfi
 import { QRCodeSVG } from 'qrcode.react';
 import { MOORE_SHARE_URL, MOORE_SHARE_URL_DISPLAY } from '../lib/moore-door.js';
 import { fetchDoorFeedback, setDoorFeedbackStatus, triageOrder, unhandledCount, openFaults, DOOR_FEEDBACK_AREAS } from '../lib/door-feedback-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const fmt$ = (cents) => (cents == null ? '—' : `$${(cents / 100).toFixed(2)}`);
 const SERIF = { fontFamily: '"Fraunces", serif' };
@@ -711,18 +712,18 @@ function MessagesSection() {
               </button>
               {openThread === t.customerUserId && (
                 <div className="mt-2">
+                  <form onSubmit={reply} className="mb-2 flex gap-2">
+                    <input aria-label="Reply to customer" placeholder="Reply…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-2 py-1.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
+                    <button type="submit" className="rounded-lg bg-[#B85838] px-3 py-1.5 text-sm font-semibold text-white">Send</button>
+                  </form>
                   <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-lg border border-[#E8E2D8] bg-[#FAF8F4] p-2">
-                    {t.messages.map((m, i) => (
+                    {newestFirst(t.messages).map((m, i) => (
                       <div key={i} className={`max-w-[85%] rounded-lg px-2 py-1 text-sm ${m.sender === 'steward' ? 'ml-auto border border-[#5A6E3D]' : 'border border-[#E8E2D8]'} text-[#1A1815]`}>
                         <span className="block text-xs text-[#5A5751]">{m.sender === 'steward' ? 'You' : 'Customer'} · {new Date(m.created_at).toLocaleString()}</span>
                         {m.body}
                       </div>
                     ))}
                   </div>
-                  <form onSubmit={reply} className="mt-2 flex gap-2">
-                    <input aria-label="Reply to customer" placeholder="Reply…" className="flex-1 rounded border border-[#E8E2D8] bg-white px-2 py-1.5 text-sm" value={draft} onChange={(e) => setDraft(e.target.value)} />
-                    <button type="submit" className="rounded-lg bg-[#B85838] px-3 py-1.5 text-sm font-semibold text-white">Send</button>
-                  </form>
                 </div>
               )}
             </div>

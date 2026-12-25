@@ -42,6 +42,7 @@ import {
   upcomingMeetings, meetingProviderLabel, meetingStatusLabel, MEETING_PROVIDERS,
   meetingSpaceLabel, canBookSpace, spaceCap,
 } from '../lib/ministry-meetings-sync.js';
+import { newestFirst } from '../lib/newest-first.js';
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -622,7 +623,7 @@ function TalkPanel({ messages, reportSkip, dmRoster }) {
 function GroupThread({ messages, reportSkip }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
-  const sorted = useMemo(() => messages.slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt))), [messages]);
+  const sorted = useMemo(() => newestFirst(messages), [messages]);
   const send = async () => {
     if (!draft.trim()) return;
     setBusy(true);
@@ -633,6 +634,13 @@ function GroupThread({ messages, reportSkip }) {
   return (
     <div className="space-y-3">
       <p className="text-xs text-[#5A5751]">Everyone in the ministry sees this thread. "Let no corrupt communication proceed out of your mouth, but that which is good to the use of edifying" (Ephesians 4:29).</p>
+      <label className="block">
+        <span className={LABEL}>Message the whole ministry</span>
+        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} className={FIELD} placeholder="Reminder: be here by 9:45 Sunday…" />
+      </label>
+      <div className="flex justify-end">
+        <button type="button" disabled={busy || !draft.trim()} onClick={send} className={`${BTN} bg-[#B85838] text-white disabled:opacity-50`}>{busy ? 'Sending…' : 'Send to everyone'}</button>
+      </div>
       <div className="border border-[#E8E4DC] bg-[#FAF8F4] p-3 max-h-72 overflow-y-auto space-y-2" aria-live="polite">
         {sorted.length === 0 && <p className="text-xs text-[#5A5751]">No messages yet. Deacon Anderson can send the first word.</p>}
         {sorted.map((m) => (
@@ -640,13 +648,6 @@ function GroupThread({ messages, reportSkip }) {
             <span className="font-medium text-[#1A1815]">{m.displayName}:</span> <span className="text-[#1A1815]">{m.body}</span>
           </div>
         ))}
-      </div>
-      <label className="block">
-        <span className={LABEL}>Message the whole ministry</span>
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={2} className={FIELD} placeholder="Reminder: be here by 9:45 Sunday…" />
-      </label>
-      <div className="flex justify-end">
-        <button type="button" disabled={busy || !draft.trim()} onClick={send} className={`${BTN} bg-[#B85838] text-white disabled:opacity-50`}>{busy ? 'Sending…' : 'Send to everyone'}</button>
       </div>
     </div>
   );

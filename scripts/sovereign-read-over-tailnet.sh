@@ -86,8 +86,8 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts)"; exit 2 ;;
 esac
 case "$DAYS" in
   ''|*[!0-9]*) echo "::error::days must be a whole number, got '$DAYS'"; exit 2 ;;
@@ -270,6 +270,41 @@ elif [ "$MODE" = "waiting" ]; then
             || ', by a member: ' || count(*) FILTER (WHERE lower(coalesce((SELECT u.email FROM auth.users u WHERE u.id = a.created_by), '')) <> ALL (public.lesson_governor_emails()) AND a.created_by IS NOT NULL)
             FROM agent_inbox a WHERE a.tags @> '[\"lesson\"]'::jsonb AND NOT (a.tags ?| array['lesson-approved', 'lesson-declined', 'voice-failed'])"
   psql_q "SELECT 'rentals.' || column_name || ' may be empty: ' || is_nullable || ', starts as: ' || coalesce(column_default, 'nothing') FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'rentals' AND column_name IN ('monthly_rent', 'property_type')"
+elif [ "$MODE" = "accounts" ]; then
+  # ONE PERSON, ONE ACCOUNT (DR-2377). How many accounts carry an email, a phone,
+  # or both; and for each pair already known to be one person, how many rows each
+  # side holds in every column that points at an account. Counts and column names
+  # only: no address, no number, no row contents. Accounts show 8 characters of id.
+  echo "---ACCOUNTS---"
+  psql_q "SELECT 'accounts='||count(*)||' phone_login='||count(*) FILTER (WHERE email LIKE '%@phone.poetech.us')
+            ||' email_login='||count(*) FILTER (WHERE email NOT LIKE '%@phone.poetech.us')
+            ||' email_with_phone_kept='||count(*) FILTER (WHERE email NOT LIKE '%@phone.poetech.us' AND coalesce(raw_user_meta_data->>'phone','')<>'')
+            ||' phone_with_contact_email='||count(*) FILTER (WHERE email LIKE '%@phone.poetech.us' AND coalesce(raw_user_meta_data->>'contact_email','')<>'')
+            ||' signed_in_30_days='||count(*) FILTER (WHERE last_sign_in_at > now() - interval '30 days')
+            ||' latest_sign_in='||coalesce(max(last_sign_in_at)::text,'none') FROM auth.users"
+  echo "---PASSWORD-KIND---"
+  psql_q "SELECT left(coalesce(encrypted_password,'none'),4)||' x'||count(*) FROM auth.users GROUP BY 1"
+  echo "---LINKED-PAIRS---"
+  psql_q "SELECT left(primary_user::text,8)||' <- '||left(door_user::text,8)||' since '||created_at::date FROM public.person_links"
+  echo "---ROWS-ON-EACH-SIDE--- (table.column primary|door)"
+  psql_q "WITH cols AS (
+            SELECT n.nspname s, c.relname t, a.attname col
+              FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+              JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum=k.conkey[1]
+             WHERE k.contype='f' AND k.confrelid='auth.users'::regclass AND n.nspname='public' AND c.relname<>'person_links'),
+          n AS (SELECT cols.t, cols.col, l.primary_user, l.door_user,
+                 (xpath('//c/text()', query_to_xml(format('SELECT count(*) c FROM %I.%I WHERE %I=%L', s, t, col, l.primary_user),false,true,'')))[1]::text::int p,
+                 (xpath('//c/text()', query_to_xml(format('SELECT count(*) c FROM %I.%I WHERE %I=%L', s, t, col, l.door_user),false,true,'')))[1]::text::int d
+                FROM cols, public.person_links l)
+          SELECT t||'.'||col||' '||p||'|'||d FROM n WHERE d>0 ORDER BY 1"
+  echo "---ID-COLUMNS-WITH-NO-KEY--- (uuid columns named like a person, not tied to an account)"
+  psql_q "SELECT string_agg(table_name||'.'||column_name, ' ' ORDER BY table_name) FROM information_schema.columns c
+           WHERE table_schema='public' AND data_type='uuid' AND column_name ~ '(user|owner|_by|person|author|member)'
+             AND EXISTS (SELECT 1 FROM information_schema.tables t WHERE t.table_schema='public' AND t.table_name=c.table_name AND t.table_type='BASE TABLE')
+             AND NOT EXISTS (SELECT 1 FROM pg_constraint k JOIN pg_attribute a ON a.attrelid=k.conrelid AND a.attnum=k.conkey[1]
+                              WHERE k.contype='f' AND k.confrelid='auth.users'::regclass AND k.conrelid=(quote_ident(c.table_name))::regclass AND a.attname=c.column_name)"
+  echo "---CRYPT---"
+  psql_q "SELECT coalesce(string_agg(e.extname||' in '||n.nspname,', '),'pgcrypto absent') FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE e.extname='pgcrypto'"
 elif [ "$MODE" = "instances" ]; then
   echo "---INSTANCES---"
   # Each instance, with how many rows of each asked-about table point at it.

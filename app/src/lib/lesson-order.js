@@ -18,6 +18,7 @@
 // Level 1) keep the course's own order and its own week count — there is no
 // lesson number to read, and inventing one would be painting.
 // =============================================================================
+import { likesOf, lessonLikeId } from './likes-store.js';
 import { divisionOf, wantsSections, LESSON_DIVISIONS } from './lesson-sections.js';
 
 /** The lesson's own number from its id ("ll192-…" → 192, "sov3-…" → 3); null when the id carries none. */
@@ -166,6 +167,8 @@ export const LESSON_ORDERS = [
   { key: 'divisions', label: 'By the Word’s divisions' },
   // DR-1775: the lesson-level twin of the course sort's "Recently opened by you" (DR-0686).
   { key: 'opened', label: 'Recently opened by you' },
+  // DR-2379: "allowed to see what others like the most".
+  { key: 'liked', label: 'Most liked' },
 ];
 // ALL LESSONS OPENS ON THE LATEST (DR-1808). Darrell 2026-12-08: "opening All Lessons should show the
 // latest list of All Lessons... in chronological order based on today's latest." A numbered course's
@@ -188,11 +191,12 @@ export function datesFollowNumbers(schedule) {
 }
 
 /** The orders this course can offer: numbered → first/newest; unnumbered → course order; every course → A to Z / Z to A; shelved → divisions too. */
-export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated, opened = false }) {
+export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated, opened = false, liked = false }) {
   return LESSON_ORDERS
     .filter((o) => {
       if (o.key === 'divisions') return !!hasSections;
       if (o.key === 'opened') return !!opened;
+      if (o.key === 'liked') return !!liked;
       if (o.key === 'course') return !numbered;
       if (o.key === 'number' || o.key === 'newest') return !!numbered;
       return true;
@@ -227,7 +231,7 @@ const ORDER_ALIASES = { order: 'number', az: 'title', za: 'title-desc' };
 export function canonicalOrder(order) {
   return ORDER_ALIASES[order] || order;
 }
-export function sortLessons(list, order, { lessonOf = (x) => x, titleOf = null, openedAt = () => 0 } = {}) {
+export function sortLessons(list, order, { lessonOf = (x) => x, titleOf = null, openedAt = () => 0, courseKey = '' } = {}) {
   const key = canonicalOrder(order);
   const rows = (Array.isArray(list) ? list : []).map((x, i) => {
     const m = lessonOf(x) || {};
@@ -257,6 +261,10 @@ export function sortLessons(list, order, { lessonOf = (x) => x, titleOf = null, 
     };
     return out(rows.sort((a, b) => r(a) - r(b) || byNumber(a, b)));
   }
+  if (key === 'liked') {
+    const at = (y) => likesOf('lesson', lessonLikeId(courseKey, y.m.id)).likes;
+    return out(rows.sort((a, b) => (at(b) - at(a)) || -byNumber(a, b)));
+  }
   if (key === 'opened') {
     const at = (y) => Number(openedAt(y.m.id)) || 0;
     return out(rows.sort((a, b) => (at(b) - at(a)) || byNumber(a, b)));
@@ -270,12 +278,12 @@ export function orderLessons(list, order) {
 }
 
 /** The orders a course's schedule can honestly offer, computed the one way every list computes it. */
-export function courseOrders(schedule, { opened = false } = {}) {
+export function courseOrders(schedule, { opened = false, courseKey = '' } = {}) {
   const list = Array.isArray(schedule) ? schedule : [];
   const numbered = isNumberedCourse(list);
   const dated = list.some((m) => m && m.added);
   const numberIsOldest = numbered && datesFollowNumbers(list);
-  return ordersFor({ numbered, hasSections: wantsSections(list), dated, numberIsOldest, opened });
+  return ordersFor({ numbered, hasSections: wantsSections(list), dated, numberIsOldest, opened, liked: !!courseKey && list.some((m) => m && likesOf('lesson', lessonLikeId(courseKey, m.id)).likes > 0) });
 }
 
 /** The pick if this course offers it, else the course's first order. The kept pick itself is never overwritten. */

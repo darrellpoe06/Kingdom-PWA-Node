@@ -314,6 +314,11 @@ export default function LearnStudioPreview({
           moreLessons={moreLessons}
           prevLesson={neighborLessons(active.lesson, active.course, activeCourseKey).prev}
           nextLesson={neighborLessons(active.lesson, active.course, activeCourseKey).next}
+          courseTitle={(active.course && active.course.meta && active.course.meta.title) || ''}
+          onCourseList={() => {
+            closeLesson();
+            setCourseRequest({ key: activeCourseKey, nonce: Date.now() });
+          }}
           onOpenOther={openOther}
           onPresent={presentLesson}
           onFullPage={() => {

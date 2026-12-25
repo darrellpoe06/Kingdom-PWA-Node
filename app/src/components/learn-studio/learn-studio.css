@@ -402,7 +402,12 @@
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 22px 18px;
 }
+.ls-cardbox {
+  position: relative;
+  min-width: 0;
+}
 .ls-card {
+  width: 100%;
   background: none;
   border: 0;
   padding: 0;
@@ -1042,11 +1047,13 @@
   flex-wrap: wrap;
 }
 /* ONE LINE PER LESSON (DR-1729): Play sits at the end of its row, not on a line of its own under it. */
+.ls-inorder-li--rx,
 .ls-inorder-li--play {
   display: flex;
   align-items: center;
   gap: 8px;
 }
+.ls-inorder-li--rx > .ls-inorder-row,
 .ls-inorder-li--play > .ls-inorder-row {
   flex: 1 1 auto;
   min-width: 0;

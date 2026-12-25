@@ -31,6 +31,7 @@ import {
 } from '../lib/venue-rental.js';
 import { mergeRateCard, finalPaymentDueDate, finalPaymentOverdue } from '../lib/venue-commercial-rates.js';
 import { RateCardPanel, CommercialQuoteBuilder, usd } from './CommercialRateCard.jsx';
+import { newestFirst } from '../lib/newest-first.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const STATUS_LABEL = {
@@ -146,19 +147,6 @@ function CorrespondenceThread({ bookingId, viewerIsStaff }) {
       <p className="text-[0.6875rem] text-[#5A5751] mt-0.5" style={serif}>
         Shared with the church’s event and media team — so someone can always pick it up. It can’t be edited or deleted.
       </p>
-      {!loaded && <p className="text-xs text-[#5A5751] mt-2" style={serif}>Loading…</p>}
-      {loaded && messages.length === 0 && <p className="text-xs text-[#5A5751] mt-2" style={serif}>No messages yet.</p>}
-      {messages.length > 0 && (
-        <ul className="mt-2 space-y-2">
-          {messages.map((m) => (
-            <li key={m.id} className="text-xs" style={serif}>
-              <span className="font-semibold text-[#1A1815]">{who(m)}</span>
-              <span className="text-[#5A5751]"> · {m.createdAt ? new Date(m.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
-              <p className="text-[#1A1815] mt-0.5 whitespace-pre-wrap break-words">{m.body}</p>
-            </li>
-          ))}
-        </ul>
-      )}
       <div className="flex gap-2 mt-2">
         <input
           type="text"
@@ -174,6 +162,19 @@ function CorrespondenceThread({ bookingId, viewerIsStaff }) {
         </button>
       </div>
       {sendState === 'error' && <p className="text-xs text-[#7A1F1F] mt-1" aria-live="assertive" style={serif}>That message did NOT send — please try again.</p>}
+      {!loaded && <p className="text-xs text-[#5A5751] mt-2" style={serif}>Loading…</p>}
+      {loaded && messages.length === 0 && <p className="text-xs text-[#5A5751] mt-2" style={serif}>No messages yet.</p>}
+      {messages.length > 0 && (
+        <ul className="mt-2 space-y-2">
+          {newestFirst(messages).map((m) => (
+            <li key={m.id} className="text-xs" style={serif}>
+              <span className="font-semibold text-[#1A1815]">{who(m)}</span>
+              <span className="text-[#5A5751]"> · {m.createdAt ? new Date(m.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
+              <p className="text-[#1A1815] mt-0.5 whitespace-pre-wrap break-words">{m.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

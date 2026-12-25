@@ -128,7 +128,7 @@ describe('both of a person’s sign-ins are brought level before the household i
     const c = fake('u1');
     await shareHouseholdsOnce(c);
     await shareHouseholdsOnce(c);
-    expect(c.calls).toEqual(['share_my_households_across_my_sign_ins']);
+    expect(c.calls).toEqual(['my_ways_in', 'share_my_households_across_my_sign_ins']); // DR-2377: first, is this account now part of another
   });
   it('never asks for nobody, and a database without 0319 never breaks sign-in', async () => {
     const none = fake(null);
