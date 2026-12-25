@@ -2510,5 +2510,18 @@
     "maker": "THE YELLOW MIC"
    }
   ]
+ },
+ "ll638": {
+  "rows": [
+   "0e80376f-1ac7-4b7c-b70c-3d82d435689f"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://youtu.be/PqPvhJwUPX8",
+    "title": "A podcast arguing James, not Peter, led the first church",
+    "maker": "Aaron Abke"
+   }
+  ]
  }
 }

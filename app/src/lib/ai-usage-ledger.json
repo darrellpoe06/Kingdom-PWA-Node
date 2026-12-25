@@ -5268,6 +5268,21 @@
       "notes": "Traced in code and matched to two screenshots; live rows not read. Removal of false rows already written is not in this change, re-review 2026-11-21."
     },
     {
+      "id": "l638-other-foundation",
+      "date": "2026-12-25",
+      "task": "L638 lesson from app row 0e80376f",
+      "drs": [
+        "DR-2365"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "words-read-at-every-size",
       "date": "2026-11-18",
       "task": "Words read at every size: the Love Corner grids collapse with the text (hero flex-wrap, auto-fit grids, overflow-wrap anywhere); the layout probe gains a WORDS READ pass (church door, 4 widths x 3 sizes: squeezed prose, cut-off words, colliding labels) with a self-test",
