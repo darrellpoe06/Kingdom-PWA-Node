@@ -10140,6 +10140,21 @@
       "notes": ""
     },
     {
+      "id": "l625-thy-seed-and-her-seed",
+      "date": "2026-12-25",
+      "task": "L625 lesson from app rows 79b47530 and 2fba73c5",
+      "drs": [
+        "DR-2351"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "lesson-how-a-link-becomes-a-lesson",
       "date": "2026-12-01",
       "task": "One Technology lesson, dsi18 in Data Systems: how a link becomes a Word-first lesson, the whole road read off the code",
