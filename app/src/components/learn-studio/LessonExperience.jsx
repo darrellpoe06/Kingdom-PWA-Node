@@ -315,7 +315,7 @@ export default function LessonExperience({
   // The way this lesson is being used is the way the next one opens (DR-1808).
   useEffect(() => {
     if (!(toExam && mode === initialMode)) rememberLessonMode(mode); // an exam is not how the next lesson opens
-  }, [mode]);
+  }, [mode, toExam, initialMode]);
   // THE PAGE'S OWN LIGHT (Darrell 2026-11-25: "dark mode needs to respect the wishes of the dark
   // mode... why so much white?" and "the screen's brightness is what some people really want... at
   // least an option"). Both are kept: the cream page stays, and one press turns the page dark. The
