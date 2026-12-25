@@ -75,6 +75,13 @@ describe('a device still on the account that moved', () => {
     expect(await A.comeHome(S.supabase, null)).toBe(false);
     expect(H.set).toHaveLength(0);
   });
+  it('a server that never answers does not hold the app closed', async () => {
+    vi.useFakeTimers();
+    const p = A.settleAccountOnce({ rpc: () => new Promise(() => {}) });
+    await vi.advanceTimersByTimeAsync(4000);
+    vi.useRealTimers();
+    expect(await p).toBe(false);
+  });
   it('a private message sealed to this device under the earlier account still opens', async () => {
     const store = new Map(); const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
     const mine = await ensureDmKeypair('earlier', { storage });

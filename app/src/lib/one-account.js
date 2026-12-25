@@ -84,7 +84,13 @@ export async function comeHome(client, ways, opts = {}) {
 let settled = null;
 /** Once per page load: a device on an account that was joined into another moves home. Never throws, never signs anyone out. */
 export function settleAccountOnce(client) {
-  if (!settled) settled = myWaysIn(client).then((w) => comeHome(client, w)).catch(() => false);
+  // Opening the app never waits on this for long: past 4 seconds it goes on, and the move finishes behind it.
+  if (!settled) {
+    settled = Promise.race([
+      myWaysIn(client).then((w) => comeHome(client, w)).catch(() => false),
+      new Promise((go) => { setTimeout(() => go(false), 4000); }),
+    ]);
+  }
   return settled;
 }
 /** Test seam. */
