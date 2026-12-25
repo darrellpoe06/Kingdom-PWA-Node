@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// DR-2350: under a verse whose word has moved, one press says what it means now and opens the same
+// DR-2360: under a verse whose word has moved, one press says what it means now and opens the same
 // verse in today's English. The King James verse itself is never touched.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import React, { act } from 'react';

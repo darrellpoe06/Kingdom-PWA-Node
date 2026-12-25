@@ -125,7 +125,7 @@ describe('the guard ensures its own merge base (DR-1350)', () => {
     expect(fetches.filter((c) => c.includes('--deepen') || c.includes('--unshallow')), 'the expensive paths stay behind a missing merge base').toEqual([]);
   });
 
-  it('PROVEN TO CATCH: a full copy is never trimmed by the refresh (DR-2350)', () => {
+  it('PROVEN TO CATCH: a full copy is never trimmed by the refresh (DR-2360)', () => {
     const { run, calls } = fake([true]);
     expect(ensureBase('origin/main', run, false)).toBe(true);
     expect(calls[0]).toBe('fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main');
