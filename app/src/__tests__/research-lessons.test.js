@@ -5,7 +5,7 @@
 // Research page had nowhere to say so. The tag shapes below are the real ones
 // read off those rows that day (ids and bodies left out).
 import { describe, it, expect } from 'vitest';
-import { lessonRowState, researchLessonSummary, whyWaiting, FALLBACK_HOURS } from '../lib/research-lessons.js';
+import { lessonRowState, researchLessonSummary, whyWaiting, FALLBACK_HOURS, paceOf, paceWords } from '../lib/research-lessons.js';
 
 const NOW = Date.parse('2026-12-08T17:00:00Z');
 const base = ['lesson', 'from-research'];
@@ -77,5 +77,33 @@ describe('the summary the page prints', () => {
   it('no rows, or nothing filed from research: zero filed (the page then draws no strip)', () => {
     expect(researchLessonSummary([], NOW).filed).toBe(0);
     expect(researchLessonSummary(null, NOW).filed).toBe(0);
+  });
+});
+
+describe('how long the line takes, from what really happened (DR-2343)', () => {
+  const D = 86400000;
+  it('clears on a day when more go out than come in', () => {
+    const p = paceOf({ waiting: 21, built: 42, filed: 21 }, NOW);
+    expect(p.clears).toBe(NOW + 7 * D);
+    expect(paceWords(p, 21)).toMatch(/21 came in and 42 were built\. At that pace the line is clear about/);
+  });
+  it('says so when it will never clear, and when nothing moves', () => {
+    expect(paceWords(paceOf({ waiting: 10, built: 5, filed: 9 }, NOW), 10)).toMatch(/More come in than go out/);
+    expect(paceWords(paceOf({ waiting: 10, built: 0, filed: 3 }, NOW), 10)).toMatch(/The line is not moving\./);
+    expect(paceWords(paceOf({ waiting: 0, built: 1, filed: 1 }, NOW), 0)).toBe('');
+  });
+  it('counts what was built this week by the day it was built', () => {
+    const rows = [row(['lesson-captured', 'build:published@2026-12-07T12:00:00Z'], '2026-11-01T00:00:00Z'), row(['lesson-captured', 'build:published@2026-11-07T12:00:00Z'], '2026-11-01T00:00:00Z'), row([], '2026-12-06T00:00:00Z')];
+    expect(researchLessonSummary(rows, NOW).pace).toMatchObject({ built: 1, filed: 1 });
+  });
+  it('counts a link sent twice once, and a finished copy finishes both', () => {
+    const src = 'research-source:one';
+    const s = researchLessonSummary([row([src]), row([src, 'lesson-captured', 'lesson-id:ll1']), row(['research-source:two']), row(['research-source:two'])], NOW);
+    expect(s).toMatchObject({ rows: 4, filed: 2, built: 1, waiting: 1, lessons: 1 });
+    expect(s.reasons.reduce((n, r) => n + r.n, 0)).toBe(1); // the reasons add up to what waits
+  });
+  it('knows the tower’s own words now', () => {
+    expect(whyWaiting(['build-reason:no version passed every gate (1 written): tower-right the staged write reached its budget at part senior-4'])).toBe('The tower ran out of time before it finished writing.');
+    expect(whyWaiting(['build-reason:placement sovereign-ai is built by the hourly Routine; this builder writes Living Lessons'])).toMatch(/another course/);
   });
 });
