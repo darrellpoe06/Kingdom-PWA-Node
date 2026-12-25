@@ -1447,7 +1447,7 @@ const NODES = [
   wf('one-account-e2e.yml', {
     id: 'one-account-e2e', name: 'Two accounts become one, with real sign-ins',
     purpose: 'Signs in for real by phone, email and link, joins two made-up accounts both ways, and takes them apart, before a change to that road can reach a person (DR-2377).',
-    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [], seeds: ['db-migrate'],
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [], seeds: [],
   }),
   wf('pr-janitor.yml', {
     id: 'pr-janitor', name: 'PR janitor', purpose: 'Closes PRs that carry nothing beyond main.',
