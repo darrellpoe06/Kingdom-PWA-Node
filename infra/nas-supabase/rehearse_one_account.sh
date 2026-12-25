@@ -33,9 +33,14 @@ in_db sh -c "pg_dump -h 127.0.0.1 -U supabase_admin -d postgres -n public -n aut
 echo "steps of the copy that did not take: $(grep -c ERROR /tmp/rehearse.err)"
 grep ERROR /tmp/rehearse.err | sed 's/.*ERROR: */ /' | cut -c1-110 | sort | uniq -c | sort -rn | head -8
 sql -d $COPY -v ON_ERROR_STOP=1 --single-transaction -f - < "$MIG" >/dev/null || { echo "0393 did not apply to the copy"; exit 1; }
+for f in /tmp/oa/m/*.sql; do sql -d $COPY -v ON_ERROR_STOP=1 --single-transaction -f - < "$f" >/dev/null || { echo "$(basename "$f") did not apply to the copy"; exit 1; }; done
+for f in /tmp/oa/t/*.sql; do
+  sql -d $COPY -f - < "$f" 2>&1 | grep -E "ERROR|SMOKE: PASS" | cut -c1-200 | tee /tmp/oa/said
+  grep -q "SMOKE: PASS" /tmp/oa/said || { echo "$(basename "$f") FAILED on the copy"; exit 1; }
+done
 
 echo "---REHEARSING---"
-sql -d $COPY -v ON_ERROR_STOP=1 -f - <<'SQL'
+sql -d $COPY -v ON_ERROR_STOP=1 -f - > /tmp/oa/rehearsal 2>&1 <<'SQL'
 SET search_path = public, extensions;
 CREATE FUNCTION pg_temp.prints() RETURNS TABLE (tbl text, n bigint, print text) LANGUAGE plpgsql AS $$
 DECLARE r record;
@@ -59,6 +64,24 @@ SELECT 'seats on the kept account: '||(SELECT count(*) FROM instance_members m W
 CREATE TEMP TABLE a AS SELECT * FROM pg_temp.prints();
 SELECT 'tables that lost a row: '||coalesce(string_agg(b.tbl, ' '), 'none') FROM b JOIN a USING (tbl) WHERE a.n < b.n;
 SELECT 'left where they were: '||coalesce(string_agg(tbl||'.'||col||' '||n, ', '), 'none') FROM (SELECT tbl, col, count(*) n FROM account_join_moves WHERE NOT moved GROUP BY 1, 2 ORDER BY 1) x;
+-- What stayed: is it the same as what the kept account already has? Column NAMES only, never a value.
+CREATE FUNCTION pg_temp.stayed() RETURNS SETOF text LANGUAGE plpgsql AS $$
+DECLARE m record; p record; old jsonb; best text; bestn int; k jsonb; d text; dn int; w text;
+BEGIN
+  SELECT * INTO p FROM pair;
+  FOR m IN SELECT DISTINCT tbl, col, row_key FROM account_join_moves WHERE NOT moved ORDER BY 1 LOOP
+    w := (SELECT string_agg(format('t.%1$I::text = $1->>%1$L', x), ' AND ') FROM jsonb_object_keys(m.row_key) x);
+    EXECUTE format('SELECT to_jsonb(t) FROM public.%I t WHERE %s LIMIT 1', m.tbl, w) INTO old USING m.row_key;
+    bestn := 999; best := 'no row of its own';
+    FOR k IN EXECUTE format('SELECT to_jsonb(t) FROM public.%I t WHERE t.%I = $1', m.tbl, m.col) USING p.keep LOOP
+      SELECT count(*), coalesce(string_agg(o.key, ',' ORDER BY o.key), '') INTO dn, d FROM jsonb_each_text(old) o
+        WHERE o.key NOT IN (m.col, 'id') AND o.value IS DISTINCT FROM k->>o.key;
+      IF dn < bestn THEN bestn := dn; best := d; END IF;
+    END LOOP;
+    RETURN NEXT m.tbl || ': ' || CASE WHEN bestn = 0 THEN 'the same' ELSE 'differs in ' || best END;
+  END LOOP;
+END $$;
+SELECT 'stayed: '||x||'  x'||count(*) FROM pg_temp.stayed() x GROUP BY x ORDER BY x;
 SELECT 'moved: '||string_agg(tbl||'.'||col||' '||n, ', ') FROM (SELECT tbl, col, count(*) n FROM account_join_moves WHERE moved GROUP BY 1, 2 ORDER BY 3 DESC) x;
 SELECT 'other accounts whose sign-in changed: '||count(*) FROM ub JOIN auth.users u USING (id), pair p WHERE u.id NOT IN (p.keep, p.retire) AND (u.email, u.encrypted_password) IS DISTINCT FROM (ub.email, ub.encrypted_password);
 SELECT 'put back: '||account_unjoin((r->>'joined')::uuid) FROM j;
@@ -66,4 +89,9 @@ CREATE TEMP TABLE z AS SELECT * FROM pg_temp.prints();
 SELECT 'different after putting back: '||coalesce(string_agg(b.tbl, ' '), 'none') FROM b JOIN z USING (tbl) WHERE z.print <> b.print;
 SELECT 'sign-ins different after putting back: '||count(*) FROM ub JOIN auth.users u USING (id) WHERE (u.email, u.encrypted_password) IS DISTINCT FROM (ub.email, ub.encrypted_password);
 SQL
-echo "---DONE---"
+cat /tmp/oa/rehearsal
+for want in "accepted=true" "opens the kept account: true; its password is the one it had: true" "opens the kept account: true; its PIN is the one it had: true" \
+  "tables that lost a row: none" "other accounts whose sign-in changed: 0" "different after putting back: none" "sign-ins different after putting back: 0"; do
+  grep -qF "$want" /tmp/oa/rehearsal || { echo "REHEARSAL NOT CLEAN: $want"; exit 1; }
+done
+echo "---REHEARSAL CLEAN---"

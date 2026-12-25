@@ -41,7 +41,7 @@ concurrency:
 jobs:
   read:
     runs-on: house
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -55,4 +55,14 @@ jobs:
       - name: Ask the sovereign database
         env:
           NAS_SSH_KEY: ${{ secrets.NAS_SSH_KEY }}
-        run: bash scripts/sovereign-read-over-tailnet.sh "${{ inputs.what }}" "${{ inputs.days }}" "${{ inputs.functions }}" "${{ inputs.tables }}"
+        run: |
+          set -u; umask 077; K=$(mktemp); printf '%s\n' "$NAS_SSH_KEY" > "$K"; trap 'rm -f "$K"' EXIT
+          H=$(sed -n 's/^NAS_HOST="*${NAS_HOST:-\([^}]*\)}.*/\1/p' scripts/sovereign-read-over-tailnet.sh | head -1)
+          S="ssh -i $K -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o BatchMode=yes -o LogLevel=ERROR $H"
+          P=infra/supabase
+          mkdir -p oa/m oa/t; cp $P/migrations-auto/0399-* $P/migrations-auto/0400-* oa/m/; cp $P/tests/0393-one-account-smoke.sql $P/tests/0399-* $P/tests/0400-* oa/t/
+          cp $P/migrations-auto/0393-* oa/0393.sql; cp infra/nas-supabase/rehearse_one_account.sh infra/nas-supabase/join_one_account.sh oa/
+          tar cf - oa | $S 'rm -rf /tmp/oa; tar xf - -C /tmp'
+          $S 'sh /tmp/oa/rehearse_one_account.sh /tmp/oa/0393.sql < /dev/null' 2>&1 | tee said.txt
+          grep -q -- '---REHEARSAL CLEAN---' said.txt || { echo "::error::the rehearsal was not clean; nothing was joined"; $S 'rm -rf /tmp/oa'; exit 1; }
+          $S 'sh /tmp/oa/join_one_account.sh < /dev/null; x=$?; rm -rf /tmp/oa; exit $x' 2>&1
