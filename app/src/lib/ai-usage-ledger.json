@@ -5572,6 +5572,21 @@
       "notes": "Darrell: Why can't we do it another way, we designed it. Applies DR-1360."
     },
     {
+      "id": "l627-upon-this-rock",
+      "date": "2026-12-25",
+      "task": "L627 lesson from app row 5bd98bf4",
+      "drs": [
+        "DR-2353"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "money-workbook-routing-2026-12-16",
       "date": "2026-12-16",
       "task": "Route multi-sheet workbooks from the Upload panel to the review screen",

@@ -144,6 +144,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // 2026-12-25, train 24: the Bereans' test of a word history, and the body of Christ.
+    'll627-',
     // 2026-12-25, train 24: Revelation 12 read by the Word, the seed war and the remnant.
     'll625-',
     // 2026-12-24, train 23: what the Word says of blood, and the only Blood that gives life.

@@ -44,4 +44,3 @@ describe('L625 — the date the Word does not give, the seed war, why He allows 
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
-
