@@ -891,6 +891,31 @@
   color: var(--ls-text);
   text-align: left;
 }
+.ls-minibox {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.ls-minibox > .ls-mini {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ls-mini-list--pictures > .ls-minibox {
+  position: relative;
+  align-items: stretch;
+}
+.ls-mini-list--pictures > .ls-minibox > .rx {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+}
+.ls-mini-list--pictures > .ls-minibox .ls-mini-body {
+  padding-bottom: 34px;
+}
+.ls-course-like {
+  margin: 0 0 10px;
+}
 .ls-mini:hover {
   border-color: var(--ls-gold);
 }

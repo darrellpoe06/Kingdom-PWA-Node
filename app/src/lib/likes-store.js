@@ -28,6 +28,13 @@ export function mostLiked(rows) {
     .sort((a, b) => rows[b].likes - rows[a].likes || a.localeCompare(b));
 }
 
+/** Any list, the most hearts first; everything with none keeps the order it had. */
+export const byHearts = (list, rows, idOf) =>
+  list
+    .map((x, i) => [x, i, (rows && rows[idOf(x)] && rows[idOf(x)].likes) || 0])
+    .sort((a, b) => b[2] - a[2] || a[1] - b[1])
+    .map(([x]) => x);
+
 /** What this person gave a heart, the most liked first. */
 export const mineLiked = (rows) => mostLiked(Object.fromEntries(Object.entries(rows || {}).filter(([, r]) => r.mine)));
 

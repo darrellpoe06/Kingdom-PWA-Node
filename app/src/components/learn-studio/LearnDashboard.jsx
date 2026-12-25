@@ -13,6 +13,8 @@
 // lesson cover already shipped (courseCovers); a course without one shows its
 // own code on a panel -- never a blank, never new art.
 // =============================================================================
+import LikeButton from '../LikeButton.jsx';
+import { byHearts, useLikes } from '../../lib/likes.js';
 import React, { useMemo, useState } from 'react';
 import {
   libraryStanding,
@@ -46,6 +48,9 @@ export function coversFor(index, preview) {
   return courseCovers(index ? [...index.values()] : [], { preview });
 }
 
+/** The courses people gave the most hearts, first (DR-2379). */
+const HEARTS = { key: 'hearts', label: 'Most hearts' };
+
 /** One course as a compact row: small cover, full title, count, where you stand, a gold meter. */
 export function CourseRow({ course, cover, ctx, onOpen, kicker = null, note = null, code = null }) {
   const total = courseLessonCount(course);
@@ -53,21 +58,24 @@ export function CourseRow({ course, cover, ctx, onOpen, kicker = null, note = nu
   const pct = total ? Math.floor((s.done / total) * 100) : 0;
   const c = code || course.code || '';
   return (
-    <button type="button" className={`ls-mini ${RING}`} onClick={() => onOpen(keyOf(course))} data-testid={`ls-course-${keyOf(course)}`}>
-      <MiniThumb image={cover} label={c || titleOf(course).slice(0, 2)} />
-      <span className="ls-mini-body">
-        {kicker && <span className="ls-mini-kicker">{kicker}</span>}
-        <span className="ls-mini-title">{titleOf(course)}</span>
-        <span className="ls-mini-meta">
-          {c ? `${c} · ` : ''}
-          {lessonsWord(total)} · {note || courseStandingLabel(course, ctx)}
-          {s.state === 'completed' ? ' ✓' : ''}
+    <div className="ls-minibox">
+      <button type="button" className={`ls-mini ${RING}`} onClick={() => onOpen(keyOf(course))} data-testid={`ls-course-${keyOf(course)}`}>
+        <MiniThumb image={cover} label={c || titleOf(course).slice(0, 2)} />
+        <span className="ls-mini-body">
+          {kicker && <span className="ls-mini-kicker">{kicker}</span>}
+          <span className="ls-mini-title">{titleOf(course)}</span>
+          <span className="ls-mini-meta">
+            {c ? `${c} · ` : ''}
+            {lessonsWord(total)} · {note || courseStandingLabel(course, ctx)}
+            {s.state === 'completed' ? ' ✓' : ''}
+          </span>
+          <span className="ls-meter" aria-hidden="true">
+            <span style={{ width: `${pct}%` }} />
+          </span>
         </span>
-        <span className="ls-meter" aria-hidden="true">
-          <span style={{ width: `${pct}%` }} />
-        </span>
-      </span>
-    </button>
+      </button>
+      <LikeButton kind="course" id={keyOf(course)} what={titleOf(course)} look="row" />
+    </div>
   );
 }
 
@@ -81,7 +89,7 @@ export default function LearnDashboard({ courses, index, preview = false, ctx, o
   const all = useMemo(() => libraryStanding(courses, ctx), [courses, ctx]);
   const fruit = useMemo(() => lowHangingFruit(courses, ctx), [courses, ctx]);
   const departments = useMemo(() => learnDepartments(courses), [courses]);
-  const sorts = useMemo(() => courseSortsFor(courses, ctx).filter((o) => o.key !== 'latest'), [courses, ctx]);
+  const sorts = useMemo(() => [...courseSortsFor(courses, ctx).filter((o) => o.key !== 'latest'), HEARTS], [courses, ctx]);
   const [dept, setDept] = useState('all');
   const [showAll, setShowAll] = useState(false);
   const [sort, setSortState] = useState(() =>
@@ -123,14 +131,14 @@ export default function LearnDashboard({ courses, index, preview = false, ctx, o
     return d ? d.courses : courses;
   }, [departments, dept, courses]);
   // organizeCourses gives each course its department code (e.g. LL-101), the same one the classic picker shows.
-  const ordered = useMemo(
-    () =>
-      organizeCourses(pool, sort, ctx)
-        .flatMap((g) => g.courses)
-        .filter((c) => show === 'all' || courseStanding(c, ctx).state === show)
-        .filter((c, i, all) => all.findIndex((y) => keyOf(y) === keyOf(c)) === i), // one card per course key
-    [pool, sort, ctx, show]
-  );
+  const hearts = useLikes('course');
+  const ordered = useMemo(() => {
+    const list = organizeCourses(pool, sort === HEARTS.key ? 'authored' : sort, ctx)
+      .flatMap((g) => g.courses)
+      .filter((c) => show === 'all' || courseStanding(c, ctx).state === show)
+      .filter((c, i, all) => all.findIndex((y) => keyOf(y) === keyOf(c)) === i); // one card per course key
+    return sort === HEARTS.key ? byHearts(list, hearts, keyOf) : list;
+  }, [pool, sort, ctx, show, hearts]);
   const shown = showAll ? ordered : ordered.slice(0, COURSE_ROWS_FIRST);
   if (!all.courses) {
     return (
