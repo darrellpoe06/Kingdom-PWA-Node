@@ -16,7 +16,7 @@ vi.mock('../lib/supabase.js', async (real) => {
     rpc: async (name, a) => {
       H.calls.push([name, a]);
       if (name === 'liked') return { data: H.rows, error: null };
-      return H.fail ? { data: null, error: H.fail } : { data: a.p_on ? 6 : 5, error: null };
+      return H.fail ? { data: null, error: H.fail } : { data: { id: a.p_id, likes: a.p_key ? 6 : 5, mine: !!a.p_key, my_key: a.p_key, kinds: a.p_key ? { like: 5, [a.p_key]: 1 } : { like: 5 } }, error: null };
     },
   };
   return { ...(await real()), supabase: client };
@@ -24,9 +24,10 @@ vi.mock('../lib/supabase.js', async (real) => {
 vi.mock('../components/AuthModal.jsx', () => ({
   default: ({ onSignedIn }) => createElement('button', { 'data-testid': 'sign-in', onClick: () => onSignedIn({}) }, 'sign in'),
 }));
-const { default: LikeButton } = await import('../components/LikeButton.jsx');
+const { default: LikeButton, useDoubleTapLike } = await import('../components/LikeButton.jsx');
 const { default: LessonNav } = await import('../components/learn-studio/LessonNav.jsx');
-const { resetLikes, mostLiked, loadLikes } = await import('../lib/likes.js');
+const { resetLikes, mostLiked, loadLikes, withReaction } = await import('../lib/likes.js');
+const { REACTION_KEYS } = await import('../lib/reactions.js');
 const { sortLessons, courseOrders } = await import('../lib/lesson-order.js');
 const { likedRecordsFirst } = await import('../components/GovernanceQueue.jsx');
 
@@ -55,35 +56,84 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('the like button', () => {
-  it('says Like in words, and how many already do', async () => {
+const hold = async (el, to) => {
+  const ev = (t, x) => new MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: 1 });
+  await act(async () => el.dispatchEvent(ev('pointerdown', 1)));
+  await act(async () => { await new Promise((r) => { setTimeout(r, 420); }); });
+  if (!to) return;
+  document.elementFromPoint = () => document.querySelector(`[data-rx="${to}"]`);
+  await act(async () => el.dispatchEvent(ev('pointermove', 9)));
+  await act(async () => el.dispatchEvent(ev('pointerup', 9)));
+};
+const heart = () => q('like-button');
+const count = () => q('like-count').textContent;
+const lastSent = () => H.calls.filter(([n]) => n === 'react_to').at(-1)[1];
+
+describe('the heart', () => {
+  it('one tap fills it and says You and 5 others; another takes it back', async () => {
     await show(createElement(LikeButton, { id: 'c/ll2-b' }));
-    expect(q('like-button').textContent).toBe('Like5');
-    expect(q('like-button').getAttribute('aria-label')).toBe('Like this lesson. 5 people like this');
-    await act(async () => q('like-button').click());
-    expect(q('like-button').textContent).toBe('Liked6');
-    await act(async () => q('like-button').click());
-    expect(q('like-button').textContent).toBe('Like5');
+    expect(q('like-say').textContent).toBe('Like');
+    expect(count()).toBe('5 likes');
+    await act(async () => heart().click());
+    expect(heart().getAttribute('aria-pressed')).toBe('true');
+    expect(count()).toBe('You and 5 others');
+    expect(lastSent()).toEqual({ p_kind: 'lesson', p_id: 'c/ll2-b', p_key: 'love' });
+    await act(async () => heart().click());
+    expect(count()).toBe('5 likes');
+    expect(lastSent().p_key).toBe(null);
+  });
+  it('hold it, slide to the Lion of Judah, let go', async () => {
+    await show(createElement(LikeButton, { id: 'c/ll2-b' }));
+    await hold(heart(), 'lion');
+    await act(async () => heart().click()); // the click a phone sends after the finger lifts
+    expect(lastSent().p_key).toBe('lion');
+    expect(q('like-say').textContent).toBe('Lion of Judah');
+    expect(document.querySelector('[data-testid="rx-tray"]')).toBe(null);
+  });
+  it('the plus opens the same row, and All holds every reaction the app has, each named', async () => {
+    await show(createElement(LikeButton, { id: 'c/ll2-b' }));
+    await act(async () => q('like-more').click());
+    await act(async () => document.querySelector('[data-rx="all"]').click());
+    const tray = document.querySelector('[data-testid="rx-tray"]');
+    expect([...tray.querySelectorAll('[data-rx]')].map((b) => b.getAttribute('data-rx')).sort()).toEqual([...REACTION_KEYS].sort());
+    await act(async () => tray.querySelector('[data-rx="lamb"]').focus());
+    expect(tray.textContent).toContain('Behold the Lamb of God');
+    await act(async () => tray.querySelector('[data-rx="lamb"]').click());
+    expect(lastSent().p_key).toBe('lamb');
   });
   it('a like the server did not take is put back, and says so', async () => {
     H.fail = { message: 'down' };
     await show(createElement(LikeButton, { id: 'c/ll2-b' }));
-    await act(async () => q('like-button').click());
-    expect(q('like-button').textContent).toBe('Like5');
+    await act(async () => heart().click());
+    expect(count()).toBe('5 likes');
     expect(box.textContent).toMatch(/did not save/);
   });
-  it('signed out, the tap opens the sign-in and then keeps the like that was meant', async () => {
-    H.fail = { message: 'permission denied for function like_it' };
+  it('signed out, the tap opens the sign-in and then keeps what was meant', async () => {
+    H.fail = { message: 'sign-in-required' };
     await show(createElement(LikeButton, { id: 'c/ll2-b' }));
-    await act(async () => q('like-button').click());
+    await act(async () => heart().click());
     H.fail = null;
-    await act(async () => q('sign-in').click());
-    await act(async () => {
-      await new Promise((r) => {
-        setTimeout(r, 0);
-      });
-    });
-    expect(q('like-button').textContent).toBe('Liked6');
+    await act(async () => document.querySelector('[data-testid="sign-in"]').click());
+    await act(async () => {});
+    expect(count()).toBe('You and 5 others');
+  });
+  it('double-tapping the picture likes it once, and never takes it back', async () => {
+    const Pic = () => { const t = useDoubleTapLike('c/ll2-b'); return createElement('div', { 'data-testid': 'pic', onDoubleClick: t.onDoubleClick }, t.burst); };
+    await show(createElement(Pic));
+    const twice = () => act(async () => q('pic').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+    await twice();
+    await twice();
+    expect(H.calls.filter(([n]) => n === 'react_to')).toHaveLength(1);
+    expect(q('like-burst')).toBeTruthy();
+  });
+  it('wrestling with it is kept and shown, and is not counted as a like', () => {
+    const r = withReaction({ likes: 2, mine: true, key: 'love', kinds: { love: 2 } }, 'thumbs-down');
+    expect(r).toEqual({ likes: 1, mine: true, key: 'thumbs-down', kinds: { love: 1, 'thumbs-down': 1 } });
+  });
+  it('a lesson card holds the heart beside its own button, never inside it', async () => {
+    await show(createElement('div', null, createElement(LikeButton, { id: 'c/ll2-b', look: 'card' })));
+    expect(count()).toBe('5');
+    expect(heart().closest('button button')).toBe(null);
   });
 });
 
@@ -127,11 +177,5 @@ describe('the end of a lesson', () => {
   it('a lesson with no neighbor still has the way back', async () => {
     await show(createElement(LessonNav, { onAllLessons: () => {} }));
     expect(q('le-all-lessons')).toBeTruthy();
-  });
-  it('the words on the button can be seen: the lesson page gives buttons its pale ink, and Like says its own', async () => {
-    const { readFileSync } = await import('node:fs');
-    const css = readFileSync('src/components/learn-studio/lesson-experience.css', 'utf8');
-    expect(css).toMatch(/\.le-root button \{[^}]*color: inherit/);
-    expect(css).toMatch(/\.le-root \.le-like button \{\s*color: #1a1815;/);
   });
 });

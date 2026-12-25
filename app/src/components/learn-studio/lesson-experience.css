@@ -1452,16 +1452,9 @@
 }
 .le-like {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 0 0 14px;
-}
-/* .le-root button hands every button the page's own pale ink; Like is white, so it says its own. */
-.le-root .le-like button {
-  color: #1a1815;
-}
-.le-root .le-like button[aria-pressed='true'] {
-  color: #fff;
+  justify-content: center;
+  --rx-edge: #120c0c;
+  margin: 0 0 12px;
 }
 .le-like--end {
   margin: 20px 0 4px;

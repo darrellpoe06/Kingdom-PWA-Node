@@ -31,7 +31,7 @@ import LessonStories from '../LessonStories.jsx';
 import LessonPeople from '../LessonPeople.jsx';
 import { withPeople } from '../../lib/lesson-people.js';
 import LessonNav from './LessonNav.jsx';
-import LikeButton from '../LikeButton.jsx';
+import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
 import { lessonLikeId } from '../../lib/likes.js';
 import useChromeTop from './useChromeTop.js';
 import { sentenceKeyOf } from '../../lib/learn-resume.js';
@@ -317,6 +317,7 @@ export default function LessonExperience({
 }) {
   const [mode, setMode] = useState(initialMode);
   const likeId = record && record.courseKey && lesson && lesson.id ? lessonLikeId(record.courseKey, lesson.id) : null;
+  const tapLike = useDoubleTapLike(likeId);
   const presentThis = onPresent ? () => onPresent(level) : null;
   // The way this lesson is being used is the way the next one opens (DR-1808).
   useEffect(() => {
@@ -775,7 +776,8 @@ export default function LessonExperience({
                     {/* The four ways sit in the same place in every mode: first, above the lesson (DR-1808). */}
                     <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
                     <div className="le-player">
-                      <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace}>
+                      <div className={`le-stage le-cap-${capPlace} ${full ? 'le-stage--full' : ''}`} ref={stageRef} data-caption-place={capPlace} onDoubleClick={tapLike.onDoubleClick}>
+                        {tapLike.burst}
                         <CoverImage image={record?.image} alt={record?.imageAlt} className="le-stage-img" animated />
                         <div className="le-stage-scrim" aria-hidden="true" />
                         <div className="le-stage-title">
@@ -930,7 +932,8 @@ export default function LessonExperience({
                 {mode === 'listen' && (
                   <section className="le-listen">
                     <ModePills mode={mode} setMode={setMode} onPresent={presentThis} likeId={likeId} />
-                    <div className="le-listen-art">
+                    <div className="le-listen-art" onDoubleClick={tapLike.onDoubleClick}>
+                      {tapLike.burst}
                       <CoverImage image={record?.image} alt={record?.imageAlt} className="le-listen-img" />
                       <div className="le-stage-scrim" aria-hidden="true" />
                       <div className="le-listen-title">

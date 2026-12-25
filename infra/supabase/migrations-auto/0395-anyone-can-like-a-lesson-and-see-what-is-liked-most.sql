@@ -13,6 +13,8 @@
 CREATE OR REPLACE FUNCTION public.like_kinds()
 RETURNS text[] LANGUAGE sql IMMUTABLE SET search_path = public AS $fn$ SELECT ARRAY['lesson', 'decision-record'] $fn$;
 
+-- 0397 gives this one more columns; a replay of this file must not stop on that.
+DROP FUNCTION IF EXISTS public.liked(text);
 CREATE OR REPLACE FUNCTION public.liked(p_kind text)
 RETURNS TABLE (id text, likes bigint, mine boolean) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $fn$
   SELECT content_id, count(DISTINCT user_id), coalesce(bool_or(user_id = auth.uid()), false)

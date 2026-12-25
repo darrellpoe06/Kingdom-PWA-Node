@@ -16,6 +16,12 @@ BEGIN
   ASSERT like_it('lesson', what, false) = 1, 'taking a like back took somebody else''s, or did nothing';
   BEGIN PERFORM like_it('sermon', what, true); RAISE EXCEPTION 'SMOKE a kind that is not offered was written'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
   BEGIN PERFORM like_it('lesson', 'a b<script>', true); RAISE EXCEPTION 'SMOKE a bad id was written'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  -- The whole set (0397): switch, count by kind, wrestling is no like, take it back.
+  ASSERT react_to('lesson', what, 'lion') ->> 'my_key' = 'lion', 'the Lion was not kept';
+  ASSERT react_to('lesson', what, 'dove') -> 'kinds' = '{"like": 1, "dove": 1}', 'switching left the old one behind';
+  ASSERT (react_to('lesson', what, 'thumbs-down') ->> 'likes')::int = 1, 'wrestling was counted as a like';
+  ASSERT (react_to('lesson', what, NULL) ->> 'mine')::boolean = false, 'it could not be taken back';
+  BEGIN PERFORM react_to('lesson', what, 'a"b'); RAISE EXCEPTION 'SMOKE a bad reaction was written'; EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
   ASSERT (SELECT count(*) FROM liked('decision')) = 0, 'a family decision''s reactions were readable here';
 END $$;
 SET LOCAL ROLE anon;

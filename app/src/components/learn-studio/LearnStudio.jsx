@@ -20,8 +20,8 @@ import {
   interimHeadline,
   findPresentedLesson,
 } from '../../lib/learn-presentation/presentation.js';
+import LikeButton from '../LikeButton.jsx';
 import { useLikes, mostLiked, lessonLikeId } from '../../lib/likes.js';
-import UiIcon from '../UiIcon.jsx';
 import { allLessons } from '../../lib/learn-presentation/presentation.js';
 import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { lessonUrl, lessonSharePayload, lessonDoorFor, shareLink } from '../../lib/lesson-links.js';
@@ -133,6 +133,7 @@ function Art({ p, eager = false, sizes, children }) {
 function Card({ x, onOpen }) {
   const { p } = x;
   return (
+    <div className="ls-cardbox">
     <button type="button" className={`ls-card ${RING}`} onClick={() => onOpen(x)}>
       <div className="ls-thumb">
         <Art p={p}>
@@ -145,21 +146,11 @@ function Card({ x, onOpen }) {
       <div className="ls-card-title">{p.displayTitle}</div>
       <div className="ls-card-meta">
         {p.courseTitle} • {p.code}
-        <LikeCount id={lessonLikeId(p.courseKey, p.lessonId)} />
       </div>
     </button>
+    <LikeButton id={lessonLikeId(p.courseKey, p.lessonId)} what={p.displayTitle} look="card" />
+    </div>
   );
-}
-
-/** How many like it, on its card. Nothing until somebody does. */
-function LikeCount({ id }) {
-  const n = (useLikes('lesson')[id] || { likes: 0 }).likes;
-  return n > 0 ? (
-    <span data-testid="card-likes" title={`${n} ${n === 1 ? 'person likes' : 'people like'} this`}>
-      {' '}
-      • <UiIcon name="heartFilled" className="inline-block align-[-0.15em]" /> {n}
-    </span>
-  ) : null;
 }
 
 /** What people like most, from every course: the first shelf of its kind (DR-2379). */
@@ -176,7 +167,7 @@ function MostLiked({ courses, index, preview, onOpen }) {
   }, [rows, courses, index, preview]);
   return (
     <div data-testid="most-liked">
-      <Row icon="star" title="Most Liked" note="Tap Like on any lesson to add yours" items={items} onOpen={onOpen} />
+      <Row icon="star" title="Most Liked" note="Tap the heart on any lesson to add yours" items={items} onOpen={onOpen} />
     </div>
   );
 }
@@ -201,7 +192,7 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
         // The compact rows every lesson list offers (Pictures | List, DR-1662): same picture, full title.
         <ol className="ls-inorder-list ls-inorder-list--list">
           {items.map((x) => (
-            <li key={`${x.p.courseKey}::${x.p.lessonId}`}>
+            <li key={`${x.p.courseKey}::${x.p.lessonId}`} className="ls-inorder-li--rx">
               <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => onOpen(x)} data-testid={`row-${x.p.lessonId}`}>
                 <MiniThumb image={x.p.image} label={x.p.code || ''} />
                 <span className="ls-inorder-t">{x.p.displayTitle}</span>
@@ -209,6 +200,7 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
                   ▶
                 </span>
               </button>
+              <LikeButton id={lessonLikeId(x.p.courseKey, x.p.lessonId)} what={x.p.displayTitle} look="row" />
             </li>
           ))}
         </ol>

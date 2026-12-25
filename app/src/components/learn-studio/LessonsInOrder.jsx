@@ -19,7 +19,8 @@ import { READING_VERSIONS } from '../../lib/learn-organize.js';
 import { divisionOf } from '../../lib/lesson-sections.js';
 import { courseOrders, sortLessons, offeredOrder, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON_ORDER } from '../../lib/lesson-order.js';
 import { listPlaces } from '../../lib/learn-resume.js';
-import { useLikes } from '../../lib/likes.js';
+import LikeButton from '../LikeButton.jsx';
+import { useLikes, lessonLikeId } from '../../lib/likes.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 export const FIRST_ROWS = 5;
@@ -354,7 +355,7 @@ export default function LessonsInOrder({
                 </li>
               )}
               {!folded.has(groupOf(x)) && (
-                <li className={onListen ? 'ls-inorder-li--play' : undefined}>
+                <li className={onListen ? 'ls-inorder-li--play' : 'ls-inorder-li--rx'}>
                   <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => openRow(x)} data-testid={`inorder-${x.lesson.id}`}>
                     <MiniThumb image={x.p.image} label={x.n} />
                     <span className="ls-inorder-n">{x.n}</span>
@@ -382,6 +383,7 @@ export default function LessonsInOrder({
                       ▶ Play
                     </button>
                   )}
+                  <LikeButton id={lessonLikeId(x.p.courseKey || courseKey, x.lesson.id)} what={x.lesson.title || x.p.displayTitle} look="row" />
                 </li>
               )}
             </React.Fragment>

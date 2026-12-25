@@ -6,7 +6,8 @@
 // for each kind of thing that can be liked, read once and shared by every screen that
 // shows it. Nothing here needs React (lib/likes.js has the hook). The database (0395) keeps one like per person; the count is always its own.
 // =============================================================================
-const NONE = Object.freeze({ likes: 0, mine: false });
+const NONE = Object.freeze({ likes: 0, mine: false, key: null, kinds: Object.freeze({}) });
+const NO_LIKE = 'thumbs-down'; // Wrestling is kept and shown, and never counted as a like
 const stores = new Map();
 export function storeOf(kind) {
   if (!stores.has(kind)) stores.set(kind, { rows: Object.freeze({}), asked: null, hearers: new Set() });
@@ -37,24 +38,51 @@ export function loadLikes(kind, { client = null, again = false } = {}) {
     try {
       const { data, error } = await (client || (await db())).rpc('liked', { p_kind: kind });
       if (error || !Array.isArray(data)) throw error || new Error('unread');
-      put(kind, Object.fromEntries(data.map((r) => [r.id, { likes: Number(r.likes) || 0, mine: !!r.mine }])));
+      put(kind, Object.fromEntries(data.map((r) => [r.id, rowOf(r)])));
     } catch {
-      s.asked = null;
+      // A page can hold hundreds of hearts: one failed read is asked again in a while, not by each.
+      const t = setTimeout(() => { s.asked = null; }, 30000);
+      if (t && t.unref) t.unref();
     }
     return s.rows;
   })();
   return s.asked;
 }
 
-/** Like it, or take the like back. Shown at once; put back if the server did not take it. */
-export async function setLike(kind, id, on, { client = null } = {}) {
+/** The server's row, as the screens read it. Before 0397 it has no kinds: they are plain likes. */
+function rowOf(r) {
+  const likes = Number(r.likes) || 0;
+  return { likes, mine: !!r.mine, key: r.my_key || (r.mine ? 'like' : null), kinds: r.kinds || (likes ? { like: likes } : {}) };
+}
+
+/** The row after one person's reaction changes. Pure. */
+export function withReaction(was, key) {
+  const kinds = { ...was.kinds };
+  if (was.key) kinds[was.key] = (kinds[was.key] || 0) - 1;
+  if (key) kinds[key] = (kinds[key] || 0) + 1;
+  for (const k of Object.keys(kinds)) if (kinds[k] <= 0) delete kinds[k];
+  const likes = Object.entries(kinds).reduce((n, [k, c]) => n + (k === NO_LIKE ? 0 : c), 0);
+  return { likes, mine: !!key, key: key || null, kinds };
+}
+
+/** "You and 6 others", from the counts alone; nobody is named. Pure. */
+export function whoLikes(row) {
+  const all = Object.values(row.kinds || {}).reduce((n, c) => n + c, 0);
+  if (!all) return '';
+  if (!row.mine) return `${all} ${all === 1 ? 'like' : 'likes'}`;
+  const others = all - 1;
+  return others ? `You and ${others} ${others === 1 ? 'other' : 'others'}` : 'You';
+}
+
+/** React, switch, or (null) take it back. Shown at once; put back if the server did not take it. */
+export async function react(kind, id, key, { client = null } = {}) {
   const was = likesOf(kind, id);
   const show = (row) => put(kind, { ...storeOf(kind).rows, [id]: row });
-  show({ likes: Math.max(0, was.likes + (on === was.mine ? 0 : on ? 1 : -1)), mine: on });
+  show(withReaction(was, key));
   try {
-    const { data, error } = await (client || (await db())).rpc('like_it', { p_kind: kind, p_id: id, p_on: on });
+    const { data, error } = await (client || (await db())).rpc('react_to', { p_kind: kind, p_id: id, p_key: key });
     if (error) throw error;
-    show({ likes: Number(data) || 0, mine: on });
+    show(data ? rowOf(data) : NONE);
     return { ok: true };
   } catch (e) {
     show(was);
