@@ -23,15 +23,29 @@ const REC = {
       name: 'Rosa Delgado',
       who: 'a driver for 31 years',
       said: [
-        { point: 'She is never told the price', word: WORD, real: { stands: 'bears it out', known: 'The rule gives her the right to see the record.', settled: true, from } },
-        { point: 'Most sign it away', word: WORD, real: { stands: 'tells it differently', known: 'One study counted fewer.', settled: false, from: from.slice(1) } },
+        {
+          point: 'She is never told the price',
+          word: WORD,
+          real: { stands: 'bears it out', known: 'The rule gives her the right to see the record.', settled: true, from },
+        },
+        {
+          point: 'Most sign it away',
+          word: WORD,
+          real: { stands: 'tells it differently', known: 'One study counted fewer.', settled: false, from: from.slice(1) },
+        },
         { point: 'It is worse in winter', word: WORD, real: { stands: 'we did not find it' } },
         { point: 'Her father drove too', word: WORD },
       ],
     },
   ],
   works: { subject: 'Freight brokering', how: 'A shipper calls a broker.', crooked: '', straight: '', word: WORD },
-  before: { signs: ['They hide the price', 'They press you to sign'], do: ['Ask to see it', 'Get it in writing'], choice: 'Take the hidden price or ask.', word: WORD, young: 'Ask to see the price.' },
+  before: {
+    signs: ['They hide the price', 'They press you to sign'],
+    do: ['Ask to see it', 'Get it in writing'],
+    choice: 'Take the hidden price or ask.',
+    word: WORD,
+    young: 'Ask to see the price.',
+  },
 };
 let root, box;
 const show = async (el) => {
