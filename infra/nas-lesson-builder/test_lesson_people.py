@@ -730,7 +730,8 @@ class LookedAtAgainByItself(unittest.TestCase):
             git.main[lp.DIR + f"ll{700 + i}-x.json"] = json.dumps(self.rec(rules=0))
 
         class Db:
-            known = set()
+            def __init__(self):
+                self.known = set()
 
             def redo_known(self):
                 return self.known
@@ -848,8 +849,9 @@ class ANewLessonBringsItsPeople(unittest.TestCase):
 class TheServiceDoesOneAtATime(unittest.TestCase):
     def test_spaced_capped_and_stoppable(self):
         now, started = [1000.0], []
-        tok = tempfile.NamedTemporaryFile()
-        was, lb.TOKEN_FILE = lb.TOKEN_FILE, tok.name
+        fd, tok = tempfile.mkstemp()
+        os.close(fd)
+        was, lb.TOKEN_FILE = lb.TOKEN_FILE, tok
         try:
             killed = [False]
             s = lb.Service(
