@@ -175,7 +175,7 @@ jobs:
           done
           echo "forwarder /health (loopback): $(curl -sS -m 8 http://127.0.0.1:8771/health 2>&1 | head -c 300)"
           echo "nas clone (DR-1538) running code: $(rd /volume1/PoeTech/voice-clone/.code.sha || echo none) / repo code: $(sha256sum < "$REPO/infra/nas-voice-clone/nas_clone_server.py" 2>/dev/null | cut -c1-16)"
-          echo "nas clone unit: $(systemctl is-active poetech-voice-clone 2>/dev/null || echo unknown); /health: $(curl -sS -m 8 http://127.0.0.1:8773/health 2>&1 | head -c 300)"
+          echo "nas clone unit: $(systemctl is-active poetech-voice-clone 2>/dev/null || echo unknown); /health: $(curl -sS -m 8 http://127.0.0.1:8774/health 2>&1 | head -c 300)"
           echo "nas clone install log: $(tail -3 /volume1/PoeTech/voice-clone/install.log 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
           TSB=/var/packages/Tailscale/target/bin/tailscale
           echo "funnel /voice: $(sudo -n $TSB funnel status 2>/dev/null | grep -cE '/voice([[:space:]]|$)' || echo 0) mount line(s)"

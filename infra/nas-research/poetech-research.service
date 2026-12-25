@@ -17,6 +17,8 @@ WorkingDirectory=@SRC@
 ExecStart=@PYTHON@ -u @SRC@/research_forwarder.py --port @PORT@
 Restart=on-failure
 RestartSec=5
+# Longer than one answer or reading part can take, so an update waits for it (DR-2349).
+TimeoutStopSec=240
 Nice=10
 
 [Install]
