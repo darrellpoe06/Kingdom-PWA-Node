@@ -4417,6 +4417,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll635-nas-e6be6237",
+      "date": "2026-12-25",
+      "task": "L635 The Rise of the Religious Left: a Living Lesson built on the NAS by the lesson builder from row(s) 15b8d41f, written by tower-right",
+      "drs": [
+        "DR-2362"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 205563,
+        "out": 28512
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll514",
       "date": "2026-12-20",
       "task": "L514 Ye Are of More Value Than Many Sparrows (DR-2103)",
