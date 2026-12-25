@@ -4113,10 +4113,10 @@ class FinishedLessonsLeaveTheLine(unittest.TestCase):
 
 class TheCodeThatFailedIt(unittest.TestCase):
     def test_the_sha_is_the_one_install_sh_restarts_on(self):
-        """install.sh:49 hashes these seven files, in this order, first 16."""
+        """install.sh:49 hashes these nine files, in this order, first 16."""
         here = os.path.dirname(os.path.abspath(lb.__file__))
         want = subprocess.run(
-            "cat lesson_builder.py lesson_writer.py lesson_gates.py lesson_staged.py lesson_staged_mend.py lesson_people.py lesson_redo.py | sha256sum | cut -c1-16",
+            "cat lesson_builder.py lesson_writer.py lesson_gates.py lesson_staged.py lesson_staged_mend.py lesson_people.py lesson_redo.py lesson_reality.py ../nas-research/research_sources.py | sha256sum | cut -c1-16",
             shell=True, cwd=here, capture_output=True, text=True, check=True).stdout.strip()
         self.assertRegex(want, r"^[0-9a-f]{16}$")
         self.assertEqual(lb.code_sha(), want)

@@ -3,7 +3,7 @@
 // lessons; the builder does them in batches; each one shows where it stands and can go back.
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { lessonName, lessonLink } from '../lib/lesson-people.js';
+import { lessonName, lessonLink, voices } from '../lib/lesson-people.js';
 
 const ask = async (fn, args) => {
   try {
@@ -49,6 +49,34 @@ const WHAT = { people: 'What the people said', whole: 'The whole lesson', back: 
 const BTN =
   'text-sm px-3 py-2 min-h-[44px] border border-[#1A1815] bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-50';
 const BOX = 'w-full border border-[#8A857C] bg-white text-[#1A1815] p-2 text-base min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]';
+
+/** Every voice we hear, and what checking showed: his ask, 2026-12-24, "we can actually keep good sources". */
+export function Voices({ list = voices() }) {
+  if (!list.length) return null;
+  return (
+    <details className="mt-3" data-testid="lesson-voices">
+      <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">
+        The voices we hear ({list.length})
+      </summary>
+      <p className="text-sm text-[#5A5751]">
+        Each one is heard first. These are counts of their points, checked against the record; two separate sources settle one. What we have not found is our
+        search, and counts against no one.
+      </p>
+      <ul>
+        {list.map((v) => (
+          <li key={v.name + v.maker} className="border-t border-[#E8E4DC] py-2 text-sm text-[#1A1815]">
+            <strong>{v.name}</strong>
+            {v.maker && v.maker !== v.name ? `, from ${v.maker}` : ''}
+            <span className="block text-[#5A5751]">
+              {v.points} point{v.points === 1 ? '' : 's'} in {v.lessons} lesson{v.lessons === 1 ? '' : 's'}: {v.borneOut} settled with them, {v.differently}{' '}
+              settled differently, {v.looking} still looking, {v.points - v.borneOut - v.differently - v.looking} not looked up
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
 function Order({ o, io, after }) {
   const [open, setOpen] = useState(false);
@@ -209,6 +237,7 @@ export default function LessonRedo({ io = CLOUD }) {
           <Order key={o.id} o={o} io={io} after={load} />
         ))}
       </ul>
+      <Voices />
     </section>
   );
 }
