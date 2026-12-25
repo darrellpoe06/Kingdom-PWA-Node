@@ -27,6 +27,8 @@ sql -d postgres -c "CREATE DATABASE $COPY" || exit 1
 trap 'sql -d postgres -c "DROP DATABASE IF EXISTS $COPY WITH (FORCE)"; echo "the copy is gone"' EXIT INT TERM
 
 echo "---COPYING---"
+# pg_dump by schema leaves extensions out; the live database has these two there.
+sql -d $COPY -c "CREATE SCHEMA extensions" -c "CREATE EXTENSION pgcrypto SCHEMA extensions" -c "CREATE EXTENSION \"uuid-ossp\" SCHEMA extensions"
 in_db sh -c "pg_dump -h 127.0.0.1 -U supabase_admin -d postgres -n public -n auth -n extensions -n storage \
   --exclude-table-data='public.lesson_versions' --exclude-table-data='public.curriculum_lesson_*' --exclude-table-data='public.video_transcripts' \
   | psql -h 127.0.0.1 -U supabase_admin -d $COPY -X -q" >/dev/null 2>/tmp/rehearse.err
