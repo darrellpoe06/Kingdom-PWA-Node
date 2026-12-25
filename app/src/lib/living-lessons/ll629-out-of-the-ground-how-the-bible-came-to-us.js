@@ -19,7 +19,7 @@ export const UNCHECKED =
 
 export default {
   id: 'll629-out-of-the-ground-how-the-bible-came-to-us',
-  title: 'Out of the Ground: How the Bible Came to Us — the Jars, the Thousand Years, and the Treasure',
+  title: 'Out of the Ground: How the Bible Came to Us — the Jars and the Treasure',
   bigIdea: `OUT OF THE GROUND: HOW THE BIBLE CAME TO US. In 1947 clay jars in desert caves gave back Scripture a thousand years older than the Hebrew Bibles we had. This lesson walks through how the Bible came to us, what each find can and cannot tell us, and why the jar was never the treasure. "Thus saith the LORD of hosts, the God of Israel; Take these evidences, this evidence of the purchase, both which is sealed, and this evidence which is open; and put them in an earthen vessel, that they may continue many days." (Jeremiah 32:14)`,
   inApp: `This week, do four things. Open The Whole Story in Learn and go down the list called How the Bible came to us, one line at a time. Read Isaiah 53 slowly, and remember that it was in the cave before Jesus was born. Choose one verse and learn it until you can say it with the phone in another room. Then teach that verse to one person. Provenance, stated plainly: Darrell asked for this lesson on December 24, 2026, and spoke the parts about the clay jar, the treasure in the field and the silver tried in the fire while it was being made. The dates come from museums, libraries and published studies read that night. The scrolls and stones themselves were not seen.`,
   anchor: {
