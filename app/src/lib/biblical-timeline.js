@@ -227,6 +227,7 @@ export const TIMELINE_EPOCHS = Object.freeze([
       'll6-think-on-these-things', 'll7-let-peace-be-the-umpire', 'll13-a-sound-mind',
       'll12-if-one-member-suffers', 'll17-taste-and-see', 'll20-the-ladder-and-the-door',
       'll21-hidden-vs-known', 'll25-the-threshold-and-the-two-patterns', 'll27-the-god-who-documents-his-grief',
+      'll629-out-of-the-ground-how-the-bible-came-to-us',
     ],
     youAreHere: true,
   },

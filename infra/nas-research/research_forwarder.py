@@ -53,6 +53,7 @@ import hashlib
 import hmac
 import json
 import os
+import signal
 import socket
 import sys
 import threading
@@ -1021,11 +1022,43 @@ def _selftest():
     s, b, _ = req("POST", "/ask", body={"query": "Where were the scrolls found?"})
     check(s != 200, "an answer whose quote no source holds never leaves this door")
 
+    # An update waits for the answer being made (DR-2349).
+    class Slow(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            time.sleep(1.0)
+            self.send_response(200)
+            self.send_header("Content-Length", "4")
+            self.end_headers()
+            self.wfile.write(b"done")
+
+    door, got = Door(("127.0.0.1", 0), Slow), []
+    threading.Thread(target=door.serve_forever, daemon=True).start()
+    asker = threading.Thread(target=lambda: got.append(urllib.request.urlopen(f"http://127.0.0.1:{door.server_port}/", timeout=5).read()))
+    asker.start()
+    time.sleep(0.3)
+    door.finish()
+    check(got == [b"done"] or (asker.join(1) or got == [b"done"]), "told to stop in the middle of an answer, it finishes that answer first")
+
     gpu.shutdown()
     gpu.server_close()
     srv.shutdown()
     print("research selftest: " + ("OK" if not failures else f"{len(failures)} FAILURE(S)"))
     return 1 if failures else 0
+
+
+class Door(ThreadingHTTPServer):
+    """An update never cuts off somebody's answer (Darrell 2026-12-24, on a question lost to one: "Why
+    does the house restart?!!!!!!"). Told to stop, it takes no new question, finishes the one it is
+    on, then closes; the unit gives it longer than one answer can take."""
+
+    daemon_threads = False
+
+    def finish(self):
+        self.shutdown()
+        self.server_close()   # waits for the answers still being made
 
 
 def main():
@@ -1040,9 +1073,11 @@ def main():
     if not token:
         print("research: no family bearer token -- refusing to start an unlocked door", file=sys.stderr)
         sys.exit(2)
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(Vane(a.upstream), token, tower=Tower(), sources=research_sources))
+    srv = Door(("127.0.0.1", a.port), make_handler(Vane(a.upstream), token, tower=Tower(), sources=research_sources))
+    signal.signal(signal.SIGTERM, lambda *_: threading.Thread(target=srv.shutdown).start())
     print(f"research on 127.0.0.1:{a.port} -> {a.upstream} (code {code_sha()})")
     srv.serve_forever()
+    srv.finish()
 
 
 if __name__ == "__main__":

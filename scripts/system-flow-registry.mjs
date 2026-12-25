@@ -1373,7 +1373,7 @@ const NODES = [
   }),
   app('app/src/components/AriGaps.jsx', {
     id: 'ari-gaps', name: 'What Ari found waiting (DR-2326)', purpose: 'The owners see each line where work has waited too long, and what settled this week, on Research and the ops board.',
-    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }], writes: [], seeds: [],
+    reads: [{ res: 'db:workflow_gaps', token: "from('workflow_gaps')" }, { res: 'db:priority_people', token: "'who_goes_first'" }], writes: [{ res: 'db:priority_people', token: "'put_first'" }], seeds: [],
     ends: 'The owners read what waits and why, and answer it there; what an owner asked for goes back through by itself (DR-2339).',
   }),
   wf('law-watch.yml', {
@@ -2471,11 +2471,11 @@ const NODES = [
   }),
   rider('service:voice-transport', 'infra/voice-studio/install.sh', {
     id: 'voice-transport', name: 'Voice transport (the road to the studio)', purpose: 'Carries the app’s /voice requests to the studio on the tower.',
-    reads: [{ res: 'tower:voice-studio', token: 'tlcmediadpt' }, { res: 'nas:voice-clone', file: 'infra/voice-studio/voice_forwarder.py', token: '127.0.0.1:8773' }], writes: [{ res: 'http:voice', token: '/voice' }], seeds: ['voice-studio'],
+    reads: [{ res: 'tower:voice-studio', token: 'tlcmediadpt' }, { res: 'nas:voice-clone', file: 'infra/voice-studio/voice_forwarder.py', token: '127.0.0.1:8774' }], writes: [{ res: 'http:voice', token: '/voice' }], seeds: ['voice-studio'],
   }),
   rider('service:voice-clone', 'infra/nas-voice-clone/nas_clone_server.py', {
     id: 'voice-clone', name: 'My voice on the NAS (Piper + OpenVoice converter)', purpose: 'Makes the reading in the listener’s own recorded voice on the NAS CPU when the tower’s studio is dark, behind the same /voice door (DR-1538).',
-    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-clone' }], writes: [{ res: 'nas:voice-clone', token: '8773' }], seeds: ['voice-transport'],
+    reads: [{ res: 'nas:services', file: 'infra/nas-loops/services.json', token: 'voice-clone' }], writes: [{ res: 'nas:voice-clone', token: '8774' }], seeds: ['voice-transport'],
   }),
   rider('service:voice-lite', 'infra/nas-voice-lite/voice_lite_server.py', {
     id: 'voice-lite', name: 'NAS audio voice (Piper)', purpose: 'Speaks a paragraph as a real audio clip on the NAS CPU, so the stand-in voice keeps playing in the background (DR-0627).',
@@ -2823,6 +2823,7 @@ const RESOURCES = {
   'device:family-key': { label: 'the family key on this device' },
   'code:lessons': { label: 'lessons written into the classes' },
   'db:lesson_versions': { label: 'every writer\u2019s version of a teaching, gated and kept (DR-0669)' },
+  'db:priority_people': { label: 'whose asking is the yes, chosen by the owners (DR-2343)' },
   'db:lesson_sources': { label: 'the words behind each lesson, kept as they came (DR-2341)' },
   'db:lesson_older_versions': { label: 'every earlier version of a redone lesson (DR-2341)', sink: 'Kept for going back and for reading how a lesson was; written by the database when a redo replaces a version.' },
   'db:lesson_redo_orders': { label: 'what Darrell asked to have redone, and for which lessons (DR-2341)' },

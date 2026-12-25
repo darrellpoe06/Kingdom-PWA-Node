@@ -4,7 +4,7 @@
     "functions": 36,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 365,
+    "tables": 366,
     "tablesWithoutRls": 1
   },
   "functions": [
@@ -2098,6 +2098,12 @@
       "definedIn": "infra/supabase/schema-v2.7-church.sql",
       "rls": true,
       "policies": 6
+    },
+    {
+      "table": "priority_people",
+      "definedIn": "infra/supabase/migrations-auto/0391-the-people-you-choose-go-first.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "product_form_history",
