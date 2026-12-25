@@ -2729,6 +2729,21 @@
       "notes": "Measured worktree creation 22:08Z to the single commit 22:14:35Z on claude/a-status-read-is-filtered. The finding itself is NOT on that record: the 50.2 KB read that exposed it, verifying gh over REST, the four payload measurements, and the 39-call survey that killed the proposed gate all happened earlier while driving PR #2559, so 0.2 understates it substantially. Tokens and dollars null: no meter was exposed to this session, which is itself the reason the byte measurements had to be taken by hand with wc -c. Estimate is this session's own for a read-only script, a 17-case offline proof suite proven to catch, a decision record, a session note, and the measurement that rejected a gate rather than shipping it."
     },
     {
+      "id": "l646-just-weight-skilled-hand",
+      "date": "2026-12-25",
+      "task": "Lesson L646 from app row 2ab4faa6",
+      "drs": [
+        "DR-2373"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l351-even-as-thy-soul-prospereth",
       "date": "2026-11-30",
       "task": "L351 Even as Thy Soul Prospereth: the Lee Jenkins research of 2026-06-02 built into a Word-first Living Lesson",
@@ -3642,6 +3657,21 @@
       "wallClockHours": 0.34,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "l642-father-one-gospel",
+      "date": "2026-12-25",
+      "task": "Lesson L642 from app row b108f646",
+      "drs": [
+        "DR-2369"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "ll500-if-ye-bite-and-devour-one-another-a-death-mourned-not-used",
@@ -9551,6 +9581,21 @@
       "notes": ""
     },
     {
+      "id": "l645-boast-not-against-branches",
+      "date": "2026-12-25",
+      "task": "Lesson L645 from app row 846c5a2d",
+      "drs": [
+        "DR-2372"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l442-rebuild",
       "date": "2026-12-22",
       "task": "L442 rebuilt in place: none of them can redeem his brother",
@@ -9909,6 +9954,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 24,
       "notes": "Migration 0339 with a smoke proven to catch on PostgreSQL 16; a daily reader (Node collector on the app's own parser, Python keeper on the NAS over the tailnet) rehearsed end to end against a mock kong; archive surface and calendar wording tested with their presses."
+    },
+    {
+      "id": "l643-truth-and-mercy-family",
+      "date": "2026-12-25",
+      "task": "Lesson L643 from app row d045c2a9",
+      "drs": [
+        "DR-2370"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "a-timeout-does-not-kill-the-witness",
@@ -13680,6 +13740,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Traced to the sentence cut and the chip stops making a wordless NAS piece that handed the rest to the phone; tests proven against origin/main; books fold summary skipped in the mixed case (L140)."
+    },
+    {
+      "id": "l644-old-idol-new-form",
+      "date": "2026-12-25",
+      "task": "Lesson L644 from app row bb32c734",
+      "drs": [
+        "DR-2371"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "sov138-no-smith-found",
