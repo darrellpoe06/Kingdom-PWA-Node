@@ -17,11 +17,15 @@ sys.path.insert(0, HERE)
 import lesson_builder as lb
 import lesson_gates as gates
 import lesson_people as lp
+import lesson_reality as real
 import lesson_redo as lr
 import lesson_writer as lw
 import test_lesson_builder as tlb
 
 CORPUS = gates.Corpus(tlb.REPO)
+real.FIND = (
+    None  # nothing here goes to a library; test_lesson_reality.py proves that part
+)
 HEARD = (
     "My name is Rosa Delgado and I have hauled freight for 31 years. A shipper pays the broker 3,000 dollars for the load. The broker "
     "calls me and says the load pays 1,900. He never tells me what the shipper paid. The law says I can ask to see that paper, and when I "
@@ -86,6 +90,20 @@ WORKS = {
     "word": "The Word asks for one honest measure between buyer, broker and driver. [[Leviticus 19:36]] A trade can carry a fair margin in the open, and it rots when the margin is a secret.",
 }
 
+BEFORE = {
+    "signs": [
+        "They will not say what the shipper paid until you have already agreed.",
+        "A paper asks you to give up the right to see the record.",
+    ],
+    "do": [
+        "Ask to see the paper before you haul the load.",
+        "Get the rate in writing, and walk away from a man who will not show it.",
+    ],
+    "choice": "You will be offered work today if you agree not to ask questions, and the bills are real. The choice is whether to take a hidden price or to ask in the open and maybe lose the load.",
+    "word": "The Word settles it for the one hiring and the one hauling. [[Proverbs 22:3]] Seeing what is coming and stepping aside is wisdom, not fear, and nobody has to agree to a scale he is not allowed to read.",
+    "young": "If someone hides the price, ask to see it first.",
+}
+
 
 class Model:
     """Answers each part by its task line; `bad` replaces the first answer of a part."""
@@ -103,6 +121,8 @@ class Model:
             if "THE WORD AROUND" in task
             else "works"
             if "HOW IT WORKS" in task
+            else "before"
+            if "BEFORE YOU WALK IN" in task
             else "meets"
         )
         n = prompt.count(" said: ")
@@ -110,6 +130,7 @@ class Model:
             "said": {"points": POINTS},
             "word": {"word": AROUND[:n]},
             "works": WORKS,
+            "before": BEFORE,
             "meets": {
                 "meets": [
                     {

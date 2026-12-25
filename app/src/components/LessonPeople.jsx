@@ -2,7 +2,7 @@
 // Word is read around it; how their trade runs; who it agrees with or goes against; and the
 // link to go hear them. Nothing shows where a lesson has no record yet.
 import React from 'react';
-import { peopleOf, peopleByAge, saidOf, lessonName, lessonLink, HOW } from '../lib/lesson-people.js';
+import { peopleOf, peopleByAge, saidOf, lessonName, lessonLink, HOW, STANDS, notFoundIn, notFoundSays } from '../lib/lesson-people.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] text-[#5A5751] font-semibold';
@@ -25,6 +25,17 @@ export default function LessonPeople({ lesson, withGrownUp = false, record = peo
           .map(({ s }) => (
             <div key={s.point} className="mt-2 border-l-2 border-[#5A6E3D] pl-3">
               <p>{saidOf(s)}</p>
+              {s.real && s.real.known && (
+                <p className="mt-2 text-[#5A5751]" data-testid="lesson-record">
+                  <strong>{STANDS[s.real.stands]}</strong> {s.real.known}
+                  {!s.real.settled && ' This is one source so far, so it is not settled.'}{' '}
+                  {s.real.from.map((f) => (
+                    <a key={f.url} className={`${LINK} mr-3`} href={f.url} target="_blank" rel="noopener noreferrer">
+                      {f.title}
+                    </a>
+                  ))}
+                </p>
+              )}
               {s.word && <p className="mt-2">{s.word}</p>}
             </div>
           ))}
@@ -47,6 +58,28 @@ export default function LessonPeople({ lesson, withGrownUp = false, record = peo
       <p className="mt-2">{record.works.word}</p>
     </section>
   );
+  const b = record.before;
+  const before = b && (
+    <section data-testid="lesson-before" className="border border-[#5A6E3D] p-3">
+      <h4 className="text-base font-bold">Before you walk in</h4>
+      <p className="mt-1 font-semibold">Signs to look for</p>
+      <ul className="list-disc pl-5">
+        {b.signs.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <p className="mt-2 font-semibold">What to do</p>
+      <ul className="list-disc pl-5">
+        {b.do.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
+      <p className="mt-2">
+        <strong>The choice you will face.</strong> {b.choice}
+      </p>
+      <p className="mt-2">{b.word}</p>
+    </section>
+  );
   const body = (
     <div className="space-y-4 text-[0.9375rem] leading-relaxed text-[#1A1815]" style={SERIF}>
       {people(now)}
@@ -65,6 +98,8 @@ export default function LessonPeople({ lesson, withGrownUp = false, record = peo
             {works}
           </details>
         ))}
+      {before}
+      {notFoundIn(record) > 0 && <p className="text-sm text-[#5A5751]">{notFoundSays(notFoundIn(record))}</p>}
       {(record.meets || []).map((m) => (
         <p key={m.lesson} data-testid="lesson-meets">
           <strong>

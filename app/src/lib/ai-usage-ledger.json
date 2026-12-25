@@ -8836,6 +8836,21 @@
       "notes": "Row af39569d. Every verse from the KJV corpus; the video itself was not available and is left with a re-review date. Builds on ll81."
     },
     {
+      "id": "every-point-is-weighed",
+      "date": "2026-12-24",
+      "task": "Every point is weighed by the record and settled by the Word",
+      "drs": [
+        "DR-2346"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "learn-pictures-first",
       "date": "2026-11-26",
       "task": "The Learn home leads with the carousel and the lessons as pictures; pickers under the pictures; Pictures by default on every device; Relationships shelf 19 to 35",

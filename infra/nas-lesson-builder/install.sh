@@ -46,7 +46,7 @@ service_follows_code() {
     systemctl daemon-reload
   fi
   systemctl enable poetech-lesson-builder >/dev/null 2>&1 || true
-  CODE_SHA=$(cat "$SRC/lesson_builder.py" "$SRC/lesson_writer.py" "$SRC/lesson_gates.py" "$SRC/lesson_staged.py" "$SRC/lesson_staged_mend.py" "$SRC/lesson_people.py" "$SRC/lesson_redo.py" | sha256sum | cut -c1-16)
+  CODE_SHA=$(cat "$SRC/lesson_builder.py" "$SRC/lesson_writer.py" "$SRC/lesson_gates.py" "$SRC/lesson_staged.py" "$SRC/lesson_staged_mend.py" "$SRC/lesson_people.py" "$SRC/lesson_redo.py" "$SRC/lesson_reality.py" "$SRC/../nas-research/research_sources.py" | sha256sum | cut -c1-16)
   if [ "$NEED_RELOAD" = "1" ] || [ "$(cat "$DATA/.code.sha" 2>/dev/null)" != "$CODE_SHA" ]; then
     systemctl restart poetech-lesson-builder && echo "$CODE_SHA" > "$DATA/.code.sha" && echo "  restarted (code $CODE_SHA)"
   else
