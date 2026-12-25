@@ -117,7 +117,8 @@ describe('the tenant\'s papers', () => {
     });
     expect(H.signed[0].consent).toMatch(/sign this document electronically/);
     expect(H.signed[0].deviceAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-  });
+    // Two waits of up to 5 s live inside; the default 5 s for the whole test lost to one of them on a busy runner.
+  }, 20_000);
   it('files a receipt of their own to their tenancy, marked as theirs', async () => {
     await mount(createElement(PapersPanel, { seat: 'tenant', tenancyId: 't1', instanceId: 'i1' }));
     expect(text()).toContain('Share a receipt, a picture for the record');
