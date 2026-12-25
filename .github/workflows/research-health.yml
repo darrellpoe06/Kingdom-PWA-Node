@@ -105,6 +105,14 @@ jobs:
               out.update(answer_chars=len(a.get("answer") or ""), sources=len(srcs),
                          first_source=(srcs[0]["url"][:200] if srcs else None),
                          model=a.get("model"), verified=a.get("verified"), error=a.get("error"))
+          # Every library and record it goes to, asked one question: who answered, who did not (DR-2344).
+          import subprocess
+          try:
+              p = subprocess.run([sys.executable, "/volume1/PoeTech/repos/Kingdom-PWA-Node/infra/nas-research/research_sources.py", "--check"], capture_output=True, text=True, timeout=60)
+              c = json.loads(p.stdout)
+              out["libraries"] = {"answered": c["answered"], "of": c["of"], "doors": [{k: d[k] for k in ("name", "gave", "secs", "why")} for d in c["doors"]]}
+          except Exception as e:
+              out["libraries"] = {"answered": 0, "of": 0, "error": str(e)[:200]}
           print(json.dumps(out))
           PY
           EOS
@@ -128,6 +136,8 @@ jobs:
                   if w.get("answer_chars", 0) < 20: problems.append("the answer came back empty")
                   if w.get("sources", 0) < 1: problems.append("no http(s) source came back with the answer")
                   if w.get("verified") is not False: problems.append("the answer stopped saying it is unverified")
+          lib = w.get("libraries") or {}
+          if w.get("reachable") and lib.get("answered", 0) < 2: problems.append(f"only {lib.get('answered', 0)} of {lib.get('of', 0)} source sites answered; two are needed to settle anything")
           verdict = "PASS" if not problems else "FAIL"
           lines = [f"## research road: {verdict}", "", "```json", json.dumps(w, indent=2), "```"]
           if problems: lines += ["", "**Why:**"] + [f"- {p}" for p in problems]
@@ -165,7 +175,7 @@ jobs:
           echo "---- where the install stands ----"
           echo "repo checkout: $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || sudo -n git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
           if [ -e "$DATA/ollama.url" ]; then echo "chosen tower (ollama.url): [$(rd "$DATA/ollama.url")]"; else echo "chosen tower: ollama.url absent -- the GPU-only installer has not run yet"; fi
-          echo "forwarder running code: $(rd "$DATA/.forwarder.code.sha" || echo none) / repo code: $(sha256sum < "$REPO/infra/nas-research/research_forwarder.py" 2>/dev/null | cut -c1-16)"
+          echo "forwarder running code: $(rd "$DATA/.forwarder.code.sha" || echo none) / repo code: $(cat "$REPO/infra/nas-research/research_forwarder.py" "$REPO/infra/nas-research/research_sources.py" 2>/dev/null | sha256sum | cut -c1-16)"
           for T in 100.69.19.13 100.72.5.90; do
             TAGS="$(curl -sS -m 6 "http://$T:11434/api/tags" 2>&1 || true)"
             echo "tower $T:11434 -> $(printf '%s' "$TAGS" | python3 -c 'import json,sys
