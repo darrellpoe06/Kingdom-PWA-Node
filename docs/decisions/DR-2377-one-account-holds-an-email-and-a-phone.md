@@ -44,7 +44,7 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 | Signing in after a join | tested against a stand-in | real sign-ins, both directions, and the undo (`one-account-e2e`) |
 | Signing in with Google after a join | not tested | open: the device moves home as any signed-in device does, not yet tried with a real Google account; re-review: 2026-12-28 |
 | The PIN with an email, the password with a phone | no | both, on an account that holds both (0400) |
-| A number proven by text | no | open: about 4 to 6 cents each, and never required (rule 8); waits on Darrell's yes to the cost; re-review: 2027-01-15 |
+| A number proven by text | no | no: it costs money, and Darrell said "Whatever is free" (2026-12-25 16:57). What proves a person is free: the PIN or password, a Wi-Fi the account has used, a device already signed in, Google |
 
 ## Verification
 
