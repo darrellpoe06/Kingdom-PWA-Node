@@ -1701,3 +1701,12 @@
   border: 1px solid var(--le-line);
   border-radius: 12px;
 }
+/* Present, under the four ways on every screen of a lesson (DR-2374). */
+.le-present {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: -4px 0 14px;
+}
