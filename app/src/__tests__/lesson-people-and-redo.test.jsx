@@ -40,6 +40,9 @@ const REC = {
 import * as people from '../lib/lesson-people.js';
 import LessonPeople from '../components/LessonPeople.jsx';
 import LessonRedo, { numbersOf, countsLine } from '../components/LessonRedo.jsx';
+import { lessonCopyBlock } from '../lib/lesson-links.js';
+import { tutorSystemPrompt } from '../lib/class-tutor.js';
+import { buildLessonArc, readAloudTextFromArc } from '../lib/lesson-flow.js';
 import LessonInParts from '../components/learn-studio/LessonInParts.jsx';
 import { PartNav, LengthChoice } from '../components/learn-studio/LessonEnd.jsx';
 import { LessonPartsContext } from '../components/learn-studio/lesson-parts-context.js';
@@ -302,5 +305,18 @@ describe('one word redoes many', () => {
     await show(<LessonRedo io={{ ...cloud([order({ status: 'paused', counts: {} })]), say: async () => ({ ok: false, reason: 'nothing was changed' }) }} />);
     await press('Go on');
     expect(el.textContent).toContain('That did not go through: nothing was changed');
+  });
+});
+
+describe('no place a lesson goes leaves the people out', () => {
+  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople()[0].lesson);
+  const last = people.allPeople()[0].people.at(-1).said.at(-1).point;
+  it('the teacher’s notes, the copied text, the voice and the tutor all carry every point', () => {
+    expect(JSON.stringify(people.peopleNotes(lesson))).toContain(last);
+    expect(lessonCopyBlock(lesson)).toContain(last);
+    expect(tutorSystemPrompt(lesson)).toContain(last);
+    people.keepLength(true);
+    expect(readAloudTextFromArc(buildLessonArc(lesson, {}))).toContain(last);
+    window.localStorage.clear();
   });
 });

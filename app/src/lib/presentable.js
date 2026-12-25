@@ -39,8 +39,7 @@
 // carries ONLY audience fields. Facilitator notes, sermon prep, and document bodies
 // stay on the presenter's laptop and can never reach the projected screen.
 // =============================================================================
-import { everyWord } from './lesson-people.js';
-import { TEACH_CHANNEL, formatClock } from './teach-present.js';
+import { peopleNotes } from './lesson-people.js'; import { TEACH_CHANNEL, formatClock } from './teach-present.js';
 import { storyHeading, storyFootnote } from './story-truth.js';
 import { formatClassDate } from './church-classes.js';
 import { kjvText } from './scriptures.js';
@@ -632,8 +631,7 @@ export function applyOverlay(scenes, overlay) {
 // facilitator guide). Works for ANY course in the picker, not just the A.I. one.
 function courseNotes(m) {
   const out = [];
-  if (m?.lesson) out.push({ kind: 'body', heading: 'The deeper idea', body: m.lesson });
-  if (everyWord(m)) out.push({ kind: 'body', heading: 'What the people said, and the Word around it', body: everyWord(m) });
+  if (m?.lesson) out.push({ kind: 'body', heading: 'The deeper idea', body: m.lesson }, ...peopleNotes(m));
   const f = m?.facilitator || {};
   // NOTE: the run-of-show is NO LONGER a static 'steps' note here — it is parsed into
   // reflowable segments (scene.runOfShow, below) so the presenter's time budget can
