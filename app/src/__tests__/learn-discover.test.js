@@ -295,6 +295,14 @@ describe("Today's Word is the shipped King James text, verbatim", () => {
   const getBook = async (file) => JSON.parse(readFileSync(join(__dirname, '../../public/bible/kjv', `${file}.json`), 'utf8'));
   it('has lessons whose anchor is one short plain passage', () => {
     expect(wordCandidates(INDEX).length).toBeGreaterThan(100);
+    const keys = wordCandidates(INDEX).map((l) => {
+      const p = parsePassage(l.r);
+      return `${p.book} ${p.chapter}:${p.from}-${p.to}`;
+    });
+    expect(new Set(keys).size).toBe(keys.length);
+    // two lessons on one anchor stay one candidate
+    const twin = { lessons: [{ i: 'a', r: 'Psalm 23:1' }, { i: 'b', r: 'Psalms 23:1' }, { i: 'c', r: 'John 3:16' }] };
+    expect(wordCandidates(twin).map((l) => l.i)).toEqual(['a', 'c']);
   });
   it('parses plain passages and refuses lists and ranges that are too long', () => {
     expect(parsePassage('Philippians 4:8')).toMatchObject({ book: 'Philippians', chapter: 4, from: 8, to: 8 });
