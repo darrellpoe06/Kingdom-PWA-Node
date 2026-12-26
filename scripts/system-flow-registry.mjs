@@ -1818,8 +1818,8 @@ const NODES = [
     seeds: ['site-health'],
   }),
   app('app/functions/api/rental-alert.js', {
-    id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application and rings their phones once; the words name the home, never the person.',
-    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }],
+    id: 'rental-alert', name: 'Someone applied: the owners\u2019 and managers\u2019 phones ring (DR-2278)', purpose: 'Asks the database who may read one new application, or a message at a home or to the team (DR-2400), and rings their phones once; the words never carry the message or a person.',
+    reads: [{ res: 'cf:push-env', token: 'VAPID_PUBLIC_KEY' }, { res: 'db:push_subscriptions', token: 'push_subscriptions' }, { res: 'db:rental_applications', token: 'landlord_alert_for' }, { res: 'db:tenant_messages', token: 'phones_to_ring' }],
     writes: [{ res: 'push:phone', token: 'fanOut' }],
     seeds: [],
   }),

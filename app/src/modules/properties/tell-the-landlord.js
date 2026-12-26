@@ -13,5 +13,8 @@ export function tellTheLandlord(kind, key, send = typeof fetch === 'function' ? 
     );
 }
 
+/** A message was just saved at this home, or across this landlord's homes: the phones it is for ring (DR-2400). It never holds up the one who wrote it. */
+export const ringForMessages = (homeOrLandlord, send) => tellTheLandlord('message', homeOrLandlord, send);
+
 /** The applicant's own phone, if they asked for it (DR-2319). The database checks that it really moved. */
 export const tellTheApplicant = (id, send) => tellTheLandlord('application-moved', id, send);

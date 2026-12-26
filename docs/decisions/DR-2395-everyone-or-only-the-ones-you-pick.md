@@ -32,7 +32,7 @@ To tell two late tenants, he had to uncheck every other one, and one miss sent a
 | --- | --- | --- |
 | Sending to a few meant unchecking the rest | agent | closed |
 | One worker or one manager could not be told alone | agent | closed |
-| A tenant's phone does not ring for a message; it waits in the app, and those not signed in get a text button | agent | open: ring the phones that allowed it, as the applicant's does; re-review: 2026-12-27 |
+| A tenant's phone does not ring for a message; it waits in the app, and those not signed in get a text button | agent | closed by DR-2400 |
 
 ## Verification
 
