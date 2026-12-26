@@ -31,7 +31,7 @@ A landlord could believe a tenant was told when no phone rang.
 | Gap | Owner | Next |
 | --- | --- | --- |
 | No real tenant's phone has been seen to ring | Darrell | open: carried from DR-2400; re-review: 2027-01-02 |
-| A tenant is offered notifications only by the app's general card | agent | open: ask once inside their own Messages, in plain words; re-review: 2026-12-30 |
+| A tenant is offered notifications only by the app's general card | agent | closed 2026-12-26: DR-2412 asks once in their own Messages |
 
 ## Verification
 
