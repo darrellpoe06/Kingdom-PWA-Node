@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 // Darrell 2026-12-25, Poe Properties in Samsung's browser: "Colors are all black... only the
 // text changes... fix it!!!!!!" The browser was painting its own dark mode over the page.
-import React from 'react';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import BrowserDarkNote from '../components/BrowserDarkNote.jsx';
@@ -11,6 +11,22 @@ import { THEME_CSS } from '../lib/theme-css.js';
 
 const src = (f) => readFileSync(join(process.cwd(), 'src', f), 'utf8');
 const SAMSUNG = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Mobile Safari/537.36';
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+let box;
+let root;
+const cleanup = () => {
+  if (root) act(() => root.unmount());
+  if (box) box.remove();
+  root = box = null;
+};
+const render = (what) => {
+  cleanup();
+  box = document.createElement('div');
+  document.body.append(box);
+  root = createRoot(box);
+  act(() => root.render(what));
+  return box.querySelector('[role="note"]');
+};
 const phone = (ua, dark) => {
   vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(ua);
   window.matchMedia = () => ({ matches: dark });
@@ -34,23 +50,19 @@ describe('a browser is asked to leave our colors alone', () => {
 describe('the tip beside the color circles', () => {
   it('shows on a dark Samsung phone with a light color picked, and goes for good on Got it', () => {
     phone(SAMSUNG, true);
-    render(<BrowserDarkNote theme="white" />);
-    expect(screen.getByRole('note').textContent).toMatch(/choose Light mode/);
-    fireEvent.click(screen.getByRole('button', { name: 'Got it' }));
-    expect(screen.queryByRole('note')).toBeNull();
-    cleanup();
-    render(<BrowserDarkNote theme="rose" />);
-    expect(screen.queryByRole('note')).toBeNull();
+    expect(render(<BrowserDarkNote theme="white" />).textContent).toMatch(/choose Light mode/);
+    act(() => box.querySelector('button').click());
+    expect(box.querySelector('[role="note"]')).toBeNull();
+    expect(render(<BrowserDarkNote theme="rose" />)).toBeNull();
   });
   it('is never shown to anyone else', () => {
     phone(SAMSUNG, false);
-    render(<BrowserDarkNote theme="white" />);
+    expect(render(<BrowserDarkNote theme="white" />)).toBeNull();
     phone('Mozilla/5.0 (Linux; Android 10) Chrome/130.0 Mobile Safari/537.36', true);
-    render(<BrowserDarkNote theme="white" />);
+    expect(render(<BrowserDarkNote theme="white" />)).toBeNull();
     phone(SAMSUNG, true);
-    render(<BrowserDarkNote theme="midnight" />);
-    render(<BrowserDarkNote theme="night" />);
-    expect(screen.queryByRole('note')).toBeNull();
+    expect(render(<BrowserDarkNote theme="midnight" />)).toBeNull();
+    expect(render(<BrowserDarkNote theme="night" />)).toBeNull();
   });
   it('sits in every app that has the circles', () => {
     for (const f of [

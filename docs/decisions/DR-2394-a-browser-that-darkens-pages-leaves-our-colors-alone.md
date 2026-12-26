@@ -34,7 +34,10 @@ Anyone in a browser that darkens pages by itself, in every app: a tenant could p
 
 ## Gaps
 
-- open: whether Samsung's own browser obeys the new wording is not proven; the measurement is Chromium's forced dark. A Samsung phone with the browser's dark mode turned back on settles it. re-review: 2026-12-31
+| Gap | Owner | Next |
+| --- | --- | --- |
+| Whether Samsung's own browser obeys the new wording; the measurement is Chromium's forced dark | agent | open: look on a Samsung phone with the browser's dark mode turned back on; re-review: 2026-12-31 |
+| A light page in that browser with no word of why it is dark | agent | closed: the tip |
 
 ## Verification
 
