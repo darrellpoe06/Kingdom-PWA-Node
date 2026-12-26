@@ -240,7 +240,7 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
       <div className="kz-rd-bar ts-chrome-region" data-testid="kids-reader-bar" data-read-skip="true">
         <button
           type="button"
-          className={`kz-act kz-readme ${auto ? 'orange' : 'blue'} ${KZ_FOCUS}`}
+          className={auto ? `kz-act orange kz-readme ${KZ_FOCUS}` : `kz-act blue kz-readme ${KZ_FOCUS}`}
           disabled={!can}
           onClick={() => (!auto ? start(now >= last && !scroll ? 0 : now) : paused ? tts.resume() : tts.pause())}
           data-testid="adventure-read"
