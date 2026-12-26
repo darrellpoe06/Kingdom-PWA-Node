@@ -23,7 +23,7 @@ A reminder an owner turned on would have gone out only while an owner or manager
 
 1. The clock reads the key from the served app and asks with that. Its switches and brakes stay in the database: off until an owner turns one on, nine to six Central, once each.
 2. An answer that is not a count is an error on the run.
-3. The order check uses the same key.
+3. The order check uses the same key, and reads the database's own spacing: it answered `{"ok": true}` and the check, looking for no space, called a pass "not measured".
 
 ## Gaps
 

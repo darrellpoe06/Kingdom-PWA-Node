@@ -819,7 +819,7 @@ jobs:
                 -H "apikey: ${SOV_ANON:-$SB_ANON}" -H "Authorization: Bearer ${SOV_ANON:-$SB_ANON}" \
                 -H 'Content-Type: application/json' \
                 -d '{"p_instance_slug":"moore-divahs","p_pipeline":"moore-orders"}' \
-                "https://poetech.us/sb/rest/v1/rpc/door_capture_selfcheck" 2>/dev/null || echo ""
+                "https://poetech.us/sb/rest/v1/rpc/door_capture_selfcheck" 2>/dev/null | sed 's/": "/":"/g; s/": /":/g' || echo ""
             }
             OJ="$(selfcheck)"
             case "$OJ" in *'"ok":true'*) : ;; *) sleep 5; OJ="$(selfcheck)" ;; esac

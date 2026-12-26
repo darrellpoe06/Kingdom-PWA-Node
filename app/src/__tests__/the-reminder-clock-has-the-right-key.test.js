@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const WF = readFileSync(resolve(__dirname, '../../../.github/workflows/site-health.yml'), 'utf8');
 const line = WF.split('\n').find((l) => l.includes('rpc/run_property_reminders')) || '';
@@ -20,5 +21,8 @@ describe('the reminder clock', () => {
   it('the order check on the same road uses the same key', () => {
     const at = WF.indexOf('selfcheck() {');
     expect(WF.slice(at, at + 500)).toContain('apikey: ${SOV_ANON:-$SB_ANON}');
+    // PROVEN TO CATCH: the database answers {"ok": true}, with a space, and a pass read as not measured.
+    const fix = /sed '([^']+)'/.exec(WF.slice(at, at + 700))[1];
+    expect(execFileSync('sed', [fix], { input: '{"ok": true, "stage": "capture"}' }).toString()).toBe('{"ok":true, "stage":"capture"}');
   });
 });
