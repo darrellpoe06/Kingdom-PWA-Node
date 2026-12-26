@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 378,
+    "tables": 379,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -2331,6 +2331,12 @@
       "policies": 4
     },
     {
+      "table": "put_out_log",
+      "definedIn": "infra/supabase/migrations-auto/0405-only-an-owner-deletes-or-puts-out.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "recipes",
       "definedIn": "infra/supabase/migrations-auto/0052-recipes.sql",
       "rls": true,
@@ -2400,7 +2406,7 @@
       "table": "rentals",
       "definedIn": "infra/supabase/schema-v1.2-numeric-sync.sql",
       "rls": true,
-      "policies": 5
+      "policies": 6
     },
     {
       "table": "renter_household_members",

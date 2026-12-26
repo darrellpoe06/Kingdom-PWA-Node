@@ -81,7 +81,16 @@ it('the log says what, who, where, by whom, and nothing it does not know', async
 
 it('the database holds the wall on every table with a home, a tenant or a worker', () => {
   const sql = readFileSync('../infra/supabase/migrations-auto/0405-only-an-owner-deletes-or-puts-out.sql', 'utf8');
-  for (const t of ['rentals', 'rental_tenancies', 'tenant_messages', 'property_documents', 'property_photos', 'rent_records', 'contractors_1099', 'rental_applications'])
+  for (const t of [
+    'rentals',
+    'rental_tenancies',
+    'tenant_messages',
+    'property_documents',
+    'property_photos',
+    'rent_records',
+    'contractors_1099',
+    'rental_applications',
+  ])
     expect(sql, t).toContain(`('${t}',`);
   expect(sql).toContain("'A former tenant'");
   expect(sql).toMatch(/DROP POLICY IF EXISTS rentals_delete/);

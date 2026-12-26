@@ -73,7 +73,9 @@ export function DeleteTenant({ tenancy, livesHere = false, onGone = () => {}, op
           </label>
         </>
       )}
-      <p className={SMALL}>It cannot be undone. The last {BACKUPS_KEPT} nightly backups still hold it until they are replaced. That it was done is written down.</p>
+      <p className={SMALL}>
+        It cannot be undone. The last {BACKUPS_KEPT} nightly backups still hold it until they are replaced. That it was done is written down.
+      </p>
       <div className="flex flex-wrap gap-2">
         {step !== 'ask' && (
           <button type="button" className={GONE} disabled={busy || (step === 'real' && !sameName(name, who))} data-testid="delete-tenant-yes" onClick={go}>
