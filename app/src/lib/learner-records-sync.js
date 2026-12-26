@@ -31,6 +31,7 @@
 
 import defaultClient from './supabase.js';
 import { rowToRecord, recordToRow } from './learner-records.js';
+import { heldRows, holdRow, dropOldest, newerLanded, refusedForGood } from './record-outbox.js';
 
 const TABLE = 'learner_lesson_records';
 
@@ -91,10 +92,32 @@ export async function saveLearnerRecord(rec = {}, { client = defaultClient, demo
   if (rec.ageBand === undefined) delete payload.age_band;
   if (rec.courseKey === undefined) delete payload.course_key;
 
+  const uid = session.user?.id || null;
+  const error = await sendRow(client, payload);
+  if (error) {
+    // NOT LOST, AND NOT CALLED SAVED (DR-2399): a send that did not get through
+    // is held on the device and sent again; `held` is true only when it was kept.
+    return { error, held: !refusedForGood(error) && holdRow(uid, payload) };
+  }
+  newerLanded(uid, payload);
+  flushHeldRecords({ client }).catch(() => {});
+  return { saved: true, record: rowToRecord({ ...payload, user_id: uid }) };
+}
+
+// A send that hangs is a failed send, so it is held and tried again.
+export const RECORD_SEND_TIMEOUT_MS = 15000;
+
+async function sendRow(client, row) {
+  const payload = { ...row };
+  const up = () => {
+    let timer = null;
+    const ceiling = new Promise((resolve) => {
+      timer = setTimeout(() => resolve({ error: new Error('the record did not answer the save') }), RECORD_SEND_TIMEOUT_MS);
+    });
+    return Promise.race([client.from(TABLE).upsert(payload, { onConflict: 'user_id,lesson_id' }), ceiling]).finally(() => clearTimeout(timer));
+  };
   try {
-    let { error } = await client
-      .from(TABLE)
-      .upsert(payload, { onConflict: 'user_id,lesson_id' });
+    let { error } = await up();
     // NEVER LOSE A WRITE TO THE ORDER OF A DEPLOY (DR-1396). The evidence
     // columns arrive with migration 0316; if the app reaches a database that
     // does not have them yet, the same write is sent again without them, so
@@ -103,13 +126,33 @@ export async function saveLearnerRecord(rec = {}, { client = defaultClient, demo
       && (error.code === 'PGRST204' || isMissingColumn(error, 'quiz_taken') || isMissingColumn(error, 'read_evidence_at'))) {
       delete payload.quiz_taken;
       delete payload.read_evidence_at;
-      ({ error } = await client.from(TABLE).upsert(payload, { onConflict: 'user_id,lesson_id' }));
+      ({ error } = await up());
     }
-    if (error) return { error };
-    return { saved: true, record: rowToRecord({ ...payload, user_id: session.user?.id || null }) };
+    return error || null;
   } catch (err) {
-    return { error: err };
+    return err || new Error('the save did not go through');
   }
+}
+
+let flushing = false;
+/** Send what this account finished while the app could not reach the house. */
+export async function flushHeldRecords({ client = defaultClient } = {}) {
+  if (flushing) return { sent: 0 };
+  flushing = true;
+  let sent = 0;
+  try {
+    const session = await sessionOf(client);
+    const uid = session?.user?.id || null;
+    for (let row = heldRows(uid)[0]; row; row = heldRows(uid)[0]) {
+      const error = await sendRow(client, row);
+      if (error && !refusedForGood(error)) break; // still unreachable: keep the rest, in order
+      dropOldest(uid);
+      if (!error) sent += 1;
+    }
+  } finally {
+    flushing = false;
+  }
+  return { sent };
 }
 
 /**
@@ -152,20 +195,25 @@ function withCeiling(promise, ms) {
   return Promise.race([promise, ceiling]).finally(() => clearTimeout(timer));
 }
 
-export function fetchLearnerRecords({ client = defaultClient, limit = 2000, timeoutMs = RECORD_READ_TIMEOUT_MS } = {}) {
-  return withCeiling(readLearnerRecords({ client, limit }), timeoutMs);
+// ONE PERSON'S READING IS ONE PERSON'S ROWS (DR-2399). `userId` reads that
+// person alone, `mine` this account alone; `light` leaves the exam ledger out.
+// Without them the read is everyone this account may see, as before.
+export function fetchLearnerRecords({ client = defaultClient, limit = 2000, timeoutMs = RECORD_READ_TIMEOUT_MS, userId = null, mine = false, light = false } = {}) {
+  return withCeiling(readLearnerRecords({ client, limit, userId, mine, light }), timeoutMs);
 }
+/** This account's own rows: the badges and trails are one child's, never everyone's. */
+export const fetchMyRecords = () => fetchLearnerRecords({ mine: true, light: true });
 
-async function readLearnerRecords({ client, limit }) {
+async function readLearnerRecords({ client, limit, userId, mine, light }) {
   const session = await sessionOf(client);
   if (!session) return { records: [], skipped: 'signed-out' };
-  const read = (columns) => client
-    .from(TABLE)
-    .select(columns)
-    .order('updated_at', { ascending: false })
-    .limit(limit);
+  const who = mine ? session.user?.id : userId;
+  const read = (columns) => {
+    const rows = client.from(TABLE).select(columns);
+    return (who ? rows.eq('user_id', who) : rows).order('updated_at', { ascending: false }).limit(limit);
+  };
   try {
-    let { data, error } = await read(READ_COLUMNS);
+    let { data, error } = await read(light ? READ_COLUMNS_BEFORE_0313 : READ_COLUMNS);
     if (error && (isMissingColumn(error, 'read_evidence_at') || isMissingColumn(error, 'quiz_taken'))) ({ data, error } = await read(READ_COLUMNS_BEFORE_0316));
     if (error && isMissingColumn(error, 'quiz_history')) ({ data, error } = await read(READ_COLUMNS_BEFORE_0313));
     if (error) return { records: [], error };
@@ -256,6 +304,8 @@ export function subscribeLearnerRecords(onRecords, { client = defaultClient, lim
       failures = 0;
       setFreshness({ reading: false, ok: true, at: new Date(now()).toISOString() });
       if (typeof onRecords === 'function') onRecords(res.records);
+      // The road is open: what was finished offline goes up now, and is read back.
+      flushHeldRecords({ client }).then((r) => { if (r.sent) push(); }).catch(() => {});
     }
     if (queued) {
       queued = false;

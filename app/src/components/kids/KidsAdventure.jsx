@@ -235,7 +235,8 @@ export default function KidsAdventure({
     }
     try {
       const r = await saveRecord({ lessonId: module.id, courseKey: pick ? pick.courseKey : undefined, ageBand: band, ...fields });
-      setSaved('saved');
+      // A save that failed is never called saved (DR-2399).
+      setSaved(!r || (!r.error && !r.skipped) ? 'saved' : r.held ? 'held' : r.skipped ? 'signed-out' : 'error');
       return r;
     } catch (e) {
       setSaved('error');
@@ -273,6 +274,7 @@ export default function KidsAdventure({
             fallback={<ShotSlot id="home-hero" what="your guides in this week's story (a render from the collection)" />}
           />
         }
+        onHeard={() => record({ completedAt: new Date().toISOString() })}
         onFinish={() => {
           record({ completedAt: new Date().toISOString() });
           if (check.current && check.current.scrollIntoView) check.current.scrollIntoView({ block: 'start' });
@@ -339,9 +341,14 @@ export default function KidsAdventure({
             Saved. That stop is lit on your map.
           </p>
         )}
+        {saved === 'held' && (
+          <p className="lc-small" role="status" data-testid="adventure-saved">
+            Kept on this device. It joins your record by itself as soon as the app can reach it.
+          </p>
+        )}
         {saved === 'error' && (
           <p className="lc-small" role="status" data-testid="adventure-saved">
-            Your stop could not be saved right now; it will count next time.
+            Your stop could not be saved. Tap “I finished!” once more when you are online.
           </p>
         )}
       </div>

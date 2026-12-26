@@ -624,6 +624,8 @@ export default function Storybook({
             <p className="lc-small" role="status" data-testid="storybook-saved">
               {saved.skipped === 'signed-out'
                 ? 'Finished! Sign in and a finished storybook lights the first stop on your trail.'
+                : saved.held
+                  ? 'Finished! Kept on this device. It joins your record by itself as soon as the app can reach it.'
                 : saved.error
                   ? 'Finished! Your stop could not be saved right now; it will count next time.'
                   : 'Finished! The first stop on your trail is lit.'}
