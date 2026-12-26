@@ -78,7 +78,7 @@ import ReadingVoiceControl from './components/ReadingVoiceControl.jsx';
 import HeaderAuthButton from './components/HeaderAuthButton.jsx'; import LoveCornerHeader from './components/shell/LoveCornerHeader.jsx'; import BrandMark from './components/shell/BrandMark.jsx';
 import PublicWelcome from './components/PublicWelcome.jsx';
 import Imported from './components/Imported.jsx';
-import { useBrowserHistoryNav, useHistoryToggle, initialBooksView, initialChurchView, VALID_VIEWS } from './lib/nav-history.js'; import { NEW_SUBS as NEW_MONEY_SUBS } from './lib/money-nav.js';
+import { useBrowserHistoryNav, useHistoryToggle, initialBooksView, initialChurchView, parseNav } from './lib/nav-history.js'; import { NEW_SUBS as NEW_MONEY_SUBS } from './lib/money-nav.js';
 import { isReviewerModeOn, isReviewerStranger, ReviewerModeBanner } from './lib/reviewer-mode.jsx';
 import { onAuthChange, signOut, supabase } from './lib/supabase.js';
 import { ensureTenantMembership, uploadFeedback, subscribeFeedback, newFeedbackId } from './lib/feedback-sync.js';
@@ -930,7 +930,7 @@ function getInitialView() {
     // The former Access tab was merged into Admin (one users report, 2026-07-04);
     // an old ?view=access deep-link lands on Admin rather than dead-ending.
     if (v === 'access') return 'admin';
-    return VALID_VIEWS.includes(v) ? v : 'overview'; // one list, lib/nav-history.js (DR-1330 D1)
+    return parseNav(window.location.search).view; // one list and one default per door, lib/nav-history.js (DR-1330 D1, DR-2411)
   } catch (e) { return 'overview'; }
 }
 

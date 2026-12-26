@@ -47,7 +47,7 @@ describe('VALID_VIEWS really does mirror the shell', () => {
     expect(shellViews.length).toBeGreaterThan(20);
     expect(shellViews).toContain('overview');
     expect(shell).not.toMatch(/const VALID = \[/);
-    expect(shell).toMatch(/VALID_VIEWS\.includes\(v\)/);
+    expect(shell).toMatch(/return parseNav\(window\.location\.search\)\.view;/);
   });
 
   it('every view the shell routes is known to parseNav', () => {
