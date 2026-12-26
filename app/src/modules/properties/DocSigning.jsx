@@ -325,7 +325,7 @@ export function PapersPanel({ seat, rentalId = null, tenancyIds = [], tenancyId 
               <Btn onClick={() => { setOpenId(openId === d.id && mode === 'view' ? null : d.id); setMode('view'); }}>Read it</Btn>
               {mine && <Btn tone="primary" onClick={() => { setOpenId(d.id); setMode('sign'); }}>Sign it</Btn>}
               {seat === 'landlord' && st.state === 'none' && <Btn onClick={() => { setOpenId(d.id); setMode('request'); }}>Send for signature</Btn>}
-              {seat === 'landlord' && everyTenant.length > 0 && (d.source !== 'generated' || d.kind === 'rules') && <Btn onClick={() => { setOpenId(d.id); setMode('everyone'); }}>Send to every tenant</Btn>}
+              {seat === 'landlord' && everyTenant.length > 0 && (d.source !== 'generated' || d.kind === 'rules') && <Btn onClick={() => { setOpenId(d.id); setMode('everyone'); }}>Send to every tenant, or some</Btn>}
               {d.tenancy_id && <Btn onClick={() => { setOpenId(openId === d.id && mode === 'record' ? null : d.id); setMode('record'); }}>Its record</Btn>}
             </div>
             {openId === d.id && mode === 'view' && <div className="mt-2"><DocReader doc={d} onRecorded={load} /></div>}
