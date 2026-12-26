@@ -275,6 +275,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L660 a color line in the Delta, the fear that keeps us silent, the one line for marriage (DR-2413)
+    'll660-',
     // L647 Judah’s praise under persecution, Darrell’s notes (DR-2380)
     'll647-',
     // L645: boast not against the branches, disagreement without hatred (DR-2372)

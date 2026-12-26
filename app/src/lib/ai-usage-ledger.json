@@ -7620,6 +7620,21 @@
       "notes": "Proven to catch on main (4 of 6 fail); ll383 and ll407 measured unchanged."
     },
     {
+      "id": "ll660-ethiopian-woman",
+      "date": "2026-12-26",
+      "task": "L660 lesson on a color line in the Delta and the one line for marriage",
+      "drs": [
+        "DR-2413"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "sov101-a-little-leaven-leaveneth-the-whole-lump",
       "date": "2026-11-23",
       "task": "Sovereign A.I. week 101 from one word over a forwarded security notice (thread 1a208f5960ac285d): Word first on 1 Corinthians 5:6 and Exodus 12:19, a little leaven through the whole lump and the whole house searched; a flaw in a shared Java runtime hiding in applications, container images and appliances; find every copy, exposed services first, patch, restart and rebuild, a dated mitigation while the patch waits, and the watchman who passes the warning on; four hand-written bands, every verse generator-filled from the KJV; the house measured from infra/ and the build workflows.",
