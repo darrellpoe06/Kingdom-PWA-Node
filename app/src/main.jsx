@@ -14,6 +14,7 @@ import { captureInstallPrompt } from './lib/install-app.js';
 import { startDmNotifications } from './lib/dm-notify.js';
 import { startArrivalsWatch } from './lib/arrivals-watch.js';
 import { captureDeepLink } from './lib/app-doors.js';
+import { onBareDoor } from './lib/bare-door.js';
 import { captureShareOpen } from './lib/lesson-share-record.js';
 import { wireRemoteNavigation } from './lib/remote-navigation.js';
 import { markTvDevice } from './lib/tv-device.js';
@@ -182,6 +183,8 @@ const __onPropertiesPath = (() => {
 })();
 const __isPropertiesDoor = __params.get('properties') === '1' || __onPropertiesPath;
 
+const __isMooreDoor = __params.get('moore') === '1' || onBareDoor('moore'); // the path is the door (DR-0958, DR-2411)
+
 const __standalone = __params.get('join') === '1' || __params.get('invites') === '1'
   || !!__linkCode
   || __params.get('register') === '1' || __params.get('audience') === '1'
@@ -189,7 +192,7 @@ const __standalone = __params.get('join') === '1' || __params.get('invites') ===
   || __params.get('teach') === '1' || __params.get('login') === '1'
   || __params.get('request-space') === '1'
   || __params.get('share') === '1' || __params.get('share') === 'church'
-  || __params.get('moore') === '1'
+  || __isMooreDoor
   || __isPropertiesDoor
   || !!__params.get('biz')
   || !!__params.get('room')
@@ -323,7 +326,7 @@ if (__params.get('oauth_popup') === '1') {
     enterPropertiesLook();
     __root.render(<React.StrictMode><ErrorBoundary><PropertiesDoor /></ErrorBoundary></React.StrictMode>);
   }).catch((err) => { console.warn('properties door boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
-} else if (__params.get('moore') === '1' || __params.get('biz')) {
+} else if (__isMooreDoor || __params.get('biz')) {
   // A registered business's public door (cf-registry, DR-0114): ?biz=<slug>
   // resolves a BUSINESS_REGISTRY row and renders the door engine with it —
   // a new client's door is a registry row, never a new component. ?moore=1

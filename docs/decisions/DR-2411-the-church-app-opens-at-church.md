@@ -13,6 +13,7 @@ Looking at the live church app after DR-2405, signed out, it opened on "Welcome 
 
 - The installed church app opens at an address that names the church, and opens right.
 - The bare address, poetech.us/lovecorner/app/ with nothing after it, fell to PoeTech's first page every time, with PoeTech's sample money on it. No family's real figures were shown.
+- Looked at the same morning: the plain addresses of Moore Divahs and TLC opened PoeTech's front page. Poe Properties opened right (DR-0958).
 - The shell and the Back button each had their own idea of the first page.
 
 ## Impact
@@ -23,13 +24,14 @@ Anyone who types, shortens or bookmarks the church app's address.
 
 1. In the church app the first page is the church, whatever the address leaves out.
 2. One place answers which page opens first, for opening and for Back.
-3. PoeTech's own first page is unchanged.
+3. Moore Divahs and TLC open as themselves at their plain address: the path is the door, as DR-0958 settled for Poe Properties. An address that names a page, which is how a notification lands on its message, goes where it did.
+4. PoeTech's own first page is unchanged.
 
 ## Gaps
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| The Moore Divahs and TLC doors were not measured at their bare addresses | agent | open: look at each live; re-review: 2026-12-28 |
+| The three plain addresses seen live after this ships | agent | open: look at each; re-review: 2026-12-27 |
 
 ## Verification
 

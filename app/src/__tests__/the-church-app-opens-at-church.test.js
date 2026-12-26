@@ -4,6 +4,9 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseNav, initialChurchView } from '../lib/nav-history.js';
+import { onBareDoor } from '../lib/bare-door.js';
+import { isTlcDoorContext } from '../lib/tlc-door.js';
+import { getBusiness } from '../lib/business-registry.js';
 
 const at = (path) => window.history.replaceState(null, '', path);
 afterEach(() => at('/'));
@@ -32,5 +35,31 @@ describe('the church app opens at church', () => {
     const shell = readFileSync(join(process.cwd(), 'src/poe-financial-mvp-v28.jsx'), 'utf8');
     const first = shell.slice(shell.indexOf('function getInitialView()'), shell.indexOf('function getInitialChurchView()'));
     expect(first).toContain('return parseNav(window.location.search).view;');
+  });
+});
+
+// Looked at live the same morning: poetech.us/moore/app/ and poetech.us/tlc/app/ showed PoeTech's front page.
+describe('Moore Divahs and TLC open as themselves at their plain address', () => {
+  it('the path is the door, with or without a stray word after it', () => {
+    for (const q of ['', '?utm_source=text']) {
+      at(`/moore/app/${q}`);
+      expect([onBareDoor('moore'), onBareDoor('tlc')]).toEqual([true, false]);
+      at(`/tlc/app/${q}`);
+      expect(isTlcDoorContext()).toBe(true);
+    }
+    expect(getBusiness('moore-divahs')).toBeTruthy();
+    const boot = readFileSync(join(process.cwd(), 'src/main.jsx'), 'utf8');
+    expect(boot).toMatch(/__isMooreDoor = __params\.get\('moore'\) === '1' \|\| onBareDoor\('moore'\)/);
+    expect(boot).toMatch(/else if \(__isMooreDoor \|\|/);
+  });
+  it('a notification that names its page still lands on that page', () => {
+    at('/moore/app/?view=messages&dm=x');
+    expect(onBareDoor('moore')).toBe(false);
+    at('/tlc/app/?view=messages');
+    expect(isTlcDoorContext()).toBe(false);
+  });
+  it('PoeTech is never taken for either', () => {
+    at('/poetech-app/');
+    expect([onBareDoor('moore'), isTlcDoorContext()]).toEqual([false, false]);
   });
 });

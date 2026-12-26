@@ -6,6 +6,7 @@
 // resolves here too (her printed QRs never break). An unknown slug gets an
 // honest "no business here" card — never a blank page, never a fake door.
 // =============================================================================
+import { onBareDoor } from '../lib/bare-door.js';
 import React from 'react';
 import { resolveBusinessSlug, getBusiness } from '../lib/business-registry.js';
 import MooreDoor from './MooreDoor.jsx';
@@ -13,7 +14,7 @@ import MooreDoor from './MooreDoor.jsx';
 const SERIF = { fontFamily: '"Fraunces", serif' };
 
 export default function BusinessDoor() {
-  const slug = resolveBusinessSlug(new URLSearchParams(window.location.search));
+  const slug = resolveBusinessSlug(new URLSearchParams(window.location.search)) || (onBareDoor('moore') ? 'moore-divahs' : null);
   const business = getBusiness(slug);
   if (!business) {
     return (
