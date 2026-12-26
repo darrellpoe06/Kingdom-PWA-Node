@@ -6994,6 +6994,24 @@
       "notes": "No token meter in this session; tokens and cost are null. PR number recorded after push."
     },
     {
+      "id": "lesson-ll653-nas-d9760f71",
+      "date": "2026-12-25",
+      "task": "L653 Starting Late in the Creator Economy: a Living Lesson built on the NAS by the lesson builder from row(s) 554cf43a, 839fe7a8, written by tower-right",
+      "drs": [
+        "DR-2389"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 161629,
+        "out": 27879
+      },
+      "costUsd": null,
+      "wallClockHours": 0.45,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "poetech-logo-in-the-header",
       "date": "2026-12-22",
       "task": "The PoeTech logo and name in every header, notification and offline page",
