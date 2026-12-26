@@ -121,8 +121,34 @@ def talk(place):
     )
 
 
+KING_TOLD = {
+    "lesson": (
+        "A house forgets who keeps it through the night.",
+        "He asks a whole house to stop fretting and to trust the Father.",
+    ),
+    "child": (
+        "Sometimes we feel scared at night.",
+        "He says you do not need to be afraid.",
+    ),
+    "youth": (
+        "It is easy to lie awake and worry about school.",
+        "He tells His little flock that the Father is glad to give.",
+    ),
+    "teen": (
+        "Fear about what comes next can take over a whole week.",
+        "He puts the kingdom in the hands of people who feel small.",
+    ),
+    "senior": (
+        "Long years teach many of us to carry dread as though it were wisdom.",
+        "He replaces our dread with the good pleasure of the Father.",
+    ),
+}
 GOOD = {
     "outline": OUTLINE,
+    "king": {
+        "saying": 1,
+        **{k: {"issue": a, "plain": b} for k, (a, b) in KING_TOLD.items()},
+    },
     "intro": "Darrell spoke this teaching to the family. "
     + "This lesson walks through what the Word shows about the Keeper, in order. " * 5,
     "close": "Hold fast to what the Keeper has shown, and do it this week with your whole house. "
@@ -162,6 +188,8 @@ GOOD = {
     * 7,
     "history": "He tells how the house began on a small street and grew as the people gave.",
 }
+
+
 def story_body(who, trade):
     """Twelve sentences, each said once: a story the join's own checks leave whole."""
     return " ".join(
@@ -243,6 +271,7 @@ def part_name(prompt):
         return f"story-{m.group(2)}" + ("-more" if m.group(1) else "")
     for words, name in (
         ("THE OUTLINE", "outline"),
+        ("THE ISSUE AND THE KING", "king"),
         ("THE OPENING", "intro"),
         ("THE READING UNDER", "reading"),
         ("THE HOUSE'S HISTORY", "history"),
@@ -363,9 +392,9 @@ class TheJoin(unittest.TestCase):
                 "benefits": 12,
             },
         )
-        # 39 parts for six movements, each asked once.
-        self.assertEqual(len(model.calls), 1 + 6 + 1 + 1 + 1 + 24 + 5)
-        self.assertEqual(len(model.calls), 39)
+        # 40 parts for six movements, each asked once.
+        self.assertEqual(len(model.calls), 1 + 6 + 1 + 1 + 1 + 1 + 24 + 5)
+        self.assertEqual(len(model.calls), 40)
         self.assertEqual(rep["calls"], len(model.calls))
         # Proven to catch: the same object with one band cut short is refused by the same gates.
         thin = json.loads(json.dumps(obj))
@@ -437,6 +466,7 @@ class TheJoin(unittest.TestCase):
             "intro": GOOD["intro"],
             "close": GOOD["close"],
             "talk": GOOD["talk"],
+            "king": GOOD["king"],
             "lists": GOOD["lists"],
             "quiz": GOOD["quiz"],
             "stories": STORIES,
@@ -458,17 +488,28 @@ class TheJoin(unittest.TestCase):
             self.assertEqual(ls.assemble(dict(parts, **hole), CORPUS), (None, name))
 
     def test_PROVEN_TO_CATCH_the_same_verse_tag_placed_twice_in_a_part_is_refused(self):
-        once = "He keeps us, the Word says [[Psalm 121:4]], and He loved us [[John 3:16]]."
-        self.assertEqual([x for x in ls.text_problems(once, corpus=CORPUS) if "more than once" in x], [])
+        once = (
+            "He keeps us, the Word says [[Psalm 121:4]], and He loved us [[John 3:16]]."
+        )
+        self.assertEqual(
+            [x for x in ls.text_problems(once, corpus=CORPUS) if "more than once" in x],
+            [],
+        )
         twice = once + " Again it says [[Psalm 121:4]]."
-        hit = [x for x in ls.text_problems(twice, corpus=CORPUS) if "more than once" in x]
+        hit = [
+            x for x in ls.text_problems(twice, corpus=CORPUS) if "more than once" in x
+        ]
         self.assertEqual(len(hit), 1)
         self.assertIn("Psalms 121:4", hit[0])
 
-    def test_PROVEN_TO_CATCH_a_tag_in_parentheses_loses_them_and_a_retyped_verse_goes(self):
+    def test_PROVEN_TO_CATCH_a_tag_in_parentheses_loses_them_and_a_retyped_verse_goes(
+        self,
+    ):
         v = CORPUS.verse_text("Psalms", 121, "4")
         out = ls.render("Yahweh keeps us ([[Psalm 121:4]]). Rest in Him.", CORPUS)
-        self.assertEqual(out, 'Yahweh keeps us "{}" (Psalms 121:4). Rest in Him.'.format(v))
+        self.assertEqual(
+            out, 'Yahweh keeps us "{}" (Psalms 121:4). Rest in Him.'.format(v)
+        )
         twice = ls.render("[[Psalm 121:4]] {} He does not sleep.".format(v), CORPUS)
         self.assertEqual(twice.count(v), 1)
         self.assertIn('"{}" (Psalms 121:4)'.format(v), twice)
@@ -782,11 +823,21 @@ class EveryCallFitsTheCard(unittest.TestCase):
 
     def test_PROVEN_TO_CATCH_a_part_is_told_who_said_it_and_to_say_it_once(self):
         s = ls.system_prompt()
-        for needle in ("WHO SAID IT", "Never put a source's words on", "SAY IT ONCE", "Read a verse once",
-                       "PROVENANCE: ONE SHORT NOTE"):
+        for needle in (
+            "WHO SAID IT",
+            "Never put a source's words on",
+            "SAY IT ONCE",
+            "Read a verse once",
+            "PROVENANCE: ONE SHORT NOTE",
+        ):
             self.assertIn(needle, s)
         # the sections come from the one standard: take the rule out of it and the part loses it too
-        self.assertEqual(ls.section("SAY IT ONCE", standard=ls.lw.STANDARD.replace("SAY IT ONCE", "X")), "")
+        self.assertEqual(
+            ls.section(
+                "SAY IT ONCE", standard=ls.lw.STANDARD.replace("SAY IT ONCE", "X")
+            ),
+            "",
+        )
         self.assertLess(len(s), 4000)
 
 
@@ -900,7 +951,7 @@ class TheTowerWritesInParts(unittest.TestCase):
         t, op = self.tower()
         (rec,), _tried = lw.staged_out(t, "the one prompt", 30, self.staged())
         self.assertTrue(rec["ok"], rec["error"])
-        self.assertEqual(len(op.chats), 39)
+        self.assertEqual(len(op.chats), 40)
         for _, sent in op.chats:
             self.assertEqual(
                 sent["keep_alive"],
@@ -914,13 +965,13 @@ class TheTowerWritesInParts(unittest.TestCase):
             )
             self.assertLessEqual(sent["options"]["num_predict"], 1300)
             self.assertFalse(sent["stream"])
-        self.assertEqual(sum(1 for _, s in op.chats if s.get("format") == "json"), 5)
+        self.assertEqual(sum(1 for _, s in op.chats if s.get("format") == "json"), 6)
         self.assertEqual(lw.schema_problems(lw.extract_json(rec["text"])), [])
         self.assertEqual(
             (rec["staged"], rec["prompt_sha256"]),
             (True, lw.sha256_text("the one prompt")),
         )
-        self.assertEqual(rec["usage"]["staged"]["calls"], 39)
+        self.assertEqual(rec["usage"]["staged"]["calls"], 40)
         self.assertEqual(
             rec["usage"]["input_tokens"], rec["usage"]["staged"]["input_tokens"]
         )
@@ -935,7 +986,7 @@ class TheTowerWritesInParts(unittest.TestCase):
         (rec,), _ = lw.staged_out(t, "p", 30, self.staged())
         self.assertTrue(rec["ok"], rec["error"])
         self.assertEqual(
-            seen, [None] * 39, "no other build can take the card between two parts"
+            seen, [None] * 40, "no other build can take the card between two parts"
         )
         fh = other._take(0)
         self.assertTrue(fh, "and the lesson's end gives the tower back")
@@ -1069,7 +1120,7 @@ class TheBuildShipsATowerLesson(unittest.TestCase):
             [
                 {
                     "writer": "tower-left",
-                    "calls": 39,
+                    "calls": 40,
                     "seconds": rep["staged"][0]["seconds"],
                     "failed": [],
                     "missing": [],
@@ -1148,7 +1199,10 @@ class AnExplanationTheJoinLeavesStanding(unittest.TestCase):
         self,
     ):
         good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
-        stands = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
+        stands = dict(
+            good,
+            explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.",
+        )
         cut = dict(good, explain="The living God keeps Israel.")
         self.assertEqual(ls.quiz_problems({"questions": [stands] * 6}, None), [])
         self.assertIn(
@@ -1163,8 +1217,14 @@ class TheQuizTestsTheWord(unittest.TestCase):
 
     def test_PROVEN_TO_CATCH_a_question_with_no_verse_behind_it_is_refused(self):
         good = {"q": "Who keeps Israel?", "options": ["a", "b", "c", "d"], "answer": 0}
-        word = dict(good, explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.")
-        tagged = dict(good, explain="Yahweh keeps His people and He does not sleep [[Psalm 121:4]].")
+        word = dict(
+            good,
+            explain="Psalms 121:4 says Yahweh keeps His people and He does not sleep.",
+        )
+        tagged = dict(
+            good,
+            explain="Yahweh keeps His people and He does not sleep [[Psalm 121:4]].",
+        )
         claim = dict(
             good,
             q="What was His skin color according to historical context?",
@@ -1174,7 +1234,10 @@ class TheQuizTestsTheWord(unittest.TestCase):
         hit = ls.quiz_problems({"questions": [claim] + [word] * 5}, None)
         self.assertEqual(len(hit), 1)
         self.assertIn("question 1 names no verse", hit[0])
-        self.assertIn("never two options that mean nearly the same", mend.quiz_prompt({"title": "t", "movements": []}, "", lambda r: ""))
+        self.assertIn(
+            "never two options that mean nearly the same",
+            mend.quiz_prompt({"title": "t", "movements": []}, "", lambda r: ""),
+        )
 
 
 class CapitalsAreTheJoins(unittest.TestCase):
@@ -1340,7 +1403,12 @@ class AStoryIsItsOwnPlace(unittest.TestCase):
 
     def test_the_prompt_hands_over_one_verse_and_one_place_never_the_outline(self):
         lines = "1. The Conflict -- Dr. Jemar Tisby names Frederick Douglass"
-        p = mend.story_prompt(1, "Pro-black and Christian", lines, "[[Acts 4:12]] -- Neither is there salvation")
+        p = mend.story_prompt(
+            1,
+            "Pro-black and Christian",
+            lines,
+            "[[Acts 4:12]] -- Neither is there salvation",
+        )
         self.assertNotIn("Tisby", p)
         self.assertNotIn("Pro-black", p)
         self.assertIn("[[Acts 4:12]]", p)
@@ -1348,12 +1416,17 @@ class AStoryIsItsOwnPlace(unittest.TestCase):
         self.assertIn("Nothing from another country enters it", p)
 
     def test_lessons_do_not_all_get_the_same_place(self):
-        places = {mend.story_scene(1, t)[1] for t in ("Faith", "Hope", "Justice", "Mercy", "Truth", "Giving")}
+        places = {
+            mend.story_scene(1, t)[1]
+            for t in ("Faith", "Hope", "Justice", "Mercy", "Truth", "Giving")
+        }
         self.assertGreater(len(places), 2)
         self.assertEqual(mend.story_scene(1, "Faith"), mend.story_scene(1, "Faith"))
 
     def test_what_the_lesson_names_is_refused_inside_the_story(self):
-        names = mend.lesson_names("Dr. James Cone wrote of it; students at NCCU objected. Yahweh loves the world.")
+        names = mend.lesson_names(
+            "Dr. James Cone wrote of it; students at NCCU objected. Yahweh loves the world."
+        )
         self.assertIn("James Cone", names)
         self.assertIn("NCCU", names)
         self.assertFalse([n for n in names if "Yahweh" in n])
@@ -1365,7 +1438,9 @@ class AStoryIsItsOwnPlace(unittest.TestCase):
     def test_a_sound_story_has_no_fault_and_the_second_may_not_retell_the_first(self):
         one = "This is an openly made-up story. " + story_body("Maria", "rice")
         self.assertEqual(mend.story_faults(one, ["James Cone"]), [])
-        self.assertTrue(any("other story" in f for f in mend.story_faults(one, [], one)))
+        self.assertTrue(
+            any("other story" in f for f in mend.story_faults(one, [], one))
+        )
 
     def test_the_join_leaves_each_sentence_once_and_no_lesson_name(self):
         got = mend.story_once(self.LAGOS, ["James Cone", "NCCU"])
@@ -1581,7 +1656,8 @@ class TheJoinMendsInCode(unittest.TestCase):
             "movements": [movement(i) for i in range(6)],
             "bands": {b: [band_part(b, i) for i in range(6)] for b in ls.BANDS},
             **{
-                k: GOOD[k] for k in ("intro", "close", "talk", "lists", "quiz", "short")
+                k: GOOD[k]
+                for k in ("king", "intro", "close", "talk", "lists", "quiz", "short")
             },
             "stories": STORIES,
         }
@@ -1669,7 +1745,8 @@ class APartIsSetPlain(unittest.TestCase):
         self.assertNotIn("#", out)
         self.assertNotIn("*", out)
         self.assertEqual(
-            out, "PROBLEMS AND SOLUTIONS.\n\nNo Money from Banks.\nProblem: No loans.\n1. Wrath: stronger."
+            out,
+            "PROBLEMS AND SOLUTIONS.\n\nNo Money from Banks.\nProblem: No loans.\n1. Wrath: stronger.",
         )
 
     def test_plain_text_is_left_alone(self):
