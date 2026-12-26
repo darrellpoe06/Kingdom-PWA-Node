@@ -28,4 +28,5 @@ export const BISHOP_GWIN_MESSAGE_LESSONS = Object.freeze([
     video: 'vtY09rV2JEc',
   }),
   Object.freeze({ id: 'll420-seeking-yahwehs-face-and-embracing-his-faithfulness', date: '2026-08-09', service: 'sunday', video: '7qKTjbPqKSI' }),
+  Object.freeze({ id: 'll657-the-importance-of-being-heard-and-recognized', date: '2026-12-16', service: 'wednesday', video: 'GtbuWo1ITyA' }),
 ]);

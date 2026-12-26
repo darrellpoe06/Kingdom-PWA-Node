@@ -241,6 +241,13 @@ export const BIBLE_STUDY_SESSION_LESSONS = Object.freeze([
     evidence:
       'its own words: "Wednesday Bible Study taught by Bishop Lloyd E. Gwin"; built from row 90d93e15 on the NAS lesson builder (DR-2024, DR-1433)',
   }),
+  Object.freeze({
+    id: 'll657-the-importance-of-being-heard-and-recognized',
+    file: 'living-lessons-class.js',
+    date: '2026-12-16',
+    teacher: 'BG',
+    evidence: 'its source: Bishop Lloyd E. Gwin\'s own Wednesday Bible Study, video GtbuWo1ITyA, which the church\'s archive and channel name him as preaching; filed by bg-message-lessons on the NAS (2401, DR-1433)',
+  }),
 ]);
 
 export const BIBLE_STUDY_SESSION_IDS = Object.freeze(BIBLE_STUDY_SESSION_LESSONS.map((l) => l.id));

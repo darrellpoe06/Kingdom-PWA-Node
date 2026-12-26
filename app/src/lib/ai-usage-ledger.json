@@ -9194,6 +9194,24 @@
       "notes": "Thread 1a187e4e35ab686b. Proven to catch: a planted proxy timeout and a removed 503 exemption each turned a house pin red."
     },
     {
+      "id": "lesson-ll657-nas-0019c090",
+      "date": "2026-12-25",
+      "task": "L657 The Importance of Being Heard and Recognized: a Living Lesson built on the NAS by the lesson builder from row(s) bb59e3aa, written by tower-right",
+      "drs": [
+        "DR-2401"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 174311,
+        "out": 30006
+      },
+      "costUsd": null,
+      "wallClockHours": 0.48,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll486-speak-to-my-brother-a-fathers-will-two-sons-and-the",
       "date": "2026-12-18",
       "task": "L486 Speak to My Brother: a Living Lesson from an app lesson row holding an anonymous inheritance story, persons by role, whole-Word retrieval first",
