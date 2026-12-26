@@ -19,6 +19,7 @@
 // interactive surface (it blocks the app beneath it).
 // =============================================================================
 import React, { useEffect, useRef, useState } from 'react';
+import { doorNameHere } from '../lib/app-doors.js';
 import { isValidPinFormat } from '../lib/pin.js';
 import { authErrorMessage } from '../lib/auth-error-message.js';
 
@@ -116,7 +117,7 @@ export default function PinGate({
     <div role="dialog" aria-modal="true" aria-labelledby="pin-gate-h"
       className="fixed inset-0 z-[60] bg-[#1A1815]/95 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="bg-[#FAF8F4] border border-[#1A1815] max-w-sm w-full p-5 sm:p-6">
-        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">PoeTech · Secure sign-in</div>
+        <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold mb-2">{doorNameHere()} · Secure sign-in</div>
         <h2 id="pin-gate-h" className="text-xl sm:text-2xl mb-2"
           style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{heading}</h2>
         <p className="text-sm text-[#5A5751] mb-4" style={{ fontFamily: '"Fraunces", serif' }}>{sub}</p>

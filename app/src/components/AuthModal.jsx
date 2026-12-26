@@ -19,6 +19,7 @@
 // degrades to a readable message, never a dead end.
 // =============================================================================
 import React, { useState, useRef, useEffect } from 'react';
+import { doorNameHere } from '../lib/app-doors.js';
 import Modal from './Modal.jsx';
 import PasswordAuth from './PasswordAuth.jsx';
 import { signInWithGoogle } from '../lib/supabase.js';
@@ -132,7 +133,7 @@ export default function AuthModal({ open, onClose, onSignedIn = null, mode = 'si
   const whyOut = open ? unaskedSignOut(lastSignOut()) : null; // read fresh each time the sheet opens
   const header = (
     <>
-      <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">PoeTech · Welcome</div>
+      <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#B85838] font-semibold">{doorNameHere()} · Welcome</div>
       <h2
         id="auth-modal-h"
         className={tv ? 'text-xl mt-1 mb-1' : 'text-2xl mt-1 mb-1'}
