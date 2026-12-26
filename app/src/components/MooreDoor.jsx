@@ -33,6 +33,7 @@ import { getBusiness } from '../lib/business-registry.js';
 let BIZ = getBusiness('moore-divahs');
 import AppInterestCapture from './AppInterestCapture.jsx';
 import UiIcon from './UiIcon.jsx';
+import BrowserDarkNote from './BrowserDarkNote.jsx';
 import { TLC_INSURANCE } from '../lib/tlc-practice.js';
 import { useTlcRoster } from '../lib/tlc-roster.js';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
@@ -741,6 +742,7 @@ export default function MooreDoor({ business = null }) {
                 className={`min-h-[2.25rem] min-w-[2rem] rounded border px-1.5 text-xs ${sizeKey === s.key ? 'border-[#B85838] text-[#B85838] font-semibold' : 'border-[#E8E2D8] text-[#5A5751]'}`}
                 onClick={() => setSizeKey(s.key)}>A</button>
             ))}
+            <BrowserDarkNote theme={theme} />
           </div>
           <div className="mt-3"><DoorAuth role={view.authRole} onRole={setRole} /></div>
         </header>
