@@ -27,7 +27,7 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 4. When two accounts become one, the one signed in is kept. Every row that names the other moves, nothing is deleted, and each move is written down so it can be put back.
 5. Refused, with nothing changed: two emails, or two sealed password vaults.
 6. A number is collected, not proven by text, as DR-0172 decided. Wrong PINs are counted per number and place, so a stranger's guesses do not lock the owner out at home.
-7. Darrell's own two accounts are NOT joined here. That is its own step, after a rehearsal on a copy of the live records.
+7. Darrell's own two accounts were not joined by the release. That was its own step, after a clean rehearsal on a copy of the live records in the same run.
 8. **A road that costs money never stops one that works** (Darrell 2026-12-25: "Cost money roads can't stop what works"). A text may add trust to a number. No sign-in may wait on one, and if the texts stop, every way in still opens.
 9. **Both ways** (Darrell 2026-12-25). A phone or an email opens with the PIN or the password. The old two are asked first and are untouched. The new two trust a Wi-Fi this account has been open on (8 tries in 15 minutes); everywhere else shares 20 tries a day, 3 at a time. Kept as a hash, for 90 days.
 
@@ -38,7 +38,7 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 | Email and phone | two accounts | one account |
 | Add email on a phone account | the PIN stopped working | both work |
 | Old private messages after a join | could not be read | read on the devices that held them |
-| Darrell's two accounts | two | open: rehearsed on a live copy on 2026-12-25, 22,511 rows moved and put back exactly; the join itself comes after the new way in is live; re-review: 2026-12-26 |
+| Darrell's two accounts | two | one, since 2026-12-25 17:57 CT, on his yes: 22,511 rows moved, 28 left beside the kept account's own copy, join c5e24e4a (account_unjoin puts it back) |
 | The app's unlock PIN, when both accounts had one | the kept account's only (found 2026-12-25 16:05, before anyone was joined) | either one, until a new PIN is set (0399) |
 | The same note saved under both accounts | either copy could show | the newest shows; the other stays on record |
 | Signing in after a join | tested against a stand-in | real sign-ins, both directions, and the undo (`one-account-e2e`) |
@@ -48,4 +48,4 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 
 ## Verification
 
-`0393-one-account-smoke.sql` runs on the whole database, 355 tables. Rows for two made-up accounts go into the 232 of 262 account tables that accept one, the accounts are joined, checked, taken apart and compared byte for byte. `one-account-email-and-phone.test.jsx` drives the sign-in, the server door and the screen. `one-account-e2e.yml` signs in for real, at the house's own version of the sign-in service, on every migration: 37 checks. `0399-either-unlock-pin-smoke.sql` fails without 0399.
+`0393-one-account-smoke.sql` runs on the whole database, 355 tables. Rows for two made-up accounts go into the 232 of 262 account tables that accept one, the accounts are joined, checked, taken apart and compared byte for byte. `one-account-email-and-phone.test.jsx` drives the sign-in, the server door and the screen. `one-account-e2e.yml` signs in for real, at the house's own version of the sign-in service, on every migration: 37 checks. `0399-either-unlock-pin-smoke.sql` fails without 0399. The join needs the database owner's rights; the old hosted copy has no such login, so there the two join smokes say SKIPPED, and the house and CI run them whole.

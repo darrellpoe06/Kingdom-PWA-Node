@@ -7,6 +7,14 @@
 -- =============================================================================
 BEGIN;
 \set ON_ERROR_STOP 1
+-- A join switches triggers off for its own transaction, which only the database's owner may do.
+-- The old hosted copy has no such login; the house server and CI do, and run all of this.
+SELECT NOT (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) AS cannot \gset
+\if :cannot
+\echo ONE ACCOUNT SMOKE: SKIPPED here (this login may not switch triggers off); it runs whole in CI and on the house
+ROLLBACK;
+\q
+\endif
 CREATE TEMP TABLE who (name text PRIMARY KEY, id uuid);
 INSERT INTO who VALUES ('phone', '00000000-0000-4000-a000-0000000a0393'), ('email', '00000000-0000-4000-a000-0000000b0393'),
   ('other', '00000000-0000-4000-a000-0000000c0393'), ('solo', '00000000-0000-4000-a000-0000000d0393'), ('mail2', '00000000-0000-4000-a000-0000000e0393');
