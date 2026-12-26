@@ -1865,6 +1865,13 @@ const NODES = [
     ],
     seeds: ['how-we-talk'],
   }),
+  app('app/src/modules/properties/owner-deletes.js', {
+    id: 'owner-deletes', name: 'Only an owner deletes or puts out (DR-2396)', purpose: 'An owner deletes a tenant for good, and reads who was put out or deleted, by whom and when.',
+    reads: [{ res: 'db:put_out_log', token: "from('put_out_log')" }],
+    writes: [{ res: 'db:rental_tenancies', token: "rpc('delete_tenant'" }, { res: 'db:put_out_log', file: 'infra/supabase/migrations-auto/0405-only-an-owner-deletes-or-puts-out.sql', token: 'INSERT INTO put_out_log' }],
+    seeds: [],
+    ends: 'the log is where it ends: the owners read it, and nothing acts on it',
+  }),
   app('app/src/modules/properties/bring-records-cloud.js', {
     id: 'bring-records', name: 'A landlord brings in their records (DR-2316)', purpose: 'A spreadsheet the landlord already keeps becomes homes, tenants, payments and repairs, all in one step, and can be taken back out.',
     reads: [
