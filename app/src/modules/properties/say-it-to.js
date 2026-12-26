@@ -54,6 +54,11 @@ export const quickPicks = (whys = [], homes = []) => {
 /** The same filling in the database does, for a text and for the look before sending. */
 export const fillIn = (body, home = {}) =>
   String(body || '')
-    .replaceAll('{name}', String(home.who || '').trim().split(/\s+/)[0] || 'there')
+    .replaceAll(
+      '{name}',
+      String(home.who || '')
+        .trim()
+        .split(/\s+/)[0] || 'there'
+    )
     .replaceAll('{home}', home.home || 'your home');
 export const hasBlank = (body) => String(body || '').includes(BLANK);
