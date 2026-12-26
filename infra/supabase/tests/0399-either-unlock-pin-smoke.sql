@@ -2,6 +2,14 @@
 -- PASS prints 'EITHER UNLOCK PIN SMOKE: PASS'.
 BEGIN;
 \set ON_ERROR_STOP 1
+-- A join switches triggers off for its own transaction, which only the database's owner may do.
+-- The old hosted copy has no such login; the house server and CI do, and run all of this.
+SELECT NOT (SELECT rolsuper FROM pg_roles WHERE rolname = current_user) AS cannot \gset
+\if :cannot
+\echo EITHER UNLOCK PIN SMOKE: SKIPPED here (this login may not switch triggers off); it runs whole in CI and on the house
+ROLLBACK;
+\q
+\endif
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, raw_user_meta_data, created_at, updated_at) VALUES
   ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-a000-0000000a0399', 'authenticated', 'authenticated', '15550100399@phone.poetech.us', extensions.crypt('111222', extensions.gen_salt('bf', 4)), '{}', now(), now()),
   ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-a000-0000000b0399', 'authenticated', 'authenticated', 'e0399@test.local', extensions.crypt('a-real-password', extensions.gen_salt('bf', 4)), '{}', now(), now()),
