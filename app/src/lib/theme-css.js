@@ -56,18 +56,18 @@ export const THEME_CSS = `
    native appearance (BooksAccounts.jsx:223 is a styled range). */
 :root{
   --form-surface:#FAF8F4; --form-ink:#1A1815; --form-line:#E8E4DC; --form-hint:#6B665E;
-  color-scheme:light;
+  color-scheme:light;color-scheme:light only;
 }
-[data-theme="white"]{--form-surface:#FFFFFF;--form-ink:#1D1D1F;--form-line:#C6C6C8;--form-hint:#636366;color-scheme:light}
-[data-theme="slate"]{--form-surface:#FFFFFF;--form-ink:#1B1D1F;--form-line:#DDE3EC;--form-hint:#4A5260;color-scheme:light}
-[data-theme="sapphire"]{--form-surface:#FFFFFF;--form-ink:#1E3A8A;--form-line:#BFDBFE;--form-hint:#1D4ED8;color-scheme:light}
-[data-theme="rose"]{--form-surface:#FFFFFF;--form-ink:#831843;--form-line:#FBCFE8;--form-hint:#9D174D;color-scheme:light}
-[data-theme="heritage"]{--form-surface:#FFFDF9;--form-ink:#1A1D1B;--form-line:#DED5C3;--form-hint:#5E5A52;color-scheme:light}
-[data-theme="lovecorner"]{--form-surface:#FFFFFF;--form-ink:#1A1012;--form-line:#F2D9D5;--form-hint:#6B4440;color-scheme:light}
-[data-theme="anchor"]{--form-surface:#FFFFFF;--form-ink:#1B1F24;--form-line:#D3D7DD;--form-hint:#555D66;color-scheme:light}
-[data-theme="bedrock"]{--form-surface:#FDFBF7;--form-ink:#211C16;--form-line:#DBD2C2;--form-hint:#5D5346;color-scheme:light}
-[data-theme="midnight"]{--form-surface:#0A0A0A;--form-ink:#E5E5E5;--form-line:#2A2A2A;--form-hint:#7C7C7C;color-scheme:dark}
-[data-theme="night"]{--form-surface:#1E1213;--form-ink:#F6ECE9;--form-line:#4F2C2C;--form-hint:#D8B9B2;color-scheme:dark}
+[data-theme="white"]{--form-surface:#FFFFFF;--form-ink:#1D1D1F;--form-line:#C6C6C8;--form-hint:#636366;color-scheme:light;color-scheme:light only}
+[data-theme="slate"]{--form-surface:#FFFFFF;--form-ink:#1B1D1F;--form-line:#DDE3EC;--form-hint:#4A5260;color-scheme:light;color-scheme:light only}
+[data-theme="sapphire"]{--form-surface:#FFFFFF;--form-ink:#1E3A8A;--form-line:#BFDBFE;--form-hint:#1D4ED8;color-scheme:light;color-scheme:light only}
+[data-theme="rose"]{--form-surface:#FFFFFF;--form-ink:#831843;--form-line:#FBCFE8;--form-hint:#9D174D;color-scheme:light;color-scheme:light only}
+[data-theme="heritage"]{--form-surface:#FFFDF9;--form-ink:#1A1D1B;--form-line:#DED5C3;--form-hint:#5E5A52;color-scheme:light;color-scheme:light only}
+[data-theme="lovecorner"]{--form-surface:#FFFFFF;--form-ink:#1A1012;--form-line:#F2D9D5;--form-hint:#6B4440;color-scheme:light;color-scheme:light only}
+[data-theme="anchor"]{--form-surface:#FFFFFF;--form-ink:#1B1F24;--form-line:#D3D7DD;--form-hint:#555D66;color-scheme:light;color-scheme:light only}
+[data-theme="bedrock"]{--form-surface:#FDFBF7;--form-ink:#211C16;--form-line:#DBD2C2;--form-hint:#5D5346;color-scheme:light;color-scheme:light only}
+[data-theme="midnight"]{--form-surface:#0A0A0A;--form-ink:#E5E5E5;--form-line:#2A2A2A;--form-hint:#7C7C7C;color-scheme:dark;color-scheme:dark only}
+[data-theme="night"]{--form-surface:#1E1213;--form-ink:#F6ECE9;--form-line:#4F2C2C;--form-hint:#D8B9B2;color-scheme:dark;color-scheme:dark only}
 [data-theme="midnight"]{--voice-red:#FF6161;--voice-prophet:#7FB2F5;--voice-wisdom:#7CC583;--voice-mary:#C99BF0;--voice-woman:#F08CB4;--voice-cold:#A9A3C4}
 [data-theme="night"]{--voice-red:#FF6161;--voice-prophet:#7FB2F5;--voice-wisdom:#7CC583;--voice-mary:#C99BF0;--voice-woman:#F08CB4;--voice-cold:#A9A3C4}
 
@@ -342,7 +342,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
    and nothing it keys on changes. The TLC door opens in it by its own
    fallback (TLC_DEFAULT_THEME), exactly as the church door does.
    =================================================================== */
-[data-theme="tlc"]{--form-surface:#FFFFFF;--form-ink:#2A2B27;--form-line:#CFCBC0;--form-hint:#6B6F67;color-scheme:light}
+[data-theme="tlc"]{--form-surface:#FFFFFF;--form-ink:#2A2B27;--form-line:#CFCBC0;--form-hint:#6B6F67;color-scheme:light;color-scheme:light only}
 [data-theme="tlc"]{background-color:#F4F2ED;color:#2A2B27;letter-spacing:0}
 [data-theme="tlc"] .bg-\\[\\#FAF8F4\\]{background-color:#F4F2ED!important}
 [data-theme="tlc"] .bg-white{background-color:#FFFFFF!important;box-shadow:0 1px 2px rgba(42,43,39,0.04),0 8px 24px rgba(42,43,39,0.06)}
