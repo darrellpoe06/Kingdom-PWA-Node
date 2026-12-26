@@ -13426,6 +13426,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll656-nas-fc69a107",
+      "date": "2026-12-25",
+      "task": "L656 Yahweh's Unchanging Faithfulness: a Living Lesson built on the NAS by the lesson builder from row(s) cf65f714, written by tower-right",
+      "drs": [
+        "DR-2393"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 213039,
+        "out": 30572
+      },
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov86-all-the-works-of-this-pattern",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 86 built from one word over a forwarded TLDR digest (2026-11-06): the maker behind the tool, disclosed; all four age bands, 38-case gate",
