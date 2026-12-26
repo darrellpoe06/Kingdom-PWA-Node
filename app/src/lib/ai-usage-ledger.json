@@ -319,6 +319,21 @@
       "notes": ""
     },
     {
+      "id": "house-writer-king",
+      "date": "2026-12-26",
+      "task": "The house lesson writer opens with the issue and King Jesus' own words",
+      "drs": [
+        "DR-2414"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "dr-1873-writer-trial",
       "date": "2026-12-15",
       "task": "Record the Claude, Gemini, house writer trial and its review dates",
@@ -4869,6 +4884,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "member-told-first",
+      "date": "2026-12-26",
+      "task": "A member is told before a home disappears",
+      "drs": [
+        "DR-2415"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
       "notes": ""
     },
     {

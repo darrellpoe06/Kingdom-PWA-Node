@@ -31,7 +31,7 @@ Anyone who types, shortens or bookmarks the church app's address.
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| The three plain addresses seen live after this ships | agent | open: look at each; re-review: 2026-12-27 |
+| The three plain addresses seen live after this ships | agent | closed 2026-12-26, 11:27 CT: all three opened as themselves, and PoeTech as itself |
 
 ## Verification
 

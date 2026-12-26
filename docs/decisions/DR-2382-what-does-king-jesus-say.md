@@ -33,7 +33,7 @@ Every reader, at all five levels. Nothing in L405 was removed.
 |---|---|---|
 | L405, five levels | the Word, then "what was sent" | the issue, King Jesus, the lesson |
 | A new lesson written here | no such opening | the template asks, the check holds |
-| The house's own lesson writer | no such opening | open: it needs a read list of His sayings to choose from, so it never credits Him with another's words; re-review: 2026-12-27 |
+| The house's own lesson writer | no such opening | closed 2026-12-26: DR-2414, 141 of His sayings, each held to the file |
 | Lessons already written | no such opening | open: worked back from the newest; re-review: 2027-01-08 |
 | Whether a Gospel verse is Him speaking | not marked in our Bible text | open: read by the writer each time; re-review: 2027-01-08 |
 
