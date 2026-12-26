@@ -27,6 +27,7 @@ import { PapersSent } from './ApplicationPapers.jsx';
 import { leftBlank } from './ApplicationFields.jsx';
 import PastApplications from './PastApplications.jsx';
 import ApplicationReview, { TheWay } from './ApplicationReview.jsx';
+import { DeleteForGood, Marks, WhatIsKept } from './ApplicationRecord.jsx';
 import { EveryHomesPeople } from './PlacePeople.jsx';
 import { outcomeOf, tenantsOnRecord } from './place-people.js';
 import { smsHref } from '../../lib/dispatch.js';
@@ -106,7 +107,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
       const r = await within(io.patchApplication(app.id, plan.patch), 'The save');
       if (!r?.ok) throw new Error(`That was not saved: ${r?.error || r?.reason || 'the database refused it'}.`);
       if (['reviewing', 'approved', 'declined'].includes(status)) tellTheApplicant(app.id);
-      setSaid(plan.statement);
+      setSaid(status === 'declined' || status === 'withdrawn' ? `${plan.statement} It is under Past applications now.` : plan.statement);
       setDeciding(null);
       setReason('');
       await read();
@@ -148,7 +149,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
   const want = look.trim().toLowerCase();
   const pastRows = board.rows.filter(
     (a) =>
-      a.past &&
+      a.done &&
       (!want || `${a.applicant_name} ${a.applicant_phone} ${a.applicant_email} ${a.door} ${JSON.stringify(a.answers || {})}`.toLowerCase().includes(want))
   );
 
@@ -268,6 +269,7 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
                 {app.decided_at ? ` ${when(app.decided_at)}` : ''}: {app.decision_reason}
               </p>
             )}
+            <Marks app={app} />
 
             <div className="flex flex-wrap gap-2 mt-3">
               {app.status === 'submitted' && (
@@ -362,6 +364,17 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
               </div>
             )}
 
+            {canBringIn && (
+              <DeleteForGood
+                app={app}
+                onGone={async (words) => {
+                  setOpen(null);
+                  setSaid(words);
+                  await read();
+                }}
+              />
+            )}
+
             {error && (
               <p role="alert" className="text-[0.8125rem] text-[#8C2F2F] leading-relaxed mt-2" data-testid="applications-error">
                 {error}
@@ -396,17 +409,18 @@ export default function ApplicationsTab({ instanceId = null, rentals = [], tenan
             {board.statement}
           </p>
           <TheWay />
+          <WhatIsKept />
           {canBringIn && <PastApplications instanceId={instanceId} rentals={rentals} here={state.applications.filter((a) => a.imported_from)} onDone={read} />}
           {said && (
             <p role="status" className="text-[0.8125rem] text-[#2F5D50] mb-2" data-testid="applications-said">
               {said}
             </p>
           )}
-          <ul className="space-y-2">{board.rows.filter((a) => !a.past).map(one)}</ul>
+          <ul className="space-y-2">{board.rows.filter((a) => !a.done).map(one)}</ul>
           <EveryHomesPeople rentals={rentals} tenancies={tenancies} applications={state.applications} />
-          {board.past > 0 && (
+          {board.done > 0 && (
             <details className="mt-3" data-testid="past-applications">
-              <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">Past applications ({board.past})</summary>
+              <summary className="cursor-pointer min-h-[44px] flex items-center text-sm text-[#1A1815]">Past applications ({board.done})</summary>
               <input
                 type="search"
                 value={look}
