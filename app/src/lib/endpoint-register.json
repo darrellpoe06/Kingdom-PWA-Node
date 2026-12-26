@@ -2298,7 +2298,7 @@
       "table": "property_team_messages",
       "definedIn": "infra/supabase/migrations-auto/0375-tell-everyone-at-once-and-remind-by-itself.sql",
       "rls": true,
-      "policies": 1
+      "policies": 2
     },
     {
       "table": "purchase_order_lines",

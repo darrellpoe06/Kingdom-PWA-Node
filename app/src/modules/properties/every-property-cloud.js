@@ -19,24 +19,29 @@ export const homesICanTell = (instanceId, c = supabase) => ask(c.rpc('homes_i_ca
 export const tellEveryone = (instanceId, body, homes, c = supabase) => ask(c.rpc('tell_everyone', { p_instance: instanceId, p_body: body, p_homes: homes }));
 export const tellTheTeam = (instanceId, body, audience, c = supabase) =>
   ask(c.rpc('tell_the_team', { p_instance: instanceId, p_body: body, p_audience: audience }));
+// Why a home might be the one to pick (nothing shown for this month's rent, a balance left,
+// no form, a lease ending), and one person on the team by name (DR-2395, 0404).
+export const homesToPick = (instanceId, c = supabase) => ask(c.rpc('homes_to_pick', { p_instance: instanceId }));
+export const teamICanTell = (instanceId, c = supabase) => ask(c.rpc('team_i_can_tell', { p_instance: instanceId }));
+export const tellPeople = (instanceId, body, people, c = supabase) => ask(c.rpc('tell_people', { p_instance: instanceId, p_body: body, p_people: people }));
 export const loadTeamTalk = (instanceId, c = supabase) =>
   ask(
     c
       .from('property_team_messages')
-      .select('id, audience, sender_user_id, sender_name, from_role, body, sent_at')
+      .select('id, audience, to_names, sender_user_id, sender_name, from_role, body, sent_at')
       .eq('instance_id', instanceId)
       .order('sent_at', { ascending: false })
       .limit(100)
   );
 export const loadReminders = async (instanceId, c = supabase) => {
   const [rules, log] = await Promise.all([
-    ask(c.from('property_reminder_rules').select('kind, is_on, days, words').eq('instance_id', instanceId)),
+    ask(c.from('property_reminder_rules').select('kind, is_on, days, words, leave_out').eq('instance_id', instanceId)),
     ask(c.from('property_reminder_log').select('kind, home, sent_at').eq('instance_id', instanceId).order('sent_at', { ascending: false }).limit(20)),
   ]);
   return rules.ok ? { ok: true, rules: rules.data || [], log: log.data || [] } : rules;
 };
 export const saveReminder = (instanceId, r, c = supabase) =>
-  ask(c.rpc('save_reminder', { p_instance: instanceId, p_kind: r.kind, p_on: r.on, p_days: r.days, p_words: r.words }));
+  ask(c.rpc('save_reminder', { p_instance: instanceId, p_kind: r.kind, p_on: r.on, p_days: r.days, p_words: r.words, p_leave_out: r.leaveOut || null }));
 export const remindersDue = (instanceId, kind, days, c = supabase) => ask(c.rpc('reminders_due', { p_instance: instanceId, p_kind: kind, p_days: days }));
 
 // Opening the app is one of the two clocks (the other is a step in site-health.yml).

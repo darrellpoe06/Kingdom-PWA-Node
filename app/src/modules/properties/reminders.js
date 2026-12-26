@@ -71,5 +71,5 @@ export const REMINDERS = Object.freeze([
 export const withSaved = (rows = []) =>
   REMINDERS.map((r) => {
     const s = rows.find((x) => x.kind === r.kind);
-    return { ...r, on: Boolean(s?.is_on), days: s?.days ?? r.days, words: s?.words || r.words };
+    return { ...r, on: Boolean(s?.is_on), days: s?.days ?? r.days, words: s?.words || r.words, leaveOut: s?.leave_out || [] };
   });
