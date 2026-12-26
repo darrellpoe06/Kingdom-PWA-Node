@@ -40,6 +40,7 @@ import { useAutoHideHeader } from '../lib/use-auto-hide-header.js';
 import { readHeaderCollapsed, writeHeaderCollapsed, nextCollapsed } from '../lib/header-hideaway.js';
 import { TextSizeEscapeHatch } from './TextSizeControl.jsx';
 import UiIcon from './UiIcon.jsx';
+import BrowserDarkNote from './BrowserDarkNote.jsx';
 import { readOnboardTokenFromUrl } from '../lib/tlc-onboarding.js';
 import { parseTlcLessonLink, resolveTlcLesson } from '../lib/tlc-lesson-links.js';
 import { pendingShareToken, reportShareLanded } from '../lib/lesson-share-record.js';
@@ -505,6 +506,7 @@ export default function TlcPublicDoor() {
                     {s.label}
                   </button>
                 ))}
+                <BrowserDarkNote theme={theme} />
                 </div>
               </div>
 
