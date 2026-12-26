@@ -6,6 +6,7 @@
 // =============================================================================
 import React, { useState } from 'react';
 import { addDocument, loadDoorPapers, requestSignatures } from './cloud.js';
+import PickWho, { theChosen } from './PickWho.jsx';
 
 export async function sendToEach(doc, tenants, counsel, io = { addDocument, loadDoorPapers, requestSignatures }) {
   const out = { sent: [], had: [], failed: [] };
@@ -35,7 +36,9 @@ export async function sendToEach(doc, tenants, counsel, io = { addDocument, load
   return out;
 }
 
-export function SendToEveryTenant({ doc, tenants = [], onDone }) {
+export function SendToEveryTenant({ doc, tenants: all = [], onDone }) {
+  const [picked, setPicked] = useState(null); // null is every tenant (DR-2395)
+  const tenants = theChosen(all, picked);
   const [counsel, setCounsel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
@@ -57,7 +60,15 @@ export function SendToEveryTenant({ doc, tenants = [], onDone }) {
   };
   return (
     <div className="mt-2 border-l-2 border-[#2F5D50] pl-3 text-sm text-[#1A1815]" data-testid="every-tenant">
-      <p>Each of these tenants gets their own copy to read and sign: {tenants.map((t) => t.tenant_name).join(', ')}.</p>
+      <PickWho
+        id="paper"
+        all="Every tenant"
+        people={all.map((t) => ({ id: t.id, label: t.tenant_name, about: t.property_label || '' }))}
+        picked={picked}
+        setPicked={setPicked}
+        disabled={busy}
+      />
+      {tenants.length > 0 && <p>Each of these tenants gets their own copy to read and sign: {tenants.map((t) => t.tenant_name).join(', ')}.</p>}
       {noLogin.length > 0 && (
         <p className="mt-1 text-[#5A5751]">No login yet: {noLogin.map((t) => t.tenant_name).join(', ')}. It will be waiting when they sign in.</p>
       )}
@@ -69,11 +80,11 @@ export function SendToEveryTenant({ doc, tenants = [], onDone }) {
       )}
       <button
         type="button"
-        disabled={busy || (generated && !counsel)}
+        disabled={busy || !tenants.length || (generated && !counsel)}
         onClick={send}
         className="mt-2 text-[0.6875rem] uppercase tracking-wider px-3 py-2 min-h-[44px] bg-[#2F5D50] text-white border border-[#2F5D50] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#2F5D50]"
       >
-        {busy ? 'Sending' : `Send to ${tenants.length} tenant${tenants.length === 1 ? '' : 's'}`}
+        {busy ? 'Sending' : !tenants.length ? 'Choose who gets it' : `Send to ${tenants.length} tenant${tenants.length === 1 ? '' : 's'}`}
       </button>
       {said && (
         <p role="alert" className="mt-2 text-[#B85838]">

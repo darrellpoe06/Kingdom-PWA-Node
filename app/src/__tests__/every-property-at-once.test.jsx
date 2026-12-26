@@ -52,8 +52,28 @@ const open = async (props = {}, more = {}) => {
     }),
     loadReminders: async () => ({ ok: true, rules: [], log: [] }),
     remindersDue: async (_i, kind) => ({ ok: true, data: kind === 'rent-not-seen' ? [{ home: 'Two', who: 'Eve', detail: 'December' }] : [] }),
+    homesToPick: async () => ({
+      ok: true,
+      data: [
+        { tenancy_id: 't2', why: 'late' },
+        { tenancy_id: 't3', why: 'late' },
+        { tenancy_id: 'gone', why: 'late' },
+      ],
+    }),
+    teamICanTell: async () => ({
+      ok: true,
+      data: [
+        { person: 'o', name: 'Olive', seat: 'owner' },
+        { person: 'm', name: 'Mae', seat: 'manager' },
+        { person: 'w', name: 'Will', seat: 'worker' },
+      ],
+    }),
+    tellPeople: async (_i, body, people) => {
+      did.push(['people', body, people]);
+      return { ok: true, data: people.length };
+    },
     saveReminder: async (_i, r) => {
-      did.push(['reminder', r.kind, r.on, r.days]);
+      did.push(['reminder', r.kind, r.on, r.days, ...(r.leaveOut.length ? [r.leaveOut] : [])]);
       return { ok: true };
     },
     ...more,
@@ -84,8 +104,11 @@ describe('tell everyone', () => {
   it('one message, each home chosen, and a text apiece for who has not signed in', async () => {
     const did = await open();
     await type(at('every-body'), 'Water is off Tuesday.');
-    await press(at('every-home-t1'));
-    expect(at('every-send').textContent).toBe('Send to 2 homes');
+    await press(at('pick-some-homes'));
+    expect(at('every-send').textContent, 'PROVEN TO CATCH: picking starts with nobody').toBe('Choose who to tell');
+    await press(at('pick-homes-t2'));
+    await press(at('pick-homes-t3'));
+    expect(at('every-send').textContent).toBe('Send to Eve, Fay');
     await press(at('every-send'));
     expect(did).toEqual([['tenants', 'Water is off Tuesday.', ['t2', 't3']]]);
     expect(at('every-said').textContent).toBe('Sent to 2 of 2 homes. Each has its own copy.');
@@ -108,6 +131,71 @@ describe('tell everyone', () => {
     await press(at('every-send'));
     expect(at('every-said').textContent).toContain('not told: no signal');
     expect(at('every-body').value).toBe('Hello');
+  });
+});
+
+// Darrell 2026-12-25: "a notification for a late fee... to, say, 2 tenants who are late and
+// not to everybody else... however we want to do it." (DR-2395)
+describe('only the ones you pick', () => {
+  it('a late fee starts with the ones who are late, and waits for the amount', async () => {
+    const did = await open();
+    await press(at('start-late-fee'));
+    expect(at('pick-homes-t1').checked).toBe(false);
+    expect([at('pick-homes-t2').checked, at('pick-homes-t3').checked]).toEqual([true, true]);
+    expect(at('every-send').textContent).toBe('Fill in the ____ first');
+    expect(at('every-send').disabled).toBe(true);
+    await type(at('every-body'), at('every-body').value.replace('____', '50'));
+    expect(at('every-look').textContent).toContain('Eve will read: Hi Eve, this month’s rent for Two is late');
+    await press(at('pick-homes-t3'));
+    await press(at('every-send'));
+    expect(did).toHaveLength(1);
+    expect(did[0][2]).toEqual(['t2']);
+    expect(at('every-text-them').querySelector('a').getAttribute('href')).toContain(encodeURIComponent('Hi Eve, this month’s rent for Two'));
+  });
+  it('one worker by name, and no tenant', async () => {
+    const did = await open();
+    await type(at('every-body'), 'Bring the ladder');
+    await press(at('every-to-tenants'));
+    await press(at('every-to-workers'));
+    await press(at('pick-some-team'));
+    await press(at('pick-team-w'));
+    expect(at('every-send').textContent).toBe('Send to Will');
+    await press(at('every-send'));
+    expect(did).toEqual([['people', 'Bring the ladder', ['w']]]);
+  });
+  it('team talk to one person', async () => {
+    const did = await open();
+    await press(at('every-tab-team'));
+    await type(at('team-body'), 'Call me');
+    await press(at('pick-some-talk'));
+    expect(at('team-send').disabled).toBe(true);
+    await press(at('pick-talk-m'));
+    await press(at('team-send'));
+    expect(did).toEqual([['people', 'Call me', ['m']]]);
+  });
+  it('a note on one home', async () => {
+    const wrote = [];
+    await open({
+      onNote: async (id) => {
+        wrote.push(id);
+        return { ok: true };
+      },
+    });
+    await press(at('every-tab-note'));
+    await type(at('every-detail'), 'New roof in May');
+    await press(at('pick-some-each'));
+    expect(at('every-go').disabled).toBe(true);
+    await press(at('pick-each-r2'));
+    await press(at('every-go'));
+    expect(wrote).toEqual(['r2']);
+  });
+  it('a reminder the app sends by itself can leave a tenant out', async () => {
+    const did = await open();
+    await press(at('every-tab-auto'));
+    await press(at('pick-some-auto-rent-soon'));
+    await press(at('pick-auto-rent-soon-t1'));
+    await press([...at('reminder-rent-soon').querySelectorAll('button')].find((b) => b.textContent === 'Save this'));
+    expect(did).toEqual([['reminder', 'rent-soon', false, 3, ['t2', 't3']]]);
   });
 });
 

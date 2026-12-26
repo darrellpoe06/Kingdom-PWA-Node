@@ -11,6 +11,8 @@ import { PLAIN, MAIN, FIELD } from './NasShelf.jsx';
 import { ReadItOnceMore } from './HowWeTalk.jsx';
 import * as cloud from './every-property-cloud.js';
 import { withSaved } from './reminders.js';
+import PickWho, { theChosen, theLeftOut } from './PickWho.jsx';
+import { STARTERS, fillIn, hasBlank, quickPicks } from './say-it-to.js';
 import ManagerHomes from './ManagerHomes.jsx';
 import WorkerYear from './WorkerYear.jsx';
 
@@ -25,45 +27,25 @@ const said = (t) => (
 );
 const smsTo = (phone, body) => `sms:${String(phone).replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(body)}`;
 
-/** Which homes: all of them, unless one is left out. */
-function Homes({ homes, out, setOut, label }) {
-  const inIt = homes.length - homes.filter((h) => out.has(h.id)).length;
-  return (
-    <details className="my-2 border border-[#E8E4DC] px-2" data-testid="every-homes">
-      <summary className="min-h-[44px] flex items-center cursor-pointer text-sm text-[#1A1815]">
-        {inIt === homes.length ? `All ${plural(homes.length, label)}` : `${inIt} of ${plural(homes.length, label)}`}. Leave one out
-      </summary>
-      {homes.map((h) => (
-        <label key={h.id} className="flex items-center gap-2 min-h-[44px] text-sm text-[#1A1815]">
-          <input
-            type="checkbox"
-            className="w-5 h-5"
-            checked={!out.has(h.id)}
-            data-testid={`every-home-${h.id}`}
-            onChange={() =>
-              setOut((s) => {
-                const n = new Set(s);
-                if (n.has(h.id)) n.delete(h.id);
-                else n.add(h.id);
-                return n;
-              })
-            }
-          />
-          <span>
-            {h.home}
-            {h.who ? ` · ${h.who}` : ''}
-            {h.signedIn === false ? ' · has not signed in' : ''}
-          </span>
-        </label>
-      ))}
-    </details>
-  );
+/** The team as people to pick, read once when picking is on the screen. */
+function useTeam(instanceId, ops, on) {
+  const [team, setTeam] = useState([]);
+  useEffect(() => {
+    let here = true;
+    if (on) ops.teamICanTell?.(instanceId).then((r) => here && r?.ok && setTeam(r.data || []));
+    return () => {
+      here = false;
+    };
+  }, [instanceId, ops, on]);
+  return useMemo(() => team.map((t) => ({ id: t.person, label: t.name, about: t.seat === 'worker' ? '1099 worker' : t.seat, seat: t.seat })), [team]);
 }
 
 function Tell({ instanceId, ops, onTold }) {
   const [homes, setHomes] = useState(null);
   const [why, setWhy] = useState('');
-  const [out, setOut] = useState(() => new Set());
+  const [picked, setPicked] = useState(null); // null is everyone
+  const [mates, setMates] = useState(null);
+  const [whys, setWhys] = useState([]);
   const [to, setTo] = useState({ tenants: true, managers: false, workers: false });
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
@@ -79,14 +61,40 @@ function Tell({ instanceId, ops, onTold }) {
         setWhy(r.reason);
       }
     });
+    ops.homesToPick?.(instanceId).then((r) => on && r?.ok && setWhys(r.data || []));
     return () => {
       on = false;
     };
   }, [instanceId, ops]);
-  if (!homes) return <p className={SMALL}>Reading who lives where&hellip;</p>;
-  const chosen = homes.filter((h) => !out.has(h.id));
   const team = to.managers || to.workers;
-  const who = [to.tenants && chosen.length && plural(chosen.length, 'home'), to.workers ? 'everyone who works with us' : to.managers && 'the managers']
+  const everyMate = useTeam(instanceId, ops, team);
+  const crew = everyMate.filter((m) => m.seat !== 'owner' && (to.workers || m.seat === 'manager'));
+  if (!homes) return <p className={SMALL}>Reading who lives where&hellip;</p>;
+  const people = homes.map((h) => ({ ...h, label: h.who || h.home, about: [h.who && h.home, h.signedIn === false && 'has not signed in'].filter(Boolean).join(' · ') }));
+  const quick = quickPicks(whys, homes);
+  const chosen = theChosen(homes, picked);
+  const mine = theChosen(crew, mates);
+  const names = (list, word) => (list.length <= 3 ? list.join(', ') : plural(list.length, word));
+  const who = [
+    to.tenants &&
+      chosen.length &&
+      (picked === null
+        ? plural(chosen.length, 'home')
+        : names(
+            chosen.map((h) => h.who || h.home),
+            'home'
+          )),
+    team &&
+      (mates !== null
+        ? mine.length &&
+          names(
+            mine.map((m) => m.label),
+            'person on the team'
+          )
+        : to.workers
+          ? 'everyone who works with us'
+          : 'the managers'),
+  ]
     .filter(Boolean)
     .join(' and ');
   const send = async () => {
@@ -107,9 +115,16 @@ function Tell({ instanceId, ops, onTold }) {
       }
       if (r.ok) setSent({ body, homes: chosen.filter((h) => !h.signedIn) });
     }
-    if (team) {
-      const r = await ops.tellTheTeam(instanceId, body, to.workers ? 'team' : 'managers');
-      if (r.ok) lines.push('The team has it.');
+    if (team && (mates === null || mine.length)) {
+      const r =
+        mates === null
+          ? await ops.tellTheTeam(instanceId, body, to.workers ? 'team' : 'managers')
+          : await ops.tellPeople(
+              instanceId,
+              body,
+              mine.map((m) => m.id)
+            );
+      if (r.ok) lines.push(mates === null ? 'The team has it.' : `${mine.map((m) => m.label).join(', ')} ${mine.length === 1 ? 'has' : 'have'} it.`);
       else {
         failed = true;
         lines.push(`The team was not told: ${r.reason}.`);
@@ -122,9 +137,20 @@ function Tell({ instanceId, ops, onTold }) {
       onTold?.();
     }
   };
+  // A word about money starts with the ones it is about, never with everyone.
+  const start = (s1) => {
+    setBody(s1.words);
+    setNote('');
+    setSent(null);
+    if (s1.why) {
+      setTo({ tenants: true, managers: false, workers: false });
+      setPicked(new Set(quick.find((q) => q.key === s1.why)?.ids || []));
+    }
+  };
+  const blank = hasBlank(body);
   return (
     <section className={CARD} data-testid="every-tell">
-      <h3 className={H}>Tell everyone</h3>
+      <h3 className={H}>Tell everyone, or only some</h3>
       {why && <p className="text-sm text-[#8C2F2F]">The homes could not be read: {why}.</p>}
       <div role="group" aria-label="Who to tell" className="flex flex-wrap gap-x-4">
         {[
@@ -145,7 +171,18 @@ function Tell({ instanceId, ops, onTold }) {
           </label>
         ))}
       </div>
-      {to.tenants && homes.length > 0 && <Homes homes={homes} out={out} setOut={setOut} label="home" />}
+      {to.tenants && <PickWho id="homes" all="Every tenant" people={people} picked={picked} setPicked={setPicked} quick={quick} disabled={busy} />}
+      {team && <PickWho id="team" all={to.workers ? 'The whole team' : 'Every manager'} people={crew} picked={mates} setPicked={setMates} disabled={busy} />}
+      <p className={`${SMALL} mt-2`} id="start-with">
+        Words to start from
+      </p>
+      <div className="flex flex-wrap gap-1 mb-2" role="group" aria-labelledby="start-with">
+        {STARTERS.map((x) => (
+          <button key={x.key} type="button" className={PLAIN} disabled={busy} data-testid={`start-${x.key}`} onClick={() => start(x)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
       <ReadItOnceMore body={body} />
       <textarea
         className={FIELD}
@@ -163,11 +200,17 @@ function Tell({ instanceId, ops, onTold }) {
       />
       {to.tenants && (
         <p className={`${SMALL} my-2`}>
-          It goes into each home&rsquo;s own Messages. Everyone in that home sees it and can answer. No home sees another, or that others were told.
+          It goes into each home&rsquo;s own Messages. Everyone in that home sees it and can answer. No home sees another, or that others were told. {'{name}'} and {'{home}'} are filled in for
+          each one.
         </p>
       )}
-      <button type="button" className={`${MAIN} mt-1`} disabled={busy || !body.trim() || !who} data-testid="every-send" onClick={send}>
-        {busy ? 'Sending…' : who ? `Send to ${who}` : 'Choose who to tell'}
+      {to.tenants && chosen.length > 0 && /\{(name|home)\}/.test(body) && (
+        <p className="text-sm text-[#1A1815] border-l-2 border-[#2F5D50] pl-2 my-2" data-testid="every-look">
+          {chosen[0].who || chosen[0].home} will read: {fillIn(body, chosen[0])}
+        </p>
+      )}
+      <button type="button" className={`${MAIN} mt-1`} disabled={busy || !body.trim() || !who || blank} data-testid="every-send" onClick={send}>
+        {busy ? 'Sending…' : !who ? 'Choose who to tell' : blank ? 'Fill in the ____ first' : `Send to ${who}`}
       </button>
       {note && said(note)}
       {sent && sent.homes.length > 0 && (
@@ -176,7 +219,7 @@ function Tell({ instanceId, ops, onTold }) {
           <div className="flex flex-wrap gap-2 mt-1">
             {sent.homes.map((h) =>
               h.phone ? (
-                <a key={h.id} className={`${PLAIN} inline-flex items-center`} href={smsTo(h.phone, sent.body)}>
+                <a key={h.id} className={`${PLAIN} inline-flex items-center`} href={smsTo(h.phone, fillIn(sent.body, h))}>
                   Text {h.who || h.home}
                 </a>
               ) : (
@@ -197,6 +240,9 @@ function Team({ instanceId, ops, me, worker }) {
   const [why, setWhy] = useState('');
   const [body, setBody] = useState('');
   const [all, setAll] = useState(false);
+  const [mates, setMates] = useState(null);
+  const crew = useTeam(instanceId, ops, true);
+  const mine = theChosen(crew, mates);
   const [note, setNote] = useState('');
   const load = useCallback(
     () =>
@@ -215,7 +261,14 @@ function Team({ instanceId, ops, me, worker }) {
     load();
   }, [load]);
   const send = async () => {
-    const r = await ops.tellTheTeam(instanceId, body, all ? 'team' : 'managers');
+    const r =
+      mates === null
+        ? await ops.tellTheTeam(instanceId, body, all ? 'team' : 'managers')
+        : await ops.tellPeople(
+            instanceId,
+            body,
+            mine.map((m) => m.id)
+          );
     if (!r.ok) {
       setNote(`Not sent: ${r.reason}.`);
       return;
@@ -242,12 +295,17 @@ function Team({ instanceId, ops, me, worker }) {
           setNote('');
         }}
       />
-      <label className="flex items-center gap-2 min-h-[44px] text-sm text-[#1A1815]">
-        <input type="checkbox" className="w-5 h-5" checked={all} data-testid="team-all" onChange={() => setAll(!all)} />
-        <span>{worker ? 'Let the other workers see it too' : 'Let the 1099 workers see it too'}</span>
-      </label>
-      <button type="button" className={MAIN} disabled={!body.trim()} data-testid="team-send" onClick={send}>
-        {all ? 'Send to the whole team' : worker ? 'Send to the owners and managers' : 'Send to the managers'}
+      <PickWho id="talk" all={worker ? 'Owners and managers' : 'The team'} people={crew} picked={mates} setPicked={setMates} />
+      {mates === null ? (
+        <label className="flex items-center gap-2 min-h-[44px] text-sm text-[#1A1815]">
+          <input type="checkbox" className="w-5 h-5" checked={all} data-testid="team-all" onChange={() => setAll(!all)} />
+          <span>{worker ? 'Let the other workers see it too' : 'Let the 1099 workers see it too'}</span>
+        </label>
+      ) : (
+        <p className={`${SMALL} my-2`}>Only the ones you pick read it, and the owners.</p>
+      )}
+      <button type="button" className={MAIN} disabled={!body.trim() || (mates !== null && !mine.length)} data-testid="team-send" onClick={send}>
+        {mates !== null ? (mine.length ? `Send to ${mine.map((m) => m.label).join(', ')}` : 'Choose who to tell') : all ? 'Send to the whole team' : worker ? 'Send to the owners and managers' : 'Send to the managers'}
       </button>
       {note && said(note)}
       {why && <p className="text-sm text-[#8C2F2F] mt-2">Team talk could not be read: {why}.</p>}
@@ -262,7 +320,7 @@ function Team({ instanceId, ops, me, worker }) {
               <p className="text-[0.75rem] text-[#5A5751]">
                 {m.sender_user_id === me ? 'You' : m.sender_name || (m.from_role === 'landlord' ? 'Owner' : m.from_role)} ·{' '}
                 {new Date(m.sent_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ·{' '}
-                {m.audience === 'team' ? 'whole team' : 'owners and managers'}
+                {m.audience === 'some' ? `to ${m.to_names}` : m.audience === 'team' ? 'whole team' : 'owners and managers'}
               </p>
               <p className="text-sm text-[#1A1815] whitespace-pre-line break-words">{m.body}</p>
             </li>
@@ -276,14 +334,14 @@ function Team({ instanceId, ops, me, worker }) {
 /** One job, or one note, written on each home chosen, each its own record. */
 function OnEach({ what, homes, onEach, owner }) {
   const job = what === 'job';
-  const [out, setOut] = useState(() => new Set());
+  const [picked, setPicked] = useState(null); // null is every home
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [priority, setPriority] = useState('normal');
   const [familyOnly, setFamilyOnly] = useState(false);
   const [at, setAt] = useState(null);
   const [note, setNote] = useState('');
-  const chosen = homes.filter((h) => !out.has(h.id));
+  const chosen = theChosen(homes, picked);
   const ready = job ? title.trim() : body.trim();
   const go = async () => {
     setNote('');
@@ -301,19 +359,19 @@ function OnEach({ what, homes, onEach, owner }) {
     const done = chosen.length - missed.length;
     if (missed.length) {
       // Only the ones that did not land stay chosen, so pressing again repeats nothing.
-      setOut(new Set(homes.filter((h) => !missed.includes(h)).map((h) => h.id)));
+      setPicked(new Set(missed.map((h) => h.id)));
       setNote(`${done} of ${chosen.length} done. Not on ${missed.map((h) => h.home).join(', ')}: ${reason}. Press it again for those.`);
       return;
     }
     setTitle('');
     setBody('');
-    setOut(new Set());
+    setPicked(null);
     setNote(job ? `A job is on ${plural(done, 'home')}. Each one is on the Work board.` : `The note is on ${plural(done, 'home')}.`);
   };
   return (
     <section className={CARD} data-testid={`every-${what}`}>
-      <h3 className={H}>{job ? 'A job on every home' : 'A note on every home'}</h3>
-      <Homes homes={homes} out={out} setOut={setOut} label="home" />
+      <h3 className={H}>{job ? 'A job on every home, or only some' : 'A note on every home, or only some'}</h3>
+      <PickWho id="each" all="Every home" people={homes.map((h) => ({ id: h.id, label: h.home }))} picked={picked} setPicked={setPicked} disabled={at !== null} />
       {job && (
         <input
           className={`${FIELD} mb-2`}
@@ -363,18 +421,19 @@ function OnEach({ what, homes, onEach, owner }) {
         )
       )}
       <button type="button" className={`${MAIN} mt-1`} disabled={!ready || !chosen.length || at !== null} data-testid="every-go" onClick={go}>
-        {at !== null ? `${at} of ${chosen.length}…` : `Put it on ${plural(chosen.length, 'home')}`}
+        {at !== null ? `${at} of ${chosen.length}…` : !chosen.length ? 'Choose the homes' : `Put it on ${plural(chosen.length, 'home')}`}
       </button>
       {note && said(note)}
     </section>
   );
 }
 
-function OneReminder({ rule, instanceId, ops, owner, onSaved }) {
+function OneReminder({ rule, instanceId, ops, owner, homes = [], onSaved }) {
   const [r, setR] = useState(rule);
   const [due, setDue] = useState(null);
   const [note, setNote] = useState('');
-  const changed = r.days !== rule.days || r.words.trim() !== rule.words;
+  const changed = r.days !== rule.days || r.words.trim() !== rule.words || [...r.leaveOut].sort().join() !== [...rule.leaveOut].sort().join();
+  const told = r.leaveOut.length ? new Set(homes.filter((h) => !r.leaveOut.includes(h.id)).map((h) => h.id)) : null;
   const look = async (days = r.days) => {
     const a = await ops.remindersDue(instanceId, r.kind, days);
     setDue(a.ok ? { rows: a.data || [] } : { why: a.reason });
@@ -424,7 +483,7 @@ function OneReminder({ rule, instanceId, ops, owner, onSaved }) {
               : `Today it ${r.on ? 'reaches' : 'would reach'}: ${due.rows.map((x) => (r.to === 'us' ? `${x.home} (${x.detail})` : `${x.home}${x.who ? `, ${x.who}` : ''}`)).join('; ')}.`}
       </p>
       <details>
-        <summary className="min-h-[44px] flex items-center cursor-pointer text-[0.8125rem] text-[#5A5751] underline">What it says, and when</summary>
+        <summary className="min-h-[44px] flex items-center cursor-pointer text-[0.8125rem] text-[#5A5751] underline">What it says, when, and who is told</summary>
         <label className={`block ${SMALL}`}>
           Days
           <input
@@ -450,9 +509,22 @@ function OneReminder({ rule, instanceId, ops, owner, onSaved }) {
             onChange={(e) => setR({ ...r, words: e.target.value })}
           />
         </label>
+        {r.to === 'tenants' && homes.length > 0 && (
+          <>
+            <PickWho
+              id={`auto-${r.kind}`}
+              all="Every tenant"
+              people={homes}
+              picked={told}
+              disabled={!owner}
+              setPicked={(p) => setR({ ...r, leaveOut: p === null ? [] : theLeftOut(homes, p) })}
+            />
+            {told && <p className={SMALL}>The ones not checked are left out. A new tenant is told until you uncheck them.</p>}
+          </>
+        )}
         {owner && changed && (
           <button type="button" className={`${MAIN} mt-2`} disabled={!r.words.trim()} onClick={() => save(r.on)}>
-            Save the words and days
+            Save this
           </button>
         )}
       </details>
@@ -463,8 +535,12 @@ function OneReminder({ rule, instanceId, ops, owner, onSaved }) {
 
 function Automatic({ instanceId, ops, owner }) {
   const [state, setState] = useState(null);
+  const [homes, setHomes] = useState([]);
   useEffect(() => {
     let on = true;
+    ops
+      .homesICanTell(instanceId)
+      .then((r) => on && r.ok && setHomes((r.data || []).map((h) => ({ id: h.tenancy_id, label: h.who || h.home, about: h.who ? h.home : '' }))));
     ops.loadReminders(instanceId).then((r) => {
       if (on) setState(r);
     });
@@ -488,7 +564,7 @@ function Automatic({ instanceId, ops, owner }) {
         {rules
           .filter((r) => r.to === to)
           .map((r) => (
-            <OneReminder key={r.kind} rule={r} instanceId={instanceId} ops={ops} owner={owner} />
+            <OneReminder key={r.kind} rule={r} instanceId={instanceId} ops={ops} owner={owner} homes={homes} />
           ))}
       </ul>
     </>
@@ -542,10 +618,10 @@ export default function EveryProperty({
   const tabs = worker
     ? [['team', 'Team talk']]
     : [
-        ['tell', 'Tell everyone'],
+        ['tell', 'Tell everyone or some'],
         ['team', 'Team talk'],
-        ['job', 'A job on every home'],
-        ['note', 'A note on every home'],
+        ['job', 'A job on homes'],
+        ['note', 'A note on homes'],
         ['auto', 'Automatic'],
         ...(role === 'owner' ? [['managers', 'Managers’ homes']] : []),
         ...(role === 'owner' ? [['pay', 'Worker pay and taxes']] : []),
@@ -569,7 +645,7 @@ export default function EveryProperty({
         ))}
         {!worker && onPapers && (
           <button type="button" className={PLAIN} onClick={onPapers}>
-            A paper for every tenant
+            A paper for tenants
           </button>
         )}
       </div>

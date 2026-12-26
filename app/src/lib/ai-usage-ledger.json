@@ -1048,6 +1048,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-25-pick-who",
+      "date": "2026-12-25",
+      "task": "Send to everyone or only the ones picked",
+      "drs": [
+        "DR-2395"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "d13-clean-workflows",
       "date": "2026-11-05",
       "task": "Shared probe harness, two callers, workflow register with brake counts in Admin, YAML ceiling",
