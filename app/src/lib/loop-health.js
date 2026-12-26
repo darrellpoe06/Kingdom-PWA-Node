@@ -81,7 +81,7 @@ export const LOOPS = [
     // record (lib/loop-runs) on every import — ran-when / rows / status. This reads
     // its last run. Deterministic + in-app, NO n8n (DR-0083). Reads 'awaiting' until
     // the first real import runs, then self-heals to fresh.
-    awaitingSource: 'No import run yet — emits a run when you import a CSV/Excel statement in Books → Tx.',
+    awaitingSource: 'No import run yet — emits a run when you import a CSV/Excel statement in Money → Transactions.',
     lastUpdate: (_d, env) => { const r = latestRun(env?.loopRuns, 'upload-import'); return r ? toMs(r.at) : null; } },
 ];
 

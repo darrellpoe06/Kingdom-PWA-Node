@@ -12528,7 +12528,7 @@ export const SOVEREIGN_AI_MODULES = [
       "2 Thessalonians 3:17 read as the token in every letter, the mark only the author makes.",
       "The app's own practice traced on the real record: dated decisions, captured spoken teachings, and a tool named on its work in the project history.",
       "A measured figure instead of a painted one: 1,895 of 2,980 commits on the main line carry a co-author line naming the tool.",
-      "The IP register in Books then Legal shown as the in-app place this lesson already lives, refusing a default of human authorship.",
+      "The IP register in Money, under Accounts then Legal, shown as the in-app place this lesson already lives, refusing a default of human authorship.",
       "Proverbs 11:1 applied in both directions, so overstating one's share is named as plainly as boasting.",
       "The project's own license quoted for its honest limit: rights reserved only to the extent they exist.",
       "Copyleft explained in one plain sentence, so the newsletter's title word is understood rather than skipped.",

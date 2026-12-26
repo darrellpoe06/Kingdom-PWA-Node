@@ -150,7 +150,8 @@ describe('2. the bar draws only from a real record', () => {
     expect(bars.length).toBeGreaterThan(0);
     for (const b of bars) {
       expect(b.closest('.ls-card').textContent).toContain('Who Is Watching When You Work Alone?');
-      expect(b.textContent).toBe('About 40% read');
+      expect(b.getAttribute('title')).toBe('About 40% read');
+      expect(b.closest('.ls-card').textContent).toContain('40% read · 60% left'); // said once, in words, under the title (DR-2406)
     }
   });
 

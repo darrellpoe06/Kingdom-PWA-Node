@@ -648,7 +648,7 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
                 <div className={`text-lg ${Math.abs(cashDelta) < 0.5 ? 'text-[#5A6E3D]' : cashDelta < 0 ? 'text-[#B85838]' : 'text-[#D97706]'}`} style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{cashDelta >= 0 ? '+' : ''}{fmtCompact(cashDelta)}</div>
                 <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{Math.abs(cashDelta) < 0.5 ? 'reconciled' : cashDelta < 0 ? 'bank lower than ledger' : 'bank higher than ledger'}</div>
               </button>
-              <button type="button" onClick={() => { setView('books'); setBooksView && setBooksView('transactions'); }} className="bg-white p-3 text-left hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-[#B85838]" title="Books → Tx → tap the 'Needs attention' filter pill">
+              <button type="button" onClick={() => { setView('books'); setBooksView && setBooksView('transactions'); }} className="bg-white p-3 text-left hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-[#B85838]" title="Money → Transactions → tap the 'Needs attention' filter pill">
                 <div className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#5A5751]">Needs attention</div>
                 <div className={`text-lg ${needsAttention > 0 ? 'text-[#B85838]' : 'text-[#5A6E3D]'}`} style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{needsAttention}</div>
                 <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{needsAttention > 0 ? 'ingest rows · review on Tx' : 'fully reconciled'}</div>
@@ -788,7 +788,7 @@ export function BigPictureDashboard({ data = {}, snowballExtra = 0, totals, pres
         <div className="bg-white border border-[#E8E4DC] rounded-2xl shadow-sm p-4 sm:p-5">
           <div className="text-[0.625rem] uppercase tracking-[0.25em] text-[#5A5751] mb-2">Upcoming Events</div>
           {upcomingEvents.length === 0 ? (
-            <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No events scheduled. Add one in Books → Calendar.</p>
+            <p className="text-xs text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No events scheduled. Add one in Money → Bills → Calendar.</p>
           ) : (
             <div className="space-y-2">
               {upcomingEvents.slice(0, 4).map(e => (

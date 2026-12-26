@@ -1136,7 +1136,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
             <div>
               <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751] block mb-1.5">1099 contractors assigned (optional)</label>
               {contractors.length === 0 ? (
-                <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Books · 1099s. They'll appear here as toggleable chips.</div>
+                <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Money · Reports · 1099s. They'll appear here as toggleable chips.</div>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
                   {contractors.map(k => {
@@ -1352,7 +1352,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
                       <div>
                         <label className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751] block mb-1.5">1099 contractors assigned</label>
                         {contractors.length === 0 ? (
-                          <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Books · 1099s.</div>
+                          <div className="text-[0.625rem] text-[#5A5751] italic" style={{ fontFamily: '"Fraunces", serif' }}>No contractors yet — add them in Money · Reports · 1099s.</div>
                         ) : (
                           <div className="flex flex-wrap gap-1.5">
                             {contractors.map(k => {

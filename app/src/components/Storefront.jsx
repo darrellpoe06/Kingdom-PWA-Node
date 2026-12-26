@@ -22,7 +22,7 @@ import { listOpenWorkshops, startSeatCheckout, saySeatError } from '../lib/works
 import { buildBookCheckoutRequest, executeCheckout, checkoutEndpoint, PROCESSOR_NOTE } from '../lib/checkout-seam.js';
 import { ensureSubscriber, loadSubscriber, saveSubscriber, entitledToBook } from '../lib/entitlements.js';
 import { deliveryRefFromSearch, deliveryReturnPaths, readDelivery, applyDelivery, sayDeliveryError } from '../lib/instant-delivery.js';
-import { lessonUrl } from '../lib/lesson-links.js';
+import { lessonHere } from '../lib/lesson-here.js';
 import { PLUS_LABEL } from '../lib/poetech-plus.js';
 import { readReviewSummaries } from '../lib/book-reviews.js';
 import { Stars } from './BookReviews.jsx';
@@ -364,7 +364,7 @@ export default function Storefront({
                       ))}
                     {it.kind === 'course' && (
                       <a
-                        href={lessonUrl({ courseKey: it.course.key, course: { meta: { category: it.course.department } } })}
+                        href={lessonHere({ courseKey: it.course.key, course: { meta: { category: it.course.department } } })}
                         className={`${btn} border-[#1A1815] text-[#1A1815]`}
                       >
                         Open course

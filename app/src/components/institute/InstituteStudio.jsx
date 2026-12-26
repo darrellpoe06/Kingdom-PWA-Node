@@ -26,7 +26,7 @@ import { INSTITUTE_META } from '../../lib/church-institute.js';
 import { PROGRAM_ART, studentStats, continueItems, nextUpCourse, firstName } from '../../lib/institute-studio.js';
 import { placesToShow, placeReached } from '../../lib/learn-resume.js';
 import { presentationIndex, VISIBLE_STATUSES } from '../../lib/learn-presentation/presentation.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { LIVING_LESSONS_MODULES } from '../../lib/living-lessons-class.js';
 import { LITTLE_LEARNERS_MODULES } from '../../lib/little-learners-class.js';
 
@@ -248,7 +248,7 @@ export default function InstituteStudio({
               <a
                 key={g.lessonId}
                 className={`is-card is-lesson ${FOCUS}`}
-                href={lessonUrl({ courseKey: g.courseKey, lessonId: g.lessonId, course: catalog.get(g.courseKey) })}
+                href={lessonHere({ courseKey: g.courseKey, lessonId: g.lessonId, course: catalog.get(g.courseKey) })}
                 data-testid={`institute-studio-continue-${g.lessonId}`}
               >
                 {g.image && <img src={g.image} alt="" loading="lazy" className="is-lesson-img" />}
@@ -269,7 +269,7 @@ export default function InstituteStudio({
           {nextCourse && (
             <a
               className={`is-card is-lesson is-next ${FOCUS}`}
-              href={lessonUrl({ courseKey: next.courseKey, course: nextCourse })}
+              href={lessonHere({ courseKey: next.courseKey, course: nextCourse })}
               data-testid="institute-studio-next"
             >
               {art(next.programKey) && <img src={art(next.programKey)} alt="" loading="lazy" className="is-lesson-img" />}

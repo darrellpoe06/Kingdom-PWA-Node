@@ -40,7 +40,7 @@ import {
   ENROLLMENT_STEPS,
 } from '../lib/church-institute.js';
 import * as defaultSync from '../lib/church-institute-sync.js';
-import { lessonUrl } from '../lib/lesson-links.js';
+import { lessonHere } from '../lib/lesson-here.js';
 import { resolveChurch } from '../lib/resolve-church.js';
 import InstituteStudio from './institute/InstituteStudio.jsx';
 import InstituteCourseCards from './institute/InstituteCourseCards.jsx';
@@ -85,7 +85,7 @@ function Said({ answer, testid }) {
 /** One course row: its title links into Learn (DR-1428), with its category, whether the certificate requires it, and WHO it is for (the course's own meta.audience). */
 function CourseRow({ course, required, testid, n = null, note = null }) {
   const title = (course.meta && course.meta.title) || course.key;
-  const href = lessonUrl({ courseKey: course.key, course });
+  const href = lessonHere({ courseKey: course.key, course });
   return (
     <li className="lc-course" data-testid={testid}>
       {n != null && (
@@ -123,7 +123,7 @@ function PopulationPaths({ paths, testid = 'institute-by-age' }) {
       <ul className="lc-ages mt-1" aria-label="Lessons by age">
         {paths.map((r) => (
           <li key={r.key}>
-            <a href={lessonUrl({ courseKey: r.courseKey })} className={`lc-age ${FOCUS}`} data-testid={`institute-age-${r.key}`} data-count={r.count}>
+            <a href={lessonHere({ courseKey: r.courseKey })} className={`lc-age ${FOCUS}`} data-testid={`institute-age-${r.key}`} data-count={r.count}>
               <b>{r.label}</b>
               <small>ages {r.range}</small>
               <small>

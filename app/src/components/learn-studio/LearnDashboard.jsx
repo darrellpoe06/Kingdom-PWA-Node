@@ -27,6 +27,8 @@ import {
   learnDepartments,
   DEFAULT_COURSE_SORT,
 } from '../../lib/learn-organize.js';
+import { courseDepartment } from '../../lib/learn-organize.js';
+import { shelfForDepartment } from '../../lib/learn-presentation/presentation.js';
 import { courseCovers } from '../../lib/institute-studio.js';
 import { MiniThumb, Toggle, VIEWS, remembered, remember } from './LessonsInOrder.jsx';
 
@@ -58,7 +60,7 @@ export function CourseRow({ course, cover, ctx, onOpen, kicker = null, note = nu
   const pct = total ? Math.floor((s.done / total) * 100) : 0;
   const c = code || course.code || '';
   return (
-    <div className="ls-minibox">
+    <div className={`ls-minibox ls-interim--${shelfForDepartment(courseDepartment(course)) || 'none'}`}>
       <button type="button" className={`ls-mini ${RING}`} onClick={() => onOpen(keyOf(course))} data-testid={`ls-course-${keyOf(course)}`}>
         <MiniThumb image={cover} label={c || titleOf(course).slice(0, 2)} />
         <span className="ls-mini-body">

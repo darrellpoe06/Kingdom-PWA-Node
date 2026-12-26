@@ -134,8 +134,8 @@ export default function VerifyBalances({ data, onComplete, onSkip }) {
       },
       {
         title: 'Confirm your account balances',
-        subtitle: 'These starting numbers seed the cash forecast. If something is off, hit Skip — sync will stay paused so you can fix in Books → Accounts first.',
-        body: <NumericStep items={accounts} valueField="balance" label="balance" emptyHint="No accounts yet. Add some in Books → Accounts before signing in elsewhere." />,
+        subtitle: 'These starting numbers seed the cash forecast. If something is off, hit Skip — sync will stay paused so you can fix in Money → Accounts first.',
+        body: <NumericStep items={accounts} valueField="balance" label="balance" emptyHint="No accounts yet. Add some in Money → Accounts before signing in elsewhere." />,
         countLabel: `${accounts.length} ${accounts.length === 1 ? 'account' : 'accounts'}`,
       },
       {

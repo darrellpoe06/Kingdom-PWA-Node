@@ -298,7 +298,7 @@ function ContractorRow({ c, isLast, entities, onEdit, onDelete, editing, editFor
         </button>
         <button
           type="button"
-          onClick={() => { if (window.confirm(`Delete ${c.name}? This removes the YTD totals — make sure they're already captured in Books.`)) onDelete(c.id); }}
+          onClick={() => { if (window.confirm(`Delete ${c.name}? This removes the YTD totals — make sure they're already captured in Money.`)) onDelete(c.id); }}
           aria-label={`Delete ${c.name}`}
           className="text-xs uppercase tracking-wider text-[#5A5751] hover:text-[#B85838] hover:bg-[#FAF8F4] border border-transparent hover:border-[#B85838] px-3 py-1.5 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
         >

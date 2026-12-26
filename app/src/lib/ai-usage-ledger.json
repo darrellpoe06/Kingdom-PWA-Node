@@ -8748,6 +8748,24 @@
       "notes": ""
     },
     {
+      "id": "course-page-and-money-lesson",
+      "date": "2026-12-26",
+      "task": "Course page, taps stay in the app, lent covers, heir lesson and Money name, L651 retitled",
+      "drs": [
+        "DR-2405",
+        "DR-2406",
+        "DR-2407",
+        "DR-2408"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "both-views-kids-adults",
       "date": "2026-11-25",
       "task": "Kids may use the new look with no community posts at young levels; grown-ups get a Kids Zone link; age alignment is a standing test",

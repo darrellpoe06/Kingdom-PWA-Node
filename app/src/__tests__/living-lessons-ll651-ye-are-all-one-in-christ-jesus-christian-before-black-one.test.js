@@ -47,3 +47,13 @@ describe('L651 — one in Christ without erasing the people He made, the council
     expect(UNCHECKED).toMatch(/re-review: 2027-03-25/);
   });
 });
+
+// Darrell 2026-12-26: "I don't really like this title because of what it says... if they didn't read it... it could
+// seem like that is being promoted". The saying is weighed inside the lesson; no title or opening line carries it.
+describe('LL651: the title says what the lesson teaches', () => {
+  it('the saying it weighs is never its title, at any age', () => {
+    expect(lesson.title).toMatch(/^Ye Are All One in Christ Jesus: Christian and Black, Not a Fight, and He Called It Very Good$/);
+    const openings = [lesson.title, lesson.bigIdea, lesson.lesson, ...Object.values(lesson.levels)].map((t) => t.slice(0, 100));
+    for (const o of openings) expect(o).not.toMatch(/christian before black/i);
+  });
+});

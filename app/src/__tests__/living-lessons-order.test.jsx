@@ -119,7 +119,7 @@ describe('the orders', () => {
     expect(ordersFor({ numbered: true, hasSections: true, dated: true }).map((o) => o.key)).toEqual(['number', 'newest', 'title', 'title-desc', 'divisions', 'liked']);
     expect(ordersFor({ numbered: true, hasSections: true, dated: true })[0].label).toBe('By number, oldest first');
     expect(ordersFor({ numbered: true, hasSections: false, dated: false }).map((o) => o.label)).toEqual(['By number, first to last', 'Last to first', 'A to Z', 'Z to A', 'Most hearts']);
-    expect(ordersFor({ numbered: false, hasSections: false, dated: false }).map((o) => o.key)).toEqual(['course', 'title', 'title-desc', 'liked']);
+    expect(ordersFor({ numbered: false, hasSections: false, dated: false }).map((o) => o.key)).toEqual(['course', 'newest', 'title', 'title-desc', 'liked']);
   });
 });
 

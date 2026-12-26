@@ -37,7 +37,7 @@ import { scrollToStudioTools } from '../../lib/learn-studio-bridge.js';
 import CourseLessonsView from './CourseLessonsView.jsx';
 import RelationshipTracks from './RelationshipTracks.jsx';
 import { relationshipTracks } from '../../lib/learn-presentation/relationship-tracks.js';
-import { PlaceLookupContext, LessonProgressFor } from '../LessonProgressBar.jsx';
+import { PlaceLookupContext, LessonProgressFor, ReadMarkContext, LessonStanding } from '../LessonProgressBar.jsx';
 import { placeLookup } from '../../lib/lesson-progress.js';
 import { subscribeSurfaceHome, takePendingSurfaceHome } from '../../lib/surface-home.js';
 import { subscribeLearnDestination, takeLearnDestination } from '../../lib/learn-destination.js';
@@ -122,7 +122,8 @@ function Art({ p, eager = false, sizes, children }) {
   const c = covers[shelf];
   return (
     <div className={`ls-interim ls-interim--${shelf}`} data-interim="true">
-      <Picture image={c && c.image} alt="" eager={eager} sizes={sizes} pendingLabel={p.department || 'Learn'} />
+      {/* A picture from its own course first (DR-2407); the department's art only where the course has none to lend. */}
+      <Picture image={p.standIn || (c && c.image)} alt="" eager={eager} sizes={sizes} pendingLabel={p.department || 'Learn'} />
       <span className="ls-interim-tint" aria-hidden="true" />
       {p.department && <span className="ls-interim-dept">{p.department}</span>}
       {children}
@@ -140,14 +141,19 @@ function Card({ x, onOpen }) {
           <Headline text={p.image ? p.thumbHeadline : interimHeadline(p)} />
         </Art>
         {p.duration && <span className="ls-badge">{p.duration}</span>}
-        {/* HOW FAR, ON EVERY CARD (DR-1684): read or heard, from this device's own place; nothing measured, no bar. */}
-        <LessonProgressFor courseKey={p.courseKey} lessonId={p.lessonId} look="studio" />
       </div>
       <div className="ls-card-title">{p.displayTitle}</div>
       <div className="ls-card-meta">
         {p.courseTitle} • {p.code}
       </div>
+      {/* HOW FAR, ON EVERY CARD (DR-1684), now under the title where it can be seen, with its words (DR-2406). */}
+      <LessonStanding lesson={x.lesson} courseKey={p.courseKey} here={x.here} always={x.standing} duration={p.duration} />
     </button>
+    {x.onListen && (
+      <button type="button" className={`ls-age-chip ls-card-play ${RING}`} onClick={() => x.onListen(x)} aria-label={`Play ${p.displayTitle} aloud`} data-testid={`card-play-${p.lessonId}`}>
+        ▶ Play
+      </button>
+    )}
     <LikeButton id={lessonLikeId(p.courseKey, p.lessonId)} what={p.displayTitle} look="card" />
     </div>
   );
@@ -194,8 +200,11 @@ function Row({ icon = 'play', title, note, items, onOpen, onSeeAll, grid = false
           {items.map((x) => (
             <li key={`${x.p.courseKey}::${x.p.lessonId}`} className="ls-inorder-li--rx">
               <button type="button" className={`ls-inorder-row ${RING}`} onClick={() => onOpen(x)} data-testid={`row-${x.p.lessonId}`}>
-                <MiniThumb image={x.p.image} label={x.p.code || ''} />
-                <span className="ls-inorder-t">{x.p.displayTitle}</span>
+                <MiniThumb image={x.p.image || x.p.standIn} label={x.p.code || ''} />
+                <span className="ls-inorder-t">
+                  {x.p.displayTitle}
+                  <LessonStanding lesson={x.lesson} courseKey={x.p.courseKey} duration={x.p.duration} />
+                </span>
                 <span className="ls-inorder-go" aria-hidden="true">
                   ▶
                 </span>
@@ -500,6 +509,7 @@ export default function LearnStudio({
     [courses, index, places, everyPlace, progress, preview]
   );
   const findPlace = useMemo(() => placeLookup(everyPlace), [everyPlace]);
+  const mark = useCallback((lesson, key) => (markFor ? markFor(lesson, key) : done.has(lesson.id) ? '✓ READ' : ''), [markFor, done]);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(null);
   const [shelf, setShelf] = useState(null);
@@ -679,6 +689,7 @@ export default function LearnStudio({
   return (
     <CoversContext.Provider value={topicCovers}>
       <PlaceLookupContext.Provider value={findPlace}>
+        <ReadMarkContext.Provider value={mark}>
         <div className="ls-root">
           {/* WE SEE OURSELVES FIRST (Darrell 2026-11-26: "Best start with seeing ourselves!!!"): on the
             Learn home the pictures lead, then Relationships and what you were reading; search and the Lessons
@@ -764,11 +775,17 @@ export default function LearnStudio({
                 title={pickedCourse.title}
                 items={pickedCourse.items}
                 onOpen={openLesson}
-                renderPictures={(rows) => <Row title={pickedCourse.title} note={`${rows.length} lessons`} items={rows} onOpen={openLesson} grid />}
+                key={courseKey}
+                places={everyPlace}
+                isRead={(l) => !!mark(l, courseKey)}
+                onVersion={version}
+                onListen={(x) => read(x, 'play')}
+                renderPictures={(rows, note, openAs) => <Row title={pickedCourse.title} note={note} items={rows} onOpen={openAs} grid />}
                 // DR-1662: List is the compact-thumbnail list (read marks, ages, Show), in the order chosen above.
                 course={(courses || []).find((k) => (k.key || (k.meta && k.meta.key)) === courseKey) || null}
                 onResume={(x) => read(x)}
-                renderList={(order, partIds) => (
+                renderList={(order, partIds, here) => (
+
                   <LessonsInOrder
                     courses={courses}
                     index={index}
@@ -778,6 +795,7 @@ export default function LearnStudio({
                     fixedCourse={courseKey}
                     order={order}
                     onlyIds={partIds}
+                    here={here}
                     onListen={(x) => read(x, 'play')}
                     listTestId="course-list"
                     markFor={markFor}
@@ -880,6 +898,7 @@ export default function LearnStudio({
             </>
           )}
         </div>
+        </ReadMarkContext.Provider>
       </PlaceLookupContext.Provider>
     </CoversContext.Provider>
   );

@@ -35,7 +35,7 @@ A child who cannot read yet could not use a lesson alone, and met two counts tha
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| 238 lessons have no picture of their own | agent | open: made on the church's tower when it is on again; re-review: 2027-01-07 |
+| 238 lessons have no picture of their own | agent | open: corrected 2026-12-26 (DR-2407): the free maker on the tower is not working yet, and these are lent a picture from their own course; re-review: 2027-01-07 |
 | A picture for each page, made for children | agent | open: a sample of one lesson for Darrell to see first, on the same tower; re-review: 2027-01-07 |
 | The voice is the device's own | agent | open: the house's recorded voice, as the storybooks can use; re-review: 2027-01-08 |
 | A real child has not used it | Darrell | open: watch one child use it alone; re-review: 2027-01-03 |

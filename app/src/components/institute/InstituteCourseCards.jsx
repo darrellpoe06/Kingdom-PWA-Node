@@ -6,13 +6,13 @@
 // vibrant invites viewers into each lesson." Each course becomes a card: its
 // own lesson artwork (already shipped in public/learn-thumbs; nothing generated
 // or bought), the catalog title over it, Required/Open-study, who it is for,
-// and a Start or Continue invitation that opens the course in Learn through the
-// same link every lesson uses (lessonUrl). Continue appears when the reader's
+// and a Start or Continue invitation that opens the course in Learn, in the app
+// the person is standing in (lessonHere, DR-2405). Continue appears when the reader's
 // record holds a lesson of that course, or this device a saved place in it; the
 // card says how many are read (DR-2269). Never painted.
 // Studio (owner-device preview) only; the classic list is unchanged.
 import React from 'react';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { PROGRAM_ART } from '../../lib/institute-studio.js';
 
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '/';
@@ -38,7 +38,7 @@ export default function InstituteCourseCards({ items = [], covers = new Map(), s
         const going = read > 0 || started.has(course.key);
         return (
           <li key={course.key}>
-            <a className={`is-ccard ${FOCUS}`} href={lessonUrl({ courseKey: course.key, course })} data-testid={`${testid}-${course.key}`}>
+            <a className={`is-ccard ${FOCUS}`} href={lessonHere({ courseKey: course.key, course })} data-testid={`${testid}-${course.key}`}>
               <span className="is-cimg">
                 {src && (
                   <img

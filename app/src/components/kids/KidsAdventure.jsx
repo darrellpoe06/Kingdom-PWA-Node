@@ -22,7 +22,7 @@ import { askTutor, tutorTroubleWords } from '../../lib/class-tutor.js';
 import { LIVING_LESSONS_TUTOR_META } from '../../lib/living-lessons-class.js';
 import { LITTLE_LEARNERS_TUTOR_META } from '../../lib/little-learners-class.js';
 import { saveLearnerRecord } from '../../lib/learner-records-sync.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { aboutMinutes, lessonCards } from '../../lib/kids/lesson-cards.js';
 import { QuizBlock } from '../ChurchLearn.jsx';
 import KidsReader from './KidsReader.jsx';
@@ -311,7 +311,7 @@ export default function KidsAdventure({
       <div className="kz-actions">
         <a
           className={`kz-act plain ${KZ_FOCUS}`}
-          href={lessonUrl({ courseKey: pick ? pick.courseKey : undefined, lessonId: module.id })}
+          href={lessonHere({ courseKey: pick ? pick.courseKey : undefined, lessonId: module.id })}
           data-testid="adventure-learn"
         >
           Open in Learn
