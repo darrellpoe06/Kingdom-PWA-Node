@@ -92,8 +92,8 @@ jobs:
       SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
       SB_ANON: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
     steps:
-      # The app's own reminders (DR-2310): the switches and every brake are in the database (0375); this only asks.
-      - run: 'echo "reminders: $(curl -sS --max-time 30 -X POST -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" -H "Content-Type: application/json" -d "{}" https://poetech.us/sb/rest/v1/rpc/run_property_reminders | head -c 200)"'
+      # The app's own reminders (DR-2310): the switches and every brake are in the database (0375); this only asks, then rings for what was sent (DR-2402).
+      - run: 'echo "reminders: $(curl -sS --max-time 30 -X POST -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" -H "Content-Type: application/json" -d "{}" https://poetech.us/sb/rest/v1/rpc/run_property_reminders | head -c 200)"; echo "ring: $(curl -sS --max-time 30 -X POST -H "Content-Type: application/json" -d "{\"kind\":\"reminders\"}" https://poetech.us/api/rental-alert | head -c 200)"'
         continue-on-error: true
       # The checkout is for scripts/ops-announce.mjs (DR-0970) and second-road-probe.sh (DR-1857). The probe
       # itself stays outside-in: real HTTP requests to poetech.us, nothing read from the tree.

@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { onRequestPost, messageWords } from '../../functions/api/rental-alert.js';
 import { tellEveryone, tellTheTeam, tellPeople } from '../modules/properties/every-property-cloud.js';
+import { howTheyHear, needsAText, quickPicks } from '../modules/properties/say-it-to.js';
 import { postMessage } from '../modules/properties/cloud.js';
 
 const HOME = '11111111-1111-4111-8111-111111111111';
@@ -19,16 +20,19 @@ async function keys() {
 }
 afterEach(() => vi.unstubAllGlobals());
 
-async function ring({ waiting, already = [] }) {
+async function ring({ waiting, already = [], ask = { kind: 'message', key: LAND } }) {
   const { phone, vapid } = await keys();
-  const seen = { rang: [], sends: [] };
+  const seen = { rang: [], sends: [], asked: [] };
   vi.stubGlobal('fetch', async (url, init = {}) => {
     const u = String(url);
     if (u.startsWith('https://push.test/')) {
       seen.rang.push(u.split('/').pop());
       return new Response('', { status: 201 });
     }
-    if (u.includes('phones_to_ring')) return Response.json(waiting);
+    if (u.includes('phones_to_ring')) {
+      seen.asked.push(JSON.parse(init.body));
+      return Response.json(waiting);
+    }
     if (u.includes('push_sends') && init.method === 'POST') {
       const rows = JSON.parse(init.body);
       seen.sends.push(...rows);
@@ -43,7 +47,7 @@ async function ring({ waiting, already = [] }) {
     return new Response('[]');
   });
   const res = await onRequestPost({
-    request: new Request('https://x.test/api/rental-alert', { method: 'POST', body: JSON.stringify({ kind: 'message', key: LAND }) }),
+    request: new Request('https://x.test/api/rental-alert', { method: 'POST', body: JSON.stringify(ask) }),
     env: { SUPABASE_URL: 'https://db.test', SUPABASE_SERVICE_KEY: 'k', ...vapid },
   });
   return { ...seen, status: res.status, body: await res.json() };
@@ -62,6 +66,11 @@ describe('the phones', () => {
   });
   it('the caller learns nothing, whether anybody was told or not', async () => {
     expect((await ring({ waiting: [] })).body).toEqual((await ring({ waiting: [to(['eve'], 'm2')] })).body);
+  });
+  it('the house clock rings for what the app sent by itself, with no key to name (DR-2402)', async () => {
+    const r = await ring({ waiting: [to(['eve'], 'm3')], ask: { kind: 'reminders', key: LAND } });
+    expect(r.asked).toEqual([{ p_key: null }]);
+    expect(r.rang).toEqual(['eve']);
   });
   it('a lock screen says there is a message, never what it says or who', () => {
     for (const side of ['tenant', 'office', 'team']) {
@@ -102,5 +111,19 @@ describe('every place a message is written asks for the ring, after it is saved'
   });
   it('the PoeTech side rings too', () => {
     expect(readFileSync('src/lib/relationships-sync.js', 'utf8')).toMatch(/if \(res\.ok\) ringForMessages\(tenancyId\)/);
+  });
+});
+
+describe('the one who writes sees who will hear it (DR-2402)', () => {
+  const whys = [
+    { tenancy_id: 'a', why: 'rings' },
+    { tenancy_id: 'b', why: 'no-ring' },
+    { tenancy_id: 'b', why: 'late' },
+  ];
+  const homes = [{ id: 'a', signedIn: true }, { id: 'b', signedIn: true }, { id: 'c', signedIn: false }, { id: 'd', signedIn: true }];
+  it('says it beside each home, offers a text where no phone rings, and claims nothing it was not told', () => {
+    expect(homes.map((h) => howTheyHear(h, whys))).toEqual(['phone will ring', 'phone will not ring', 'has not signed in', '']);
+    expect(homes.filter((h) => needsAText(h, whys)).map((h) => h.id)).toEqual(['b', 'c']);
+    expect(quickPicks(whys, homes).find((q) => q.key === 'no-ring').ids).toEqual(['b']);
   });
 });

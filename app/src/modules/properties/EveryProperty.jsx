@@ -12,7 +12,7 @@ import { ReadItOnceMore } from './HowWeTalk.jsx';
 import * as cloud from './every-property-cloud.js';
 import { withSaved } from './reminders.js';
 import PickWho, { theChosen, theLeftOut } from './PickWho.jsx';
-import { STARTERS, fillIn, hasBlank, quickPicks } from './say-it-to.js';
+import { STARTERS, fillIn, hasBlank, quickPicks, howTheyHear, needsAText } from './say-it-to.js';
 import ManagerHomes from './ManagerHomes.jsx';
 import WorkerYear from './WorkerYear.jsx';
 import { PutOutLog } from './OwnerDeletes.jsx';
@@ -71,7 +71,7 @@ function Tell({ instanceId, ops, onTold }) {
   const everyMate = useTeam(instanceId, ops, team);
   const crew = everyMate.filter((m) => m.seat !== 'owner' && (to.workers || m.seat === 'manager'));
   if (!homes) return <p className={SMALL}>Reading who lives where&hellip;</p>;
-  const people = homes.map((h) => ({ ...h, label: h.who || h.home, about: [h.who && h.home, h.signedIn === false && 'has not signed in'].filter(Boolean).join(' · ') }));
+  const people = homes.map((h) => ({ ...h, label: h.who || h.home, about: [h.who && h.home, howTheyHear(h, whys)].filter(Boolean).join(' · ') }));
   const quick = quickPicks(whys, homes);
   const chosen = theChosen(homes, picked);
   const mine = theChosen(crew, mates);
@@ -109,12 +109,13 @@ function Tell({ instanceId, ops, onTold }) {
         body,
         chosen.map((h) => h.id)
       );
-      if (r.ok) lines.push(`Sent to ${r.data} of ${plural(chosen.length, 'home')}. Each has its own copy.`);
+      const ringing = chosen.filter((h) => howTheyHear(h, whys) === 'phone will ring').length;
+      if (r.ok) lines.push(`Sent to ${r.data} of ${plural(chosen.length, 'home')}. Each has its own copy.${ringing ? ` ${ringing} of ${chosen.length} will hear a phone ring.` : ''}`);
       else {
         failed = true;
         lines.push(`The tenants were not told: ${r.reason}.`);
       }
-      if (r.ok) setSent({ body, homes: chosen.filter((h) => !h.signedIn) });
+      if (r.ok) setSent({ body, homes: chosen.filter((h) => needsAText(h, whys)) });
     }
     if (team && (mates === null || mine.length)) {
       const r =
@@ -216,7 +217,7 @@ function Tell({ instanceId, ops, onTold }) {
       {note && said(note)}
       {sent && sent.homes.length > 0 && (
         <div className="mt-3" data-testid="every-text-them">
-          <p className={SMALL}>These have not signed in, so they will not see it in the app yet. Text each one; a group text would show them each other.</p>
+          <p className={SMALL}>These will not be rung: they have not signed in, or have not turned notifications on. Text each one; a group text would show them each other.</p>
           <div className="flex flex-wrap gap-2 mt-1">
             {sent.homes.map((h) =>
               h.phone ? (

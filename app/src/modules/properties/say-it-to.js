@@ -45,11 +45,20 @@ export const QUICK = Object.freeze([
   ['no-form', 'No form yet'],
   ['lease-ending', 'Lease ending'],
   ['not-signed-in', 'Not signed in'],
+  ['no-ring', 'Phone will not ring'],
 ]);
 export const quickPicks = (whys = [], homes = []) => {
   const here = new Set(homes.map((h) => h.id));
   return QUICK.map(([key, label]) => ({ key, label, ids: [...new Set(whys.filter((w) => w.why === key && here.has(w.tenancy_id)).map((w) => w.tenancy_id))] }));
 };
+
+/** What to say beside a home about reaching them: a ring, or a text. '' until the database has answered (DR-2402). */
+export const howTheyHear = (home, whys = []) => {
+  if (home.signedIn === false) return 'has not signed in';
+  const w = whys.find((x) => x.tenancy_id === home.id && (x.why === 'rings' || x.why === 'no-ring'))?.why;
+  return w === 'rings' ? 'phone will ring' : w === 'no-ring' ? 'phone will not ring' : '';
+};
+export const needsAText = (home, whys) => /not/.test(howTheyHear(home, whys));
 
 /** The same filling in the database does, for a text and for the look before sending. */
 export const fillIn = (body, home = {}) =>
