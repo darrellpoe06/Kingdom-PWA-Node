@@ -10,7 +10,6 @@ import { APPLICATION_SECTIONS } from '../modules/properties/intake.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-
 // Two real units, because the counter case needs a SECOND card to tap.
 const UNIT_A = '3f2504e0-4f89-11d3-9a0c-0305e82c3301';
 const UNIT_B = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
@@ -18,7 +17,19 @@ const VACANCIES = [
   // Apt 2 is offered BOTH ways here (DR-0930: nights through the short-stay
   // form, a lease through the application). A door offered short stays ONLY
   // carries no application at all (DR-1009) — the last case below pins that.
-  { id: UNIT_A, label: '805 North Prospect Avenue', unit: 'Apt 2', city: 'Champaign', state: 'IL', property_type: 'multi-family', rent: null, nightly_rate: 150, offering: 'both', bedrooms: 1, address_shown: false },
+  {
+    id: UNIT_A,
+    label: '805 North Prospect Avenue',
+    unit: 'Apt 2',
+    city: 'Champaign',
+    state: 'IL',
+    property_type: 'multi-family',
+    rent: null,
+    nightly_rate: 150,
+    offering: 'both',
+    bedrooms: 1,
+    address_shown: false,
+  },
   { id: UNIT_B, label: '1003 Koehn Dr', unit: '', city: 'Danville', state: 'IL', property_type: 'single-family', rent: 680, bedrooms: 3, address_shown: true },
 ];
 
@@ -26,22 +37,24 @@ vi.mock('../lib/supabase.js', () => {
   function queryStub() {
     const q = {};
     const self = () => q;
-    for (const m of ['select', 'eq', 'neq', 'in', 'order', 'limit', 'range', 'gte', 'lte', 'is', 'not', 'upsert', 'insert', 'update', 'delete', 'match']) q[m] = self;
+    for (const m of ['select', 'eq', 'neq', 'in', 'order', 'limit', 'range', 'gte', 'lte', 'is', 'not', 'upsert', 'insert', 'update', 'delete', 'match'])
+      q[m] = self;
     q.maybeSingle = async () => ({ data: null, error: null });
     q.single = async () => ({ data: null, error: null });
     q.then = (res) => Promise.resolve({ data: [], error: null }).then(res);
     return q;
   }
-  const rpc = async (name) => (name === 'public_vacancies'
-    ? { data: VACANCIES, error: null }
-    : { data: null, error: null });
+  const rpc = async (name) => (name === 'public_vacancies' ? { data: VACANCIES, error: null } : { data: null, error: null });
   return {
     supabase: {
       auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) },
       from: () => queryStub(),
       rpc,
     },
-    onAuthChange: (cb) => { cb(null); return () => {}; },
+    onAuthChange: (cb) => {
+      cb(null);
+      return () => {};
+    },
     default: {
       auth: {
         getSession: async () => ({ data: { session: null } }),
@@ -54,23 +67,33 @@ vi.mock('../lib/supabase.js', () => {
     phoneLoginEmail: () => '',
     normalizePhone: (p) => String(p || '').replace(/\D+/g, ''),
     readPersistedSession: () => null,
-    resolveInitialSession: (emit) => { emit(null); },
+    resolveInitialSession: (emit) => {
+      emit(null);
+    },
     signOut: async () => ({}),
   };
 });
 
 const PropertiesDoor = (await import('../components/PropertiesDoor.jsx')).default;
 
-let container; let root;
+let container;
+let root;
 afterEach(() => {
   if (root) act(() => root.unmount());
   if (container) container.remove();
   root = container = null;
-  try { window.history.replaceState(null, '', window.location.pathname); } catch { /* ignore */ }
+  try {
+    window.history.replaceState(null, '', window.location.pathname);
+  } catch {
+    /* ignore */
+  }
 });
 
 async function settle(n = 4) {
-  for (let i = 0; i < n; i += 1) await act(async () => { await Promise.resolve(); });
+  for (let i = 0; i < n; i += 1)
+    await act(async () => {
+      await Promise.resolve();
+    });
 }
 
 async function openListing() {
@@ -79,8 +102,13 @@ async function openListing() {
   // jsdom has no scrollIntoView; the component guards it, and stubbing it lets
   // us ASSERT it was asked for rather than merely not crash.
   const scrolled = [];
-  window.HTMLElement.prototype.scrollIntoView = function stub(opts) { scrolled.push({ el: this, opts }); };
-  await act(async () => { root = createRoot(container); root.render(createElement(PropertiesDoor)); });
+  window.HTMLElement.prototype.scrollIntoView = function stub(opts) {
+    scrolled.push({ el: this, opts });
+  };
+  await act(async () => {
+    root = createRoot(container);
+    root.render(createElement(PropertiesDoor));
+  });
   await settle();
   // A SCAN SKIPS THE WHO-PICKER, by design: "someone who scanned a code at a
   // property has already answered 'who are you'" (PropertiesDoor.jsx:286).
@@ -89,11 +117,12 @@ async function openListing() {
   // failed for that reason rather than for anything wrong with the app.
   const looking = [...container.querySelectorAll('button')].find((b) => /Looking for a place/i.test(b.textContent));
   if (looking) {
-    await act(async () => { looking.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    await act(async () => {
+      looking.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     await settle(6);
   } else {
-    expect(container.textContent, 'no who-picker AND no listing — the door rendered neither')
-      .toMatch(/Available now|Apply/i);
+    expect(container.textContent, 'no who-picker AND no listing — the door rendered neither').toMatch(/Available now|Apply/i);
     await settle(4);
   }
   return scrolled;
@@ -103,10 +132,11 @@ const cardApplies = () => [...container.querySelectorAll('[data-testid="vacancy-
 const unitSelect = () => container.querySelector('select[aria-label="Which unit"]');
 
 const tap = async (el) => {
-  await act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  await act(async () => {
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
   await settle(4);
 };
-
 
 const type = async (key, value) => {
   const el = container.querySelector(`[data-field="${key}"]`);
@@ -160,7 +190,10 @@ describe('an application waits for you', () => {
       const el = container.querySelector(`[data-field="${key}"]`);
       if (!el) return;
       const type = el.getAttribute('type');
-      const v = el.tagName === 'SELECT' ? [...el.options].map((o) => o.value).find((x) => x === 'no') || el.options[1].value : { date: '2020-01-01', email: 'pat@example.com', tel: '2175550100' }[type] || '12';
+      const v =
+        el.tagName === 'SELECT'
+          ? [...el.options].map((o) => o.value).find((x) => x === 'no') || el.options[1].value
+          : { date: '2020-01-01', email: 'pat@example.com', tel: '2175550100' }[type] || '12';
       const proto = { SELECT: HTMLSelectElement, TEXTAREA: HTMLTextAreaElement }[el.tagName] || HTMLInputElement;
       await act(async () => {
         Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, v);
