@@ -13672,6 +13672,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "reminder-clock-key",
+      "date": "2026-12-26",
+      "task": "Reminder clock and order check use the served key",
+      "drs": [
+        "DR-2403"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "recorded-quotes-carry-their-moment",
       "date": "2026-11-30",
       "task": "Recorded quotes carry their moment; transcripts keep their timeline (caption fetcher, NAS loader refill, workflow batch, tests)",
