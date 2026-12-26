@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 lesson_king.py -- THE ISSUE, then WHAT DOES KING JESUS SAY? (DR-2382, DR-2414).
 

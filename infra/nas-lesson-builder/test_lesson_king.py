@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """lesson_king: His words are His, word for word, and every lesson opens with them (DR-2414)."""
 
 import re
