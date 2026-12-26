@@ -64,12 +64,15 @@ export function dropOldest(uid) {
 export function newerLanded(uid, row) {
   const rows = heldRows(uid);
   if (!row || !rows.some((h) => h.lesson_id === row.lesson_id)) return;
-  setHeld(uid, rows.map((h) => {
-    if (h.lesson_id !== row.lesson_id) return h;
-    const left = { ...h };
-    if ('completed_at' in row) delete left.completed_at;
-    return left;
-  }));
+  setHeld(
+    uid,
+    rows.map((h) => {
+      if (h.lesson_id !== row.lesson_id) return h;
+      const left = { ...h };
+      if ('completed_at' in row) delete left.completed_at;
+      return left;
+    })
+  );
 }
 
 /** The wall answered and said no: sending the same row again can never work. */

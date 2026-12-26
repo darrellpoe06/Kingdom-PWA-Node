@@ -5,12 +5,32 @@ import { heldRows, HELD_KEY } from '../lib/record-outbox.js';
 
 function client({ uid = 'kid', error = null } = {}) {
   const c = {
-    error, sent: [], asked: [],
+    error,
+    sent: [],
+    asked: [],
     auth: { getSession: async () => ({ data: { session: uid ? { user: { id: uid } } : null } }) },
     from: () => {
-      const q = { cols: '', eq: (k, v) => { q.who = [k, v]; return q; }, select: (x) => { q.cols = x; return q; }, order: () => q,
-        limit: async () => { c.asked.push({ cols: q.cols, who: q.who }); return { data: [], error: null }; },
-        upsert: async (row) => { if (c.error) return { error: c.error }; c.sent.push(row); return { error: null }; } };
+      const q = {
+        cols: '',
+        eq: (k, v) => {
+          q.who = [k, v];
+          return q;
+        },
+        select: (x) => {
+          q.cols = x;
+          return q;
+        },
+        order: () => q,
+        limit: async () => {
+          c.asked.push({ cols: q.cols, who: q.who });
+          return { data: [], error: null };
+        },
+        upsert: async (row) => {
+          if (c.error) return { error: c.error };
+          c.sent.push(row);
+          return { error: null };
+        },
+      };
       return q;
     },
   };
@@ -65,7 +85,9 @@ describe('a finish that did not get through', () => {
   });
   it('never claims to have kept it when the device cannot', async () => {
     const real = Storage.prototype.setItem;
-    Storage.prototype.setItem = () => { throw new Error('full'); };
+    Storage.prototype.setItem = () => {
+      throw new Error('full');
+    };
     const r = await saveLearnerRecord(done, { client: client({ error: down }) });
     Storage.prototype.setItem = real;
     expect(r.held).toBe(false);
