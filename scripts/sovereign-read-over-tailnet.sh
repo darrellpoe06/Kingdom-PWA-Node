@@ -86,8 +86,8 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading)"; exit 2 ;;
 esac
 case "$DAYS" in
   ''|*[!0-9]*) echo "::error::days must be a whole number, got '$DAYS'"; exit 2 ;;
@@ -270,6 +270,20 @@ elif [ "$MODE" = "waiting" ]; then
             || ', by a member: ' || count(*) FILTER (WHERE lower(coalesce((SELECT u.email FROM auth.users u WHERE u.id = a.created_by), '')) <> ALL (public.lesson_governor_emails()) AND a.created_by IS NOT NULL)
             FROM agent_inbox a WHERE a.tags @> '[\"lesson\"]'::jsonb AND NOT (a.tags ?| array['lesson-approved', 'lesson-declined', 'voice-failed'])"
   psql_q "SELECT 'rentals.' || column_name || ' may be empty: ' || is_nullable || ', starts as: ' || coalesce(column_default, 'nothing') FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'rentals' AND column_name IN ('monthly_rent', 'property_type')"
+elif [ "$MODE" = "reading" ]; then
+  # WHOSE READING IS ON THE RECORD (DR-2399). Counts per reader, never a name, an
+  # email, an id or a lesson: enough to say whether a reader's lessons reached
+  # the record, on which day last, and at which level.
+  psql_q "SELECT 'reader '||row_number() OVER (ORDER BY count(*) DESC)||': lessons='||count(*)
+                 ||' finished='||count(r.completed_at)||' tested='||count(r.quiz_at)
+                 ||' kids='||count(*) FILTER (WHERE r.age_band IN ('child','kids','little','youth'))
+                 ||' teen='||count(*) FILTER (WHERE r.age_band = 'teen')
+                 ||' adult='||count(*) FILTER (WHERE r.age_band = 'adult')
+                 ||' last7='||count(*) FILTER (WHERE r.updated_at > now() - interval '7 days')
+                 ||' last='||max(r.updated_at)::date
+                 ||' governor='||bool_or(lower(u.email) = ANY (public.lesson_governor_emails()))
+            FROM public.learner_lesson_records r JOIN auth.users u ON u.id = r.user_id
+           GROUP BY r.user_id ORDER BY count(*) DESC LIMIT 40;"
 elif [ "$MODE" = "accounts" ]; then
   # ONE PERSON, ONE ACCOUNT (DR-2377). How many accounts carry an email, a phone,
   # or both; and for each pair already known to be one person, how many rows each
