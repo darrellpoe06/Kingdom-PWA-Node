@@ -13,6 +13,7 @@ The rental application is long. Someone who closed the page before Send, or whos
 
 - The answers lived only while the page was open. Going to look at a home and back kept them; closing did not.
 - The form asks for no Social Security number, driver's license or bank account. A test now holds that.
+- Proving that Send clears the phone found a live fault: the page after Send read the applicant's papers without end, once at every draw, until it was closed. The papers a landlord opens did the same, and so could the listing editor.
 
 ## Impact
 
@@ -26,6 +27,7 @@ Every applicant on a phone. Nothing is sent to us sooner, and nothing they had i
 4. The yes that signs is never kept, and picked papers are not: the page says to pick those again.
 5. When the landlord fills one in for someone, nothing is kept on the landlord's phone.
 6. A phone that keeps nothing still works, and is not told otherwise.
+7. A page reads once. The three roads are made one time, and a check fails any component that makes a new one at every draw.
 
 ## Gaps
 
@@ -35,4 +37,4 @@ Every applicant on a phone. Nothing is sent to us sooner, and nothing they had i
 
 ## Verification
 
-`an-application-waits-for-you.test.jsx`: types, closes the door, opens it again, erases it, lets it grow old.
+`an-application-waits-for-you.test.jsx`: types, closes the door, opens it again, erases it, sends it, lets it grow old. `a-page-reads-once-not-without-end.test.jsx`: counts the reads.

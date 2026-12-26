@@ -90,7 +90,11 @@ export function PickPapers({ papers, setPapers, held = 0 }) {
 }
 
 /** After it is sent: what went, what did not, and room to add more. */
-export function MyPapers({ applicationId, waiting = [], io = { myPapers, sendPapers } }) {
+// ONE ROAD, MADE ONCE (DR-2410). Written inside the line below it was a new one at every draw, so the page read the
+// papers, drew, and read them again without end, on the phone of everyone who had just applied.
+const ROAD = { myPapers, sendPapers };
+const NONE = [];
+export function MyPapers({ applicationId, waiting = NONE, io = ROAD }) {
   const [have, setHave] = useState(null);
   const [papers, setPapers] = useState(waiting);
   const [said, setSaid] = useState(waiting.length ? 'Some papers did not send. Press Send these papers to try again.' : '');
@@ -127,8 +131,9 @@ export function MyPapers({ applicationId, waiting = [], io = { myPapers, sendPap
 
 const pdfBlob = (url) => new Blob([Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0))], { type: 'application/pdf' });
 
+const OURS = { loadPapers, openPaper }; // made once, or the page reads them again at every draw (DR-2410)
 /** Inside an application, for whoever reviews it. */
-export function PapersSent({ applicationId, io = { loadPapers, openPaper } }) {
+export function PapersSent({ applicationId, io = OURS }) {
   const [list, setList] = useState(null);
   const [open, setOpen] = useState(null);
   const [said, setSaid] = useState('');
