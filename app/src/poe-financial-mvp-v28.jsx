@@ -9,7 +9,7 @@ import LockedSurface from './components/LockedSurface.jsx'; import CreateSubNav 
 import HelpButton from './components/HelpButton.jsx'; import ArrivalsBell from './components/ArrivalsBell.jsx'; import RentalsWaiting from './components/RentalsWaiting.jsx'; import OpenerButton from './components/OpenerButton.jsx'; import GarageHeaderButton from './components/GarageHeaderButton.jsx'; // every arrival counted (DR-0728); the openers in the header's own row (DR-1154)
 import HelpWalkthrough from './components/HelpWalkthrough.jsx';
 import { UpdatePrompt, InstallPrompt } from './components/PwaPrompts.jsx';
-import AppDoorControls from './components/AppDoorControls.jsx'; import { doorNameHere } from './lib/app-doors.js';
+import AppDoorControls from './components/AppDoorControls.jsx'; import { doorNameHere } from './lib/app-doors.js'; import BrowserDarkNote from './components/BrowserDarkNote.jsx';
 import { TherapyReminder, AdvisementBanner } from './components/PromoBanners.jsx';
 import Calendar from './components/Calendar.jsx';
 import BooksAccounts from './components/BooksAccounts.jsx';
@@ -4204,7 +4204,7 @@ ${THEME_CSS}
                 {THEMES.map(t => (
                   <button key={t.key} type="button" onClick={() => setTheme(t.key)} aria-label={`${t.label} theme${theme === t.key ? ' (currently selected)' : ''}`} title={t.label} className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full transition-all focus:outline focus:outline-2 focus:outline-[#B85838] ${theme === t.key ? 'ring-2 ring-[#B85838] ring-offset-1 scale-110' : 'opacity-70 hover:opacity-100 hover:scale-105'}`} style={{ backgroundColor: t.color, border: `1.5px solid ${t.border}` }}></button>
                 ))}
-              </div>
+              </div><BrowserDarkNote theme={theme} />
               <div className="text-[0.5625rem] uppercase tracking-[0.2em] text-[#5A5751] text-right hidden sm:flex sm:flex-wrap sm:items-baseline sm:justify-end sm:gap-x-3 lg:block">
                 <div className="font-medium">{churchDoorOnly ? 'The Love Corner' : (data.meta.releaseLabel || `v${data.meta.appVersion}`)}</div>
                 <div title="Today's date">{headerDateLabel}{headerTimeLabel ? <span className="text-[#B85838]"> · {headerTimeLabel}</span> : null}</div>
