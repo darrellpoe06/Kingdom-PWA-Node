@@ -27,7 +27,13 @@ const at = (id) => box.querySelector(`[data-testid="${id}"]`);
 const app = (id, status, more) => ({ id, instance_id: 'i', applicant_name: `Sample ${id}`, status, answers: {}, created_at: '2026-12-20T13:30:00Z', ...more });
 
 describe('Past applications', () => {
-  const rows = [app('new', 'submitted'), app('yes', 'approved'), app('no', 'declined'), app('left', 'withdrawn'), app('old', 'submitted', { imported_from: 'past-form' })];
+  const rows = [
+    app('new', 'submitted'),
+    app('yes', 'approved'),
+    app('no', 'declined'),
+    app('left', 'withdrawn'),
+    app('old', 'submitted', { imported_from: 'past-form' }),
+  ];
   const io = { loadApplications: async () => ({ ok: true, applications: rows }) };
   it('hold the declined and the withdrawn with the old ones; what still needs work stays above', async () => {
     await show(<ApplicationsTab io={io} canBringIn />);
