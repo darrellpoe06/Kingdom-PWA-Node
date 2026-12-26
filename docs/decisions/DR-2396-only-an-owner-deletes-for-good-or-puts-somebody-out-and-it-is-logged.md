@@ -40,7 +40,7 @@ One wrong tap by a helper could take a home and its whole history, with no word 
 | Gap | Owner | Next |
 | --- | --- | --- |
 | Homes, workers, leases and payments open to the wrong hands | agent | closed |
-| A member who taps Delete on the PoeTech side sees it go, and come back at the next load | agent | open: say no before the tap; re-review: 2026-12-28 |
+| A member who taps Delete on the PoeTech side sees it go, and come back at the next load | agent | closed 2026-12-26: DR-2415 tells them first |
 | What was deleted or put out before today | agent | open: not known, and the log says so; re-review: 2027-01-08 |
 
 ## Verification
