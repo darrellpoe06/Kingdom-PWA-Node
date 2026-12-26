@@ -53,7 +53,13 @@ describe('the tip beside the color circles', () => {
     expect(screen.queryByRole('note')).toBeNull();
   });
   it('sits in every app that has the circles', () => {
-    for (const f of ['components/PropertiesDoor.jsx', 'components/MooreDoor.jsx', 'components/TlcPublicDoor.jsx', 'components/TTSControl.jsx', 'poe-financial-mvp-v28.jsx']) {
+    for (const f of [
+      'components/PropertiesDoor.jsx',
+      'components/MooreDoor.jsx',
+      'components/TlcPublicDoor.jsx',
+      'components/TTSControl.jsx',
+      'poe-financial-mvp-v28.jsx',
+    ]) {
       expect(src(f), f).toContain('<BrowserDarkNote theme={theme} />');
     }
   });
