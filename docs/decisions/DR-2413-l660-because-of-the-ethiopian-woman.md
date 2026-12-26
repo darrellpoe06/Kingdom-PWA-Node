@@ -23,8 +23,8 @@ An Instagram reel (Black History Unlocked) clipping the documentary Mississippi 
 
 | what | measured |
 | --- | --- |
-| verses | 103 quotations filled verbatim from the KJV |
-| band shares | child 0.67, youth 0.66, teen 0.67, senior 0.74; ladder 3.3 / 5.1 / 5.2 / 6.1, adult 7.6 |
+| verses | 114 quotations filled verbatim from the KJV |
+| band shares | child 0.67, youth 0.68, teen 0.69, senior 0.76; ladder 3.4 / 5.0 / 5.4 / 6.2, adult 7.6 |
 
 ## Impact
 
