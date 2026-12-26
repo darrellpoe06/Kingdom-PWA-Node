@@ -39,7 +39,7 @@ The landlord could not tell what the app keeps, and his own tests sat among real
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| An applicant who closes the page before Send starts over | agent | open: keep the unsent answers on their own phone; re-review: 2026-12-27 |
+| An applicant who closes the page before Send starts over | agent | closed 2026-12-26: DR-2410 keeps them on their own phone |
 | Pay stubs from the old Google form are in Drive, outside this delete | Darrell | open: removed there by hand; re-review: 2027-01-06 |
 
 ## Verification

@@ -17,7 +17,8 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const UTIL = { yes: true, no: false, unsaid: null };
 const utilWord = (v) => (v === true ? 'yes' : v === false ? 'no' : 'unsaid');
 
-export default function ListingEditor({ rental, onSaved, onClose, ops = { load: loadListing, save: saveListing, rows: loadPublicVacancies } }) {
+const ROAD = { load: loadListing, save: saveListing, rows: loadPublicVacancies }; // made once (DR-2410)
+export default function ListingEditor({ rental, onSaved, onClose, ops = ROAD }) {
   const [start, setStart] = useState(null); // the listing as it was read
   const [row, setRow] = useState(null); // its public row, when advertised
   const [f, setF] = useState(null);
