@@ -67,6 +67,7 @@ import AppShareQR from './AppShareQR.jsx';
 import TTSControl from './TTSControl.jsx';
 import { UpdatePrompt } from './PwaPrompts.jsx';
 import UiIcon from './UiIcon.jsx';
+import BrowserDarkNote from './BrowserDarkNote.jsx';
 import AccessibilityNote from './AccessibilityNote.jsx';
 import { WELCOME_CSS, PoePropertiesMark, WelcomeHero, PortalCards, DoorFooter, cardCopy } from './PoePropertiesWelcome.jsx';
 
@@ -286,6 +287,7 @@ export default function PropertiesDoor() {
                     {st.label}
                   </button>
                 ))}
+                <BrowserDarkNote theme={theme} />
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-2 ts-chrome-region">
                 {/* Install on this phone: the browser's own dialog where it has

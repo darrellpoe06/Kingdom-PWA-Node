@@ -71,6 +71,10 @@
      is the floor for a shell that never injects the theme layer; it still
      declares a value, so the Force Dark opt-out above is intact. */
   color-scheme: light;
+  /* `only`: a browser that darkens pages by itself leaves ours alone (Darrell 2026-12-25,
+     Samsung Internet: "Colors are all black... only the text changes"). The line above
+     stays for a browser too old to know the word. Each theme says the same (theme-css.js). */
+  color-scheme: light only;
 }
 
 /* ===========================================================================

@@ -2742,6 +2742,21 @@
       "notes": "heartbeat read over the tunnel: clock silent 758 min; 13 untimed tailscale calls ahead of the watchdog"
     },
     {
+      "id": "2026-12-25-browser-dark",
+      "date": "2026-12-25",
+      "task": "Colors black in Samsung browser",
+      "drs": [
+        "DR-2394"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "a-status-read-is-filtered-at-the-source",
       "date": "2026-11-05",
       "task": "A status read is filtered at the source: a Ways review of this session's own GitHub instrument, the premise it believed, and the gate it measured and rejected",

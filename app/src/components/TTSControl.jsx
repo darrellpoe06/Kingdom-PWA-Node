@@ -32,9 +32,8 @@ import { useShowTheWord, toggleShowTheWord } from '../lib/show-the-word.js';
 import { getPlace, getPlaceFor, recordPlace, sentenceKeyOf, findSentence, finishPlace, placeIsFinished } from '../lib/learn-resume.js';
 import { IDLE as RETURN_IDLE, foldReturn, offersReturn, returnPlan, returnLabel } from '../lib/reader-return.js';
 import { getBookmark, saveBookmark, offersResume, resumeLabel, paragraphOf, paragraphLabels } from '../lib/reader-bookmarks.js';
-import { subscribeReadRequest } from '../lib/read-request.js';
-import { revealAllForReading, settled, afterRender } from '../lib/read-reveal.js';
-import UiIcon from './UiIcon.jsx';
+import { subscribeReadRequest } from '../lib/read-request.js'; import { revealAllForReading, settled, afterRender } from '../lib/read-reveal.js';
+import UiIcon from './UiIcon.jsx'; import BrowserDarkNote from './BrowserDarkNote.jsx';
 import { helpFor } from '../lib/help-content.js';
 import { buildSurfaceDigest } from '../lib/surface-digest.js';
 import { talkAboutSurface } from '../lib/talk-about.js';
@@ -2320,6 +2319,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
                 />
               ))}
             </div>
+            <BrowserDarkNote theme={theme} />
           </div>
 
           {/* FOLLOW ALONG (DR-0659; Darrell: "Still need the reader to keep up
