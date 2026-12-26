@@ -28,7 +28,13 @@ export function lessonCards(text, band = 'child') {
   const { items } = formatLessonText(withClearNames(String(text || '')));
   const seam = items.findIndex((it) => TALK.test(it.text));
   const read = seam < 0 ? items : items.slice(0, seam);
-  const talk = seam < 0 ? '' : items.slice(seam).map((it) => it.text).join(' ');
+  const talk =
+    seam < 0
+      ? ''
+      : items
+          .slice(seam)
+          .map((it) => it.text)
+          .join(' ');
   const points = [];
   for (const it of read) {
     if (it.kind === 'heading' || !points.length) points.push({ heading: it.kind === 'heading' ? it.text : '', lines: [] });

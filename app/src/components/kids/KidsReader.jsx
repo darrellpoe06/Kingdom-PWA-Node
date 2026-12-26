@@ -280,7 +280,9 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
         <div className="kz-rd-text" data-testid="adventure-plan" data-segments={pages.length} data-mode={scroll ? 'scroll' : 'steps'}>
           {(scroll ? pages : [pages[now]]).map((p, k) => {
             const i = scroll ? k : now;
-            return <Page key={i} page={p} count={i + 1} on={i === now ? lit : -1} active={i === now} canHear={can} onHear={scroll ? () => start(i, false) : null} />;
+            return (
+              <Page key={i} page={p} count={i + 1} on={i === now ? lit : -1} active={i === now} canHear={can} onHear={scroll ? () => start(i, false) : null} />
+            );
           })}
         </div>
       </div>
