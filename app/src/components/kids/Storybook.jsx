@@ -33,6 +33,7 @@ import { coloringPage, coloringBooklet, coloringSvg } from '../../lib/coloring-p
 import { saveLearnerRecord } from '../../lib/learner-records-sync.js';
 import { printDocument, downloadText, sheetFileName } from '../ColoringSheet.jsx';
 import { Shot, ShotSlot, GuideBubble, KidsIcon, kidsAsset, KZ_FOCUS } from './GuideArt.jsx';
+import { TextSizePair } from './KidsReader.jsx';
 
 export const STORYBOOK_COURSE_KEY = 'kids-storybooks';
 /** How long a page takes to turn; the class comes off the book after it. */
@@ -460,6 +461,7 @@ export default function Storybook({
       {page ? (
         <>
           <div className="kz-fullbar">
+            <TextSizePair />
             <button type="button" className={`kz-act plain ${KZ_FOCUS}`} onClick={() => setFull(!full)} aria-pressed={full} data-testid="storybook-full">
               {full ? '✕ Leave full screen' : '⛶ Full screen'}
             </button>
