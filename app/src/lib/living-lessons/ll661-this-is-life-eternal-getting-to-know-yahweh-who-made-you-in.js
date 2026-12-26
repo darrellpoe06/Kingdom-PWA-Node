@@ -29,8 +29,20 @@ export default {
     `You leave with a way to be whole and not just look it: "Behold, thou desirest truth in the inward parts" (Psalms 51:6)`,
   ],
   stories: [
-    { kind: 'parable', tone: 'light', title: 'The Man Who Knew All About the Baker', body: `This is an openly made-up story. A man named Odell owned every book ever printed about a famous baker. He knew her birthday, her favorite flour and the size of her first oven. One Saturday he saw her at a bus stop, holding two bags, and he was so excited that he recited her whole life to her. She listened kindly. Then she asked if he would like to come and make biscuits. Odell looked at his watch and said that he had a new book about her to finish. That night, with flour on none of his fingers, he finally laughed at himself, put the book down, and went to knock on her door. She had saved him an apron. Here is the point. It is possible to know everything about someone and still not know them, and Yahweh has been holding out the apron. This week, put ten minutes of reading about Him beside ten minutes of talking to Him, and do the next thing He says. "Then shall we know, if we follow on to know the LORD" (Hosea 6:3)`, verse: 'Hosea 6:3' },
-    { kind: 'parable', tone: 'solemn', title: 'The Carver’s Daughter', body: `This is an openly made-up story, set in a fishing village on the coast of Ghana. An old carver named Kwesi made canoes, and his daughter Esi worked beside him from the time she could hold a scraper. When she was small she thought her father was only strong, for he could turn a whole trunk by himself. One season a canoe he had made was stolen and broken on the rocks, and she found him sitting beside the pieces with tears on his face. She was frightened, because she had never seen it. He did not send her away. He told her which tree it had come from, and who it had been for, and why it hurt. Then he stood up and chose another trunk. Years later, when people praised her father’s strength, Esi would say that they only knew his arms. She had been shown his heart. Here is the point. Yahweh lets His children see what grieves Him, and that is not weakness; it is trust. This week, read Hosea 11 slowly, and ask Him what matters to Him. "In all their affliction he was afflicted" (Isaiah 63:9)`, verse: 'Isaiah 63:9' },
+    {
+      kind: 'parable',
+      tone: 'light',
+      title: 'The Man Who Knew All About the Baker',
+      body: `This is an openly made-up story. A man named Odell owned every book ever printed about a famous baker. He knew her birthday, her favorite flour and the size of her first oven. One Saturday he saw her at a bus stop, holding two bags, and he was so excited that he recited her whole life to her. She listened kindly. Then she asked if he would like to come and make biscuits. Odell looked at his watch and said that he had a new book about her to finish. That night, with flour on none of his fingers, he finally laughed at himself, put the book down, and went to knock on her door. She had saved him an apron. Here is the point. It is possible to know everything about someone and still not know them, and Yahweh has been holding out the apron. This week, put ten minutes of reading about Him beside ten minutes of talking to Him, and do the next thing He says. "Then shall we know, if we follow on to know the LORD" (Hosea 6:3)`,
+      verse: 'Hosea 6:3',
+    },
+    {
+      kind: 'parable',
+      tone: 'solemn',
+      title: 'The Carver’s Daughter',
+      body: `This is an openly made-up story, set in a fishing village on the coast of Ghana. An old carver named Kwesi made canoes, and his daughter Esi worked beside him from the time she could hold a scraper. When she was small she thought her father was only strong, for he could turn a whole trunk by himself. One season a canoe he had made was stolen and broken on the rocks, and she found him sitting beside the pieces with tears on his face. She was frightened, because she had never seen it. He did not send her away. He told her which tree it had come from, and who it had been for, and why it hurt. Then he stood up and chose another trunk. Years later, when people praised her father’s strength, Esi would say that they only knew his arms. She had been shown his heart. Here is the point. Yahweh lets His children see what grieves Him, and that is not weakness; it is trust. This week, read Hosea 11 slowly, and ask Him what matters to Him. "In all their affliction he was afflicted" (Isaiah 63:9)`,
+      verse: 'Isaiah 63:9',
+    },
   ],
   lesson: `THIS IS LIFE ETERNAL: GETTING TO KNOW YAHWEH, WHO MADE YOU IN HIS IMAGE AND HAS ALWAYS BEEN.
 
@@ -223,16 +235,66 @@ TALK ABOUT IT TOGETHER. Grandparents, ask your grandchildren one question this w
   },
   quiz: {
     questions: [
-      { q: `What did Jesus say eternal life is?`, options: [`Living in a faraway place`, `Knowing the Father, and Jesus Christ whom He sent`, `Being rich for ever`], answer: 1, explain: `"And this is life eternal, that they might know thee the only true God, and Jesus Christ, whom thou hast sent." (John 17:3) He defined it as knowing Them, and it begins now.` },
-      { q: `What does Yahweh say is worth glorying in?`, options: [`That we understand and know Him`, `That we are strong`, `That we are wise`], answer: 0, explain: `"But let him that glorieth glory in this, that he understandeth and knoweth me" (Jeremiah 9:24) Wisdom, might and riches are all set below it.` },
-      { q: `Why are people able to know Yahweh?`, options: [`They are clever enough to work Him out`, `They were made in His image`, `They are older than the mountains`], answer: 1, explain: `"in the image of God created he him" (Genesis 1:27) He made us with what it takes to know Him.` },
-      { q: `When did Yahweh begin?`, options: [`When the mountains were formed`, `When He made man`, `He never began`], answer: 2, explain: `"even from everlasting to everlasting, thou art God." (Psalms 90:2) Everything else had a first day. He did not.` },
-      { q: `What does the Word show about Yahweh when His people suffer?`, options: [`He looks away`, `He was afflicted with them, and saved them`, `He grows weary of them`], answer: 1, explain: `"In all their affliction he was afflicted" (Isaiah 63:9) He feels it, and He is strong enough to save.` },
-      { q: `Who loved first?`, options: [`We did`, `Both at once`, `He did`], answer: 2, explain: `"We love him, because he first loved us." (1 John 4:19) Our love is always an answer to His.` },
-      { q: `How did Jesus say you can tell who loves Him?`, options: [`By who has His commandments and keeps them`, `By who talks about Him most`, `By who feels it most strongly`], answer: 0, explain: `"He that hath my commandments, and keepeth them, he it is that loveth me" (John 14:21) Doing does not buy His love; it shows ours is real.` },
-      { q: `What does Yahweh want on the inside of us?`, options: [`A good reputation`, `Truth`, `Never one mistake`], answer: 1, explain: `"Behold, thou desirest truth in the inward parts" (Psalms 51:6) He asks us to be the same all the way through, and to bring Him what is not.` },
-      { q: `What did Joseph say about the evil his brothers did?`, options: [`That it was not really evil`, `That it could never be used for good`, `That they meant evil, and Yahweh meant it for good`], answer: 2, explain: `"ye thought evil against me; but God meant it unto good" (Genesis 50:20) He told the truth about both.` },
-      { q: `What promise did Yahweh make in the words of a wedding?`, options: [`To betroth His people in faithfulness, and they would know Him`, `To give them a palace`, `To forget them if they failed`], answer: 0, explain: `"I will even betroth thee unto me in faithfulness: and thou shalt know the LORD." (Hosea 2:20) Knowing Him is the promise at the heart of it.` },
+      {
+        q: `What did Jesus say eternal life is?`,
+        options: [`Living in a faraway place`, `Knowing the Father, and Jesus Christ whom He sent`, `Being rich for ever`],
+        answer: 1,
+        explain: `"And this is life eternal, that they might know thee the only true God, and Jesus Christ, whom thou hast sent." (John 17:3) He defined it as knowing Them, and it begins now.`,
+      },
+      {
+        q: `What does Yahweh say is worth glorying in?`,
+        options: [`That we understand and know Him`, `That we are strong`, `That we are wise`],
+        answer: 0,
+        explain: `"But let him that glorieth glory in this, that he understandeth and knoweth me" (Jeremiah 9:24) Wisdom, might and riches are all set below it.`,
+      },
+      {
+        q: `Why are people able to know Yahweh?`,
+        options: [`They are clever enough to work Him out`, `They were made in His image`, `They are older than the mountains`],
+        answer: 1,
+        explain: `"in the image of God created he him" (Genesis 1:27) He made us with what it takes to know Him.`,
+      },
+      {
+        q: `When did Yahweh begin?`,
+        options: [`When the mountains were formed`, `When He made man`, `He never began`],
+        answer: 2,
+        explain: `"even from everlasting to everlasting, thou art God." (Psalms 90:2) Everything else had a first day. He did not.`,
+      },
+      {
+        q: `What does the Word show about Yahweh when His people suffer?`,
+        options: [`He looks away`, `He was afflicted with them, and saved them`, `He grows weary of them`],
+        answer: 1,
+        explain: `"In all their affliction he was afflicted" (Isaiah 63:9) He feels it, and He is strong enough to save.`,
+      },
+      {
+        q: `Who loved first?`,
+        options: [`We did`, `Both at once`, `He did`],
+        answer: 2,
+        explain: `"We love him, because he first loved us." (1 John 4:19) Our love is always an answer to His.`,
+      },
+      {
+        q: `How did Jesus say you can tell who loves Him?`,
+        options: [`By who has His commandments and keeps them`, `By who talks about Him most`, `By who feels it most strongly`],
+        answer: 0,
+        explain: `"He that hath my commandments, and keepeth them, he it is that loveth me" (John 14:21) Doing does not buy His love; it shows ours is real.`,
+      },
+      {
+        q: `What does Yahweh want on the inside of us?`,
+        options: [`A good reputation`, `Truth`, `Never one mistake`],
+        answer: 1,
+        explain: `"Behold, thou desirest truth in the inward parts" (Psalms 51:6) He asks us to be the same all the way through, and to bring Him what is not.`,
+      },
+      {
+        q: `What did Joseph say about the evil his brothers did?`,
+        options: [`That it was not really evil`, `That it could never be used for good`, `That they meant evil, and Yahweh meant it for good`],
+        answer: 2,
+        explain: `"ye thought evil against me; but God meant it unto good" (Genesis 50:20) He told the truth about both.`,
+      },
+      {
+        q: `What promise did Yahweh make in the words of a wedding?`,
+        options: [`To betroth His people in faithfulness, and they would know Him`, `To give them a palace`, `To forget them if they failed`],
+        answer: 0,
+        explain: `"I will even betroth thee unto me in faithfulness: and thou shalt know the LORD." (Hosea 2:20) Knowing Him is the promise at the heart of it.`,
+      },
     ],
   },
   facilitator: {

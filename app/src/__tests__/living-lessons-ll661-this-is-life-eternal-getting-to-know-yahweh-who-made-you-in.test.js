@@ -35,4 +35,3 @@ describe('LL661: He loved first, and then love is shown', () => {
       expect(t.indexOf('(1 John 4:19)'), who).toBeLessThan(t.indexOf('(John 14:21)'));
   });
 });
-
