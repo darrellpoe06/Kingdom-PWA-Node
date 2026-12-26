@@ -11176,6 +11176,21 @@
       "notes": ""
     },
     {
+      "id": "church-opens-at-church",
+      "date": "2026-12-26",
+      "task": "The church app's bare address opens the church",
+      "drs": [
+        "DR-2411"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "taking-away-access",
       "date": "2026-12-23",
       "task": "Removing a person really ends their access; editable check marks; family-only notes",

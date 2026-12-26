@@ -24,6 +24,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { ALL_SUBS as MONEY_SUBS, DEFAULT_SUB as MONEY_DEFAULT } from './money-nav.js';
+import { isChurchDoorContext } from './church-own-door.js';
 
 // ── pure location <-> URL helpers (no DOM; unit-testable) ───────────────────
 
@@ -105,6 +106,9 @@ export function parseNav(search) {
     if (out.view === 'church' && sub) out.churchView = sub;
     if (out.view === 'books' && sub) out.booksView = sub;
   } catch (e) { /* malformed query -> defaults */ }
+  // THE CHURCH APP OPENS AT CHURCH (DR-2411). Its bare address, with nothing after it, fell to PoeTech's own first
+  // page: a visitor to the Love Corner met "Welcome to Your PoeTech Family OS". That page is never the church's.
+  if (out.view === DEFAULT_VIEW && isChurchDoorContext(search)) out.view = 'church';
   return out;
 }
 
