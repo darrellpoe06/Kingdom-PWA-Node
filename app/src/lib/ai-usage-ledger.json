@@ -3779,6 +3779,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll658-nas-c849214a",
+      "date": "2026-12-26",
+      "task": "L658 Peter and Judas Both Failed Jesus. What Was Different?: a Living Lesson built on the NAS by the lesson builder from row(s) 3aaf526f, written by tower-right",
+      "drs": [
+        "DR-2404"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 169675,
+        "out": 27250
+      },
+      "costUsd": null,
+      "wallClockHours": 0.44,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov133-ask-for-the-old-paths",
       "date": "2026-12-19",
       "task": "sov133 Ask for the Old Paths: a Sovereign A.I. week from an app lesson row on files and folders over agent swarms, whole-Word retrieval first, built by its generator",
