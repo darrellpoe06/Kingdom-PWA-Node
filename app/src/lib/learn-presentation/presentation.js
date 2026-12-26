@@ -75,6 +75,33 @@ export function presentationIndex(records = seed.records) {
   return map;
 }
 
+// EVERY LESSON WEARS A PICTURE (DR-2407). Darrell 2026-12-26: "We also don't have a cover for each lesson",
+// then, on the course cards: "maybe the same or better for each lesson in the course?" A lesson with no cover
+// of its own wears its own earlier picture when only its title moved on; otherwise a picture from its own
+// course, the next lesson the next picture. It is never counted as the lesson's own cover, and a lesson about
+// a real, named person is never given another person's face.
+const POOLS = new WeakMap();
+function coursePictures(index, courseKey) {
+  if (!POOLS.has(index)) {
+    const by = new Map();
+    for (const r of index.values()) {
+      if (!r.image || !r.image.src || !r.courseKey || isBishopGwinLesson(r.lessonId)) continue;
+      if (!by.has(r.courseKey)) by.set(r.courseKey, []);
+      by.get(r.courseKey).push(r.image);
+    }
+    POOLS.set(index, by);
+  }
+  return POOLS.get(index).get(courseKey) || [];
+}
+export function standInPicture({ lessonId, courseKey, number, title }, index) {
+  if (!index || !lessonId) return null;
+  const own = index.get(lessonId);
+  if (own && own.image && own.image.src) return own.image;
+  if (isAboutAPerson({ courseKey, title })) return null;
+  const pool = coursePictures(index, courseKey);
+  return pool.length ? pool[(Number(number) || 0) % pool.length] : null;
+}
+
 /**
  * How one lesson is presented. `preview` lets the prototype (and the admin
  * review screen) show records still in review; a learner build passes false.
@@ -90,7 +117,9 @@ export function presentLesson(lesson, course, index, { preview = false, lite = f
   // A lesson built from one of Bishop Gwin's messages wears his cover and his name whenever no
   // record of his own portrait is showing (DR-2032): never a stock or generated face on the bishop's lesson.
   const his = isBishopGwinLesson(lesson.id);
+  const number = lessonNumber(lesson, course);
   const hisOwnCover = his && usable && BISHOP_GWIN_LESSON_IDS.includes(lesson.id); // DR-1713's fifteen carry his portrait already
+  const image = his && !hisOwnCover ? (index && index.hisCover) || BISHOP_GWIN_COVER : usable && rec.image && rec.image.src ? rec.image : null;
   return {
     lessonId: lesson.id,
     courseKey,
@@ -100,7 +129,8 @@ export function presentLesson(lesson, course, index, { preview = false, lite = f
     displayTitle: his ? bishopGwinTitle(usable ? rec.displayTitle : original) : usable ? rec.displayTitle : original,
     thumbHeadline: usable ? rec.thumbHeadline || '' : '',
     promoDescription: usable ? rec.promoDescription || '' : '',
-    image: his && !hisOwnCover ? (index && index.hisCover) || BISHOP_GWIN_COVER : usable && rec.image && rec.image.src ? rec.image : null,
+    image,
+    standIn: image || lite ? null : standInPicture({ lessonId: lesson.id, courseKey, number, title: original }, index),
     imageAlt: his && !hisOwnCover ? BISHOP_GWIN_COVER_ALT : usable && rec.visual ? rec.visual.alt || '' : '',
     // Live in the new look only with its OWN cover (the fifteen); his shared portrait is a card and page cover, never a count.
     hasPresentation: !!usable,
@@ -109,7 +139,7 @@ export function presentLesson(lesson, course, index, { preview = false, lite = f
     featured: !!(usable && rec.featured),
     featuredOrder: usable && rec.featured ? Number(rec.featuredOrder) || 99 : null,
     code: course ? `${departmentCode(courseDepartment(course))}${lessonNumber(lesson, course) ?? ''}` : '',
-    number: lessonNumber(lesson, course),
+    number,
     // `lite` skips the costly reads (spoken length, age-version measurement) for
     // lessons that are only counted or filtered, never drawn: measured 2026-11-24
     // at ~600ms per home render / per search keystroke over 994 lessons without it.

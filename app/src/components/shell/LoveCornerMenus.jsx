@@ -21,7 +21,7 @@ import { signOut } from '../../lib/supabase.js';
 import { churchTabGroups, CHURCH_TAB_ICONS } from '../../lib/church-tabs.jsx';
 import { requestChurchHomeSection } from '../../lib/church-home-section.js';
 import { LEARN_CATALOG } from '../../lib/learn-catalog.js';
-import { lessonUrl } from '../../lib/lesson-links.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#CFA63C]';
@@ -215,7 +215,7 @@ export function AllFeaturesSheet({
             {courseHits.map((c) => (
               <a
                 key={`c-${c.key}`}
-                href={lessonUrl({ courseKey: c.key, course: c.course })}
+                href={lessonHere({ courseKey: c.key, course: c.course })}
                 className={`lch-result ${FOCUS}`}
                 data-testid={`lch-hit-course-${c.key}`}
               >

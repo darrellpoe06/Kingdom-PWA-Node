@@ -128,7 +128,7 @@ import LessonNeighbors from './LessonNeighbors.jsx';
 import MyPaces from './MyPaces.jsx';
 import { noteSeenRise, noteEarsPace } from '../lib/pace-understanding.js';
 import { hasReadEvidence, readingReached, attemptIntegrityLine, pacedSeen, READ_FLOOR } from '../lib/test-integrity.js';
-import { isNumberedCourse, ownNumber, inNumberOrder, numberLabel, lessonCountLabel, ordersFor, orderLessons, withMonthHeadings, formatAdded, datesFollowNumbers, DEFAULT_LESSON_ORDER, rememberedLessonOrder, rememberLessonOrder } from '../lib/lesson-order.js';
+import { isNumberedCourse, ownNumber, inNumberOrder, numberLabel, lessonCountLabel, ordersFor, orderLessons, withMonthHeadings, formatAdded, datesFollowNumbers, defaultLessonOrder, rememberedLessonOrder, rememberLessonOrder } from '../lib/lesson-order.js';
 import { subscribeTextSize } from '../lib/text-size.js';
 import { plainWordsFor, plainWordLine } from '../lib/learn-plain-words.js';
 import { recordUse, recentUsed } from '../lib/ux-signals.js';
@@ -5039,7 +5039,7 @@ function ChurchLearn({
           // really never go backwards by number (DR-0687).
           const numberIsOldest = numbered && datesFollowNumbers(schedule);
           const orders = ordersFor({ numbered, hasSections: !!sections, dated, numberIsOldest });
-          const pickedOrder = lessonOrderPick[active.key] || rememberedLessonOrder(active.key) || DEFAULT_LESSON_ORDER;
+          const pickedOrder = lessonOrderPick[active.key] || rememberedLessonOrder(active.key) || defaultLessonOrder(active.key);
           const order = orders.some((o) => o.key === pickedOrder) ? pickedOrder : ((orders[0] && orders[0].key) || 'course');
           const inOrder = (list) => (numbered ? orderLessons(list, 'number') : list);
           const items = order === 'divisions'

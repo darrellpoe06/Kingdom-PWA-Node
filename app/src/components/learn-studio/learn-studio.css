@@ -738,24 +738,31 @@
   z-index: 2;
 }
 .ls-interim--faith {
+  --ls-course: var(--ls-dept-faith, var(--ls-gold));
   --ls-tint: #c9a227;
 }
 .ls-interim--wealth {
+  --ls-course: var(--ls-dept-wealth, var(--ls-gold));
   --ls-tint: #1f8a5b;
 }
 .ls-interim--real-estate {
+  --ls-course: var(--ls-dept-real-estate, var(--ls-gold));
   --ls-tint: #1c7c8c;
 }
 .ls-interim--business {
+  --ls-course: var(--ls-dept-business, var(--ls-gold));
   --ls-tint: #2b5daa;
 }
 .ls-interim--tech {
+  --ls-course: var(--ls-dept-tech, var(--ls-gold));
   --ls-tint: #6b4fbf;
 }
 .ls-interim--discover {
+  --ls-course: var(--ls-dept-discover, var(--ls-gold));
   --ls-tint: #d9822b;
 }
 .ls-interim--none {
+  --ls-course: var(--ls-dept-none, var(--ls-gold));
   --ls-tint: #5a5751;
 }
 .ls-interim .ls-pic--empty {
@@ -1118,6 +1125,72 @@
   font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
+}
+.ls-card-play {
+  min-height: 44px;
+  margin-top: 8px;
+}
+.ls-standing {
+  display: block;
+  margin-top: 6px;
+}
+.ls-standing-words {
+  display: block;
+  margin-top: 4px;
+  color: var(--ls-dim);
+  font-size: 0.8125rem;
+}
+.ls-here {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ls-gold);
+  color: var(--ls-on-gold, #14100f);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.ls-course-top {
+  margin: 12px 0;
+  padding: 16px 20px;
+  border-left: 8px solid var(--ls-course);
+  border-radius: 14px;
+  background: var(--ls-panel);
+}
+.ls-course-dept,
+.ls-course-time,
+.ls-course-count {
+  margin: 0;
+  color: var(--ls-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.ls-course-name {
+  margin: 4px 0;
+  color: var(--ls-course);
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.ls-minibox .ls-mini-title {
+  color: var(--ls-course, inherit);
+}
+.ls-left-off {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  margin: 12px 0;
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: var(--ls-gold);
+  color: var(--ls-on-gold, #14100f);
+  text-align: left;
+}
+.ls-left-off small {
+  display: block;
+  font-weight: 500;
 }
 .ls-inorder-row .ls-mini-thumb {
   width: 80px;

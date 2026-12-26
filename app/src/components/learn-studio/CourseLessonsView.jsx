@@ -10,12 +10,17 @@
 // their numbers are exactly the course's (nothing is filtered or renamed).
 // =============================================================================
 import React, { useMemo, useState } from 'react';
-import { ordersForCourse, keptOrder, openedTimes, remembered, remember } from './LessonsInOrder.jsx';
+import { ordersForCourse, keptOrder, openedTimes, remembered, remember, Toggle, LESSON_SHOWS, READ_AS, hasVersion } from './LessonsInOrder.jsx';
+import { courseDepartment } from '../../lib/learn-organize.js';
+import { shelfForDepartment } from '../../lib/learn-presentation/presentation.js';
+import { whereLeftOff, LEFT_OFF_WORDS } from '../../lib/where-left-off.js';
 import { wantsSections, sectionLessons } from '../../lib/lesson-sections.js';
-import { sortLessons, rememberedLessonOrder, rememberLessonOrder, DEFAULT_LESSON_ORDER } from '../../lib/lesson-order.js';
+import { sortLessons, rememberedLessonOrder, rememberLessonOrder, defaultLessonOrder } from '../../lib/lesson-order.js';
 import { courseCompleteness, completenessLine } from '../../lib/lesson-completeness.js';
 import { recentUsed } from '../../lib/ux-signals.js';
-import { LessonProgressFor } from '../LessonProgressBar.jsx';
+import LessonProgressBar, { LessonProgressFor, PlaceLookupContext } from '../LessonProgressBar.jsx';
+import { lessonProgress } from '../../lib/lesson-progress.js';
+import { courseTime, timeLeft } from '../../lib/time-left.js';
 import LikeButton from '../LikeButton.jsx';
 import { useLikes } from '../../lib/likes.js';
 
@@ -36,6 +41,8 @@ function readView() {
   }
 }
 
+const NO_PLACES = [];
+const NOT_READ = () => false;
 const titleOf = (x) => String((x.p && x.p.displayTitle) || (x.lesson && x.lesson.title) || '');
 
 /** The course's items in the chosen order (the one sorter, DR-1775); each keeps its own place in the course as `n`. */
@@ -57,7 +64,19 @@ export function orderCourseItems(items, order = 'number', opened = null) {
  * of the course by the Word's divisions as one-tap chips, Recently opened, and every order including
  * the Word's divisions -- from the same libraries the classic page reads.
  */
-export default function CourseLessonsView({ title, items, onOpen, renderPictures, renderList = null, course = null, onResume = null }) {
+export default function CourseLessonsView({
+  title,
+  items,
+  onOpen,
+  renderPictures,
+  renderList = null,
+  course = null,
+  onResume = null,
+  onVersion = null,
+  onListen = null,
+  places = NO_PLACES,
+  isRead = NOT_READ,
+}) {
   const schedule = useMemo(() => (Array.isArray(items) ? items.map((x) => x.lesson) : []), [items]);
   const sections = useMemo(() => (wantsSections(schedule) ? sectionLessons(schedule) : []), [schedule]);
   // The part of the course the reader last chose is kept for that course (Darrell 2026-12-01: "Needs to
@@ -88,6 +107,7 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
       .slice(0, 3);
   }, [items]);
   const meta = (course && course.meta) || {};
+  const department = course ? courseDepartment(course) : '';
   const complete = useMemo(() => {
     try {
       return course ? completenessLine(courseCompleteness({ key: course.key, meta: course.meta, schedule })) : '';
@@ -98,7 +118,7 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
   const [view, setView] = useState(readView);
   // The order is kept per course in the classic page's own store (DR-0626), one sorter for every list (DR-1775).
   const courseKey = (course && (course.key || (course.meta && course.meta.key))) || title || '';
-  const [orderPick, setOrderState] = useState(() => rememberedLessonOrder(courseKey) || DEFAULT_LESSON_ORDER);
+  const [orderPick, setOrderState] = useState(() => rememberedLessonOrder(courseKey) || defaultLessonOrder(courseKey));
   const order = keptOrder(course || { schedule }, orderPick);
   const setOrder = (v) => {
     setOrderState(v);
@@ -107,8 +127,59 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
   const liked = useLikes('lesson'); // Most liked re-sorts as likes come in (DR-2379)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const rows = useMemo(() => orderCourseItems(items, order).filter((x) => !partIds || partIds.has(x.lesson.id)), [items, order, partIds, liked]);
+  // WHERE YOU LEFT OFF, IN BOTH LOOKS (DR-2406). Darrell 2026-12-26: "One version I cannot see what I
+  // already did... the other I can... some way to tell where a user left off so I can start there".
+  const spot = whereLeftOff(schedule, { isRead, places, courseKey });
+  const goOn = spot ? items[spot.index] : null;
+  const here = goOn && { id: goOn.lesson.id, words: LEFT_OFF_WORDS[spot.kind].here };
+  const find = React.useContext(PlaceLookupContext);
+  const farIn = (x) => (isRead(x.lesson) ? 1 : (lessonProgress(find ? find(courseKey, x.lesson.id) : null) || { fraction: 0 }).fraction);
+  const time = courseTime((items || []).map((x) => ({ duration: x.p && x.p.duration, fraction: farIn(x) })));
+  // The same Show choice the List keeps, so both looks answer alike.
+  const [show, setShowState] = useState(() =>
+    remembered(
+      'lesson-show',
+      'all',
+      LESSON_SHOWS.map((o) => o.key)
+    )
+  );
+  // WHO IS READING, IN PICTURES TOO: the one choice the List keeps (DR-2406, "Best from both").
+  const [readAs, setReadAsState] = useState(() =>
+    remembered(
+      'lesson-read-as',
+      'ask',
+      READ_AS.map((o) => o.key)
+    )
+  );
+  const setReadAs = (v) => {
+    setReadAsState(v);
+    remember('lesson-read-as', v);
+  };
+  const openAs = (x) => (onVersion && readAs !== 'ask' && hasVersion(x, readAs) ? onVersion(x, readAs) : onOpen(x));
+  const setShow = (v) => {
+    setShowState(v);
+    remember('lesson-show', v);
+  };
+  const seen = rows
+    .filter((x) => show === 'all' || isRead(x.lesson) === (show === 'read'))
+    .map((x) => ({ ...x, standing: true, onListen, here: here && x.lesson.id === here.id ? here.words : '' }));
+  const count = `${rows.length} lessons${spot && spot.read ? ` · ${spot.read} read` : ''}`;
   const pick = (v) => {
     setView(v);
+    setReadAsState(
+      remembered(
+        'lesson-read-as',
+        'ask',
+        READ_AS.map((o) => o.key)
+      )
+    );
+    setShowState(
+      remembered(
+        'lesson-show',
+        'all',
+        LESSON_SHOWS.map((o) => o.key)
+      )
+    );
     try {
       window.localStorage.setItem(COURSE_VIEW_KEY, v);
     } catch {
@@ -119,6 +190,33 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
   // words, parts, Recently opened and the pickers sit above the lessons in both looks, never after them.
   const controls = (
     <>
+      {/* THE COURSE SAYS ITS NAME FIRST (DR-2406). Darrell 2026-12-26: "Courses Names need to be more
+          pronounced... or easier to see... once in at the top of the Courses",
+          then "Color coordinated...": it wears its department's color, the one its covers already wear. */}
+      <header className={`ls-course-top ls-interim--${shelfForDepartment(department) || 'none'}`} data-testid="course-top">
+        {department && <p className="ls-course-dept">{department}</p>}
+        <h1 className="ls-course-name" data-testid="course-name">
+          {title || meta.title}
+        </h1>
+        <p className="ls-course-count" data-testid="course-count">
+          {schedule.length} lessons{spot && spot.read ? ` · ${spot.read} read` : ''}
+        </p>
+        {time && (
+          <>
+            {time.fraction > 0 && (
+              <LessonProgressBar
+                progress={{ fraction: time.fraction, percent: time.percent, finished: time.fraction >= 1, label: `${time.percent}% of the time` }}
+                look="studio"
+                className="ls-progress--inline"
+                silent
+              />
+            )}
+            <p className="ls-course-time" data-testid="course-time">
+              {time.words}
+            </p>
+          </>
+        )}
+      </header>
       {course && course.meta && <LikeButton kind="course" id={courseKey} what={meta.title || 'this course'} className="ls-course-like" />}
       {(meta.tagline || meta.audience || complete) && (
         <header className="ls-course-head" data-testid="course-view-head">
@@ -149,6 +247,24 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
             )
           )}
         </div>
+      )}
+      {goOn && (
+        <button
+          type="button"
+          className={`ls-btn ls-left-off ${RING}`}
+          onClick={() => (onResume || onOpen)(goOn)}
+          data-testid="course-left-off"
+          data-kind={spot.kind}
+        >
+          <span>
+            ▶ {LEFT_OFF_WORDS[spot.kind].go}: Lesson {spot.index + 1}
+            {spot.kind === 'continue' && spot.percent ? ` · ${spot.percent}% in` : ''}
+            {timeLeft(goOn.p && goOn.p.duration, spot.kind === 'again' ? 0 : farIn(goOn))
+              ? ` · ${timeLeft(goOn.p && goOn.p.duration, spot.kind === 'again' ? 0 : farIn(goOn))}`
+              : ''}
+          </span>
+          <small>{titleOf(goOn)}</small>
+        </button>
       )}
       {recent.length > 0 && (
         <div className="ls-recent" data-testid="course-view-recent">
@@ -199,9 +315,24 @@ export default function CourseLessonsView({ title, items, onOpen, renderPictures
   return (
     <div data-testid="course-lessons-view" data-view={view}>
       {controls}
-      {view === 'pictures' && renderPictures(rows)}
+      {view === 'pictures' && (
+        <>
+          <div className="ls-controls">
+            <Toggle label="Show" options={LESSON_SHOWS} value={show} onChange={setShow} testid="course-view-show" />
+            {onVersion && <Toggle label="Who is reading" options={READ_AS} value={readAs} onChange={setReadAs} testid="course-view-read-as" />}
+          </div>
+          {seen.length ? (
+            renderPictures(seen, count, openAs)
+          ) : (
+            <p className="ls-empty" role="status" data-testid="course-view-none">
+              {show === 'read' ? 'No lesson of this course is on your record yet.' : 'Every lesson of this course is read.'} Choose Show: All to see every
+              lesson.
+            </p>
+          )}
+        </>
+      )}
       {view === 'pictures' ? null : renderList ? (
-        renderList(order, partIds)
+        renderList(order, partIds, here)
       ) : (
         <section className="ls-inorder" aria-label={`${title}, as a list`}>
           <header className="ls-inorder-head">

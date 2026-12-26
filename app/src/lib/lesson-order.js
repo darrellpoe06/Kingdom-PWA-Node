@@ -177,6 +177,14 @@ export const LESSON_ORDERS = [
 // (offeredOrder), a picked order is still kept per course, and Previous / Next still walk by number.
 export const DEFAULT_LESSON_ORDER = 'newest';
 
+// A COURSE BEGINS AT LESSON ONE (DR-2406). Darrell 2026-12-26, on Historical Truth opening at lesson
+// eight: "Open new users into the beginning of those with lesson one... Chronological order... by
+// default to those... however keep their sorts... after they sort." His rule above was about the
+// running list. So a course taught from one lesson to the next opens on its first lesson, and the
+// weekly series, which never ends, still opens on its latest. A picked order is kept either way.
+export const RUNNING_SERIES = Object.freeze(['living-lessons']);
+export const defaultLessonOrder = (courseKey) => (RUNNING_SERIES.includes(courseKey) ? DEFAULT_LESSON_ORDER : 'number');
+
 /**
  * True when every lesson carries a recorded day and, in number order, the days
  * never go backwards — only then is "by number" also "oldest first" (DR-0687).
@@ -195,9 +203,9 @@ export function ordersFor({ numbered, hasSections, dated, numberIsOldest = dated
   return LESSON_ORDERS
     .filter((o) => {
       if (o.key === 'divisions') return !!hasSections;
-      if (o.key === 'opened') return !!opened;
       if (o.key === 'course') return !numbered;
-      if (o.key === 'number' || o.key === 'newest') return !!numbered;
+      if (o.key === 'opened') return !!opened;
+      if (o.key === 'number') return !!numbered; // newest first is on every course (DR-2406: "all options not a reduced amount")
       return true;
     })
     .map((o) => {

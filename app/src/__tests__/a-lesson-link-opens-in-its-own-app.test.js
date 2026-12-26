@@ -127,7 +127,8 @@ describe('the surfaces that build lesson links pass the lesson’s door', () => 
     const src = readFileSync(join(SRC, 'components', 'EternalAlgorithmsStudy.jsx'), 'utf8');
     // the calls carry a template literal (`hl-${src.id}`), so count lines, not brace pairs
     const calls = src.split('\n').filter((l) => l.includes('lessonUrl({ courseKey: HEALTHY_LIVING_META.key'));
-    expect(calls.length).toBe(3);
+    // the two that are SENT; the tap stays in the app it is made in (lessonHere, DR-2405)
+    expect(calls.length).toBe(2);
     for (const c of calls) expect(c).toMatch(/path: LESSON_DOORS\.lovecorner\.path/);
   });
 });

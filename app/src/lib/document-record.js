@@ -168,7 +168,7 @@ export function teamDocRecord(d = {}, opts = {}) {
 export function legalDocRecord(d = {}, opts = {}) {
   const pointer = !d.storagePath;
   return shape({
-    shelf: 'Books → Legal',
+    shelf: 'Money → Accounts → Legal',
     createdAt: d.createdAt,
     what: [
       ['Title', d.label || ''],
@@ -187,7 +187,7 @@ export function legalDocRecord(d = {}, opts = {}) {
       ['Last changed', stamp(d.updatedAt)],
     ],
     where: [
-      ['Shelf', 'Books → Legal'],
+      ['Shelf', 'Money → Accounts → Legal'],
       ['Server', pointer ? 'No file in the app' : 'The church server, the private legal vault'],
       ['Stored at', d.storagePath || ''],
       ['Paper kept at', pointer ? (d.whereFiled || '') : ''],
@@ -278,7 +278,7 @@ export function sermonDocRecord(d = {}, opts = {}) {
  * year, the entity, the kind and the file name, and no filing time. */
 export function taxDocRecord(d = {}, opts = {}) {
   return shape({
-    shelf: 'Books → Taxes',
+    shelf: 'Money → Reports → Taxes',
     createdAt: null,
     what: [
       ['Title', d.filename || ''],
@@ -291,7 +291,7 @@ export function taxDocRecord(d = {}, opts = {}) {
       ['Filed here', 'not recorded'],
     ],
     where: [
-      ['Shelf', 'Books → Taxes'],
+      ['Shelf', 'Money → Reports → Taxes'],
       ['Server', 'Your NAS, the family tax archive (the family key is asked for)'],
       ['Stored at', d.entityId && d.year && d.filename ? `tax-documents/${d.entityId}/${d.year}/${d.filename}` : ''],
     ],

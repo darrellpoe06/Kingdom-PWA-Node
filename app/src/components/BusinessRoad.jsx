@@ -74,7 +74,7 @@ export default function BusinessRoad({ entity, data, now }) {
       <div className="text-[0.625rem] uppercase tracking-wider text-[#5A5751] mb-1">From the records</div>
       {recorded.monthsMeasured === 0 ? (
         <p className="text-sm text-[#B85838] mb-3" style={SERIF} data-testid={`br-${id}-norecords`}>
-          No complete month of transactions for this business yet{recorded.transactionCount ? ` (${recorded.transactionCount} this month or older than a year)` : ''}. Link its accounts in Books → Accounts, or set the business on a transaction, and the road fills in.
+          No complete month of transactions for this business yet{recorded.transactionCount ? ` (${recorded.transactionCount} this month or older than a year)` : ''}. Link its accounts in Money → Accounts, or set the business on a transaction, and the road fills in.
         </p>
       ) : (
         <table className="w-full text-xs mb-2" style={SERIF} data-testid={`br-${id}-months`}>

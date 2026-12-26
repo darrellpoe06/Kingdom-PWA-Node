@@ -74,7 +74,7 @@ export const SURFACE_CLAIMS = [
         text: 'Singles: every subscription is on the screen',
         check: ({ personas: { 'family-of-1': d } }) =>
           d.subscriptions.length && d.subscriptions.every((s) => n(txt(d, new RegExp(s.name))))
-            ? `${d.subscriptions.length} subscriptions, each a real charge on the record (Books → Cart)`
+            ? `${d.subscriptions.length} subscriptions, each a real charge on the record (Money → Bills → Subscriptions)`
             : false,
       },
       {

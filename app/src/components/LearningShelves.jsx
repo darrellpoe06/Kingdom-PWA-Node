@@ -18,7 +18,7 @@ import { bookCount, FITNESS_LABEL } from '../lib/course-book-fitness.js';
 import { listOpenWorkshops, mySeats, startSeatCheckout, saySeatError, whenLabel, buyable, eventRowFrom, openWorkshopEvent } from '../lib/workshops.js';
 import { recommendSeatPrice, explainPrice, KNOWLEDGE_TYPES, LOCATION_TIERS, FORMATS } from '../lib/workshop-pricing.js';
 import { formatPrice } from '../lib/commerce.js';
-import { lessonUrl } from '../lib/lesson-links.js';
+import { lessonHere } from '../lib/lesson-here.js';
 import { PLUS_LABEL } from '../lib/poetech-plus.js';
 import PoeTechPlusButton from './PoeTechPlusButton.jsx';
 
@@ -43,7 +43,7 @@ export function CoursesShelf({ lines = null, client = supabase, fetchImpl }) {
       <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
         {shown.map((l) => {
           const c = l.course;
-          const href = lessonUrl({ courseKey: c.key, course: { meta: { category: c.department } } });
+          const href = lessonHere({ courseKey: c.key, course: { meta: { category: c.department } } });
           return (
             <li key={c.id} className="border bg-white p-3 border-[#E8E4DC]" data-testid="course-product" data-key={c.key} data-requires={c.requires}>
               <div className="font-semibold text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
