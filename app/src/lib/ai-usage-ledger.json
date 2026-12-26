@@ -2752,7 +2752,7 @@
       "model": "unrecorded",
       "tokens": null,
       "costUsd": null,
-      "wallClockHours": 25,
+      "wallClockHours": 0.4,
       "estimateWithoutAiHours": 6,
       "notes": ""
     },
