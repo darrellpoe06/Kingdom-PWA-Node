@@ -13815,6 +13815,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "2026-12-25-church-name-and-zone",
+      "date": "2026-12-25",
+      "task": "Church name on sign-in, Learn default",
+      "drs": [
+        "DR-2397"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "sov88-every-man-by-his-own-standard",
       "date": "2026-11-13",
       "task": "Sovereign A.I. week 88 built from one word over a forwarded ByteByteGo issue (EP232, six orchestration frameworks), all four age bands, 40-case gate",

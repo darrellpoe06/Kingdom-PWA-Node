@@ -190,6 +190,12 @@ export function currentDoor(pathname, search) {
   return byPath.get(PERSONAL_DOOR);
 }
 
+/** The name of the app a person is standing in, for a sheet every app shares (Darrell 2026-12-25,
+ *  in the church app: "This should be saying Love Corner... We want it to be the church"). */
+export function doorNameHere(loc = typeof window === 'undefined' ? null : window.location) {
+  return currentDoor(loc?.pathname, loc?.search).label;
+}
+
 // ── deep links a notification can carry ─────────────────────────────────────
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
