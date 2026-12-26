@@ -307,3 +307,20 @@ describe('two copies of the same note, one from each account', () => {
     }
   });
 });
+
+describe('the people list', () => {
+  it('shows the phone beside the email, masked when asked, and a phone account once', async () => {
+    const { signupRowView } = await import('../lib/signup-metrics.js');
+    const both = { user_id: 'u', email: 'a@b.co', phones: ['15550100393'], created_at: '2026-12-01T00:00:00Z' };
+    expect(signupRowView(both, Date.now())).toMatchObject({ email: 'a@b.co', cells: ['(555) 010-0393'], phone: '15550100393' });
+    expect(signupRowView(both, Date.now(), true).cells).toEqual(['phone ending 0393']);
+    expect(signupRowView({ ...both, email: '15550100393@phone.poetech.us' }, Date.now()).cells).toEqual([]);
+    expect(signupRowView({ ...both, phones: undefined }, Date.now()).cells).toEqual([]);
+  });
+  it('an account that has an email is no longer a phone-only one', async () => {
+    const was = { login_method: 'phone-pin', phone: '15550100393' };
+    expect(S.isPhoneLoginSession({ user: { email: 'a@b.co', user_metadata: was } })).toBe(false);
+    expect(S.identityLabel({ user: { email: 'a@b.co', user_metadata: was } })).toBe('a@b.co');
+    expect(S.isPhoneLoginSession({ user: { email: '15550100393@phone.poetech.us', user_metadata: was } })).toBe(true);
+  });
+});

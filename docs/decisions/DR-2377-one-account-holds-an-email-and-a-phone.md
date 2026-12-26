@@ -41,6 +41,7 @@ Everyone who signs in to PoeTech, Poe Properties or The Love Corner.
 | Darrell's two accounts | two | one, since 2026-12-25 17:57 CT, on his yes: 22,511 rows moved, 28 left beside the kept account's own copy, join c5e24e4a (account_unjoin puts it back) |
 | The app's unlock PIN, when both accounts had one | the kept account's only (found 2026-12-25 16:05, before anyone was joined) | either one, until a new PIN is set (0399) |
 | The same note saved under both accounts | either copy could show | the newest shows; the other stays on record |
+| The people lists, once an account holds both | the email only, and the half that moved in still counted as a person (Darrell 2026-12-25: "Phone number should also be available in the user info") | the phone beside the email, one row for one person (0403) |
 | Signing in after a join | tested against a stand-in | real sign-ins, both directions, and the undo (`one-account-e2e`) |
 | Signing in with Google after a join | not tested | open: the device moves home as any signed-in device does, not yet tried with a real Google account; re-review: 2026-12-28 |
 | The PIN with an email, the password with a phone | no | both, on an account that holds both (0400) |

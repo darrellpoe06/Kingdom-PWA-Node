@@ -29,7 +29,7 @@ import LessonsWalked from './LessonsWalked.jsx';
 import { placementsFor, isPropertiesSpace, placePerson } from '../lib/people-placement.js';
 import { inviteToProperties } from '../modules/properties/cloud.js';
 import { phoneLoginEmail } from '../lib/supabase.js';
-import { isPhoneDoorEmail, phoneDoorDigits, nationalDigits } from '../lib/member-contact.js';
+import { isPhoneDoorEmail, nationalDigits } from '../lib/member-contact.js';
 import { fetchUserUsage } from '../lib/usage-events.js';
 import { SIGNUP_SORTS, sortSignupsBy, usageProfile, usageLine } from '../lib/user-usage-profile.js';
 import AppShareQR from './AppShareQR.jsx';
@@ -122,7 +122,7 @@ function AddToSpace({ row, spaces, who, onDone }) {
       const person = {
         name: who || row.rawEmail || 'This account',
         emails: email && !isPhoneDoorEmail(email) ? [email] : [],
-        phones: email && isPhoneDoorEmail(email) ? [nationalDigits(phoneDoorDigits(email))] : [],
+        phones: row.phone ? [nationalDigits(row.phone)] : [],
         account: { userId: row.userId },
       };
       const p = await placePerson({ person, space, placement: role, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
@@ -318,6 +318,7 @@ function PlatformSignups() {
                       <div className="text-[0.8125rem] text-[#1A1815] truncate" data-testid="signup-row-who">
                         {who.shown || r.email}
                         {who.shown ? <span className="text-[#5A5751]"> · {r.email}</span> : null}
+                        {r.cells.length > 0 && <span className="block text-[#5A5751]" data-testid="signup-row-phone">{r.cells.join(' · ')}</span>}
                         {who.note ? (
                           <span className="text-[0.625rem] text-[#5A6E3D] ml-1" data-testid="signup-contact-note">{who.note}</span>
                         ) : null}
