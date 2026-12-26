@@ -153,8 +153,14 @@ export const VALID_CHURCH_SUBS = [
 //
 // Only honored when the view is church; an unknown or absent sub returns the
 // default so no deep-link can route to a dead branch.
+//
+// A VISIT NEVER STARTS ON THE RETIRED ETERNAL ALGORITHMS PAGE (Darrell 2026-12-25: "it starts
+// at eternal algorithms, which would be kind of confusing"). It went inside Learn (DR-0432),
+// but a browser tab left on it kept `sub=eternal-algorithms` and reopened there, past the
+// Learning Zone. A visit that starts there starts on Learn; a button that names it still opens it.
 export function initialChurchView(search) {
   const { view, churchView } = parseNav(search);
+  if (view === 'church' && churchView === 'eternal-algorithms') return 'learn';
   return view === 'church' && VALID_CHURCH_SUBS.includes(churchView) ? churchView : DEFAULT_CHURCH;
 }
 
