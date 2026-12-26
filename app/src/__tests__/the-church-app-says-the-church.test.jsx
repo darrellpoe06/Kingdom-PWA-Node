@@ -58,7 +58,10 @@ describe('a visit starts on the Learning Zone, not the retired page', () => {
 it('PoeTech is spelled one way where people read it', () => {
   let hits = '';
   try {
-    hits = execSync("grep -rnE '\\b(PoTech|Po Tech|Poe Tech)\\b' src public --include=*.js --include=*.jsx --include=*.html --include=*.webmanifest --exclude-dir=__tests__", { encoding: 'utf8' });
+    hits = execSync(
+      "grep -rnE '\\b(PoTech|Po Tech|Poe Tech)\\b' src public --include=*.js --include=*.jsx --include=*.html --include=*.webmanifest --exclude-dir=__tests__",
+      { encoding: 'utf8' }
+    );
   } catch {
     /* grep finds nothing: the answer we want */
   }
