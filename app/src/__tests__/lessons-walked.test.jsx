@@ -8,8 +8,8 @@ import { createRoot } from 'react-dom/client';
 import { lessonsWalked, walkedLine } from '../lib/lessons-walked.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const H = vi.hoisted(() => ({ records: [], error: null }));
-vi.mock('../lib/learner-records-sync.js', () => ({ fetchLearnerRecords: async () => (H.error ? { records: [], error: H.error } : { records: H.records }) }));
+const H = vi.hoisted(() => ({ records: [], error: null, asked: [] }));
+vi.mock('../lib/learner-records-sync.js', () => ({ fetchLearnerRecords: async (o) => (H.asked.push(o), H.error ? { records: [], error: H.error } : { records: H.records }) }));
 vi.mock('../lib/lesson-pipeline.js', () => ({ findLessonInCatalog: (id) => (String(id).endsWith('l197') ? { lessonId: 'l197', courseKey: 'living-lessons', title: 'Think Soberly', number: 'L197' } : null) }));
 
 import LessonsWalked from '../components/LessonsWalked.jsx';
@@ -40,7 +40,7 @@ describe('the walk (pure)', () => {
 
 describe('the fold, rendered', () => {
   let container; let root;
-  afterEach(() => { if (root) act(() => root.unmount()); if (container) container.remove(); root = container = null; H.records = []; H.error = null; });
+  afterEach(() => { if (root) act(() => root.unmount()); if (container) container.remove(); root = container = null; H.records = []; H.error = null; H.asked = []; });
   async function mount(props) {
     container = document.createElement('div'); document.body.appendChild(container);
     await act(async () => { root = createRoot(container); root.render(createElement(LessonsWalked, props)); });
@@ -82,9 +82,30 @@ describe('the fold, rendered', () => {
     await mount({ userId: 'u-me' });
     expect(container.querySelector('[data-testid="lessons-walked-all"]')).toBeNull();
   });
-  it('says when the records could not be read', async () => {
-    H.error = new Error('permission denied');
+  // Darrell 2026-12-25, on his son's page: "We had a lot of reading done for both kids!!!!"
+  it('a read that failed never says nothing was read, and one tap reads it again', async () => {
+    H.error = new Error('the record did not answer within 12 seconds');
     await mount({ userId: 'u-me' });
-    expect(container.querySelector('[data-testid="lessons-walked-reason"]').textContent).toContain('permission denied');
+    expect(container.querySelector('[data-testid="lessons-walked-reason"]').textContent).toContain('did not answer');
+    expect(container.querySelector('[data-testid="lessons-walked-line"]')).toBeNull();
+    expect(container.textContent).not.toContain('No lesson walked yet');
+    H.error = null; H.records = ROWS;
+    await act(async () => container.querySelector('[data-testid="lessons-walked-again"]').click());
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(container.querySelector('[data-testid="lessons-walked-line"]').textContent).toContain('3 lessons walked');
+    expect(container.querySelector('[data-testid="lessons-walked-reason"]')).toBeNull();
+  });
+  it('asks for this one person, without the exam ledger, and tries again by itself', async () => {
+    H.error = new Error('down');
+    await mount({ userId: 'u-me' });
+    expect(H.asked[0]).toEqual({ userId: 'u-me', light: true });
+    H.error = null; H.records = ROWS;
+    await act(async () => { await new Promise((r) => setTimeout(r, 1700)); });
+    expect(H.asked.length).toBe(2);
+    expect(container.querySelector('[data-testid="lessons-walked-line"]').textContent).toContain('3 lessons walked');
+  });
+  it('still says no lesson yet when the record answered and holds none', async () => {
+    await mount({ userId: 'u-nobody' });
+    expect(container.querySelector('[data-testid="lessons-walked-line"]').textContent).toBe('No lesson walked yet.');
   });
 });

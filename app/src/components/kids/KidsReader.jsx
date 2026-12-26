@@ -99,7 +99,7 @@ function Page({ page, count, on, active, onHear, canHear }) {
   );
 }
 
-export default function KidsReader({ pages, title = '', lessonId = '', scroll = false, minutes = 0, tts, fallback = null, onPage = null, onFinish = null }) {
+export default function KidsReader({ pages, title = '', lessonId = '', scroll = false, minutes = 0, tts, fallback = null, onPage = null, onFinish = null, onHeard = null }) {
   const [at, setAt] = useState(0);
   const [auto, setAuto] = useState(false);
   const [full, setFull] = useState(false);
@@ -110,6 +110,7 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
   const since = useRef(0);
   const breath = useRef(null);
   const touch = useRef(null);
+  const heard = useRef(new Set()); // the pages read aloud to their end, in any order, across stops
   const last = pages.length - 1;
   const now = Math.min(at, last);
   const reading = !!(tts && tts.isReading);
@@ -164,6 +165,11 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
       setAuto(false); // no voice came out: say so, never race through the pages in silence
       setQuiet(true);
       return;
+    }
+    heard.current.add(now);
+    if (onHeard && heard.current.size === pages.length) {
+      heard.current = new Set();
+      onHeard(); // every page was read to them: that is on the record without a tap
     }
     if (now >= last) {
       setAuto(false);

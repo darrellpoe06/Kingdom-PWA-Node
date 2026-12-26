@@ -9,7 +9,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import UiIcon from '../UiIcon.jsx';
 import { verseText } from '../../lib/bible-kjv.js';
-import { fetchLearnerRecords } from '../../lib/learner-records-sync.js';
+import { fetchMyRecords } from '../../lib/learner-records-sync.js';
 import { blankWords, matchesBlank, badgesFor, encouragement } from '../../lib/youth-zone.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
@@ -111,7 +111,7 @@ export function MemoryVerseGame({ verseRef, seed = 0, load = verseText, onSucces
 }
 
 /** Badges derived from the learner's real rows; signed out, an honest invitation. */
-export function BadgeShelf({ signedIn = false, fetchRecords = fetchLearnerRecords, now = null, onRecords = null }) {
+export function BadgeShelf({ signedIn = false, fetchRecords = fetchMyRecords, now = null, onRecords = null }) {
   const [state, setState] = useState({ loading: !!signedIn, records: [], error: null });
   useEffect(() => {
     let alive = true;

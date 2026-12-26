@@ -27,7 +27,7 @@ let root;
 let said;
 let tts;
 const draw = (props = {}) =>
-  act(() => root.render(<KidsReader pages={PAGES} title="T" lessonId="x" tts={{ ...tts }} onFinish={props.onFinish} scroll={props.scroll} />));
+  act(() => root.render(<KidsReader pages={PAGES} title="T" lessonId="x" tts={{ ...tts }} onFinish={props.onFinish} onHeard={props.onHeard} scroll={props.scroll} />));
 const at = (id) => box.querySelector(`[data-testid="${id}"]`);
 const press = (id) => act(() => at(id).click());
 /** The voice starts, then falls quiet after `ms`. */
@@ -117,6 +117,30 @@ describe('Read to me', () => {
     draw();
     press('kids-next');
     expect(said[said.length - 1]).toBe(PAGES[1].text);
+  });
+  it('a lesson read aloud to its end is on the record without a tap, across a stop; a skipped one is not (DR-2399)', () => {
+    const onHeard = vi.fn();
+    const hear = () => { voice({ onHeard }); act(() => vi.advanceTimersByTime(1000)); };
+    draw({ onHeard });
+    press('adventure-read');
+    hear();
+    press('kids-stop');
+    draw({ onHeard });
+    press('adventure-read');
+    hear();
+    expect(onHeard).not.toHaveBeenCalled();
+    hear();
+    expect(onHeard).toHaveBeenCalledTimes(1);
+    act(() => root.unmount());
+    root = createRoot(box);
+    onHeard.mockClear();
+    draw({ onHeard });
+    press('kids-next');
+    press('kids-next');
+    press('adventure-read');
+    act(() => {});
+    press('kids-stop');
+    expect(onHeard).not.toHaveBeenCalled();
   });
   it('finishing is one tap, from either way of reading', () => {
     const done = vi.fn();
