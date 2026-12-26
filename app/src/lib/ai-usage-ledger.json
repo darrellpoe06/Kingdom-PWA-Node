@@ -5689,6 +5689,24 @@
       "notes": "Darrell: Storage on the nas, what are we waiting for."
     },
     {
+      "id": "lesson-ll654-nas-889ace64",
+      "date": "2026-12-25",
+      "task": "L654 Building a Sustainable Business: a Living Lesson built on the NAS by the lesson builder from row(s) 40aa2772, written by tower-right",
+      "drs": [
+        "DR-2390"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 145480,
+        "out": 24124
+      },
+      "costUsd": null,
+      "wallClockHours": 0.39,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "other-means-unread-not-un-looked-at",
       "date": "2026-11-23",
       "task": "by_stall said other for six rows whose cause the same receipt had already read, stored and printed one line below",
