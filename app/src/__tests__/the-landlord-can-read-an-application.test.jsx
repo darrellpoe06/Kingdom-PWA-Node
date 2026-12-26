@@ -235,7 +235,7 @@ describe('the tab', () => {
     expect(t.writes).toHaveLength(1);
     expect(t.writes[0].patch.status).toBe('declined');
     expect(t.writes[0].patch.decision_reason).toBe('Income below the stated minimum.');
-    expect(at('applications-said').textContent).toBe('Sample Applicant: declined.');
+    expect(at('applications-said').textContent).toBe('Sample Applicant: declined. It is under Past applications now.');
     expect(at('application-a1').textContent).toMatch(/Declined/);
     expect(at('applications-statement').textContent).toMatch(/0 waiting on you, 1 decided/);
   });

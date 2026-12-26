@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 376,
+    "tables": 378,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -777,6 +777,12 @@
       "policies": 2
     },
     {
+      "table": "application_deletions",
+      "definedIn": "infra/supabase/migrations-auto/0402-an-application-can-be-deleted-for-good.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
       "table": "application_documents",
       "definedIn": "infra/supabase/migrations-auto/0364-an-applicant-sends-their-papers.sql",
       "rls": true,
@@ -785,6 +791,12 @@
     {
       "table": "application_looks",
       "definedIn": "infra/supabase/migrations-auto/0380-an-applicant-is-told-and-we-see-what-they-see.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "application_marks",
+      "definedIn": "infra/supabase/migrations-auto/0402-an-application-can-be-deleted-for-good.sql",
       "rls": true,
       "policies": 1
     },

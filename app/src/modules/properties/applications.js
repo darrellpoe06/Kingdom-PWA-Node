@@ -34,6 +34,9 @@ export const isWaiting = (app = {}) => app.status === 'reviewing' || (app.status
 /** Brought in from the old form and not taken up again since (0359): history, not work. */
 export const isPast = (app = {}) => Boolean(app.imported_from) && app.status === 'submitted';
 
+/** Nothing left to do on it, so it sits under Past applications (Darrell 2026-12-25). */
+export const isDone = (app = {}) => isPast(app) || app.status === 'declined' || app.status === 'withdrawn';
+
 const time = (iso) => {
   const t = Date.parse(iso || '');
   return Number.isFinite(t) ? t : 0;
@@ -56,6 +59,7 @@ export function applicationBoard(applications = [], rentals = []) {
         door: rental ? doorLabel(rental) : a.rental_id ? 'A door that is not on your list' : 'No door named',
         statusLabel: isPast(a) ? 'From your old form' : STATUS_LABEL[a.status] || String(a.status || 'unknown'),
         past: isPast(a),
+        done: isDone(a),
         waiting: isWaiting(a),
       };
     })
@@ -67,6 +71,7 @@ export function applicationBoard(applications = [], rentals = []) {
     rows,
     waiting,
     past,
+    done: rows.filter((r) => r.done).length,
     decided: now - waiting,
     statement:
       now === 0

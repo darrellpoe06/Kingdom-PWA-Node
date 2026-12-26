@@ -11946,6 +11946,21 @@
       "notes": "The new test caught 3 title-is-first-line cases on its first run."
     },
     {
+      "id": "dr-2392-application-kept-or-deleted",
+      "date": "2026-12-25",
+      "task": "What is saved about an application, and deleting one for good",
+      "drs": [
+        "DR-2392"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "what-the-team-did",
       "date": "2026-12-23",
       "task": "The owner sees what the manager and each worker did",
