@@ -13213,6 +13213,24 @@
       "notes": "Lesson train 10, PR #3297"
     },
     {
+      "id": "lesson-ll655-nas-f95dc2d5",
+      "date": "2026-12-25",
+      "task": "L655 Being Ready to Defend One's Faith: a Living Lesson built on the NAS by the lesson builder from row(s) f00752d7, written by tower-right",
+      "drs": [
+        "DR-2391"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 211195,
+        "out": 32467
+      },
+      "costUsd": null,
+      "wallClockHours": 0.52,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll332-give-me-this-mountain",
       "date": "2026-11-19",
       "task": "Living Lesson L332 from one word over a forwarded public radio newsletter on midlife reinvention (thread 1a1f0906b4bfc2c4): taught from Caleb in Joshua 14, the promise at forty, the years kept, the strength at eighty-five, the ask for the mountain already promised; the set-aside gift and rest before the next assignment; four hand-written bands, every verse generator-filled from the KJV.",
