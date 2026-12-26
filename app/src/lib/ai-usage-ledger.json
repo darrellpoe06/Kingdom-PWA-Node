@@ -5052,6 +5052,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll662-nas-f1b76765",
+      "date": "2026-12-26",
+      "task": "L662 The Veiled Prophet Society — A Study in Power and Supremacy: a Living Lesson built on the NAS by the lesson builder from row(s) b18aab0e, written by tower-right",
+      "drs": [
+        "DR-2417"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 134629,
+        "out": 25682
+      },
+      "costUsd": null,
+      "wallClockHours": 0.37,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "lesson-speed-remembered",
       "date": "2026-11-26",
       "task": "Lesson player keeps the listener's chosen read-aloud speed (DR-1688)",
