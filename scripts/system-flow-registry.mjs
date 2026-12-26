@@ -1829,6 +1829,12 @@ const NODES = [
     writes: [{ res: 'db:application_calls', token: "rpc('record_application_call'" }],
     seeds: [],
   }),
+  app('app/src/modules/properties/application-record.js', {
+    id: 'application-record', name: 'What is kept about an application, and deleting one (DR-2392)', purpose: 'Every decision with who and why, and the owner\u2019s way to delete an application for good.',
+    reads: [{ res: 'db:application_marks', token: "from('application_marks')" }],
+    writes: [{ res: 'db:application_deletions', token: "rpc('delete_application'" }, { res: 'db:rental_applications', token: "rpc('delete_application'" }],
+    seeds: [],
+  }),
   app('app/src/modules/properties/application-papers.js', {
     id: 'application-papers', name: 'Pay stubs and papers with an application (DR-2281)', purpose: 'An applicant sends pay stubs and letters by their application\u2019s own id; whoever may read the application opens them.',
     reads: [{ res: 'db:application_documents', token: "from('application_documents')" }],
