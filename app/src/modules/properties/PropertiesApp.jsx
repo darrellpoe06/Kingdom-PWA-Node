@@ -1122,7 +1122,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       return postNote(buildTenancyNote({ instanceId: w.instanceId, tenancyId: w.tenancyId, rentalId: w.rentalId, authorRole: realRole, body, familyOnly }));
     },
   };
-  useEffect(() => { if (realRole === 'owner' || realRole === 'manager') runReminders(); }, [realRole]);
+  useEffect(() => { if (everyInstance && (realRole === 'owner' || realRole === 'manager')) runReminders(everyInstance); }, [realRole, everyInstance]);
   // What we already know about a tenant is kept, without a press (DR-2323). An owner's own screen only.
   useEffect(() => { if (realRole === 'owner' && !preview && rentals.length && doors.length) keepWhoLivesHere({ rentals, doors, invites }).then((k) => { if (k.length) { boot(); refresh(); } }); }, [realRole, preview, rentals.length, doors.length]); // eslint-disable-line react-hooks/exhaustive-deps
 

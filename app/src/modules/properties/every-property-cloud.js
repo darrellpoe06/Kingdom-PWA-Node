@@ -1,6 +1,7 @@
 // Every property at once: tenants, the team, and what the app sends by itself
 // (DR-2310, 0375). The database decides who may, and who is reached.
 import supabase from '../../lib/supabase.js';
+import { ringForMessages } from './tell-the-landlord.js';
 
 const why = (error) =>
   /does not exist|could not find the function|schema cache/i.test(error?.message || '')
@@ -15,15 +16,22 @@ async function ask(promise) {
   }
 }
 
+// Saved first, then the phones it is for ring (DR-2400).
+const thenRing = async (instanceId, promise) => {
+  const r = await ask(promise);
+  if (r.ok) ringForMessages(instanceId);
+  return r;
+};
+
 export const homesICanTell = (instanceId, c = supabase) => ask(c.rpc('homes_i_can_tell', { p_instance: instanceId }));
-export const tellEveryone = (instanceId, body, homes, c = supabase) => ask(c.rpc('tell_everyone', { p_instance: instanceId, p_body: body, p_homes: homes }));
+export const tellEveryone = (instanceId, body, homes, c = supabase) => thenRing(instanceId, c.rpc('tell_everyone', { p_instance: instanceId, p_body: body, p_homes: homes }));
 export const tellTheTeam = (instanceId, body, audience, c = supabase) =>
-  ask(c.rpc('tell_the_team', { p_instance: instanceId, p_body: body, p_audience: audience }));
+  thenRing(instanceId, c.rpc('tell_the_team', { p_instance: instanceId, p_body: body, p_audience: audience }));
 // Why a home might be the one to pick (nothing shown for this month's rent, a balance left,
 // no form, a lease ending), and one person on the team by name (DR-2395, 0404).
 export const homesToPick = (instanceId, c = supabase) => ask(c.rpc('homes_to_pick', { p_instance: instanceId }));
 export const teamICanTell = (instanceId, c = supabase) => ask(c.rpc('team_i_can_tell', { p_instance: instanceId }));
-export const tellPeople = (instanceId, body, people, c = supabase) => ask(c.rpc('tell_people', { p_instance: instanceId, p_body: body, p_people: people }));
+export const tellPeople = (instanceId, body, people, c = supabase) => thenRing(instanceId, c.rpc('tell_people', { p_instance: instanceId, p_body: body, p_people: people }));
 export const loadTeamTalk = (instanceId, c = supabase) =>
   ask(
     c
@@ -47,8 +55,10 @@ export const remindersDue = (instanceId, kind, days, c = supabase) => ask(c.rpc(
 // Opening the app is one of the two clocks (the other is a step in site-health.yml).
 // It asks for nothing and chooses nothing; the database sends each one once.
 let ran = false;
-export function runReminders(c = supabase) {
+export function runReminders(instanceId = null, c = supabase) {
   if (ran || typeof c?.rpc !== 'function') return;
   ran = true;
-  Promise.resolve(c.rpc('run_property_reminders')).catch(() => {});
+  Promise.resolve(c.rpc('run_property_reminders'))
+    .then(() => ringForMessages(instanceId))
+    .catch(() => {});
 }

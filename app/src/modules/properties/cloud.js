@@ -13,6 +13,7 @@
 // widen it and never tries. A person with no access gets [] , not an error.
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
+import { ringForMessages } from './tell-the-landlord.js';
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
 
@@ -306,13 +307,12 @@ export async function assignWorkOrder(id, { assignedTo = null, assignedToLabel =
 export async function postMessage({ instanceId, tenancyId, body, fromRole }, client = supabase) {
   try {
     const uid = await userId(client);
-    // The thread names who actually spoke (0150 widened the CHECK): a worker's
-            // message must not appear as the manager's.
+    // The thread names who spoke (0150): a worker's message never appears as the manager's.
     const role = ['tenant', 'household', 'worker', 'manager', 'landlord'].includes(fromRole) ? fromRole : 'tenant';
     const { error } = await client.from('tenant_messages').insert({
       instance_id: instanceId, tenancy_id: tenancyId, body, from_role: role, sender_user_id: uid,
     });
-    return error ? no('write-failed', error) : ok();
+    return error ? no('write-failed', error) : (ringForMessages(tenancyId), ok());
   } catch (e) { return no('unexpected', e); }
 }
 

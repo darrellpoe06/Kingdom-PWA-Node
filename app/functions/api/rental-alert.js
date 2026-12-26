@@ -42,6 +42,61 @@ async function tellApplicant({ id, call, vapid }) {
   return said({ ok: true });
 }
 
+const NOTE = {
+  tenant: { title: 'A message about your home', body: 'Tap to read it.', page: 'thread' },
+  office: { title: 'A tenant’s home has a new message', body: 'Tap to read it and answer.', page: 'thread' },
+  team: { title: 'A message for you from the team', body: 'Open Poe Properties to read it.', page: '' },
+};
+/** What a message says on a lock screen: that there is one. Never a word of it, a name or a home (DR-2400). */
+export const messageWords = ({ side, home_id: home }) => {
+  const { page, ...words } = NOTE[side];
+  return { ...words, url: `/properties/app/${page ? `?p=${page}&door=${home}` : ''}` };
+};
+
+/**
+ * Messages written at one home, or across one landlord's homes, ring the phones of the
+ * people they are for (0406). The database names them; this claims each message first,
+ * all in one write, so two callers at once ring a phone once.
+ */
+async function ringForMessages({ id, call, vapid }) {
+  const found = await call('rpc/phones_to_ring', { method: 'POST', body: JSON.stringify({ p_key: id }) });
+  if (!found.ok) return said({ error: 'unreachable' }, 502);
+  const waiting = (await found.json()).filter((r) => NOTE[r.side] && r.user_ids?.length);
+  if (!waiting.length) return said({ ok: true });
+  const claim = await call('push_sends?on_conflict=instance_id,dedupe_key', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=representation' },
+    body: JSON.stringify(waiting.map((r) => ({ instance_id: r.instance_id, topic: 'rental', dedupe_key: r.once, ...messageWords(r) }))),
+  });
+  if (!claim.ok) return said({ error: 'unreachable' }, 502);
+  const mine = new Map((await claim.json()).map((s) => [s.dedupe_key, s.id]));
+  const rows = waiting.filter((r) => mine.has(r.once));
+  if (!rows.length) return said({ ok: true });
+
+  const everyone = [...new Set(rows.flatMap((r) => r.user_ids))];
+  const ids = everyone.map((u) => `"${u}"`).join(',');
+  const got = await call(
+    `person_links?${new URLSearchParams({ select: 'primary_user,door_user', or: `(primary_user.in.(${ids}),door_user.in.(${ids}))` })}`
+  ).catch(() => null);
+  const links = got?.ok ? await got.json() : [];
+  const phones = await call(`push_subscriptions?${audienceQuery({ topic: 'message', instanceId: rows[0].instance_id, userIds: expandAudience(everyone, links) })}`);
+  if (!phones.ok) return said({ error: 'unreachable' }, 502);
+  const devices = await phones.json();
+  for (const r of rows) {
+    const theirs = new Set(expandAudience(r.user_ids, links));
+    const subscriptions = devices.filter((d) => theirs.has(d.user_id));
+    if (!subscriptions.length) continue;
+    const words = messageWords(r);
+    const result = await fanOut({ subscriptions, payload: buildPushPayload({ kind: 'rental', ...words, tag: `${r.side}:${r.home_id || r.instance_id}` }), vapid, dedupeKey: r.once, fetchImpl: fetch });
+    await call(`push_sends?id=eq.${mine.get(r.once)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ device_count: result.attempted, success_count: result.succeeded, failure_count: result.failed }),
+    }).catch(() => null);
+  }
+  return said({ ok: true });
+}
+
 export async function onRequestPost({ request, env = {} }) {
   const base = String(env.SUPABASE_URL || '')
     .trim()
@@ -56,7 +111,7 @@ export async function onRequestPost({ request, env = {} }) {
   } catch {
     return said({ error: 'bad-json' }, 400);
   }
-  if (!['application', 'tenant-form', 'application-moved'].includes(ask?.kind) || !UUID.test(ask?.key || '')) return said({ error: 'bad-request' }, 400);
+  if (!['application', 'tenant-form', 'application-moved', 'message'].includes(ask?.kind) || !UUID.test(ask?.key || '')) return said({ error: 'bad-request' }, 400);
 
   const call = (path, init = {}) =>
     fetch(`${base}/rest/v1/${path}`, {
@@ -65,6 +120,7 @@ export async function onRequestPost({ request, env = {} }) {
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json', ...(init.headers || {}) },
     });
   try {
+    if (ask.kind === 'message') return await ringForMessages({ id: ask.key, call, vapid });
     if (ask.kind === 'application-moved') return await tellApplicant({ id: ask.key, call, vapid });
     const found = await call('rpc/landlord_alert_for', { method: 'POST', body: JSON.stringify({ p_kind: ask.kind, p_key: ask.key }) });
     if (!found.ok) return said({ error: 'unreachable' }, 502);
