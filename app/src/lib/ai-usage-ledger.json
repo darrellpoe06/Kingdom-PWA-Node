@@ -2866,6 +2866,21 @@
       "notes": ""
     },
     {
+      "id": "tenant-asked-once",
+      "date": "2026-12-26",
+      "task": "A tenant is asked once in Messages whether their phone should ring",
+      "drs": [
+        "DR-2412"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "lessons-whole-word-first",
       "date": "2026-12-15",
       "task": "Every lesson train lesson now runs the whole-KJV verse retrieval before choosing verses",

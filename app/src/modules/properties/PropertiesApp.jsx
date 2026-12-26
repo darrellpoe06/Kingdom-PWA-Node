@@ -16,6 +16,7 @@
 // they were not granted renders LOCKED with the reason, never silently missing;
 // an empty spine says it is empty rather than showing a painted example.
 // =============================================================================
+import RingMyPhone from './RingMyPhone.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   resolveFace, buildHistory, newestFirst, forThisTenancy, tenancyHasTenant, buildJobDoc, buildTenancyNote, changeSummary,
@@ -2475,6 +2476,7 @@ export function ThreadTab({ messages, names = null, onSend, unread = null, toTea
   return (
     <Card title="Messages">
       {unread && <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="thread-unread">{unread}</p>}
+      {tenant && me && <RingMyPhone />}
       {tenant && !body && (
         <div className="mb-2" data-testid="tell-us-early">
           <p className="text-sm text-[#1A1815] mb-1">Life has hard times, and we understand that. Tell us early and we can work on it together.</p>
