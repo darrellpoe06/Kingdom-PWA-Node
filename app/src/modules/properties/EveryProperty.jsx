@@ -15,6 +15,7 @@ import PickWho, { theChosen, theLeftOut } from './PickWho.jsx';
 import { STARTERS, fillIn, hasBlank, quickPicks } from './say-it-to.js';
 import ManagerHomes from './ManagerHomes.jsx';
 import WorkerYear from './WorkerYear.jsx';
+import { PutOutLog } from './OwnerDeletes.jsx';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2';
@@ -606,6 +607,7 @@ export default function EveryProperty({
   ops = cloud,
   homesOps = undefined,
   payOps = undefined,
+  goneOps = undefined,
 }) {
   const worker = role === 'field_worker';
   const [tab, setTab] = useState(worker ? 'team' : 'tell');
@@ -626,6 +628,7 @@ export default function EveryProperty({
         ...(role === 'owner' ? [['managers', 'Managers’ homes']] : []),
         ...(role === 'owner' ? [['pay', 'Worker pay and taxes']] : []),
         ...(records ? [['records', 'Bring in records']] : []),
+        ...(role === 'owner' ? [['gone', 'Put out and deleted']] : []),
       ];
   return (
     <div data-testid="every-property">
@@ -654,6 +657,7 @@ export default function EveryProperty({
       {tab === 'job' && <OnEach key="job" what="job" homes={homes} onEach={onJob} owner={role === 'owner'} />}
       {tab === 'note' && <OnEach key="note" what="note" homes={homes} onEach={onNote} owner={role === 'owner'} />}
       {tab === 'records' && records}
+      {tab === 'gone' && role === 'owner' && <PutOutLog instanceId={instanceId} {...(goneOps ? { ops: goneOps } : {})} />}
       {tab === 'pay' && <WorkerYear instanceId={instanceId} invites={invites} {...(payOps ? { ops: payOps } : {})} />}
       {tab === 'managers' && <ManagerHomes instanceId={instanceId} invites={invites} {...(homesOps ? { ops: homesOps } : {})} />}
       {tab === 'auto' && <Automatic instanceId={instanceId} ops={ops} owner={role === 'owner'} />}

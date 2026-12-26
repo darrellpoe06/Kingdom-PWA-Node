@@ -66,7 +66,7 @@ import { archiveOf } from './apartment.js';
 import { arrangePhotos } from './picture-order-cloud.js';
 import EveryProperty from './EveryProperty.jsx';
 import BringRecords from './BringRecords.jsx';
-import ManagerHomes, { ClosedHomes } from './ManagerHomes.jsx'; import { openHome } from './manager-homes-cloud.js';
+import ManagerHomes, { ClosedHomes } from './ManagerHomes.jsx'; import { DeleteTenant } from './OwnerDeletes.jsx'; import { openHome } from './manager-homes-cloud.js';
 import { runReminders } from './every-property-cloud.js'; import { keepWhoLivesHere } from './keep-who-lives-here.js';
 import { homeName, isOwnHome, offerRefusal } from './homes.js';
 import { moveDoor, showFirst, doorPickerOptions } from './showcase.js';
@@ -1625,6 +1625,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
               // money (every tenant, and none) is on the Rent tab (DR-0903).
               rent={activeDoor ? record.rent.filter((r) => r.tenancy_id === activeDoor.id) : []}
               expectedRent={activeDoor?.monthly_rent ?? null}
+              afterChapter={role === 'owner' && !preview ? (id) => <DeleteTenant tenancy={doorData.tenancies.find((t) => t.id === id)} onGone={() => { boot(); refresh(); loadDoorData(); }} /> : null}
             /></>
           );
           case 'gallery': return (

@@ -10,6 +10,7 @@ import { smsHref } from '../../lib/dispatch.js';
 import { formatPhone } from '../../lib/member-contact.js';
 import { localToday } from '../../lib/giving-records.js';
 import { sayDate } from './document-defaults.js';
+import { DeleteTenant } from './OwnerDeletes.jsx';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const SMALL = 'text-[0.8125rem] text-[#5A5751]';
@@ -239,6 +240,7 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
         </div>
       )}
       {status}
+      {owner && <DeleteTenant tenancy={tenancy} livesHere onGone={onChanged} />}
     </section>
   );
 }

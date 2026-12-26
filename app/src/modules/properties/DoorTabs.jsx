@@ -132,7 +132,7 @@ function EventRow({ e }) {
  * Chapters, not a flat feed — the turn between households is its own section
  * because that is where the condition photos live.
  */
-export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [], rent = [], expectedRent = null }) {
+export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [], rent = [], expectedRent = null, afterChapter = null }) {
   // The ledger is bounded by the TENANCY, not by the records that happen to
   // exist — otherwise a month nobody filled in simply is not there, and the
   // gap the ledger was built to expose stays invisible on the one surface a
@@ -261,6 +261,7 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
             {c.events.length === 0
               ? <Empty>Nothing was recorded during this tenancy.</Empty>
               : <ul className="space-y-1.5">{c.events.map((e) => <EventRow key={e.id} e={e} />)}</ul>}
+            {afterChapter && !c.current && c.tenancyId ? afterChapter(c.tenancyId) : null}
           </Card>
         );
       })}
