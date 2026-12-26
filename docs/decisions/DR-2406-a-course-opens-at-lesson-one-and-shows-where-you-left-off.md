@@ -29,6 +29,7 @@ Every reader of every course, in both apps, on both looks.
 4. The line and words are the reader's own: percent read, percent left, minutes left. Nothing measured draws no line (DR-1684); the card says Not read yet.
 5. The course name leads the page in its department's color, chosen against the background the person picked: at least 7 to 1 on dark and 4.5 to 1 on light.
 6. The number stands beside its heart.
+7. In List on a phone, the words get the room: the number sits on the picture and the heart under Play, which stays at the end of its row (DR-1729). At 412 wide a title had run one word to a line.
 
 ## Gaps
 

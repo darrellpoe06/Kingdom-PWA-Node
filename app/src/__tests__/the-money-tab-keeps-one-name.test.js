@@ -13,7 +13,8 @@ const walk = (d) =>
   readdirSync(d, { withFileTypes: true }).flatMap((e) =>
     e.name === '__tests__' ? [] : e.isDirectory() ? walk(join(d, e.name)) : /\.jsx$/.test(e.name) ? [join(d, e.name)] : []
   );
-const OLD = /\bBooks (→|·|->) (Accounts|Entities|Legal|Transactions|Tx|Imported|Calendar|Debts|Taxes|1099|Cart|Subscriptions)|\b(add|one|obligations|account|captured) in Books\b/;
+const OLD =
+  /\bBooks (→|·|->) (Accounts|Entities|Legal|Transactions|Tx|Imported|Calendar|Debts|Taxes|1099|Cart|Subscriptions)|\b(add|one|obligations|account|captured) in Books\b/;
 const spoken = (line) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(line) && !/\/\/.*\bBooks\b/.test(line);
 export const oldNames = (text) => text.split('\n').filter((l) => spoken(l) && OLD.test(l));
 

@@ -50,7 +50,8 @@ describe('a tap stays in the app it is made in', () => {
     host.remove();
   });
   it('no screen taps through the link that is meant for sending', () => {
-    const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.jsx') ? [join(d, e.name)] : []));
+    const walk = (d) =>
+      readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.jsx') ? [join(d, e.name)] : []));
     const bad = walk(join(process.cwd(), 'src', 'components')).filter((f) => /href=\{lessonUrl\(|const href = lessonUrl\(/.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });

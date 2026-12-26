@@ -1094,6 +1094,32 @@
   flex: 1 1 auto;
   min-width: 0;
 }
+/* On a phone a title ran one word to a line (seen at 412 wide, DR-2406). Play stays at the end of its row
+   (DR-1729), with the heart under it, and the number sits on the picture: the words get the room. */
+@media (max-width: 640px) {
+  .ls-inorder-list:not(.ls-inorder-list--pictures) > .ls-inorder-li--play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 6px;
+    justify-items: center;
+  }
+  .ls-inorder-list:not(.ls-inorder-list--pictures) > .ls-inorder-li--play > .ls-inorder-row {
+    grid-row: 1 / span 2;
+    position: relative;
+    align-items: flex-start;
+    height: 100%;
+  }
+  .ls-inorder-list:not(.ls-inorder-list--pictures) > .ls-inorder-li--play .ls-inorder-n {
+    position: absolute;
+    left: 6px;
+    top: 4px;
+    min-width: 28px;
+    height: 24px;
+  }
+  .ls-inorder-list:not(.ls-inorder-list--pictures) > .ls-inorder-li--play > .ls-play-chip {
+    padding: 0 10px;
+  }
+}
 .ls-inorder-li--play > .ls-play-chip {
   flex: 0 0 auto;
   margin: 0;
