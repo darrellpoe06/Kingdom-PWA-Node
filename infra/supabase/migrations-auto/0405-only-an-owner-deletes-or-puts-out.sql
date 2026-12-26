@@ -185,5 +185,7 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.delete_tenant(uuid, boolean, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.delete_tenant(uuid, boolean, text) TO authenticated;
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
 NOTIFY pgrst, 'reload schema';
 COMMIT;

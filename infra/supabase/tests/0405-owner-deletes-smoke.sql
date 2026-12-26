@@ -46,7 +46,10 @@ BEGIN
 END $$;
 CREATE OR REPLACE FUNCTION pg_temp.same(got text, expected text, what text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF got IS DISTINCT FROM expected THEN RAISE EXCEPTION 'OWNER DELETES SMOKE FAIL: % (expected %, got %)', what, expected, got; END IF; END $$;
-INSERT INTO contractors_1099 (id, instance_id, created_by, slug, name, direction) VALUES (pg_temp.t('7'), pg_temp.i(), pg_temp.u('a'), 'w-405', 'Worker', 'outbound');
+-- One build's small copy of the database has no workers' table; there the worker checks are left out.
+DO $$ BEGIN IF to_regclass('public.contractors_1099') IS NOT NULL THEN
+  INSERT INTO contractors_1099 (id, instance_id, created_by, slug, name, direction) VALUES (pg_temp.t('7'), pg_temp.i(), pg_temp.u('a'), 'w-405', 'Worker', 'outbound');
+END IF; END $$;
 INSERT INTO rent_records (id, instance_id, tenancy_id, reported_by_role, amount, method, memo, status, reported_at, for_period) VALUES
   (pg_temp.t('5'), pg_temp.i(), pg_temp.t('d'), 'tenant', 900, 'cash', 'Dee paid me', 'confirmed', '2026-12-01', '2026-12'), (pg_temp.t('6'), pg_temp.i(), pg_temp.t('e'), 'manager', 900, 'cash', NULL, 'confirmed', '2026-12-01', '2026-12');
 INSERT INTO tenant_maintenance_requests (id, instance_id, tenancy_id, created_by, created_by_role, title, status) VALUES (pg_temp.t('8'), pg_temp.i(), pg_temp.t('d'), pg_temp.u('d'), 'tenant', 'Sink leaks', 'resolved');
@@ -63,7 +66,9 @@ BEGIN
   -- Nobody but an owner or an admin, by any road.
   FOREACH who IN ARRAY ARRAY['7', 'b', 'c', 'd', '9'] LOOP
     PERFORM pg_temp.same(replace(pg_temp.say(who, format(gone, 'rentals', pg_temp.t('1'))), 'refused', '0'), '0', 'a home, by ' || who);
-    PERFORM pg_temp.same(replace(pg_temp.say(who, format(gone, 'contractors_1099', pg_temp.t('7'))), 'refused', '0'), '0', 'a worker record, by ' || who);
+    IF to_regclass('public.contractors_1099') IS NOT NULL THEN
+      PERFORM pg_temp.same(replace(pg_temp.say(who, format(gone, 'contractors_1099', pg_temp.t('7'))), 'refused', '0'), '0', 'a worker record, by ' || who);
+    END IF;
     PERFORM pg_temp.same(replace(pg_temp.say(who, format(gone, 'rental_tenancies', pg_temp.t('d'))), 'refused', '0'), '0', 'a tenant, by ' || who);
     PERFORM pg_temp.same(replace(pg_temp.say(who, format(ends, pg_temp.t('d'))), 'refused', '0'), '0', 'ended, by ' || who);
     PERFORM pg_temp.same(pg_temp.say(who, format(del, pg_temp.t('d'), true, '')), 'refused', 'the button, by ' || who);
