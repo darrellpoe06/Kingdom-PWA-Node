@@ -396,7 +396,8 @@ export function isPhoneLoginSession(session) {
   const email = session && session.user ? session.user.email : '';
   const method = session && session.user && session.user.user_metadata
     ? session.user.user_metadata.login_method : undefined;
-  return method === 'phone-pin' || isSyntheticPhoneEmail(email || '');
+  // Once a real email is on the account it is no longer phone-only, however it began (DR-2377).
+  return isSyntheticPhoneEmail(email || '') || (!email && method === 'phone-pin');
 }
 
 // The friendly identity label for the signed-in strip + admin list: a phone user

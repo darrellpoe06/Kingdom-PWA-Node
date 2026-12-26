@@ -202,13 +202,16 @@ export function signupRowView(row, nowMs, mask = false) {
   const r = row || {};
   const activeIso = lastActiveAt(r);
   const reach = reachOf(r.email, mask);
+  // An email account's own cells, beside the email (DR-2377, 0403). A phone account already says its number.
+  const cells = reach.phoneDoor ? [] : (Array.isArray(r.phones) ? r.phones : []).map((p) => (mask ? `phone ending ${String(p).slice(-4)}` : formatPhone(p)));
   return {
     userId: r.user_id || null,
     name: ownNameOf(r.display_name, r.email),
     email: reach.text,
     rawEmail: r.email || null,
     phoneDoor: reach.phoneDoor,
-    phone: reach.phone,
+    phone: reach.phone || (Array.isArray(r.phones) && r.phones[0]) || '',
+    cells,
     category: r.category || 'unknown',
     categoryLabel: categoryLabel(r.category),
     categoryTone: categoryTone(r.category),
