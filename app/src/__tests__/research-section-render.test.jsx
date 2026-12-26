@@ -71,7 +71,7 @@ describe('the Research section is a surface of its own', () => {
     expect(shell).toContain("view === 'research'");
     // and the ONE route allow-list (lib/nav-history.js, DR-1330 D1) lets a deep link reach it
     expect(VALID_VIEWS).toContain('research');
-    expect(shell).toContain('VALID_VIEWS.includes(v) ? v');
+    expect(shell).toContain('return parseNav(window.location.search).view;');
   });
 
   it('is registered as a top-level view, signed-in, locked when not', () => {
