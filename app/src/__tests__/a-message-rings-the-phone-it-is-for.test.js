@@ -32,7 +32,10 @@ async function ring({ waiting, already = [] }) {
     if (u.includes('push_sends') && init.method === 'POST') {
       const rows = JSON.parse(init.body);
       seen.sends.push(...rows);
-      return Response.json(rows.filter((r) => !already.includes(r.dedupe_key)).map((r, i) => ({ id: `s${i}`, dedupe_key: r.dedupe_key })), { status: 201 });
+      return Response.json(
+        rows.filter((r) => !already.includes(r.dedupe_key)).map((r, i) => ({ id: `s${i}`, dedupe_key: r.dedupe_key })),
+        { status: 201 }
+      );
     }
     if (u.includes('person_links')) return Response.json([{ primary_user: 'dee', door_user: 'dee-phone' }]);
     if (u.includes('push_subscriptions'))
@@ -87,7 +90,10 @@ describe('every place a message is written asks for the ring, after it is saved'
   });
   it('from one home, either side; and never when it was not saved', async () => {
     const asked = calls();
-    const c = (error) => ({ auth: { getUser: async () => ({ data: { user: { id: 'u' } } }), getSession: async () => ({ data: { session: { user: { id: 'u' } } } }) }, from: () => ({ insert: async () => ({ error }) }) });
+    const c = (error) => ({
+      auth: { getUser: async () => ({ data: { user: { id: 'u' } } }), getSession: async () => ({ data: { session: { user: { id: 'u' } } } }) },
+      from: () => ({ insert: async () => ({ error }) }),
+    });
     await postMessage({ instanceId: LAND, tenancyId: HOME, body: 'x', fromRole: 'tenant' }, c(null));
     await postMessage({ instanceId: LAND, tenancyId: HOME, body: 'x', fromRole: 'tenant' }, c({ message: 'no' }));
     await tellEveryone(LAND, 'x', [HOME], rpc({ message: 'no' }));
