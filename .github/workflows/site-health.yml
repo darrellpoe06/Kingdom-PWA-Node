@@ -92,12 +92,12 @@ jobs:
       SB_URL: ${{ secrets.VITE_SUPABASE_URL }}
       SB_ANON: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
     steps:
-      # The app's own reminders (DR-2310): the switches and every brake are in the database (0375); this only asks, then rings for what was sent (DR-2402).
-      - run: 'echo "reminders: $(curl -sS --max-time 30 -X POST -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" -H "Content-Type: application/json" -d "{}" https://poetech.us/sb/rest/v1/rpc/run_property_reminders | head -c 200)"; echo "ring: $(curl -sS --max-time 30 -X POST -H "Content-Type: application/json" -d "{\"kind\":\"reminders\"}" https://poetech.us/api/rental-alert | head -c 200)"'
-        continue-on-error: true
       # The checkout is for scripts/ops-announce.mjs (DR-0970) and second-road-probe.sh (DR-1857). The probe
       # itself stays outside-in: real HTTP requests to poetech.us, nothing read from the tree.
       - uses: actions/checkout@v7
+      # The app's own reminders (DR-2310): the switches and every brake are in the database (0375); this only asks, then rings for what was sent (DR-2402). The key is the one the served app carries: the secret one is refused there (DR-2403).
+      - run: 'SOV_ANON=$(python3 scripts/served-anon-key.py); echo "SOV_ANON=$SOV_ANON" >> "$GITHUB_ENV"; R="$(curl -sS --max-time 30 -X POST -H "apikey: $SOV_ANON" -H "Authorization: Bearer $SOV_ANON" -H "Content-Type: application/json" -d "{}" https://poetech.us/sb/rest/v1/rpc/run_property_reminders | head -c 200)"; echo "reminders: $R"; case "$R" in ""|*[!0-9]*) echo "::error::the reminder clock was turned away: $R";; esac; echo "ring: $(curl -sS --max-time 30 -X POST -H "Content-Type: application/json" -d "{\"kind\":\"reminders\"}" https://poetech.us/api/rental-alert | head -c 200)"'
+        continue-on-error: true
       - name: Probe the live site
         id: probe
         run: |
@@ -816,7 +816,7 @@ jobs:
           if [ -n "${SB_ANON:-}" ] && [ "$LIVE_SB" != "false" ] && { [ "${SB_SOV:-000}" = "200" ] || [ "${SB_SOV:-000}" = "401" ]; }; then
             selfcheck() {
               curl -sS --max-time 20 -X POST \
-                -H "apikey: $SB_ANON" -H "Authorization: Bearer $SB_ANON" \
+                -H "apikey: ${SOV_ANON:-$SB_ANON}" -H "Authorization: Bearer ${SOV_ANON:-$SB_ANON}" \
                 -H 'Content-Type: application/json' \
                 -d '{"p_instance_slug":"moore-divahs","p_pipeline":"moore-orders"}' \
                 "https://poetech.us/sb/rest/v1/rpc/door_capture_selfcheck" 2>/dev/null || echo ""
