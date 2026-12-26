@@ -2308,6 +2308,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-25-owner-deletes",
+      "date": "2026-12-25",
+      "task": "Only owners delete or put out, logged",
+      "drs": [
+        "DR-2396"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "no-session-guesses-an-account",
       "date": "2026-11-24",
       "task": "Recorded the two tailnets, their logins and machines, the fix that restored sign-in, and the standing rule that no session guesses an account; memory entry added",
