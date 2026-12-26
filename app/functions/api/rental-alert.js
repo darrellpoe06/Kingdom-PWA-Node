@@ -58,7 +58,7 @@ export const messageWords = ({ side, home_id: home }) => {
  * people they are for (0406). The database names them; this claims each message first,
  * all in one write, so two callers at once ring a phone once.
  */
-async function ringForMessages({ id, call, vapid }) {
+async function ringForMessages({ id = null, call, vapid }) {
   const found = await call('rpc/phones_to_ring', { method: 'POST', body: JSON.stringify({ p_key: id }) });
   if (!found.ok) return said({ error: 'unreachable' }, 502);
   const waiting = (await found.json()).filter((r) => NOTE[r.side] && r.user_ids?.length);
@@ -111,7 +111,9 @@ export async function onRequestPost({ request, env = {} }) {
   } catch {
     return said({ error: 'bad-json' }, 400);
   }
-  if (!['application', 'tenant-form', 'application-moved', 'message'].includes(ask?.kind) || !UUID.test(ask?.key || '')) return said({ error: 'bad-request' }, 400);
+  // The house clock, after its reminders: no key, and only what the app itself sent can ring (DR-2402).
+  const clock = ask?.kind === 'reminders';
+  if (!clock && (!['application', 'tenant-form', 'application-moved', 'message'].includes(ask?.kind) || !UUID.test(ask?.key || ''))) return said({ error: 'bad-request' }, 400);
 
   const call = (path, init = {}) =>
     fetch(`${base}/rest/v1/${path}`, {
@@ -120,6 +122,7 @@ export async function onRequestPost({ request, env = {} }) {
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'content-type': 'application/json', ...(init.headers || {}) },
     });
   try {
+    if (clock) return await ringForMessages({ call, vapid });
     if (ask.kind === 'message') return await ringForMessages({ id: ask.key, call, vapid });
     if (ask.kind === 'application-moved') return await tellApplicant({ id: ask.key, call, vapid });
     const found = await call('rpc/landlord_alert_for', { method: 'POST', body: JSON.stringify({ p_kind: ask.kind, p_key: ask.key }) });

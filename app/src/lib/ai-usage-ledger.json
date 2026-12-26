@@ -10394,6 +10394,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "whose-phone-can-ring",
+      "date": "2026-12-26",
+      "task": "Show whose phone can ring; reminders ring from the clock",
+      "drs": [
+        "DR-2402"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "research-nas-answerer",
       "date": "2026-11-12",
       "task": "Research space did not work: answer research items on the NAS itself (DR-1360 reversal)",

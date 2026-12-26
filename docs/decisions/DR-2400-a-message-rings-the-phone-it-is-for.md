@@ -32,8 +32,8 @@ A tenant told of a late fee did not know until they happened to look.
 | Gap | Owner | Next |
 | --- | --- | --- |
 | No real tenant's phone has been seen to ring | Darrell | open: he sends one to a home whose tenant agreed to test; re-review: 2027-01-02 |
-| A tenant who has not signed in, or not turned notifications on, is not rung | agent | open: show beside each tenant whether their phone can ring; re-review: 2026-12-29 |
-| A reminder the house clock sends while no one has the app open rings at the next opening within three hours, or not at all | agent | open: ring from the clock's own step before any reminder is turned on; re-review: 2026-12-29 |
+| A tenant who has not signed in, or not turned notifications on, is not rung | agent | closed by DR-2402 |
+| A reminder the house clock sends while no one has the app open rings at the next opening within three hours, or not at all | agent | closed by DR-2402 |
 
 ## Verification
 
