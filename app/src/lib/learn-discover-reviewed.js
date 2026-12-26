@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L661 life eternal is knowing Yahweh; His heart, proven love, being whole (DR-2416)
+    'll661-',
     // L651 one in Christ without erasing the people He made (DR-2385)
     'll651-',
     // L644: the old idol in a new form, AI and the image of Yahweh (DR-2371)
