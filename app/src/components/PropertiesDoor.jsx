@@ -42,6 +42,7 @@ import { vacancyUnits, readFailureLine } from '../modules/properties/vacancy-uni
 import { validateApplication, missingInWords } from '../modules/properties/intake.js';
 import { MyPapers, PickPapers } from '../modules/properties/ApplicationPapers.jsx';
 import { sendPapers } from '../modules/properties/application-papers.js';
+import { KEPT_DAYS, dropUnsent, keepUnsent, readUnsent } from '../modules/properties/unsent-application.js';
 import { ApplicationFields, BeforeItGoes, IN_ORDER, leftBlank } from '../modules/properties/ApplicationFields.jsx';
 // WHAT AN APPLICANT IS OWED IN WRITING (DR-0357): the criteria every
 // application is judged by and the fair-housing commitment it is read under.
@@ -924,16 +925,24 @@ const ORDER = IN_ORDER.map((x) => x.id);
 const APPLICATION_LABELS = Object.fromEntries(IN_ORDER.flatMap((s) => s.fields.map((f) => [`${s.id}.${f.id}`, `${s.title}, ${f.label}`])));
 function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }) {
   // The day they want to move in starts as today; the days gone by are theirs to say (DR-2292).
-  const [values, setValues] = useState(() => ({ 'unit.startDate': localToday(), ...(draft.current.values || {}) }));
-  const [unit, setUnit] = useState(preselect || draft.current.unit || (vacancies.length === 1 ? vacancies[0].id : ''));
+  // Closed before Send, it waits on their own phone (DR-2410). Our people typing for someone keep nothing.
+  const [waited, setWaited] = useState(() => (preview || draft.current.values ? null : readUnsent()));
+  const [values, setValues] = useState(() => ({ 'unit.startDate': localToday(), ...(waited?.values || {}), ...(draft.current.values || {}) }));
+  const [unit, setUnit] = useState(() => {
+    const was = draft.current.unit || waited?.unit || '';
+    return preselect || (vacancies.some((v) => v.id === was) ? was : '') || (vacancies.length === 1 ? vacancies[0].id : '');
+  });
+  const [onPhone, setOnPhone] = useState(false);
   const box = React.useRef(null);
   const top = React.useRef(null);
-  useEffect(() => { draft.current = { values, unit }; }, [draft, values, unit]);
+  useEffect(() => { draft.current = { ...draft.current, values, unit }; }, [draft, values, unit]);
   useEffect(() => {
     try { top.current.scrollIntoView({ block: 'start' }); } catch { /* it is already the whole page */ }
     top.current?.querySelector('[data-field]')?.focus({ preventScroll: true });
   }, []);
   const [sent, setSent] = useState(null);
+  useEffect(() => { if (!preview && !sent && draft.current.went !== JSON.stringify(values)) setOnPhone(keepUnsent({ values, unit })); }, [draft, preview, sent, values, unit]);
+  const startOver = () => { dropUnsent(); setWaited(null); setValues({ 'unit.startDate': localToday() }); };
   // A send that failed leaves every answer where it was typed (DR-2214).
   const [failed, setFailed] = useState('');
   const [busy, setBusy] = useState(false);
@@ -1001,6 +1010,7 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
     // The application is in first. Its papers follow; any that fail wait on the next page to be sent again.
     if (res.ok && res.applicationId && papers.length) setPapers((await sendPapers(res.applicationId, papers)).left);
     setBusy(false);
+    if (res.ok && !preview) { dropUnsent(); draft.current.went = JSON.stringify(values); }
     if (res.ok && res.applicationId) setPapersFor(res.applicationId);
     if (res.ok && res.applicationId && !preview) { keepMyApplication(res.applicationId, place); setKept(myKeptApplications()); setCopy(myCopyLines({ what: 'rental application', name, words: storedWords(words), answers: { Home: place, ...values }, labels: APPLICATION_LABELS })); }
     if (res.ok) setSent(preview ? `Filed for ${name}. It is on your Applications tab.` : 'Your application is in. We read every one ourselves, and we will call or text you about the next step.');
@@ -1024,6 +1034,12 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
         </p>
       )}
       <p className="pp-panel-note" style={{ marginTop: 0 }}>Every question is on this page. The ones marked <span className="pp-red font-semibold">Needed</span> must be answered before it can send. We call your landlords and your references before we decide.</p>
+      {waited && (
+        <p role="status" className="pp-panel-note" data-testid="apply-waited">
+          Welcome back. What you wrote before is still here. Any papers you picked need to be picked again.{' '}
+          <button type="button" className={`underline min-h-[44px] ${FOCUS_RING}`} onClick={startOver}>Erase it and start over</button>
+        </p>
+      )}
       <ApplicationFields values={values} set={set} blankNow={(key) => tried && check.missing.includes(key)} />
       <PickPapers papers={papers} setPapers={setPapers} />
       {preview && (
@@ -1035,6 +1051,12 @@ function ApplyForm({ vacancies, preselect = '', preview = false, draft, onBack }
       {/* SEND NEVER SITS GRAY (DR-2247). It said "Still needed: 4 required
           fields" and not which; four unanswered choices read as answered. */}
       <button type="button" disabled={busy} onClick={() => send()} className={`pp-btn ${FOCUS_RING}`}>{busy ? 'Sending…' : 'Send my application'}</button>
+      {onPhone && (
+        <p className="pp-panel-note" data-testid="apply-on-phone">
+          Not ready? You can close this and come back. What you wrote is kept on this phone only, for {KEPT_DAYS} days, and we do not see it until you press Send.
+          {!waited && <>{' '}<button type="button" className={`underline min-h-[44px] ${FOCUS_RING}`} onClick={startOver}>Erase it from this phone</button></>}
+        </p>
+      )}
       {!tried && missing.length > 0 && <p className="pp-panel-note" data-testid="apply-count">{missing.length} needed {missing.length === 1 ? 'answer' : 'answers'} to go.</p>}
       {looking && missing.length === 0 && blanks.length > 0 && <BeforeItGoes blanks={blanks} goTo={goTo} onSend={() => send(true)} busy={busy} ring={FOCUS_RING} />}
       {tried && missing.length > 0 && (

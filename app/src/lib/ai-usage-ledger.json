@@ -3859,6 +3859,21 @@
       "notes": "Built in the same session as DR-1361; neither video reachable from the cloud, so the public record was searched and the links filed for the NAS transcript road."
     },
     {
+      "id": "an-application-waits",
+      "date": "2026-12-26",
+      "task": "Unsent application answers wait on the applicant's own phone",
+      "drs": [
+        "DR-2410"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "a-test-may-not-pin-today",
       "date": "2026-11-09",
       "task": "The lane had stopped for two days: one test pinned the literal day it was written, so every open branch failed the same vitest shard. The three literals are derived from the clock the component reads.",
