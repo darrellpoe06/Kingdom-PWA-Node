@@ -405,7 +405,7 @@
 .kz-why{display:block;margin-top:.375rem;font-size:.72rem;font-weight:700;color:#5E4B8A}
 
 /* THE WHOLE SCREEN (Storybook.jsx): the page's picture and its words on one screen, the page turns under them, nothing scrolls. */
-.kz-fullbar{display:flex;justify-content:flex-end;margin-top:.5rem}
+.kz-fullbar{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end;margin-top:.5rem}
 .kz-fullbar .kz-act{flex:0 0 auto;min-height:44px}
 .kz-story.kz-full{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;gap:.375rem;margin:0;padding:max(.5rem,env(safe-area-inset-top)) .5rem max(.5rem,env(safe-area-inset-bottom));background:#FFF8E7;overflow:hidden}
 .kz-story.kz-full .kz-full-hide{display:none}
@@ -423,3 +423,66 @@
   .kz-story.kz-full .kz-book .kz-page{flex:1 1 0;max-height:none}
   .kz-story.kz-full .kz-bubble{display:none}
 }
+
+/* THE LESSON, PAGE BY PAGE (KidsReader.jsx, DR-2398): Read to me on top, one big number, its words, the picture. */
+.kz-rd{margin-top:.75rem;background:#fff;border:3px solid var(--kz-purple);border-radius:1.375rem;overflow:hidden;color:var(--kz-ink)}
+.kz-rd-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.625rem;background:linear-gradient(135deg,var(--kz-purple),var(--kz-blue))}
+.kz-rd-bar .kz-act{flex:0 0 auto;min-height:3rem;min-width:3rem;font-size:.86rem}
+.kz-rd-bar .kz-readme{flex:1 1 12rem;min-height:3.75rem;font-size:1.2rem;border:3px solid #fff}
+.kz-rd-bar .kz-readme svg{width:28px;height:28px}
+.kz-rd-bar .kz-readme.blue{background:#1E5FD0}.kz-rd-bar .kz-readme.orange{background:var(--kz-orange-ink)}
+.kz-pair{display:inline-flex;gap:.25rem}
+.kz-rd-book{display:flex;flex-direction:column}
+.kz-rd-art{position:relative;aspect-ratio:16/9;overflow:hidden;background:#1A1012}
+.kz-rd-art img,.kz-rd-art .kz-shot,.kz-rd-art .kz-slot,.kz-rd-art .kz-interim{width:100%;height:100%;object-fit:cover;border-radius:0}
+.kz-rd-art img{transition:transform 9s ease-out,object-position 9s ease-out;transform:scale(1.03)}
+.kz-rd-art[data-look="1"] img{transform:scale(1.12);object-position:70% 40%}
+.kz-rd-art[data-look="2"] img{transform:scale(1.07);object-position:30% 50%}
+.kz-rd-art[data-look="3"] img{transform:scale(1.15);object-position:50% 30%}
+.kz-rd-text{padding:.875rem 1rem 1rem}
+.kz-rd-page+.kz-rd-page{margin-top:1.25rem;padding-top:1.25rem;border-top:3px dotted var(--kz-butter)}
+.kz-rd-page{scroll-margin-top:1rem}
+.kz-rd-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.kz-num{display:inline-grid;place-items:center;min-width:4.5rem;height:4.5rem;padding:0 .75rem;border-radius:1.375rem;background:var(--kz-purple);color:#fff;font-size:3rem;line-height:1;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.kz-num.star{background:var(--kz-sun);color:var(--kz-ink)}
+.kz-rd-lead{flex:1;min-width:0}
+.kz-rd-lead .kz-rd-title{margin:0}
+.kz-num{flex:0 0 auto}
+.kz-rd-word{font-weight:900;font-size:1.1rem;color:var(--lc-red)}
+.tz .kz-rd-word{color:var(--lc-gold)}
+.kz-hear{flex:0 0 auto;min-width:48px}.kz-hear.blue{background:#1E5FD0}
+.kz-hear svg{width:24px;height:24px}
+.kz-rd-title{margin:0 0 .5rem;font-size:1.3rem;line-height:1.25;font-weight:900;color:var(--kz-purple);text-wrap:balance}
+.kz-rd-words{margin:0;font-size:1.25rem;line-height:1.6;font-weight:600}
+.kz-rd-words.verse{font-family:var(--lc-display,Georgia,serif);font-size:1.4rem}
+.kz-rd .kz-ref{display:block;margin-top:.5rem;font-weight:900;font-size:.86rem;letter-spacing:.08em;color:var(--lc-red)}
+.kz-rd-foot{padding:0 1rem 1rem}
+.kz-rd-where{font-size:.86rem;font-weight:800;color:#5E4B8A}
+.kz-rd-where .kz-bar{background:var(--kz-butter)}
+.kz-rd-foot .kz-act{min-height:3.5rem;font-size:1.05rem}
+.kz-rd-foot .kz-act.green{background:#0B7A31}
+.kz-rd.kz-full{position:fixed;inset:0;z-index:200;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:#FFF8E7}
+.kz-rd.kz-full .kz-rd-bar{flex:0 0 auto}
+.kz-rd.kz-full .kz-rd-book{flex:1 1 auto;min-height:0}
+.kz-rd.kz-full .kz-rd-art{flex:1 1 34%;min-height:0;aspect-ratio:auto}
+.kz-rd.kz-full .kz-rd-text{flex:0 1 auto;max-height:72%;overflow-y:auto;overscroll-behavior:contain}
+.kz-rd.kz-full .kz-rd-words{font-size:1.5rem}
+.kz-rd.kz-full .kz-rd-foot{flex:0 0 auto;padding-top:.375rem}
+.kz-rd.kz-full.all .kz-rd-art{flex-basis:22%}
+.tz .kz-rd,.tz .kz-rd.kz-full{background:var(--tz-card);color:var(--tz-ink);border-color:var(--lc-gold)}
+.tz .kz-rd-title,.tz .kz-rd-where{color:var(--lc-gold)}
+.tz .kz-rd .kz-ref{color:var(--lc-gold)}
+@media (orientation:landscape){
+  .kz-rd.kz-full .kz-rd-book{flex-direction:row}
+  .kz-rd.kz-full .kz-rd-art,.kz-rd.kz-full.all .kz-rd-art{flex:1 1 0}
+  .kz-rd.kz-full .kz-rd-text{flex:1.2 1 0;max-height:none}
+}
+@media (min-width:700px){
+  .kz-rd-words{font-size:1.5rem}.kz-rd-title{font-size:1.6rem}.kz-rd-text{padding:1.25rem 1.5rem}
+  .kz-rd.kz-full .kz-rd-words{font-size:2rem;line-height:1.5}.kz-rd.kz-full .kz-rd-title{font-size:2.1rem}
+  .kz-num{min-width:6rem;height:6rem;font-size:4.25rem}
+  .kz-rd-foot{padding:0 1.5rem 1.25rem}
+}
+@media (min-width:700px) and (orientation:portrait){.kz-rd.kz-full .kz-rd-art{flex:0 1 42%}.kz-rd.kz-full .kz-rd-text{flex:1 1 auto;max-height:none}}
+@media (prefers-reduced-motion:reduce){.kz-rd-art img{transition:none}}
+.kz-talk{min-height:48px;display:flex;align-items:center;font-weight:900;font-size:1.05rem;cursor:pointer}

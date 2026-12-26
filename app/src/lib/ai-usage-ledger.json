@@ -5857,6 +5857,21 @@
       "notes": ""
     },
     {
+      "id": "2026-12-25-kids-read-to-me",
+      "date": "2026-12-25",
+      "task": "Kids lessons read aloud full screen",
+      "drs": [
+        "DR-2398"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 24,
+      "notes": ""
+    },
+    {
       "id": "money-workbook-routing-2026-12-16",
       "date": "2026-12-16",
       "task": "Route multi-sheet workbooks from the Upload panel to the review screen",
