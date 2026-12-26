@@ -4276,6 +4276,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll659-nas-6a8ffeff",
+      "date": "2026-12-26",
+      "task": "L659 The Unseen Realm — Exploring the Supernatural in Scripture: a Living Lesson built on the NAS by the lesson builder from row(s) b9390dce, written by tower-right",
+      "drs": [
+        "DR-2409"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 150473,
+        "out": 26570
+      },
+      "costUsd": null,
+      "wallClockHours": 0.51,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1372-the-tail-is-a-dropdown",
       "date": "2026-11-06",
       "task": "The lesson timeline/figures and the TALK ABOUT IT TOGETHER tail fold closed as optional dropdowns; the voice reads the teaching and the stories and skips the tail unless asked; a seven-case gate",
