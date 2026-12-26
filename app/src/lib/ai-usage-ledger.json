@@ -4872,6 +4872,21 @@
       "notes": ""
     },
     {
+      "id": "member-told-first",
+      "date": "2026-12-26",
+      "task": "A member is told before a home disappears",
+      "drs": [
+        "DR-2415"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "l569-formed-to-be-inhabited",
       "date": "2026-12-22",
       "task": "L569: He formed it to be inhabited",

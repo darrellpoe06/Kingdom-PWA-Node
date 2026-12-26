@@ -1,7 +1,7 @@
 // Rentals + PropertyDetails + EQUIPMENT_CATEGORIES — extracted from
 // monolith (r34) per MODULAR-EXTENSIBILITY.md. Largest single extraction
 // of the refactor pass. Includes RentCast prefill connector wiring.
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react'; import { askToDeleteHome } from '../lib/ask-to-delete-home.js';
 import { MetricCell, SectionTitle } from './shared.jsx';
 import { RentCastPrefill } from './connectors/RentCast.jsx';
 import { findRelatedAuto } from '../poe-financial-mvp-v28.jsx';
@@ -1512,7 +1512,7 @@ function Rentals({ rentals, entities, totals, snowballSort, setSnowballSort, sno
     }
     cancelPropForm();
   };
-  const confirmDeleteProp = (r) => { if (confirm(`Delete property "${r.name}"? Snowball math will recompute without it.`)) deleteRental(r.id); };
+  const confirmDeleteProp = (r) => askToDeleteHome(r, deleteRental); // who is asking is read first (DR-2415)
 
   // Restore a multi-unit building's separate doors. The reported 805 N Prospect
   // regression collapsed a four-plex to ONE door (losing per-unit records). This
