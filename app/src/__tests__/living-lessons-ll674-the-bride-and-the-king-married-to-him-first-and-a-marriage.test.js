@@ -31,10 +31,13 @@ describe('LL674: the care in it', () => {
   const all = { adult: lesson.lesson, ...lesson.levels };
   it('the newlywed year is time off from war and business, never from Yahweh, at every age', () => {
     for (const [who, t] of Object.entries(all)) {
-      expect(t, who).toMatch(/not let off from Yahweh|Did they stop loving Yahweh that year\? No!|did not get a year off from Yahweh|excuses the man from war and business only|never excused the couple from Yahweh/);
+      expect(t, who).toMatch(
+        /not let off from Yahweh|Did they stop loving Yahweh that year\? No!|did not get a year off from Yahweh|excuses the man from war and business only|never excused the couple from Yahweh/
+      );
     }
   });
   it('nobody is told to stay where they are hurt, at any age', () => {
-    for (const [who, t] of Object.entries(all)) expect(t, who).toMatch(/get to safety|tell a grown-up you trust|Tell an adult you trust|tell a trusted adult|required to remain in danger/);
+    for (const [who, t] of Object.entries(all))
+      expect(t, who).toMatch(/get to safety|tell a grown-up you trust|Tell an adult you trust|tell a trusted adult|required to remain in danger/);
   });
 });
