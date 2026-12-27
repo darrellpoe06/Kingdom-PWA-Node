@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 379,
+    "tables": 385,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -1049,6 +1049,42 @@
     {
       "table": "church_capital_projects",
       "definedIn": "infra/supabase/migrations-auto/0030-church-capital-projects.sql",
+      "rls": true,
+      "policies": 4
+    },
+    {
+      "table": "church_class_honors",
+      "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_class_marks",
+      "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_class_reads",
+      "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "church_class_students",
+      "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
+      "rls": true,
+      "policies": 4
+    },
+    {
+      "table": "church_class_teachers",
+      "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
+      "rls": true,
+      "policies": 4
+    },
+    {
+      "table": "church_classes",
+      "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
       "rls": true,
       "policies": 4
     },

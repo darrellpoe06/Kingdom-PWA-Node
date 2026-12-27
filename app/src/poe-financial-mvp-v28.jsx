@@ -164,7 +164,7 @@ import { FeedbackModal, FeedbackPromotePanel } from './components/FeedbackCenter
 import {
   About, Contractors1099, Cart, Practice, CRM, Markets, Rentals, PropertiesApp, Opportunities,
   Engagement, Choir, ServiceProgram, ChurchLearn, ConferenceModule,
-  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, BusMinistry, ChurchMinistriesTab,
+  EventCenterModule, ConferenceVariance, ChurchObservation, EventManagement, BusMinistry, ChurchClasses, ChurchMinistriesTab,
   Pulpit, ScriptureLibrary, CommandServeCenter, ChurchVideoWall, DeviceInventory, ChurchInfraPlan, ThinkingSpace,
   CreationWorkspace, VoiceStudio, WorkflowScribe, Study, BooksTransactions, HarvestLedger, Library, MoneySurfaces,
   Inventory, Forecast, AdminConsole, ChefCorner, RoadTo150, Games, TVTime, Messages, AdvocacyCases, DataLiberation, Cameras, Vault, ResearchSection, Storefront,
@@ -4632,7 +4632,7 @@ ${THEME_CSS}
           </SectionBoundary>
         )}
         {view === 'church' && churchView === 'ministries' && <ChurchMinistriesTab onOpen={(s) => s && s.sub && setChurchView(s.sub)} onFeedback={(k) => setFeedbackOpen(k)} />}
-        {view === 'church' && churchView === 'bus' && <BusMinistry church={data.church} />}
+        {view === 'church' && churchView === 'bus' && <BusMinistry church={data.church} />}{view === 'church' && churchView === 'classes' && <ChurchClasses />}
         {view === 'church' && churchView === 'institute' && <ChurchInstitute church={data.church} setChurchView={setChurchView} instanceId={churchAccess.instanceId} myUserId={authSession?.user?.id || null} isOffice={!reviewerMode && ['owner','admin'].includes(churchAccess.role)} studioDefaultOn /* the new Institute for every member (DR-1664) */ studentName={personaName(personaOf(authSession?.user?.email)) || authSession?.user?.user_metadata?.full_name || null} learnerRecords={learnerRecords} quizState={data.classQuiz || {}} progress={data.classProgress || {}} />}
         {view === 'church' && churchView === 'youth' && <YouthZone church={data.church} signedIn={!!authSession} setChurchView={setChurchView} />}
         {view === 'church' && churchView === 'members' && <ChurchMembers />}
