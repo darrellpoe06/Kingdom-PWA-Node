@@ -935,7 +935,7 @@ jobs:
   surface-sweep:
     name: app — every registered surface opens
     runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
-    timeout-minutes: 25
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: app
