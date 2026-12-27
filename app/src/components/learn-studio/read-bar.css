@@ -1,0 +1,40 @@
+/* The reading bar sits on top of the reading controls, black and gold like the voice's bar. */
+.le-readbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #160d0f;
+  color: #fff;
+}
+.le-readbar-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.22);
+}
+.le-readbar-track > div {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--le-gold, #e7b23c);
+}
+.le-readbar-words {
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.le-readbar-words::first-letter {
+  text-transform: uppercase;
+}
+.le-readtime {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 0.9375rem;
+}
+/* The kids' page has no bar of controls that stays, so the bar itself stays. */
+.kz-rd > .le-readbar {
+  position: sticky;
+  bottom: var(--chrome-dock-h, 0px);
+  z-index: 2;
+}

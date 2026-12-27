@@ -45,6 +45,7 @@ import LessonFigures from '../LessonFigures.jsx';
 import LessonVideo from '../LessonVideo.jsx'; // the lesson's recording, the same player as the classic page
 import StudyMode from './StudyMode.jsx';
 import WordFirst from './WordFirst.jsx';
+import ReadBar, { ReadTime } from './ReadBar.jsx';
 import { Icon, CoverImage, saved, KeyPoints, ScriptureList, MoreLessons } from './lesson-parts.jsx';
 export { Icon };
 import LessonEnd, { LengthChoice } from './LessonEnd.jsx';
@@ -1138,9 +1139,8 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
   const textRef = useRef(null);
   const followRef = useRef({ follow: null, spans: [] });
   const count = paragraphs.length;
-  // `page` is now simply the paragraph at the reading line -- Read is one
-  // continuous scroll (Darrell, 2026-11-25: "No turning pages just scrolling
-  // down"). It is still kept by the parent so the place survives mode trips.
+  // `page` is the paragraph at the reading line; Read is one continuous scroll (Darrell, 2026-11-25:
+  // "No turning pages just scrolling down"). The parent keeps it so the place survives mode trips.
   const page = Math.max(0, Math.min(count - 1, rawPage));
   const narrating = n.status !== 'idle';
   const isPlaying = n.status === 'playing';
@@ -1271,6 +1271,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
             <span aria-hidden="true" />
           </div>
         )}
+        <ReadTime paragraphs={paragraphs} level={level} aloud={n.total} />
         <button type="button" className={`le-aloud-cta ${isPlaying ? 'on' : ''} ${RING}`} onClick={readAloud} aria-pressed={isPlaying}>
           <Icon name="speaker" size={20} />
           <span>{isPlaying ? 'Pause Read Aloud' : n.status === 'paused' ? 'Resume Read Aloud' : 'Read Aloud'}</span>
@@ -1384,6 +1385,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
             })}
           </ol>
         )}
+        {!narrating && <ReadBar paragraphs={paragraphs} level={level} textRef={textRef} line={READING_LINE} />}
         {narrating && (
           <div className="le-narrate" role="group" aria-label="Read Aloud">
             <div className="le-narrate-progress" aria-hidden="true">
