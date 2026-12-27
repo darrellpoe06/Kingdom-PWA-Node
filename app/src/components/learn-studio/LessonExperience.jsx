@@ -28,7 +28,7 @@ export { mapSegmentsToParagraphs };
 import { motionBehavior } from '../../lib/gentle-motion.js';
 import { buildFollowMap, alignSegmentSpans, rangeFor, highlightSegment, clearReadingHighlights } from '../../lib/read-follow.js';
 import LessonStories from '../LessonStories.jsx';
-import LessonPeople from '../LessonPeople.jsx';
+import LessonPeople, { HeardAcross } from '../LessonPeople.jsx';
 import { withPeople } from '../../lib/lesson-people.js';
 import LessonNav from './LessonNav.jsx';
 import LikeButton, { useDoubleTapLike } from '../LikeButton.jsx';
@@ -138,7 +138,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   if (young) {
     return (
       <section className="le-conversation" aria-label="Stories" data-read-skip="" data-young="true">
-        {level === 'child' && <LessonPeople lesson={lesson} withGrownUp />}
+        {level === 'child' && <LessonPeople lesson={lesson} withGrownUp />}<HeardAcross lesson={lesson} />
         <LessonVideo lesson={lesson} />
         <LessonFigures module={lesson} />
         {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
@@ -151,7 +151,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   }
   return (
     <section className="le-conversation" aria-label="Stories and perspectives" data-read-skip="">
-      <LessonVideo lesson={lesson} />
+      <HeardAcross lesson={lesson} /><LessonVideo lesson={lesson} />
       <LessonFigures module={lesson} />
       {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
       <h2 className="le-conversation-title">Stories &amp; Perspectives</h2>

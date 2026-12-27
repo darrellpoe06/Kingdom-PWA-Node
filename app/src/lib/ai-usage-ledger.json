@@ -7465,6 +7465,21 @@
       "notes": ""
     },
     {
+      "id": "people-in-courses-20261227",
+      "date": "2026-12-27",
+      "task": "The people who use it are heard in the course",
+      "drs": [
+        "DR-2450"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "dr-1906-writer-told-the-rule",
       "date": "2026-12-15",
       "task": "Trace 33 days of talkTogether failures on both waiting lesson rows to a disagreement DR-0733 forbids: the gate counts three directions in six places, the writer's prompt described at most seven sentences and never named the adult band. Correct the prompt; make the agreement a test that runs the prompt's own examples through the gate's own patterns",

@@ -29,6 +29,7 @@ import { readingTextFor as shownText } from '../components/learn-studio/LessonEx
 import { withoutClearNames } from '../lib/clear-names.js';
 import { buildLessonArc, readAloudTextFromArc } from '../lib/lesson-flow.js';
 import { prayerParagraph } from '../lib/lesson-prayer.js';
+import { peopleReading } from '../lib/lesson-people.js';
 // The reading ends in prayer (Darrell 2026-12-07, lesson-prayer.js). What stood
 // last before it still stands last before it: this takes the prayer off, after
 // proving it is there, so each older claim is checked against the teaching.
@@ -53,6 +54,11 @@ const bare = (s) => String(s).replace(/\s+/g, '');
 const raw = new Map();
 for (const c of learnInventory()) for (const l of c.lessons) raw.set(`${c.key}::${l.id}`, l);
 const records = RECORDS.records;
+
+const alone = (text, lesson, level) => {
+  const part = peopleReading(lesson, level);
+  return part ? text.replace(part, () => '') : text;
+};
 
 describe('every presented lesson answers its title', () => {
   it('every presented lesson is answered: an audited entry, or the answer written into its own source', () => {
@@ -94,7 +100,8 @@ describe('every presented lesson answers its title', () => {
         const author = authorAdult(l);
         if (author.startsWith(TITLE_LEAD)) continue;
         const m = withTitleAnswer(l, entry);
-        const read = beforePrayer(readingTextFor(m, 'adult'), m, 'adult');
+        // The people who use it stand after the Word, whole and by themselves (DR-2450). Lifted out, the author's words are all there.
+        const read = alone(beforePrayer(readingTextFor(m, 'adult'), m, 'adult'), l, 'adult');
         if (entry.open && !read.startsWith(`${TITLE_LEAD} `)) bad.push(`${id}: does not open on the answer`);
         if (!read.endsWith(entry.close)) bad.push(`${id}: the last thing read before the prayer is not the answer`);
         // Every character of the author, in order. Spacing is not compared: the reading starts a new
@@ -104,7 +111,7 @@ describe('every presented lesson answers its title', () => {
         if (
           squash(readingTextFor(l, 'adult')).length &&
           !squash(read).includes(
-            squash(beforePrayer(readingTextFor(l, 'adult'), l, 'adult'))
+            squash(alone(beforePrayer(readingTextFor(l, 'adult'), l, 'adult'), l, 'adult'))
               .replace(squash(author), '')
               .trim()
           )
@@ -112,7 +119,7 @@ describe('every presented lesson answers its title', () => {
           bad.push(`${id}: a story changed`);
         for (const band of ['teen', 'senior']) {
           if (!own(l.levels && l.levels[band]) || !entry[band] || band === ADULT_FALLBACK.find((k) => !own(l.lesson) && own(l.levels && l.levels[k]))) continue;
-          const r = beforePrayer(readingTextFor(m, band), m, band);
+          const r = alone(beforePrayer(readingTextFor(m, band), m, band), l, band);
           if (entry[band].close && !r.endsWith(entry[band].close)) bad.push(`${id}: ${band} does not end on the answer`);
           if (!squash(r).includes(squash(l.levels[band]))) bad.push(`${id}: ${band} text is not intact`);
         }
