@@ -43,47 +43,94 @@ describe('whose voice', () => {
 
 describe('a lesson keeps the kind of voice it began in', () => {
   class FakeAudio {
-    set src(v) { this._s = v; if (String(v).startsWith('clip')) setTimeout(() => this.onended && this.onended(), 1); }
-    get src() { return this._s; }
-    play() { return Promise.resolve(); }
+    set src(v) {
+      this._s = v;
+      if (String(v).startsWith('clip')) setTimeout(() => this.onended && this.onended(), 1);
+    }
+    get src() {
+      return this._s;
+    }
+    play() {
+      return Promise.resolve();
+    }
     pause() {}
   }
-  const lesson = 'The first sentence is here for us to read together today. The second sentence comes right after it in the reading. The third sentence is the last one we will hear now.';
+  const lesson =
+    'The first sentence is here for us to read together today. The second sentence comes right after it in the reading. The third sentence is the last one we will hear now.';
   const start = (voices, fails) => {
-    const asked = []; const phone = []; const notes = []; const states = [];
+    const asked = [];
+    const phone = [];
+    const notes = [];
+    const states = [];
     const base = (o) => ({
-      status: 'idle', setVoice(v) { phone.push(['voice', v.voiceURI]); }, setPitch(p) { phone.push(['pitch', p]); }, setRate() {},
-      load(t) { phone.push(['load', t]); }, play() { phone.push(['play']); o.onState({ status: 'playing', segmentIndex: 0 }); }, pause() {}, resume() {}, stop() {},
+      status: 'idle',
+      setVoice(v) {
+        phone.push(['voice', v.voiceURI]);
+      },
+      setPitch(p) {
+        phone.push(['pitch', p]);
+      },
+      setRate() {},
+      load(t) {
+        phone.push(['load', t]);
+      },
+      play() {
+        phone.push(['play']);
+        o.onState({ status: 'playing', segmentIndex: 0 });
+      },
+      pause() {},
+      resume() {},
+      stop() {},
     });
     const make = chosenVoiceNarrator({
-      readVoiceId: () => 'system', base, AudioCtor: FakeAudio, hasKey: () => true, audioRoad: () => true, phoneVoices: () => voices,
-      systemClipFor: (g) => async (t, i) => { asked.push([g, i]); return fails(i, asked) ? { error: 'voice-lite-500' } : { url: `clip${i}` }; },
+      readVoiceId: () => 'system',
+      base,
+      AudioCtor: FakeAudio,
+      hasKey: () => true,
+      audioRoad: () => true,
+      phoneVoices: () => voices,
+      systemClipFor: (g) => async (t, i) => {
+        asked.push([g, i]);
+        return fails(i, asked) ? { error: 'voice-lite-500' } : { url: `clip${i}` };
+      },
     });
     const n = make({ onNote: (x) => notes.push(x), onState: (s) => states.push(s) });
-    n.load(lesson); n.play();
+    n.load(lesson);
+    n.play();
     return { n, asked, phone, notes, states };
   };
   it('asks for the man, the same as the page reader does', async () => {
-    const r = start([MAN], () => false); await wait();
+    const r = start([MAN], () => false);
+    await wait();
     expect(new Set(r.asked.map((a) => a[0]))).toEqual(new Set(['male']));
   });
   it('waits at the sentence when this phone has only a woman, and goes on only after play', async () => {
-    const r = start([WOMAN], (i) => i >= 1); await wait(60);
+    const r = start([WOMAN], (i) => i >= 1);
+    await wait(60);
     expect(r.phone).toEqual([]);
     expect(r.states.at(-1)).toEqual({ status: 'paused', segmentIndex: 1 });
     expect(r.notes.at(-1)).toBe(waitingLine('male'));
-    r.n.resume(); await wait(60);
+    r.n.resume();
+    await wait(60);
     expect(r.phone.some((p) => p[0] === 'play')).toBe(true);
     expect(r.phone.find((p) => p[0] === 'pitch')[1]).toBeLessThan(1);
   });
   it('goes on by itself in a man’s voice when the phone has one', async () => {
-    const r = start([WOMAN, MAN], (i) => i >= 1); await wait(60);
+    const r = start([WOMAN, MAN], (i) => i >= 1);
+    await wait(60);
     expect(r.phone[0]).toEqual(['voice', 'm']);
     expect(r.phone.some((p) => p[0] === 'play')).toBe(true);
   });
   it('one sentence that did not come is asked for again, and the voice never changes', async () => {
     let missed = false;
-    const r = start([WOMAN], (i) => { if (i === 1 && !missed) { missed = true; return true; } return false; }); await wait(80);
+    const r = start([WOMAN], (i) => {
+      if (i === 1 && !missed) {
+        missed = true;
+        return true;
+      }
+      return false;
+    });
+    await wait(80);
     expect(r.phone).toEqual([]);
     expect(r.asked.filter((a) => a[1] === 1)).toHaveLength(2);
   });
