@@ -28,6 +28,7 @@ Every reader, at five ages, in both apps, and the readers of L669.
 4. **He was right about our own words.** L669's question asked whether the good news reached Africans before the slave ships, which makes the crime the center of the story. It now asks where in the Word we meet a man of Africa reading Isaiah, and one line of the lesson begins at the beginning.
 5. Many forms of church are met with neither contempt nor a free pass: one Head, and His Word tries every church, ours first.
 6. The show is not named. Nothing about how people look is said of them as a fact; it is told as his own first impression, and as what listening changed.
+7. Its long title pushed Read Aloud off the first phone screen, caught by the latest-title-and-play-by-taps journey. Read Aloud now stands directly under the title, ahead of the lesson number and the reading time, so the length of a title cannot do it again as easily.
 
 ## Gaps
 
