@@ -16,7 +16,8 @@
 // type, or no navigator.connection at all (iOS Safari, Firefox) is NOT
 // unmetered: there the button stays the way (DR-1482).
 // =============================================================================
-import { checkDeviceVoice, downloadDeviceVoice } from './device-voice.js';
+import { checkDeviceVoice } from './device-voice.js';
+import { keepDeviceVoice } from './device-voice-piece.js';
 
 const UNMETERED = new Set(['wifi', 'ethernet']);
 
@@ -31,22 +32,27 @@ export function connectionIsUnmetered(nav) {
 // One keep per session at most: set the moment a download starts (or the
 // voice is found already kept or unsupported), never on a metered check, so
 // a reading started on cellular and the next on wifi still keeps it.
-const session = { settled: false, done: null };
+const session = { settled: {}, done: null };
 
 /** Tests only. */
 export function _resetKeepVoiceOnWifi() {
-  session.settled = false;
+  session.settled = {};
   session.done = null;
 }
 
 /**
- * Start keeping the man's voice on this phone, in the background, when the
- * reading is in the man's voice, the connection is unmetered and the voice is
- * not yet kept. Never throws, never awaited by the reading; failures are
+ * Start keeping the reading's own voice on this phone, in the background, when
+ * the connection is unmetered and the voice is not yet kept. Never throws, never awaited by the reading; failures are
  * written to the reader's trip through `note`.
  * @returns {Promise<{ started?: true, done?: Promise<object>, skipped?: string }>}
  */
-export async function keepVoiceOnWifi({ voice, nav = globalThis.navigator, check = checkDeviceVoice, download = downloadDeviceVoice, note } = {}) {
+export async function keepVoiceOnWifi({
+  voice,
+  nav = globalThis.navigator,
+  check = checkDeviceVoice,
+  download = ({ voice: v }) => keepDeviceVoice(v),
+  note,
+} = {}) {
   const say = (detail) => {
     try {
       if (note) note('keep-voice', detail);
@@ -54,21 +60,22 @@ export async function keepVoiceOnWifi({ voice, nav = globalThis.navigator, check
       /* the trip is best effort */
     }
   };
-  if (voice !== 'male') return { skipped: 'not-the-man' };
-  if (session.settled) return { skipped: 'once' };
+  // Whichever voice was picked, the man's or the woman's (DR-2428).
+  if (voice !== 'male' && voice !== 'female') return { skipped: 'no-voice' };
+  if (session.settled[voice]) return { skipped: 'once' };
   if (!connectionIsUnmetered(nav)) return { skipped: 'not-unmetered' };
   let dv;
   try {
-    dv = await check({ voice: 'male' });
+    dv = await check({ voice });
   } catch (_) {
     return { skipped: 'check-failed' };
   }
-  if (session.settled) return { skipped: 'once' };
-  session.settled = true;
+  if (session.settled[voice]) return { skipped: 'once' };
+  session.settled[voice] = true;
   if (!dv || dv.state !== 'downloadable') return { skipped: (dv && dv.state) || 'unknown' };
   say({ started: true, type: String((nav && nav.connection && nav.connection.type) || '') });
   session.done = Promise.resolve()
-    .then(() => download({ voice: 'male' }))
+    .then(() => download({ voice }))
     .then(
       (r) => {
         if (r && r.ok) say({ kept: true, bytes: r.bytes || 0 });

@@ -17,9 +17,10 @@
 // =============================================================================
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  checkDeviceVoice, downloadDeviceVoice, synthesizeOnDevice, measureDownloadSize,
+  checkDeviceVoice, synthesizeOnDevice, measureDownloadSize,
   removeDeviceVoice, releaseDeviceVoice, speedVerdict, mb, DEVICE_VOICES,
 } from '../lib/device-voice.js';
+import { keepDeviceVoice, forgetDeviceVoice } from '../lib/device-voice-piece.js';
 
 // KJV John 1:1, verbatim from public/bible/kjv/John.json.
 export const DEVICE_SAMPLE = 'In the beginning was the Word, and the Word was with God, and the Word was God.';
@@ -66,7 +67,7 @@ export default function DeviceVoiceCard() {
 
   const download = async () => {
     setBusy('download'); setError(''); setProgress({ loaded: 0, total: size || 0, exact: !!size });
-    const r = await downloadDeviceVoice({ voice, expectedBytes: size || undefined, onProgress: (p) => setProgress(p) });
+    const r = await keepDeviceVoice(voice, { expectedBytes: size || undefined, onProgress: (p) => setProgress(p) });
     setBusy('');
     if (r.error) setError(`The download stopped (${r.error}). Nothing half-finished was kept; press Download to try again.`);
     setProgress(null);
@@ -93,6 +94,7 @@ export default function DeviceVoiceCard() {
   const remove = async () => {
     releaseDeviceVoice();
     await removeDeviceVoice({ voice });
+    forgetDeviceVoice(voice);
     setSample(null);
     refresh(voice);
   };
