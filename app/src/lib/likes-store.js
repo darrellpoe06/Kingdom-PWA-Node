@@ -61,7 +61,10 @@ export function setAllSort(v) {
   }
 }
 
-const db = async () => (await import('./supabase.js')).supabase;
+// Handed in by lib/likes.js, the screens' side of this store. The lesson books lean on this file for their order, and a book
+// that named the database's file would be renamed with every release (DR-2459).
+export const likesDb = { open: null };
+const db = async () => likesDb.open();
 
 /** Read the counts. A failed read keeps what is shown and is asked again next time. */
 export function loadLikes(kind, { client = null, again = false } = {}) {

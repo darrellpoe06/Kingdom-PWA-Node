@@ -26,6 +26,7 @@ function worker(net) {
       put: async (r, res) => void m.set(key(r), res),
       match: async (r) => m.get(key(r)),
       keys: async () => [...m.keys()].map((url) => ({ url })),
+      delete: async (r) => m.delete(key(r)),
     };
   };
   const caches = {
@@ -112,6 +113,29 @@ describe('keeping the rest of the app', () => {
   it('on Wi-Fi all of it; on cellular only what this person has opened, under its new name', async () => {
     expect(await run(true)).toEqual([true, true]);
     expect(await run(false)).toEqual([true, false]);
+  });
+});
+
+describe('the lesson books', () => {
+  const book = `${A}learn-courses-WEEKWK01.js`;
+  it('stay on the phone through a release, and are not fetched again', async () => {
+    const asked = [];
+    const w = worker(async (p) => (asked.push(p), p.endsWith('.js') ? reply(p) : reply(page('main-NEWNEW11.js'))));
+    await old(w);
+    await w.cache('poetech-keep-lessons').put(book, reply('the book'));
+    await w.wait('install');
+    await w.wait('activate');
+    await w.wait('message', { data: { type: 'KEEP_APP', files: [book, `${A}main-NEWNEW11.js`], all: true } });
+    expect((await w.cache('poetech-keep-lessons').match(book)).body).toBe('the book');
+    expect(asked).not.toContain(book);
+  });
+  it('a book no release names any more is let go', async () => {
+    const w = worker(async (p) => (p.endsWith('.js') ? reply(p) : reply(page('main-NEWNEW11.js'))));
+    await w.wait('install');
+    await w.cache('poetech-keep-lessons').put(book, reply('last week'));
+    const now = `${A}learn-courses-WEEKWK02.js`;
+    await w.wait('message', { data: { type: 'KEEP_APP', files: [now], all: true } });
+    expect((await w.cache('poetech-keep-lessons').keys()).map((r) => r.url.split('/').pop())).toEqual(['learn-courses-WEEKWK02.js']);
   });
 });
 

@@ -45,6 +45,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LEARN_CATALOG } from '../app/src/lib/learn-catalog.js';
 import { learnInventory } from '../app/src/lib/learn-presentation/integrity.js';
 import { plainWordsFor } from '../app/src/lib/learn-plain-words.js';
 import { stems, scriptureRefs } from '../app/src/lib/learn-discover-text.js';
@@ -63,6 +64,7 @@ function peopleSaid(id) {
   return [...r.people.flatMap((p) => [p.name, ...p.said.flatMap((s) => [s.point, s.detail || ''])]), ...Object.values(r.works || {})].join(' ');
 }
 const OUT = join(ROOT, 'app/src/lib/learn-discover-index.json');
+const SHELF = join(ROOT, 'app/src/lib/learn-shelf.json');
 const WEIGHTS = join(ROOT, 'scripts/learn-discover-weights.json');
 const CHECK = process.argv.includes('--check');
 const REFRESH = process.argv.includes('--refresh-weights');
@@ -210,14 +212,26 @@ if (!weights) {
   writeFileSync(WEIGHTS, `{"note":${JSON.stringify(weights.note)},"N":${weights.N},"df":{\n${rows.join(',\n')}\n}}\n`);
 }
 const next = serializeIndex(buildIndex({ weights }));
+// The shelf without the books (app/src/lib/learn-shelf.js): written first, so the index stays the newest of the two.
+const shelf = `${JSON.stringify({
+  schema: 1,
+  courses: LEARN_CATALOG.map((c) => ({
+    key: c.key,
+    wiring: c.wiring,
+    helperTag: c.helperTag || null,
+    meta: { key: c.key, title: c.meta.title, category: c.meta.category || null, tagline: c.meta.tagline || '' },
+    lessons: c.buildScheduleRows().length,
+  })),
+})}\n`;
 if (CHECK) {
   const have = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
-  if (have !== next) {
+  if (have !== next || !existsSync(SHELF) || readFileSync(SHELF, 'utf8') !== shelf) {
     console.error('learn-discover-index.json is out of date. Run: cd app && npx vite-node ../scripts/derive-learn-discover-index.mjs');
     process.exit(1);
   }
   console.log('learn-discover-index.json is current.');
 } else {
+  writeFileSync(SHELF, shelf);
   writeFileSync(OUT, next);
   const j = JSON.parse(next);
   console.log(

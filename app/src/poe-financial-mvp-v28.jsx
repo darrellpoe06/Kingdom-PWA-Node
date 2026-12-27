@@ -32,40 +32,15 @@ import ClaimInviteBanner from './components/ClaimInviteBanner.jsx';
 import PublicFrontDoor from './components/PublicFrontDoor.jsx';
 import { accessState, isPublicChurchRoute, wearsChurchBrand, isChurchLinkVisit, isPublicHost, isIsolatedPreview, isPublicSampleVisit, previewSamplePersona, previewStorageKey, purgePreviewSnapshots, PREVIEW_TEST_OWNER } from './lib/access-gate.js';
 import { pickInitialSeed } from './lib/demo-seed-choice.js';
-import { PROPOSED_COHORT_START, resolveCohort, CLASS_INTEREST_TAG, extractClassRoster } from './lib/church-classes.js';
 import { COLG_DEFAULT_CHURCH } from './lib/default-church.js';
 import { LOVE_CORNER_BRAND, enterChurchDoorContext, isChurchDoorContext } from './lib/church-own-door.js';
 import { enterTlcDoorContext } from './lib/tlc-door.js';
 import TlcPublicDoor from './components/TlcPublicDoor.jsx';
-import {
-  BROADCAST_META, BROADCAST_SESSION_FLOW, BROADCAST_PROPOSED_COHORT_START,
-  BROADCAST_INTEREST_TAG, BROADCAST_TUTOR_META,
-  buildBroadcastSchedule, broadcastProgressSummary, exportBroadcastCurriculumMarkdown,
-  resolveBroadcastCohort, SOP_SEQUENCES, SOP_CAPTURE_PIPELINE,
-} from './lib/broadcast-class.js';
-import {
-  INFRA_META, INFRA_SESSION_FLOW, INFRA_PROPOSED_COHORT_START,
-  INFRA_INTEREST_TAG, INFRA_TUTOR_META,
-  buildInfraSchedule, infraProgressSummary, exportInfraCurriculumMarkdown,
-  resolveInfraCohort, INFRA_SOP_SEQUENCES,
-} from './lib/infrastructure-class.js';
-import {
-  SOVEREIGN_AI_META, SOVEREIGN_AI_SESSION_FLOW, SOVEREIGN_AI_PROPOSED_COHORT_START,
-  SOVEREIGN_AI_INTEREST_TAG, SOVEREIGN_AI_TUTOR_META,
-  buildSovereignAiSchedule, sovereignAiProgressSummary, exportSovereignAiCurriculumMarkdown,
-  resolveSovereignAiCohort,
-} from './lib/sovereign-ai-class.js';
-import {
-  AI_LEGAL_BLUEPRINT_META, AI_LEGAL_BLUEPRINT_SESSION_FLOW, AI_LEGAL_BLUEPRINT_PROPOSED_COHORT_START,
-  AI_LEGAL_BLUEPRINT_INTEREST_TAG, AI_LEGAL_BLUEPRINT_TUTOR_META,
-  buildAiLegalBlueprintSchedule, aiLegalBlueprintProgressSummary, exportAiLegalBlueprintCurriculumMarkdown,
-  resolveAiLegalBlueprintCohort,
-} from './lib/ai-legal-blueprint-class.js';
 // SELF-PACED Learn courses (Living Lessons, Running the Board, World Issues,
 // Data Systems, Handed Forward, Kingdom Economics, Prophetic Voices) all derive
 // from the ONE course registry — a finished course can never again be built but
 // left unsurfaced (Darrell 2026-07-08; lib/learn-catalog.js).
-import { buildSelfPacedDescriptors, helperTagForCourse, catalogMeta, isPoeTechLessonLink } from './lib/learn-catalog.js';
+import { isPoeTechLessonLink } from './lib/learn-shelf.js'; import LearnBooks from './components/LearnBooks.jsx'; // the lesson books open with the Learn tab (DR-2459)
 import { helperInterestText } from './lib/learn-framework.js';
 import { engagementFeedbackText, aggregateEngagementByAge } from './lib/learn-engagement.js';
 import { latestFinancialDocMs } from './lib/finance-activity.js';
@@ -4380,7 +4355,8 @@ ${THEME_CSS}
         {view === 'church' && churchView === 'observe' && (isChurchStaff
           ? <ChurchObservation observation={data.churchObservation} updateChurchObservation={updateChurchObservation} />
           : <LockedSurface surface={surfaceById['observe']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} />)}
-        {view === 'church' && (churchView === 'learn' || churchView === 'eternal-algorithms') && (() => {
+        {view === 'church' && (churchView === 'learn' || churchView === 'eternal-algorithms') && <LearnBooks>{(books) => {
+          const { PROPOSED_COHORT_START, resolveCohort, CLASS_INTEREST_TAG, extractClassRoster, BROADCAST_META, BROADCAST_SESSION_FLOW, BROADCAST_PROPOSED_COHORT_START, BROADCAST_INTEREST_TAG, BROADCAST_TUTOR_META, buildBroadcastSchedule, broadcastProgressSummary, exportBroadcastCurriculumMarkdown, resolveBroadcastCohort, SOP_SEQUENCES, SOP_CAPTURE_PIPELINE, INFRA_META, INFRA_SESSION_FLOW, INFRA_PROPOSED_COHORT_START, INFRA_INTEREST_TAG, INFRA_TUTOR_META, buildInfraSchedule, infraProgressSummary, exportInfraCurriculumMarkdown, resolveInfraCohort, INFRA_SOP_SEQUENCES, SOVEREIGN_AI_META, SOVEREIGN_AI_SESSION_FLOW, SOVEREIGN_AI_PROPOSED_COHORT_START, SOVEREIGN_AI_INTEREST_TAG, SOVEREIGN_AI_TUTOR_META, buildSovereignAiSchedule, sovereignAiProgressSummary, exportSovereignAiCurriculumMarkdown, resolveSovereignAiCohort, AI_LEGAL_BLUEPRINT_META, AI_LEGAL_BLUEPRINT_SESSION_FLOW, AI_LEGAL_BLUEPRINT_PROPOSED_COHORT_START, AI_LEGAL_BLUEPRINT_INTEREST_TAG, AI_LEGAL_BLUEPRINT_TUTOR_META, buildAiLegalBlueprintSchedule, aiLegalBlueprintProgressSummary, exportAiLegalBlueprintCurriculumMarkdown, resolveAiLegalBlueprintCohort, buildSelfPacedDescriptors, helperTagForCourse, catalogMeta } = books;
           // Resolve the cohort a learner SEES: the Governor's live in-instance
           // value when present, else the PUBLISHED confirmed date every build
           // carries (resolveCohort) — so a learner outside Darrell's instance no
@@ -4603,7 +4579,7 @@ ${THEME_CSS}
             submitHelper={submitHelper}
             initialDept={churchView === 'eternal-algorithms' ? 'the-eternal-algorithms' : null} /* the retired Church route opens Learn on its department (DR-0432) */ eternalStudyProps={{ email: authSession?.user?.email, view, churchView, setView, setChurchView }} signedIn={!!authSession} /* DR-0698: downloads ask a signed-out reader for an account */ userTier={data.userTier} /* DR-1652: downloads are PoeTech+ or the Download Pass */
           />;
-        })()}
+        }}</LearnBooks>}
         {view === 'church' && churchView === 'conference' && (
           <div className="space-y-4">
             {/* CONFERENCE / EVENT CENTER — promoted to its own Church sub-tab

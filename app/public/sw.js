@@ -194,11 +194,25 @@ function bootFiles(name) {
     })
     .catch(function () { return []; });
 }
+// THE LESSON BOOKS (DR-2459). Their names last between releases, so the phone keeps them between releases too. They were
+// dropped and fetched again, 20 MB, with every one. A book this version no longer names is let go.
+var LESSONS = KEEP_PREFIX + 'lessons';
+function isLessonFile(url) { return /\/assets\/(learn-courses|living-lessons|living-lessons-files|who-he-is|lesson-parts)-[A-Za-z0-9_-]{8}\.js$/.test(String(url).split('?')[0]); }
+function homeOf(url) { return isLessonFile(url) ? LESSONS : CACHE; }
+function letGoOfOldLessons(files) {
+  var now = {};
+  files.forEach(function (f) { now[String(f).split('/').pop()] = true; });
+  return caches.open(LESSONS).then(function (c) {
+    return c.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (r) { return !now[r.url.split('?')[0].split('/').pop()]; }).map(function (r) { return c.delete(r); }));
+    });
+  }).catch(function () { /* next time */ });
+}
 function addAll(files) {
-  return caches.open(CACHE).then(function (cache) {
+  return Promise.resolve().then(function () {
     // One at a time, so it never crowds out what the person is doing.
     return files.reduce(function (before, f) {
-      return before.then(function () {
+      return before.then(function () { return caches.open(homeOf(f)); }).then(function (cache) {
         return Promise.resolve(cache.match(f)).then(function (have) {
           if (have) return undefined;
           return Promise.resolve(caches.match(f)).then(function (older) {
@@ -216,7 +230,7 @@ function addAll(files) {
 function tidy() {
   return bootFiles(CACHE).then(function (files) {
     return caches.open(CACHE).then(function (c) {
-      return Promise.all(files.map(function (f) { return c.match(f); }));
+      return Promise.all(files.map(function (f) { return isLessonFile(f) ? caches.match(f) : c.match(f); }));
     });
   }).then(function (all) {
     if (all.some(function (x) { return !x; })) return undefined;
@@ -252,7 +266,8 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
   if (event.data && event.data.type === 'KEEP_APP') {
-    event.waitUntil(keepApp(event.data.files || [], event.data.all === true).then(tidy));
+    var list = event.data.files || [];
+    event.waitUntil(keepApp(list, event.data.all === true).then(function () { return list.length ? letGoOfOldLessons(list) : undefined; }).then(tidy));
   }
 });
 
@@ -318,7 +333,7 @@ self.addEventListener('fetch', (event) => {
         try {
           if (res && res.ok && (res.type === 'basic' || res.type === 'default')) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(homeOf(req.url)).then((c) => c.put(req, copy)).catch(() => {});
           }
         } catch (_) { /* caching is best-effort */ }
         return res;
@@ -336,7 +351,7 @@ self.addEventListener('fetch', (event) => {
         try {
           if (res && res.ok && (res.type === 'basic' || res.type === 'default')) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(homeOf(req.url)).then((c) => c.put(req, copy)).catch(() => {});
           }
         } catch (_) { /* caching is best-effort */ }
         return res;

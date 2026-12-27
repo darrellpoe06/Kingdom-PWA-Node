@@ -105,6 +105,8 @@ export function wireChunkHeal(win, opts = {}) {
     } catch (_) { /* ignore */ }
   });
   const handler = (event) => {
+    // With no signal a reload fetches nothing newer, and only takes the screen away (DR-2459). The part that could not load says so.
+    if (w.navigator && w.navigator.onLine === false) return;
     if (decideChunkHeal(w, nowFn()) === 'reload') {
       // NOTHING INTERRUPTS WORDS COMING IN (DR-0748): while a recording, a
       // dictation, typing, a reading or a download is in progress, the heal

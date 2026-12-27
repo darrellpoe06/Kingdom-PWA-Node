@@ -20,14 +20,14 @@ import UiIcon from '../UiIcon.jsx';
 import { signOut } from '../../lib/supabase.js';
 import { churchTabGroups, CHURCH_TAB_ICONS } from '../../lib/church-tabs.jsx';
 import { requestChurchHomeSection } from '../../lib/church-home-section.js';
-import { LEARN_CATALOG } from '../../lib/learn-catalog.js';
+import { LEARN_SHELF } from '../../lib/learn-shelf.js';
 import { lessonHere } from '../../lib/lesson-here.js';
 import { motionBehavior } from '../../lib/gentle-motion.js';
 
 const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#CFA63C]';
 
 /** Pure. Courses whose title or department contains the query; never throws on a bad entry. */
-export function searchCourses(query, catalog = LEARN_CATALOG) {
+export function searchCourses(query, catalog = LEARN_SHELF) {
   const q = String(query || '')
     .trim()
     .toLowerCase();
