@@ -8195,6 +8195,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2426",
+      "date": "2026-12-27",
+      "task": "One reading voice in every reader",
+      "drs": [
+        "DR-2426"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-tests-a-change-can-break",
       "date": "2026-12-01",
       "task": "Three pushes in one session went red on tests I could have run locally. Measured the full suite rather than assuming: 80 minutes, 2189 files, 41401 tests. So the gap is selection, not diligence: vitest --changed covers the module graph and misses every test that reads a source file as data, which is where both of the night's data-shaped failures sat. tests-touching.mjs selects by text and names them",
