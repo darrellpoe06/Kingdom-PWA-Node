@@ -150,6 +150,8 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
+    'll672-',
     // L652 the numbers of Genesis 5 and 11 and where the Word stops (DR-2388)
     'll652-',
     // L648 the curse claim and the too-late claim answered (DR-2381)
@@ -277,6 +279,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
+    'll672-',
     // L669 the faith of a people once enslaved, told with its sources (DR-2431)
     'll669-',
     // L660 a color line in the Delta, the fear that keeps us silent, the one line for marriage (DR-2413)
