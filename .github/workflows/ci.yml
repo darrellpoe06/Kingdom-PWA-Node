@@ -1518,6 +1518,16 @@ jobs:
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q -f infra/supabase/migrations-auto/0325-the-institute-keeps-its-roll-its-attendance-and-its-credentials.sql; done
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0325-institute-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"; for f in scripts/class-ci-bootstrap.sql infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql infra/supabase/tests/0408-a-class-knows-its-children-smoke.sql infra/supabase/migrations-auto/0409-a-certificate-names-its-lessons.sql infra/supabase/migrations-auto/0409-a-certificate-names-its-lessons.sql infra/supabase/tests/0325-institute-walls-smoke.sql infra/supabase/tests/0409-a-certificate-names-its-lessons-smoke.sql infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql infra/supabase/tests/0410-a-question-becomes-a-lesson-smoke.sql infra/supabase/migrations-auto/0411-a-class-makes-its-own-lesson.sql infra/supabase/migrations-auto/0411-a-class-makes-its-own-lesson.sql infra/supabase/tests/0411-a-class-makes-its-own-lesson-smoke.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
           grep -q 'INSTITUTE WALLS SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
+      # THE ACADEMY'S WALLS (0415): a second database on the same server. A student gets no family app,
+      # nobody grants themself a course, and paid lessons and files open only to their owner.
+      - name: 0415 applies twice and every Academy wall holds
+        run: |
+          set -euo pipefail
+          createdb academy
+          export PGDATABASE=academy
+          for f in scripts/door-work-ci-bootstrap.sql infra/supabase/schema-v1.sql infra/supabase/schema-v1.1-tenant-join.sql infra/supabase/schema-v2.1-infra.sql scripts/church-onboarding-ci-bootstrap.sql infra/supabase/migrations-auto/0012-church-instance-multi-membership.sql scripts/curriculum-ci-bootstrap.sql scripts/academy-ci-bootstrap.sql infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0415-academy-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy.txt"
+          grep -q 'ACADEMY WALLS SMOKE: PASS' "$RUNNER_TEMP/academy.txt"
 
   # WORK IS FILED ON THE DOOR (DR-0897), ON A REAL POSTGRESQL. The real schema
   # files and migrations that own the work-order tables apply in order, 0260

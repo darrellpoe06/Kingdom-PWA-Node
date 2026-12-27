@@ -145,6 +145,10 @@ jobs:
           - feature: choir-claim
             migrations: "0110-choir-member-self-claim.sql 0131-stale-role-constraint-and-nullsafe-guards.sql 0144-standings-at-will-and-the-sons-wall.sql 0210-the-signature-door-and-a-roster-that-says-when.sql 0212-a-congregant-could-not-open-their-own-record.sql 0213-the-roster-shows-what-the-person-told-us.sql 0294-the-church-knows-one-person-at-either-door.sql 0297-a-church-is-added-by-a-form-not-a-migration.sql 0403-a-persons-phone-is-shown-beside-their-email.sql"
             smokes: "0110-choir-claim-smoke.sql 0294-church-either-door-smoke.sql 0297-church-onboarding-smoke.sql"
+          # DR-2456: the Academy's walls, attacked on the real database inside a rolled-back transaction.
+          - feature: academy
+            migrations: "0415-academy-accounts-and-walls.sql"
+            smokes: "0415-academy-walls-smoke.sql"
           # 2026-10-15 (DR-1052): the church runs many teams and exactly ONE of
           # them had a membership model. 0296 gives every team the roster the
           # choir has had since 0011, so the wall that matters is the one
