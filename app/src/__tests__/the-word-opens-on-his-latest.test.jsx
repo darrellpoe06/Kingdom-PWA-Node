@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { wordLatest, latestDate } from '../lib/word-latest.js';
+import { fromOurRecords } from '../lib/past-sermons.js';
 import WordLatestMessage from '../components/WordLatestMessage.jsx';
 
 const CHANNEL = 'UC' + 'a'.repeat(22);
@@ -77,10 +78,24 @@ describe('the hero on screen', () => {
   });
 });
 
+// It left on 2026-12-27: YouTube's feed answered 503 and the page showed nothing. Our own records lead then.
+describe('the message stays on top when YouTube is quiet', () => {
+  it('our own newest leads, his by the record even when the title does not name him', () => {
+    const ours = fromOurRecords([
+      { title: 'IF NOT NOW - WHEN?', serviceDate: '2026-12-16', videoId: 'ours000001a', speaker: 'Bishop Lloyd E. Gwin' },
+      { title: "GOD'S PLAN, GOD'S TIMING", serviceDate: '2026-12-23', videoId: 'ours000002b', speaker: null },
+    ]);
+    const pick = wordLatest(ours);
+    expect(pick.video.videoId).toBe('ours000002b');
+    expect(pick.hisLatest.videoId).toBe('ours000001a');
+    expect(latestDate(pick.video.published)).toContain('December 23, 2026');
+  });
+});
+
 describe('The Word tab carries the hero first, at full width, above its reading column', () => {
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'Pulpit.jsx'), 'utf8');
   it('mounts the hero on the feed the tab already reads, before the epigraph and the library', () => {
-    const hero = src.indexOf('<WordLatestMessage feed={channelFresh}');
+    const hero = src.indexOf('<WordLatestMessage feed={channelFresh.length ? channelFresh : fromOurRecords(');
     expect(hero).toBeGreaterThan(0);
     expect(hero).toBeLessThan(src.indexOf('Nehemiah 8 epigraph'));
     expect(hero).toBeLessThan(src.indexOf('<LibraryPanel'));

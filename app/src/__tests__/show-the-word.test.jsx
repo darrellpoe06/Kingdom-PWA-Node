@@ -262,6 +262,8 @@ describe('every fold that holds the Word follows the switch (source scan, proven
   // (WordInline / VerseChips / VerseBlock) must bind each fold's open state to
   // useOpenWithTheWord — except the folds named here, with their reason.
   const EXEMPT = {
+    'Pulpit.jsx': ['playing'],                  // the video itself, never opened by a switch
+    'SermonPoints.jsx': ['open'],               // the button only; its state is useOpenWithTheWord in Pulpit.jsx (DR-2425)
     'VerseChips.jsx': ['open'],                 // the chip IS the reference's own open state
     'WordInline.jsx': ['isOpen(seg.value)'],    // same — the chip inline in prose
     'EternalAlgorithmsStudy.jsx': ['aboutOpen'], // "About this" holds no Word

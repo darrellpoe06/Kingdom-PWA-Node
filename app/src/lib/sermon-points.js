@@ -33,6 +33,10 @@
 // the equally-pure extractScriptureRefs), so it is safe in Node + browser + tests.
 // =============================================================================
 import { extractScriptureRefs } from './video-harvest.js';
+import { spokenPoints } from './spoken-points.js';
+
+/** Names that keep their capital when a shouted point is said in a speaking voice. */
+const NAMES = /\b(god['’]s|god|jesus|christ|lord|lord['’]s|holy|spirit|father|messiah|king|king['’]s|bible|christian|christians|israel|egypt|judah|judas|jerusalem|moses|joshua|gideon|joseph|joseph['’]s|ruth|naomi|boaz|elijah|elijah['’]s|elisha|nehemiah|nehemiah['’]s|abraham|abraham['’]s|isaac|isaac['’]s|jacob|david|david['’]s|goliath|saul|samuel|solomon|mary|mary['’]s|martha|peter|paul|john|james|ahab)\b/g;
 
 // --- Sentence handling (mirrors transcript-harvest.js, kept local so this file
 // stays a small, self-contained unit) ----------------------------------------
@@ -42,46 +46,6 @@ function normalize(text) {
     .replace(/\[[^\]]*\]/g, ' ')  // [Music] / [Applause]
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function splitSentences(text) {
-  const norm = normalize(text);
-  if (!norm) return [];
-  return norm.split(/(?<=[.?!])\s+/).map((s) => s.trim()).filter(Boolean);
-}
-
-// Ordinal words → number. Covers BG's observed range (typically 4-6 points).
-const ORDINAL = {
-  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
-  first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8,
-};
-
-// A point-opening marker in the SPOKEN transcript. Each returns the ordinal it
-// names, or null for a "next/last/another" running-counter marker. Conservative
-// on purpose: a bare "first I want to say hi" won't match — the marker must read
-// like the start of a teaching point.
-// The leading (?<!verse )(?<!chapter ) guard stops a SCRIPTURE citation ("verse
-// number seven", "chapter 2 verse number two") from being read as a point ordinal
-// — a top cause of the broken numbering (verse numbers leaking in as "points").
-const NUMBERED_RE = /(?<!verse )(?<!chapter )\b(?:number|point|reason|key|step|principle|thing|truth)\s+(one|two|three|four|five|six|seven|eight|\d)\b/i;
-const MY_POINT_RE = /\bmy\s+(first|second|third|fourth|fifth|sixth|seventh|eighth)\s+(?:point|reason|key)\b/i;
-const THE_NTH_RE  = /\bthe\s+(first|second|third|fourth|fifth|sixth|seventh|eighth|next|last|final)\s+(?:point|thing|key|reason|principle|step|truth)\b/i;
-const LEADING_ORD_RE = /^(?:and\s+|so\s+|now\s+|but\s+)?(first|second|third|fourth|fifth|sixth|seventh|eighth)(?:ly)?\b/i;
-
-// Detect whether a sentence OPENS a teaching point. Returns { ordinal|null } or
-// null when the sentence is not a point-opener.
-function pointOpener(sentence) {
-  const s = sentence;
-  let m;
-  if ((m = s.match(NUMBERED_RE))) {
-    const raw = m[1].toLowerCase();
-    const n = /^\d$/.test(raw) ? Number(raw) : (ORDINAL[raw] || null);
-    return { ordinal: n };
-  }
-  if ((m = s.match(MY_POINT_RE)))  return { ordinal: ORDINAL[m[1].toLowerCase()] || null };
-  if ((m = s.match(THE_NTH_RE)))   return { ordinal: ORDINAL[m[1].toLowerCase()] || null };  // next/last -> null (running)
-  if ((m = s.match(LEADING_ORD_RE))) return { ordinal: ORDINAL[m[1].toLowerCase()] || null };
-  return null;
 }
 
 // Trim an over-long point sentence to a readable claim without cutting a word.
@@ -94,59 +58,29 @@ function tidyClaim(s, max = 160) {
 }
 
 // =============================================================================
-// extractSermonPoints — derive BG's numbered outline from a service transcript.
-// Returns [{ n, text, scriptures: [refs] }] in spoken order. Scriptures for a
-// point = the refs found in the point's own sentence plus the following
-// sentences up to the next point-opener (the passages he reads under the claim).
+// extractSermonPoints — his numbered points, heard in a service transcript. The hearing is
+// lib/spoken-points.js, scored against his own written outlines; this adds the verses he reads under
+// each one. Returns [{ n, text, scriptures: [refs] }] in spoken order, [] when it is not sure.
 // =============================================================================
-export function extractSermonPoints(transcript, { limit = 8 } = {}) {
-  const sentences = splitSentences(transcript);
-  if (!sentences.length) return [];
+export function extractSermonPoints(transcript, { limit = 12 } = {}) {
+  const heard = spokenPoints(transcript, { limit });
+  const words = normalize(transcript).split(' ');
+  return heard.map((p, i) => {
+    // up to the next point, and never further than he stays on one passage
+    const to = Math.min(i + 1 < heard.length ? heard[i + 1].at : Infinity, p.at + 160);
+    return { n: i + 1, text: p.text, scriptures: extractScriptureRefs([words.slice(p.at, to).join(' ')]).slice(0, 6) };
+  });
+}
 
-  // First pass: find the index + ordinal of every point-opener.
-  const openers = [];
-  for (let i = 0; i < sentences.length; i += 1) {
-    const op = pointOpener(sentences[i]);
-    if (op) openers.push({ i, ordinal: op.ordinal });
-  }
-  if (!openers.length) return [];
-
-  // Walk the openers in SPOKEN order and keep only those that ADVANCE the outline.
-  // BG restates a beat ("the first thing" said three times) and reads many verses
-  // ("verse number seven"), so the raw spoken ordinal is noisy and repeats. Rules:
-  //   - a null-ordinal marker ("the next point") advances by one;
-  //   - an explicit ordinal is kept only when it is exactly the next number
-  //     (maxOrd + 1) — a repeat/regression (a restated point) or a jump (a leaked
-  //     verse number like 7, 9) does NOT start a new point.
-  // The kept points are then numbered SEQUENTIALLY by order, so the display shows
-  // 1, 2, 3, 4… — never a duplicated or out-of-order "1." for every point.
-  const kept = [];
-  let maxOrd = 0;
-  const seen = new Set();
-  for (let k = 0; k < openers.length; k += 1) {
-    const { i, ordinal } = openers[k];
-    const nextI = k + 1 < openers.length ? openers[k + 1].i : Math.min(sentences.length, i + 5);
-    const claim = tidyClaim(sentences[i]);
-    const key = claim.toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim();
-    if (key.length < 8 || seen.has(key)) continue;
-    if (ordinal == null) {
-      // running marker — advances the outline by one
-    } else if (ordinal === maxOrd + 1) {
-      maxOrd = ordinal; // the clean next point
-    } else {
-      continue; // repeat / regression / verse-number jump — not a new point
-    }
-    seen.add(key);
-    // The claim is the opener sentence; scriptures come from the opener + the
-    // window up to the next opener (where he reads the supporting passage).
-    const windowText = sentences.slice(i, nextI).join(' ');
-    kept.push({ text: claim, scriptures: extractScriptureRefs([windowText]).slice(0, 6) });
-    if (kept.length >= limit) break;
-  }
-
-  // Number sequentially by order — the outline reads 1..n regardless of the noisy
-  // spoken ordinals.
-  return kept.map((p, idx) => ({ n: idx + 1, text: p.text, scriptures: p.scriptures }));
+/** A point as it reads on the page: his capitals said in a speaking voice, his words untouched. */
+export function sayPoint(text) {
+  // the adversary's names are never capitalized, in anybody's outline (CLAUDE.md, Typographic Theology)
+  const t = String(text || '').trim().replace(/\b(satan|lucifer|baal)\b/gi, (m) => m.toLowerCase())
+    .replace(/^([^“]*)”(?=\s*$)/, '$1').replace(/^“(?=[^”]*$)/, ''); // a quote mark with no partner
+  const letters = t.replace(/[^A-Za-z]/g, '');
+  if (!letters || letters !== letters.toUpperCase() || letters.length < 4) return t.charAt(0).toUpperCase() + t.slice(1);
+  const low = t.toLowerCase().replace(NAMES, (m) => m.charAt(0).toUpperCase() + m.slice(1)).replace(/\bi\b/g, 'I');
+  return low.replace(/^([^A-Za-z]*)([a-z])/, (_, a, b) => a + b.toUpperCase()).replace(/([.!?]\s+)([a-z])/g, (_, a, b) => a + b.toUpperCase());
 }
 
 // =============================================================================
@@ -218,16 +152,18 @@ export function pointsForVideo({ sermon = {}, prep = null, harvestRow = null, tr
   const transcriptText = transcript && typeof transcript === 'object'
     ? (transcript.text || '') : (typeof transcript === 'string' ? transcript : '');
 
+  // A draft made from the recording sits in the same table (prep_from_transcript.py). It is never called his.
+  const drafted = String(prep?.source || '').toLowerCase() === 'transcript';
   const prepPoints = pointsFromPrep(prep);
   const prepScriptures = Array.isArray(prep?.scriptures)
     ? prep.scriptures.filter((s) => typeof s === 'string' && s.trim()) : [];
-  const prepActive = prepPoints.length > 0 || prepScriptures.length > 0;
+  const prepActive = prepPoints.length > 0 || (!drafted && prepScriptures.length > 0);
 
   let points;
   let source;
   if (prepActive) {
     points = prepPoints;
-    source = 'prep';
+    source = drafted ? 'transcript' : 'prep';
   } else {
     points = pointsFromHarvest(harvestRow);
     source = points.length ? 'harvest' : 'none';
