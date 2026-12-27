@@ -2263,6 +2263,21 @@
       "notes": ""
     },
     {
+      "id": "everything-at-the-foot",
+      "date": "2026-12-27",
+      "task": "The whole row at the foot of a lesson, and no blank space after it",
+      "drs": [
+        "DR-2438"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "ll522-not-fables",
       "date": "2026-12-20",
       "task": "L522 Not Cunningly Devised Fables (DR-2122)",
