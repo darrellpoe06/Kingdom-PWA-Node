@@ -9502,6 +9502,21 @@
       "notes": "From L468 read on a phone"
     },
     {
+      "id": "bar-moves-as-you-read",
+      "date": "2026-12-26",
+      "task": "Reading bar and reading time",
+      "drs": [
+        "DR-2423"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "poetech-plus-checkout",
       "date": "2026-11-12",
       "task": "PoeTech+ checkout: verified buyer, member_subscriptions row (0321), webhook lifecycle, money counted once, truthful button in both apps, cancel portal, one-secret keys workflow",

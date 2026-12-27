@@ -6,7 +6,7 @@
    prefers-reduced-motion. Every target is 44px or more.
    ============================================================================= */
 .kz{--kz-cream:#FFF6DF;--kz-ink:#2A1A4D;--kz-purple:#5B2DD6;--kz-blue:#2F7BF5;--kz-teal:#19B5A6;--kz-teal-deep:#0E8F82;--kz-coral:#FF7A59;--kz-pink:#FF3D7F;--kz-orange:#FFB020;--kz-orange-deep:#FF7A00;--kz-orange-ink:#B24A00;--kz-violet:#8E44F0;--kz-magenta:#D23CFF;--kz-green:#2BB24C;--kz-green-deep:#0E8F3A;--kz-sun:#FFD84D;--kz-butter:#FFE08A;--kz-paper:#fff;
-  background:var(--kz-cream);color:var(--kz-ink);border-radius:1.25rem;overflow:hidden;font-family:"DM Sans",system-ui,sans-serif}
+  background:var(--kz-cream);color:var(--kz-ink);border-radius:1.25rem;overflow:hidden;overflow:clip;font-family:"DM Sans",system-ui,sans-serif}
 .kz *{box-sizing:border-box}
 .kz-hdr{display:flex;align-items:center;gap:.625rem;padding:.625rem .875rem;background:var(--lc-white,#fff);border-bottom:3px solid var(--lc-gold)}
 .kz-hdr .kz-title{flex:1;min-width:0;line-height:1.05}
@@ -172,7 +172,7 @@
 .kz-gu .kz-pill{background:var(--kz-cream);border:2px solid var(--kz-butter);border-radius:999px;padding:.25rem .625rem;font-size:.72rem;cursor:pointer;font-family:inherit;min-height:36px}
 .kz-gu .kz-pill[aria-pressed="true"]{background:var(--kz-purple);color:#fff;border-color:var(--kz-purple)}
 /* ---- TEENS: the house by night ---- */
-.tz{--tz-bg:#120B0C;--tz-card:#1F1416;--tz-line:#3A2528;--tz-ink:#F6ECE9;--tz-muted:#D3B8B1;--tz-blue:#3FA7FF;background:var(--tz-bg);color:var(--tz-ink);border-radius:1.25rem;overflow:hidden;font-family:"DM Sans",system-ui,sans-serif}
+.tz{--tz-bg:#120B0C;--tz-card:#1F1416;--tz-line:#3A2528;--tz-ink:#F6ECE9;--tz-muted:#D3B8B1;--tz-blue:#3FA7FF;background:var(--tz-bg);color:var(--tz-ink);border-radius:1.25rem;overflow:hidden;overflow:clip;font-family:"DM Sans",system-ui,sans-serif}
 .tz *{box-sizing:border-box}
 .tz .kz-hdr{background:var(--tz-bg);border-bottom:2px solid var(--lc-gold)}
 .tz .kz-hdr .kz-title b{color:#fff;font-family:var(--lc-display,Georgia,serif);font-weight:700;font-size:1.05rem}
@@ -425,7 +425,7 @@
 }
 
 /* THE LESSON, PAGE BY PAGE (KidsReader.jsx, DR-2398): Read to me on top, one big number, its words, the picture. */
-.kz-rd{margin-top:.75rem;background:#fff;border:3px solid var(--kz-purple);border-radius:1.375rem;overflow:hidden;color:var(--kz-ink)}
+.kz-rd{margin-top:.75rem;background:#fff;border:3px solid var(--kz-purple);border-radius:1.375rem;overflow:hidden;overflow:clip;color:var(--kz-ink)}
 .kz-rd-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.625rem;background:linear-gradient(135deg,var(--kz-purple),var(--kz-blue))}
 .kz-rd-bar .kz-act{flex:0 0 auto;min-height:3rem;min-width:3rem;font-size:.86rem}
 .kz-rd-bar .kz-readme{flex:1 1 12rem;min-height:3.75rem;font-size:1.2rem;border:3px solid #fff}

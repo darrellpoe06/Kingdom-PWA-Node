@@ -260,7 +260,7 @@ describe('Follow along in the Word', () => {
   it('opens the Scripture reader INLINE on the same page (does not navigate away)', () => {
     const setChurchView = vi.fn();
     mount({ setChurchView });
-    const btn = [...container.querySelectorAll('button')].find((b) => /Follow along in the Word/i.test(b.textContent || ''));
+    const btn = [...container.querySelectorAll('button')].find((b) => /^\s*Follow along in the Word/i.test(b.textContent || ''));
     expect(btn).toBeTruthy();
     // Reader is not present until asked for.
     expect(container.textContent).not.toMatch(/Follow Along · The Word/);
@@ -272,7 +272,7 @@ describe('Follow along in the Word', () => {
   });
   it('offers follow-along even without navigation (it is inline, not a tab jump)', () => {
     mount({});
-    const btn = [...container.querySelectorAll('button')].find((b) => /Follow along in the Word/i.test(b.textContent || ''));
+    const btn = [...container.querySelectorAll('button')].find((b) => /^\s*Follow along in the Word/i.test(b.textContent || ''));
     // Inline follow-along no longer depends on setChurchView being available.
     expect(btn).toBeTruthy();
   });
@@ -291,7 +291,7 @@ describe('Follow along in the Word', () => {
     expect(section().className).not.toMatch(/border-2/);
     expect(section().className).not.toMatch(/#B85838/);
     expect(section().className).not.toMatch(/\bsticky\b/);
-    const btn = [...container.querySelectorAll('button')].find((b) => /Follow along in the Word/i.test(b.textContent || ''));
+    const btn = [...container.querySelectorAll('button')].find((b) => /^\s*Follow along in the Word/i.test(b.textContent || ''));
     act(() => btn.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     // Word reader opened...
     const close = [...container.querySelectorAll('button')].find((b) => /Close the Word/i.test(b.textContent || ''));
