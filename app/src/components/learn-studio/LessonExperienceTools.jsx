@@ -149,6 +149,7 @@ export function pacedFraction({ raw, from, words, startedAt, now = Date.now() })
 }
 
 export const ExperienceToolsContext = React.createContext(null);
+export { default as BookTitle } from './BookTitle.jsx';
 
 /** Whose voice reads, in one line, when it is the listener's own (DR-1685). */
 export function VoiceNote({ line }) {

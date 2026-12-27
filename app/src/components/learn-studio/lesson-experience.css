@@ -519,6 +519,16 @@
   font-size: 1.3125rem;
   line-height: 1.18;
 }
+.le-book-title--split {
+  font-size: 1.5rem;
+}
+.le-book-title-rest {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
 .le-original--book {
   color: var(--le-ink-dim);
   text-align: center;

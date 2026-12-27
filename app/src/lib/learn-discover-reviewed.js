@@ -277,6 +277,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L669 the faith of a people once enslaved, told with its sources (DR-2431)
+    'll669-',
     // L660 a color line in the Delta, the fear that keeps us silent, the one line for marriage (DR-2413)
     'll660-',
     // L647 Judah’s praise under persecution, Darrell’s notes (DR-2380)
@@ -351,6 +353,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    // L669 the Word as the curriculum (DR-2431)
+    'll669-',
     'll405-',
     'll641-',
     'll639-',
@@ -400,6 +404,8 @@ export const REVIEWED = Object.freeze({
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
   money: [
+    // L668 business kept inside the Word; better to lose here than win without Him (DR-2430)
+    'll668-',
     // L650 owning the ground you build on, and the inheritance (DR-2384)
     'll650-',
     'll609-',
@@ -432,6 +438,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
   business: [
+    // L668 business kept inside the Word (DR-2430)
+    'll668-',
     // L649 honest work in the later years and a paid word that is true (DR-2383)
     'll649-',
     // L646: a just weight, every face, the skilled hand (DR-2373)
