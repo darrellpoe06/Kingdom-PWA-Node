@@ -23,7 +23,7 @@ export const ADDED = '2026-12-27';
 
 // UNCHECKED: what was not read back from a primary record.
 export const UNCHECKED =
-  'Not read back: who the host is; the private meeting the speakers describe; a woman’s dream of a three-headed dog; the game character the guest ties to a name in a book of spells; the legend of Ishtar and El the host says they could not source; the guest’s history of the six-pointed star; Noah’s ark in the news; and the speakers’ accounts of cryptids, the Grays, UFOs, AI and disclosure, all the speakers’ own. The stored text ends at 49:34. re-review: 2027-03-27';
+  'Not read back: who the host is; the private meeting the speakers describe; a woman’s dream of a three-headed dog; the game character the guest ties to a name in a book of spells; the legend of ishtar and El the host says they could not source; the guest’s history of the six-pointed star; Noah’s ark in the news; and the speakers’ accounts of cryptids, the Grays, UFOs, AI and disclosure, all the speakers’ own. The stored text ends at 49:34. re-review: 2027-03-27';
 
 export default {
   id: 'll679-take-heed-what-ye-hear-the-powers-the-nations-served-what',
