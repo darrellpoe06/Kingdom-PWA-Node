@@ -1,4 +1,4 @@
-# DR-2433 — The lesson does not stop when the app leaves the screen
+# DR-2435 — The lesson does not stop when the app leaves the screen
 
 - **Status:** Accepted
 - **Date:** 2026-12-27

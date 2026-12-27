@@ -43,7 +43,7 @@ import { cloneStateLine, fetchCloneState, lastCloneState } from './voice-clone-s
 
 const UNLOCK_WAV = silentWavDataUri(0.05);
 
-/** Sentences kept ready ahead of the one playing: about a minute, so a road that dips is never heard (DR-2433). */
+/** Sentences kept ready ahead of the one playing: about a minute, so a road that dips is never heard (DR-2435). */
 export const HOUSE_AHEAD = 10;
 /** With the app off the screen, a missing sentence is asked for again this often, this long, before the reading rests. */
 export const BACKGROUND_RETRY_MS = 5000;
@@ -159,7 +159,7 @@ export function createCloneNarrator({
     return clips.get(i);
   }
 
-  // THE NEXT MINUTE IS ALREADY HERE (DR-2433). One sentence ahead meant any dip in the road was heard as a stop.
+  // THE NEXT MINUTE IS ALREADY HERE (DR-2435). One sentence ahead meant any dip in the road was heard as a stop.
   let filling = null; // the reading (gen) the filler is working for
   async function fillAhead(myGen) {
     if (filling === myGen) return;
@@ -239,7 +239,7 @@ export function createCloneNarrator({
         r = await clip(i);
         if (myGen !== gen) return;
       }
-      // OFF THE SCREEN, KEEP ASKING (DR-2433). The phone's own voice is silent with the screen off, and a lesson
+      // OFF THE SCREEN, KEEP ASKING (DR-2435). The phone's own voice is silent with the screen off, and a lesson
       // that waits for a tap in a pocket has simply stopped. The keep-alive holds the app while this asks.
       for (let waited = 0; (!r || !r.url) && engine._spoke && appHidden() && waited < BACKGROUND_PATIENCE_MS; waited += BACKGROUND_RETRY_MS) {
         await new Promise((resolve) => setTimeout(resolve, BACKGROUND_RETRY_MS));
@@ -452,7 +452,7 @@ export function chosenVoiceNarrator({
   keep = keepVoiceOnWifi,
   hasKey = hasBridgeToken,
   // A slow answer a moment ago rests the road for seconds; it must not send a whole lesson to a voice that
-  // stops with the screen (DR-2433). With a key, the lesson is real sound, and a miss is dealt with as it comes.
+  // stops with the screen (DR-2435). With a key, the lesson is real sound, and a miss is dealt with as it comes.
   audioRoad = () => hasKey(),
   fetchKey = liveFetchKey,
 } = {}) {
@@ -550,7 +550,7 @@ export function chosenVoiceNarrator({
   // THE PICK IS READ WHEN PLAY IS PRESSED, NOT WHEN THE LESSON OPENED (DR-2428). A voice picked, or kept on the
   // phone, while a lesson was open did nothing until the lesson was left and opened again.
   return function createNarrator(opts = {}) {
-    // THE KEY IS FETCHED WHEN THE LESSON OPENS (DR-2433). The page reader always did; this player only looked, so a
+    // THE KEY IS FETCHED WHEN THE LESSON OPENS (DR-2435). The page reader always did; this player only looked, so a
     // signed-in phone that had not opened one of a few other screens read in the phone's own voice, and stopped.
     try {
       if (!hasKey()) Promise.resolve(fetchKey()).catch(() => {});
@@ -588,7 +588,7 @@ export function chosenVoiceNarrator({
     };
     let heard = false;
     // On wifi the picked voice keeps itself on this phone, so the next reading needs no signal. It waits until the
-    // reading rests: about 80 MB arriving while a lesson plays off the screen can cost the phone the lesson (DR-2433).
+    // reading rests: about 80 MB arriving while a lesson plays off the screen can cost the phone the lesson (DR-2435).
     const keepAfter = () => {
       if (!heard) return;
       heard = false;

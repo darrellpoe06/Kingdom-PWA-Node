@@ -1,4 +1,4 @@
-// The lesson goes on when the app is not on the screen (DR-2433). Darrell 2026-12-27, 3:59 AM: "why is it not playing still
+// The lesson goes on when the app is not on the screen (DR-2435). Darrell 2026-12-27, 3:59 AM: "why is it not playing still
 // when it's in the background?" Each case below failed on the player as it was.
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
