@@ -109,6 +109,7 @@ const LOOPS_ON_THE_WAY = {
   'sovereign-replay': { witness: 'loops-health.yml' },
   'choir-dates': { witness: 'loops-health.yml' },
   'stream-length': { witness: 'loops-health.yml' },
+  'service-views': { witness: 'loops-health.yml' }, // DR-2446
   'worship-song-harvest': { witness: 'loops-health.yml' },
   // Born BY the Way (DR-1360, 2026-11-06): the house's own witness, one row the
   // NAS writes to agent_inbox on its own clock so the app shows "NAS last seen"
