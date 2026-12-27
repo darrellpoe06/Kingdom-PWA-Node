@@ -27,7 +27,8 @@ Every reader, at five ages, in both apps, and the Institute, whose foundation pa
 4. Psyops are explained as planned stories tied to a true wound, with Ephesians 4:26-27 as the lock on the door.
 5. Our own house is held to the same Word.
 6. How a course is built is written down: the question, King Jesus first, the passage whole, facts weighed by it, something to do, then a test, and the student may check us (Acts 17:11).
-7. No parent denomination or founding date is claimed for the church; none is on record here.
+7. A long title is drawn as its name, large, and the rest of it, smaller (`BookTitle.jsx`). 135 of the 270 newer lessons have titles of a hundred letters or more, and this one pushed Read Aloud off the first screen of a phone. No letter of any title is dropped.
+8. No parent denomination or founding date is claimed for the church; none is on record here.
 
 ## Gaps
 
@@ -38,4 +39,4 @@ Every reader, at five ages, in both apps, and the Institute, whose foundation pa
 
 ## Verification
 
-`living-lessons-ll669-...test.js`, and the whole-series quotation checks.
+`living-lessons-ll669-...test.js`, `a-long-title-leaves-room-for-play.test.jsx`, the latest-title-and-play-by-taps journey, and the whole-series quotation checks.
