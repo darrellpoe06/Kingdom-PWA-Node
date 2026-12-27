@@ -138,8 +138,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   if (young) {
     return (
       <section className="le-conversation" aria-label="Stories" data-read-skip="" data-young="true">
-        {level === 'child' && <LessonPeople lesson={lesson} withGrownUp />}
-        <HeardAcross lesson={lesson} />
+        {level === 'child' && <LessonPeople lesson={lesson} withGrownUp />}<HeardAcross lesson={lesson} />
         <LessonVideo lesson={lesson} />
         <LessonFigures module={lesson} />
         {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
@@ -152,8 +151,7 @@ export function LessonConversation({ lesson, level: levelProp, end = true }) {
   }
   return (
     <section className="le-conversation" aria-label="Stories and perspectives" data-read-skip="">
-      <HeardAcross lesson={lesson} />
-      <LessonVideo lesson={lesson} />
+      <HeardAcross lesson={lesson} /><LessonVideo lesson={lesson} />
       <LessonFigures module={lesson} />
       {end && <LessonEnd lesson={lesson} level={level} onFullPage={openFullPage} />}
       <h2 className="le-conversation-title">Stories &amp; Perspectives</h2>
