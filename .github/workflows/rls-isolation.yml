@@ -158,7 +158,7 @@ jobs:
           # database, which already carries the choir chain the smoke reads.
           - feature: church-teams
             migrations: "0296-every-team-has-a-roster-not-just-the-choir.sql 0408-a-class-knows-its-children.sql 0410-a-question-becomes-a-lesson.sql 0411-a-class-makes-its-own-lesson.sql 0412-a-coordinator-runs-the-bus-and-nothing-else.sql 0413-a-churchs-books-and-care-are-for-its-office.sql 0414-a-ride-request-rings-whoever-runs-the-bus.sql"
-            smokes: "0296-every-team-smoke.sql 0408-a-class-knows-its-children-smoke.sql 0410-a-question-becomes-a-lesson-smoke.sql 0411-a-class-makes-its-own-lesson-smoke.sql 0412-a-coordinator-runs-the-bus-smoke.sql 0414-a-ride-request-rings-smoke.sql"
+            smokes: "0296-every-team-smoke.sql 0408-a-class-knows-its-children-smoke.sql 0410-a-question-becomes-a-lesson-smoke.sql 0411-a-class-makes-its-own-lesson-smoke.sql 0412-a-coordinator-runs-the-bus-smoke.sql 0413-books-and-care-smoke.sql 0414-a-ride-request-rings-smoke.sql"
           # 2026-08-24: 0143/0144 legitimately RE-CREATED list_instance_members
           # with new columns (classification, relationship), and CREATE OR
           # REPLACE cannot change a return type — 0111 alone now fails with
