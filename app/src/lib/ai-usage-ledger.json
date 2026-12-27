@@ -6265,6 +6265,21 @@
       "notes": ""
     },
     {
+      "id": "class-makes-lesson-20261227",
+      "date": "2026-12-27",
+      "task": "A class makes its own lesson",
+      "drs": [
+        "DR-2449"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "no-pet-ads-2026-12-24",
       "date": "2026-12-24",
       "task": "Pets off every listing; our names spelled right by voice",

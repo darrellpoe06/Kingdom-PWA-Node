@@ -14,6 +14,7 @@ import Flock from './classes/Flock.jsx';
 import ClassRoom from './classes/ClassRoom.jsx';
 import ChildCard from './classes/ChildCard.jsx';
 import QuestionsAsked from './classes/QuestionsAsked.jsx';
+import { LessonsToRead } from './classes/ClassLessons.jsx';
 import { TogetherLine, HonorList } from './classes/Together.jsx';
 import { Btn, Card, Note, Say } from './classes/ui.jsx';
 
@@ -47,6 +48,7 @@ function MyPage({ c }) {
             <Say>This is everything the class keeps about {s.name}. To change it or have it erased, ask the teacher or the church office.</Say>
           </Card>
         ))}
+      <LessonsToRead c={c} />
       {together && (
         <Card title="Our class together">
           <TogetherLine t={together} />
@@ -62,6 +64,7 @@ export default function ChurchClasses() {
   const [people, setPeople] = useState([]);
   const [open, setOpen] = useState(null);
   const [note, setNote] = useState('');
+  const [asked, setAsked] = useState(null); // a question on its way to becoming this class's lesson
 
   const load = useCallback(async () => {
     const r = await loadClasses();
@@ -133,7 +136,7 @@ export default function ChurchClasses() {
     body = (
       <>
         {(office || taught.length > 1) && <Btn onClick={() => setOpen(null)}>← All classes</Btn>}
-        <ClassRoom key={at.id} c={at} office={office} people={people} act={act} note={note} />
+        <ClassRoom key={at.id} c={at} office={office} people={people} act={act} note={note} me={state.me} asked={asked} onAskedDone={() => setAsked(null)} />
       </>
     );
   else if (office) body = <Flock classes={classes} people={people} instanceId={instanceId} act={act} onOpen={setOpen} />;
@@ -155,7 +158,18 @@ export default function ChurchClasses() {
       <SectionTitle>Classes</SectionTitle>
       {!at && <Note>{note}</Note>}
       {body}
-      {state && state.ok && (office || taught.length > 0) && <QuestionsAsked instanceId={instanceId} me={state.me} />}
+      {state && state.ok && (office || taught.length > 0) && (
+        <QuestionsAsked
+          key={asked ? 'made' : 'ask'}
+          instanceId={instanceId}
+          me={state.me}
+          classes={at ? [at] : taught}
+          onMake={(q, c) => {
+            setAsked(q);
+            setOpen(c.id);
+          }}
+        />
+      )}
       {state && state.ok && !at && mine.map((c) => <MyPage key={c.id} c={c} />)}
     </div>
   );

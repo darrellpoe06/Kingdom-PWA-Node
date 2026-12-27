@@ -34,7 +34,7 @@ Every child, signed in or not, in the Kids and Teens Zones, and Ask Ari in every
 | --- | --- | --- |
 | No real class has asked the new Ari | Darrell and the teachers | open: listen to one class ask; re-review: 2027-01-03 |
 | The first answers are written by the agent | Darrell | open: read them, and Bishop Gwin with him, and correct any; re-review: 2027-01-05 |
-| A class making its own lesson from a question | agent | open: the six steps, building next; re-review: 2026-12-29 |
+| A class making its own lesson from a question | agent | closed by DR-2449 |
 
 ## Verification
 

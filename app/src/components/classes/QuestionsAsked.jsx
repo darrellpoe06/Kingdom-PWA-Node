@@ -11,11 +11,16 @@ const age = (band) => (BANDS.find((b) => b.key === band) || { label: band === 's
 export const lessonRequest = (q) =>
   `A question asked in our classes, ages ${age(q.band)}, that no lesson answers yet: ${q.question}\n\nPlease make a lesson that answers it, the Word first.`;
 
-export default function QuestionsAsked({ instanceId, me, load = loadQuestions, decide = decideQuestion, send = relayThought }) {
+export default function QuestionsAsked({ instanceId, me, load = loadQuestions, decide = decideQuestion, send = relayThought, classes = [], onMake = null }) {
   const [rows, setRows] = useState(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState('');
   const [all, setAll] = useState(false);
+  const [which, setWhich] = useState('');
+  const make = (q, c) => {
+    setWhich('');
+    onMake(q, c);
+  };
   const read = useCallback(async () => {
     const r = await load(instanceId);
     setRows(r.ok ? r.questions : (was) => was || false);
@@ -57,8 +62,17 @@ export default function QuestionsAsked({ instanceId, me, load = loadQuestions, d
               {q.times > 1 ? ` · asked ${q.times} times` : ''}
             </Say>
             <div className="flex gap-2 flex-wrap">
-              <Btn main disabled={!!busy} onClick={() => act(q, 'lesson', 'Sent to become a lesson. It waits for approval first.')}>
-                Make it a lesson
+              {onMake && classes.length > 0 && (
+                <Btn main disabled={!!busy} onClick={() => (classes.length === 1 ? make(q, classes[0]) : setWhich(which === q.id ? '' : q.id))}>
+                  Make it with a class
+                </Btn>
+              )}
+              <Btn
+                main={!onMake || !classes.length}
+                disabled={!!busy}
+                onClick={() => act(q, 'lesson', 'Sent to become a lesson. It waits for approval first.')}
+              >
+                Ask for a lesson for everyone
               </Btn>
               <Btn disabled={!!busy} onClick={() => act(q, 'answered', 'Good. It is off the list.')}>
                 We answered it in class
@@ -67,6 +81,16 @@ export default function QuestionsAsked({ instanceId, me, load = loadQuestions, d
                 Not one for us
               </Btn>
             </div>
+            {which === q.id && (
+              <div className="flex gap-2 flex-wrap" role="group" aria-label="Which class will make it?">
+                <Say>Which class will make it?</Say>
+                {classes.map((c) => (
+                  <Btn key={c.id} onClick={() => make(q, c)}>
+                    {c.name}
+                  </Btn>
+                ))}
+              </div>
+            )}
           </li>
         ))}
       </ul>

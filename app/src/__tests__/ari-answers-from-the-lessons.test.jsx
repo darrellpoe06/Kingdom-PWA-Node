@@ -151,7 +151,7 @@ describe('the screens', () => {
     await show(<QuestionsAsked instanceId="i" me="t" load={async () => ({ ok: true, questions: [row] })} send={send} decide={decide} />);
     await act(async () => {});
     expect(box.textContent).toContain('asked 3 times');
-    await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Make it a lesson').click());
+    await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Ask for a lesson for everyone').click());
     expect(send).toHaveBeenCalledWith({ body: lessonRequest(row), tags: ['lesson'], source: 'class-question' });
     expect(decide).toHaveBeenCalledWith('q1', 'lesson', 't');
     expect(box.textContent).toContain('It waits for approval first.');
@@ -169,7 +169,7 @@ describe('the screens', () => {
       />
     );
     await act(async () => {});
-    await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Make it a lesson').click());
+    await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Ask for a lesson for everyone').click());
     expect(decide).not.toHaveBeenCalled();
     expect(box.textContent).toContain('How do airplanes fly?');
     expect(box.textContent).toContain('did not save');
