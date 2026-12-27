@@ -38,10 +38,23 @@ import { keepVoiceOnWifi } from './keep-voice-on-wifi.js';
 import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
 import { silentWavDataUri } from './background-audio.js';
-import { probeVoiceService, synthesizeSpeech, speakTimeoutFor, voiceServiceHealth, voiceServiceEngine, mayTryLiteVoice } from './voice-service.js';
+import { probeVoiceService, synthesizeSpeech, speakTimeoutFor, voiceServiceHealth, voiceServiceEngine } from './voice-service.js';
 import { cloneStateLine, fetchCloneState, lastCloneState } from './voice-clone-state.js';
 
 const UNLOCK_WAV = silentWavDataUri(0.05);
+
+/** Sentences kept ready ahead of the one playing: about a minute, so a road that dips is never heard (DR-2433). */
+export const HOUSE_AHEAD = 10;
+/** With the app off the screen, a missing sentence is asked for again this often, this long, before the reading rests. */
+export const BACKGROUND_RETRY_MS = 5000;
+export const BACKGROUND_PATIENCE_MS = 15 * 60 * 1000;
+const appHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
+/** Fetch this signed-in phone's own key to the house voice, if it has none yet. Never throws. */
+async function liveFetchKey() {
+  const [{ provisionBridgeToken }, sb] = await Promise.all([import('./bridge-provision.js'), import('./supabase.js')]);
+  return provisionBridgeToken(sb && sb.default);
+}
 
 /** The phone's voices right now, or none. */
 function voicesNow() {
@@ -86,6 +99,7 @@ export function createCloneNarrator({
   onNote = () => {},
   noteFor = (error) => error,
   readyNote = '',
+  ahead = 1, // sentences made ready beyond the one playing, asked for one at a time
   like = null, // () => the phone voice of the picked kind: { voice, pitch, matched, gender }
   AudioCtor = typeof Audio !== 'undefined' ? Audio : null,
   revoke = (u) => {
@@ -145,6 +159,32 @@ export function createCloneNarrator({
     return clips.get(i);
   }
 
+  // THE NEXT MINUTE IS ALREADY HERE (DR-2433). One sentence ahead meant any dip in the road was heard as a stop.
+  let filling = null; // the reading (gen) the filler is working for
+  async function fillAhead(myGen) {
+    if (filling === myGen) return;
+    filling = myGen;
+    try {
+      for (;;) {
+        let next = -1;
+        for (let k = at + 1; k <= at + ahead && k < segments.length; k += 1)
+          if (!clips.has(k)) {
+            next = k;
+            break;
+          }
+        if (next < 0) return;
+        const r = await clip(next);
+        if (myGen !== gen) return;
+        if (!r || !r.url) {
+          clips.delete(next); // asked again when its turn comes
+          return;
+        }
+      }
+    } finally {
+      if (filling === myGen) filling = null;
+    }
+  }
+
   function freeClips() {
     for (const u of urls) revoke(u);
     urls.clear();
@@ -199,6 +239,15 @@ export function createCloneNarrator({
         r = await clip(i);
         if (myGen !== gen) return;
       }
+      // OFF THE SCREEN, KEEP ASKING (DR-2433). The phone's own voice is silent with the screen off, and a lesson
+      // that waits for a tap in a pocket has simply stopped. The keep-alive holds the app while this asks.
+      for (let waited = 0; (!r || !r.url) && engine._spoke && appHidden() && waited < BACKGROUND_PATIENCE_MS; waited += BACKGROUND_RETRY_MS) {
+        await new Promise((resolve) => setTimeout(resolve, BACKGROUND_RETRY_MS));
+        if (myGen !== gen) return;
+        clips.delete(i);
+        r = await clip(i);
+        if (myGen !== gen) return;
+      }
       if (!r || !r.url) {
         handOver(i, (r && r.error) || 'voice-service-empty');
         return;
@@ -209,11 +258,15 @@ export function createCloneNarrator({
         const line = typeof readyNote === 'function' ? readyNote() : readyNote;
         if (line) onNote(line);
       }
-      if (i + 1 < segments.length) clip(i + 1); // the next piece is made while this one plays
+      fillAhead(myGen); // the next pieces are made while this one plays
       report('playing', i);
       const ended = await new Promise((resolve) => {
         audio.onended = () => resolve(true);
         audio.onerror = () => resolve(false);
+        // The phone itself paused the sound (a call, another player): say so, so Play on the lock screen goes on.
+        audio.onpause = () => {
+          if (myGen === gen && status === 'playing' && !audio.ended && audio.src && !audio.error) report('paused', i);
+        };
         audio.src = r.url;
         // The voice SPEAKS at clonePace(rate); the element stretches only what is left (above 2x).
         try {
@@ -236,6 +289,7 @@ export function createCloneNarrator({
       }
       at = i + 1;
     }
+    gen += 1; // finished: nothing more is made ahead for this reading
     at = 0;
     freeClips();
     report('idle');
@@ -310,6 +364,7 @@ export function createCloneNarrator({
       if (audio) {
         audio.onended = null;
         audio.onerror = null;
+        audio.onpause = null;
         audio.pause();
       }
     } catch {
@@ -396,7 +451,10 @@ export function chosenVoiceNarrator({
   kept = deviceVoiceKept,
   keep = keepVoiceOnWifi,
   hasKey = hasBridgeToken,
-  audioRoad = () => hasKey() && mayTryLiteVoice(),
+  // A slow answer a moment ago rests the road for seconds; it must not send a whole lesson to a voice that
+  // stops with the screen (DR-2433). With a key, the lesson is real sound, and a miss is dealt with as it comes.
+  audioRoad = () => hasKey(),
+  fetchKey = liveFetchKey,
 } = {}) {
   function build(opts) {
     let id;
@@ -431,12 +489,13 @@ export function chosenVoiceNarrator({
         road = false;
       }
       if (!road) {
-        onNote(deviceVoiceNote(hasKey() ? 'voice-lite-resting' : 'voice-lite-401'));
+        onNote(deviceVoiceNote('voice-lite-401'));
         return phone(opts);
       }
       onNote('');
       return createCloneNarrator({
         fetchClip: systemClipFor(genderOfPick(id)),
+        ahead: HOUSE_AHEAD,
         fallback: base,
         fallbackOpts: opts,
         like,
@@ -491,6 +550,13 @@ export function chosenVoiceNarrator({
   // THE PICK IS READ WHEN PLAY IS PRESSED, NOT WHEN THE LESSON OPENED (DR-2428). A voice picked, or kept on the
   // phone, while a lesson was open did nothing until the lesson was left and opened again.
   return function createNarrator(opts = {}) {
+    // THE KEY IS FETCHED WHEN THE LESSON OPENS (DR-2433). The page reader always did; this player only looked, so a
+    // signed-in phone that had not opened one of a few other screens read in the phone's own voice, and stopped.
+    try {
+      if (!hasKey()) Promise.resolve(fetchKey()).catch(() => {});
+    } catch {
+      /* the lesson says which voice reads */
+    }
     let text = null;
     let rate = null;
     let engine = null;
@@ -520,9 +586,30 @@ export function chosenVoiceNarrator({
         return engine.rate;
       },
     };
+    let heard = false;
+    // On wifi the picked voice keeps itself on this phone, so the next reading needs no signal. It waits until the
+    // reading rests: about 80 MB arriving while a lesson plays off the screen can cost the phone the lesson (DR-2433).
+    const keepAfter = () => {
+      if (!heard) return;
+      heard = false;
+      let id = null;
+      try {
+        id = readVoiceId();
+      } catch {
+        /* no store */
+      }
+      if (isSystemVoiceId(id)) Promise.resolve(keep({ voice: genderOfPick(id) })).catch(() => {});
+    };
+    const told = {
+      ...opts,
+      onState: (st) => {
+        if (typeof opts.onState === 'function') opts.onState(st);
+        if (st && st.status !== 'playing') keepAfter();
+      },
+    };
     const make = () => {
       builtFor = now();
-      engine = build(opts);
+      engine = build(told);
       engine.onBoundary = (seg, off) => player.onBoundary && player.onBoundary(seg, off);
       if (rate != null && typeof engine.setRate === 'function') engine.setRate(rate);
       if (text != null) engine.load(text);
@@ -536,14 +623,7 @@ export function chosenVoiceNarrator({
       },
       play() {
         if (engine.status !== 'playing' && engine.status !== 'paused' && now() !== builtFor) make();
-        let id = null;
-        try {
-          id = readVoiceId();
-        } catch {
-          /* no store */
-        }
-        // On wifi the picked voice keeps itself on this phone, so the next reading needs no signal.
-        if (isSystemVoiceId(id)) Promise.resolve(keep({ voice: genderOfPick(id) })).catch(() => {});
+        heard = true;
         return engine.play();
       },
       pause: () => engine.pause(),
