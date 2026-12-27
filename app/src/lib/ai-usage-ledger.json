@@ -13165,6 +13165,24 @@
       "notes": "One lesson, four bands, 168 quoted spans generator-filled from the KJV corpus, a 33-case proven-to-catch test, and the verification pass that found a shared expert the article never mentions. Three primary hosts refused; raw.githubusercontent.com and gh code search opened."
     },
     {
+      "id": "lesson-ll666-nas-af996e45",
+      "date": "2026-12-26",
+      "task": "L666 The Ferguson Brothers and the Chitlin' Circuit — Building Community and Overcoming Barriers: a Living Lesson built on the NAS by the lesson builder from row(s) 6e1e84d4, written by tower-right",
+      "drs": [
+        "DR-2421"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 145829,
+        "out": 22951
+      },
+      "costUsd": null,
+      "wallClockHours": 0.39,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "pm18-what-is-that-in-thine-hand",
       "date": "2026-11-13",
       "task": "pm18 What is that in thine hand: capability anxiety, the path a leader owes, and the One who teaches; Project Management lesson 18 from a LinkedIn column forwarded under one word, Lesson; all four age bands, 44-case gate",
