@@ -105,7 +105,8 @@ export default function SectionTabs({
   const onKeyDown = useCallback(
     (e) => {
       if (!valid.length) return;
-      const idx = valid.findIndex((s) => s.id === active);
+      const focused = valid.findIndex((s) => btnRefs.current[s.id] && btnRefs.current[s.id] === e.currentTarget);
+      const idx = focused >= 0 && valid[focused].go ? focused : valid.findIndex((s) => s.id === active);
       if (idx < 0 && !allowNone) return;
       let next = null;
       // With nothing selected (allowNone), Right/Down go to the first chip and
@@ -116,7 +117,8 @@ export default function SectionTabs({
       else if (e.key === 'End') next = valid[valid.length - 1];
       if (next) {
         e.preventDefault();
-        setActive(next.id);
+        // A tab that opens another page (`go`) is only focused by the arrows; Enter or a tap opens it.
+        if (!next.go) setActive(next.id);
         const el = btnRefs.current[next.id];
         if (el && el.focus) el.focus();
       }
@@ -161,7 +163,7 @@ export default function SectionTabs({
             aria-selected={on}
             aria-controls={`${idBase}-panel-${s.id}`}
             tabIndex={stop ? 0 : -1}
-            onClick={() => setActive(s.id)}
+            onClick={() => (s.go ? s.go() : setActive(s.id))}
             onKeyDown={onKeyDown}
             className={btnCls}
           >

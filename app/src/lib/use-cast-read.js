@@ -14,6 +14,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildCast, castVoiceURI, castPitch } from './scripture-voice-cast.js';
+import { myPhoneVoice } from './whose-voice.js';
 import { segmentText, loadTTSPrefs, subscribeTTSPrefs, saveTTSRate, clampRate } from './tts.js';
 
 /**
@@ -190,6 +191,8 @@ export function useCastRead() {
 
   const assignments = useMemo(() => buildCast(voices), [voices]);
   const voiceForKey = useCallback((key) => {
+    // The narrator is the voice the listener picked, not the phone's default (DR-2426).
+    if (!key || key === 'narrator') { const mine = myPhoneVoice(voices); return { voice: mine.voice, pitch: Number.isFinite(mine.pitch) ? mine.pitch : 1 }; }
     const uri = castVoiceURI(assignments, key);
     const voice = uri ? (voices.find((v) => v && v.voiceURI === uri) || null) : null;
     // { voice, pitch }: the pitch diversifies speakers on devices whose voice
