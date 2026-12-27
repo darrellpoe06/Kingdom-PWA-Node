@@ -37,4 +37,4 @@ Signed-in people on The Word. YouTube is asked for at most 20 videos a cycle, a 
 
 ## Verification
 
-`service_views_sync.py --selftest` (11 checks, in CI) and `every-service-shows-its-views.test.js`.
+`service_views_sync.py --selftest` (12 checks, in CI) and `every-service-shows-its-views.test.js`.
