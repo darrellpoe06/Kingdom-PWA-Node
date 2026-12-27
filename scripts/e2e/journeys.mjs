@@ -100,6 +100,15 @@ export const JOURNEYS = Object.freeze([
     what: 'a signed-in business-tier stand-in opens the TLC Assistant: it mounts with its daily report, and an idea typed into Content is listed back',
   },
 
+  {
+    id: 'academy-holds-a-stranger',
+    runner: 'app-journeys',
+    family: 'top',
+    module: 'academy',
+    status: 'active',
+    what: 'a signed-out visitor at /academy/ meets the holding page with no price, and the preview sign-in opens a form (DR-2444)',
+  },
+
   // ── the real schema (scripts/e2e/door-journeys.mjs, DR-0934) ─────────────
   {
     id: 'door-journeys',

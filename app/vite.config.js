@@ -436,6 +436,7 @@ export default defineConfig({
         moore: fileURLToPath(new URL('./moore/app/index.html', import.meta.url)),
         tlc: fileURLToPath(new URL('./tlc/app/index.html', import.meta.url)),
         properties: fileURLToPath(new URL('./properties/app/index.html', import.meta.url)),
+        academy: fileURLToPath(new URL('./academy/index.html', import.meta.url)),
       },
       output: {
         // Per-BUILD banner on every JS chunk (DR-0139 incident, 2026-07-10).

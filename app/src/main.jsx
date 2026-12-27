@@ -15,6 +15,7 @@ import { startDmNotifications } from './lib/dm-notify.js';
 import { startArrivalsWatch } from './lib/arrivals-watch.js';
 import { captureDeepLink } from './lib/app-doors.js';
 import { onBareDoor } from './lib/bare-door.js';
+import { onAcademyPath } from './modules/academy/routes.js';
 import { captureShareOpen } from './lib/lesson-share-record.js';
 import { wireRemoteNavigation } from './lib/remote-navigation.js';
 import { markTvDevice } from './lib/tv-device.js';
@@ -185,6 +186,9 @@ const __isPropertiesDoor = __params.get('properties') === '1' || __onPropertiesP
 
 const __isMooreDoor = __params.get('moore') === '1' || onBareDoor('moore'); // the path is the door (DR-0958, DR-2411)
 
+// Poe Properties Academy: its own address, its own lazy chunk, no tenant module.
+const __isAcademyDoor = onAcademyPath(window.location.pathname);
+
 const __standalone = __params.get('join') === '1' || __params.get('invites') === '1'
   || !!__linkCode
   || __params.get('register') === '1' || __params.get('audience') === '1'
@@ -194,6 +198,7 @@ const __standalone = __params.get('join') === '1' || __params.get('invites') ===
   || __params.get('share') === '1' || __params.get('share') === 'church'
   || __isMooreDoor
   || __isPropertiesDoor
+  || __isAcademyDoor
   || !!__params.get('biz')
   || !!__params.get('room')
   || __params.get('oauth_popup') === '1';
@@ -313,6 +318,11 @@ if (__params.get('oauth_popup') === '1') {
   import('./components/SharePoster.jsx').then(({ default: SharePoster }) => {
     __root.render(<React.StrictMode><ErrorBoundary><SharePoster /></ErrorBoundary></React.StrictMode>);
   }).catch((err) => { console.warn('share boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
+} else if (__isAcademyDoor) {
+  // Poe Properties Academy (private preview): the gate decides who sees it.
+  import('./modules/academy/AcademyGate.jsx').then(({ default: AcademyGate }) => {
+    __root.render(<React.StrictMode><ErrorBoundary><AcademyGate /></ErrorBoundary></React.StrictMode>);
+  }).catch((err) => { console.warn('academy boot failed:', err); showBootFallback(document.getElementById('root'), { error: err }); });
 } else if (__isPropertiesDoor) {
   // The Poe Properties App (DR-0313). Its own installable face at
   // /properties/app/ (scope /properties/, disjoint from every other face), for
