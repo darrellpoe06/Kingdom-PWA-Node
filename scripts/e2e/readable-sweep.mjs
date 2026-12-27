@@ -32,7 +32,12 @@ export function measure() {
     const p = m[1].split(/[ ,/]+/).map(Number);
     return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 };
   };
-  const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+  const over = (top, under) => ({
+    r: top.r * top.a + under.r * (1 - top.a),
+    g: top.g * top.a + under.g * (1 - top.a),
+    b: top.b * top.a + under.b * (1 - top.a),
+    a: 1,
+  });
   const lum = (c) => {
     const f = [c.r, c.g, c.b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
     return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
@@ -70,7 +75,15 @@ export function measure() {
     const ratio = Math.round(((a + 0.05) / (b + 0.05)) * 100) / 100;
     words += 1;
     const hex = (c) => `#${[c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
-    if (ratio < 4.5) out.push({ ratio, on: `${hex(fg)} on ${hex(bg)}`, text: text.slice(0, 48), cls: String(el.className && el.className.baseVal === undefined ? el.className : '').slice(0, 110), style: (el.getAttribute('style') || '').slice(0, 80), tag: el.tagName.toLowerCase() });
+    if (ratio < 4.5)
+      out.push({
+        ratio,
+        on: `${hex(fg)} on ${hex(bg)}`,
+        text: text.slice(0, 48),
+        cls: String(el.className && el.className.baseVal === undefined ? el.className : '').slice(0, 110),
+        style: (el.getAttribute('style') || '').slice(0, 80),
+        tag: el.tagName.toLowerCase(),
+      });
   }
   return { words, low: out };
 }
@@ -93,7 +106,15 @@ if (isMain) {
   }
   const only = opt('only') ? opt('only').split(',') : null;
   const routes = distinctRoutes(only ? entries.filter((e) => only.includes(e.id)) : entries);
-  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+  const MIME = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+    '.svg': 'image/svg+xml',
+    '.woff2': 'font/woff2',
+    '.png': 'image/png',
+  };
   const server = createServer((req, res) => {
     let path = (req.url || '/').split('?')[0].replace(BASE, '') || '/';
     if (path === '/') path = '/index.html';
@@ -166,9 +187,12 @@ if (isMain) {
     await browser.close().catch(() => {});
     server.close();
   }
-  const show = (x) => `${x.ratio.toFixed(2)}  ${x.on}  ${x.theme.padEnd(10)} ${x.at.padEnd(27)} x${x.n} <${x.tag}> "${x.text}"  ${x.cls} ${x.style ? `{${x.style}}` : ''}`;
+  const show = (x) =>
+    `${x.ratio.toFixed(2)}  ${x.on}  ${x.theme.padEnd(10)} ${x.at.padEnd(27)} x${x.n} <${x.tag}> "${x.text}"  ${x.cls} ${x.style ? `{${x.style}}` : ''}`;
   const list = [...worst.values()].sort((a, b) => a.ratio - b.ratio);
-  console.log(`readable-sweep: ${visited} visits to ${routes.length} screens (as a visitor, inside the sample family) x ${themes.length} looks = ${judged} pages, ${words} words measured; ${list.length} kinds cannot be read (< ${FLOOR}), ${faint.size} kinds are faint (< ${AA})`);
+  console.log(
+    `readable-sweep: ${visited} visits to ${routes.length} screens (as a visitor, inside the sample family) x ${themes.length} looks = ${judged} pages, ${words} words measured; ${list.length} kinds cannot be read (< ${FLOOR}), ${faint.size} kinds are faint (< ${AA})`
+  );
   if (process.env.READABLE_FAINT) for (const x of [...faint.values()].sort((a, b) => a.ratio - b.ratio)) console.log(`faint  ${show(x)}`);
   if (judged !== visited * themes.length || words < judged * 5) {
     console.error('readable-sweep: too little was measured to say anything');

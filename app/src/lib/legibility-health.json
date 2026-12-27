@@ -6,12 +6,12 @@
     "night"
   ],
   "summary": {
-    "pages": 554,
-    "passing": 541,
-    "trackedDebtPages": 13,
+    "pages": 555,
+    "passing": 543,
+    "trackedDebtPages": 12,
     "regressionPages": 0,
     "regressions": 0,
-    "debtViolations": 86
+    "debtViolations": 85
   },
   "pages": [
     {
@@ -115,15 +115,6 @@
     },
     {
       "page": "components/Projects.jsx",
-      "status": "TRACKED-DEBT",
-      "violations": 1,
-      "regressions": 0,
-      "kinds": [
-        "inline-dark-text"
-      ]
-    },
-    {
-      "page": "poe-financial-mvp-v28.jsx",
       "status": "TRACKED-DEBT",
       "violations": 1,
       "regressions": 0,
