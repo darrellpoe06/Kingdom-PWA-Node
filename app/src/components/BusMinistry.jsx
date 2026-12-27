@@ -27,7 +27,7 @@ import { resolveChurch } from '../lib/resolve-church.js';
 import {
   getBusAccess,
   subscribeDrivers, subscribeRoutes, subscribeVans, subscribeSchedule, subscribeReminders, subscribeBusMessages, subscribeRequests,
-  saveDriver, removeDriver, connectDriver, inviteDriver, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
+  saveDriver, removeDriver, connectDriver, inviteDriver, setDriverRole, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
   saveScheduleRow, removeScheduleRow, setScheduleStatus, scheduleReminders, markReminderSent, acknowledgeReminder,
   sendBusMessage, submitRequest, updateRequest,
   subscribeRideRequests, submitRideRequest, updateRideRequest,
@@ -193,7 +193,7 @@ export default function BusMinistry({ church = null }) {
   const sections = [
     { id: 'sunday', label: 'Next service', icon: 'calendar', render: () => <SundayPanel {...{ slots, schedule, routes, reminders, canEdit, setErr, reportSkip }} /> },
     { id: 'schedule', label: 'Schedule', icon: 'calendar', render: () => <SchedulePanel {...{ slots, schedule, routes, vans, drivers, canEdit, reportSkip }} /> },
-    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver, invite: inviteDriver, people }} /> },
+    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver, invite: inviteDriver, setRole: setDriverRole, people }} /> },
     { id: 'fleet', label: 'Routes & Vans', icon: 'pin', render: () => <FleetPanel {...{ routes, vans, canEdit, reportSkip }} /> },
     { id: 'reminders', label: 'Reminders', icon: 'phone', render: () => <RemindersPanel {...{ reminders, canEdit, reportSkip }} /> },
     { id: 'meetings', label: 'Meetings', icon: 'monitor', render: () => <MeetingsPanel {...{ meetings, canEdit: !!access.office, reportSkip }} /> },

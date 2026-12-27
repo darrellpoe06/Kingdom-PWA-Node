@@ -150,7 +150,7 @@ function Invite({ d, invite, start = false }) {
   );
 }
 
-function Person({ d, canEdit, office, remove, connect, invite, start, reportSkip }) {
+function Person({ d, canEdit, office, remove, connect, invite, setRole, start, reportSkip }) {
   const [sure, setSure] = useState(false);
   const mine = canEdit && (office || d.role !== 'coordinator');
   return (
@@ -177,6 +177,18 @@ function Person({ d, canEdit, office, remove, connect, invite, start, reportSkip
       )}
       {office && !d.userId && <Invite d={d} invite={invite} start={start} />}
       {mine && !d.userId && <Connect d={d} connect={connect} />}
+      {mine && (
+        <label className="block text-sm text-[#1A1815]">
+          Their job
+          <select className={FIELD} value={d.role} onChange={async (e) => reportSkip(await setRole(d.id, e.target.value))}>
+            {DRIVER_ROLES.filter(([k]) => office || k !== 'coordinator').map(([k, l]) => (
+              <option key={k} value={k}>
+                {l}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {mine &&
         (sure ? (
           <div className="flex gap-2 flex-wrap items-center">
@@ -197,7 +209,7 @@ function Person({ d, canEdit, office, remove, connect, invite, start, reportSkip
   );
 }
 
-export default function BusRoster({ drivers, canEdit, office = false, reportSkip, dmRoster = [], save, remove, connect, invite, people = [] }) {
+export default function BusRoster({ drivers, canEdit, office = false, reportSkip, dmRoster = [], save, remove, connect, invite, setRole, people = [] }) {
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState(EMPTY);
   const [fresh, setFresh] = useState(null); // just added: their invite is made at once
@@ -226,7 +238,7 @@ export default function BusRoster({ drivers, canEdit, office = false, reportSkip
       )}
       <ul className="space-y-3">
         {drivers.map((d) => (
-          <Person key={d.id} {...{ d, canEdit, office, remove, connect, invite, reportSkip }} start={!!fresh && d.id === fresh} />
+          <Person key={d.id} {...{ d, canEdit, office, remove, connect, invite, setRole, reportSkip }} start={!!fresh && d.id === fresh} />
         ))}
       </ul>
       {canEdit &&

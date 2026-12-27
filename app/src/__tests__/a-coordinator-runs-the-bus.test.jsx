@@ -120,6 +120,18 @@ describe('the list', () => {
     await tap('Add a driver');
     expect([...box.querySelectorAll('option')].map((o) => o.value)).not.toContain('coordinator');
   });
+  it('the coordinator names his own assistant or dispatch', async () => {
+    const setRole = vi.fn(async () => ({ saved: true }));
+    await draw({ office: false, drivers: [{ ...deacon, userId: 'u1' }, driver], setRole });
+    const jobs = [...box.querySelectorAll('select')];
+    expect(jobs).toHaveLength(1);
+    expect([...jobs[0].options].map((o) => o.value)).toEqual(['driver', 'assistant', 'dispatch']);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(jobs[0], 'dispatch');
+      jobs[0].dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(setRole).toHaveBeenCalledWith('d2', 'dispatch');
+  });
   it('a driver sees the list and changes nothing', async () => {
     await draw({ canEdit: false, office: false, drivers: [driver] });
     expect(has('They already') || has('Text') || has('Remove') || has('Add')).toBe(false);

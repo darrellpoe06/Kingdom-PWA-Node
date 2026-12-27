@@ -4,7 +4,8 @@
 -- only a church owner or admin could change anything on it: "Coordinator" on the driver list was a word, the "Bus
 -- ministry" right under Members opened nothing here, and a phone number typed on the list never reached a sign-in.
 --
--- Runs the bus: the office; a member the office gave the right to (write:bus); a member seated as coordinator.
+-- Runs the bus: the office; a member the office gave the right to (write:bus); a member seated as coordinator, or as the
+-- coordinator's assistant or dispatch. A driver sees it and answers for their own runs.
 -- Only the office makes a coordinator, changes one or removes one, and only the office brings someone into the church.
 BEGIN;
 
@@ -19,7 +20,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
       OR (coalesce(user_in_instance(instance_uuid), false)
           AND (has_capability(instance_uuid, 'write:bus')
                OR EXISTS (SELECT 1 FROM bus_drivers d WHERE d.instance_id = instance_uuid AND d.user_id = auth.uid()
-                             AND d.driver_role = 'coordinator' AND d.active)))
+                             AND d.driver_role IN ('coordinator', 'assistant', 'dispatch') AND d.active)))
 $$;
 
 -- As 0095, and whoever runs it.

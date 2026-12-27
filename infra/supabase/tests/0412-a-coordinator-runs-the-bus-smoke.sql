@@ -72,6 +72,12 @@ BEGIN
   PERFORM pg_temp.ok((SELECT count(*) = 1 FROM bus_schedule WHERE driver_user_id = auth.uid()), 'a driver finds the run already given him');
   PERFORM pg_temp.ok(NOT pg_temp.refused('UPDATE bus_schedule SET status = ''confirmed'' WHERE driver_user_id = auth.uid()') AND NOT user_runs_bus(i), 'a driver answers and does not run it');
   PERFORM pg_temp.ok(pg_temp.refused(format('UPDATE bus_ride_requests SET status = ''new'' WHERE id = %L', ride)), 'a driver changes a request');
+  -- He makes that driver his dispatch, who then helps run it and cannot touch him.
+  PERFORM pg_temp.be('b');
+  PERFORM pg_temp.ok(NOT pg_temp.refused(format('UPDATE bus_drivers SET driver_role = ''dispatch'' WHERE id = %L', drv)), 'he names his dispatch');
+  PERFORM pg_temp.be('c');
+  PERFORM pg_temp.ok(NOT pg_temp.refused(format('UPDATE bus_ride_requests SET status = ''acknowledged'' WHERE id = %L', ride)), 'dispatch answers a rider');
+  PERFORM pg_temp.ok(pg_temp.refused(format('DELETE FROM bus_drivers WHERE id = %L', dea)) AND NOT church_office(i), 'dispatch removes the coordinator');
 
   -- By invite: a link sent to the person's own phone. It opens once, for whoever holds it, and only the office makes one.
   PERFORM pg_temp.be('a');

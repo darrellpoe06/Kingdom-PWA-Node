@@ -23,7 +23,7 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 
 ## Decision
 
-1. **Runs the bus:** the office, a member seated as coordinator, or a member given the Bus ministry box (0412). They keep drivers, routes, vans, the schedule, reminders and ride requests.
+1. **Runs the bus:** the office, a member seated as coordinator, his assistants and dispatch, or a member given the Bus ministry box (0412). They keep drivers, routes, vans, the schedule, reminders and ride requests.
 2. **Only the office** makes, changes or removes a coordinator, and only the office brings a person into the church.
 3. **One step, and no phone number needed (12:14 and 12:17 CT).** Save makes the invite: a code to scan off the screen, or a link any app can carry over Wi-Fi. Whoever opens it and signs in is seated. It works once, ends in 14 days, is kept only as a fingerprint, and the office trying it does not use it up. Someone already in the church app is picked by name, with nothing to send.
    A person who signed in by phone can also be found by number; then someone looks at who was found and says yes, because a phone sign-in is not proven by a text. All of it is on the audit record.
@@ -41,6 +41,8 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 | Someone new to the app, not yet in the church, cannot send a ride request | agent | open: let any signed-in person ask; re-review: 2026-12-28 |
 | 36 tables refuse a made-up row, so the silo test does not try them | agent | open: give each a true sample; re-review: 2027-01-03 |
 | The other ministries have rosters and no one who runs only that one | agent | open: the same rule for each; re-review: 2027-01-05 |
+| Titles (Bishop, Assistant Pastor, Elder, Deacon) are typed into a name; they should be kept as an honor of their own that opens nothing (12:20 CT) | agent | open: the next change; re-review: 2026-12-29 |
+| An admin opens everything in the church. He wants to choose what each person opens, administrators too (12:20 CT) | agent | open: areas the owner turns on for each admin, held by the database; re-review: 2026-12-29 |
 | The app waits for the network before showing what the phone holds | agent | open: the next record; re-review: 2026-12-28 |
 
 ## Verification

@@ -130,6 +130,11 @@ export async function connectDriver(id, yes = null) {
   const { data, error } = await supabase.rpc('bus_connect', { p_driver: id, p_yes: yes });
   return error || !data ? { reason: 'unreachable' } : data;
 }
+/** Only the job changes. The rest of the row, their sign-in with it, is left alone. */
+export async function setDriverRole(id, role) {
+  const { data, error } = await supabase.from('bus_drivers').update({ driver_role: role }).eq('id', id).select('id');
+  return error || !(data || []).length ? { skipped: 'update-error', error } : { saved: true };
+}
 /** A link for this person's own phone (0412): { token } or { reason }. */
 export async function inviteDriver(id) {
   const { data, error } = await supabase.rpc('bus_invite', { p_driver: id });
