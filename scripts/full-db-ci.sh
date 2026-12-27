@@ -32,6 +32,6 @@ done
 echo "full-db-ci: $(psql -Atc "select count(*) from pg_tables where schemaname='public'") tables; ${#skipped[@]} migrations need the hosted service: ${skipped[*]:-none}"
 if [ "${#skipped[@]}" -gt "$MAY_SKIP" ]; then echo "::error::a migration that used to apply no longer does (more than $MAY_SKIP skipped)"; exit 1; fi
 for smoke in "$@"; do
-  psql -v ON_ERROR_STOP=1 -f "tests/$(basename "$smoke")" 2>&1 | tee /tmp/full-db-smoke.txt
+  psql -v ON_ERROR_STOP=1 -f "../../$smoke" 2>&1 | tee /tmp/full-db-smoke.txt
   grep -q 'SMOKE: PASS' /tmp/full-db-smoke.txt
 done

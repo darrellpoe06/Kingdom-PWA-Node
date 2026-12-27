@@ -43,4 +43,4 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 
 ## Verification
 
-`0412-a-coordinator-runs-the-bus-smoke.sql` and `0412-the-love-corner-is-siloed-smoke.sql` on the whole database, the second broken four ways on purpose and each caught; `a-coordinator-runs-the-bus.test.jsx`.
+`0412-a-coordinator-runs-the-bus-smoke.sql` and `scripts/silo-every-table.sql` on the whole database, the second broken four ways on purpose and each caught; `a-coordinator-runs-the-bus.test.jsx`.
