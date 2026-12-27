@@ -68,11 +68,14 @@ describe('when the reader may ask the device voice', () => {
 
   it('PROVEN-TO-CATCH: at pace 1, with the model downloaded, yes', () => {
     expect(mayUseDeviceVoice({ ...READY, speed: 1 })).toBe(true);
-    expect(DEVICE_VOICE_PACE).toBe(1);
+    expect(DEVICE_VOICE_PACE).toEqual({ min: 0.5, max: 2 });
   });
 
-  it('never at another pace — the worker takes no speed, so the clip would play wrong', () => {
+  it('at every pace the reader offers, because the model itself is asked for it (DR-2428); never past that', () => {
     for (const speed of [0.5, 1.25, 1.5, 2]) {
+      expect(mayUseDeviceVoice({ ...READY, speed })).toBe(true);
+    }
+    for (const speed of [0, 0.4, 2.5, NaN]) {
       expect(mayUseDeviceVoice({ ...READY, speed })).toBe(false);
     }
   });

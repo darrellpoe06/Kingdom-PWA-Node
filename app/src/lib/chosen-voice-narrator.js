@@ -33,6 +33,8 @@ import { createBrowserTTS, segmentText } from './tts.js';
 import { loadReadingVoiceId, isPersonVoiceId, isSystemVoiceId, personKeyOf } from './reading-voice.js';
 import { genderOfPick, phoneVoiceFor } from './whose-voice.js';
 import { hasBridgeToken } from './nas-photos.js';
+import { deviceVoiceKept } from './device-voice-piece.js';
+import { keepVoiceOnWifi } from './keep-voice-on-wifi.js';
 import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
 import { silentWavDataUri } from './background-audio.js';
@@ -391,10 +393,12 @@ export function chosenVoiceNarrator({
   AudioCtor = undefined,
   systemClipFor = liteClipFor,
   phoneVoices = voicesNow,
+  kept = deviceVoiceKept,
+  keep = keepVoiceOnWifi,
   hasKey = hasBridgeToken,
   audioRoad = () => hasKey() && mayTryLiteVoice(),
 } = {}) {
-  return function createNarrator(opts = {}) {
+  function build(opts) {
     let id;
     try {
       id = readVoiceId();
@@ -422,7 +426,7 @@ export function chosenVoiceNarrator({
     if (isSystemVoiceId(id)) {
       let road;
       try {
-        road = !!audioRoad();
+        road = !!audioRoad() || kept(genderOfPick(id)); // our own voice on this phone needs no road at all
       } catch {
         road = false;
       }
@@ -481,6 +485,74 @@ export function chosenVoiceNarrator({
       noteFor,
       readyNote: () => myVoiceLine({ name, status: MY_VOICE.READY, engine: engineName() }),
       ...(AudioCtor !== undefined ? { AudioCtor } : {}),
+    });
+  }
+
+  // THE PICK IS READ WHEN PLAY IS PRESSED, NOT WHEN THE LESSON OPENED (DR-2428). A voice picked, or kept on the
+  // phone, while a lesson was open did nothing until the lesson was left and opened again.
+  return function createNarrator(opts = {}) {
+    let text = null;
+    let rate = null;
+    let engine = null;
+    let builtFor = '';
+    const now = () => {
+      let id = null;
+      try {
+        id = readVoiceId();
+      } catch {
+        /* no store: the house voice */
+      }
+      if (!isSystemVoiceId(id)) return String(id);
+      let road = false;
+      try {
+        road = !!audioRoad() || kept(genderOfPick(id));
+      } catch {
+        /* no road */
+      }
+      return `${id || 'system'}|${road}`;
+    };
+    const player = {
+      onBoundary: null,
+      get status() {
+        return engine.status;
+      },
+      get rate() {
+        return engine.rate;
+      },
+    };
+    const make = () => {
+      builtFor = now();
+      engine = build(opts);
+      engine.onBoundary = (seg, off) => player.onBoundary && player.onBoundary(seg, off);
+      if (rate != null && typeof engine.setRate === 'function') engine.setRate(rate);
+      if (text != null) engine.load(text);
+    };
+    make();
+    return Object.assign(player, {
+      load(t) {
+        text = t;
+        if (engine.status !== 'playing' && engine.status !== 'paused' && now() !== builtFor) make();
+        else engine.load(t);
+      },
+      play() {
+        if (engine.status !== 'playing' && engine.status !== 'paused' && now() !== builtFor) make();
+        let id = null;
+        try {
+          id = readVoiceId();
+        } catch {
+          /* no store */
+        }
+        // On wifi the picked voice keeps itself on this phone, so the next reading needs no signal.
+        if (isSystemVoiceId(id)) Promise.resolve(keep({ voice: genderOfPick(id) })).catch(() => {});
+        return engine.play();
+      },
+      pause: () => engine.pause(),
+      resume: () => engine.resume(),
+      stop: () => engine.stop(),
+      setRate(r) {
+        rate = r;
+        return engine.setRate(r);
+      },
     });
   };
 }

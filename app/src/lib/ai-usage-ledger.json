@@ -14285,6 +14285,21 @@
       "notes": ""
     },
     {
+      "id": "our-own-voice-on-every-phone",
+      "date": "2026-12-27",
+      "task": "Our own man and woman voices on every phone, offline once kept",
+      "drs": [
+        "DR-2428"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "lesson-1a1c626ac65d010a",
       "date": "2026-12-01",
       "task": "Sovereign A.I. week 107 from one word over a system design newsletter: SLI, SLO and SLA, error budgets and burn rate, Word first on Ecclesiastes 5:5 and Matthew 5:41",

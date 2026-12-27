@@ -34,6 +34,7 @@ import { newShareToken } from '../../lib/lesson-share.js';
 import { recordLessonShare } from '../../lib/lesson-share-record.js';
 import { getPlaceFor, placeIsFinished } from '../../lib/learn-resume.js';
 import { pacedSeen } from '../../lib/test-integrity.js';
+import KeepVoiceButton from '../KeepVoiceButton.jsx';
 
 /**
  * Builds the tools for one lesson from CourseView's own state. LevelControl is
@@ -153,9 +154,12 @@ export const ExperienceToolsContext = React.createContext(null);
 /** Whose voice reads, in one line, when it is the listener's own (DR-1685). */
 export function VoiceNote({ line }) {
   return line ? (
-    <p className="le-resume-note" role="status" data-testid="le-voice-note">
-      {line}
-    </p>
+    <>
+      <p className="le-resume-note" role="status" data-testid="le-voice-note">
+        {line}
+      </p>
+      <KeepVoiceButton className="le-resume-note" />
+    </>
   ) : null;
 }
 
