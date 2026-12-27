@@ -97,7 +97,7 @@ function ChooseService({ onPick, progressById }) {
               type="button"
               onClick={() => onPick(v.id)}
               className="border-2 p-4 text-left w-full"
-              style={{ borderColor: started ? ACCENT : RULE, minHeight: '96px', background: '#FFFFFF' }}
+              style={{ borderColor: started ? ACCENT : RULE, minHeight: '96px', background: 'var(--form-surface, #FFFFFF)' }}
             >
               <div className="flex items-baseline gap-3">
                 <span aria-hidden="true" style={{ fontSize: '1.625rem' }}>{v.icon}</span>
@@ -223,7 +223,7 @@ function ServiceSteps({ vendor, progress, onSet, onConfirm, onBack }) {
         Step {plain.step} of {TOTAL_STEPS} — {plain.title}
       </div>
 
-      <div className="border-2 p-4" style={{ borderColor: RULE, background: '#FFFFFF' }}>
+      <div className="border-2 p-4" style={{ borderColor: RULE, background: 'var(--form-surface, #FFFFFF)' }}>
         <p className="mb-4 leading-relaxed text-[#1A1815]" style={{ ...serif,  fontSize: '1.25rem' }}>
           {plain.you}
         </p>
@@ -300,7 +300,7 @@ function ServiceSteps({ vendor, progress, onSet, onConfirm, onBack }) {
               <button
                 type="button"
                 onClick={advance}
-                className="w-full sm:w-auto px-6 border-2 text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={{ ...serif, ...bigButton, background: '#FFFFFF',  borderColor: INK, paddingTop: '12px', paddingBottom: '12px' }}
+                className="w-full sm:w-auto px-6 border-2 text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={{ ...serif, ...bigButton, background: 'var(--form-surface, #FFFFFF)',  borderColor: INK, paddingTop: '12px', paddingBottom: '12px' }}
               >
                 {progress.stage === STAGE.VERIFIED && gate.allowed
                   ? 'I have freed up the space'
@@ -439,7 +439,7 @@ function TakeItWithYou({ progressById }) {
       <button
         type="button"
         onClick={download}
-        className="px-5 border-2 text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={{ ...serif,  borderColor: INK, background: '#FFFFFF', minHeight: '48px', fontSize: '1.0625rem', fontWeight: 600 }}
+        className="px-5 border-2 text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]" style={{ ...serif,  borderColor: INK, background: 'var(--form-surface, #FFFFFF)', minHeight: '48px', fontSize: '1.0625rem', fontWeight: 600 }}
       >
         {done ? 'Saved to your device' : 'Save my progress to my device'}
       </button>

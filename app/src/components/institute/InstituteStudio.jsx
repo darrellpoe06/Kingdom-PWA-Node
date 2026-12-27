@@ -23,6 +23,7 @@ import React, { useMemo } from 'react';
 import UiIcon from '../UiIcon.jsx';
 import { InstituteArt } from '../ChurchInstitute.jsx';
 import { INSTITUTE_META } from '../../lib/church-institute.js';
+import { PersonPicture } from '../ProfileCard.jsx';
 import { PROGRAM_ART, studentStats, continueItems, nextUpCourse, firstName } from '../../lib/institute-studio.js';
 import { placesToShow, placeReached } from '../../lib/learn-resume.js';
 import { presentationIndex, VISIBLE_STATUSES } from '../../lib/learn-presentation/presentation.js';
@@ -167,7 +168,9 @@ export default function InstituteStudio({
       <section className="is-welcome" aria-label="My dashboard" data-testid="institute-studio-dashboard">
         <div className="is-hello">
           <span className="is-avatar" aria-hidden="true">
-            {name ? name[0] : <UiIcon name="users" />}
+            <PersonPicture mine={signedIn} size={46}>
+              {name ? name[0] : <UiIcon name="users" />}
+            </PersonPicture>
           </span>
           <div className="min-w-0">
             <b className="is-hello-t" data-testid="institute-studio-hello">

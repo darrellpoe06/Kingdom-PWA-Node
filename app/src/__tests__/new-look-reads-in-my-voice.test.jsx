@@ -205,12 +205,16 @@ describe('chosenVoiceNarrator', () => {
   });
 
   it('no person voice picked and no key on this device: the device voice reads (DR-1705 adds the audio road when a key is here)', () => {
-    const base = vi.fn(() => ({ marker: true }));
+    const dev = { load: vi.fn(), play: vi.fn(), stop: vi.fn(), status: 'idle' };
+    const heard = dev.play;
+    const base = vi.fn(() => dev);
     const clipFor = vi.fn();
     const opts = { onState: () => {}, onNote: () => {} };
-    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', clipFor, base })(opts);
-    expect(n).toEqual({ marker: true });
-    expect(base).toHaveBeenCalledWith(opts);
+    const n = chosenVoiceNarrator({ readVoiceId: () => 'system', clipFor, base, kept: () => false, keep: vi.fn(async () => ({})) })(opts);
+    n.load('One sentence.');
+    n.play();
+    expect(base).toHaveBeenCalledTimes(1);
+    expect(heard).toHaveBeenCalledTimes(1);
     expect(clipFor).not.toHaveBeenCalled();
   });
 });

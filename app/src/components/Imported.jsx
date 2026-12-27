@@ -1073,7 +1073,7 @@ export default function Imported({ data = {}, deleteTransaction = null, recatego
                               aria-pressed={d === val}
                               aria-label={`${lbl} ${g.label}`}
                               className="text-[0.5625rem] uppercase tracking-wider px-1.5 py-0.5 border rounded"
-                              style={d === val ? { backgroundColor: color, color: '#FFFFFF', borderColor: color } : { color: '#5A5751', borderColor: '#E8E4DC' }}
+                              style={d === val ? { backgroundColor: color, color: '#FFFFFF', borderColor: color } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}
                             >
                               {lbl}
                             </button>

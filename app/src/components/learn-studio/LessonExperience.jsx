@@ -51,7 +51,7 @@ export { Icon };
 import LessonEnd, { LengthChoice } from './LessonEnd.jsx';
 import { takeFloor, leaveFloor } from '../../lib/voice-floor.js';
 import { setReadTarget, clearReadTarget } from '../../lib/read-target.js';
-import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
+import { ExperienceToolsContext, resumable, pacedFraction, VoiceNote, BookTitle, useCaptionPlace, CaptionPlaceChip, PresentChip } from './LessonExperienceTools.jsx';
 import './lesson-experience.css';
 import { useLanding } from './landing-guard.js';
 import { ensureLearnTheme } from '../../lib/learn-theme.js';
@@ -1026,7 +1026,7 @@ export default function LessonExperience({
                   </>
                 )}
                 {likeId && <LikeButton id={likeId} className="le-like le-like--end" />}
-                <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit} />
+                <LessonNav title={title || lesson.title} prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit} />
               </>
             }
           </div>
@@ -1262,7 +1262,7 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
       {modePills}
       <LevelChips level={level} setLevel={setLevel} />
       <div className="le-book" style={{ '--le-read-scale': SCALES[scaleAt] }}>
-        <h1 className={`le-book-title${title.length > 60 ? ' le-book-title--long' : ''}`}>{title}</h1>
+        <BookTitle title={title} />
         {original && <p className="le-original le-original--book">{original}</p>}
         {number != null && (
           <div className="le-book-rule">

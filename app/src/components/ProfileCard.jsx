@@ -7,7 +7,7 @@
 // (VerseChips) — the Word is never a string here.
 import React, { useEffect, useState } from 'react';
 import VerseChips from './VerseChips.jsx';
-import { loadProfile, initialsOf } from '../lib/profiles-sync.js';
+import { loadMyProfile, loadProfile, initialsOf } from '../lib/profiles-sync.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 
@@ -21,6 +21,26 @@ export function ProfileAvatar({ profile, size = 48 }) {
       {initialsOf(profile?.displayName)}
     </span>
   );
+}
+
+/**
+ * A person's own picture wherever a letter stood for them (Darrell 2026-12-27: "if there's already an image,
+ * why would you not put that there?"). No `userId` means the person signed in. Until a picture answers, or
+ * when there is none, `children` stands there as before.
+ */
+export function PersonPicture({ userId = null, mine = false, size = 48, children = null }) {
+  const [photo, setPhoto] = useState('');
+  useEffect(() => {
+    let alive = true;
+    setPhoto('');
+    if (!userId && !mine) return undefined;
+    Promise.resolve()
+      .then(() => (userId ? loadProfile(userId) : loadMyProfile()))
+      .then((p) => { if (alive) setPhoto((p && p.photoThumb) || ''); })
+      .catch(() => { /* the letter stays */ });
+    return () => { alive = false; };
+  }, [userId, mine]);
+  return photo ? <ProfileAvatar profile={{ photoThumb: photo }} size={size} /> : children;
 }
 
 export default function ProfileCard({ userId, fallbackName = 'Member', onMessage }) {

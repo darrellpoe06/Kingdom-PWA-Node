@@ -36,13 +36,14 @@ export async function createEngine({ model, wasmBinary, config, numThreads = 1 }
 }
 
 /** Text -> { wav: ArrayBuffer, ms, audioSeconds } with the loaded engine. */
-export async function speakWithEngine(engine, text) {
+export async function speakWithEngine(engine, text, speed = 1) {
   const { session, config } = engine;
   const t0 = now();
   const lang = (config.espeak && config.espeak.voice) || 'en-us';
   const sentences = await textToPhonemeSentences(text, (clause) => phonemize(clause, lang));
   const inf = config.inference || {};
-  const scales = new Float32Array([inf.noise_scale ?? 0.667, inf.length_scale ?? 1, inf.noise_w ?? 0.8]);
+  // The voice SPEAKS at the listener's pace (DR-2428), as the house server's does; nothing is stretched.
+  const scales = new Float32Array([inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) / (Number(speed) > 0 ? Number(speed) : 1), inf.noise_w ?? 0.8]);
   const multi = config.num_speakers > 1;
   const pcms = [];
   for (const ph of sentences) {

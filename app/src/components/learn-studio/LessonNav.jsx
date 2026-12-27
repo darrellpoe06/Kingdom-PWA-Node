@@ -25,7 +25,7 @@ export function neighborLessons(lesson, course, courseKey = null) {
 // BACK TO THE LIST, WHERE THE LESSON ENDS (DR-2379). Darrell 2026-12-25: "at the bottom
 // of the lessons... we need to be able to go to the list again... not only the previous
 // or next... Maybe users want to not finish a series of lessons and want to jump around".
-export default function LessonNav({ prev = null, next = null, onOpen = null, courseTitle = '', onCourseList = null, onAllLessons = null }) {
+export default function LessonNav({ title = '', prev = null, next = null, onOpen = null, courseTitle = '', onCourseList = null, onAllLessons = null }) {
   const ways = !!(onOpen && (prev || next));
   if (!ways && !onCourseList && !onAllLessons) return null;
   const go = (n) => () => onOpen(n.courseKey, n.lessonId);
@@ -65,6 +65,14 @@ export default function LessonNav({ prev = null, next = null, onOpen = null, cou
         </span>
       )}
     </nav>}
+    {/* The name of the lesson that just ended, in the open space at the very bottom (Darrell 2026-12-27:
+        "that way we can know which one we just read"). */}
+    {title && (
+      <p className="le-nav-here" data-read-skip="" data-testid="le-just-read">
+        <span className="le-nav-k">You just read</span>
+        <span className="le-nav-t">{title}</span>
+      </p>
+    )}
     </>
   );
 }

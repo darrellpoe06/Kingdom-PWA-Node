@@ -30,10 +30,10 @@ import { isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoic
 import { chunkForClips, createClipQueue, speakPieceOnPhone } from './clip-queue.js';
 import { clipKey, createClipSource, deviceClipCache, AHEAD_CONCURRENCY } from './clip-cache.js';
 import { joinClipBlobs } from './joined-clip.js';
-import { synthesizeOnDevice, checkDeviceVoice } from './device-voice.js';
+import { checkDeviceVoice } from './device-voice.js';
+import { deviceVoicePiece, deviceVoiceReady } from './device-voice-piece.js';
 import { heldForVoiceNotice } from './reading-voice-hold.js';
 import { keepVoiceOnWifi } from './keep-voice-on-wifi.js';
-import { mayUseDeviceVoice, keepsAhead, realtimeFactor } from './device-voice-fallback.js';
 import { loadReference, blobToDataUri } from './voice-reference.js';
 import { loadVoiceProfiles } from './voice-sync.js';
 import { createBackgroundAudio, silentWavDataUri } from './background-audio.js';
@@ -74,44 +74,8 @@ const pageHidden = () => typeof document !== 'undefined' && document.visibilityS
 export const DARK_RETRY_MS = [5000, 10000, 20000, 40000, 60000, 120000];
 const sentenceCase = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
-// THE VOICE ALREADY ON THIS DEVICE (DR-0881). `ready` holds the voices found
-// KEPT (state 'ready'; `cached` is an always-truthy object, DR-1494); a voice
-// not kept is asked again, so one kept mid-session (on wifi, by the button) is
-// used at once. `stoodDown` latches when a piece proves this device synthesises
-// slower than it speaks, so a slow box tries once rather than stuttering.
-const deviceVoice = { ready: {}, stoodDown: false, lastFactor: null };
-
-/** Tests only — the session latch would otherwise leak between cases. */
-export function _resetDeviceVoiceFallback() {
-  deviceVoice.ready = {}; deviceVoice.stoodDown = false; deviceVoice.lastFactor = null;
-}
-
-/** Is this voice's model kept in this device's cache? Never throws. */
-async function deviceVoiceReady(voice = 'male') {
-  if (deviceVoice.ready[voice]) return true;
-  try { const v = await checkDeviceVoice({ voice }); deviceVoice.ready[voice] = !!(v && v.state === 'ready'); } catch (_) { return false; }
-  return deviceVoice.ready[voice];
-}
-
-/**
- * One piece in the Piper that lives here. Returns the synthesizeLite shape, or
- * null when this device may not or should not serve it. Measures the first
- * answer and stands the voice down for the session if it cannot keep ahead of
- * its own playback — stuttering is not an improvement on the device engine.
- */
-async function deviceVoicePiece(text, speed, voice = 'male') {
-  if (!mayUseDeviceVoice({ speed, ready: await deviceVoiceReady(voice), stoodDown: deviceVoice.stoodDown })) return null;
-  let got;
-  try { got = await synthesizeOnDevice({ text, voice }); } catch (_) { return null; }
-  if (!got || got.error) return null;
-  const ahead = keepsAhead(got);
-  if (ahead === false) {
-    deviceVoice.stoodDown = true;
-    deviceVoice.lastFactor = realtimeFactor(got);
-    // The piece itself is good — play it, and simply do not ask again.
-  }
-  return got;
-}
+// The voice kept on this device is one module's to make, for every reader (DR-2428).
+export { _resetDeviceVoice as _resetDeviceVoiceFallback } from './device-voice-piece.js';
 
 export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverride } = {}) {
   const tts = useTextToSpeech();

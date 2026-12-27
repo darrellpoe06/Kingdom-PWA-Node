@@ -15,6 +15,7 @@ import React from 'react';
 import { useReadAloud } from '../lib/use-read-aloud.js';
 import { isSystemVoiceId, HOUSE_MAN_ID, HOUSE_WOMAN_ID } from '../lib/reading-voice.js';
 import { genderOfPick } from '../lib/whose-voice.js';
+import KeepVoiceButton from './KeepVoiceButton.jsx';
 
 const SAMPLE = 'This is your reading voice. The Lord is my shepherd; I shall not want.';
 
@@ -94,6 +95,7 @@ export default function ReadingVoiceControl({ variant = 'header', isOwner = fals
           );
         })}
       </div>
+      <KeepVoiceButton voiceId={ra.voiceId} className="mb-3 text-[#1A1815]" />
       {select}
       {/* A phone's own picker shows one line and cuts a long voice name off ("Phone defa…", Darrell 2026-11-18). The pick is written out in full here, where it can wrap (DR-1575). */}
       {ra.currentItem && (

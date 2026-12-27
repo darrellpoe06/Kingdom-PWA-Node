@@ -337,14 +337,14 @@ async function workerFor(voice, { cachesImpl, workerFactory } = {}) {
  * Speak `text` on this device. Reads ONLY Cache Storage — never the network.
  * @returns {Promise<{url:string, ms:number, audioSeconds:number, initMs?:number}|{error:string}>}
  */
-export async function synthesizeOnDevice({ text, voice = 'male', cachesImpl, workerFactory } = {}) {
+export async function synthesizeOnDevice({ text, voice = 'male', speed = 1, cachesImpl, workerFactory } = {}) {
   // Short, closed sentences only (DR-0851): the same shaping the NAS voice gets.
   const body = forSynthesis(String(text || '').trim());
   if (!body) return { error: 'empty-text' };
   let entry;
   try { entry = await workerFor(voice, { cachesImpl, workerFactory }); } catch (e) { return { error: (e && e.message) || 'device-voice-error' }; }
   if (entry.error) return { error: entry.error };
-  const r = await call(entry, { type: 'speak', text: body });
+  const r = await call(entry, { type: 'speak', text: body, speed });
   if (!r || r.error) return { error: (r && r.error) || 'device-voice-error' };
   const blob = new Blob([r.wav], { type: 'audio/wav' });
   // THE SAME SHAPE synthesizeLite ANSWERS IN (DR-0881). This file's header has
