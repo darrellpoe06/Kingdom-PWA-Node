@@ -1046,6 +1046,17 @@ const NODES = [
     writes: [{ res: 'db:lesson_questions', file: 'app/src/lib/ask-ari.js', token: "publicRpc('leave_a_question'" }],
     reads: [], seeds: ['church-classes'],
   }),
+  // DR-2457: a title, a first name and a last name, kept once on the person.
+  app('app/src/components/PersonNameForm.jsx', {
+    id: 'a-persons-name', name: 'A title, a first and a last name',
+    purpose: 'The office gives a title and the person keeps their name, and every ministry says the same.',
+    writes: [
+      { res: 'db:profiles', file: 'app/src/lib/person-name.js', token: "rpc('set_my_name'" },
+      { res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_set_person_name'" },
+    ],
+    reads: [{ res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_names'" }],
+    seeds: ['ministry-roster', 'bus-ministry'],
+  }),
   // DR-2451: the bus ministry. The office seats a coordinator, who keeps the drivers and the runs; a rider asks for a ride.
   app('app/src/components/BusMinistry.jsx', {
     id: 'bus-ministry', name: 'The bus ministry',
