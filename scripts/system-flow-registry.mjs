@@ -1046,6 +1046,20 @@ const NODES = [
     writes: [{ res: 'db:lesson_questions', file: 'app/src/lib/ask-ari.js', token: "publicRpc('leave_a_question'" }],
     reads: [], seeds: ['church-classes'],
   }),
+  // DR-2451: the bus ministry. The office seats a coordinator, who keeps the drivers and the runs; a rider asks for a ride.
+  app('app/src/components/BusMinistry.jsx', {
+    id: 'bus-ministry', name: 'The bus ministry',
+    purpose: 'Riders ask for a ride, and the coordinator answers with a driver, a van and a time.',
+    writes: [
+      { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_drivers').insert" },
+      { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "from('bus_ride_requests').insert" },
+    ],
+    reads: [
+      { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "bus_drivers" },
+      { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "bus_ride_requests" },
+    ],
+    seeds: [], ends: 'A rider is at church. The coordinator closes the request.',
+  }),
   // DR-2424: the church's classes. The office seats a teacher, the teacher keeps the class, a parent reads their own child.
   app('app/src/components/ChurchClasses.jsx', {
     id: 'church-classes', name: 'Classes and the flock',

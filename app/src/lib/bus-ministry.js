@@ -23,11 +23,13 @@
 
 // -----------------------------------------------------------------------------
 // Access gate (mirrors choir deriveAccess): read = any ministry member;
-// edit = owner/admin (the coordinator is made admin). RLS is the real gate.
+// edit = whoever runs the bus: the office, a coordinator, or a member the office
+// gave the right to (0412, DR-2451). RLS is the real gate.
 // -----------------------------------------------------------------------------
-export function deriveAccess(role, inMinistry) {
-  const canEdit = role === 'owner' || role === 'admin';
-  return { canEdit, canSee: canEdit || !!inMinistry };
+export function deriveAccess(role, inMinistry, runs = false) {
+  const office = role === 'owner' || role === 'admin';
+  const canEdit = office || runs === true;
+  return { office, canEdit, canSee: canEdit || !!inMinistry };
 }
 
 // -----------------------------------------------------------------------------
@@ -39,6 +41,16 @@ export const DRIVER_ROLES = [
   ['assistant', 'Assistant'],
   ['dispatch', 'Phone / Dispatch'],
 ];
+/** What each job is responsible for, in words the person holding it can work from. */
+export const JOB_DUTIES = Object.freeze({
+  coordinator: 'Runs the bus ministry: sets the schedule, assigns drivers and vans, answers every ride request, and names the assistants and dispatch.',
+  assistant: 'Helps the coordinator run it, and covers when the coordinator is away.',
+  dispatch: 'Works the phones: calls riders back, reminds drivers, and keeps each ride request up to date.',
+  driver: 'Drives the assigned route, says yes or no to each run, and calls dispatch if anything changes.',
+});
+/** The honor a name carries in this church. It opens nothing. The job is what opens a door. */
+export const CHURCH_TITLES = Object.freeze(['Bishop', 'Assistant Pastor', 'Pastor', 'Elder', 'Minister', 'Deacon', 'Deaconess', 'Mother', 'Brother', 'Sister']);
+export const fullName = ({ title = '', first = '', last = '' }) => [title, first, last].map((x) => String(x).trim()).filter(Boolean).join(' ');
 export const driverRoleLabel = (r) => (DRIVER_ROLES.find(([k]) => k === r)?.[1]) || r;
 
 export const SCHEDULE_STATUS = [

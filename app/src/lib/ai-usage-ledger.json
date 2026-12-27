@@ -6391,6 +6391,21 @@
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
     },
     {
+      "id": "coordinator-silo-20261227",
+      "date": "2026-12-27",
+      "task": "A coordinator runs the bus; the church is siloed",
+      "drs": [
+        "DR-2451"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1402-engine-and-reserve",
       "date": "2026-11-10",
       "task": "econ9, a Kingdom Economics session on what the African American community's labor has been worth to America, the honest limit of the counterfactual, and a community reserve the community owns; nine sources, four bands, verses verbatim",
