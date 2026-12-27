@@ -9160,6 +9160,24 @@
       "notes": "Darrell: why do lesson links go to PoeTech; the Love Corner/PoeTech learning split"
     },
     {
+      "id": "lesson-ll671-nas-4090d77b",
+      "date": "2026-12-27",
+      "task": "L671 Social Dynamics and Respect in the Mississippi Delta: a Living Lesson built on the NAS by the lesson builder from row(s) 9fa709cc, written by tower-right",
+      "drs": [
+        "DR-2436"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 116877,
+        "out": 22304
+      },
+      "costUsd": null,
+      "wallClockHours": 0.34,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "money-review-decisions-2026-12-16",
       "date": "2026-12-16",
       "task": "Review answers, records-loaded gate and backup coverage for the staged workbook",
