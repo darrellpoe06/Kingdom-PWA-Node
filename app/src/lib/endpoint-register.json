@@ -858,7 +858,7 @@
       "table": "bus_drivers",
       "definedIn": "infra/supabase/migrations-auto/0095-bus-ministry.sql",
       "rls": true,
-      "policies": 4
+      "policies": 7
     },
     {
       "table": "bus_messages",
@@ -876,13 +876,13 @@
       "table": "bus_requests",
       "definedIn": "infra/supabase/migrations-auto/0095-bus-ministry.sql",
       "rls": true,
-      "policies": 4
+      "policies": 5
     },
     {
       "table": "bus_ride_requests",
       "definedIn": "infra/supabase/migrations-auto/0100-bus-ride-requests.sql",
       "rls": true,
-      "policies": 4
+      "policies": 5
     },
     {
       "table": "bus_routes",
@@ -2238,7 +2238,7 @@
       "table": "prayer_requests",
       "definedIn": "infra/supabase/schema-v2.7-church.sql",
       "rls": true,
-      "policies": 6
+      "policies": 7
     },
     {
       "table": "priority_people",
