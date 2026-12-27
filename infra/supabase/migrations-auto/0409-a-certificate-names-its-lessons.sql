@@ -162,3 +162,7 @@ BEGIN
     EXECUTE format('ALTER TABLE public.%I ADD CONSTRAINT %I CHECK (length(lesson_id) BETWEEN 1 AND 200)', t, t || '_lesson_id_len');
   END LOOP;
 END $$;
+
+-- A viewer reads and never writes, and an assistant stays in their own office, on the new table too.
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
