@@ -68,7 +68,7 @@ describe('every record kept beside a lesson', () => {
 });
 
 describe('the reading', () => {
-  const kept = people.allPeople()[0];
+  const kept = people.allPeople().find((r) => /^ll/.test(r.lesson));
   it('puts the Word first, then the people, then the rest, and changes no word of the lesson', () => {
     const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === kept.lesson);
     const text = people.withPeople(lesson.lesson, lesson, 'adult');
@@ -210,7 +210,7 @@ describe('going on to the next part', () => {
 });
 
 describe('all of it, or in parts', () => {
-  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople()[0].lesson);
+  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople().find((r) => /^ll/.test(r.lesson)).lesson);
   afterEach(() => window.localStorage.clear());
   it('all of it is one reading with every part in it, at every age', () => {
     for (const level of Object.keys(people.SITTING)) {
@@ -257,7 +257,7 @@ describe('all of it, or in parts', () => {
     await press('Back to the lesson');
     await press('All of it');
     expect(button('Go on to Part')).toBeUndefined();
-    for (const p of people.allPeople()[0].people) for (const s of p.said) expect(el.textContent).toContain(s.point);
+    for (const p of people.allPeople().find((r) => /^ll/.test(r.lesson)).people) for (const s of p.said) expect(el.textContent).toContain(s.point);
   });
 });
 
@@ -309,8 +309,12 @@ describe('one word redoes many', () => {
 });
 
 describe('no place a lesson goes leaves the people out', () => {
-  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople()[0].lesson);
-  const last = people.allPeople()[0].people.at(-1).said.at(-1).point;
+  const lesson = LIVING_LESSONS_MODULES.find((m) => m.id === people.allPeople().find((r) => /^ll/.test(r.lesson)).lesson);
+  const last = people
+    .allPeople()
+    .find((r) => /^ll/.test(r.lesson))
+    .people.at(-1)
+    .said.at(-1).point;
   it('the teacher’s notes, the copied text, the voice and the tutor all carry every point', () => {
     expect(JSON.stringify(people.peopleNotes(lesson))).toContain(last);
     expect(lessonCopyBlock(lesson)).toContain(last);

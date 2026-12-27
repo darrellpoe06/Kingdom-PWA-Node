@@ -1,0 +1,30 @@
+{
+  "lesson": "mat4-parts-and-fractions-the-tenth-the-fifth-and-the-half",
+  "sources": [
+    {
+      "title": "Told in Lesson 171",
+      "maker": "Darrell Poe"
+    }
+  ],
+  "people": [
+    {
+      "name": "Darrell Poe",
+      "who": "he worked for years with the controls that run the heating and cooling of large buildings",
+      "from": "ll171-trend-it-against-the-shoreline-points-setpoints-and-the-trends-of-our-lives",
+      "said": [
+        {
+          "point": "In a real building there is a percentage on everything, and a valve is a part of full",
+          "detail": "He says a valve that keeps pipes from freezing is not opened all the way: five, ten or twenty percent, thirty at the most. Full is a hundred, shut is zero, and everything between is a part",
+          "word": "Percent means out of a hundred, so twenty percent is twenty parts of a hundred, the same as one fifth. A careful worker knows how much, and not only yes or no. \"Be thou diligent to know the state of thy flocks, and look well to thy herds.\" (Proverbs 27:23)",
+          "young": "Darrell worked with the pipes and valves that keep big buildings warm and cool. A valve is like a faucet. He says you do not open it all the way when it is cold out. You open it a part of the way, so the pipes do not burst. A part of the way is a fraction.",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "written": {
+    "at": "2026-12-27",
+    "by": "claude",
+    "asked": "Darrell, 2026-12-27: people who tell how they use it belong in those courses"
+  }
+}
