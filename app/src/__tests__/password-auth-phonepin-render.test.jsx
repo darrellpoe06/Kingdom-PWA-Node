@@ -34,7 +34,7 @@ describe('phone+PIN LEADS — the first screen IS the no-email door (DR-0307 §3
   it('the first screen asks for phone + PIN + name — and NEVER an email', async () => {
     await mount({ mode: 'signup' });
     const labels = [...container.querySelectorAll('label')].map((l) => l.textContent);
-    expect(labels).toContain('Your name');
+    expect(labels).toContain('First name');
     expect(labels).toContain('Cell phone number');
     expect(labels.some((l) => /6-digit PIN/i.test(l))).toBe(true);
     // no email field anywhere on the first screen

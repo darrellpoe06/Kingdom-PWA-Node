@@ -3586,6 +3586,21 @@
       "notes": ""
     },
     {
+      "id": "names-2026-12-27",
+      "date": "2026-12-27",
+      "task": "A title, a first name and a last name",
+      "drs": [
+        "DR-2457"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
+    },
+    {
       "id": "dr-1599-malcolm-x-in-the-title",
       "date": "2026-11-19",
       "task": "The Malcolm X lesson (L337) carries his name in its title so it can be found",
@@ -14628,6 +14643,21 @@
       "wallClockHours": 1.5,
       "estimateWithoutAiHours": 12,
       "notes": "Traced to the sentence cut and the chip stops making a wordless NAS piece that handed the rest to the phone; tests proven against origin/main; books fold summary skipped in the mixed case (L140)."
+    },
+    {
+      "id": "ministry-jobs-2026-12-27",
+      "date": "2026-12-27",
+      "task": "Every ministry has its jobs",
+      "drs": [
+        "DR-2458"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 12,
+      "notes": ""
     },
     {
       "id": "l644-old-idol-new-form",
