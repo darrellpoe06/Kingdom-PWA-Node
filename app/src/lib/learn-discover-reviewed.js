@@ -413,6 +413,8 @@ export const REVIEWED = Object.freeze({
   // ll576 In the Sweat of Thy Face (DR-2227): Genesis 3 and 1 Timothy 5 read whole, the work a man does and the Provider who sustains the house (Genesis 22:14; Deuteronomy 8:18; 1 Peter 5:7).
   // L609 (DR-2285): the money comparisons of Yahweh, from the prophets to the parables, worked; money.
   money: [
+    // L676 know your flock: less disclosure, honest value and the time value of money (DR-2442)
+    'll676-',
     // L668 business kept inside the Word; better to lose here than win without Him (DR-2430)
     'll668-',
     // L650 owning the ground you build on, and the inheritance (DR-2384)
@@ -447,6 +449,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 24: honest labour that increases, and no get-rich-quick.
   // 2026-12-25, train 24: count the cost, value first, and a business that is no scam.
   business: [
+    // L675 haste to be rich, a copied store and honest dealing (DR-2441)
+    'll675-',
     // L668 business kept inside the Word (DR-2430)
     'll668-',
     // L649 honest work in the later years and a paid word that is true (DR-2383)
