@@ -1038,7 +1038,7 @@ const NODES = [
       { res: 'db:church_class_teachers', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_teachers').upsert" },
       { res: 'db:church_class_students', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_students').insert" },
       { res: 'db:church_class_marks', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_marks').upsert" },
-      { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_reads').insert" },
+      { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_reads')" },
       { res: 'db:church_class_honors', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_honors').insert" },
     ],
     reads: [
@@ -1049,7 +1049,7 @@ const NODES = [
       { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "church_class_reads" },
       { res: 'db:church_class_honors', file: 'app/src/lib/church-class-sync.js', token: "church_class_honors" },
     ],
-    seeds: [],
+    seeds: [], ends: 'A teacher, a parent or the office acts on it: a lesson taught again, a call made, an honor given.',
   }),
   // DR-1066: a church is added by a form, not a migration. 0297 made the three
   // hardcoded COLG facts rows — who leads a church (church_leaders), what the
