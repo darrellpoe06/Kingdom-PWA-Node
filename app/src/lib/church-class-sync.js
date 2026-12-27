@@ -4,6 +4,7 @@
 import supabase from './supabase.js';
 import { ask } from './church-access.js';
 import { churchInstanceResolve } from './church-instance.js';
+import { askKept } from './kept.js';
 import { churchDay } from './church-class.js';
 import { fromRow, toRow } from './class-lesson.js';
 
@@ -63,6 +64,15 @@ export function toClasses({ classes = [], teachers = [], students = [], marks = 
 
 /** Every class this person may see: { ok, classes, office, instanceId, me } or { ok:false, reason }. */
 export async function loadClasses() {
+  const r = await askKept('classes', async () => {
+    const x = await loadLive();
+    // Only a signed-in person's own classes are kept; everything else is passed through as it was.
+    return x.ok && x.me ? { ok: true, value: x } : { ok: false, reason: 'passed-through', live: x };
+  });
+  if (r.ok) return r.kept ? { ...r.value, keptAt: r.at } : r.value;
+  return r.live || { ok: false, reason: r.reason };
+}
+async function loadLive() {
   const { data: s } = await supabase.auth.getSession();
   const me = s?.session?.user?.id || null;
   if (!me) return { ok: true, classes: [], office: false, me: null, reason: 'signed-out' };

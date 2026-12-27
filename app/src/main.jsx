@@ -423,6 +423,8 @@ if (__params.get('oauth_popup') === '1') {
 // instead of to the browser. A root registration left by earlier builds is
 // retired with its push subscription carried across. See lib/sw-door-scope.js.
 if (!__standalone && !isNativeShell(window) && 'serviceWorker' in navigator) {
+  // Once the first screen has settled, the phone keeps the rest of the app (DR-2452).
+  setTimeout(() => { import('./lib/keep-app.js').then((m) => m.keepTheApp()).catch(() => {}); }, 20000);
   window.addEventListener('load', async () => {
     try {
       const { supabase } = await import('./lib/supabase.js');

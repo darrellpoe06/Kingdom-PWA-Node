@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -318,6 +318,11 @@ const swVersionStamp = () => ({
     // it with its own __BUILD_SHA__. Different = behind, said and acted on.
     const buildJsonPath = fileURLToPath(new URL('./dist/build.json', import.meta.url));
     writeFileSync(buildJsonPath, JSON.stringify({ sha: buildSha, time: buildTime, sw: swVersion }));
+    // THE APP'S OWN FILES, FOR THE PHONE TO KEEP (DR-2452). Read by lib/keep-app.js. The reading voice and the PDF
+    // reader keep themselves; anything else over 1.5 MB is a course book the first screen already loaded.
+    const assets = fileURLToPath(new URL('./dist/assets/', import.meta.url));
+    const files = readdirSync(assets).filter((f) => /\.(js|css)$/.test(f) && statSync(assets + f).size < 1500000).map((f) => `/poetech-app/assets/${f}`);
+    writeFileSync(fileURLToPath(new URL('./dist/app-files.json', import.meta.url)), JSON.stringify({ sw: swVersion, files }));
   },
 });
 

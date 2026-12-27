@@ -32,6 +32,7 @@ import { normalizePhone, formatPhoneDisplay } from './phone-number.js';
 
 export { formatPhoneDisplay };
 import { eitherWaySignIn, phoneSignIn } from './one-account.js';
+import { forgetAllKept, keptFor, sessionSoon } from './kept.js';
 
 // PREVIEW ISOLATION (2026-10-28, lib/preview-isolation.js): on a preview host
 // (*.vercel.app, a Pages branch alias) the client is built against a stub that
@@ -618,6 +619,7 @@ export const SIGN_OUT_SCOPE = 'local';
 
 /** Sign the user out. Returns the supabase-js result. */
 export async function signOut() {
+  forgetAllKept(); // a shared phone keeps nothing of the person who left (DR-2452)
   // Open the window BEFORE calling signOut() so the SIGNED_OUT event it emits
   // is treated as deliberate by every subscriber (no recovery attempt).
   deliberateSignOutUntil = Date.now() + DELIBERATE_SIGNOUT_WINDOW_MS;
@@ -757,5 +759,14 @@ try {
   });
   setTimeout(() => publishDmKeyOnSignIn(readPersistedSession()), 0);
 } catch (_) { /* auth unavailable (tests/SSR) — Messages still publishes on open */ }
+
+// WITH NO SIGNAL, WHO YOU ARE COMES FROM THE PHONE (DR-2452). Every page that asks for the session gets the saved one after
+// a moment; the client's own requests keep waiting for a renewed key, through the seam they already read it from.
+keptFor(() => { const s = readPersistedSession(); return (s && s.user && s.user.id) || null; });
+if (supabase.auth && typeof supabase.auth.getSession === 'function' && typeof supabase._getSessionToken === 'function') {
+  const live = supabase.auth.getSession.bind(supabase.auth);
+  supabase._getSessionToken = async () => { const { data } = await live(); return (data && data.session && data.session.access_token) || null; };
+  supabase.auth.getSession = () => sessionSoon(live, readPersistedSession);
+}
 
 export default supabase;

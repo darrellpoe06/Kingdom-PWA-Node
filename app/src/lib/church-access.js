@@ -69,6 +69,7 @@
 //   today's 15 s single shot. Same wait, three chances instead of one.
 // =============================================================================
 import supabase from './supabase.js';
+import { askKept } from './kept.js';
 
 /** Per-attempt ceiling. A stalled fetch is abandoned and asked again. */
 export const ASK_ATTEMPT_MS = 5000;
@@ -106,10 +107,23 @@ function withTimeout(promise, ms) {
  */
 export const isTransient = (answer) => !!answer && answer.ok === false && answer.reason === NO_ANSWER;
 
+/**
+ * Pure. Did the server speak? supabase-js does not throw when the signal drops: it answers { error, status: 0 }, and this
+ * file called that a refusal, so it was never asked again and the person was told the server would not say (DR-2452). A
+ * gateway that is down (5xx) and a sign-in waiting to be renewed are not refusals either.
+ */
+export function nothingCameBack(res) {
+  const e = res && res.error;
+  if (!e) return false;
+  if (res.status === 0 || res.status >= 500 || e.code === 'PGRST301' || e.code === 'PGRST303') return true;
+  return !e.code && /failed to fetch|load failed|networkerror|network request|fetch failed|aborted|timed? ?out|jwt expired/i.test(String(e.message || ''));
+}
+
 /** One attempt at one question. Never throws. */
 export async function askOnce(call, { attemptMs = ASK_ATTEMPT_MS } = {}) {
   try {
     const res = await withTimeout(Promise.resolve().then(call), attemptMs);
+    if (nothingCameBack(res)) return { ok: false, reason: NO_ANSWER, message: messageOf(res.error) };
     if (res && res.error) return { ok: false, reason: REFUSED, message: messageOf(res.error) };
     return { ok: true, value: res ? res.data ?? null : null };
   } catch (e) {
@@ -136,11 +150,11 @@ export async function ask(call, opts = {}) {
 
 /** The caller's role in an instance, as a three-valued answer. */
 export const askRole = (tenantId, opts) =>
-  ask(() => supabase.rpc('user_role_in_instance', { tenant_uuid: tenantId }), opts);
+  askKept(`role:${tenantId}`, () => ask(() => supabase.rpc('user_role_in_instance', { tenant_uuid: tenantId }), opts));
 
 /** Any boolean membership predicate (user_in_choir, user_in_ministry, ...). */
 export const askPredicate = (name, args, opts) =>
-  ask(() => supabase.rpc(name, args), opts);
+  askKept(`${name}:${JSON.stringify(args || {})}`, () => ask(() => supabase.rpc(name, args), opts));
 
 /** Pure. Why we do not know, in a word a surface can switch on. */
 export function reasonOf(answer) {
