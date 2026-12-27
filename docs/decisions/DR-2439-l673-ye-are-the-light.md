@@ -33,7 +33,7 @@ Every reader, at five ages, in both apps, and anyone who leads it as a class.
 | Gap | Owner | Next |
 | --- | --- | --- |
 | A cover of its own | Darrell | open: it borrows one from its course; his yes to the cost; re-review: 2027-01-07 |
-| The lesson on the Bride of Christ and marriage | agent | open: written next; re-review: 2026-12-28 |
+| The lesson on the Bride of Christ and marriage | agent | done: L674 (DR-2440) |
 
 ## Verification
 

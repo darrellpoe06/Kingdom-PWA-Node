@@ -20,6 +20,7 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    'll674-',
     'll673-',
     // L661 life eternal is knowing Yahweh; His heart, proven love, being whole (DR-2416)
     'll661-',
@@ -151,6 +152,7 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    'll674-',
     'll673-',
     // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
     'll672-',
@@ -392,7 +394,7 @@ export const REVIEWED = Object.freeze({
     'll461-',
   ],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
-  marriage: ['ll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
+  marriage: ['ll674-', 'll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   // ll553 If His Son Ask Bread (DR-2187): a parent's heart in fear and war, a good gift to a child (Matthew 7:9-11; Psalms 46:1).
   // L598 breaking the plate at eighteen: the parents for the children (DR-2255)

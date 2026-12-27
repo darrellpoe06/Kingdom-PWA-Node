@@ -9265,6 +9265,21 @@
       "notes": "Darrell: is it fixed for all months? (November screenshot)"
     },
     {
+      "id": "l674-the-bride-and-the-king",
+      "date": "2026-12-27",
+      "task": "Write L674 at five ages from his spoken teaching, with its checks",
+      "drs": [
+        "DR-2440"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
+    },
+    {
       "id": "institute-kids-library-anchor-squares",
       "date": "2026-11-24",
       "task": "Institute courses flow into their programs; the Kids Zone lesson library by age; the library total counts a carried lesson once; the anchor outline moved to the lesson's end and never read; the update notice moved into the bar; Learn by squares built after the research was read; Ari says why he is resting, with a time limit; the store shelf read by area, a long price under the title",
