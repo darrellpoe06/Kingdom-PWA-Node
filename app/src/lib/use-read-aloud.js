@@ -18,13 +18,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTextToSpeech, waitForVoices, PHONE_DEFAULT_VOICE } from './tts.js';
 import { takeFloor } from './voice-floor.js';
 import {
-  useReadingVoice, isPersonVoiceId, personKeyOf, isSystemVoiceId, SYSTEM_VOICE_ID, personVoiceId,
+  useReadingVoice, isPersonVoiceId, personKeyOf, isSystemVoiceId, SYSTEM_VOICE_ID, HOUSE_MAN_ID, HOUSE_WOMAN_ID, personVoiceId,
 } from './reading-voice.js';
 import { mergeVoiceCatalog, canCloneVoice, isVoiceEntitled, resolveVoiceProvider, KIND, SYSTEM_VOICE } from './voice-registry.js';
 import { buildStandInAssignments, resolveVoiceURIForId, standInPitch } from './voice-assignment.js';
 // A VOICE KEEPS ITS OWN PITCH (DR-0801): picking a voice brings back the
 // sound shaped for it, so one engine voice can be several readers.
-import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch, DEFAULT_PITCH as SHAPE_DEFAULT_PITCH } from './voice-shape.js';
+import { loadVoiceShapes, saveVoiceShape, shapeFor, clampPitch, nextPitch } from './voice-shape.js';
 import { loadPersonaVoiceMap } from './persona-voice-prefs.js';
 import { isVoiceServiceReady, synthesizeSpeech, activeVoiceEndpoint, builtInVoiceSupport, voiceServiceHealth, voiceServiceEngine, probeVoiceService, speakTimeoutFor, mayAttemptStudio, isStudioRoadProblem, synthesizeLite, mayTryLiteVoice, markLiteVoiceMiss, isPlayRefusal, liteVoiceReasonText, LITE_FIRST_TIMEOUT_MS, SPEAK_TIMEOUT_MS, voiceSpeedFor, residualRate } from './voice-service.js';
 import { chunkForClips, createClipQueue, speakPieceOnPhone } from './clip-queue.js';
@@ -52,6 +52,7 @@ import { MY_VOICE, myVoiceLabel, myVoiceStatus, myVoiceLine } from './my-voice.j
 import { hasBridgeToken } from './nas-photos.js';
 import { provisionBridgeToken } from './bridge-provision.js';
 import { setDownloadVoice } from './lesson-downloads.js';
+import { genderOfPick, houseVoiceURI, readingPitch } from './whose-voice.js';
 import { newReadingPin, deviceVoiceForPin, genderOfDeviceVoice } from './reading-voice-pin.js';
 import { createTripLog } from './reader-trip.js';
 import { useReadingHold } from './update-while-reading.js';
@@ -347,7 +348,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   const resolveSpeakURI = useCallback((id) => {
     const overrides = loadPersonaVoiceMap();
     const available = tts.voices;
-    if (isSystemVoiceId(id)) return resolveVoiceURIForId(SYSTEM_VOICE.id, { assignments, overrides, available });
+    if (isSystemVoiceId(id)) return houseVoiceURI(id, { assignments, overrides, available });
     if (isPersonVoiceId(id)) {
       const c = fullCatalog.find((x) => x.personKey === personKeyOf(id));
       return c ? resolveVoiceURIForId(c.id, { assignments, overrides, available }) : undefined;
@@ -360,6 +361,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
   const catalog = useMemo(() => {
     const sysDev = assignments[SYSTEM_VOICE.id];
     const out = [{ id: SYSTEM_VOICE_ID, label: 'System voice', group: 'Default', ai: false, entitled: true, usable: true, deviceVoice: sysDev ? sysDev.name : null }];
+    for (const [id, label] of [[HOUSE_MAN_ID, 'Man’s voice'], [HOUSE_WOMAN_ID, 'Woman’s voice']]) out.push({ id, label, group: 'Default', ai: false, entitled: true, usable: true });
     for (const v of personalVoices) {
       const mine = samplesHere.has(v.personKey);
       // Only consented personal voices are offerable -- and the listener's
@@ -620,7 +622,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
       const v = personalVoices.find((x) => x.personKey === personKeyOf(voiceId));
       return v && v.gender === 'female' ? 'female' : 'male';
     }
-    return SYSTEM_VOICE.gender === 'male' ? 'male' : 'female';
+    return genderOfPick(voiceId); // the lesson player asks the same place (DR-2426)
   }, [voiceId, personalVoices]);
   // A download saves the pieces in the voice this reader reads in (DR-0722).
   useEffect(() => { setDownloadVoice(liteVoiceFor()); }, [liteVoiceFor]);
@@ -1333,7 +1335,8 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
         liveAssignments = buildStandInAssignments(fullCatalog, fresh);
         const overrides = loadPersonaVoiceMap();
         const cidFresh = catalogIdOf(voiceId);
-        if (cidFresh) uri = resolveVoiceURIForId(cidFresh, { assignments: liveAssignments, overrides, available: fresh });
+        if (isSystemVoiceId(voiceId)) uri = houseVoiceURI(voiceId, { assignments: liveAssignments, overrides, available: fresh });
+        else if (cidFresh) uri = resolveVoiceURIForId(cidFresh, { assignments: liveAssignments, overrides, available: fresh });
       } else {
         // NO VOICES AT ALL, after waiting. This is NOT the cold-start case the
         // wait exists for (DR-0138) — the list is genuinely empty because the
@@ -1404,9 +1407,7 @@ export function useReadAloud({ isOwner = false, sovereignVoiceReady: readyOverri
     // else reads at the pitch shaped onto the chosen voice (DR-0801).
     const castPitch = cid ? standInPitch(fullCatalog, liveAssignments, cid) : undefined;
     const shaped = shapeFor(voiceId, loadVoiceShapes()).pitch;
-    const pitch = Number.isFinite(Number(castPitch))
-      ? castPitch
-      : (Math.abs(shaped - SHAPE_DEFAULT_PITCH) < 0.001 ? undefined : shaped);
+    const pitch = readingPitch({ id: voiceId, voices: deviceVoices, uri, castPitch, shaped });
     // THE READING KEEPS ITS VOICE (DR-0654). A reading that already chose a
     // device voice keeps it through every jump and hand-off; a new reading
     // pins the voice it starts in, and its gender, so a later hand-over to the

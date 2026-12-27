@@ -31,7 +31,7 @@
 // =============================================================================
 import { createBrowserTTS, segmentText } from './tts.js';
 import { loadReadingVoiceId, isPersonVoiceId, isSystemVoiceId, personKeyOf } from './reading-voice.js';
-import { SYSTEM_VOICE } from './voice-registry.js';
+import { genderOfPick, phoneVoiceFor } from './whose-voice.js';
 import { hasBridgeToken } from './nas-photos.js';
 import { liteClipFor, deviceVoiceNote } from './lesson-audio-voice.js';
 import { myVoiceLine, myVoiceStatus, MY_VOICE } from './my-voice.js';
@@ -40,6 +40,28 @@ import { probeVoiceService, synthesizeSpeech, speakTimeoutFor, voiceServiceHealt
 import { cloneStateLine, fetchCloneState, lastCloneState } from './voice-clone-state.js';
 
 const UNLOCK_WAV = silentWavDataUri(0.05);
+
+/** The phone's voices right now, or none. */
+function voicesNow() {
+  try {
+    return window.speechSynthesis.getVoices() || [];
+  } catch {
+    return [];
+  }
+}
+
+/** Give a phone reader the voice that was picked, before it speaks. */
+function giveVoice(engine, mine) {
+  if (!engine || !mine) return;
+  if (mine.voice && typeof engine.setVoice === 'function') engine.setVoice(mine.voice);
+  if (Number.isFinite(mine.pitch) && typeof engine.setPitch === 'function') engine.setPitch(mine.pitch);
+}
+
+/** The line a lesson says when it waits rather than change voices (DR-1482's rule, here too: DR-2426). */
+export function waitingLine(gender) {
+  const who = gender === 'female' ? 'woman’s' : 'man’s';
+  return `The ${who} reading voice did not answer, and this phone has no ${who} voice of its own, so the lesson waits here instead of changing voices. Press play to try the ${who} voice again. If it still cannot answer, the rest reads in this phone’s own voice.`;
+}
 
 /** The speech pace the clone is asked for, from the player's rate. Pure. */
 export function clonePace(rate) {
@@ -62,6 +84,7 @@ export function createCloneNarrator({
   onNote = () => {},
   noteFor = (error) => error,
   readyNote = '',
+  like = null, // () => the phone voice of the picked kind: { voice, pitch, matched, gender }
   AudioCtor = typeof Audio !== 'undefined' ? Audio : null,
   revoke = (u) => {
     try {
@@ -79,6 +102,8 @@ export function createCloneNarrator({
   let audio = null;
   let stand = null; // the device narrator, once the clone has handed over
   let standFrom = 0;
+  let held = false; // waiting at a sentence rather than change voices
+  let anyVoice = false; // the listener was told, and pressed play
   let clips = new Map(); // index -> Promise<{url}|{error}>
   const urls = new Set();
 
@@ -133,6 +158,17 @@ export function createCloneNarrator({
   // The device voice reads from sentence `from` on; its indexes are offset so
   // the page still highlights the right sentence.
   function handOver(from, error) {
+    const mine = typeof like === 'function' ? like() : null;
+    // NEVER A DIFFERENT KIND OF VOICE ON ITS OWN (DR-1482). The page reader has waited since November;
+    // the lesson player went on in the phone's default, so a man's lesson turned into a woman's.
+    if (mine && !mine.matched && engine._spoke && !anyVoice) {
+      held = true;
+      at = from;
+      clips.delete(from);
+      onNote(waitingLine(mine.gender));
+      report('paused', from);
+      return;
+    }
     standFrom = from;
     onNote(noteFor(error));
     stand = fallback({
@@ -143,6 +179,7 @@ export function createCloneNarrator({
         else onState({ status: s.status, segmentIndex: standFrom + s.segmentIndex });
       },
     });
+    giveVoice(stand, mine);
     if (typeof stand.setRate === 'function') stand.setRate(rate);
     stand.onBoundary = (seg, off) => engine.onBoundary && engine.onBoundary(standFrom + seg, off);
     stand.load(segments.slice(from).join(' '));
@@ -152,12 +189,19 @@ export function createCloneNarrator({
   async function run(myGen) {
     while (at < segments.length) {
       const i = at;
-      const r = await clip(i);
+      let r = await clip(i);
       if (myGen !== gen) return;
+      // One sentence that did not come is asked for once more before anything changes (DR-1498).
+      if ((!r || !r.url) && engine._spoke) {
+        clips.delete(i);
+        r = await clip(i);
+        if (myGen !== gen) return;
+      }
       if (!r || !r.url) {
         handOver(i, (r && r.error) || 'voice-service-empty');
         return;
       }
+      anyVoice = false;
       if (i === 0 || !engine._spoke) {
         engine._spoke = true;
         const line = typeof readyNote === 'function' ? readyNote() : readyNote;
@@ -235,6 +279,12 @@ export function createCloneNarrator({
   function resume() {
     if (stand) return stand.resume();
     if (status !== 'paused') return play();
+    if (held) {
+      held = false;
+      anyVoice = true;
+      onNote('');
+      return play();
+    }
     try {
       const p = audio && audio.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -264,6 +314,8 @@ export function createCloneNarrator({
       /* already quiet */
     }
     engine._spoke = false;
+    held = false;
+    anyVoice = false;
     freeClips();
     if (status !== 'idle') report('idle');
   }
@@ -338,6 +390,7 @@ export function chosenVoiceNarrator({
   readCloneState = liveCloneState,
   AudioCtor = undefined,
   systemClipFor = liteClipFor,
+  phoneVoices = voicesNow,
   hasKey = hasBridgeToken,
   audioRoad = () => hasKey() && mayTryLiteVoice(),
 } = {}) {
@@ -348,6 +401,19 @@ export function chosenVoiceNarrator({
     } catch {
       id = null;
     }
+    const like = () => phoneVoiceFor(id, phoneVoices());
+    // The phone reads in the picked voice, looked up as it starts: a cold phone lists its voices late.
+    const phone = (o) => {
+      const engine = base(o);
+      if (engine && typeof engine.play === 'function') {
+        const start = engine.play;
+        engine.play = function playInMyVoice(...a) {
+          if (engine.status !== 'playing' && engine.status !== 'paused') giveVoice(engine, like());
+          return start.apply(engine, a);
+        };
+      }
+      return engine;
+    };
     const onNote = typeof opts.onNote === 'function' ? opts.onNote : () => {};
     // THE SYSTEM VOICE IS AUDIO WHEN IT CAN BE (DR-1705). Web Speech stops when the screen turns off;
     // a NAS clip is media, which the phone keeps playing. A browser accent picked on purpose stays
@@ -362,13 +428,14 @@ export function chosenVoiceNarrator({
       }
       if (!road) {
         onNote(deviceVoiceNote(hasKey() ? 'voice-lite-resting' : 'voice-lite-401'));
-        return base(opts);
+        return phone(opts);
       }
       onNote('');
       return createCloneNarrator({
-        fetchClip: systemClipFor(SYSTEM_VOICE && SYSTEM_VOICE.gender === 'female' ? 'female' : 'male'),
+        fetchClip: systemClipFor(genderOfPick(id)),
         fallback: base,
         fallbackOpts: opts,
+        like,
         onState: opts.onState,
         onNote,
         noteFor: deviceVoiceNote,
@@ -378,7 +445,7 @@ export function chosenVoiceNarrator({
     }
     if (!isPersonVoiceId(id)) {
       onNote('');
-      return base(opts);
+      return phone(opts);
     }
     const personKey = personKeyOf(id);
     // "My voice (Darrell)": a named key (person:darrell) names itself; an
@@ -408,6 +475,7 @@ export function chosenVoiceNarrator({
       fetchClip: clipFor(personKey),
       fallback: base,
       fallbackOpts: opts,
+      like,
       onState: opts.onState,
       onNote,
       noteFor,
