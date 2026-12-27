@@ -4289,6 +4289,21 @@
       "notes": "17:38:00Z -> 18:06:41Z measured from commit timestamps. A measured NON-change: 0 of 11 spm modules pass only via the bare words, so the gate is not vacuous, and a naming-phrase requirement would have refused pm8 and spm2/4/5/6/7/8. Also probed every record and note for broken links: 1307 links, not the 43 a first narrow regex reported, and 1 genuine break left standing because its target was never written. Tokens and dollars null: no meter exposed."
     },
     {
+      "id": "ll679-take-heed",
+      "date": "2026-12-27",
+      "task": "L679 lesson on the powers the nations served and guarding a child",
+      "drs": [
+        "DR-2448"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "the-tailnet-ticket-stops-expiring",
       "date": "2026-11-06",
       "task": "One door onto the tailnet that prefers a non-expiring OAuth client: 68 join sites across 64 workflows each passed an auth key that expires by design, so one expiry shut 68 roads",
@@ -6374,6 +6389,21 @@
       "wallClockHours": 0.38,
       "estimateWithoutAiHours": 8,
       "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
+      "id": "coordinator-silo-20261227",
+      "date": "2026-12-27",
+      "task": "A coordinator runs the bus; the church is siloed",
+      "drs": [
+        "DR-2451"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
     },
     {
       "id": "dr-1402-engine-and-reserve",

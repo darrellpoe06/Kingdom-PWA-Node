@@ -13,9 +13,16 @@
 // refresh doesn't re-prompt.
 import React, { useState, useEffect, useCallback } from 'react';
 import supabase from '../lib/supabase.js';
+import BusInviteBanner from './BusInviteBanner.jsx';
+import { waitingBusInvite } from '../lib/bus-invite.js';
 import { readClaimTokenFromUrl, claimInvite } from '../lib/family-invite.js';
 
 export default function ClaimInviteBanner() {
+  const [bus] = useState(() => waitingBusInvite());
+  return bus ? <BusInviteBanner token={bus} /> : <FamilyClaim />;
+}
+
+function FamilyClaim() {
   const [token] = useState(() => readClaimTokenFromUrl());
   const [signedIn, setSignedIn] = useState(null); // null = still checking
   const [state, setState] = useState('idle'); // idle | claiming | done | invalid | error

@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    // L679 the powers the nations served and the name above every name (DR-2448)
+    'll679-',
     'll674-',
     'll673-',
     // L661 life eternal is knowing Yahweh; His heart, proven love, being whole (DR-2416)
