@@ -81,6 +81,40 @@ describe('the list', () => {
     expect(text).toContain('You are set to run the bus ministry');
     expect(text).toContain(`/lovecorner/app/?view=church&sub=bus&join=bus-${TOKEN}`);
   });
+  // 1:35 PM, 2026-12-27: the name was saved and nothing came up after it.
+  const addSam = async () => {
+    await tap('Add a driver or a coordinator');
+    const first = box.querySelector('input');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(first, 'Sam');
+      first.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await tap('Save and make the invite');
+  };
+  it('the invite shows when the list hears of the name before the save answers', async () => {
+    let answer;
+    const p = await draw({ save: vi.fn(() => new Promise((r) => (answer = r))) });
+    await addSam();
+    expect(box.textContent).toContain('Saving…');
+    await act(async () => root.render(<BusRoster {...p} drivers={[{ ...deacon, displayName: 'Sam' }]} />));
+    expect(p.invite).not.toHaveBeenCalled();
+    await act(async () => answer({ saved: true, id: 'd1' }));
+    expect(p.invite).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[data-testid="bus-invite"] svg')).toBeTruthy();
+    expect(box.textContent).toContain('Sam is on the list. Nothing has been sent yet.');
+  });
+  it('the invite shows when the live list never catches up, and only once when it does', async () => {
+    const p = await draw();
+    await addSam();
+    expect(box.querySelector('[data-testid="bus-invite"] svg')).toBeTruthy();
+    await act(async () => root.render(<BusRoster {...p} drivers={[{ ...deacon, displayName: 'Sam' }]} />));
+    expect(box.querySelectorAll('[data-testid="bus-roster"] li')).toHaveLength(1);
+    expect(p.invite).toHaveBeenCalledTimes(1);
+    await tap('Remove');
+    await tap('Yes, take off');
+    await act(async () => root.render(<BusRoster {...p} drivers={[]} />));
+    expect(box.querySelectorAll('[data-testid="bus-roster"] li')).toHaveLength(0);
+  });
   it('no phone number is needed: a code to scan, and any app can carry it', async () => {
     const share = vi.fn(async () => {});
     Object.defineProperty(navigator, 'share', { value: share, configurable: true });

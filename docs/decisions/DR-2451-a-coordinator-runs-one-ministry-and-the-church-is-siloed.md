@@ -33,6 +33,7 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 6. The page says it is checking, or could not ask, and never shows a leader the rider's page for a slow signal.
 7. **A name carries its title** (Bishop, Elder, Deacon and the rest), then first and last. The title is an honor and opens nothing. The job opens the door, and each job says what it is responsible for (12:25 CT).
 8. **His side was walked on a new phone.** The first button on the sign-in sheet, "Sign in with your phone", shows a code to scan with another phone. In a hand it now comes last; on a television or a laptop it is where it was.
+   At 1:35 PM he added the coordinator and no invite came up: the list had shown the name before its save answered. The invite now opens either way, says the person is on the list, and says nothing has been sent yet.
 9. **The silo test runs on every change**, over every table, as each kind of person. A new table is in it from its first day.
 
 ## Gaps
