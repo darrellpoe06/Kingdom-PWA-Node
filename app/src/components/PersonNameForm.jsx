@@ -8,7 +8,9 @@ const MAIN =
 
 export default function PersonNameForm({ name = '', kept = null, onSave }) {
   const has = !!(kept && kept.first);
-  const [f, setF] = useState(() => (has ? { title: kept.title, first: kept.first, last: kept.last } : { ...splitName(name), ...(kept?.title ? { title: kept.title } : {}) }));
+  const [f, setF] = useState(() =>
+    has ? { title: kept.title, first: kept.first, last: kept.last } : { ...splitName(name), ...(kept?.title ? { title: kept.title } : {}) }
+  );
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));

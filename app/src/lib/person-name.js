@@ -10,8 +10,7 @@ export function splitName(written) {
   let rest = String(written || '')
     .trim()
     .replace(/\s+/g, ' ');
-  const title =
-    [...CHURCH_TITLES].sort((a, b) => b.length - a.length).find((t) => rest.toLowerCase().startsWith(`${t.toLowerCase()} `)) || '';
+  const title = [...CHURCH_TITLES].sort((a, b) => b.length - a.length).find((t) => rest.toLowerCase().startsWith(`${t.toLowerCase()} `)) || '';
   rest = rest.slice(title.length).trim();
   const w = rest.split(' ').filter(Boolean);
   if (w.length < 2) return { title, first: rest, last: '' };
@@ -47,7 +46,13 @@ export async function loadChurchNames(instanceId) {
 
 /** The office names a person in this church: { shown } or { problem }. */
 export async function nameInChurch(instanceId, userId, { title = '', first = '', last = '' }) {
-  const { data, error } = await supabase.rpc('church_set_person_name', { p_instance: instanceId, p_person: userId, p_title: title, p_first: first, p_last: last });
+  const { data, error } = await supabase.rpc('church_set_person_name', {
+    p_instance: instanceId,
+    p_person: userId,
+    p_title: title,
+    p_first: first,
+    p_last: last,
+  });
   return error || !data ? { problem: 'That did not save. Check the connection and try again.' } : { shown: data };
 }
 export { CHURCH_TITLES, fullName };
