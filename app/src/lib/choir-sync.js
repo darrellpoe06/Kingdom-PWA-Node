@@ -16,7 +16,7 @@
 import supabase from './supabase.js';
 import { publicRpc } from './public-rpc.js';
 import { churchInstanceId, churchInstanceResolve } from './church-instance.js';
-import { askRole, askPredicate, knownOrUnavailable } from './church-access.js';
+import { askRoleIn, askPredicate, knownOrUnavailable } from './church-access.js';
 import { boundedRead, READ_TIMEOUT_MS } from './bounded-read.js';
 
 async function currentSession() {
@@ -494,7 +494,7 @@ export async function getChoirAccess(displayName) {
     return { signedIn: true, canSee: false, canEdit: false, tenantId: null, role: null, unavailable: false, reason: 'no-church' };
   }
   const [roleAnswer, choirAnswer] = await Promise.all([
-    askRole(tenantId),
+    askRoleIn(tenantId, 'choir'),
     askPredicate('user_in_choir', { instance_uuid: tenantId }),
   ]);
   const verdict = knownOrUnavailable([roleAnswer, choirAnswer], deriveAccess);

@@ -1,4 +1,4 @@
--- 0416: the owner chooses what each person opens in the church, administrators too (DR-NNNN).
+-- 0416: the owner chooses what each person opens in the church, administrators too (DR-2455).
 --
 -- An administrator of the whole church opens everything. This adds the other kind: an ordinary member with the areas the
 -- office checks for them, and nothing else. It is the rule the bus coordinator already lives by (0412), made general.
@@ -79,5 +79,22 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth AS $$
   SELECT church_area(instance_uuid, 'ministries') OR user_role_in_instance(instance_uuid) IN ('owner', 'admin')
       OR EXISTS (SELECT 1 FROM ministry_members WHERE instance_id = instance_uuid AND ministry = ministry_in AND user_id = auth.uid())
 $$;
+-- Posting and taking down a date, and the project board, ask for their area. Only the one line in each changes.
+DO $$
+DECLARE x record; src text;
+BEGIN
+  FOR x IN SELECT * FROM (VALUES
+      ('church_calendar_post', 'coalesce(public.user_role_in_instance(instance_in), '''') IN (''owner'', ''admin'')', 'coalesce(public.church_area(instance_in, ''calendar''), false)'),
+      ('church_calendar_remove', 'coalesce(public.user_role_in_instance(v_row.instance_id), '''') NOT IN (''owner'', ''admin'')', 'NOT coalesce(public.church_area(v_row.instance_id, ''calendar''), false)'),
+      ('bring_church_projects', 'coalesce(user_role_in_instance(p_instance), '''') NOT IN (''owner'', ''admin'')', 'NOT coalesce(church_area(p_instance, ''projects''), false)'),
+      ('church_board', 'coalesce(user_role_in_instance(c.id), '''') IN (''owner'', ''admin'') AS office', 'coalesce(church_area(c.id, ''projects''), false) AS office'),
+      ('teaches_here', 'coalesce(user_role_in_instance(p_instance), '''') IN (''owner'', ''admin'')', 'coalesce(church_area(p_instance, ''classes''), false)')
+    ) v(fn, was, now_is) LOOP
+    SELECT pg_get_functiondef(p.oid) INTO src FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = x.fn;
+    CONTINUE WHEN src IS NULL OR position(x.now_is IN src) > 0;
+    IF position(x.was IN src) = 0 THEN RAISE EXCEPTION '0416: % is not the one this knows', x.fn; END IF;
+    EXECUTE replace(src, x.was, x.now_is);
+  END LOOP;
+END $$;
 COMMIT;
 NOTIFY pgrst, 'reload schema';

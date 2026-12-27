@@ -152,6 +152,15 @@ export async function ask(call, opts = {}) {
 export const askRole = (tenantId, opts) =>
   askKept(`role:${tenantId}`, () => ask(() => supabase.rpc('user_role_in_instance', { tenant_uuid: tenantId }), opts));
 
+/**
+ * The same question for one area of the church: 'admin' where the office opened that area for this person, their own
+ * standing everywhere else (0416). A database that has no areas yet answers as it always did.
+ */
+export const askRoleIn = async (tenantId, area, opts) => {
+  const a = await askKept(`role:${tenantId}:${area}`, () => ask(() => supabase.rpc('church_role_in_area', { p_instance: tenantId, p_area: area }), opts));
+  return a.ok || a.reason !== REFUSED ? a : askRole(tenantId, opts);
+};
+
 /** Any boolean membership predicate (user_in_choir, user_in_ministry, ...). */
 export const askPredicate = (name, args, opts) =>
   askKept(`${name}:${JSON.stringify(args || {})}`, () => ask(() => supabase.rpc(name, args), opts));

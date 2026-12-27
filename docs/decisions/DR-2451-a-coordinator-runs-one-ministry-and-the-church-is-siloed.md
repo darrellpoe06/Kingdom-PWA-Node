@@ -45,7 +45,7 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 | 36 tables refuse a made-up row, so the silo test does not try them | agent | open: give each a true sample; re-review: 2027-01-03 |
 | The other ministries have rosters and no one who runs only that one | agent | open: the same rule for each; re-review: 2027-01-05 |
 | Titles (Bishop, Assistant Pastor, Elder, Deacon) are part of the name here; they should be kept on the person across every ministry, with each ministry's jobs and duties (12:20, 12:25 CT) | agent | open: the next change; re-review: 2026-12-29 |
-| An admin opens everything in the church. He wants to choose what each person opens, administrators too (12:20 CT) | agent | open: areas the owner turns on for each admin, held by the database; re-review: 2026-12-29 |
+| An admin opens everything in the church. He wants to choose what each person opens, administrators too (12:20 CT) | agent | closed by DR-2455 |
 | The app waits for the network before showing what the phone holds | agent | closed by DR-2452 |
 
 ## Verification

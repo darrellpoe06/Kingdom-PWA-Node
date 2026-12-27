@@ -112,7 +112,7 @@ import { FreshnessDot } from './components/FreshnessDot.jsx';
 import SelfServeWelcome from './components/SelfServeWelcome.jsx';
 import PinGate from './components/PinGate.jsx';
 import { decideAccess, decidePersonaSelect, shouldIssueDeviceTrust, isPersonaGated, NEXT_STEP } from './lib/multi-point-auth.js';
-import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js';
+import { useChurchAccess, isChurchOfficeRole } from './lib/church-access-store.js'; import { areaOpensTab } from './lib/church-areas.js';
 import { isChurchStaffEmail } from './lib/church-staff.js';
 import { useIdleLock } from './lib/use-idle-lock.jsx';
 import { hasUserPin, setUserPin, verifyUserPin, listPersonaPins, verifyPersonaPin } from './lib/pin.js';
@@ -1243,7 +1243,7 @@ export default function PoeFinancialSystem() {
   // ONE LIST, THREE PLACES (DR-1046): the tab strip, the sidebar and the phone's bottom bar all draw lib/nav-items.jsx.
   const navTabs = navItems({ isAssistantAcct, isFamilyMember, isGovernor: isGov, authSession, isStudyCircle, healthPrograms: data.healthPrograms, userTier: data.userTier, reviewerMode, churchDoorOnly }); const accountDoor = { navTabs, setView, setChurchView, theme, setTheme, isOwner: isFamilyMember, personName: personaName(personaOf(authSession?.user?.email)) };/* the picture's menu reads the reader's own tabs (DR-1600) */
   const { homeView } = useHomePrefs();
-  const navForDock = { groups: navGroups(navTabs), view, homeView, churchView, churchTabs: churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff }), churchHomeSection, onNavigate: (v, home, sub) => { if (home) setHomeView(home); if (sub) setChurchView(sub); setView(v); }, money: view === 'books' ? { booksView, setBooksView } : null };
+  const navForDock = { groups: navGroups(navTabs), view, homeView, churchView, churchTabs: churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff, capabilities: churchAccess.capabilities }), churchHomeSection, onNavigate: (v, home, sub) => { if (home) setHomeView(home); if (sub) setChurchView(sub); setView(v); }, money: view === 'books' ? { booksView, setBooksView } : null };
   const showSideNav = !churchDoorOnly;
   const surfaceViewer = { signedIn: !!authSession, isFamilyMember, isChurchStaff, isStudyCircle, capabilities: churchAccess.capabilities, instanceRole: instanceRoleState.role || '', reviewerMode };  // lib/surface-access.js
   useEffect(() => {
@@ -4256,7 +4256,7 @@ ${THEME_CSS}
         {view === 'church' && (
           <div className="border-t border-[#E8E4DC] bg-white">
             <TabScroll chrome className="px-1 sm:px-6 lg:px-8">
-                {churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff }).map(([id, label]) => (
+                {churchSubTabs({ signedIn: !!authSession, reviewerMode, officeRole: churchAccess.role, isChurchStaff, capabilities: churchAccess.capabilities }).map(([id, label]) => (
                   <button key={id} onClick={() => { requestSurfaceHome(); setChurchView(id); }} className={`px-2.5 sm:px-3 py-2 whitespace-nowrap border-b-2 transition-colors focus:outline focus:outline-2 focus:outline-[#B85838] ${churchView === id ? 'border-[#1A1815] text-[#1A1815] font-medium' : 'border-transparent text-[#5A5751] hover:text-[#1A1815]'}`}>{label}</button>
                 ))}
             </TabScroll>
@@ -4361,17 +4361,17 @@ ${THEME_CSS}
         {view === 'church' && churchView === 'scripture' && <ScriptureLibrary email={authSession?.user?.email} canStudy={isStudyCircle} setChurchView={setChurchView} />}
         {/* Harvest Ledger: no video lost — every ingested recording fully mined
             (one-source-many-harvests). Staff-gated; RLS read = choir (0050). */}
-        {view === 'church' && churchView === 'harvest' && (isChurchStaff
+        {view === 'church' && churchView === 'harvest' && (isChurchStaff || areaOpensTab('harvest', churchAccess.capabilities)
           ? <HarvestLedger />
           : <LockedSurface surface={surfaceById['harvest']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="Every recording the church has ingested, and everything that has been mined out of it — so no video is lost." />)}
-        {view === 'church' && churchView === 'videowall' && (isChurchStaff
+        {view === 'church' && churchView === 'videowall' && (isChurchStaff || areaOpensTab('videowall', churchAccess.capabilities)
           ? <ChurchVideoWall />
           : <LockedSurface surface={surfaceById['videowall']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The video wall capital project: what it costs, what is bought, and what is still needed. It carries church financial figures." />)}
         {/* Device Inventory: the asset register for church infrastructure +
             the idle-GPU compute pool (capability index). Staff-gated; RLS
             scopes church_devices (0056). The capability fields feed the
             deterministic, brake-gated gpu-scheduler (ships inert). */}
-        {view === 'church' && churchView === 'devices' && (isChurchStaff
+        {view === 'church' && churchView === 'devices' && (isChurchStaff || areaOpensTab('devices', churchAccess.capabilities)
           ? <DeviceInventory />
           : <LockedSurface surface={surfaceById['devices']} viewer={surfaceViewer} instanceId={churchAccess.instanceId} what="The register of what the church owns and runs — cameras, screens, machines — and what each one can do." />)}
         {view === 'church' && churchView === 'infra-plan' && (isChurchStaff
