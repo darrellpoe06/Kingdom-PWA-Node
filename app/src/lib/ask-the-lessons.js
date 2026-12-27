@@ -6,10 +6,12 @@
 // every sentence given is a sentence of a lesson, and the lesson is named. Pure: no React, no I/O.
 
 const STOP = new Set(
-  ('a an and are as at be been but by can could did do does for from get got had has have he her him his how i if in into is it its just let like me my no not of on one or ' +
+  (
+    'a an and are as at be been but by can could did do does for from get got had has have he her him his how i if in into is it its just let like me my no not of on one or ' +
     'our out she so some than that the their them then there these they this those to too up us very was we were what when where which who whom whose why will with would you your ' +
     'about tell say said says mean means know think want need please ari really thing things people person someone something anything everything also more most much many any all ' +
-    'im dont doesnt isnt cant because should shall may might must being am ask asked question answer lesson bible explain talk happen happened go went come came make made').split(' ')
+    'im dont doesnt isnt cant because should shall may might must being am ask asked question answer lesson bible explain talk happen happened go went come came make made'
+  ).split(' ')
 );
 // Words a child uses, and the words the lessons use for the same thing.
 const SAME = [
@@ -41,8 +43,19 @@ const SAME = [
   ['baptize', 'baptized', 'baptism'],
   ['resurrection', 'rose', 'risen', 'alive'],
 ];
-const stem = (w) => w.replace(/(ies)$/, 'y').replace(/([^aeiou])(ing|ed)$/, '$1').replace(/([^s])s$/, '$1');
-const CANON = new Map(SAME.flatMap((g) => g.flatMap((w) => [[w, g[0]], [stem(w), g[0]]])));
+const stem = (w) =>
+  w
+    .replace(/(ies)$/, 'y')
+    .replace(/([^aeiou])(ing|ed)$/, '$1')
+    .replace(/([^s])s$/, '$1');
+const CANON = new Map(
+  SAME.flatMap((g) =>
+    g.flatMap((w) => [
+      [w, g[0]],
+      [stem(w), g[0]],
+    ])
+  )
+);
 const canon = (w) => CANON.get(w) || CANON.get(stem(w)) || stem(w);
 
 /** The words that carry a question or a sentence, in one spelling. */
@@ -91,7 +104,11 @@ function starter(band) {
     for (const p of passagesOf(module, band)) add({ ...base, kind: 'text', ...p }, [...terms(p.head), ...terms(p.head), ...terms(p.says.join(' '))]);
     for (const q of (module.quiz && module.quiz.questions) || []) {
       if (!q.q || !q.options || q.answer == null) continue;
-      add({ ...base, kind: 'quiz', q: q.q, says: [`${q.options[q.answer]}${/[.!?]$/.test(q.options[q.answer]) ? '' : '.'}`, String(q.explain || '')] }, [...terms(q.q), ...terms(q.q), ...terms(q.options[q.answer])]);
+      add({ ...base, kind: 'quiz', q: q.q, says: [`${q.options[q.answer]}${/[.!?]$/.test(q.options[q.answer]) ? '' : '.'}`, String(q.explain || '')] }, [
+        ...terms(q.q),
+        ...terms(q.q),
+        ...terms(q.options[q.answer]),
+      ]);
     }
   };
   const done = () => ({ rows, idf: (w) => Math.log(1 + rows.length / (1 + (seen.get(w) || 0))) });
@@ -166,7 +183,9 @@ function run(index, row, asked) {
 // "What is a parable?" is answered by a sentence that says what a parable is, and by no other.
 const defines = (word, says) => {
   const t = says.toLowerCase().replace(/[^a-z ]+/g, ' ');
-  return new RegExp(`(^|^an? |^the |^to )${word}[a-z]{0,4} (is|are|was|were|means|meant) (?!not\\b|in\\b|at\\b|on\\b|here\\b|there\\b|this\\b|that\\b|why\\b|how\\b|what\\b|when\\b)`).test(t.trim());
+  return new RegExp(
+    `(^|^an? |^the |^to )${word}[a-z]{0,4} (is|are|was|were|means|meant) (?!not\\b|in\\b|at\\b|on\\b|here\\b|there\\b|this\\b|that\\b|why\\b|how\\b|what\\b|when\\b)`
+  ).test(t.trim());
 };
 
 // The kind of answer a question wants: "why" wants a reason, and "who is" or "what is" wants to be told what it is.
@@ -174,8 +193,12 @@ const REASON = /\b(because|so that|that is why|in order|the reason|so (he|she|th
 function fits(question, asked, says) {
   const q = String(question).toLowerCase().trim();
   if (/^why\b/.test(q)) return REASON.test(says.join(' '));
-  if (/^(how (long|many|old|much)|when)\b/.test(q)) return /\d(?!\d*:)|\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|thirty|forty|hundred|thousand)\b/i.test(says.join(' ').replace(/\([^)]*\d+:\d+[^)]*\)/g, ''));
-  if (asked.length === 1 || /^(who|what) (is|are|was|were|does|do) (a |an |the )?\w+( \w+)?\W*$/.test(q)) return asked.some((w) => says.some((x) => defines(w, x)));
+  if (/^(how (long|many|old|much)|when)\b/.test(q))
+    return /\d(?!\d*:)|\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|thirty|forty|hundred|thousand)\b/i.test(
+      says.join(' ').replace(/\([^)]*\d+:\d+[^)]*\)/g, '')
+    );
+  if (asked.length === 1 || /^(who|what) (is|are|was|were|does|do) (a |an |the )?\w+( \w+)?\W*$/.test(q))
+    return asked.some((w) => says.some((x) => defines(w, x)));
   return true;
 }
 
@@ -207,6 +230,11 @@ export function askTheLessons(index, question, { here = null } = {}) {
     if (r.cover >= ENOUGH && fits(question, asked, row.says.slice(r.at, r.to + 1)) && (!text || s > text.s)) text = { row, s, r };
   }
   if (quiz) return { ok: true, reply: quiz.row.says.filter(Boolean).join(' '), lesson: lesson(quiz.row) };
-  if (text) return { ok: true, reply: text.row.says.slice(text.r.at, Math.min(text.row.says.length, Math.max(text.r.to, text.r.at + 1) + 1)).join(' '), lesson: lesson(text.row) };
+  if (text)
+    return {
+      ok: true,
+      reply: text.row.says.slice(text.r.at, Math.min(text.row.says.length, Math.max(text.r.to, text.r.at + 1) + 1)).join(' '),
+      lesson: lesson(text.row),
+    };
   return near ? { ok: false, near: lesson(near.row) } : { ok: false };
 }

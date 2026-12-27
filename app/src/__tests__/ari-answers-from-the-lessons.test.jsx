@@ -15,7 +15,13 @@ import QuestionsAsked, { lessonRequest } from '../components/classes/QuestionsAs
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const corpus = (book) => JSON.parse(readFileSync(join(__dirname, '../../public/bible/kjv', `${book.replace(/ /g, '')}.json`), 'utf8'));
 const says = (t) => [{ role: 'user', content: t }];
-const noKey = (over = {}) => ({ band: 'child', hasKey: () => false, tutor: vi.fn(async () => ({ ok: false, error: 'http_401' })), leave: vi.fn(async () => true), ...over });
+const noKey = (over = {}) => ({
+  band: 'child',
+  hasKey: () => false,
+  tutor: vi.fn(async () => ({ ok: false, error: 'http_401' })),
+  leave: vi.fn(async () => true),
+  ...over,
+});
 
 describe('the questions children ask most', () => {
   it('every quotation is the verse it names, and there is no quotation without one', () => {
@@ -75,7 +81,9 @@ describe('Ari, for a child who is not signed in', () => {
     const o = noKey();
     const r = await askAri({ id: 'll1-x' }, says('How do airplanes fly?'), o);
     expect(r).toMatchObject({ ok: true, source: 'teachers', saved: true });
-    expect(r.reply).toBe('We do not have a lesson that answers that yet. I saved your question for the teachers, without your name, so they can make a lesson about it.');
+    expect(r.reply).toBe(
+      'We do not have a lesson that answers that yet. I saved your question for the teachers, without your name, so they can make a lesson about it.'
+    );
     expect(o.leave).toHaveBeenCalledWith({ p_question: 'How do airplanes fly?', p_band: 'child', p_lesson: 'll1-x' });
   });
   it('never says it was saved when it was not', async () => {
@@ -92,7 +100,8 @@ describe('Ari, for a child who is not signed in', () => {
     }
   });
   it('words that say who or where are never left', () => {
-    for (const q of ['my name is Ana and I like pie', 'I live on Elm street', 'call 217 555 0100', 'a@b.co', 'www.x.com is good', 'why?']) expect(mayBeLeft(q), q).toBe(false);
+    for (const q of ['my name is Ana and I like pie', 'I live on Elm street', 'call 217 555 0100', 'a@b.co', 'www.x.com is good', 'why?'])
+      expect(mayBeLeft(q), q).toBe(false);
     expect(mayBeLeft('How do airplanes fly?')).toBe(true);
   });
   it('a phone with the key still reaches the house for what the lessons do not hold', async () => {
@@ -124,7 +133,11 @@ describe('the screens', () => {
   });
   it('the child reads the answer and can open the lesson it came from', async () => {
     await show(
-      <AriChat module={{ id: 'x' }} firstQuestion="Who?" ask={async () => ({ ok: true, reply: 'Because.', source: 'lesson', lesson: { lessonId: 'll9-y', courseKey: 'living-lessons', title: 'The Nine' } })} />
+      <AriChat
+        module={{ id: 'x' }}
+        firstQuestion="Who?"
+        ask={async () => ({ ok: true, reply: 'Because.', source: 'lesson', lesson: { lessonId: 'll9-y', courseKey: 'living-lessons', title: 'The Nine' } })}
+      />
     );
     await act(async () => {});
     expect(box.textContent).toContain('Here is what a lesson says:');
@@ -146,7 +159,15 @@ describe('the screens', () => {
   });
   it('a question that could not be sent stays on the list', async () => {
     const decide = vi.fn();
-    await show(<QuestionsAsked instanceId="i" me="t" load={async () => ({ ok: true, questions: [{ id: 'q1', question: 'How do airplanes fly?', band: 'child', times: 1 }] })} send={async () => ({ ok: false })} decide={decide} />);
+    await show(
+      <QuestionsAsked
+        instanceId="i"
+        me="t"
+        load={async () => ({ ok: true, questions: [{ id: 'q1', question: 'How do airplanes fly?', band: 'child', times: 1 }] })}
+        send={async () => ({ ok: false })}
+        decide={decide}
+      />
+    );
     await act(async () => {});
     await act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent === 'Make it a lesson').click());
     expect(decide).not.toHaveBeenCalled();

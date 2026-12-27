@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 386,
+    "tables": 387,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -1909,6 +1909,12 @@
       "definedIn": "infra/supabase/migrations-auto/0240-a-tower-writer-is-measured-against-the-reference-until-it-matches.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "lesson_questions",
+      "definedIn": "infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql",
+      "rls": true,
+      "policies": 3
     },
     {
       "table": "lesson_redo_items",

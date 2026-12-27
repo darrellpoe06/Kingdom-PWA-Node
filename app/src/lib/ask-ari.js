@@ -18,7 +18,10 @@ const YOUNG = new Set(['little', 'child', 'youth', 'teen']);
 const books = new Map(); // band -> Promise<index>
 
 async function lessonsFor(band) {
-  const [{ LIVING_LESSONS_MODULES }, { LITTLE_LEARNERS_MODULES }] = await Promise.all([import('./living-lessons-class.js'), import('./little-learners-class.js')]);
+  const [{ LIVING_LESSONS_MODULES }, { LITTLE_LEARNERS_MODULES }] = await Promise.all([
+    import('./living-lessons-class.js'),
+    import('./little-learners-class.js'),
+  ]);
   const at = band === 'little' ? 'child' : band;
   const has = (m) => m && (at === 'adult' ? m.lesson : m.levels && m.levels[at]);
   const from = (list, courseKey) => list.filter(has).map((module) => ({ module, courseKey }));
@@ -56,7 +59,15 @@ const ASK_THEM = 'It is a good question. Ask your teacher.';
  * `lesson` is there when a lesson answered or comes near. `saved` says the question reached the teachers.
  */
 export async function askAri(module, messages = [], opts = {}) {
-  const { band = 'adult', courseMeta = null, signal, tutor = askTutor, hasKey = () => !!bridgeAuthHeaders(true).Authorization, book = lessonBook, leave = liveLeave } = opts;
+  const {
+    band = 'adult',
+    courseMeta = null,
+    signal,
+    tutor = askTutor,
+    hasKey = () => !!bridgeAuthHeaders(true).Authorization,
+    book = lessonBook,
+    leave = liveLeave,
+  } = opts;
   const mine = messages.filter((m) => m && m.role === 'user');
   const question = String((mine[mine.length - 1] || {}).content || '').trim();
   const young = YOUNG.has(band);
@@ -77,7 +88,10 @@ export async function askAri(module, messages = [], opts = {}) {
     house = await tutor(module, messages, { courseMeta, signal });
     if (house && house.ok) return { ...house, lesson: found.near };
   }
-  if (found.empty) return young ? { ok: true, reply: 'Ask me with a few more words, like this: Who was Daniel?', source: 'more' } : { ok: false, error: (house && house.error) || 'empty-question' };
+  if (found.empty)
+    return young
+      ? { ok: true, reply: 'Ask me with a few more words, like this: Who was Daniel?', source: 'more' }
+      : { ok: false, error: (house && house.error) || 'empty-question' };
 
   let saved = false;
   if (mayBeLeft(question)) {

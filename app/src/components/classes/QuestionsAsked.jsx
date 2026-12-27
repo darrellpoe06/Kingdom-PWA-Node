@@ -8,7 +8,8 @@ import { Btn, Card, Note, Say } from './ui.jsx';
 const age = (band) => (BANDS.find((b) => b.key === band) || { label: band === 'senior' ? 'Seniors' : 'Adults' }).label;
 
 /** The words sent to the lesson door. It waits there for Darrell, as every member's lesson does (DR-0635). */
-export const lessonRequest = (q) => `A question asked in our classes, ages ${age(q.band)}, that no lesson answers yet: ${q.question}\n\nPlease make a lesson that answers it, the Word first.`;
+export const lessonRequest = (q) =>
+  `A question asked in our classes, ages ${age(q.band)}, that no lesson answers yet: ${q.question}\n\nPlease make a lesson that answers it, the Word first.`;
 
 export default function QuestionsAsked({ instanceId, me, load = loadQuestions, decide = decideQuestion, send = relayThought }) {
   const [rows, setRows] = useState(null);
