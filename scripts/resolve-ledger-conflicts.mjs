@@ -8,7 +8,7 @@
 // ever in the two files nearly every PR touches:
 //
 //   docs/decisions/INDEX.md          every PR appends a DR row and edits the
-//                                    single "**Next ID:** DR-NNNN." line
+//                                    single "**Next ID:** DR-2446." line
 //   app/src/lib/legibility-health.json   generated; must be byte-identical to
 //                                    a fresh `legibility-guard.mjs --health`
 //
@@ -260,7 +260,7 @@ export function unionConflictHunks(text) {
   return out.join('\n');
 }
 
-/** Split an UNBALANCED annotation tail on its "(DR-NNNN = " segment markers.
+/** Split an UNBALANCED annotation tail on its "(DR-2446 = " segment markers.
  *
  * MEASURED 2026-10-19 on main's own INDEX.md: the pointer line had grown to
  * 25,721,382 characters -- 25.7 MB on ONE line, inside a 27.5 MB file that
@@ -278,7 +278,7 @@ export function unionConflictHunks(text) {
  * parens are both cause and consequence: one seed paren, multiplied by the
  * doubling it caused.
  *
- * Splitting on the "(DR-NNNN = " marker does not care how the prose inside a
+ * Splitting on the "(DR-2446 = " marker does not care how the prose inside a
  * segment parenthesises, so a blob becomes comparable groups again and dedupe
  * works. Text before the first marker is kept as its own group, so nothing is
  * dropped -- the old contract's promise, kept by a means an unclosed paren
@@ -297,9 +297,9 @@ function splitUnbalancedTail(tail) {
   return out;
 }
 
-/** Split the text after "**Next ID:** DR-NNNN." into its annotation groups:
+/** Split the text after "**Next ID:** DR-2446." into its annotation groups:
  * each balanced top-level "( ... )" is one group; loose text between groups is
- * kept as its own group. Unbalanced text is split on its "(DR-NNNN = " markers
+ * kept as its own group. Unbalanced text is split on its "(DR-2446 = " markers
  * (never dropped) -- see splitUnbalancedTail for why that fallback exists. */
 export function nextIdAnnotations(line) {
   const rest = line.replace(/^\*\*Next ID:\*\*\s*(?:DR-\d{4})?\.?\s*/, '');
@@ -345,7 +345,7 @@ export function nextIdAnnotations(line) {
  * So `unionAnnotations` was never the bug: its answer is right and then the
  * RENDERING destroys it. `nextIdAnnotations(ann.join(' ')) !== ann` whenever
  * the prose is unbalanced, because `splitUnbalancedTail` splits only on
- * `(DR-NNNN = ` markers — a segment that does not begin with one is absorbed
+ * `(DR-2446 = ` markers — a segment that does not begin with one is absorbed
  * into the segment before it. Five of the 48 were absorbed, and one absorption
  * produced text identical to another segment. That is where the duplicate came
  * from, and running the resolver again removed it (43/42 -> 42/42, and a third
@@ -369,7 +369,7 @@ export function nextIdAnnotations(line) {
  *      and the line shrank by 513 chars, which is the one repeated segment
  *      going away.
  *
- * @param {string} pointer the `**Next ID:** DR-NNNN.` prefix
+ * @param {string} pointer the `**Next ID:** DR-2446.` prefix
  * @param {Array<string[]>} lists annotation lists, in the order they were read
  * @param {{maxPasses?: number}} opts
  * @returns {{line: string, passes: number, segments: number}}

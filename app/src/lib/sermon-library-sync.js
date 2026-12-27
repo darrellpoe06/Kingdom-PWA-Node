@@ -161,8 +161,18 @@ export async function fetchPointsData() {
 // { [videoId]: { ytViews, ytLikes, ytComments } }. Readable by any signed-in user;
 // degrades to {} if the table isn't migrated. NOT the ranking source.
 export async function fetchVideoStats() {
-  const { data, error } = await supabase.from('sermon_video_stats').select('*');
+  let { data, error } = await supabase.from('sermon_video_stats').select('*');
   if (error) { console.warn('[sermon-library] video stats failed:', error); return {}; }
+  // One answer holds at most 1000 rows; past that, the whole list is read in order, a page at a time (DR-2446).
+  if (data && data.length === 1000) {
+    const all = [];
+    for (let from = 0; ; from += 1000) {
+      const page = await supabase.from('sermon_video_stats').select('*').order('id').range(from, from + 999);
+      if (page.error) break;
+      all.push(...(page.data || []));
+      if ((page.data || []).length < 1000) { data = all; break; }
+    }
+  }
   const out = {};
   for (const raw of data || []) {
     const s = toStatsShape(raw);

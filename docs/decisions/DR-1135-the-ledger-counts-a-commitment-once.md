@@ -21,7 +21,7 @@ Measured 2026-10-20 against `origin/main` `15141ac71`.
 
 **The watcher feeds the extractor two overlapping documents.** `review-watcher.mjs` passes the raw body of every `DR-*.md` record *and*, separately, `docs/decisions/INDEX.md` — a table whose every row summarises one record and **reproduces its `re-review:` dates**. So a commitment written once was counted twice: once from the record, once from its own index row.
 
-**The existing dedup could not see it, and no fingerprint could.** The key is `origin|sourceId|date|clue`, and an echo differs on three of those four: the row's `origin` is `review` where the record's is `decision`, its `sourceId` is `INDEX.md` where the record's is `DR-NNNN`, and its `clue` is the row's summary prose where the record's is the record's own. **Nothing in the text says the two are one commitment. Only the row's link does.**
+**The existing dedup could not see it, and no fingerprint could.** The key is `origin|sourceId|date|clue`, and an echo differs on three of those four: the row's `origin` is `review` where the record's is `decision`, its `sourceId` is `INDEX.md` where the record's is `DR-2446`, and its `clue` is the row's summary prose where the record's is the record's own. **Nothing in the text says the two are one commitment. Only the row's link does.**
 
 | | before | after |
 |---|---|---|
@@ -55,7 +55,7 @@ Two things follow, and both are in the work rather than only in this paragraph:
 
 **Carry the owning record on every item, and drop a ledger-index row whose record already carries that date.**
 
-- `ownerLinkBefore()` reads the nearest preceding `[DR-NNNN]` link, which in the index is the row's own record; for a decision record the owner is the record itself. It travels on the item as `owner`, so any consumer can attribute a commitment without re-reading the source.
+- `ownerLinkBefore()` reads the nearest preceding `[DR-2446]` link, which in the index is the row's own record; for a decision record the owner is the record itself. It travels on the item as `owner`, so any consumer can attribute a commitment without re-reading the source.
 - `dropIndexEchoes()` removes an item only when **all** of: it came from `INDEX.md`, it has an owner link, and an item from that record's own body carries the same date. A row with no link, a row citing a record that does not exist, and a date that lives only in a row are all **kept**.
 - **Narrow on purpose.** Only the ledger index is treated this way, because only the index is a table whose every row summarises one record. A session note that happens to cite a DR is a different document making its own commitment, and is left alone — pinned by its own case.
 

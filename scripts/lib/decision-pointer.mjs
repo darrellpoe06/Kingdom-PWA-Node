@@ -2,7 +2,7 @@
 // decision-pointer — the INDEX "Next ID" line is derived, never typed (DR-1477)
 // =============================================================================
 // Every branch used to rewrite one line of docs/decisions/INDEX.md, the
-// `**Next ID:** DR-NNNN. (...)` pointer, so any two branches that each added a
+// `**Next ID:** DR-2446. (...)` pointer, so any two branches that each added a
 // record conflicted there, whatever else they touched. Since DR-1468 the number
 // is RESERVED on origin (claim-decision-number --reserve), and a value on disk
 // cannot see a reservation or a branch in flight anyway. So the line is now one
@@ -41,7 +41,7 @@ export function isHistoryLine(line) {
   return String(line || '').startsWith(HISTORY_PREFIX);
 }
 
-/** Pure. The next decision number from a list of file names: highest DR-NNNN plus one. */
+/** Pure. The next decision number from a list of file names: highest DR-2446 plus one. */
 export function nextIdFromNames(names = []) {
   let max = 0;
   for (const f of names) {

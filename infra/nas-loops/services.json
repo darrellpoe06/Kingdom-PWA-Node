@@ -142,6 +142,12 @@
       "description": "Every service video keeps its length (DR-1045, 2026-10-15). Darrell: \"Did we go over or under time based on the video stream that day?\" and nothing in the database held how long a stream ran. yt-dlp reads each choir_sermons video's own duration and release_timestamp from the NAS's residential IP (the choir-dates road; CI runners are bot-checked and the Data-API key is rejected), PATCHes stream_seconds / stream_started_at / stream_read_at ONLY where stream_seconds IS NULL (migration 0295), newest services first, 40 videos and 240 s per 15-min cycle; videos YouTube no longer serves are named in state/stream-unreadable.json and never re-read. The app reads the length as an upper bound on the service against the 75-90 window. Budget in-script, lock/timeout in the runner (DR-0248). Selftest gates merge in ci.yml. Witness: loops-health (shared by the loops on the services-sync clock since 2026-10-20: what services-sync said of the last run and what the loop's own ledger says; where the install stands on a failure)."
     },
     {
+      "name": "service-views",
+      "install": "infra/church-media-golive/service_views_install.sh",
+      "enabled": true,
+      "description": "Every service shows how many people watched it (DR-2446, 2026-12-27). The app has shown and sorted by YouTube views since 0063, filled only by the channel feed, which carries the newest few and answers 503 about half the time. yt-dlp reads each choir_sermons video's own views and likes from the NAS (the stream-length road) into sermon_video_stats: never-read first, then under two weeks old twice a day, under three months weekly, older monthly; 20 videos and 150 s a cycle. No count is ever written as zero because it was missing. Budget in-script, lock/timeout in the runner (DR-0248). Selftest gates merge in ci.yml. Witness: loops-health."
+    },
+    {
       "name": "worship-song-harvest",
       "install": "infra/church-media-golive/worship_song_harvest_install.sh",
       "enabled": true,
