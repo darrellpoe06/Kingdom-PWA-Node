@@ -99,6 +99,10 @@ BEGIN
   DELETE FROM rent_records WHERE tenancy_id = pg_temp.t('c') AND for_period = to_char(date_trunc('month', now() AT TIME ZONE 'America/Chicago') + interval '1 month', 'YYYY-MM');
   PERFORM pg_temp.want(public.home_reason(pg_temp.u('b'), pg_temp.t('1'), (date_trunc('month', now() AT TIME ZONE 'America/Chicago') + interval '1 month')::date - 4), 'rent', 'rent coming up in four days opens it');
   PERFORM pg_temp.want(public.home_reason(pg_temp.u('b'), pg_temp.t('1'), (date_trunc('month', now() AT TIME ZONE 'America/Chicago') + interval '1 month')::date - 9), NULL, 'nine days before, it is closed');
+  -- Next month is paid again, or the last days of any month open this home for the rent coming up and the
+  -- checks below read the calendar instead of the rule (it failed the whole lane on 2026-12-27).
+  INSERT INTO rent_records (instance_id, tenancy_id, amount, status, for_period, paid_on)
+  SELECT pg_temp.i(), pg_temp.t('c'), 900, 'confirmed', to_char(date_trunc('month', now() AT TIME ZONE 'America/Chicago') + interval '1 month', 'YYYY-MM'), (now() AT TIME ZONE 'America/Chicago')::date;
 
   -- A tenant writes to us.
   INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body) VALUES (pg_temp.i(), pg_temp.t('d'), pg_temp.u('d'), 'tenant', 'The heat is off');
