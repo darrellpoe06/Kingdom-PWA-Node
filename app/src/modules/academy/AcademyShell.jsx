@@ -65,7 +65,13 @@ export default function AcademyShell({ children }) {
           <nav className="pa-nav" aria-label="Academy">
             <Links />
           </nav>
-          <button type="button" className="pa-burger" aria-expanded={open} aria-controls="pa-drawer" onClick={() => setOpen((v) => !v)}>
+          <button
+            type="button"
+            className="pa-burger focus:outline focus:outline-2"
+            aria-expanded={open}
+            aria-controls="pa-drawer"
+            onClick={() => setOpen((v) => !v)}
+          >
             <span aria-hidden="true">{open ? '✕' : '☰'}</span> Menu
           </button>
         </div>
