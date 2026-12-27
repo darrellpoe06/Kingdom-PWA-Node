@@ -64,9 +64,9 @@ were gone from `INDEX.md` while their files sat on disk.
   collision: the resolver **throws**, naming both files and the next free id, and
   writes nothing.
 - The refusal is a message a person can act on without reading the script:
-  *"two different decisions claim DR-NNNN — a.md and b.md. This is a number
+  *"two different decisions claim DR-2446 — a.md and b.md. This is a number
   collision, not a duplicate row, and folding them would delete one decision from
-  the ledger. Renumber the newer file to DR-NNNN (its file name, its INDEX row
+  the ledger. Renumber the newer file to DR-2446 (its file name, its INDEX row
   and every reference to it), then run this again."*
 - The convention for which file moves is unchanged (DR-0052): the record that
   has not yet merged takes the next free id.

@@ -129,7 +129,7 @@ export function lessonSkeleton({ id, n, title, anchor, added, dr }) {
           answer: 1,
           explain: '${k} ${W('why the answer is right, from the verse')}',
         },`;
-  return `// L${n} — ${title} (${dr || 'DR-NNNN'}). ${W('who sent it, when, and the one word above it (provenance, DR-0076)')}
+  return `// L${n} — ${title} (${dr || 'DR-2446'}). ${W('who sent it, when, and the one word above it (provenance, DR-0076)')}
 // Scaffolded by scripts/new-lesson.mjs. Every quotation began as a kjv token that
 // scripts/fill-verses.mjs filled from app/public/bible/kjv, and the catalog-wide
 // verse gate (quoted-verse-is-the-verse.test.js) reads each one against its verse.

@@ -924,6 +924,13 @@ const NODES = [
     writes: [{ res: 'db:choir_sermons', token: 'stream_seconds' }],
     seeds: ['songbook'],
   }),
+  rider('service:service-views', 'infra/church-media-golive/service_views_sync.py', {
+    id: 'service-views', name: 'NAS reads how many people watched each service',
+    purpose: 'Every service video’s public views and likes, read from the house, new ones twice a day and old ones monthly.',
+    reads: [{ res: 'db:choir_sermons', token: 'choir_sermons' }, { res: 'yt:channel', token: 'yt-dlp' }],
+    writes: [{ res: 'db:sermon_video_stats', token: 'sermon_video_stats' }],
+    seeds: ['sermon-reader'],
+  }),
   // DR-1065: the historical song sweep. It had no place here because it had no
   // clock — the producer was written months ago and never ran on its own. It
   // sits downstream of the trickle (it reads the words that loader fetches) and
@@ -3049,7 +3056,7 @@ const CHAINS = [
   { id: 'prompts', name: 'Prompt history', nodes: ['one-voice', 'prompt-history'] },
   { id: 'ops', name: 'Operations queue', nodes: ['ops-queue', 'ops-runner', 'ops-queue-health', 'ops-surface'] },
   { id: 'models', name: 'Ask the models', nodes: ['chat-pane', 'agent-consumer'] },
-  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'content-sync', 'sermon-store', 'sermon-reader', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
+  { id: 'sermons', name: 'Transcripts → sermons → The Word', nodes: ['choir-dates', 'transcript-trickle', 'transcript-backfill', 'video-stats', 'service-views', 'content-sync', 'sermon-store', 'sermon-reader', 'harvest-ledger', 'scripture-web', 'library', 'songbook', 'harvest-health', 'corpus-reconcile'] },
   { id: 'family-key', name: 'The family key', nodes: ['family-key', 'bridge-provision', 'nas-photos', 'voice-studio', 'books-taxes'] },
   { id: 'health', name: 'Site health → incidents → operations readout', nodes: ['site-health', 'level-witness', 'node-availability', 'harvest-health', 'ops-queue-health', 'ops-surface', 'ops-board', 'openclaw-tower', 'openclaw-tower-surface'] },
   { id: 'decisions', name: 'Decision readouts, the flow proof and the operations board', nodes: ['decision-board', 'flow-proof', 'ops-board', 'flow-surface'] },
