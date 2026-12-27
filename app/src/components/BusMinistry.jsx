@@ -72,6 +72,8 @@ export function riderProblem(skipped) {
       return 'You are signed out, so the request could not be sent. Sign in and send it again — nothing you typed is lost.';
     case 'no-church':
       return 'Your account is not linked to the church yet, so there is nowhere to send this. Ask the office to add you, then send it again.';
+    case 'enough-today':
+      return 'Three requests from you are already in today. Someone from the bus ministry will answer those first.';
     case 'incomplete':
       return 'The request needs your name, a phone number, the pickup address and which van before it can be sent.';
     case 'insert-error':
