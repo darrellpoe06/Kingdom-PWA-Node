@@ -30,7 +30,8 @@ livingLessonGate({
 describe('LL673: the care in it', () => {
   const { child, youth, teen, senior } = lesson.levels;
   it('never teaches that being oppressed proves guilt, and says that Joseph was innocent of it', () => {
-    for (const t of [lesson.lesson, youth, teen, senior]) expect(t).toMatch(/Joseph (had done no such wrong|had not done anything like that|went to Egypt because of jealous brothers|suffered through the envy)/);
+    for (const t of [lesson.lesson, youth, teen, senior])
+      expect(t).toMatch(/Joseph (had done no such wrong|had not done anything like that|went to Egypt because of jealous brothers|suffered through the envy)/);
     expect(child).toMatch(/That was not fair\. Yahweh saw it\./);
   });
   it('keeps doctors and counselors, with the King speaking first', () => {
