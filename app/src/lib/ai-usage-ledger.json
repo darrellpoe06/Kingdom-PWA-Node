@@ -14392,6 +14392,24 @@
       "notes": "Darrell: I have a YouTube link and I want that to be all I need; research is always done"
     },
     {
+      "id": "lesson-ll665-nas-8f811ed5",
+      "date": "2026-12-26",
+      "task": "L665 The Term 'Church' and Its Origins: a Living Lesson built on the NAS by the lesson builder from row(s) 5bd98bf4, written by tower-right",
+      "drs": [
+        "DR-2420"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 122279,
+        "out": 18482
+      },
+      "costUsd": null,
+      "wallClockHours": 0.31,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "sov106-when-the-gates-were-shut",
       "date": "2026-12-01",
       "task": "Sovereign A.I. week 106 from one word over a forwarded A.I. newsletter (thread 1a1c5c3097f15700): proving a local A.I. app is really local; Word first on Nehemiah 13:19-20; the first-use download and usage report found by a network-off run; the house measured (two GPU services fetch their model on first use).",
