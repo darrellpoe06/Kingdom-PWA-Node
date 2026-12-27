@@ -82,7 +82,11 @@ describe('Take the exam opens the exam, in the new look', () => {
     const tap = (el) => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     for (const mode of ['watch', 'read', 'listen', 'study']) {
       act(() => open(BIZ.key, BIZ.schedule[2].id, { mode }));
-      expect(box.querySelectorAll('[data-testid="le-present"]'), mode).toHaveLength(1);
+      // One in the row at the top, and the same one again at the foot (DR-2438).
+      const foot = box.querySelector('[data-testid="le-foot-tools"]');
+      expect(foot, mode).toBeTruthy();
+      expect(foot.querySelectorAll('[data-testid="le-present"]'), `${mode}, at the foot`).toHaveLength(1);
+      expect(box.querySelectorAll('[data-testid="le-present"]'), mode).toHaveLength(2);
     }
     tap(box.querySelector('[data-testid="le-present"]'));
     expect(box.querySelector('.le-modes')).toBeNull();
