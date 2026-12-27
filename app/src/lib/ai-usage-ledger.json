@@ -9097,6 +9097,21 @@
       "notes": ""
     },
     {
+      "id": "ll675-haste-to-be-rich",
+      "date": "2026-12-27",
+      "task": "L675 lesson on haste to be rich and honest dealing",
+      "drs": [
+        "DR-2441"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l450-retitle",
       "date": "2026-12-22",
       "task": "Retitle L450 so it no longer opens like L480 (DR-2165)",

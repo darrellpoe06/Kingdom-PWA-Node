@@ -2749,5 +2749,18 @@
   "rows": [],
   "kind": "own",
   "sources": []
+ },
+ "ll675": {
+  "rows": [
+   "f57423cc-34f8-4978-8599-fd697dee13d2"
+  ],
+  "kind": "sent-in",
+  "sources": [
+   {
+    "link": "https://www.youtube.com/@JordanWelch",
+    "title": "The Best AI Business Nobody Is Talking About (Start with $0)",
+    "maker": "Jordan Welch (YouTube channel)"
+   }
+  ]
  }
 }
