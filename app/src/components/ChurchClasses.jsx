@@ -5,6 +5,7 @@
 // parent their own page. Which of these a person gets is the database's answer (0408).
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthChange } from '../lib/supabase.js';
+import { KEPT_CHANGED, keptWords } from '../lib/kept.js';
 import { loadClasses, loadTogether } from '../lib/church-class-sync.js';
 import { listInstanceMembersStrict } from '../lib/member-roles.js';
 import { LIVING_LESSONS_MODULES } from '../lib/living-lessons-class.js';
@@ -76,9 +77,13 @@ export default function ChurchClasses() {
     load();
     const again = () => document.visibilityState === 'visible' && load();
     document.addEventListener('visibilitychange', again);
+    window.addEventListener('online', load);
+    window.addEventListener(KEPT_CHANGED, load);
     const off = onAuthChange(() => load());
     return () => {
       document.removeEventListener('visibilitychange', again);
+      window.removeEventListener('online', load);
+      window.removeEventListener(KEPT_CHANGED, load);
       if (typeof off === 'function') off();
     };
   }, [load]);
@@ -156,6 +161,7 @@ export default function ChurchClasses() {
   return (
     <div className="w-full p-4 space-y-3" data-testid="church-classes">
       <SectionTitle>Classes</SectionTitle>
+      {state && state.keptAt && <Note>{keptWords(state.keptAt)}</Note>}
       {!at && <Note>{note}</Note>}
       {body}
       {state && state.ok && (office || taught.length > 0) && (

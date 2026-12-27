@@ -68,6 +68,15 @@
   Cache-Control: no-cache, no-store, must-revalidate
   Pragma: no-cache
   Expires: 0
+# The list of this build's files, for keeping the app on the phone (dist/app-files.json, DR-2452).
+/app-files.json
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+/poetech-app/app-files.json
+  Cache-Control: no-cache, no-store, must-revalidate
+  Pragma: no-cache
+  Expires: 0
 
 # PWA manifest: never cache so install metadata stays current.
 /poetech-app/manifest.webmanifest

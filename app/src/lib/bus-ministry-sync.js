@@ -14,6 +14,7 @@
 import supabase from './supabase.js';
 import { churchInstanceId, churchInstanceResolve } from './church-instance.js';
 import { askRole, askPredicate, knownOrUnavailable } from './church-access.js';
+import { keep, kept } from './kept.js';
 import { inviteToChurch, isValidInviteEmail } from './choir-sync.js';
 import { ringForARide } from '../modules/properties/tell-the-landlord.js';
 import {
@@ -60,7 +61,9 @@ export async function getBusAccess(displayName) {
   ]);
   // An unanswered `runs` only holds back the editing, never the page.
   const verdict = knownOrUnavailable([roleAnswer, memberAnswer], (role, member) => deriveAccess(role, member, runs.ok && runs.value === true));
-  return { signedIn: true, ...verdict, tenantId, role: roleAnswer.ok ? (roleAnswer.value ?? null) : null };
+  // When any of this came from the phone and not the church, the page says how old it is (DR-2452).
+  const old = [home, roleAnswer, memberAnswer].filter((a) => a.kept).map((a) => a.at);
+  return { signedIn: true, ...verdict, tenantId, role: roleAnswer.ok ? (roleAnswer.value ?? null) : null, keptAt: old.length ? Math.min(...old) : null };
 }
 
 // --- Generic realtime subscriber (mirror choir-sync.makeSubscriber) ----------
@@ -68,6 +71,7 @@ function makeSubscriber(table, mapRow, orderBy) {
   return function subscribe(onChange) {
     let channel = null;
     let cancelled = false;
+    let back = null;
     (async () => {
       const session = await currentSession();
       if (!session || cancelled) return;
@@ -76,10 +80,16 @@ function makeSubscriber(table, mapRow, orderBy) {
         const q = supabase.from(table).select('*');
         const { data, error } = orderBy ? await q.order(orderBy.col, { ascending: orderBy.asc }) : await q;
         if (error) { console.warn(`[bus-sync] ${table} fetch failed:`, error); return null; }
+        keep(`rows:${table}`, data || []);
         return (data || []).map((r) => mapRow(r, myUserId));
       };
-      const initial = await fetchAll();
-      if (initial && !cancelled) onChange(initial);
+      const show = () => fetchAll().then((rows) => { if (rows && !cancelled) onChange(rows); }).catch(() => {});
+      // What the phone last had is on the screen at once; the live rows replace it when they land (DR-2452).
+      const had = kept(`rows:${table}`);
+      if (had && Array.isArray(had.value)) onChange(had.value.map((r) => mapRow(r, myUserId)));
+      if (typeof window !== 'undefined') { back = show; window.addEventListener('online', back); }
+      await show();
+      if (cancelled) return;
       channel = supabase
         .channel(`${table}-stream`)
         .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
@@ -89,6 +99,7 @@ function makeSubscriber(table, mapRow, orderBy) {
     })();
     return function unsubscribe() {
       cancelled = true;
+      if (back) window.removeEventListener('online', back);
       if (channel) supabase.removeChannel(channel);
     };
   };
