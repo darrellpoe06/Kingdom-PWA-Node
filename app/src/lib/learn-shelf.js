@@ -20,7 +20,7 @@ export function shelfCategory(key) {
  * non-spiritual department; an unknown course stays the church's (the old
  * default), so no link already sent changes for the worse.
  */
-export function isPoeTechLessonLink(search = (typeof window !== 'undefined' && window.location ? window.location.search : '')) {
+export function isPoeTechLessonLink(search = typeof window !== 'undefined' && window.location ? window.location.search : '') {
   try {
     const key = (new URLSearchParams(search || '').get('course') || '').trim();
     const dept = key ? shelfCategory(key) : null;
