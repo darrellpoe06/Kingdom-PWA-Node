@@ -73,6 +73,29 @@ BEGIN
   PERFORM pg_temp.ok(NOT pg_temp.refused('UPDATE bus_schedule SET status = ''confirmed'' WHERE driver_user_id = auth.uid()') AND NOT user_runs_bus(i), 'a driver answers and does not run it');
   PERFORM pg_temp.ok(pg_temp.refused(format('UPDATE bus_ride_requests SET status = ''new'' WHERE id = %L', ride)), 'a driver changes a request');
 
+  -- By invite: a link sent to the person's own phone. It opens once, for whoever holds it, and only the office makes one.
+  PERFORM pg_temp.be('a');
+  INSERT INTO bus_drivers (instance_id, display_name, phone, driver_role) VALUES (i, 'Second', '2175550499', 'coordinator') RETURNING id INTO other;
+  r := bus_invite(other);
+  PERFORM pg_temp.ok(bus_accept(r ->> 'token') ->> 'reason' = 'office', 'the office takes the seat by trying the link');
+  PERFORM pg_temp.ok(length(r ->> 'token') = 64 AND NOT EXISTS (SELECT 1 FROM bus_drivers WHERE invite_hash = r ->> 'token'), 'the link itself is kept');
+  PERFORM pg_temp.be('b');
+  PERFORM pg_temp.ok(bus_invite(other) ->> 'reason' = 'ask-office', 'a coordinator invites');
+  PERFORM pg_temp.ok(pg_temp.refused(format('INSERT INTO bus_drivers (instance_id, display_name, invite_hash, invite_until) VALUES (%L, ''x'', ''y'', now())', i)), 'a coordinator writes an invite by hand');
+  PERFORM pg_temp.ok(pg_temp.refused(format('SELECT bus_seat(x, %L, ''z'') FROM bus_drivers x LIMIT 1', c)), 'the seat is taken from outside');
+  PERFORM pg_temp.be('9');
+  PERFORM pg_temp.ok(bus_accept('wrong') ->> 'reason' = 'ended' AND bus_accept(NULL) ->> 'reason' = 'ended', 'a guessed link');
+  PERFORM pg_temp.ok((bus_accept(r ->> 'token') ->> 'connected')::boolean, 'the link seats whoever holds it');
+  PERFORM pg_temp.ok(user_runs_bus(i) AND NOT church_office(i), 'the link opens the bus and no more');
+  PERFORM pg_temp.be('d');
+  PERFORM pg_temp.ok(bus_accept(r ->> 'token') ->> 'reason' = 'ended' AND NOT user_runs_bus(i), 'the link opens twice');
+  PERFORM set_config('role', 'none', true);
+  DELETE FROM instance_members WHERE instance_id = i AND user_id = '00000000-0000-4000-a000-000000090412';
+  DELETE FROM bus_drivers WHERE id = other;
+  INSERT INTO bus_drivers (instance_id, display_name, invite_hash, invite_until) VALUES (i, 'Late', encode(sha256('late'::bytea), 'hex'), now() - interval '1 minute');
+  PERFORM pg_temp.be('9');
+  PERFORM pg_temp.ok(bus_accept('late') ->> 'reason' = 'ended', 'an old link opens');
+
   -- The box under Members does what it says.
   PERFORM pg_temp.be('a');
   PERFORM set_member_capability(i, '00000000-0000-4000-a000-0000000e0412', 'write:bus', true);

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-27
 - **Declared by:** Darrell, at 12:01 and 12:05 CT
-- **Extends:** DR-0180 (the bus ministry), DR-0172 (a phone and a PIN), DR-0060 (tenancy), DR-1032 and DR-1053 (a read that could not be made is not a no), DR-2424 (classes)
+- **Extends:** DR-0180 (the bus ministry), DR-0172 (a phone and a PIN), DR-0187 (invites cost nothing), DR-0060 (tenancy), DR-1032 and DR-1053 (a read that could not be made is not a no), DR-2424 (classes)
 - **Word:** Exodus 18:21-22; Acts 6:3
 
 ## Context
@@ -25,7 +25,9 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 
 1. **Runs the bus:** the office, a member seated as coordinator, or a member given the Bus ministry box (0412). They keep drivers, routes, vans, the schedule, reminders and ride requests.
 2. **Only the office** makes, changes or removes a coordinator, and only the office brings a person into the church.
-3. **By phone:** type the number they sign in with, tap Connect. The app says who it found. Nothing opens until someone says yes, because a phone sign-in is not proven by a text. The yes is on the audit record.
+3. **One step, and no phone number needed (12:14 and 12:17 CT).** Save makes the invite: a code to scan off the screen, or a link any app can carry over Wi-Fi. Whoever opens it and signs in is seated. It works once, ends in 14 days, is kept only as a fingerprint, and the office trying it does not use it up. Someone already in the church app is picked by name, with nothing to send.
+   A person who signed in by phone can also be found by number; then someone looks at who was found and says yes, because a phone sign-in is not proven by a text. All of it is on the audit record.
+   **This narrows DR-0187 for ministry seats only.** That record asks the office to approve a second time after an invite is claimed. Here the office has already named the person and the one ministry, the seat opens no office powers, and the list shows who is connected with Remove beside it. Family and admin invites still need the second yes.
 4. A coordinator and a teacher are ordinary members with one ministry added. They are never made admins for it.
 5. In a church space, its books, giving, legal matters and people's records are read by the office, and by whoever wrote the row (0413). A prayer request is read by those it was given to. No other kind of space changes.
 6. The page says it is checking, or could not ask, and never shows a leader the rider's page for a slow signal.

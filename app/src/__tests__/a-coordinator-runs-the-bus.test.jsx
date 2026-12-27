@@ -5,8 +5,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { deriveAccess } from '../lib/bus-ministry.js';
 import BusRoster, { connectWords } from '../components/BusRoster.jsx';
+import BusInviteBanner from '../components/BusInviteBanner.jsx';
+import { BUS_JOINED, busInviteLink, waitingBusInvite, letGoOfInvite } from '../lib/bus-invite.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+const TOKEN = 'a1'.repeat(32);
 let root;
 let box;
 afterEach(() => {
@@ -19,9 +22,10 @@ const draw = async (over = {}) => {
     canEdit: true,
     office: true,
     reportSkip: vi.fn(),
-    save: vi.fn(async () => ({ saved: true })),
+    save: vi.fn(async () => ({ saved: true, id: 'd1' })),
     remove: vi.fn(async () => ({ deleted: true })),
     connect: vi.fn(),
+    invite: vi.fn(async () => ({ token: TOKEN })),
     ...over,
   };
   box = document.createElement('div');
@@ -62,18 +66,49 @@ describe('the list', () => {
     await put(phone, '217-555-0100');
     await put(box.querySelector('select'), 'coordinator');
     expect(box.textContent).toContain('cannot make another coordinator or an admin');
-    await tap('Save');
-    expect(p.save).toHaveBeenCalledWith({ displayName: 'Deacon', phone: '217-555-0100', email: '', role: 'coordinator' });
+    await tap('Save and make the invite');
+    expect(p.save).toHaveBeenCalledWith({ displayName: 'Deacon', phone: '217-555-0100', email: '', role: 'coordinator', userId: null });
+    // The list comes back with them on it, and the invite is already there: to scan, to send, to copy.
+    await act(async () => root.render(<BusRoster {...p} drivers={[deacon]} />));
+    expect(p.invite).toHaveBeenCalledTimes(1);
+    expect(box.querySelector('[data-testid="bus-invite"] svg')).toBeTruthy();
+    expect(has('Copy it')).toBe(true);
+    const text = decodeURIComponent([...box.querySelectorAll('a')].find((x) => x.textContent === 'Text it').getAttribute('href'));
+    expect(text).toContain('You are set to run the bus ministry');
+    expect(text).toContain(`/lovecorner/app/?view=church&sub=bus&join=bus-${TOKEN}`);
+  });
+  it('no phone number is needed: a code to scan, and any app can carry it', async () => {
+    const share = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    await draw({ drivers: [{ ...deacon, phone: null }] });
+    await tap('Invite them');
+    expect(box.querySelector('[data-testid="bus-invite"] svg')).toBeTruthy();
+    expect([...box.querySelectorAll('a')].some((x) => /^sms:/.test(x.getAttribute('href')))).toBe(false);
+    await tap('Send it');
+    expect(share.mock.calls[0][0].text).toContain(`join=bus-${TOKEN}`);
+    delete navigator.share;
+  });
+  it('someone already in the church is picked by name, and nothing is sent', async () => {
+    const p = await draw({ people: [{ userId: 'u7', name: 'Deacon' }] });
+    await tap('Add a driver or a coordinator');
+    const pick = box.querySelector('select');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(pick, 'u7');
+      pick.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await tap('Save and open it for them');
+    expect(p.save.mock.calls[0][0]).toMatchObject({ userId: 'u7', displayName: 'Deacon' });
+    expect(p.invite).not.toHaveBeenCalled();
   });
   it('says who it found, and opens nothing until somebody says yes', async () => {
     const connect = vi.fn(async (_, yes) => (yes ? { connected: true } : { found: 'u9', name: 'Somebody', since: '2026-12-27' }));
     await draw({ drivers: [deacon], connect });
-    await tap('Connect their sign-in');
+    await tap('They already signed in');
     expect(box.textContent).toContain('named “Somebody”');
     expect(connect).toHaveBeenCalledTimes(1);
     await tap('No');
     expect(connect).toHaveBeenCalledTimes(1);
-    await tap('Connect their sign-in');
+    await tap('They already signed in');
     await tap('Yes, connect');
     expect(connect).toHaveBeenLastCalledWith('d1', 'u9');
     expect(box.textContent).toContain('can run the bus ministry now');
@@ -87,11 +122,69 @@ describe('the list', () => {
   });
   it('a driver sees the list and changes nothing', async () => {
     await draw({ canEdit: false, office: false, drivers: [driver] });
-    expect(has('Connect') || has('Remove') || has('Add')).toBe(false);
+    expect(has('They already') || has('Text') || has('Remove') || has('Add')).toBe(false);
   });
   it('every answer says what to do next', () => {
     for (const r of ['no-sign-in', 'no-number', 'two-sign-ins', 'ask-office', 'connected', 'not-yours', 'unreachable'])
       expect(connectWords(r, 'Deacon').length, r).toBeGreaterThan(20);
     expect(connectWords('no-sign-in', 'Deacon')).toContain('same number');
+  });
+});
+
+describe('the one who was invited', () => {
+  const banner = async (ask, signedIn = true) => {
+    let tell;
+    box = document.createElement('div');
+    document.body.replaceChildren(box);
+    root = createRoot(box);
+    await act(async () =>
+      root.render(
+        <BusInviteBanner
+          token={TOKEN}
+          ask={ask}
+          watch={(f) => {
+            tell = f;
+            f(signedIn ? { user: {} } : null);
+            return () => {};
+          }}
+        />
+      )
+    );
+    return (s) => act(async () => tell(s));
+  };
+  it('the link is kept while they sign in, and let go of when it is done', () => {
+    window.history.replaceState({}, '', busInviteLink(TOKEN));
+    expect(waitingBusInvite()).toBe(TOKEN);
+    window.history.replaceState({}, '', '/lovecorner/app/');
+    expect(waitingBusInvite()).toBe(TOKEN);
+    letGoOfInvite();
+    expect(waitingBusInvite()).toBe('');
+    expect(waitingBusInvite('https://x/?join=family-token')).toBe('');
+  });
+  it('signs in, and it opens by itself, once', async () => {
+    const ask = vi.fn(async () => ({ connected: true, role: 'coordinator' }));
+    const heard = vi.fn();
+    window.addEventListener(BUS_JOINED, heard);
+    const tell = await banner(ask, false);
+    expect(box.textContent).toContain('Sign in at the top right');
+    expect(ask).not.toHaveBeenCalled();
+    await tell({ user: {} });
+    await tell({ user: {} });
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(ask).toHaveBeenCalledWith(TOKEN);
+    expect(box.textContent).toContain('You can run the bus ministry now');
+    expect(heard).toHaveBeenCalledTimes(1);
+    window.removeEventListener(BUS_JOINED, heard);
+  });
+  it('a dropped signal keeps the invite and offers to try again', async () => {
+    window.localStorage.setItem('poetech.bus-invite', TOKEN);
+    await banner(vi.fn(async () => Promise.reject(new Error('no signal'))));
+    expect(box.textContent).toContain('safe on this phone');
+    expect(has('Try again')).toBe(true);
+    expect(waitingBusInvite('https://x/')).toBe(TOKEN);
+  });
+  it('the office trying the link is told it is not theirs', async () => {
+    await banner(vi.fn(async () => ({ reason: 'office' })));
+    expect(box.textContent).toContain('not used up');
   });
 });

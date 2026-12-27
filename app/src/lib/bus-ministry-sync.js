@@ -119,8 +119,8 @@ export async function saveDriver(driver, displayName) {
     const { error } = await supabase.from('bus_drivers').update(row).eq('id', driver.id);
     return error ? { skipped: 'update-error', error } : { saved: true };
   }
-  const { error } = await supabase.from('bus_drivers').insert({ ...row, instance_id: ctx.tenantId, added_by: ctx.userId });
-  return error ? { skipped: 'insert-error', error } : { saved: true };
+  const { data, error } = await supabase.from('bus_drivers').insert({ ...row, instance_id: ctx.tenantId, added_by: ctx.userId }).select('id').maybeSingle();
+  return error ? { skipped: 'insert-error', error } : { saved: true, id: data ? data.id : null };
 }
 /**
  * From the number or email on the list to that person's sign-in (0412). Asked once it says who it found:
@@ -128,6 +128,11 @@ export async function saveDriver(driver, displayName) {
  */
 export async function connectDriver(id, yes = null) {
   const { data, error } = await supabase.rpc('bus_connect', { p_driver: id, p_yes: yes });
+  return error || !data ? { reason: 'unreachable' } : data;
+}
+/** A link for this person's own phone (0412): { token } or { reason }. */
+export async function inviteDriver(id) {
+  const { data, error } = await supabase.rpc('bus_invite', { p_driver: id });
   return error || !data ? { reason: 'unreachable' } : data;
 }
 export async function removeDriver(id) {

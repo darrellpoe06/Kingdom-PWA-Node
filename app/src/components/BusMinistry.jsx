@@ -27,7 +27,7 @@ import { resolveChurch } from '../lib/resolve-church.js';
 import {
   getBusAccess,
   subscribeDrivers, subscribeRoutes, subscribeVans, subscribeSchedule, subscribeReminders, subscribeBusMessages, subscribeRequests,
-  saveDriver, removeDriver, connectDriver, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
+  saveDriver, removeDriver, connectDriver, inviteDriver, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
   saveScheduleRow, removeScheduleRow, setScheduleStatus, scheduleReminders, markReminderSent, acknowledgeReminder,
   sendBusMessage, submitRequest, updateRequest,
   subscribeRideRequests, submitRideRequest, updateRideRequest,
@@ -44,6 +44,8 @@ import {
 } from '../lib/ministry-meetings-sync.js';
 import { newestFirst } from '../lib/newest-first.js';
 import BusRoster from './BusRoster.jsx';
+import { listInstanceMembersStrict } from '../lib/member-roles.js';
+import { BUS_JOINED } from '../lib/bus-invite.js';
 import { sentenceFor } from '../lib/church-access.js';
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -106,6 +108,20 @@ export default function BusMinistry({ church = null }) {
   // Until the church answers, this page says it is checking. It never shows a leader the rider's page for a slow signal.
   const [asked, setAsked] = useState(0);
   const [checking, setChecking] = useState(true);
+  const [people, setPeople] = useState([]); // the church's people, for the office only: a name can be picked, not typed
+  useEffect(() => {
+    if (!access.office || !access.tenantId) return undefined;
+    let alive = true;
+    listInstanceMembersStrict(access.tenantId)
+      .then((rows) => alive && setPeople(rows.filter((m) => m.displayName).map((m) => ({ userId: m.userId, name: m.displayName })).sort((a, b) => a.name.localeCompare(b.name))))
+      .catch(() => {}); // the list only saves typing; without it a person is invited
+    return () => { alive = false; };
+  }, [access.office, access.tenantId]);
+  useEffect(() => {
+    const again = () => setAsked((n) => n + 1); // an invite was just opened on this phone
+    window.addEventListener(BUS_JOINED, again);
+    return () => window.removeEventListener(BUS_JOINED, again);
+  }, []);
   useEffect(() => {
     if (!signedIn) { setAccess({ signedIn: false, canSee: false, canEdit: false }); setChecking(false); return undefined; }
     let alive = true;
@@ -177,7 +193,7 @@ export default function BusMinistry({ church = null }) {
   const sections = [
     { id: 'sunday', label: 'Next service', icon: 'calendar', render: () => <SundayPanel {...{ slots, schedule, routes, reminders, canEdit, setErr, reportSkip }} /> },
     { id: 'schedule', label: 'Schedule', icon: 'calendar', render: () => <SchedulePanel {...{ slots, schedule, routes, vans, drivers, canEdit, reportSkip }} /> },
-    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver }} /> },
+    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver, invite: inviteDriver, people }} /> },
     { id: 'fleet', label: 'Routes & Vans', icon: 'pin', render: () => <FleetPanel {...{ routes, vans, canEdit, reportSkip }} /> },
     { id: 'reminders', label: 'Reminders', icon: 'phone', render: () => <RemindersPanel {...{ reminders, canEdit, reportSkip }} /> },
     { id: 'meetings', label: 'Meetings', icon: 'monitor', render: () => <MeetingsPanel {...{ meetings, canEdit: !!access.office, reportSkip }} /> },

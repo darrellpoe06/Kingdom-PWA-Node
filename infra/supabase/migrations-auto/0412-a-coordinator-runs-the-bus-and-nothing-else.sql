@@ -50,10 +50,21 @@ DROP POLICY IF EXISTS bus_drivers_delete ON public.bus_drivers;
 CREATE POLICY bus_drivers_delete ON public.bus_drivers FOR DELETE
   USING (public.church_office(instance_id) OR (public.user_runs_bus(instance_id) AND driver_role <> 'coordinator'));
 
+-- An invite is a link the office sends to the person's own phone. Whoever opens it and signs in is that person on the
+-- list. It is kept only as a fingerprint, works once, and ends in 14 days.
+ALTER TABLE public.bus_drivers ADD COLUMN IF NOT EXISTS invite_hash text;
+ALTER TABLE public.bus_drivers ADD COLUMN IF NOT EXISTS invite_until timestamptz;
+CREATE UNIQUE INDEX IF NOT EXISTS bus_drivers_invite_idx ON public.bus_drivers (invite_hash) WHERE invite_hash IS NOT NULL;
+
 -- Not SECURITY DEFINER on purpose: current_user tells a person's own write from bus_connect()'s.
 CREATE OR REPLACE FUNCTION public.bus_driver_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = public AS $$
 BEGIN
+  IF current_user = 'authenticated' AND (CASE WHEN TG_OP = 'INSERT' THEN NEW.invite_hash IS NOT NULL OR NEW.invite_until IS NOT NULL
+       ELSE (NEW.invite_hash, NEW.invite_until) IS DISTINCT FROM (OLD.invite_hash, OLD.invite_until) END) THEN
+    RAISE EXCEPTION 'an invite is made by the office' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF TG_OP = 'INSERT' THEN RETURN NEW; END IF;
   IF current_user = 'authenticated' AND NEW.user_id IS DISTINCT FROM OLD.user_id AND NOT public.church_office(OLD.instance_id) THEN
     RAISE EXCEPTION 'connect a sign-in from the driver list' USING ERRCODE = 'insufficient_privilege';
   END IF;
@@ -63,7 +74,7 @@ BEGIN
   RETURN NEW;
 END $$;
 DROP TRIGGER IF EXISTS bus_driver_guard_t ON public.bus_drivers;
-CREATE TRIGGER bus_driver_guard_t BEFORE UPDATE ON public.bus_drivers FOR EACH ROW EXECUTE FUNCTION public.bus_driver_guard();
+CREATE TRIGGER bus_driver_guard_t BEFORE INSERT OR UPDATE ON public.bus_drivers FOR EACH ROW EXECUTE FUNCTION public.bus_driver_guard();
 
 -- Everything else on the page: whoever runs the bus. A driver still answers their own row, and a rider their own request.
 DO $$
@@ -92,6 +103,20 @@ CREATE POLICY bus_requests_update ON public.bus_requests FOR UPDATE
 DROP POLICY IF EXISTS bus_ride_requests_update ON public.bus_ride_requests;
 CREATE POLICY bus_ride_requests_update ON public.bus_ride_requests FOR UPDATE
   USING (public.user_runs_bus(instance_id) OR requested_by = auth.uid()) WITH CHECK (public.user_in_instance(instance_id));
+
+-- The one place a sign-in is seated: an ordinary member of the church, on this one list, written in the record.
+CREATE OR REPLACE FUNCTION public.bus_seat(d bus_drivers, p_user uuid, p_how text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES (d.instance_id, p_user, 'member', d.display_name)
+  ON CONFLICT (instance_id, user_id) DO NOTHING;
+  UPDATE bus_drivers SET user_id = p_user, invite_hash = NULL, invite_until = NULL WHERE id = d.id;
+  UPDATE bus_schedule SET driver_user_id = p_user WHERE driver_id = d.id AND driver_user_id IS NULL;
+  UPDATE bus_reminders SET driver_user_id = p_user WHERE driver_id = d.id AND driver_user_id IS NULL;
+  INSERT INTO audit_log (instance_id, user_id, action, entity_type, entity_id, to_value, note)
+  VALUES (d.instance_id, auth.uid(), 'permission-grant', 'bus_driver', d.id, jsonb_build_object('connected', p_user, 'role', d.driver_role), p_how);
+END $$;
+REVOKE ALL ON FUNCTION public.bus_seat(bus_drivers, uuid, text) FROM PUBLIC, anon, authenticated;
 
 -- From a number or an email on the list to that person's sign-in. First it says who it found. A phone sign-in is not
 -- proven by a text (DR-0172), so a person looks and says yes before anything opens.
@@ -127,19 +152,43 @@ BEGIN
       nullif(btrim(u.raw_user_meta_data ->> 'full_name'), ''), nullif(btrim(u.raw_user_meta_data ->> 'name'), ''),
       nullif(btrim(u.raw_user_meta_data ->> 'display_name'), ''), ''));
   END IF;
-  IF NOT inside THEN
-    INSERT INTO instance_members (instance_id, user_id, role, display_name) VALUES (d.instance_id, u.id, 'member', d.display_name)
-    ON CONFLICT (instance_id, user_id) DO NOTHING;
-  END IF;
-  UPDATE bus_drivers SET user_id = u.id WHERE id = d.id;
-  UPDATE bus_schedule SET driver_user_id = u.id WHERE driver_id = d.id AND driver_user_id IS NULL;
-  UPDATE bus_reminders SET driver_user_id = u.id WHERE driver_id = d.id AND driver_user_id IS NULL;
-  INSERT INTO audit_log (instance_id, user_id, action, entity_type, entity_id, to_value, note)
-  VALUES (d.instance_id, auth.uid(), 'permission-grant', 'bus_driver', d.id, jsonb_build_object('connected', u.id, 'role', d.driver_role), 'bus_connect');
+  PERFORM bus_seat(d, u.id, 'bus_connect');
   RETURN jsonb_build_object('connected', true, 'role', d.driver_role);
 END $$;
-REVOKE ALL ON FUNCTION public.bus_connect(uuid, uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.bus_connect(uuid, uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.bus_invite(p_driver uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE d bus_drivers; t text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+BEGIN
+  SELECT * INTO d FROM bus_drivers WHERE id = p_driver FOR UPDATE;
+  IF d.id IS NULL OR NOT user_runs_bus(d.instance_id) THEN RETURN jsonb_build_object('reason', 'not-yours'); END IF;
+  IF NOT church_office(d.instance_id) THEN RETURN jsonb_build_object('reason', 'ask-office'); END IF;
+  IF d.user_id IS NOT NULL THEN RETURN jsonb_build_object('reason', 'connected'); END IF;
+  UPDATE bus_drivers SET invite_hash = encode(sha256(t::bytea), 'hex'), invite_until = now() + interval '14 days' WHERE id = d.id;
+  RETURN jsonb_build_object('token', t);
+END $$;
+
+CREATE OR REPLACE FUNCTION public.bus_accept(p_token text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE d bus_drivers;
+BEGIN
+  IF auth.uid() IS NULL THEN RETURN jsonb_build_object('reason', 'signed-out'); END IF;
+  SELECT * INTO d FROM bus_drivers WHERE invite_hash = encode(sha256(coalesce(p_token, '')::bytea), 'hex') AND invite_until > now() AND user_id IS NULL AND active FOR UPDATE;
+  IF d.id IS NULL THEN RETURN jsonb_build_object('reason', 'ended'); END IF;
+  -- The office trying the link must not take the seat or use it up.
+  IF church_office(d.instance_id) THEN RETURN jsonb_build_object('reason', 'office'); END IF;
+  PERFORM bus_seat(d, auth.uid(), 'bus_accept');
+  RETURN jsonb_build_object('connected', true, 'role', d.driver_role);
+END $$;
+
+DO $$
+DECLARE f text;
+BEGIN
+  FOREACH f IN ARRAY ARRAY['bus_connect(uuid, uuid)', 'bus_invite(uuid)', 'bus_accept(text)'] LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon', f);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated', f);
+  END LOOP;
+END $$;
 
 SELECT public.apply_viewer_readonly_overlay();
 SELECT public.apply_assistant_scope_overlay();
