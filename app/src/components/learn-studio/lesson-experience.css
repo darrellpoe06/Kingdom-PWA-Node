@@ -1504,6 +1504,18 @@
   font-weight: 700;
   line-height: 1.3;
 }
+.le-nav-here {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 28px 0 12px;
+  text-align: center;
+}
+.le-nav-here .le-nav-t {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
 .le-nav-none {
   display: flex;
   align-items: center;

@@ -1026,7 +1026,7 @@ export default function LessonExperience({
                   </>
                 )}
                 {likeId && <LikeButton id={likeId} className="le-like le-like--end" />}
-                <LessonNav prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit} />
+                <LessonNav title={title || lesson.title} prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit} />
               </>
             }
           </div>
