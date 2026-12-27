@@ -14,8 +14,7 @@ export const NEVER_IN_AN_AREA = 'Giving, the books, people’s records, sermon p
 
 const has = (caps, area) => Array.isArray(caps) && caps.includes(`write:${area}`);
 /** The tabs that were only for staff, for someone given that one area. */
-export const areaOpensTab = (tab, caps) =>
-  tab === 'videowall' ? has(caps, 'projects') : tab === 'harvest' || tab === 'devices' ? has(caps, 'media') : false;
+export const areaOpensTab = (tab, caps) => (tab === 'videowall' ? has(caps, 'projects') : tab === 'harvest' || tab === 'devices' ? has(caps, 'media') : false);
 
 /** What this person was given, in the words above: ['Choir', 'Classes']. */
 export const areasOf = (grants = [], userId) =>
