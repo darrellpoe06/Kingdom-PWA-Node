@@ -11,7 +11,7 @@ export const FIRST_QUESTIONS = Object.freeze(
   [
     [
       /^(so )?(who|what) (is|was|are) (jesus|christ|jesus christ|the lamb)\b.{0,12}$|^tell me about jesus$/,
-      `Jesus is the Son of Yahweh. He was with the Father before the world began, and then He came here as a baby and grew up. "And the Word was made flesh, and dwelt among us" (John 1:14) He never did wrong. He died for our sins, He rose again, and He is alive now. He is the King.`,
+      `Jesus is the Son of Yahweh, and He is Yahweh, come to be with us. He was there before the world began, and then He came here as a baby and grew up. "And the Word was made flesh, and dwelt among us" (John 1:14) He never did wrong. He died for our sins, He rose again, and He is alive now. He is the King.`,
     ],
     [
       /^why (did|do|would) (jesus|he) (have to |had to |need to )?die|why (did|was|were) .*(jesus|him|he) .*(cross|crucif|nailed|killed)|^why did (they|people) (kill|hurt) jesus/,
@@ -25,19 +25,19 @@ export const FIRST_QUESTIONS = Object.freeze(
     ],
     [
       /^(who|what) is (yahweh|the father)( the father)?$|^what is (the )?(name of yahweh|yahweh name)/,
-      `Yahweh is the One who made everything, and there is no other like Him. "In the beginning God created the heaven and the earth." (Genesis 1:1) Yahweh is His name, the name He gave to Moses. He is the Father, and He loves you.`,
+      `Yahweh is the One who made everything, and there is no other like Him. "In the beginning God created the heaven and the earth." (Genesis 1:1) Yahweh is His name, the name He gave to Moses. The Father, the Son and the Holy Spirit are One, and He loves you.`,
     ],
     [
       /^(is|are) (yahweh|jesus|he) real|^how do (we|you|i) know (yahweh|jesus|he|that yahweh|that jesus) (is )?(real|here|there|exists)|does yahweh exist/,
       `Yes, He is real. We can't see Him, but we can see what He made: the sun, the trees, and you. The Bible says that His power is "clearly seen, being understood by the things that are made" (Romans 1:20) You can also talk to Him, and see what He does.`,
     ],
     [
-      /^(is|are) (yahweh and jesus|jesus and yahweh|jesus|they) (yahweh|one|the same|the same person)/,
-      `Yes, Jesus is one with the Father. He said, "I and my Father are one." (John 10:30) The Father, the Son and the Holy Spirit are One. The Son came to show us what the Father is like.`,
+      /^(is|are) ((yahweh|jesus) and (yahweh|jesus)|jesus|they) (yahweh|one|the same|the same person)/,
+      `Yes! Jesus is Yahweh, and so is the Father, and so is the Holy Spirit. They are One. Jesus said, "I and my Father are one." (John 10:30) The Son came to show us what the Father is like.`,
     ],
     [
       /^(who|what) is (the )?holy (spirit|ghost)/,
-      `The Holy Spirit is the Spirit of Yahweh. He lives in people who trust Jesus. Jesus called Him the Comforter, and said, "he shall teach you all things" (John 14:26) He helps you know what is right, and He helps you do it.`,
+      `The Holy Spirit is Yahweh, living with us. He lives in people who trust Jesus. Jesus called Him the Comforter, and said, "he shall teach you all things" (John 14:26) He helps you know what is right, and He helps you do it.`,
     ],
     [
       /^what (is|are|does) (a |the )?sins?( mean)?$|^what counts as (a )?sin/,
