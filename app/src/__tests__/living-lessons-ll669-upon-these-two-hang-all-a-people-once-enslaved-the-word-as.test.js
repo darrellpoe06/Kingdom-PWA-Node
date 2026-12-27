@@ -35,6 +35,9 @@ describe('LL669: the wrong is named, and guilt is never given to a color', () =>
     for (const [who, t] of Object.entries(places)) expect(t, who).toMatch(/enslaved|made to work for no pay/);
   });
   it('every telling says that not everyone took part', () => {
-    for (const [who, t] of Object.entries(places)) expect(t, who).toMatch(/some refused it|Some said no and helped|people of every color who stood up|does not let us hate back|those of other complexions who opposed/);
+    for (const [who, t] of Object.entries(places))
+      expect(t, who).toMatch(
+        /some refused it|Some said no and helped|people of every color who stood up|does not let us hate back|those of other complexions who opposed/
+      );
   });
 });
