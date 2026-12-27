@@ -21,7 +21,7 @@
   background: radial-gradient(120% 60% at 50% 0%, #2a1013 0%, var(--le-bg) 60%);
   color: var(--le-text);
   min-height: 100vh;
-  padding: 12px 16px 96px;
+  padding: 12px 16px 8px;
   font-family: 'DM Sans', system-ui, sans-serif;
   max-width: 900px;
   margin: 0 auto;
@@ -1525,6 +1525,9 @@
 .le-nav-here .le-nav-t {
   font-size: 1.25rem;
   overflow-wrap: anywhere;
+}
+.le-foot {
+  margin: 8px 0 0;
 }
 .le-nav-none {
   display: flex;

@@ -1025,8 +1025,8 @@ export default function LessonExperience({
                     />
                   </>
                 )}
-                {likeId && <LikeButton id={likeId} className="le-like le-like--end" />}
-                <LessonNav title={title || lesson.title} prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit} />
+                <LessonNav title={title || lesson.title} prev={prevLesson} next={nextLesson} onOpen={onOpenOther} courseTitle={courseTitle} onCourseList={onCourseList} onAllLessons={onExit}
+                  tools={<ModePills mode={mode} setMode={(m) => { setMode(m); scrollToPara(document.querySelector('.le-root'), true); }} onPresent={presentThis} likeId={likeId} />} />
               </>
             }
           </div>
