@@ -39,8 +39,8 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| A new ride request does not ring the coordinator's phone | agent | open: ring whoever runs the bus; re-review: 2026-12-28 |
-| Someone new to the app, not yet in the church, cannot send a ride request | agent | open: let any signed-in person ask; re-review: 2026-12-28 |
+| A new ride request does not ring the coordinator's phone | agent | closed by DR-2453 |
+| Someone new to the app, not yet in the church, cannot send a ride request | agent | closed by DR-2453 |
 | 36 tables refuse a made-up row, so the silo test does not try them | agent | open: give each a true sample; re-review: 2027-01-03 |
 | The other ministries have rosters and no one who runs only that one | agent | open: the same rule for each; re-review: 2027-01-05 |
 | Titles (Bishop, Assistant Pastor, Elder, Deacon) are part of the name here; they should be kept on the person across every ministry, with each ministry's jobs and duties (12:20, 12:25 CT) | agent | open: the next change; re-review: 2026-12-29 |

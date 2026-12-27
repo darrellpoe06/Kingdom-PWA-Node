@@ -18,3 +18,6 @@ export const ringForMessages = (homeOrLandlord, send) => tellTheLandlord('messag
 
 /** The applicant's own phone, if they asked for it (DR-2319). The database checks that it really moved. */
 export const tellTheApplicant = (id, send) => tellTheLandlord('application-moved', id, send);
+
+/** A ride was just asked for at this church, or one moved: the coordinator's phone rings, or the rider's (0414). */
+export const ringForARide = (church, send) => tellTheLandlord('ride', church, send);
