@@ -1271,6 +1271,21 @@
       "notes": ""
     },
     {
+      "id": "no-signal-2026-12-27",
+      "date": "2026-12-27",
+      "task": "The app opens from what is on the phone",
+      "drs": [
+        "DR-2452"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "picture-tabs-2026-12-24",
       "date": "2026-12-24",
       "task": "Pictures: one row of tabs, one thing under it",
