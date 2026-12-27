@@ -173,7 +173,7 @@ describe('unmetered is measured, never assumed', () => {
     expect(connectionIsUnmetered(undefined)).toBe(false);
   });
 
-  it('keepVoiceOnWifi: never for a woman’s reading, and once per session for a man’s', async () => {
+  it('keepVoiceOnWifi: whichever of our voices was picked, each one once a session (DR-2428)', async () => {
     _resetKeepVoiceOnWifi();
     const downloads = [];
     const nav = { connection: { type: 'wifi' } };
@@ -184,7 +184,7 @@ describe('unmetered is measured, never assumed', () => {
     };
     const notes = [];
     const note = (k, d) => notes.push([k, d]);
-    expect((await keepVoiceOnWifi({ voice: 'female', nav, check, download, note })).skipped).toBe('not-the-man');
+    expect((await keepVoiceOnWifi({ voice: '', nav, check, download, note })).skipped).toBe('no-voice');
     const first = await keepVoiceOnWifi({ voice: 'male', nav, check, download, note });
     expect(first.started).toBe(true);
     await first.done;
@@ -193,6 +193,9 @@ describe('unmetered is measured, never assumed', () => {
     // A failed keep is silent to the reading, and written to the trip.
     expect(notes.map(([k]) => k)).toEqual(['keep-voice', 'keep-voice']);
     expect(notes[1][1]).toEqual({ error: 'http-503:model' });
+    // The woman's voice is kept the same way, and does not wait on the man's.
+    expect((await keepVoiceOnWifi({ voice: 'female', nav, check, download, note })).started).toBe(true);
+    expect((await keepVoiceOnWifi({ voice: 'female', nav, check, download, note })).skipped).toBe('once');
   });
 
   it('a metered check does not use up the session’s one keep', async () => {

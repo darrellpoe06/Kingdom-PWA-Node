@@ -659,7 +659,7 @@ function ProjectManage({ project, updateProject, discussions = [], addDiscussion
                 return (
                   <button key={s.key} type="button" aria-pressed={here} onClick={() => moveToStage(s.key)}
                     className="text-[0.625rem] px-2.5 py-1.5 border uppercase tracking-wider min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                    style={here ? { backgroundColor: '#2A5A8E', color: 'white', borderColor: '#2A5A8E' } : { color: '#5A5751', borderColor: '#E8E4DC' }}>
+                    style={here ? { backgroundColor: '#2A5A8E', color: 'white', borderColor: '#2A5A8E' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}>
                     {s.glyph} {s.label}
                   </button>
                 );
@@ -969,7 +969,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
                   aria-pressed={scope === k}
                   onClick={() => setScope(k)}
                   className="text-xs uppercase tracking-wider px-3 py-1.5 border min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                  style={scope === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}
+                  style={scope === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}
                 >{label}</button>
               ))}
             </div>
@@ -1046,7 +1046,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
               {[['timeline', 'Timeline'], ['priority', 'Priority']].map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={orderMode === k} onClick={() => setOrderMode(k)}
                   className="text-[0.625rem] uppercase tracking-wider px-2.5 py-1.5 border min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                  style={orderMode === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}
+                  style={orderMode === k ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}
                 >{label}</button>
               ))}
             </div>
@@ -1067,7 +1067,7 @@ function Projects({ part = 'list', projects, entities, contractors = [], addProj
             {filterStatus === 'all' && (
               <button type="button" aria-pressed={showCompleted} onClick={() => setShowCompleted(v => !v)}
                 className="text-[0.625rem] uppercase tracking-wider px-2.5 py-1.5 border min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]"
-                style={showCompleted ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: '#5A5751', borderColor: '#E8E4DC' }}>
+                style={showCompleted ? { backgroundColor: '#1A1815', color: 'white', borderColor: '#1A1815' } : { color: 'var(--form-ink, #5A5751)', borderColor: '#E8E4DC' }}>
                 {showCompleted ? '✓ Showing completed' : `Show completed${hiddenClosedCount > 0 ? ` (${hiddenClosedCount})` : ''}`}
               </button>
             )}

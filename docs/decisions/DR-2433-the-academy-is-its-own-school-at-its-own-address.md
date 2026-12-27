@@ -1,4 +1,4 @@
-# DR-2427 — Poe Properties Academy is its own school at its own address, in private preview
+# DR-2433 — Poe Properties Academy is its own school at its own address, in private preview
 
 - **Status:** Accepted
 - **Date:** 2026-12-27

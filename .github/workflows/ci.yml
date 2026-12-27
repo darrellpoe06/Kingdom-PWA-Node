@@ -961,7 +961,7 @@ jobs:
         run: node scripts/e2e/surface-sweep.mjs --only=about,rentals --widths=390 --break=pageerror
         working-directory: ${{ github.workspace }}
       - name: The sweep — every distinct route, phone and laptop widths
-        run: node scripts/e2e/surface-sweep.mjs
+        run: node scripts/e2e/surface-sweep.mjs && node scripts/e2e/readable-sweep.mjs --only=about,rentals --themes=night,cream --break=ink && node scripts/e2e/readable-sweep.mjs --visits=sample # every word on every screen can be read (DR-2429)
         working-directory: ${{ github.workspace }}
       # THE JOURNEYS (DR-1346, from DR-1330 D2): a person's walks on the same
       # build — a shared lesson link lands on the lesson, Learn opens a lesson

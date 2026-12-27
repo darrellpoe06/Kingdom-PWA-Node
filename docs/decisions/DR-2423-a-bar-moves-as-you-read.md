@@ -25,6 +25,7 @@ Everyone who reads with their own eyes, at every level, in both looks and in the
 3. While the voice reads, the voice's own bar and clock are there instead, so one bar shows at a time.
 4. Times are "about". Grown-ups: 238 words a minute (Brysbaert 2019, already cited in test-integrity.js). Child 100, youth 150, teen 200 are set by us, slower on purpose.
 5. The bar says where the page is. Whether a lesson counts as read is still decided the way it was.
+6. At the very bottom, under the doors to the next lesson, the page names the lesson that was just read (Darrell, 2026-12-27).
 
 ## Gaps
 

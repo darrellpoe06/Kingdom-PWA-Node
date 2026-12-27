@@ -40,6 +40,7 @@
 // the badge is late rather than invented, which is the right way round. A
 // literal 4 sat on the Messages tile in the mockup; that number is exactly what
 // this refuses to draw.
+import { PersonPicture } from './ProfileCard.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { hubTiles, actionsFor, hasRealCount } from '../lib/life-hub.js';
 import { useHomePrefs, setHomeView, setHubDensity, HUB_DENSITIES } from '../lib/home-view-prefs.js';
@@ -230,7 +231,7 @@ export default function LifeHub({ data = {}, setData = null, setView = null, set
           <div className="mt-3 text-sm" data-testid="hub-messages-body">
             {unread > 0 ? (
               <button type="button" onClick={openMessages} className={`w-full text-left flex items-center gap-3 ${FOCUS_RING}`}>
-                <span aria-hidden="true" className="w-8 h-8 rounded-full bg-[#E8E4DC] text-[#1A1815] grid place-items-center font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>{(newest && newest.senderName ? newest.senderName : '?').slice(0, 1).toUpperCase()}</span>
+                <PersonPicture userId={(newest && (newest.peerUserId || newest.senderUserId)) || null} size={32}><span aria-hidden="true" className="w-8 h-8 rounded-full bg-[#E8E4DC] text-[#1A1815] grid place-items-center font-semibold" style={{ fontFamily: '"Fraunces", serif' }}>{(newest && newest.senderName ? newest.senderName : '?').slice(0, 1).toUpperCase()}</span></PersonPicture>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold truncate">{newest && newest.senderName ? newest.senderName : 'New message'}</span>
                   <span className={`block text-xs ${MUTED}`}>{unread === 1 ? '1 unread message' : `${unread} unread messages`}{newest && newest.at ? ` · ${agoLabel(newest.at)}` : ''}</span>

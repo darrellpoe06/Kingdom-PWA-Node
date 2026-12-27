@@ -46,7 +46,7 @@ describe('palette', () => {
     expect(styleFor('bogus').key).toBe('none');
     expect(styleFor(null).css).toEqual({});
     expect(cssForHighlight('none')).toEqual({});
-    expect(cssForHighlight('sky').color).toBe('#1F5AA6');
+    expect(cssForHighlight('sky').color).toContain('#1F5AA6');
   });
   it('the default is unmarked', () => {
     expect(DEFAULT_STYLE_KEY).toBe('none');
@@ -56,9 +56,10 @@ describe('palette', () => {
     const usesRed = (s) => (s.swatch || '').toLowerCase() === RED
       || Object.values(s.css).some((v) => typeof v === 'string' && v.toLowerCase() === RED);
     for (const s of HIGHLIGHT_STYLES) {
-      if (usesRed(s)) expect(s.key, `${s.key} draws in red but is not the Blood`).toBe('crimson');
+      if (usesRed(s)) expect(s.label, `${s.key} draws in red but is not the Blood`).toBe('The Blood'); // the ink and the pen, one meaning (DR-2427)
     }
     expect(styleFor('crimson').label).toBe('The Blood');   // red is the Blood of Jesus
+    expect(styleFor('blood').label).toBe('The Blood');
   });
 });
 

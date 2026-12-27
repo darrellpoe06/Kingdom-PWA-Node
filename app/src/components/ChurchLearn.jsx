@@ -2369,7 +2369,7 @@ function CourseView({
   const neighborDoor = (x) => x && { id: x.id, title: x.title, label: isNumberedCourse(schedule) ? numberLabel(x, true, U.cap) : `${U.cap} ${x.week}` };
   const lessonNeighbors = (m) => {
     const i = sequence.findIndex((x) => x.id === m.id);
-    return <LessonNeighbors unit={U.noun} prev={neighborDoor(i > 0 ? sequence[i - 1] : null)} next={neighborDoor(i >= 0 ? sequence[i + 1] : null)} onGo={goToLesson} onAll={toAllLessons} />;
+    return <LessonNeighbors unit={U.noun} here={m.title} prev={neighborDoor(i > 0 ? sequence[i - 1] : null)} next={neighborDoor(i >= 0 ? sequence[i + 1] : null)} onGo={goToLesson} onAll={toAllLessons} />;
   };
 
   // The wrapper hides its own chrome (course picker/sort) while the space is
