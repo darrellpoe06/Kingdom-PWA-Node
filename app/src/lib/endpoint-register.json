@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 388,
+    "tables": 396,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -721,6 +721,54 @@
       "definedIn": "infra/supabase/migrations-auto/0225-the-five-migrations-that-never-lived-here-come-home.sql",
       "rls": true,
       "policies": 0
+    },
+    {
+      "table": "academy_customers",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_entitlements",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_lessons",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_media",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_notes",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "academy_products",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_progress",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_worksheet_answers",
+      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 1
     },
     {
       "table": "access_requests",
