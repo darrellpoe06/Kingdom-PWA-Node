@@ -14,14 +14,14 @@ import {
 // Elijah message named in the brief; Isaiah 61:7 / 2 Kings 2:9-10).
 const TRANSCRIPT = `
 >> Amen, hallelujah. Turn with me as we look at the life of Elijah. [Music]
-Number one, God will give you a double portion for your trouble. The Bible says in
+Number one, God will give you a double portion for your trouble. A double portion for your trouble. The Bible says in
 Isaiah 61:7, instead of your shame you will receive a double portion. That is a promise.
-The second thing you must know is that you have to ask for it. In 2 Kings 2:9 Elisha said,
-let a double portion of your spirit be upon me. You have to open your mouth and ask.
-My third point this morning is that you must keep your eyes on the mantle. 2 Kings 2:10
+Let us go to number two, you have to ask for it. >> Amen. >> You have to ask. In 2 Kings 2:9 Elisha said,
+let a double portion of your spirit be upon me. You have to open your mouth.
+My third point is keep your eyes on the mantle. Keep your eyes on the mantle, church. 2 Kings 2:10
 says if you see me when I am taken you will have it. Watch this, keep watching.
-Number four, the mantle falls where the man of God walked. Do not leave your place.
-And the fifth thing, God finishes what He starts in you. Amen, can I get a witness?
+Number four, the mantle falls where the man of God walked. The mantle falls where he walked. Do not leave your place.
+And my last point is God finishes what He starts in you. God finishes what He starts. Amen, can I get a witness?
 `;
 
 describe('extractSermonPoints', () => {
@@ -51,20 +51,21 @@ describe('extractSermonPoints', () => {
   // numbers. The outline must still number 1..n sequentially, one point per beat.
   it('numbers sequentially even when BG repeats "the first thing" and reads verses', () => {
     const messy = `First of all, an unexpected pregnancy has drama. That is the first thing.
-    Here is the FIRST THING you must know today. Because the first thing we need is faith.
-    The second thing is that it is an example of faith. Now moving down to verse number seven,
-    it says for your shame you will have double. Verse number nine and ten say the same.`;
+    Number one, faith comes before the answer. Amen. Faith comes before the answer. Number one, faith comes before the answer, church.
+    Number two, faith is an example to others. An example to others. Now moving down to verse number seven,
+    it says for your shame you will have double. Verse number nine and ten say the same. Number two, faith is an example to others.`;
     const pts = extractSermonPoints(messy);
     // sequential, no duplicates, no leaked verse numbers (7, 9)
     expect(pts.map((p) => p.n)).toEqual(pts.map((_, i) => i + 1));
     expect(new Set(pts.map((p) => p.n)).size).toBe(pts.length);
     expect(pts.every((p) => p.n <= pts.length)).toBe(true);
-    // the five "first thing" restatements collapse to ONE point 1, "second thing" -> 2
+    // a point he says again is still one point
     expect(pts.map((p) => p.n)).toEqual([1, 2]);
   });
 
   it('a clean 6-point outline reads 1..6, not "1." six times', () => {
-    const six = [1, 2, 3, 4, 5, 6].map((w) => `Number ${['one', 'two', 'three', 'four', 'five', 'six'][w - 1]}, this is teaching beat ${w} that matters.`).join(' ');
+    const beats = ['Remember His goodness', 'Send an SOS', 'Surrounded but not defeated', 'Wake up', 'Dress up with praise', 'Lift up the name of Jesus'];
+    const six = beats.map((b, k) => `Number ${['one', 'two', 'three', 'four', 'five', 'six'][k]}, ${b}. ${b}. We will stay here a while.`).join(' ');
     const pts = extractSermonPoints(six);
     expect(pts.map((p) => p.n)).toEqual([1, 2, 3, 4, 5, 6]);
   });

@@ -7345,6 +7345,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2425",
+      "date": "2026-12-27",
+      "task": "The Word tab whole again, sermon points",
+      "drs": [
+        "DR-2425"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "dr-1411-ll299-read-with-the-heart",
       "date": "2026-11-10",
       "task": "L299 Read with the Heart, a spoken teaching built the day it was spoken: four bands, two parables, eight questions, 33 verses read from the KJV, 47-case gate",
@@ -8221,6 +8236,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "dr-2426",
+      "date": "2026-12-27",
+      "task": "One reading voice in every reader",
+      "drs": [
+        "DR-2426"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
       "estimateWithoutAiHours": 8,
       "notes": ""
     },

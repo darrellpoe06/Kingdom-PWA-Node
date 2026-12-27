@@ -21,13 +21,16 @@ import { useCallback, useEffect, useState } from 'react';
 
 const KEY = 'poe-reading-voice';
 export const SYSTEM_VOICE_ID = 'system';
+// The house's reading voice, picked by name (DR-2426). 'system' alone is the man's, everywhere.
+export const HOUSE_MAN_ID = 'system:male';
+export const HOUSE_WOMAN_ID = 'system:female';
 const PERSON_PREFIX = 'person:';
 
 /** A personal (cloned) voice id, e.g. 'person:darrell'. Pure. */
 export function personVoiceId(personKey) { return `${PERSON_PREFIX}${personKey}`; }
 export function isPersonVoiceId(id) { return typeof id === 'string' && id.startsWith(PERSON_PREFIX); }
 export function personKeyOf(id) { return isPersonVoiceId(id) ? id.slice(PERSON_PREFIX.length) : null; }
-export function isSystemVoiceId(id) { return !id || id === SYSTEM_VOICE_ID; }
+export function isSystemVoiceId(id) { return !id || id === SYSTEM_VOICE_ID || id === HOUSE_MAN_ID || id === HOUSE_WOMAN_ID; }
 
 /** Read the saved voice id from a store (localStorage). Never throws. */
 export function loadReadingVoiceId(store = (typeof localStorage !== 'undefined' ? localStorage : undefined)) {

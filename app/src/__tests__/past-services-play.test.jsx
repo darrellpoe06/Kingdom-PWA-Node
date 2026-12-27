@@ -16,6 +16,9 @@ vi.mock('../lib/floating-player.js', async (importOriginal) => {
   const real = await importOriginal();
   return { ...real, openFloating: vi.fn() };
 });
+const ours = vi.hoisted(() => ({ rows: [] }));
+vi.mock('../lib/choir-sync.js', async (orig) => ({ ...(await orig()), fetchPublicSermons: async () => ours.rows }));
+import { landOnTheList, takeTheList, fromOurRecords } from '../lib/past-sermons.js';
 import { openFloating } from '../lib/floating-player.js';
 import { ChurchHome } from '../components/ChurchHome.jsx';
 
@@ -42,8 +45,10 @@ afterEach(() => {
 });
 
 const noop = () => {};
+// A partner church: its own channel, not this church's library.
+const PARTNER = { ...COLG_DEFAULT_CHURCH, name: 'A Partner Church', site: 'https://partner.example/' };
 const baseProps = {
-  church: COLG_DEFAULT_CHURCH,
+  church: PARTNER,
   prayerRequests: [],
   addPrayerRequest: noop,
   markPrayerRequestSent: noop,
@@ -86,10 +91,8 @@ describe('Past services play (DR-1506)', () => {
     expect(items[0].textContent).toContain('Sunday Worship 11/9/2026');
     expect(items[0].textContent).toContain('Nov 9, 2026');
     expect(items[2].textContent).toContain('Sunday Worship 11/2/2026');
-    // each row also opens on YouTube, in a new tab
-    const yt = items[1].querySelector('a[href="https://www.youtube.com/watch?v=BBBBBBBBBBB"]');
-    expect(yt).toBeTruthy();
-    expect(yt.getAttribute('target')).toBe('_blank');
+    // no row sends the reader out of the app (Darrell 2026-12-27)
+    expect(container.querySelector('[data-testid="past-services"] a[target="_blank"]')).toBeNull();
     expect(container.querySelector('[data-testid="past-services-empty"]')).toBeNull();
   });
 
@@ -110,7 +113,7 @@ describe('Past services play (DR-1506)', () => {
     expect(frame.getAttribute('src')).toContain('/embed/BBBBBBBBBBB');
   });
 
-  it('an empty feed says so plainly and names the channel; nothing is painted', async () => {
+  it('an empty feed says so plainly, and does not send anyone out; nothing is painted', async () => {
     feedOf('');
     await mount();
     clickTab('Past sermons');
@@ -118,7 +121,7 @@ describe('Past services play (DR-1506)', () => {
     const empty = container.querySelector('[data-testid="past-services-empty"]');
     expect(empty).toBeTruthy();
     expect(empty.textContent).toMatch(/did not come back/);
-    expect(empty.querySelector('a[target="_blank"]')).toBeTruthy();
+    expect(empty.querySelector('a')).toBeNull();
   });
 
   it('the door to the full library opens The Word — Migdal', async () => {
@@ -128,6 +131,47 @@ describe('Past services play (DR-1506)', () => {
     clickTab('Past sermons');
     act(() => container.querySelector('[data-testid="past-services-library"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(setChurchView).toHaveBeenCalledWith('pulpit');
+  });
+
+  it('at this church, Past sermons opens our own tab of every message by date, feed or no feed', async () => {
+    feedOf('');
+    const setChurchView = vi.fn();
+    await mount({ church: COLG_DEFAULT_CHURCH, setChurchView });
+    clickTab('Past sermons');
+    expect(setChurchView).toHaveBeenCalledWith('pulpit');
+    expect(container.querySelector('[data-testid="past-services"]')).toBeNull();
+    // and the list comes to the top of the screen, once
+    const el = { scrollIntoView: vi.fn() };
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((f) => { f(); return 0; });
+    landOnTheList(el);
+    landOnTheList(el);
+    raf.mockRestore();
+    expect(el.scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(takeTheList()).toBe(false);
+  });
+
+  it('when the channel feed is quiet, our own records fill the page', async () => {
+    ours.rows = [
+      { title: 'Older', serviceDate: '2026-12-20', videoId: 'DDDDDDDDDDD' },
+      { title: 'Newest', serviceDate: '2026-12-23', videoId: 'EEEEEEEEEEE' },
+      { title: 'Newest again', serviceDate: '2026-12-23', videoId: 'EEEEEEEEEEE' },
+      { title: 'No video', serviceDate: '2026-12-24' },
+    ];
+    expect(fromOurRecords(ours.rows).map((v) => v.title)).toEqual(['Newest', 'Older']);
+    feedOf('');
+    await mount({ church: COLG_DEFAULT_CHURCH });
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+    expect(container.querySelector('[data-testid="recent-DDDDDDDDDDD"]')).toBeTruthy();
+    expect(container.querySelector('iframe').getAttribute('src')).toContain('/embed/EEEEEEEEEEE');
+    ours.rows = [];
+  });
+
+  it('a recent livestream under the player plays here', async () => {
+    feedOf(FEED);
+    await mount({ church: COLG_DEFAULT_CHURCH });
+    const b = container.querySelector('[data-testid="recent-BBBBBBBBBBB"]');
+    act(() => b.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect(openFloating.mock.calls[0][0].src).toContain('/embed/BBBBBBBBBBB');
   });
 
   it('serviceDate reads an ISO date and stays empty on garbage', () => {
