@@ -27,7 +27,7 @@ import { resolveChurch } from '../lib/resolve-church.js';
 import {
   getBusAccess,
   subscribeDrivers, subscribeRoutes, subscribeVans, subscribeSchedule, subscribeReminders, subscribeBusMessages, subscribeRequests,
-  saveDriver, removeDriver, connectDriver, inviteDriver, setDriverRole, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
+  saveDriver, removeDriver, connectDriver, inviteDriver, inviteHanded, setDriverRole, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
   saveScheduleRow, removeScheduleRow, setScheduleStatus, scheduleReminders, markReminderSent, acknowledgeReminder,
   sendBusMessage, submitRequest, updateRequest,
   subscribeRideRequests, submitRideRequest, updateRideRequest,
@@ -44,6 +44,7 @@ import {
 } from '../lib/ministry-meetings-sync.js';
 import { newestFirst } from '../lib/newest-first.js';
 import BusRoster from './BusRoster.jsx';
+import BusTeam, { YourDriver, useBusTeam } from './BusTeam.jsx';
 import { listInstanceMembersStrict } from '../lib/member-roles.js';
 import { BUS_JOINED } from '../lib/bus-invite.js';
 import { sentenceFor } from '../lib/church-access.js';
@@ -195,7 +196,7 @@ export default function BusMinistry({ church = null }) {
   const sections = [
     { id: 'sunday', label: 'Next service', icon: 'calendar', render: () => <SundayPanel {...{ slots, schedule, routes, reminders, canEdit, setErr, reportSkip }} /> },
     { id: 'schedule', label: 'Schedule', icon: 'calendar', render: () => <SchedulePanel {...{ slots, schedule, routes, vans, drivers, canEdit, reportSkip }} /> },
-    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver, invite: inviteDriver, setRole: setDriverRole, people }} /> },
+    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver, invite: inviteDriver, handed: inviteHanded, setRole: setDriverRole, people }} /> },
     { id: 'fleet', label: 'Routes & Vans', icon: 'pin', render: () => <FleetPanel {...{ routes, vans, canEdit, reportSkip }} /> },
     { id: 'reminders', label: 'Reminders', icon: 'phone', render: () => <RemindersPanel {...{ reminders, canEdit, reportSkip }} /> },
     { id: 'meetings', label: 'Meetings', icon: 'monitor', render: () => <MeetingsPanel {...{ meetings, canEdit: !!access.office, reportSkip }} /> },
@@ -687,6 +688,7 @@ function Req() {
 }
 
 function RiderRequestPanel({ slots, myRequests, reportSkip }) {
+  const team = useBusTeam(myRequests.map((r) => `${r.id}${r.status}${r.assignedDriverId}`).join());
   const runs = useMemo(() => upcomingServices(todayIso(), slots, 8), [slots]);
   const [form, setForm] = useState({
     riderName: '', riderPhone: '', pickupArea: '', pickupAddress: '',
@@ -797,13 +799,14 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
                     <span className="text-sm text-[#1A1815]">{fmtDateShort(r.serviceDate)} · {r.pickupArea || r.pickupAddress || 'pickup'}</span>
                     <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{rideRequestStatusLabel(r.status)}</span>
                   </div>
-                  {r.assignedDriverName && <p className="text-[0.6875rem] text-[#3F5226]">Driver: {r.assignedDriverName}</p>}
+                  <YourDriver ride={r} team={team} />
                   {r.coordinatorNote && <p className="text-[0.6875rem] text-[#5A5751]">Note: {r.coordinatorNote}</p>}
                 </li>
               ))}
             </ul>
           )}
       </div>
+      <BusTeam team={team} />
     </div>
   );
 }

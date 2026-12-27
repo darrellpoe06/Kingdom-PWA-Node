@@ -14235,6 +14235,21 @@
       "notes": "Python and JS produce the same pinned string; proven to catch on a file without howToRun."
     },
     {
+      "id": "bus-team-faces-2026-12-27",
+      "date": "2026-12-27",
+      "task": "Who has the invite, and the bus team has faces",
+      "drs": [
+        "DR-2454"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "dr-1588-kids-zone-reads-the-weeks-lesson",
       "date": "2026-11-19",
       "task": "A Kids Zone test that pinned one week's lesson turned main red when two lessons landed; the test now reads the lesson the catalog picks",
