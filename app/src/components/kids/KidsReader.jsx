@@ -7,6 +7,7 @@ import { segmentText } from '../../lib/tts.js';
 import { stepTextSizeKey, useTextSize } from '../../lib/text-size.js';
 import VerseChips from '../VerseChips.jsx';
 import { KidsIcon, KZ_FOCUS } from './GuideArt.jsx';
+import ReadBar from '../learn-studio/ReadBar.jsx';
 
 const BASE = (import.meta.env && import.meta.env.BASE_URL) || '/';
 /** The reader made no sound at all when it "finished" sooner than this. */
@@ -106,6 +107,7 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
   const [quiet, setQuiet] = useState(false);
   const [noPicture, setNoPicture] = useState(false);
   const box = useRef(null);
+  const textRef = useRef(null);
   const was = useRef(false);
   const since = useRef(0);
   const breath = useRef(null);
@@ -283,7 +285,7 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
         <div className="kz-rd-art" data-look={now % 4}>
           {src && !noPicture ? <img src={src} alt="" loading="eager" onError={() => setNoPicture(true)} data-testid="kids-picture" /> : fallback}
         </div>
-        <div className="kz-rd-text" data-testid="adventure-plan" data-segments={pages.length} data-mode={scroll ? 'scroll' : 'steps'}>
+        <div className="kz-rd-text" ref={textRef} data-testid="adventure-plan" data-segments={pages.length} data-mode={scroll ? 'scroll' : 'steps'}>
           {(scroll ? pages : [pages[now]]).map((p, k) => {
             const i = scroll ? k : now;
             return (
@@ -292,6 +294,7 @@ export default function KidsReader({ pages, title = '', lessonId = '', scroll = 
           })}
         </div>
       </div>
+      {scroll && !reading && <ReadBar minutes={minutes} textRef={textRef} line={120} />}
       <div className="kz-rd-foot ts-chrome-region" data-read-skip="true">
         <div className="kz-rd-where">
           <span aria-live="polite" data-testid="kids-where">
