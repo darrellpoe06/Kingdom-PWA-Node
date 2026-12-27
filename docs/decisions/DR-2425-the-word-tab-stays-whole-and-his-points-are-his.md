@@ -36,7 +36,7 @@ Everyone who opens The Word or Past Sermons, signed in or not. Leaders keep ever
 | His outlines arrive by email and nothing brings them in by itself | Darrell, agent | open: a weekly check needs his yes; re-review: 2027-01-03 |
 | No place in the app for a leader to correct his points | agent | open: build it on the message's edit form; re-review: 2027-01-05 |
 | The listener misses more than half of his points when he sent no outline | agent | open: score again with the outlines that arrive; re-review: 2027-01-27 |
-| View counts come from the same feed that refuses us | agent | open: read them on the house server; re-review: 2026-12-29 |
+| View counts come from the same feed that refuses us | agent | done: the house server reads every service's views (DR-2446) |
 
 ## Verification
 

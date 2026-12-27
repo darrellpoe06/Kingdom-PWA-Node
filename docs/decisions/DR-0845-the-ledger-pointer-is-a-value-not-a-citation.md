@@ -46,7 +46,7 @@ Supply no pointer and behaviour is byte-identical to before. A caller that canno
 
 ## Decision
 
-1. `checkCitedButUnread` accepts `nextDrId`, the ledger's `Next ID` pointer. A cited `DR-NNNN` at or above it is not treated as a citation of required reading.
+1. `checkCitedButUnread` accepts `nextDrId`, the ledger's `Next ID` pointer. A cited `DR-2446` at or above it is not treated as a citation of required reading.
 2. `scripts/ari-guard-stop-hook.mjs` reads that pointer out of `docs/decisions/INDEX.md` and passes it. If the read fails the pointer is null and the check behaves as it did before.
 3. The rule stops at the pointer. A file-less id **below** the pointer stays an ordinary citation, because the ledger's 57 such ids are real decisions in session notes, in-flight claims, or abandoned numbers.
 4. Nothing is loosened for foundation docs. They remain judged against the real filenames in `docs/00-foundations/_root`.
