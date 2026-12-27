@@ -9,15 +9,46 @@ import { childGrowth, growthWords, earnedHonors, scoreWords, classTogether, whoT
 const store = vi.hoisted(() => ({ load: null, calls: [], fail: false }));
 vi.mock('../lib/church-class-sync.js', async (orig) => {
   const real = await orig();
-  const spy = (name) => async (...args) => { store.calls.push([name, ...args]); return store.fail ? { ok: false } : { ok: true }; };
-  return { ...real, loadClasses: async () => store.load, loadTogether: async () => ({ children: 3, lessons: 4, average: 83, honors: [{ name: 'Ana', words: 'Read out loud' }] }),
-    ...Object.fromEntries(['markHere', 'recordReads', 'takeBackRead', 'giveHonor', 'takeBackHonor', 'addStudent', 'changeStudent', 'eraseStudent', 'addClass', 'changeClass', 'seatTeacher', 'unseatTeacher'].map((n) => [n, spy(n)])) };
+  const spy =
+    (name) =>
+    async (...args) => {
+      store.calls.push([name, ...args]);
+      return store.fail ? { ok: false } : { ok: true };
+    };
+  return {
+    ...real,
+    loadClasses: async () => store.load,
+    loadTogether: async () => ({ children: 3, lessons: 4, average: 83, honors: [{ name: 'Ana', words: 'Read out loud' }] }),
+    ...Object.fromEntries(
+      [
+        'markHere',
+        'recordReads',
+        'takeBackRead',
+        'giveHonor',
+        'takeBackHonor',
+        'addStudent',
+        'changeStudent',
+        'eraseStudent',
+        'addClass',
+        'changeClass',
+        'seatTeacher',
+        'unseatTeacher',
+      ].map((n) => [n, spy(n)])
+    ),
+  };
 });
 vi.mock('../lib/supabase.js', () => ({ default: {}, onAuthChange: () => () => {} }));
 vi.mock('../lib/member-roles.js', () => ({ listInstanceMembersStrict: async () => [{ userId: 't1', displayName: 'Teacher One' }] }));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const read = (studentId, lessonId, score, readOn = '2026-12-20') => ({ id: `${studentId}${lessonId}${readOn}`, studentId, lessonId, title: `Lesson ${lessonId}`, readOn, score });
+const read = (studentId, lessonId, score, readOn = '2026-12-20') => ({
+  id: `${studentId}${lessonId}${readOn}`,
+  studentId,
+  lessonId,
+  title: `Lesson ${lessonId}`,
+  readOn,
+  score,
+});
 
 describe('a child against their own earlier work', () => {
   it('80% is 80%, and no score is called a failure', () => {
@@ -42,7 +73,11 @@ describe('a child against their own earlier work', () => {
   });
 });
 
-const kids = [{ id: 'a', name: 'Ana', addedOn: '2026-11-01' }, { id: 'b', name: 'Ben', addedOn: '2026-11-01' }, { id: 'c', name: 'Cy', addedOn: '2026-12-25' }];
+const kids = [
+  { id: 'a', name: 'Ana', addedOn: '2026-11-01' },
+  { id: 'b', name: 'Ben', addedOn: '2026-11-01' },
+  { id: 'c', name: 'Cy', addedOn: '2026-12-25' },
+];
 describe('the class together', () => {
   it('counts a lesson once for each child, and waits for three before an average', () => {
     const two = [read('a', '1', 80), read('a', '1', 100, '2026-12-21'), read('b', '1', 60)];
@@ -50,7 +85,10 @@ describe('the class together', () => {
     expect(classTogether({ students: kids, reads: [...two, read('c', '1', 80)] }, '2026-12-26').average).toBe(80);
   });
   it('names who to call only when class went on without them', () => {
-    const marks = [{ studentId: 'a', day: '2026-11-29', present: true }, { studentId: 'b', day: '2026-12-20', present: true }];
+    const marks = [
+      { studentId: 'a', day: '2026-11-29', present: true },
+      { studentId: 'b', day: '2026-12-20', present: true },
+    ];
     expect(whoToCall({ students: kids, marks }, '2026-12-26').map((s) => [s.name, s.days])).toEqual([['Ana', 27]]);
     expect(whoToCall({ students: kids, marks: [marks[0]] }, '2026-12-26').map((s) => s.name)).toEqual(['Ben']);
   });
@@ -67,16 +105,41 @@ describe('the class together', () => {
 describe('the screens', () => {
   let host;
   let root;
-  const room = (over = {}) => ({ id: 'k', name: 'Kids Class', band: 'child', meets: 'Sundays', teachers: [{ userId: 't1', name: 'Teacher One' }], teaches: true,
-    students: kids.map((s) => ({ ...s, comesBy: 'van', parentYes: 'sent', mine: false })), marks: [], reads: [read('a', '1', 100), read('b', '1', 55)], honors: [{ id: 'h', studentId: 'a', words: 'Helped a friend', on: '2026-12-20' }], ...over });
+  const room = (over = {}) => ({
+    id: 'k',
+    name: 'Kids Class',
+    band: 'child',
+    meets: 'Sundays',
+    teachers: [{ userId: 't1', name: 'Teacher One' }],
+    teaches: true,
+    students: kids.map((s) => ({ ...s, comesBy: 'van', parentYes: 'sent', mine: false })),
+    marks: [],
+    reads: [read('a', '1', 100), read('b', '1', 55)],
+    honors: [{ id: 'h', studentId: 'a', words: 'Helped a friend', on: '2026-12-20' }],
+    ...over,
+  });
   const show = async (load) => {
-    store.load = load; store.calls = []; store.fail = false;
-    await act(async () => { root.render(<ChurchClasses />); });
+    store.load = load;
+    store.calls = [];
+    store.fail = false;
+    await act(async () => {
+      root.render(<ChurchClasses />);
+    });
   };
   const button = (words) => [...host.querySelectorAll('button')].find((b) => b.textContent.includes(words));
-  const tap = (el) => act(async () => { el.click(); });
-  beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
-  afterEach(() => { act(() => root.unmount()); host.remove(); });
+  const tap = (el) =>
+    act(async () => {
+      el.click();
+    });
+  beforeEach(() => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+  });
 
   it('a teacher opens straight to their class, and marks a child here in one tap', async () => {
     await show({ ok: true, office: false, me: 't1', classes: [room()] });
@@ -106,7 +169,10 @@ describe('the screens', () => {
     await show({ ok: true, office: true, instanceId: 'i', me: 'p', classes: [room({ teachers: [] })] });
     expect(host.querySelector('[data-testid="flock"]').textContent).toContain('3 children in 1 class');
     const seat = host.querySelector('select[aria-label="Seat a teacher for Kids Class"]');
-    await act(async () => { seat.value = 't1'; seat.dispatchEvent(new Event('change', { bubbles: true })); });
+    await act(async () => {
+      seat.value = 't1';
+      seat.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     expect(store.calls[0][0]).toBe('seatTeacher');
   });
   it('erasing a child asks first', async () => {

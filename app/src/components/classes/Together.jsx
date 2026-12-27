@@ -41,8 +41,19 @@ export function ShowTheClass({ name, together, honors, onClose }) {
     return () => window.removeEventListener('keydown', esc);
   }, [onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={`${name}, for the class to see`} className="fixed inset-0 z-[210] overflow-y-auto bg-[#1A1815] text-white p-6 sm:p-12" data-testid="show-the-class">
-      <button ref={close} type="button" onClick={onClose} className="float-right min-h-[44px] px-4 border border-white text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${name}, for the class to see`}
+      className="fixed inset-0 z-[210] overflow-y-auto bg-[#1A1815] text-white p-6 sm:p-12"
+      data-testid="show-the-class"
+    >
+      <button
+        ref={close}
+        type="button"
+        onClick={onClose}
+        className="float-right min-h-[44px] px-4 border border-white text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-white"
+      >
         Close
       </button>
       <h2 className="text-4xl sm:text-6xl" style={{ fontFamily: '"Fraunces", serif' }}>

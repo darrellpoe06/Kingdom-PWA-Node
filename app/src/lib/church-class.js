@@ -27,7 +27,8 @@ export const PERFECT = 100;
 const LESSON_MARKS = [50, 25, 10, 5];
 
 /** Today where the church is, as YYYY-MM-DD. */
-export const churchDay = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+export const churchDay = (now = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 const daysBetween = (a, b) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
 const byDay = (a, b) => (a.readOn < b.readOn ? -1 : a.readOn > b.readOn ? 1 : String(a.at || '') < String(b.at || '') ? -1 : 1);
 const mean = (xs) => (xs.length ? Math.round(xs.reduce((n, x) => n + x, 0) / xs.length) : null);
@@ -68,7 +69,10 @@ export function childGrowth(reads = []) {
     perfect: lessons.filter((l) => l.best === PERFECT).length,
     average: mean(lessons.map((l) => l.best).filter((x) => x !== null)),
     raised,
-    readAgain: lessons.filter((l) => l.best !== null && l.best < PERFECT).sort((a, b) => a.best - b.best).slice(0, 3),
+    readAgain: lessons
+      .filter((l) => l.best !== null && l.best < PERFECT)
+      .sort((a, b) => a.best - b.best)
+      .slice(0, 3),
   };
 }
 
@@ -103,13 +107,18 @@ export function classTogether({ students = [], reads = [] }, today = churchDay()
   for (const s of students) {
     for (const l of bestByLesson(mine.filter((r) => r.studentId === s.id))) {
       lessons += 1;
-      if (l.best !== null) { bests.push(l.best); scorers.add(s.id); }
+      if (l.best !== null) {
+        bests.push(l.best);
+        scorers.add(s.id);
+      }
       if (l.best === PERFECT) perfect += 1;
     }
   }
   const month = today.slice(0, 7);
   return {
-    children: students.length, lessons, perfect,
+    children: students.length,
+    lessons,
+    perfect,
     average: scorers.size >= 3 ? mean(bests) : null,
     thisMonth: new Set(mine.filter((r) => r.readOn.slice(0, 7) === month).map((r) => `${r.studentId} ${r.lessonId}`)).size,
   };
@@ -120,7 +129,12 @@ export function whoToCall({ students = [], marks = [] }, today = churchDay()) {
   const held = [...new Set(marks.filter((m) => m.present).map((m) => m.day))];
   return students
     .map((s) => {
-      const seen = marks.filter((m) => m.studentId === s.id && m.present).map((m) => m.day).sort().pop() || null;
+      const seen =
+        marks
+          .filter((m) => m.studentId === s.id && m.present)
+          .map((m) => m.day)
+          .sort()
+          .pop() || null;
       const since = seen || s.addedOn;
       return { ...s, lastSeen: seen, days: since ? daysBetween(since, today) : 0, missed: held.filter((d) => !since || d > since).length };
     })
@@ -147,13 +161,26 @@ export function teachAgain({ students = [], reads = [] }) {
 
 /** How many of the class were there on the last day it met. */
 export function lastMet({ marks = [] }) {
-  const day = marks.filter((m) => m.present).map((m) => m.day).sort().pop() || null;
+  const day =
+    marks
+      .filter((m) => m.present)
+      .map((m) => m.day)
+      .sort()
+      .pop() || null;
   return { day, present: day ? marks.filter((m) => m.day === day && m.present).length : 0 };
 }
 
 /** The whole flock, class by class, for the office. */
 export function flockView(classes = [], today = churchDay()) {
-  const rows = classes.map((c) => ({ id: c.id, name: c.name, teachers: c.teachers.map((t) => t.name), together: classTogether(c, today), last: lastMet(c), call: whoToCall(c, today), again: teachAgain(c) }));
+  const rows = classes.map((c) => ({
+    id: c.id,
+    name: c.name,
+    teachers: c.teachers.map((t) => t.name),
+    together: classTogether(c, today),
+    last: lastMet(c),
+    call: whoToCall(c, today),
+    again: teachAgain(c),
+  }));
   return {
     rows,
     children: rows.reduce((n, r) => n + r.together.children, 0),

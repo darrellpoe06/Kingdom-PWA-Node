@@ -23,7 +23,10 @@ export default function MarkALesson({ band, students, hereIds, onSave }) {
     setWho(Object.fromEntries(hereIds.map((id) => [id, ''])));
   };
   const save = async () => {
-    const ok = await onSave(lesson, picked.map((id) => ({ id, score: who[id] === '' ? null : Number(who[id]) })));
+    const ok = await onSave(
+      lesson,
+      picked.map((id) => ({ id, score: who[id] === '' ? null : Number(who[id]) }))
+    );
     if (ok) {
       setLesson(null);
       setWho({});
@@ -49,7 +52,10 @@ export default function MarkALesson({ band, students, hereIds, onSave }) {
     );
   return (
     <Card title={lesson.title}>
-      <a className="inline-flex items-center min-h-[44px] underline text-sm text-[#1A1815]" href={lessonHere({ courseKey: lesson.courseKey, lessonId: lesson.lessonId })}>
+      <a
+        className="inline-flex items-center min-h-[44px] underline text-sm text-[#1A1815]"
+        href={lessonHere({ courseKey: lesson.courseKey, lessonId: lesson.lessonId })}
+      >
         Open this lesson
       </a>
       <Say>Tap each child who read it. A score is only for a child who was tested.</Say>
@@ -61,7 +67,14 @@ export default function MarkALesson({ band, students, hereIds, onSave }) {
               {s.name}
             </Btn>
             {s.id in who && (
-              <input inputMode="numeric" className={`${FIELD} !w-24`} value={who[s.id]} placeholder="Score %" aria-label={`Score for ${s.name}, out of 100`} onChange={(e) => setWho((w) => ({ ...w, [s.id]: e.target.value.trim() }))} />
+              <input
+                inputMode="numeric"
+                className={`${FIELD} !w-24`}
+                value={who[s.id]}
+                placeholder="Score %"
+                aria-label={`Score for ${s.name}, out of 100`}
+                onChange={(e) => setWho((w) => ({ ...w, [s.id]: e.target.value.trim() }))}
+              />
             )}
           </li>
         ))}

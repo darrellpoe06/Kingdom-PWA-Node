@@ -4,7 +4,11 @@ import React from 'react';
 export const FIELD = 'w-full p-2 border border-[#C9BFA8] text-base bg-white text-[#1A1815] min-h-[44px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const BASE = 'px-3 py-2 min-h-[44px] text-sm border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-60';
 export const Btn = ({ main = false, on = false, className = '', ...p }) => (
-  <button type="button" className={`${BASE} ${main || on ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#1A1815] border-[#C9BFA8]'} ${className}`} {...p} />
+  <button
+    type="button"
+    className={`${BASE} ${main || on ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#1A1815] border-[#C9BFA8]'} ${className}`}
+    {...p}
+  />
 );
 export const Card = ({ title, children, ...p }) => (
   <section className="border border-[#E8E4DC] bg-white p-3 sm:p-4 space-y-3" {...p}>

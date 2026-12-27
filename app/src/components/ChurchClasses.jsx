@@ -37,7 +37,12 @@ function MyPage({ c }) {
         .filter((s) => s.mine)
         .map((s) => (
           <Card key={s.id} title={`${s.name}, ${c.name}`}>
-            <ChildCard student={s} reads={c.reads.filter((r) => r.studentId === s.id)} marks={c.marks.filter((m) => m.studentId === s.id)} honors={c.honors.filter((h) => h.studentId === s.id)} />
+            <ChildCard
+              student={s}
+              reads={c.reads.filter((r) => r.studentId === s.id)}
+              marks={c.marks.filter((m) => m.studentId === s.id)}
+              honors={c.honors.filter((h) => h.studentId === s.id)}
+            />
             <Say>This is everything the class keeps about {s.name}. To change it or have it erased, ask the teacher or the church office.</Say>
           </Card>
         ))}
@@ -78,7 +83,9 @@ export default function ChurchClasses() {
   useEffect(() => {
     if (!office || !instanceId) return;
     listInstanceMembersStrict(instanceId)
-      .then((rows) => setPeople(rows.map((m) => ({ userId: m.userId, name: m.displayName || m.email || 'No name yet' })).sort((a, b) => a.name.localeCompare(b.name))))
+      .then((rows) =>
+        setPeople(rows.map((m) => ({ userId: m.userId, name: m.displayName || m.email || 'No name yet' })).sort((a, b) => a.name.localeCompare(b.name)))
+      )
       .catch(() => setNote('The list of church members could not be read just now. Open this page again to seat a teacher.'));
   }, [office, instanceId]);
 
@@ -115,7 +122,12 @@ export default function ChurchClasses() {
         </Btn>
       </Card>
     );
-  else if (state.reason === 'signed-out') body = <Card title="Classes"><Say>Sign in to see your class. A teacher sees the children in their own class, and a parent sees their own child.</Say></Card>;
+  else if (state.reason === 'signed-out')
+    body = (
+      <Card title="Classes">
+        <Say>Sign in to see your class. A teacher sees the children in their own class, and a parent sees their own child.</Say>
+      </Card>
+    );
   else if (at)
     body = (
       <>
@@ -130,7 +142,12 @@ export default function ChurchClasses() {
         {c.name}
       </Btn>
     ));
-  else if (!mine.length) body = <Card title="Classes"><Say>You are not in a class yet. If you teach, or your child comes to one, ask the church office to add you.</Say></Card>;
+  else if (!mine.length)
+    body = (
+      <Card title="Classes">
+        <Say>You are not in a class yet. If you teach, or your child comes to one, ask the church office to add you.</Say>
+      </Card>
+    );
 
   return (
     <div className="w-full p-4 space-y-3" data-testid="church-classes">

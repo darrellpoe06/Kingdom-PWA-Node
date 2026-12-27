@@ -41,7 +41,16 @@ export default function Flock({ classes, people, instanceId, act, onOpen }) {
               {r.last.day ? ` · ${r.last.present} came last time` : ''} · {many(r.together.lessons, 'lesson')} read
               {r.together.average !== null ? ` · ${r.together.average}% together` : ''}
             </Say>
-            {r.again.length > 0 && <Say>Worth teaching again: {r.again.slice(0, 3).map((l) => l.title || 'a lesson').join('; ')}.</Say>}
+            {r.again.length > 0 && (
+              <Say>
+                Worth teaching again:{' '}
+                {r.again
+                  .slice(0, 3)
+                  .map((l) => l.title || 'a lesson')
+                  .join('; ')}
+                .
+              </Say>
+            )}
             <Btn main onClick={() => onOpen(r.id)}>
               Open this class
             </Btn>
@@ -82,7 +91,14 @@ export default function Flock({ classes, people, instanceId, act, onOpen }) {
             if (f.name.trim() && (await act(() => addClass(instanceId, f), `${f.name.trim()} is ready.`))) setF({ ...f, name: '', meets: '' });
           }}
         >
-          <input className={FIELD} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Name of the class" aria-label="Name of the class" />
+          <input
+            className={FIELD}
+            maxLength={80}
+            value={f.name}
+            onChange={(e) => setF({ ...f, name: e.target.value })}
+            placeholder="Name of the class"
+            aria-label="Name of the class"
+          />
           <select className={FIELD} value={f.band} aria-label="Ages" onChange={(e) => setF({ ...f, band: e.target.value })}>
             {BANDS.map((b) => (
               <option key={b.key} value={b.key}>
@@ -90,8 +106,19 @@ export default function Flock({ classes, people, instanceId, act, onOpen }) {
               </option>
             ))}
           </select>
-          <input className={FIELD} maxLength={80} value={f.meets} onChange={(e) => setF({ ...f, meets: e.target.value })} placeholder="When it meets (Sundays, 10 AM)" aria-label="When it meets" />
-          <button type="submit" disabled={!f.name.trim()} className="w-full min-h-[44px] bg-[#1A1815] text-white text-sm disabled:opacity-60 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]">
+          <input
+            className={FIELD}
+            maxLength={80}
+            value={f.meets}
+            onChange={(e) => setF({ ...f, meets: e.target.value })}
+            placeholder="When it meets (Sundays, 10 AM)"
+            aria-label="When it meets"
+          />
+          <button
+            type="submit"
+            disabled={!f.name.trim()}
+            className="w-full min-h-[44px] bg-[#1A1815] text-white text-sm disabled:opacity-60 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+          >
             Start the class
           </button>
         </form>

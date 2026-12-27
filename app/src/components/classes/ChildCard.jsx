@@ -8,7 +8,10 @@ const nice = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { mon
 
 export default function ChildCard({ student, reads, marks, honors, onTakeBack = null }) {
   const g = childGrowth(reads);
-  const came = marks.filter((m) => m.present).map((m) => m.day).sort();
+  const came = marks
+    .filter((m) => m.present)
+    .map((m) => m.day)
+    .sort();
   const credit = [...honors.map((h) => h.words), ...earnedHonors(reads)];
   const rows = [...reads].sort((a, b) => (a.readOn < b.readOn ? 1 : -1));
   return (
@@ -46,7 +49,11 @@ export default function ChildCard({ student, reads, marks, honors, onTakeBack = 
                 <span className="shrink-0">
                   <b>{scoreWords(r.score)}</b>
                   {onTakeBack && r.id && (
-                    <button type="button" className="ml-2 min-h-[44px] px-2 underline focus:outline focus:outline-2 focus:outline-[#B85838]" onClick={() => onTakeBack(r)}>
+                    <button
+                      type="button"
+                      className="ml-2 min-h-[44px] px-2 underline focus:outline focus:outline-2 focus:outline-[#B85838]"
+                      onClick={() => onTakeBack(r)}
+                    >
                       Take back
                     </button>
                   )}
