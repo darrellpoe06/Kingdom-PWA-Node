@@ -44,6 +44,8 @@ import { lessonHere } from '../lib/lesson-here.js';
 import { resolveChurch } from '../lib/resolve-church.js';
 import InstituteStudio from './institute/InstituteStudio.jsx';
 import InstituteCourseCards from './institute/InstituteCourseCards.jsx';
+import InstitutePath from './institute/InstitutePath.jsx';
+import { passedLessonIds } from '../lib/institute-core.js';
 import { listPlaces } from '../lib/learn-resume.js';
 import { motionBehavior } from '../lib/gentle-motion.js';
 import { isInstituteStudioOn, courseCovers } from '../lib/institute-studio.js';
@@ -70,6 +72,16 @@ function Status({ kind }) {
       {kind === 'available' ? 'Courses available today' : 'Planned · curriculum in preparation'}
     </span>
   );
+}
+
+/** What is left on a standing: by the lessons the certificate names (0409), or by course for an older application. */
+function leftToPass(c, lead) {
+  const need = Number(c.lessonsRequired) || 0;
+  if (need > 0) {
+    const left = Array.isArray(c.lessonsMissing) ? c.lessonsMissing.length : 0;
+    return left ? ` · ${need - left} of ${need} required lessons passed` : ' · every required lesson passed';
+  }
+  return Array.isArray(c.coursesMissing) && c.coursesMissing.length > 0 ? ` · ${lead}: ${c.coursesMissing.join(', ')}` : ' · every course passed';
 }
 
 function Said({ answer, testid }) {
@@ -206,9 +218,7 @@ function MyStanding({ mine, standing }) {
             {c ? (
               <p className="lc-small" data-testid={`institute-standing-detail-${e.program_key}`}>
                 Sessions present: {c.present} of {c.floor} required
-                {Array.isArray(c.coursesMissing) && c.coursesMissing.length > 0
-                  ? ` · courses still to pass: ${c.coursesMissing.join(', ')}`
-                  : ' · every course passed'}
+                {leftToPass(c, 'courses still to pass')}
                 {c.complete ? ' · the standard is met' : ''}
               </p>
             ) : (
@@ -402,9 +412,7 @@ function OfficePanel({ instanceId, settings, roll, sync, reload }) {
                   {c && (
                     <p className="lc-small" data-testid={`institute-roll-standing-${e.id}`}>
                       Present {c.present} of {c.floor}
-                      {Array.isArray(c.coursesMissing) && c.coursesMissing.length > 0
-                        ? ` · still to pass: ${c.coursesMissing.join(', ')}`
-                        : ' · every course passed'}
+                      {leftToPass(c, 'still to pass')}
                       {c.complete ? ' · standard met' : ' · standard not yet met'}
                     </p>
                   )}
@@ -505,6 +513,7 @@ export default function ChurchInstitute({
   const [standing, setStanding] = useState({});
   const [creds, setCreds] = useState([]);
   const [roll, setRoll] = useState([]);
+  const [cores, setCores] = useState([]);
   const [said, setSaid] = useState(null);
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
@@ -517,7 +526,7 @@ export default function ChurchInstitute({
     if (setChurchView) setChurchView('learn');
   };
   const library = useCurriculumOverlay(wholeCatalogWithLessons());
-  const lessonTitles = useMemo(() => (studio && myUserId ? lessonIndex(library) : null), [studio, myUserId, library]);
+  const lessonTitles = useMemo(() => lessonIndex(library), [library]);
   // THE SAME ROWS LEARN COUNTS (DR-2269), so the Institute and Learn show one record.
   const myRows = useMemo(
     () =>
@@ -540,10 +549,11 @@ export default function ChurchInstitute({
     return out;
   }, [library, myRows]);
   const myRecord = useMemo(
-    () => (lessonTitles ? myAccomplishments({ records: myRows, index: lessonTitles, userId: myUserId }) : null),
-    [lessonTitles, myUserId, myRows]
+    () => (studio && myUserId ? myAccomplishments({ records: myRows, index: lessonTitles, userId: myUserId }) : null),
+    [studio, lessonTitles, myUserId, myRows]
   );
   const catalog = useMemo(() => new Map(programs.flatMap((p) => p.list.map(({ course }) => [course.key, course]))), [programs]);
+  const passedLessons = useMemo(() => passedLessonIds(myRows, quizState || {}), [myRows, quizState]);
   // A studio button OPENS a section AND TAKES THE READER TO IT (Darrell 2026-11-25, from the
   // live preview: "Buttons don't go anywhere for anything on this screen"). The sections sit
   // below a tall home, so switching the tab alone changed nothing the reader could see.
@@ -570,6 +580,10 @@ export default function ChurchInstitute({
       if (!on) return;
       if (s.ok) setLive(s.settings);
       else setSaid(s);
+      // Before the table reaches this database the path simply reads as proposed.
+      const q = sync.readCores ? await sync.readCores(instanceId) : { ok: false };
+      if (!on) return;
+      if (q.ok) setCores(q.cores);
       if (myUserId) {
         const m = await sync.readMyEnrollments(instanceId, myUserId);
         if (!on) return;
@@ -598,6 +612,13 @@ export default function ChurchInstitute({
   const apply = async (p) => {
     setBusy(true);
     const a = await sync.applyToProgram(instanceId, { programKey: p.key, programTitle: p.title, courseKeys: p.courseKeys || [] });
+    setSaid(a.ok ? null : a);
+    setBusy(false);
+    if (a.ok) reload();
+  };
+  const approve = async (core) => {
+    setBusy(true);
+    const a = await sync.approveCore(instanceId, { ...core, userId: myUserId });
     setSaid(a.ok ? null : a);
     setBusy(false);
     if (a.ok) reload();
@@ -679,6 +700,24 @@ export default function ChurchInstitute({
             </div>
           </section>
         </div>
+      ),
+    },
+    {
+      id: 'path',
+      label: 'The Path',
+      icon: 'sparkle',
+      render: () => (
+        <InstitutePath
+          programs={PROGRAMS}
+          titles={lessonTitles}
+          passed={passedLessons}
+          signedIn={!!myUserId}
+          cores={cores}
+          isOffice={isOffice && !!instanceId && !!myUserId}
+          bishop={c.pastor || 'the Bishop'}
+          busy={busy}
+          onApprove={approve}
+        />
       ),
     },
     {
