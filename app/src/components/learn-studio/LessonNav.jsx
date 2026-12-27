@@ -25,9 +25,9 @@ export function neighborLessons(lesson, course, courseKey = null) {
 // BACK TO THE LIST, WHERE THE LESSON ENDS (DR-2379). Darrell 2026-12-25: "at the bottom
 // of the lessons... we need to be able to go to the list again... not only the previous
 // or next... Maybe users want to not finish a series of lessons and want to jump around".
-export default function LessonNav({ title = '', prev = null, next = null, onOpen = null, courseTitle = '', onCourseList = null, onAllLessons = null }) {
+export default function LessonNav({ title = '', prev = null, next = null, onOpen = null, courseTitle = '', onCourseList = null, onAllLessons = null, tools = null }) {
   const ways = !!(onOpen && (prev || next));
-  if (!ways && !onCourseList && !onAllLessons) return null;
+  if (!ways && !onCourseList && !onAllLessons && !tools) return null;
   const go = (n) => () => onOpen(n.courseKey, n.lessonId);
   const list = (label, sub2, onClick, testid) => (
     <button type="button" className={`le-nav-btn le-nav-btn--list ${RING}`} onClick={onClick} data-testid={testid}>
@@ -72,6 +72,13 @@ export default function LessonNav({ title = '', prev = null, next = null, onOpen
         <span className="le-nav-k">You just read</span>
         <span className="le-nav-t">{title}</span>
       </p>
+    )}
+    {/* The heart, every reaction, Share, Present and the four ways, again where the lesson ends: nobody
+        climbs back to the top to like or share what they just finished (Darrell 2026-12-27, DR-2438). */}
+    {tools && (
+      <div className="le-foot" data-read-skip="" data-testid="le-foot-tools">
+        {tools}
+      </div>
     )}
     </>
   );

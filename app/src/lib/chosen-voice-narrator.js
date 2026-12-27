@@ -30,6 +30,7 @@
 // in-flight answer stale (a generation number), never a second voice.
 // =============================================================================
 import { createBrowserTTS, segmentText } from './tts.js';
+import { createLessonTrip } from './lesson-trip.js';
 import { loadReadingVoiceId, isPersonVoiceId, isSystemVoiceId, personKeyOf } from './reading-voice.js';
 import { genderOfPick, phoneVoiceFor } from './whose-voice.js';
 import { hasBridgeToken } from './nas-photos.js';
@@ -97,6 +98,7 @@ export function createCloneNarrator({
   fallbackOpts = {},
   onState = () => {},
   onNote = () => {},
+  onEvent = () => {}, // what the road did, for the record of why a lesson stopped (DR-2443)
   noteFor = (error) => error,
   readyNote = '',
   ahead = 1, // sentences made ready beyond the one playing, asked for one at a time
@@ -208,10 +210,12 @@ export function createCloneNarrator({
       at = from;
       clips.delete(from);
       onNote(waitingLine(mine.gender));
+      onEvent('held', { reason: error });
       report('paused', from);
       return;
     }
     standFrom = from;
+    onEvent('handoff', { reason: error, i: from });
     onNote(noteFor(error));
     stand = fallback({
       ...fallbackOpts,
@@ -242,6 +246,7 @@ export function createCloneNarrator({
       // OFF THE SCREEN, KEEP ASKING (DR-2435). The phone's own voice is silent with the screen off, and a lesson
       // that waits for a tap in a pocket has simply stopped. The keep-alive holds the app while this asks.
       for (let waited = 0; (!r || !r.url) && engine._spoke && appHidden() && waited < BACKGROUND_PATIENCE_MS; waited += BACKGROUND_RETRY_MS) {
+        onEvent('retry', { i });
         await new Promise((resolve) => setTimeout(resolve, BACKGROUND_RETRY_MS));
         if (myGen !== gen) return;
         clips.delete(i);
@@ -455,6 +460,8 @@ export function chosenVoiceNarrator({
   // stops with the screen (DR-2435). With a key, the lesson is real sound, and a miss is dealt with as it comes.
   audioRoad = () => hasKey(),
   fetchKey = liveFetchKey,
+  title = '', // the lesson's name, for its record
+  tripFor = createLessonTrip,
 } = {}) {
   function build(opts) {
     let id;
@@ -490,10 +497,13 @@ export function chosenVoiceNarrator({
       }
       if (!road) {
         onNote(deviceVoiceNote('voice-lite-401'));
+        opts.onVoice('device');
         return phone(opts);
       }
       onNote('');
+      opts.onVoice('house');
       return createCloneNarrator({
+        onEvent: opts.onEvent,
         fetchClip: systemClipFor(genderOfPick(id)),
         ahead: HOUSE_AHEAD,
         fallback: base,
@@ -508,6 +518,7 @@ export function chosenVoiceNarrator({
     }
     if (!isPersonVoiceId(id)) {
       onNote('');
+      opts.onVoice('device');
       return phone(opts);
     }
     const personKey = personKeyOf(id);
@@ -534,7 +545,9 @@ export function chosenVoiceNarrator({
       })
       .catch(() => {});
     onNote(`${myVoiceLine({ name, status: MY_VOICE.CHECKING })}`);
+    opts.onVoice('clone');
     return createCloneNarrator({
+      onEvent: opts.onEvent,
       fetchClip: clipFor(personKey),
       fallback: base,
       fallbackOpts: opts,
@@ -600,9 +613,18 @@ export function chosenVoiceNarrator({
       }
       if (isSystemVoiceId(id)) Promise.resolve(keep({ voice: genderOfPick(id) })).catch(() => {});
     };
+    let ownNote = ''; // the voice's own line, put back when the record's line has been read
+    const trip = tripFor({ title: typeof title === 'function' ? title() : title, say: (line) => typeof opts.onNote === 'function' && opts.onNote([line, ownNote].filter(Boolean).join(' ')) });
     const told = {
       ...opts,
+      onNote: (line) => {
+        ownNote = String(line || '');
+        if (typeof opts.onNote === 'function') opts.onNote(line);
+      },
+      onVoice: (kind) => trip.voice(kind),
+      onEvent: (kind, detail) => trip.event(kind, detail),
       onState: (st) => {
+        if (st) trip.state(st);
         if (typeof opts.onState === 'function') opts.onState(st);
         if (st && st.status !== 'playing') keepAfter();
       },
@@ -615,9 +637,12 @@ export function chosenVoiceNarrator({
       if (text != null) engine.load(text);
     };
     make();
+    trip.opened();
     return Object.assign(player, {
       load(t) {
         text = t;
+        trip.asked('left');
+        trip.loaded(segmentText(String(t || '')).length);
         if (engine.status !== 'playing' && engine.status !== 'paused' && now() !== builtFor) make();
         else engine.load(t);
       },
@@ -626,9 +651,15 @@ export function chosenVoiceNarrator({
         heard = true;
         return engine.play();
       },
-      pause: () => engine.pause(),
+      pause() {
+        trip.asked('pause');
+        return engine.pause();
+      },
       resume: () => engine.resume(),
-      stop: () => engine.stop(),
+      stop() {
+        trip.asked('stopped');
+        return engine.stop();
+      },
       setRate(r) {
         rate = r;
         return engine.setRate(r);

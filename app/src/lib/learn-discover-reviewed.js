@@ -20,6 +20,8 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    'll674-',
+    'll673-',
     // L661 life eternal is knowing Yahweh; His heart, proven love, being whole (DR-2416)
     'll661-',
     // L651 one in Christ without erasing the people He made (DR-2385)
@@ -150,6 +152,10 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    'll674-',
+    'll673-',
+    // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
+    'll672-',
     // L652 the numbers of Genesis 5 and 11 and where the Word stops (DR-2388)
     'll652-',
     // L648 the curse claim and the too-late claim answered (DR-2381)
@@ -277,6 +283,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
+    'll672-',
     // L669 the faith of a people once enslaved, told with its sources (DR-2431)
     'll669-',
     // L660 a color line in the Delta, the fear that keeps us silent, the one line for marriage (DR-2413)
@@ -353,6 +361,7 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    'll673-',
     // L669 the Word as the curriculum (DR-2431)
     'll669-',
     'll405-',
@@ -385,7 +394,7 @@ export const REVIEWED = Object.freeze({
     'll461-',
   ],
   // ll549 Restore Such an One in the Spirit of Meekness (DR-2173): a broken covenant, the way back (John 8:11; 1 John 1:9), no contempt for the fallen (Galatians 6:1).
-  marriage: ['ll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
+  marriage: ['ll674-', 'll549-', 'll530-', 'll21-', 'll253-', 'll256-', 'll294-'],
   // ll484 Such Were Some of You (DR-2045): a testimony of a family cycle broken and a child covered in prayer; parenting.
   // ll553 If His Son Ask Bread (DR-2187): a parent's heart in fear and war, a good gift to a child (Matthew 7:9-11; Psalms 46:1).
   // L598 breaking the plate at eighteen: the parents for the children (DR-2255)
@@ -393,10 +402,10 @@ export const REVIEWED = Object.freeze({
   // L643: truth and mercy together in a family (DR-2370)
   parenting: ['ll643-', 'll611-', 'll598-', 'll553-', 'll484-', 'll153-', 'll294-'],
   // L607 The Truth Is Worth the Hurt: hard things as bread, desire remade, He defines good (DR-2270)
-  purpose: ['ll607-', 'll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
+  purpose: ['ll673-', 'll607-', 'll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.
   // L591 a health warning and a guide for sale: prove all things, the temple kept without fear (DR-2244)
-  wellness: ['ll591-', 'll518-', 'll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
+  wellness: ['ll673-', 'll591-', 'll518-', 'll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
   // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
