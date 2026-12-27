@@ -30,7 +30,14 @@ export function fromOurRecords(sermons, limit = 15) {
     if (!videoId || seen.has(videoId)) continue;
     seen.add(videoId);
     // noon, so the day is the same day in every time zone the church is read from
-    out.push({ videoId, title: s.title || '', speaker: s.speaker || '', published: s.serviceDate ? `${String(s.serviceDate).slice(0, 10)}T12:00:00-06:00` : '', url: `https://www.youtube.com/watch?v=${videoId}`, thumbnail: youtubeThumb(videoId) });
+    out.push({
+      videoId,
+      title: s.title || '',
+      speaker: s.speaker || '',
+      published: s.serviceDate ? `${String(s.serviceDate).slice(0, 10)}T12:00:00-06:00` : '',
+      url: `https://www.youtube.com/watch?v=${videoId}`,
+      thumbnail: youtubeThumb(videoId),
+    });
     if (out.length >= limit) break;
   }
   return out;

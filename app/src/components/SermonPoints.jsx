@@ -8,7 +8,8 @@ import VerseChips from './VerseChips.jsx';
 import { sayPoint } from '../lib/sermon-points.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
-const BTN = 'text-sm px-3 min-h-[44px] border border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
+const BTN =
+  'text-sm px-3 min-h-[44px] border border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]';
 
 export const FROM = Object.freeze({
   prep: 'From the outline Bishop Gwin sent in.',
@@ -34,7 +35,10 @@ export default function SermonPoints({ bundle }) {
       <ol className="list-none p-0 m-0 space-y-4">
         {points.map((p, i) => (
           <li key={`${i}-${p.text.slice(0, 16)}`} className="flex gap-3">
-            <span aria-hidden="true" className="shrink-0 w-8 h-8 rounded-full bg-[#5A6E3D] text-white text-base font-semibold inline-flex items-center justify-center tabular-nums">
+            <span
+              aria-hidden="true"
+              className="shrink-0 w-8 h-8 rounded-full bg-[#5A6E3D] text-white text-base font-semibold inline-flex items-center justify-center tabular-nums"
+            >
               {i + 1}
             </span>
             <div className="min-w-0 flex-1">

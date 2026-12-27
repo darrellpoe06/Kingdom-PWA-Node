@@ -16,12 +16,19 @@ const FLOOR = { number: 1.25, nth: 1.9 };
 const GAP = 0.7;
 /** Words he or the church says between the number and the point, or right after it. */
 const ANSWER = new Set('amen hallelujah okay ok yes yeah yep sir alright uh um oh hey wow laughter applause cheering snorts music glory praise'.split(' '));
-const LEAD = new Set('is was that thats this so and now well say says said the point here watch we had wanted i have want to give you today look at listen'.split(' '));
+const LEAD = new Set(
+  'is was that thats this so and now well say says said the point here watch we had wanted i have want to give you today look at listen'.split(' ')
+);
 const SMALL = new Set('a an the of to in and is are be was you your our his her he she we i it that this for not do on with my me us'.split(' '));
 const NOT_BEFORE = new Set('verse verses chapter chapters psalm psalms lesson page slide channel row phone'.split(' '));
-const BOOK = /^(genesis|exodus|leviticus|deuteronomy|joshua|judges|ruth|samuel|kings|chronicles|ezra|nehemiah|esther|psalms?|proverbs|ecclesiastes|isaiah|jeremiah|ezekiel|daniel|hosea|joel|amos|jonah|micah|malachi|matthew|mark|luke|john|acts|romans|corinthians|galatians|ephesians|philippians|colossians|thessalonians|timothy|titus|hebrews|james|peter|jude|revelation)$/;
+const BOOK =
+  /^(genesis|exodus|leviticus|deuteronomy|joshua|judges|ruth|samuel|kings|chronicles|ezra|nehemiah|esther|psalms?|proverbs|ecclesiastes|isaiah|jeremiah|ezekiel|daniel|hosea|joel|amos|jonah|micah|malachi|matthew|mark|luke|john|acts|romans|corinthians|galatians|ephesians|philippians|colossians|thessalonians|timothy|titus|hebrews|james|peter|jude|revelation)$/;
 
-const bare = (w) => w.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]/g, '');
+const bare = (w) =>
+  w
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]/g, '');
 
 function tokens(text) {
   return String(text || '')
@@ -90,23 +97,40 @@ function readClaim(T, start) {
 }
 
 // "we have to understand that", "my last point is", "we're going to": his road into the point, not the point.
-const ROAD = /^(?:(?:my|the|this|last|first|second|third|next|final|point|thing|one|is|was|that|so|and|now|well|we|had|have|to|got|gotta|i|want|you|wanted|give|need|needs|needed|understand|know|see|look|at|were|going|gonna|let|me|say|said|says|he|just|here|deal|with|a|its|it) )+/;
+const ROAD =
+  /^(?:(?:my|the|this|last|first|second|third|next|final|point|thing|one|is|was|that|so|and|now|well|we|had|have|to|got|gotta|i|want|you|wanted|give|need|needs|needed|understand|know|see|look|at|were|going|gonna|let|me|say|said|says|he|just|here|deal|with|a|its|it) )+/;
 function trimLead(c0) {
   let c = c0;
   // "second thing we wanted, when you know better": the point begins after his comma
   const comma = c.words.findIndex((x, i) => i < 4 && /,$/.test(x.w));
-  if (comma >= 0 && comma < c.words.length - 2 && c.words.slice(0, comma + 1).every((x) => LEAD.has(x.k) || /^(we|i|you|god|have|had|to|my|last|final|think|got)$/.test(x.k)) && /^(we|i|my|it|now|so|well)$/.test(c.words[0].k)) c = { ...c, words: c.words.slice(comma + 1) };
+  if (
+    comma >= 0 &&
+    comma < c.words.length - 2 &&
+    c.words.slice(0, comma + 1).every((x) => LEAD.has(x.k) || /^(we|i|you|god|have|had|to|my|last|final|think|got)$/.test(x.k)) &&
+    /^(we|i|my|it|now|so|well)$/.test(c.words[0].k)
+  )
+    c = { ...c, words: c.words.slice(comma + 1) };
   const keys = c.words.map((x) => x.k);
-  const at = keys.findIndex((k, i) => i > 0 && i < 9 && (k === 'that' || k === 'is' || k === 'was') && ROAD.test(`${keys.slice(0, i + 1).join(' ')} `) && ROAD.exec(`${keys.slice(0, i + 1).join(' ')} `)[0].split(' ').length > i + 1);
+  const at = keys.findIndex(
+    (k, i) =>
+      i > 0 &&
+      i < 9 &&
+      (k === 'that' || k === 'is' || k === 'was') &&
+      ROAD.test(`${keys.slice(0, i + 1).join(' ')} `) &&
+      ROAD.exec(`${keys.slice(0, i + 1).join(' ')} `)[0].split(' ').length > i + 1
+  );
   if (at > 0 && at < keys.length - 1 && /^(we|i|you|my|the|its|it|this|so)$/.test(keys[0])) return { ...c, words: c.words.slice(at + 1) };
   return c;
 }
 
 /** Things he says between points that are never one: the page, the clock, the next verse. */
-const NOT_A_POINT = /^(?:all right|look at|listen|cuz|cause|because|i think|im |i |our last|my last|the last|last|this last|we going|were going to (?:wrap|look|go|close|read|shut|skip)|we got|weve got|let me|lets|turn to|go to|he says in|the bible says|somebody say|say |anybody|if i |theres some|something |certainly|did |do you|arent|they |he |she |it |its |verse|to be |to do )/;
+const NOT_A_POINT =
+  /^(?:all right|look at|listen|cuz|cause|because|i think|im |i |our last|my last|the last|last|this last|we going|were going to (?:wrap|look|go|close|read|shut|skip)|we got|weve got|let me|lets|turn to|go to|he says in|the bible says|somebody say|say |anybody|if i |theres some|something |certainly|did |do you|arent|they |he |she |it |its |verse|to be |to do )/;
 const isPoint = (words, key) => {
   const t = words.map((x) => x.k).join(' ');
-  return !NOT_A_POINT.test(`${t} `) && !(BOOK.test(words[0].k) && /^\d/.test(words[1]?.k || '')) && !/\?["”]?$/.test(words[words.length - 1].w) && key.length > 0;
+  return (
+    !NOT_A_POINT.test(`${t} `) && !(BOOK.test(words[0].k) && /^\d/.test(words[1]?.k || '')) && !/\?["”]?$/.test(words[words.length - 1].w) && key.length > 0
+  );
 };
 
 const same = (a, b) => {
@@ -116,7 +140,11 @@ const same = (a, b) => {
 };
 
 const say = (words) => {
-  const s = words.map((x) => x.w).join(' ').replace(/[\s.,;:!?"”“-]+$/, '').replace(/^["“]+/, '');
+  const s = words
+    .map((x) => x.w)
+    .join(' ')
+    .replace(/[\s.,;:!?"”“-]+$/, '')
+    .replace(/^["“]+/, '');
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
@@ -142,7 +170,9 @@ function fillGaps(T, run) {
         if (!isPoint(words, key) || /^(and|but|what|why|how|yes|thats|so|now|then|for|who|when)$/.test(words[0].k)) continue;
         let v = j + 1;
         while (v < j + 5 && T[v] && ANSWER.has(T[v].k)) v += 1;
-        const verse = [0, 1].some((o) => BOOK.test(T[v + o]?.k || '') && /^\d+$/.test(T[v + o + 1]?.k || '')) || (T[v]?.k === 'the' && T[v + 1]?.k === 'bible' && /^says?$/.test(T[v + 2]?.k || ''));
+        const verse =
+          [0, 1].some((o) => BOOK.test(T[v + o]?.k || '') && /^\d+$/.test(T[v + o + 1]?.k || '')) ||
+          (T[v]?.k === 'the' && T[v + 1]?.k === 'bible' && /^says?$/.test(T[v + 2]?.k || ''));
         const next = T.slice(j + 1, j + 1 + words.length + 5).map((t) => t.k);
         const again = key.filter((k) => next.includes(k)).length / key.length;
         const score = (verse ? 1.3 : 0) + again + Math.min(3, key.length) * 0.1;
@@ -199,8 +229,11 @@ export function spokenPoints(transcript, { limit = 12 } = {}) {
     if (best[i].total > (top < 0 ? 0 : best[top].total)) top = i;
   }
   const run = [];
-  for (let i = top; i >= 0; i = best[i].prev) run.unshift({ n: best[i].n, text: say(found[i].words), at: found[i].at, key: found[i].key, sure: Math.round(found[i].again * 100) / 100 });
+  for (let i = top; i >= 0; i = best[i].prev)
+    run.unshift({ n: best[i].n, text: say(found[i].words), at: found[i].at, key: found[i].key, sure: Math.round(found[i].again * 100) / 100 });
   // One stray number is not an outline. Say nothing rather than show a line that may not be his point.
   if (run.length < 3 && run.filter((r) => r.sure >= 0.5).length < 2) return [];
-  return fillGaps(T, run).slice(0, limit).map(({ n, text, at, sure }) => ({ n, text, at, sure }));
+  return fillGaps(T, run)
+    .slice(0, limit)
+    .map(({ n, text, at, sure }) => ({ n, text, at, sure }));
 }

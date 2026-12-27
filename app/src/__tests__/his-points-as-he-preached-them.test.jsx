@@ -12,8 +12,13 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 describe('his written outline', () => {
   const read = (t) => parsePrepOutline(t).points.map((p) => p.text);
   it('a point that runs onto a second line is one whole point', () => {
-    expect(read('1. YOU MAY BE KNOCKED DOWN, BUT YOU ARE NOT \n\tKNOCKED OUT!\n2 Corinthians 4:8-9 KJV, We are troubled')).toEqual(['YOU MAY BE KNOCKED DOWN, BUT YOU ARE NOT KNOCKED OUT!']);
-    expect(read('1. God Remains Faithful Even When His People Are\nUnfaithful\n2. Next One\nMalachi 3:8 NKJV, Will a man rob')).toEqual(['God Remains Faithful Even When His People Are Unfaithful', 'Next One']);
+    expect(read('1. YOU MAY BE KNOCKED DOWN, BUT YOU ARE NOT \n\tKNOCKED OUT!\n2 Corinthians 4:8-9 KJV, We are troubled')).toEqual([
+      'YOU MAY BE KNOCKED DOWN, BUT YOU ARE NOT KNOCKED OUT!',
+    ]);
+    expect(read('1. God Remains Faithful Even When His People Are\nUnfaithful\n2. Next One\nMalachi 3:8 NKJV, Will a man rob')).toEqual([
+      'God Remains Faithful Even When His People Are Unfaithful',
+      'Next One',
+    ]);
   });
   it('says a repeated word once, and never swallows a verse or a sentence', () => {
     expect(read('1. Elijah — HALT\nHALT (Hungry, Angry, Lonely, & Tired)')).toEqual(['Elijah — HALT (Hungry, Angry, Lonely, & Tired)']);
@@ -42,7 +47,9 @@ describe('heard in the recording', () => {
     expect(extractSermonPoints(SAID)[1].scriptures).toContain('Romans 12:2');
   });
   it('one stray number is not an outline', () => {
-    expect(spokenPoints('Turn to page four. Number one, amen, we have an announcement about the parking lot today and the van. God bless you all.')).toEqual([]);
+    expect(spokenPoints('Turn to page four. Number one, amen, we have an announcement about the parking lot today and the van. God bless you all.')).toEqual(
+      []
+    );
     expect(spokenPoints('')).toEqual([]);
   });
 });
