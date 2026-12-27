@@ -1874,6 +1874,21 @@
       "notes": ""
     },
     {
+      "id": "the-path-to-a-certificate",
+      "date": "2026-12-27",
+      "task": "The Institute core: 36 named lessons, the foundation page and the server's check",
+      "drs": [
+        "DR-2432"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll540-not-giving-heed-to-fables",
       "date": "2026-12-22",
       "task": "L540 Not Giving Heed to Fables (DR-2158)",

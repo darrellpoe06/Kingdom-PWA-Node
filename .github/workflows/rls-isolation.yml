@@ -280,8 +280,8 @@ jobs:
           # names its ten walls. Only 0325 is listed: the real database already
           # carries 0250, which the completion standard reads.
           - feature: institute-roll
-            migrations: "0325-the-institute-keeps-its-roll-its-attendance-and-its-credentials.sql"
-            smokes: "0325-institute-walls-smoke.sql"
+            migrations: "0325-the-institute-keeps-its-roll-its-attendance-and-its-credentials.sql 0409-a-certificate-names-its-lessons.sql"
+            smokes: "0325-institute-walls-smoke.sql 0409-a-certificate-names-its-lessons-smoke.sql"
           # Added 2026-10-20 (DR-1142): a person withdraws their OWN inbox row
           # (and its of:<id> children) from the lesson door, and only their
           # own: a member of the same house, an outsider and anon are refused;

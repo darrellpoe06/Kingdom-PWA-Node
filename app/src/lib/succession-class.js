@@ -121,6 +121,24 @@ export const SUCCESSION_MODULES = [
       questions: [
         { q: 'Why is the Successor seat read-only on the real books?', options: ['To keep secrets from the heir', 'So the heir learns on the TRUE numbers safely — reads and understands before gaining power to change them', 'Because the books are fake'], answer: 1, explain: 'Read, don’t wreck. See the real thing; earn write access by proving faithful.' },
         { q: 'What did David put FIRST when charging Solomon with the work?', options: ['The building plans', 'Know the God of your father and serve Him with a whole heart (1 Chronicles 28:9)', 'The budget'], answer: 1, explain: 'God first (28:9), then "be strong, and do it" (28:10). The heart before the work.' },
+        {
+          q: 'Once Solomon knew his calling, what did David tell him?',
+          options: ['Be strong, and do it', 'Wait until it is easy', 'Find someone else'],
+          answer: 0,
+          explain: '"the LORD hath chosen thee to build an house for the sanctuary: be strong, and do it." (1 Chronicles 28:10) Learning is meant to end in doing.',
+        },
+        {
+          q: 'What was a king of Israel to do with the law?',
+          options: ['Keep it in the temple only', 'Write his own copy, and read it all the days of his life', 'Have it explained to him once'],
+          answer: 1,
+          explain: '"he shall read therein all the days of his life: that he may learn to fear the LORD his God" (Deuteronomy 17:19) He read before he ruled, and he kept reading.',
+        },
+        {
+          q: 'What does being faithful in a little show?',
+          options: ['Nothing much', 'That a person is ready to stop', 'That they will be faithful in much'],
+          answer: 2,
+          explain: '"He that is faithful in that which is least is faithful also in much" (Luke 16:10)',
+        },
       ],
     },
     benefits: [
@@ -247,6 +265,24 @@ export const SUCCESSION_MODULES = [
       questions: [
         { q: 'What did Elisha ask of Elijah, and why is it not arrogance?', options: ['To rest — he was tired', 'A double portion — to receive as a true heir and do even MORE for God; refusing to let the mission shrink', 'To leave the ministry'], answer: 1, explain: '2 Kings 2:9 — the firstborn’s inheritance; ambition to advance the mission, not personal glory.' },
         { q: 'What does 2 Timothy 2:2 require a successor to do with what they receive?', options: ['Keep it to themselves', 'Commit it to faithful people who will teach OTHERS also — continue the chain', 'Write it down and stop'], answer: 1, explain: 'Four generations in one verse. The heir is a link, not the finish line.' },
+        {
+          q: 'What did Elijah say about the thing Elisha asked for?',
+          options: ['That it was a hard thing', 'That it was a foolish thing', 'That it was a small thing'],
+          answer: 0,
+          explain: '"Thou hast asked a hard thing" (2 Kings 2:10) It was not his to hand out. Elisha had to stay near and see, and Yahweh gave it.',
+        },
+        {
+          q: 'What did Elisha do with the mantle that fell from Elijah?',
+          options: ['He kept it folded away', 'He took it up and used it, calling on Yahweh', 'He gave it back'],
+          answer: 1,
+          explain: 'He "took the mantle of Elijah" (2 Kings 2:14) called on Yahweh, and the waters parted. He went to work with it.',
+        },
+        {
+          q: 'How far does a good man’s inheritance reach?',
+          options: ['To the end of his own life', 'To his favorite child', 'To his children’s children'],
+          answer: 2,
+          explain: '"A good man leaveth an inheritance to his children’s children" (Proverbs 13:22)',
+        },
       ],
     },
     benefits: [
