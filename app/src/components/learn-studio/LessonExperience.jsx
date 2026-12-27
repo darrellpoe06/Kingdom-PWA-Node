@@ -1264,6 +1264,10 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
       <div className="le-book" style={{ '--le-read-scale': SCALES[scaleAt] }}>
         <BookTitle title={title} />
         {original && <p className="le-original le-original--book">{original}</p>}
+        <button type="button" className={`le-aloud-cta ${isPlaying ? 'on' : ''} ${RING}`} onClick={readAloud} aria-pressed={isPlaying}>
+          <Icon name="speaker" size={20} />
+          <span>{isPlaying ? 'Pause Read Aloud' : n.status === 'paused' ? 'Resume Read Aloud' : 'Read Aloud'}</span>
+        </button>
         {number != null && (
           <div className="le-book-rule">
             <span aria-hidden="true" />
@@ -1272,10 +1276,6 @@ function ReadMode({ lesson, record, title, original, keptPage = -1, number, para
           </div>
         )}
         <ReadTime paragraphs={paragraphs} level={level} aloud={n.total} />
-        <button type="button" className={`le-aloud-cta ${isPlaying ? 'on' : ''} ${RING}`} onClick={readAloud} aria-pressed={isPlaying}>
-          <Icon name="speaker" size={20} />
-          <span>{isPlaying ? 'Pause Read Aloud' : n.status === 'paused' ? 'Resume Read Aloud' : 'Read Aloud'}</span>
-        </button>
         {n.note || null}
         <WordFirst refs={lesson.anchor?.ref} />
         {landedAt > 0 && !narrating && (

@@ -732,7 +732,7 @@
   gap: 10px;
   width: 100%;
   min-height: 52px;
-  margin: 0 0 18px;
+  margin: 14px 0 12px;
   border-radius: 999px;
   border: 2px solid #c9a86a;
   background: linear-gradient(180deg, var(--le-crimson-hi), var(--le-crimson));
