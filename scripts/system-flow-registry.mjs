@@ -1058,7 +1058,7 @@ const NODES = [
       { res: 'db:bus_drivers', file: 'app/src/lib/bus-ministry-sync.js', token: "bus_drivers" },
       { res: 'db:bus_ride_requests', file: 'app/src/lib/bus-ministry-sync.js', token: "bus_ride_requests" },
     ],
-    seeds: [],
+    seeds: [], ends: 'A rider is at church. The coordinator closes the request.',
   }),
   // DR-2424: the church's classes. The office seats a teacher, the teacher keeps the class, a parent reads their own child.
   app('app/src/components/ChurchClasses.jsx', {
