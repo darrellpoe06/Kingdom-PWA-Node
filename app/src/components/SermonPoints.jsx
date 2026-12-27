@@ -3,7 +3,7 @@
 // Darrell 2026-12-27: "make it so it looks good, feels good" and never the number twice. One number,
 // the point, then its verses on a line of their own, each opening right there. His own outline comes
 // first; the recording is only listened to when he sent none, and the card says which one it is.
-import React, { useState } from 'react';
+import React from 'react';
 import VerseChips from './VerseChips.jsx';
 import { sayPoint } from '../lib/sermon-points.js';
 
