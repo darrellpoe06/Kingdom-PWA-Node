@@ -482,7 +482,14 @@
       "to": 24616,
       "dr": "DR-2377",
       "reason": "One line: the real sign-in test also runs when 0400 changes (a phone or an email, with the PIN or the password)."
+    },
+    {
+      "date": "2026-12-27",
+      "from": 24616,
+      "to": 24630,
+      "dr": "DR-2456",
+      "reason": "The Academy's walls are attacked on a real database: one step on the pull request and one isolation leg."
     }
   ],
-  "totalLines": 24616
+  "totalLines": 24630
 }

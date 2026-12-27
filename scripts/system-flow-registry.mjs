@@ -2849,6 +2849,33 @@ const NODES = [
     writes: [],
     seeds: [],
   }),
+  // DR-2456: the Academy's tables and walls, declared before the pages that use them exist.
+  app('infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql', {
+    id: 'academy-walls', name: 'The Academy\u2019s records and walls',
+    purpose: 'Keeps students, products, purchases and study records apart from the household, and decides in the database who opens a paid lesson.',
+    reads: [
+      { res: 'db:academy_customers', token: 'public.academy_customers' },
+      { res: 'db:academy_products', token: 'public.academy_products' },
+      { res: 'db:academy_entitlements', token: 'public.academy_entitlements' },
+      { res: 'db:academy_lessons', token: 'public.academy_lessons' },
+      { res: 'db:academy_media', token: 'public.academy_media' },
+      { res: 'db:academy_progress', token: 'public.academy_progress' },
+      { res: 'db:academy_notes', token: 'public.academy_notes' },
+      { res: 'db:academy_worksheet_answers', token: 'public.academy_worksheet_answers' },
+    ],
+    writes: [
+      { res: 'db:academy_customers', token: 'ALTER TABLE public.academy_customers' },
+      { res: 'db:academy_products', token: 'ALTER TABLE public.academy_products' },
+      { res: 'db:academy_entitlements', token: 'ALTER TABLE public.academy_entitlements' },
+      { res: 'db:academy_lessons', token: 'ALTER TABLE public.academy_lessons' },
+      { res: 'db:academy_media', token: 'ALTER TABLE public.academy_media' },
+      { res: 'db:academy_progress', token: 'ALTER TABLE public.academy_progress' },
+      { res: 'db:academy_notes', token: 'ALTER TABLE public.academy_notes' },
+      { res: 'db:academy_worksheet_answers', token: 'ALTER TABLE public.academy_worksheet_answers' },
+    ],
+    seeds: [],
+    ends: 'A student opens what they own and nothing else.',
+  }),
 ];
 
 // Every service rider and loop reads nas:services (the install services-sync
@@ -2876,6 +2903,14 @@ proof.reads = [
 // proof: { ts, fresh (days), consumed (SQL predicate), where (facet) }.
 // ---------------------------------------------------------------------------
 const RESOURCES = {
+  'db:academy_customers': { label: 'Academy customers' },
+  'db:academy_products': { label: 'Academy products' },
+  'db:academy_entitlements': { label: 'Academy entitlements' },
+  'db:academy_lessons': { label: 'Academy lessons' },
+  'db:academy_media': { label: 'Academy media' },
+  'db:academy_progress': { label: 'Academy progress' },
+  'db:academy_notes': { label: 'Academy notes' },
+  'db:academy_worksheet_answers': { label: 'Academy worksheet answers' },
   'db:feedback': { label: 'feedback notes', proof: { ts: 'submitted_at', fresh: 14, consumed: "triage_status <> 'new'", where: "feedback_text !~* '^\\s*\\[learn engagement\\]'" } },
   'db:feedback#triaged': { label: 'feedback notes a steward has answered', proof: { ts: 'submitted_at', fresh: 30, where: "triage_status <> 'new' AND feedback_text !~* '^\\s*\\[learn engagement\\]'", consumed: "triage_status IN ('fixed','declined')" } },
   'db:concerns': { label: 'concerns', proof: { ts: 'updated_at', fresh: 21 } },

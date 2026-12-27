@@ -150,7 +150,7 @@ export const BOOKS = Object.freeze([
   { id: 'digital', name: 'From Property to Prosperity — Digital Book', short: 'Digital Book', price: 39 },
   { id: 'audio', name: 'From Property to Prosperity — Audiobook', short: 'Audiobook', price: 49 },
   { id: 'workbook', name: 'Interactive Workbook', short: 'Workbook', price: 29 },
-  { id: 'collection', name: 'Complete Book Collection', short: 'Collection', price: 89 },
+  { id: 'collection', name: 'Complete Book Collection', short: 'Collection', price: 129 },
 ]);
 
 export const FREE_PREVIEWS = Object.freeze([
