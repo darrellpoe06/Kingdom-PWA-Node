@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { genderOfPick, phoneVoiceFor, myPhoneVoice } from '../lib/whose-voice.js';
+import { genderOfPick, phoneVoiceFor, myPhoneVoice, houseVoiceURI, readingPitch } from '../lib/whose-voice.js';
 import { HOUSE_MAN_ID, HOUSE_WOMAN_ID, isSystemVoiceId, saveReadingVoiceId } from '../lib/reading-voice.js';
 import { chosenVoiceNarrator, waitingLine } from '../lib/chosen-voice-narrator.js';
 
@@ -30,6 +30,15 @@ describe('whose voice', () => {
     expect(phoneVoiceFor('w', [MAN, WOMAN]).voice).toBe(WOMAN);
     saveReadingVoiceId(HOUSE_WOMAN_ID);
     expect(myPhoneVoice([MAN, WOMAN]).voice).toBe(WOMAN);
+  });
+  it('a phone voice pinned to the System voice stays, and the shaped sound is heard', () => {
+    const o = { available: [MAN, WOMAN], overrides: { 'system-default': 'w' }, assignments: {} };
+    expect(houseVoiceURI('system', o)).toBe('w');
+    expect(houseVoiceURI(HOUSE_MAN_ID, o)).toBe('m');
+    expect(readingPitch({ id: 'system', voices: [MAN], uri: 'm', castPitch: 1, shaped: 0.8 })).toBe(0.8);
+    expect(readingPitch({ id: 'system', voices: [MAN], uri: 'm', castPitch: 1, shaped: 1 })).toBe(1);
+    expect(readingPitch({ id: 'system', voices: [WOMAN], uri: 'w', castPitch: 1, shaped: 1 })).toBeLessThan(1);
+    expect(readingPitch({ id: 'person:darrell', voices: [WOMAN], uri: 'w', castPitch: 0.7, shaped: 1.2 })).toBe(0.7);
   });
   it('no reader decides a man or a woman for itself any more', () => {
     for (const f of ['use-read-aloud.js', 'chosen-voice-narrator.js']) {

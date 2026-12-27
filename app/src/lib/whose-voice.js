@@ -4,9 +4,10 @@
 // for me and users." The page reader took the System voice for a woman and the lesson player took the
 // same System voice for a man; the small readers (children's stories, quiz answers, study pages) and the
 // Bible's narrator never looked at the pick at all. They all ask here now.
-import { HOUSE_WOMAN_ID, isPersonVoiceId, isSystemVoiceId, loadReadingVoiceId, personKeyOf } from './reading-voice.js';
-import { SEED_PERSONAL_VOICES } from './voice-registry.js';
-import { classifyVoiceGender } from './voice-assignment.js';
+import { HOUSE_WOMAN_ID, SYSTEM_VOICE_ID, isPersonVoiceId, isSystemVoiceId, loadReadingVoiceId, personKeyOf } from './reading-voice.js';
+import { SEED_PERSONAL_VOICES, SYSTEM_VOICE } from './voice-registry.js';
+import { classifyVoiceGender, resolveVoiceURIForId, standInVoiceURI } from './voice-assignment.js';
+import { DEFAULT_PITCH } from './voice-shape.js';
 import { deviceVoiceForPin, newReadingPin } from './reading-voice-pin.js';
 
 /** 'male' or 'female' for a pick. The house voice is the man's unless the woman's was picked. Pure. */
@@ -50,4 +51,24 @@ export function myPhoneVoice(voices, opts) {
   } catch {
     return { voice: null, pitch: undefined, matched: false, gender: 'male' };
   }
+}
+
+/** The phone voice a house pick speaks in. A phone voice pinned to the System voice stays the listener's choice. */
+export function houseVoiceURI(id, { assignments, overrides, available } = {}) {
+  if ((!id || id === SYSTEM_VOICE_ID) && overrides && overrides[SYSTEM_VOICE.id])
+    return resolveVoiceURIForId(SYSTEM_VOICE.id, { assignments, overrides, available });
+  const got = phoneVoiceFor(id, available, { preferredURI: standInVoiceURI(assignments, SYSTEM_VOICE.id) });
+  return got.voice ? got.voice.voiceURI : undefined;
+}
+
+/**
+ * The pitch a reading speaks at: a stand-in's own (a man read low on a phone with no man), else the sound
+ * the listener shaped, else the engine's. A neutral 1 from the cast used to win over the shaped sound.
+ */
+export function readingPitch({ id, voices, uri, castPitch, shaped = DEFAULT_PITCH }) {
+  if (Number.isFinite(Number(castPitch)) && Number(castPitch) !== 1) return castPitch;
+  if (Math.abs(shaped - DEFAULT_PITCH) >= 0.001) return shaped;
+  const house = isSystemVoiceId(id) ? phoneVoiceFor(id, voices, { preferredURI: uri }).pitch : undefined;
+  if (Number.isFinite(house)) return house;
+  return castPitch == null ? undefined : 1;
 }
