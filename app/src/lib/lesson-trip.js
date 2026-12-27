@@ -33,7 +33,14 @@ export function stopLine(trip) {
  * The record for one open lesson. `say(line)` puts one line on the lesson's screen, and '' takes it off. Every call is safe on a device that
  * cannot keep a log. Drive it with: opened, loaded(count), asked(what), state({status, segmentIndex}), event(kind, detail).
  */
-export function createLessonTrip({ title = '', say = () => {}, log = createTripLog(), now = () => Date.now(), doc = typeof document !== 'undefined' ? document : null, win = typeof window !== 'undefined' ? window : null } = {}) {
+export function createLessonTrip({
+  title = '',
+  say = () => {},
+  log = createTripLog(),
+  now = () => Date.now(),
+  doc = typeof document !== 'undefined' ? document : null,
+  win = typeof window !== 'undefined' ? window : null,
+} = {}) {
   let whole = 0; // sentences in the whole lesson
   let part = 0; // sentences in what is loaded: a reading taken up midway loads the rest of the lesson only
   let status = 'idle';

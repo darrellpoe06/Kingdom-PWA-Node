@@ -102,7 +102,10 @@ describe('the lesson player keeps a record of why it stopped', () => {
     expect(recentTripLine()).toMatch(/the app was closed while it was reading, at sentence \d+ of 30 \(3:50 AM\) · screen went dark 10 s in/);
     notes = [];
     open();
-    expect(notes.filter((l) => /Last time/.test(l)), 'told once').toEqual([]);
+    expect(
+      notes.filter((l) => /Last time/.test(l)),
+      'told once'
+    ).toEqual([]);
   });
 
   it('leaving the page by hand is not told as the app being closed', async () => {
@@ -123,7 +126,9 @@ describe('the lesson player keeps a record of why it stopped', () => {
     made[0].pause();
     await tick(60000);
     see(true);
-    expect(shown()).toMatch(/^The phone paused the lesson at 3:50 AM at sentence \d+ of 30, as it does for a call or another sound\. Press Play to go on from there\.$/);
+    expect(shown()).toMatch(
+      /^The phone paused the lesson at 3:50 AM at sentence \d+ of 30, as it does for a call or another sound\. Press Play to go on from there\.$/
+    );
     n.resume();
     expect(shown()).toBe('');
   });
