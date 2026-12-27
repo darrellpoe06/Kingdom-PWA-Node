@@ -13147,6 +13147,24 @@
       "notes": "No fallback road built: a non-sovereign bell is the Governor's call, and the Cloudflare push candidate rests on a Pages env value unreadable while the site is down."
     },
     {
+      "id": "lesson-ll677-nas-98693326",
+      "date": "2026-12-27",
+      "task": "L677 Understanding Fallen Angels and Demonic Entities: a Living Lesson built on the NAS by the lesson builder from row(s) 901a8ead, written by tower-right",
+      "drs": [
+        "DR-2444"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 219159,
+        "out": 32300
+      },
+      "costUsd": null,
+      "wallClockHours": 0.53,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-1934-older-books-say-what-they-are",
       "date": "2026-12-16",
       "task": "Sort the older books by what they are, one line each, in their own Scripture tab",
