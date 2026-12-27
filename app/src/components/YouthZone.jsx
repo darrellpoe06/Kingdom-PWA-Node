@@ -16,7 +16,7 @@ import React, { useState } from 'react';
 import { YOUTH_DOORS, DOOR_PREF_KEY, TEEN_BAND_PREF_KEY, normalizeDoor, normalizeTeenBand } from '../lib/youth-zone.js';
 import { verseText } from '../lib/bible-kjv.js';
 import { fetchMyRecords, saveLearnerRecord } from '../lib/learner-records-sync.js';
-import { askTutor } from '../lib/class-tutor.js';
+import { askAri } from '../lib/ask-ari.js';
 import KidsZone from './kids/KidsZone.jsx';
 import TeensZone from './kids/TeensZone.jsx';
 
@@ -39,7 +39,7 @@ export default function YouthZone({
   loadVerse = verseText,
   fetchRecords = fetchMyRecords,
   saveRecord = saveLearnerRecord,
-  ask = askTutor,
+  ask = askAri,
   initialDoor = null,
   shotList = undefined,
 }) {

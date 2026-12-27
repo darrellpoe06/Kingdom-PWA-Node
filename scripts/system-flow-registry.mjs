@@ -1039,6 +1039,13 @@ const NODES = [
     ],
     seeds: [],
   }),
+  // DR-2447: a child asks; the Word and the lessons answer; what they do not answer goes to the teachers with no name.
+  app('app/src/components/kids/KidsAdventure.jsx', {
+    id: 'ask-ari', name: 'Ask Ari',
+    purpose: 'Answers a child from the Word and the lessons, on the phone, and leaves the teachers what no lesson answers.',
+    writes: [{ res: 'db:lesson_questions', file: 'app/src/lib/ask-ari.js', token: "publicRpc('leave_a_question'" }],
+    reads: [], seeds: ['church-classes'],
+  }),
   // DR-2424: the church's classes. The office seats a teacher, the teacher keeps the class, a parent reads their own child.
   app('app/src/components/ChurchClasses.jsx', {
     id: 'church-classes', name: 'Classes and the flock',
@@ -1058,6 +1065,7 @@ const NODES = [
       { res: 'db:church_class_marks', file: 'app/src/lib/church-class-sync.js', token: "church_class_marks" },
       { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "church_class_reads" },
       { res: 'db:church_class_honors', file: 'app/src/lib/church-class-sync.js', token: "church_class_honors" },
+      { res: 'db:lesson_questions', file: 'app/src/lib/church-class-sync.js', token: "from('lesson_questions')" },
     ],
     seeds: [], ends: 'A teacher, a parent or the office acts on it: a lesson taught again, a call made, an honor given.',
   }),

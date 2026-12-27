@@ -50,7 +50,7 @@ import {
   CLASS_META, PROPOSED_COHORT_START, SESSION_FLOW,
   buildSchedule, progressSummary, exportCurriculumMarkdown, formatClassDate,
 } from '../lib/church-classes.js';
-import { askTutor } from '../lib/class-tutor.js';
+import { askAri } from '../lib/ask-ari.js';
 import { ARI } from '../lib/ari.js';
 import {
   LEARN_LEVELS, DEFAULT_LEVEL, normalizeMedia, gradeQuiz, courseAssessment,
@@ -1468,7 +1468,7 @@ function TutorPanel({ module, onLaunch, tutorCourseMeta = null, handsOnLabel = '
     setDraft('');
     setBusy(true);
     setOffline(false);
-    const res = await askTutor(module, next, { courseMeta: tutorCourseMeta });
+    const res = await askAri(module, next, { courseMeta: tutorCourseMeta });
     setBusy(false);
     if (res.ok) {
       setMessages((m) => [...m, { role: 'assistant', content: res.reply, source: res.source }]);

@@ -15,7 +15,7 @@ import './kids-zone.css';
 import { resolveChurch } from '../../lib/resolve-church.js';
 import { verseText } from '../../lib/bible-kjv.js';
 import { fetchMyRecords, saveLearnerRecord } from '../../lib/learner-records-sync.js';
-import { askTutor } from '../../lib/class-tutor.js';
+import { askAri } from '../../lib/ask-ari.js';
 import { LIVING_LESSONS_MODULES } from '../../lib/living-lessons-class.js';
 import { LITTLE_LEARNERS_MODULES } from '../../lib/little-learners-class.js';
 import { YOUTH_DOORS, weeklyVerse, weeklyLesson, weekIndex, normalizeRecord, badgesFor, encouragement } from '../../lib/youth-zone.js';
@@ -278,7 +278,7 @@ export default function KidsZone({
   loadVerse = verseText,
   fetchRecords = fetchMyRecords,
   saveRecord = saveLearnerRecord,
-  ask = askTutor,
+  ask = askAri,
   setDoor = null,
   shotList = undefined,
 }) {
