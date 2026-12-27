@@ -5932,6 +5932,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2429",
+      "date": "2026-12-27",
+      "task": "Readability of every screen",
+      "drs": [
+        "DR-2429"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "dr-1397-title-never-crushed",
       "date": "2026-11-10",
       "task": "A lesson row's title keeps a 12rem floor in the Latest and course lists, so Continue and Play wrap below it at large text sizes instead of crushing it",

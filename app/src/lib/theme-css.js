@@ -68,6 +68,13 @@ export const THEME_CSS = `
 [data-theme="bedrock"]{--form-surface:#FDFBF7;--form-ink:#211C16;--form-line:#DBD2C2;--form-hint:#5D5346;color-scheme:light;color-scheme:light only}
 [data-theme="midnight"]{--form-surface:#0A0A0A;--form-ink:#E5E5E5;--form-line:#2A2A2A;--form-hint:#7C7C7C;color-scheme:dark;color-scheme:dark only}
 [data-theme="night"]{--form-surface:#1E1213;--form-ink:#F6ECE9;--form-line:#4F2C2C;--form-hint:#D8B9B2;color-scheme:dark;color-scheme:dark only}
+/* GOLD WORDS ON THE BRAND SLAB (DR-2429). The slab wears each look's own brand color, red, blue, green or
+   wine; the gold stayed the one made for black and fell to 2 to 1. And ink on a gold button stays dark. */
+[data-theme] .text-\\[\\#B89838\\]{color:#FBE9B4!important}
+/* A mouse over an outlined button turns its words white, as written; a look's own ink rule used to win and
+   leave red words on red. */
+[data-theme] .hover\\:text-white:hover{color:#FFFFFF!important}
+[data-theme] button.on-gold.on-gold{color:#1A1815!important}
 [data-theme="midnight"],[data-theme="night"]{--hl-on:#F7F0EC;--hl-voice:#FF9A94;--hl-gold:#4A3A00;--hl-rose:#661B42;--hl-mint:#0E4A20;--hl-aqua:#11406E;--hl-lilac:#46257A;--hl-blood:#650A0A;--hl-sky:#7FB2F5;--hl-coral:#FF9A66;--hl-royal:#CBA0F2;--hl-emerald:#7CC583;--hl-slate:#C9C1B8;--hl-line:#FF9A66;--hl-box:#9A8E7C}
 [data-theme="midnight"]{--voice-red:#FF6161;--voice-prophet:#7FB2F5;--voice-wisdom:#7CC583;--voice-mary:#C99BF0;--voice-woman:#F08CB4;--voice-cold:#A9A3C4}
 [data-theme="night"]{--voice-red:#FF6161;--voice-prophet:#7FB2F5;--voice-wisdom:#7CC583;--voice-mary:#C99BF0;--voice-woman:#F08CB4;--voice-cold:#A9A3C4}

@@ -147,7 +147,7 @@ export default function LockedSurface({ surface: entry = null, viewer = {}, what
           )}
 
           {/* The honest footing: this screen is not what keeps anyone out. */}
-          <p className="text-[0.6875rem] text-[#8A8478] mt-3 leading-relaxed">
+          <p className="text-[0.6875rem] text-[#E8E4DC] mt-3 leading-relaxed">
             This is the app being straight with you about its own shape. What actually protects the data behind this tab is the database, and it holds whether this tab is drawn or not.
           </p>
         </div>

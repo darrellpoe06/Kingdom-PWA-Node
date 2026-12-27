@@ -685,7 +685,7 @@ export default function BibleReader({ email = null }) {
             return (
               <button key={e} type="button" role="radio" aria-checked={on} onClick={() => chooseEdition(e)}
                 title={meta ? meta.label : e.toUpperCase()}
-                className={`min-h-[44px] px-3 text-[0.6875rem] uppercase tracking-wider font-semibold border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B89838] ${on ? 'bg-[#B89838] text-[#1A1815] border-[#B89838]' : 'bg-transparent text-[#FAF8F4] border-[#4A453D] hover:border-[#B89838]'}`}
+                className={`min-h-[44px] px-3 text-[0.6875rem] uppercase tracking-wider font-semibold border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B89838] ${on ? 'bg-[#B89838] on-gold text-[#1A1815] border-[#B89838]' : 'bg-transparent text-[#FAF8F4] border-[#4A453D] hover:border-[#B89838]'}`}
                 style={mono}>
                 {meta ? `${meta.short} · ${meta.modernEnglish ? 'modern English' : '1611'}` : e.toUpperCase()}
               </button>
