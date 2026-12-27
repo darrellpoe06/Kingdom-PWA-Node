@@ -18,7 +18,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { verseText } from '../../lib/bible-kjv.js';
 import { useTextToSpeech } from '../../lib/tts.js';
 import { lessonPlanForAge, bandOpening } from '../../lib/learn-framework.js';
-import { askTutor, tutorTroubleWords } from '../../lib/class-tutor.js';
+import { tutorTroubleWords } from '../../lib/class-tutor.js';
+import { askAri } from '../../lib/ask-ari.js';
 import { LIVING_LESSONS_TUTOR_META } from '../../lib/living-lessons-class.js';
 import { LITTLE_LEARNERS_TUTOR_META } from '../../lib/little-learners-class.js';
 import { saveLearnerRecord } from '../../lib/learner-records-sync.js';
@@ -91,7 +92,7 @@ export function firstRef(anchor) {
 }
 
 /** Ask Ari, in the zone: a small chat that says plainly when Ari is resting. */
-export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
+export function AriChat({ module, meta, band = 'child', ask = askAri, firstQuestion = '' }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -110,7 +111,7 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
       res = await ask(
         module,
         next.filter((m) => !m.offline),
-        { courseMeta: meta }
+        { courseMeta: meta, band }
       );
     } catch (err) {
       res = { ok: false, error: String(err) };
@@ -122,6 +123,8 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
           role: 'assistant',
           content: res && res.ok ? res.reply : 'Ari is resting right now. Ask a grown-up, or try again in a minute.',
           offline: !(res && res.ok),
+          lesson: (res && res.ok && res.lesson && res.lesson.lessonId !== (module && module.id) && res.lesson) || null,
+          from: (res && res.source) || null,
           why: res && res.ok ? null : tutorTroubleWords(res && res.error),
         },
       ])
@@ -155,10 +158,16 @@ export function AriChat({ module, meta, ask = askTutor, firstQuestion = '' }) {
             {busy ? '…' : 'Ask'}
           </button>
         </form>
-        {messages.length === 0 && <p className="lc-small">Ari only talks about this lesson and its verses. A grown-up can read everything here.</p>}
+        {messages.length === 0 && <p className="lc-small">Ari answers from the Word and our lessons. If no lesson has the answer yet, your question goes to the teachers, without your name. A grown-up can read everything here.</p>}
         {latestTurnFirst(messages).map((m, i) => (
           <div key={i} className={`kz-msg ${m.role === 'user' ? 'me' : 'ari'}`} data-offline={m.offline ? 'true' : undefined}>
+            {m.from === 'lesson' && <small className="kz-why">Here is what a lesson says:</small>}
             {m.content}
+            {m.lesson && (
+              <a className="kz-why" style={{ display: 'block', padding: '.625rem 0', textDecoration: 'underline' }} href={lessonHere(m.lesson)} data-testid="ari-lesson">
+                Open the lesson: {m.lesson.title}
+              </a>
+            )}
             {m.why && (
               <small className="kz-why" data-testid="ari-why">
                 For a grown-up: {m.why}
@@ -178,7 +187,7 @@ export default function KidsAdventure({
   signedIn = false,
   loadVerse = verseText,
   saveRecord = saveLearnerRecord,
-  ask = askTutor,
+  ask = askAri,
   onBack = null,
   backLabel = '◀ Back',
   shotList = undefined,
@@ -352,7 +361,7 @@ export default function KidsAdventure({
           </p>
         )}
       </div>
-      <AriChat module={module} meta={meta} ask={ask} firstQuestion={firstQuestion} />
+      <AriChat module={module} meta={meta} band={band} ask={ask} firstQuestion={firstQuestion} />
       <ColoringSheet module={module} signedIn={signedIn} />
     </div>
   );

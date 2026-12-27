@@ -123,6 +123,22 @@ export async function loadTogether(classId) {
   return r.ok ? r.value : null;
 }
 
+/** What children asked that no lesson answers yet, newest first. No name is in it, because none was kept (0410). */
+export async function loadQuestions(instanceId) {
+  const r = await ask(() =>
+    supabase
+      .from('lesson_questions')
+      .select('id, question, band, lesson_id, times, last_on')
+      .eq('instance_id', instanceId)
+      .eq('state', 'waiting')
+      .order('last_on', { ascending: false })
+      .order('times', { ascending: false })
+      .limit(100)
+  );
+  return r.ok ? { ok: true, questions: r.value || [] } : { ok: false, reason: r.reason };
+}
+export const decideQuestion = async (id, state, me) => done(await supabase.from('lesson_questions').update({ state, decided_by: me }).eq('id', id));
+
 const done = ({ error }) => (error ? { ok: false, message: error.message } : { ok: true });
 
 export const addClass = async (instanceId, { name, band, meets }) =>

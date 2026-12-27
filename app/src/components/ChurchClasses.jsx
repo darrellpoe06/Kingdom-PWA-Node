@@ -13,6 +13,7 @@ import { SectionTitle } from './shared.jsx';
 import Flock from './classes/Flock.jsx';
 import ClassRoom from './classes/ClassRoom.jsx';
 import ChildCard from './classes/ChildCard.jsx';
+import QuestionsAsked from './classes/QuestionsAsked.jsx';
 import { TogetherLine, HonorList } from './classes/Together.jsx';
 import { Btn, Card, Note, Say } from './classes/ui.jsx';
 
@@ -154,6 +155,7 @@ export default function ChurchClasses() {
       <SectionTitle>Classes</SectionTitle>
       {!at && <Note>{note}</Note>}
       {body}
+      {state && state.ok && (office || taught.length > 0) && <QuestionsAsked instanceId={instanceId} me={state.me} />}
       {state && state.ok && !at && mine.map((c) => <MyPage key={c.id} c={c} />)}
     </div>
   );

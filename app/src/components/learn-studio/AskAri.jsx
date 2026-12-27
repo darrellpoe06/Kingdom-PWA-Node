@@ -10,13 +10,14 @@
 // same honest fallback when the NAS is not reachable -- never a made-up answer.
 // =============================================================================
 import React, { useRef, useState } from 'react';
-import { askTutor } from '../../lib/class-tutor.js';
+import { askAri } from '../../lib/ask-ari.js';
+import { lessonHere } from '../../lib/lesson-here.js';
 import { ARI } from '../../lib/ari.js';
 import { latestTurnFirst } from '../../lib/newest-first.js';
 
 const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 
-export default function AskAri({ lesson, ask = askTutor }) {
+export default function AskAri({ lesson, ask = askAri }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,7 +33,7 @@ export default function AskAri({ lesson, ask = askTutor }) {
     setOffline(false);
     const res = await ask(lesson, next, {});
     setBusy(false);
-    if (res && res.ok) setMessages((m) => [...m, { role: 'assistant', content: res.reply, source: res.source }]);
+    if (res && res.ok) setMessages((m) => [...m, { role: 'assistant', content: res.reply, source: res.source, lesson: res.lesson && res.lesson.lessonId !== lesson.id ? res.lesson : null }]);
     else setOffline(true);
   };
   const id = `le-ari-${lesson.id}`;
@@ -72,6 +73,11 @@ export default function AskAri({ lesson, ask = askTutor }) {
           {latestTurnFirst(messages).map((m, i) => (
             <p key={i} className={`le-ari-msg le-ari-msg--${m.role}`}>
               {m.content}
+              {m.lesson && (
+                <a className={`le-ari-lesson ${RING}`} style={{ display: 'block', padding: '10px 0', textDecoration: 'underline' }} href={lessonHere(m.lesson)}>
+                  Open the lesson: {m.lesson.title}
+                </a>
+              )}
               {m.role === 'assistant' && <span className="le-ari-tag">{ARI.name} · the church's own tutor · test what it tells you</span>}
             </p>
           ))}
