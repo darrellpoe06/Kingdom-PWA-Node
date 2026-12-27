@@ -124,13 +124,18 @@ function segCss(style) {
   return Object.keys(hi).length ? hi : cssForVoice(style);
 }
 
-// A highlight is a light plate in every theme, so the voices on it wear their
-// daylight inks: the dark themes' bright red on lavender could not be read
-// (Darrell's screenshot, 2026-12-23, Matthew 24 under his own purple).
-const ON_A_PLATE = { '--voice-red': '#B01E1E', '--voice-prophet': '#1F5AA6', '--voice-wisdom': '#2F6B33', '--voice-mary': '#6B21A8', '--voice-woman': '#9D174D', '--voice-cold': '#5A5570' };
-function plateCss(mark) {
+// The parchment chips stay light in every look, so their inks are the daylight ones.
+const ON_PARCHMENT = { '--voice-red': '#B01E1E', '--hl-on': '#1A1815', '--hl-sky': '#1F5AA6', '--hl-coral': '#C2410C', '--hl-royal': '#6D28A8', '--hl-emerald': '#2F6B33', '--hl-slate': '#4A4640', '--hl-line': '#B85838', '--hl-box': '#C9BFA8' };
+// A whole-verse pen starts at the verse number and runs into the words, one stroke (DR-2427).
+function numberCss(mark) {
   const css = cssForHighlight(mark);
-  return css.backgroundColor ? { ...css, ...ON_A_PLATE } : css;
+  if (!css.backgroundColor) return null;
+  return {
+    backgroundColor: css.backgroundColor, backgroundImage: css.backgroundImage, color: css.color,
+    borderRadius: '0.45rem 0 0 0.5rem / 0.75rem 0 0 0.65rem',
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end',
+    width: '2.6rem', height: '1.19rem', marginTop: '0.1rem', marginRight: '-1.1rem', paddingRight: '1.1rem',
+  };
 }
 
 // Theme-chip marker css: the abbr marker always sits on a PARCHMENT PLATE when
@@ -143,7 +148,7 @@ function plateCss(mark) {
 // (Grace/Love/Spirit/…) keep it.
 function markerChipCss(styleKey) {
   const css = cssForHighlight(styleKey);
-  if (css.color && !css.backgroundColor) return { ...css, backgroundColor: '#FAF8F4' };
+  if (css.color && !css.backgroundColor) return { ...css, ...ON_PARCHMENT, backgroundColor: '#FAF8F4' };
   return css;
 }
 
@@ -942,12 +947,12 @@ export default function BibleReader({ email = null }) {
                   {/* Tap the verse number for its study panel: Copy + the unions. */}
                   <button type="button" onClick={() => setOpenVerse(open ? null : v)} aria-expanded={open}
                     title={`${ref} — cross-references & copy`}
-                    className="text-[0.625rem] text-[#5A6E3D] font-semibold mt-1 w-6 shrink-0 text-right hover:text-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]" style={mono}>{v}</button>
+                    className="text-[0.625rem] text-[#5A6E3D] font-semibold mt-1 w-6 shrink-0 text-right hover:text-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]" style={{ ...mono, ...numberCss(mark) }}>{v}</button>
                   <p className="text-sm text-[#1A1815] leading-relaxed flex-1" style={serif}
                     onMouseUp={(e) => onSelect(ref, e.currentTarget)} onTouchEnd={(e) => onSelect(ref, e.currentTarget)}>
                     {/* Auto spans (theme or voice) render UNDER the reader's own
                         spans — a personal highlight always wins on overlap. */}
-                    <span style={plateCss(mark)}>
+                    <span style={cssForHighlight(mark)}>
                       {segmentsForVerse(text, spans).map((seg, i) => (
                         seg.style === 'none'
                           ? <React.Fragment key={i}>{seg.text}</React.Fragment>

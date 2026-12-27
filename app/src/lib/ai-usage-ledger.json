@@ -1814,6 +1814,21 @@
       "notes": ""
     },
     {
+      "id": "dr-2427",
+      "date": "2026-12-27",
+      "task": "Marker highlighter for the Bible",
+      "drs": [
+        "DR-2427"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "l429-fold",
       "date": "2026-12-22",
       "task": "Fold L429 into L382 (DR-2164)",
