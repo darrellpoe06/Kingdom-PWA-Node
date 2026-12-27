@@ -394,6 +394,15 @@ const JOURNEY_DEFS = {
     await area.fill('Words from the journey.');
     if (!(await area.inputValue()).includes('journey')) throw new Error('the feedback sheet did not take words');
   },
+  async 'academy-holds-a-stranger'(page, t) {
+    // The Academy has its own address outside BASE: a signed-out visitor meets the holding page, sees no price,
+    // and the preview sign-in opens a form.
+    await page.goto(`${t.origin}/academy/`, { waitUntil: 'networkidle', timeout: 10000 }).catch(() => {});
+    await page.getByText('The Academy is not open yet').waitFor({ timeout: 15000 });
+    if (/\$\d/.test(await t.body(page))) throw new Error('the holding page shows a price to a stranger');
+    await t.tap(page, 'a:has-text("Preview sign-in")', 'the preview sign-in link');
+    await page.locator('input[type="password"]').first().waitFor({ timeout: 15000 });
+  },
   async 'office-assistant-answers'(page, t) {
     // Signed in as the business-tier stand-in (header); --break=signin withholds it.
     await t.signIn(page);
@@ -438,7 +447,7 @@ const JOURNEY_DEFS = {
   },
 };
 export const JOURNEY_IDS = Object.freeze(Object.keys(JOURNEY_DEFS));
-export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'discover-card-opens-its-lesson', 'latest-title-and-play-by-taps', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers']);
+export const TAP_JOURNEYS = Object.freeze(['learn-by-taps', 'lesson-without-cover-by-taps', 'discover-card-opens-its-lesson', 'latest-title-and-play-by-taps', 'institute-buttons-by-taps', 'top-tabs-by-taps', 'money-tabs-by-taps', 'feedback-sheet-opens', 'office-assistant-answers', 'academy-holds-a-stranger']);
 export const SIGNED_IN_JOURNEYS = Object.freeze(['office-assistant-answers']);
 /** Which journeys a planted fault must fail. Pure. */
 export function expectedToFail(breakKind) {
@@ -491,7 +500,7 @@ if (isMain) {
       return;
     }
     if (path.startsWith(BASE)) path = path.slice(BASE.length) || '/';
-    if (path === '/') path = '/index.html';
+    if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(DIST, path));
     if (!file.startsWith(normalize(DIST)) || !existsSync(file)) {
       res.writeHead(200, { 'Content-Type': 'text/html' });
@@ -518,6 +527,7 @@ if (isMain) {
     const QUIET = new Date('2026-09-29T10:00:00-05:00').getTime();
   const BOUNDARY = /hit an error|something went wrong on this screen/i;
   const t = {
+    origin,
     link: args.breakKind === 'link' ? LESSON_LINK.replace(/lesson=[^&]+/, 'lesson=no-such-lesson-planted') : LESSON_LINK,
     boundary: (text) => BOUNDARY.test(text),
     settle: (page) => page.evaluate(() => new Promise((r) => setTimeout(r, 600))),
@@ -610,7 +620,7 @@ if (isMain) {
       if (args.breakKind === 'taps') {
         await page.addInitScript(() => {
           const s = document.createElement('style');
-          s.textContent = 'main button, [data-testid^="dock-"], [role="tab"] { pointer-events: none !important; }';
+          s.textContent = 'main button, main a.pa-btn, [data-testid^="dock-"], [role="tab"] { pointer-events: none !important; }';
           document.addEventListener('DOMContentLoaded', () => document.head.appendChild(s));
         });
       }

@@ -100,3 +100,7 @@
 /  /poetech-app/  302
 
 /poetech-app/*  /:splat  200
+
+# Poe Properties Academy: every /academy/... address is the one Academy page.
+/Academy         /academy/  301
+/academy/*       /academy/  200
