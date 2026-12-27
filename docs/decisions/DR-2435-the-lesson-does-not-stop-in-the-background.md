@@ -36,7 +36,7 @@ Everyone who listens to a lesson with the screen off or another app open.
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| Which of these stopped his phone at 03:59 is not known; the lesson player keeps no record of why it stopped | agent | open: give it the page reader's trip record (DR-0738); re-review: 2026-12-30 |
+| Which of these stopped his phone at 03:59 is not known; the lesson player keeps no record of why it stopped | agent | done: it keeps the page reader's trip record and says why (DR-2443) |
 | Not yet heard on his own phone | Darrell | open: one lesson, screen off, five minutes; re-review: 2026-12-29 |
 | Someone signed out, with no voice kept, still gets the phone's own voice, which stops | agent | open: the player says so and offers to keep a voice; decide a road for guests; re-review: 2027-01-05 |
 
