@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DB="full_db_ci"
-MAY_SKIP=2
+MAY_SKIP=1
 # KEEP_AUTH=1: the real sign-in service already made its own tables here (one-account-e2e).
 [ "${KEEP_AUTH:-}" = 1 ] || psql -q -d postgres -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"
 export PGDATABASE="$DB"
@@ -25,6 +25,8 @@ for f in schema-v1.sql schema-v1.1-tenant-join.sql schema-v1.2-numeric-sync.sql 
   schema-v2.15*.sql schema-v2.16*.sql schema-v2.17*.sql; do
   run --single-transaction -f "$f" >/dev/null 2>&1 || echo "full-db-ci: base file not applied here: $f"
 done
+# This copy uses 0077's prayer table, not the older one of schema v2.7.
+run -c 'DROP TABLE IF EXISTS prayer_requests CASCADE' >/dev/null 2>&1
 skipped=()
 for f in migrations-auto/*.sql; do
   run --single-transaction -f "$f" >/dev/null 2>&1 || skipped+=("$(basename "$f")")
