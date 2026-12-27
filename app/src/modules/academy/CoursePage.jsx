@@ -15,14 +15,24 @@ export default function CoursePage({ course: c }) {
     <div style={{ '--accent': c.accent }}>
       <section className="pa-hero" style={{ paddingBlock: 'clamp(2.5rem,7vw,5rem)' }}>
         <div className="pa-wrap pa-center">
-          <div style={{ color: c.accent, width: '8rem', margin: '0 auto' }}><Motif name={c.motif} /></div>
+          <div style={{ color: c.accent, width: '8rem', margin: '0 auto' }}>
+            <Motif name={c.motif} />
+          </div>
           <p className="pa-hero-over">COURSE {c.no}</p>
           <h1 style={{ fontSize: 'clamp(2rem,5.5vw,3.5rem)' }}>{c.title}</h1>
-          <p className="pa-lead" style={{ marginTop: '1.25rem' }}>{c.description}</p>
-          <p className="pa-price" style={{ margin: '1.25rem 0' }}>{money(c.price)} <small>Proposed price · {c.range}</small></p>
+          <p className="pa-lead" style={{ marginTop: '1.25rem' }}>
+            {c.description}
+          </p>
+          <p className="pa-price" style={{ margin: '1.25rem 0' }}>
+            {money(c.price)} <small>Proposed price · {c.range}</small>
+          </p>
           <div className="pa-row">
-            <Go to="enroll" id={c.id} className="pa-btn pa-btn-red">Enroll in this Course</Go>
-            <Go to="courses" className="pa-btn pa-btn-line">All Courses</Go>
+            <Go to="enroll" id={c.id} className="pa-btn pa-btn-red">
+              Enroll in this Course
+            </Go>
+            <Go to="courses" className="pa-btn pa-btn-line">
+              All Courses
+            </Go>
           </div>
         </div>
       </section>
@@ -32,7 +42,11 @@ export default function CoursePage({ course: c }) {
           <div>
             <h2 className="pa-h2">What you will learn</h2>
             <div className="pa-rule" />
-            <ul className="pa-list">{c.topics.map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul className="pa-list">
+              {c.topics.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
           </div>
           <div>
             <h2 className="pa-h2">Who it is for</h2>
@@ -46,14 +60,27 @@ export default function CoursePage({ course: c }) {
 
       <section className="pa-sec">
         <div className="pa-wrap">
-          <Heading title="Chapter and lesson breakdown" lead="Chapter titles and lesson headings are taken from the book. The lessons themselves are not published yet." />
+          <Heading
+            title="Chapter and lesson breakdown"
+            lead="Chapter titles and lesson headings are taken from the book. The lessons themselves are not published yet."
+          />
           <div style={{ maxWidth: '52rem', margin: '2rem auto 0' }}>
             {c.chapters.map((ch, i) => (
               <details key={ch.n} open={i === 0}>
-                <summary>Chapter {ch.n}: {ch.title}</summary>
+                <summary>
+                  Chapter {ch.n}: {ch.title}
+                </summary>
                 <div>
-                  {ch.subtitle && <p className="pa-muted" style={{ marginBottom: '.5rem' }}><em>{ch.subtitle}</em></p>}
-                  <ul className="pa-list">{ch.lessons.map((l) => <li key={l}>{l}</li>)}</ul>
+                  {ch.subtitle && (
+                    <p className="pa-muted" style={{ marginBottom: '.5rem' }}>
+                      <em>{ch.subtitle}</em>
+                    </p>
+                  )}
+                  <ul className="pa-list">
+                    {ch.lessons.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
                 </div>
               </details>
             ))}
@@ -66,7 +93,13 @@ export default function CoursePage({ course: c }) {
           <Heading title="Included worksheets and tools" />
           {worksheets.length > 0 && (
             <div style={{ columns: '18rem', columnGap: '2rem' }}>
-              <ul className="pa-list">{worksheets.map(({ ch, w }) => <li key={`${ch}-${w}`} style={{ breakInside: 'avoid' }}>{w} <small>(Ch. {ch})</small></li>)}</ul>
+              <ul className="pa-list">
+                {worksheets.map(({ ch, w }) => (
+                  <li key={`${ch}-${w}`} style={{ breakInside: 'avoid' }}>
+                    {w} <small>(Ch. {ch})</small>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           <ToolCards tools={c.tools.map(toolById).filter(Boolean)} />
@@ -76,8 +109,14 @@ export default function CoursePage({ course: c }) {
       <section className="pa-sec">
         <div className="pa-wrap pa-center">
           <Heading title="Course questions" />
-          <div style={{ textAlign: 'left' }}><Faq items={faqs} /></div>
-          <div className="pa-row" style={{ marginTop: '2.5rem' }}><Go to="enroll" id={c.id} className="pa-btn pa-btn-red">Enroll in this Course</Go></div>
+          <div style={{ textAlign: 'left' }}>
+            <Faq items={faqs} />
+          </div>
+          <div className="pa-row" style={{ marginTop: '2.5rem' }}>
+            <Go to="enroll" id={c.id} className="pa-btn pa-btn-red">
+              Enroll in this Course
+            </Go>
+          </div>
         </div>
       </section>
     </div>

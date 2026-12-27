@@ -12,5 +12,9 @@ export function Go({ to, id = '', anchor = '', children, ...rest }) {
     e.preventDefault();
     go(to, id, anchor);
   };
-  return <a href={hrefFor(to, id)} onClick={onClick} {...rest}>{children}</a>;
+  return (
+    <a href={hrefFor(to, id)} onClick={onClick} {...rest}>
+      {children}
+    </a>
+  );
 }

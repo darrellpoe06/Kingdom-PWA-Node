@@ -9,15 +9,51 @@ import * as P from './pages.jsx';
 import { StudentDashboard, AdminDashboard } from './dashboards.jsx';
 import { courseById } from './catalog.js';
 
-const TITLES = { home: '', courses: 'Courses', bookstore: 'Bookstore', tools: 'Financial Tools', free: 'Start Free', enroll: 'Enroll', login: 'Student Login', dashboard: 'Student Dashboard Preview', admin: 'Administration Preview', privacy: 'Privacy Policy', terms: 'Terms', disclaimer: 'Educational Disclaimer', banner: 'Banner Preview' };
+const TITLES = {
+  home: '',
+  courses: 'Courses',
+  bookstore: 'Bookstore',
+  tools: 'Financial Tools',
+  free: 'Start Free',
+  enroll: 'Enroll',
+  login: 'Student Login',
+  dashboard: 'Student Dashboard Preview',
+  admin: 'Administration Preview',
+  privacy: 'Privacy Policy',
+  terms: 'Terms',
+  disclaimer: 'Educational Disclaimer',
+  banner: 'Banner Preview',
+};
 
 function Screen({ page, id }) {
-  if (page === 'course') { const c = courseById(id); return c ? <CoursePage course={c} /> : <P.Courses />; }
+  if (page === 'course') {
+    const c = courseById(id);
+    return c ? <CoursePage course={c} /> : <P.Courses />;
+  }
   if (page === 'enroll') return <P.Enroll id={id} />;
   if (page === 'dashboard') return <StudentDashboard />;
   if (page === 'admin') return <AdminDashboard />;
-  if (page === 'banner') return <section className="pa-sec"><div className="pa-wrap"><p className="pa-demo" style={{ marginBottom: '1.5rem' }}>Preview of the homepage banner. It is not on the live homepage.</p><AcademyBanner /></div></section>;
-  const Map = { courses: P.Courses, bookstore: P.Bookstore, tools: P.Tools, free: P.Free, login: P.Login, privacy: P.Privacy, terms: P.Terms, disclaimer: P.Disclaimer };
+  if (page === 'banner')
+    return (
+      <section className="pa-sec">
+        <div className="pa-wrap">
+          <p className="pa-demo" style={{ marginBottom: '1.5rem' }}>
+            Preview of the homepage banner. It is not on the live homepage.
+          </p>
+          <AcademyBanner />
+        </div>
+      </section>
+    );
+  const Map = {
+    courses: P.Courses,
+    bookstore: P.Bookstore,
+    tools: P.Tools,
+    free: P.Free,
+    login: P.Login,
+    privacy: P.Privacy,
+    terms: P.Terms,
+    disclaimer: P.Disclaimer,
+  };
   const C = Map[page] || AcademyHome;
   return <C />;
 }
@@ -41,7 +77,9 @@ export default function AcademyApp() {
   }, [at]);
   return (
     <NavContext.Provider value={{ ...at, go, hrefFor: pathFor, mainSite: '/properties/' }}>
-      <AcademyShell><Screen {...at} /></AcademyShell>
+      <AcademyShell>
+        <Screen {...at} />
+      </AcademyShell>
     </NavContext.Provider>
   );
 }

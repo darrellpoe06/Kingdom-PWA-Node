@@ -5,13 +5,24 @@ import { COMPLETE, DISCLAIMER, FAQS, TOOLS, courseById, money, CONTACT_EMAIL } f
 import { Heading, CourseCards, CompletePackage, ToolCards, BookCards, Faq } from './blocks.jsx';
 import { FreeCards } from './AcademyHome.jsx';
 
-const Page = ({ children }) => <section className="pa-sec"><div className="pa-wrap">{children}</div></section>;
+const Page = ({ children }) => (
+  <section className="pa-sec">
+    <div className="pa-wrap">{children}</div>
+  </section>
+);
 
 export const Courses = () => (
   <Page>
-    <Heading level={1} eyebrow="Course catalog" title="Explore Your Learning Path" lead="Five programs that follow From Property to Prosperity from the first budget to the family legacy." />
+    <Heading
+      level={1}
+      eyebrow="Course catalog"
+      title="Explore Your Learning Path"
+      lead="Five programs that follow From Property to Prosperity from the first budget to the family legacy."
+    />
     <CourseCards />
-    <div style={{ marginTop: '3rem' }}><CompletePackage /></div>
+    <div style={{ marginTop: '3rem' }}>
+      <CompletePackage />
+    </div>
   </Page>
 );
 
@@ -44,10 +55,21 @@ export function Enroll({ id }) {
     <Page>
       <Heading level={1} title="Enrollment is not open yet" lead="No payment is taken and no account is created on this page." />
       <div className="pa-card pa-center" style={{ maxWidth: '34rem', margin: '0 auto' }}>
-        {what && <><p className="pa-eyebrow">You were looking at</p><p className="pa-price" style={{ fontSize: '1.4rem' }}>{what}</p></>}
+        {what && (
+          <>
+            <p className="pa-eyebrow">You were looking at</p>
+            <p className="pa-price" style={{ fontSize: '1.4rem' }}>
+              {what}
+            </p>
+          </>
+        )}
         <div className="pa-row">
-          <Go to="courses" className="pa-btn pa-btn-line">Explore Courses</Go>
-          <a className="pa-btn pa-btn-red" href={`mailto:${CONTACT_EMAIL}?subject=Poe%20Properties%20Academy%20interest`}>Email Us Your Interest</a>
+          <Go to="courses" className="pa-btn pa-btn-line">
+            Explore Courses
+          </Go>
+          <a className="pa-btn pa-btn-red" href={`mailto:${CONTACT_EMAIL}?subject=Poe%20Properties%20Academy%20interest`}>
+            Email Us Your Interest
+          </a>
         </div>
       </div>
     </Page>
@@ -58,8 +80,12 @@ export const Login = () => (
   <Page>
     <Heading level={1} title="Student Login" lead="Student accounts are not active yet. You can look through the dashboard design with sample data." />
     <div className="pa-row" style={{ justifyContent: 'center' }}>
-      <Go to="dashboard" className="pa-btn pa-btn-red">Preview the Student Dashboard</Go>
-      <Go to="admin" className="pa-btn pa-btn-line">Preview the Administration Dashboard</Go>
+      <Go to="dashboard" className="pa-btn pa-btn-red">
+        Preview the Student Dashboard
+      </Go>
+      <Go to="admin" className="pa-btn pa-btn-line">
+        Preview the Administration Dashboard
+      </Go>
     </div>
   </Page>
 );
@@ -70,6 +96,12 @@ const Legal = ({ title, children }) => (
     <div className="pa-lead pa-center">{children}</div>
   </Page>
 );
-export const Privacy = () => <Legal title="Privacy Policy">This policy has not been written or approved yet. It will be in place before any student account or payment is accepted.</Legal>;
-export const Terms = () => <Legal title="Terms and Conditions">The terms have not been written or approved yet. No refund, access-duration or accreditation promise is being made.</Legal>;
+export const Privacy = () => (
+  <Legal title="Privacy Policy">This policy has not been written or approved yet. It will be in place before any student account or payment is accepted.</Legal>
+);
+export const Terms = () => (
+  <Legal title="Terms and Conditions">
+    The terms have not been written or approved yet. No refund, access-duration or accreditation promise is being made.
+  </Legal>
+);
 export const Disclaimer = () => <Legal title="Educational Disclaimer">{DISCLAIMER}</Legal>;

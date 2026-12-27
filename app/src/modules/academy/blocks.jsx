@@ -28,10 +28,18 @@ export function CourseCards() {
           </div>
           <div className="pa-course-body">
             <h3 style={{ fontSize: '1.4rem' }}>{c.title}</h3>
-            <p className="pa-price">{money(c.price)} <small>Proposed price · {c.range}</small></p>
+            <p className="pa-price">
+              {money(c.price)} <small>Proposed price · {c.range}</small>
+            </p>
             <p className="pa-muted">{c.description}</p>
-            <ul className="pa-list">{c.topics.map((t) => <li key={t}>{t}</li>)}</ul>
-            <Go to="course" id={c.id} className="pa-btn pa-btn-line pa-push" aria-label={`View Course ${c.no}: ${c.title}`}>View Course</Go>
+            <ul className="pa-list">
+              {c.topics.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            <Go to="course" id={c.id} className="pa-btn pa-btn-line pa-push" aria-label={`View Course ${c.no}: ${c.title}`}>
+              View Course
+            </Go>
           </div>
         </article>
       ))}
@@ -44,12 +52,26 @@ export function CompletePackage() {
     <div className="pa-feature">
       <Heading eyebrow="From Property to Prosperity" title="The Complete Academy Experience" />
       <div className="pa-cols">
-        <ul className="pa-list">{COMPLETE.includes.map((t) => <li key={t}>{t}</li>)}</ul>
+        <ul className="pa-list">
+          {COMPLETE.includes.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
         <div className="pa-center">
-          <p className="pa-muted">Individual Course Value: <span className="pa-was">{money(INDIVIDUAL_VALUE)}</span></p>
-          <p className="pa-price" style={{ fontSize: '3rem', margin: '0.5rem 0 1.25rem' }}>{money(COMPLETE.price)} <small>Proposed Complete Academy price</small></p>
-          <div className="pa-row"><Go to="enroll" id="complete" className="pa-btn pa-btn-red">Enroll in the Complete Academy</Go></div>
-          <p className="pa-muted" style={{ marginTop: '1rem', fontSize: '0.8125rem' }}>Proposed package. Not yet for sale.</p>
+          <p className="pa-muted">
+            Individual Course Value: <span className="pa-was">{money(INDIVIDUAL_VALUE)}</span>
+          </p>
+          <p className="pa-price" style={{ fontSize: '3rem', margin: '0.5rem 0 1.25rem' }}>
+            {money(COMPLETE.price)} <small>Proposed Complete Academy price</small>
+          </p>
+          <div className="pa-row">
+            <Go to="enroll" id="complete" className="pa-btn pa-btn-red">
+              Enroll in the Complete Academy
+            </Go>
+          </div>
+          <p className="pa-muted" style={{ marginTop: '1rem', fontSize: '0.8125rem' }}>
+            Proposed package. Not yet for sale.
+          </p>
         </div>
       </div>
     </div>
@@ -78,7 +100,9 @@ export function BookCards() {
           <Cover kind={b.short} />
           <h3 style={{ fontSize: '1.1rem' }}>{b.name}</h3>
           <p className="pa-price">{money(b.price)}</p>
-          <span className="pa-badge pa-push" style={{ alignSelf: 'center' }}>Not yet available</span>
+          <span className="pa-badge pa-push" style={{ alignSelf: 'center' }}>
+            Not yet available
+          </span>
         </article>
       ))}
     </div>

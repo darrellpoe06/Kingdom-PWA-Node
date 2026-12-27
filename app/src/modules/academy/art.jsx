@@ -15,7 +15,12 @@ export function Wordmark() {
   return (
     <>
       <Mark />
-      <span><b><i>Poe</i> Properties</b><small>ACADEMY</small></span>
+      <span>
+        <b>
+          <i>Poe</i> Properties
+        </b>
+        <small>ACADEMY</small>
+      </span>
     </>
   );
 }

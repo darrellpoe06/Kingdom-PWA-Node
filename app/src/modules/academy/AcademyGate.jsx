@@ -16,15 +16,27 @@ export function HoldingPage({ checking, signedIn }) {
     <div className="pa" style={{ display: 'grid', placeItems: 'center', padding: '2rem' }}>
       <style>{ACADEMY_CSS}</style>
       <main className="pa-center" style={{ maxWidth: '34rem' }}>
-        <div className="pa-logo" style={{ justifyContent: 'center' }}><Wordmark /></div>
+        <div className="pa-logo" style={{ justifyContent: 'center' }}>
+          <Wordmark />
+        </div>
         <div className="pa-rule" />
-        {checking ? <p role="status">One moment…</p> : (
+        {checking ? (
+          <p role="status">One moment…</p>
+        ) : (
           <>
             <h1 className="pa-h2">The Academy is not open yet</h1>
-            <p className="pa-lead" style={{ margin: '1rem auto 2rem' }}>{signedIn ? 'This sign-in does not have access to the private preview.' : 'It is in private preview.'}</p>
+            <p className="pa-lead" style={{ margin: '1rem auto 2rem' }}>
+              {signedIn ? 'This sign-in does not have access to the private preview.' : 'It is in private preview.'}
+            </p>
             <div className="pa-row">
-              <a className="pa-btn pa-btn-red" href="/properties/">Return to Poe Properties</a>
-              {!signedIn && <a className="pa-btn pa-btn-line" href="/academy/?login=1">Preview sign-in</a>}
+              <a className="pa-btn pa-btn-red" href="/properties/">
+                Return to Poe Properties
+              </a>
+              {!signedIn && (
+                <a className="pa-btn pa-btn-line" href="/academy/?login=1">
+                  Preview sign-in
+                </a>
+              )}
             </div>
           </>
         )}
@@ -37,10 +49,15 @@ export default function AcademyGate() {
   const [session, setSession] = useState(undefined);
   useEffect(() => {
     let on = true;
-    const set = (s) => { if (on) setSession(s || null); };
+    const set = (s) => {
+      if (on) setSession(s || null);
+    };
     resolveInitialSession(set, { getSession: () => supabase.auth.getSession(), readStored: () => readPersistedSession() });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => set(s));
-    return () => { on = false; data?.subscription?.unsubscribe(); };
+    return () => {
+      on = false;
+      data?.subscription?.unsubscribe();
+    };
   }, []);
   if (mayPreview(session)) return <AcademyApp />;
   return <HoldingPage checking={session === undefined} signedIn={Boolean(session)} />;

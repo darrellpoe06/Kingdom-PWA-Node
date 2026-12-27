@@ -27,12 +27,20 @@ export default function AcademyHome() {
         <Skyline />
         <div className="pa-wrap pa-center pa-rise">
           <p className="pa-hero-over">POE PROPERTIES ACADEMY</p>
-          <h1>FROM PROPERTY <span>TO PROSPERITY</span></h1>
+          <h1>
+            FROM PROPERTY <span>TO PROSPERITY</span>
+          </h1>
           <p className="pa-tag">Faith. Financial Freedom. Real Estate. Generational Wealth.</p>
-          <p className="pa-lead" style={{ marginBottom: '2rem' }}>Learn how to manage your finances, purchase real estate, build a rental property portfolio and establish a lasting legacy for your family.</p>
+          <p className="pa-lead" style={{ marginBottom: '2rem' }}>
+            Learn how to manage your finances, purchase real estate, build a rental property portfolio and establish a lasting legacy for your family.
+          </p>
           <div className="pa-row">
-            <Go to="courses" className="pa-btn pa-btn-red">Explore Our Courses</Go>
-            <Go to="free" className="pa-btn pa-btn-line">Get Started for Free</Go>
+            <Go to="courses" className="pa-btn pa-btn-red">
+              Explore Our Courses
+            </Go>
+            <Go to="free" className="pa-btn pa-btn-line">
+              Get Started for Free
+            </Go>
           </div>
         </div>
       </section>
@@ -40,8 +48,14 @@ export default function AcademyHome() {
       <section className="pa-sec pa-alt" data-section="welcome">
         <div className="pa-wrap pa-center">
           <Heading title="Welcome to Poe Properties Academy" />
-          <p className="pa-lead">Poe Properties Academy provides practical financial and real estate education grounded in biblical stewardship, financial psychology and real-world property ownership experience.</p>
-          <p className="pa-lead" style={{ marginTop: '1.25rem' }}>Whether you are preparing to purchase your first home, working toward financial freedom, considering your first rental property or expanding an existing real estate portfolio, our educational programs provide knowledge and practical tools to help you make informed decisions.</p>
+          <p className="pa-lead">
+            Poe Properties Academy provides practical financial and real estate education grounded in biblical stewardship, financial psychology and real-world
+            property ownership experience.
+          </p>
+          <p className="pa-lead" style={{ marginTop: '1.25rem' }}>
+            Whether you are preparing to purchase your first home, working toward financial freedom, considering your first rental property or expanding an
+            existing real estate portfolio, our educational programs provide knowledge and practical tools to help you make informed decisions.
+          </p>
         </div>
       </section>
 
@@ -68,12 +82,17 @@ export default function AcademyHome() {
       </section>
 
       <section className="pa-sec" data-section="complete">
-        <div className="pa-wrap"><CompletePackage /></div>
+        <div className="pa-wrap">
+          <CompletePackage />
+        </div>
       </section>
 
       <section className="pa-sec pa-alt" data-section="tools">
         <div className="pa-wrap">
-          <Heading title="Financial and Real Estate Tools" lead="Practical calculators and planners for each step of the path. All are still under development." />
+          <Heading
+            title="Financial and Real Estate Tools"
+            lead="Practical calculators and planners for each step of the path. All are still under development."
+          />
           <ToolCards tools={TOOLS} />
         </div>
       </section>
@@ -106,9 +125,15 @@ export default function AcademyHome() {
           <div className="pa-rule" />
           <p className="pa-tag">Build knowledge. Create opportunities. Establish a legacy.</p>
           <div className="pa-row">
-            <Go to="courses" className="pa-btn pa-btn-line">Explore Courses</Go>
-            <Go to="enroll" className="pa-btn pa-btn-red">Enroll Now</Go>
-            <Go to="login" className="pa-btn pa-btn-line">Student Login</Go>
+            <Go to="courses" className="pa-btn pa-btn-line">
+              Explore Courses
+            </Go>
+            <Go to="enroll" className="pa-btn pa-btn-red">
+              Enroll Now
+            </Go>
+            <Go to="login" className="pa-btn pa-btn-line">
+              Student Login
+            </Go>
           </div>
         </div>
       </section>
