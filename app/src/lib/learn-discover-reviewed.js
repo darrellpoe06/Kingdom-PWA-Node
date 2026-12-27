@@ -20,6 +20,7 @@
 // =============================================================================
 export const REVIEWED = Object.freeze({
   faith: [
+    'll673-',
     // L661 life eternal is knowing Yahweh; His heart, proven love, being whole (DR-2416)
     'll661-',
     // L651 one in Christ without erasing the people He made (DR-2385)
@@ -150,6 +151,7 @@ export const REVIEWED = Object.freeze({
     'll473-',
   ],
   bible: [
+    'll673-',
     // L672 who named the Middle East; Africa in the Word from the beginning (DR-2437)
     'll672-',
     // L652 the numbers of Genesis 5 and 11 and where the Word stops (DR-2388)
@@ -357,6 +359,7 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    'll673-',
     // L669 the Word as the curriculum (DR-2431)
     'll669-',
     'll405-',
@@ -397,10 +400,10 @@ export const REVIEWED = Object.freeze({
   // L643: truth and mercy together in a family (DR-2370)
   parenting: ['ll643-', 'll611-', 'll598-', 'll553-', 'll484-', 'll153-', 'll294-'],
   // L607 The Truth Is Worth the Hurt: hard things as bread, desire remade, He defines good (DR-2270)
-  purpose: ['ll607-', 'll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
+  purpose: ['ll673-', 'll607-', 'll514-', 'll38-', 'll49-', 'll138-', 'll156-', 'll173-', 'll187-', 'll197-', 'll216-', 'll298-', 'll301-', 'll332-', 'll338-'],
   // ll508 Rooted and Built Up (DR-2077): steady legs, the weak side trained first, roots that hold; wellness.
   // L591 a health warning and a guide for sale: prove all things, the temple kept without fear (DR-2244)
-  wellness: ['ll591-', 'll518-', 'll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
+  wellness: ['ll673-', 'll591-', 'll518-', 'll508-', 'll1-', 'll80-', 'll173-', 'll179-', 'll238-', 'll305-', 'll336-'],
   // ll485 Lie Not One to Another (DR-2046): honest credit disputes, debts paid, the cost counted; money.
   // ll486 Speak to My Brother (DR-2047): a father's will, two sons, and peace without covetousness; money.
   // ll490 Treasure in the Dwelling of the Wise (DR-2052): the car bought with the whole cost counted, sold honestly; money.
