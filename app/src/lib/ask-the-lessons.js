@@ -1,4 +1,4 @@
-// ask-the-lessons: a question answered out of the lessons themselves (DR-NNNN).
+// ask-the-lessons: a question answered out of the lessons themselves (DR-2447).
 //
 // Darrell 2026-12-27: the children ask Ari at the end of class and it does not work; source the lessons, for they hold
 // nearly every answer; and where they do not, let the questions start new lessons. So the answer is found here, on the

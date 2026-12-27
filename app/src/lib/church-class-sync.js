@@ -5,11 +5,12 @@ import supabase from './supabase.js';
 import { ask } from './church-access.js';
 import { churchInstanceResolve } from './church-instance.js';
 import { churchDay } from './church-class.js';
+import { fromRow, toRow } from './class-lesson.js';
 
 const day = (iso) => (iso ? churchDay(new Date(iso)) : null);
 
 /** Pure. The rows of the six tables, as whole classes. Exported for tests. */
-export function toClasses({ classes = [], teachers = [], students = [], marks = [], reads = [], honors = [], appReads = [], me = null, office = false }) {
+export function toClasses({ classes = [], teachers = [], students = [], marks = [], reads = [], honors = [], appReads = [], lessons = [], me = null, office = false }) {
   const of = (rows, id) => rows.filter((r) => r.class_id === id);
   return classes.map((c) => {
     const seats = of(teachers, c.id).map((t) => ({ userId: t.user_id, name: t.display_name }));
@@ -51,6 +52,8 @@ export function toClasses({ classes = [], teachers = [], students = [], marks = 
           .filter((r) => r.classId === c.id)
           .map((r) => ({ id: null, studentId: r.student_id, lessonId: r.lesson_id, title: '', readOn: r.read_on, score: r.score_pct, inApp: true })),
       ],
+      // null: the lessons could not be read just now, which is not the same as none.
+      lessons: lessons === null ? null : of(lessons, c.id).map(fromRow),
       honors: of(honors, c.id)
         .filter((h) => !h.taken_back)
         .map((h) => ({ id: h.id, studentId: h.student_id, words: h.words, on: h.given_on })),
@@ -97,6 +100,7 @@ export async function loadClasses() {
   ]);
   const bad = [teachers, students, marks, reads, honors, ...apps].find((r) => !r.ok);
   if (bad) return { ok: false, reason: bad.reason };
+  const made = await all('church_class_lessons', ['id']);
   const appReads = apps.flatMap((r, i) => (r.value || []).map((x) => ({ ...x, classId: ids[i] })));
   return {
     ok: true,
@@ -111,6 +115,7 @@ export async function loadClasses() {
       reads: reads.value,
       honors: honors.value,
       appReads,
+      lessons: made.ok ? made.value.sort((a, b) => (a.changed_at < b.changed_at ? 1 : -1)) : null,
       me,
       office,
     }),
@@ -171,3 +176,14 @@ export const takeBackRead = async (id) => done(await supabase.from('church_class
 export const giveHonor = async (classId, studentId, words, onDay) =>
   done(await supabase.from('church_class_honors').insert({ class_id: classId, student_id: studentId, words: words.trim(), given_on: onDay }));
 export const takeBackHonor = async (id) => done(await supabase.from('church_class_honors').update({ taken_back: true }).eq('id', id));
+
+/** Keep a class's own lesson (0411). `state` 'ready' is the teacher's word that the class may use it; the database notes who said so. */
+export async function saveLesson(classId, draft, state = 'working') {
+  const row = { ...toRow(draft), state };
+  const q = draft.id
+    ? supabase.from('church_class_lessons').update(row).eq('id', draft.id)
+    : supabase.from('church_class_lessons').insert({ ...row, class_id: classId });
+  const { data, error } = await q.select('*').maybeSingle();
+  return error || !data ? { ok: false, message: error ? error.message : 'nothing was kept' } : { ok: true, lesson: fromRow(data) };
+}
+export const putLessonAway = async (id) => done(await supabase.from('church_class_lessons').update({ state: 'put-away' }).eq('id', id));

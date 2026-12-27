@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 387,
+    "tables": 388,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -1057,6 +1057,12 @@
       "definedIn": "infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql",
       "rls": true,
       "policies": 0
+    },
+    {
+      "table": "church_class_lessons",
+      "definedIn": "infra/supabase/migrations-auto/0411-a-class-makes-its-own-lesson.sql",
+      "rls": true,
+      "policies": 4
     },
     {
       "table": "church_class_marks",

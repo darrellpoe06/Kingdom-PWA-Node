@@ -4,6 +4,7 @@ import { COMES_BY, PARENT_YES, churchDay, classTogether, whoToCall, teachAgain, 
 import { markHere, recordReads, takeBackRead, giveHonor, takeBackHonor, addStudent, changeStudent, eraseStudent } from '../../lib/church-class-sync.js';
 import MarkALesson from './MarkALesson.jsx';
 import ChildCard from './ChildCard.jsx';
+import ClassLessons from './ClassLessons.jsx';
 import { TogetherLine, HonorList, ShowTheClass, ShowButton } from './Together.jsx';
 import { Btn, Card, FIELD, Note, Say, many } from './ui.jsx';
 
@@ -160,7 +161,7 @@ function Child({ c, s, office, people, act }) {
   );
 }
 
-export default function ClassRoom({ c, office = false, people = [], act, note = '' }) {
+export default function ClassRoom({ c, office = false, people = [], act, note = '', me = null, asked = null, onAskedDone }) {
   const [day, setDay] = useState(churchDay());
   const [show, setShow] = useState(false);
   const here = new Set(c.marks.filter((m) => m.day === day && m.present).map((m) => m.studentId));
@@ -202,6 +203,15 @@ export default function ClassRoom({ c, office = false, people = [], act, note = 
           />
         </>
       )}
+      <ClassLessons
+        c={c}
+        me={me}
+        day={day}
+        hereIds={c.students.filter((s) => here.has(s.id)).map((s) => s.id)}
+        act={act}
+        asked={asked}
+        onAskedDone={onAskedDone}
+      />
       {call.length > 0 && (
         <Card title="Give them a call">
           <ul className="space-y-1">
