@@ -9911,6 +9911,21 @@
       "notes": "Darrell asked whether this is his to do later or automated"
     },
     {
+      "id": "ll669-upon-these-two",
+      "date": "2026-12-27",
+      "task": "L669 Upon These Two Hang All, from Darrell's spoken word",
+      "drs": [
+        "DR-2431"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.5,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll452-nas-3ad807c3",
       "date": "2026-12-16",
       "task": "L452 Equality Before Yahweh — Challenging Racism and Systemic Injustice: a Living Lesson built on the NAS by the lesson builder from row(s) a6045254, written by tower-left",

@@ -277,6 +277,8 @@ export const REVIEWED = Object.freeze({
   // L589 black capitalism 1968: the wall built together, the borrower (DR-2242)
   // 2026-12-25, train 24: the Chitlin' Circuit, clean hands, and holding the door open.
   history: [
+    // L669 the faith of a people once enslaved, told with its sources (DR-2431)
+    'll669-',
     // L660 a color line in the Delta, the fear that keeps us silent, the one line for marriage (DR-2413)
     'll660-',
     // L647 Judah’s praise under persecution, Darrell’s notes (DR-2380)
@@ -351,6 +353,8 @@ export const REVIEWED = Object.freeze({
   // 2026-12-25, train 25: justice delayed and justice done, and a gift earned.
   // 2026-12-25, train 25: the Word as the measuring stick after the midterms.
   leadership: [
+    // L669 the Word as the curriculum (DR-2431)
+    'll669-',
     'll405-',
     'll641-',
     'll639-',
