@@ -18,6 +18,8 @@
 //   readCompletion            institute_completion(enrollment) — the standard.
 //   issueCredential           institute_issue_credential — office only; the
 //                             server re-runs the standard first.
+//   readCores / approveCore   institute_cores (0409) — the exact lessons a certificate
+//                             requires; anyone reads, the office approves.
 //   readMyCredentials         institute_credentials — your own.
 //   verifyCredential          institute_verify_credential — anyone, a code in,
 //                             the minimal public fields out.
@@ -135,6 +137,30 @@ export async function markAttendance(instanceId, enrollmentId, sessionDate, pres
     { tries: 1, ...opts }
   );
   return { ...a, row: one(a) };
+}
+
+/** The lessons each certificate requires, as the office approved them (0409). Before the table exists there are none. */
+export async function readCores(instanceId, opts) {
+  if (!instanceId) return refuse('no-instance', 'no church to read', { cores: [] });
+  const a = await ask(() => supabase.from('institute_cores').select('*').eq('instance_id', instanceId), opts);
+  return { ...a, cores: list(a) };
+}
+
+export async function approveCore(instanceId, { programKey, version, lessonIds = [], userId = null } = {}, opts) {
+  if (!instanceId || !programKey || !version || lessonIds.length === 0 || !userId) return refuse('bad-input', 'nothing to approve', { core: null });
+  const a = await ask(
+    () =>
+      supabase
+        .from('institute_cores')
+        .upsert(
+          { instance_id: instanceId, program_key: programKey, version, lesson_ids: lessonIds, approved_by: userId, approved_at: new Date().toISOString() },
+          { onConflict: 'instance_id,program_key' }
+        )
+        .select('*')
+        .single(),
+    { tries: 1, ...opts }
+  );
+  return { ...a, core: one(a) };
 }
 
 export async function readCompletion(enrollmentId, opts) {
