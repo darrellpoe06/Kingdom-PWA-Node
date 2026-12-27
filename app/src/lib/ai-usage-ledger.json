@@ -8425,6 +8425,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll670-nas-aa4aec7d",
+      "date": "2026-12-27",
+      "task": "L670 The Septuagint vs Masoretic Text — Understanding Biblical Chronology: a Living Lesson built on the NAS by the lesson builder from row(s) dc2d38c3, written by tower-right",
+      "drs": [
+        "DR-2434"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 216806,
+        "out": 32139
+      },
+      "costUsd": null,
+      "wallClockHours": 0.58,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "ll455-rebuild-2026-12-19",
       "date": "2026-12-19",
       "task": "Rebuild L455 in place under DR-2084: the Israel of the Word in context, identity not of blood, darkness as deeds, every teacher tested; whole-Word retrieval first",
