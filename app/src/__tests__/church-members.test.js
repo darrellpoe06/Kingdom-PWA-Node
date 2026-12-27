@@ -22,6 +22,7 @@ import {
   rightsFor, countsByRole, groupByRole, openInvites, wayInSteps, pickChurchSpace, loadChurchGovernance, ROLE_ORDER, canRemove,
 } from '../lib/church-members.js';
 import { CAPABILITIES } from '../lib/member-roles.js';
+import { CHURCH_AREAS } from '../lib/church-areas.js';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -41,13 +42,15 @@ describe('rightsFor — opportunities and constraints per person', () => {
   });
   it('a member lists every extra right as MAY NOT until it is granted, then as MAY', () => {
     const none = rightsFor('member', [], 'u1');
-    expect(none.mayNot).toEqual(expect.arrayContaining(CAPABILITIES.map((c) => c.label)));
+    // The church's areas are said by name (DR-2455); every other extra right as before.
+    const areas = CHURCH_AREAS.map((a) => a.key);
+    expect(none.mayNot).toEqual(expect.arrayContaining([...CHURCH_AREAS.map((a) => a.name), ...CAPABILITIES.filter((c) => !areas.includes(c.key)).map((c) => c.label)]));
     const some = rightsFor('member', [{ userId: 'u1', capability: 'write:choir' }, { userId: 'u9', capability: 'write:bus' }], 'u1');
-    expect(some.may).toContain('Choir — edit (extra right)');
-    expect(some.mayNot).not.toContain('Choir — edit');
+    expect(some.may).toContain('Run Choir');
+    expect(some.mayNot).not.toContain('Choir');
     // another person's grant never leaks onto this person
     expect(some.may.join(' ')).not.toMatch(/Bus ministry/);
-    expect(some.mayNot).toContain('Bus ministry — edit');
+    expect(some.mayNot).toContain('Bus ministry');
   });
   it('a viewer is read-only by the database; an unknown standing opens nothing', () => {
     expect(rightsFor('viewer', [], 'u1').mayNot.join(' ')).toMatch(/read-only, enforced by the database/);

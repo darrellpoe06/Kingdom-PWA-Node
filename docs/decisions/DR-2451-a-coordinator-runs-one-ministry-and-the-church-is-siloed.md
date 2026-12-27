@@ -36,6 +36,9 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
    At 1:35 PM he added the coordinator and no invite came up: the list had shown the name before its save answered. The invite now opens either way, says the person is on the list, and says nothing has been sent yet.
 9. **The silo test runs on every change**, over every table, as each kind of person. A new table is in it from its first day.
 
+10. **Closed on the live database at 3:01 PM.** 0413 merged at 12:54 PM, but the live prayer table has a different shape from the test copy's, so the house did not take the rule until it fit both. A request the page calls private is read only by its writer, and by the office once it is marked to share. All 15 of the listed tables that exist on the live database carry the rule. The test copy now has the live prayer table.
+11. **Live means the house has it.** A finished deploy is not proof that a migration landed. The house's own replay report is read before anyone is told.
+
 ## Gaps
 
 | Gap | Owner | Next |
@@ -45,7 +48,7 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 | 36 tables refuse a made-up row, so the silo test does not try them | agent | open: give each a true sample; re-review: 2027-01-03 |
 | The other ministries have rosters and no one who runs only that one | agent | open: the same rule for each; re-review: 2027-01-05 |
 | Titles (Bishop, Assistant Pastor, Elder, Deacon) are part of the name here; they should be kept on the person across every ministry, with each ministry's jobs and duties (12:20, 12:25 CT) | agent | open: the next change; re-review: 2026-12-29 |
-| An admin opens everything in the church. He wants to choose what each person opens, administrators too (12:20 CT) | agent | open: areas the owner turns on for each admin, held by the database; re-review: 2026-12-29 |
+| An admin opens everything in the church. He wants to choose what each person opens, administrators too (12:20 CT) | agent | closed by DR-2455 |
 | The app waits for the network before showing what the phone holds | agent | closed by DR-2452 |
 
 ## Verification

@@ -51,6 +51,8 @@ import {
 } from '../lib/church-members.js';
 import { ChurchDoorProfile, AddAChurch } from './ChurchDoorProfile.jsx';
 import { amPlatformSteward } from '../lib/church-profile-sync.js';
+import ChooseWhatTheyOpen from './ChooseWhatTheyOpen.jsx';
+import { CHURCH_AREAS, areasOf } from '../lib/church-areas.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const LABEL = 'text-[0.625rem] uppercase tracking-wider text-[#5A5751] font-semibold';
@@ -116,6 +118,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profil
   const options = grantableRoles(myRole, m.role, { isSelf });
   const editable = canEditCapabilities(myRole, m.role, { isSelf });
   const rights = rightsFor(m.role, grants, m.userId);
+  const runs = areasOf(grants, m.userId);
   const name = preferredName(profile, m.displayName, m.email, 'Member');
   const removable = canRemove(myRole, m.role, { isSelf });
   return (
@@ -127,6 +130,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profil
             {name}{isSelf && <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold ml-1">you</span>}
           </div>
           {m.email && <div className="text-[0.6875rem] text-[#5A5751] truncate">{m.email}</div>}
+          {runs.length > 0 && m.role === 'member' && <div className="text-sm text-[#1A1815]" data-runs>Administrator of {runs.join(', ')}</div>}
         </div>
         {options.length ? (
           <select
@@ -159,6 +163,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profil
               {rights.mayNot.map((t) => <li key={t}>— {t}</li>)}
             </ul>
           </div>
+          <ChooseWhatTheyOpen {...{ m, name, grants, myRole, isSelf, onRole, onRight }} />
           {editable && (
             <div className="sm:col-span-2 border border-[#E8E4DC] p-2">
               <div className="text-[0.5625rem] uppercase tracking-wider text-[#B85838] font-semibold">Extra rights for {name} — on top of {roleLabel(m.role)}</div>
@@ -166,7 +171,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profil
                 Each box opens one specific door without changing their standing. The books, money and membership are never opened here.
               </p>
               <ul className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1">
-                {CAPABILITIES.map((c) => {
+                {CAPABILITIES.filter((c) => m.role !== 'member' || !CHURCH_AREAS.some((a) => a.key === c.key)).map((c) => {
                   const on = grants.some((g) => g.userId === m.userId && g.capability === c.key);
                   return (
                     <li key={c.key}>

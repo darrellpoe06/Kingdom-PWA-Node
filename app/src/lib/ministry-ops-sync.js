@@ -10,7 +10,7 @@
 // =============================================================================
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { askRole, knownOrUnavailable } from './church-access.js';
+import { askRoleIn, knownOrUnavailable } from './church-access.js';
 import { toOpsShape, canManageOps } from './ministry-ops.js';
 
 export * from './ministry-ops.js';
@@ -38,7 +38,7 @@ export async function getOpsAccess(displayName) {
   const tenantId = await churchInstanceId(displayName);
   if (!tenantId) return { signedIn: true, canManage: false, tenantId: null, role: null };
   // A read that could not be made is NOT a no (DR-1053).
-  const roleAnswer = await askRole(tenantId);
+  const roleAnswer = await askRoleIn(tenantId, 'ministries');
   const verdict = knownOrUnavailable([roleAnswer], (role) => ({ canManage: canManageOps(role) }));
   return {
     signedIn: true,

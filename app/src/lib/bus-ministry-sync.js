@@ -152,6 +152,17 @@ export async function inviteDriver(id) {
   const { data, error } = await supabase.rpc('bus_invite', { p_driver: id });
   return error || !data ? { reason: 'unreachable' } : data;
 }
+/** The office passed the invite on: 'shared', 'copied', 'text' or 'email' (0415). Never holds up the sending. */
+export const inviteHanded = (id, how) =>
+  Promise.resolve(supabase.rpc('bus_invite_handed', { p_driver: id, p_how: how })).then(
+    (r) => r?.data === true,
+    () => false
+  );
+/** Who the bus team is: names, jobs and pictures, and nothing else about them (0415). */
+export async function loadBusTeam() {
+  const { data, error } = await supabase.rpc('bus_team');
+  return error || !Array.isArray(data) ? null : data;
+}
 export async function removeDriver(id) {
   const { error } = await supabase.from('bus_drivers').delete().eq('id', id);
   return error ? { skipped: 'delete-error', error } : { deleted: true };
