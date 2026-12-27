@@ -1029,6 +1029,28 @@ const NODES = [
     ],
     seeds: [],
   }),
+  // DR-2424: the church's classes. The office seats a teacher, the teacher keeps the class, a parent reads their own child.
+  app('app/src/components/ChurchClasses.jsx', {
+    id: 'church-classes', name: 'Classes and the flock',
+    purpose: 'Teachers mark who came and what was read; each child is measured against their own work; the office sees who needs a call.',
+    writes: [
+      { res: 'db:church_classes', file: 'app/src/lib/church-class-sync.js', token: "from('church_classes').insert" },
+      { res: 'db:church_class_teachers', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_teachers').upsert" },
+      { res: 'db:church_class_students', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_students').insert" },
+      { res: 'db:church_class_marks', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_marks').upsert" },
+      { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_reads').insert" },
+      { res: 'db:church_class_honors', file: 'app/src/lib/church-class-sync.js', token: "from('church_class_honors').insert" },
+    ],
+    reads: [
+      { res: 'db:church_classes', file: 'app/src/lib/church-class-sync.js', token: "church_classes" },
+      { res: 'db:church_class_teachers', file: 'app/src/lib/church-class-sync.js', token: "church_class_teachers" },
+      { res: 'db:church_class_students', file: 'app/src/lib/church-class-sync.js', token: "church_class_students" },
+      { res: 'db:church_class_marks', file: 'app/src/lib/church-class-sync.js', token: "church_class_marks" },
+      { res: 'db:church_class_reads', file: 'app/src/lib/church-class-sync.js', token: "church_class_reads" },
+      { res: 'db:church_class_honors', file: 'app/src/lib/church-class-sync.js', token: "church_class_honors" },
+    ],
+    seeds: [],
+  }),
   // DR-1066: a church is added by a form, not a migration. 0297 made the three
   // hardcoded COLG facts rows — who leads a church (church_leaders), what the
   // church says about itself and where it receives gifts (church_profiles) —

@@ -1,4 +1,4 @@
-// church-class: what a teacher, a parent and the office can know of a class (DR-2417).
+// church-class: what a teacher, a parent and the office can know of a class (DR-2424).
 //
 // Darrell 2026-12-26: a place for teachers' and students' records and an understanding of the
 // flock; credit where credit is due; 80% is 80%, not a failure; a child measured against their own
@@ -8,8 +8,8 @@
 export const BANDS = Object.freeze([
   { key: 'little', label: 'Little Ones, 3–6' },
   { key: 'child', label: 'Kids, 6–10' },
-  { key: 'youth', label: 'Youth, 11–13' },
-  { key: 'teen', label: 'Teens, 14–17' },
+  { key: 'youth', label: 'Youth, 11–14' },
+  { key: 'teen', label: 'Teens, 15–17' },
 ]);
 export const COMES_BY = Object.freeze([
   { key: 'van', label: 'On the van or bus' },

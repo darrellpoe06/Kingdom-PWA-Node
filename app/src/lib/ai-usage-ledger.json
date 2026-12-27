@@ -8395,6 +8395,21 @@
       "notes": ""
     },
     {
+      "id": "class-knows-its-children",
+      "date": "2026-12-26",
+      "task": "Church classes, attendance, reading and the flock view",
+      "drs": [
+        "DR-2424"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.7,
+      "estimateWithoutAiHours": 40,
+      "notes": ""
+    },
+    {
       "id": "the-rule-was-already-his",
       "date": "2026-11-24",
       "task": "The builder kept quoting speakers where only Scripture may be quoted; now a span the KJV corpus does not hold loses its quotes deterministically, and a teaching gets four attempts instead of two",

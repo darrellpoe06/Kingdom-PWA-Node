@@ -1,4 +1,4 @@
-// church-class-sync: the class records, read and written (DR-2417, migration 0408).
+// church-class-sync: the class records, read and written (DR-2424, migration 0408).
 // The database decides who may see a child; this only asks. A read that could not be made says so
 // and is never shown as an empty class (DR-1053).
 import supabase from './supabase.js';
