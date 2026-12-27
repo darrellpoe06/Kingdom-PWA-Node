@@ -35,12 +35,19 @@ describe('the bar on the page', () => {
   let host;
   let root;
   beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', (f) => { f(); return 0; });
+    vi.stubGlobal('requestAnimationFrame', (f) => {
+      f();
+      return 0;
+    });
     host = document.createElement('div');
     document.body.appendChild(host);
     root = createRoot(host);
   });
-  afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
+  afterEach(() => {
+    act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  });
   it('moves when the page slides, with nothing playing', () => {
     let top = 120;
     const text = { scrollHeight: 0, clientHeight: 0, getBoundingClientRect: () => ({ top, height: 3000 }) };

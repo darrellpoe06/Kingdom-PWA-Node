@@ -54,7 +54,15 @@ export default function ReadBar({ paragraphs = null, level, minutes: said = 0, t
   const words = readBarWords(at, minutes);
   return (
     <div className="le-readbar" ref={bar} data-testid="le-read-bar" data-read-skip="">
-      <div className="le-readbar-track" role="progressbar" aria-label="How far you have read" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.floor(at * 100)} aria-valuetext={words}>
+      <div
+        className="le-readbar-track"
+        role="progressbar"
+        aria-label="How far you have read"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.floor(at * 100)}
+        aria-valuetext={words}
+      >
         <div style={{ width: `${at * 100}%` }} />
       </div>
       <span className="le-readbar-words">{words}</span>
