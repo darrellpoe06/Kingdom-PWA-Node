@@ -28,7 +28,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -59,7 +59,7 @@ def every(service_date, now):
     """How long a count stands before it is read again."""
     try:
         age = now - datetime.strptime(str(service_date)[:10], "%Y-%m-%d").replace(
-            tzinfo=UTC
+            tzinfo=timezone.utc
         )
     except (TypeError, ValueError):
         return timedelta(days=30)
@@ -69,9 +69,11 @@ def every(service_date, now):
 
 
 def parse_at(text):
+    """The database answers in UTC. Read to the second: the house's older Python refuses its trimmed fractions."""
     try:
-        t = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
-        return t if t.tzinfo else t.replace(tzinfo=UTC)
+        return datetime.strptime(str(text)[:19], "%Y-%m-%dT%H:%M:%S").replace(
+            tzinfo=timezone.utc
+        )
     except (TypeError, ValueError):
         return None
 
@@ -192,7 +194,7 @@ def emit(ok, processed, note):
         ev.write(
             json.dumps(
                 {
-                    "at": datetime.now(UTC).isoformat(),
+                    "at": datetime.now(timezone.utc).isoformat(),
                     "script": "service_views_sync",
                     "ok": ok,
                     "processed": processed,
@@ -224,7 +226,7 @@ def selftest():
             "c3" not in got and got.get("d4") == {"views": 0, "likes": 0},
         )
     )
-    now = datetime(2026, 12, 27, 12, tzinfo=UTC)
+    now = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
     ago = lambda **k: (now - timedelta(**k)).strftime(STAMP)
     rows = [
         {"video_id": "old", "service_date": "2024-01-07"},
@@ -246,6 +248,14 @@ def selftest():
         (
             "never read first, then the most overdue; a fresh count and a gone video wait",
             plan(rows, seen, {"gone": "x"}, 10, now) == (["never", "fall", "wed"], 3),
+        )
+    )
+    checks.append(
+        (
+            "a stamp with a trimmed fraction is still read, never taken for never",
+            parse_at("2026-12-27T14:01:02.12345+00:00")
+            == datetime(2026, 12, 27, 14, 1, 2, tzinfo=timezone.utc)
+            and parse_at(None) is None,
         )
     )
     checks.append(
@@ -413,7 +423,7 @@ def main():
     }
     unreadable = load_json(a.unreadable)
     missed = load_json(a.missed)
-    now = datetime.now(UTC)
+    now = datetime.now(timezone.utc)
     ids, due = plan(services, read_at, unreadable, a.chunk, now, missed)
     if not ids:
         print(
