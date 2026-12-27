@@ -5962,6 +5962,24 @@
       "notes": ""
     },
     {
+      "id": "lesson-ll667-nas-7f784f82",
+      "date": "2026-12-26",
+      "task": "L667 Business Fundamentals and Entrepreneurship: a Living Lesson built on the NAS by the lesson builder from row(s) 375f1ac9, written by tower-right",
+      "drs": [
+        "DR-2422"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 228241,
+        "out": 33821
+      },
+      "costUsd": null,
+      "wallClockHours": 0.55,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "2026-12-25-kids-read-to-me",
       "date": "2026-12-25",
       "task": "Kids lessons read aloud full screen",
