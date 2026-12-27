@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DB="full_db_ci"
-MAY_SKIP=9
+MAY_SKIP=2
 # KEEP_AUTH=1: the real sign-in service already made its own tables here (one-account-e2e).
 [ "${KEEP_AUTH:-}" = 1 ] || psql -q -d postgres -c "DROP DATABASE IF EXISTS $DB" -c "CREATE DATABASE $DB"
 export PGDATABASE="$DB"

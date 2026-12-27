@@ -23,11 +23,13 @@
 
 // -----------------------------------------------------------------------------
 // Access gate (mirrors choir deriveAccess): read = any ministry member;
-// edit = owner/admin (the coordinator is made admin). RLS is the real gate.
+// edit = whoever runs the bus: the office, a coordinator, or a member the office
+// gave the right to (0412, DR-2451). RLS is the real gate.
 // -----------------------------------------------------------------------------
-export function deriveAccess(role, inMinistry) {
-  const canEdit = role === 'owner' || role === 'admin';
-  return { canEdit, canSee: canEdit || !!inMinistry };
+export function deriveAccess(role, inMinistry, runs = false) {
+  const office = role === 'owner' || role === 'admin';
+  const canEdit = office || runs === true;
+  return { office, canEdit, canSee: canEdit || !!inMinistry };
 }
 
 // -----------------------------------------------------------------------------

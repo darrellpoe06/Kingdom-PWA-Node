@@ -27,13 +27,13 @@ import { resolveChurch } from '../lib/resolve-church.js';
 import {
   getBusAccess,
   subscribeDrivers, subscribeRoutes, subscribeVans, subscribeSchedule, subscribeReminders, subscribeBusMessages, subscribeRequests,
-  saveDriver, removeDriver, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
+  saveDriver, removeDriver, connectDriver, saveRoute, removeRoute, addStarterRoutes, saveVan, removeVan, addStarterVans,
   saveScheduleRow, removeScheduleRow, setScheduleStatus, scheduleReminders, markReminderSent, acknowledgeReminder,
   sendBusMessage, submitRequest, updateRequest,
   subscribeRideRequests, submitRideRequest, updateRideRequest,
   coverageForDate, buildReminderPlan, dueReminders, overdueReminders, remindSendOn,
   serviceSlots, upcomingServices, serviceRunLabel, rowMatchesRun,
-  serviceWindow, driverRoleLabel, scheduleStatusLabel, requestStatusLabel, DRIVER_ROLES, REQUEST_STATUS,
+  serviceWindow,  scheduleStatusLabel, requestStatusLabel, REQUEST_STATUS,
   validateRideRequest, rideRequestStatusLabel, rideRequestOpen, RIDE_REQUEST_STATUS,
   DEFAULT_ARRIVE, DEFAULT_END,
 } from '../lib/bus-ministry-sync.js';
@@ -43,6 +43,8 @@ import {
   meetingSpaceLabel, canBookSpace, spaceCap,
 } from '../lib/ministry-meetings-sync.js';
 import { newestFirst } from '../lib/newest-first.js';
+import BusRoster from './BusRoster.jsx';
+import { sentenceFor } from '../lib/church-access.js';
 
 const BTN = 'text-xs uppercase tracking-wider px-3 py-2 min-h-[36px] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const FIELD = 'w-full p-2 border border-[#E8E4DC] text-sm bg-white focus:outline focus:outline-2 focus:outline-[#B85838]';
@@ -101,12 +103,16 @@ export default function BusMinistry({ church = null }) {
   const [err, setErr] = useState('');
 
   useEffect(() => onAuthChange((s) => setSignedIn(!!s)), []);
+  // Until the church answers, this page says it is checking. It never shows a leader the rider's page for a slow signal.
+  const [asked, setAsked] = useState(0);
+  const [checking, setChecking] = useState(true);
   useEffect(() => {
-    if (!signedIn) { setAccess({ signedIn: false, canSee: false, canEdit: false }); return undefined; }
+    if (!signedIn) { setAccess({ signedIn: false, canSee: false, canEdit: false }); setChecking(false); return undefined; }
     let alive = true;
-    getBusAccess().then((a) => { if (alive) setAccess(a); });
+    setChecking(true);
+    getBusAccess().then((a) => { if (alive) { setAccess(a); setChecking(false); } });
     return () => { alive = false; };
-  }, [signedIn]);
+  }, [signedIn, asked]);
 
   useEffect(() => {
     if (!signedIn || !access.canSee) return undefined;
@@ -152,6 +158,14 @@ export default function BusMinistry({ church = null }) {
           "Bear ye one another's burdens, and so fulfil the law of Christ." — Galatians 6:2 (KJV)
         </p>
         {err && <p className="text-xs text-[#991B1B]" role="alert">{err}</p>}
+        {checking && <p className="text-sm text-[#5A5751]" role="status">Checking your place on the bus ministry…</p>}
+        {!checking && access.unavailable && (
+          <div className={`${CARD} space-y-2`} role="alert" data-testid="bus-unavailable">
+            <p className="text-sm text-[#1A1815]">{sentenceFor(access)}</p>
+            <button type="button" onClick={() => setAsked((n) => n + 1)} className={`${BTN} !min-h-[44px] bg-[#1A1815] text-white`}>Try again</button>
+            <p className="text-xs text-[#5A5751]">You can still ask for a ride below.</p>
+          </div>
+        )}
         <RiderRequestPanel slots={slots} myRequests={rideRequests.filter((r) => r.mine)} reportSkip={reportSkip} />
         <p className="text-xs text-[#5A5751] mt-2">
           Drive with the ministry? Ask Deacon Anderson (the coordinator) to add you to the driver roster, and the schedule, reminders, and messages will show here.
@@ -163,10 +177,10 @@ export default function BusMinistry({ church = null }) {
   const sections = [
     { id: 'sunday', label: 'Next service', icon: 'calendar', render: () => <SundayPanel {...{ slots, schedule, routes, reminders, canEdit, setErr, reportSkip }} /> },
     { id: 'schedule', label: 'Schedule', icon: 'calendar', render: () => <SchedulePanel {...{ slots, schedule, routes, vans, drivers, canEdit, reportSkip }} /> },
-    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <RosterPanel {...{ drivers, canEdit, reportSkip, dmRoster }} /> },
+    { id: 'roster', label: 'Drivers', icon: 'users', render: () => <BusRoster {...{ drivers, canEdit, office: !!access.office, reportSkip, dmRoster, save: saveDriver, remove: removeDriver, connect: connectDriver }} /> },
     { id: 'fleet', label: 'Routes & Vans', icon: 'pin', render: () => <FleetPanel {...{ routes, vans, canEdit, reportSkip }} /> },
     { id: 'reminders', label: 'Reminders', icon: 'phone', render: () => <RemindersPanel {...{ reminders, canEdit, reportSkip }} /> },
-    { id: 'meetings', label: 'Meetings', icon: 'monitor', render: () => <MeetingsPanel {...{ meetings, canEdit, reportSkip }} /> },
+    { id: 'meetings', label: 'Meetings', icon: 'monitor', render: () => <MeetingsPanel {...{ meetings, canEdit: !!access.office, reportSkip }} /> },
     { id: 'talk', label: 'Messages', icon: 'chat', render: () => <TalkPanel {...{ messages, reportSkip, dmRoster }} /> },
     { id: 'rides', label: 'Ride requests', icon: 'users', render: () => <RideRequestsPanel {...{ rideRequests, drivers, canEdit, reportSkip }} /> },
     { id: 'requests', label: 'Requests', icon: 'sliders', render: () => <RequestsPanel {...{ requests, canEdit, reportSkip }} /> },
@@ -357,65 +371,6 @@ function SchedulePanel({ slots, schedule, routes, vans, drivers, canEdit, report
           </div>
         );
       })}
-    </div>
-  );
-}
-
-// -----------------------------------------------------------------------------
-// Drivers roster
-// -----------------------------------------------------------------------------
-function RosterPanel({ drivers, canEdit, reportSkip, dmRoster }) {
-  const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ displayName: '', phone: '', email: '', role: 'driver' });
-  const submit = async () => {
-    if (!form.displayName.trim()) return;
-    const r = await saveDriver(form);
-    reportSkip(r);
-    if (r?.saved) { setForm({ displayName: '', phone: '', email: '', role: 'driver' }); setAdding(false); }
-  };
-  return (
-    <div className="space-y-3">
-      {drivers.length === 0 && <p className="text-sm text-[#5A5751]">No drivers on the roster yet.{canEdit ? ' Add your drivers below — Deacon Anderson has ~4 every Sunday.' : ''}</p>}
-      {drivers.map((d) => (
-        <div key={d.id} className={`${CARD} flex items-baseline justify-between gap-2`}>
-          <div>
-            <div className="text-sm text-[#1A1815]">{d.displayName} <span className="text-[0.625rem] text-[#5A5751]">· {driverRoleLabel(d.role)}</span></div>
-            <div className="text-xs text-[#5A5751]">
-              {d.phone && <a href={`tel:${d.phone}`} className="hover:underline">{d.phone}</a>}
-              {d.phone && d.email ? ' · ' : ''}
-              {d.email && <a href={`mailto:${d.email}`} className="hover:underline">{d.email}</a>}
-            </div>
-          </div>
-          {canEdit && <button type="button" onClick={async () => reportSkip(await removeDriver(d.id))} className={`${BTN} text-[#991B1B] hover:underline`}>Remove</button>}
-        </div>
-      ))}
-
-      {canEdit && (adding ? (
-        <div className={`${CARD} space-y-2`}>
-          <label className="block"><span className={LABEL}>Name</span><input value={form.displayName} onChange={(e) => setForm({ ...form, displayName: e.target.value })} className={FIELD} /></label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="block"><span className={LABEL}>Phone</span><input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={FIELD} placeholder="217-555-0100" /></label>
-            <label className="block"><span className={LABEL}>Email</span><input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={FIELD} /></label>
-          </div>
-          <label className="block"><span className={LABEL}>Role</span>
-            <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className={FIELD}>
-              {DRIVER_ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-          </label>
-          <div className="flex gap-1.5">
-            <button type="button" onClick={submit} className={`${BTN} bg-[#B85838] text-white`}>Save</button>
-            <button type="button" onClick={() => setAdding(false)} className={`${BTN} text-[#5A5751]`}>Cancel</button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" onClick={() => setAdding(true)} className={`${BTN} text-[#B85838] hover:text-[#1A1815]`}>+ Add driver</button>
-      ))}
-
-      {dmRoster.length > 0 && (
-        <div className="pt-3 border-t border-[#E8E4DC]">
-          <DirectMessages roster={dmRoster} title="Message a driver 1:1" />
-        </div>
-      )}
     </div>
   );
 }

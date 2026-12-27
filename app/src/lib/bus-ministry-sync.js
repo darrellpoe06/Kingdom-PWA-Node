@@ -12,7 +12,7 @@
 // lib/bus-ministry.js and is re-exported here for the surface's convenience.
 // =============================================================================
 import supabase from './supabase.js';
-import { churchInstanceId } from './church-instance.js';
+import { churchInstanceId, churchInstanceResolve } from './church-instance.js';
 import { askRole, askPredicate, knownOrUnavailable } from './church-access.js';
 import { inviteToChurch, isValidInviteEmail } from './choir-sync.js';
 import {
@@ -46,15 +46,19 @@ async function writeContext(displayName) {
 export async function getBusAccess(displayName) {
   const session = await currentSession();
   if (!session) return { signedIn: false, canSee: false, canEdit: false, tenantId: null, role: null };
-  const tenantId = await churchInstanceId(displayName);
+  const home = await churchInstanceResolve(displayName);
+  if (!home.ok) return { signedIn: true, ...knownOrUnavailable([home], deriveAccess), tenantId: null, role: null };
+  const tenantId = home.value ?? null;
   if (!tenantId) return { signedIn: true, canSee: false, canEdit: false, tenantId: null, role: null };
   // A read that could not be made is NOT a no (DR-1053). deriveAccess is
   // unchanged and still receives exactly the two values it always did.
-  const [roleAnswer, memberAnswer] = await Promise.all([
+  const [roleAnswer, memberAnswer, runs] = await Promise.all([
     askRole(tenantId),
     askPredicate('user_in_bus_ministry', { instance_uuid: tenantId }),
+    askPredicate('user_runs_bus', { instance_uuid: tenantId }),
   ]);
-  const verdict = knownOrUnavailable([roleAnswer, memberAnswer], deriveAccess);
+  // An unanswered `runs` only holds back the editing, never the page.
+  const verdict = knownOrUnavailable([roleAnswer, memberAnswer], (role, member) => deriveAccess(role, member, runs.ok && runs.value === true));
   return { signedIn: true, ...verdict, tenantId, role: roleAnswer.ok ? (roleAnswer.value ?? null) : null };
 }
 
@@ -117,6 +121,14 @@ export async function saveDriver(driver, displayName) {
   }
   const { error } = await supabase.from('bus_drivers').insert({ ...row, instance_id: ctx.tenantId, added_by: ctx.userId });
   return error ? { skipped: 'insert-error', error } : { saved: true };
+}
+/**
+ * From the number or email on the list to that person's sign-in (0412). Asked once it says who it found:
+ * { found, name, since }. Asked again with that `yes`, it connects them: { connected }. Otherwise { reason }.
+ */
+export async function connectDriver(id, yes = null) {
+  const { data, error } = await supabase.rpc('bus_connect', { p_driver: id, p_yes: yes });
+  return error || !data ? { reason: 'unreachable' } : data;
 }
 export async function removeDriver(id) {
   const { error } = await supabase.from('bus_drivers').delete().eq('id', id);
