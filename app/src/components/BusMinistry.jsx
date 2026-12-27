@@ -45,6 +45,7 @@ import {
 import { newestFirst } from '../lib/newest-first.js';
 import BusRoster from './BusRoster.jsx';
 import { listInstanceMembersStrict } from '../lib/member-roles.js';
+import { KEPT_CHANGED, keptWords } from '../lib/kept.js';
 import { BUS_JOINED } from '../lib/bus-invite.js';
 import { sentenceFor } from '../lib/church-access.js';
 
@@ -121,13 +122,14 @@ export default function BusMinistry({ church = null }) {
   }, [access.office, access.tenantId]);
   useEffect(() => {
     const again = () => setAsked((n) => n + 1); // an invite was just opened on this phone
-    window.addEventListener(BUS_JOINED, again);
-    return () => window.removeEventListener(BUS_JOINED, again);
+    const on = [BUS_JOINED, KEPT_CHANGED, 'online'];
+    on.forEach((n) => window.addEventListener(n, again));
+    return () => on.forEach((n) => window.removeEventListener(n, again));
   }, []);
   useEffect(() => {
     if (!signedIn) { setAccess({ signedIn: false, canSee: false, canEdit: false }); setChecking(false); return undefined; }
     let alive = true;
-    setChecking(true);
+    if (!asked) setChecking(true); // a re-check keeps the page that is up
     getBusAccess().then((a) => { if (alive) { setAccess(a); setChecking(false); } });
     return () => { alive = false; };
   }, [signedIn, asked]);
@@ -180,7 +182,7 @@ export default function BusMinistry({ church = null }) {
         {!checking && access.unavailable && (
           <div className={`${CARD} space-y-2`} role="alert" data-testid="bus-unavailable">
             <p className="text-sm text-[#1A1815]">{sentenceFor(access)}</p>
-            <button type="button" onClick={() => setAsked((n) => n + 1)} className={`${BTN} !min-h-[44px] bg-[#1A1815] text-white`}>Try again</button>
+            <button type="button" onClick={() => { setChecking(true); setAsked((n) => n + 1); }} className={`${BTN} !min-h-[44px] bg-[#1A1815] text-white`}>Try again</button>
             <p className="text-xs text-[#5A5751]">You can still ask for a ride below.</p>
           </div>
         )}
@@ -211,6 +213,7 @@ export default function BusMinistry({ church = null }) {
         "Bear ye one another's burdens, and so fulfil the law of Christ." — Galatians 6:2 (KJV)
       </p>
       {err && <p className="text-xs text-[#991B1B]" role="alert">{err}</p>}
+      {access.keptAt && <p className="text-sm text-[#1A1815] border-l-4 border-[#E7B23C] pl-2" role="status" data-testid="as-of">{keptWords(access.keptAt)}</p>}
       <SectionTabs sections={sections} ariaLabel="Bus ministry sections" idBase="bus" />
     </div>
   );

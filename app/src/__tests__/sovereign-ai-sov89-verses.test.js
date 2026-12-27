@@ -309,7 +309,9 @@ describe('our own house: every claim the lesson makes is still true of the files
     const sw = src('app/public/sw.js');
     expect(sw).toMatch(/const CACHE = 'poetech-' \+ SW_VERSION;/);
     expect(sw).toMatch(/var KEEP_PREFIX = 'poetech-keep-';/);
-    expect(sw).toMatch(/k !== CACHE && k\.indexOf\(KEEP_PREFIX\) !== 0\)\.map\(\(k\) => caches\.delete\(k\)\)/);
+    // "When a new build takes over, every older store is deleted": it takes over once it can start by itself (DR-2452).
+    expect(sw).toMatch(/k !== CACHE && k\.indexOf\(KEEP_PREFIX\) !== 0; \}\)\.map\(function \(k\) \{ return caches\.delete\(k\)/);
+    expect(sw).toMatch(/'activate', \(event\) => \{\s*event\.waitUntil\(tidy\(\)/);
   });
 
   it('the clip store is cache-aside on IndexedDB, least recently played over a 300 MB cap, downloads held, two in flight', async () => {

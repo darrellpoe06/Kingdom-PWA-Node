@@ -117,7 +117,7 @@ function collectProviders() {
 // Files the BUILD itself writes into dist (served at the root, so reached
 // through the /poetech-app/* rewrite): the hashed assets, and build.json —
 // the live build's name (DR-0781), written by vite.config.js closeBundle.
-const BUILT_BY_VITE = new Set(['assets', 'build.json']);
+const BUILT_BY_VITE = new Set(['assets', 'build.json', 'app-files.json']);
 
 function hasScopedProvider(p) {
   const seg2 = p.split('/').filter(Boolean)[1] || '';
@@ -177,6 +177,8 @@ describe('client-path parity — every same-origin path the app calls has a prov
     const cfg = readFileSync(repo('vite.config.js'), 'utf8');
     expect(cfg).toMatch(/dist\/build\.json/);
     expect(cfg).toMatch(/writeFileSync\(buildJsonPath/);
+    // The list of this build's files, for keeping the app on the phone (DR-2452).
+    expect(cfg).toMatch(/writeFileSync\(fileURLToPath\(new URL\('\.\/dist\/app-files\.json'/);
   });
 
   it('every scanned client path has a provider (Function, _redirects, or public asset)', () => {

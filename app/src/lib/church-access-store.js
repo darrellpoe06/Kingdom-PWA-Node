@@ -18,6 +18,7 @@
 import { useSyncExternalStore } from 'react';
 import supabase, { onAuthChange } from './supabase.js';
 import { myChurchAccess } from './access-requests.js';
+import { askKept } from './kept.js';
 
 const EMPTY = Object.freeze({ instanceId: null, instanceSlug: '', role: '', capabilities: Object.freeze([]), loaded: false });
 
@@ -34,7 +35,12 @@ export async function fetchChurchAccess() {
     try {
       const { data: sess } = await supabase.auth.getSession();
       if (!sess?.session) { state = { ...EMPTY, loaded: true }; emit(); return state; }
-      const res = await myChurchAccess();
+      // On a dead signal, what the office last said about this person, so their own tabs stay theirs (DR-2452).
+      const answer = await askKept('church-access', async () => {
+        const r = await myChurchAccess();
+        return r.ok ? { ok: true, value: r } : { ok: false, reason: 'no-answer' };
+      });
+      const res = answer.ok ? answer.value : { ok: false };
       state = res.ok
         ? {
           instanceId: res.instanceId, instanceSlug: res.instanceSlug,
