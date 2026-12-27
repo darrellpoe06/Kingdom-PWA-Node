@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import DirectMessages from './DirectMessages.jsx';
-import { DRIVER_ROLES, driverRoleLabel } from '../lib/bus-ministry.js';
+import { CHURCH_TITLES, DRIVER_ROLES, JOB_DUTIES, driverRoleLabel, fullName } from '../lib/bus-ministry.js';
 import { busInviteLink, busInviteText, inviteHref } from '../lib/bus-invite.js';
 
 const BTN = 'text-sm px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-60';
@@ -10,7 +10,7 @@ const MAIN = `${BTN} bg-[#1A1815] text-white border-[#1A1815]`;
 const SOFT = `${BTN} bg-white text-[#1A1815] border-[#C9BFA8]`;
 const FIELD = 'w-full p-2 min-h-[44px] border border-[#C9BFA8] text-base bg-white text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const CARD = 'border border-[#E8E4DC] bg-white p-3 space-y-2';
-const EMPTY = { displayName: '', phone: '', email: '', role: 'driver', userId: null };
+const EMPTY = { title: '', first: '', last: '', phone: '', email: '', role: 'driver', userId: null };
 
 /** What to say when a sign-in was not connected. Each one says what to do next. */
 export const connectWords = (reason, name) =>
@@ -158,6 +158,7 @@ function Person({ d, canEdit, office, remove, connect, invite, setRole, start, r
       <div className="text-base text-[#1A1815]">
         <b>{d.displayName}</b> · {driverRoleLabel(d.role)}
       </div>
+      <p className="text-sm text-[#1A1815]">{JOB_DUTIES[d.role]}</p>
       <div className="text-sm text-[#5A5751] flex gap-3 flex-wrap">
         {d.phone && (
           <a href={`tel:${d.phone}`} className="underline inline-flex items-center min-h-[44px]">
@@ -217,10 +218,11 @@ export default function BusRoster({ drivers, canEdit, office = false, reportSkip
   // Only the office makes a coordinator, so only the office is offered it.
   const roles = DRIVER_ROLES.filter(([k]) => office || k !== 'coordinator');
   const others = people.filter((p) => !drivers.some((d) => d.userId === p.userId));
+  const name = fullName(f);
   const add = async (e) => {
     e.preventDefault();
-    if (!f.displayName.trim()) return;
-    const r = await save({ ...f, displayName: f.displayName.trim(), phone: f.phone.trim(), email: f.email.trim() });
+    if (!name) return;
+    const r = await save({ displayName: name, role: f.role, userId: f.userId, phone: f.phone.trim(), email: f.email.trim() });
     reportSkip(r);
     if (r && r.saved) {
       if (office && !f.userId) setFresh(r.id);
@@ -252,7 +254,7 @@ export default function BusRoster({ drivers, canEdit, office = false, reportSkip
                   value={f.userId || ''}
                   onChange={(e) => {
                     const p = others.find((x) => x.userId === e.target.value);
-                    setF((x) => ({ ...x, userId: p ? p.userId : null, displayName: p ? p.name : x.displayName }));
+                    setF((x) => ({ ...x, userId: p ? p.userId : null, first: p ? p.name : x.first, title: p ? '' : x.title, last: p ? '' : x.last }));
                   }}
                 >
                   <option value="">Not in the list</option>
@@ -265,8 +267,23 @@ export default function BusRoster({ drivers, canEdit, office = false, reportSkip
               </label>
             )}
             <label className="block text-sm text-[#1A1815]">
-              Name
-              <input className={FIELD} value={f.displayName} onChange={set('displayName')} />
+              Title
+              <select className={FIELD} value={f.title} onChange={set('title')}>
+                <option value="">None</option>
+                {CHURCH_TITLES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-sm text-[#1A1815]">
+              First name
+              <input className={FIELD} maxLength={60} value={f.first} onChange={set('first')} />
+            </label>
+            <label className="block text-sm text-[#1A1815]">
+              Last name
+              <input className={FIELD} maxLength={60} value={f.last} onChange={set('last')} />
             </label>
             <label className="block text-sm text-[#1A1815]">
               Phone, if you have it
@@ -277,7 +294,7 @@ export default function BusRoster({ drivers, canEdit, office = false, reportSkip
               <input className={FIELD} type="email" value={f.email} onChange={set('email')} />
             </label>
             <label className="block text-sm text-[#1A1815]">
-              Role
+              Job
               <select className={FIELD} value={f.role} onChange={set('role')}>
                 {roles.map(([k, l]) => (
                   <option key={k} value={k}>
@@ -286,14 +303,12 @@ export default function BusRoster({ drivers, canEdit, office = false, reportSkip
                 ))}
               </select>
             </label>
+            <p className="text-sm text-[#1A1815]">{JOB_DUTIES[f.role]}</p>
             {f.role === 'coordinator' && (
-              <p className="text-sm text-[#5A5751]">
-                A coordinator sees every ride request and keeps the drivers, routes, vans, schedule and reminders. They cannot make another coordinator or an
-                admin.
-              </p>
+              <p className="text-sm text-[#5A5751]">They open the bus ministry and nothing else. They cannot make another coordinator or an admin.</p>
             )}
             <div className="flex gap-2">
-              <button type="submit" className={MAIN} disabled={!f.displayName.trim()}>
+              <button type="submit" className={MAIN} disabled={!f.first.trim()}>
                 {!office ? 'Save' : f.userId ? 'Save and open it for them' : 'Save and make the invite'}
               </button>
               <button type="button" className={SOFT} onClick={() => setAdding(false)}>

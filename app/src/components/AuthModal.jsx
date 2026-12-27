@@ -42,6 +42,15 @@ export function unaskedSignOut(row, now = Date.now()) {
 // lands on, Enter shows the QR, and the typed doors fold behind one button so
 // the whole dialog fits a 960x540 TV viewport instead of running off the
 // bottom of the screen, which is what his screenshot showed.
+/** A phone or a tablet: a finger, and nothing that hovers. */
+const heldInHand = () => {
+  try {
+    return typeof window.matchMedia === 'function' && window.matchMedia('(hover: none) and (pointer: coarse)').matches === true;
+  } catch {
+    return false;
+  }
+};
+
 export default function AuthModal({ open, onClose, onSignedIn = null, mode = 'signup', tv: tvProp = null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -49,6 +58,7 @@ export default function AuthModal({ open, onClose, onSignedIn = null, mode = 'si
   const phoneRef = useRef(null);
   const [tv] = useState(() => (tvProp == null ? tvClassFromWindow() : !!tvProp));
   const [showTyped, setShowTyped] = useState(false);
+  const [inHand] = useState(heldInHand);
 
   // Ask GoTrue which providers are live the moment the dialog opens, so the
   // answer is already in hand when the member taps. Fire-and-forget on
@@ -186,10 +196,12 @@ export default function AuthModal({ open, onClose, onSignedIn = null, mode = 'si
     <Modal open={open} onClose={onClose} labelledBy="auth-modal-h" maxWidthClass="max-w-sm" closeLabel="Close sign-in" initialFocusRef={googleRef}>
       {header}
 
-      {/* At the top everywhere: a laptop, a shared screen, a TV browser that
-          hides its name. On a phone it is one row and Google keeps focus. */}
-      <PhoneSignInPanel buttonRef={phoneRef} onSignedIn={handleSignedIn} />
-      {orRule}
+      {/* At the top on a laptop, a shared screen, a TV browser that hides its
+          name. In a hand it is last: "Sign in with your phone" shows a code to
+          scan with ANOTHER phone, and somebody new taps it first and is stuck
+          (DR-2451, seen walking a new leader's invite). */}
+      {!inHand && <PhoneSignInPanel buttonRef={phoneRef} onSignedIn={handleSignedIn} />}
+      {!inHand && orRule}
 
       {/* PRIMARY on a phone: Google, in a popup so you keep your place. */}
       {googleButton}
@@ -198,6 +210,12 @@ export default function AuthModal({ open, onClose, onSignedIn = null, mode = 'si
 
       {/* SECONDARY: email + password, with the Royalty Link fallback inside. */}
       <PasswordAuth mode={mode} embedded onSignedIn={handleSignedIn} />
+      {inHand && (
+        <details className="mt-4 border-t border-[#E8E4DC] pt-2" data-testid="sign-in-by-code">
+          <summary className="min-h-[44px] flex items-center text-sm text-[#5A5751] cursor-pointer">Already signed in on another phone? Use a code</summary>
+          <PhoneSignInPanel buttonRef={phoneRef} onSignedIn={handleSignedIn} />
+        </details>
+      )}
     </Modal>
   );
 }

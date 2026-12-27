@@ -61,13 +61,17 @@ describe('the list', () => {
         Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v);
         el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
       });
-    const [name, phone] = box.querySelectorAll('input');
-    await put(name, 'Deacon');
+    const [first, last, phone] = box.querySelectorAll('input');
+    const [title, job] = box.querySelectorAll('select');
+    await put(title, 'Deacon');
+    await put(first, 'Sam');
+    await put(last, 'Hill');
     await put(phone, '217-555-0100');
-    await put(box.querySelector('select'), 'coordinator');
+    await put(job, 'coordinator');
+    expect(box.textContent).toContain('answers every ride request');
     expect(box.textContent).toContain('cannot make another coordinator or an admin');
     await tap('Save and make the invite');
-    expect(p.save).toHaveBeenCalledWith({ displayName: 'Deacon', phone: '217-555-0100', email: '', role: 'coordinator', userId: null });
+    expect(p.save).toHaveBeenCalledWith({ displayName: 'Deacon Sam Hill', phone: '217-555-0100', email: '', role: 'coordinator', userId: null });
     // The list comes back with them on it, and the invite is already there: to scan, to send, to copy.
     await act(async () => root.render(<BusRoster {...p} drivers={[deacon]} />));
     expect(p.invite).toHaveBeenCalledTimes(1);
@@ -178,7 +182,7 @@ describe('the one who was invited', () => {
     const heard = vi.fn();
     window.addEventListener(BUS_JOINED, heard);
     const tell = await banner(ask, false);
-    expect(box.textContent).toContain('Sign in at the top right');
+    expect(box.textContent).toContain('Sign in to open it');
     expect(ask).not.toHaveBeenCalled();
     await tell({ user: {} });
     await tell({ user: {} });

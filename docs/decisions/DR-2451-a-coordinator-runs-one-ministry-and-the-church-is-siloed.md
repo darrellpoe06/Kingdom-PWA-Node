@@ -31,7 +31,9 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 4. A coordinator and a teacher are ordinary members with one ministry added. They are never made admins for it.
 5. In a church space, its books, giving, legal matters and people's records are read by the office, and by whoever wrote the row (0413). A prayer request is read by those it was given to. No other kind of space changes.
 6. The page says it is checking, or could not ask, and never shows a leader the rider's page for a slow signal.
-7. **The silo test runs on every change**, over every table, as each kind of person. A new table is in it from its first day.
+7. **A name carries its title** (Bishop, Elder, Deacon and the rest), then first and last. The title is an honor and opens nothing. The job opens the door, and each job says what it is responsible for (12:25 CT).
+8. **His side was walked on a new phone.** The first button on the sign-in sheet, "Sign in with your phone", shows a code to scan with another phone. In a hand it now comes last; on a television or a laptop it is where it was.
+9. **The silo test runs on every change**, over every table, as each kind of person. A new table is in it from its first day.
 
 ## Gaps
 
@@ -41,7 +43,7 @@ Deacon Anderson, drivers, riders, the church office, teachers, and every church 
 | Someone new to the app, not yet in the church, cannot send a ride request | agent | open: let any signed-in person ask; re-review: 2026-12-28 |
 | 36 tables refuse a made-up row, so the silo test does not try them | agent | open: give each a true sample; re-review: 2027-01-03 |
 | The other ministries have rosters and no one who runs only that one | agent | open: the same rule for each; re-review: 2027-01-05 |
-| Titles (Bishop, Assistant Pastor, Elder, Deacon) are typed into a name; they should be kept as an honor of their own that opens nothing (12:20 CT) | agent | open: the next change; re-review: 2026-12-29 |
+| Titles (Bishop, Assistant Pastor, Elder, Deacon) are part of the name here; they should be kept on the person across every ministry, with each ministry's jobs and duties (12:20, 12:25 CT) | agent | open: the next change; re-review: 2026-12-29 |
 | An admin opens everything in the church. He wants to choose what each person opens, administrators too (12:20 CT) | agent | open: areas the owner turns on for each admin, held by the database; re-review: 2026-12-29 |
 | The app waits for the network before showing what the phone holds | agent | open: the next record; re-review: 2026-12-28 |
 
