@@ -106,7 +106,7 @@ export const JOURNEYS = Object.freeze([
     family: 'top',
     module: 'academy',
     status: 'active',
-    what: 'a signed-out visitor at /academy/ meets the holding page with no price, and the preview sign-in opens a form (DR-2433)',
+    what: 'a signed-out visitor at /academy/ meets the holding page with no price, and the preview sign-in opens a form (DR-2444)',
   },
 
   // ── the real schema (scripts/e2e/door-journeys.mjs, DR-0934) ─────────────

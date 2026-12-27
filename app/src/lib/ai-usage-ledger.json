@@ -1874,6 +1874,21 @@
       "notes": ""
     },
     {
+      "id": "the-path-to-a-certificate",
+      "date": "2026-12-27",
+      "task": "The Institute core: 36 named lessons, the foundation page and the server's check",
+      "drs": [
+        "DR-2432"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "ll540-not-giving-heed-to-fables",
       "date": "2026-12-22",
       "task": "L540 Not Giving Heed to Fables (DR-2158)",
@@ -2263,6 +2278,21 @@
       "notes": ""
     },
     {
+      "id": "everything-at-the-foot",
+      "date": "2026-12-27",
+      "task": "The whole row at the foot of a lesson, and no blank space after it",
+      "drs": [
+        "DR-2438"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "ll522-not-fables",
       "date": "2026-12-20",
       "task": "L522 Not Cunningly Devised Fables (DR-2122)",
@@ -2335,6 +2365,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "the-lesson-says-why-it-stopped",
+      "date": "2026-12-27",
+      "task": "Give the lesson player the page reader's trip record, with tests",
+      "drs": [
+        "DR-2443"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
       "notes": ""
     },
     {
@@ -2832,6 +2877,21 @@
       "wallClockHours": 0.2,
       "estimateWithoutAiHours": 4,
       "notes": "Measured worktree creation 22:08Z to the single commit 22:14:35Z on claude/a-status-read-is-filtered. The finding itself is NOT on that record: the 50.2 KB read that exposed it, verifying gh over REST, the four payload measurements, and the 39-call survey that killed the proposed gate all happened earlier while driving PR #2559, so 0.2 understates it substantially. Tokens and dollars null: no meter was exposed to this session, which is itself the reason the byte measurements had to be taken by hand with wc -c. Estimate is this session's own for a read-only script, a 17-case offline proof suite proven to catch, a decision record, a session note, and the measurement that rejected a gate rather than shipping it."
+    },
+    {
+      "id": "ll672-neither-in-this-mountain",
+      "date": "2026-12-27",
+      "task": "L672 Neither in This Mountain, research Darrell asked for",
+      "drs": [
+        "DR-2437"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
     },
     {
       "id": "l646-just-weight-skilled-hand",
@@ -3686,7 +3746,7 @@
       "date": "2026-12-27",
       "task": "Poe Properties Academy phase 1: its own address, pages, demo dashboards, holding page; nothing sold, nothing enrolls",
       "drs": [
-        "DR-2433"
+        "DR-2444"
       ],
       "prs": [],
       "model": "claude-fable-5-2",
@@ -5185,6 +5245,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 24,
       "notes": "Reserved L323 and DR-1549 on origin with new-lesson.mjs. 102 verses filled from app/public/bible/kjv by fill-verses.mjs, none typed. Built only what L309 did not teach. Every personal detail of the source withheld; practical tier not read back from a publication, re-review 2026-12-02."
+    },
+    {
+      "id": "the-lesson-does-not-stop",
+      "date": "2026-12-27",
+      "task": "The lesson player keeps playing in the background",
+      "drs": [
+        "DR-2435"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "lesson-opens-on-the-lesson-2026-12-01",
@@ -8028,6 +8103,21 @@
       "notes": "One lesson, one file; Word first on 1 Peter 4:17 and Luke 18:9-14; captions only, charges against named people not taught."
     },
     {
+      "id": "l673-ye-are-the-light",
+      "date": "2026-12-27",
+      "task": "Write L673 at five ages from seven spoken parts, with its checks",
+      "drs": [
+        "DR-2439"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 0.4,
+      "notes": ""
+    },
+    {
       "id": "service-audit-closes",
       "date": "2026-12-16",
       "task": "Close the DR-1119 service audit: teach the gate a compose converge and move the two compose stacks onto the Way",
@@ -9233,6 +9323,21 @@
       "wallClockHours": 0.3,
       "estimateWithoutAiHours": 2,
       "notes": "Darrell: is it fixed for all months? (November screenshot)"
+    },
+    {
+      "id": "l674-the-bride-and-the-king",
+      "date": "2026-12-27",
+      "task": "Write L674 at five ages from his spoken teaching, with its checks",
+      "drs": [
+        "DR-2440"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 0.2,
+      "notes": ""
     },
     {
       "id": "institute-kids-library-anchor-squares",

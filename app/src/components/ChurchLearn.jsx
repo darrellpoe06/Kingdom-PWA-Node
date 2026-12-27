@@ -124,7 +124,7 @@ import CourseFruit from './CourseFruit.jsx'; import { courseStandingLabel, organ
 import { wantsSections, sectionLessons, divisionOf } from '../lib/lesson-sections.js';
 // MONTHS FOLD, AND THE MONTH YOU ARE IN STAYS AT THE TOP (DR-0732; lib/lesson-month-fold.js).
 import { rememberedFolds, rememberFolds, toggleFold, foldAll, openAll, visibleItems, foldAllOffer } from '../lib/lesson-month-fold.js';
-import LessonNeighbors from './LessonNeighbors.jsx';
+import LessonNeighbors from './LessonNeighbors.jsx'; import LikeButton from './LikeButton.jsx'; import { lessonLikeId } from '../lib/likes.js'; // the heart, at the head and the foot (DR-2438)
 import MyPaces from './MyPaces.jsx';
 import { noteSeenRise, noteEarsPace } from '../lib/pace-understanding.js';
 import { hasReadEvidence, readingReached, attemptIntegrityLine, pacedSeen, READ_FLOOR } from '../lib/test-integrity.js';
@@ -3088,7 +3088,7 @@ function CourseView({
             <>
               {/* Actions: start the week (tutor + launch), and mark done */}
               <div className="flex flex-wrap gap-2 mt-3 items-center" data-testid={head ? 'lesson-head-row' : 'lesson-foot-row'} data-folded={headFolded ? 'true' : 'false'}>
-                {head && isExperienceLesson(m, course) && <button type="button" data-testid="open-lesson-experience" onClick={() => setExperienceId(m.id)} className="px-3 py-1.5 rounded-full text-sm font-semibold bg-[#A3141C] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">▶ Watch · Read · Listen · Study</button>}
+                {isExperienceLesson(m, course) && <button type="button" data-testid={head ? 'open-lesson-experience' : 'open-lesson-experience-foot'} onClick={() => setExperienceId(m.id)} className="px-3 py-1.5 rounded-full text-sm font-semibold bg-[#A3141C] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">▶ Watch · Read · Listen · Study</button>} <LikeButton id={lessonLikeId(course.key || (course.meta && course.meta.key), m.id)} what={m.title} />
                 {tutorOpen && (
                   <>
                     <button
