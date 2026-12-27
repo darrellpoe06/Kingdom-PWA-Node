@@ -59,7 +59,7 @@ import {
 import { GENERATIVE_VISUAL_PIPELINE } from '../lib/venue-cast.js';
 import { buildEternalProcessingCourses, wordFirstLead } from '../lib/eternal-algorithms-course.js';
 import { buildLessonArc, sessionMinutesFromFlow, readAloudTextFromArc, LESSON_ARC } from '../lib/lesson-flow.js';
-import { courseDuration, formatDuration } from '../lib/course-duration.js';
+import { courseDuration, formatDuration, lessonDuration } from '../lib/course-duration.js'; import { READ_WPM, readBarWords } from '../lib/read-time.js';
 import { formatLessonText, lessonPoints, lessonSectionPlan } from '../lib/lesson-format.js'; import { withClearNames } from '../lib/clear-names.js';
 import { walkState, stepParagraph, stepPoint } from '../lib/lesson-walk.js';
 import { useOpenWithTheWord } from '../lib/show-the-word.js';
@@ -2986,8 +2986,7 @@ function CourseView({
               so it can be accurate both ways"). One number from two
               witnesses: the furthest share of the words that has been on
               screen and the furthest the reader has spoken; both are named
-              beneath it so either can be checked. Minutes appear only once
-              the reader has MEASURED its pace at this speed. Renders only for
+              beneath it so either can be checked. Minutes are the voice's own measured pace. Renders only for
               the open lesson and only once something has been measured. */}
           {(() => {
             const w = liveRead && liveRead.lessonId === focusModule.id ? liveRead : null;
@@ -2995,7 +2994,8 @@ function CourseView({
             if (!w || reached <= 0) return null;
             const r = liveReader && liveReader.lessonId === focusModule.id ? liveReader : null;
             const mins = r && !r.done ? minutesLeft((r.wordsTotal || 0) - (r.wordsHeard || 0), r.wpm) : null;
-            const time = timeLeftLabel(mins, r && r.rate);
+            const span = lessonDuration(focusModule, { ageBand, levelOverride }); // nothing playing: the time with your own eyes (DR-2423)
+            const time = timeLeftLabel(mins, r && r.rate) || readBarWords(reached, span.spokenWords / (READ_WPM[span.levelId] || READ_WPM.adult));
             const pct = Math.round(reached * 1000) / 10;
             return (
               <div
