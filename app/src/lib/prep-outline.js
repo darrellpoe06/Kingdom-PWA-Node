@@ -147,6 +147,19 @@ function tidy(s) {
   return String(s || '').replace(/\s+/g, ' ').replace(/[\s.:;,–—-]+$/, '').trim();
 }
 
+// He sometimes presses Enter in the middle of a point ("YOU MAY BE KNOCKED DOWN, BUT YOU ARE NOT" /
+// "KNOCKED OUT!"). A short line right under a header, with no verse and no sentence stop, is the
+// rest of that point. When it starts by saying the header's last word again, the word is said once.
+function restOfHeader(header, line) {
+  const t = String(line || '').replace(/\t/g, ' ').trim();
+  if (!t || /\d/.test(t) || /[.,:;"”]$/.test(t) || /^["“‘]/.test(t)) return null;
+  if (t.split(/\s+/).length > 6 || SUB_HEAD.test(line) || BOILERPLATE.test(t) || /^trivia\b/i.test(t)) return null;
+  const shout = (x) => x === x.toUpperCase();
+  if (shout(header) !== shout(t.replace(/\(.*\)/, '')) && !/^[A-Z]/.test(t)) return null;
+  const last = header.split(/\s+/).pop().toLowerCase();
+  return t.split(/\s+/)[0].toLowerCase() === last ? t.split(/\s+/).slice(1).join(' ') : t;
+}
+
 const BOILERPLATE = /^(praise god|blessings|thank you|please check|god bless|amen)\b/i;
 
 // A short, title-ish line in the preamble that reads like the message theme
@@ -191,16 +204,18 @@ export function parsePrepOutline(rawText, { subject = '' } = {}) {
   let sub = null;   // current sub-point
   const pushRefs = (dest, refs) => { for (const r of refs) if (!dest.some((x) => x.toLowerCase() === r.toLowerCase())) dest.push(r); };
 
-  for (const raw of lines) {
-    const line = raw.replace(/\t/g, ' ').trim();
-    if (!line) continue;
+  const full = lines.filter((l) => l.trim());
+  for (let at = 0; at < full.length; at += 1) {
+    const line = full[at].replace(/\t/g, ' ').trim();
 
     // Point header? Accept an arabic OR roman numeral header only when its value
     // is the NEXT expected point number — this reads BG's mixed roman/arabic
     // numbering as one ascending outline and ignores any out-of-sequence stray.
     const head = headerValue(line);
     if (head && head.val === points.length + 1 && !startsWithRef(head.text)) {
-      cur = { n: head.val, text: tidy(head.text), subpoints: [], scriptures: [] };
+      const rest = restOfHeader(tidy(head.text), full[at + 1]);
+      if (rest !== null) at += 1;
+      cur = { n: head.val, text: tidy(rest ? `${tidy(head.text)} ${rest}` : head.text), subpoints: [], scriptures: [] };
       // Any refs on the header line itself belong to the point.
       const inline = extractRefs(head.text);
       if (inline.length) { pushRefs(cur.scriptures, inline); pushRefs(allRefs, inline); }
@@ -251,7 +266,7 @@ export function parsePrepOutline(rawText, { subject = '' } = {}) {
     points,
     scriptures,
     hasPoints: points.length > 0,
-    version: 'prep-outline:v1',
+    version: 'prep-outline:v2',
   };
 }
 
