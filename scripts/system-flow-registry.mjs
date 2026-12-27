@@ -1033,9 +1033,11 @@ const NODES = [
     purpose: 'A director seats people on any of the 23 named ministries; the team reads itself.',
     writes: [
       { res: 'db:ministry_members', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_members').insert" },
+      { res: 'db:ministry_guides', file: 'app/src/lib/ministry-roster.js', token: ".from('ministry_guides')" },
     ],
     reads: [
       { res: 'db:ministry_members', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_members')" },
+      { res: 'db:ministry_guides', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_guides').select" },
     ],
     seeds: [],
   }),
@@ -1045,6 +1047,20 @@ const NODES = [
     purpose: 'Answers a child from the Word and the lessons, on the phone, and leaves the teachers what no lesson answers.',
     writes: [{ res: 'db:lesson_questions', file: 'app/src/lib/ask-ari.js', token: "publicRpc('leave_a_question'" }],
     reads: [], seeds: ['church-classes'],
+  }),
+  // DR-2457: a title, a first name and a last name, kept once on the person.
+  app('app/src/components/PersonNameForm.jsx', {
+    id: 'a-persons-name', name: 'A title, a first and a last name',
+    purpose: 'The office gives a title and the person keeps their name, and every ministry says the same.',
+    writes: [
+      { res: 'db:profiles', file: 'app/src/lib/person-name.js', token: "rpc('set_my_name'" },
+      { res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_set_person_name'" },
+    ],
+    reads: [
+      { res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_names'" },
+      { res: 'db:profiles', file: 'app/src/lib/profiles-sync.js', token: "from('profiles')" },
+    ],
+    seeds: [], ends: 'Every list of the church calls a person by the same name.',
   }),
   // DR-2451: the bus ministry. The office seats a coordinator, who keeps the drivers and the runs; a rider asks for a ride.
   app('app/src/components/BusMinistry.jsx', {
@@ -2834,7 +2850,7 @@ const NODES = [
     seeds: [],
   }),
   // DR-2456: the Academy's tables and walls, declared before the pages that use them exist.
-  app('infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql', {
+  app('infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql', {
     id: 'academy-walls', name: 'The Academy\u2019s records and walls',
     purpose: 'Keeps students, products, purchases and study records apart from the household, and decides in the database who opens a paid lesson.',
     reads: [

@@ -25,6 +25,8 @@ export function profileShape(row) {
   return {
     userId: row.user_id,
     displayName: row.display_name || 'Member',
+    firstName: row.first_name || '',
+    lastName: row.last_name || '',
     photoThumb: row.photo_thumb || null,
     house: row.house || '',
     ministries: Array.isArray(row.ministries) ? row.ministries.filter(Boolean) : [],

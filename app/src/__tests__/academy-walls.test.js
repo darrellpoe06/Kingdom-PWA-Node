@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { ADMIN_EMAILS } from '../lib/admin-allowlist.js';
 import { BOOKS, COURSES } from '../modules/academy/catalog.js';
 
-const sql = readFileSync(resolve(__dirname, '../../../infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql'), 'utf8');
+const sql = readFileSync(resolve(__dirname, '../../../infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql'), 'utf8');
 
-describe('0417: the database agrees with the app', () => {
+describe('0419: the database agrees with the app', () => {
   it('names the same administrators as the app allowlist', () => {
     const fn = sql.slice(sql.indexOf('FUNCTION public.academy_is_admin'), sql.indexOf('REVOKE ALL ON FUNCTION public.academy_is_admin'));
     const named = [...fn.matchAll(/'([^']*@[^']*)'/g)].map((m) => m[1]);

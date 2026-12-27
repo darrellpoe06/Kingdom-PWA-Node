@@ -1,4 +1,4 @@
--- 0417: the Academy's own accounts and walls (DR-2456).
+-- 0419: the Academy's own accounts and walls (DR-2456).
 --
 -- Additive: new academy_* tables, one private storage bucket, and one new clause in
 -- join_default_instance so that somebody who registered for the Academy, and belongs to
@@ -227,7 +227,7 @@ ON CONFLICT (id) DO NOTHING;
 DO $$
 BEGIN
   IF to_regclass('storage.buckets') IS NULL OR to_regclass('storage.objects') IS NULL THEN
-    RAISE NOTICE '0417: storage is not set up on this box yet - academy-media not created';
+    RAISE NOTICE '0419: storage is not set up on this box yet - academy-media not created';
     RETURN;
   END IF;
   INSERT INTO storage.buckets (id, name, public) VALUES ('academy-media', 'academy-media', false)
@@ -248,7 +248,7 @@ BEGIN
   CREATE POLICY academy_media_object_delete ON storage.objects FOR DELETE TO authenticated
     USING (bucket_id = 'academy-media' AND public.academy_is_admin());
 EXCEPTION WHEN insufficient_privilege THEN
-  RAISE NOTICE '0417: insufficient privilege on storage - create academy-media (PRIVATE) by hand';
+  RAISE NOTICE '0419: insufficient privilege on storage - create academy-media (PRIVATE) by hand';
 END $$;
 
 -- join_default_instance as 0140 left it, plus clause (a2).
@@ -310,7 +310,7 @@ BEGIN
     RETURN v_instance_id;
   END IF;
 
-  -- (a2) 0417: registered for the Academy and belongs to nothing -> no family app.
+  -- (a2) 0419: registered for the Academy and belongs to nothing -> no family app.
   --     Anyone with any membership (a church member, say) takes the road below, unchanged.
   --     The sign-up flag counts too, so the app's first call after email verification cannot
   --     beat academy_register. The flag only ever narrows what its own holder is given.

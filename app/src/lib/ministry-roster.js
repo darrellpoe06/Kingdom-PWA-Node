@@ -27,6 +27,7 @@ import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
 import { ask, askRoleIn } from './church-access.js';
 import { ministryById } from './church-ministries.js';
+import { listInstanceMembersStrict } from './member-roles.js';
 
 async function currentSession() {
   const { data } = await supabase.auth.getSession();
@@ -41,6 +42,8 @@ export function toMemberShape(row) {
     userId: row.user_id ?? null,
     displayName: row.display_name ?? '',
     teamRole: row.team_role ?? 'member',
+    job: row.job ?? 'member',
+    duties: row.duties ?? '',
     linked: !!row.user_id,          // false = on the roster, no app account yet
     createdAt: row.created_at ?? null,
   };
@@ -94,7 +97,7 @@ export async function listMinistryMembers(ministry) {
   if (!tenantId) return { ok: true, rows: [], reason: 'no-church' };
   const answer = await ask(() => supabase
     .from('ministry_members')
-    .select('id, ministry, user_id, display_name, team_role, created_at')
+    .select('*')
     .eq('instance_id', tenantId)
     .eq('ministry', ministry)
     .order('display_name', { ascending: true }));
@@ -143,6 +146,8 @@ export async function addMinistryMember(ministry, member) {
     user_id: member.userId ?? null,
     display_name: name,
     team_role: (member.teamRole ?? '').trim() || 'member',
+    ...(member.job ? { job: member.job } : {}),
+    ...((member.duties ?? '').trim() ? { duties: member.duties.trim().slice(0, 500) } : {}),
     added_by: ctx.userId,
   });
   return error ? { skipped: 'insert-error', error } : { saved: true };
@@ -152,4 +157,65 @@ export async function addMinistryMember(ministry, member) {
 export async function removeMinistryMember(id) {
   const { error } = await supabase.from('ministry_members').delete().eq('id', id);
   return error ? { skipped: 'delete-error', error } : { deleted: true };
+}
+
+/** The jobs every ministry has. What a person does on the team (camera, door, meals) is typed beside it. */
+export const MINISTRY_JOBS = Object.freeze([
+  ['leader', 'Leader', 'Runs this ministry: keeps the team, sets the plan, and answers for the work.'],
+  ['assistant', 'Assistant', 'Helps the leader run it, and covers when the leader is away.'],
+  ['member', 'On the team', 'Serves when scheduled, and tells the leader early if they cannot.'],
+]);
+export const jobWords = (job) => MINISTRY_JOBS.find(([k]) => k === job) || MINISTRY_JOBS[2];
+
+const here = () => churchInstanceId();
+/** { media: [{ name, job, duties, picture, mine }] } for people in the church; {} when it could not be read. */
+export async function loadMinistryLeaders() {
+  const church = await here();
+  if (!church) return {};
+  const { data, error } = await supabase.rpc('ministry_leaders', { p_instance: church });
+  if (error || !Array.isArray(data)) return {};
+  const out = {};
+  for (const r of data) (out[r.ministry] ||= []).push(r);
+  return out;
+}
+/** May I keep this team and its guidelines? The database answers. */
+export async function iLead(ministry) {
+  const church = await here();
+  if (!church) return false;
+  const { data, error } = await supabase.rpc('leads_ministry', { p_instance: church, p_ministry: ministry });
+  return !error && data === true;
+}
+export async function loadGuidelines(ministry) {
+  const church = await here();
+  if (!church) return '';
+  const { data } = await supabase.from('ministry_guides').select('guidelines').eq('instance_id', church).eq('ministry', ministry).maybeSingle();
+  return data?.guidelines || '';
+}
+export async function saveGuidelines(ministry, words) {
+  const church = await here();
+  if (!church) return false;
+  const { error } = await supabase
+    .from('ministry_guides')
+    .upsert({ instance_id: church, ministry, guidelines: words.trim().slice(0, 6000), updated_at: new Date().toISOString() }, { onConflict: 'instance_id,ministry' });
+  return !error;
+}
+/** The job and what one person answers for. */
+export async function changeMinistryMember(id, { job, duties, userId }) {
+  const { data, error } = await supabase
+    .from('ministry_members')
+    .update({ ...(userId ? { user_id: userId } : {}), ...(job ? { job } : {}), ...(duties != null ? { duties: duties.trim().slice(0, 500) || null } : {}) })
+    .eq('id', id)
+    .select('id');
+  return !error && (data || []).length > 0;
+}
+
+/** The church's people by name, for the office to pick from; [] for anyone else. */
+export async function peopleOfTheChurch() {
+  const church = await here();
+  if (!church) return [];
+  const rows = await listInstanceMembersStrict(church);
+  return rows
+    .filter((m) => m.userId)
+    .map((m) => ({ userId: m.userId, name: m.displayName || m.email || 'No name yet' }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }

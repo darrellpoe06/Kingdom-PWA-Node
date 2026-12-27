@@ -4,7 +4,7 @@ Updated 2026-12-27. Order follows the Phase 2 brief.
 
 ## Completed
 - Design preview at /academy/, stewards only (DR-2444)
-- Database walls, roles, private media bucket, draft catalog (DR-2456, migration 0417)
+- Database walls, roles, private media bucket, draft catalog (DR-2456, migration 0419)
 
 ## In progress
 - Accounts: register, sign in, email verification, password recovery, profile

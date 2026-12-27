@@ -53,6 +53,8 @@ import { ChurchDoorProfile, AddAChurch } from './ChurchDoorProfile.jsx';
 import { amPlatformSteward } from '../lib/church-profile-sync.js';
 import ChooseWhatTheyOpen from './ChooseWhatTheyOpen.jsx';
 import { CHURCH_AREAS, areasOf } from '../lib/church-areas.js';
+import PersonNameForm from './PersonNameForm.jsx';
+import { byLastName, loadChurchNames, nameInChurch } from '../lib/person-name.js';
 
 const serif = { fontFamily: '"Fraunces", serif' };
 const LABEL = 'text-[0.625rem] uppercase tracking-wider text-[#5A5751] font-semibold';
@@ -111,7 +113,7 @@ function WayIn({ gov }) {
 }
 
 // ── People ──────────────────────────────────────────────────────────────────
-function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profile }) {
+function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, onName, kept = null, profile }) {
   const [open, setOpen] = useState(false);
   const [askRemove, setAskRemove] = useState(false);
   const isSelf = !!(myUserId && m.userId === myUserId);
@@ -119,7 +121,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profil
   const editable = canEditCapabilities(myRole, m.role, { isSelf });
   const rights = rightsFor(m.role, grants, m.userId);
   const runs = areasOf(grants, m.userId);
-  const name = preferredName(profile, m.displayName, m.email, 'Member');
+  const name = kept?.title ? kept.shown : preferredName(profile, m.displayName, m.email, 'Member'); // the church's own title goes with the name
   const removable = canRemove(myRole, m.role, { isSelf });
   return (
     <li className="border border-[#E8E4DC] p-2.5" data-person={m.userId}>
@@ -163,6 +165,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profil
               {rights.mayNot.map((t) => <li key={t}>— {t}</li>)}
             </ul>
           </div>
+          {onName && (m.role !== 'owner' || myRole === 'owner') && <PersonNameForm key={kept?.first || ''} name={name} kept={kept} onSave={(f) => onName(m.userId, f)} />}
           <ChooseWhatTheyOpen {...{ m, name, grants, myRole, isSelf, onRole, onRight }} />
           {editable && (
             <div className="sm:col-span-2 border border-[#E8E4DC] p-2">
@@ -212,7 +215,7 @@ function Person({ m, myRole, myUserId, grants, onRole, onRight, onRemove, profil
   );
 }
 
-function People({ gov, myUserId, onRole, onRight, onRemove }) {
+function People({ gov, myUserId, onRole, onRight, onRemove, onName, names = {} }) {
   const ids = useMemo(() => (gov.members || []).map((m) => m.userId), [gov.members]);
   const profiles = useProfiles(ids);
   const groups = groupByRole(gov.members);
@@ -227,9 +230,9 @@ function People({ gov, myUserId, onRole, onRight, onRemove }) {
         <div key={g.role} className="mt-3" data-role-group={g.role}>
           <div className={LABEL}>{g.label} · {g.people.length}</div>
           <ul className="mt-1.5 space-y-1.5">
-            {g.people.map((m) => (
+            {[...g.people].sort(byLastName(names)).map((m) => (
               <Person key={m.userId || m.email} m={m} myRole={gov.myRole} myUserId={myUserId} grants={gov.grants}
-                onRole={onRole} onRight={onRight} onRemove={onRemove} profile={profiles[m.userId] || null} />
+                onRole={onRole} onRight={onRight} onRemove={onRemove} onName={onName} kept={names[m.userId] || null} profile={profiles[m.userId] || null} />
             ))}
           </ul>
         </div>
@@ -346,6 +349,13 @@ export default function ChurchMembers() {
     const grants = await listMemberCapabilities(spaceId);
     setState((p) => (p.gov ? { ...p, gov: { ...p.gov, grants } } : p));
   };
+  const [names, setNames] = useState({});
+  useEffect(() => { if (spaceId) loadChurchNames(spaceId).then(setNames).catch(() => {}); }, [spaceId]);
+  const onName = async (userId, f) => {
+    const r = await nameInChurch(spaceId, userId, f);
+    if (r.shown) setNames((p) => ({ ...p, [userId]: { ...f, shown: r.shown } }));
+    return r;
+  };
   const onRemove = async (userId) => {
     const r = await removeInstanceMember(spaceId, userId);
     if (r && r.skipped) { setState((p) => ({ ...p, error: (r.error && r.error.message) || r.skipped })); return; }
@@ -376,7 +386,7 @@ export default function ChurchMembers() {
 
   const sections = [
     { id: 'way-in', label: 'The way in', icon: 'lock', render: () => <WayIn gov={gov} /> },
-    governs && { id: 'people', label: 'People', icon: 'users', render: () => <People gov={gov} myUserId={myUserId} onRole={onRole} onRight={onRight} onRemove={onRemove} /> },
+    governs && { id: 'people', label: 'People', icon: 'users', render: () => <People gov={gov} myUserId={myUserId} onRole={onRole} onRight={onRight} onRemove={onRemove} onName={onName} names={names} /> },
     governs && { id: 'invite', label: 'Invite', icon: 'sparkle', render: () => <Invite gov={gov} onInvite={onInvite} onConfirm={onConfirm} note={note} /> },
     // The church's own face and published giving channels (0297, DR-1066).
     governs && { id: 'door', label: 'This church’s door', icon: 'home', render: () => <ChurchDoorProfile gov={gov} /> },

@@ -1436,7 +1436,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0294-church-either-door-smoke.sql 2>&1 | tee "$RUNNER_TEMP/either.txt"
           grep -q 'CHURCH EITHER DOOR SMOKE: PASS' "$RUNNER_TEMP/either.txt"
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0297-church-onboarding-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"
-          grep -q 'CHURCH ONBOARDING SMOKE: PASS' "$RUNNER_TEMP/smoke.txt" && bash scripts/full-db-ci.sh infra/supabase/tests/0393-one-account-smoke.sql infra/supabase/tests/0399-either-unlock-pin-smoke.sql infra/supabase/tests/0400-either-way-in-smoke.sql infra/supabase/tests/0413-books-and-care-smoke.sql infra/supabase/tests/0412-a-coordinator-runs-the-bus-smoke.sql infra/supabase/tests/0414-a-ride-request-rings-smoke.sql infra/supabase/tests/0415-the-bus-team-smoke.sql infra/supabase/tests/0416-the-owner-chooses-smoke.sql scripts/silo-every-table.sql # every table (DR-2377)
+          grep -q 'CHURCH ONBOARDING SMOKE: PASS' "$RUNNER_TEMP/smoke.txt" && bash scripts/full-db-ci.sh infra/supabase/tests/0393-one-account-smoke.sql infra/supabase/tests/0399-either-unlock-pin-smoke.sql infra/supabase/tests/0400-either-way-in-smoke.sql infra/supabase/tests/0413-books-and-care-smoke.sql infra/supabase/tests/0412-a-coordinator-runs-the-bus-smoke.sql infra/supabase/tests/0414-a-ride-request-rings-smoke.sql infra/supabase/tests/0415-the-bus-team-smoke.sql infra/supabase/tests/0416-the-owner-chooses-smoke.sql infra/supabase/tests/0417-names-smoke.sql infra/supabase/tests/0418-ministry-jobs-smoke.sql scripts/silo-every-table.sql # every table (DR-2377)
 
   # A LEARNER'S RECORD: 0250'S WALLS, ON A REAL POSTGRESQL (DR-0754). 0250
   # applies twice (idempotent), then the smoke proves: a learner keeps and
@@ -1518,15 +1518,15 @@ jobs:
           for i in 1 2; do psql -v ON_ERROR_STOP=1 -q -f infra/supabase/migrations-auto/0325-the-institute-keeps-its-roll-its-attendance-and-its-credentials.sql; done
           psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0325-institute-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/smoke.txt"; for f in scripts/class-ci-bootstrap.sql infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql infra/supabase/migrations-auto/0408-a-class-knows-its-children.sql infra/supabase/tests/0408-a-class-knows-its-children-smoke.sql infra/supabase/migrations-auto/0409-a-certificate-names-its-lessons.sql infra/supabase/migrations-auto/0409-a-certificate-names-its-lessons.sql infra/supabase/tests/0325-institute-walls-smoke.sql infra/supabase/tests/0409-a-certificate-names-its-lessons-smoke.sql infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql infra/supabase/migrations-auto/0410-a-question-becomes-a-lesson.sql infra/supabase/tests/0410-a-question-becomes-a-lesson-smoke.sql infra/supabase/migrations-auto/0411-a-class-makes-its-own-lesson.sql infra/supabase/migrations-auto/0411-a-class-makes-its-own-lesson.sql infra/supabase/tests/0411-a-class-makes-its-own-lesson-smoke.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
           grep -q 'INSTITUTE WALLS SMOKE: PASS' "$RUNNER_TEMP/smoke.txt"
-      # THE ACADEMY'S WALLS (0417): a second database on the same server. A student gets no family app,
+      # THE ACADEMY'S WALLS (0419): a second database on the same server. A student gets no family app,
       # nobody grants themself a course, and paid lessons and files open only to their owner.
-      - name: 0417 applies twice and every Academy wall holds
+      - name: 0419 applies twice and every Academy wall holds
         run: |
           set -euo pipefail
           createdb academy
           export PGDATABASE=academy
-          for f in scripts/door-work-ci-bootstrap.sql infra/supabase/schema-v1.sql infra/supabase/schema-v1.1-tenant-join.sql infra/supabase/schema-v2.1-infra.sql scripts/church-onboarding-ci-bootstrap.sql infra/supabase/migrations-auto/0012-church-instance-multi-membership.sql scripts/curriculum-ci-bootstrap.sql scripts/academy-ci-bootstrap.sql infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
-          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0417-academy-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy.txt"
+          for f in scripts/door-work-ci-bootstrap.sql infra/supabase/schema-v1.sql infra/supabase/schema-v1.1-tenant-join.sql infra/supabase/schema-v2.1-infra.sql scripts/church-onboarding-ci-bootstrap.sql infra/supabase/migrations-auto/0012-church-instance-multi-membership.sql scripts/curriculum-ci-bootstrap.sql scripts/academy-ci-bootstrap.sql infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+          psql -v ON_ERROR_STOP=1 -f infra/supabase/tests/0419-academy-walls-smoke.sql 2>&1 | tee "$RUNNER_TEMP/academy.txt"
           grep -q 'ACADEMY WALLS SMOKE: PASS' "$RUNNER_TEMP/academy.txt"
 
   # WORK IS FILED ON THE DOOR (DR-0897), ON A REAL POSTGRESQL. The real schema
