@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 385,
+    "tables": 386,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -1765,6 +1765,12 @@
       "definedIn": "infra/supabase/migrations-auto/0325-the-institute-keeps-its-roll-its-attendance-and-its-credentials.sql",
       "rls": true,
       "policies": 2
+    },
+    {
+      "table": "institute_cores",
+      "definedIn": "infra/supabase/migrations-auto/0409-a-certificate-names-its-lessons.sql",
+      "rls": true,
+      "policies": 4
     },
     {
       "table": "institute_credentials",
