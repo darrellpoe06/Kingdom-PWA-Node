@@ -9,9 +9,16 @@
 // PURELY PRESENTATIONAL: it changes nothing about what data loads, persists, or
 // hydrates (the P14 incident area). Worst case if its trigger is off is that the
 // panel shows or doesn't — never a data exposure.
+//
+// AT ITS OWN DOOR ONLY (2026-12-27): someone signing in at the church's, the properties' or the
+// salon's app came for that app. This card covered the bus screen for a coordinator who had just
+// accepted his invite, and told him the church's app was his household's money space.
 import React from 'react';
+import { currentDoor } from '../lib/app-doors.js';
 
 export default function SelfServeWelcome({ name, onDismiss }) {
+  const at = typeof window === 'undefined' ? null : window.location;
+  if (currentDoor(at?.pathname, at?.search).key !== 'poetech') return null;
   const greetingName = (name && String(name).trim()) ? String(name).trim() : 'friend';
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="ssw-h" className="fixed inset-0 z-50 bg-[#1A1815]/90 flex items-end sm:items-center justify-center p-0 sm:p-4">
