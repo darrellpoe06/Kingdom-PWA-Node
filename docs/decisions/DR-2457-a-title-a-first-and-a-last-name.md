@@ -35,7 +35,7 @@ Everyone in the church app, and anyone who makes an account.
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| Each ministry's jobs and what each is responsible for, as the bus has | agent | open: the next change; re-review: 2026-12-29 |
+| Each ministry's jobs and what each is responsible for, as the bus has | agent | closed by DR-2458 |
 | Other forms (rentals, conference, prayer) still ask for one name | agent | open: two boxes on each; re-review: 2027-01-05 |
 
 ## Verification

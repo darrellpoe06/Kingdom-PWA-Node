@@ -1033,9 +1033,11 @@ const NODES = [
     purpose: 'A director seats people on any of the 23 named ministries; the team reads itself.',
     writes: [
       { res: 'db:ministry_members', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_members').insert" },
+      { res: 'db:ministry_guides', file: 'app/src/lib/ministry-roster.js', token: ".from('ministry_guides')" },
     ],
     reads: [
       { res: 'db:ministry_members', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_members')" },
+      { res: 'db:ministry_guides', file: 'app/src/lib/ministry-roster.js', token: "from('ministry_guides').select" },
     ],
     seeds: [],
   }),

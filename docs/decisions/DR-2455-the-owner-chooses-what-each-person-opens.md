@@ -37,7 +37,7 @@ The owners, everyone who serves in the church office, and each person whose reco
 | --- | --- | --- |
 | Today's administrators still open everything until he chooses | Darrell | open: he looks at each one under Members; re-review: 2027-01-03 |
 | Titles, first and last names kept once on the person, and each ministry's jobs and duties | agent | open: the next change; re-review: 2026-12-29 |
-| One ministry at a time (ushers and not media) is not an area yet | agent | open: a coordinator for each ministry by the bus rule; re-review: 2027-01-05 |
+| One ministry at a time (ushers and not media) is not an area yet | agent | closed by DR-2458 |
 | Order of Service and the Institute still ask for the whole office | agent | open: an area for each if he wants one; re-review: 2027-01-05 |
 
 ## Verification
