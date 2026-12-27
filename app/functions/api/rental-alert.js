@@ -46,10 +46,13 @@ const NOTE = {
   tenant: { title: 'A message about your home', body: 'Tap to read it.', page: 'thread' },
   office: { title: 'A tenant’s home has a new message', body: 'Tap to read it and answer.', page: 'thread' },
   team: { title: 'A message for you from the team', body: 'Open Poe Properties to read it.', page: '' },
+  bus: { title: 'Someone asked for a ride', body: 'Tap to see it and plan the pickup.', to: '/lovecorner/app/?view=church&sub=bus' },
+  rider: { title: 'News about your ride', body: 'Tap to see it.', to: '/lovecorner/app/?view=church&sub=bus' },
 };
 /** What a message says on a lock screen: that there is one. Never a word of it, a name or a home (DR-2400). */
 export const messageWords = ({ side, home_id: home }) => {
-  const { page, ...words } = NOTE[side];
+  const { page, to, ...words } = NOTE[side];
+  if (to) return { ...words, url: to };
   return { ...words, url: `/properties/app/${page ? `?p=${page}&door=${home}` : ''}` };
 };
 
@@ -58,8 +61,8 @@ export const messageWords = ({ side, home_id: home }) => {
  * people they are for (0406). The database names them; this claims each message first,
  * all in one write, so two callers at once ring a phone once.
  */
-async function ringForMessages({ id = null, call, vapid }) {
-  const found = await call('rpc/phones_to_ring', { method: 'POST', body: JSON.stringify({ p_key: id }) });
+async function ringForMessages({ id = null, ask = 'phones_to_ring', call, vapid }) {
+  const found = await call(`rpc/${ask}`, { method: 'POST', body: JSON.stringify({ p_key: id }) });
   if (!found.ok) return said({ error: 'unreachable' }, 502);
   const waiting = (await found.json()).filter((r) => NOTE[r.side] && r.user_ids?.length);
   if (!waiting.length) return said({ ok: true });
@@ -113,7 +116,7 @@ export async function onRequestPost({ request, env = {} }) {
   }
   // The house clock, after its reminders: no key, and only what the app itself sent can ring (DR-2402).
   const clock = ask?.kind === 'reminders';
-  if (!clock && (!['application', 'tenant-form', 'application-moved', 'message'].includes(ask?.kind) || !UUID.test(ask?.key || ''))) return said({ error: 'bad-request' }, 400);
+  if (!clock && (!['application', 'tenant-form', 'application-moved', 'message', 'ride'].includes(ask?.kind) || !UUID.test(ask?.key || ''))) return said({ error: 'bad-request' }, 400);
 
   const call = (path, init = {}) =>
     fetch(`${base}/rest/v1/${path}`, {
@@ -124,6 +127,8 @@ export async function onRequestPost({ request, env = {} }) {
   try {
     if (clock) return await ringForMessages({ call, vapid });
     if (ask.kind === 'message') return await ringForMessages({ id: ask.key, call, vapid });
+    // A ride asked for at this church, or one that moved (0414).
+    if (ask.kind === 'ride') return await ringForMessages({ id: ask.key, ask: 'bus_to_ring', call, vapid });
     if (ask.kind === 'application-moved') return await tellApplicant({ id: ask.key, call, vapid });
     const found = await call('rpc/landlord_alert_for', { method: 'POST', body: JSON.stringify({ p_kind: ask.kind, p_key: ask.key }) });
     if (!found.ok) return said({ error: 'unreachable' }, 502);

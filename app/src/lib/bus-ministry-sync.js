@@ -15,6 +15,7 @@ import supabase from './supabase.js';
 import { churchInstanceId, churchInstanceResolve } from './church-instance.js';
 import { askRole, askPredicate, knownOrUnavailable } from './church-access.js';
 import { inviteToChurch, isValidInviteEmail } from './choir-sync.js';
+import { ringForARide } from '../modules/properties/tell-the-landlord.js';
 import {
   toDriverShape, toRouteShape, toVanShape, toScheduleShape, toReminderShape, toBusMessageShape, toRequestShape,
   toRideRequestShape,
@@ -333,12 +334,8 @@ export async function submitRideRequest(form, displayName) {
   const area = (form?.pickupArea || '').trim();
   const address = (form?.pickupAddress || '').trim();
   if (!name || (!area && !address)) return { skipped: 'incomplete' };
-  const ctx = await writeContext(displayName);
-  if (ctx.error) return { skipped: ctx.error };
   const passengers = Number(form.passengers);
-  const { error } = await supabase.from('bus_ride_requests').insert({
-    instance_id: ctx.tenantId,
-    requested_by: ctx.userId,
+  const ride = {
     rider_name: name,
     rider_phone: (form.riderPhone || '').trim() || null,
     pickup_area: area || null,
@@ -348,10 +345,26 @@ export async function submitRideRequest(form, displayName) {
     passengers: Number.isFinite(passengers) && passengers >= 1 ? Math.floor(passengers) : 1,
     accessible_needed: !!form.accessibleNeeded,
     notes: (form.notes || '').trim() || null,
+  };
+  const ctx = await writeContext(displayName);
+  if (ctx.error === 'no-church') {
+    // Signed in and not in the church yet: they can still ask (DR-2453). It joins them to nothing.
+    const { data, error } = await supabase.rpc('ask_for_a_ride', { p_ride: ride });
+    if (error) return { skipped: 'insert-error', error };
+    if (data?.saved) ringForARide(data.church);
+    return data?.saved ? { saved: true } : { skipped: data?.skipped || 'insert-error' };
+  }
+  if (ctx.error) return { skipped: ctx.error };
+  const { error } = await supabase.from('bus_ride_requests').insert({
+    instance_id: ctx.tenantId,
+    requested_by: ctx.userId,
+    ...ride,
     status: 'new',
     created_by: ctx.userId,
   });
-  return error ? { skipped: 'insert-error', error } : { saved: true };
+  if (error) return { skipped: 'insert-error', error };
+  ringForARide(ctx.tenantId);
+  return { saved: true };
 }
 
 // The coordinator moves a request along (status / driver assignment / a note),
@@ -365,5 +378,7 @@ export async function updateRideRequest(id, patch, displayName) {
   if (patch.assignedDriverName !== undefined) row.assigned_driver_name = patch.assignedDriverName;
   if (patch.coordinatorNote !== undefined) row.coordinator_note = patch.coordinatorNote;
   const { error } = await supabase.from('bus_ride_requests').update(row).eq('id', id);
-  return error ? { skipped: 'update-error', error } : { saved: true };
+  if (error) return { skipped: 'update-error', error };
+  if (row.status) ringForARide(ctx.tenantId);
+  return { saved: true };
 }
