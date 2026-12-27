@@ -40,7 +40,7 @@ import { corpusPrep, speakerRoster, theWordTabs } from '../lib/pulpit-prep.js';
 import { extractYoutubeId } from '../lib/youtube-title-parse.js';
 import { parseYoutubeFeed } from '../lib/youtube-feed.js';
 import { COLG_DEFAULT_CHURCH } from '../lib/default-church.js';
-import GoLiveControl from './GoLiveControl.jsx'; import WordLatestMessage from './WordLatestMessage.jsx'; // one line: L317 cites this file by line number (DR-1639)
+import GoLiveControl from './GoLiveControl.jsx'; import WordLatestMessage from './WordLatestMessage.jsx'; import { landOnTheList, fromOurRecords } from '../lib/past-sermons.js'; import { useOpenWithTheWord } from '../lib/show-the-word.js'; import SermonPoints, { PointsButton } from './SermonPoints.jsx'; import VerseChips from './VerseChips.jsx'; // one line: L317 cites this file by line number (DR-1639)
 import { pointsForVideo, pointsSearchText } from '../lib/sermon-points.js';
 import { serviceKindLabel } from '../lib/service-day.js';
 import { sortByReactions, reactionsFor } from '../lib/reactions.js';
@@ -149,92 +149,16 @@ function MessageForm({ initial, onSave, onCancel, busy, speakers = [] }) {
   );
 }
 
-// The numbered teaching outline under a video — BG's own points (harvest lane /
-// transcript-derived), collapsed by default so the library stays scannable. When
-// there are no numbered points yet, a scripture strip still shows (title anchors)
-// so the card is never empty — the graceful-until-transcript state.
-function PointsBlock({ bundle }) {
-  const [open, setOpen] = useState(false);
-  if (!bundle) return null;
-  const { points = [], scriptures = [], source } = bundle;
-  const hasPoints = points.length > 0;
-  if (!hasPoints && scriptures.length === 0) return null;
-  return (
-    <div className="mt-1.5">
-      {hasPoints ? (
-        <button type="button" onClick={() => setOpen((p) => !p)} aria-expanded={open}
-          className="text-[0.6875rem] px-2 py-1 border border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white focus:outline focus:outline-2 focus:outline-[#B85838]"
-          style={{ fontFamily: '"Fraunces", serif' }}>
-          {open ? '▾ Hide points' : `▸ ${points.length} point${points.length === 1 ? '' : 's'}`}
-        </button>
-      ) : (
-        scriptures.length > 0 && (
-          <div className="flex flex-wrap gap-1 items-center">
-            <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Scriptures</span>
-            {scriptures.slice(0, 8).map((s) => (
-              <span key={s} className="text-[0.6875rem] bg-[#FAF8F4] border border-[#E8E4DC] px-1.5 py-0.5" style={{ fontFamily: '"Fraunces", serif' }}>{s}</span>
-            ))}
-            {source === 'prep' && (
-              <span className="text-[0.5625rem] text-[#5A5751] italic ml-1" style={{ fontFamily: '"Fraunces", serif' }}>from his prep email</span>
-            )}
-          </div>
-        )
-      )}
-      {open && hasPoints && (
-        <ol className="mt-1.5 space-y-1.5">
-          {points.map((p, i) => (
-            <li key={p.n + p.text.slice(0, 12)} className="flex gap-2">
-              {/* Number by POSITION (1,2,3…), never the raw stored ordinal — the
-                  transcript extractor can repeat/skip ordinals, so a positional
-                  count is the reliable "1..n" display regardless of source. */}
-              <span className="text-[0.6875rem] font-semibold text-[#5A6E3D] tabular-nums shrink-0" style={{ fontFamily: '"JetBrains Mono", monospace' }}>{i + 1}.</span>
-              <span className="text-[0.8125rem] text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>
-                {p.text}
-                {p.scriptures && p.scriptures.length > 0 && (
-                  <span className="ml-1.5 inline-flex flex-wrap gap-1 align-middle">
-                    {p.scriptures.map((s) => (
-                      <span key={s} className="text-[0.625rem] bg-[#FAF8F4] border border-[#E8E4DC] px-1 py-0.5 text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{s}</span>
-                    ))}
-                  </span>
-                )}
-                {/* Lettered sub-points (A./B./C.) under the point — BG's own structure. */}
-                {p.subpoints && p.subpoints.length > 0 && (
-                  <ul className="mt-1 ml-1 space-y-1">
-                    {p.subpoints.map((sp) => (
-                      <li key={sp.label + sp.text.slice(0, 10)} className="flex gap-1.5">
-                        <span className="text-[0.625rem] font-semibold text-[#8A7E5D] shrink-0" style={{ fontFamily: '"JetBrains Mono", monospace' }}>{sp.label}.</span>
-                        <span className="text-[0.75rem] text-[#5A5751]">
-                          {sp.text}
-                          {sp.scriptures && sp.scriptures.length > 0 && (
-                            <span className="ml-1.5 inline-flex flex-wrap gap-1 align-middle">
-                              {sp.scriptures.map((s) => (
-                                <span key={s} className="text-[0.5625rem] bg-[#FAF8F4] border border-[#E8E4DC] px-1 py-0.5 text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{s}</span>
-                              ))}
-                            </span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {open && hasPoints && source === 'prep' && (
-        <p className="text-[0.5625rem] text-[#5A5751] italic mt-1" style={{ fontFamily: '"Fraunces", serif' }}>From Bishop Gwin&rsquo;s own prep email — his points and scriptures (an editable draft).</p>
-      )}
-      {open && hasPoints && source === 'transcript' && (
-        <p className="text-[0.5625rem] text-[#5A5751] italic mt-1" style={{ fontFamily: '"Fraunces", serif' }}>Points read from the message transcript — his own words.</p>
-      )}
-    </div>
-  );
+// A message with verses but no points yet still shows its verses.
+function ScriptureStrip({ bundle }) {
+  if (!bundle || (bundle.points || []).length || !(bundle.scriptures || []).length) return null;
+  return <VerseChips refs={bundle.scriptures.slice(0, 8)} />;
 }
 
 function MessageRow({ sermon, canEdit, onEdit, onDelete, onReuse, points = null, reaction = null, onReact = null, onShowWho = null, views = null, signedIn = false, rank = null }) {
   // Embed the service video INLINE (Darrell: embedding is cleaner than frames).
   const [playing, setPlaying] = useState(false);
+  const [showPoints, togglePoints] = useOpenWithTheWord();
   // DR-1078. The message's document opens INSIDE the app, in the one viewer
   // every shelf uses; a file that is not on the church server says so there.
   const viewer = useDocumentViewer();
@@ -305,7 +229,7 @@ function MessageRow({ sermon, canEdit, onEdit, onDelete, onReuse, points = null,
           {sermon.notes && <p className="text-[0.6875rem] text-[#5A5751] italic mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>{sermon.notes}</p>}
 
           {/* BG's numbered points (or a scripture strip) under the video. */}
-          <PointsBlock bundle={points} />
+          <div className="mt-2"><PointsButton bundle={points} open={showPoints} onToggle={togglePoints} /><ScriptureStrip bundle={points} /></div>
 
           {/* In-app reactions (PRIMARY signal) — the reusable Godhead palette.
               YouTube views ride alongside as a SECONDARY display, not the source. */}
@@ -335,6 +259,7 @@ function MessageRow({ sermon, canEdit, onEdit, onDelete, onReuse, points = null,
           {viewer.element}
         </div>
       </div>
+      {showPoints && <SermonPoints bundle={points} />}
       {playing && embed && (
         <div className="mt-2 aspect-video">
           <iframe src={embed} title={`${sermon.title} — service video`} className="w-full h-full border border-[#1A1815]" allow="encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
@@ -351,7 +276,7 @@ function MessageRow({ sermon, canEdit, onEdit, onDelete, onReuse, points = null,
 // -----------------------------------------------------------------------------
 const LIB_SORTS = [['newest', 'Newest'], ['reacted', 'Most reacted'], ['viewed', 'Most viewed']];
 
-function LibraryPanel({ sermons, canEdit, onSave, onDelete, onReuse, onImport, busy, speakers = [], userKey, pointsBySermon = {}, reactionMap = {}, statsMap = {}, onReact = null, onShowWho = null, signedIn = false, libLoading = false, libError = false, onRetry = null, justPosted = [] }) {
+function LibraryPanel({ sermons, canEdit, onSave, onDelete, onReuse, onImport, busy, speakers = [], userKey, pointsBySermon = {}, reactionMap = {}, statsMap = {}, onReact = null, onShowWho = null, signedIn = false, libLoading = false, libError = false, onRetry = null, justPosted = [], tools = null }) {
   const [form, setForm] = useState(null); // {initial}|null
   const [importMsg, setImportMsg] = useState('');
   const [sortMode, setSortMode] = useState('newest'); // newest | reacted (in-app, primary) | viewed (YouTube, secondary)
@@ -417,6 +342,25 @@ function LibraryPanel({ sermons, canEdit, onSave, onDelete, onReuse, onImport, b
   })();
   const RANK_CAP = 25;
 
+  // Who preaches, and what this library is. In the fold beside the list; in the open on the ranked views.
+  const who = (
+    <div>
+        <p className="text-xs text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>Every past message — Sundays + Wednesday Bible Study. Pick one by its points, or sort by what resonates. Bishop Gwin preaches most; guest preachers and teachers fill in so he can rest, and each message credits who delivered it. Watch the service right here.{canEdit ? ' Add, reuse, and manage messages on this page.' : ''}</p>
+        {roster.length > 0 && (
+          <div className="mb-3">
+            <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#5A5751] mb-1">Preachers &amp; teachers</div>
+            <div className="flex flex-wrap gap-1.5">
+              {roster.map((p) => (
+                <span key={p.name} className={`text-[0.6875rem] px-2 py-0.5 border ${p.isBG ? 'bg-[#1A1815] text-[#FAF8F4] border-[#1A1815]' : 'bg-[#FAF8F4] text-[#1A1815] border-[#E8E4DC]'}`} style={{ fontFamily: '"Fraunces", serif' }}>
+                  {p.name}{p.isBG ? ' · primary' : ''} <span className={p.isBG ? 'opacity-70' : 'text-[#5A5751]'}>({p.count})</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+    </div>
+  );
+
   return (
     <div>
       {hasResume && (
@@ -424,41 +368,18 @@ function LibraryPanel({ sermons, canEdit, onSave, onDelete, onReuse, onImport, b
           ↓ {label || 'Continue where you left off'}
         </button>
       )}
-      <p className="text-xs text-[#5A5751] mb-2" style={{ fontFamily: '"Fraunces", serif' }}>Every past message — Sundays + Wednesday Bible Study. Pick one by its points, or sort by what resonates. Bishop Gwin preaches most; guest preachers and teachers fill in so he can rest, and each message credits who delivered it. Watch the service right here.{canEdit ? ' Add, reuse, and manage messages below.' : ''}</p>
-
-      {/* Sort — a real video library: newest, or ranked by what resonates. */}
-      <div className="flex items-center gap-1.5 mb-2 flex-wrap" role="group" aria-label="Sort messages">
-        <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">Sort</span>
-        {LIB_SORTS.map(([key, label]) => (
-          <button key={key} type="button" onClick={() => { setSortMode(key); setRankAll(false); }}
-            aria-pressed={sortMode === key}
-            className={`text-[0.6875rem] px-2.5 py-1 rounded-full border whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838] ${sortMode === key ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:border-[#1A1815]'}`}
-            style={{ fontFamily: '"Fraunces", serif' }}>{label}</button>
-        ))}
-        <HelpButton variant="inline" topic="reactions" className="ml-0.5" />
-      </div>
-
-      {roster.length > 0 && (
-        <div className="mb-3">
-          <div className="text-[0.625rem] uppercase tracking-[0.3em] text-[#5A5751] mb-1">Preachers &amp; teachers</div>
-          <div className="flex flex-wrap gap-1.5">
-            {roster.map((p) => (
-              <span key={p.name} className={`text-[0.6875rem] px-2 py-0.5 border ${p.isBG ? 'bg-[#1A1815] text-[#FAF8F4] border-[#1A1815]' : 'bg-[#FAF8F4] text-[#1A1815] border-[#E8E4DC]'}`} style={{ fontFamily: '"Fraunces", serif' }}>
-                {p.name}{p.isBG ? ' · primary' : ''} <span className={p.isBG ? 'opacity-70' : 'text-[#5A5751]'}>({p.count})</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-      {canEdit && (form ? (
+      {canEdit ? (form ? (<>
+        {tools && <div className="mb-3">{tools}</div>}
         <MessageForm initial={form.initial} busy={busy} speakers={speakers} onSave={async (s) => { await onSave(s); setForm(null); }} onCancel={() => setForm(null)} />
+        </>
       ) : (
-        <div className="flex items-center gap-2 mb-2 flex-wrap">
+        <div className="flex items-center gap-2 mb-3 flex-wrap">
+          {tools}
           <button type="button" onClick={() => setForm({ initial: null })} className={`${BTN} text-[#B85838] hover:text-[#1A1815]`}>+ Add message</button>
           {onImport && <button type="button" onClick={runImport} className={`${BTN} text-[#5A6E3D] hover:text-[#1A1815]`}>↻ Import from channel</button>}
           {importMsg && <span className="text-[0.6875rem] text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{importMsg}</span>}
         </div>
-      ))}
+      )) : tools && <div className="mb-3">{tools}</div>}
 
       {canEdit && drafts.length > 0 && (
         <div className="mb-3">
@@ -468,6 +389,19 @@ function LibraryPanel({ sermons, canEdit, onSave, onDelete, onReuse, onImport, b
           </div>
         </div>
       )}
+
+      {/* Sort — a real video library: newest, or ranked by what resonates. */}
+      <div className="flex items-center gap-1.5 mb-2 flex-wrap" role="group" aria-label="Sort messages">
+        <span className="sr-only">Sort</span>
+        {LIB_SORTS.map(([key, label]) => (
+          <button key={key} type="button" onClick={() => { setSortMode(key); setRankAll(false); }}
+            aria-pressed={sortMode === key}
+            className={`text-sm px-3 min-h-[40px] rounded-full border whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838] ${sortMode === key ? 'bg-[#1A1815] text-white border-[#1A1815]' : 'bg-white text-[#5A5751] border-[#E8E4DC] hover:border-[#1A1815]'}`}
+            style={{ fontFamily: '"Fraunces", serif' }}>{label}</button>
+        ))}
+        <HelpButton variant="inline" topic="reactions" className="ml-0.5" />
+      </div>
+      {sortMode !== 'newest' && who}
 
       {libLoading ? (
         <p className="text-sm text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>Loading the Word…</p>
@@ -481,7 +415,7 @@ function LibraryPanel({ sermons, canEdit, onSave, onDelete, onReuse, onImport, b
       ) : sortMode === 'newest' ? (
         // NEWEST — the office-like, date-grouped view (no death-scroll). Points
         // text is folded into search so "the one about X" finds it.
-        <RecordsLog
+        <div ref={landOnTheList} className="scroll-mt-40" data-testid="every-message"><RecordsLog
           items={historyEnriched}
           getDate={(s) => s.serviceDate}
           getText={(s) => `${s.title} ${s.scriptureRef || ''} ${s.speaker || ''} ${pointsSearchText(s._points)}`}
@@ -491,13 +425,15 @@ function LibraryPanel({ sermons, canEdit, onSave, onDelete, onReuse, onImport, b
           defaultPeriod="all"
           openNewestOnly
           yearIndex
+          tidy
+          moreHead={who}
           about={THEWORD_ABOUT}
           facets={[
-            { key: 'speaker', label: 'speakers', getValue: (s) => s.speaker },
-            { key: 'type', label: 'services', getValue: (s) => (s.serviceType === 'wednesday' ? 'Wednesday' : 'Sunday') },
+            { key: 'speaker', label: 'speakers', one: 'preacher', getValue: (s) => s.speaker },
+            { key: 'type', label: 'services', one: 'service', getValue: (s) => (s.serviceType === 'wednesday' ? 'Wednesday' : 'Sunday') },
           ]}
           renderRow={(s) => rowFor(s)}
-        />
+        /></div>
       ) : (
         // RANKED — most-hearted / most-viewed first, searchable, capped to a
         // scannable top slice with an expand (popularity up top, not a scroll).
@@ -890,7 +826,7 @@ export default function Pulpit() {
           to watch at the tab's full width (CONSISTENCY-STANDARD rule 1, DR-0246),
           like the Church tab's Large player; the study tools and the library
           follow in their reading column. */}
-      <WordLatestMessage feed={channelFresh} channelId={(COLG_DEFAULT_CHURCH.youtubeChannelId || '').trim()} />
+      <WordLatestMessage feed={channelFresh.length ? channelFresh : fromOurRecords(canManage ? sermons.filter((x) => x.status !== 'draft') : publicSermons)} channelId={(COLG_DEFAULT_CHURCH.youtubeChannelId || '').trim()} />
 
       <div className="max-w-2xl">
       {/* Nehemiah 8 epigraph — the migdal (Neh 8:4, the wooden platform Ezra read
@@ -929,18 +865,6 @@ export default function Pulpit() {
 
       {/* Present live — put a message up on the screen behind the speaker. The same
           shared Presenter the Learn courses use; available on the public library. */}
-      {tab === 'library' && canPresent && (
-        <div className="mb-3">
-          <button
-            type="button"
-            onClick={() => { setPresentId(null); setPresenting(true); }}
-            className="text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
-          >
-            ▶ Present a message (pick + class screen)
-          </button>
-        </div>
-      )}
-
       {/* GO LIVE (DR-0334). The ONLY thing in the app allowed to announce a
           service to the congregation's phones. church-live.js computes a
           schedule-window `live` flag and says in its own header that it cannot
@@ -971,6 +895,15 @@ export default function Pulpit() {
           onSave={onSave} onDelete={onDelete} onReuse={onReuse}
           onImport={canManage ? (() => importSermonsFromChannel()) : null}
           justPosted={channelFresh}
+          tools={canPresent ? (
+          <button
+            type="button"
+            onClick={() => { setPresentId(null); setPresenting(true); }}
+            className="text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[36px] border border-[#5A6E3D] text-[#5A6E3D] hover:bg-[#5A6E3D] hover:text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+          >
+            ▶ Present a message (pick + class screen)
+          </button>
+          ) : null}
           libLoading={libLoading} libError={libError}
           onRetry={() => { setLibError(false); setLibLoading(true); setReloadKey((k) => k + 1); }}
         />
