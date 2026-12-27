@@ -140,18 +140,16 @@ export const markHere = async (classId, studentId, onDay, present) =>
   done(await supabase.from('church_class_marks').upsert({ class_id: classId, student_id: studentId, class_date: onDay, present }));
 export const recordReads = async (classId, lesson, onDay, children) =>
   done(
-    await supabase
-      .from('church_class_reads')
-      .insert(
-        children.map((c) => ({
-          class_id: classId,
-          student_id: c.id,
-          lesson_id: lesson.lessonId,
-          lesson_title: (lesson.title || '').slice(0, 200),
-          read_on: onDay,
-          score_pct: c.score,
-        }))
-      )
+    await supabase.from('church_class_reads').insert(
+      children.map((c) => ({
+        class_id: classId,
+        student_id: c.id,
+        lesson_id: lesson.lessonId,
+        lesson_title: (lesson.title || '').slice(0, 200),
+        read_on: onDay,
+        score_pct: c.score,
+      }))
+    )
   );
 export const takeBackRead = async (id) => done(await supabase.from('church_class_reads').update({ taken_back: true }).eq('id', id));
 export const giveHonor = async (classId, studentId, words, onDay) =>
