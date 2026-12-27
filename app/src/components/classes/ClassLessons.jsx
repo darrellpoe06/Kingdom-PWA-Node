@@ -149,7 +149,7 @@ export default function ClassLessons({
     }
     if (!r.ok) return r;
     keepDraft(me, c.id, null);
-    if (state === 'ready' && d.questionId) decide(d.questionId, 'lesson', me).catch(() => {});
+    if (state === 'ready' && d.questionId) await decide(d.questionId, 'lesson', me).catch(() => {});
     setDraft(null);
     setOpen(state === 'ready' ? r.lesson.id : '');
     await act(
