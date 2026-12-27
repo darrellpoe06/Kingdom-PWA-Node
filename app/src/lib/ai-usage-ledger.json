@@ -6037,6 +6037,21 @@
       "notes": ""
     },
     {
+      "id": "ll676-know-thy-flocks",
+      "date": "2026-12-27",
+      "task": "L676 lesson on knowing what you hold and honest value",
+      "drs": [
+        "DR-2442"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "money-workbook-routing-2026-12-16",
       "date": "2026-12-16",
       "task": "Route multi-sheet workbooks from the Upload panel to the review screen",
