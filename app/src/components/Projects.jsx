@@ -11,14 +11,12 @@ import PerpetualReport from './PerpetualReport.jsx';
 import ProjectBoards from './ProjectBoards.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import WorkOrderTriage from './WorkOrderTriageLazy.jsx';
-import whenOpened from './WhenOpened.jsx';
 import AppFirmUp from './AppFirmUp.jsx';
 import AriReview from './AriReview.jsx';
 import MinistryOps from './MinistryOps.jsx';
 import GovernanceQueue from './GovernanceQueue.jsx';
-const MemberLessonQueue = whenOpened(() => import('./MemberLessonQueue.jsx')); // it searches the lesson books, so they come with it and not with every screen (DR-2459)
+import { MemberLessonQueue, LessonReviewQueue } from './LessonQueuesLazy.jsx';
 import LessonRedo from './LessonRedo.jsx';
-const LessonReviewQueue = whenOpened(() => import('./LessonReviewQueue.jsx'));
 import TowerParity from './TowerParity.jsx';
 import DecisionIntelligence from './DecisionIntelligence.jsx';
 import OperationsIntelligence from './OperationsIntelligence.jsx';

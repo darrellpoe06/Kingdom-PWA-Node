@@ -36,7 +36,8 @@ Everyone who opens any of the apps, first those on a phone plan.
 4. The small helpers a book leans on have a file of their own that names no other part of the app. Two builds with a change elsewhere gave the same five names.
 5. **The phone keeps the books between releases,** and lets go of one no release names. On Wi-Fi they are kept soon after the app settles, so Learn opens with no signal. On cellular, only once the person has opened Learn: until then, with no signal, Learn says the lessons are not on the phone yet and opens by itself when the signal returns. So do the Speak box and the lesson queues, in their own place, and the rest of the screen stays.
 6. With no signal the app no longer reloads itself over a part it could not load.
-7. No lesson, search, count or link changed.
+7. **The app's own pictures are kept once seen,** the last 400, so Learn is not a page of broken squares with no signal. A changed picture is there the next time. A person's own photos are never kept this way.
+8. No lesson, search, count or link changed.
 
 ## Gaps
 

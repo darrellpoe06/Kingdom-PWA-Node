@@ -146,6 +146,7 @@ self.addEventListener('install', (event) => {
         // The files that start the app, beside the shell that asks for them.
         // Tolerant too: a weak signal must never leave a phone with no worker.
         .then(() => bootFiles(CACHE)).then((files) => addAll(files))
+        .then(() => caches.open(PICTURES)).then((c) => c.add(BASE + '/lovecorner/love-corner-experience-logo-160.png').catch(() => {}))
     )
   );
 });
@@ -207,6 +208,36 @@ function letGoOfOldLessons(files) {
       return Promise.all(keys.filter(function (r) { return !now[r.url.split('?')[0].split('/').pop()]; }).map(function (r) { return c.delete(r); }));
     });
   }).catch(function () { /* next time */ });
+}
+// THE APP'S OWN PICTURES (DR-2459). Learn opened with no signal and every cover was a broken square. A picture that has been
+// seen is kept, shown at once, and looked at again behind, since its name does not change when it does. Only pictures the
+// app ships: a person's own photos come from another address and are never kept here. The 400 seen last.
+var PICTURES = KEEP_PREFIX + 'pictures';
+var PICTURES_KEPT = 400;
+function isAppPicture(req) {
+  try {
+    var u = new URL(req.url);
+    return (!req.method || req.method === 'GET') && u.origin === self.location.origin && u.pathname.startsWith(BASE + '/') && /\.(?:png|jpe?g|webp|svg|gif|avif)$/i.test(u.pathname);
+  } catch (e) { return false; }
+}
+function keepPicture(req, res) {
+  if (!res || res.status !== 200 || res.type !== 'basic') return undefined;
+  var copy = res.clone();
+  return caches.open(PICTURES).then(function (c) {
+    return c.put(req, copy).then(function () { return c.keys(); }).then(function (keys) {
+      return Promise.all(keys.slice(0, Math.max(0, keys.length - PICTURES_KEPT)).map(function (k) { return c.delete(k); }));
+    });
+  }).catch(function () { /* a full phone still shows the picture */ });
+}
+function hold(event, p) { try { event.waitUntil(p); } catch (e) { /* the picture still shows */ } }
+function openPicture(event) {
+  var req = event.request;
+  var fresh = fetch(req).then(function (res) { hold(event, Promise.resolve(keepPicture(req, res))); return res; });
+  return caches.match(req).then(function (kept) {
+    if (!kept) return fresh;
+    hold(event, fresh.catch(function () { /* no signal: the kept one stands */ }));
+    return kept;
+  });
 }
 function addAll(files) {
   return Promise.resolve().then(function () {
@@ -357,6 +388,11 @@ self.addEventListener('fetch', (event) => {
         return res;
       }))
     );
+    return;
+  }
+
+  if (isAppPicture(req)) {
+    event.respondWith(openPicture(event));
     return;
   }
 
