@@ -95,8 +95,22 @@ describe('who is signed in, with no signal', () => {
   const s = { access_token: 'a', user: { id: 'u1' } };
   it('uses the saved sign-in after a moment, and never after a sign-out', async () => {
     expect((await sessionSoon(never, () => s, { wait: 5 })).data.session).toBe(s);
-    expect((await sessionSoon(async () => ({ data: { session: null }, error: { message: 'Failed to fetch' } }), () => s)).data.session).toBe(s);
-    expect((await sessionSoon(async () => ({ data: { session: null }, error: null }), () => s)).data.session).toBeNull();
+    expect(
+      (
+        await sessionSoon(
+          async () => ({ data: { session: null }, error: { message: 'Failed to fetch' } }),
+          () => s
+        )
+      ).data.session
+    ).toBe(s);
+    expect(
+      (
+        await sessionSoon(
+          async () => ({ data: { session: null }, error: null }),
+          () => s
+        )
+      ).data.session
+    ).toBeNull();
     let stored = s;
     const slow = () => new Promise((go) => setTimeout(() => go({ data: { session: null }, error: null }), 30));
     const asked = sessionSoon(slow, () => stored, { wait: 5 });

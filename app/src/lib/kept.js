@@ -139,7 +139,9 @@ export async function askKept(name, call, { wait = PATIENCE_MS } = {}) {
 export function asOf(at, now = new Date()) {
   const d = new Date(at);
   const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  return d.toDateString() === now.toDateString() ? `today at ${time}` : `${d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} at ${time}`;
+  return d.toDateString() === now.toDateString()
+    ? `today at ${time}`
+    : `${d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} at ${time}`;
 }
 export const keptWords = (at) => `No signal just now. This is what your phone last had, ${asOf(at)}. It catches up by itself.`;
 
