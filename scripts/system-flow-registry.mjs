@@ -1054,8 +1054,11 @@ const NODES = [
       { res: 'db:profiles', file: 'app/src/lib/person-name.js', token: "rpc('set_my_name'" },
       { res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_set_person_name'" },
     ],
-    reads: [{ res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_names'" }],
-    seeds: ['ministry-roster', 'bus-ministry'],
+    reads: [
+      { res: 'db:instance_members', file: 'app/src/lib/person-name.js', token: "rpc('church_names'" },
+      { res: 'db:profiles', file: 'app/src/lib/profiles-sync.js', token: "from('profiles')" },
+    ],
+    seeds: [], ends: 'Every list of the church calls a person by the same name.',
   }),
   // DR-2451: the bus ministry. The office seats a coordinator, who keeps the drivers and the runs; a rider asks for a ride.
   app('app/src/components/BusMinistry.jsx', {
