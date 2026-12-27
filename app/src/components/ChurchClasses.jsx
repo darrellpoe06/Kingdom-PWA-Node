@@ -160,7 +160,7 @@ export default function ChurchClasses() {
       {body}
       {state && state.ok && (office || taught.length > 0) && (
         <QuestionsAsked
-          key={asked ? 'made' : 'ask'}
+          key={`made-${classes.reduce((n, c) => n + (c.lessons || []).filter((l) => l.state === 'ready').length, 0)}`}
           instanceId={instanceId}
           me={state.me}
           classes={at ? [at] : taught}
