@@ -144,6 +144,7 @@ def fetch_views(video_ids, budget_s, commands=None):
         try:
             r = subprocess.run(
                 cmd + ytdlp_args(video_ids),
+                check=False,
                 capture_output=True,
                 text=True,
                 timeout=budget_s,
