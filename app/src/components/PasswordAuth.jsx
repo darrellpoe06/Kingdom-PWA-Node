@@ -17,6 +17,8 @@
 //
 // Accessibility (WCAG 2.1 AA on white): #1A1815 body, #5A5751 secondary, #7A1F1F
 // error, #B85838 focus ring, labelled inputs, >=44px targets, aria-live status.
+import TwoNames, { wholeName } from './TwoNames.jsx';
+import { saveMyName } from '../lib/person-name.js';
 import React, { useState, useEffect } from 'react';
 import { authErrorMessage } from '../lib/auth-error-message.js';
 import {
@@ -60,7 +62,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   // their invitation (caught on the door's first render check, 2026-08-26).
   const [usePhonePin, setUsePhonePin] = useState(startWith !== 'email');
   const [phonePassword, setPhonePassword] = useState(false); // this number, with the password of the email beside it
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '', phone: '', pin: '', pinConfirm: '' });
+  const [form, setForm] = useState({ name: '', last: '', email: '', password: '', confirm: '', phone: '', pin: '', pinConfirm: '' });
   const [error, setError] = useState('');
   // The backend's raw words, rendered SMALL under the friendly sentence so a
   // screenshot diagnoses itself (2026-08-19: three historical incidents share
@@ -174,12 +176,12 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
     const v = byPassword ? {} : validatePhonePin(form.phone, form.pin);
     if (v.error) { setError(v.error.message); return; }
     if (isSignup) {
-      if (!form.name.trim()) { setError('Please add your name.'); return; }
+      if (!form.name.trim()) { setError('Please add your first name.'); return; }
       if (form.pin !== form.pinConfirm) { setError('The two PINs don’t match.'); return; }
     }
     setStatus('working');
     const res = isSignup
-      ? await signUpWithPhonePin(form.phone, form.pin, form.name)
+      ? await signUpWithPhonePin(form.phone, form.pin, wholeName(form))
       : byPassword
         ? await signInWithPhonePassword(form.phone, form.password)
         : await signInWithPhonePin(form.phone, form.pin);
@@ -191,6 +193,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
     }
     const hasSession = !!res.data?.session;
     setStatus('done');
+    if (hasSession && isSignup) saveMyName(form.name, form.last).catch(() => {}); // kept in two parts from the first day
     if (hasSession && onSignedIn) onSignedIn(res.data.session);
     if (!hasSession && isSignup) setError('Account created — you can sign in now with your phone and PIN.');
   };
@@ -207,12 +210,12 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
       : validateSignIn(form.email, form.password);
     if (v.error) { setError(v.error.message); return; }
     if (isSignup) {
-      if (!form.name.trim()) { setError('Please add your name.'); return; }
+      if (!form.name.trim()) { setError('Please add your first name.'); return; }
       if (form.password !== form.confirm) { setError('The two passwords don’t match.'); return; }
     }
     setStatus('working');
     const res = isSignup
-      ? await signUpWithPassword(form.email, form.password, form.name)
+      ? await signUpWithPassword(form.email, form.password, wholeName(form))
       : await signInWithPassword(form.email, form.password);
     if (res.error) {
       setStatus('idle');
@@ -225,6 +228,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
     // say so honestly rather than pretending they're in.
     const hasSession = !!res.data?.session;
     setStatus('done');
+    if (hasSession && isSignup) saveMyName(form.name, form.last).catch(() => {}); // kept in two parts from the first day
     if (hasSession && onSignedIn) onSignedIn(res.data.session);
     if (!hasSession && isSignup) setError('Account created — check your email to confirm, then sign in. (Ask Darrell to turn off email confirmation for instant access.)');
   };
@@ -232,9 +236,9 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   const tryLink = async () => {
     setError(''); setErrorDetail('');
     if (!form.email.trim() || !form.email.includes('@')) { setError('Please enter your email address.'); return; }
-    if (isSignup && !usePassword && !form.name.trim()) { setError('Please add your name.'); return; }
+    if (isSignup && !usePassword && !form.name.trim()) { setError('Please add your first name.'); return; }
     setStatus('working');
-    const { error } = await sendRoyaltyLink(form.email, { name: form.name });
+    const { error } = await sendRoyaltyLink(form.email, { name: wholeName(form) });
     if (error) { setStatus('idle'); const m3 = authErrorMessage(error, 'Could not send the sign-in link.'); setError(m3.text); setErrorDetail(m3.detail); return; }
     setStatus('linksent');
   };
@@ -311,8 +315,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
         <form onSubmit={submitPhonePin} noValidate>
           {isSignup && (
             <div className="mb-3">
-              <label htmlFor="pa-name" className={labelCls}>Your name</label>
-              <input id="pa-name" type="text" value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" />
+              <TwoNames first={form.name} last={form.last} set={set} inputCls={inputCls} labelCls={labelCls} />
             </div>
           )}
           <div className="mb-3">
@@ -381,8 +384,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
         <form onSubmit={linkSubmit} noValidate>
           {isSignup && (
             <div className="mb-3">
-              <label htmlFor="pa-name" className={labelCls}>Your name</label>
-              <input id="pa-name" type="text" value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" />
+              <TwoNames first={form.name} last={form.last} set={set} inputCls={inputCls} labelCls={labelCls} />
             </div>
           )}
           <div className="mb-3">
@@ -439,8 +441,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
       <form onSubmit={submit} noValidate>
         {isSignup && (
           <div className="mb-3">
-            <label htmlFor="pa-name" className={labelCls}>Your name</label>
-            <input id="pa-name" type="text" value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" />
+            <TwoNames first={form.name} last={form.last} set={set} inputCls={inputCls} labelCls={labelCls} />
           </div>
         )}
         <div className="mb-3">
