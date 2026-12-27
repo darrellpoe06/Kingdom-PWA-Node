@@ -29,7 +29,7 @@ Everyone who finishes a lesson, and the end of every screen in the app.
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| The older lesson page has its own foot and was not changed | agent | open: give it the same row; re-review: 2026-12-31 |
+| The older lesson page has its own foot and was not changed | agent | done: its foot had Play, Share, Copy, Present and Done; it now has the heart and Watch, Read, Listen, Study as well, at the head and at the foot |
 
 ## Verification
 

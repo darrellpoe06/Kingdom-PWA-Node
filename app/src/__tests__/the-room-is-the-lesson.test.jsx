@@ -235,6 +235,10 @@ describe('inside a lesson, the room is the lesson', () => {
     // One head row, and the foot row after the guide, not under the head.
     const guide = container.querySelector('[id^="tutor-panel-"]');
     const foot = container.querySelector('[data-testid="lesson-foot-row"]');
+    // The foot has what the head has: the heart too (DR-2438).
+    const hearts = (el) => [...el.querySelectorAll('button')].filter((b) => /like|heart|love/i.test(`${b.getAttribute('aria-label') || ''} ${b.textContent}`)).length;
+    expect(hearts(foot)).toBeGreaterThan(0);
+    expect(hearts(foot)).toBe(hearts(container.querySelector('[data-testid="lesson-head-row"]')));
     expect(foot, 'the finished reader still needs the row').toBeTruthy();
     expect(guide.contains(foot), 'the foot row belongs after the guide').toBe(true);
     expect(foot.textContent).toContain('Mark this lesson done');
