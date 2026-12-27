@@ -109,7 +109,7 @@ FIND OUT FIRST. What if a friend says, I heard that Egypt is not in Africa? Do n
 
 IT ALL BELONGS TO HIM. Who owns the whole world? "The earth is the LORD’s" (Psalms 24:1) That means every hill, every river and every town. People draw lines on maps. They put up signs. They pick new names. But it was all His first, and it is still His now.
 
-BE KIND WHEN YOU TALK. You may know a thing that your friend does not know. Do not say, ha ha! Say, do you want to see? Then show them on the map.
+BE KIND WHEN YOU TALK. You may know a thing that your friend does not know. Do not laugh at them. Say, do you want to see? Then show them on the map.
 
 ONE DAY. One day "every knee should bow" (Philippians 2:10) to Jesus. That means all people, from all lands, will know that He is King. Jesus, the Lamb of Yahweh, died and rose again for all of them. He did it for you too. You can love Him now! He said, "him that cometh to me I will in no wise cast out." (John 6:37) That means He will never send you away.
 

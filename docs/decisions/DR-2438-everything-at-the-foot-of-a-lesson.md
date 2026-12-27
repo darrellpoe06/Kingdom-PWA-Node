@@ -23,6 +23,7 @@ Everyone who finishes a lesson, and the end of every screen in the app.
 1. The very same row the top has is given to the foot, under the name of the lesson just read: Watch, Read, Listen, Study, the heart, every reaction, Share and Present. It is one component, so the two can never differ.
 2. A way chosen at the foot opens at the top of the lesson.
 3. The blank strips go from 96 and 96 to 8 and 32.
+4. The cover's Next Lesson is the next one in the lesson's own course, the same one its foot offers (`next-on-cover.js`). It was the next card on the first shelf that held the lesson, so L668's cover offered a lesson on A.I. A shelf's order is used only when the course has nothing after it.
 
 ## Gaps
 

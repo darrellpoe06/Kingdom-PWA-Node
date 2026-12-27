@@ -11,7 +11,7 @@ We belong to the King whether or not we are married to a person, and still after
 
 ## What was measured
 
-102 quotations, each read against the KJV files as the lesson was built: none differed.
+105 quotations, each read against the KJV files as the lesson was built: none differed.
 
 ## Impact
 

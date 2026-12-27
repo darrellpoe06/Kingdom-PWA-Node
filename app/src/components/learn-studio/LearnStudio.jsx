@@ -34,6 +34,7 @@ const RING = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 import LessonsInOrder, { MiniThumb } from './LessonsInOrder.jsx';
 import { shippedSrcSet } from '../../lib/institute-studio.js';
 import { scrollToStudioTools } from '../../lib/learn-studio-bridge.js';
+import { nextOnCover } from './next-on-cover.js';
 import CourseLessonsView from './CourseLessonsView.jsx';
 import RelationshipTracks from './RelationshipTracks.jsx';
 import { relationshipTracks } from '../../lib/learn-presentation/relationship-tracks.js';
@@ -668,10 +669,7 @@ export default function LearnStudio({
   };
 
   if (open) {
-    const sameShelf = home.shelves.find((s) => s.items.some((y) => y.p.lessonId === open.p.lessonId));
-    const list = sameShelf ? sameShelf.items : home.discover;
-    const at = list.findIndex((y) => y.p.lessonId === open.p.lessonId);
-    const next = list.length > 1 ? list[(at + 1) % list.length] : null;
+    const next = nextOnCover(open, { courses, index, preview, shelves: home.shelves, discover: home.discover });
     return (
       <CoversContext.Provider value={topicCovers}>
         <PlaceLookupContext.Provider value={findPlace}>
