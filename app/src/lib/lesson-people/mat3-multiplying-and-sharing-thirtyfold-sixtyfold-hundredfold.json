@@ -1,0 +1,48 @@
+{
+  "lesson": "mat3-multiplying-and-sharing-thirtyfold-sixtyfold-hundredfold",
+  "sources": [
+    {
+      "title": "Told in Lesson 628",
+      "maker": "Josh Kaufman"
+    },
+    {
+      "title": "Told in Lesson 555",
+      "maker": "Rick"
+    }
+  ],
+  "people": [
+    {
+      "name": "Josh Kaufman",
+      "who": "he wrote a book that explains business from the very beginning",
+      "from": "ll628-which-of-you-intending-to-build-a-tower-value-first-proof",
+      "said": [
+        {
+          "point": "Before you build something to sell, ask people to order it first, so the money shows the need is real",
+          "detail": "He says to do a short run before a big one",
+          "word": "Our lesson works it out this way. If 40 people each order a candle for 20 dollars, 40 times 20 is 800 dollars, and you know it before you buy any wax. That is counting the cost with multiplying. \"For which of you, intending to build a tower, sitteth not down first, and counteth the cost, whether he have sufficient to finish it?\" (Luke 14:28)",
+          "young": "A man who writes about business says to ask who wants it before you make it. Say 4 friends each want a candle for 2 dollars. 4 times 2 is 8. Now you know you have 8 dollars before you buy any wax.",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "name": "Rick",
+      "who": "he says he bought what the Air Force needed",
+      "from": "ll555-diligent-in-his-business-selling-honest-work-to-the",
+      "said": [
+        {
+          "point": "Study the numbers before you try to sell, such as how much was spent, how big the average contract was and how many people tried for it",
+          "detail": "He also tells people to check everything for themselves",
+          "word": "So our lesson checked him with dividing. He said 846 million dollars was spent at an average of 2.7 million. That is about 313 contracts. Yet he counted 341 small ones alone, so those numbers do not fit together. Dividing found it. \"The simple believeth every word: but the prudent man looketh well to his going.\" (Proverbs 14:15)",
+          "young": "A man who bought things for the Air Force said to check every number, even his. So we did. Sharing out numbers showed us that two of his did not fit together. Math helps you check what you are told.",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "written": {
+    "at": "2026-12-27",
+    "by": "claude",
+    "asked": "Darrell, 2026-12-27: people who tell how they use it belong in those courses"
+  }
+}

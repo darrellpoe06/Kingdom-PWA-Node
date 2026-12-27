@@ -1,4 +1,4 @@
--- 0415: every Academy wall, attacked as the role that would attack it. Any failure RAISEs.
+-- 0417: every Academy wall, attacked as the role that would attack it. Any failure RAISEs.
 \set ON_ERROR_STOP on
 BEGIN;
 -- Runs against a real database too (rolled back): the steward's account is reused where it exists,

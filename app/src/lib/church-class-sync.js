@@ -2,7 +2,7 @@
 // The database decides who may see a child; this only asks. A read that could not be made says so
 // and is never shown as an empty class (DR-1053).
 import supabase from './supabase.js';
-import { ask } from './church-access.js';
+import { ask, askRoleIn } from './church-access.js';
 import { churchInstanceResolve } from './church-instance.js';
 import { askKept } from './kept.js';
 import { churchDay } from './church-class.js';
@@ -79,7 +79,7 @@ async function loadLive() {
   const home = await churchInstanceResolve();
   if (!home.ok) return { ok: false, reason: home.reason };
   if (!home.value) return { ok: true, classes: [], office: false, me, reason: 'no-church' };
-  const role = await ask(() => supabase.rpc('user_role_in_instance', { tenant_uuid: home.value }));
+  const role = await askRoleIn(home.value, 'classes');
   if (!role.ok) return { ok: false, reason: role.reason };
   const office = role.value === 'owner' || role.value === 'admin';
   const base = await ask(() => supabase.from('church_classes').select('*').eq('instance_id', home.value).eq('active', true).order('name'));

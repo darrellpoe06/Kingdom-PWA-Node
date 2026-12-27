@@ -300,7 +300,32 @@ export function toDriverShape(row, myUserId) {
     notes: row.notes ?? null,
     active: row.active !== false,
     mine: !!myUserId && row.user_id === myUserId,
+    inviteMadeAt: row.invite_made_at ?? null,
+    inviteUntil: row.invite_until ?? null,
+    inviteSentAt: row.invite_sent_at ?? null,
+    inviteSentBy: row.invite_sent_by ?? null,
+    connectedAt: row.connected_at ?? null,
   };
+}
+
+const HANDED = { shared: 'shared', copied: 'copied to paste', text: 'opened as a text', email: 'opened as an email' };
+const whenSaid = (iso) =>
+  new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+/** Where a person stands, in one line. It says only what the app knows: never that a text was delivered or read (DR-2454). */
+export function inviteStanding(d, now = Date.now()) {
+  if (d.userId) return { key: 'connected', words: `Their phone is connected${d.connectedAt ? `, since ${whenSaid(d.connectedAt)}` : ''}.` };
+  if (!d.inviteMadeAt) return { key: 'none', words: 'No invite yet, so nothing shows on their phone.' };
+  if (d.inviteUntil && Date.parse(d.inviteUntil) <= now) return { key: 'ended', words: 'Their invite ran out before they used it. Make a new one.' };
+  if (!d.inviteSentAt) return { key: 'made', words: `Invite made ${whenSaid(d.inviteMadeAt)}. Not sent from here yet, and not used yet.` };
+  return { key: 'sent', words: `Invite ${HANDED[d.inviteSentBy] || 'sent'} ${whenSaid(d.inviteSentAt)}. Waiting for them to sign in.` };
+}
+
+/** What a rider can expect next, by where their request stands. */
+export function whatToExpect(status, driver) {
+  if (status === 'new') return 'The bus ministry has your request. Someone will answer it here.';
+  if (status === 'acknowledged') return driver ? `They have seen it. ${driver} is set to drive.` : 'They have seen it and are finding you a driver.';
+  if (status === 'scheduled') return driver ? `Your ride is set. ${driver} is driving, and has your phone number.` : 'Your ride is set. The driver’s name will show here.';
+  return '';
 }
 export function toRouteShape(row) {
   return {
@@ -401,6 +426,7 @@ export function toRideRequestShape(row, myUserId) {
     accessibleNeeded: !!row.accessible_needed,
     notes: row.notes ?? null,
     status: row.status ?? 'new',
+    assignedDriverId: row.assigned_driver_id ?? null,
     assignedDriverName: row.assigned_driver_name ?? null,
     coordinatorNote: row.coordinator_note ?? null,
     createdAt: row.created_at ?? null,

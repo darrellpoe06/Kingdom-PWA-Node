@@ -1,0 +1,30 @@
+{
+  "lesson": "dev5-the-battlement-and-the-open-pit-guards-on-anything-that-runs-itself",
+  "sources": [
+    {
+      "title": "Told in Lesson 171",
+      "maker": "Darrell Poe"
+    }
+  ],
+  "people": [
+    {
+      "name": "Darrell Poe",
+      "who": "he worked for years with the controls that run the heating and cooling of large buildings",
+      "from": "ll171-trend-it-against-the-shoreline-points-setpoints-and-the-trends-of-our-lives",
+      "said": [
+        {
+          "point": "A machine that runs by itself needs a guard with a limit, because opening a valve too little and too much are both wrong",
+          "detail": "At thirty-five degrees outside he wants the valve open so the pipes do not burst, but never all the way: thirty percent at the most. Then he wants the record that shows it did open, and how far",
+          "word": "That is a guard and a limit and a witness, all three. Anything that runs with nobody watching needs them. \"A prudent man foreseeth the evil, and hideth himself: but the simple pass on, and are punished.\" (Proverbs 22:3)",
+          "young": "When it is very cold, a machine opens a valve a little so the pipes do not burst. It must not open too far. So people give it a limit, and they check.",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "written": {
+    "at": "2026-12-27",
+    "by": "claude",
+    "asked": "Darrell, 2026-12-27: people who tell how they use it belong in those courses"
+  }
+}

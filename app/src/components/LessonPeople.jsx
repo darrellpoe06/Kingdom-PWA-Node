@@ -2,12 +2,39 @@
 // Word is read around it; how their trade runs; who it agrees with or goes against; and the
 // link to go hear them. Nothing shows where a lesson has no record yet.
 import React from 'react';
-import { peopleOf, peopleByAge, saidOf, lessonName, lessonLink, HOW, STANDS, notFoundIn, notFoundSays } from '../lib/lesson-people.js';
+import { peopleOf, peopleByAge, saidOf, lessonName, lessonLink, heardAcross, HOW, STANDS, notFoundIn, notFoundSays } from '../lib/lesson-people.js';
 
 const SERIF = { fontFamily: '"Fraunces", serif' };
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] text-[#5A5751] font-semibold';
 const FOLD = 'min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]';
 const LINK = 'inline-flex items-center min-h-[44px] underline text-[#B85838] focus:outline focus:outline-2 focus:outline-[#B85838]';
+
+/** The way across: from a course lesson to the living lesson a person spoke in, and back (DR-2450). Nothing where there is none. */
+export function HeardAcross({ lesson }) {
+  const { from, to } = lesson ? heardAcross(lesson.id) : { from: [], to: [] };
+  if (!from.length && !to.length) return null;
+  return (
+    <section className="my-4 border border-[#E8E4DC] bg-white p-3 text-left" data-testid="heard-across" aria-label="The people in this lesson, elsewhere">
+      <h3 className={H}>{from.length ? 'Hear them in their own lesson' : 'Use what they told us'}</h3>
+      <ul>
+        {from.map((l) => (
+          <li key={l.id}>
+            <a className={LINK} href={l.href}>
+              {l.who.join(' and ')}, {l.label}
+            </a>
+          </li>
+        ))}
+        {to.map((l) => (
+          <li key={l.id}>
+            <a className={LINK} href={l.href}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function LessonPeople({ lesson, withGrownUp = false, record = peopleOf(lesson) }) {
   if (!record) return null;

@@ -7483,6 +7483,21 @@
       "notes": ""
     },
     {
+      "id": "people-in-courses-20261227",
+      "date": "2026-12-27",
+      "task": "The people who use it are heard in the course",
+      "drs": [
+        "DR-2450"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "dr-1906-writer-told-the-rule",
       "date": "2026-12-15",
       "task": "Trace 33 days of talkTogether failures on both waiting lesson rows to a disagreement DR-0733 forbids: the gate counts three directions in six places, the writer's prompt described at most seven sentences and never named the adult band. Correct the prompt; make the agreement a test that runs the prompt's own examples through the gate's own patterns",
@@ -11629,6 +11644,21 @@
       "notes": "Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "owner-chooses-2026-12-27",
+      "date": "2026-12-27",
+      "task": "The owner chooses what each person opens",
+      "drs": [
+        "DR-2455"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 20,
+      "notes": ""
+    },
+    {
       "id": "sov76-the-model-in-your-hand",
       "date": "2026-11-12",
       "task": "sov76, the model in your hand: the Sovereign A.I. week built from the ByteByteGo send Darrell forwarded on 2026-10-27 with one word above it, Lesson (Gmail thread 1a17e0a2846ca5b7), taught Word-first from Deuteronomy 30:11-14 in eight movements, with all four age bands, 204 quoted spans filled from the KJV corpus on disk, and a 44-case gate proven to catch five ways",
@@ -14266,6 +14296,21 @@
       "wallClockHours": 0.8,
       "estimateWithoutAiHours": 6,
       "notes": "Python and JS produce the same pinned string; proven to catch on a file without howToRun."
+    },
+    {
+      "id": "bus-team-faces-2026-12-27",
+      "date": "2026-12-27",
+      "task": "Who has the invite, and the bus team has faces",
+      "drs": [
+        "DR-2454"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
     },
     {
       "id": "dr-1588-kids-zone-reads-the-weeks-lesson",

@@ -1,4 +1,4 @@
--- The few Supabase pieces 0415 touches that the other bootstraps do not carry.
+-- The few Supabase pieces 0417 touches that the other bootstraps do not carry.
 ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb;
 CREATE SCHEMA IF NOT EXISTS storage;
 CREATE TABLE IF NOT EXISTS storage.buckets (id text PRIMARY KEY, name text, public boolean DEFAULT false);

@@ -18,6 +18,27 @@ export const lessonName = (id) => {
 };
 export const lessonLink = (id) => lessonQuery({ courseKey: String(id).startsWith('sov') ? 'sovereign-ai' : 'living-lessons', lessonId: id });
 
+// The courses that let the people of the living lessons speak in them.
+const COURSES = { mat: ['mathematics', 'Mathematics'], dev: ['development', 'Development'] };
+const courseOf = (id) => COURSES[(/^([a-z]+)\d/.exec(String(id || '')) || [])[1]] || null;
+/**
+ * WHERE SOMEBODY'S OWN WORK IS TAUGHT (DR-2450). A person tells in a living lesson how they use mathematics, or how they
+ * build; a course lesson lets them say it there. This is the way across, from either side: a course lesson leads to the
+ * living lesson each person spoke in, and a living lesson leads to the course lessons that heard its people.
+ */
+export function heardAcross(id, records = allPeople()) {
+  const own = records.find((r) => r.lesson === id);
+  const from = own ? [...new Set(own.people.map((p) => p.from).filter(Boolean))] : [];
+  const to = records
+    .filter((r) => courseOf(r.lesson) && r.people.some((p) => p.from === id))
+    .map((r) => ({ id: r.lesson, course: courseOf(r.lesson), n: Number(/\d+/.exec(r.lesson)[0]) }))
+    .sort((a, b) => a.course[1].localeCompare(b.course[1]) || a.n - b.n);
+  return {
+    from: from.map((l) => ({ id: l, label: lessonName(l), who: own.people.filter((p) => p.from === l).map((p) => p.name), href: lessonLink(l) })),
+    to: to.map((t) => ({ id: t.id, label: `${t.course[1]}, Lesson ${t.n}`, href: lessonQuery({ courseKey: t.course[0], lessonId: t.id }) })),
+  };
+}
+
 const stop = (t) => (/[.!?”’"]$/.test(t) ? t : `${t}.`);
 const caps = (t) =>
   String(t || '')
@@ -125,7 +146,7 @@ function tell(s, level) {
     (s.word ? `\n\n${s.word}` : '')
   );
 }
-const named = (p, level) => `${caps(p.name) || 'THE SPEAKER'}. ${p.who && level !== 'child' ? `${stop(p.who[0].toUpperCase() + p.who.slice(1))} ` : ''}`;
+const named = (p, level) => `${caps(p.name) || 'THE SPEAKER'}. ${p.who && level !== 'child' ? `${stop(p.who[0].toUpperCase() + p.who.slice(1))} ` : ''}${p.from && level !== 'child' ? `Heard in ${lessonName(p.from)}. ` : ''}`;
 
 /** { here: the text for this sitting, parts: [the texts after it] }. Every point is in one of them. */
 export function peopleByAge(lesson, level = 'adult', all = wantsAll()) {

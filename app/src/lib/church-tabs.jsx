@@ -16,12 +16,13 @@
 import React from 'react';
 import UiIcon from '../components/UiIcon.jsx';
 import { isChurchOfficeRole } from './church-access-store.js';
+import { areaOpensTab } from './church-areas.js';
 
 /**
  * The gated [id, label] pairs the Church sub-nav strip shows, in its order.
  * Labels carry the strip's icons; `words` below carry the plain names.
  */
-export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRole = '', isChurchStaff = false } = {}) {
+export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRole = '', isChurchStaff = false, capabilities = [] } = {}) {
   return [
     ['home', 'Church'],
     [
@@ -115,8 +116,8 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
           ],
         ]
       : []),
-    ...(isChurchStaff
-      ? [
+    // Staff see these. So does a person given the one area a tab belongs to (0416), and no other of them.
+    ...[
           [
             'harvest',
             <>
@@ -147,8 +148,7 @@ export function churchSubTabs({ signedIn = false, reviewerMode = false, officeRo
               <UiIcon name="lock" /> Observation
             </>,
           ],
-        ]
-      : []),
+    ].filter(([id]) => isChurchStaff || (!reviewerMode && areaOpensTab(id, capabilities))),
   ].map(([id, label]) => [id, label] /* church-sub-tabs */); // the marker feedback-area-guard reads, as nav-items' top-level-nav
 }
 

@@ -724,49 +724,49 @@
     },
     {
       "table": "academy_customers",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 2
     },
     {
       "table": "academy_entitlements",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 2
     },
     {
       "table": "academy_lessons",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 2
     },
     {
       "table": "academy_media",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 2
     },
     {
       "table": "academy_notes",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 1
     },
     {
       "table": "academy_products",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 2
     },
     {
       "table": "academy_progress",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 2
     },
     {
       "table": "academy_worksheet_answers",
-      "definedIn": "infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql",
+      "definedIn": "infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql",
       "rls": true,
       "policies": 1
     },

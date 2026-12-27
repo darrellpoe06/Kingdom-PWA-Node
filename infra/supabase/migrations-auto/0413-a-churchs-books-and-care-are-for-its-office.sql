@@ -31,14 +31,19 @@ BEGIN
   END LOOP;
 END $$;
 
--- A prayer request is read by those it was given to. "Leadership" means the office, not every member.
+-- A prayer request is read by those it was given to. The 0077 table keeps the request as a document, and the page tells
+-- the person it is private until they mark it to share: so only its writer reads it, and the office once it is shared. The older
+-- shape (schema v2.7) names an audience. It fits both.
 DO $$
+DECLARE yes text;
 BEGIN
   IF to_regclass('public.prayer_requests') IS NULL THEN RETURN; END IF;
+  SELECT CASE WHEN bool_or(attname = 'audience') THEN $q$public.church_office(instance_id) OR audience IN ('congregation', 'anonymous-public')$q$
+              ELSE $q$(public.church_office(instance_id) AND doc ->> 'shareWithChurch' = 'true')$q$ END INTO yes
+    FROM pg_attribute WHERE attrelid = 'public.prayer_requests'::regclass AND NOT attisdropped;
   DROP POLICY IF EXISTS church_prayer_as_given ON public.prayer_requests;
-  CREATE POLICY church_prayer_as_given ON public.prayer_requests AS RESTRICTIVE FOR SELECT TO authenticated
-    USING (NOT (instance_id = ANY ((SELECT public.church_space_ids())::uuid[])) OR public.church_office(instance_id)
-           OR created_by = auth.uid() OR audience IN ('congregation', 'anonymous-public'));
+  EXECUTE format('CREATE POLICY church_prayer_as_given ON public.prayer_requests AS RESTRICTIVE FOR SELECT TO authenticated
+    USING (NOT (instance_id = ANY ((SELECT public.church_space_ids())::uuid[])) OR created_by = auth.uid() OR %s)', yes);
 END $$;
 
 COMMIT;

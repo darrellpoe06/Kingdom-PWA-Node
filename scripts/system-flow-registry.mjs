@@ -2834,7 +2834,7 @@ const NODES = [
     seeds: [],
   }),
   // DR-2456: the Academy's tables and walls, declared before the pages that use them exist.
-  app('infra/supabase/migrations-auto/0415-academy-accounts-and-walls.sql', {
+  app('infra/supabase/migrations-auto/0417-academy-accounts-and-walls.sql', {
     id: 'academy-walls', name: 'The Academy\u2019s records and walls',
     purpose: 'Keeps students, products, purchases and study records apart from the household, and decides in the database who opens a paid lesson.',
     reads: [

@@ -1,8 +1,9 @@
 // The bus ministry's people: who drives, who runs it, and whose phone is connected (0412, DR-2451).
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import DirectMessages from './DirectMessages.jsx';
-import { CHURCH_TITLES, DRIVER_ROLES, JOB_DUTIES, driverRoleLabel, fullName } from '../lib/bus-ministry.js';
+import { CHURCH_TITLES, DRIVER_ROLES, JOB_DUTIES, driverRoleLabel, fullName, inviteStanding } from '../lib/bus-ministry.js';
+import { PersonPicture, ProfileAvatar } from './ProfileCard.jsx';
 import { busInviteLink, busInviteText, inviteHref } from '../lib/bus-invite.js';
 
 const BTN = 'text-sm px-3 py-2 min-h-[44px] border focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838] disabled:opacity-60';
@@ -76,7 +77,7 @@ function Connect({ d, connect }) {
 }
 
 /** Three ways to hand it over, none of them needing a phone number: scan it, share it through any app, or copy it. */
-function Invite({ d, invite, start = false }) {
+function Invite({ d, invite, handed, start = false }) {
   const [link, setLink] = useState('');
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
@@ -89,13 +90,21 @@ function Invite({ d, invite, start = false }) {
     if (r.token) setLink(busInviteLink(r.token));
     else setSaid(connectWords(r.reason, d.displayName));
   };
+  // It opens whenever `start` turns true: the list can show a new name before its save has answered (2026-12-27).
+  const here = useRef(null);
   useEffect(() => {
-    if (start) make();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (start && !link) make();
+  }, [start]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (start && (link || said)) here.current?.scrollIntoView?.({ block: 'center' });
+  }, [start, link, said]);
   const text = link && busInviteText(d, link);
+  // What the list says about it. The app never claims a text was delivered: it knows what was tapped here.
+  const tell = (how) => handed?.(d.id, how);
   const share = async () => {
     try {
       await navigator.share({ text });
+      tell('shared');
     } catch (e) {
       if (!e || e.name !== 'AbortError') setSaid('Sharing did not open here. Copy it instead.');
     }
@@ -103,15 +112,24 @@ function Invite({ d, invite, start = false }) {
   const copy = () =>
     navigator.clipboard
       .writeText(text)
-      .then(() => setSaid('Copied. Paste it into any message.'))
+      .then(() => {
+        tell('copied');
+        setSaid('Copied. Paste it into any message.');
+      })
       .catch(() => setSaid('It could not be copied here. Let them scan the code.'));
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" ref={here}>
+      {start && (
+        <p role="status" className="text-base text-[#1A1815] border-l-4 border-[#5A6E3D] pl-2">
+          <b>{d.displayName} is on the list.</b> Nothing has been sent yet. {link ? 'Hand them this invite:' : ''}
+        </p>
+      )}
       {!link && (
         <button type="button" className={MAIN} disabled={busy} onClick={make}>
-          {busy ? 'Making the invite…' : 'Invite them'}
+          {busy ? 'Making the invite…' : d.inviteMadeAt ? 'Make a new invite' : 'Invite them'}
         </button>
       )}
+      {!link && d.inviteMadeAt && <p className="text-sm text-[#5A5751]">A new invite takes the place of the last one, and the last one stops working.</p>}
       {link && (
         <div className="border border-[#5A6E3D] p-3 space-y-3" data-testid="bus-invite">
           <p className="text-base text-[#1A1815]">
@@ -133,7 +151,7 @@ function Invite({ d, invite, start = false }) {
               Copy it
             </button>
             {(d.phone || d.email) && (
-              <a className={`${SOFT} inline-flex items-center`} href={inviteHref(d, text)}>
+              <a className={`${SOFT} inline-flex items-center`} href={inviteHref(d, text)} onClick={() => tell(d.phone ? 'text' : 'email')}>
                 {d.phone ? 'Text it' : 'Email it'}
               </a>
             )}
@@ -150,15 +168,24 @@ function Invite({ d, invite, start = false }) {
   );
 }
 
-function Person({ d, canEdit, office, remove, connect, invite, setRole, start, reportSkip }) {
+function Person({ d, canEdit, office, remove, connect, invite, handed, setRole, start, reportSkip }) {
+  const standing = inviteStanding(d);
   const [sure, setSure] = useState(false);
   const mine = canEdit && (office || d.role !== 'coordinator');
   return (
     <li className={CARD}>
-      <div className="text-base text-[#1A1815]">
-        <b>{d.displayName}</b> · {driverRoleLabel(d.role)}
+      <div className="flex items-center gap-3 text-base text-[#1A1815]">
+        <PersonPicture userId={d.userId || undefined} size={56}>
+          <ProfileAvatar profile={{ displayName: d.displayName }} size={56} />
+        </PersonPicture>
+        <span>
+          <b>{d.displayName}</b>
+          <br />
+          {driverRoleLabel(d.role)}
+        </span>
       </div>
       <p className="text-sm text-[#1A1815]">{JOB_DUTIES[d.role]}</p>
+      {d.mine && <p className="text-sm text-[#5A5751]">Riders see your name, your job and your picture. Change your picture under My profile, from the circle at the top.</p>}
       <div className="text-sm text-[#5A5751] flex gap-3 flex-wrap">
         {d.phone && (
           <a href={`tel:${d.phone}`} className="underline inline-flex items-center min-h-[44px]">
@@ -173,10 +200,11 @@ function Person({ d, canEdit, office, remove, connect, invite, setRole, start, r
       </div>
       {canEdit && (
         <p className="text-sm text-[#5A5751]">
-          {d.userId ? '✓ Their phone is connected.' : 'Not connected to a sign-in yet, so nothing shows on their phone.'}
+          {standing.key === 'connected' ? '✓ ' : ''}
+          {standing.words}
         </p>
       )}
-      {office && !d.userId && <Invite d={d} invite={invite} start={start} />}
+      {office && !d.userId && <Invite d={d} invite={invite} handed={handed} start={start} />}
       {mine && !d.userId && <Connect d={d} connect={connect} />}
       {mine && (
         <label className="block text-sm text-[#1A1815]">
@@ -210,37 +238,57 @@ function Person({ d, canEdit, office, remove, connect, invite, setRole, start, r
   );
 }
 
-export default function BusRoster({ drivers, canEdit, office = false, reportSkip, dmRoster = [], save, remove, connect, invite, setRole, people = [] }) {
+export default function BusRoster({ drivers, canEdit, office = false, reportSkip, dmRoster = [], save, remove, connect, invite, handed, setRole, people = [] }) {
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState(EMPTY);
-  const [fresh, setFresh] = useState(null); // just added: their invite is made at once
+  const [fresh, setFresh] = useState(null); // just added: shown and invited at once, whether or not the live list has caught up
+  const [saving, setSaving] = useState(false);
+  const [gone, setGone] = useState(false);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   // Only the office makes a coordinator, so only the office is offered it.
   const roles = DRIVER_ROLES.filter(([k]) => office || k !== 'coordinator');
   const others = people.filter((p) => !drivers.some((d) => d.userId === p.userId));
   const name = fullName(f);
+  const list = fresh && !gone && !drivers.some((d) => d.id === fresh.id) ? [...drivers, fresh] : drivers;
+  const waiting = list.filter((d) => !d.userId);
+  const takeOff = async (id) => {
+    const r = await remove(id);
+    if (r && r.deleted && id === fresh?.id) setGone(true);
+    return r;
+  };
   const add = async (e) => {
     e.preventDefault();
-    if (!name) return;
-    const r = await save({ displayName: name, role: f.role, userId: f.userId, phone: f.phone.trim(), email: f.email.trim() });
+    if (!name || saving) return;
+    const person = { displayName: name, role: f.role, userId: f.userId, phone: f.phone.trim(), email: f.email.trim() };
+    setSaving(true);
+    const r = await save(person);
+    setSaving(false);
     reportSkip(r);
     if (r && r.saved) {
-      if (office && !f.userId) setFresh(r.id);
+      if (r.id) {
+        setGone(false);
+        setFresh({ ...person, id: r.id });
+      }
       setF(EMPTY);
       setAdding(false);
     }
   };
   return (
     <div className="space-y-3" data-testid="bus-roster">
-      {!drivers.length && <p className="text-sm text-[#5A5751]">No one is on the list yet.</p>}
-      {office && !drivers.some((d) => d.role === 'coordinator') && (
+      {!list.length && <p className="text-sm text-[#5A5751]">No one is on the list yet.</p>}
+      {canEdit && waiting.length > 0 && (
+        <p className="text-base text-[#1A1815] border-l-4 border-[#E7B23C] pl-2" data-testid="still-waiting">
+          <b>Not in yet:</b> {waiting.map((d) => d.displayName).join(', ')}. Under each name is what was sent and when.
+        </p>
+      )}
+      {office && !list.some((d) => d.role === 'coordinator') && (
         <p className="text-sm text-[#1A1815] border-l-4 border-[#E7B23C] pl-2">
           No coordinator yet. Add them below with the role Coordinator. They run the bus ministry and nothing else in the church’s records.
         </p>
       )}
       <ul className="space-y-3">
-        {drivers.map((d) => (
-          <Person key={d.id} {...{ d, canEdit, office, remove, connect, invite, setRole, reportSkip }} start={!!fresh && d.id === fresh} />
+        {list.map((d) => (
+          <Person key={d.id} {...{ d, canEdit, office, connect, invite, handed, setRole, reportSkip }} remove={takeOff} start={d.id === fresh?.id} />
         ))}
       </ul>
       {canEdit &&
@@ -308,8 +356,8 @@ export default function BusRoster({ drivers, canEdit, office = false, reportSkip
               <p className="text-sm text-[#5A5751]">They open the bus ministry and nothing else. They cannot make another coordinator or an admin.</p>
             )}
             <div className="flex gap-2">
-              <button type="submit" className={MAIN} disabled={!f.first.trim()}>
-                {!office ? 'Save' : f.userId ? 'Save and open it for them' : 'Save and make the invite'}
+              <button type="submit" className={MAIN} disabled={!f.first.trim() || saving}>
+                {saving ? 'Saving…' : !office ? 'Save' : f.userId ? 'Save and open it for them' : 'Save and make the invite'}
               </button>
               <button type="button" className={SOFT} onClick={() => setAdding(false)}>
                 Cancel

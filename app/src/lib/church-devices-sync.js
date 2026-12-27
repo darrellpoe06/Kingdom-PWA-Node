@@ -18,7 +18,7 @@
 // =============================================================================
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { askRole, knownOrUnavailable } from './church-access.js';
+import { askRoleIn, knownOrUnavailable } from './church-access.js';
 import { createTableSync, unionPreservingLocal } from './table-sync.js';
 import { makeDevice } from './church-devices.js';
 
@@ -133,7 +133,7 @@ export async function getDeviceAccess(displayName) {
   // A read that could not be made is NOT a no (DR-1053). deriveAccess is
   // unchanged and still gets the same role it always got; the only new outcome
   // is unavailable:true, for when the question never came back.
-  const roleAnswer = await askRole(tenantId);
+  const roleAnswer = await askRoleIn(tenantId, 'media');
   const verdict = knownOrUnavailable([roleAnswer], deriveAccess);
   return { signedIn: true, ...verdict, tenantId, role: roleAnswer.ok ? (roleAnswer.value ?? null) : null };
 }

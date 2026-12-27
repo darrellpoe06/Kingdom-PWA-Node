@@ -11,7 +11,7 @@ The Phase 2 brief requires that an Academy customer never receives a family app 
 
 ## What was measured
 
-- A local PostgreSQL 16 database with the real schema files: 0415 applies twice, and `0415-academy-walls-smoke.sql` passes.
+- A local PostgreSQL 16 database with the real schema files: 0417 applies twice, and `0417-academy-walls-smoke.sql` passes.
 - Removing the no-instance clause made the smoke fail on "a flagged student was given an instance"; opening the lesson policy made it fail on "unpaid student sees more than the preview".
 - Cloud project, read-only, 2026-12-27: every table in `public` had row level security on. The sovereign database was not queried.
 
@@ -30,7 +30,7 @@ Production gains eight empty tables, one private bucket and one clause in an exi
 
 ## Verification after merge
 
-Confirm db-migrate applied 0415 to both databases, the deploy ran on the merged commit, and site-health is green.
+Confirm db-migrate applied 0417 to both databases, the deploy ran on the merged commit, and site-health is green.
 
 ## Gaps
 

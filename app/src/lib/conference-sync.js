@@ -23,7 +23,7 @@
 // =============================================================================
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { askRole, askPredicate, knownOrUnavailable } from './church-access.js';
+import { askRoleIn, askPredicate, knownOrUnavailable } from './church-access.js';
 import {
   MEAL_TYPES, normalizeMealType, aggregateMeals, mealCountRows,
   isMainService, resolveServiceSermon, resolveServiceSongs, toggleSongId,
@@ -272,7 +272,7 @@ export async function getConferenceAccess(displayName) {
   if (!tenantId) return { signedIn: true, canSee: false, canEdit: false, tenantId: null, role: null };
   // A read that could not be made is NOT a no (DR-1053).
   const [roleAnswer, memberAnswer] = await Promise.all([
-    askRole(tenantId),
+    askRoleIn(tenantId, 'events'),
     askPredicate('user_in_instance', { tenant_uuid: tenantId }),
   ]);
   const verdict = knownOrUnavailable([roleAnswer, memberAnswer], deriveAccess);

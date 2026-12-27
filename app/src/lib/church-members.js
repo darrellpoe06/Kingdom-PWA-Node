@@ -22,6 +22,7 @@
 // (unaccepted, unexpired) when they sign in. That is the onboarding process;
 // wayInSteps() states it with the live counts beside each step so the process
 // is SEEN, and the controls on the tab are how it is EDITED.
+import { CHURCH_AREAS } from './church-areas.js';
 import { supabase } from './supabase.js';
 import {
   listMyAdminInstances, listInstanceMembersStrict, listMemberCapabilities,
@@ -81,9 +82,12 @@ export function rightsFor(role, grants = [], userId = null) {
   if (['member', 'viewer'].includes(role)) {
     const mine = new Set(grants.filter((g) => g.userId === userId).map((g) => g.capability));
     for (const c of CAPABILITIES) {
+      if (role === 'member' && CHURCH_AREAS.some((a) => a.key === c.key)) continue;
       if (mine.has(c.key)) may.push(`${c.label} (extra right)`);
       else mayNot.push(c.label);
     }
+    // A member given an area runs it (0416). A viewer's box is the older, smaller right, and reads as it did.
+    for (const a of role === 'member' ? CHURCH_AREAS : []) (mine.has(a.key) ? may : mayNot).push(mine.has(a.key) ? `Run ${a.name}` : a.name);
   }
   return { may, mayNot };
 }

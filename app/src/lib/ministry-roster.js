@@ -25,7 +25,7 @@
 // go-stale failure feedback-area-guard exists to catch.
 import supabase from './supabase.js';
 import { churchInstanceId } from './church-instance.js';
-import { ask, askRole } from './church-access.js';
+import { ask, askRoleIn } from './church-access.js';
 import { ministryById } from './church-ministries.js';
 
 async function currentSession() {
@@ -74,7 +74,7 @@ export async function myChurchRole() {
   const tenantId = await churchInstanceId();
   if (!tenantId) return null;
   // A read that could not be made is NOT a no (DR-1053).
-  const answer = await askRole(tenantId);
+  const answer = await askRoleIn(tenantId, 'ministries');
   return answer.ok ? (answer.value ?? null) : null;
 }
 
