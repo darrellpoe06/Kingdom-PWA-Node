@@ -29,6 +29,7 @@ The owners, everyone who serves in the church office, and each person whose reco
 5. For an administrator of everything, only an owner sees "Choose what they open instead". It asks first, and every area starts shut.
 6. Someone given an area cannot give areas to others.
 7. A box in a family's space opens no church area.
+8. Each area rule is written from the office's own rule, so every other condition in it stays. The first draft did not do this and would have let a person outside the church be named a calendar leader; an older test caught it.
 
 ## Gaps
 

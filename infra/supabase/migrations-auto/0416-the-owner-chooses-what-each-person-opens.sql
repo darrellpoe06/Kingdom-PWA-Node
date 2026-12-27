@@ -36,15 +36,27 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT CASE WHEN user_role_in_instance(p_instance) <> 'owner' AND church_area(p_instance, p_area) THEN 'admin' ELSE user_role_in_instance(p_instance) END
 $$;
 
+-- Beside each rule that asks for the office, the same rule asking for the area. Every other condition in it is kept as it was:
+-- a leader named for the calendar must still belong to the church, a meeting still carries who made it.
 DO $$
-DECLARE r record; f text;
+DECLARE r record; f text; was text; n int := 0;
 BEGIN
-  FOR r IN SELECT area, tbl FROM public.church_area_tables() LOOP
-    CONTINUE WHEN to_regclass('public.' || r.tbl) IS NULL;
-    EXECUTE format('DROP POLICY IF EXISTS church_area_open ON public.%I', r.tbl);
-    EXECUTE format('CREATE POLICY church_area_open ON public.%I FOR ALL TO authenticated USING (public.church_area(instance_id, %L)) WITH CHECK (public.church_area(instance_id, %L))',
-                   r.tbl, r.area, r.area);
+  FOR r IN SELECT t.area, t.tbl, p.policyname, p.cmd, p.qual, p.with_check
+             FROM public.church_area_tables() t JOIN pg_policies p ON p.schemaname = 'public' AND p.tablename = t.tbl
+            WHERE p.permissive = 'PERMISSIVE' AND p.policyname NOT LIKE 'area\_%' LOOP
+    CONTINUE WHEN coalesce(r.qual, '') || coalesce(r.with_check, '') NOT LIKE '%user_role_in_instance(instance_id)%ARRAY[''owner''::text, ''admin''::text])%';
+    FOREACH was IN ARRAY ARRAY['(user_role_in_instance(instance_id) = ANY (ARRAY[''owner''::text, ''admin''::text]))',
+                               '(COALESCE(user_role_in_instance(instance_id), ''''::text) = ANY (ARRAY[''owner''::text, ''admin''::text]))'] LOOP
+      r.qual := replace(r.qual, was, format('public.church_area(instance_id, %L)', r.area));
+      r.with_check := replace(r.with_check, was, format('public.church_area(instance_id, %L)', r.area));
+    END LOOP;
+    IF coalesce(r.qual, '') || coalesce(r.with_check, '') NOT LIKE '%church_area(%' THEN RAISE EXCEPTION '0416: % on % is written in a way this does not know', r.policyname, r.tbl; END IF;
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', left('area_' || r.policyname, 63), r.tbl);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR %s TO authenticated', left('area_' || r.policyname, 63), r.tbl, r.cmd)
+            || coalesce(' USING (' || r.qual || ')', '') || coalesce(' WITH CHECK (' || r.with_check || ')', '');
+    n := n + 1;
   END LOOP;
+  RAISE NOTICE '0416: % rules now also ask for an area', n;
   FOREACH f IN ARRAY ARRAY['church_area(uuid, text)', 'church_role_in_area(uuid, text)', 'church_area_tables()'] LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION public.%s FROM PUBLIC, anon', f);
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%s TO authenticated', f);

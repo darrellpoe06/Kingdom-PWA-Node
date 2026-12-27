@@ -1,9 +1,9 @@
 -- 0416 smoke: each area opens itself and nothing else. One transaction; ROLLS BACK.
--- a is the owner, b an administrator of the whole church, c a member given areas one at a time, 9 the same in a family's space.
+-- a is the owner, b an administrator of the whole church, c a member given areas one at a time, 9 outside the church.
 BEGIN;
 INSERT INTO auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
 SELECT '00000000-0000-0000-0000-000000000000', ('00000000-0000-4000-a000-0000000' || k || '0416')::uuid, 'authenticated', 'authenticated', k || '0416@test.local', '', now(), now(), now()
-  FROM unnest(ARRAY['a', 'b', 'c']) k;
+  FROM unnest(ARRAY['a', 'b', 'c', '9']) k;
 INSERT INTO instances (id, slug, display_name, instance_type) VALUES
   ('00000000-0000-4000-b000-000000010416', 'smoke-0416', 'Area Smoke Church', 'church'), ('00000000-0000-4000-b000-000000020416', 'smoke-0416f', 'Area Smoke Home', 'family');
 INSERT INTO instance_members (instance_id, user_id, role, display_name)
@@ -55,6 +55,13 @@ BEGIN
     PERFORM pg_temp.be('a');
     PERFORM set_member_capability(i, c, 'write:' || k, false);
     PERFORM pg_temp.ok(pg_temp.opens(i) = '', k || ' stayed open after it was taken back');
+  END LOOP;
+  -- Every other condition stays: somebody outside the church is not named a leader, by an area holder or by the owner.
+  FOREACH k IN ARRAY ARRAY['a', 'c'] LOOP
+    PERFORM pg_temp.be('a'); PERFORM set_member_capability(i, c, 'write:calendar', true);
+    PERFORM pg_temp.be(k);
+    PERFORM pg_temp.ok(NOT pg_temp.did(format('INSERT INTO church_calendar_leads (instance_id, user_id, unit) VALUES (%L, %L, ''choir'')', i, '00000000-0000-4000-a000-000000090416')), k || ' named an outsider');
+    PERFORM pg_temp.ok(pg_temp.did(format('INSERT INTO church_calendar_leads (instance_id, user_id, unit) VALUES (%L, %L, %L)', i, c, 'unit-' || k)), k || ' names a member');
   END LOOP;
   -- An area is not the power to hand out areas.
   PERFORM pg_temp.be('a'); PERFORM set_member_capability(i, c, 'write:calendar', true);
