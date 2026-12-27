@@ -262,6 +262,10 @@ BEGIN
   END LOOP;
 END $$;
 
+-- A view-only seat and an assistant's seat are held out of the new tables, as out of every other.
+SELECT public.apply_viewer_readonly_overlay();
+SELECT public.apply_assistant_scope_overlay();
+
 COMMIT;
 
 NOTIFY pgrst, 'reload schema';
