@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 388,
+    "tables": 389,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -2061,6 +2061,12 @@
       "policies": 3
     },
     {
+      "table": "ministry_guides",
+      "definedIn": "infra/supabase/migrations-auto/0418-every-ministry-has-its-jobs.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
       "table": "ministry_meetings",
       "definedIn": "infra/supabase/migrations-auto/0097-ministry-meetings.sql",
       "rls": true,
@@ -2070,7 +2076,7 @@
       "table": "ministry_members",
       "definedIn": "infra/supabase/migrations-auto/0296-every-team-has-a-roster-not-just-the-choir.sql",
       "rls": true,
-      "policies": 4
+      "policies": 7
     },
     {
       "table": "ministry_ops",

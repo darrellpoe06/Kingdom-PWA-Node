@@ -38,7 +38,16 @@ const put = (el, v) =>
 const tap = (t) => act(async () => [...box.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(t)).click());
 const team = () => <MinistryRoster ministry="ushers" ministryName="Ushers" />;
 const row = (id, name, job, more) => ({ id, displayName: name, job, teamRole: 'member', duties: '', linked: true, userId: id, ...more });
-beforeEach(() => Object.assign(db, { role: 'member', lead: false, rows: [row('u1', 'Elder Sam Hill', 'leader'), row('u2', 'Lee Park', 'member')], guide: '', did: [], people: [] }));
+beforeEach(() =>
+  Object.assign(db, {
+    role: 'member',
+    lead: false,
+    rows: [row('u1', 'Elder Sam Hill', 'leader'), row('u2', 'Lee Park', 'member')],
+    guide: '',
+    did: [],
+    people: [],
+  })
+);
 afterEach(() => act(() => root.unmount()));
 
 describe('a team', () => {
