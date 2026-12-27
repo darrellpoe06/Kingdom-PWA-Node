@@ -2368,6 +2368,21 @@
       "notes": ""
     },
     {
+      "id": "the-lesson-says-why-it-stopped",
+      "date": "2026-12-27",
+      "task": "Give the lesson player the page reader's trip record, with tests",
+      "drs": [
+        "DR-2443"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 0.3,
+      "notes": ""
+    },
+    {
       "id": "2026-12-25-owner-deletes",
       "date": "2026-12-25",
       "task": "Only owners delete or put out, logged",

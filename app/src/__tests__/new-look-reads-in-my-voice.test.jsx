@@ -278,7 +278,7 @@ describe('the new look shows whose voice reads', () => {
 describe('the door wires it', () => {
   it('LessonExperienceDoor hands the chosen-voice narrator to the new look', () => {
     const src = readFileSync(resolve(__dirname, '../components/learn-studio/LessonExperienceDoor.jsx'), 'utf8');
-    expect(src).toMatch(/chosenVoiceNarrator\(\)/);
+    expect(src).toMatch(/chosenVoiceNarrator\(\{ title:/);
     expect(src).toMatch(/createNarrator=\{narrator\}/);
   });
 });

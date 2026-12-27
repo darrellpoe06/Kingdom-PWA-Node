@@ -98,7 +98,7 @@ export default function LessonExperienceDoor({
   const more = useMemo(() => moreExperienceLessons(lesson, course), [lesson, course]);
   // The voice the listener chose reads here too: their own, cloned, when they
   // picked it (DR-1685); the device voice exactly as before otherwise.
-  const narrator = useMemo(() => chosenVoiceNarrator(), []);
+  const narrator = useMemo(() => chosenVoiceNarrator({ title: (lesson && lesson.title) || '' }), [lesson && lesson.id]); // eslint-disable-line react-hooks/exhaustive-deps -- the name goes with the lesson
   const near = useMemo(() => neighborLessons(lesson, course, record && record.courseKey), [lesson, course, record]);
   if (!record) return null;
   return (
