@@ -34,12 +34,13 @@ Everyone who reads lessons, and every page with a row of cards.
 
 | Where | Before | After |
 | --- | --- | --- |
-| Every surface: lessons, church home, flyers, family pictures | slid only | closed: all open, by the same part |
+| Every surface: lessons, church home, flyers, family pictures | slid only | closed: one part does it for all of them |
 | Every person: by keyboard or a reader for the blind | slid only | closed: a real button that says how many |
 | Not in the app yet: someone new | n/a | closed: rows slide until they choose, and the button is there from the first look |
 | What was already there: his own choice from December 1 | on his phone, read by one page | closed: the same choice, read by all |
 | What could be lost: sliding | there | closed: kept, one tap away |
-| Every road in: a new page built beside an old one | held to nothing | closed for rows; open for his other standing asks, each kept by a test of one page: list them and test every page; re-review: 2026-12-30 |
+| Every road in: a new page built beside an old one | held to nothing | closed: for rows, every page is read |
+| His other standing asks | each kept by a test of one page | open: list them and test every page; re-review: 2026-12-30 |
 | When it fails: a private window | n/a | closed: opens for that visit |
 | Who watches it | a test of one page | closed: the build, every page and every change |
 | A button that stays but stops working | tests of each page | open: the walk of every door already opens each page; have it tap too; re-review: 2027-01-04 |
