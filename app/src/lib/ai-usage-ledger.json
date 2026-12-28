@@ -4947,6 +4947,24 @@
       "notes": "Teen read above its 6.0 ceiling on first build; bands shortened by hand. Agency site and podcast refused by the proxy; reported tier held. re-review 2026-12-16."
     },
     {
+      "id": "lesson-ll680-nas-a025da2a",
+      "date": "2026-12-27",
+      "task": "L680 Creating Accountability Through Cop Check: a Living Lesson built on the NAS by the lesson builder from row(s) 2e963bdb, written by tower-right",
+      "drs": [
+        "DR-2464"
+      ],
+      "prs": [],
+      "model": "local",
+      "tokens": {
+        "in": 156348,
+        "out": 24850
+      },
+      "costUsd": null,
+      "wallClockHours": 0.38,
+      "estimateWithoutAiHours": 8,
+      "notes": "Written and gated with no person in between (DR-0669). The estimate is the shelf's usual figure for one lesson by hand."
+    },
+    {
       "id": "dr-2025-the-quiz-tests-the-word",
       "date": "2026-12-17",
       "task": "Quiz questions must rest on a verse; L423 quiz corrected",
