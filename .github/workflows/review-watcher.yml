@@ -70,13 +70,7 @@ jobs:
             echo ""
             cat watch-report.md
           } >> "$GITHUB_STEP_SUMMARY"
-      # ACTUATOR (2026-07-30 comprehensive review): 25 consecutive green runs
-      # wrote step summaries nobody read while the overdue backlog grew 49→73
-      # (then the same day's glob-widening measured the honest 112). Machinery
-      # without an actuator is a report, not pressure — same pattern as
-      # site-health's rolling `incident` issue: one open `overdue`-labeled
-      # issue carries the current drive report; each daily pass updates it;
-      # it closes itself the day the overdue count reaches zero.
+      # One rolling `overdue` issue carries the report; it closes itself when no gap is due.
       - name: Keep the rolling `overdue` ledger issue current
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
