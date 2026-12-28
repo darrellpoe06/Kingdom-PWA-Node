@@ -35,7 +35,7 @@ Every space on the platform.
 | --- | --- | --- |
 | The spreadsheet reader has a known flaw and no fixed release where the build can fetch it | agent | open: read files apart from the page, with a size and time limit; re-review: 2026-12-29 |
 | The picture-to-text reader loads from another site | agent | open: serve it from our own; re-review: 2026-12-29 |
-| Two parts of a screen watching one list: the second one's live updates fail | agent | open: each gets its own channel; re-review: 2026-12-29 |
+| Two parts of a screen watching one list: the second one's live updates fail | agent | closed by DR-2478: the second watcher has its own channel |
 | The intake test on the live copy stops on a made-up person | agent | open: fix the test's setup; re-review: 2026-12-29 |
 
 ## Verification
