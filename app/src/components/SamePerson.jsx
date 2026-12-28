@@ -3,6 +3,7 @@
 // Both rows are shown and asked about before anything moves, and what was done can be undone.
 import React, { useState } from 'react';
 import { restRpc, readSnapshotToken } from '../lib/access-metrics-sync.js';
+import { ORIGINATOR } from '../lib/admin-allowlist.js';
 import { ownNameOf } from '../lib/signup-metrics.js';
 import { nationalDigits } from '../lib/member-contact.js';
 
@@ -196,8 +197,11 @@ export async function findTwoAccounts(ask = restRpc) {
 /** What each account says about its person, beside the list (0424): { id: { name, told_email, told_phone, rental_roles } }. */
 export async function accountFacts(ask = restRpc) {
   try {
-    const { data, error } = await ask('admin_account_facts', {}, readSnapshotToken());
-    return !error && data && typeof data === 'object' ? data : {};
+    const token = readSnapshotToken();
+    const [facts, where] = await Promise.all([ask('admin_account_facts', {}, token), Promise.resolve(ask('admin_where_and_since', {}, token)).catch(() => ({}))]);
+    const all = !facts.error && facts.data && typeof facts.data === 'object' ? { ...facts.data } : {};
+    for (const [id, w] of Object.entries((where && !where.error && where.data) || {})) all[id] = { ...all[id], ...w };
+    return all;
   } catch {
     return {};
   }
@@ -207,5 +211,8 @@ export function withFacts(row, facts = {}) {
   const f = facts[row.user_id];
   if (!f) return row;
   const { name, ...rest } = f;
+  if (String(row.email || '').toLowerCase() === ORIGINATOR.email) Object.assign(rest, { since: ORIGINATOR.began, began_it: true });
+  // Since the first thing on record of them, when a sign-in was made again later.
+  if (rest.since && Date.parse(rest.since) < Date.parse(row.created_at)) rest.created_at = rest.since;
   return { ...row, ...rest, display_name: ownNameOf(row.display_name, row.email) || name || row.display_name };
 }

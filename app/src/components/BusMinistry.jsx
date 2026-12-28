@@ -18,6 +18,7 @@
 // "all things be done decently and in order" (1 Corinthians 14:40).
 // =============================================================================
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import DirectMessages from './DirectMessages.jsx';
@@ -622,7 +623,7 @@ function GroupThread({ messages, reportSkip }) {
         {sorted.length === 0 && <p className="text-xs text-[#5A5751]">No messages yet. Deacon Anderson can send the first word.</p>}
         {sorted.map((m) => (
           <div key={m.id} className="text-sm">
-            <span className="font-medium text-[#1A1815]">{m.displayName}:</span> <span className="text-[#1A1815]">{m.body}</span>
+            <span className="font-medium text-[#1A1815]">{m.displayName}:</span> <span className="text-[#1A1815]"><MessageWords text={m.body} /></span>
           </div>
         ))}
       </div>

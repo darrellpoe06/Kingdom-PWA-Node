@@ -56,6 +56,19 @@ export async function makeOne(one, two, client = supabase) {
 /** The owner writes a person's name, on every invitation that puts them here (DR-2473). */
 export const namePerson = (ids, name, client = supabase) => write(ids, { display_name: String(name || '').trim() }, client);
 
+/** The owner writes a person's cell and email (0429). Leave one out to leave it as it is; '' takes it out. */
+export async function writeContact(ids, { phone, email } = {}, client = supabase) {
+  if (phone === undefined && email === undefined) return { ok: true };
+  if (!client) return { ok: false, reason: 'offline' };
+  try {
+    const { data, error } = await client.rpc('write_their_contact', { p_invites: list(ids), p_phone: phone ?? null, p_email: email ?? null });
+    if (error) return { ok: false, reason: 'write-failed', error: error.message };
+    return data && data.saved ? { ok: true } : { ok: false, ...(data || {}) };
+  } catch (e) {
+    return { ok: false, reason: 'unexpected', error: e.message };
+  }
+}
+
 /**
  * Make someone a manager, a 1099 worker, or on call, and set their check marks,
  * in one write (0365). No check mark is "on call" for a worker and refused for

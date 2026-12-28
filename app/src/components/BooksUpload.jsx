@@ -194,9 +194,9 @@ function SnapshotRows({ doc, x, onDecide, busy }) {
           const dup = s.status === 'duplicate';
           const held = s.status === 'pending-posted';
           return (
-            <li key={s.index} className={`flex flex-wrap items-center gap-2 ${s.status === 'excluded' || held ? 'opacity-60' : ''}`} data-testid="intake-snapshot-row" data-status={s.status}>
+            <li key={s.index} className={`flex flex-wrap items-center gap-2 ${s.status === 'excluded' || s.status === 'held' || held ? 'opacity-60' : ''}`} data-testid="intake-snapshot-row" data-status={s.status}>
               <label className="flex items-center gap-1 min-h-[36px]">
-                <input type="checkbox" checked={s.status === 'new'} disabled={!can || dup} onChange={(e) => onDecide(doc, { [s.index]: e.target.checked ? { exclude: false, category: (doc.rowDecisions || {})[s.index]?.category, ...(held ? { addAnyway: true } : {}) } : { exclude: true } })} aria-label={`Add ${r.description}`} data-testid={`intake-row-add-${s.index}`} />
+                <input type="checkbox" checked={s.status === 'new'} disabled={!can || dup} onChange={(e) => onDecide(doc, { [s.index]: e.target.checked ? { exclude: false, category: (doc.rowDecisions || {})[s.index]?.category, ...(held ? { addAnyway: true } : {}), ...(s.status === 'held' ? { resolved: true } : {}) } : { exclude: true } })} aria-label={`Add ${r.description}`} data-testid={`intake-row-add-${s.index}`} />
                 <span className="w-[5.5rem] shrink-0 text-[#5A5751]">{r.date}</span>
               </label>
               <span className="ml-auto shrink-0 text-[#1A1815]">{`${r.amount < 0 ? '\u2212' : '+'}${money(Math.abs(r.amount))}`}</span>
@@ -213,7 +213,11 @@ function SnapshotRows({ doc, x, onDecide, busy }) {
               )}
               {r.categoryConflict && (
                 <span className="w-full pl-6 text-[0.625rem] text-[#8B6F47]" data-testid={`intake-row-category-conflict-${s.index}`}>
-                  {`Read as a transfer between your accounts; your rule for this payee says ${categoryLabel(r.categoryConflict)}. Choose which below.`}
+                  {r.conflictWhy === 'out'
+                    ? `Your saved rule for this payee says ${categoryLabel(r.categoryConflict)}, but this is money going out. Not added until you choose a category or tick it. The rule itself is unchanged.`
+                    : r.conflictWhy === 'generic'
+                      ? `Your saved rule says ${categoryLabel(r.categoryConflict)}, but this deposit does not name who paid it. Not added until you choose a category or tick it. The rule itself is unchanged.`
+                      : `Read as a transfer between your accounts; your rule for this payee says ${categoryLabel(r.categoryConflict)}. Not added until you choose a category or tick it.`}
                 </span>
               )}
               <label className="w-full flex items-center gap-1 pl-6 text-[#5A5751]">
@@ -243,6 +247,7 @@ function SnapshotRows({ doc, x, onDecide, busy }) {
 // the reader's label disagrees with your remembered rule, or it has the same
 // amount as a pending charge already in the books.
 function needsReview(s) {
+  if (s && s.status === 'held') return true;
   if (!s || s.status !== 'new') return false;
   const r = s.row || {};
   return !r.category || r.category === 'other' || !!r.categoryConflict || !!(s.pendingMatch && s.pendingMatch.strength === 'possible');

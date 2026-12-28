@@ -88,7 +88,14 @@ export function personContact(invite = {}) {
 export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null, scopeRef = null, known = [] } = {}) {
   // One person is one row, however many ways they were invited (DR-2473): by the account they signed in with, or the one their
   // number or email opens.
-  const account = (i, c) => known.find((k) => (i.claimed_by && k.user_id === i.claimed_by) || (c.kind === 'phone' && (k.phones || []).includes(ten(c.phone))) || (c.kind === 'email' && String(k.email || '').toLowerCase() === c.label));
+  const account = (i, c) => {
+    const mails = [realEmail(i.email), realEmail(i.other_email)].filter(Boolean);
+    const cells = [c.phone, phoneDoorDigits(i.email), phoneDoorDigits(i.other_email)].map(ten).filter((n) => n.length === 10);
+    return (
+      known.find((k) => i.claimed_by && k.user_id === i.claimed_by) ||
+      known.find((k) => mails.includes(String(k.email || '').toLowerCase()) || (k.phones || []).some((n) => cells.includes(ten(n))))
+    );
+  };
   const people = [];
   const removed = [];
   const seen = new Set();
@@ -113,8 +120,8 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
       name: givenName(i.display_name, i.email) || (acct && acct.name) || personName(i),
       named: !!(givenName(i.display_name, i.email) || (acct && acct.name)),
       // Every way to reach them, beside the name.
-      email: contact.kind === 'email' ? contact.label : i.other_email || (acct && acct.email) || '',
-      phones: [...new Set([...(contact.kind === 'phone' ? [ten(contact.phone)] : []), ...((acct && acct.phones) || [])])],
+      email: realEmail(i.other_email) || realEmail(i.email) || (acct && acct.email) || '',
+      phones: [...new Set([contact.phone, phoneDoorDigits(i.email), phoneDoorDigits(i.other_email), ...((acct && acct.phones) || [])].map(ten).filter((n) => n.length === 10))],
       roleLabel: role,
       roleName: wayOf(role, i.capabilities || []) === 'on-call' ? 'On call' : FACE_LABELS[role] || role || 'Unknown role',
       contact,
@@ -155,6 +162,8 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
   return { people, removed: removed.filter((p) => !seen.has(p.key)) };
 }
 
+/** An address a person reads mail at, or ''. The sign-in address made from a phone number is not one. */
+const realEmail = (e) => (e && !isPhoneDoorEmail(String(e)) ? String(e).trim().toLowerCase() : '');
 const ten = (p) => String(p || '').replace(/\D/g, '').slice(-10);
 /** People who already have an account and match what is typed, five at most; none once the one typed is one of theirs (DR-2473). */
 export function placeable(known = [], name = '', { phone = '', email = '' } = {}) {

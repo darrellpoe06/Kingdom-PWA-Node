@@ -22,6 +22,7 @@
 // in the midnight theme — the legibility-guard property (DR-0076).
 // =============================================================================
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import MessageWords from './MessageWords.jsx';
 import UiIcon from './UiIcon.jsx';
 import { MetricCell } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
@@ -342,7 +343,7 @@ function LandlordPanel({ tenancies, selected, onSelect, workflows, onAction, bus
               <ul className="mb-2 max-h-28 overflow-y-auto">
                 {newestFirst(tv?.messages).map((m) => (
                   <li key={m.id} className="text-xs py-0.5 text-[#1A1815]">
-                    <span className="font-semibold capitalize">{m.from_role}:</span> {m.body}
+                    <span className="font-semibold capitalize">{m.from_role}:</span> <MessageWords text={m.body} />
                   </li>
                 ))}
                 {(tv?.messages || []).length === 0 ? <li className="text-xs text-[#5A5751]">No messages.</li> : null}

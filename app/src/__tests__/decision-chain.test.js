@@ -13,12 +13,17 @@ import baseline from '../lib/decision-chain-baseline.json';
 const DIR = join(__dirname, '..', '..', '..', 'docs', 'decisions');
 const FIRST_RECORD_UNDER_THE_RULE = 588;
 const GAPS_FROM = 2341;
+// From here on the table answers each question by name (DR-2486): the third was missed on 2026-12-28, and he found it.
+const ASKED_FROM = 2486;
+const ASKED = ['Every surface', 'Every person', 'Not in the app yet', 'What was already there', 'What could be lost', 'Every road in', 'When it fails', 'Who watches it'];
 /** A change to how something works says what it touched, what was missing, and what is still open. A lesson's record is not a change of that kind. */
-function gapFaults(name, md) {
+function gapFaults(name, md, asked = false) {
   if (/^- \*\*Type:\*\*\s*lesson/m.test(md) || /^# DR-\d+[^\n]*\bL\d+: /m.test(md)) return [];
   const part = (/^## Gaps\s*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(md) || [])[1];
   const rows = (part || '').split('\n').filter((l) => /^\|/.test(l) && !/^\|\s*-/.test(l)).slice(1);
   if (!rows.length) return [`${name}: no gap analysis. Add "## Gaps" with a table: where it is used, before, after (closed, or open with a re-review day)`];
+  const missing = asked ? ASKED.filter((q) => !rows.some((l) => l.replace(/^\|\s*\**/, '').toLowerCase().startsWith(q.toLowerCase()))) : [];
+  if (missing.length) return [`${name}: the gap table does not answer: ${missing.join(', ')}. One row each, starting with those words`];
   return rows.filter((l) => /\bopen\b/i.test(l.split('|').slice(-2)[0]) && !/re-review: \d{4}-\d\d-\d\d/.test(l)).map((l) => `${name}: an open gap with no day: ${l.slice(0, 80)}`);
 }
 
@@ -166,7 +171,7 @@ describe('the real ledger — measured debt, shrink-only, and the rule for new r
     const dir = join(__dirname, '..', '..', '..', 'docs', 'decisions');
     const records = readdirSync(dir).filter((f) => Number((/^DR-(\d{4})-/.exec(f) || [])[1] || 0) >= GAPS_FROM);
     expect(records.length).toBeGreaterThanOrEqual(1);
-    expect(records.flatMap((f) => gapFaults(f, readFileSync(join(dir, f), 'utf8')))).toEqual([]);
+    expect(records.flatMap((f) => gapFaults(f, readFileSync(join(dir, f), 'utf8'), Number(f.slice(3, 7)) >= ASKED_FROM))).toEqual([]);
   });
 
   it('PROVEN TO CATCH: no gap section, an empty one, and an open gap with no day are each named', () => {
@@ -178,6 +183,13 @@ describe('the real ledger — measured debt, shrink-only, and the rule for new r
     expect(gapFaults('a', row('closed'))).toEqual([]);
     expect(gapFaults('a', '- **Type:** lesson')).toEqual([]);
     expect(gapFaults('a', '# DR-9000 — L700: A Title')).toEqual([]);
+  });
+
+  it('PROVEN TO CATCH: a table that skips a question is refused, by its name', () => {
+    const table = (qs) => `## Gaps\n\n| Where | Before | After |\n| --- | --- | --- |\n${qs.map((q) => `| ${q}: x | y | closed |`).join('\n')}\n`;
+    expect(gapFaults('a', table(ASKED), true)).toEqual([]);
+    expect(gapFaults('a', table(ASKED.filter((q) => q !== 'Not in the app yet')), true)[0]).toContain('Not in the app yet');
+    expect(gapFaults('a', table(['The page']), false)).toEqual([]);
   });
 
   it('the coverage read the app shows is the same measurement', () => {

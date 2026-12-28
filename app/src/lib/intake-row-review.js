@@ -18,7 +18,7 @@
 // Pure. The original document and the rows read from it are never changed;
 // decisions ride beside them and can be changed until Approve.
 // =============================================================================
-import { categorize, LOW_CONFIDENCE } from './categorize.js';
+import { categorize, LOW_CONFIDENCE, payeeKey } from './categorize.js';
 
 // The built-in rules may only SUGGEST a spending category. "transfer",
 // "salary", "rental-income" and "debt-payment" change how the Money engine
@@ -43,13 +43,27 @@ const SAFE_SUGGESTIONS = new Set([
   'business',
 ]);
 
-/** The rows as they will be written: decisions applied, categories suggested. Excluded rows are dropped. */
-export function reviewLineItems(lineItems = [], decisions = {}, learned = null) {
+// A learned payee rule may only decide a row it fits. Money-moving categories change how the Money engine counts
+// a row, so a saved rule that cannot be right for THIS row is not applied: the row is held for the person.
+const INCOME_KINDS = new Set(['salary', 'rental-income']);
+const GENERIC_DEPOSIT = /^(remote online deposit|remote deposit|mobile deposit|online deposit|edeposit|deposit|counter credit|credit)( transaction)?$/;
+/** Why a saved rule's category does not fit this row, or '' when it fits. Never edits the rule. */
+function ruleMisfit(row, category) {
+  if (!INCOME_KINDS.has(category)) return '';
+  if (Number(row.amount) <= 0) return 'out';
+  return GENERIC_DEPOSIT.test(payeeKey(row.description)) ? 'generic' : '';
+}
+/** A decision that resolves a held row: the person chose a category for it, or ticked it in (resolved: true). "Add all" does not. */
+const isExplicit = (d) => !!d && (!!d.category || d.resolved === true);
+
+/** Each row as it will be written, with `held` set when it is waiting on the person (a saved rule that does not fit it, or a conflict with the reader's label). */
+function reviewAll(lineItems, decisions, learned) {
   const out = [];
   (lineItems || []).forEach((r, i) => {
     const d = (decisions || {})[i] || {};
-    if (d.exclude) return;
     const row = { ...r };
+    let held = false;
+    if (d.exclude) { out.push({ row, held: false, excluded: true, i }); return; }
     // "Add it anyway" on a row held as the likely posted copy of a pending charge.
     if (d.addAnyway === true) row.confirmedNew = true;
     if (d.category) {
@@ -59,7 +73,14 @@ export function reviewLineItems(lineItems = [], decisions = {}, learned = null) 
       row.categorySource = 'you';
     } else if (!row.category || row.category === 'other') {
       const s = categorize(row.description || '', { learned });
-      if (s.rule === 'learned' || (s.confidence >= LOW_CONFIDENCE && SAFE_SUGGESTIONS.has(s.category))) {
+      const misfit = s.rule === 'learned' ? ruleMisfit(row, s.category) : '';
+      if (misfit) {
+        // The saved rule says an income kind for a row it cannot be (an outgoing amount, or a generic deposit
+        // with no payer named). The rule is left alone; the row is held until the person decides.
+        row.categoryConflict = s.category;
+        row.conflictWhy = misfit;
+        held = !isExplicit(d);
+      } else if (s.rule === 'learned' || (s.confidence >= LOW_CONFIDENCE && SAFE_SUGGESTIONS.has(s.category))) {
         row.category = s.category;
         row.categorySource = s.rule === 'learned' ? 'your rule' : 'suggested';
       }
@@ -67,13 +88,22 @@ export function reviewLineItems(lineItems = [], decisions = {}, learned = null) 
       // The reader's label (a transfer between her own accounts, a debt
       // payment) is a suggestion. A remembered payee rule that says otherwise
       // does not silently replace it, and is not dropped either: the row is
-      // flagged for her to decide (not every TLC payment is a tithe).
+      // held for her to decide (not every TLC payment is a tithe).
       const s = categorize(row.description || '', { learned });
-      if (s.rule === 'learned' && s.category !== row.category) row.categoryConflict = s.category;
+      if (s.rule === 'learned' && s.category !== row.category) {
+        row.categoryConflict = s.category;
+        held = !isExplicit(d);
+      }
     }
-    out.push(row);
+    if (row.categoryConflict && isExplicit(d)) { delete row.categoryConflict; delete row.conflictWhy; }
+    out.push({ row, held, excluded: false, i });
   });
   return out;
+}
+
+/** The rows as they will be written: decisions applied, categories suggested. Rows left out, and rows still held for the person, are dropped. */
+export function reviewLineItems(lineItems = [], decisions = {}, learned = null) {
+  return reviewAll(lineItems, decisions, learned).filter((x) => !x.excluded && !x.held).map((x) => x.row);
 }
 
 /**
@@ -82,15 +112,14 @@ export function reviewLineItems(lineItems = [], decisions = {}, learned = null) 
  * 'duplicate' | 'excluded' }. `planned` is the list the dedupe kept as new.
  */
 export function rowStatuses(lineItems = [], decisions = {}, learned = null, planned = null, pendingMatches = []) {
-  const reviewed = (lineItems || []).map((r, i) => {
-    const d = (decisions || {})[i] || {};
-    const [one] = reviewLineItems([r], d.exclude ? {} : { 0: d }, learned);
-    return { index: i, row: one || { ...r }, excluded: !!d.exclude };
-  });
+  const reviewed = reviewAll(lineItems, decisions, learned).map((x) => ({ index: x.i, row: x.row, excluded: x.excluded, held: x.held }));
   // Multiset of what the dedupe kept as new: a row that is not in it is already in the books.
   const left = new Map();
+  // The planner keeps the first 200 characters of a description, so the key is read the same way: a long, padded
+  // bank description otherwise never matched its planned row and was shown as "already in the books" (DR below).
   const key = (r) =>
     `${r.date}|${Number(r.amount).toFixed(2)}|${String(r.description || '')
+      .slice(0, 200)
       .trim()
       .toLowerCase()}`;
   for (const r of planned || []) left.set(key(r), (left.get(key(r)) || 0) + 1);
@@ -104,6 +133,7 @@ export function rowStatuses(lineItems = [], decisions = {}, learned = null, plan
   }
   return reviewed.map((x) => {
     if (x.excluded) return { ...x, status: 'excluded' };
+    if (x.held) return { ...x, status: 'held' };
     if (planned == null) return { ...x, status: 'new' };
     const k = key(x.row);
     const mm = matched.get(k);

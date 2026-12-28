@@ -274,7 +274,7 @@ export function TimelineTab({ tenancies = [], events = [], photos = [], docs = [
  * header is COUNTED from the list below it, so the two cannot disagree.
  */
 export function RoomsTab({
-  door, rooms = [], photos = [], canManage = false, onAdd, onPatch, busy = false,
+  door, rooms = [], photos = [], canManage = false, canRemove = false, onAdd, onPatch, busy = false,
 }) {
   const [name, setName] = useState('');
   const [kind, setKind] = useState('');
@@ -379,7 +379,7 @@ export function RoomsTab({
                 <span className="text-[0.6875rem] text-[#6B665E]">
                   {count === 0 ? 'no photos' : `${count} photo${count === 1 ? '' : 's'}`}
                 </span>
-                {canManage && <Btn onClick={() => remove(room)} disabled={busy}>Remove</Btn>}
+                {canRemove && <Btn onClick={() => remove(room)} disabled={busy}>Remove</Btn>}
               </li>
             ))}
           </ul>
@@ -2086,7 +2086,7 @@ export function GalleryTab({
       fileName={stampFileName([doorLabel, p.caption].filter(Boolean).join(' '))}
       stamp={stamp} onChanged={onDone} {...(pictureOps ? { ops: pictureOps } : {})}
       editor={onPatch ? (row) => <PhotoEditor photo={row} rooms={row.rental_ref === doorId ? live : []} busy={busy} onAddRoom={row.rental_ref === doorId ? onAddRoom : null} onSave={(patch) => onPatch(row.id, patch)} /> : null}
-      onRemove={onPatch ? (row) => {
+      onRemove={onPatch && actAs === 'landlord' ? (row) => {
         if (typeof window !== 'undefined' && !window.confirm('Take this out of the gallery of every home that uses it? Nothing is deleted.')) return;
         onPatch(row.id, { archived_at: new Date().toISOString() });
       } : null}
@@ -2654,14 +2654,14 @@ export function GalleryTab({
                         <div className="flex flex-wrap gap-1 mt-1">
                           <Btn onClick={() => setEditing(p.id)} disabled={busy}>Edit</Btn>
                           {moreBtn(p)}
-                          <Btn
+                          {actAs === 'landlord' && <Btn
                             disabled={busy}
                             onClick={() => {
                               if (typeof window !== 'undefined'
                                 && !window.confirm('Remove this from the gallery? It stays on the property’s record — nothing is deleted.')) return;
                               onPatch?.(p.id, { archived_at: new Date().toISOString() });
                             }}
-                          >Remove</Btn>
+                          >Remove</Btn>}
                         </div>
                       </>
                     )}
@@ -2964,7 +2964,7 @@ function PhotoEditor({ photo, rooms, onSave, onAddRoom, busy }) {
 export const MAX_DOCUMENT_BYTES = 3 * 1024 * 1024;
 
 export function FilesTab({
-  door, tenancies = [], documents = [], canManage = false, busy = false, onAdd, onPatch,
+  door, tenancies = [], documents = [], canManage = false, canRemove = false, busy = false, onAdd, onPatch,
 }) {
   const [f, setF] = useState({ title: '', kind: 'lease', note: '', tenancyId: '', effectiveOn: '' });
   const [pending, setPending] = useState(null);
@@ -3100,14 +3100,14 @@ export function FilesTab({
                     {canManage && (
                       <div className="flex flex-wrap gap-1">
                         <Btn onClick={() => setEditing(d.id)} disabled={busy}>Edit</Btn>
-                        <Btn
+                        {canRemove && <Btn
                           disabled={busy}
                           onClick={() => {
                             if (typeof window !== 'undefined'
                               && !window.confirm(`Remove "${d.title}"? It stays on the property’s record — nothing is deleted.`)) return;
                             onPatch?.(d.id, { archived_at: new Date().toISOString() });
                           }}
-                        >Remove</Btn>
+                        >Remove</Btn>}
                       </div>
                     )}
                   </div>

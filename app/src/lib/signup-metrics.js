@@ -200,6 +200,14 @@ export function ownNameOf(displayName, email) {
 // email masking; `nowMs` stamps relative times once per render.
 const RENTAL_ROLE = { manager: 'Property manager', field_worker: '1099 worker', tenant: 'Tenant', household: 'Tenant’s household' };
 export const rentalRoles = (row) => (Array.isArray(row && row.rental_roles) ? row.rental_roles : []).map((k) => RENTAL_ROLE[k]).filter(Boolean);
+/** Every space a person holds a place in, by its name: "Moore Divahs, owner" (DR-2489). */
+export const placesOf = (row) => (Array.isArray(row && row.places) ? row.places : []).filter((p) => p && p.name).map((p) => `${p.name}, ${p.role}`);
+/** What the badge says. "Other" told nobody anything: a person with a place wears its name, and a rental role is a place too. */
+export const badgeOf = (r) => {
+  const rentals = rentalRoles(r);
+  if (rentals.length && ['unprovisioned', 'self-serve'].includes(r.category)) return rentals.join(', ');
+  return (r.category === 'other' && placesOf(r)[0]) || categoryLabel(r.category);
+};
 
 /** `doors`: when each app was opened (person-onboarding.js). An app opened today is a person active today. */
 export function signupRowView(row, nowMs, mask = false, doors = null) {
@@ -220,7 +228,9 @@ export function signupRowView(row, nowMs, mask = false, doors = null) {
     cells,
     category: r.category || 'unknown',
     // Someone with a rental role has a place here, seat or not (DR-2473).
-    categoryLabel: rentalRoles(r).length && ['unprovisioned', 'self-serve'].includes(r.category) ? rentalRoles(r).join(', ') : categoryLabel(r.category),
+    categoryLabel: badgeOf(r),
+    beganIt: !!r.began_it,
+    places: placesOf(r),
     categoryTone: categoryTone(r.category),
     // Says on the row what it is, when a person could not otherwise tell.
     whatItIs: whatItIs(r.category),

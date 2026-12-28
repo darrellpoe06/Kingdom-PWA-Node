@@ -31,6 +31,7 @@
 // (DR-0438). No width cap (DR-0246). Dependencies are injected so the suite
 // can prove every state without a NAS.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CardRow } from './OpenRow.jsx';
 import {
   hasBridgeToken, fetchLibraryYears, fetchLibrary, fetchLibraryPhoto, uploadPhoto,
 } from '../lib/nas-photos.js';
@@ -300,7 +301,7 @@ export default function FamilyStories({ onClose = null, deps = {} }) {
                 <button type="button" onClick={() => play(week, 0, 'This week across the years')} className={`text-[0.625rem] uppercase tracking-wider text-[#2A5A8E] font-semibold ${FOCUS_RING}`} data-testid="stories-play-week">Play →</button>
               </div>
               <p className={`text-xs ${MUTED}`}>{week.length} {week.length === 1 ? 'picture' : 'pictures'} taken within a week of today, across {weekYears} {weekYears === 1 ? 'year' : 'different years'}.</p>
-              <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+              <CardRow what="pictures" slides="mt-2 flex gap-2 overflow-x-auto pb-1" wraps="mt-2 flex flex-wrap gap-2 pb-1">
                 {week.map((f, i) => (
                   <button key={f.id} type="button" onClick={() => play(week, i, 'This week across the years')} className={`shrink-0 w-[7rem] text-left ${FOCUS_RING}`} aria-label={`Play from ${dateInWords(f.date)}`}>
                     <span className="block aspect-square rounded-xl overflow-hidden bg-[#E8E4DC]">
@@ -309,7 +310,7 @@ export default function FamilyStories({ onClose = null, deps = {} }) {
                     <span className={`block mt-1 text-[0.625rem] ${MUTED} truncate`}>{f.date.slice(0, 4)}</span>
                   </button>
                 ))}
-              </div>
+              </CardRow>
             </section>
           )}
 

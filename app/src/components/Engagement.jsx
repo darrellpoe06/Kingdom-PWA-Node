@@ -17,6 +17,7 @@
 // =============================================================================
 
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import { onAuthChange } from '../lib/supabase.js';
@@ -460,7 +461,7 @@ function MessageThread({ signedIn }) {
                     {formatTime(m.createdAt)}
                   </span>
                   <p className="text-[#1A1815] break-words" style={{ fontFamily: '"Fraunces", serif' }}>
-                    {m.body}
+                    <MessageWords text={m.body} />
                   </p>
                 </div>
               ))

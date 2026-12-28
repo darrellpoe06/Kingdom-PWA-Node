@@ -2,12 +2,19 @@
 // Poe Properties, and nowhere else.
 import React, { useCallback, useEffect, useState } from 'react';
 import PeopleTab from './PeopleTab.jsx';
-import { loadPeopleToPlace, makeOne } from './people-cloud.js';
+import { loadPeopleToPlace, makeOne, namePerson, writeContact } from './people-cloud.js';
 
 const WHY = {
   'two-vaults': 'both have a sealed password vault, and one cannot open the other',
   'already-joined': 'one of these was already joined to another account',
   yours: 'your own two are joined in My profile, with your PIN',
+};
+
+const NOT_SAVED = {
+  'bad-phone': 'that cell number is missing digits',
+  'bad-email': 'that email is missing something',
+  'only-way': 'it is the only way they have in, so put the new one in its place',
+  'already-here': 'somebody with that number or email is already on the list',
 };
 
 export default function PeopleTabWithAccounts({ owner, instanceId, say, refresh, ...rest }) {
@@ -30,5 +37,23 @@ export default function PeopleTabWithAccounts({ owner, instanceId, say, refresh,
       load();
     }
   };
-  return <PeopleTab {...rest} known={seen.known} same={seen.same} onSame={owner ? same : null} />;
+  // The cell and email first: if they already open another account, that is said, with one tap to make the two one.
+  const details = async (person, name, contact = {}) => {
+    const c = await writeContact(person.ids, contact);
+    if (c.reason === 'two-accounts') {
+      setSeen((s) => ({ ...s, same: [...s.same.filter((p) => !(p.one === c.one && p.two === c.two)), { one: c.one, two: c.two, weight: 9, why: ['told'] }] }));
+      say(`That number or email already has an account. If it is ${name}, tap “Yes, make them one”. Nothing was changed yet.`);
+      return { ok: false };
+    }
+    if (!c.ok) {
+      say(`Not saved: ${NOT_SAVED[c.reason] || 'it did not go through, so try again'}.`);
+      return c;
+    }
+    const n = await namePerson(person.ids, name);
+    say(n.ok ? `Saved: ${[name, contact.phone, contact.email].filter(Boolean).join(' · ')}.` : `The name was not saved: ${n.reason}.`);
+    refresh();
+    load();
+    return n;
+  };
+  return <PeopleTab {...rest} onName={owner ? details : null} known={seen.known} same={seen.same} onSame={owner ? same : null} />;
 }

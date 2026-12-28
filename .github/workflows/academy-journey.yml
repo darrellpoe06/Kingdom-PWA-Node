@@ -5,7 +5,7 @@ name: Academy — customer journey
 on:
   workflow_dispatch:
   push:
-    paths: ['scripts/e2e/academy-*', '.github/workflows/academy-journey.yml']
+    paths: ['scripts/e2e/academy-*', 'app/functions/**/academy-*', 'app/functions/_lib/square.js', '.github/workflows/academy-journey.yml']
 
 permissions:
   contents: read

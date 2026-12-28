@@ -32,14 +32,14 @@ import {
 import { moneyByDoor, moneyLine } from './door-money.js';
 import { DoorMoneyCard, RecordPayment } from './DoorMoney.jsx';
 import { StayDesk } from './Booking.jsx';
-import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTabWithAccounts from './PeopleTabWithAccounts.jsx'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, namePerson, setPropertyRole } from './people-cloud.js';
+import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTabWithAccounts from './PeopleTabWithAccounts.jsx'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, setPropertyRole } from './people-cloud.js';
 import { MAINTENANCE_TRANSITIONS, PRIORITY, buildMaintenanceRequest } from '../../lib/tenant-portal.js';
 import { smsHref, telHref } from '../../lib/dispatch.js';
 import { workerRoster, someoneElse, dispatchText, dispatchRecord, myJobs, dispatchable } from './dispatch-roster.js';
 import { formatPhone } from '../../lib/member-contact.js';
 import { DoorCamerasTab, TenantCamerasTab } from './DoorCameras.jsx';
 import DoorPictures from './DoorPictures.jsx';
-import AccessMatrix from './AccessMatrix.jsx';
+import AccessMatrix from './AccessMatrix.jsx'; import MessageWords from '../../components/MessageWords.jsx';
 import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from './preview.js';
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
@@ -1724,7 +1724,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             <FilesTab
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               tenancies={doorData.tenancies} documents={doorData.documents}
-              canManage={role === 'owner' || role === 'manager'}
+              canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
               onAdd={async (row) => { const r = await addDocument(row); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); }}
               onPatch={async (id, patch) => { const r = await patchDocument(id, patch); say(r.ok ? 'Saved.' : `Not saved: ${r.reason}`); loadDoorData(); }}
             />
@@ -1789,7 +1789,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
             <RoomsTab
               door={{ id: rentalId, instance_id: activeRental?.instance_id || activeDoor?.instance_id }}
               rooms={doorData.rooms} photos={doorData.photos}
-              canManage={role === 'owner' || role === 'manager'}
+              canManage={role === 'owner' || role === 'manager'} canRemove={role === 'owner'}
               onAdd={async (row) => { await addRoom(row); loadDoorData(); }}
               onPatch={async (id, patch) => { await patchRoom(id, patch); loadDoorData(); }}
             />
@@ -1992,12 +1992,6 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 const res = await giveAccessBack(person.ids);
                 say(res.ok ? `${person.name} has their access back.` : `Not given back: ${res.reason}`);
                 if (res.ok) refresh();
-              }}
-              onName={role !== 'owner' ? null : async (person, name) => {
-                const res = await namePerson(person.ids, name);
-                say(res.ok ? `Saved: ${name}.` : `Not saved: ${res.reason}`);
-                if (res.ok) refresh();
-                return res;
               }}
               onCapabilities={role !== 'owner' ? null : async (person, caps, { role: as = person.roleLabel, name = '' } = {}) => {
                 const res = await setPropertyRole(person.roleIds, as, caps, name);
@@ -2508,7 +2502,7 @@ export function ThreadTab({ messages, names = null, onSend, unread = null, toTea
             <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
               {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
             </div>
-            <div className="text-sm text-[#1A1815]" style={serif}>{m.body}</div>
+            <div className="text-sm text-[#1A1815]" style={serif}><MessageWords text={m.body} /></div>
             {me && <MarkMessage message={m} mine={m.sender_user_id === me} marked={marks.has(m.id)} onMarked={setMark} />}
           </div>
         ))}

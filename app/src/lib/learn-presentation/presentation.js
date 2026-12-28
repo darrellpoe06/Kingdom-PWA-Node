@@ -359,8 +359,7 @@ export function studioHome(courses, index, { places = [], allPlaces = null, prog
       const x = byId.get(`${pl.courseKey}::${pl.lessonId}`);
       return x ? { ...full(x, index, preview), reached: pl.justRead ? 1 : placeReached(pl), justRead: pl.justRead === true } : null;
     })
-    .filter(Boolean)
-    .slice(0, 12);
+    .filter(Boolean);
   // CLOSEST TO FINISHED (DR-1684): every lesson begun and measured, short of
   // the end, furthest along first -- from every saved place, not only the
   // ones with a step to continue, so a lesson read in the Experience counts.
@@ -369,12 +368,10 @@ export function studioHome(courses, index, { places = [], allPlaces = null, prog
       const x = byId.get(`${place.courseKey}::${place.lessonId}`);
       return x ? { ...full(x, index, preview), reached: pr.fraction } : null;
     })
-    .filter(Boolean)
-    .slice(0, 12);
+    .filter(Boolean);
   const recentlyAdded = presented
     .filter((x) => typeof x.lesson.added === 'string')
-    .sort((a, b) => (b.lesson.added > a.lesson.added ? 1 : b.lesson.added < a.lesson.added ? -1 : 0))
-    .slice(0, 12);
+    .sort((a, b) => (b.lesson.added > a.lesson.added ? 1 : b.lesson.added < a.lesson.added ? -1 : 0));
   const shelves = SHELVES.map((s) => ({ ...s, items: presented.filter((x) => s.departments.includes(x.p.department)) })).filter((s) => s.items.length);
   const deptMap = new Map();
   for (const x of lessons) {

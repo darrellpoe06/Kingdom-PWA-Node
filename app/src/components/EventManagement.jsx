@@ -18,6 +18,7 @@
 // Real data: venue_bookings (migration 0030), live via subscribeBookings. No painted
 // numbers — revenue sums REAL quoted prices on scheduled/completed bookings only.
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import KpiDot from './KpiDot.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import VenueRequestForm from './VenueRequestForm.jsx';
@@ -170,7 +171,7 @@ function CorrespondenceThread({ bookingId, viewerIsStaff }) {
             <li key={m.id} className="text-xs" style={serif}>
               <span className="font-semibold text-[#1A1815]">{who(m)}</span>
               <span className="text-[#5A5751]"> · {m.createdAt ? new Date(m.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</span>
-              <p className="text-[#1A1815] mt-0.5 whitespace-pre-wrap break-words">{m.body}</p>
+              <p className="text-[#1A1815] mt-0.5 whitespace-pre-wrap break-words"><MessageWords text={m.body} /></p>
             </li>
           ))}
         </ul>

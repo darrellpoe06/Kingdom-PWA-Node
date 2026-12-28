@@ -361,7 +361,7 @@ export async function answer(doc, questionId, value, ctx) {
 export async function decideRows(doc, decisions, ctx) {
   const merged = { ...(doc.rowDecisions || {}) };
   for (const [k, v] of Object.entries(decisions || {})) {
-    if (!v || (!v.exclude && !v.category && !v.addAnyway)) delete merged[k];
+    if (!v || (!v.exclude && !v.category && !v.addAnyway && !v.resolved)) delete merged[k];
     else merged[k] = { ...(merged[k] || {}), ...v };
   }
   return processDoc({ ...doc, rowDecisions: merged }, ctx);

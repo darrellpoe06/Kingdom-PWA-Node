@@ -19,6 +19,8 @@
 // ADMIN ACTIONS (prohibited-actions rule): this surface BUILDS the view of access
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
+import OurApps from './OurApps.jsx';
+import EditPerson from './EditPerson.jsx';
 import SamePerson, { TwoAccountsList, accountFacts, findTwoAccounts, withFacts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
@@ -46,7 +48,7 @@ import {
   fetchSignupMetrics, summaryTiles, signupRowView, sortSignups,
 } from '../lib/signup-metrics.js';
 import { emptyIndex, loadContactIndex, labelFor, countNamed } from '../lib/contact-names.js';
-import { fetchPersonDoors, indexDoors, doorsView } from '../lib/person-onboarding.js';
+import { fetchPersonDoors, indexDoors, dayLabel, doorsView } from '../lib/person-onboarding.js';
 import { listMyAdminInstances, addUserToSpace, roleLabel as memberRoleLabel } from '../lib/member-roles.js';
 import { fetchUsageFlow, topViews, viewShare } from '../lib/usage-events.js';
 
@@ -340,8 +342,9 @@ function PlatformSignups() {
                           session that is signed in right now reads "active now" —
                           not a stale weeks-old sign-in stamp. */}
                       <div className="text-[0.625rem] text-[#5A5751]">
-                        account created {r.joined} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
+                        {r.beganIt ? `began PoeTech ${dayLabel(row.created_at)}` : `with us since ${dayLabel(row.created_at)}`} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
                       </div>
+                      {r.places.length > 0 && <div className="text-[0.625rem] text-[#5A5751]" data-testid="signup-places">Places: {r.places.join(' · ')}</div>}
                       {/* WHICH APPS THEY HAVE OPENED, AND WHEN (DR-1591). */}
                       {doorIndex && r.userId && !r.isOurs ? (() => {
                         const dv = doorsView(doorIndex.get(r.userId), doorsSince, nowMs);
@@ -363,6 +366,7 @@ function PlatformSignups() {
                         <div className="text-[0.625rem] text-[#8A857C] leading-relaxed" data-testid="signup-what-it-is">{r.whatItIs}</div>
                       ) : null}
                       <div className="flex flex-wrap items-center gap-2">
+                        <EditPerson row={row} onDone={again} />
                         <AddToSpace row={r} spaces={spaces} who={who.shown} onDone={load} />
                         <SamePerson row={row} rows={rows} onDone={again} label={accountLabel} found={twos} />
                         {r.userId ? (
@@ -590,6 +594,11 @@ export default function AccessUsageMetrics() {
             id: 'signups',
             label: 'Signups',
             render: () => <PlatformSignups />,
+          },
+          {
+            id: 'apps',
+            label: 'Our apps',
+            render: () => <OurApps label={viewLabel} />,
           },
           {
             // THE VISITOR STAGE (DR-1070 derived it, DR-1071 disclosed the
