@@ -4,7 +4,7 @@
     "functions": 39,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 406,
+    "tables": 407,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -852,6 +852,12 @@
     {
       "table": "account_devices",
       "definedIn": "infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "account_emails",
+      "definedIn": "infra/supabase/migrations-auto/0426-an-account-holds-more-than-one-email.sql",
       "rls": true,
       "policies": 0
     },
