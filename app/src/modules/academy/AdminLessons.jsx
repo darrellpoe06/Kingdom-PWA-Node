@@ -140,6 +140,18 @@ export default function AdminLessons() {
           }}
         />
       </label>
+      <label className="pa-field">
+        <span>Load quizzes from your quiz file, after the lessons</span>
+        <input
+          type="file"
+          accept=".json,application/json"
+          disabled={bulk.busy}
+          onChange={(e) => {
+            const chosen = e.target.files?.[0];
+            if (chosen) bulk.run(async () => A.importQuizzes(supabase, await chosen.text()));
+          }}
+        />
+      </label>
       {bulk.busy && <p role="status">Working…</p>}
       <Said result={bulk.said} />
       <label className="pa-field">

@@ -2,7 +2,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, vi } from 'vitest';
-import { importLessons, outline, addProductFile } from '../modules/academy/admin.js';
+import { importLessons, importQuizzes, outline, addProductFile } from '../modules/academy/admin.js';
 
 const saved = [];
 vi.mock('../lib/supabase.js', () => {
@@ -52,6 +52,39 @@ describe('loading the book', () => {
   it('refuses other files', async () => {
     for (const text of ['not json', '{}', file([{ id: 'nope', body: 'x' }])]) expect((await importLessons({}, text)).ok).toBe(false);
     expect((await addProductFile({}, 'digital', { name: 'x.exe' })).ok).toBe(false);
+  });
+});
+
+describe('loading quizzes', () => {
+  const quiz = (lesson_id) => ({ lesson_id, title: 'Check', pass_pct: 70, text: 'Why?\n* because\n- never' });
+  const pack = (...ids) => JSON.stringify({ format: 'poe-academy-quizzes', quizzes: ids.map(quiz) });
+  function database(lessons, quizzes) {
+    const made = [];
+    const from = (table) => {
+      const q = {
+        select: () => {
+          if (table === 'academy_lessons') return Promise.resolve({ data: lessons, error: null });
+          return table === 'academy_quizzes' ? Promise.resolve({ data: quizzes, error: null }) : q;
+        },
+        insert: (row) => (made.push([table, row]), q),
+        update: () => q,
+        eq: () => q,
+        maybeSingle: () => q,
+        then: (f) => Promise.resolve({ data: { id: 'q1' }, error: null }).then(f),
+      };
+      return q;
+    };
+    return { client: { from }, made };
+  }
+  it('publishes each new quiz and keeps one already there', async () => {
+    const d = database([{ id: first.id }, { id: second.id }], [{ lesson_id: second.id, status: 'published' }]);
+    const r = await importQuizzes(d.client, pack(first.id, second.id, 'made-up'));
+    expect(r.message).toBe('1 quizzes loaded and published. 1 lessons already had one.');
+    expect(d.made.map(([t]) => t)).toEqual(['academy_quizzes', 'academy_quiz_questions', 'academy_quiz_keys']);
+  });
+  it('asks for the lessons first', async () => {
+    const r = await importQuizzes(database([], []).client, pack(first.id));
+    expect(r.message).toBe('Load the lessons first, then the quizzes.');
   });
 });
 

@@ -3987,6 +3987,21 @@
       "notes": "Tokens not measured."
     },
     {
+      "id": "academy-chapter-quizzes",
+      "date": "2026-12-28",
+      "task": "26 chapter quizzes drafted from the book and a loader for them",
+      "drs": [
+        "DR-2480"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 20,
+      "notes": "Tokens not measured."
+    },
+    {
       "id": "academy-phase-1-preview",
       "date": "2026-12-27",
       "task": "Poe Properties Academy phase 1: its own address, pages, demo dashboards, holding page; nothing sold, nothing enrolls",
