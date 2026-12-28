@@ -26,7 +26,7 @@ TLC needs copay and self-pay card payments proven before any real charge: succes
 
 ## Before any live payment (not built)
 
-The owner approves; confirms the self-pay prices and how a copay amount is set per client; decides how a Square payment is posted to TherapyNotes, or keeps TherapyNotes processing; reviews Square's HIPAA Business Associate Agreement; TLC has its own Square location and token; a live ledger, signed webhook, receipts and refund authority are designed and tested.
+The owner approves; confirms the business bank account connection in Square; confirms the self-pay prices and how a copay amount is set per client; decides how a Square payment is posted to TherapyNotes, or keeps TherapyNotes processing; reviews Square's HIPAA Business Associate Agreement; TLC has its own Square location and token; a live ledger, signed webhook, receipts and refund authority are designed and tested.
 
 ## Impact
 
@@ -34,13 +34,19 @@ One function, one panel under TLC's Revenue view, one dispatch-only workflow. No
 
 ## Verification
 
-`app/src/__tests__/tlc-pay.test.js`; then the workflow's sandbox checks and the live test-mode proof.
+`app/src/__tests__/tlc-pay.test.js`.
+
+Measured 2026-12-28 after merge:
+
+- Workflow run 52354866432 against Square's sandbox: 19 of 19 checks passed, using the saved sandbox account (TLC has no token of its own yet).
+- Live: `/api/tlc-pay` answers test mode; signed-out report, link and refund are refused with 401.
+- Live: `/tlc/app/` serves the panel's code (run 52359249244); the public pages load with no page errors and no sideways overflow at 390 and 1280 px (run 52358991787).
 
 ## Gaps
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| Sandbox checks not yet run against Square | agent | open: run the workflow after merge; re-review: 2027-01-04 |
+| Sandbox checks against Square | agent | 19 of 19 passed on 2026-12-28: closed |
 | The panel is not observed in a browser on the signed-in app | owner | open: first test payment; re-review: 2027-01-04 |
 | A card declined on Square's own checkout page is not exercised (checked at Square's payment API instead) | agent | open: before live design; re-review: 2027-01-25 |
 | Which processor TLC keeps for live: Square or TherapyNotes | owner | open: after the sandbox test; re-review: 2027-01-25 |
