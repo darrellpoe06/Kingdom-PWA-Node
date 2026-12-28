@@ -41,6 +41,10 @@ for (const [name, w, h] of SIZES) {
   const line = `${name} ${w}x${h}: theme=${m.theme} overflow=${m.over}px errors=${errs.length} telehealth=${m.tele} in-person=${m.inPerson} team-line=${m.team} faith-if-desired=${m.faith} sign-in-offered=${m.signIn} staff-screens-shown=${JSON.stringify(m.staff)}`;
   (m.theme === 'tlcblue' && m.over === 0 && errs.length === 0 && m.inPerson === 0 && m.staff.length === 0 ? ok : fail)(line);
   if (errs.length) console.log('     ' + errs.slice(0, 3).join(' | '));
+  const openTeam = p.getByRole('button', { name: /^Meet our/ });
+  if (await openTeam.count() && await openTeam.first().isVisible()) { await openTeam.first().click(); await p.waitForTimeout(600); console.log('     ' + name + ': opened the care team (phone section)'); }
+  const d = await p.evaluate(() => ({ book: document.querySelector('[data-testid="tlc-home-schedule"]')?.getBoundingClientRect().top ?? -1, swatches: [...document.querySelectorAll('button[aria-label*="theme" i], button[title*="midnight" i], button[title*="night" i]')].length, careers: /Careers/.test(document.body.innerText), join: /Join the team/i.test(document.querySelector('[data-testid="tlc-home"]')?.innerText || '') }));
+  (d.book >= 0 && d.swatches === 0 && d.careers && !d.join ? ok : fail)(`${name}: new design live: color-buttons=${d.swatches}, Careers=${d.careers}, Join-the-team-on-home=${d.join}`);
   // Headshots are lazy: bring each card on screen, wait, then count what really drew (all seven expected).
   await p.evaluate(async () => { for (const i of document.querySelectorAll('#tlc-find-team img')) { i.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 400)); if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 15000); }); } });
   const faces = await p.evaluate(() => [...document.querySelectorAll('#tlc-find-team a')].map((c) => { const i = c.querySelector('img'); return { who: (c.querySelector('h3, h4, strong')?.innerText || c.innerText.split('\n')[0]).trim(), w: i ? i.naturalWidth : 0 }; }));
@@ -67,15 +71,28 @@ if (links) {
 // The client portal: does the address open the practice's portal, behind a sign-in?
 const src = readFileSync('app/src/lib/tlc-practice.js', 'utf8');
 const portalUrl = (src.match(/portalUrl: '([^']+)'/) || [])[1] || 'https://www.therapyportal.com/p/tlctherapy61820/';
-{
+for (let run = 1; run <= 3; run++) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: UA });
-  const p = await ctx.newPage(); const r = await p.goto(portalUrl, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => null);
-  await p.waitForTimeout(2500);
-  const m = await p.evaluate(() => ({ title: document.title, text: document.body.innerText.replace(/\s+/g, ' ').slice(0, 600), pw: document.querySelectorAll('input[type="password"]').length, user: document.querySelectorAll('input[type="text"],input[type="email"]').length }));
-  const names = /TLC|Therapy Solutions|Poe/i.test(m.title + ' ' + m.text);
-  (r && r.status() === 200 && names ? ok : fail)(`portal ${portalUrl} -> ${r ? r.status() : 0} final=${p.url()} title="${m.title}" names-the-practice=${names} password-fields=${m.pw} sign-in-words=${/sign in|log in|login/i.test(m.text)}`);
-  console.log('     portal text: ' + m.text.slice(0, 400));
-  await still(p, 'portal-phone'); await ctx.close();
+  const p = await ctx.newPage(); const open = new Set();
+  p.on('request', (q) => open.add(q)); p.on('requestfinished', (q) => open.delete(q)); p.on('requestfailed', (q) => open.delete(q));
+  const t0 = Date.now(); const since = () => ((Date.now() - t0) / 1000).toFixed(1) + 's';
+  const r = await p.goto(portalUrl, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null); const dom = since();
+  const shown = await p.getByText('Log In', { exact: true }).first().waitFor({ state: 'visible', timeout: 45000 }).then(() => since()).catch(() => null);
+  const loaded = await p.waitForLoadState('load', { timeout: 45000 }).then(() => since()).catch(() => 'not within 45s');
+  const idle = await p.waitForLoadState('networkidle', { timeout: 20000 }).then(() => since()).catch(() => 'never (20s more)');
+  const pending = [...new Set([...open].map((q) => q.resourceType() + ' ' + new URL(q.url()).hostname))];
+  (r && r.status() === 200 && shown ? ok : fail)(`portal run ${run}: status=${r ? r.status() : 0} document=${dom} LogIn-visible=${shown || 'NEVER'} load=${loaded} network-idle=${idle} still-open=${JSON.stringify(pending)}`);
+  if (run === 1) await still(p, 'portal-phone');
+  if (shown) {
+    // Can a person reach the sign-in form? Opens it and types nothing.
+    const reject = p.getByRole('button', { name: 'Reject', exact: true });
+    if (await reject.count()) await reject.first().click().catch(() => {});
+    await p.getByText('Log In', { exact: true }).first().click().catch(() => {});
+    const form = await p.locator('input[type="password"], input[type="email"], input[name*="user" i]').first().waitFor({ state: 'visible', timeout: 30000 }).then(() => since()).catch(() => null);
+    (form ? ok : fail)(`portal run ${run}: sign-in field after Log In = ${form || 'did not appear'} at ${new URL(p.url()).hostname}${new URL(p.url()).pathname}`);
+    if (run === 1) await still(p, 'portal-signin-phone');
+  }
+  await ctx.close();
 }
 // The scheduler: what kinds of appointment does it offer?
 {
