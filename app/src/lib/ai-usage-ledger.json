@@ -9248,6 +9248,21 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
+      "id": "whoever-we-wrote-down-gets-in",
+      "date": "2026-12-28",
+      "task": "Every place that keeps a cell or email says how that person gets in, held by the build, with the Way written",
+      "drs": [
+        "DR-2499"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "one-account-2026-12-25",
       "date": "2026-12-25",
       "task": "One account holds an email and a phone",
