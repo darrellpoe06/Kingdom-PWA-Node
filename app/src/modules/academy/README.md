@@ -9,7 +9,8 @@ The educational division, at `/academy/`. Its own accounts, records and screens.
 | `routes.js` | The `/academy/...` addresses. |
 | `AcademyGate.jsx` | Private preview: only the two stewards in `lib/admin-allowlist.js` see the pages. |
 | `AcademyApp.jsx`, `AcademyShell.jsx`, `nav.jsx` | Page switching, header, mobile menu, footer. |
-| `AcademyHome.jsx`, `CoursePage.jsx`, `pages.jsx`, `dashboards.jsx`, `blocks.jsx` | The pages. |
+| `AcademyHome.jsx`, `CoursePage.jsx`, `pages.jsx`, `blocks.jsx` | The pages. |
+| `admin.js`, `AdminScreen.jsx`, `AdminLessons.jsx` | Administration: students, access, certificates, lessons, files, quizzes. |
 | `AcademyBanner.jsx` | The homepage promotion. **Not placed on the homepage.** |
 | `theme.js`, `art.jsx` | The look, scoped to `.pa`. |
 

@@ -3852,6 +3852,21 @@
       "notes": "Tokens not measured."
     },
     {
+      "id": "academy-administration-screen",
+      "date": "2026-12-28",
+      "task": "Academy administration screen: students, access, certificates, lessons, files, quizzes",
+      "drs": [
+        "DR-2465"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 20,
+      "notes": "Tokens not measured."
+    },
+    {
       "id": "academy-phase-1-preview",
       "date": "2026-12-27",
       "task": "Poe Properties Academy phase 1: its own address, pages, demo dashboards, holding page; nothing sold, nothing enrolls",
