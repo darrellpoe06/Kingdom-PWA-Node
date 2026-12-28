@@ -4,8 +4,18 @@ import { describe, it, expect } from 'vitest';
 import { memoryStore } from '../lib/books-intake-store.js';
 import { intakeFiles } from '../lib/books-intake-pipeline.js';
 
-const CSV = ['Details,Posting Date,Description,Amount,Type,Balance,Check or Slip #', 'DEBIT,12/02/2026,COFFEE SHOP,-4.50,DEBIT_CARD,100.00,', 'CREDIT,12/03/2026,PAYROLL,250.00,ACH_CREDIT,350.00,'].join('\n');
-const file = () => ({ name: 'Activity.csv', type: 'text/csv', size: CSV.length, text: async () => CSV, arrayBuffer: async () => new TextEncoder().encode(CSV).buffer });
+const CSV = [
+  'Details,Posting Date,Description,Amount,Type,Balance,Check or Slip #',
+  'DEBIT,12/02/2026,COFFEE SHOP,-4.50,DEBIT_CARD,100.00,',
+  'CREDIT,12/03/2026,PAYROLL,250.00,ACH_CREDIT,350.00,',
+].join('\n');
+const file = () => ({
+  name: 'Activity.csv',
+  type: 'text/csv',
+  size: CSV.length,
+  text: async () => CSV,
+  arrayBuffer: async () => new TextEncoder().encode(CSV).buffer,
+});
 const known = { accounts: [], entities: [], transactions: [] };
 const never = () => new Promise(() => {});
 
