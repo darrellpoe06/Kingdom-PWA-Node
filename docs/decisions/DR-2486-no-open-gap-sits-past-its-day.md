@@ -26,7 +26,7 @@ Every session, person or AI, that changes how something works. Darrell, who has 
 1. **`scripts/open-gaps.mjs` is the one true list:** the rows of the gap tables that say open, the latest first.
 2. **It is shown when a session starts**, before any work, and it leads the daily report. The number in that report's title is this count.
 3. **A new decision record is refused while an open gap is more than three days late.** A repair is never held, and neither is the change that closes the gap. To move a day, the row says what was found when it was looked at.
-4. **From this record on, the table answers eight questions by name**, one row each, or the build refuses it: every surface; every person; not in the app yet; what was already there; what could be lost; every road in; when it fails; who watches it. The third is new. It is the one we missed.
+4. **From DR-2495 on (the first number after this reached main), the table answers eight questions by name**, one row each, or the build refuses it: every surface; every person; not in the app yet; what was already there; what could be lost; every road in; when it fails; who watches it. The third is new. It is the one we missed.
 
 ## Gaps
 

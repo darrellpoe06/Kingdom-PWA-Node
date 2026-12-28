@@ -14,28 +14,30 @@ DECLARE t record; n integer := 0; way text;
 BEGIN
   FOR t IN
     WITH ours AS (
-      SELECT r.*, CASE WHEN lower(btrim(r.tenant_email)) = ANY (p_mine) THEN lower(btrim(r.tenant_email)) ELSE phone_login_address('1' || phone10(r.tenant_phone)) END AS by_way,
+      SELECT r.*, CASE WHEN lower(btrim(r.tenant_email)) = ANY (p_mine) THEN lower(btrim(r.tenant_email)) ELSE phone_login_address('1' || right(regexp_replace(coalesce(r.tenant_phone, ''), '\D', '', 'g'), 10)) END AS by_way,
              lower(regexp_replace(btrim(coalesce(r.tenant_name, '')), '\s+', ' ', 'g')) AS nk
         FROM rental_tenancies r
        WHERE r.status IN ('active', 'pending') AND btrim(coalesce(r.tenant_name, '')) <> ''
-         AND (lower(btrim(r.tenant_email)) = ANY (p_mine) OR phone_login_address('1' || phone10(r.tenant_phone)) = ANY (p_mine)))
+         AND (lower(btrim(r.tenant_email)) = ANY (p_mine) OR phone_login_address('1' || right(regexp_replace(coalesce(r.tenant_phone, ''), '\D', '', 'g'), 10)) = ANY (p_mine)))
     SELECT o.* FROM ours o
      WHERE o.tenant_user_id IS NULL
        AND (SELECT count(DISTINCT x.nk) FROM ours x WHERE x.instance_id = o.instance_id) = 1
        AND NOT EXISTS (SELECT 1 FROM property_access_invites i WHERE i.tenancy_id = o.id AND i.role_label = 'tenant' AND i.revoked AND (i.claimed_by = p_user OR lower(i.email) = ANY (p_mine)))
-       AND NOT EXISTS (SELECT 1 FROM rentals h WHERE h.instance_id = o.instance_id AND o.rental_ref IN (h.slug, h.id::text) AND rental_is_own_home(h.status, h.property_type))
+       AND NOT EXISTS (SELECT 1 FROM rentals h WHERE h.instance_id = o.instance_id AND o.rental_ref IN (h.slug, h.id::text) AND (h.status = 'owner-occupied' OR h.property_type IN ('primary-home', 'secondary-home'))) -- our own home (0156)
   LOOP
     -- Written as an invitation taken up: People shows them by name, and access is taken away the usual way.
     INSERT INTO property_access_invites (instance_id, email, invited_phone, role_label, tenancy_id, scope_ref, capabilities, display_name, claimed_at, claimed_by)
-    VALUES (t.instance_id, t.by_way, CASE WHEN t.by_way LIKE '%@phone.poetech.us' THEN '1' || phone10(t.tenant_phone) END, 'tenant', t.id, t.rental_ref, ARRAY[]::text[], t.tenant_name, now(), p_user)
+    VALUES (t.instance_id, t.by_way, CASE WHEN t.by_way LIKE '%@phone.poetech.us' THEN split_part(t.by_way, '@', 1) END, 'tenant', t.id, t.rental_ref, ARRAY[]::text[], t.tenant_name, now(), p_user)
     ON CONFLICT DO NOTHING;
     UPDATE rental_tenancies SET tenant_user_id = p_user, updated_at = now() WHERE id = t.id AND tenant_user_id IS NULL;
     IF FOUND THEN
       n := n + 1;
       way := CASE WHEN t.by_way LIKE '%@phone.poetech.us' THEN 'cell number' ELSE 'email' END;
-      INSERT INTO property_team_messages (instance_id, audience, from_role, sender_name, body)
-      VALUES (t.instance_id, 'managers', 'app', 'The app', t.tenant_name || ' signed in with the ' || way || ' on ' || coalesce(nullif(concat_ws(' ', t.property_label, t.unit_label), ''), t.rental_ref, 'their home')
-              || ' and is in their home now. You can write to each other. If this is not them, an owner can take it away under People.');
+      IF to_regclass('public.property_team_messages') IS NOT NULL THEN
+        INSERT INTO property_team_messages (instance_id, audience, from_role, sender_name, body)
+        VALUES (t.instance_id, 'managers', 'app', 'The app', t.tenant_name || ' signed in with the ' || way || ' on ' || coalesce(nullif(concat_ws(' ', t.property_label, t.unit_label), ''), t.rental_ref, 'their home')
+                || ' and is in their home now. You can write to each other. If this is not them, an owner can take it away under People.');
+      END IF;
     END IF;
   END LOOP;
   RETURN n;
