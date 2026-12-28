@@ -30,6 +30,7 @@ import { reportBooksUploadCount } from './BooksUploadButton.jsx';
 import { splitWorkbooks, holdWorkbook, requestMoneySection } from '../lib/money-workbook-handoff.js';
 import { resolveBridgeBearer } from '../lib/bridge-auth.js';
 import { getLedgerEditor, learnImportRules } from '../lib/ledger-edit.js';
+import { summarizeActivity } from '../lib/books-activity-summary.js';
 import { recheckScreenshotImports } from '../lib/screenshot-import-recheck.js';
 
 const MONO = { fontFamily: '"JetBrains Mono", monospace' };
@@ -103,6 +104,7 @@ function DocCard({ doc, onAnswer, onConfirm, onDecide, busy, demo, today, acctNa
           {x.line_items.length > 0 && (<><span className="text-[#5A5751]">Lines</span><span className="text-[#1A1815]">{x.line_items.length}{doc.plan && doc.plan.duplicates ? ` · ${doc.plan.duplicates} already in the books` : ''}</span></>)}
         </div>
       )}
+      {x && x.doc_type === 'transactions-export' && (x.line_items || []).length > 0 && <ActivityView items={x.line_items} />}
       {x && (x.doc_type === 'account-snapshot' || (x.doc_type === 'transactions-export' && doc.plan && doc.plan.rowStatuses)) && <SnapshotRows doc={doc} x={x} onDecide={onDecide} busy={busy || demo} />}
       {doc.plan && doc.plan.held && <p className="text-[0.6875rem] text-[#8B6F47]" data-testid="intake-held">Held: {doc.plan.reason}.</p>}
       {doc.recon && x && x.doc_type !== 'unknown' && (
@@ -151,6 +153,62 @@ function DocCard({ doc, onAnswer, onConfirm, onDecide, busy, demo, today, acctNa
 // box to add it or leave it out, its category (suggested from your own rules
 // first, then the built-in ones; yours to change), and rows already in the
 // books marked so. Approve adds exactly the boxed rows, as categorized.
+function ActivityView({ items }) {
+  const a = useMemo(() => summarizeActivity(items), [items]);
+  const sgn = (n) => `${n < 0 ? '\u2212' : n > 0 ? '+' : ''}${money(Math.abs(n))}`;
+  const Part = ({ label, p }) => (
+    <tr><td className="pr-2 py-0.5">{label}</td><td className="text-right pr-2">{p.rows}</td><td className="text-right pr-2 text-[#5A6E3D]">{money(p.moneyIn)}</td><td className="text-right pr-2 text-[#7A1F1F]">{money(p.moneyOut)}</td><td className="text-right">{sgn(p.net)}</td></tr>
+  );
+  const Rows = ({ list }) => (
+    <div className="overflow-x-auto">
+      <table className="w-full text-[0.6875rem] border-collapse" style={MONO}>
+        <thead><tr className="text-left text-[#5A5751]"><th className="pr-2 py-1">Date</th><th className="pr-2">Bank description</th><th className="pr-2 text-right">In</th><th className="pr-2 text-right">Out</th><th className="text-right">Bank balance</th></tr></thead>
+        <tbody>
+          {list.map((r) => (
+            <tr key={r.i} className="border-t border-[#D8D3C8] align-top" data-testid="activity-row">
+              <td className="pr-2 py-0.5 whitespace-nowrap">{r.date}</td>
+              <td className="pr-2 break-words min-w-[9rem]">{r.description}</td>
+              <td className="pr-2 text-right whitespace-nowrap text-[#5A6E3D]">{r.moneyIn ? money(r.moneyIn) : ''}</td>
+              <td className="pr-2 text-right whitespace-nowrap text-[#7A1F1F]">{r.moneyOut ? money(r.moneyOut) : ''}</td>
+              <td className="text-right whitespace-nowrap">{r.balance == null ? <span className="text-[#8B6F47]">not supplied</span> : money(r.balance)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+  const regular = a.rows.filter((r) => !r.transfer);
+  const transfers = a.rows.filter((r) => r.transfer);
+  return (
+    <div className="text-[0.6875rem] space-y-2" data-testid="intake-activity" style={MONO}>
+      <p className="text-[#1A1815] font-semibold">What came in and what went out · {a.from} to {a.to} · read only, nothing here is saved</p>
+      <table className="text-[0.6875rem]" data-testid="intake-activity-totals">
+        <thead><tr className="text-left text-[#5A5751]"><th /><th className="pr-2 text-right">Rows</th><th className="pr-2 text-right">Money in</th><th className="pr-2 text-right">Money out</th><th className="text-right">Net</th></tr></thead>
+        <tbody>
+          <Part label="Regular activity" p={a.regular} />
+          <Part label="Transfers" p={a.transfers} />
+          <tr className="border-t border-[#1A1815] font-semibold"><td className="pr-2 py-0.5">Total</td><td className="text-right pr-2">{a.total.rows}</td><td className="text-right pr-2 text-[#5A6E3D]">{money(a.total.moneyIn)}</td><td className="text-right pr-2 text-[#7A1F1F]">{money(a.total.moneyOut)}</td><td className="text-right">{sgn(a.total.net)}</td></tr>
+        </tbody>
+      </table>
+      <p className="text-[#5A5751]" data-testid="intake-activity-balance">
+        {a.lastBalance ? `Last balance the bank supplied: ${money(a.lastBalance.balance)} after the transactions posted on ${a.lastBalance.day}. That is not today's available balance.` : 'The file supplied no running balance.'}
+        {a.blankBalances ? ` ${a.blankBalances} row${a.blankBalances === 1 ? ' has' : 's have'} no balance in the file (shown as "not supplied", not assumed to be pending).` : ''}
+        {a.lastBalance && a.afterLastBalance.rows ? ` The ${a.afterLastBalance.rows} row${a.afterLastBalance.rows === 1 ? '' : 's'} after it total ${sgn(a.afterLastBalance.net)}.` : ''}
+      </p>
+      <details open>
+        <summary className="cursor-pointer text-[#1A1815]">Regular activity ({regular.length})</summary>
+        <Rows list={regular} />
+      </details>
+      {transfers.length > 0 && (
+        <details open>
+          <summary className="cursor-pointer text-[#1A1815]">Transfers between accounts ({transfers.length}) &middot; the bank's online transfers, not income or spending</summary>
+          <Rows list={transfers} />
+        </details>
+      )}
+    </div>
+  );
+}
+
 function SnapshotRows({ doc, x, onDecide, busy }) {
   const statuses = doc.plan && (doc.plan.kind === 'snapshot' || doc.plan.kind === 'transactions') ? doc.plan.rowStatuses || null : null;
   if (!statuses) {
