@@ -193,6 +193,8 @@ async function mount(props = {}) {
       Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(el, v);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
+    // The lessons load when there are words to search for (DR-2459).
+    for (let i = 0; i < 500 && /Looking in the lessons/.test(container.textContent); i += 1) await act(async () => { await new Promise((r) => setTimeout(r, 10)); });
   };
   const settle = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); };
   return { container, q, qa, button, click, type, settle };

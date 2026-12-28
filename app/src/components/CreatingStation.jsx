@@ -39,7 +39,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import OneVoiceInput from './OneVoiceInput.jsx';
-import LessonInbox from './LessonInbox.jsx';
+import LessonInbox from './LessonInboxLazy.jsx';
 import MemberLessonQueue from './MemberLessonQueue.jsx';
 import GovernanceQueue from './GovernanceQueue.jsx';
 import LessonReviewQueue from './LessonReviewQueue.jsx';

@@ -21,7 +21,7 @@
 import InstituteRecord from './InstituteRecord.jsx';
 import React, { useMemo } from 'react';
 import UiIcon from '../UiIcon.jsx';
-import { InstituteArt } from '../ChurchInstitute.jsx';
+import { InstituteArt } from '../InstituteArt.jsx';
 import { INSTITUTE_META } from '../../lib/church-institute.js';
 import { PersonPicture } from '../ProfileCard.jsx';
 import { PROGRAM_ART, studentStats, continueItems, nextUpCourse, firstName } from '../../lib/institute-studio.js';

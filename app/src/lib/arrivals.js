@@ -58,11 +58,11 @@
 // =============================================================================
 import { ARRIVALS_EVENT } from './arrivals-event.js';
 import { arrivalText } from './notify-readiness.js';
-import { buildStageTimes } from './lesson-pipeline.js';
+import { buildStageTimes } from './lesson-stage-times.js';
 import { currentDoor, messageLandingHere } from './app-doors.js';
 import { lessonQuery } from './lesson-links.js';
 import { jobLanding } from './assigned-work.js';
-import { LIVING_LESSONS_KEY } from './lessons-for-situation.js';
+import { LIVING_LESSONS_KEY } from './lesson-links.js';
 
 export const ARRIVAL_KINDS = Object.freeze(['message', 'lesson-ready', 'lesson-review', 'lesson-published', 'review-queue', 'feedback', 'lesson-new', 'service-new', 'job-new', 'application-new', 'tenant-form-new', 'grace-help']);
 

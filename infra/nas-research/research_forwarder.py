@@ -84,8 +84,10 @@ MAX_INFLIGHT = 1
 # question would be refused by the BODY check instead, and the self-test below
 # (which sends MAX_QUERY_CHARS + 1) would still pass while no longer proving the
 # thing it names. Keep this at most half of MAX_BODY_BYTES so the two bounds stay
-# separately provable. `re-review: 2026-12-27` — raise again only on a measured
-# refusal, not on a guess.
+# separately provable. Raise again only on a measured refusal, not on a guess.
+# Reviewed 2026-12-27: kept. The app and research-ask.yml hold the same 4000, and
+# no issue or ask run since the raise shows a question refused for its length.
+# `re-review: 2027-03-27`
 MAX_QUERY_CHARS = 4000
 MAX_BODY_BYTES = 8192
 ASK_TIMEOUT = 180

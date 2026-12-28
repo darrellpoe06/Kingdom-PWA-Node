@@ -32,6 +32,9 @@ import { SHARE_HOW_TO, lessonShareMessage, lessonSummary, withShareToken, isShar
 import { courseDepartment } from './learn-organize.js';
 import { lessonPreviewUrl } from './learn-link-preview.js';
 
+/** The one course whose lessons arrive every day. Kept here so a screen can name it without its books. */
+export const LIVING_LESSONS_KEY = 'living-lessons';
+
 export const LEARN_LINK_PARAMS = { course: 'course', lesson: 'lesson' };
 
 /**

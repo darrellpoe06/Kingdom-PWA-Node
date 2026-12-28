@@ -149,3 +149,4 @@ live-still/
 # Derived from the lesson sources wherever the app is built, tested or run;
 # never committed (DR-1889, scripts/ensure-learn-discover-index.mjs).
 app/src/lib/learn-discover-index.json
+app/src/lib/learn-shelf.json

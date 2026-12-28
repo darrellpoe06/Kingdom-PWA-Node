@@ -319,9 +319,9 @@ const swVersionStamp = () => ({
     const buildJsonPath = fileURLToPath(new URL('./dist/build.json', import.meta.url));
     writeFileSync(buildJsonPath, JSON.stringify({ sha: buildSha, time: buildTime, sw: swVersion }));
     // THE APP'S OWN FILES, FOR THE PHONE TO KEEP (DR-2452). Read by lib/keep-app.js. The reading voice and the PDF
-    // reader keep themselves; anything else over 1.5 MB is a course book the first screen already loaded.
+    // reader keep themselves. The lesson books are large and open with the Learn tab, so they are on this list (DR-2459).
     const assets = fileURLToPath(new URL('./dist/assets/', import.meta.url));
-    const files = readdirSync(assets).filter((f) => /\.(js|css)$/.test(f) && statSync(assets + f).size < 1500000).map((f) => `/poetech-app/assets/${f}`);
+    const files = readdirSync(assets).filter((f) => /\.(js|css)$/.test(f) && (LESSON_BOOK.test(f) || statSync(assets + f).size < 1500000)).map((f) => `/poetech-app/assets/${f}`);
     writeFileSync(fileURLToPath(new URL('./dist/app-files.json', import.meta.url)), JSON.stringify({ sw: swVersion, files }));
   },
 });
@@ -420,6 +420,32 @@ function learnPreviewIndex() {
   };
 }
 
+const LESSON_FILES = new Set(['learn-courses', 'living-lessons', 'living-lessons-files', 'who-he-is', 'lesson-parts']);
+/** '2026-W52': the week a build was made in, counted from the first of the year. */
+const weekOf = (iso) => {
+  const d = new Date(iso);
+  return `${d.getUTCFullYear()}-W${Math.ceil((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1) + 1) / 6048e5)}`;
+};
+/** The small helpers the lesson books lean on, kept in a file of their own so a book's name depends on lessons alone. */
+const IS_BOOK = /[\\/]src[\\/]lib[\\/](?!use-device-class|godhead-study)([a-z0-9-]+-(course|class|study)\.js$|living-lessons[\\/]|living-lessons-per-file\.js$|eternal-algorithms-(teaching|stories)|sovereign-ai-per-file|sovereign-ai-lessons[\\/]|living-lessons-rebuilt[\\/]|datasystems-course-part2|who-he-is)/;
+let partsSeen = null;
+function lessonParts(getModuleInfo, getModuleIds) {
+  if (partsSeen) return partsSeen;
+  const seen = new Set();
+  const queue = [...getModuleIds()].filter((id) => IS_BOOK.test(id));
+  const books = new Set(queue);
+  while (queue.length) {
+    for (const id of getModuleInfo(queue.pop())?.importedIds || []) {
+      if (books.has(id) || seen.has(id) || id.includes('node_modules')) continue;
+      seen.add(id);
+      queue.push(id);
+    }
+  }
+  partsSeen = seen;
+  return seen;
+}
+const LESSON_BOOK = /^(learn-courses|lesson-parts|who-he-is|living-lessons|living-lessons-files|build-manifests|presentation-records|LearnDiscoverEntry|ChurchLearn)-/;
+
 export default defineConfig({
   base: BASE,
   plugins: [react(), swVersionStamp(), modulepreloadMonolith(), repoDocuments(), learnPreviewIndex()],
@@ -456,12 +482,21 @@ export default defineConfig({
         // per deploy per device) — uptime outranks that (DR-0107). Executable
         // code, not a comment: the minifier strips comments (verified — a
         // banner left the hash unchanged), but keeps a side-effecting stamp.
-        intro: `globalThis.__PT_BUILD__ = ${JSON.stringify(`${buildSha || 'dev'}.${buildTime}`)};`,
+        // THE LESSON BOOKS KEEP THEIR NAME BETWEEN RELEASES (DR-2459). Stamped per build, 20 MB went to every phone again
+        // with every release, on cellular too. Their stamp is the week, so a stored file that went bad is still replaced
+        // within a week, and the app itself, which must boot, keeps the stamp per build.
+        intro: (chunk) => {
+          const stamp = LESSON_FILES.has(chunk.name) ? `lessons.${weekOf(buildTime)}` : `${buildSha || 'dev'}.${buildTime}`;
+          return LESSON_FILES.has(chunk.name) ? `globalThis.__PT_LESSONS__ = ${JSON.stringify(stamp)};` : `globalThis.__PT_BUILD__ = ${JSON.stringify(stamp)};`;
+        },
+        // Only what is named below goes in a named file. Without this the bundler put small shared helpers inside the
+        // lesson books, so the first screen had to load a book to reach a helper.
+        onlyExplicitManualChunks: true,
         // Vendor chunk split (PERFORMANCE-REVIEW §5 #2). Pin React + ReactDOM
         // (and their runtime deps) into a stable `react-vendor` chunk so the
         // ~50KB gz of framework code stays cache-warm across deploys instead of
         // cache-busting inside the entry chunk on every release.
-        manualChunks(id) {
+        manualChunks(id, { getModuleInfo, getModuleIds } = {}) {
           if (id.includes('node_modules')) {
             if (/[\\/]node_modules[\\/](react|react-dom|scheduler|use-sync-external-store)[\\/]/.test(id)) {
               return 'react-vendor';
@@ -473,15 +508,21 @@ export default defineConfig({
           // #1756 merge (26.1 MiB measured by wrangler) — the deploy failed and
           // the site served a stale build. The course libraries are the bulk:
           // living-lessons-class.js alone is ~11 MB of source and every other
-          // course adds 130–860 KB. They are still imported eagerly (nothing
-          // about load order changes — index.html modulepreloads every static
-          // chunk), but each lands in its OWN file, so no file approaches the
-          // cap and the entry chunk stops growing with every lesson. The
+          // course adds 130–860 KB. Each lands in its OWN file, so no file
+          // approaches the cap and the entry chunk stops growing with every
+          // lesson. They load when Learn opens, not at the start (DR-2459). The
           // asset-size guard in ci.yml fails the build before a merge if any
           // file is within 1 MiB of the cap.
           // DR-0675: the Who He Is data (every passage of the whole Word that
           // tells Who He Is, ~0.8 MB) rides in its own file, like the courses.
           if (/[\\/]src[\\/]lib[\\/]who-he-is(-data\.json|-rules\.js|\.js)$/.test(id)) return 'who-he-is';
+          if (/[\\/]src[\\/]lib[\\/](eternal-algorithms-(teaching|stories)|sovereign-ai-per-file)/.test(id)) return 'learn-courses';
+          // Lessons kept one to a file, and the second halves of long courses, ride with the per-file lessons, where there is room.
+          if (/[\\/]src[\\/]lib[\\/](sovereign-ai-lessons|living-lessons-rebuilt)[\\/]|[\\/]datasystems-course-part2\.js$/.test(id)) return 'living-lessons-files';
+          if (/[\\/]godhead-study\.js$/.test(id)) return 'lesson-parts'; // a start screen reads it
+          if (/[\\/]use-device-class\.js$/.test(id)) return undefined; // a screen helper, not a class
+          if (/commonjsHelpers/.test(id)) return 'react-vendor';
+          if (/preload-helper/.test(id)) return 'lesson-parts'; // the loader the books use; it changes only with the tools
           // DR-1214: the build-time manifests ride in their own file, once.
           if (/[\\/]src[\\/]lib[\\/]build-manifests\.js$/.test(id)) return 'build-manifests';
           if (/[\\/]src[\\/]lib[\\/]living-lessons-class\.js$/.test(id)) return 'living-lessons';
@@ -491,7 +532,7 @@ export default defineConfig({
           if (/[\\/]src[\\/]lib[\\/]living-lessons-per-file\.js$/.test(id)) return 'living-lessons';
           if (/[\\/]src[\\/]lib[\\/]living-lessons[\\/]ll[^\\/]*\.js$/.test(id)) return 'living-lessons-files';
           if (/[\\/]src[\\/]lib[\\/][a-z0-9-]+-(course|class|study)\.js$/.test(id)) return 'learn-courses';
-          return undefined;
+          return lessonParts(getModuleInfo, getModuleIds).has(id) ? 'lesson-parts' : undefined;
         },
       },
     },

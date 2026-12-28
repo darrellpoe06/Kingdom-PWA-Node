@@ -146,6 +146,7 @@ self.addEventListener('install', (event) => {
         // The files that start the app, beside the shell that asks for them.
         // Tolerant too: a weak signal must never leave a phone with no worker.
         .then(() => bootFiles(CACHE)).then((files) => addAll(files))
+        .then(() => caches.open(PICTURES)).then((c) => c.add(BASE + '/lovecorner/love-corner-experience-logo-160.png').catch(() => {}))
     )
   );
 });
@@ -194,11 +195,55 @@ function bootFiles(name) {
     })
     .catch(function () { return []; });
 }
+// THE LESSON BOOKS (DR-2459). Their names last between releases, so the phone keeps them between releases too. They were
+// dropped and fetched again, 20 MB, with every one. A book this version no longer names is let go.
+var LESSONS = KEEP_PREFIX + 'lessons';
+function isLessonFile(url) { return /\/assets\/(learn-courses|living-lessons|living-lessons-files|who-he-is|lesson-parts)-[A-Za-z0-9_-]{8}\.js$/.test(String(url).split('?')[0]); }
+function homeOf(url) { return isLessonFile(url) ? LESSONS : CACHE; }
+function letGoOfOldLessons(files) {
+  var now = {};
+  files.forEach(function (f) { now[String(f).split('/').pop()] = true; });
+  return caches.open(LESSONS).then(function (c) {
+    return c.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (r) { return !now[r.url.split('?')[0].split('/').pop()]; }).map(function (r) { return c.delete(r); }));
+    });
+  }).catch(function () { /* next time */ });
+}
+// THE APP'S OWN PICTURES (DR-2459). Learn opened with no signal and every cover was a broken square. A picture that has been
+// seen is kept, shown at once, and looked at again behind, since its name does not change when it does. Only pictures the
+// app ships: a person's own photos come from another address and are never kept here. The 400 seen last.
+var PICTURES = KEEP_PREFIX + 'pictures';
+var PICTURES_KEPT = 400;
+function isAppPicture(req) {
+  try {
+    var u = new URL(req.url);
+    return (!req.method || req.method === 'GET') && u.origin === self.location.origin && u.pathname.startsWith(BASE + '/') && /\.(?:png|jpe?g|webp|svg|gif|avif)$/i.test(u.pathname);
+  } catch (e) { return false; }
+}
+function keepPicture(req, res) {
+  if (!res || res.status !== 200 || res.type !== 'basic') return undefined;
+  var copy = res.clone();
+  return caches.open(PICTURES).then(function (c) {
+    return c.put(req, copy).then(function () { return c.keys(); }).then(function (keys) {
+      return Promise.all(keys.slice(0, Math.max(0, keys.length - PICTURES_KEPT)).map(function (k) { return c.delete(k); }));
+    });
+  }).catch(function () { /* a full phone still shows the picture */ });
+}
+function hold(event, p) { try { event.waitUntil(p); } catch (e) { /* the picture still shows */ } }
+function openPicture(event) {
+  var req = event.request;
+  var fresh = fetch(req).then(function (res) { hold(event, Promise.resolve(keepPicture(req, res))); return res; });
+  return caches.match(req).then(function (kept) {
+    if (!kept) return fresh;
+    hold(event, fresh.catch(function () { /* no signal: the kept one stands */ }));
+    return kept;
+  });
+}
 function addAll(files) {
-  return caches.open(CACHE).then(function (cache) {
+  return Promise.resolve().then(function () {
     // One at a time, so it never crowds out what the person is doing.
     return files.reduce(function (before, f) {
-      return before.then(function () {
+      return before.then(function () { return caches.open(homeOf(f)); }).then(function (cache) {
         return Promise.resolve(cache.match(f)).then(function (have) {
           if (have) return undefined;
           return Promise.resolve(caches.match(f)).then(function (older) {
@@ -216,7 +261,7 @@ function addAll(files) {
 function tidy() {
   return bootFiles(CACHE).then(function (files) {
     return caches.open(CACHE).then(function (c) {
-      return Promise.all(files.map(function (f) { return c.match(f); }));
+      return Promise.all(files.map(function (f) { return isLessonFile(f) ? caches.match(f) : c.match(f); }));
     });
   }).then(function (all) {
     if (all.some(function (x) { return !x; })) return undefined;
@@ -252,7 +297,8 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
   if (event.data && event.data.type === 'KEEP_APP') {
-    event.waitUntil(keepApp(event.data.files || [], event.data.all === true).then(tidy));
+    var list = event.data.files || [];
+    event.waitUntil(keepApp(list, event.data.all === true).then(function () { return list.length ? letGoOfOldLessons(list) : undefined; }).then(tidy));
   }
 });
 
@@ -318,7 +364,7 @@ self.addEventListener('fetch', (event) => {
         try {
           if (res && res.ok && (res.type === 'basic' || res.type === 'default')) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(homeOf(req.url)).then((c) => c.put(req, copy)).catch(() => {});
           }
         } catch (_) { /* caching is best-effort */ }
         return res;
@@ -336,12 +382,17 @@ self.addEventListener('fetch', (event) => {
         try {
           if (res && res.ok && (res.type === 'basic' || res.type === 'default')) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            caches.open(homeOf(req.url)).then((c) => c.put(req, copy)).catch(() => {});
           }
         } catch (_) { /* caching is best-effort */ }
         return res;
       }))
     );
+    return;
+  }
+
+  if (isAppPicture(req)) {
+    event.respondWith(openPicture(event));
     return;
   }
 

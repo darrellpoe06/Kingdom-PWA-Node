@@ -1,8 +1,9 @@
 // The likes store on a screen (DR-2379): the store itself is lib/likes-store.js.
 import { useEffect, useSyncExternalStore } from 'react';
-import { storeOf, loadLikes, likesOf } from './likes-store.js';
+import { storeOf, loadLikes, likesOf, likesDb } from './likes-store.js';
 
 export * from './likes-store.js';
+likesDb.open = async () => (await import('./supabase.js')).supabase;
 
 /** One thing's own row. Only it draws again when it changes, not every heart on the page. */
 export function useLike(kind, id) {

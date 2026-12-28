@@ -19,7 +19,7 @@ import { readDraft, writeDraft, clearDraft } from '../lib/draft-autosave.js';
 import OneVoiceInput from './OneVoiceInput.jsx';
 import PromptHistory from './PromptHistory.jsx';
 import { useRecordedNoteSync, voiceStatusLine, syncRecordedNotes, defaultSyncDeps } from '../lib/recorded-note.js';
-import LessonInbox from './LessonInbox.jsx';
+import LessonInbox from './LessonInboxLazy.jsx';
 
 const THE_TEST = [
   ['True', 'Is it factual — or a fear wearing facts?'],

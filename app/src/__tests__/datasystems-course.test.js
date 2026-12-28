@@ -288,7 +288,11 @@ describe('registered in the Learn UI (the course actually surfaces)', () => {
     expect(helperTagForCourse('datasystems')).toBe(DATASYSTEMS_HELPER_TAG);
     const hostPath = fileURLToPath(new URL('../poe-financial-mvp-v28.jsx', import.meta.url));
     const src = readFileSync(hostPath, 'utf8');
-    expect(src).toContain("from './lib/learn-catalog.js'");
+    // The host takes the registry from the lesson books, which open with the Learn tab (DR-2459).
+    expect(src).toContain("import LearnBooks from './components/LearnBooks.jsx'");
+    expect(src).toContain('buildSelfPacedDescriptors');
+    const books = readFileSync(fileURLToPath(new URL('../lib/learn-books.js', import.meta.url)), 'utf8');
+    expect(books).toMatch(/buildSelfPacedDescriptors[^;]*from '\.\/learn-catalog\.js'/);
     expect(src).toMatch(/extraCourses=\{\[[^\]]*\.\.\.selfPacedCourses[^\]]*\]\}/);
   }, 30000);
 });

@@ -19,7 +19,7 @@ import { LEARN_CATALOG } from '../lib/learn-catalog.js';
 import { courseDepartment } from '../lib/learn-organize.js';
 import { LOVE_CORNER_DEPARTMENTS, LESSON_DOORS, lessonDoorFor, lessonUrl, lessonSharePayload } from '../lib/lesson-links.js';
 import { isPublicChurchRoute, wearsChurchBrand } from '../lib/access-gate.js';
-import { isPoeTechLessonLink } from '../lib/learn-catalog.js';
+import { isPoeTechLessonLink } from '../lib/learn-shelf.js';
 import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import PoeTechShowcase, { showcaseHref } from '../components/PoeTechShowcase.jsx';

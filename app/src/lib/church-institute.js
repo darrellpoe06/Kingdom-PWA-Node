@@ -19,24 +19,13 @@
 // NAME: "TLC Theological Institute" is the brief's name (Darrell, 2026-11-12).
 // In this codebase `tlc` is TLC Therapy Solutions, so the CODE identifier is
 // `institute` everywhere (surface id, churchView, feedback key).
+import { INSTITUTE_META } from './church-institute-meta.js';
 import { wholeCatalog } from './whole-catalog.js';
 import { AGE_BANDS } from './learn-framework.js';
 import { LIVING_LESSONS_MODULES } from './living-lessons-class.js';
 import { LITTLE_LEARNERS_MODULES } from './little-learners-class.js';
 
-export const INSTITUTE_META = Object.freeze({
-  key: 'institute',
-  name: 'TLC Theological Institute',
-  tagline: 'Equipping Believers. Developing Leaders. Deepening Faith.',
-  of: 'The Church of the Living God',
-  about:
-    'An educational ministry of The Church of the Living God. The Institute teaches the Word, trains those who serve, and prepares leaders for the house. Credentials are religious certificates of completion. The Institute does not claim accreditation, state authorization, or degrees.',
-  credentialKinds: ['certificate'],
-  // What the public surface may say about credentials, verbatim. A test pins
-  // that these words — and never "accredited", "degree", "authorized" as a
-  // claim — are what renders.
-  credentialNote: 'Religious certificates of completion. No accreditation or degrees are claimed.',
-});
+export { INSTITUTE_META };
 
 /**
  * The three programs the brief names. Two lists per program, both LEARN_CATALOG keys:
