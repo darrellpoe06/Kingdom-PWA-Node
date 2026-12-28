@@ -1878,6 +1878,11 @@ const NODES = [
     id: 'academy-square-connect', name: 'Academy Square sandbox connection', purpose: "Turns the owner's one sandbox token into the checkout settings and webhook, then proves test mode on the live site.",
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:academy-square-env', token: 'wrangler' }], seeds: ['academy-checkout'],
   }),
+  wf('academy-journey.yml', {
+    id: 'academy-journey', name: 'Academy customer journey proof', purpose: "Buys in Square's sandbox and walks a practice student to a certificate and a refund on a throwaway server, and reads the live Academy from outside.",
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'gh:step-summary', token: 'GITHUB_STEP_SUMMARY' }], seeds: [],
+    ends: 'A red run stops the launch until it is fixed; a green run is the evidence the launch decision reads.',
+  }),
   wf('tlc-square-sandbox.yml', {
     id: 'tlc-square-sandbox', name: 'TLC Square sandbox test payments', purpose: "Proves TLC's test payments in Square's sandbox and turns test mode on for the office.",
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:tlc-square-env', token: 'wrangler' }], seeds: ['tlc-pay'],
