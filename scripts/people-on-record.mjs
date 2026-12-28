@@ -33,7 +33,9 @@ export function faults(places, list, { files, ci, sql }) {
   const bad = [];
   for (const [t, cols] of Object.entries(places))
     if (!list[t])
-      bad.push(`${t} keeps a person's ${cols.join(', ')} and nobody has said how that person gets in. Add it to scripts/people-on-record.json: "in" with the function that lets them in and the test that signs in as them; "open" with a day; or "no login" with the reason.`);
+      bad.push(
+        `${t} keeps a person's ${cols.join(', ')} and nobody has said how that person gets in. Add it to scripts/people-on-record.json: "in" with the function that lets them in and the test that signs in as them; "open" with a day; or "no login" with the reason.`
+      );
   for (const [t, x] of Object.entries(list)) {
     if (!places[t]) bad.push(`${t} is on the list and keeps no cell or email any more. Take it off.`);
     if (!x.app || !x.who) bad.push(`${t}: say which app, and who the person is.`);
@@ -73,7 +75,13 @@ export function read() {
     }
   });
   const ci = ['ci.yml', 'rls-isolation.yml'].map((f) => readFileSync(join(ROOT, '.github', 'workflows', f), 'utf8')).join('\n');
-  return { places: placesIn(sqls), list: JSON.parse(readFileSync(join(ROOT, 'scripts', 'people-on-record.json'), 'utf8')), files: dir(join(DB, 'tests')), ci, sql: sqls.join('\n') };
+  return {
+    places: placesIn(sqls),
+    list: JSON.parse(readFileSync(join(ROOT, 'scripts', 'people-on-record.json'), 'utf8')),
+    files: dir(join(DB, 'tests')),
+    ci,
+    sql: sqls.join('\n'),
+  };
 }
 
 if (process.argv[1] === import.meta.filename) {
@@ -86,6 +94,7 @@ if (process.argv[1] === import.meta.filename) {
   }
   for (const state of ['in', 'open', 'no login']) {
     console.log(`\n${state.toUpperCase()}`);
-    for (const [t, x] of Object.entries(r.list).filter(([, v]) => v.state === state)) console.log(`  ${x.app} · ${x.who} (${t}): ${x.how || x.why}${x.due ? ` · ${x.due}` : ''}`);
+    for (const [t, x] of Object.entries(r.list).filter(([, v]) => v.state === state))
+      console.log(`  ${x.app} · ${x.who} (${t}): ${x.how || x.why}${x.due ? ` · ${x.due}` : ''}`);
   }
 }

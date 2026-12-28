@@ -23,7 +23,8 @@ describe('PROVEN TO CATCH', () => {
   const at = (o = {}) => ({ files: { 'g.sql': smoke }, ci: 'g.sql', sql: 'FUNCTION public.let_guest(', ...o });
   const places = placesIn([table]);
   it('a new table with an email that nobody answered for', () => expect(faults(places, {}, at())[0]).toMatch(/nobody has said how that person gets in/));
-  it('a column added later', () => expect(placesIn(['ALTER TABLE public.guests ADD COLUMN IF NOT EXISTS cell_phone text;'])).toEqual({ guests: ['cell_phone'] }));
+  it('a column added later', () =>
+    expect(placesIn(['ALTER TABLE public.guests ADD COLUMN IF NOT EXISTS cell_phone text;'])).toEqual({ guests: ['cell_phone'] }));
   it('a full answer passes', () => expect(faults(places, { guests: x }, at())).toEqual([]));
   it('a door that is not there, a test that is missing, not run, never signs in, or never writes them down', () => {
     expect(faults(places, { guests: x }, at({ sql: '' }))[0]).toMatch(/no function/);
