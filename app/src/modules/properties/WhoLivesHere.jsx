@@ -25,7 +25,7 @@ export const livesHere = (t) => Boolean(t && String(t.tenant_name || '').trim() 
 export default function WhoLivesHere({ tenancy, rental = null, owner = false, go = () => {}, onChanged = () => {}, io = CLOUD, today = localToday() }) {
   const [open, setOpen] = useState('');
   const [day, setDay] = useState('');
-  const [who, setWho] = useState({ name: '', phone: '' });
+  const [who, setWho] = useState({ name: '', phone: '', email: '' });
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState('');
   const [undo, setUndo] = useState(null);
@@ -74,6 +74,8 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
       </section>
     );
   const phone = String(tenancy.tenant_phone || '').trim();
+  const email = String(tenancy.tenant_email || '').trim();
+  const badEmail = who.email.trim() !== '' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(who.email.trim());
   const gone = () => {
     const was = { status: tenancy.status, lease_end: tenancy.lease_end || null, moving_out_on: leaving };
     const home = { status: rental?.status, tenant_name: rental?.tenant_name ?? null };
@@ -98,7 +100,7 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
     setSaid('');
     setUndo(null);
     setDay('');
-    setWho({ name, phone });
+    setWho({ name, phone, email });
   };
   return (
     <section className={CARD} data-testid="who-lives-here">
@@ -128,7 +130,21 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
           'No phone number is written down.'
         )}
       </p>
+      <p className="text-sm text-[#1A1815] break-words" data-testid="who-email-shown">
+        {email ? (
+          <a className="underline inline-flex items-center min-h-[44px] text-[#2F5D50] focus:outline focus:outline-2" href={`mailto:${email}`}>
+            {email}
+          </a>
+        ) : (
+          'No email is written down.'
+        )}
+      </p>
       <div className="flex flex-wrap gap-2 mt-2">
+        {owner && (
+          <button type="button" className={PLAIN} aria-expanded={open === 'who'} data-testid="change-who" onClick={() => toggle('who')}>
+            Edit name, cell or email
+          </button>
+        )}
         <button type="button" className={PLAIN} onClick={() => go('rent')}>
           They paid, or they are late
         </button>
@@ -139,9 +155,6 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
           <>
             <button type="button" className={PLAIN} onClick={() => go('documents')}>
               A paper: lease, renewal, notice
-            </button>
-            <button type="button" className={PLAIN} aria-expanded={open === 'who'} data-testid="change-who" onClick={() => toggle('who')}>
-              Fix their name or number
             </button>
             {leaving ? (
               <button
@@ -180,20 +193,26 @@ export default function WhoLivesHere({ tenancy, rental = null, owner = false, go
             Cell phone
             <input className={FIELD} type="tel" value={who.phone} data-testid="who-phone" onChange={(e) => setWho({ ...who, phone: e.target.value })} />
           </label>
+          <label className={SMALL}>
+            Email
+            <input className={FIELD} type="email" autoCapitalize="none" value={who.email} data-testid="who-email" onChange={(e) => setWho({ ...who, email: e.target.value })} />
+          </label>
+          <p className={`${SMALL} self-end`}>They get into this home by signing in with this cell or this email.</p>
           <button
             type="button"
             className={MAIN}
-            disabled={busy || !who.name.trim() || (who.name.trim() === name && who.phone.trim() === phone)}
+            disabled={busy || !who.name.trim() || badEmail || (who.name.trim() === name && who.phone.trim() === phone && who.email.trim() === email)}
             data-testid="who-save"
             onClick={() =>
               save(
-                () => patch({ tenant_name: who.name.trim(), tenant_phone: who.phone.trim() || null }, 'their name or number was corrected.'),
+                () => patch({ tenant_name: who.name.trim(), tenant_phone: who.phone.trim() || null, tenant_email: who.email.trim().toLowerCase() || null }, 'their name, cell or email was corrected.'),
                 'Saved. Nothing else changed.'
               )
             }
           >
             Save
           </button>
+          {badEmail && <p className="text-sm text-[#8C2F2F]">That email does not look whole yet.</p>}
         </div>
       )}
       {(open === 'leaving' || open === 'gone') && (

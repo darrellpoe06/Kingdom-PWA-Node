@@ -180,6 +180,31 @@ describe('adding a tenant from Signups or Contacts', () => {
   });
 });
 
+describe('an owner edits a tenant (Darrell, 2026-12-28: "Why can\'t I edit her information?")', () => {
+  const tenancy = { id: 't1', instance_id: 'i', tenant_name: 'Ruth Cole', tenant_phone: '5550100100', tenant_email: 'ruth@test.local', status: 'active' };
+  it('name, cell and email together, from the first button', async () => {
+    const { default: WhoLivesHere } = await import('../modules/properties/WhoLivesHere.jsx');
+    const updateTenancy = vi.fn(async () => ({ ok: true }));
+    await show(<WhoLivesHere tenancy={tenancy} owner io={{ updateTenancy, updateRental: vi.fn(), leavingDay: async () => null }} />);
+    expect(box.querySelector('button').textContent).toBe('Edit name, cell or email');
+    expect(at('who-email-shown').textContent).toBe('ruth@test.local');
+    await tap('change-who');
+    expect(at('who-save').disabled).toBe(true);
+    await type('who-email', 'not whole');
+    expect(at('who-save').disabled).toBe(true);
+    await type('who-email', ' New@Test.local ');
+    await type('who-phone', '5550100199');
+    await tap('who-save');
+    expect(updateTenancy.mock.calls[0].slice(0, 2)).toEqual(['t1', { tenant_name: 'Ruth Cole', tenant_phone: '5550100199', tenant_email: 'new@test.local' }]);
+  });
+  it('a manager sees them and does not edit', async () => {
+    const { default: WhoLivesHere } = await import('../modules/properties/WhoLivesHere.jsx');
+    await show(<WhoLivesHere tenancy={tenancy} io={{ leavingDay: async () => null }} />);
+    expect(at('change-who')).toBeNull();
+    expect(at('who-email-shown').textContent).toBe('ruth@test.local');
+  });
+});
+
 it('a lock screen says there is something, never who or where', () => {
   for (const side of ['newcomer', 'answered']) expect(messageWords({ side, home_id: null }).url).toBe('/properties/app/');
 });
