@@ -76,20 +76,6 @@ export function Enroll({ id }) {
   );
 }
 
-export const Login = () => (
-  <Page>
-    <Heading level={1} title="Student Login" lead="Student accounts are not active yet. You can look through the dashboard design with sample data." />
-    <div className="pa-row" style={{ justifyContent: 'center' }}>
-      <Go to="dashboard" className="pa-btn pa-btn-red">
-        Preview the Student Dashboard
-      </Go>
-      <Go to="admin" className="pa-btn pa-btn-line">
-        Preview the Administration Dashboard
-      </Go>
-    </div>
-  </Page>
-);
-
 const Legal = ({ title, children }) => (
   <Page>
     <Heading level={1} title={title} />
