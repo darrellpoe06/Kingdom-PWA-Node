@@ -32,7 +32,7 @@ import {
 import { moneyByDoor, moneyLine } from './door-money.js';
 import { DoorMoneyCard, RecordPayment } from './DoorMoney.jsx';
 import { StayDesk } from './Booking.jsx';
-import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, setPropertyRole } from './people-cloud.js';
+import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTabWithAccounts from './PeopleTabWithAccounts.jsx'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, namePerson, setPropertyRole } from './people-cloud.js';
 import { MAINTENANCE_TRANSITIONS, PRIORITY, buildMaintenanceRequest } from '../../lib/tenant-portal.js';
 import { smsHref, telHref } from '../../lib/dispatch.js';
 import { workerRoster, someoneElse, dispatchText, dispatchRecord, myJobs, dispatchable } from './dispatch-roster.js';
@@ -1958,10 +1958,17 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'applications': return (<><ApplicationsTab rentals={rentals} instanceId={seat?.instance_id || null} tenancies={doors} canBringIn={role === 'owner'} onMovedIn={() => { boot(); refresh(); }} />{(role === 'owner' || (role === 'manager' && grants.includes('notice.post'))) && <TenantForms owner={role === 'owner'} rentals={rentals} doors={doors} invites={invites} onChanged={refresh} />}</>); // DR-2119, DR-2246
           case 'people':
             return (<>
-              <PeopleTab door={activeDoor} place={activeDoor || activeRental} invites={invites}
+              <PeopleTabWithAccounts owner={role === 'owner'} instanceId={(activeDoor || activeRental)?.instance_id || seat?.instance_id || null} say={say} refresh={refresh} door={activeDoor} place={activeDoor || activeRental} invites={invites}
               onInvite={async (payload) => {
                 // A vacant unit can have a 1099 worker on it long before it has
                 // a tenant — make the unit record if it is missing (DR-0870).
+                if (payload.everywhere) { // a manager of every rental needs no door (DR-2473)
+                  const at = (activeDoor || activeRental)?.instance_id || seat?.instance_id;
+                  const all = await inviteToProperties({ ...payload, instanceId: at, tenancyId: null, scopeRef: '*' });
+                  say(all.ok ? `${payload.displayName} is on every rental, the moment they sign in with that number or email.` : `Not saved: ${/duplicate|unique/i.test(String(all.error || '')) ? 'they are on the list already' : all.reason}`);
+                  if (all.ok) refresh();
+                  return;
+                }
                 const d = payload.roleLabel === 'tenant' ? await doorForTenant(payload) : await ensureDoor();
                 if (!d.ok) { say(WHY_NO_DOOR[d.reason] || `Not written: ${d.reason}`); return; }
                 const res = await inviteToProperties({
@@ -1985,6 +1992,12 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 const res = await giveAccessBack(person.ids);
                 say(res.ok ? `${person.name} has their access back.` : `Not given back: ${res.reason}`);
                 if (res.ok) refresh();
+              }}
+              onName={role !== 'owner' ? null : async (person, name) => {
+                const res = await namePerson(person.ids, name);
+                say(res.ok ? `Saved: ${name}.` : `Not saved: ${res.reason}`);
+                if (res.ok) refresh();
+                return res;
               }}
               onCapabilities={role !== 'owner' ? null : async (person, caps, { role: as = person.roleLabel, name = '' } = {}) => {
                 const res = await setPropertyRole(person.roleIds, as, caps, name);

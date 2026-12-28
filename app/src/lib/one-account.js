@@ -4,6 +4,7 @@
 // Darrell 2026-12-25: "Find a way to make these things work together." The server half
 // is /api/my-account and migration 0393. This half only asks and answers in plain words.
 // =============================================================================
+import { alsoOnThisPhone } from './this-phone.js';
 export const MY_ACCOUNT = '/api/my-account';
 const LIMIT_MS = 15000;
 
@@ -14,8 +15,6 @@ const WORDS = {
   'phone-taken': 'That number already opens another account. If it is yours, type the PIN you use with it and the two become one.',
   'email-taken': 'That email already opens another account. If it is yours, type the password you use with it and the two become one.',
   'short-password': 'Choose a password of at least 8 characters.',
-  'has-email': 'This account already has an email.',
-  'two-emails': 'Both accounts already have an email, so they stay as they are. Nothing was changed.',
   'two-vaults': 'Both accounts have a sealed password vault, and one cannot open the other. Nothing was changed.',
   'sign-in-required': 'Sign in first, then add it.',
 };
@@ -65,6 +64,7 @@ export async function noteHere(client, { storage = globalThis.localStorage, now 
     const token = await tokenOf(client);
     if (!token || !(await ask({ do: 'here' }, { ...opts, token })).ok) return false;
     storage.setItem(HERE, String(now));
+    alsoOnThisPhone(client); // and on this phone, so two accounts of one person can be noticed (0425)
     return true;
   } catch {
     return false;
@@ -85,7 +85,7 @@ export async function myWaysIn(client) {
   try {
     const { data, error } = await client.rpc('my_ways_in');
     if (error || !data) return null;
-    return { email: data.email || '', phones: Array.isArray(data.phones) ? data.phones : [], joinedInto: data.joined_into || null };
+    return { email: data.email || '', emails: Array.isArray(data.emails) ? data.emails : [], phones: Array.isArray(data.phones) ? data.phones : [], joinedInto: data.joined_into || null };
   } catch {
     return null;
   }

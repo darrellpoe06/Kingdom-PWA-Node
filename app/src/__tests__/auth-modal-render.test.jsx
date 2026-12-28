@@ -69,7 +69,9 @@ describe('AuthModal — the quiet in-app sign-in dialog', () => {
     // no SMTP, so the email link cannot be the first door). The email path
     // stays one tap away — no lockout.
     expect(text).toMatch(/PIN/i);
-    expect(text).toMatch(/Use email instead/i);
+    // Since DR-2473 one screen asks for the name, cell phone and email together.
+    expect(document.body.querySelector('#pa-email')).toBeTruthy();
+    expect(text).toMatch(/Already have a profile\? Sign in/i);
   });
 
   it('focus lands on the primary action inside the dialog (not loose on the page)', async () => {
