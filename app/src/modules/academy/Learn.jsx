@@ -2,12 +2,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import supabase from '../../lib/supabase.js';
 import { Go, useNav } from './nav.jsx';
-import { COURSES, courseById } from './catalog.js';
+import { COURSES, courseById, toolById } from './catalog.js';
 import { useSession, Frame } from './Account.jsx';
 import * as L from './lms.js';
 import { Quiz, Certificate } from './Assess.jsx';
 import ReadAloud from './ReadAloud.jsx';
 import LessonText from './LessonText.jsx';
+import { CHAPTER_TOOLS } from './chapterTools.js';
 import Downloads from './Downloads.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2';
@@ -280,6 +281,30 @@ export function Lesson() {
         </button>
         <Said result={said} />
         <Quiz key={`quiz-${id}`} lessonId={id} />
+        {(CHAPTER_TOOLS[lesson.chapter] || []).length > 0 && (
+          <>
+            <h2 style={{ fontSize: '1.15rem', marginBottom: 0 }}>Calculators for this chapter</h2>
+            <p className="pa-row">
+              {CHAPTER_TOOLS[lesson.chapter].map((tool) => (
+                <Go key={tool} to="tool" id={tool} className="pa-btn pa-btn-line">
+                  {toolById(tool).name}
+                </Go>
+              ))}
+            </p>
+          </>
+        )}
+        <nav className="pa-row" aria-label="Lessons before and after">
+          {state.previous && (
+            <Go to="lesson" id={state.previous.id} className="pa-btn pa-btn-line">
+              Previous: {state.previous.title}
+            </Go>
+          )}
+          {state.next && (
+            <Go to="lesson" id={state.next.id} className="pa-btn pa-btn-red">
+              Next: {state.next.title}
+            </Go>
+          )}
+        </nav>
         <Notes key={id} user={user} lessonId={id} first={state.notes} player={player} />
       </div>
     </section>

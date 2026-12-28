@@ -7,9 +7,10 @@ import supabase, { resolveInitialSession, readPersistedSession } from '../../lib
 import { isAdminEmail } from '../../lib/admin-allowlist.js';
 import AcademyApp from './AcademyApp.jsx';
 import { ACADEMY_CSS } from './theme.js';
+import { LAUNCHED } from './launch.js';
 import { Wordmark } from './art.jsx';
 
-export const mayPreview = (session) => isAdminEmail(session?.user?.email);
+export const mayPreview = (session, launched = LAUNCHED) => launched || isAdminEmail(session?.user?.email);
 
 export function HoldingPage({ checking, signedIn }) {
   return (

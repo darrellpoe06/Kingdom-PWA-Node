@@ -1,8 +1,9 @@
 // Academy accounts: the calls, with the client passed in so they are testable. The walls are in the database
 // (DR-2456); nothing here grants anything. Every call is bounded and answers { ok, message } instead of throwing.
 import { isAdminEmail } from '../../lib/admin-allowlist.js';
+import { LAUNCHED } from './launch.js';
 
-export const REGISTRATION_OPEN = false; // turned on only at the launch Darrell approves
+export const REGISTRATION_OPEN = LAUNCHED;
 export const MIN_PASSWORD = 8;
 export const TIMEOUT_MS = 20000;
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Wordmark } from './art.jsx';
 import { Go, useNav } from './nav.jsx';
 import { CONTACT_EMAIL, DISCLAIMER } from './catalog.js';
+import { LAUNCHED } from './launch.js';
 import { ACADEMY_CSS } from './theme.js';
 
 const NAV = [
@@ -56,7 +57,7 @@ export default function AcademyShell({ children }) {
       >
         Skip to content
       </a>
-      <div className="pa-ribbon">Private preview. Enrollment, payments and student accounts are not open.</div>
+      {!LAUNCHED && <div className="pa-ribbon">Private preview. Enrollment, payments and student accounts are not open.</div>}
       <header className="pa-head">
         <div className="pa-wrap pa-head-row">
           <Go to="home" className="pa-logo" aria-label="Poe Properties Academy home">

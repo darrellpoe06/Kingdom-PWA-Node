@@ -144,6 +144,15 @@ export async function withdrawCertificate(client, id, { ms } = {}) {
 
 export const IMPORT_FORMAT = 'poe-academy-lessons';
 
+/** The SHA-256 of a text, in hex. A corrected file names the text it corrects by this. */
+export async function sha256(text) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** What one quiz asks, as one string: the order of questions, their words and their choices. */
+export const quizWords = (questions) => JSON.stringify(questions.map((q) => [q.prompt, q.choices]));
+
 /**
  * Loads lessons from the owner's private file. New lessons arrive as drafts. A lesson that already has text
  * is never overwritten, and only lessons named in the course outline are accepted.
@@ -168,6 +177,11 @@ export async function importLessons(client, text, { ms } = {}) {
     if (!r.ok) return r;
   }
   const empty = wanted.filter((l) => bodies.has(l.id) && !String(bodies.get(l.id) || '').trim());
+  // A corrected lesson replaces text only while that text is still exactly what the file says it corrects, so a
+  // lesson the owner has since edited is never touched.
+  for (const l of wanted.filter((x) => x.was && String(bodies.get(x.id) || '').trim())) {
+    if ((await sha256(bodies.get(l.id))) === l.was) empty.push(l);
+  }
   for (const l of empty) {
     const r = await call(client.from('academy_lessons').update({ body: l.body, updated_at: stamp() }).eq('id', l.id), ms);
     if (!r.ok) return r;
@@ -242,7 +256,7 @@ export async function markShipped(client, orderId, { ms } = {}) {
 export const QUIZ_FORMAT = 'poe-academy-quizzes';
 
 /** Loads quizzes from the owner's private file. A lesson that already has a published quiz keeps it. */
-export async function importQuizzes(client, text, { ms, now = Date.now() } = {}) {
+export async function importQuizzes(client, text, { ms, now: now0 = Date.now() } = {}) {
   let data;
   try {
     data = JSON.parse(text);
@@ -252,20 +266,86 @@ export async function importQuizzes(client, text, { ms, now = Date.now() } = {})
   if (data?.format !== QUIZ_FORMAT || !Array.isArray(data.quizzes)) return no('That file is not a quiz file.');
   const [lessons, quizzes] = await Promise.all([
     call(client.from('academy_lessons').select('id'), ms),
-    call(client.from('academy_quizzes').select('lesson_id, status'), ms),
+    call(client.from('academy_quizzes').select('id, lesson_id, status'), ms),
   ]);
   const bad = [lessons, quizzes].find((r) => !r.ok);
   if (bad) return bad;
   const have = new Set((lessons.data || []).map((l) => l.id));
   const known = data.quizzes.filter((q) => have.has(q?.lesson_id));
   if (!known.length) return no('Load the lessons first, then the quizzes.');
-  const taken = new Set((quizzes.data || []).filter((q) => q.status === 'published').map((q) => q.lesson_id));
+  const published = new Map((quizzes.data || []).filter((q) => q.status === 'published').map((q) => [q.lesson_id, q.id]));
   let done = 0;
-  for (const q of known.filter((x) => !taken.has(x.lesson_id))) {
-    const r = await createQuiz(client, q.lesson_id, { title: q.title, passPct: q.pass_pct, text: q.text }, { ms, now });
+  let kept = 0;
+  for (const q of known) {
+    const taken = published.has(q.lesson_id);
+    const old = published.get(q.lesson_id);
+    if (taken) {
+      // A corrected quiz replaces only the exact one it corrects.
+      const now = q.was ? await call(client.from('academy_quiz_questions').select('prompt, choices').eq('quiz_id', old).order('position'), ms) : null;
+      if (!now?.ok || (await sha256(quizWords(now.data || []))) !== q.was) {
+        kept += 1;
+        continue;
+      }
+    }
+    const r = await createQuiz(client, q.lesson_id, { title: q.title, passPct: q.pass_pct, text: q.text }, { ms, now: now0 + done });
     if (!r.ok) return no(`${done} quizzes loaded, then one failed. ${r.message}`);
+    if (taken) {
+      const gone = await call(client.from('academy_quizzes').delete().eq('id', old), ms);
+      if (!gone.ok) return no(`${done} quizzes loaded, then an old one could not be removed. ${gone.message}`);
+    }
     done += 1;
   }
-  const kept = known.length - done;
   return { ok: true, message: `${done} quizzes loaded and published.${kept ? ` ${kept} lessons already had one.` : ''}` };
+}
+
+const formatOf = (text) => {
+  try {
+    return JSON.parse(text)?.format || '';
+  } catch {
+    return '';
+  }
+};
+
+/**
+ * The owner's one step: from the private files, load the lessons, publish them, load the quizzes and put every
+ * course on the owner's own "My courses" page. Safe to run again: nothing is duplicated or overwritten.
+ */
+export async function loadBook(client, texts, { ms } = {}) {
+  const lessonFile = texts.find((t) => formatOf(t) === IMPORT_FORMAT);
+  const quizFile = texts.find((t) => formatOf(t) === QUIZ_FORMAT);
+  if (!lessonFile && !quizFile) return no('Choose your lesson file and your quiz file.');
+  const said = [];
+  if (lessonFile) {
+    const loaded = await importLessons(client, lessonFile, { ms });
+    if (!loaded.ok) return loaded;
+    said.push(loaded.message);
+    for (const c of COURSES) {
+      const out = await publishCourseLessons(client, c.id, { ms });
+      if (!out.ok) return no(`${said.join(' ')} Publishing ${c.title} failed. ${out.message}`);
+    }
+  }
+  if (quizFile) {
+    const quizzes = await importQuizzes(client, quizFile, { ms });
+    if (!quizzes.ok) return no(`${said.join(' ')} ${quizzes.message}`);
+    said.push(quizzes.message);
+  }
+  const me = await call(client.auth.getUser(), ms);
+  const id = me.ok ? me.data?.user?.id : null;
+  if (id) {
+    const mine = await call(
+      client.from('academy_entitlements').upsert({ user_id: id, product_id: 'complete-academy', source: 'grant', revoked_at: null }, { onConflict: 'user_id,product_id' }),
+      ms
+    );
+    if (!mine.ok) return no(`${said.join(' ')} The courses could not be added to your own page. ${mine.message}`);
+  }
+  const [lessons, quizzes, questions] = await Promise.all([
+    call(client.from('academy_lessons').select('id').eq('status', 'published'), ms),
+    call(client.from('academy_quizzes').select('id').eq('status', 'published'), ms),
+    call(client.from('academy_quiz_questions').select('id'), ms),
+  ]);
+  if (![lessons, quizzes, questions].every((r) => r.ok)) return { ok: true, message: `${said.join(' ')} The totals could not be read back.` };
+  return {
+    ok: true,
+    message: `${said.join(' ')} Now in the Academy: ${lessons.data.length} published lessons, ${quizzes.data.length} quizzes, ${questions.data.length} questions. All five courses are on your My courses page.`,
+  };
 }

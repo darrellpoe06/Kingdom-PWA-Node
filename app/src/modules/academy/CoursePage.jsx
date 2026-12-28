@@ -1,6 +1,7 @@
 import React from 'react';
 import { Motif } from './art.jsx';
 import { Go } from './nav.jsx';
+import { LAUNCHED } from './launch.js';
 import { money, toolById } from './catalog.js';
 import { Heading, ToolCards, Faq } from './blocks.jsx';
 
@@ -24,7 +25,7 @@ export default function CoursePage({ course: c }) {
             {c.description}
           </p>
           <p className="pa-price" style={{ margin: '1.25rem 0' }}>
-            {money(c.price)} <small>Proposed price · {c.range}</small>
+            {money(c.price)} <small>{LAUNCHED ? c.range : `Proposed price · ${c.range}`}</small>
           </p>
           <div className="pa-row">
             <Go to="enroll" id={c.id} className="pa-btn pa-btn-red">
