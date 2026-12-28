@@ -54,7 +54,7 @@ export default function LessonFirst({ url, ageBand, load, onOpen, get }) {
     );
   }
   return (
-    <article data-testid="lesson-first" className="mx-auto max-w-2xl pb-28 text-[#1A1815]">
+    <article data-testid="lesson-first" className="pb-28 text-[#1A1815]">
       <h1 className="text-2xl font-semibold leading-tight" style={{ fontFamily: '"Fraunces", serif' }}>
         {first.title}
       </h1>
