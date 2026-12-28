@@ -2,6 +2,20 @@
 
 **The rule (Darrell, 2026-12-28, DR-2499):** if we wrote down a person's cell or email, signing in with it puts them in their place. In every app, and in every build from now on. Nobody is added twice.
 
+## The app they are in is the answer to "which app"
+
+Darrell, 2026-12-28: "All you're doing is logging into the app you're using... things are specifically clear. We don't like to conflate them." Nobody is asked which app they want, and no app looks for a person in another app's records.
+
+| App | Who signs in there |
+|---|---|
+| Poe Properties | Our tenants, workers and managers; and landlords who use it as their own base, each with their own homes and people |
+| Moore Divahs | Her people |
+| The Love Corner | The Church of the Living God's people |
+| TLC | Its own people |
+| PoeTech | People who build with it, or use it as their admin spot, for their property too |
+
+The one question left is who they are in that app, and that app's own records answer it.
+
 ## What happened
 
 A tenant's name, cell and email were on her home from December 24. On December 28 at 3:13 PM she made an account with that same email. The app showed her homes for rent. She and the owners could not write to each other, and the app said "Sent". No home with a tenant had its tenant connected.
