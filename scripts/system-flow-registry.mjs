@@ -2119,6 +2119,25 @@ const NODES = [
     ],
     seeds: ['workshop-seats', 'book-owned-everywhere'],
   }),
+  app('app/functions/api/academy-checkout.js', {
+    id: 'academy-checkout', name: 'An Academy course is bought (DR-2469)', purpose: 'A signed-in student names a course; the server takes the price from the database, records the order and returns a Square payment address. Closed unless switched on.',
+    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }],
+    writes: [{ res: 'db:academy_orders', token: 'academy_orders' }],
+    seeds: ['academy-square-webhook'],
+  }),
+  app('app/functions/api/academy-square-webhook.js', {
+    id: 'academy-square-webhook', name: 'A paid Academy order opens the course (DR-2469)', purpose: "Square's signed word marks the order paid and grants the course once; a full refund takes it back.",
+    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY' }, { res: 'db:academy_orders', token: 'academy_fulfil_order' }],
+    writes: [{ res: 'db:academy_orders', token: 'academy_fulfil_order' }, { res: 'db:academy_entitlements', token: 'academy_refund_order' }],
+    seeds: ['academy-sales'],
+  }),
+  app('app/src/modules/academy/admin.js', {
+    id: 'academy-sales', name: 'An administrator sees what was sold', purpose: 'The administration page counts paid, unrefunded Academy orders and their total.',
+    reads: [{ res: 'db:academy_orders', token: 'academy_orders' }],
+    writes: [],
+    seeds: [],
+    ends: 'The steward sees the sales figures; nothing further follows.',
+  }),
   app('app/functions/_lib/square.js', {
     id: 'square-link', name: 'The checkout becomes a Square payment link (DR-1451)', purpose: "Turns the seam's request into a Square order with the same metadata the Stripe session carries, at the catalog's price; sets the return to carry the order id.",
     reads: [{ res: 'cf:square-env', token: 'SQUARE_ACCESS_TOKEN' }],
@@ -2875,6 +2894,28 @@ const NODES = [
     ],
     seeds: [],
     ends: 'A student opens what they own and nothing else.',
+  }),
+  app('infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql', {
+    id: 'academy-quizzes', name: 'Academy quizzes and certificates',
+    purpose: 'Grades quizzes in the database, issues a completion certificate only when the course is finished, and lets anyone with the code check it.',
+    reads: [
+      { res: 'db:academy_admins', token: 'public.academy_admins' },
+      { res: 'db:academy_quizzes', token: 'public.academy_quizzes' },
+      { res: 'db:academy_quiz_questions', token: 'public.academy_quiz_questions' },
+      { res: 'db:academy_quiz_keys', token: 'public.academy_quiz_keys' },
+      { res: 'db:academy_quiz_attempts', token: 'public.academy_quiz_attempts' },
+      { res: 'db:academy_certificates', token: 'public.academy_certificates' },
+    ],
+    writes: [
+      { res: 'db:academy_admins', token: 'ALTER TABLE public.academy_admins' },
+      { res: 'db:academy_quizzes', token: 'ALTER TABLE public.academy_quizzes' },
+      { res: 'db:academy_quiz_questions', token: 'ALTER TABLE public.academy_quiz_questions' },
+      { res: 'db:academy_quiz_keys', token: 'ALTER TABLE public.academy_quiz_keys' },
+      { res: 'db:academy_quiz_attempts', token: 'ALTER TABLE public.academy_quiz_attempts' },
+      { res: 'db:academy_certificates', token: 'ALTER TABLE public.academy_certificates' },
+    ],
+    seeds: [],
+    ends: 'A certificate exists only for a finished course, and anyone with its code can check it.',
   }),
 ];
 

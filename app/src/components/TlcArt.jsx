@@ -1,5 +1,5 @@
 // =============================================================================
-// TlcArt — the TLC door's own art: the mark, the hydrangea, the room (DR-2463)
+// TlcArt — the TLC door's own art: the mark, the hydrangea, the room (DR-2470)
 // =============================================================================
 // Drawn with currentColor and the theme's hooks, so the blue is the palette's
 // own accent and the gold is its champagne (a stroke or a fill, never text).

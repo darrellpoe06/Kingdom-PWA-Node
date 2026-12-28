@@ -10,6 +10,20 @@ const rows = {
   academy_progress: [],
   academy_media: [],
   academy_notes: [],
+  academy_certificates: [],
+  academy_quizzes: [{ id: 'q1', title: 'Check yourself', pass_pct: 70 }],
+  academy_quiz_questions: [{ id: 'n1', prompt: 'Sample question?', choices: ['Yes', 'No'] }],
+};
+const asked = [];
+const rpc = {
+  academy_submit_quiz: { score: 100, passed: true, passPct: 70 },
+  academy_verify_certificate: {
+    holderName: 'Ada',
+    courseTitle: 'Becoming a Real Estate Investor',
+    issuedBy: 'Poe Properties Academy',
+    issuedAt: '2026-12-28T18:00:00Z',
+    revoked: false,
+  },
 };
 vi.mock('../lib/supabase.js', () => {
   const table = (name) => {
@@ -27,6 +41,7 @@ vi.mock('../lib/supabase.js', () => {
   return {
     default: {
       from: table,
+      rpc: async (name, args) => (asked.push([name, args]), { data: rpc[name], error: null }),
       auth: {
         getSession: async () => ({ data: { session } }),
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
@@ -60,5 +75,20 @@ describe('a signed-in student', () => {
     expect(el.querySelector('h1').textContent).toBe('Sample lesson');
     expect([...el.querySelectorAll('p')].map((p) => p.textContent)).toEqual(expect.arrayContaining(['First part.', 'Second part.']));
     expect(el.textContent).toContain('Mark as complete');
+  });
+  it('takes a quiz and sends only the choices for grading', async () => {
+    const el = await open('/academy/lesson/l1');
+    const submit = [...el.querySelectorAll('button')].find((b) => b.textContent === 'Submit answers');
+    expect(submit.disabled).toBe(true);
+    await act(async () => el.querySelector('input[type="radio"]').click());
+    await act(async () => submit.click());
+    expect(asked.at(-1)).toEqual(['academy_submit_quiz', { p_quiz: 'q1', p_answers: { n1: 0 } }]);
+    expect(el.textContent).toContain('You scored 100%. Passed.');
+  });
+  it('shows a certificate to whoever holds the code, with what it is not', async () => {
+    const el = await open('/academy/verify/ABC');
+    expect(el.textContent).toContain('Ada');
+    expect(el.textContent).toContain('December 28, 2026');
+    expect(el.textContent).toContain('not an academic credential');
   });
 });

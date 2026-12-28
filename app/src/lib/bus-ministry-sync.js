@@ -12,6 +12,7 @@
 // lib/bus-ministry.js and is re-exported here for the surface's convenience.
 // =============================================================================
 import supabase from './supabase.js';
+import { held, shown, watchHeld, whenSent } from './held.js';
 import { churchInstanceId, churchInstanceResolve } from './church-instance.js';
 import { askRole, askPredicate, knownOrUnavailable } from './church-access.js';
 import { keep, kept } from './kept.js';
@@ -72,6 +73,8 @@ function makeSubscriber(table, mapRow, orderBy) {
     let channel = null;
     let cancelled = false;
     let back = null;
+    let rowsNow = null;
+    let unwatch = () => {};
     (async () => {
       const session = await currentSession();
       if (!session || cancelled) return;
@@ -81,24 +84,27 @@ function makeSubscriber(table, mapRow, orderBy) {
         const { data, error } = orderBy ? await q.order(orderBy.col, { ascending: orderBy.asc }) : await q;
         if (error) { console.warn(`[bus-sync] ${table} fetch failed:`, error); return null; }
         keep(`rows:${table}`, data || []);
-        return (data || []).map((r) => mapRow(r, myUserId));
+        rowsNow = data || [];
+        return rowsNow;
       };
-      const show = () => fetchAll().then((rows) => { if (rows && !cancelled) onChange(rows); }).catch(() => {});
+      const paint = () => { if (rowsNow && !cancelled) onChange(shown(table, rowsNow, (r) => mapRow(r, myUserId))); };
+      const show = () => fetchAll().then((rows) => { if (rows) paint(); }).catch(() => {});
+      // A change waiting on this phone is on the list at once (DR-2466).
+      unwatch = watchHeld(table, () => { paint(); show(); });
       // What the phone last had is on the screen at once; the live rows replace it when they land (DR-2452).
       const had = kept(`rows:${table}`);
-      if (had && Array.isArray(had.value)) onChange(had.value.map((r) => mapRow(r, myUserId)));
+      if (had && Array.isArray(had.value)) { rowsNow = had.value; paint(); }
       if (typeof window !== 'undefined') { back = show; window.addEventListener('online', back); }
       await show();
       if (cancelled) return;
       channel = supabase
         .channel(`${table}-stream`)
-        .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
-          fetchAll().then((rows) => { if (rows && !cancelled) onChange(rows); });
-        })
+        .on('postgres_changes', { event: '*', schema: 'public', table }, show)
         .subscribe();
     })();
     return function unsubscribe() {
       cancelled = true;
+      unwatch();
       if (back) window.removeEventListener('online', back);
       if (channel) supabase.removeChannel(channel);
     };
@@ -114,6 +120,11 @@ export const subscribeBusMessages = makeSubscriber('bus_messages', toBusMessageS
 export const subscribeRequests    = makeSubscriber('bus_requests', toRequestShape, { col: 'created_at', asc: false });
 export const subscribeRideRequests = makeSubscriber('bus_ride_requests', toRideRequestShape, { col: 'created_at', asc: false });
 
+// A ride request that waited rings the bus team when it really goes, not before (DR-2466).
+whenSent('bus_ride_requests', async (op) => {
+  if (op.kind === 'insert' || op.patch?.status) ringForARide(await churchInstanceId());
+});
+
 // --- Roster ------------------------------------------------------------------
 export async function saveDriver(driver, displayName) {
   const ctx = await writeContext(displayName);
@@ -128,11 +139,11 @@ export async function saveDriver(driver, displayName) {
     active: driver.active !== false,
   };
   if (driver.id) {
-    const { error } = await supabase.from('bus_drivers').update(row).eq('id', driver.id);
-    return error ? { skipped: 'update-error', error } : { saved: true };
+    const { error, held: waits } = await held.from('bus_drivers').update(row).eq('id', driver.id);
+    return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
   }
-  const { data, error } = await supabase.from('bus_drivers').insert({ ...row, instance_id: ctx.tenantId, added_by: ctx.userId }).select('id').maybeSingle();
-  return error ? { skipped: 'insert-error', error } : { saved: true, id: data ? data.id : null };
+  const { data, error, held: waits } = await held.from('bus_drivers').insert({ ...row, instance_id: ctx.tenantId, added_by: ctx.userId }).select('id').maybeSingle();
+  return error ? { skipped: 'insert-error', error } : { saved: true, id: data ? data.id : null, ...(waits && { waits }) };
 }
 /**
  * From the number or email on the list to that person's sign-in (0412). Asked once it says who it found:
@@ -144,8 +155,8 @@ export async function connectDriver(id, yes = null) {
 }
 /** Only the job changes. The rest of the row, their sign-in with it, is left alone. */
 export async function setDriverRole(id, role) {
-  const { data, error } = await supabase.from('bus_drivers').update({ driver_role: role }).eq('id', id).select('id');
-  return error || !(data || []).length ? { skipped: 'update-error', error } : { saved: true };
+  const { data, error, held: waits } = await held.from('bus_drivers').update({ driver_role: role }).eq('id', id).select('id');
+  return error || !(data || []).length ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
 }
 /** A link for this person's own phone (0412): { token } or { reason }. */
 export async function inviteDriver(id) {
@@ -164,8 +175,8 @@ export async function loadBusTeam() {
   return error || !Array.isArray(data) ? null : data;
 }
 export async function removeDriver(id) {
-  const { error } = await supabase.from('bus_drivers').delete().eq('id', id);
-  return error ? { skipped: 'delete-error', error } : { deleted: true };
+  const { error, held: waits } = await held.from('bus_drivers').delete().eq('id', id);
+  return error ? { skipped: 'delete-error', error } : { deleted: true, ...(waits && { waits }) };
 }
 
 // --- Routes ------------------------------------------------------------------
@@ -181,22 +192,22 @@ export async function saveRoute(route, displayName) {
     active: route.active !== false,
   };
   if (route.id) {
-    const { error } = await supabase.from('bus_routes').update({ ...row, updated_by: ctx.userId }).eq('id', route.id);
-    return error ? { skipped: 'update-error', error } : { saved: true };
+    const { error, held: waits } = await held.from('bus_routes').update({ ...row, updated_by: ctx.userId }).eq('id', route.id);
+    return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
   }
-  const { error } = await supabase.from('bus_routes').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
-  return error ? { skipped: 'insert-error', error } : { saved: true };
+  const { error, held: waits } = await held.from('bus_routes').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
+  return error ? { skipped: 'insert-error', error } : { saved: true, ...(waits && { waits }) };
 }
 export async function removeRoute(id) {
-  const { error } = await supabase.from('bus_routes').delete().eq('id', id);
-  return error ? { skipped: 'delete-error', error } : { deleted: true };
+  const { error, held: waits } = await held.from('bus_routes').delete().eq('id', id);
+  return error ? { skipped: 'delete-error', error } : { deleted: true, ...(waits && { waits }) };
 }
 export async function addStarterRoutes(displayName) {
   const ctx = await writeContext(displayName);
   if (ctx.error) return { skipped: ctx.error };
   const rows = STARTER_ROUTES.map((r) => ({ ...r, instance_id: ctx.tenantId, created_by: ctx.userId }));
-  const { error } = await supabase.from('bus_routes').insert(rows);
-  return error ? { skipped: 'insert-error', error } : { saved: rows.length };
+  const { error, held: waits } = await held.from('bus_routes').insert(rows);
+  return error ? { skipped: 'insert-error', error } : { saved: rows.length, ...(waits && { waits }) };
 }
 
 // --- Vans --------------------------------------------------------------------
@@ -211,22 +222,22 @@ export async function saveVan(van, displayName) {
     active: van.active !== false,
   };
   if (van.id) {
-    const { error } = await supabase.from('bus_vans').update({ ...row, updated_by: ctx.userId }).eq('id', van.id);
-    return error ? { skipped: 'update-error', error } : { saved: true };
+    const { error, held: waits } = await held.from('bus_vans').update({ ...row, updated_by: ctx.userId }).eq('id', van.id);
+    return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
   }
-  const { error } = await supabase.from('bus_vans').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
-  return error ? { skipped: 'insert-error', error } : { saved: true };
+  const { error, held: waits } = await held.from('bus_vans').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
+  return error ? { skipped: 'insert-error', error } : { saved: true, ...(waits && { waits }) };
 }
 export async function removeVan(id) {
-  const { error } = await supabase.from('bus_vans').delete().eq('id', id);
-  return error ? { skipped: 'delete-error', error } : { deleted: true };
+  const { error, held: waits } = await held.from('bus_vans').delete().eq('id', id);
+  return error ? { skipped: 'delete-error', error } : { deleted: true, ...(waits && { waits }) };
 }
 export async function addStarterVans(displayName) {
   const ctx = await writeContext(displayName);
   if (ctx.error) return { skipped: ctx.error };
   const rows = STARTER_VANS.map((v) => ({ ...v, instance_id: ctx.tenantId, created_by: ctx.userId }));
-  const { error } = await supabase.from('bus_vans').insert(rows);
-  return error ? { skipped: 'insert-error', error } : { saved: rows.length };
+  const { error, held: waits } = await held.from('bus_vans').insert(rows);
+  return error ? { skipped: 'insert-error', error } : { saved: rows.length, ...(waits && { waits }) };
 }
 
 // --- Schedule ----------------------------------------------------------------
@@ -249,20 +260,20 @@ export async function saveScheduleRow(item, displayName) {
     notes: item.notes ?? null,
   };
   if (item.id) {
-    const { error } = await supabase.from('bus_schedule').update({ ...row, updated_by: ctx.userId }).eq('id', item.id);
-    return error ? { skipped: 'update-error', error } : { saved: true };
+    const { error, held: waits } = await held.from('bus_schedule').update({ ...row, updated_by: ctx.userId }).eq('id', item.id);
+    return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
   }
-  const { error } = await supabase.from('bus_schedule').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
-  return error ? { skipped: 'insert-error', error } : { saved: true };
+  const { error, held: waits } = await held.from('bus_schedule').insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId });
+  return error ? { skipped: 'insert-error', error } : { saved: true, ...(waits && { waits }) };
 }
 export async function removeScheduleRow(id) {
-  const { error } = await supabase.from('bus_schedule').delete().eq('id', id);
-  return error ? { skipped: 'delete-error', error } : { deleted: true };
+  const { error, held: waits } = await held.from('bus_schedule').delete().eq('id', id);
+  return error ? { skipped: 'delete-error', error } : { deleted: true, ...(waits && { waits }) };
 }
 // A driver confirms/declines their OWN assignment (RLS allows the self-update).
 export async function setScheduleStatus(id, status) {
-  const { error } = await supabase.from('bus_schedule').update({ status }).eq('id', id);
-  return error ? { skipped: 'update-error', error } : { saved: true };
+  const { error, held: waits } = await held.from('bus_schedule').update({ status }).eq('id', id);
+  return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
 }
 
 // --- Reminders ---------------------------------------------------------------
@@ -287,23 +298,23 @@ export async function scheduleReminders(scheduleRows, opts, displayName) {
     status: 'pending',
     created_by: ctx.userId,
   }));
-  const { error } = await supabase.from('bus_reminders').insert(rows);
-  return error ? { skipped: 'insert-error', error } : { saved: rows.length };
+  const { error, held: waits } = await held.from('bus_reminders').insert(rows);
+  return error ? { skipped: 'insert-error', error } : { saved: rows.length, ...(waits && { waits }) };
 }
 export async function markReminderSent(id, note) {
   const { data: sess } = await supabase.auth.getSession();
   const patch = { status: 'sent', sent_at: new Date().toISOString(), sent_by: sess?.session?.user?.id ?? null };
   if (note != null) patch.note = note;
-  const { error } = await supabase.from('bus_reminders').update(patch).eq('id', id);
-  return error ? { skipped: 'update-error', error } : { saved: true };
+  const { error, held: waits } = await held.from('bus_reminders').update(patch).eq('id', id);
+  return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
 }
 export async function acknowledgeReminder(id) {
-  const { error } = await supabase.from('bus_reminders').update({ status: 'acknowledged' }).eq('id', id);
-  return error ? { skipped: 'update-error', error } : { saved: true };
+  const { error, held: waits } = await held.from('bus_reminders').update({ status: 'acknowledged' }).eq('id', id);
+  return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
 }
 export async function removeReminder(id) {
-  const { error } = await supabase.from('bus_reminders').delete().eq('id', id);
-  return error ? { skipped: 'delete-error', error } : { deleted: true };
+  const { error, held: waits } = await held.from('bus_reminders').delete().eq('id', id);
+  return error ? { skipped: 'delete-error', error } : { deleted: true, ...(waits && { waits }) };
 }
 
 // --- Messages ----------------------------------------------------------------
@@ -312,10 +323,10 @@ export async function sendBusMessage(body, displayName) {
   if (!text) return { skipped: 'empty' };
   const ctx = await writeContext(displayName);
   if (ctx.error) return { skipped: ctx.error };
-  const { error } = await supabase.from('bus_messages').insert({
+  const { error, held: waits } = await held.from('bus_messages').insert({
     instance_id: ctx.tenantId, user_id: ctx.userId, display_name: ctx.displayName, body: text,
   });
-  return error ? { skipped: 'insert-error', error } : { sent: true };
+  return error ? { skipped: 'insert-error', error } : { sent: true, ...(waits && { waits }) };
 }
 
 // --- Dev/Ops requests --------------------------------------------------------
@@ -324,7 +335,7 @@ export async function submitRequest(request, displayName) {
   if (!text) return { skipped: 'empty' };
   const ctx = await writeContext(displayName);
   if (ctx.error) return { skipped: ctx.error };
-  const { error } = await supabase.from('bus_requests').insert({
+  const { error, held: waits } = await held.from('bus_requests').insert({
     instance_id: ctx.tenantId,
     title: text,
     detail: request.detail ?? null,
@@ -334,7 +345,7 @@ export async function submitRequest(request, displayName) {
     status: 'new',
     created_by: ctx.userId,
   });
-  return error ? { skipped: 'insert-error', error } : { saved: true };
+  return error ? { skipped: 'insert-error', error } : { saved: true, ...(waits && { waits }) };
 }
 export async function updateRequest(id, patch, displayName) {
   const ctx = await writeContext(displayName);
@@ -344,8 +355,8 @@ export async function updateRequest(id, patch, displayName) {
   if (patch.priority != null) row.priority = patch.priority;
   if (patch.resolution != null) row.resolution = patch.resolution;
   row.updated_by = ctx.userId;
-  const { error } = await supabase.from('bus_requests').update(row).eq('id', id);
-  return error ? { skipped: 'update-error', error } : { saved: true };
+  const { error, held: waits } = await held.from('bus_requests').update(row).eq('id', id);
+  return error ? { skipped: 'update-error', error } : { saved: true, ...(waits && { waits }) };
 }
 
 // --- Ride requests (a rider asks for a pickup; the coordinator acts) ----------
@@ -377,7 +388,7 @@ export async function submitRideRequest(form, displayName) {
     return data?.saved ? { saved: true } : { skipped: data?.skipped || 'insert-error' };
   }
   if (ctx.error) return { skipped: ctx.error };
-  const { error } = await supabase.from('bus_ride_requests').insert({
+  const { error, held: waits } = await held.from('bus_ride_requests').insert({
     instance_id: ctx.tenantId,
     requested_by: ctx.userId,
     ...ride,
@@ -385,8 +396,8 @@ export async function submitRideRequest(form, displayName) {
     created_by: ctx.userId,
   });
   if (error) return { skipped: 'insert-error', error };
-  ringForARide(ctx.tenantId);
-  return { saved: true };
+  if (!waits) ringForARide(ctx.tenantId);
+  return { saved: true, ...(waits && { waits }) };
 }
 
 // The coordinator moves a request along (status / driver assignment / a note),
@@ -399,8 +410,8 @@ export async function updateRideRequest(id, patch, displayName) {
   if (patch.assignedDriverId !== undefined) row.assigned_driver_id = patch.assignedDriverId;
   if (patch.assignedDriverName !== undefined) row.assigned_driver_name = patch.assignedDriverName;
   if (patch.coordinatorNote !== undefined) row.coordinator_note = patch.coordinatorNote;
-  const { error } = await supabase.from('bus_ride_requests').update(row).eq('id', id);
+  const { error, held: waits } = await held.from('bus_ride_requests').update(row).eq('id', id);
   if (error) return { skipped: 'update-error', error };
-  if (row.status) ringForARide(ctx.tenantId);
-  return { saved: true };
+  if (row.status && !waits) ringForARide(ctx.tenantId);
+  return { saved: true, ...(waits && { waits }) };
 }

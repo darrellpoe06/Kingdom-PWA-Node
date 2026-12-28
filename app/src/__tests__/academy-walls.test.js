@@ -30,3 +30,22 @@ describe('0419: the database agrees with the app', () => {
     expect(sql).toContain("DEFAULT 'draft'");
   });
 });
+
+describe('0420: quizzes and certificates', () => {
+  const later = readFileSync(resolve(__dirname, '../../../infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql'), 'utf8');
+  it('turns row level security on for all six tables and takes the default grants away', () => {
+    const made = [...later.matchAll(/CREATE TABLE IF NOT EXISTS public\.(academy_\w+)/g)].map((m) => m[1]);
+    expect(made.length).toBe(6);
+    for (const t of made) expect(later).toMatch(new RegExp(`ALTER TABLE public\\.${t}\\s+ENABLE ROW LEVEL SECURITY`));
+    expect(later).toMatch(/REVOKE ALL ON public\.academy_quizzes/);
+  });
+  it('records as admins the same addresses the app allowlist names, once', () => {
+    const seed = later.slice(later.indexOf('INSERT INTO public.academy_admins'), later.indexOf('FUNCTION public.academy_is_admin'));
+    expect([...seed.matchAll(/'([^']*@[^']*)'/g)].map((m) => m[1]).sort()).toEqual([...ADMIN_EMAILS].sort());
+    expect(seed).toContain('NOT EXISTS (SELECT 1 FROM public.academy_admins)');
+  });
+  it('opens only verification to a signed-out visitor', () => {
+    const open = [...later.matchAll(/GRANT EXECUTE ON FUNCTION public\.(\w+)\([^)]*\) TO ([^;]+);/g)].filter((m) => m[2].includes('anon'));
+    expect(open.map((m) => m[1])).toEqual(['academy_verify_certificate']);
+  });
+});

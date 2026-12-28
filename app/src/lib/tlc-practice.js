@@ -34,7 +34,7 @@ export const TLC_BRAND = {
   blurb: 'Connect with our team of licensed mental health professionals.',
   // What a guest reads under the greeting on the home.
   guestLine: 'Sign in to manage your appointments, connect with your care team, and access your wellness resources.',
-  // The practice's brand lines (DR-2463), in the order the door shows them.
+  // The practice's brand lines (DR-2470), in the order the door shows them.
   // Christ-centered care is offered, never required: every client is welcome.
   motto: 'Therapy \u2022 Support \u2022 Growth',
   care: 'Compassionate, Culturally Responsive Mental Health Care',

@@ -7,9 +7,12 @@ import AcademyHome from './AcademyHome.jsx';
 import CoursePage from './CoursePage.jsx';
 import AcademyBanner from './AcademyBanner.jsx';
 import * as P from './pages.jsx';
-import { AdminDashboard } from './dashboards.jsx';
+import AdminScreen from './AdminScreen.jsx';
+import Tool from './Tools.jsx';
+import Enroll from './Enroll.jsx';
 import { courseById } from './catalog.js';
 import { Dashboard, Lesson } from './Learn.jsx';
+import { Verify } from './Assess.jsx';
 import { Login, Register, Reset, Account } from './Account.jsx';
 
 const TITLES = {
@@ -17,6 +20,7 @@ const TITLES = {
   courses: 'Courses',
   bookstore: 'Bookstore',
   tools: 'Financial Tools',
+  tool: 'Tool',
   free: 'Start Free',
   enroll: 'Enroll',
   login: 'Student Login',
@@ -25,7 +29,8 @@ const TITLES = {
   account: 'My Account',
   dashboard: 'My Courses',
   lesson: 'Lesson',
-  admin: 'Administration Preview',
+  verify: 'Verify a Certificate',
+  admin: 'Administration',
   privacy: 'Privacy Policy',
   terms: 'Terms',
   disclaimer: 'Educational Disclaimer',
@@ -37,10 +42,10 @@ function Screen({ page, id }) {
     const c = courseById(id);
     return c ? <CoursePage course={c} /> : <P.Courses />;
   }
-  if (page === 'enroll') return <P.Enroll id={id} />;
+  if (page === 'enroll') return <Enroll />;
   if (page === 'dashboard') return <Dashboard />;
   if (page === 'lesson') return <Lesson />;
-  if (page === 'admin') return <AdminDashboard />;
+  if (page === 'admin') return <AdminScreen />;
   if (page === 'banner')
     return (
       <section className="pa-sec">
@@ -56,11 +61,13 @@ function Screen({ page, id }) {
     courses: P.Courses,
     bookstore: P.Bookstore,
     tools: P.Tools,
+    tool: Tool,
     free: P.Free,
     login: Login,
     register: Register,
     reset: Reset,
     account: Account,
+    verify: Verify,
     privacy: P.Privacy,
     terms: P.Terms,
     disclaimer: P.Disclaimer,

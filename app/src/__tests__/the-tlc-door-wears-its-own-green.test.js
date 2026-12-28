@@ -80,7 +80,7 @@ describe('the palette is the reference, measured', () => {
 
 describe('the TLC door opens in TLC’s colors, and no other door moved', () => {
   it('the door has its own fallback, registered in the picker', () => {
-    // DR-2463: the door's first look is the approved powder blue & navy;
+    // DR-2470: the door's first look is the approved powder blue & navy;
     // ivory & forest stays registered in the picker, one tap away.
     expect(TLC_DEFAULT_THEME).toBe('tlcblue');
     expect(THEMES.some((t) => t.key === 'tlcblue')).toBe(true);
@@ -97,7 +97,7 @@ describe('the TLC door opens in TLC’s colors, and no other door moved', () => 
     expect(THEMES[1].key).toBe('lovecorner');
     expect(THEMES[2].key).toBe('night'); // the Love Corner by night rides beside its cream sibling (DR-1483)
     expect(THEMES[3].key).toBe('tlc');
-    expect(THEMES[4].key).toBe('tlcblue'); // DR-2463 rides beside it
+    expect(THEMES[4].key).toBe('tlcblue'); // DR-2470 rides beside it
   });
 
   it('the theme paints the phone’s bars; the door no longer writes a fixed ink over them (DR-0744)', () => {

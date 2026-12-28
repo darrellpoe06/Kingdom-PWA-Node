@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import * as L from '../modules/academy/lms.js';
 import { COURSES } from '../modules/academy/catalog.js';
+import { offlineVoice, pieces } from '../modules/academy/ReadAloud.jsx';
 
 const user = { id: 'u1' };
 const table = (data, error = null) => {
@@ -84,5 +85,18 @@ describe('a lesson', () => {
     const n = table(null);
     expect((await L.addNote(client({ academy_notes: n }), user, 'a', { body: '  ' })).ok).toBe(false);
     expect(n.insert).not.toHaveBeenCalled();
+  });
+});
+
+describe('bookmarks and reading aloud', () => {
+  it('writes a time and reads it back', () => {
+    expect(L.bookmarkAt(185.7)).toBe('At 3:05');
+    expect(L.secondsOf('At 3:05')).toBe(185);
+    expect(L.secondsOf('At home')).toBeNull();
+  });
+  it('speaks only with a voice on the device', () => {
+    expect(offlineVoice([{ lang: 'en-US', localService: false }])).toBeNull();
+    expect(offlineVoice([{ lang: 'en-US', localService: true, name: 'd' }]).name).toBe('d');
+    expect(pieces('One. Two!\nThree')).toEqual(['One.', 'Two!', 'Three']);
   });
 });

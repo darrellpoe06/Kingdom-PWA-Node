@@ -30,14 +30,16 @@ export const resumeAt = (lessons, progress) => {
 };
 
 export async function loadLibrary(client, user, { ms } = {}) {
-  const [held, lessons, progress] = await Promise.all([
+  const [held, lessons, progress, certificates] = await Promise.all([
     call(client.from('academy_entitlements').select('product_id, revoked_at').eq('user_id', user.id), ms),
     call(client.from('academy_lessons').select('id, course_id, chapter, position, title, status, free_preview').order('chapter').order('position'), ms),
     call(client.from('academy_progress').select('lesson_id, completed_at, updated_at').eq('user_id', user.id), ms),
+    call(client.from('academy_certificates').select('course_id, verify_code, revoked_at').eq('user_id', user.id), ms),
   ]);
   const bad = [held, lessons, progress].find((r) => !r.ok);
   if (bad) return bad;
-  return { ok: true, held: coursesHeld(held.data), lessons: lessons.data || [], progress: progress.data || [] };
+  // Certificates are extra: a failure there must not hide the courses.
+  return { ok: true, held: coursesHeld(held.data), lessons: lessons.data || [], progress: progress.data || [], certificates: certificates.data || [] };
 }
 
 export async function loadLesson(client, user, id, { ms } = {}) {
@@ -95,4 +97,42 @@ export async function addNote(client, user, lessonId, { body, kind = 'note' }, {
 export async function removeNote(client, user, id, { ms } = {}) {
   const r = await call(client.from('academy_notes').delete().eq('id', id).eq('user_id', user.id), ms);
   return r.ok ? { ok: true } : r;
+}
+
+/** The published quizzes of one lesson with their questions. The answer key never comes to the browser. */
+export async function loadQuizzes(client, lessonId, { ms } = {}) {
+  const q = await call(client.from('academy_quizzes').select('id, title, pass_pct').eq('lesson_id', lessonId).order('id'), ms);
+  if (!q.ok) return q;
+  const quizzes = [];
+  for (const quiz of q.data || []) {
+    const r = await call(client.from('academy_quiz_questions').select('id, prompt, choices').eq('quiz_id', quiz.id).order('position').order('id'), ms);
+    if (!r.ok) return r;
+    if (r.data?.length) quizzes.push({ ...quiz, questions: r.data });
+  }
+  return { ok: true, quizzes };
+}
+
+/** The database grades; answers are { questionId: choiceNumber }. */
+export const submitQuiz = (client, quizId, answers, { ms } = {}) => call(client.rpc('academy_submit_quiz', { p_quiz: quizId, p_answers: answers }), ms);
+export const claimCertificate = (client, courseId, { ms } = {}) => call(client.rpc('academy_claim_certificate', { p_course: courseId }), ms);
+export const verifyCertificate = (client, code, { ms } = {}) => call(client.rpc('academy_verify_certificate', { p_code: String(code || '').trim() }), ms);
+
+/** Bookmarks in audio or video are written as "At 3:05"; this reads the seconds back. */
+export const bookmarkAt = (seconds) => `At ${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+export const secondsOf = (body) => {
+  const m = /^At (\d+):([0-5]\d)$/.exec(body || '');
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+};
+
+/** A tool's or worksheet's saved figures: the person's own row, nobody else's. */
+export async function loadAnswers(client, user, key, { ms } = {}) {
+  const r = await call(client.from('academy_worksheet_answers').select('answers').eq('user_id', user.id).eq('worksheet_key', key).maybeSingle(), ms);
+  return r.ok ? { ok: true, answers: r.data?.answers || null } : r;
+}
+
+export async function saveAnswers(client, user, key, answers, { ms } = {}) {
+  if (!user) return no('Sign in to save.');
+  const row = { user_id: user.id, worksheet_key: key, answers, updated_at: new Date().toISOString() };
+  const r = await call(client.from('academy_worksheet_answers').upsert(row, { onConflict: 'user_id,worksheet_key' }), ms);
+  return r.ok ? { ok: true, message: 'Saved.' } : r;
 }

@@ -1309,7 +1309,7 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 .lpb-oncolor::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.3}
 .lpb-oncolor-fill{display:block;position:relative;height:100%;min-width:2px;background:currentColor}
 
-/* THE TLC DOOR'S FLOATING COMFORT CONTROLS KEEP OUT OF THE WAY (DR-2463).
+/* THE TLC DOOR'S FLOATING COMFORT CONTROLS KEEP OUT OF THE WAY (DR-2470).
    On a phone the read-aloud button and the A- / A+ pair stood on the home's
    cards. While idle they now sit small against the bottom bar and let the
    page show through; a touch, a pointer or keyboard focus brings them back to

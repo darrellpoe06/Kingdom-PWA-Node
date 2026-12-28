@@ -428,7 +428,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="tlc"] p,[data-theme="tlc"] li{line-height:1.55}
 
 /* ===================================================================
-   THEME: TLC — powder blue & navy (2026-12-28, DR-2463)
+   THEME: TLC — powder blue & navy (2026-12-28, DR-2470)
    TLC Therapy Solutions' approved direction: an airy blue-white field,
    white cards with one soft shadow, deep navy for every primary fill
    and the selected state, powder blue where the house tray was, navy
@@ -498,7 +498,7 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="tlcblue"] button{border-radius:12px}
 [data-theme="tlcblue"] input,[data-theme="tlcblue"] select,[data-theme="tlcblue"] textarea{border-radius:10px}
 [data-theme="tlcblue"] p,[data-theme="tlcblue"] li{line-height:1.55}
-/* CHAMPAGNE AS ORNAMENT (DR-2463): the sprig, the leaf, the welcome's rule.
+/* CHAMPAGNE AS ORNAMENT (DR-2470): the sprig, the leaf, the welcome's rule.
    Decoration only (aria-hidden; a stroke, a fill or a rule, never a text
    color, which the guard refuses), on TLC's two finishes; every
    other palette leaves the ornament in its own quiet tone. */
@@ -865,7 +865,7 @@ export const THEMES = [
   // opens in it by its own fallback (TLC_DEFAULT_THEME), the same shape as the
   // church's; the family app's first-run theme is untouched.
   { key: 'tlc',      color: '#F4F2ED', border: '#2E4A3C', label: 'TLC · ivory & forest' },
-  // The practice's approved direction (DR-2463) rides beside it and is the
+  // The practice's approved direction (DR-2470) rides beside it and is the
   // door's first look; ivory & forest stays one tap away in the picker.
   { key: 'tlcblue',  color: '#F4F8FC', border: '#1C3557', label: 'TLC · powder blue & navy' },
   { key: 'anchor',   color: '#EDEEF0', border: '#2B3440', label: 'Anchor · meek strength' },

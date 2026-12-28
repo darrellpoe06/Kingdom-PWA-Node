@@ -91,7 +91,7 @@ export default function AcademyHome() {
         <div className="pa-wrap">
           <Heading
             title="Financial and Real Estate Tools"
-            lead="Practical calculators and planners for each step of the path. All are still under development."
+            lead="Practical calculators and planners for each step of the path. Estimates for planning and learning, not financial advice."
           />
           <ToolCards tools={TOOLS} />
         </div>

@@ -16,6 +16,7 @@
 // =============================================================================
 import WaysIn from './WaysIn.jsx';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import HeldChanges from './HeldChanges.jsx';
 import supabase, { resolveInitialSession, readPersistedSession, signOut } from '../lib/supabase.js';
 import PasswordAuth from './PasswordAuth.jsx';
 import PropertiesApp from '../modules/properties/PropertiesApp.jsx';
@@ -205,6 +206,7 @@ export default function PropertiesDoor() {
   return (
     <div data-theme={theme === 'cream' ? undefined : theme} className="pp-door min-h-screen overflow-x-clip flex flex-col text-[#1A1815]">
       <style>{THEME_CSS}</style>
+      <HeldChanges alone />
       {/* The front page's own look (2026-10-13, Darrell's mock-up): the red /
           black / gold palette as custom properties, remapped for midnight, and
           the self-hosted headline face. Presentation only; see the file. */}

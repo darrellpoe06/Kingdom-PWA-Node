@@ -142,7 +142,7 @@ describe('the home and the bar, the reference’s shape', () => {
     const home = container.querySelector('[data-testid="tlc-home"]');
     expect(home.textContent).toContain('Good afternoon');
     expect(home.textContent).toContain('Welcome');
-    expect(home.textContent).toContain('Sign in to manage your appointments'); // DR-2463
+    expect(home.textContent).toContain('Sign in to manage your appointments'); // DR-2470
     expect(home.querySelector('img')).toBeNull();
   });
   it('the bar has exactly as many columns as items plus More, and the More sheet is a list of rows that rises above the floaters while open', async () => {

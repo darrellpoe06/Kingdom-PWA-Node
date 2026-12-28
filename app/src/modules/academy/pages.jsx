@@ -1,7 +1,6 @@
 // The smaller Academy pages.
 import React from 'react';
-import { Go } from './nav.jsx';
-import { COMPLETE, DISCLAIMER, FAQS, TOOLS, courseById, money, CONTACT_EMAIL } from './catalog.js';
+import { DISCLAIMER, FAQS, TOOLS } from './catalog.js';
 import { Heading, CourseCards, CompletePackage, ToolCards, BookCards, Faq } from './blocks.jsx';
 import { FreeCards } from './AcademyHome.jsx';
 
@@ -35,7 +34,7 @@ export const Bookstore = () => (
 
 export const Tools = () => (
   <Page>
-    <Heading level={1} title="Financial and Real Estate Tools" lead="Every tool below is under development. None calculates anything yet." />
+    <Heading level={1} title="Financial and Real Estate Tools" lead="Estimates for planning and learning. They are not financial advice." />
     <ToolCards tools={TOOLS} />
   </Page>
 );
@@ -47,34 +46,6 @@ export const Free = () => (
     <Faq items={FAQS.slice(0, 3)} />
   </Page>
 );
-
-export function Enroll({ id }) {
-  const c = courseById(id);
-  const what = c ? `${c.title} — ${money(c.price)}` : id === 'complete' ? `The Complete Academy Experience — ${money(COMPLETE.price)}` : null;
-  return (
-    <Page>
-      <Heading level={1} title="Enrollment is not open yet" lead="No payment is taken and no account is created on this page." />
-      <div className="pa-card pa-center" style={{ maxWidth: '34rem', margin: '0 auto' }}>
-        {what && (
-          <>
-            <p className="pa-eyebrow">You were looking at</p>
-            <p className="pa-price" style={{ fontSize: '1.4rem' }}>
-              {what}
-            </p>
-          </>
-        )}
-        <div className="pa-row">
-          <Go to="courses" className="pa-btn pa-btn-line">
-            Explore Courses
-          </Go>
-          <a className="pa-btn pa-btn-red" href={`mailto:${CONTACT_EMAIL}?subject=Poe%20Properties%20Academy%20interest`}>
-            Email Us Your Interest
-          </a>
-        </div>
-      </div>
-    </Page>
-  );
-}
 
 const Legal = ({ title, children }) => (
   <Page>
