@@ -17,6 +17,7 @@ import SectionTabs from './SectionTabs.jsx';
 import { TLC_INSURANCE, TLC_SERVICES, TLC_BRAND } from '../lib/tlc-practice.js';
 import { useTlcRoster } from '../lib/tlc-roster.js';
 import { useOfficeStandingHere } from '../lib/instance-role.js';
+import TlcTestPayments from './TlcTestPayments.jsx';
 
 // Local helper (avoid main-monolith dep).
 const fmtCompact = (n) => { if (n == null || !isFinite(n)) return '—'; const a = Math.abs(n); const sign = n < 0 ? '-' : ''; if (a >= 1000000000) return `${sign}$${(a/1000000000).toFixed(2)}B`; if (a >= 1000000) return `${sign}$${(a/1000000).toFixed(1)}M`; if (a >= 1000) return `${sign}$${Math.round(a/1000)}k`; return `${sign}$${Math.round(a)}`; };
@@ -578,6 +579,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
       </section>
 
       {direct ? direct.render() : <SectionTabs sections={sections} ariaLabel="Practice sections" idBase="practice" defaultId="operations" />}
+      {section === 'revenue' && <TlcTestPayments />}
     </div>
   );
 }
