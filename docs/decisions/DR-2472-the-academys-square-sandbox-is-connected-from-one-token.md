@@ -36,3 +36,9 @@ After the secret is saved: run the workflow, then one sandbox purchase and one r
 | --- | --- | --- |
 | Secret not yet saved, so nothing has run against Square | owner | open: save the sandbox token; re-review: 2027-01-11 |
 | Going live needs a separate road and the owner's approval | agent | open: after the sandbox test and the policies; re-review: 2027-01-11 |
+
+## Added 2026-12-28: the first run
+
+The token was accepted, the webhook was made, the settings installed and the live checkout answered test mode. The
+last proof failed: Square returns the test result at the top level and the script read one level down. Fixed, with a
+test that uses the real shape.

@@ -12,7 +12,7 @@ function square({ existing = false, status = 200 } = {}) {
     if (status !== 200) return say({ errors: [{ code: 'UNAUTHORIZED' }] });
     if (url.endsWith('/v2/locations')) return say({ locations: [{ id: 'L1', status: 'ACTIVE' }] });
     if (url.includes('include_disabled')) return say({ subscriptions: existing ? [{ id: 's1', notification_url: NOTIFY }] : [] });
-    if (url.endsWith('/test')) return say({ subscription_test_result: { status_code: 200 } });
+    if (url.endsWith('/test')) return say({ id: 't1', status_code: 200, notification_url: NOTIFY });
     if (init.method === 'PUT') return say({ subscription: { id: 's1' } });
     return say({ subscription: { id: 's1', signature_key: 'sig' } });
   };
