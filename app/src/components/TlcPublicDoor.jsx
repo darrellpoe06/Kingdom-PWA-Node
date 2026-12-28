@@ -36,7 +36,7 @@ import { isPhoneWidth } from '../lib/chrome-dock.js';
 import SectionTabs from './SectionTabs.jsx';
 import TlcAssistant from './TlcAssistant.jsx';
 import { useTextSize } from '../lib/text-size.js';
-import { THEME_CSS, THEMES, TLC_DEFAULT_THEME, useThemePref } from '../lib/theme-css.js';
+import { THEME_CSS, themesForScope, TLC_DEFAULT_THEME, useThemePref } from '../lib/theme-css.js';
 import { TLC_CARD, TLC_BTN_PRIMARY, TLC_BTN_SECONDARY, TLC_EYEBROW, TLC_CHIP, TLC_ICON_WELL, TLC_PORTRAIT } from '../lib/tlc-ui.js';
 import { useAutoHideHeader } from '../lib/use-auto-hide-header.js';
 import { readHeaderCollapsed, writeHeaderCollapsed, nextCollapsed } from '../lib/header-hideaway.js';
@@ -362,7 +362,7 @@ export default function TlcPublicDoor() {
   const clientSeat = !staff && !newHire;
   const memberTiles = [
     ...careCards({ bookingUrl: TLC_BRAND.bookingUrl, portalUrl: TLC_BRAND.portalUrl, onCareTeam: toCareTeam, onResources: clientSeat ? () => setActiveTab('training') : null }),
-    ...sections.filter((x) => x.id !== 'find' && !(clientSeat && x.id === 'training')).map((x) => ({ id: x.id, label: x.label, sub: tileSub[x.id] || '', icon: x.icon, onOpen: () => setActiveTab(x.id) })),
+    ...sections.filter((x) => x.id !== 'find' && !(clientSeat && x.id === 'training')).map((x) => ({ admin: !clientSeat && x.id !== 'jobs', id: x.id, label: x.label, sub: tileSub[x.id] || '', icon: x.icon, onOpen: () => setActiveTab(x.id) })),
   ];
   // The bottom bar on a phone (DR-1171): the first four sections, then More.
   const dockItems = (signedIn ? sections : visitorSections).map((x) => ({ id: x.id, label: x.label, dockLabel: x.dockLabel, icon: x.icon }));
@@ -486,7 +486,7 @@ export default function TlcPublicDoor() {
                   <UiIcon name="palette" /> Appearance <UiIcon name={appearanceOpen ? 'chevronUp' : 'chevronDown'} />
                 </button>
                 <div className={`${appearanceOpen ? 'flex' : 'hidden'} mt-2 flex-wrap items-center gap-1.5 bg-white rounded-2xl p-2`}>
-                {THEMES.map((t) => (
+                {themesForScope().map((t) => (
                   <button
                     key={t.key}
                     type="button"

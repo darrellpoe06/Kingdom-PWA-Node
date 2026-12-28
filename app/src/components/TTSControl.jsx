@@ -90,7 +90,7 @@ import { useTextSize } from '../lib/text-size.js';
 // longer needs the reader opened (DR-0724). Same store as the panel's row.
 import { TextSizeQuick } from './TextSizeControl.jsx';
 import { countWords, fractionOf, createPaceMeter, announceReaderProgress } from '../lib/reading-progress.js';
-import { THEMES, useThemePref } from '../lib/theme-css.js';
+import { themesForScope, useThemePref, THEMES } from '../lib/theme-css.js';
 
 // After the page comes back from dark, the engine's own foreground recovery
 // (lib/tts.js _recoverForeground) gets this long to bring the audio back before
@@ -2062,7 +2062,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
         if (usable.length < 2 || !voiceNow) return null;
         return { icon: <UiIcon name="volume" />, word: railWord(voiceNow.label), title: `Voice: ${voiceNow.label} — tap for the next`, onClick: () => setVoiceId(nextInCycle(usable.map((c) => c.id), voiceNow.id)) };
       case 'colors':
-        return { icon: '◐', word: railWord(themeNow.label), title: `Colors: ${themeNow.label} — tap for the next; dark reads easier at night`, onClick: () => setTheme(nextInCycle(THEMES.map((t) => t.key), themeNow.key)) };
+        return { icon: '◐', word: railWord(themeNow.label), title: `Colors: ${themeNow.label} — tap for the next; dark reads easier at night`, onClick: () => setTheme(nextInCycle(themesForScope().map((t) => t.key), themeNow.key)) };
       case 'highlight':
         return { icon: '▮', word: followPrefs.highlight === 'off' ? 'No light' : 'Lit', on: followPrefs.highlight !== 'off', title: 'Light the sentence being read', onClick: () => setHighlight(followPrefs.highlight === 'off' ? 'sentence' : 'off') };
       case 'place':
@@ -2306,7 +2306,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
             </div>
             <div className="text-[0.5625em] uppercase tracking-wider text-[#5A5751] mt-[0.5em] mb-[0.25em]">Colors — dark for night reading</div>
             <div className="flex flex-wrap items-center gap-[0.375em]" role="group" aria-label="Theme selector" data-testid="reader-theme">
-              {THEMES.map((t) => (
+              {themesForScope().map((t) => (
                 <button
                   key={t.key}
                   type="button"

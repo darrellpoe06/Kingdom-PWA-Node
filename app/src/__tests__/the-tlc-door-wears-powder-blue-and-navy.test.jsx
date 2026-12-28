@@ -17,14 +17,14 @@ import TlcHome from '../components/TlcHome.jsx';
 import TlcWelcome from '../components/TlcWelcome.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const FIELD = '#F4F8FC';
+const FIELD = '#FAFCFE';
 const CARD = '#FFFFFF';
-const TRAY = '#DCEAF6';
-const INK = '#14233B';
+const TRAY = '#DCECF5';
+const INK = '#183B56';
 const MUTED = '#53617A';
-const NAVY = '#1C3557';
-const ACCENT = '#24528C';
-const GOLD = '#C7B27A';
+const NAVY = '#183B56';
+const ACCENT = '#1F5373';
+const GOLD = '#C5A574';
 const GOLD_TEXT = '#7A6230';
 
 let root = null;
@@ -237,5 +237,27 @@ describe('a practice with a team, by telehealth (the practice, 2026-12-28)', () 
     expect(TLC_BRAND.faithLine).toMatch(/never required/);
     for (const s of TLC_SERVICES) if (/faith/i.test(s.for)) expect(s.for, s.name).toMatch(/if desired/);
     expect(FAMILY_MINISTRIES.tlc.tagline).toMatch(/if desired/);
+  });
+});
+
+describe('TLC keeps its own identity', () => {
+  it('offers and obeys only TLC looks inside the door; a saved family palette is ignored', async () => {
+    const t = await import('../lib/theme-css.js');
+    t.setThemeScope('tlc', t.TLC_DEFAULT_THEME);
+    try {
+      for (const other of ['night', 'midnight', 'cream', 'lovecorner']) {
+        localStorage.setItem('poe-theme-pref:tlc', other);
+        expect(t.readThemePref()).toBe('tlcblue');
+      }
+      expect(t.themesForScope().map((x) => x.key)).toEqual(['tlc', 'tlcblue']);
+    } finally { t.setThemeScope(''); localStorage.clear(); }
+    expect(t.themesForScope()).toHaveLength(t.THEMES.length);
+  });
+  it('repeats every powder-blue rule one attribute deeper, so a nested TLC screen beats a dark family theme', async () => {
+    const { THEME_CSS } = await import('../lib/theme-css.js');
+    const lines = THEME_CSS.split('\n');
+    const base = lines.filter((l) => l.startsWith('[data-theme="tlcblue"]'));
+    expect(base.length).toBeGreaterThan(50);
+    expect(lines.filter((l) => l.startsWith('[data-theme] [data-theme="tlcblue"]'))).toHaveLength(base.length);
   });
 });

@@ -129,13 +129,16 @@ export default function TlcHome({
         </a>
       </section>
 
-      {tiles.length > 0 && (
-        <section aria-label="Quick actions">
-          <div className="ts-grid-collapse grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-            {tiles.map((t) => <Tile key={t.id} tile={t} />)}
-          </div>
-        </section>
-      )}
+      {/* The client's own cards first; the office's tools (marked by the door, which role-gates them) stand apart. */}
+      {[{ label: 'Quick actions', list: tiles.filter((t) => !t.admin) }, { label: 'Practice administration', list: tiles.filter((t) => t.admin), heading: true }]
+        .filter((g) => g.list.length > 0).map((g) => (
+          <section key={g.label} aria-label={g.label}>
+            {g.heading ? <h2 className="mt-4 mb-2 text-[0.625rem] uppercase tracking-[0.3em] font-semibold text-[#5A5751]">{g.label}</h2> : null}
+            <div className="ts-grid-collapse grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+              {g.list.map((t) => <Tile key={t.id} tile={t} />)}
+            </div>
+          </section>
+        ))}
 
       <p className="text-xs text-[#5A5751] text-center px-2">{TLC_BRAND.faithLine}</p>
 

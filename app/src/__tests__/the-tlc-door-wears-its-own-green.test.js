@@ -37,7 +37,7 @@ const MUTED = '#5F635B';
 const FOREST = '#2E4A3C';
 const ACCENT = '#2F5D4A';
 const SAGE = '#3F6B50';
-const GOLD = '#C7B27A';
+const GOLD = '#C5A574';
 const GOLD_TEXT = '#7A6230';
 
 describe('the palette is the reference, measured', () => {
@@ -203,9 +203,9 @@ describe('a device that chose a palette in the family app still opens the TLC do
     withStorage(() => {
       store.set('poe-theme-pref', 'heritage');
       enterTlcDoorContext('?tlc=1');
-      saveThemePref('midnight');
-      expect(readThemePref()).toBe('midnight');
-      expect(store.get('poe-theme-pref:tlc')).toBe('midnight');
+      saveThemePref('tlc');
+      expect(readThemePref()).toBe('tlc');
+      expect(store.get('poe-theme-pref:tlc')).toBe('tlc');
       expect(store.get('poe-theme-pref')).toBe('heritage');
       // back in the family app (no scope), Heritage is untouched
       setThemeScope('');

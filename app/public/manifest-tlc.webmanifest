@@ -7,8 +7,8 @@
   "scope": "/tlc/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F4F8FC",
-  "theme_color": "#1C3557",
+  "background_color": "#FAFCFE",
+  "theme_color": "#183B56",
   "categories": [
     "health",
     "medical",
