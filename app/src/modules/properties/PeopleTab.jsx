@@ -75,7 +75,7 @@ function TwoAccounts({ pair, onYes }) {
   );
 }
 
-/** Everything the owner may write about a person, always all of it: name, cell and email (DR-2473, DR-NNNN). Open by itself while there is no name. */
+/** Everything the owner may write about a person, always all of it: name, cell and email (DR-2473, DR-2482). Open by itself while there is no name. */
 function TheirDetails({ person, onSave }) {
   const had = { ...splitName(person.named ? person.name : ''), cell: person.phones[0] ? formatPhone(person.phones[0]) : '', email: person.email || '' };
   const [open, setOpen] = useState(!person.named);

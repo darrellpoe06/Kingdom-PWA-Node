@@ -116,7 +116,7 @@ describe('the people on a door', () => {
   });
 });
 
-describe('the owner writes the cell and the email too (DR-NNNN)', () => {
+describe('the owner writes the cell and the email too (DR-2482)', () => {
   const byEmail = row({ email: 'amos@example.com', invited_phone: null, display_name: 'Amos Reed' });
   it('shows all four boxes every time, filled with what is known', async () => {
     await show(<PeopleTab door={door} place={door} invites={[byEmail]} onInvite={() => {}} onName={async () => ({ ok: true })} />);

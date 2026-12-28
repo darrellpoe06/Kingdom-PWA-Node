@@ -1,4 +1,4 @@
--- 0429: an owner writes a person's cell phone and email, not only the name (DR-NNNN).
+-- 0429: an owner writes a person's cell phone and email, not only the name (DR-2482).
 --
 --   A person could be invited by one way in and never given the other: the screen had boxes for the name alone. Here the
 --   number and the email are kept on every invitation that puts them here, and a number is put on the account they already

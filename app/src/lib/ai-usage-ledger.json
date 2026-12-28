@@ -9802,6 +9802,21 @@
       "notes": "Found proving #3126's merge with prove-deploy."
     },
     {
+      "id": "name-cell-email-on-every-person",
+      "date": "2026-12-28",
+      "task": "Name, cell and email in one form on every person",
+      "drs": [
+        "DR-2482"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
       "id": "ll541-neither-fear-ye-their-fear",
       "date": "2026-12-22",
       "task": "L541 Neither Fear Ye Their Fear (DR-2159)",
