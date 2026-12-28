@@ -1,11 +1,11 @@
 // A tenant who was written down gets in, and the Install steps can be read (DR-2498).
-// @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { keepOnScreen, EDGE } from '../lib/use-on-screen.js';
 import { installSteps } from '../lib/install-help.js';
 
-const sql = readFileSync(new URL('../../../infra/supabase/migrations-auto/0433-a-tenant-we-wrote-down-is-let-in.sql', import.meta.url), 'utf8');
+const sql = readFileSync(join(__dirname, '../../../infra/supabase/migrations-auto/0433-a-tenant-we-wrote-down-is-let-in.sql'), 'utf8');
 
 describe('a box under a button stays on the screen', () => {
   const at = (o) => {
@@ -26,7 +26,7 @@ describe('a box under a button stays on the screen', () => {
   });
   it('no box hangs from a right edge unmeasured in these two', () => {
     for (const f of ['InstallAppButton', 'ReportActions']) {
-      const src = readFileSync(new URL(`../components/${f}.jsx`, import.meta.url), 'utf8');
+      const src = readFileSync(join(__dirname, `../components/${f}.jsx`), 'utf8');
       expect(src).toContain('useOnScreen(');
       expect(src).not.toMatch(/absolute[^"]*right-0/);
     }
