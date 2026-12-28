@@ -1,4 +1,4 @@
-// The boxes of "Finish your details" (DR-2473): only what is missing, saved to the one profile the person already has.
+// The boxes of "Add my details" (DR-2473): only what is missing, saved to the one profile the person already has.
 import React, { useState } from 'react';
 import { photoThumbFromFile, loadMyProfile, saveMyProfile } from '../lib/profiles-sync.js';
 import { isLikelyImageFile } from '../lib/image.js';
@@ -9,7 +9,7 @@ const FOCUS = 'focus:outline focus:outline-2 focus:outline-offset-1 focus:outlin
 const FIELD = `mt-1 w-full border border-[#1A1815] px-3 py-2 min-h-[44px] text-base text-[#1A1815] bg-white ${FOCUS}`;
 const BTN = `min-h-[44px] px-4 border-2 border-[#1A1815] text-base font-semibold disabled:opacity-50 ${FOCUS}`;
 
-export default function FinishDetailsForm({ profile, missing, onSaved, onLater, onNoEmail }) {
+export default function FinishDetailsForm({ profile, missing, onSaved, onClose }) {
   const needs = (k) => missing.some((m) => m.key === k);
   const [first, setFirst] = useState((profile && profile.firstName) || '');
   const [last, setLast] = useState((profile && profile.lastName) || '');
@@ -56,8 +56,8 @@ export default function FinishDetailsForm({ profile, missing, onSaved, onLater, 
   };
   return (
     <>
-      <h2 className="text-lg font-semibold">Finish your details</h2>
-      <p>Still needed: {missing.map((m) => m.label.toLowerCase()).join(', ')}.</p>
+      <h2 className="text-lg font-semibold">My details</h2>
+      <p>You can add: {missing.map((m) => m.label.toLowerCase()).join(', ')}. It goes on the account you have.</p>
       {(askName || needs('photo')) && (
         <form onSubmit={save} className="mt-2 space-y-3" data-testid="finish-details-form">
           {askName && (
@@ -94,15 +94,10 @@ export default function FinishDetailsForm({ profile, missing, onSaved, onLater, 
       {(needs('phone') || needs('email')) && (
         <div className="mt-3">
           <WaysIn onAdded={onSaved} />
-          {needs('email') && (
-            <button type="button" onClick={onNoEmail} className={`mt-2 min-h-[44px] underline ${FOCUS}`}>
-              I have no email
-            </button>
-          )}
         </div>
       )}
-      <button type="button" onClick={onLater} className={`mt-2 min-h-[44px] underline ${FOCUS}`}>
-        Not now
+      <button type="button" onClick={onClose} className={`mt-2 min-h-[44px] underline ${FOCUS}`}>
+        Close
       </button>
     </>
   );

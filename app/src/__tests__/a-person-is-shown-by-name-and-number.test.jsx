@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Darrell, 2026-12-28, on a door's people: he saw only a sign-in address where his manager's name goes. Her name and her
-// number belong together, she can put her own name in, and every person is asked for what is missing (DR-2473, 0424).
+// number belong together, she can put her own name in to the account she has (DR-2473, 0424).
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -116,35 +116,27 @@ describe('the people on a door', () => {
   });
 });
 
-describe('everyone is asked for what is missing', () => {
+describe('a person adds to the account they have', () => {
   it('knows the five', () => {
     expect(missingDetails(null, null).map((m) => m.key)).toEqual(['first', 'last', 'photo', 'phone', 'email']);
     expect(missingDetails({ firstName: 'R', lastName: 'H', photoThumb: 'x' }, { email: 'a@b.c', phones: ['1'] })).toEqual([]);
   });
-  it('opens by itself, saves her own name, and asks for less the next time', async () => {
-    await show(<FinishDetails inline />);
-    expect(box.textContent).toContain('Still needed: first name, last name, picture, email.');
+  it('never opens by itself: one quiet button, and only what is missing behind it', async () => {
+    await show(<FinishDetails />);
+    expect(box.textContent).toBe('Add my details');
+    await press('Add my details');
+    expect(box.textContent).toContain('You can add: first name, last name, picture, email.');
     const [first, last] = box.querySelectorAll('[data-testid="finish-details-form"] input');
     type(first, 'Ruth');
     type(last, 'Hill');
     await press('Save');
-    expect(box.textContent).toContain('Still needed: picture, email.');
+    expect(box.textContent).toContain('You can add: picture, email.');
+    await press('Close');
+    expect(box.textContent).toBe('Add my details');
   });
-  it('rests for the day on "Not now", and the button stays', async () => {
-    await show(<FinishDetails inline />);
-    await press('Not now');
-    expect(box.querySelector('[data-testid="finish-details"]')).toBeNull();
-    expect(box.querySelector('[data-testid="finish-details-button"]')).toBeTruthy();
-  });
-  it('takes "I have no email" for an answer', async () => {
-    profile.now = { firstName: 'Ruth', lastName: 'Hill', photoThumb: 'x', ministries: [] };
-    await show(<FinishDetails inline />);
-    await press('I have no email');
-    expect(box.textContent).toContain('Your details are all in');
-  });
-  it('asks for nothing when the read could not be made, or nothing is missing', async () => {
+  it('is not there when nothing is missing, or when it could not be read', async () => {
     ways.now = null;
-    await show(<FinishDetails inline />);
+    await show(<FinishDetails />);
     expect(box.textContent).toBe('');
   });
 });

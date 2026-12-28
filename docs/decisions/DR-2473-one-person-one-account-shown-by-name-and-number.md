@@ -31,7 +31,7 @@ Everyone who signs in to any of the apps, and every owner who gives someone a pl
 4. **Signals ask; a person answers.** A home, a church and a school share one internet, so that alone never counts. The platform's owner says yes, or the person proves it with a PIN. Both are written down and can be undone. Nothing is deleted.
 5. **No trail of where people go.** The internet and the phone are kept as scrambles for 90 days, never shown, only counted. No location is taken (Data as Empowerment, anti-pattern 3).
 6. **A manager is made on the People tab in Poe Properties:** type a name, tap the account they have, press once. A manager starts on every rental. An invitation holds both the number and the email.
-7. **Every app asks once a day for what is missing:** name, picture, cell phone, email. Never during reading.
+7. **Nobody is asked over and over** (8:25 AM CT). A person adds a phone, an email, a name or a picture when they want to, in My profile or from one quiet button in Poe Properties, and it goes on the account they have.
 8. The sign-ups list says a rental role instead of "No space yet", and an app opened today counts as active today.
 
 ## Gaps

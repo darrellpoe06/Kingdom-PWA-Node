@@ -4,6 +4,7 @@
 // Darrell 2026-12-25: "Find a way to make these things work together." The server half
 // is /api/my-account and migration 0393. This half only asks and answers in plain words.
 // =============================================================================
+import { alsoOnThisPhone } from './this-phone.js';
 export const MY_ACCOUNT = '/api/my-account';
 const LIMIT_MS = 15000;
 
@@ -63,6 +64,7 @@ export async function noteHere(client, { storage = globalThis.localStorage, now 
     const token = await tokenOf(client);
     if (!token || !(await ask({ do: 'here' }, { ...opts, token })).ok) return false;
     storage.setItem(HERE, String(now));
+    alsoOnThisPhone(client); // and on this phone, so two accounts of one person can be noticed (0425)
     return true;
   } catch {
     return false;
