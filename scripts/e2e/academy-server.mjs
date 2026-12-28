@@ -68,7 +68,19 @@ export async function startServer({ dist, env, square, port = 4180 }) {
     const url = String(input?.url || input);
     if (url.startsWith(LIVE) || url.startsWith(SANDBOX)) {
       const target = url.replace(LIVE, SANDBOX);
-      return fake ? fake(target, init) : real(target, init);
+      if (fake) return fake(target, init);
+      const answer = await real(target, init);
+      // Square's own reason for a refusal: codes and field names, never a token.
+      if (!answer.ok) {
+        const why = await answer
+          .clone()
+          .json()
+          .catch(() => null);
+        console.log(
+          `      Square refused ${init?.method || 'GET'} ${new URL(target).pathname.replace(/[A-Za-z0-9_-]{16,}/g, ':id')}: ${answer.status} ${(why?.errors || []).map((e) => `${e.code} ${e.field || ''} ${e.detail || ''}`).join('; ')}`
+        );
+      }
+      return answer;
     }
     return real(input, init);
   };
