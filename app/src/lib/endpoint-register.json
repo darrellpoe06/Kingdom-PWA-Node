@@ -4,7 +4,7 @@
     "functions": 39,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 404,
+    "tables": 405,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -1166,6 +1166,12 @@
       "definedIn": "infra/supabase/migrations-auto/0343-every-event-lives-on-its-day.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "church_calendar_sends",
+      "definedIn": "infra/supabase/migrations-auto/0422-an-event-is-added-once.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "church_capex_budget_lines",

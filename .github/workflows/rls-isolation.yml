@@ -74,8 +74,8 @@ jobs:
             migrations: "0342-what-the-church-office-posts-is-kept.sql"
             smokes: "0342-church-site-archive-smoke.sql"
           - feature: calendar-days
-            migrations: "0342-what-the-church-office-posts-is-kept.sql 0343-every-event-lives-on-its-day.sql 0416-the-owner-chooses-what-each-person-opens.sql 0417-a-title-a-first-and-a-last-name.sql 0418-every-ministry-has-its-jobs.sql"
-            smokes: "0343-every-event-lives-on-its-day-smoke.sql"
+            migrations: "0342-what-the-church-office-posts-is-kept.sql 0343-every-event-lives-on-its-day.sql 0416-the-owner-chooses-what-each-person-opens.sql 0417-a-title-a-first-and-a-last-name.sql 0418-every-ministry-has-its-jobs.sql 0422-an-event-is-added-once.sql"
+            smokes: "0343-every-event-lives-on-its-day-smoke.sql 0422-an-event-is-added-once-smoke.sql"
           # Sign-ins and failures are on the record (DR-1336): the hook writes
           # 'login' / 'failed-auth' rows, owners read their instance's, members
           # and anon read none, the hook is not callable by the signed-in.
