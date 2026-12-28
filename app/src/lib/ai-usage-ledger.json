@@ -3927,6 +3927,21 @@
       "notes": "Tokens not measured."
     },
     {
+      "id": "academy-square-sandbox-connector",
+      "date": "2026-12-28",
+      "task": "Square sandbox connected from one token; student profile for an existing sign-in",
+      "drs": [
+        "DR-2472"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Tokens not measured."
+    },
+    {
       "id": "academy-phase-1-preview",
       "date": "2026-12-27",
       "task": "Poe Properties Academy phase 1: its own address, pages, demo dashboards, holding page; nothing sold, nothing enrolls",

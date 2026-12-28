@@ -76,6 +76,7 @@ export default function Enroll() {
           <p role="status" className="pa-said pa-said-no">
             {said}
           </p>
+          {/student profile|Academy account/.test(said) && <Go to="account">Set up my student profile</Go>}
         </div>
       </div>
     </section>
