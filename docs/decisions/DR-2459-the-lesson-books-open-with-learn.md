@@ -43,11 +43,7 @@ Everyone who opens any of the apps, first those on a phone plan.
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-<<<<<<< HEAD
 | A lesson link opened on a new phone still loads every book first | agent | closed by DR-2460 |
-=======
-| A lesson link opened on a new phone still loads every book first | agent | open: open one lesson with its own file, then the rest; re-review: 2026-12-30 |
->>>>>>> origin/main
 | The governor's boards bring 5.9 MB of records to the first screen | agent | open: load them with Projects; re-review: 2026-12-30 |
 | `learn-courses` is 21 MB, and a file may be 24 | agent | open: split it by department; re-review: 2027-01-05 |
 
