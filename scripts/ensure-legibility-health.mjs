@@ -26,4 +26,5 @@ export default function setup() {
   ensureLegibilityHealth();
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) console.log(ensureLegibilityHealth() ? 'legibility-health: made.' : 'legibility-health: current.');
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1])
+  console.log(ensureLegibilityHealth() ? 'legibility-health: made.' : 'legibility-health: current.');
