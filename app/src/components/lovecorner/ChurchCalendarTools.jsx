@@ -109,7 +109,7 @@ export default function ChurchCalendarTools({
     if (saved > 0 && onChanged) onChanged();
     if (r && r.skipped) setSaid({ kind: 'bad', text: saved > 0 ? `${saved} of ${list.length} were added, then: ${whyNot(r)}` : whyNot(r) });
     else {
-      setSaid({ kind: 'good', text: saved === 1 ? `Added: ${list[0].name}, ${longDate(list[0].date)}.` : `Added ${saved} events to the church calendar.` });
+      setSaid({ kind: 'good', text: r.waits ? 'Not on the church calendar yet: there is no signal. It is kept on this phone and goes by itself.' : saved === 1 ? `Added: ${list[0].name}, ${longDate(list[0].date)}.` : `Added ${saved} events to the church calendar.` });
       done();
     }
   };

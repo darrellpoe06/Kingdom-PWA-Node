@@ -14370,6 +14370,21 @@
       "notes": ""
     },
     {
+      "id": "calendar-and-work-orders-wait-2026-12-28",
+      "date": "2026-12-28",
+      "task": "Calendar events, shelf papers and work orders made with no signal are held and sent once",
+      "drs": [
+        "DR-2468"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "reader-keeps-the-voice-you-chose",
       "date": "2026-11-13",
       "task": "The reader keeps the chosen voice through a NAS hand-off and a rebuilt voice list, skips the end-of-lesson books list, and names what blocks my voice",

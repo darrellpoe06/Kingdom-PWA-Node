@@ -974,6 +974,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     return { ok: true, door: res.row };
   };
 
+  const NOT_SENT = 'Not sent yet: there is no signal. It is kept on this phone and goes by itself when the signal is back. If someone is in danger, call for help now.';
   const WHY_NO_DOOR = {
     'no-instance': 'This property is not attached to an instance yet, so there is nowhere to file it.',
     'no-door': 'Pick one of your properties first.',
@@ -1003,7 +1004,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       for (const f of pics) { const a = await attachPicture(res.row.id, f, ''); if (a && a.ok) saved += 1; }
       for (const f of form.videos || []) await attachVideo(res.row.id, f, '');
     }
-    say(res.ok ? `Work order filed${saved ? ` with ${saved} picture${saved === 1 ? '' : 's'}` : ''}.` : `Could not file it: ${res.reason}`);
+    say(res.waits ? NOT_SENT : res.ok ? `Work order filed${saved ? ` with ${saved} picture${saved === 1 ? '' : 's'}` : ''}.` : `Could not file it: ${res.reason}`);
     refresh();
   };
 
@@ -1085,7 +1086,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       instanceId: d.door.instance_id, tenancyId: d.door.id, body: body.trim(),
       fromRole: realRole === 'owner' ? 'landlord' : realRole === 'field_worker' ? 'worker' : realRole,
     });
-    say(res.ok ? 'Sent, and on the record.' : `Not sent: ${res.reason}`);
+    say(res.waits ? NOT_SENT : res.ok ? 'Sent, and on the record.' : `Not sent: ${res.reason}`);
     refresh();
   };
 
@@ -1095,7 +1096,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
     const res = await postNote(buildTenancyNote({
       instanceId: workDoor.instanceId, tenancyId: workDoor.tenancyId, rentalId: workDoor.rentalId, authorRole: realRole, body, familyOnly,
     }));
-    say(res.ok ? (familyOnly ? 'Note added. Only the family sees it.' : 'Note added to the record.') : `Not saved: ${res.reason}`);
+    say(res.waits ? NOT_SENT : res.ok ? (familyOnly ? 'Note added. Only the family sees it.' : 'Note added to the record.') : `Not saved: ${res.reason}`);
     refresh();
   };
 
@@ -1133,7 +1134,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       instanceId: workDoor.instanceId, requestId, tenancyId: workDoor.tenancyId, rentalId: workDoor.rentalId, outcome, followup, note,
     }));
     if (res.ok && outcome === 'fixed') await setWorkOrderStatus(requestId, 'resolved');
-    say(res.ok ? 'Documented.' : `Not saved: ${res.reason}`);
+    say(res.waits ? NOT_SENT : res.ok ? 'Documented.' : `Not saved: ${res.reason}`);
     refresh();
   };
 

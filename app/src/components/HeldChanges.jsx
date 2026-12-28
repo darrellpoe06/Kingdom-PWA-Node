@@ -16,7 +16,7 @@ const WHY = {
   refused: 'The church’s records did not accept this one.',
 };
 
-export default function HeldChanges() {
+export default function HeldChanges({ alone = false }) {
   const [list, setList] = useState(() => heldChanges());
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -50,8 +50,10 @@ export default function HeldChanges() {
   }, [note]);
   const asks = list.filter((h) => h.why).length;
   if (!list.length && !note) return null;
+  // `alone`: a door with no bottom bar of its own (Poe Properties) gets one of these, only while something waits.
+  const Frame = alone ? 'div' : React.Fragment;
   return (
-    <>
+    <Frame {...(alone ? { className: 'fixed inset-x-0 bottom-0 z-[80] flex justify-end p-2 print:hidden' } : {})}>
       {note && !open && (
         <p
           role="status"
@@ -116,6 +118,6 @@ export default function HeldChanges() {
           )}
         </section>
       )}
-    </>
+    </Frame>
   );
 }
