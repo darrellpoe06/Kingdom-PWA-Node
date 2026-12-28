@@ -32,8 +32,8 @@ The bus team, the choir, service planners, ministry leaders, and class teachers,
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| The church calendar's own form and a member's own records still need the signal | agent | open: put them through the same piece; re-review: 2026-12-29 |
-| The Properties app's work orders and notes still need the signal | agent | open: name which may wait, no money; re-review: 2026-12-30 |
+| The church calendar's own form and a member's own records still need the signal | agent | closed by DR-2468 |
+| The Properties app's work orders and notes still need the signal | agent | closed by DR-2468 |
 | Measured in a browser sized like a phone, not on a real one | Darrell | open: one change in airplane mode; re-review: 2026-12-29 |
 
 ## Verification

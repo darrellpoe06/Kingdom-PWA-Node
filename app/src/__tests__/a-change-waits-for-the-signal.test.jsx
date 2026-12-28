@@ -48,12 +48,16 @@ vi.mock('../lib/supabase.js', () => {
     };
     return q;
   };
-  return { default: { from }, supabase: { from }, onAuthChange: () => () => {} };
+  const auth = { getUser: async () => ({ data: { user: null } }), getSession: async () => ({ data: { session: { user: { id: 'al' } } } }) };
+  const client = { from, auth };
+  return { default: client, supabase: client, onAuthChange: () => () => {}, phoneLoginEmail: () => '', normalizePhone: () => '' };
 });
 
 import { held, heldChanges, sendHeld, sendMine, letGo, withHeld, HOLDS, HELD_KEY } from '../lib/held.js';
 import { keep, keptFor } from '../lib/kept.js';
 import HeldChanges from '../components/HeldChanges.jsx';
+
+vi.mock('../modules/properties/tell-the-landlord.js', () => ({ ringForMessages: () => {}, tellTheLandlord: () => {}, ringForARide: () => {} }));
 
 let me = 'al';
 const signal = (on) => {
@@ -132,6 +136,19 @@ describe('with no signal', () => {
     expect(S.rows.bus_vans[0].capacity).toBe(15);
     expect(heldChanges()).toEqual([]);
   });
+  it('a work order waits, and the note, message and picture with it; assigning someone does not', async () => {
+    const it2 = await import('../modules/properties/cloud.js');
+    const made = await it2.fileWorkOrder({ instance_id: 'home', title: 'Kitchen sink' });
+    expect(made).toMatchObject({ ok: true, waits: true, row: { title: 'Kitchen sink', created_by: 'al' } });
+    expect(await it2.postJobDoc({ request_id: made.row.id, image_data: 'data:image/jpeg;base64,AA' })).toMatchObject({ ok: true, waits: true });
+    expect(await it2.postNote({ body: 'Water is off' })).toMatchObject({ ok: true, waits: true });
+    expect(await it2.postMessage({ instanceId: 'home', tenancyId: 't', body: 'On the way', fromRole: 'landlord' })).toMatchObject({ ok: true, waits: true });
+    expect((await it2.assignWorkOrder(made.row.id, { assignedTo: 'bob' })).ok).toBe(false);
+    expect(heldChanges()).toHaveLength(4);
+    signal(true);
+    expect(await sendHeld()).toBe(4);
+    expect(S.rows.request_documentation[0].request_id).toBe(S.rows.tenant_maintenance_requests[0].id);
+  });
   it('one the church refuses is kept and said, and the others still go', async () => {
     await held.from('bus_vans').update({ capacity: 15 }).eq('id', 'gone-van');
     await held.from('bus_routes').insert({ name: 'North' });
@@ -141,6 +158,15 @@ describe('with no signal', () => {
     expect(heldChanges().map((h) => h.why)).toEqual(['gone']);
     letGo(heldChanges()[0].n);
     expect(heldChanges()).toEqual([]);
+  });
+  it('two changes to one thing, made one after the other, are both this person’s: neither is taken for someone else’s', async () => {
+    S.rows.tenant_maintenance_requests = [{ id: 'job', status: 'submitted', updated_at: '2026-01-01T00:00:00Z' }];
+    const jobs = () => held.from('tenant_maintenance_requests');
+    await jobs().update({ status: 'scheduled', updated_at: new Date(Date.now() + 5000).toISOString() }).eq('id', 'job');
+    await jobs().update({ status: 'resolved', updated_at: new Date(Date.now() + 9000).toISOString() }).eq('id', 'job');
+    signal(true);
+    expect(await sendHeld()).toBe(2);
+    expect(S.rows.tenant_maintenance_requests[0].status).toBe('resolved');
   });
   it('is only ever sent by the person who made it', async () => {
     await held.from('bus_vans').insert({ name: 'Van 2' });
@@ -160,8 +186,8 @@ describe('with no signal', () => {
     expect(r.error).toBeTruthy();
     expect(r.held).toBeUndefined();
   });
-  it('money, the vault, rentals, clinical records and who may open what never wait', async () => {
-    const never = /vault|tlc|bank|money|giving|account|debt|transaction|venue|rental|tenan|member|teacher|role|access|invite|sermon/;
+  it('money, the vault, clinical records, terms, bookings and who may open what never wait', async () => {
+    const never = /vault|tlc|bank|money|giving|account|debt|transaction|venue|rent|tenancies|stays|member|teacher|role|access|invite|sermon|application/;
     expect(Object.keys(HOLDS).filter((t) => never.test(t))).toEqual([]);
     const r = await held.from('choir_members').insert({ display_name: 'Ruth' });
     expect(r.error).toBeTruthy();

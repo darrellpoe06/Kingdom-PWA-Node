@@ -28,6 +28,7 @@
 // the client one gives a plain sentence, the server one is the wall (DR-0060).
 // =============================================================================
 import supabase from './supabase.js';
+import { held } from './held.js'; // where the paper is waits for a signal; a file needs one (DR-2468)
 import { CHURCH_MEMBER_REFUSED_KEYS, normalizeMemberRecord } from './church-member-intake.js';
 import { churchDocumentPath, validateChurchDocument, validateChurchFile } from './church-shelf.js';
 
@@ -224,11 +225,11 @@ export async function saveChurchDocument(doc, instanceId) {
     shared_with_office: doc.sharedWithOffice === true,
   };
   try {
-    const { data, error } = await withTimeout(
-      supabase.from('church_documents').insert(row).select(COLUMNS).single(),
-      RPC_TIMEOUT_MS, 'filing the document');
+    const { data, error, held: waits } = await withTimeout(
+      (row.storage_path ? supabase : held).from('church_documents').insert(row).select(COLUMNS).single(),
+      RPC_TIMEOUT_MS + 2000, 'filing the document');
     if (error) return fail('rpc-error', message(error));
-    return { ok: true, row: fromRow(data) };
+    return { ok: true, row: fromRow(data), ...(waits && { waits }) };
   } catch (e) {
     return fail('network-error', message(e));
   }

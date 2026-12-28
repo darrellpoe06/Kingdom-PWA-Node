@@ -8,7 +8,8 @@
 //   Someone else changed the same thing while it waited: theirs is not written over. The person is asked.
 //   Refused by the church's own rules: said, and never tried again by itself.
 //
-// Only the lists named in HOLDS wait. Money, the vault, clinical records, rentals, and who may open what need the signal.
+// Only the lists named in HOLDS wait. Money, the vault, clinical records, rentals' bookings and terms, and who
+// may open what need the signal.
 import supabase from './supabase.js';
 import { kept, offline, whose } from './kept.js';
 
@@ -52,6 +53,11 @@ export const HOLDS = Object.freeze({
   church_class_lessons: named('Class lesson', 'title'),
   lesson_questions: named('Answer to a question'),
   feedback: named('Your feedback'),
+  church_documents: named('A paper on your shelf', 'title'),
+  tenant_maintenance_requests: named('Work order', 'title'),
+  tenant_messages: named('Message', 'body'),
+  tenancy_notes: named('Note on the record', 'body'),
+  request_documentation: named('Work order picture or note', 'note'),
 });
 
 const shelf = () => {
@@ -269,10 +275,11 @@ export const whenSent = (table, go) => {
   after[table] = go;
 };
 
-async function sendOne(h) {
+async function sendOne(h, ours) {
   const { op } = h;
   const id = eqId(op);
-  if (id && op.kind === 'update' && !h.mine) {
+  // A row this phone just sent was changed last by this person, not by someone else.
+  if (id && op.kind === 'update' && !h.mine && !(ours.has(id) && !h.was)) {
     const now = await send({ table: op.table, kind: 'read', id });
     if (neverArrived(now) || (now.error && lapsed(now))) return 'later';
     if (!now.error && !now.data) return { why: 'gone' };
@@ -297,6 +304,7 @@ export function sendHeld() {
       if (!uid || offline() || !heldChanges(uid).some((h) => !h.why)) return 0;
       const go = async () => {
         const stuck = new Set();
+        const ours = new Set();
         let went = 0;
         for (const { n } of heldChanges(uid)) {
           if (whose() !== uid) break; // someone else signed in: theirs is never sent as this person's
@@ -306,11 +314,12 @@ export function sendHeld() {
             if (h && id) stuck.add(id);
             continue;
           }
-          const r = await sendOne(h);
+          const r = await sendOne(h, ours);
           if (r === 'later') break;
           if (r === 'sent') {
             edit(uid, n, null, h.op.table);
             went += 1;
+            if (id) ours.add(id);
             try {
               after[h.op.table]?.(h.op);
             } catch {

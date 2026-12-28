@@ -64,7 +64,7 @@ export function subscribeOps(onChange) {
     // What the phone last had, and what waits on it, show at once (DR-2466).
     const had = kept('rows:ministry_ops')?.value;
     let rowsNow = Array.isArray(had) ? had : null;
-    const paint = () => { if (rowsNow && !cancelled) onChange(shown('ministry_ops', rowsNow, (r) => toOpsShape(r, myUserId))); };
+    const paint = () => { if (rowsNow && !cancelled) onChange(shown('ministry_ops', rowsNow, (r) => toOpsShape(r, myUserId)).filter((r) => r.ministry !== 'calendar')); };
     paint();
     const fetchAll = async () => {
       // Rows filed under the calendar ministry are the church calendar's events (DR-1585, lib/church-calendar.js), not ops work.
