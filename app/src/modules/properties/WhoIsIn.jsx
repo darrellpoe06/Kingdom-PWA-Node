@@ -124,10 +124,23 @@ export function PeopleWhoWrote({ instanceId, owner = false, onChanged = () => {}
             )}
             <label className={`block mt-2 ${SMALL}`}>
               Answer them
-              <textarea className={FIELD} rows={2} maxLength={4000} value={mine.body} data-testid="wrote-body" onChange={(e) => set({ body: e.target.value })} />
+              <textarea
+                className={FIELD}
+                rows={2}
+                maxLength={4000}
+                value={mine.body}
+                data-testid="wrote-body"
+                onChange={(e) => set({ body: e.target.value })}
+              />
             </label>
             <div className="flex flex-wrap gap-2 mt-2">
-              <button type="button" className={`${PLAIN} ${RING}`} disabled={!!busy || !mine.body.trim()} data-testid="wrote-send" onClick={() => go(p, 'Sent. They can read it now.', () => io.answer(p.id, mine.body.trim()))}>
+              <button
+                type="button"
+                className={`${PLAIN} ${RING}`}
+                disabled={!!busy || !mine.body.trim()}
+                data-testid="wrote-send"
+                onClick={() => go(p, 'Sent. They can read it now.', () => io.answer(p.id, mine.body.trim()))}
+              >
                 Send
               </button>
               {owner && (
@@ -136,13 +149,22 @@ export function PeopleWhoWrote({ instanceId, owner = false, onChanged = () => {}
                   className={`${MAIN} ${RING}`}
                   disabled={!!busy || !mine.home}
                   data-testid="wrote-connect"
-                  onClick={() => go(p, `${p.name} is in ${home?.home || 'their home'} now. You can write to each other.`, () => io.connect({ home: mine.home, askId: p.id, as: mine.as }))}
+                  onClick={() =>
+                    go(p, `${p.name} is in ${home?.home || 'their home'} now. You can write to each other.`, () =>
+                      io.connect({ home: mine.home, askId: p.id, as: mine.as })
+                    )
+                  }
                 >
                   Yes, let them in
                 </button>
               )}
               {owner && (
-                <button type="button" className={`${PLAIN} ${RING}`} disabled={!!busy} onClick={() => go(p, `${p.name} was told we could not match them.`, () => io.notOurs(p.id))}>
+                <button
+                  type="button"
+                  className={`${PLAIN} ${RING}`}
+                  disabled={!!busy}
+                  onClick={() => go(p, `${p.name} was told we could not match them.`, () => io.notOurs(p.id))}
+                >
                   Not one of ours
                 </button>
               )}
@@ -243,12 +265,24 @@ export default function WhoIsIn({ instanceId, owner = false, onChanged = () => {
                 </button>
               )}
               {owner && ['not asked', 'invited'].includes(h.state) && (
-                <button type="button" className={`${PLAIN} ${RING}`} aria-expanded={open === `b${h.tenancy_id}`} data-testid="bring-open" onClick={() => flip(`b${h.tenancy_id}`)}>
+                <button
+                  type="button"
+                  className={`${PLAIN} ${RING}`}
+                  aria-expanded={open === `b${h.tenancy_id}`}
+                  data-testid="bring-open"
+                  onClick={() => flip(`b${h.tenancy_id}`)}
+                >
                   Bring them in
                 </button>
               )}
               {owner && (
-                <button type="button" className={`${PLAIN} ${RING}`} aria-expanded={open === `s${h.tenancy_id}`} data-testid="story-open" onClick={() => flip(`s${h.tenancy_id}`)}>
+                <button
+                  type="button"
+                  className={`${PLAIN} ${RING}`}
+                  aria-expanded={open === `s${h.tenancy_id}`}
+                  data-testid="story-open"
+                  onClick={() => flip(`s${h.tenancy_id}`)}
+                >
                   What happened
                 </button>
               )}

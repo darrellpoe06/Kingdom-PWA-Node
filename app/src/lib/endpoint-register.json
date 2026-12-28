@@ -4,7 +4,7 @@
     "functions": 40,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 411,
+    "tables": 413,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -1873,6 +1873,18 @@
       "definedIn": "infra/supabase/migrations-auto/0303-home-accounts-ready-for-every-family-member.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "home_ask_words",
+      "definedIn": "infra/supabase/migrations-auto/0435-a-tenant-is-connected.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "home_asks",
+      "definedIn": "infra/supabase/migrations-auto/0435-a-tenant-is-connected.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "home_openings",

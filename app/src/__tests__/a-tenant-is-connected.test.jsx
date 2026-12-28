@@ -40,7 +40,21 @@ const ok = (data) => Promise.resolve({ ok: true, data });
 describe('she signs in and nothing matched her', () => {
   it('says which home, writes at once, and sees the answer in the same place', async () => {
     let ask = null;
-    const io = { mine: () => ok(ask), write: vi.fn((body, name, home) => { ask = { state: 'waiting', name, home, words: [{ id: 1, mine: true, body, at: '2026-12-28T21:00:00Z' }, { id: 2, mine: false, body: 'We are on it', at: '2026-12-28T21:01:00Z' }] }; return ok('a'); }) };
+    const io = {
+      mine: () => ok(ask),
+      write: vi.fn((body, name, home) => {
+        ask = {
+          state: 'waiting',
+          name,
+          home,
+          words: [
+            { id: 1, mine: true, body, at: '2026-12-28T21:00:00Z' },
+            { id: 2, mine: false, body: 'We are on it', at: '2026-12-28T21:01:00Z' },
+          ],
+        };
+        return ok('a');
+      }),
+    };
     await show(<MyHomeAsk io={io} />);
     await tap('i-live-here');
     expect(at('ask-send').disabled).toBe(true);
@@ -71,7 +85,17 @@ const HOMES = [
   { tenancy_id: 't3', home: 'Three', home_ref: 'three', who: 'Naomi Reed', phone: null, email: null, state: 'in' },
 ];
 describe('the owner', () => {
-  const wrote = [{ id: 'a1', name: 'Ruth Cole', home: '1 Practice', match: 't1', phone: '5550100100', email: null, words: [{ id: 1, mine: false, body: 'The sink drips', at: '2026-12-28T21:00:00Z' }] }];
+  const wrote = [
+    {
+      id: 'a1',
+      name: 'Ruth Cole',
+      home: '1 Practice',
+      match: 't1',
+      phone: '5550100100',
+      email: null,
+      words: [{ id: 1, mine: false, body: 'The sink drips', at: '2026-12-28T21:00:00Z' }],
+    },
+  ];
   it('sees who wrote, with the matching home chosen, and lets them in with one press', async () => {
     const io = { whoWrote: () => ok(wrote), whoIsIn: () => ok(HOMES), connect: vi.fn(() => ok(null)), answer: vi.fn(() => ok(null)) };
     await show(<PeopleWhoWrote instanceId="i" owner io={io} />);
@@ -88,7 +112,11 @@ describe('the owner', () => {
     expect(io.answer).toHaveBeenCalledWith('a1', 'Coming today');
   });
   it('counts who is in, the ones to act on first, and connects an account that is there', async () => {
-    const io = { whoIsIn: () => ok(HOMES), connect: vi.fn(() => ok(null)), story: () => ok({ in: false, cell: true, email: true, alerts: false, steps: [{ at: '2026-12-28T21:23:00Z', kind: 'cannot open', ok: false }] }) };
+    const io = {
+      whoIsIn: () => ok(HOMES),
+      connect: vi.fn(() => ok(null)),
+      story: () => ok({ in: false, cell: true, email: true, alerts: false, steps: [{ at: '2026-12-28T21:23:00Z', kind: 'cannot open', ok: false }] }),
+    };
     await show(<WhoIsIn instanceId="i" owner io={io} />);
     expect(at('who-is-in-count').textContent).toContain('1 of 3 homes are in');
     expect(box.querySelector('li').textContent).toContain('Ruth Cole');
@@ -135,7 +163,14 @@ describe('adding a tenant from Signups or Contacts', () => {
     expect(r.detail).toContain('in now');
     expect(connect).toHaveBeenCalledWith({ home: 't1', as: 'tenant', user: 'u1' });
     expect(inviteToProperties).not.toHaveBeenCalled();
-    await placePerson({ person: { ...person, account: null }, space, placement: 'tenant', connect, inviteToProperties, home: { id: 't1', label: 'One', ref: 'one' } });
+    await placePerson({
+      person: { ...person, account: null },
+      space,
+      placement: 'tenant',
+      connect,
+      inviteToProperties,
+      home: { id: 't1', label: 'One', ref: 'one' },
+    });
     expect(inviteToProperties.mock.calls[0][0]).toMatchObject({ tenancyId: 't1', scopeRef: 'one' });
   });
   it('a worker is added as before', async () => {

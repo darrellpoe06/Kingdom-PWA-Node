@@ -6,9 +6,22 @@ import { nationalDigits } from '../lib/member-contact.js';
 
 /** The one home that already has this person's email or cell written on it, or null. */
 export function homeFor({ emails = [], phones = [] }, homes = []) {
-  const mail = emails.map((e) => String(e || '').trim().toLowerCase()).filter(Boolean);
+  const mail = emails
+    .map((e) =>
+      String(e || '')
+        .trim()
+        .toLowerCase()
+    )
+    .filter(Boolean);
   const cell = phones.map((p) => nationalDigits(p || '')).filter((d) => d && d.length === 10);
-  const same = homes.filter((h) => mail.includes(String(h.email || '').trim().toLowerCase()) || cell.includes(nationalDigits(h.phone || '')));
+  const same = homes.filter(
+    (h) =>
+      mail.includes(
+        String(h.email || '')
+          .trim()
+          .toLowerCase()
+      ) || cell.includes(nationalDigits(h.phone || ''))
+  );
   return same.length === 1 ? same[0] : null;
 }
 export const asHome = (h) => (h ? { id: h.tenancy_id, label: h.home, ref: h.home_ref } : null);

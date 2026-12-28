@@ -7,7 +7,8 @@ import { newKey, open } from '../../../scripts/sealed-read.mjs';
 const path = new URL('../../../scripts/sovereign-read-over-tailnet.sh', import.meta.url).pathname;
 const sh = readFileSync(path, 'utf8');
 const sealed = /^sealed\(\) \{[\s\S]*?^\}/m.exec(sh)[0];
-const lock = (text, key) => execFileSync('bash', ['-c', `${sealed}\nsealed "$1"`, '_', text], { env: { ...process.env, SEAL: Buffer.from(key).toString('base64') }, encoding: 'utf8' });
+const lock = (text, key) =>
+  execFileSync('bash', ['-c', `${sealed}\nsealed "$1"`, '_', text], { env: { ...process.env, SEAL: Buffer.from(key).toString('base64') }, encoding: 'utf8' });
 
 describe('the lock the house uses, and the key only the asker holds', () => {
   const mine = newKey();

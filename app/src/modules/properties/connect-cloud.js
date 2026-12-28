@@ -10,12 +10,14 @@ const ringing = async (id, r) => {
 };
 export const CONNECT = {
   mine: (c = supabase) => call(c, 'my_home_ask'),
-  write: (body, name, home, c = supabase) => call(c, 'write_about_my_home', { p_body: body, p_name: name || null, p_home: home || null }).then((r) => ringing(null, r)),
+  write: (body, name, home, c = supabase) =>
+    call(c, 'write_about_my_home', { p_body: body, p_name: name || null, p_home: home || null }).then((r) => ringing(null, r)),
   whoWrote: (instanceId, c = supabase) => call(c, 'people_who_wrote', { p_instance: instanceId }),
   answer: (id, body, c = supabase) => call(c, 'answer_somebody', { p_ask: id, p_body: body }).then((r) => ringing(id, r)),
   notOurs: (id, c = supabase) => call(c, 'not_one_of_ours', { p_ask: id }),
   whoIsIn: (instanceId, c = supabase) => call(c, 'who_is_in', { p_instance: instanceId }),
-  connect: ({ home, askId = null, as = 'tenant', user = null }, c = supabase) => call(c, 'connect_to_home', { p_tenancy: home, p_ask: askId, p_as: as, p_user: user }),
+  connect: ({ home, askId = null, as = 'tenant', user = null }, c = supabase) =>
+    call(c, 'connect_to_home', { p_tenancy: home, p_ask: askId, p_as: as, p_user: user }),
   story: (home, c = supabase) => call(c, 'home_story', { p_tenancy: home }),
 };
 
@@ -40,6 +42,9 @@ export const sayStep = (s) => {
 /** What holds them back right now, and what to do. '' when nothing does. */
 export const whatIsNext = (story) => {
   if (!story) return '';
-  if (!story.in) return story.cell || story.email ? 'Not in yet. They get in by signing in with the cell or email on this home.' : 'Not in yet, and no cell or email is written on this home. Add one so they can get in.';
+  if (!story.in)
+    return story.cell || story.email
+      ? 'Not in yet. They get in by signing in with the cell or email on this home.'
+      : 'Not in yet, and no cell or email is written on this home. Add one so they can get in.';
   return story.alerts ? '' : 'In. Their phone will not ring until they turn on alerts, so text them if it cannot wait.';
 };
