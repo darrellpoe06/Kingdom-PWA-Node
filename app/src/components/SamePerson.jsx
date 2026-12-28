@@ -9,7 +9,6 @@ import { nationalDigits } from '../lib/member-contact.js';
 const BTN = 'mt-1 text-xs px-2 py-1 min-h-[44px] border focus:outline focus:outline-2 focus:outline-[#B85838] disabled:opacity-50';
 const WHY = {
   yours: 'These are your own. Join them in My profile, with your PIN.',
-  'two-emails': 'Both already have an email, so they stay as they are. Nothing was changed.',
   'two-vaults': 'Both have a sealed password vault, and one cannot open the other. Nothing was changed.',
   'already-joined': 'One of these was already joined to another account. Nothing was changed.',
 };
@@ -19,12 +18,12 @@ const norm = (n) =>
     .toLowerCase();
 const digits = (p) => nationalDigits(String(p || '')) || '';
 
-/** Pure: the accounts that look like the same person as this one. Never two emails: one account has room for one. */
+/** Pure: the accounts that look like the same person as this one. */
 export function likelySame(row, rows = []) {
   const isPhone = (r) => /@phone\.poetech\.us$/i.test(r.email || '');
   const phoneOf = (r) => digits(isPhone(r) ? r.email.split('@')[0] : r.told_phone);
   return rows.filter((o) => {
-    if (!o.user_id || o.user_id === row.user_id || !(isPhone(o) || isPhone(row)) || o.category === 'our-probe') return false;
+    if (!o.user_id || o.user_id === row.user_id || o.category === 'our-probe') return false;
     const a = norm(row.display_name);
     const sameName = a.includes(' ') && !a.includes('@') && a === norm(o.display_name);
     const sameMail = [row.told_email, isPhone(row) ? '' : row.email].filter(Boolean).some((m) => norm(m) === norm(o.told_email) || norm(m) === norm(o.email));
@@ -40,7 +39,7 @@ export default function SamePerson({ row, rows, label, onDone, found = [], ask =
   const [said, setSaid] = useState('');
   const [join, setJoin] = useState('');
   if (!row.user_id || row.category === 'our-probe') return null;
-  const seen = found.filter((f) => !f.two_emails && !f.yours).map((f) => (f.one === row.user_id ? f.two : f.two === row.user_id ? f.one : null));
+  const seen = found.filter((f) => !f.yours).map((f) => (f.one === row.user_id ? f.two : f.two === row.user_id ? f.one : null));
   const guess = [...new Set([...rows.filter((r) => seen.includes(r.user_id)), ...likelySame(row, rows)])];
   const rest = rows.filter((r) => r.user_id && r.user_id !== row.user_id && r.category !== 'our-probe');
   const picked = rest.find((r) => r.user_id === other);
@@ -172,9 +171,7 @@ export function TwoAccountsList({ rows, label, found, onDone }) {
                 .join(', ')}
               .
             </p>
-            {p.two_emails ? (
-              <p>Both have an email. An account holds one for now, so these stay as they are.</p>
-            ) : p.yours ? (
+            {p.yours ? (
               <p>Yours. Join them in My profile, with your PIN.</p>
             ) : (
               <SamePerson row={p.a} rows={[p.a, p.b]} label={label} onDone={onDone} found={[p]} />

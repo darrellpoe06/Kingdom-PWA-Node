@@ -169,8 +169,20 @@ export default function WaysIn({ missingOnly = false, onAdded = null }) {
             {o.kind === 'phone' ? 'PIN' : 'password'} and the two become one.
           </p>
         ))}
-      {row('email', 'Email', ways.email)}
+      {row('email', 'Email', [ways.email, ...(ways.emails || [])].filter(Boolean).join(', '))}
       {row('phone', 'Cell phone', ways.phones.map(formatPhoneDisplay).join(', '))}
+      {!missingOnly && ways.email && adding !== 'email' && (
+        <button
+          type="button"
+          onClick={() => {
+            setAdding('email');
+            setDone('');
+          }}
+          className="text-sm underline min-h-[44px] text-[#5A5751] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+        >
+          Add another email of mine
+        </button>
+      )}
       {adding && <AddForm key={adding} kind={adding} onAdded={added} />}
       {done && (
         <p role="status" className="text-sm text-[#5A6E3D] mt-2">

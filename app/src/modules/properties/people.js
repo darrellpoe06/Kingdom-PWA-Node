@@ -171,7 +171,7 @@ export function placeable(known = [], name = '', { phone = '', email = '' } = {}
 export function twoOf(person, known = [], same = []) {
   const by = new Map(known.map((k) => [k.user_id, k]));
   const theirs = (k) => k && ((person.userId && k.user_id === person.userId) || (person.contact.kind === 'phone' ? (k.phones || []).includes(ten(person.contact.phone)) : !!k.email && k.email.toLowerCase() === person.contact.label));
-  return same.filter((s) => !s.two_emails && !s.yours).map((s) => ({ one: by.get(s.one), two: by.get(s.two) })).filter((t) => t.one && t.two && (theirs(t.one) || theirs(t.two)));
+  return same.filter((s) => !s.yours).map((s) => ({ one: by.get(s.one), two: by.get(s.two) })).filter((t) => t.one && t.two && (theirs(t.one) || theirs(t.two)));
 }
 
 /**

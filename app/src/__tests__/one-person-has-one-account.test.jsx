@@ -97,12 +97,12 @@ describe('signing up', () => {
 });
 
 describe('two that already exist', () => {
-  it('are offered as one when the name, the email or the number agrees, and never two emails', () => {
+  it('are offered as one when the name, the email or the number agrees, two emails included', () => {
     expect(likelySame(mailRow, [phoneRow, other])).toEqual([]);
     expect(likelySame(mailRow, [{ ...phoneRow, display_name: 'naomi reed' }, other]).map((r) => r.user_id)).toEqual(['p']);
     expect(likelySame(mailRow, [{ ...phoneRow, told_email: 'Naomi.Reed74@example.com' }]).map((r) => r.user_id)).toEqual(['p']);
     expect(likelySame({ ...mailRow, told_phone: '5550100424' }, [phoneRow]).map((r) => r.user_id)).toEqual(['p']);
-    expect(likelySame(mailRow, [{ ...other, display_name: 'Naomi Reed' }])).toEqual([]);
+    expect(likelySame(mailRow, [{ ...other, display_name: 'Naomi Reed' }]).map((r) => r.user_id)).toEqual(['o']);
   });
   it('are asked about, made one, and can be undone', async () => {
     const ask = vi.fn(async (fn) => ({ data: fn === 'admin_same_person' ? { joined: 'j1' } : true }));
@@ -121,7 +121,7 @@ describe('two that already exist', () => {
     expect(ask.mock.calls[1].slice(0, 2)).toEqual(['admin_not_same_person', { p_join: 'j1' }]);
     expect(box.textContent).toContain('two accounts again');
   });
-  it('are listed together with why, across every account, and two emails are only told', async () => {
+  it('are listed together with why, across every account, two emails included', async () => {
     const found = [
       { one: 'm', two: 'p', why: ['name', 'phone-in-hand', 'days'], two_emails: false },
       { one: 'm', two: 'o', why: ['name'], two_emails: true },
@@ -129,7 +129,7 @@ describe('two that already exist', () => {
     await show(<TwoAccountsList rows={[mailRow, phoneRow, other]} found={found} label={(r) => r.display_name || r.email} onDone={() => {}} />);
     expect(box.textContent).toContain('2 pairs of accounts');
     expect(box.textContent).toContain('Why: the same name, opened on the same phone, made in the same days.');
-    expect(box.querySelectorAll('[data-testid="same-person-open"]')).toHaveLength(1);
+    expect(box.querySelectorAll('[data-testid="same-person-open"]')).toHaveLength(2);
   });
 });
 

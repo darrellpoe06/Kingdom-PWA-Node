@@ -14,8 +14,6 @@ const WORDS = {
   'phone-taken': 'That number already opens another account. If it is yours, type the PIN you use with it and the two become one.',
   'email-taken': 'That email already opens another account. If it is yours, type the password you use with it and the two become one.',
   'short-password': 'Choose a password of at least 8 characters.',
-  'has-email': 'This account already has an email.',
-  'two-emails': 'Both accounts already have an email, so they stay as they are. Nothing was changed.',
   'two-vaults': 'Both accounts have a sealed password vault, and one cannot open the other. Nothing was changed.',
   'sign-in-required': 'Sign in first, then add it.',
 };
@@ -85,7 +83,7 @@ export async function myWaysIn(client) {
   try {
     const { data, error } = await client.rpc('my_ways_in');
     if (error || !data) return null;
-    return { email: data.email || '', phones: Array.isArray(data.phones) ? data.phones : [], joinedInto: data.joined_into || null };
+    return { email: data.email || '', emails: Array.isArray(data.emails) ? data.emails : [], phones: Array.isArray(data.phones) ? data.phones : [], joinedInto: data.joined_into || null };
   } catch {
     return null;
   }
