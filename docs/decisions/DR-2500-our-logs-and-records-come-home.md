@@ -26,7 +26,7 @@ What happened, when, and why is read in the app, on our own hardware. No bill is
 
 1. An answer about a person is never printed in an outside log. It is shown in the app to those who may see it.
 2. The log of each check, release and failure is copied to the house and shown in the app in plain words.
-3. The code gets its own copy on the house server. GitHub stays as the backup until the house copy is proven.
+3. Not now: moving every test to the house, or the code off GitHub. The house also runs the live database, so a busy test day could slow the app; and GitHub is the backup and the gate. Darrell, the same day: "I don't want to tear nothing up. I don't want to undermine our processes." Looked at again only if GitHub starts to cost or to fail us.
 4. What stays outside, and why: the front door for poetech.us (the site stays up when the house has no power), phone alerts (Apple and Google carry them), card payments and banks, and videos that already live on YouTube.
 5. Nothing here may cost money. Anything that would is brought to Darrell before it is used.
 
@@ -39,8 +39,8 @@ What happened, when, and why is read in the app, on our own hardware. No bill is
 | Not in the app yet: the logs themselves | links to GitHub | open: copy and show them; re-review: 2026-12-31 |
 | What was already there: the house's own runs and heartbeat | kept, shown on the OpsBoard (DR-1360) | closed |
 | What could be lost: old logs, which GitHub drops with age | not copied yet | open: copy before anything is removed; re-review: 2026-12-31 |
-| Every road in: 99 jobs that only GitHub runs | the house's room for them is not measured | open: measure, then move; re-review: 2027-01-04 |
-| When it fails: the house is down | GitHub stays the backup | closed |
+| Every road in: the jobs GitHub runs | they stay there, on purpose | closed: item 3 says why |
+| When it fails: the house is down | GitHub still has the original | closed |
 | Who watches it | the heartbeat for the house; nothing yet for the copy | open: the copy says its own age; re-review: 2026-12-31 |
 | Signed in as them: an owner reading a log in the app | not built yet | open: with the first screen; re-review: 2026-12-31 |
 
