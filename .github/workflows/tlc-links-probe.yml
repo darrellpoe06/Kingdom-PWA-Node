@@ -1,6 +1,6 @@
 name: TLC links probe
-# Read-only GETs of the TLC door's public links (headshots, profiles, the
-# scheduler), from a runner. A push to this probe branch only; no timer.
+# Read-only looks at the live TLC door and its public links, from a runner.
+# A push to this probe branch only; no timer.
 on:
   push:
     branches: ['probe/tlc-links']
@@ -12,10 +12,17 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: node scripts/tlc-links-probe.mjs
+      - run: npm install --no-save playwright-core@1
+      - run: node scripts/tlc-live-door.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tlc-live
+          path: tlc-live
+          if-no-files-found: ignore
