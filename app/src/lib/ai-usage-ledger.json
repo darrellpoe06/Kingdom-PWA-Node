@@ -4440,6 +4440,21 @@
       "notes": "Rebuilt from held PR 2478. Wall-clock is the session's own reading, no token meter."
     },
     {
+      "id": "our-five-apps",
+      "date": "2026-12-28",
+      "task": "Who used which of our five apps, when, and what they opened",
+      "drs": [
+        "DR-2489"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
       "id": "ll501-lest-thy-brother-should-seem-vile-the-sentence-that-never",
       "date": "2026-12-19",
       "task": "L501 Lest Thy Brother Should Seem Vile: a Living Lesson from an app lesson row on a lecture about mass incarceration and the record after release, whole-Word retrieval first",

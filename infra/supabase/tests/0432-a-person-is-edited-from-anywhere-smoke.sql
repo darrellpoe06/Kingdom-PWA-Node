@@ -43,6 +43,15 @@ BEGIN
   PERFORM pg_temp.want(pg_temp.as_('1', format('SELECT count(*)::text FROM public.persons_rental_places(%L)', pg_temp.u('1'))), '0', 'read by owners');
   PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT public.person_as_written(%L)::text', pg_temp.u('2'))), '{"name": "Ruth Cole", "email": "ruth0432@test.local", "phones": ["5550100432"]}', 'the form reads her as she is');
   PERFORM pg_temp.want(pg_temp.as_('1', format('SELECT public.person_as_written(%L)::text', pg_temp.u('2'))), 'refused', 'and nobody else reads it');
+  -- Who, when, which app, and what.
+  INSERT INTO usage_events (owner, kind, name, at, door) VALUES (pg_temp.u('1'), 'view', 'work', now() - interval '2 days', 'properties'), (pg_temp.u('1'), 'view', 'work', now(), 'properties'),
+    (pg_temp.u('1'), 'view', 'rent', now() - interval '60 days', 'properties'), (pg_temp.u('1'), 'view', 'session-notes', now(), 'tlc'), (pg_temp.u('1'), 'view', 'old', now() - interval '300 days', NULL);
+  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT string_agg((p ->> ''door'') || '' '' || (p ->> ''name'') || '' '' || (p ->> ''opens'') || '' '' || (p ->> ''days'') || '' '' || coalesce((SELECT string_agg((s ->> ''name'') || (s ->> ''n''), '','') FROM jsonb_array_elements(p -> ''screens'') s), ''none''), ''; '' ORDER BY p ->> ''door'') FROM jsonb_array_elements(public.admin_app_use(30) -> ''people'') p WHERE p ->> ''user_id'' = %L', pg_temp.u('1'))),
+    'properties Amos Reed 2 2 work2; tlc Amos Reed 1 1 none', 'each app with what was opened, and never what was opened in the therapy app');
+  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT ((public.admin_where_and_since() -> %L ->> ''since'')::timestamptz < now() - interval ''299 days'')::text', pg_temp.u('1'))), 'true', 'since the first thing on record, not since this sign-in was made');
+  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT public.admin_where_and_since() -> %L -> ''places'' -> 0 ->> ''name''', pg_temp.u('3'))), 'Elsewhere', 'and the place a person holds, by its name');
+  PERFORM pg_temp.want(pg_temp.as_('3', 'SELECT public.admin_app_use(30)::text'), 'refused', 'nobody else reads who used what');
+  PERFORM pg_temp.want(pg_temp.as_('3', 'SELECT public.admin_where_and_since()::text'), 'refused', 'nor since when');
   RAISE NOTICE 'EDIT ANYWHERE SMOKE: PASS';
 END $$;
 ROLLBACK;

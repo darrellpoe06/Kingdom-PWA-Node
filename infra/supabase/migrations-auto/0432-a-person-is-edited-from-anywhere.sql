@@ -82,7 +82,48 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
    ORDER BY i.created_at
 $$;
 
-REVOKE ALL ON FUNCTION public.admin_write_person(uuid, text, text, text, text), public.persons_rental_places(uuid), public.person_as_written(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.admin_write_person(uuid, text, text, text, text), public.persons_rental_places(uuid), public.person_as_written(uuid) TO authenticated;
+/* Since when each person has been with us, and the places they hold: the earliest thing on record, not the age of one sign-in. */
+CREATE OR REPLACE FUNCTION public.admin_where_and_since() RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, auth AS $$
+BEGIN
+  IF auth.uid() IS NULL OR coalesce(user_role_in_instance((SELECT id FROM instances WHERE slug = 'poe-family')), '') <> 'owner' THEN
+    RAISE EXCEPTION 'only an owner of the platform reads this' USING ERRCODE = 'insufficient_privilege'; END IF;
+  RETURN (SELECT coalesce(jsonb_object_agg(u.id, jsonb_build_object(
+      'since', least(u.created_at, (SELECT min(o.created_at) FROM auth.users o WHERE o.id = ANY (accounts_of_person(u.id))), (SELECT min(m.joined_at) FROM instance_members m WHERE m.user_id = u.id),
+                     (SELECT min(e.at) FROM usage_events e WHERE e.owner = u.id), (SELECT min(a.at) FROM audit_log a WHERE a.user_id = u.id)),
+      'places', (SELECT coalesce(jsonb_agg(jsonb_build_object('name', i.display_name, 'slug', i.slug, 'role', m.role) ORDER BY (m.role = 'owner') DESC, m.joined_at), '[]')
+                   FROM instance_members m JOIN instances i ON i.id = m.instance_id WHERE m.user_id = u.id AND i.slug NOT LIKE 'u-%'))), '{}')
+    FROM auth.users u WHERE u.email NOT LIKE '%@joined.poetech.us');
+END $$;
+
+/* Our apps: who, when, which app, and what they opened there. Someone with a place who has not come in is listed too.
+   What a person opened in the therapy app is not told to anybody: only that they were there, and when. */
+CREATE OR REPLACE FUNCTION public.admin_app_use(p_days integer DEFAULT 30) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE from_ timestamptz := now() - make_interval(days => greatest(1, least(coalesce(p_days, 30), 3650)));
+BEGIN
+  IF auth.uid() IS NULL OR coalesce(user_role_in_instance((SELECT id FROM instances WHERE slug = 'poe-family')), '') <> 'owner' THEN
+    RAISE EXCEPTION 'only an owner of the platform reads this' USING ERRCODE = 'insufficient_privilege'; END IF;
+  RETURN (
+    WITH home(door, slug) AS (VALUES ('poetech', 'poe-family'), ('lovecorner', 'colg'), ('moore', 'moore-divahs'), ('tlc', 'tlc-therapy-solutions'), ('tlc', 'tlc'), ('properties', 'poe-properties')),
+    seat AS (
+      SELECT h.door, m.user_id, m.role FROM home h JOIN instances i ON i.slug = h.slug JOIN instance_members m ON m.instance_id = i.id
+      UNION SELECT 'properties', v.claimed_by, CASE v.role_label WHEN 'field_worker' THEN '1099 worker' ELSE v.role_label END FROM property_access_invites v WHERE v.claimed_by IS NOT NULL AND NOT v.revoked),
+    use_ AS (SELECT e.owner, e.door, min(e.at) AS first_at, max(e.at) AS last_at, count(*) FILTER (WHERE e.at >= from_ AND e.kind = 'view') AS opens,
+                    count(DISTINCT (e.at AT TIME ZONE 'America/Chicago')::date) FILTER (WHERE e.at >= from_) AS days
+               FROM usage_events e WHERE e.door IS NOT NULL GROUP BY 1, 2),
+    what AS (SELECT x.owner, x.door, jsonb_agg(jsonb_build_object('name', x.name, 'n', x.n, 'last', x.last_at) ORDER BY x.n DESC, x.name) AS screens
+               FROM (SELECT e.owner, e.door, e.name, count(*) AS n, max(e.at) AS last_at, row_number() OVER (PARTITION BY e.owner, e.door ORDER BY count(*) DESC, e.name) AS r
+                       FROM usage_events e WHERE e.door IS NOT NULL AND e.door <> 'tlc' AND e.kind IN ('view', 'use') AND e.at >= from_ GROUP BY 1, 2, 3) x WHERE x.r <= 12 GROUP BY 1, 2),
+    everyone AS (SELECT owner AS id, door FROM use_ UNION SELECT user_id, door FROM seat)
+    SELECT jsonb_build_object('since', (SELECT min(e.at) FROM usage_events e WHERE e.door IS NOT NULL), 'people', coalesce(jsonb_agg(jsonb_build_object(
+             'door', w.door, 'user_id', w.id, 'name', name_they_gave(w.id), 'at', u.email, 'role', (SELECT string_agg(DISTINCT s.role, ', ') FROM seat s WHERE s.door = w.door AND s.user_id = w.id),
+             'first', use_.first_at, 'last', use_.last_at, 'opens', coalesce(use_.opens, 0), 'days', coalesce(use_.days, 0), 'screens', coalesce(what.screens, '[]')) ORDER BY use_.last_at DESC NULLS LAST), '[]'))
+      FROM everyone w JOIN auth.users u ON u.id = w.id AND u.email NOT LIKE '%@joined.poetech.us' AND u.email <> '15555550100@phone.poetech.us'
+      LEFT JOIN use_ ON use_.owner = w.id AND use_.door = w.door LEFT JOIN what ON what.owner = w.id AND what.door = w.door);
+END $$;
+
+REVOKE ALL ON FUNCTION public.admin_write_person(uuid, text, text, text, text), public.persons_rental_places(uuid), public.person_as_written(uuid), public.admin_where_and_since(), public.admin_app_use(integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_write_person(uuid, text, text, text, text), public.persons_rental_places(uuid), public.person_as_written(uuid), public.admin_where_and_since(), public.admin_app_use(integer) TO authenticated;
 COMMIT;
 NOTIFY pgrst, 'reload schema';
