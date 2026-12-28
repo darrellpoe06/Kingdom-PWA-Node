@@ -41,6 +41,13 @@ for (const [name, w, h] of SIZES) {
   const line = `${name} ${w}x${h}: theme=${m.theme} overflow=${m.over}px errors=${errs.length} telehealth=${m.tele} in-person=${m.inPerson} team-line=${m.team} faith-if-desired=${m.faith} sign-in-offered=${m.signIn} staff-screens-shown=${JSON.stringify(m.staff)}`;
   (m.theme === 'tlcblue' && m.over === 0 && errs.length === 0 && m.inPerson === 0 && m.staff.length === 0 ? ok : fail)(line);
   if (errs.length) console.log('     ' + errs.slice(0, 3).join(' | '));
+  // Headshots are lazy: bring each card on screen, wait, then count what really drew (all seven expected).
+  await p.evaluate(async () => { for (const i of document.querySelectorAll('#tlc-find-team img')) { i.scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 400)); if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 15000); }); } });
+  const faces = await p.evaluate(() => [...document.querySelectorAll('#tlc-find-team a')].map((c) => { const i = c.querySelector('img'); return { who: (c.querySelector('h3, h4, strong')?.innerText || c.innerText.split('\n')[0]).trim(), w: i ? i.naturalWidth : 0 }; }));
+  const drawn = faces.filter((f) => f.w > 0).length;
+  (faces.length === 7 && drawn === 7 ? ok : fail)(`${name}: headshots drawn ${drawn} of ${faces.length} cards ${JSON.stringify(faces)}`);
+  await p.locator('#tlc-find-team').screenshot({ path: `${out}/${name}-4-team.png` }).catch(() => {});
+  if (name === 'phone' || name === 'desktop') { const j = await p.locator('#tlc-find-team').screenshot({ type: 'jpeg', quality: 55, scale: 'css' }).catch(() => null); if (j) { console.log(`STILL-BEGIN ${name}-4-team`); console.log(j.toString('base64')); console.log(`STILL-END ${name}-4-team`); } }
   await still(p, `${name}-2-home`); if (name === 'phone' || name === 'fold-cover') await still(p, `${name}-3-home-full`, true);
   if (!links) links = m;
   await ctx.close();
@@ -55,7 +62,6 @@ if (links) {
   for (const l of uniq) { const r = await get(l.href); (r.s === 200 ? ok : fail)(`link ${l.href} -> ${r.s} ${r.final}`); }
   const heads = links.imgs.filter((i) => /zyrosite|headshot|team/i.test(i.src));
   console.log(`live home images: ${links.imgs.length}; ${links.imgs.filter((i) => i.w === 0).length} failed to load`);
-  for (const i of links.imgs.filter((x) => x.w === 0)) fail(`image did not load: ${i.alt} ${i.src}`);
   console.log(`     headshot-like images loaded: ${heads.filter((i) => i.w > 0).length}`);
 }
 // The client portal: does the address open the practice's portal, behind a sign-in?
