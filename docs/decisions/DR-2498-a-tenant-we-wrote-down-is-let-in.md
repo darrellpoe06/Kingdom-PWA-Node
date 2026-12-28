@@ -46,6 +46,8 @@ Accepted risk, the same as an invitation today (0151): the house does not send a
 | Who watches it: nobody was told | Team talk says who came in | open: a daily count of tenants not in; re-review: 2026-12-30 |
 | An address is not proven with a code | the owners are told each time | open: send a code once email sending is on; re-review: 2027-01-08 |
 
+**Found 5:18 PM by a practice tenant walked through the real screens:** once in, she read "Nobody lives at this door yet". The page hides what came before a tenancy began (0306, October 21), and `loadMyDoors` never read that date, so every real tenant's messages and work orders were hidden. Fixed; `a-tenant-sees-what-the-app-loads.test.js` holds the read and the page together. Also: nobody is asked for a name we already hold (DR-2473).
+
 ## Verification
 
 `0433-a-tenant-we-wrote-down-is-let-in-smoke.sql` signs in as each person on the full database: by email, by cell, twice, one address under two names, a home already taken, and after access is taken away. `a-tenant-comes-home.test.jsx` places the box at every position on five widths.

@@ -1,7 +1,8 @@
-// The boxes of "Add my details" (DR-2473): only what is missing, saved to the one profile the person already has.
+// The boxes behind that button (DR-2473): only what is missing, saved to the one profile the person already has.
 import React, { useState } from 'react';
 import { photoThumbFromFile, loadMyProfile, saveMyProfile } from '../lib/profiles-sync.js';
 import { isLikelyImageFile } from '../lib/image.js';
+import { addWords } from '../lib/my-details.js';
 import { saveMyName } from '../lib/person-name.js';
 import WaysIn from './WaysIn.jsx';
 
@@ -56,8 +57,13 @@ export default function FinishDetailsForm({ profile, missing, onSaved, onClose }
   };
   return (
     <>
-      <h2 className="text-lg font-semibold">My details</h2>
-      <p>You can add: {missing.map((m) => m.label.toLowerCase()).join(', ')}. It goes on the account you have.</p>
+      <h2 className="text-lg font-semibold">{addWords(missing)}</h2>
+      <p>
+        This is for you, the person signed in.{' '}
+        {(needs('phone') || needs('email')) && 'A cell phone and an email each open this same account, so you still get in if you lose one. '}
+        {needs('photo') && 'Your picture shows beside your name. '}
+        You can leave it as it is.
+      </p>
       {(askName || needs('photo')) && (
         <form onSubmit={save} className="mt-2 space-y-3" data-testid="finish-details-form">
           {askName && (
