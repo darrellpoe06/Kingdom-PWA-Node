@@ -40,3 +40,11 @@ Changing TLC's look can no longer reach FOS Money or the main app through sync. 
 | A door applying the main app's look | overwrote its own | closed: skipped inside a door |
 | A look already contaminated on an account | stays | open: not distinguishable from a deliberate choice, so left alone; pick a look once in the main app. `re-review: 2027-01-31` |
 | Other devices that already pulled the old snapshot | keep the look they pulled | open: same one-time pick on each. `re-review: 2027-01-31` |
+| Every surface: all four places the snapshot carries a look | the test fails if one is removed | closed |
+| Every person: one with several devices | each device keeps what it pulled until a look is picked | open: as below. `re-review: 2026-12-31` |
+| Not in the app yet: a new account | carries no look, so nothing is applied | closed |
+| What was already there: each door's own look and the main app's choice | kept, nothing is reset | closed |
+| What could be lost: a look the person chose | nothing is erased | closed |
+| Every road in: Moore Divahs, which this record does not name | not looked at in this record | open: check it. `re-review: 2026-12-31` |
+| When it fails: the wrong look shows | picking a look once in the main app sets it | closed |
+| Who watches it | the test, on every release | closed |

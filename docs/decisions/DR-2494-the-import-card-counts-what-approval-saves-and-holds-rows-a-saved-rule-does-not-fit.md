@@ -41,3 +41,11 @@ Fewer surprises at approval: the number on the button is the number written. A r
 | Uncategorized rows (127 of 201 in the real file) | added as Other | open: unchanged on purpose, they do not change how money is counted. `re-review: 2027-01-31` |
 | The saved rule itself (too broad a payee key) | stays as saved | open: not edited without approval; the card names it per row. `re-review: 2027-01-31` |
 | Posted-to-pending matching for bank downloads | only for screenshots | open: not added in this fix. `re-review: 2027-01-31` |
+| Every surface: the card, its button and what is written | one status per row, read by all three | closed |
+| Every person: a second person who approves | not looked at in this record | open: check it. `re-review: 2026-12-31` |
+| Not in the app yet: a first import with nothing saved | tested: 25 new, 25 written | closed |
+| What was already there: saved rules, records, balances | unchanged | closed |
+| What could be lost: a held row nobody comes back to | it stays on the card with its reason; whether it is still there after the card is closed was not looked at | open: check it. `re-review: 2026-12-31` |
+| Every road in: screenshots | keep their own matching, as the last row says | closed |
+| When it fails: a rule does not fit | the row is held and says why | closed |
+| Who watches it | the test, on every release | closed |
