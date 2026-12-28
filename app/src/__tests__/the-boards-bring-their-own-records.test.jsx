@@ -39,10 +39,13 @@ describe('the records', () => {
   it.each(['poe-financial-mvp-v28.jsx', 'components/ChurchHome.jsx', 'modules/properties/PropertiesApp.jsx'])('are not in the first screen of %s', (entry) => {
     expect(reaches(entry, 'build-manifests.js')).toBe(null);
   });
-  it.each(['BuildBoard', 'PerpetualReport', 'AriReview', 'GovernanceQueue', 'OperationsIntelligence', 'Discussions', 'ReviewsPeek'])('come with %s', (board) => {
-    expect(reaches(`components/${board}.jsx`, 'build-manifests.js')).toMatch(/^lib\/build-manifests\.js/);
-    expect(readFileSync(join(SRC, 'components/BoardsLazy.jsx'), 'utf8')).toContain(`import('./${board}.jsx')`);
-  });
+  it.each(['BuildBoard', 'PerpetualReport', 'AriReview', 'GovernanceQueue', 'OperationsIntelligence', 'Discussions', 'ReviewsPeek'])(
+    'come with %s',
+    (board) => {
+      expect(reaches(`components/${board}.jsx`, 'build-manifests.js')).toMatch(/^lib\/build-manifests\.js/);
+      expect(readFileSync(join(SRC, 'components/BoardsLazy.jsx'), 'utf8')).toContain(`import('./${board}.jsx')`);
+    }
+  );
 });
 
 describe('a screen that reads the ledger', () => {
