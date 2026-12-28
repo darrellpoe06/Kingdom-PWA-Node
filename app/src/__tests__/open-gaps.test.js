@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { daysLate, gapRows, openGaps, refusal } from '../../../scripts/open-gaps.mjs';
 
-const md = (rows) => `# DR-9001\n\nre-review: 2020-01-01 in the words is history.\n\n## Gaps\n\n| Where | Before | After |\n| --- | --- | --- |\n${rows.join('\n')}\n\n## Verification\n\n| not | a | gap: open |\n`;
+const md = (rows) =>
+  `# DR-9001\n\nre-review: 2020-01-01 in the words is history.\n\n## Gaps\n\n| Where | Before | After |\n| --- | --- | --- |\n${rows.join('\n')}\n\n## Verification\n\n| not | a | gap: open |\n`;
 const rec = (rows) => [{ id: 'DR-9001', md: md(rows) }];
 
 describe('what is still open', () => {

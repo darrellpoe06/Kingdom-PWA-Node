@@ -86,6 +86,7 @@ if (process.argv[1] === import.meta.filename) {
     for (const g of gaps.filter((x) => daysLate(x, day) < 0).slice(0, 25)) console.log(`- ${line(g, day)}`);
   } else {
     console.log(`OPEN GAPS: ${due.length} due now, ${gaps.length} open in all. These come before new work (DR-2486).`);
-    for (const g of [...due, ...gaps.filter((x) => daysLate(x, day) < 0 && daysLate(x, day) >= -2)].slice(0, 30)) console.log(`- ${line(g, day).slice(0, 260)}`);
+    for (const g of [...due, ...gaps.filter((x) => daysLate(x, day) < 0 && daysLate(x, day) >= -2)].slice(0, 30))
+      console.log(`- ${line(g, day).slice(0, 260)}`);
   }
 }
