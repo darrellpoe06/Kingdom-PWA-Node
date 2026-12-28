@@ -3927,6 +3927,21 @@
       "notes": "Tokens not measured."
     },
     {
+      "id": "academy-content-and-delivery",
+      "date": "2026-12-28",
+      "task": "Book import, holder-only downloads, printed-book orders, fillable worksheets, draft policies",
+      "drs": [
+        "DR-2474"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 40,
+      "notes": "Tokens not measured."
+    },
+    {
       "id": "academy-phase-1-preview",
       "date": "2026-12-27",
       "task": "Poe Properties Academy phase 1: its own address, pages, demo dashboards, holding page; nothing sold, nothing enrolls",

@@ -40,7 +40,8 @@ export function payoff(balance, annualPct, monthly) {
 export const lines = (text) =>
   String(text || '')
     .split('\n')
-    .map((l) => l.split(',').map((p) => p.trim()))
+    // "Card, 2,500, 24" is split at comma-space, so a thousands comma stays inside its number.
+    .map((l) => l.split(/,\s/.test(l) ? /,\s+|;/ : /[,;]/).map((p) => p.trim()))
     .filter(([name, first]) => name && num(first) > 0)
     .map(([name, ...rest]) => ({ name, values: rest.map(num) }));
 

@@ -15,7 +15,7 @@ const rows = {
 };
 vi.mock('../lib/supabase.js', () => {
   const table = (name) => {
-    const q = { select: () => q, eq: () => q, order: () => q, then: (f, r) => Promise.resolve({ data: rows[name], error: null }).then(f, r) };
+    const q = { select: () => q, eq: () => q, neq: () => q, order: () => q, then: (f, r) => Promise.resolve({ data: rows[name], error: null }).then(f, r) };
     return q;
   };
   const session = { user: { id: 'u1', email: 'steward@example.org' } };
