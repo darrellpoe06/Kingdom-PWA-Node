@@ -2061,7 +2061,7 @@ function ReaderInstance({ isOwner = false, view, churchView, booksView, onOpenLe
       case 'voice':
         if (usable.length < 2 || !voiceNow) return null;
         return { icon: <UiIcon name="volume" />, word: railWord(voiceNow.label), title: `Voice: ${voiceNow.label} — tap for the next`, onClick: () => setVoiceId(nextInCycle(usable.map((c) => c.id), voiceNow.id)) };
-      case 'colors':
+      case 'colors': if (themesForScope().length < 2) return null; // one look, no switch
         return { icon: '◐', word: railWord(themeNow.label), title: `Colors: ${themeNow.label} — tap for the next; dark reads easier at night`, onClick: () => setTheme(nextInCycle(themesForScope().map((t) => t.key), themeNow.key)) };
       case 'highlight':
         return { icon: '▮', word: followPrefs.highlight === 'off' ? 'No light' : 'Lit', on: followPrefs.highlight !== 'off', title: 'Light the sentence being read', onClick: () => setHighlight(followPrefs.highlight === 'off' ? 'sentence' : 'off') };

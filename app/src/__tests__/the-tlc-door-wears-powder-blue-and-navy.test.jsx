@@ -241,15 +241,15 @@ describe('a practice with a team, by telehealth (the practice, 2026-12-28)', () 
 });
 
 describe('TLC keeps its own identity', () => {
-  it('offers and obeys only TLC looks inside the door; a saved family palette is ignored', async () => {
+  it('obeys only the light powder-blue look inside the door; a saved family palette is ignored', async () => {
     const t = await import('../lib/theme-css.js');
     t.setThemeScope('tlc', t.TLC_DEFAULT_THEME);
     try {
-      for (const other of ['night', 'midnight', 'cream', 'lovecorner']) {
+      for (const other of ['night', 'midnight', 'cream', 'lovecorner', 'tlc']) {
         localStorage.setItem('poe-theme-pref:tlc', other);
         expect(t.readThemePref()).toBe('tlcblue');
       }
-      expect(t.themesForScope().map((x) => x.key)).toEqual(['tlc', 'tlcblue']);
+      expect(t.themesForScope().map((x) => x.key)).toEqual(['tlcblue']);
     } finally { t.setThemeScope(''); localStorage.clear(); }
     expect(t.themesForScope()).toHaveLength(t.THEMES.length);
   });

@@ -21,7 +21,9 @@ Inside TLC only. Other doors and the family app's own palette choice are unchang
 
 ## Decision
 
-1. The TLC door offers and obeys two looks, `tlcblue` (default) and `tlc` (ivory & forest).
+1. The TLC door is locked to `tlcblue`: no palette picker, text size stays, saved palettes are ignored.
+6. A clean app bar; brand said once; scheduling in the hero; wider desktop; large clinician portraits.
+7. On phones the clinical team and services open on demand. Join the team lives under Careers.
 2. TLC screens inside PoeTech are boxed in `tlcblue`; its rules are repeated one attribute deeper so they win there.
 3. Colors: powder #DCECF5, soft white #FAFCFE, navy #183B56, gold #C5A574, cream #F7F4EF.
 4. Burgundy, brown and burnt red left on TLC screens are repainted.

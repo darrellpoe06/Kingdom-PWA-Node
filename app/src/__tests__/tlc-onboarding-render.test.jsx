@@ -392,7 +392,7 @@ describe('a client account sees only what a client needs (DR-0350; Darrell: "whe
       await mount(createElement(TlcPublicDoor));
       await settle();
       const tabs = (await waitForSome(() => Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC app sections"] [role="tab"]')))).map((t) => t.textContent.trim());
-      expect(tabs).toEqual(['Find your therapist', 'Mental skills', 'Join the team']);
+      expect(tabs).toEqual(['Find your therapist', 'Mental skills', 'Careers']);
       for (const bad of ['Inquiries', 'Client Growth', 'Revenue', 'Team', 'Assistant', 'Onboarding', 'Training']) expect(tabs).not.toContain(bad);
       for (const bad of ['Pre-Intake Inquiry', 'Independent Contractor Handbook', 'Launch board', 'Governance']) expect(container.textContent).not.toContain(bad);
     } finally { roleState = keep; }
@@ -425,7 +425,7 @@ describe('the TLC app carries the office workflows on ONE slider (DR-0344)', () 
     await mount(createElement(TlcPublicDoor));
     await settle();
     const tabs = (await waitForSome(() => Array.from(container.querySelectorAll('[role="tab"]')))).map((t) => t.textContent.trim());
-    expect(tabs).toEqual(['Find your therapist', 'Mental skills', 'Join the team']);
+    expect(tabs).toEqual(['Find your therapist', 'Mental skills', 'Careers']);
     roleState = { ...roleState, role: 'admin', instanceId: 'i1' };
     session = null;
   });

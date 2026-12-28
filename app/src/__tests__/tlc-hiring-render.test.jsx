@@ -108,7 +108,7 @@ describe('the door: Join the team', () => {
     // the door leads with the clinical team; Join the team is its own tab on the visitor's slider
     expect(container.textContent).toContain('Match a Preferred Provider');
     const tabs = Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC door sections"] [role="tab"]'));
-    expect(tabs.map((t) => t.textContent.trim())).toEqual(['Find your therapist', 'Mental skills', 'Join the team']);
+    expect(tabs.map((t) => t.textContent.trim())).toEqual(['Find your therapist', 'Mental skills', 'Careers']);
     await click(tabs[2]);
     await settle();
     const text = container.textContent;
@@ -146,7 +146,7 @@ describe('the door: Join the team', () => {
     const { default: TlcPublicDoor } = await import('../components/TlcPublicDoor.jsx');
     await mount(createElement(TlcPublicDoor));
     await settle();
-    const jobsTab = Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC door sections"] [role="tab"]')).find((t) => /Join the team/.test(t.textContent));
+    const jobsTab = Array.from(container.querySelectorAll('[role="tablist"][aria-label="TLC door sections"] [role="tab"]')).find((t) => /Careers/.test(t.textContent));
     expect(jobsTab.getAttribute('aria-selected')).toBe('true');
     expect(container.textContent).toContain('Open positions');
     // the asked-for posting opens its Apply form straight away, and counts its view

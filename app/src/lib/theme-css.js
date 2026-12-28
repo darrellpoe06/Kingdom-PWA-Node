@@ -409,14 +409,14 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="tlc"] .poe-selected{background-color:#2E4A3C!important;color:#FFFFFF!important;border-color:#2E4A3C!important}
 /* champagne is a rule and a fill, never text on paper: the heading rule,
    the active tab on the forest rail; its text form is #7A6230 (5.19) */
-[data-theme="tlc"] .section-title-wrapper{border-color:#C5A574!important}
+[data-theme="tlc"] .section-title-wrapper{border-color:#C7B27A!important}
 [data-theme="tlc"] [data-testid="top-nav-tabs"] .border-\\[\\#B85838\\]{border-color:#2E4A3C!important}
 [data-theme="tlc"] .text-\\[\\#D97706\\]{color:#7A6230!important}
 [data-theme="tlc"] .text-\\[\\#8A6E1F\\]{color:#7A6230!important}
 [data-theme="tlc"] .chrome-dock[data-in-reader="false"]{background-color:#2E4A3C!important}
 [data-theme="tlc"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *){background-color:transparent!important;border-color:transparent!important;color:#F4F2ED!important}
-[data-theme="tlc"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *):hover{border-color:#C5A574!important}
-[data-theme="tlc"] .chrome-dock[data-in-reader="false"] .poe-dock-btn-on:not(.poe-dock-menu *){background-color:#C5A574!important;border-color:#C5A574!important;color:#2A2B27!important}
+[data-theme="tlc"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *):hover{border-color:#C7B27A!important}
+[data-theme="tlc"] .chrome-dock[data-in-reader="false"] .poe-dock-btn-on:not(.poe-dock-menu *){background-color:#C7B27A!important;border-color:#C7B27A!important;color:#2A2B27!important}
 [data-theme="tlc"] .chrome-dock[data-in-reader="false"] .poe-dock-btn:not(.poe-dock-menu *) .poe-dock-accent{color:#E9DDB8!important}
 /* the focus ring and the picker's selected ring wear the forest too — seen on
    the live door as the one rust-orange left on an otherwise forest page */
@@ -1021,8 +1021,9 @@ export function carryThemeIntoScope() {
   } catch { /* private mode */ }
 }
 // TLC WEARS ONLY TLC (DR-2475; the practice, 2026-12-28: its own identity, no dark brown, black, burgundy or
-// red). Inside the TLC door only these two looks are offered or obeyed; a family palette saved there is ignored.
-export const TLC_LOOKS = ['tlcblue', 'tlc'];
+// red; light whatever was saved). Inside the TLC door only this look is obeyed: a palette saved there or in the
+// family app is ignored.
+export const TLC_LOOKS = ['tlcblue'];
 const inScope = (key) => themeScope !== 'tlc' || TLC_LOOKS.includes(key);
 /** The palettes a picker offers where it stands. */
 export function themesForScope() { return THEMES.filter((t) => inScope(t.key)); }

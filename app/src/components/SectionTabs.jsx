@@ -152,8 +152,10 @@ export default function SectionTabs({
           : `px-3 py-2 my-1 whitespace-nowrap rounded-lg transition-colors focus:outline focus:outline-2 focus:outline-[#B85838] inline-flex items-center gap-1.5 text-sm ${on ? 'poe-selected bg-[#1A1815] text-white font-medium' : 'text-[#5A5751] hover:text-[#1A1815] hover:bg-white'}`;
         const btnCls = chipClassName ? `${cls} ${chipClassName}` : cls;
         return (
+          <React.Fragment key={s.id}>
+          {/* An optional heading inside the strip: a door that separates its office tools names them (TLC). */}
+          {s.groupStart ? <span role="presentation" className="shrink-0 mx-1 pl-3 border-l border-[#C9BFA8] text-[0.625rem] uppercase tracking-wider font-semibold text-[#5A5751] whitespace-nowrap">{s.groupStart}</span> : null}
           <button
-            key={s.id}
             type="button"
             ref={(el) => {
               btnRefs.current[s.id] = el;
@@ -180,6 +182,7 @@ export default function SectionTabs({
               </span>
             ) : null}
           </button>
+          </React.Fragment>
         );
       })}
     </TabScroll>
