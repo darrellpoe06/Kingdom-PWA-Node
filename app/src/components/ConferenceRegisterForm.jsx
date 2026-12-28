@@ -64,7 +64,7 @@ export default function ConferenceRegisterForm({ conferenceName = '', source = '
         {/* OPTIONAL second step of the funnel: create an account so this very
             registration carries into app membership. Skipping it changes nothing —
             the registration above is already saved. */}
-        <ConferenceAccountOnRamp regId={regId} name={form.name} email={form.email} />
+        <ConferenceAccountOnRamp regId={regId} name={form.name} email={form.email} phone={form.phone || ''} />
       </div>
     );
   }
