@@ -7,12 +7,13 @@
 // tries again.
 import { verifySquareSignature, squareBase, squareHeaders } from '../_lib/square.js';
 import { squareEnv, database, LIMIT_MS } from './academy-checkout.js';
+import { confirmOrder } from '../_lib/academy-mail.js';
 
 const asStr = (v) => (typeof v === 'string' ? v : '');
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const cents = (money) => (money?.currency === 'USD' && Number.isInteger(money.amount) ? money.amount : null);
 
-export async function onRequestPost({ request, env = {} }) {
+export async function onRequestPost({ request, env = {}, waitUntil }) {
   const key = asStr(env.ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY);
   if (!key || !env.ACADEMY_SQUARE_ACCESS_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_KEY) return json({ error: 'not-open' }, 503);
   const body = await request.text();
@@ -30,6 +31,12 @@ export async function onRequestPost({ request, env = {} }) {
     const payment = event?.data?.object?.payment;
     if (/^payment\.(created|updated)$/.test(event?.type) && payment?.status === 'COMPLETED' && payment.id && payment.order_id) {
       const result = await rpc('academy_fulfil_order', { p_square_order: payment.order_id, p_payment: payment.id, p_amount: cents(payment.amount_money) });
+      // Only the first word that pays an order sends mail. A mail failure never undoes a purchase.
+      if (result === 'paid') {
+        const mail = confirmOrder(db, env, payment.order_id).catch((e) => console.warn(`academy order mail failed: ${e?.message}`));
+        if (waitUntil) waitUntil(mail);
+        else await mail;
+      }
       return json({ received: true, result });
     }
     const refund = event?.data?.object?.refund;

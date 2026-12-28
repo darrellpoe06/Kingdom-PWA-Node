@@ -148,3 +148,17 @@ export async function loadDownloads(client, { ms } = {}) {
   }
   return { ok: true, files };
 }
+
+/** Published lessons the steward marked as free. The database answers only a signed-in person. */
+export async function loadFreeLessons(client, { ms } = {}) {
+  return call(
+    client
+      .from('academy_lessons')
+      .select('id, course_id, chapter, title')
+      .eq('free_preview', true)
+      .eq('status', 'published')
+      .order('chapter')
+      .order('position'),
+    ms
+  );
+}

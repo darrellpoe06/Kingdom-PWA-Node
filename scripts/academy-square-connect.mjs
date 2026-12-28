@@ -28,6 +28,12 @@ function client(token, fetchImpl) {
   };
 }
 
+/** Order email is installed only when both of its secrets exist. It uses its own sender, not the family mailbox. */
+export const mailSettings = (env) =>
+  env.ACADEMY_MAIL_ADDRESS && env.ACADEMY_MAIL_APP_PASSWORD
+    ? { ACADEMY_MAIL_ADDRESS: env.ACADEMY_MAIL_ADDRESS, ACADEMY_MAIL_APP_PASSWORD: env.ACADEMY_MAIL_APP_PASSWORD }
+    : {};
+
 export async function connect(token, { fetchImpl = fetch, idempotencyKey = `academy-${Date.now()}` } = {}) {
   if (!token) throw new Error('The secret ACADEMY_SQUARE_SANDBOX_TOKEN is empty.');
   const square = client(token, fetchImpl);
@@ -80,7 +86,9 @@ async function main([step, file]) {
   if (step === 'connect') {
     const { settings, subscriptionId } = await connect(token);
     for (const name of ['ACADEMY_SQUARE_LOCATION_ID', 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY']) console.log(`::add-mask::${settings[name]}`);
-    writeFileSync(file, JSON.stringify(settings), { mode: 0o600 });
+    const mail = mailSettings(process.env);
+    writeFileSync(file, JSON.stringify({ ...settings, ...mail }), { mode: 0o600 });
+    console.log(mail.ACADEMY_MAIL_ADDRESS ? 'Order email settings will be installed.' : 'No mail secrets: order email stays off.');
     writeFileSync(`${file}.subscription`, subscriptionId);
     console.log('Sandbox token accepted, location found, webhook subscription ready.');
   } else if (step === 'test') {
