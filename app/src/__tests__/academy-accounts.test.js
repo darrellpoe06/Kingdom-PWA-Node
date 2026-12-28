@@ -87,3 +87,14 @@ describe('the profile', () => {
     expect(c.rpc).toHaveBeenCalledWith('academy_register', { p_full_name: 'Ada', p_marketing: false });
   });
 });
+
+describe('an existing sign-in becomes a student', () => {
+  it('registers with a name through the database’s own function', async () => {
+    const calls = [];
+    const client = { rpc: async (...a) => (calls.push(a), { data: 'u', error: null }) };
+    const { becomeStudent } = await import('../modules/academy/account.js');
+    expect((await becomeStudent(client, { name: ' Ada ', marketing: false })).ok).toBe(true);
+    expect(calls).toEqual([['academy_register', { p_full_name: 'Ada', p_marketing: false }]]);
+    expect((await becomeStudent(client, { name: '  ' })).ok).toBe(false);
+  });
+});

@@ -26,11 +26,7 @@ Updated 2026-12-28. Order follows the Phase 2 brief.
 
 ## Needed from the owner
 - A Google App Password for the sender address, saved as the repository secret SMTP_APP_PASSWORD (never in chat); without it no verification or reset email is sent
-- Square sandbox settings, entered in Cloudflare as secrets on the site's Pages project (never in this repository or in chat):
-  `ACADEMY_SQUARE_ACCESS_TOKEN` (sandbox access token), `ACADEMY_SQUARE_LOCATION_ID` (sandbox location),
-  `ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY`, `ACADEMY_SQUARE_WEBHOOK_URL` = `https://poetech.us/api/academy-square-webhook`,
-  `ACADEMY_SQUARE_ENV` = `sandbox`, `ACADEMY_CHECKOUT` = `test`. The signature key comes from a sandbox webhook
-  subscription at that address for `payment.created`, `payment.updated`, `refund.created`, `refund.updated`.
-  The site must be redeployed after they are entered.
+- Square sandbox access token, saved as the repository Actions secret `ACADEMY_SQUARE_SANDBOX_TOKEN` (never in a file
+  or in chat). The "Academy — connect Square sandbox" workflow does the rest (DR-2472).
 - Approval of final policies, live payments and public launch
 - Recorded audio and video (none exists yet), and approval before any paid voice or video service

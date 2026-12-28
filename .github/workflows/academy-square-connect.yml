@@ -1,0 +1,65 @@
+# Connects the Academy checkout to Square's SANDBOX (test money only). The owner saves one repository secret,
+# ACADEMY_SQUARE_SANDBOX_TOKEN; this does the rest. It refuses to touch a checkout that is already live.
+# Dispatch-only. The log is public: the script masks and never prints a secret value.
+name: Academy — connect Square sandbox
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: academy-square-connect
+  cancel-in-progress: false
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SQUARE_TOKEN: ${{ secrets.ACADEMY_SQUARE_SANDBOX_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      CHECKOUT: https://poetech.us/api/academy-checkout
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Refuse if real payments are already on
+        run: |
+          MODE=$(curl -sS --max-time 30 "$CHECKOUT")
+          echo "checkout answers: $MODE"
+          case "$MODE" in
+            *'"on"'*) echo "::error::The Academy checkout is live. Nothing was changed."; exit 1 ;;
+            *'"mode"'*) : ;;
+            *) echo "::error::The checkout address did not answer as expected. Nothing was changed."; exit 1 ;;
+          esac
+      - name: Check the token with Square and prepare the webhook
+        run: node scripts/academy-square-connect.mjs connect "$RUNNER_TEMP/square.json"
+      - name: Install the settings on the site
+        run: npx --yes wrangler@3 pages secret bulk "$RUNNER_TEMP/square.json" --project-name=poetech-app
+      - name: Redeploy so the site picks them up
+        run: |
+          BEFORE=$(gh run list --workflow deploy-cloudflare-pages.yml --branch main --limit 20 --json databaseId --jq 'map(.databaseId) | max // 0')
+          gh workflow run deploy-cloudflare-pages.yml --ref main
+          for i in $(seq 1 30); do
+            sleep 10
+            RUN=$(gh run list --workflow deploy-cloudflare-pages.yml --branch main --limit 20 --json databaseId --jq 'map(.databaseId) | max // 0')
+            [ "$RUN" != "$BEFORE" ] && break
+          done
+          [ "$RUN" != "$BEFORE" ] || { echo "::error::No deploy run appeared."; exit 1; }
+          gh run watch "$RUN" --exit-status
+      - name: Prove it on the live site
+        run: |
+          sleep 20
+          MODE=$(curl -sS --max-time 30 "$CHECKOUT")
+          echo "checkout answers: $MODE"
+          [ "$MODE" = '{"mode":"test"}' ] || { echo "::error::The checkout is not in test mode."; exit 1; }
+          node scripts/academy-square-connect.mjs test "$(cat "$RUNNER_TEMP/square.json.subscription")"
+      - name: Leave no key behind
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/square.json*
