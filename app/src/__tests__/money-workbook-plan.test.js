@@ -172,3 +172,42 @@ describe('small test batch', () => {
     expect(f.held.filter((h) => h.reason === 'not in this small test batch').length).toBeGreaterThanOrEqual(2);
   });
 });
+
+describe('rentals from the rent ledger', () => {
+  const rentPkg = {
+    ...pkg,
+    entities: undefined,
+    rent: [
+      { stageId: 'R1', property: '10 Elm St', tenant: 'Unknown', rentCharge: 1000, tenantRentReceived: 1000, section8Allocated: 0, notes: 'paid Dec 2' },
+      { stageId: 'R2', property: '20 Oak Ave', tenant: 'Pat Q', rentCharge: 900, section8Allocated: 300, notes: 'split provisional' },
+      { stageId: 'R3', property: '30 Pine Ln Apt 2', tenant: 'Vacant', rentCharge: 0 },
+      { stageId: 'R4', property: '40 Ash Dr', tenant: 'Unknown', rentCharge: 800 },
+    ],
+  };
+  const mk = () => {
+    const d = mkData();
+    d.entities.push({ id: 'e2', name: 'Poe Properties', type: 'business' });
+    d.inflows.rentals = [{ id: 'saved1', name: '40 Ash Dr', address: '40 Ash Drive', rent: 750, status: 'paying' }];
+    return d;
+  };
+  it('adds only properties the app lacks, holds a different saved rent, skips vacant, keeps charge only', () => {
+    const f = planFuture(rentPkg, mk(), { answers: {} }, { today: TODAY });
+    expect(f.rentals.map((x) => x.record.name)).toEqual(['10 Elm St', '20 Oak Ave']);
+    expect(f.rentals[0].record).toMatchObject({ rent: 1000, entityId: 'e2', provisional: true, source: 'workbook', tenantName: '' });
+    expect(f.rentals[1].record).toMatchObject({ tenantName: 'Pat Q' });
+    expect(f.rentals[1].record.notes).toMatch(/Section 8 allocated \$300/);
+    const reasons = Object.fromEntries(f.held.map((h) => [h.what, h.reason]));
+    expect(reasons['Rent: 40 Ash Dr']).toMatch(/saved rent is \$750.*saved figure is kept/);
+    expect(reasons['Rent: 30 Pine Ln Apt 2']).toMatch(/vacant/);
+  });
+  it('saves, repeats add nothing, never edits a saved rental, and undoes by batch', async () => {
+    const data = mk();
+    const f = planFuture(rentPkg, data, { answers: {} }, { today: TODAY });
+    expect((await applyFuture(f, writers(data), { batch: 'rb' })).ok).toBe(true);
+    expect(data.inflows.rentals.map((r) => r.name)).toEqual(['40 Ash Dr', '10 Elm St', '20 Oak Ave']);
+    expect(data.inflows.rentals[0]).toMatchObject({ id: 'saved1', rent: 750 });
+    expect(planFuture(rentPkg, data, { answers: {} }, { today: TODAY }).rentals).toHaveLength(0);
+    await undoFuture(addedFromData(data, 'rb'), writers(data));
+    expect(data.inflows.rentals.map((r) => r.id)).toEqual(['saved1']);
+  });
+});

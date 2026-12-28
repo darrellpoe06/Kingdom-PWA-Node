@@ -12,6 +12,8 @@
 //                   them "tentative recurrence"); they replace the app's guesses
 //                   for the same payee because a named bill outranks an inferred one
 //   debts           accounts with treatAsDebt, marked balanceUnverified
+//   rentals         inflows.rentals for a property the app does not have yet (rent charge only;
+//                   a saved rental is never edited: a different saved rent is held, not overwritten)
 //
 // Anything with a conflict, a missing figure, two amounts, or an unanswered
 // blocking review item that names it is HELD with its reason.
@@ -229,11 +231,56 @@ export function planFuture(pkg, data, decisions, { today, limit = null }) {
       },
     });
   }
+  // ── rentals: the rent ledger's CHARGE per property, never its receipts ─────
+  // A saved rental with the same name/address is left alone (a different saved rent is held:
+  // the workbook may be older than what was confirmed). A property the app lacks is added with
+  // the charge only; who paid what, and the Section 8 split, stay as the workbook's note.
+  const rentals = [];
+  const savedRentals = ((data && data.inflows) || {}).rentals || [];
+  const rentKey = (x) => norm(x).replace(/\b(apt|unit|st|street|ave|avenue|ln|lane|dr|drive)\b/g, '').replace(/\s+/g, ' ').trim();
+  const poeProps = entityFor('Poe Properties', entities);
+  for (const r of pkg.rent || []) {
+    const name = String(r.property || '').trim();
+    const charge = r.rentCharge;
+    if (!name) continue;
+    if (!(charge > 0)) {
+      hold(`Rent: ${name}`, r.tenant && /vacant/i.test(r.tenant) ? 'workbook marks it vacant, no rent to schedule' : 'the workbook has no rent charge for it');
+      continue;
+    }
+    const k = rentKey(name);
+    const saved = savedRentals.find((x) => [x.name, x.address].some((v) => v && rentKey(v) === k));
+    if (saved) {
+      if (Math.abs((Number(saved.rent) || 0) - charge) > 0.5)
+        hold(`Rent: ${name}`, `saved rent is $${round2(saved.rent)} and this older workbook says $${round2(charge)}; the saved figure is kept`);
+      continue;
+    }
+    const block = blockedBy(pkg, answers, [name]);
+    if (block) {
+      hold(`Rent: ${name}`, `a blocking review item names it and is unanswered: ${block.title}`);
+      continue;
+    }
+    const tenant = r.tenant && !/^(unknown|tenant|vacant)$/i.test(String(r.tenant).trim()) ? String(r.tenant).trim() : '';
+    rentals.push({
+      record: {
+        id: `wbr-${stableHash(k)}`,
+        name,
+        address: name,
+        tenantName: tenant,
+        rent: round2(charge),
+        status: 'paying',
+        entityId: poeProps || undefined,
+        provisional: true,
+        source: 'workbook',
+        workbookId: r.stageId,
+        notes: [r.notes, r.section8Allocated ? `Section 8 allocated $${round2(r.section8Allocated)} (provisional)` : null, 'From the workbook rent ledger (charge only); confirm in Real Estate.'].filter(Boolean).join(' | '),
+      },
+    });
+  }
   if (limit != null) {
-    for (const [list, what] of [[schedules, (x) => `Pay dates: ${x.label}`], [bills, (x) => `Bill: ${x.record.name}`], [debts, (x) => `Debt: ${x.record.name}`]])
+    for (const [list, what] of [[schedules, (x) => `Pay dates: ${x.label}`], [bills, (x) => `Bill: ${x.record.name}`], [debts, (x) => `Debt: ${x.record.name}`], [rentals, (x) => `Rent: ${x.record.name}`]])
       for (const x of list.splice(limit)) hold(what(x), 'not in this small test batch');
   }
-  return { schedules, bills, debts, held, count: schedules.length + bills.length + debts.length };
+  return { schedules, bills, debts, rentals, held, count: schedules.length + bills.length + debts.length + rentals.length };
 }
 
 /**
@@ -241,7 +288,7 @@ export function planFuture(pkg, data, decisions, { today, limit = null }) {
  * call added. `w` = { setData, addAccounts, deleteAccount }.
  */
 export async function applyFuture(plan, w, { batch }) {
-  const added = { accounts: [], obligations: [], schedules: [], dueDays: [] };
+  const added = { accounts: [], obligations: [], schedules: [], dueDays: [], rentals: [] };
   try {
     if (plan.debts.length) {
       const seeded = w.addAccounts(plan.debts.map((d) => ({ ...d.record, importBatch: batch })));
@@ -251,6 +298,7 @@ export async function applyFuture(plan, w, { batch }) {
     }
     added.obligations = plan.bills.map((b) => b.record.id);
     added.schedules = plan.schedules.map((s) => s.salaryId);
+    added.rentals = (plan.rentals || []).map((x) => x.record.id);
     w.setData((d) => {
       const have = new Set((d.recurringObligations || []).map((o) => o.id));
       const mp = d.moneyPlan || {};
@@ -264,6 +312,12 @@ export async function applyFuture(plan, w, { batch }) {
         recurringObligations: (d.recurringObligations || []).concat(
           plan.bills.filter((b) => !have.has(b.record.id)).map((b) => ({ ...b.record, importBatch: batch }))
         ),
+        inflows: {
+          ...(d.inflows || {}),
+          rentals: ((d.inflows || {}).rentals || []).concat(
+            (plan.rentals || []).filter((x) => !((d.inflows || {}).rentals || []).some((y) => y.id === x.record.id)).map((x) => ({ ...x.record, importBatch: batch }))
+          ),
+        },
         moneyPlan: { ...mp, updatedAt: new Date().toISOString(), settings: { ...st, incomeSchedule: sched, debtDueDays: dd } },
       };
     });
@@ -291,6 +345,7 @@ export async function undoFuture({ added, batch }, w) {
     return {
       ...d,
       recurringObligations: (d.recurringObligations || []).filter((o) => o.importBatch !== batch),
+      inflows: { ...(d.inflows || {}), rentals: ((d.inflows || {}).rentals || []).filter((x) => x.importBatch !== batch) },
       moneyPlan: { ...mp, settings: { ...st, incomeSchedule: sched, debtDueDays: dd } },
     };
   });
@@ -309,6 +364,7 @@ export function addedFromData(data, batch) {
         .filter(([, v]) => v && v.importBatch === batch)
         .map(([k]) => k),
       dueDays: accounts.map((id) => [`debt-acct-${id}`]),
+      rentals: (((data && data.inflows) || {}).rentals || []).filter((x) => x.importBatch === batch).map((x) => x.id),
     },
   };
 }
