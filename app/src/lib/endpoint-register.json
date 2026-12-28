@@ -5,7 +5,7 @@
     "nasServices": 7,
     "nasRoutes": 35,
     "tables": 406,
-    "tablesWithoutRls": 5
+    "tablesWithoutRls": 4
   },
   "functions": [
     {
@@ -738,12 +738,6 @@
     {
       "table": "phone_sign_in_misses",
       "definedIn": "infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql",
-      "rls": false,
-      "policies": 0
-    },
-    {
-      "table": "role_capabilities",
-      "definedIn": "infra/supabase/migrations-auto/0114-governed-support-door.sql",
       "rls": false,
       "policies": 0
     },
@@ -2648,6 +2642,12 @@
       "definedIn": "infra/supabase/schema-v2.8-ops.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "role_capabilities",
+      "definedIn": "infra/supabase/migrations-auto/0114-governed-support-door.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "role_scopes",
