@@ -10879,6 +10879,21 @@
       "notes": ""
     },
     {
+      "id": "theme-stays-in-its-door-2026-12-28",
+      "date": "2026-12-28",
+      "task": "Keep a door's look out of the shared profile snapshot",
+      "drs": [
+        "DR-2493"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.4,
+      "estimateWithoutAiHours": 2,
+      "notes": ""
+    },
+    {
       "id": "sov97-re-review-2026-12-08",
       "date": "2026-12-08",
       "task": "Run sov97's overdue re-review: read the ground-stop and provider findings again and bring every band's tiers current (DR-1826)",
