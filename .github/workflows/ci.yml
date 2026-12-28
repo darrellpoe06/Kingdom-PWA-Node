@@ -340,9 +340,7 @@ jobs:
       - run: npx vite-node ../scripts/course-band-baseline-write.mjs --check
       - run: npx vite-node ../scripts/research-to-lesson-guard.mjs
 
-  # The Vitest suite, split into disjoint shards that run at the same time.
-  # fail-fast is OFF so a red shard still lets the others finish and report
-  # every failing test, not just the first shard's.
+  # The Vitest suite in shards. fail-fast is off so each one reports all its failures.
   vitest:
     name: app — vitest shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ${{ vars.CI_RUNS_ON || 'ubuntu-latest' }}
