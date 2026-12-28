@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 397,
+    "tables": 402,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -723,6 +723,12 @@
       "policies": 0
     },
     {
+      "table": "academy_certificates",
+      "definedIn": "infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
       "table": "academy_customers",
       "definedIn": "infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql",
       "rls": true,
@@ -761,6 +767,30 @@
     {
       "table": "academy_progress",
       "definedIn": "infra/supabase/migrations-auto/0419-academy-accounts-and-walls.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_quiz_attempts",
+      "definedIn": "infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "academy_quiz_keys",
+      "definedIn": "infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql",
+      "rls": true,
+      "policies": 1
+    },
+    {
+      "table": "academy_quiz_questions",
+      "definedIn": "infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql",
+      "rls": true,
+      "policies": 2
+    },
+    {
+      "table": "academy_quizzes",
+      "definedIn": "infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql",
       "rls": true,
       "policies": 2
     },

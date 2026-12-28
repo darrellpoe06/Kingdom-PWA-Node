@@ -5,6 +5,8 @@ import { Go, useNav } from './nav.jsx';
 import { COURSES, courseById } from './catalog.js';
 import { useSession, Frame } from './Account.jsx';
 import * as L from './lms.js';
+import { Quiz, Certificate } from './Assess.jsx';
+import ReadAloud from './ReadAloud.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2';
 const SAVE_EVERY = 15; // seconds of playback between position saves
@@ -72,6 +74,7 @@ export function Dashboard() {
                         Continue learning
                       </Go>
                     )}
+                    <Certificate courseId={c.id} issued={lib.certificates.find((x) => x.course_id === c.id)} ready={pct === 100} />
                     <ul className="pa-list">
                       {lessons.map((l) => (
                         <li key={l.id}>
@@ -99,11 +102,12 @@ export function Dashboard() {
   );
 }
 
-function Media({ file, captions, start, onTime }) {
+function Media({ file, captions, start, onTime, player }) {
   const last = useRef(start);
   const Tag = file.kind === 'video' ? 'video' : 'audio';
   return (
     <Tag
+      ref={player}
       controls
       preload="metadata"
       src={file.url}
@@ -129,7 +133,7 @@ function Media({ file, captions, start, onTime }) {
   );
 }
 
-function Notes({ user, lessonId, first }) {
+function Notes({ user, lessonId, first, player }) {
   const [notes, setNotes] = useState(first);
   const [text, setText] = useState('');
   const [said, setSaid] = useState(null);
@@ -146,6 +150,15 @@ function Notes({ user, lessonId, first }) {
       await refresh();
     }
   };
+  const mark = async () => {
+    const at = player.current?.currentTime;
+    const r = await L.addNote(supabase, user, lessonId, { kind: 'bookmark', body: at > 0 ? L.bookmarkAt(at) : 'This lesson' });
+    setSaid(r);
+    if (r.ok) await refresh();
+  };
+  const jump = (seconds) => {
+    if (player.current) player.current.currentTime = seconds;
+  };
   const remove = async (id) => {
     const r = await L.removeNote(supabase, user, id);
     if (r.ok) await refresh();
@@ -153,11 +166,20 @@ function Notes({ user, lessonId, first }) {
   };
   return (
     <div className="pa-form">
-      <h2 style={{ fontSize: '1.15rem', margin: 0 }}>My notes</h2>
+      <h2 style={{ fontSize: '1.15rem', margin: 0 }}>My notes and bookmarks</h2>
+      <button type="button" className={`pa-btn pa-btn-line ${FOCUS}`} onClick={mark}>
+        Bookmark this spot
+      </button>
       <ul className="pa-list">
         {notes.map((n) => (
           <li key={n.id}>
-            {n.body}{' '}
+            {n.kind === 'bookmark' && L.secondsOf(n.body) != null ? (
+              <button type="button" className={`pa-btn pa-btn-line ${FOCUS}`} onClick={() => jump(L.secondsOf(n.body))}>
+                Go to {n.body.slice(3)}
+              </button>
+            ) : (
+              <span>{n.kind === 'bookmark' ? `Bookmark: ${n.body}` : n.body}</span>
+            )}{' '}
             <button type="button" className={`pa-btn pa-btn-line ${FOCUS}`} onClick={() => window.confirm('Delete this note?') && remove(n.id)}>
               Delete
             </button>
@@ -186,6 +208,7 @@ export function Lesson() {
   const [said, setSaid] = useState(null);
   const user = session?.user;
   const uid = user?.id;
+  const player = useRef(null);
   useEffect(() => {
     if (!uid || !id) return undefined;
     let on = true;
@@ -226,8 +249,9 @@ export function Lesson() {
         {files
           .filter((f) => f.kind === 'video' || f.kind === 'audio')
           .map((f) => (
-            <Media key={f.id} file={f} captions={captions} start={state.progress?.position_seconds || 0} onTime={onTime} />
+            <Media key={f.id} player={player} file={f} captions={captions} start={state.progress?.position_seconds || 0} onTime={onTime} />
           ))}
+        <ReadAloud key={lesson.id} text={lesson.body} />
         {state.missingFiles && <p className="pa-said pa-said-no">Some files for this lesson could not be opened. Reload to try again.</p>}
         {String(lesson.body || '')
           .split(/\n{2,}/)
@@ -250,7 +274,8 @@ export function Lesson() {
           {done ? 'Mark as not complete' : 'Mark as complete'}
         </button>
         <Said result={said} />
-        <Notes key={id} user={user} lessonId={id} first={state.notes} />
+        <Quiz key={`quiz-${id}`} lessonId={id} />
+        <Notes key={id} user={user} lessonId={id} first={state.notes} player={player} />
       </div>
     </section>
   );

@@ -12,6 +12,13 @@ INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES
   ('a0000000-0000-0000-0000-000000000004', 'academy-smoke-neighbor@example.invalid', NULL);
 SELECT set_config('smoke.admin', (SELECT id::text FROM auth.users WHERE lower(email) = 'darrellpoe06@gmail.com' LIMIT 1), true);
 
+-- From 0420 the admin role is held by account id.
+DO $$ BEGIN
+  IF to_regclass('public.academy_admins') IS NOT NULL THEN
+    INSERT INTO public.academy_admins (user_id) VALUES (current_setting('smoke.admin')::uuid) ON CONFLICT DO NOTHING;
+  END IF;
+END $$;
+
 CREATE FUNCTION pg_temp.act(n int) RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', CASE WHEN n = 0 THEN '' ELSE json_build_object('sub',
     CASE WHEN n = 1 THEN current_setting('smoke.admin') ELSE 'a0000000-0000-0000-0000-00000000000' || n END)::text END, true) $$;
