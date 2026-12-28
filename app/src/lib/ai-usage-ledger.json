@@ -3856,7 +3856,7 @@
       "date": "2026-12-27",
       "task": "Academy reuse review, server-graded quizzes, certificates, bookmarks and read-aloud",
       "drs": [
-        "DR-2466"
+        "DR-2463"
       ],
       "prs": [],
       "model": "claude-code-session",
