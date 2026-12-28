@@ -16,8 +16,8 @@ The educational division, at `/academy/`. Its own accounts, records and screens.
 
 ## What is not functional yet
 
-Payments, orders, the bookstore checkout, the 13 tools, loaded lesson content, free previews, the
-administration screen, email, and final privacy policy and terms.
+Payments, orders, the bookstore checkout, loaded lesson content, interactive worksheets, free previews,
+email, and final privacy policy and terms.
 
 ## What the gate is, and is not
 
@@ -29,6 +29,7 @@ no lesson content, no student data.
 
 - Accounts, sign-in and recovery: `account.js`, `Account.jsx`. Registration is closed until launch is approved.
 - Courses held, lessons, progress, notes, bookmarks: `lms.js`, `Learn.jsx`. Read-aloud: `ReadAloud.jsx`.
+- The 13 tools: `toolmath.js`, `tooldefs.js`, `Tools.jsx`.
 - Quizzes and certificates: `Assess.jsx`; grading and issue happen in the database (migration 0420).
 - What a person may see is decided by row rules (migrations 0419 and 0420), attacked in CI by their smoke tests.
 - Lesson text and files live only in the database and the private bucket, never in this repository.
