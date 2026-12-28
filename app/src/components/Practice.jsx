@@ -495,7 +495,7 @@ function Practice({ inquiries, contractors, addInquiry, updateInquiry, deleteInq
         </section>
       )}
       </div>),
-    } : null,
+    } : section === 'revenue' ? { id: 'revenue', label: 'Revenue & sources', render: () => <p className="bg-white border border-[#E8E4DC] rounded-2xl p-6 text-center text-sm text-[#5A5751]">No revenue to show yet. Estimates appear here once the first inquiry is logged under Inquiries.</p> } : null,
   ];
 
   const sections = [

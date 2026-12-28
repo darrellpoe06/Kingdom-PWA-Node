@@ -16,11 +16,78 @@ describe('the TLC office tabs open on an empty office', () => {
       const root = createRoot(el);
       const noop = () => {};
       await act(async () => {
-        root.render(createElement(Practice, { inquiries: [], contractors: [], addInquiry: noop, updateInquiry: noop, deleteInquiry: noop, addLead: noop, updateLead: noop, deleteLead: noop, isStaff: true, section }));
+        root.render(
+          createElement(Practice, {
+            inquiries: [],
+            contractors: [],
+            addInquiry: noop,
+            updateInquiry: noop,
+            deleteInquiry: noop,
+            addLead: noop,
+            updateLead: noop,
+            deleteLead: noop,
+            isStaff: true,
+            section,
+          })
+        );
       });
       expect(el.textContent.length).toBeGreaterThan(50);
+      // Revenue with nothing to count says so, and does not open some other screen under its name.
+      if (section === 'revenue') {
+        expect(el.textContent).toContain('No revenue to show yet');
+        expect(el.textContent).not.toContain('Match a Preferred Provider');
+      }
       await act(async () => root.unmount());
       el.remove();
     });
   }
+});
+
+describe('with one inquiry, Revenue shows the estimate, and Client Growth opens its lead form', () => {
+  const noop = () => {};
+  const mount = async (section, inquiries) => {
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const root = createRoot(el);
+    await act(async () => {
+      root.render(
+        createElement(Practice, {
+          inquiries,
+          contractors: [],
+          addInquiry: noop,
+          updateInquiry: noop,
+          deleteInquiry: noop,
+          addLead: noop,
+          updateLead: noop,
+          deleteLead: noop,
+          isStaff: true,
+          section,
+        })
+      );
+    });
+    return {
+      el,
+      done: async () => {
+        await act(async () => root.unmount());
+        el.remove();
+      },
+    };
+  };
+  it('revenue', async () => {
+    const { el, done } = await mount('revenue', [{ id: 'i1', firstName: 'A', status: 'new', source: 'church', receivedAt: new Date().toISOString() }]);
+    expect(el.textContent).toContain('Pipeline Revenue');
+    expect(el.textContent).not.toContain('No revenue to show yet');
+    await done();
+  });
+  it('client growth', async () => {
+    const { el, done } = await mount('growth', []);
+    const add = Array.from(el.querySelectorAll('button')).find((b) => /Log lead/i.test(b.textContent));
+    expect(add).toBeTruthy();
+    const before = el.querySelectorAll('input').length;
+    await act(async () => {
+      add.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    expect(el.querySelectorAll('input').length).toBeGreaterThan(before);
+    await done();
+  });
 });
