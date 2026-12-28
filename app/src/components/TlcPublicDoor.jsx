@@ -41,6 +41,7 @@ import { useAutoHideHeader } from '../lib/use-auto-hide-header.js';
 import { readHeaderCollapsed, writeHeaderCollapsed, nextCollapsed } from '../lib/header-hideaway.js';
 import { TextSizeEscapeHatch } from './TextSizeControl.jsx';
 import UiIcon from './UiIcon.jsx';
+import BrowserDarkNote from './BrowserDarkNote.jsx';
 import { readOnboardTokenFromUrl } from '../lib/tlc-onboarding.js';
 import { parseTlcLessonLink, resolveTlcLesson } from '../lib/tlc-lesson-links.js';
 import { pendingShareToken, reportShareLanded } from '../lib/lesson-share-record.js';
@@ -140,7 +141,7 @@ function ClientDoor() {
               href={t.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${TLC_CARD} grow basis-[14rem] max-w-[20rem] flex flex-col items-center text-center hover:-translate-y-0.5 transition focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
+              className={`${TLC_CARD} grow basis-[14rem] min-w-[14rem] sm:grow-0 sm:basis-[calc(50%-0.75rem)] lg:basis-[calc(25%-1.125rem)] flex flex-col items-center text-center hover:-translate-y-0.5 transition focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]`}
             >
               <Portrait person={t} />
               <h3 className="mt-5 text-lg sm:text-xl min-w-0 break-words leading-tight" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600 }}>{t.name}</h3>
@@ -526,6 +527,7 @@ export default function TlcPublicDoor() {
                     {s.label}
                   </button>
                 ))}
+                <BrowserDarkNote theme={theme} />
                 </div>
               </div>
 

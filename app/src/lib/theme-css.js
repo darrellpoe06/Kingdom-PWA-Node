@@ -514,10 +514,10 @@ input::placeholder,textarea::placeholder{color:var(--form-hint)}
 [data-theme="tlcblue"] .text-\\[\\#7A1F1F\\]{color:#7A5A24!important}
 [data-theme="tlcblue"] .hover\\:bg-\\[\\#3a352f\\]:hover{background-color:#102A40!important}
 [data-theme="tlcblue"] .border-\\[\\#E8E2D8\\]{border-color:#DDE6EF!important}
-[data-theme="tlcblue"] [style*="color: rgb(184, 88, 56)"]{color:#1F5373!important}
-[data-theme="tlcblue"] [style*="color: rgb(90, 110, 61)"]{color:#2F6C8F!important}
-[data-theme="tlcblue"] [style*="color: rgb(90, 87, 81)"]{color:#53617A!important}
-[data-theme="tlcblue"] [style*="color: rgb(26, 24, 21)"]{color:#183B56!important}
+[data-theme="tlcblue"] [style^="color: rgb(184, 88, 56)"],[data-theme="tlcblue"] [style*="; color: rgb(184, 88, 56)"]{color:#1F5373!important}
+[data-theme="tlcblue"] [style^="color: rgb(90, 110, 61)"],[data-theme="tlcblue"] [style*="; color: rgb(90, 110, 61)"]{color:#2F6C8F!important}
+[data-theme="tlcblue"] [style^="color: rgb(90, 87, 81)"],[data-theme="tlcblue"] [style*="; color: rgb(90, 87, 81)"]{color:#53617A!important}
+[data-theme="tlcblue"] [style^="color: rgb(26, 24, 21)"],[data-theme="tlcblue"] [style*="; color: rgb(26, 24, 21)"]{color:#183B56!important}
 
 /* ===================================================================
    THEME: MIDNIGHT — OLED-friendly true black + smooth grey gradient

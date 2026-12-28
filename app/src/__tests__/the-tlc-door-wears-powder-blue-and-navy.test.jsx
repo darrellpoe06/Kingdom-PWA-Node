@@ -261,3 +261,29 @@ describe('TLC keeps its own identity', () => {
     expect(lines.filter((l) => l.startsWith('[data-theme] [data-theme="tlcblue"]'))).toHaveLength(base.length);
   });
 });
+
+describe('a text-color repaint touches text color only', () => {
+  // A navy Save button went navy-on-navy: `[style*="color: …"]` also matches `outline-color:` and `border-color:`.
+  it('matches an inline `color` and never outline, border or background color', () => {
+    const selectors = THEME_CSS.split('\n')
+      .filter((l) => l.startsWith('[data-theme="tlcblue"] [style'))
+      .map((l) => l.slice(0, l.indexOf('{')));
+    expect(selectors).toHaveLength(4);
+    const box = document.createElement('div');
+    box.setAttribute('data-theme', 'tlcblue');
+    const el = document.createElement('button');
+    box.appendChild(el);
+    document.body.appendChild(box);
+    const hits = (style) => {
+      el.setAttribute('style', style);
+      return selectors.some((s) => el.matches(s));
+    };
+    for (const rgb of ['184, 88, 56', '90, 110, 61', '90, 87, 81', '26, 24, 21']) {
+      expect(hits(`color: rgb(${rgb});`), rgb).toBe(true);
+      expect(hits(`margin: 0px; color: rgb(${rgb});`), rgb).toBe(true);
+      for (const other of ['outline-color', 'border-color', 'background-color'])
+        expect(hits(`${other}: rgb(${rgb});`), `${other} ${rgb}`).toBe(false);
+    }
+    box.remove();
+  });
+});
