@@ -61,7 +61,10 @@ export async function verify(call, locationId, { wait = (ms) => new Promise((r) 
   const second = paid.copay?.id ? await refund(call, locationId, paid.copay.id) : {};
   check('it cannot be refunded twice', second.error === 'already-refunded' || second.refundId === back.refundId);
   check('the self-pay payment still reads paid', mine(paid.selfpay?.id)?.status === 'paid');
-  check('a declined card is not counted as money', seen.payments?.every((p) => p.ref !== refOf(bad) || p.status === 'declined'));
+  check(
+    'a declined card is not counted as money',
+    seen.payments?.every((p) => p.ref !== refOf(bad) || p.status === 'declined')
+  );
   const t = seen.totals;
   check('the totals reconcile', t && t.net === t.collected - t.refunded - t.fees);
   check('no payment was taken twice for one request', t && t.chargedTwice.length === 0);

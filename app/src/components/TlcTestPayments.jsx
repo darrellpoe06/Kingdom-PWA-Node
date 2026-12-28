@@ -17,8 +17,12 @@ export default function TlcTestPayments() {
 
   useEffect(() => {
     let alive = true;
-    payMode().then((mode) => { if (alive) setOpen(mode === 'test'); });
-    return () => { alive = false; };
+    payMode().then((mode) => {
+      if (alive) setOpen(mode === 'test');
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   if (!open || !canManageTeam(office)) return null;
@@ -42,31 +46,63 @@ export default function TlcTestPayments() {
   return (
     <section className={TLC_CARD_STRONG} aria-labelledby="tlc-test-pay">
       <div className={TLC_EYEBROW}>Square · test mode</div>
-      <h3 id="tlc-test-pay" className="text-lg font-semibold mb-1">Test payments</h3>
-      <p className="text-sm text-[#5A5751] mb-3">Practice money only. Nothing here is revenue or goes into the books. Square is never given a client's name or any clinical detail.</p>
+      <h3 id="tlc-test-pay" className="text-lg font-semibold mb-1">
+        Test payments
+      </h3>
+      <p className="text-sm text-[#5A5751] mb-3">
+        Practice money only. Nothing here is revenue or goes into the books. Square is never given a client's name or any clinical detail.
+      </p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={TLC_BTN} disabled={busy} onClick={() => request('copay')}>Test copay · $1.00</button>
-        <button type="button" className={TLC_BTN} disabled={busy} onClick={() => request('selfpay')}>Test self-pay · $1.00</button>
-        <button type="button" className={TLC_BTN} disabled={busy} onClick={refresh}>Show results</button>
+        <button type="button" className={TLC_BTN} disabled={busy} onClick={() => request('copay')}>
+          Test copay · $1.00
+        </button>
+        <button type="button" className={TLC_BTN} disabled={busy} onClick={() => request('selfpay')}>
+          Test self-pay · $1.00
+        </button>
+        <button type="button" className={TLC_BTN} disabled={busy} onClick={refresh}>
+          Show results
+        </button>
       </div>
       {link && (
         <p className="text-sm mt-3">
-          <a className="underline font-semibold" href={link.url} target="_blank" rel="noopener noreferrer">Open Square's test checkout for {link.ref}</a>
+          <a className="underline font-semibold" href={link.url} target="_blank" rel="noopener noreferrer">
+            Open Square's test checkout for {link.ref}
+          </a>
         </p>
       )}
-      {message && <p className="text-sm mt-3" role="status">{message}</p>}
+      {message && (
+        <p className="text-sm mt-3" role="status">
+          {message}
+        </p>
+      )}
       {t && (
         <div className="mt-3">
-          <p className="text-sm font-semibold">Collected {usd(t.collected)} · refunded {usd(t.refunded)} · Square fees {usd(t.fees)} · net {usd(t.net)} · declined {t.declined}</p>
-          {t.chargedTwice.length > 0 && <p className="text-sm font-semibold" role="alert">Charged twice: {t.chargedTwice.join(', ')}</p>}
+          <p className="text-sm font-semibold">
+            Collected {usd(t.collected)} · refunded {usd(t.refunded)} · Square fees {usd(t.fees)} · net {usd(t.net)} · declined {t.declined}
+          </p>
+          {t.chargedTwice.length > 0 && (
+            <p className="text-sm font-semibold" role="alert">
+              Charged twice: {t.chargedTwice.join(', ')}
+            </p>
+          )}
           {report.partial && <p className="text-sm">Only the newest payments are counted here.</p>}
           {report.payments.length === 0 && <p className="text-sm">No test payments yet.</p>}
           <ul className="mt-2 divide-y divide-[#E8E4DC]">
             {report.payments.map((p) => (
               <li key={p.id} className="py-2 flex flex-wrap items-center gap-2 text-sm">
-                <span className="mr-auto">{p.kind} {usd(p.cents)} · {p.status} · {p.ref}</span>
-                {p.receipt && <a className="underline" href={p.receipt} target="_blank" rel="noopener noreferrer">Receipt</a>}
-                {p.status === 'paid' && <button type="button" className={TLC_BTN_SMALL} disabled={busy} onClick={() => giveBack(p)}>Refund</button>}
+                <span className="mr-auto">
+                  {p.kind} {usd(p.cents)} · {p.status} · {p.ref}
+                </span>
+                {p.receipt && (
+                  <a className="underline" href={p.receipt} target="_blank" rel="noopener noreferrer">
+                    Receipt
+                  </a>
+                )}
+                {p.status === 'paid' && (
+                  <button type="button" className={TLC_BTN_SMALL} disabled={busy} onClick={() => giveBack(p)}>
+                    Refund
+                  </button>
+                )}
               </li>
             ))}
           </ul>

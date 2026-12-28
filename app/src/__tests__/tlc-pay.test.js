@@ -119,7 +119,8 @@ describe('who can act', () => {
   const site = (role) => {
     const square = fakeSquare();
     vi.stubGlobal('fetch', async (url, init) =>
-      url.startsWith('https://db.invalid') ? reply(role === undefined ? {} : { role }) : square.fetchImpl(url, init));
+      url.startsWith('https://db.invalid') ? reply(role === undefined ? {} : { role }) : square.fetchImpl(url, init)
+    );
     return square;
   };
   const link = { action: 'link', kind: 'copay', attempt: ATTEMPT };
@@ -148,8 +149,20 @@ describe('refunds and totals', () => {
   it('refunds only this office’s own paid test payments, once', async () => {
     const square = fakeSquare();
     const call = sandbox('tok', square.fetchImpl);
-    square.payments.set('somebody-else', { id: 'somebody-else', location_id: 'L1', note: 'Academy', status: 'COMPLETED', amount_money: { amount: 5000, currency: 'USD' } });
-    square.payments.set('mine-paid-1', { id: 'mine-paid-1', location_id: 'L1', note: 'TLC-TEST copay AA', status: 'COMPLETED', amount_money: { amount: 100, currency: 'USD' } });
+    square.payments.set('somebody-else', {
+      id: 'somebody-else',
+      location_id: 'L1',
+      note: 'Academy',
+      status: 'COMPLETED',
+      amount_money: { amount: 5000, currency: 'USD' },
+    });
+    square.payments.set('mine-paid-1', {
+      id: 'mine-paid-1',
+      location_id: 'L1',
+      note: 'TLC-TEST copay AA',
+      status: 'COMPLETED',
+      amount_money: { amount: 100, currency: 'USD' },
+    });
     expect((await refund(call, 'L1', 'somebody-else')).error).toBe('unknown-payment');
     expect((await refund(call, 'L1', '../refunds')).error).toBe('bad-request');
     expect((await refund(call, 'L1', 'mine-paid-1')).cents).toBe(100);
