@@ -46,11 +46,14 @@ export async function loadLesson(client, user, id, { ms } = {}) {
   const one = await call(client.from('academy_lessons').select('id, course_id, chapter, title, body, status').eq('id', id).maybeSingle(), ms);
   if (!one.ok) return one;
   if (!one.data) return no('This lesson is not available on your account.');
-  const [media, progress, notes] = await Promise.all([
+  const [media, progress, notes, siblings] = await Promise.all([
     call(client.from('academy_media').select('id, kind, path, downloadable').eq('lesson_id', id).order('created_at'), ms),
     call(client.from('academy_progress').select('position_seconds, completed_at').eq('user_id', user.id).eq('lesson_id', id).maybeSingle(), ms),
     loadNotes(client, user, id, { ms }),
+    call(client.from('academy_lessons').select('id, title').eq('course_id', one.data.course_id).order('chapter').order('position'), ms),
   ]);
+  const order = Array.isArray(siblings.data) ? siblings.data : [];
+  const at = order.findIndex((l) => l.id === id);
   const files = [];
   for (const m of media.data || []) {
     // A short-lived address, signed only if the storage rules let this person read the file.
@@ -67,6 +70,8 @@ export async function loadLesson(client, user, id, { ms } = {}) {
     missingFiles: !media.ok || files.length < (media.data || []).length,
     progress: progress.data || null,
     notes: notes.notes || [],
+    previous: at > 0 ? order[at - 1] : null,
+    next: at >= 0 ? order[at + 1] || null : null,
   };
 }
 

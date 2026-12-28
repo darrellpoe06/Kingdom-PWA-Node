@@ -1,6 +1,7 @@
 // The one place Academy words and prices live. Phase 2 moves this to a table the
 // Governor edits in the app; until then nothing else in the module holds a price.
 import { CHAPTERS } from './chapters.js';
+import { LAUNCHED } from './launch.js';
 
 export const CONTACT_EMAIL = 'contact@poetech.us';
 
@@ -169,8 +170,8 @@ export const FAQS = Object.freeze([
   { q: 'Do I need real estate experience?', a: 'No. The learning path starts with the foundations of managing money before it moves into property.' },
   { q: 'Do I need to own property already?', a: 'No. Several programs are written for people who do not yet own property.' },
   { q: 'Can I complete the courses at my own pace?', a: 'The programs are being designed for self-paced learning.' },
-  { q: 'Can I purchase courses individually?', a: 'That is the plan: each of the five programs is priced on its own. Purchasing is not open yet.' },
-  { q: 'What is included in the Complete Academy?', a: `The proposed package is: ${COMPLETE.includes.join(', ').toLowerCase()}.` },
+  { q: 'Can I purchase courses individually?', a: LAUNCHED ? 'Yes. Each of the five programs is priced and sold on its own.' : 'That is the plan: each of the five programs is priced on its own. Purchasing is not open yet.' },
+  { q: 'What is included in the Complete Academy?', a: `The ${LAUNCHED ? '' : 'proposed '}package is: ${COMPLETE.includes.join(', ').toLowerCase()}.` },
   { q: 'Will I receive a certificate of completion?', a: 'Certificates of completion are planned. The Academy does not claim any accreditation.' },
   { q: 'Can I access the Academy from my phone?', a: 'Yes. The pages are built for phones, tablets, foldables and computers.' },
   {

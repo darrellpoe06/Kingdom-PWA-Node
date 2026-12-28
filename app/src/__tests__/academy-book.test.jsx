@@ -1,0 +1,138 @@
+// @vitest-environment jsdom
+// Loading the owner's book in one step, corrected files, tables in a lesson, and the one launch switch.
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { describe, expect, it, vi } from 'vitest';
+import { importLessons, importQuizzes, loadBook, outline, parseQuiz, quizWords, sha256 } from '../modules/academy/admin.js';
+import { CHAPTER_TOOLS } from '../modules/academy/chapterTools.js';
+import { toolById } from '../modules/academy/catalog.js';
+import { LAUNCHED } from '../modules/academy/launch.js';
+import { mayPreview } from '../modules/academy/AcademyGate.jsx';
+
+const saved = [];
+vi.mock('../lib/supabase.js', () => {
+  const q = {
+    select: () => q,
+    eq: () => q,
+    maybeSingle: () => q,
+    upsert: (row) => (saved.push(row), q),
+    then: (f) => Promise.resolve({ data: null, error: null }).then(f),
+  };
+  return {
+    default: { from: () => q, auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), getSession: async () => ({ data: {} }) } },
+  };
+});
+const { default: LessonText, tableOf } = await import('../modules/academy/LessonText.jsx');
+
+const [first] = outline('investor');
+
+describe('a corrected lesson file', () => {
+  const file = async (body, was) => JSON.stringify({ format: 'poe-academy-lessons', version: 1, lessons: [{ id: first.id, body, was: await sha256(was) }] });
+  const database = (body) => {
+    const updated = [];
+    const client = {
+      from: () => ({
+        select: async () => ({ data: [{ id: first.id, body }], error: null }),
+        insert: async () => ({ error: null }),
+        update: (patch) => ({ eq: async () => (updated.push(patch.body), { error: null }) }),
+      }),
+    };
+    return { client, updated };
+  };
+  it('replaces exactly the text it says it corrects', async () => {
+    const d = database('the old words');
+    await importLessons(d.client, await file('the new words', 'the old words'));
+    expect(d.updated).toEqual(['the new words']);
+  });
+  it('leaves a lesson the owner has edited', async () => {
+    const d = database('the old words, and mine');
+    await importLessons(d.client, await file('the new words', 'the old words'));
+    expect(d.updated).toEqual([]);
+  });
+});
+
+describe('a corrected quiz file', () => {
+  const oldText = 'Why?\n* because\n- never';
+  const run = async (stored) => {
+    const did = [];
+    const from = (table) => {
+      let gone = false;
+      const q = {
+        select: () => q,
+        order: () => q,
+        insert: () => (did.push(`insert ${table}`), q),
+        update: () => q,
+        delete: () => ((gone = true), q),
+        eq: () => (gone ? (did.push(`delete ${table}`), Promise.resolve({ error: null })) : q),
+        maybeSingle: () => q,
+        then: (f) => {
+          const data = {
+            academy_lessons: [{ id: first.id }],
+            academy_quizzes: [{ id: 'old', lesson_id: first.id, status: 'published' }],
+            academy_quiz_questions: stored,
+          }[table];
+          return Promise.resolve({ data: data || { id: 'q1' }, error: null }).then(f);
+        },
+      };
+      return q;
+    };
+    const quiz = {
+      lesson_id: first.id,
+      title: 'Check',
+      pass_pct: 70,
+      text: 'Why?\n* because of this\n- never',
+      was: await sha256(quizWords(parseQuiz(oldText).questions)),
+    };
+    const r = await importQuizzes({ from }, JSON.stringify({ format: 'poe-academy-quizzes', quizzes: [quiz] }));
+    return { r, did };
+  };
+  it('publishes the new quiz, then removes the one it corrects', async () => {
+    const { r, did } = await run([{ prompt: 'Why?', choices: ['because', 'never'] }]);
+    expect(r.ok).toBe(true);
+    expect(did).toEqual(['insert academy_quizzes', 'insert academy_quiz_questions', 'insert academy_quiz_keys', 'delete academy_quizzes']);
+  });
+  it('keeps a quiz that was changed by hand', async () => {
+    const { r, did } = await run([{ prompt: 'Why?', choices: ['my own', 'never'] }]);
+    expect(r.message).toContain('1 lessons already had one');
+    expect(did).toEqual([]);
+  });
+});
+
+describe('the one-step loader', () => {
+  it('refuses files that are not the lesson or quiz file', async () => {
+    for (const texts of [[], ['not json'], ['{"format":"other"}']]) expect((await loadBook({}, texts)).ok).toBe(false);
+  });
+});
+
+describe('a table in a lesson', () => {
+  it('is read from lines of cells and nothing else', () => {
+    expect(tableOf('| Item | Amount |\n| Rent | $900 |')).toEqual([
+      ['Item', 'Amount'],
+      ['Rent', '$900'],
+    ]);
+    expect(tableOf('| one line only |')).toBeNull();
+    expect(tableOf('Ordinary text\nover two lines')).toBeNull();
+  });
+  it('renders with a named box for each blank cell and saves it', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    const el = document.body.appendChild(document.createElement('div'));
+    await act(async () => createRoot(el).render(<LessonText body={'| Item | Amount |\n| Rent | $________ |'} user={{ id: 'u' }} lessonId="l1" />));
+    expect(el.querySelectorAll('th').length).toBe(2);
+    const box = el.querySelector('td input');
+    expect(box.getAttribute('aria-label')).toBe('Amount, row 1');
+    await act(async () => el.querySelector('button').click());
+    expect(saved.at(-1)).toMatchObject({ worksheet_key: 'lesson:l1' });
+  });
+});
+
+describe('the launch switch', () => {
+  it('is off, so only a steward may preview until it is on', () => {
+    expect(LAUNCHED).toBe(false);
+    const student = { user: { email: 'student@example.com' } };
+    expect(mayPreview(student)).toBe(false);
+    expect(mayPreview(student, true)).toBe(true);
+  });
+  it('offers only calculators that exist', () => {
+    for (const ids of Object.values(CHAPTER_TOOLS)) for (const id of ids) expect(toolById(id)).not.toBeNull();
+  });
+});

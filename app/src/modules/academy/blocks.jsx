@@ -3,6 +3,7 @@
 import React from 'react';
 import { Motif, Cover } from './art.jsx';
 import { Go } from './nav.jsx';
+import { LAUNCHED } from './launch.js';
 import { BOOKS, COMPLETE, COURSES, INDIVIDUAL_VALUE, money } from './catalog.js';
 
 export function Heading({ eyebrow, title, lead, center = true, level = 2 }) {
@@ -29,7 +30,7 @@ export function CourseCards() {
           <div className="pa-course-body">
             <h3 style={{ fontSize: '1.4rem' }}>{c.title}</h3>
             <p className="pa-price">
-              {money(c.price)} <small>Proposed price · {c.range}</small>
+              {money(c.price)} <small>{LAUNCHED ? c.range : `Proposed price · ${c.range}`}</small>
             </p>
             <p className="pa-muted">{c.description}</p>
             <ul className="pa-list">
@@ -62,16 +63,18 @@ export function CompletePackage() {
             Individual Course Value: <span className="pa-was">{money(INDIVIDUAL_VALUE)}</span>
           </p>
           <p className="pa-price" style={{ fontSize: '3rem', margin: '0.5rem 0 1.25rem' }}>
-            {money(COMPLETE.price)} <small>Proposed Complete Academy price</small>
+            {money(COMPLETE.price)} <small>{LAUNCHED ? 'Complete Academy price' : 'Proposed Complete Academy price'}</small>
           </p>
           <div className="pa-row">
             <Go to="enroll" id="complete" className="pa-btn pa-btn-red">
               Enroll in the Complete Academy
             </Go>
           </div>
-          <p className="pa-muted" style={{ marginTop: '1rem', fontSize: '0.8125rem' }}>
-            Proposed package. Not yet for sale.
-          </p>
+          {!LAUNCHED && (
+            <p className="pa-muted" style={{ marginTop: '1rem', fontSize: '0.8125rem' }}>
+              Proposed package. Not yet for sale.
+            </p>
+          )}
         </div>
       </div>
     </div>
