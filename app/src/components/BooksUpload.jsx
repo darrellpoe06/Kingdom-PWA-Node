@@ -162,7 +162,7 @@ function ActivityView({ items }) {
   const Rows = ({ list }) => (
     <div className="overflow-x-auto">
       <table className="w-full text-[0.6875rem] border-collapse" style={MONO}>
-        <thead><tr className="text-left text-[#5A5751]"><th className="pr-2 py-1">Date</th><th className="pr-2">Bank description</th><th className="pr-2 text-right">In</th><th className="pr-2 text-right">Out</th><th className="text-right">Bank balance</th></tr></thead>
+        <thead><tr className="text-left text-[#5A5751]"><th scope="col" className="pr-2 py-1">Date</th><th scope="col" className="pr-2">Bank description</th><th scope="col" className="pr-2 text-right">In</th><th scope="col" className="pr-2 text-right">Out</th><th scope="col" className="text-right">Bank balance</th></tr></thead>
         <tbody>
           {list.map((r) => (
             <tr key={r.i} className="border-t border-[#D8D3C8] align-top" data-testid="activity-row">
@@ -183,7 +183,7 @@ function ActivityView({ items }) {
     <div className="text-[0.6875rem] space-y-2" data-testid="intake-activity" style={MONO}>
       <p className="text-[#1A1815] font-semibold">What came in and what went out · {a.from} to {a.to} · read only, nothing here is saved</p>
       <table className="text-[0.6875rem]" data-testid="intake-activity-totals">
-        <thead><tr className="text-left text-[#5A5751]"><th /><th className="pr-2 text-right">Rows</th><th className="pr-2 text-right">Money in</th><th className="pr-2 text-right">Money out</th><th className="text-right">Net</th></tr></thead>
+        <thead><tr className="text-left text-[#5A5751]"><th scope="col"><span className="sr-only">Group</span></th><th scope="col" className="pr-2 text-right">Rows</th><th scope="col" className="pr-2 text-right">Money in</th><th scope="col" className="pr-2 text-right">Money out</th><th scope="col" className="text-right">Net</th></tr></thead>
         <tbody>
           <Part label="Regular activity" p={a.regular} />
           <Part label="Transfers" p={a.transfers} />
