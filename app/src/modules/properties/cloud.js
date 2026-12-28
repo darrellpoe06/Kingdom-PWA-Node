@@ -13,6 +13,7 @@
 // widen it and never tries. A person with no access gets [] , not an error.
 // Injectable client (`client = supabase`), testable with a fake; never throws: every function returns { ok, ... } with an honest reason.
 // =============================================================================
+import { givenName } from './people.js';
 import { ringForMessages } from './tell-the-landlord.js'; import { kept, saves, userId } from './waits.js';
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
@@ -541,7 +542,9 @@ export async function inviteToProperties({ instanceId, email, phone, roleLabel, 
   if (!(onCall && roleLabel === 'field_worker') && inviteGrantsNothing(roleLabel, capabilities || [])) return no('no-capabilities'); // signs in to nothing (DR-1594)
   try {
     const uid = await userId(client);
-    const { data, error } = await client.from('property_access_invites').insert({
+    // Both the number and the email, when both are known: whichever they sign in with opens it (0425).
+    const both = id.phone && String(email || '').includes('@') ? String(email).trim().toLowerCase() : null;
+    const row = {
       instance_id: instanceId,
       email: id.email,
       invited_phone: id.phone,
@@ -549,10 +552,13 @@ export async function inviteToProperties({ instanceId, email, phone, roleLabel, 
       tenancy_id: tenancyId || null,
       scope_ref: scopeRef || null,
       capabilities: capabilities || [],
-      display_name: displayName || null,
+      display_name: givenName(displayName, id.email) || null,
       relationship: relationship || null,
       invited_by: uid,
-    }).select().single();
+    };
+    const put = (r) => client.from('property_access_invites').insert(r).select().single();
+    let { data, error } = await put(both ? { ...row, other_email: both } : row);
+    if (error && both && /other_email/.test(String(error.message || ''))) ({ data, error } = await put(row)); // the house has not taken 0425 yet
     if (error) return no('write-failed', error);
     return ok({ invite: data });
   } catch (e) { return no('unexpected', e); }
@@ -564,7 +570,7 @@ export async function loadInvites(client = supabase) {
     const { data, error } = await client.from('property_access_invites')
       .select('*').order('created_at', { ascending: false });
     if (error) return no('read-failed', error);
-    return ok({ invites: data || [] });
+    return ok({ invites: (data || []).map((i) => (i.display_name ? { ...i, display_name: givenName(i.display_name, i.email) || null } : i)) });
   } catch (e) { return no('unexpected', e); }
 }
 

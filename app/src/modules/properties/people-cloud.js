@@ -24,6 +24,31 @@ async function write(ids, patch, client) {
 
 export const giveAccessBack = (ids, client = supabase) => write(ids, { revoked: false }, client);
 
+/** Accounts this owner already sees, to pick from, and the pairs that look like one person. [] when not allowed or not there yet. */
+export async function loadPeopleToPlace(instanceId, client = supabase) {
+  const get = async (fn, args) => {
+    try {
+      const { data, error } = await client.rpc(fn, args);
+      return !error && Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  };
+  const [known, same] = await Promise.all([instanceId ? get('people_to_place', { p_instance: instanceId }) : [], get('admin_likely_same')]);
+  return { known, same };
+}
+export async function makeOne(one, two, client = supabase) {
+  try {
+    const { data, error } = await client.rpc('admin_same_person', { p_one: one, p_two: two });
+    return error ? { ok: false } : { ok: !!(data && data.joined), reason: data && data.reason, join: data && data.joined };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** The owner writes a person's name, on every invitation that puts them here (DR-2473). */
+export const namePerson = (ids, name, client = supabase) => write(ids, { display_name: String(name || '').trim() }, client);
+
 /**
  * Make someone a manager, a 1099 worker, or on call, and set their check marks,
  * in one write (0365). No check mark is "on call" for a worker and refused for

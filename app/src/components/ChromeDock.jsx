@@ -42,6 +42,7 @@ import ArrivalsBell from './ArrivalsBell.jsx';
 import { ChurchGiveDockButton } from './ChurchGiving.jsx';
 import UiIcon from './UiIcon.jsx';
 import HeldChanges from './HeldChanges.jsx';
+import FinishDetails from './FinishDetails.jsx';
 import { useUpdateReady, loadUpdateNow, UPDATE_READY_WORDS } from '../lib/update-while-reading.js';
 import { useTextSize } from '../lib/text-size.js';
 import { useComfortCollapsed, useInReader } from '../lib/comfort-bar.js';
@@ -400,6 +401,7 @@ export default function ChromeDock({ onFeedback, feedbackOpen = false, church = 
           )}
           {/* Changes made with no signal, until they are sent (DR-2466). Drawn only while one waits. */}
           <HeldChanges />
+          <FinishDetails />
           {inReader && !oneRow && (
             <div className="flex items-center gap-[3px] shrink-0" data-testid="dock-reader-row" role="group" aria-label="Reading comfort">
               {comfortButtons}

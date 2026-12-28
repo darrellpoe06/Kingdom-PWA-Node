@@ -2780,6 +2780,13 @@ const NODES = [
     ],
     ends: 'The person is signed in to their one account; every surface reads that account by itself.',
   }),
+  app('app/src/lib/this-phone.js', {
+    id: 'one-person-two-accounts', name: 'One person with two accounts is found (DR-2473)',
+    purpose: 'Notices two accounts opened on one phone, kept as a scramble for 90 days, and asks the person or the owner',
+    reads: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'FROM account_devices' }],
+    writes: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'INSERT INTO account_devices' }],
+    ends: 'The person types the PIN, or the owner says yes, and the two are one account (account_join).',
+  }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
     purpose: 'Claims an approved link once with the service role and hands the TV a one-time session.',

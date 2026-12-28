@@ -19,6 +19,7 @@
 // ADMIN ACTIONS (prohibited-actions rule): this surface BUILDS the view of access
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
+import SamePerson, { TwoAccountsList, findTwoAccounts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
 import UiIcon from './UiIcon.jsx';
@@ -231,6 +232,9 @@ function PlatformSignups() {
 
   // Signed-out is handled by the parent (it returns early); a non-governor sees
   // an honest one-liner, never the data. Both are real states, not painted.
+  const [twos, setTwos] = useState([]); // one person, two accounts, across everyone (DR-2473)
+  const look = useCallback(() => { findTwoAccounts().then(setTwos); }, []);
+  useEffect(() => { look(); }, [look]);
   if (res.status === 'unauthorized') {
     return (
       <div className="mb-4">
@@ -251,6 +255,8 @@ function PlatformSignups() {
   const tiles = summaryTiles(summary);
   const namedByContacts = countNamed(contacts, rows, (row) => ({ email: row.email }));
   const doorsReady = doorsRes.status === 'ready';
+  const accountLabel = (x) => { const v = signupRowView(x, nowMs, mask); const w = labelFor(contacts, { ownName: v.name, email: v.rawEmail }); return w.shown ? `${w.shown}, ${v.email}` : v.email; };
+  const again = () => { load(); look(); };
   const doorIndex = doorsReady ? indexDoors(doorsRes.data) : null;
   const doorsSince = doorsReady ? (doorsRes.data.door_tracking_since || null) : null;
 
@@ -307,8 +313,9 @@ function PlatformSignups() {
             <p className={note + ' italic'}>No accounts yet — when someone signs up on poetech.us they'll appear here.</p>
           ) : (
             <div className="border border-[#E8E4DC]">
+              <TwoAccountsList rows={(data && data.signups) || rows} label={accountLabel} found={twos} onDone={again} />
               {rows.map((row) => {
-                const r = signupRowView(row, nowMs, mask);
+                const r = signupRowView(row, nowMs, mask, doorIndex && doorIndex.get(row.user_id));
                 // The account's own name first; the viewer's contacts fill the
                 // gap or stand beside it, labelled as theirs. Never merged.
                 const who = labelFor(contacts, { ownName: r.name, email: r.rawEmail });
@@ -356,6 +363,7 @@ function PlatformSignups() {
                       ) : null}
                       <div className="flex flex-wrap items-center gap-2">
                         <AddToSpace row={r} spaces={spaces} who={who.shown} onDone={load} />
+                        <SamePerson row={row} rows={rows} onDone={again} label={accountLabel} found={twos} />
                         {r.userId ? (
                           <button type="button" onClick={() => setUsageFor((cur) => (cur === r.userId ? null : r.userId))} data-testid="signup-usage-toggle" aria-expanded={usageFor === r.userId}
                             className="mt-1 text-[0.5625rem] uppercase tracking-wider px-1.5 py-0.5 border border-[#5A5751] text-[#5A5751] focus:outline focus:outline-2 focus:outline-[#B85838]">
