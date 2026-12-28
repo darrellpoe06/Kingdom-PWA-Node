@@ -224,7 +224,7 @@ export default function TlcPublicDoor() {
     { id: 'learn', label: 'Mental skills', dockLabel: 'Resources', icon: 'bookOpen', render: () => <div className="pt-3 pb-6"><PracticeLearn email="" isStaff={false} deepLink={deepLink} guest readAloud={false} onFindTherapist={() => setVisitorTab('find')} onCreateAccount={() => openAuth('signup')} /></div> },
     { id: 'jobs', label: 'Join the team', dockLabel: 'Careers', icon: 'pencil', render: () => <div className="pt-3 pb-6"><JoinTheTeam lead={jobsLink.jobs} jobId={jobsLink.jobId} interest={jobsLink.interest} /></div> },
   ]; // the one slider, controlled so Team can send you to a sister tab
-  // THE CARE CARDS (DR-2470): the approved six, each drawn only where it has
+  // THE CARE CARDS (DR-2471): the approved six, each drawn only where it has
   // a real place to open (lib/tlc-home-cards.js), then the door's own extras.
   const toCareTeam = () => { try { document.getElementById('tlc-find-team')?.scrollIntoView({ behavior: motionBehavior(), block: 'start' }); } catch { /* non-browser */ } };
   const visitorTiles = [
@@ -415,7 +415,7 @@ export default function TlcPublicDoor() {
               {/* The mark: a heart in the forest well — the brand's own sign,
                   painted by the theme so it reads in every palette. */}
               <span className="tlc-gold-ring hidden sm:inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full bg-white" aria-hidden="true"><TlcMark className="w-6 h-6" /></span>
-              {/* THE WHOLE NAME, ON EVERY PHONE (DR-2470): it wraps to a second
+              {/* THE WHOLE NAME, ON EVERY PHONE (DR-2471): it wraps to a second
                   line below sm instead of cutting off; one line from sm up. */}
               <h1 className="text-[0.9375rem] sm:text-xl leading-[1.1] sm:leading-none sm:whitespace-nowrap min-w-0" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{TLC_DOOR_BRAND.name}</h1>
             </div>

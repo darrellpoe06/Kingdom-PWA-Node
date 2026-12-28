@@ -77,7 +77,7 @@ export default function TlcHome({
   const who = signedIn ? (name || 'Welcome') : 'Welcome';
   return (
     <div className="space-y-3.5 sm:space-y-5" data-testid="tlc-home">
-      {/* THE HERO, THE REFERENCE'S FIRST THING (DR-2470): the hydrangeas at
+      {/* THE HERO, THE REFERENCE'S FIRST THING (DR-2471): the hydrangeas at
           the left, the sofa by the window at the right, and between them the
           mark, the name, the motto, the care line and the welcome it carries.
           The pictures are backgrounds (decoration); the words stand on white. */}
@@ -114,7 +114,7 @@ export default function TlcHome({
         </div>
       </section>
 
-      {/* THE PRIMARY ACTION (DR-2470), the reference's wide card: the video
+      {/* THE PRIMARY ACTION (DR-2471), the reference's wide card: the video
           visit mark, a gold rule, the words, the round navy arrow. The whole
           card is the link to the practice's live scheduler. */}
       <section aria-label="Schedule a session">

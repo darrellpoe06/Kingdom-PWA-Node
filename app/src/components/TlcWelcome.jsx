@@ -45,7 +45,7 @@ export default function TlcWelcome({ onSignIn = () => {}, onCreateAccount = () =
       <div className="relative min-h-full flex flex-col items-center justify-between px-6 pt-24 sm:pt-32 pb-8 sm:pb-12 text-center">
         <div className="flex-1 flex flex-col items-center justify-center">
           {/* The mark, the name, the motto; the gold rule; the care line as the
-              headline; Christ-centered care offered, never required (DR-2470). */}
+              headline; Christ-centered care offered, never required (DR-2471). */}
           <TlcMark className="w-24 h-24 mb-1" />
           <div className="text-6xl leading-none" style={{ ...SERIF, fontWeight: 700, fontStyle: 'italic' }}>TLC</div>
           <div className="mt-1 text-2xl text-[#1A1815] font-medium">Therapy Solutions</div>
