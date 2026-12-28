@@ -40,7 +40,7 @@ Everyone who signs in to any of the apps, and every owner who gives someone a pl
 | --- | --- | --- |
 | Two accounts that both have an email are found but cannot be joined: an account holds one email | agent | closed by DR-2476 |
 | A tenant's lease papers and a worker's tax papers are asked for on their own forms, not with the rest | agent | open: list them in the same place; re-review: 2026-12-30 |
-| The event sign-up page makes an account with an email alone | agent | open: the same one screen; re-review: 2026-12-29 |
+| The event sign-up page makes an account with an email alone | agent | closed 2026-12-28: it opens the same one screen, filled in with what they typed |
 
 ## Verification
 

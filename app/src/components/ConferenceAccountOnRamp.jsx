@@ -11,25 +11,22 @@
 //   - Already signed in (the in-app front door)  -> auto-link, "added to your account".
 //   - Google (PRIMARY, no email sent, no rate limit) -> park the link, redirect; the
 //     full app claims it on return (lib/conference-link.wirePendingConferenceLink).
-//   - Email + password (SECONDARY; shares the built-in 2/hr email wall) -> link
-//     immediately if a session is returned, else "saved — will link when you sign in".
+//   - The one sign-up screen every app uses (DR-2473): name, cell phone and email make one account, or
+//     open the one they have; the registration links the moment they are in.
 //
 // Accessibility (WCAG 2.1 AA on white, mirrors ConferenceRegisterForm): #1A1815
 // body, #5A5751 secondary, #7A1F1F error, #B85838 eyebrow/focus, >=44px targets,
 // labelled inputs, aria-live status.
 import React, { useEffect, useState } from 'react';
-import supabase, { signInWithGoogle, signUpWithPassword, validateCredentials } from '../lib/supabase.js';
+import supabase, { signInWithGoogle } from '../lib/supabase.js';
+import PasswordAuth from './PasswordAuth.jsx';
 import { signInWithGooglePopup } from '../lib/oauth-popup.js';
 import { primeAuthProviders, guardProviderCached } from '../lib/auth-providers.js';
 import { setPendingConferenceLink, resolvePendingConferenceLink, claimConferenceRegistration } from '../lib/conference-link.js';
 
-const labelCls = 'block text-xs font-semibold text-[#1A1815] mb-1';
-const inputCls = 'w-full border border-[#1A1815] px-3 py-2.5 min-h-[44px] text-sm text-[#1A1815] bg-white focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[#B85838]';
-
-export default function ConferenceAccountOnRamp({ regId = null, name = '', email = '' }) {
-  // states: checking | offer | email | working | linked | email-sent | already | dismissed
+export default function ConferenceAccountOnRamp({ regId = null, name = '', email = '', phone = '' }) {
+  // states: checking | offer | email | linked | email-sent | already | dismissed
   const [state, setState] = useState('checking');
-  const [form, setForm] = useState({ email: email || '', password: '' });
   const [error, setError] = useState('');
 
   // On mount, if the person is ALREADY signed in (in-app front door), link their
@@ -55,8 +52,6 @@ export default function ConferenceAccountOnRamp({ regId = null, name = '', email
     })();
     return () => { cancelled = true; };
   }, [regId]);
-
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const startGoogle = async () => {
     setError('');
@@ -95,35 +90,10 @@ export default function ConferenceAccountOnRamp({ regId = null, name = '', email
     }
   };
 
-  const submitEmail = async (e) => {
-    e.preventDefault();
-    setError('');
-    const v = validateCredentials(form.email, form.password);
-    if (v.error) { setError(v.error.message); return; }
-    setState('working');
-    // Park the link first so it completes even if the session is delayed (email
-    // confirmation on / rate-limited): the next successful sign-in will link it.
-    setPendingConferenceLink(regId);
-    let res;
-    try {
-      res = await signUpWithPassword(form.email, form.password, name);
-    } catch (err) {
-      res = { error: err };
-    }
-    if (res.error) {
-      setState('email');
-      setError(res.error.message || 'That didn’t work — please try again.');
-      return;
-    }
-    const hasSession = !!(res.data && res.data.session);
-    if (hasSession) {
-      const linked = await resolvePendingConferenceLink();
-      setState(linked.ok ? 'linked' : 'email-sent');
-    } else {
-      // No session yet (email confirmation on). Account is created; the pending
-      // link stays parked and resolves on the next sign-in.
-      setState('email-sent');
-    }
+  // Signed in from the one screen: the registration goes on the account, new or already theirs.
+  const signedIn = async () => {
+    const linked = await resolvePendingConferenceLink();
+    setState(linked && linked.ok ? 'linked' : 'email-sent');
   };
 
   if (state === 'dismissed') return null;
@@ -148,7 +118,7 @@ export default function ConferenceAccountOnRamp({ regId = null, name = '', email
       <div className="mt-4 pt-4 border-t border-[#E8E4DC]" aria-live="polite">
         <p className="text-sm font-semibold text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>Account started — one more step</p>
         <p className="text-xs text-[#5A5751] mt-1" style={{ fontFamily: '"Fraunces", serif' }}>
-          Check {form.email || 'your email'} to confirm your account, then sign in. Your conference registration is saved and will connect to your account automatically when you sign in.
+          Sign in to finish. Your conference registration is saved and will connect to your account automatically when you sign in.
         </p>
       </div>
     );
@@ -184,10 +154,10 @@ export default function ConferenceAccountOnRamp({ regId = null, name = '', email
           </button>
           <button
             type="button"
-            onClick={() => { setState('email'); setError(''); }}
+            onClick={() => { setPendingConferenceLink(regId); setState('email'); setError(''); }}
             className="w-full text-xs uppercase tracking-wider px-4 py-2.5 min-h-[44px] border border-[#1A1815] text-[#1A1815] bg-white hover:bg-[#FAF8F4] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
           >
-            Use email & password instead
+            Use my cell phone and email
           </button>
           <button
             type="button"
@@ -199,25 +169,14 @@ export default function ConferenceAccountOnRamp({ regId = null, name = '', email
         </div>
       )}
 
-      {(state === 'email' || state === 'working') && (
-        <form onSubmit={submitEmail} noValidate className="space-y-3">
-          <div>
-            <label htmlFor="cr-acct-email" className={labelCls}>Email</label>
-            <input id="cr-acct-email" type="email" value={form.email} onChange={set('email')} className={inputCls} autoComplete="email" />
-          </div>
-          <div>
-            <label htmlFor="cr-acct-pass" className={labelCls}>Password <span className="text-[#5A5751] font-normal">(at least 8 characters)</span></label>
-            <input id="cr-acct-pass" type="password" value={form.password} onChange={set('password')} className={inputCls} autoComplete="new-password" />
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            <button type="submit" disabled={state === 'working'} className="text-xs uppercase tracking-wider px-5 py-2.5 min-h-[44px] border-2 border-[#1A1815] text-white bg-[#1A1815] hover:bg-[#3a352f] disabled:opacity-50 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]">
-              {state === 'working' ? 'Creating…' : 'Create account →'}
-            </button>
-            <button type="button" onClick={() => { setState('offer'); setError(''); }} className="text-xs uppercase tracking-wider px-4 py-2.5 min-h-[44px] text-[#5A5751] underline hover:text-[#1A1815]">
-              Back
-            </button>
-          </div>
-        </form>
+      {state === 'email' && (
+        <>
+          {/* The same one screen as every app (DR-2473): name, cell phone and email, one account. What they typed is there already. */}
+          <PasswordAuth embedded mode="signup" start={{ name, email, phone }} onSignedIn={signedIn} />
+          <button type="button" onClick={() => { setState('offer'); setError(''); }} className="text-sm px-4 py-2.5 min-h-[44px] text-[#5A5751] underline hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">
+            Back
+          </button>
+        </>
       )}
     </div>
   );
