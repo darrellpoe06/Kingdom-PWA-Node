@@ -116,9 +116,9 @@ const DANGEROUS_TAGS = ['script', 'style', 'iframe', 'object', 'embed', 'link', 
 export function sanitizeHtml(html) {
   const src = typeof html === 'string' ? html : '';
   if (!src) return '';
-  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
-    const host = document.createElement('div');
-    host.innerHTML = src;
+  if (typeof DOMParser === 'function') {
+    // Read in a page of its own that runs nothing, so a pasted picture's onerror has no page to fire in.
+    const host = new DOMParser().parseFromString(src, 'text/html').body;
     host.querySelectorAll(DANGEROUS_TAGS.join(',')).forEach((el) => el.remove());
     // Strip event handlers and javascript: URLs from every remaining element.
     host.querySelectorAll('*').forEach((el) => {
