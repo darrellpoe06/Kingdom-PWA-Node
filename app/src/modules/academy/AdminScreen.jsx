@@ -5,6 +5,7 @@ import { Go } from './nav.jsx';
 import { COURSES, COMPLETE, money } from './catalog.js';
 import { useSession, Frame } from './Account.jsx';
 import AdminLessons, { Said, useAction } from './AdminLessons.jsx';
+import AdminStore from './AdminStore.jsx';
 import * as A from './admin.js';
 
 const FOCUS = 'focus:outline focus:outline-2';
@@ -143,6 +144,7 @@ export default function AdminScreen() {
         <h1 className="pa-h2">Academy administration</h1>
         <div className="pa-rule" />
         <People />
+        <AdminStore />
         <AdminLessons />
       </div>
     </section>

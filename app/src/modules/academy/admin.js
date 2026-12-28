@@ -141,3 +141,100 @@ export async function removeAccess(client, id, { ms } = {}) {
 export async function withdrawCertificate(client, id, { ms } = {}) {
   return ok('Certificate withdrawn.', await call(client.from('academy_certificates').update({ revoked_at: stamp() }).eq('id', id), ms));
 }
+
+export const IMPORT_FORMAT = 'poe-academy-lessons';
+
+/**
+ * Loads lessons from the owner's private file. New lessons arrive as drafts. A lesson that already has text
+ * is never overwritten, and only lessons named in the course outline are accepted.
+ */
+export async function importLessons(client, text, { ms } = {}) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return no('That file is not a lesson file.');
+  }
+  if (data?.format !== IMPORT_FORMAT || !Array.isArray(data.lessons)) return no('That file is not a lesson file.');
+  const known = new Map(COURSES.flatMap((c) => outline(c.id)).map((l) => [l.id, l]));
+  const wanted = data.lessons.filter((l) => known.has(l?.id) && typeof l.body === 'string' && l.body.trim());
+  if (!wanted.length) return no('The file holds no lessons this Academy recognises.');
+  const have = await call(client.from('academy_lessons').select('id, body'), ms);
+  if (!have.ok) return have;
+  const bodies = new Map((have.data || []).map((l) => [l.id, l.body]));
+  const fresh = wanted.filter((l) => !bodies.has(l.id)).map((l) => ({ ...known.get(l.id), body: l.body }));
+  if (fresh.length) {
+    const r = await call(client.from('academy_lessons').insert(fresh), UPLOAD_MS);
+    if (!r.ok) return r;
+  }
+  const empty = wanted.filter((l) => bodies.has(l.id) && !String(bodies.get(l.id) || '').trim());
+  for (const l of empty) {
+    const r = await call(client.from('academy_lessons').update({ body: l.body, updated_at: stamp() }).eq('id', l.id), ms);
+    if (!r.ok) return r;
+  }
+  const kept = wanted.length - fresh.length - empty.length;
+  return { ok: true, message: `${fresh.length + empty.length} lessons loaded as drafts.${kept ? ` ${kept} already had text and were left as they are.` : ''}` };
+}
+
+/** Publishes every draft lesson of a course that has text. */
+export async function publishCourseLessons(client, courseId, { ms } = {}) {
+  const r = await call(
+    client
+      .from('academy_lessons')
+      .update({ status: 'published', updated_at: stamp() })
+      .eq('course_id', courseId)
+      .eq('status', 'draft')
+      .neq('body', '')
+      .select('id'),
+    ms
+  );
+  return r.ok ? { ok: true, message: `${r.data?.length || 0} lessons published.` } : r;
+}
+
+export async function loadStore(client, { ms } = {}) {
+  const [products, files, orders] = await Promise.all([
+    call(client.from('academy_products').select('id, kind, title, price_cents, status').order('title'), ms),
+    call(client.from('academy_product_files').select('id, product_id, label, path'), ms),
+    call(
+      client
+        .from('academy_orders')
+        .select('id, buyer_email, product_id, price_cents, status, test, paid_at, shipped_at')
+        .neq('status', 'pending')
+        .order('paid_at', { ascending: false }),
+      ms
+    ),
+  ]);
+  const bad = [products, files, orders].find((r) => !r.ok);
+  return bad || { ok: true, products: products.data || [], files: files.data || [], orders: orders.data || [] };
+}
+
+export async function setOnSale(client, productId, onSale, { ms } = {}) {
+  const r = await call(
+    client
+      .from('academy_products')
+      .update({ status: onSale ? 'published' : 'draft', updated_at: stamp() })
+      .eq('id', productId),
+    ms
+  );
+  return ok(onSale ? 'On sale once checkout is open.' : 'Taken off sale.', r);
+}
+
+export async function addProductFile(client, productId, file, { ms = UPLOAD_MS, now = Date.now() } = {}) {
+  if (!file || !/\.(pdf|epub|mp3|m4a|m4b|zip)$/i.test(file.name)) return no('Choose a pdf, epub, mp3, m4a, m4b or zip file.');
+  const path = `products/${productId}/${now}-${safeName(file.name)}`;
+  const up = await call(client.storage.from(MEDIA_BUCKET).upload(path, file), ms);
+  if (!up.ok) return up;
+  const row = await call(client.from('academy_product_files').insert({ product_id: productId, path, label: file.name.slice(0, 200) }));
+  if (!row.ok) await call(client.storage.from(MEDIA_BUCKET).remove([path]));
+  return ok('File added.', row);
+}
+
+export async function removeProductFile(client, { id, path }, { ms } = {}) {
+  const r = await call(client.from('academy_product_files').delete().eq('id', id), ms);
+  if (r.ok) await call(client.storage.from(MEDIA_BUCKET).remove([path]), ms);
+  return ok('File removed.', r);
+}
+
+export async function markShipped(client, orderId, { ms } = {}) {
+  return ok('Marked shipped.', await call(client.from('academy_orders').update({ shipped_at: stamp() }).eq('id', orderId), ms));
+}

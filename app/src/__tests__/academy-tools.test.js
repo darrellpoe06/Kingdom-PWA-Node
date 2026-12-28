@@ -45,6 +45,11 @@ describe('the thirteen tools', () => {
     expect(deal['Cash flow each month']).toBe('$800');
     expect(deal['Capitalization rate']).toBe('9.6%');
   });
+  it('keeps a thousands comma inside its number', () => {
+    expect(lines('Card, 2,500, 24, 75')).toEqual([{ name: 'Card', values: [2500, 24, 75] }]);
+    expect(lines('House,150000')).toEqual([{ name: 'House', values: [150000] }]);
+    expect(out('legacy', { own: 'House, $150,000', owe: '' })['Net worth']).toBe('$150,000');
+  });
   it('skips a line it cannot read', () => {
     expect(lines('Card, 500, 20, 25\nnonsense\n, 4')).toEqual([{ name: 'Card', values: [500, 20, 25] }]);
   });

@@ -102,9 +102,9 @@ export function BookCards() {
           <Cover kind={b.short} />
           <h3 style={{ fontSize: '1.1rem' }}>{b.name}</h3>
           <p className="pa-price">{money(b.price)}</p>
-          <span className="pa-badge pa-push" style={{ alignSelf: 'center' }}>
-            Not yet available
-          </span>
+          <Go to="enroll" id={b.id} className="pa-btn pa-btn-line pa-push">
+            Order
+          </Go>
         </article>
       ))}
     </div>

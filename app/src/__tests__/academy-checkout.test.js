@@ -21,7 +21,7 @@ const PRODUCTS = [
   { id: 'ebook', kind: 'ebook', title: 'E', price_cents: 3900, status: 'published', includes: [] },
 ];
 const calls = [];
-function world({ held = [], admin = false, signedIn = true, squareDown = false, refunded = 39700 } = {}) {
+function world({ files = [], held = [], admin = false, signedIn = true, squareDown = false, refunded = 39700 } = {}) {
   calls.length = 0;
   vi.stubGlobal('fetch', async (url, init = {}) => {
     calls.push({ url, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null });
@@ -29,6 +29,7 @@ function world({ held = [], admin = false, signedIn = true, squareDown = false, 
     if (url.includes('/auth/v1/user')) return answer({ id: 'u1', email: 'a@b.co' }, signedIn);
     if (url.includes('academy_admins')) return answer(admin ? [{ user_id: 'u1' }] : []);
     if (url.includes('academy_customers')) return answer([{ user_id: 'u1' }]);
+    if (url.includes('academy_product_files')) return answer(files.map((product_id) => ({ product_id })));
     if (url.includes('academy_products')) return answer(PRODUCTS);
     if (url.includes('academy_entitlements')) return answer(held.map((product_id) => ({ product_id })));
     if (url.includes('academy_orders')) return answer([{ id: '11111111-2222-3333-4444-555555555555' }]);
@@ -93,10 +94,19 @@ describe('buying', () => {
     ['a bundle owner', { held: ['complete-academy'] }, 'investor', 409],
     ['a draft course', {}, 'homeowner', 400],
     ['a book with no file yet', {}, 'ebook', 400],
+    ['a book the buyer already holds', { files: ['ebook'], held: ['ebook'] }, 'ebook', 409],
     ['Square being down', { squareDown: true }, 'investor', 502],
   ])('refuses %s', async (_, how, product, status) => {
     world(how);
     expect((await buy(product)).status).toBe(status);
+  });
+});
+
+describe('books', () => {
+  it('sells a download once its file exists, without asking for an address', async () => {
+    world({ files: ['ebook'] });
+    expect((await buy('ebook')).status).toBe(200);
+    expect(calls.find((c) => c.url.includes('payment-links') && c.method === 'POST').body.checkout_options.ask_for_shipping_address).toBe(false);
   });
 });
 

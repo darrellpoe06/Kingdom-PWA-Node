@@ -123,10 +123,25 @@ export default function AdminLessons() {
     load();
   }, [load]);
   const create = useAction(load);
+  const bulk = useAction(load);
   const lessons = state?.ok ? state.lessons : [];
   return (
     <div className="pa-form">
       <h2 style={{ margin: 0 }}>Lessons</h2>
+      <label className="pa-field">
+        <span>Load lessons from your book file (all courses at once)</span>
+        <input
+          type="file"
+          accept=".json,application/json"
+          disabled={bulk.busy}
+          onChange={(e) => {
+            const chosen = e.target.files?.[0];
+            if (chosen) bulk.run(async () => A.importLessons(supabase, await chosen.text()));
+          }}
+        />
+      </label>
+      {bulk.busy && <p role="status">Working…</p>}
+      <Said result={bulk.said} />
       <label className="pa-field">
         <span>Course</span>
         <select value={course} onChange={(e) => setCourse(e.target.value)}>
@@ -150,6 +165,16 @@ export default function AdminLessons() {
         </button>
       )}
       <Said result={create.said} />
+      {lessons.some((l) => l.status === 'draft' && l.body) && (
+        <button
+          type="button"
+          className={`pa-btn pa-btn-line ${FOCUS}`}
+          disabled={bulk.busy}
+          onClick={() => window.confirm('Publish every lesson of this course that has text?') && bulk.run(() => A.publishCourseLessons(supabase, course))}
+        >
+          Publish this course’s lessons
+        </button>
+      )}
       <ul className="pa-list" style={{ paddingLeft: 0 }}>
         {lessons.map((l) => (
           <li key={l.id} style={{ listStyle: 'none' }}>
