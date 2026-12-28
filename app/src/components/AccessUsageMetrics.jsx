@@ -19,6 +19,7 @@
 // ADMIN ACTIONS (prohibited-actions rule): this surface BUILDS the view of access
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
+import EditPerson from './EditPerson.jsx';
 import SamePerson, { TwoAccountsList, accountFacts, findTwoAccounts, withFacts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { KpiDot } from './KpiDot.jsx';
@@ -363,6 +364,7 @@ function PlatformSignups() {
                         <div className="text-[0.625rem] text-[#8A857C] leading-relaxed" data-testid="signup-what-it-is">{r.whatItIs}</div>
                       ) : null}
                       <div className="flex flex-wrap items-center gap-2">
+                        <EditPerson row={row} onDone={again} />
                         <AddToSpace row={r} spaces={spaces} who={who.shown} onDone={load} />
                         <SamePerson row={row} rows={rows} onDone={again} label={accountLabel} found={twos} />
                         {r.userId ? (

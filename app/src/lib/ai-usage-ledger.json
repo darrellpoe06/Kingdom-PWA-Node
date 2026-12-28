@@ -14316,6 +14316,21 @@
       "notes": "Found by being misled by the instrument while reading it for a DR-0107 deploy answer. Verdict, exit codes and ledger writes unchanged; only the run label and closing sentence. The cadence defect it surfaced (runs 9-11 h apart against ~10 min) is left recorded with a date, not fixed."
     },
     {
+      "id": "a-person-edited-from-anywhere",
+      "date": "2026-12-28",
+      "task": "The same edit form on Signups, Admin members and the rentals",
+      "drs": [
+        "DR-2488"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "lesson-ll414-nas-dbea1e8c",
       "date": "2026-12-16",
       "task": "L414 Yahweh's Provision and Victory — Overcoming Adversaries Through Faith: a Living Lesson built on the NAS by the lesson builder from row(s) f3ea2eb5, written by tower-left",
