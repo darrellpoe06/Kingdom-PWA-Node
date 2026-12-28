@@ -21,7 +21,13 @@ export function useOnScreen(open, wrap, box, right = true) {
       if (!wrap.current || !box.current) return;
       const w = wrap.current.getBoundingClientRect();
       const zoom = w.width && wrap.current.offsetWidth ? w.width / wrap.current.offsetWidth : 1; // the header is drawn larger at big text
-      const at = keepOnScreen({ buttonLeft: w.left, buttonRight: w.right, width: box.current.getBoundingClientRect().width, screen: document.documentElement.clientWidth, right });
+      const at = keepOnScreen({
+        buttonLeft: w.left,
+        buttonRight: w.right,
+        width: box.current.getBoundingClientRect().width,
+        screen: document.documentElement.clientWidth,
+        right,
+      });
       setLeft(at / (zoom || 1));
     };
     place();

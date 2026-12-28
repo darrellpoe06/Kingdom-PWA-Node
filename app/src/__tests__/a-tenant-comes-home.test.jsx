@@ -48,5 +48,6 @@ describe('what an owner wrote on the home is the invitation', () => {
     expect(sql).toContain('n_tenancy := n_tenancy + public.come_home(uid, mine)');
     expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.come_home\(uuid, text\[\]\) FROM PUBLIC, anon, authenticated/);
   });
-  it('the owners are told, and never with the address itself', () => expect(sql).not.toMatch(/VALUES \(t\.instance_id, 'managers'[^;]*(tenant_email|tenant_phone)/));
+  it('the owners are told, and never with the address itself', () =>
+    expect(sql).not.toMatch(/VALUES \(t\.instance_id, 'managers'[^;]*(tenant_email|tenant_phone)/));
 });
