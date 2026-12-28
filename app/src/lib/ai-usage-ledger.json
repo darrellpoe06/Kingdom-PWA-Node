@@ -12215,6 +12215,21 @@
       "notes": ""
     },
     {
+      "id": "boards-bring-their-own-records-2026-12-27",
+      "date": "2026-12-27",
+      "task": "The build's records leave the first screen",
+      "drs": [
+        "DR-2461"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "sov77-prove-all-things",
       "date": "2026-11-12",
       "task": "Sovereign A.I. week 77 from the oldest uncaptured emailed teaching: Word-first lesson in four age bands, verse generator, pinned gate, decision record",

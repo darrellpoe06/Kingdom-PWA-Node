@@ -13,12 +13,11 @@
 // `replyTo`, the new note carries reply_to, and the categorizer sends every
 // reply to a person (never the same automatic answer twice).
 // =============================================================================
-import '../lib/build-manifests.js'; // the build-time manifests, held once (DR-1214)
 import React from 'react';
 import { categorizeIntake, outcomeFor, INTAKE_CATEGORIES } from '../lib/intake-outcome.js';
+import { decisionLedger, useDecisionLedger } from '../lib/board-records.js';
 import { receiptCode, receiptStatus } from '../lib/feedback-receipt.js';
 
-const LEDGER = (typeof __DR_LEDGER__ !== 'undefined') ? __DR_LEDGER__ : { ok: false, items: [] };
 const SERIF = { fontFamily: '"Fraunces", serif' };
 
 const TONE = {
@@ -45,7 +44,7 @@ export function senderFixOf(item) {
 // `board` is every note the device can see. When other people reported the
 // same thing, an on-board note says so ("Known issue", N others): the number
 // comes from the real clustering (lib/feedback-clusters), never a guess.
-export function outcomesOf(notes = [], { delivery = null, ledger = LEDGER, board = null } = {}) {
+export function outcomesOf(notes = [], { delivery = null, ledger = decisionLedger(), board = null } = {}) {
   return (notes || []).filter(Boolean).map((n) => {
     const cat = categorizeIntake(n, { ledger });
     let out = outcomeFor(n, cat, { delivery, fix: senderFixOf(n) });
@@ -78,7 +77,8 @@ export function tallyText(notes = [], opts = {}) {
 // screen. Darrell had 89 notes and could reach 8.
 export const SHOW_MORE_STEP = 20;
 
-export default function IntakeOutcomeList({ notes = [], delivery = null, ledger = LEDGER, board = null, onReply = null, limit = 8, step = SHOW_MORE_STEP }) {
+export default function IntakeOutcomeList({ notes = [], delivery = null, ledger: given = null, board = null, onReply = null, limit = 8, step = SHOW_MORE_STEP }) {
+  const ledger = useDecisionLedger(given);
   const shown = outcomesOf(notes, { delivery, ledger, board });
   const [extra, setExtra] = React.useState(0);
   if (!shown.length) return null;

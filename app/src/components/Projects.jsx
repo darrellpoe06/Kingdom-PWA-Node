@@ -5,21 +5,17 @@
 import React, { useState, useMemo } from 'react';
 import { useHistoryValue } from '../lib/nav-history.js';
 import { MetricCell, SectionTitle } from './shared.jsx';
-import { BuildBoard } from './BuildBoard.jsx';
+import { BuildBoard, PerpetualReport, AriReview, GovernanceQueue, OperationsIntelligence, Discussions } from './BoardsLazy.jsx';
 import { ConcernsBoard } from './ConcernsBoard.jsx';
-import PerpetualReport from './PerpetualReport.jsx';
 import ProjectBoards from './ProjectBoards.jsx';
 import SectionTabs from './SectionTabs.jsx';
 import WorkOrderTriage from './WorkOrderTriageLazy.jsx';
 import AppFirmUp from './AppFirmUp.jsx';
-import AriReview from './AriReview.jsx';
 import MinistryOps from './MinistryOps.jsx';
-import GovernanceQueue from './GovernanceQueue.jsx';
 import { MemberLessonQueue, LessonReviewQueue } from './LessonQueuesLazy.jsx';
 import LessonRedo from './LessonRedo.jsx';
 import TowerParity from './TowerParity.jsx';
 import DecisionIntelligence from './DecisionIntelligence.jsx';
-import OperationsIntelligence from './OperationsIntelligence.jsx';
 import { deriveAppDecisions } from '../lib/decisions.js';
 import { useBoardTasks } from '../lib/use-board-tasks.js';
 import { boardDueByMonth, boardTimelineLanes, phaseCompletions } from '../lib/board.js';
@@ -28,7 +24,6 @@ import ClientDiscovery from './ClientDiscovery.jsx';
 import ReviewFeed from './ReviewFeed.jsx';
 import LoopHealth from './LoopHealth.jsx';
 import DbHealth from './DbHealth.jsx';
-import Discussions from './Discussions.jsx';
 import {
   ETERNAL_STAGES, stageOfProject, stageMeta, statusForStage, nextStage,
   stageProgress, lifecycleTrail, archivePatch, isArchived,

@@ -3,7 +3,9 @@
 // (React.lazy keeps a failed load for good, and a failure there would take the whole screen with it.)
 import React, { useEffect, useState } from 'react';
 
-export default function whenOpened(load, waiting = null) {
+const NOT_HERE = 'The lessons are not on this phone yet, and they could not be reached. They open here when the signal is back.';
+
+export default function whenOpened(load, waiting = null, notHere = NOT_HERE) {
   let kept = null; // once it has loaded it is shown at once
   return function WhenOpened(props) {
     const [Part, setPart] = useState(() => kept);
@@ -40,7 +42,7 @@ export default function whenOpened(load, waiting = null) {
     }
     return (
       <div role="status" data-testid="lessons-not-here" className="mt-3 text-base text-[#1A1815]">
-        <p>The lessons are not on this phone yet, and they could not be reached. They open here when the signal is back.</p>
+        <p>{notHere}</p>
         <button type="button" onClick={() => setTurn((n) => n + 1)} className="mt-2 min-h-[44px] border border-[#1A1815] px-4 py-2 text-base focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]">
           Try again
         </button>
