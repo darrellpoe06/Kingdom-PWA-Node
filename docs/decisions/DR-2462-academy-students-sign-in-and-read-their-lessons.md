@@ -5,6 +5,10 @@
 - **Declared by:** Darrell (Phase 2 brief: "go ahead and build the accounts")
 - **Extends:** DR-2456 (the Academy's students and walls)
 
+## Context
+
+The Phase 2 brief requires student accounts and a student dashboard on real data, with paid lessons open only to whoever holds them.
+
 ## Decision
 
 1. Accounts use the one sign-in system. Registration stays closed to all but a steward until launch is approved.
@@ -15,6 +19,14 @@
 
 - Unit and rendered tests with a stubbed client; gates, lint and build.
 - Account pages in a browser at 344, 390 and 884 wide: no sideways scroll, no price shown.
+
+## Impact
+
+Signed-out visitors gain the sign-in and reset pages. No database, permission or existing screen outside the Academy changes.
+
+## Verification after merge
+
+Confirm the deploy ran on the merged commit and site-health is green.
 
 ## Gaps
 
