@@ -45,8 +45,8 @@ Everyone who opens any of the apps on a weak signal; first, the church on a Sund
 
 | Gap | Owner | Next |
 | --- | --- | --- |
-| A change made with no signal is refused, not held to send later | agent | open: hold it, show it as waiting, send it once; re-review: 2027-01-03 |
-| Only the bus and the classes keep their lists; the other tabs open and then need the signal for their rows | agent | open: the calendar, prayer and people next; re-review: 2027-01-03 |
+| A change made with no signal is refused, not held to send later | agent | closed by DR-2466 |
+| Only the bus and the classes keep their lists; the other tabs open and then need the signal for their rows | agent | open: choir, services, ministry work and meetings done by DR-2466; the calendar, prayer and people next; re-review: 2026-12-30 |
 | The first screen loads about 16 MB as sent, most of it lessons | agent | closed by DR-2459 |
 | Measured in a browser sized like a phone, not on his phone | Darrell | open: he opens Bus Ministry in airplane mode; re-review: 2026-12-29 |
 

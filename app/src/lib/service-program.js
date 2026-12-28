@@ -24,6 +24,9 @@
 // (DR-0076: measure, don't claim).
 // =============================================================================
 import supabase from './supabase.js';
+import { held, shown, watchHeld } from './held.js';
+import { keep, kept } from './kept.js';
+import { KEEPS } from './live-lists.js';
 import { churchInstanceId } from './church-instance.js';
 
 // --- Sector taxonomy ---------------------------------------------------------
@@ -627,26 +630,38 @@ function makeSubscriber(table, mapRow, orderBy) {
   return function subscribe(onChange) {
     let channel = null;
     let cancelled = false;
+    let unwatch = () => {};
+    let back = null;
     (async () => {
       const session = await currentSession();
       if (!session || cancelled) return;
+      // What the phone last had, and what waits on it, show at once (DR-2466).
+      const had = KEEPS.has(table) ? kept(`rows:${table}`)?.value : null;
+      let rowsNow = Array.isArray(had) ? had : null;
+      const paint = () => { if (rowsNow && !cancelled) onChange(shown(table, rowsNow, (r) => mapRow(r))); };
+      paint();
       const fetchAll = async () => {
         const q = supabase.from(table).select('*');
         const { data, error } = orderBy ? await q.order(orderBy.col, { ascending: orderBy.asc }) : await q;
         if (error) { console.warn(`[service-program] ${table} fetch failed:`, error); return null; }
-        return (data || []).map((r) => mapRow(r));
+        rowsNow = data || [];
+        if (KEEPS.has(table)) keep(`rows:${table}`, rowsNow);
+        return rowsNow;
       };
-      const initial = await fetchAll();
-      if (initial && !cancelled) onChange(initial);
+      const show = () => fetchAll().then((rows) => { if (rows) paint(); }).catch(() => {});
+      unwatch = watchHeld(table, () => { paint(); show(); });
+      if (KEEPS.has(table) && typeof window !== 'undefined') { back = show; window.addEventListener('online', back); }
+      await show();
+      if (cancelled) return;
       channel = supabase
         .channel(`${table}-stream`)
-        .on('postgres_changes', { event: '*', schema: 'public', table }, () => {
-          fetchAll().then((rows) => { if (rows && !cancelled) onChange(rows); });
-        })
+        .on('postgres_changes', { event: '*', schema: 'public', table }, show)
         .subscribe();
     })();
     return function unsubscribe() {
       cancelled = true;
+      unwatch();
+      if (back) window.removeEventListener('online', back);
       if (channel) supabase.removeChannel(channel);
     };
   };
@@ -712,7 +727,7 @@ export function summarizeChange(action, title) {
 // blocks (or rolls back) the edit it records.
 async function logChange(ctx, programId, segmentId, action, title) {
   try {
-    await supabase.from('church_service_program_changes').insert({
+    await held.from('church_service_program_changes').insert({
       instance_id: ctx.tenantId,
       program_id: programId ?? null,
       segment_id: segmentId ?? null,
@@ -740,12 +755,12 @@ export async function saveProgram(program, displayName) {
     notes: program.notes || null,
   };
   if (program.id) {
-    const { error } = await supabase.from('church_service_programs').update({ ...row, updated_by: ctx.userId }).eq('id', program.id);
+    const { error } = await held.from('church_service_programs').update({ ...row, updated_by: ctx.userId }).eq('id', program.id);
     if (error) return { skipped: 'update-error', error };
     await logChange(ctx, program.id, null, 'edit-program', program.title);
     return { saved: true };
   }
-  const { data, error } = await supabase.from('church_service_programs')
+  const { data, error } = await held.from('church_service_programs')
     .insert({ ...row, instance_id: ctx.tenantId, created_by: ctx.userId }).select('id').single();
   if (error) return { skipped: 'insert-error', error };
   await logChange(ctx, data?.id, null, 'create-program', program.title);
@@ -753,7 +768,7 @@ export async function saveProgram(program, displayName) {
 }
 
 export async function deleteProgram(id) {
-  const { error } = await supabase.from('church_service_programs').delete().eq('id', id);
+  const { error } = await held.from('church_service_programs').delete().eq('id', id);
   return error ? { skipped: 'delete-error', error } : { deleted: true };
 }
 
@@ -783,12 +798,12 @@ export async function saveSegment(programId, seg, displayName) {
   if (ctx.error) return { skipped: ctx.error };
   const row = segmentRow(seg);
   if (seg.id) {
-    const { error } = await supabase.from('church_service_segments').update({ ...row, updated_by: ctx.userId }).eq('id', seg.id);
+    const { error } = await held.from('church_service_segments').update({ ...row, updated_by: ctx.userId }).eq('id', seg.id);
     if (error) return { skipped: 'update-error', error };
     await logChange(ctx, programId, seg.id, 'edit-segment', seg.title);
     return { saved: true };
   }
-  const { error } = await supabase.from('church_service_segments')
+  const { error } = await held.from('church_service_segments')
     .insert({ ...row, program_id: programId, instance_id: ctx.tenantId, created_by: ctx.userId });
   if (error) return { skipped: 'insert-error', error };
   await logChange(ctx, programId, null, 'add-segment', seg.title);
@@ -799,7 +814,7 @@ export async function saveSegment(programId, seg, displayName) {
 // readable summary (the row is gone, but the institutional memory keeps it).
 export async function deleteSegment(id, meta = {}) {
   const ctx = await writeContext(meta.displayName);
-  const { error } = await supabase.from('church_service_segments').delete().eq('id', id);
+  const { error } = await held.from('church_service_segments').delete().eq('id', id);
   if (error) return { skipped: 'delete-error', error };
   if (!ctx.error) await logChange(ctx, meta.programId ?? null, id, 'delete-segment', meta.title);
   return { deleted: true };
@@ -814,7 +829,7 @@ async function insertTemplateSegments(programId, templateSegments, action, title
     ...segmentRow(seg), program_id: programId, instance_id: ctx.tenantId, created_by: ctx.userId,
   }));
   if (rows.length === 0) return { skipped: 'no-segments' };
-  const { error } = await supabase.from('church_service_segments').insert(rows);
+  const { error } = await held.from('church_service_segments').insert(rows);
   if (error) return { skipped: 'insert-error', error };
   await logChange(ctx, programId, null, action, title);
   return { saved: true, count: rows.length };
@@ -837,7 +852,7 @@ export async function archivePrograms(ids, displayName) {
   if (!list.length) return { saved: true, count: 0 };
   const ctx = await writeContext(displayName);
   if (ctx.error) return { skipped: ctx.error };
-  const { error } = await supabase.from('church_service_programs')
+  const { error } = await held.from('church_service_programs')
     .update({ status: 'archived', updated_by: ctx.userId }).in('id', list);
   if (error) return { skipped: 'update-error', error };
   for (const id of list) await logChange(ctx, id, null, 'archive-program', null);

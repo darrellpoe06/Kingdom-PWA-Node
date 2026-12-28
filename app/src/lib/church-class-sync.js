@@ -2,6 +2,7 @@
 // The database decides who may see a child; this only asks. A read that could not be made says so
 // and is never shown as an empty class (DR-1053).
 import supabase from './supabase.js';
+import { held, withHeld } from './held.js';
 import { ask, askRoleIn } from './church-access.js';
 import { churchInstanceResolve } from './church-instance.js';
 import { askKept } from './kept.js';
@@ -69,8 +70,27 @@ export async function loadClasses() {
     // Only a signed-in person's own classes are kept; everything else is passed through as it was.
     return x.ok && x.me ? { ok: true, value: x } : { ok: false, reason: 'passed-through', live: x };
   });
-  if (r.ok) return r.kept ? { ...r.value, keptAt: r.at } : r.value;
+  if (r.ok) return withWaiting(r.kept ? { ...r.value, keptAt: r.at } : r.value);
   return r.live || { ok: false, reason: r.reason };
+}
+/** The classes as they will be once what waits on this phone is sent (DR-2466). */
+function withWaiting(x) {
+  if (!x || !x.rows) return x; // kept before the rows were, or no classes
+  const { rows, ...rest } = x;
+  const lay = (table, was) => (was === null ? null : withHeld(table, was));
+  const classes = lay('church_classes', rows.classes).filter((c) => c.active !== false);
+  return {
+    ...rest,
+    classes: toClasses({
+      ...rows,
+      classes,
+      students: lay('church_class_students', rows.students),
+      marks: lay('church_class_marks', rows.marks),
+      reads: lay('church_class_reads', rows.reads),
+      honors: lay('church_class_honors', rows.honors),
+      lessons: lay('church_class_lessons', rows.lessons),
+    }),
+  };
 }
 async function loadLive() {
   const { data: s } = await supabase.auth.getSession();
@@ -117,7 +137,7 @@ async function loadLive() {
     office,
     me,
     instanceId: home.value,
-    classes: toClasses({
+    rows: {
       classes,
       teachers: teachers.value,
       students: students.value,
@@ -128,7 +148,7 @@ async function loadLive() {
       lessons: made.ok ? made.value.sort((a, b) => (a.changed_at < b.changed_at ? 1 : -1)) : null,
       me,
       office,
-    }),
+    },
   };
 }
 
@@ -152,26 +172,26 @@ export async function loadQuestions(instanceId) {
   );
   return r.ok ? { ok: true, questions: r.value || [] } : { ok: false, reason: r.reason };
 }
-export const decideQuestion = async (id, state, me) => done(await supabase.from('lesson_questions').update({ state, decided_by: me }).eq('id', id));
+export const decideQuestion = async (id, state, me) => done(await held.from('lesson_questions').update({ state, decided_by: me }).eq('id', id));
 
 const done = ({ error }) => (error ? { ok: false, message: error.message } : { ok: true });
 
 export const addClass = async (instanceId, { name, band, meets }) =>
-  done(await supabase.from('church_classes').insert({ instance_id: instanceId, name: name.trim(), age_band: band, meets: (meets || '').trim() }));
-export const changeClass = async (id, patch) => done(await supabase.from('church_classes').update(patch).eq('id', id));
+  done(await held.from('church_classes').insert({ instance_id: instanceId, name: name.trim(), age_band: band, meets: (meets || '').trim() }));
+export const changeClass = async (id, patch) => done(await held.from('church_classes').update(patch).eq('id', id));
 export const seatTeacher = async (classId, person) =>
   done(await supabase.from('church_class_teachers').upsert({ class_id: classId, user_id: person.userId, display_name: person.name }));
 export const unseatTeacher = async (classId, userId) =>
   done(await supabase.from('church_class_teachers').delete().eq('class_id', classId).eq('user_id', userId));
 export const addStudent = async (classId, { name, comesBy, parentYes }) =>
-  done(await supabase.from('church_class_students').insert({ class_id: classId, first_name: name.trim(), comes_by: comesBy, parent_yes: parentYes }));
-export const changeStudent = async (id, patch) => done(await supabase.from('church_class_students').update(patch).eq('id', id));
-export const eraseStudent = async (id) => done(await supabase.from('church_class_students').delete().eq('id', id));
+  done(await held.from('church_class_students').insert({ class_id: classId, first_name: name.trim(), comes_by: comesBy, parent_yes: parentYes }));
+export const changeStudent = async (id, patch) => done(await held.from('church_class_students').update(patch).eq('id', id));
+export const eraseStudent = async (id) => done(await held.from('church_class_students').delete().eq('id', id));
 export const markHere = async (classId, studentId, onDay, present) =>
-  done(await supabase.from('church_class_marks').upsert({ class_id: classId, student_id: studentId, class_date: onDay, present }));
+  done(await held.from('church_class_marks').upsert({ class_id: classId, student_id: studentId, class_date: onDay, present }));
 export const recordReads = async (classId, lesson, onDay, children) =>
   done(
-    await supabase.from('church_class_reads').insert(
+    await held.from('church_class_reads').insert(
       children.map((c) => ({
         class_id: classId,
         student_id: c.id,
@@ -182,18 +202,18 @@ export const recordReads = async (classId, lesson, onDay, children) =>
       }))
     )
   );
-export const takeBackRead = async (id) => done(await supabase.from('church_class_reads').update({ taken_back: true }).eq('id', id));
+export const takeBackRead = async (id) => done(await held.from('church_class_reads').update({ taken_back: true }).eq('id', id));
 export const giveHonor = async (classId, studentId, words, onDay) =>
-  done(await supabase.from('church_class_honors').insert({ class_id: classId, student_id: studentId, words: words.trim(), given_on: onDay }));
-export const takeBackHonor = async (id) => done(await supabase.from('church_class_honors').update({ taken_back: true }).eq('id', id));
+  done(await held.from('church_class_honors').insert({ class_id: classId, student_id: studentId, words: words.trim(), given_on: onDay }));
+export const takeBackHonor = async (id) => done(await held.from('church_class_honors').update({ taken_back: true }).eq('id', id));
 
 /** Keep a class's own lesson (0411). `state` 'ready' is the teacher's word that the class may use it; the database notes who said so. */
 export async function saveLesson(classId, draft, state = 'working') {
   const row = { ...toRow(draft), state };
   const q = draft.id
-    ? supabase.from('church_class_lessons').update(row).eq('id', draft.id)
-    : supabase.from('church_class_lessons').insert({ ...row, class_id: classId });
+    ? held.from('church_class_lessons').update(row).eq('id', draft.id)
+    : held.from('church_class_lessons').insert({ ...row, class_id: classId });
   const { data, error } = await q.select('*').maybeSingle();
   return error || !data ? { ok: false, message: error ? error.message : 'nothing was kept' } : { ok: true, lesson: fromRow(data) };
 }
-export const putLessonAway = async (id) => done(await supabase.from('church_class_lessons').update({ state: 'put-away' }).eq('id', id));
+export const putLessonAway = async (id) => done(await held.from('church_class_lessons').update({ state: 'put-away' }).eq('id', id));
