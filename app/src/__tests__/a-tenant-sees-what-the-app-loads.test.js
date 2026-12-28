@@ -31,7 +31,7 @@ describe('a tenant sees what the app loads', () => {
         messages: [{ id: 'm1', tenancy_id: 't1', sent_at: '2026-12-25T10:00:00Z' }],
         requests: [{ id: 'w1', tenancy_id: 't1', created_at: '2026-12-26T10:00:00Z' }],
       },
-      doors[0],
+      doors[0]
     );
     expect(seen.vacant).toBe(false);
     expect(seen.messages).toHaveLength(1);
