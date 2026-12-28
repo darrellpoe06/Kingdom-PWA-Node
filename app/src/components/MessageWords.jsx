@@ -9,7 +9,12 @@ function Video({ video }) {
   const [on, setOn] = useState(false);
   if (!on) {
     return (
-      <button type="button" className={`block my-1 min-h-[44px] px-3 border border-current text-sm ${RING}`} data-testid="message-play" onClick={() => setOn(true)}>
+      <button
+        type="button"
+        className={`block my-1 min-h-[44px] px-3 border border-current text-sm ${RING}`}
+        data-testid="message-play"
+        onClick={() => setOn(true)}
+      >
         ▶ Play the video
       </button>
     );
@@ -18,7 +23,13 @@ function Video({ video }) {
     <span className="block my-1" style={{ width: 'min(30rem, 72vw)', maxWidth: '100%' }} data-testid="message-video">
       <span className="block aspect-video w-full bg-black">
         {video.kind === 'youtube' ? (
-          <iframe className="w-full h-full" src={video.src} title="Video in this message" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          <iframe
+            className="w-full h-full"
+            src={video.src}
+            title="Video in this message"
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
         ) : (
           <video className="w-full h-full" src={video.src} controls autoPlay playsInline aria-label="Video in this message" />
         )}

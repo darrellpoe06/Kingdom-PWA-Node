@@ -41,7 +41,13 @@ describe('the words of a message', () => {
 });
 
 describe('what plays here', () => {
-  it.each([`https://www.youtube.com/watch?v=${ID}`, `https://youtu.be/${ID}?t=30`, `https://youtube.com/shorts/${ID}`, `https://www.youtube.com/live/${ID}`, `https://m.youtube.com/watch?app=x&v=${ID}`])('%s', (u) => {
+  it.each([
+    `https://www.youtube.com/watch?v=${ID}`,
+    `https://youtu.be/${ID}?t=30`,
+    `https://youtube.com/shorts/${ID}`,
+    `https://www.youtube.com/live/${ID}`,
+    `https://m.youtube.com/watch?app=x&v=${ID}`,
+  ])('%s', (u) => {
     expect(playsHere(u).src).toContain(`https://www.youtube-nocookie.com/embed/${ID}?`);
   });
   it('a video file on the web, over https only', () => {

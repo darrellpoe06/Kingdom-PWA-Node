@@ -17,7 +17,8 @@ export default function WhoWillSee({ tenants = [], team = [], talk = false }) {
       <ul className="list-disc pl-5">
         {tenants.length > 0 && (
           <li>
-            <b>{names(tenants)}</b>: each gets a private copy in their own Messages and can answer. They never see each other, or that anyone else was told. A manager who messages tenants sees it there too.
+            <b>{names(tenants)}</b>: each gets a private copy in their own Messages and can answer. They never see each other, or that anyone else was told. A
+            manager who messages tenants sees it there too.
           </li>
         )}
         {(team.length > 0 || talk) && (
@@ -37,7 +38,9 @@ export function TextThem({ people }) {
   if (!people || !people.length) return null;
   return (
     <div className="mt-3" data-testid="every-text-them">
-      <p className={SMALL}>The app will not ring these: they have not signed in, or have not turned notifications on. Text each one; a group text would show them each other.</p>
+      <p className={SMALL}>
+        The app will not ring these: they have not signed in, or have not turned notifications on. Text each one; a group text would show them each other.
+      </p>
       <div className="flex flex-wrap gap-2 mt-1">
         {people.map((p) =>
           p.phone ? (
