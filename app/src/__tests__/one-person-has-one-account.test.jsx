@@ -85,7 +85,10 @@ describe('signing up', () => {
     expect(x.signUpWithPassword).not.toHaveBeenCalled();
   });
   it('never makes a second one for an email that has an account', async () => {
-    for (const answer of [{ data: {}, error: { message: 'User already registered' } }, { data: { session: null, user: { identities: [] } }, error: null }]) {
+    for (const answer of [
+      { data: {}, error: { message: 'User already registered' } },
+      { data: { session: null, user: { identities: [] } }, error: null },
+    ]) {
       const x = io({ signUpWithPassword: vi.fn(async () => answer) });
       expect((await signUpTogether(who, x)).error.message).toBe(ALREADY);
       expect(x.signUpWithPhonePin).not.toHaveBeenCalled();
@@ -134,7 +137,16 @@ describe('the People tab in Poe Properties', () => {
   const door = { id: 'd1', instance_id: 'i1', rental_ref: 'r1', property_label: 'A house' };
   const invites = [
     { id: 'a', instance_id: 'i1', scope_ref: '*', role_label: 'manager', email: phoneRow.email, invited_phone: '5550100424', capabilities: ['request.manage'] },
-    { id: 'b', instance_id: 'i1', scope_ref: '*', role_label: 'manager', email: mailRow.email, capabilities: ['notice.post'], claimed_at: '2026-12-28T13:30:00Z', claimed_by: 'm' },
+    {
+      id: 'b',
+      instance_id: 'i1',
+      scope_ref: '*',
+      role_label: 'manager',
+      email: mailRow.email,
+      capabilities: ['notice.post'],
+      claimed_at: '2026-12-28T13:30:00Z',
+      claimed_by: 'm',
+    },
   ];
   const known = [
     { user_id: 'p', name: null, email: null, phones: ['5550100424'] },
@@ -147,7 +159,9 @@ describe('the People tab in Poe Properties', () => {
     });
   it('says one person has two accounts, on their row, and makes them one there', async () => {
     const onSame = vi.fn();
-    await show(<PeopleTab door={door} place={door} invites={invites} known={known} same={[{ one: 'm', two: 'p', why: ['days'] }]} onSame={onSame} onInvite={() => {}} />);
+    await show(
+      <PeopleTab door={door} place={door} invites={invites} known={known} same={[{ one: 'm', two: 'p', why: ['days'] }]} onSame={onSame} onInvite={() => {}} />
+    );
     await press('Yes, make them one');
     expect(onSame.mock.calls[0][0].one.user_id).toBe('m');
   });
@@ -170,7 +184,13 @@ describe('the People tab in Poe Properties', () => {
       what.dispatchEvent(new Event('change', { bubbles: true }));
     });
     await press('Make them a manager');
-    expect(onInvite.mock.calls[0][0]).toMatchObject({ displayName: 'Naomi Reed', phone: '(555) 010-0424', email: mailRow.email, everywhere: true, roleLabel: 'manager' });
+    expect(onInvite.mock.calls[0][0]).toMatchObject({
+      displayName: 'Naomi Reed',
+      phone: '(555) 010-0424',
+      email: mailRow.email,
+      everywhere: true,
+      roleLabel: 'manager',
+    });
   });
 });
 

@@ -17,7 +17,8 @@ export default function FinishDetailsForm({ profile, missing, onSaved, onLater, 
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
   const askName = needs('first') || needs('last');
-  const changed = photo || (askName && first.trim() && (first.trim() !== ((profile && profile.firstName) || '') || last.trim() !== ((profile && profile.lastName) || '')));
+  const changed =
+    photo || (askName && first.trim() && (first.trim() !== ((profile && profile.firstName) || '') || last.trim() !== ((profile && profile.lastName) || '')));
   const pick = async (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';

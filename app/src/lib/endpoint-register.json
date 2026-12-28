@@ -4,7 +4,7 @@
     "functions": 39,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 405,
+    "tables": 406,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -854,6 +854,12 @@
       "definedIn": "infra/supabase/migrations-auto/0211-ask-for-a-tab-and-the-office-decides.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "account_devices",
+      "definedIn": "infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "account_places",

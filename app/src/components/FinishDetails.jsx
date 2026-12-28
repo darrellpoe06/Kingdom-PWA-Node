@@ -66,7 +66,9 @@ export default function FinishDetails({ inline = false, wait = 4000 }) {
           data-testid="finish-details-button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className={inline ? `min-h-[44px] mb-3 px-3 border border-[#1A1815] bg-white text-[#1A1815] text-base ${FOCUS}` : `${DOCK_BTN_ON} min-h-[44px] ${FOCUS}`}
+          className={
+            inline ? `min-h-[44px] mb-3 px-3 border border-[#1A1815] bg-white text-[#1A1815] text-base ${FOCUS}` : `${DOCK_BTN_ON} min-h-[44px] ${FOCUS}`
+          }
         >
           {inline ? (
             `Finish your details (${mine.missing.length} to add)`
@@ -87,7 +89,16 @@ export default function FinishDetails({ inline = false, wait = 4000 }) {
           className={`${inline ? 'mb-3' : 'absolute bottom-full inset-x-2 mb-2 max-h-[70vh] overflow-y-auto'} border-2 border-[#1A1815] bg-white p-3 text-base text-[#1A1815]`}
         >
           <Suspense fallback={<p>Opening…</p>}>
-            <FinishDetailsForm profile={mine.profile} missing={mine.missing} onSaved={saved} onLater={later} onNoEmail={() => { sayNoEmail(uid); saved(); }} />
+            <FinishDetailsForm
+              profile={mine.profile}
+              missing={mine.missing}
+              onSaved={saved}
+              onLater={later}
+              onNoEmail={() => {
+                sayNoEmail(uid);
+                saved();
+              }}
+            />
           </Suspense>
         </section>
       )}

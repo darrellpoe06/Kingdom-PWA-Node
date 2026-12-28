@@ -12,7 +12,10 @@ const WHY = {
   'two-vaults': 'Both have a sealed password vault, and one cannot open the other. Nothing was changed.',
   'already-joined': 'One of these was already joined to another account. Nothing was changed.',
 };
-const norm = (n) => String(n || '').trim().toLowerCase();
+const norm = (n) =>
+  String(n || '')
+    .trim()
+    .toLowerCase();
 const digits = (p) => nationalDigits(String(p || '')) || '';
 
 /** Pure: the accounts that look like the same person as this one. Never two emails: one account has room for one. */
@@ -81,7 +84,11 @@ export default function SamePerson({ row, rows, label, onDone, found = [], ask =
         <>
           <label className="block">
             The same person as
-            <select value={other} onChange={(e) => setOther(e.target.value)} className="block w-full mt-1 p-2 min-h-[44px] border border-[#1A1815] bg-white focus:outline focus:outline-2 focus:outline-[#B85838]">
+            <select
+              value={other}
+              onChange={(e) => setOther(e.target.value)}
+              className="block w-full mt-1 p-2 min-h-[44px] border border-[#1A1815] bg-white focus:outline focus:outline-2 focus:outline-[#B85838]"
+            >
               <option value="">Choose the other account</option>
               {[...guess, ...rest.filter((r) => !guess.includes(r))].map((r) => (
                 <option key={r.user_id} value={r.user_id}>
@@ -141,7 +148,11 @@ export function TwoAccountsList({ rows, label, found, onDone }) {
   const pairs = found.map((f) => ({ ...f, a: by.get(f.one), b: by.get(f.two) })).filter((f) => f.a && f.b);
   if (!pairs.length) return null;
   return (
-    <section className="border-2 border-[#1A1815] bg-white p-3 mb-3 text-sm text-[#1A1815]" data-testid="two-accounts-list" aria-label="People with two accounts">
+    <section
+      className="border-2 border-[#1A1815] bg-white p-3 mb-3 text-sm text-[#1A1815]"
+      data-testid="two-accounts-list"
+      aria-label="People with two accounts"
+    >
       <h3 className="text-base font-semibold">
         {pairs.length === 1 ? 'One person looks like they have two accounts' : `${pairs.length} pairs of accounts look like one person each`}
       </h3>
@@ -152,8 +163,21 @@ export function TwoAccountsList({ rows, label, found, onDone }) {
             <p className="break-words">
               <b>{label(p.a)}</b> and <b>{label(p.b)}</b>
             </p>
-            <p>Why: {p.why.map((w) => REASON[w]).filter(Boolean).join(', ')}.</p>
-            {p.two_emails ? <p>Both have an email. An account holds one for now, so these stay as they are.</p> : p.yours ? <p>Yours. Join them in My profile, with your PIN.</p> : <SamePerson row={p.a} rows={[p.a, p.b]} label={label} onDone={onDone} found={[p]} />}
+            <p>
+              Why:{' '}
+              {p.why
+                .map((w) => REASON[w])
+                .filter(Boolean)
+                .join(', ')}
+              .
+            </p>
+            {p.two_emails ? (
+              <p>Both have an email. An account holds one for now, so these stay as they are.</p>
+            ) : p.yours ? (
+              <p>Yours. Join them in My profile, with your PIN.</p>
+            ) : (
+              <SamePerson row={p.a} rows={[p.a, p.b]} label={label} onDone={onDone} found={[p]} />
+            )}
           </li>
         ))}
       </ul>

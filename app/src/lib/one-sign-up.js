@@ -6,7 +6,8 @@ import { saveContactEmail, signInWithPhonePin, signUpWithPassword, signUpWithPho
 import { addEmail, addPhone } from './one-account.js';
 
 const real = () => ({ saveContactEmail, signInWithPhonePin, signUpWithPassword, signUpWithPhonePin, addEmail, addPhone });
-export const ALREADY = 'You already have an account with that email. Tap "Already have a profile? Sign in" and use it. Your cell phone can be added once you are in.';
+export const ALREADY =
+  'You already have an account with that email. Tap "Already have a profile? Sign in" and use it. Your cell phone can be added once you are in.';
 
 /** The email side of an account opened by a PIN: long, random, never shown. The email itself opens with the PIN. */
 export const unseenPassword = (c = globalThis.crypto) => [...c.getRandomValues(new Uint8Array(24))].map((n) => n.toString(16).padStart(2, '0')).join('');
@@ -32,7 +33,8 @@ export async function signUpTogether({ name, phone, email, pin }, io = real()) {
   const made = await io.signUpWithPassword(email, secret, name);
   if (made.error) return /already|registered|exists/i.test(String(made.error.message || '')) ? { data: { session: null }, error: { message: ALREADY } } : made;
   // Some servers answer a taken email with an account that has no way in, and no error.
-  if (made.data && made.data.user && Array.isArray(made.data.user.identities) && !made.data.user.identities.length) return { data: { session: null }, error: { message: ALREADY } };
+  if (made.data && made.data.user && Array.isArray(made.data.user.identities) && !made.data.user.identities.length)
+    return { data: { session: null }, error: { message: ALREADY } };
   if (!made.data || !made.data.session) {
     // The server wants the email answered first, and it cannot send one: the phone and PIN open it today.
     const byPhone = await io.signUpWithPhonePin(phone, pin, name);

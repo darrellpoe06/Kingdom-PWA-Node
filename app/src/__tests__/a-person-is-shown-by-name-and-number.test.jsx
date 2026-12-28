@@ -39,7 +39,17 @@ import { missingDetails } from '../lib/my-details.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const door = { id: 'd1', instance_id: 'i1', rental_ref: 'r1', property_label: 'A house' };
-const row = (over) => ({ id: 'p1', instance_id: 'i1', scope_ref: '*', role_label: 'manager', email: '12175550123@phone.poetech.us', invited_phone: '2175550123', capabilities: ['request.manage'], revoked: false, ...over });
+const row = (over) => ({
+  id: 'p1',
+  instance_id: 'i1',
+  scope_ref: '*',
+  role_label: 'manager',
+  email: '12175550123@phone.poetech.us',
+  invited_phone: '2175550123',
+  capabilities: ['request.manage'],
+  revoked: false,
+  ...over,
+});
 let box;
 let root;
 beforeEach(() => {

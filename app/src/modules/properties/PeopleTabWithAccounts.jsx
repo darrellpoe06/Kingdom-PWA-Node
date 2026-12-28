@@ -20,7 +20,11 @@ export default function PeopleTabWithAccounts({ owner, instanceId, say, refresh,
   }, [load]);
   const same = async ({ one, two }) => {
     const r = await makeOne(one.user_id, two.user_id);
-    say(r.ok ? `${one.name || two.name || 'They'} has one account now. Either way of signing in opens it.` : `Nothing was changed: ${WHY[r.reason] || 'it did not go through, so try again'}.`);
+    say(
+      r.ok
+        ? `${one.name || two.name || 'They'} has one account now. Either way of signing in opens it.`
+        : `Nothing was changed: ${WHY[r.reason] || 'it did not go through, so try again'}.`
+    );
     if (r.ok) {
       refresh();
       load();
