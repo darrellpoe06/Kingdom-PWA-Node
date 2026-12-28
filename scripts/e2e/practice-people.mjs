@@ -34,8 +34,25 @@ const pass = (user) => {
   const body = `${b64('{"alg":"HS256","typ":"JWT"}')}.${b64(JSON.stringify({ sub: user.id, role: 'authenticated', aud: 'authenticated', email: user.email, exp: FAR }))}`;
   return `${body}.${createHmac('sha256', SECRET).update(body).digest('base64url')}`;
 };
-const asUser = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: '2026-01-01T00:00:00Z', app_metadata: { provider: 'email' }, user_metadata: u.meta || {}, identities: [{ id: u.id }], created_at: '2026-01-01T00:00:00Z' });
-const session = (u) => ({ access_token: pass(u), token_type: 'bearer', expires_in: 3600 * 24 * 365, expires_at: FAR, refresh_token: 'practice', user: asUser(u) });
+const asUser = (u) => ({
+  id: u.id,
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: u.email,
+  email_confirmed_at: '2026-01-01T00:00:00Z',
+  app_metadata: { provider: 'email' },
+  user_metadata: u.meta || {},
+  identities: [{ id: u.id }],
+  created_at: '2026-01-01T00:00:00Z',
+});
+const session = (u) => ({
+  access_token: pass(u),
+  token_type: 'bearer',
+  expires_in: 3600 * 24 * 365,
+  expires_at: FAR,
+  refresh_token: 'practice',
+  user: asUser(u),
+});
 
 /** An account, made the way the sign-in server makes one. */
 export function makeAccount(email, meta = {}) {
@@ -44,7 +61,17 @@ export function makeAccount(email, meta = {}) {
        VALUES ('00000000-0000-0000-0000-000000000000', ${q(u.id)}, 'authenticated', 'authenticated', ${q(u.email)}, '', ${q(JSON.stringify(meta))}, now(), now(), now(), now())`);
   return u;
 }
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+};
 const people = new Map(); // email -> the account, for signing in again
 
 function site() {
@@ -52,14 +79,28 @@ function site() {
     res.writeHead(code, { 'content-type': 'application/json' });
     res.end(JSON.stringify(body));
   };
-  const read = (req) => new Promise((r) => { let s = ''; req.on('data', (c) => (s += c)); req.on('end', () => r(s ? JSON.parse(s) : {})); });
+  const read = (req) =>
+    new Promise((r) => {
+      let s = '';
+      req.on('data', (c) => (s += c));
+      req.on('end', () => r(s ? JSON.parse(s) : {}));
+    });
   return createServer(async (req, res) => {
     const url = new URL(req.url, BASE);
     if (url.pathname.startsWith('/sb/rest/v1/')) {
-      const up = request({ host: '127.0.0.1', port: REST, path: url.pathname.slice(11) + url.search, method: req.method, headers: { ...req.headers, host: `127.0.0.1:${REST}` } }, (r) => {
-        res.writeHead(r.statusCode || 502, r.headers);
-        r.pipe(res);
-      });
+      const up = request(
+        {
+          host: '127.0.0.1',
+          port: REST,
+          path: url.pathname.slice(11) + url.search,
+          method: req.method,
+          headers: { ...req.headers, host: `127.0.0.1:${REST}` },
+        },
+        (r) => {
+          res.writeHead(r.statusCode || 502, r.headers);
+          r.pipe(res);
+        }
+      );
       up.on('error', () => json(res, 502, {}));
       return req.pipe(up);
     }
@@ -115,8 +156,12 @@ function landlord() {
 }
 /** A home with somebody written on it, as an owner writes one. */
 function home(slug, who, { email = null, phone = null } = {}) {
-  sql(`INSERT INTO rentals (instance_id, slug, display_name, address, city, state, status, created_by) VALUES ('${PLACE()}', ${q(slug)}, ${q(slug)}, ${q(slug)}, 'Champaign', 'Illinois', 'paying', '${OWNER}')`);
-  return sql(`INSERT INTO rental_tenancies (instance_id, created_by, rental_ref, property_label, tenant_name, tenant_email, tenant_phone, monthly_rent, status, created_at) VALUES ('${PLACE()}', '${OWNER}', ${q(slug)}, ${q(slug)}, ${q(who)}, ${email ? q(email) : 'NULL'}, ${phone ? q(phone) : 'NULL'}, 900, 'active', now() - interval '4 days') RETURNING id`);
+  sql(
+    `INSERT INTO rentals (instance_id, slug, display_name, address, city, state, status, created_by) VALUES ('${PLACE()}', ${q(slug)}, ${q(slug)}, ${q(slug)}, 'Champaign', 'Illinois', 'paying', '${OWNER}')`
+  );
+  return sql(
+    `INSERT INTO rental_tenancies (instance_id, created_by, rental_ref, property_label, tenant_name, tenant_email, tenant_phone, monthly_rent, status, created_at) VALUES ('${PLACE()}', '${OWNER}', ${q(slug)}, ${q(slug)}, ${q(who)}, ${email ? q(email) : 'NULL'}, ${phone ? q(phone) : 'NULL'}, 900, 'active', now() - interval '4 days') RETURNING id`
+  );
 }
 
 // ---- the people ----------------------------------------------------------------------------------------------------------------
@@ -128,7 +173,11 @@ const PIN = '249924';
 async function newTenant({ page, step }, { email, name, cell }) {
   await step('opens Poe Properties and taps "I Live Here"', async () => {
     await page.goto(`${BASE}/properties/app/`, { waitUntil: 'domcontentloaded' });
-    await page.getByText(/I live here/i).locator('visible=true').first().click({ timeout: 20000 });
+    await page
+      .getByText(/I live here/i)
+      .locator('visible=true')
+      .first()
+      .click({ timeout: 20000 });
   });
   await step('makes a profile with their own email', async () => {
     await tap(page, /sign in \/ create a profile/i);
@@ -152,7 +201,9 @@ export const PEOPLE = {
     walk: async (x) => {
       const { page, step, shot } = x;
       const t = home('12 Practice Lane', 'Ruth Cole', { email: ' Ruth.Cole@Practice.test ' });
-      sql(`INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body, sent_at) VALUES ('${PLACE()}', '${t}', '${OWNER}', 'landlord', 'Welcome home, Ruth', now() - interval '1 hour')`);
+      sql(
+        `INSERT INTO tenant_messages (instance_id, tenancy_id, sender_user_id, from_role, body, sent_at) VALUES ('${PLACE()}', '${t}', '${OWNER}', 'landlord', 'Welcome home, Ruth', now() - interval '1 hour')`
+      );
       await newTenant(x, { email: 'ruth.cole@practice.test', name: 'Ruth Cole', cell: '2175550143' });
       await step('is in her own home, and nobody added her', async () => {
         await until(() => sql(`SELECT tenant_user_id IS NOT NULL FROM rental_tenancies WHERE id = '${t}'`), 't');
@@ -166,14 +217,21 @@ export const PEOPLE = {
       await step('answers it', async () => {
         await page.locator('textarea:visible').first().fill('Thank you, we love it');
         await tap(page, /^send/i);
-        await until(() => sql(`SELECT count(*) FROM tenant_messages WHERE tenancy_id = '${t}' AND from_role = 'tenant' AND body = 'Thank you, we love it'`), '1');
+        await until(
+          () => sql(`SELECT count(*) FROM tenant_messages WHERE tenancy_id = '${t}' AND from_role = 'tenant' AND body = 'Thank you, we love it'`),
+          '1'
+        );
         await shot('answered');
       });
       await step('sends in a repair', async () => {
         await tab(page, 'Work orders');
         await page.locator('input[type=text]:visible, input:not([type]):visible').first().fill('Kitchen sink drips');
         await shot('repair');
-        await page.getByRole('button', { name: /^file it$/i }).locator('visible=true').first().click({ timeout: 10000 });
+        await page
+          .getByRole('button', { name: /^file it$/i })
+          .locator('visible=true')
+          .first()
+          .click({ timeout: 10000 });
         await until(() => sql(`SELECT count(*) FROM tenant_maintenance_requests WHERE tenancy_id = '${t}' AND title = 'Kitchen sink drips'`), '1');
       });
       await step('opens it again another day and is still home', async () => {
@@ -188,7 +246,15 @@ async function main() {
   const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright-core');
   landlord();
   const rest = spawn(process.env.E2E_POSTGREST || 'postgrest', [], {
-    env: { ...process.env, PGRST_DB_URI: process.env.PRACTICE_URI || `postgres:///${DB}`, PGRST_DB_SCHEMAS: 'public', PGRST_DB_ANON_ROLE: 'anon', PGRST_JWT_SECRET: SECRET, PGRST_SERVER_PORT: String(REST), PGRST_LOG_LEVEL: 'crit' },
+    env: {
+      ...process.env,
+      PGRST_DB_URI: process.env.PRACTICE_URI || `postgres:///${DB}`,
+      PGRST_DB_SCHEMAS: 'public',
+      PGRST_DB_ANON_ROLE: 'anon',
+      PGRST_JWT_SECRET: SECRET,
+      PGRST_SERVER_PORT: String(REST),
+      PGRST_LOG_LEVEL: 'crit',
+    },
     stdio: 'inherit',
   });
   const server = site().listen(PORT);
@@ -217,7 +283,16 @@ async function main() {
         await person.walk({ page, step, shot, ctx, browser });
       } catch (e) {
         failed.push(`${key}: ${at}`);
-        console.log(`  STOPPED  ${at}\n    ${String(e.message).split('\n')[0]}\n    the page: ${(await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 700)}\n    ${noise.slice(-6).join('\n    ')}`);
+        console.log(
+          `  STOPPED  ${at}\n    ${String(e.message).split('\n')[0]}\n    the page: ${(
+            await page
+              .locator('body')
+              .innerText()
+              .catch(() => '')
+          )
+            .replace(/\s+/g, ' ')
+            .slice(0, 700)}\n    ${noise.slice(-6).join('\n    ')}`
+        );
         await shot('stopped').catch(() => {});
       }
       await ctx.close();

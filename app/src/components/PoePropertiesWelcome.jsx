@@ -94,6 +94,9 @@ export const WELCOME_CSS = `
 .pp-mark{width:calc(2.6 * var(--ts-fixed,1rem));height:auto;flex:none}
 .pp-wordmark{font-family:var(--pp-serif);font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--pp-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-strap{display:flex;align-items:center;gap:calc(0.45 * var(--ts-fixed,1rem));margin-top:calc(0.3 * var(--ts-fixed,1rem));font-size:.5625rem;letter-spacing:.32em;text-transform:uppercase;color:var(--pp-muted);white-space:nowrap}
+@media (max-width:439px){.pp-strap.pp-tuck{display:none}.pp-tight.pp-tight{gap:4px}.pp-tight select{max-width:56px;padding-left:6px}}
+/* In the one tucked-away bar the row takes the bar's own colour; at the two biggest sizes it is the fixed bottom bar and keeps its own. */
+html:not([data-text-size='largest']):not([data-text-size='bigprint']) .pp-tight.pp-tight{background:transparent !important}
 .pp-strap::before,.pp-strap::after{content:"";height:1px;width:calc(1.1 * var(--ts-fixed,1rem));background:var(--pp-gold);flex:none}
 .pp-welcome{max-width:calc(76 * var(--ts-fixed,1rem));margin:0 auto;padding:calc(0.5 * var(--ts-fixed,1rem)) 0 calc(2 * var(--ts-fixed,1rem))}
 .pp-hero{display:grid;grid-template-columns:1fr;gap:calc(1.25 * var(--ts-fixed,1rem));align-items:center}

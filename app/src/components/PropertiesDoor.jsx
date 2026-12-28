@@ -231,7 +231,7 @@ export default function PropertiesDoor() {
                 <h1 className="pp-wordmark text-xl sm:text-2xl">
                   <span className="pp-red">Poe</span> Properties
                 </h1>
-                <p className="pp-strap">Property Management</p>
+                <p className={`pp-strap ${headerCollapsed ? 'pp-tuck' : ''}`}>Property Management</p>
               </div>
             </div>
             {/* ONE BAR WHEN THE TOP IS TUCKED AWAY (2026-12-28): the way back and the sizes had a second bar under this one. */}

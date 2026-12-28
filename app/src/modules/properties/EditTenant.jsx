@@ -37,7 +37,10 @@ export default function EditTenant({ tenancy, patch, io, done }) {
     const did = [];
     let r = { ok: true };
     if (main) {
-      r = await patch({ tenant_name: trim(who.name), tenant_phone: trim(who.phone) || null, tenant_email: trim(who.email).toLowerCase() || null }, 'their name, cell or email was corrected.');
+      r = await patch(
+        { tenant_name: trim(who.name), tenant_phone: trim(who.phone) || null, tenant_email: trim(who.email).toLowerCase() || null },
+        'their name, cell or email was corrected.'
+      );
       if (r?.ok) did.push('their name, cell and email');
     }
     if (r?.ok && changed.length) {
@@ -46,7 +49,10 @@ export default function EditTenant({ tenancy, patch, io, done }) {
     }
     setBusy(false);
     if (r?.ok) done(`Saved ${did.join(' and ')}.`);
-    else setWhy(`${did.length ? `Saved ${did.join(' and ')}. The rest was not saved` : 'Not saved'}: ${r?.reason || 'the server could not be reached'}. What you typed is still here.`);
+    else
+      setWhy(
+        `${did.length ? `Saved ${did.join(' and ')}. The rest was not saved` : 'Not saved'}: ${r?.reason || 'the server could not be reached'}. What you typed is still here.`
+      );
   };
   const field = (id, label, type, value, set) => (
     <label key={id} className={SMALL}>
@@ -54,7 +60,15 @@ export default function EditTenant({ tenancy, patch, io, done }) {
       {type === 'textarea' ? (
         <textarea className={FIELD} rows={2} maxLength={400} value={value} data-testid={`who-${id}`} onChange={(e) => set(e.target.value)} />
       ) : (
-        <input className={FIELD} type={type} maxLength={400} autoCapitalize={type === 'email' ? 'none' : undefined} value={value} data-testid={`who-${id}`} onChange={(e) => set(e.target.value)} />
+        <input
+          className={FIELD}
+          type={type}
+          maxLength={400}
+          autoCapitalize={type === 'email' ? 'none' : undefined}
+          value={value}
+          data-testid={`who-${id}`}
+          onChange={(e) => set(e.target.value)}
+        />
       )}
     </label>
   );
@@ -65,7 +79,13 @@ export default function EditTenant({ tenancy, patch, io, done }) {
       {field('email', 'Email', 'email', who.email, (v) => setWho({ ...who, email: v }))}
       <p className={`${SMALL} self-end`}>They get into this home by signing in with this cell or this email.</p>
       {had && CONTACT_FIELDS.map((f) => field(f.key, f.label, f.type, more[f.key] || '', (v) => setMore({ ...more, [f.key]: v })))}
-      <button type="button" className={`${MAIN} focus:outline focus:outline-2`} disabled={busy || bad || !trim(who.name) || !(main || changed.length)} data-testid="who-save" onClick={save}>
+      <button
+        type="button"
+        className={`${MAIN} focus:outline focus:outline-2`}
+        disabled={busy || bad || !trim(who.name) || !(main || changed.length)}
+        data-testid="who-save"
+        onClick={save}
+      >
         {busy ? 'Saving\u2026' : 'Save'}
       </button>
       {bad && <p className="text-sm text-[#8C2F2F]">An email does not look whole yet.</p>}

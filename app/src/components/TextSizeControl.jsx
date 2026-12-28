@@ -334,7 +334,7 @@ export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName =
   // Only when the header is tucked away — at ANY size (see above).
   if (!collapsed) return null;
   return (
-    <div data-testid="collapsed-row" className={`ts-chrome-region ts-escape-hatch bg-[#FAF8F4] ${inline ? 'ts-hatch-inline flex-1 min-w-0' : 'border-t border-[#E8E4DC]'} px-3 py-1 flex items-center justify-end gap-2 flex-wrap`}>
+    <div data-testid="collapsed-row" className={`ts-chrome-region ts-escape-hatch bg-[#FAF8F4] ${inline ? 'ts-hatch-inline flex-1 min-w-0' : 'border-t border-[#E8E4DC]'} ${tight ? 'pp-tight px-0' : 'px-3'} py-1 flex items-center justify-end gap-2 flex-wrap`}>
       {/* THE WAY BACK FROM THE HIDEAWAY, IN WORDS, ON THE LEFT (Darrell
           2026-09-23, Fold: "Lost the whole header?!!!!!!!!!!!" / "What
           happened to the features?!"). The only control that brought the
@@ -360,7 +360,7 @@ export function TextSizeEscapeHatch({ collapsed, onShowHeader = null, siteName =
           className={`flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-1 border border-[#1A1815] text-[#1A1815] hover:bg-[#1A1815] hover:text-white font-semibold whitespace-nowrap focus:outline focus:outline-2 focus:outline-[#B85838]`}
           style={{ fontSize: 'calc(11px / var(--ts-chrome-scale, 1))' }}
         >
-          <UiIcon name="chevronDown" /> <span className="hidden sm:inline">Show header</span><span className="sm:hidden">Header</span>
+          <UiIcon name="chevronDown" /> <span className={`hidden ${tight ? 'min-[840px]:inline' : 'sm:inline'}`}>Show header</span><span className={tight ? 'min-[840px]:hidden' : 'sm:hidden'}>Header</span>
         </button>
       )}
       {/* THE DOOR'S NAME STAYS ON THE ROW (Darrell 2026-09-23, same sitting,

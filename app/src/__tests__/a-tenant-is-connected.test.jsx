@@ -183,7 +183,14 @@ describe('adding a tenant from Signups or Contacts', () => {
 describe('an owner edits a tenant (Darrell, 2026-12-28: "Why can\'t I edit her information?")', () => {
   const tenancy = { id: 't1', instance_id: 'i', tenant_name: 'Ruth Cole', tenant_phone: '5550100100', tenant_email: 'ruth@test.local', status: 'active' };
   const file = { otherPhone: '', emergencyName: 'Naomi Reed', emergencyPhone: '5550100300' };
-  const io = (o = {}) => ({ updateTenancy: vi.fn(async () => ({ ok: true })), updateRental: vi.fn(), leavingDay: async () => null, loadTenantRecord: async () => ({ ok: true, details: file }), saveTenancyDetails: vi.fn(async () => ({ ok: true })), ...o });
+  const io = (o = {}) => ({
+    updateTenancy: vi.fn(async () => ({ ok: true })),
+    updateRental: vi.fn(),
+    leavingDay: async () => null,
+    loadTenantRecord: async () => ({ ok: true, details: file }),
+    saveTenancyDetails: vi.fn(async () => ({ ok: true })),
+    ...o,
+  });
   const openIt = async (x) => {
     const { default: WhoLivesHere } = await import('../modules/properties/WhoLivesHere.jsx');
     await show(<WhoLivesHere tenancy={tenancy} owner io={x} />);
@@ -193,7 +200,19 @@ describe('an owner edits a tenant (Darrell, 2026-12-28: "Why can\'t I edit her i
   it('all contact information, from the first button', async () => {
     const x = io();
     await openIt(x);
-    for (const k of ['name', 'phone', 'email', 'otherPhone', 'otherEmail', 'mailingAddress', 'emergencyName', 'emergencyPhone', 'emergencyRelation', 'household']) expect(at(`who-${k}`), k).not.toBeNull();
+    for (const k of [
+      'name',
+      'phone',
+      'email',
+      'otherPhone',
+      'otherEmail',
+      'mailingAddress',
+      'emergencyName',
+      'emergencyPhone',
+      'emergencyRelation',
+      'household',
+    ])
+      expect(at(`who-${k}`), k).not.toBeNull();
     expect(at('who-emergencyName').value).toBe('Naomi Reed');
     expect(at('who-save').disabled).toBe(true);
     await type('who-email', 'not whole');
