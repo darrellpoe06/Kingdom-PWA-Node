@@ -16,7 +16,7 @@ The educational division, at `/academy/`. Its own accounts, records and screens.
 
 ## What is not functional yet
 
-Payments, orders, the bookstore checkout, loaded lesson content, interactive worksheets, free previews,
+Live payments, book and audio sales, loaded lesson content, interactive worksheets, free previews,
 email, and final privacy policy and terms.
 
 ## What the gate is, and is not
@@ -29,6 +29,8 @@ no lesson content, no student data.
 
 - Accounts, sign-in and recovery: `account.js`, `Account.jsx`. Registration is closed until launch is approved.
 - Courses held, lessons, progress, notes, bookmarks: `lms.js`, `Learn.jsx`. Read-aloud: `ReadAloud.jsx`.
+- Checkout: `shop.js`, `Enroll.jsx`, `functions/api/academy-checkout.js`, `academy-square-webhook.js`; closed
+  unless `ACADEMY_CHECKOUT` is set.
 - The 13 tools: `toolmath.js`, `tooldefs.js`, `Tools.jsx`.
 - Quizzes and certificates: `Assess.jsx`; grading and issue happen in the database (migration 0420).
 - What a person may see is decided by row rules (migrations 0419 and 0420), attacked in CI by their smoke tests.

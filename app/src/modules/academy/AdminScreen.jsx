@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import supabase from '../../lib/supabase.js';
 import { Go } from './nav.jsx';
-import { COURSES, COMPLETE } from './catalog.js';
+import { COURSES, COMPLETE, money } from './catalog.js';
 import { useSession, Frame } from './Account.jsx';
 import AdminLessons, { Said, useAction } from './AdminLessons.jsx';
 import * as A from './admin.js';
@@ -22,7 +22,7 @@ function People() {
   const act = useAction(load);
   if (!state) return <p role="status">Loading students…</p>;
   if (!state.ok) return <Said result={state} />;
-  const { students, held, certificates } = state;
+  const { students, held, certificates, sales } = state;
   const name = (id) => students.find((s) => s.user_id === id)?.full_name || 'Account without a profile';
   const active = held.filter((h) => !h.revoked_at);
   return (
@@ -32,6 +32,8 @@ function People() {
           ['Registered students', students.length],
           ['Active course access', active.length],
           ['Certificates issued', certificates.length],
+          ['Paid orders', sales.length],
+          ['Course sales', money(sales.reduce((sum, o) => sum + o.price_cents, 0) / 100)],
         ].map(([label, value]) => (
           <article key={label} className="pa-card">
             <p className="pa-kpi">{value}</p>
@@ -39,7 +41,7 @@ function People() {
           </article>
         ))}
       </div>
-      <p className="pa-muted">Sales and revenue appear once payments are connected.</p>
+      <p className="pa-muted">Course sales count paid, unrefunded orders, before Square’s fees. Test orders are left out.</p>
       <h2 style={{ margin: 0 }}>Give access</h2>
       <label className="pa-field">
         <span>Student</span>

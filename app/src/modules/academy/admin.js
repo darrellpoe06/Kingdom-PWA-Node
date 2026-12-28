@@ -114,14 +114,15 @@ export async function createQuiz(client, lessonId, { title, passPct, text }, { m
 }
 
 export async function loadPeople(client, { ms } = {}) {
-  const [students, held, certificates] = await Promise.all([
+  const [students, held, certificates, orders] = await Promise.all([
     call(client.from('academy_customers').select('user_id, full_name, created_at').order('created_at', { ascending: false }), ms),
     call(client.from('academy_entitlements').select('id, user_id, product_id, source, revoked_at'), ms),
     call(client.from('academy_certificates').select('id, holder_name, course_title, issued_at, revoked_at').order('issued_at', { ascending: false }), ms),
+    call(client.from('academy_orders').select('price_cents').eq('status', 'paid').eq('test', false), ms),
   ]);
-  const bad = [students, held, certificates].find((r) => !r.ok);
+  const bad = [students, held, certificates, orders].find((r) => !r.ok);
   if (bad) return bad;
-  return { ok: true, students: students.data || [], held: held.data || [], certificates: certificates.data || [] };
+  return { ok: true, students: students.data || [], held: held.data || [], certificates: certificates.data || [], sales: orders.data || [] };
 }
 
 export async function grant(client, userId, productId, held, { ms } = {}) {

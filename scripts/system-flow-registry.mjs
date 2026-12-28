@@ -2119,6 +2119,25 @@ const NODES = [
     ],
     seeds: ['workshop-seats', 'book-owned-everywhere'],
   }),
+  app('app/functions/api/academy-checkout.js', {
+    id: 'academy-checkout', name: 'An Academy course is bought (DR-2469)', purpose: 'A signed-in student names a course; the server takes the price from the database, records the order and returns a Square payment address. Closed unless switched on.',
+    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }],
+    writes: [{ res: 'db:academy_orders', token: 'academy_orders' }],
+    seeds: ['academy-square-webhook'],
+  }),
+  app('app/functions/api/academy-square-webhook.js', {
+    id: 'academy-square-webhook', name: 'A paid Academy order opens the course (DR-2469)', purpose: "Square's signed word marks the order paid and grants the course once; a full refund takes it back.",
+    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY' }, { res: 'db:academy_orders', token: 'academy_fulfil_order' }],
+    writes: [{ res: 'db:academy_orders', token: 'academy_fulfil_order' }, { res: 'db:academy_entitlements', token: 'academy_refund_order' }],
+    seeds: ['academy-sales'],
+  }),
+  app('app/src/modules/academy/admin.js', {
+    id: 'academy-sales', name: 'An administrator sees what was sold', purpose: 'The administration page counts paid, unrefunded Academy orders and their total.',
+    reads: [{ res: 'db:academy_orders', token: 'academy_orders' }],
+    writes: [],
+    seeds: [],
+    ends: 'The steward sees the sales figures; nothing further follows.',
+  }),
   app('app/functions/_lib/square.js', {
     id: 'square-link', name: 'The checkout becomes a Square payment link (DR-1451)', purpose: "Turns the seam's request into a Square order with the same metadata the Stripe session carries, at the catalog's price; sets the return to carry the order id.",
     reads: [{ res: 'cf:square-env', token: 'SQUARE_ACCESS_TOKEN' }],
