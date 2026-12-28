@@ -2837,7 +2837,7 @@ const NODES = [
     purpose: 'One invitation holds the name, the number and the email; whichever they sign in with opens it',
     reads: [{ res: 'db:property_access_invites', file: 'app/src/modules/properties/cloud.js', token: "from('property_access_invites')" }],
     writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
-    ends: 'claim_property_access gives them what was checked, and the People tab shows them by name.',
+    ends: 'claim_property_access gives them what was checked, lets in a tenant whose address is on a home (0433), and the People tab shows them by name.',
   }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',

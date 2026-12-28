@@ -15,6 +15,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { doorNameHere } from '../lib/app-doors.js';
 import { canPromptInstall, promptInstall } from '../lib/install-app.js';
 import { detectPlatform, installSteps, isStandalone } from '../lib/install-help.js';
+import { useOnScreen } from '../lib/use-on-screen.js';
 import UiIcon from './UiIcon.jsx';
 
 export default function InstallAppButton({ className = '' }) {
@@ -22,6 +23,8 @@ export default function InstallAppButton({ className = '' }) {
   const [phase, setPhase] = useState('idle'); // idle | installing | accepted
   const [stepsOpen, setStepsOpen] = useState(false);
   const wrapRef = useRef(null);
+  const boxRef = useRef(null);
+  const place = useOnScreen(stepsOpen, wrapRef, boxRef);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -63,7 +66,7 @@ export default function InstallAppButton({ className = '' }) {
     );
   }
 
-  const s = installSteps(detectPlatform(), false);
+  const s = installSteps(detectPlatform(), false, doorNameHere());
   return (
     <div ref={wrapRef} className={`relative ${className}`}>
       <button
@@ -78,14 +81,14 @@ export default function InstallAppButton({ className = '' }) {
         {phase === 'installing' ? 'Opening…' : 'Install app'}
       </button>
       {stepsOpen && (
-        <div className="absolute right-0 top-full mt-1 z-30 w-64 bg-white border-2 border-[#1A1815] shadow-xl p-3 text-left normal-case tracking-normal">
+        <div ref={boxRef} style={place} data-testid="install-steps" className="absolute top-full mt-1 z-30 w-72 max-h-[70vh] overflow-y-auto bg-white border-2 border-[#1A1815] shadow-xl p-3 text-left normal-case tracking-normal">
           <div className="text-[0.625rem] uppercase tracking-wider text-[#5A6E3D] font-semibold mb-1">{s.title}</div>
           <ol className="list-decimal pl-4 space-y-1">
             {s.steps.map((step, i) => (
-              <li key={i} className="text-xs text-[#1A1815] leading-snug" style={{ fontFamily: '"Fraunces", serif' }}>{step}</li>
+              <li key={i} className="text-sm text-[#1A1815] leading-snug" style={{ fontFamily: '"Fraunces", serif' }}>{step}</li>
             ))}
           </ol>
-          <button type="button" onClick={() => setStepsOpen(false)} className="mt-2 text-[0.625rem] uppercase tracking-wider text-[#5A5751] hover:text-[#1A1815]">Close</button>
+          <button type="button" onClick={() => setStepsOpen(false)} className="mt-2 min-h-[44px] px-2 text-xs text-[#5A5751] hover:text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#B85838]">Close</button>
         </div>
       )}
     </div>

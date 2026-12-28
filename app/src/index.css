@@ -819,7 +819,7 @@ button.lc-tile{cursor:pointer}
 .lc-place{font-family:var(--lc-display);font-size:.98rem;line-height:1.3;margin:.5rem 0 0;color:#fff}
 .lc-place b{color:var(--lc-gold);font-weight:600}
 @media (max-width:639px){.lc-bishop{flex-direction:row;width:auto;max-width:100%;gap:.75rem;text-align:left}.lc-bishop figcaption{text-align:left}.lc-bishop .lc-bishop-ph{width:4.5rem;height:4.5rem}}
-@media (max-width:639px){.lc-quick{display:flex;flex-wrap:wrap;gap:.5rem}.lc-q{flex:1 1 5rem;max-width:9rem}}
+@media (max-width:639px){.lc-quick{display:flex;overflow-x:auto;gap:.5rem;padding-bottom:.25rem;scrollbar-width:none;margin-right:-.75rem;padding-right:.75rem}.lc-quick::-webkit-scrollbar{display:none}.lc-q{flex:0 0 auto;min-width:5rem;max-width:9rem}}
 .lc-cust{display:flex;align-items:center;gap:.5rem;width:100%;min-height:50px;padding:0 .75rem;border-radius:.875rem;background:#fff;border:1px solid var(--lc-line);color:#1A1012;cursor:pointer;text-align:left;font-size:.9rem}
 .lc-cust b{flex:1 1 auto;min-width:0;color:var(--lc-red)}
 .lc-cust-dots{display:flex;gap:.25rem}.lc-cust-dots i{width:16px;height:16px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.15)}
