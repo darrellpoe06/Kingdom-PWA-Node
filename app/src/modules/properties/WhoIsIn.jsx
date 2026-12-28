@@ -10,12 +10,14 @@ import { POE_PROPERTIES } from './config.js';
 import { inviteToProperties } from './cloud.js';
 import { CONNECT, sayStep, whatIsNext } from './connect-cloud.js';
 import { Words, when } from './MyHomeAsk.jsx';
+import WhoTheyAre, { NotConnected } from '../../components/WhoTheyAre.jsx';
+import { loadWhoIsWho } from '../../lib/who-is-who.js';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
 const H = 'text-[0.6875rem] uppercase tracking-[0.2em] font-semibold text-[#2F5D50] mb-2';
 const SMALL = 'text-[0.8125rem] text-[#5A5751]';
 const RING = 'focus:outline focus:outline-2';
-const io0 = { ...CONNECT, invite: inviteToProperties };
+const io0 = { ...CONNECT, invite: inviteToProperties, who: loadWhoIsWho };
 const Said = ({ children }) =>
   children ? (
     <p role="status" className="text-sm text-[#1A1815] mt-2">
@@ -177,6 +179,36 @@ export function PeopleWhoWrote({ instanceId, owner = false, onChanged = () => {}
   );
 }
 
+/** Everybody who has signed in and is on one of this space's records: tenant, applicant, worker, guest, and whether it is connected. */
+export function WhoCameIn({ instanceId, io = io0 }) {
+  const [got, setGot] = useState(null);
+  useEffect(() => {
+    let on = true;
+    io.who(instanceId).then((r) => on && setGot(r));
+    return () => {
+      on = false;
+    };
+  }, [instanceId, io]);
+  if (!got) return null;
+  const people = Object.entries(got.data || {});
+  return (
+    <section className={CARD} data-testid="who-came-in">
+      <h3 className={H}>Signed in, and on your records</h3>
+      <NotConnected got={got} />
+      <ul>
+        {people.map(([id, recs]) => (
+          <li key={id} className="border-t border-[#E8E4DC] py-2">
+            <p className="text-sm text-[#1A1815]">
+              <strong>{recs.find((r) => r.name)?.name || recs[0].person || 'No name yet'}</strong>
+            </p>
+            <WhoTheyAre recs={recs} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 const STATE = {
   in: 'In the app',
   found: 'Has an account, not connected',
@@ -244,54 +276,57 @@ export default function WhoIsIn({ instanceId, owner = false, onChanged = () => {
   };
   const flip = (k) => setOpen(open === k ? '' : k);
   return (
-    <section className={CARD} data-testid="who-is-in">
-      <h3 className={H}>Tenants in the app</h3>
-      <p className="text-sm text-[#1A1815]" data-testid="who-is-in-count">
-        {rows.length ? `${inside} of ${rows.length} ${rows.length === 1 ? 'home is' : 'homes are'} in.` : 'No home has a tenant written down yet.'}
-        {inside < rows.length && ' The others cannot read what you send them here yet.'}
-      </p>
-      <Said>{said}</Said>
-      <ul className="mt-2">
-        {rows.map((h) => (
-          <li key={h.tenancy_id} className="border-t border-[#E8E4DC] py-2" data-testid={`in-${h.state.replace(' ', '-')}`}>
-            <p className="text-sm text-[#1A1815]">
-              <strong>{h.who || 'No name'}</strong> · {h.home}
-            </p>
-            <p className={SMALL}>{STATE[h.state] || h.state}</p>
-            <div className="flex flex-wrap gap-2 mt-1">
-              {owner && h.state === 'found' && (
-                <button type="button" className={`${MAIN} ${RING}`} data-testid="connect-found" onClick={() => connect(h)}>
-                  Connect them
-                </button>
-              )}
-              {owner && ['not asked', 'invited'].includes(h.state) && (
-                <button
-                  type="button"
-                  className={`${PLAIN} ${RING}`}
-                  aria-expanded={open === `b${h.tenancy_id}`}
-                  data-testid="bring-open"
-                  onClick={() => flip(`b${h.tenancy_id}`)}
-                >
-                  Bring them in
-                </button>
-              )}
-              {owner && (
-                <button
-                  type="button"
-                  className={`${PLAIN} ${RING}`}
-                  aria-expanded={open === `s${h.tenancy_id}`}
-                  data-testid="story-open"
-                  onClick={() => flip(`s${h.tenancy_id}`)}
-                >
-                  What happened
-                </button>
-              )}
-            </div>
-            {open === `b${h.tenancy_id}` && <BringIn h={h} instanceId={instanceId} io={io} done={load} />}
-            {open === `s${h.tenancy_id}` && <HomeStory home={h.tenancy_id} io={io} />}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <section className={CARD} data-testid="who-is-in">
+        <h3 className={H}>Tenants in the app</h3>
+        <p className="text-sm text-[#1A1815]" data-testid="who-is-in-count">
+          {rows.length ? `${inside} of ${rows.length} ${rows.length === 1 ? 'home is' : 'homes are'} in.` : 'No home has a tenant written down yet.'}
+          {inside < rows.length && ' The others cannot read what you send them here yet.'}
+        </p>
+        <Said>{said}</Said>
+        <ul className="mt-2">
+          {rows.map((h) => (
+            <li key={h.tenancy_id} className="border-t border-[#E8E4DC] py-2" data-testid={`in-${h.state.replace(' ', '-')}`}>
+              <p className="text-sm text-[#1A1815]">
+                <strong>{h.who || 'No name'}</strong> · {h.home}
+              </p>
+              <p className={SMALL}>{STATE[h.state] || h.state}</p>
+              <div className="flex flex-wrap gap-2 mt-1">
+                {owner && h.state === 'found' && (
+                  <button type="button" className={`${MAIN} ${RING}`} data-testid="connect-found" onClick={() => connect(h)}>
+                    Connect them
+                  </button>
+                )}
+                {owner && ['not asked', 'invited'].includes(h.state) && (
+                  <button
+                    type="button"
+                    className={`${PLAIN} ${RING}`}
+                    aria-expanded={open === `b${h.tenancy_id}`}
+                    data-testid="bring-open"
+                    onClick={() => flip(`b${h.tenancy_id}`)}
+                  >
+                    Bring them in
+                  </button>
+                )}
+                {owner && (
+                  <button
+                    type="button"
+                    className={`${PLAIN} ${RING}`}
+                    aria-expanded={open === `s${h.tenancy_id}`}
+                    data-testid="story-open"
+                    onClick={() => flip(`s${h.tenancy_id}`)}
+                  >
+                    What happened
+                  </button>
+                )}
+              </div>
+              {open === `b${h.tenancy_id}` && <BringIn h={h} instanceId={instanceId} io={io} done={load} />}
+              {open === `s${h.tenancy_id}` && <HomeStory home={h.tenancy_id} io={io} />}
+            </li>
+          ))}
+        </ul>
+      </section>
+      {owner && io.who && <WhoCameIn instanceId={instanceId} io={io} />}
+    </>
   );
 }

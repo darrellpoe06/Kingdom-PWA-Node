@@ -2840,6 +2840,13 @@ const NODES = [
     writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
     ends: 'claim_property_access gives them what was checked, lets in a tenant whose address is on a home (0433), and the People tab shows them by name.',
   }),
+  app('app/src/lib/who-is-who.js', {
+    id: 'who-is-who', name: 'Who each person is, from every record kept of them, and whether it is connected (DR-2501)',
+    purpose: 'An owner sees at a glance who signed in and what they already are in the spaces they run',
+    reads: [{ res: 'db:rental_tenancies', token: "'who_is_who'" }],
+    writes: [],
+    ends: 'Signups and Tenants in the app show each record and the count of people not connected.',
+  }),
   app('app/src/modules/properties/connect-cloud.js', {
     id: 'a-tenant-is-connected', name: 'A tenant says which home is theirs, and an owner lets them in (Poe Properties, DR-2497)',
     purpose: 'Somebody whose sign-in matched no home writes to the owners at once, and each home tells what happened with its tenant',

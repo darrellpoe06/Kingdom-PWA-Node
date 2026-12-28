@@ -4,13 +4,8 @@
 # no schedule and raises no brakes question: a person asks, it answers, it
 # stops. If it ever earns a schedule that is its own decision.
 #
-# WHY IT EXISTS. Since REPOINT-ARMED the app reads the sovereign backend
-# (DR-0310) and every agent-side tool here reads the hosted project. Measured
-# 2026-09-12: the newest row in the HOSTED feedback table is 2026-08-19 — the
-# repoint day — so for 24 days the AI that DR-0067 decision 2 puts FIRST in the
-# feedback loop has been reading a fossil while the real feedback landed
-# somewhere it could not see. Same blind spot as DR-0368's re-review, which
-# asks which of the two databases each proof in this repo is actually judging.
+# WHY IT EXISTS. Since REPOINT-ARMED the app reads the sovereign backend (DR-0310) while every agent-side
+# tool read the hosted project, whose newest feedback was 24 days old on 2026-09-12.
 name: sovereign-read
 
 on:

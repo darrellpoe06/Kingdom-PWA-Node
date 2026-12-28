@@ -20,6 +20,8 @@
 // and surfaces pending invites; CHANGING access (revoke / adjust / grant) is a
 // deliberate human steward action, never auto-performed from here.
 import OurApps from './OurApps.jsx';
+import WhoTheyAre, { NotConnected } from './WhoTheyAre.jsx';
+import { loadWhoIsWho } from '../lib/who-is-who.js';
 import EditPerson from './EditPerson.jsx';
 import SamePerson, { TwoAccountsList, accountFacts, findTwoAccounts, withFacts } from './SamePerson.jsx';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
@@ -230,11 +232,13 @@ function PlatformSignups() {
   // shown on each row. Its own status: if it cannot be read, the list still
   // shows and the reason is said once, never as "never opened".
   const [doorsRes, setDoorsRes] = useState({ status: 'loading', data: null });
+  const [whoIs, setWhoIs] = useState(null); // every record of each person, and whether it is connected (0436)
   const load = useCallback(async () => {
     setRes((r) => ({ status: 'loading', data: r.data }));
     const [signups, doorsRead] = await Promise.all([fetchSignupMetrics(), fetchPersonDoors()]);
     setRes(signups);
     setDoorsRes(doorsRead);
+    loadWhoIsWho().then(setWhoIs);
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -323,6 +327,7 @@ function PlatformSignups() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
             {tiles.map((t) => <Tile key={t.label} label={t.label} value={t.value} sub={t.sub} />)}
           </div>
+          <NotConnected got={whoIs} />
           {rows.length === 0 ? (
             <p className={note + ' italic'}>No accounts yet — when someone signs up on poetech.us they'll appear here.</p>
           ) : (
@@ -356,6 +361,7 @@ function PlatformSignups() {
                         {r.beganIt ? `began PoeTech ${dayLabel(row.created_at)}` : `with us since ${dayLabel(row.created_at)}`} · {r.activeNow ? 'active now' : (r.returned ? `active, last active ${r.lastSeen}` : (r.lastSeen === 'never' ? 'never signed back in' : `last active ${r.lastSeen}`))}
                       </div>
                       {r.places.length > 0 && <div className="text-[0.625rem] text-[#5A5751]" data-testid="signup-places">Places: {r.places.join(' · ')}</div>}
+                      {whoIs?.ok && r.userId && !mask ? <WhoTheyAre recs={whoIs.data[r.userId]} /> : null}
                       {/* WHICH APPS THEY HAVE OPENED, AND WHEN (DR-1591). */}
                       {doorIndex && r.userId && !r.isOurs ? (() => {
                         const dv = doorsView(doorIndex.get(r.userId), doorsSince, nowMs);

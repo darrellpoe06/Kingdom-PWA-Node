@@ -165,6 +165,21 @@
       "notes": "Reserved L335 and DR-1581 on origin with new-lesson.mjs. Every quotation a kjv token filled from app/public/bible/kjv, none typed. Video not watched; scholars' counts and dates carried as reported in UNCHECKED; first gate run failed on short child and youth bands, lengthened; re-review 2026-12-19."
     },
     {
+      "id": "who-is-who",
+      "date": "2026-12-28",
+      "task": "Each account shown beside every record we keep of that person, with the count not connected",
+      "drs": [
+        "DR-2501"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "signed-in-person-is-the-one-named",
       "date": "2026-11-24",
       "task": "Sign-in: the apps logged people in and out and named Christina as Darrell; three causes measured (GoTrue reuse interval 0, a leftover auth slot read at boot, a per-device profile) plus the phone account named by its digits; each fixed with a proven-to-catch pin",
