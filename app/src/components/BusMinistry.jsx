@@ -715,7 +715,7 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
     reportSkip(r);
     if (r && r.skipped) setProblem(riderProblem(r.skipped));
     if (r && r.saved) {
-      setSent(true);
+      setSent(r.waits ? 'waits' : true);
       setProblem('');
       setForm((f) => ({ ...f, pickupAddress: '', notes: '' }));
     }
@@ -726,7 +726,8 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
       <div className={CARD}>
         <h3 className="text-base font-semibold text-[#1A1815]" style={{ fontFamily: 'Fraunces, serif' }}>Need a ride to church?</h3>
         <p className="text-xs text-[#5A5751] mt-1 mb-3">Send the bus/van ministry a ride request. Deacon Anderson and the drivers will see it and set your pickup.</p>
-        {sent && <p className="text-xs text-[#3F5226] mb-2" role="status">Your ride request was sent. You'll see its status below — a driver will confirm your pickup.</p>}
+        {sent === true && <p className="text-xs text-[#3F5226] mb-2" role="status">Your ride request was sent. You'll see its status below — a driver will confirm your pickup.</p>}
+        {sent === 'waits' && <p className="text-base text-[#1A1815] border-l-4 border-[#E7B23C] pl-2 mb-2" role="status">Not sent yet: there is no signal. Your request is kept on this phone and goes to the bus team by itself when the signal is back. If you need the ride soon, please call them.</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label className={LABEL}>Your name <Req /></label>
@@ -800,7 +801,7 @@ function RiderRequestPanel({ slots, myRequests, reportSkip }) {
                 <li key={r.id} className="border-l-2 border-[#E8E4DC] pl-3 py-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm text-[#1A1815]">{fmtDateShort(r.serviceDate)} · {r.pickupArea || r.pickupAddress || 'pickup'}</span>
-                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{rideRequestStatusLabel(r.status)}</span>
+                    <span className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{r.waiting ? 'Waiting for a signal' : rideRequestStatusLabel(r.status)}</span>
                   </div>
                   <YourDriver ride={r} team={team} />
                   {r.coordinatorNote && <p className="text-[0.6875rem] text-[#5A5751]">Note: {r.coordinatorNote}</p>}

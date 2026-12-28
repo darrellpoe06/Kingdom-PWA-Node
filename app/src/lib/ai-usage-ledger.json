@@ -3788,6 +3788,21 @@
       "notes": ""
     },
     {
+      "id": "a-change-waits-for-the-signal-2026-12-27",
+      "date": "2026-12-27",
+      "task": "Changes made with no signal are held and sent once",
+      "drs": [
+        "DR-2466"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 16,
+      "notes": ""
+    },
+    {
       "id": "spm12-the-button-you-turn-on",
       "date": "2026-11-06",
       "task": "spm12, the twelfth lesson of Software Project Management, built from an IT Brew issue forwarded with one word: three items named as one shape, anchored on Deuteronomy 22:8's battlement, with a 42-case gate that holds every quoted span against the KJV corpus on disk and nine proven-to-catch breaks",
@@ -3841,7 +3856,7 @@
       "date": "2026-12-27",
       "task": "Academy reuse review, server-graded quizzes, certificates, bookmarks and read-aloud",
       "drs": [
-        "DR-2463"
+        "DR-2466"
       ],
       "prs": [],
       "model": "claude-code-session",

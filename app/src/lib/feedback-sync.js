@@ -31,6 +31,7 @@
 
 import { decisionLedger } from './board-records.js';
 import supabase from './supabase.js';
+import { held } from './held.js';
 import { postToChat, formatFeedbackMessage } from './synology-chat.js';
 import { currentDoor, PERSONAL_DOOR } from './app-doors.js';
 import { categorizeIntake } from './intake-outcome.js';
@@ -314,11 +315,11 @@ export async function uploadFeedback(item, meta = {}) {
   // One more degrade, for the outcome columns (0236) not being live yet: the
   // note still lands, and the runner categorizes it on its next pass.
   const insertRow = async (payload) => {
-    let res = await supabase.from('feedback').insert(payload);
+    let res = await held.from('feedback').insert(payload);
     if (res && res.error && isMissingColumn(res.error)) {
       const lean = { ...payload };
       for (const k of INTAKE_INSERT_KEYS) delete lean[k];
-      res = await supabase.from('feedback').insert(lean);
+      res = await held.from('feedback').insert(lean);
     }
     return res || {};
   };
