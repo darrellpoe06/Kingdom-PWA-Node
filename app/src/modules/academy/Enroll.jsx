@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import supabase from '../../lib/supabase.js';
 import { Go, useNav } from './nav.jsx';
-import { COMPLETE, CONTACT_EMAIL, courseById, money } from './catalog.js';
+import { BOOKS, COMPLETE, CONTACT_EMAIL, courseById, money } from './catalog.js';
 import { Heading } from './blocks.jsx';
 import { useSession } from './Account.jsx';
 import { checkoutMode, productFor, startCheckout } from './shop.js';
@@ -21,7 +21,9 @@ export default function Enroll() {
     };
   }, []);
   const c = courseById(id);
-  const what = c ? `${c.title} — ${money(c.price)}` : id === 'complete' ? `${COMPLETE.title} — ${money(COMPLETE.price)}` : null;
+  const book = BOOKS.find((b) => b.id === id);
+  const item = c || (id === 'complete' ? COMPLETE : book && { title: book.name, price: book.price });
+  const what = item ? `${item.title} — ${money(item.price)}` : null;
   const open = Boolean(mode && what);
   const pay = async () => {
     setBusy(true);
@@ -39,7 +41,7 @@ export default function Enroll() {
           title={open ? 'Enroll' : 'Enrollment is not open yet'}
           lead={
             open
-              ? 'You pay on Square’s secure page. Your course opens once Square confirms the payment.'
+              ? 'You pay on Square’s secure page. Your purchase opens once Square confirms the payment.'
               : 'No payment is taken and no account is created on this page.'
           }
         />
@@ -76,6 +78,7 @@ export default function Enroll() {
           <p role="status" className="pa-said pa-said-no">
             {said}
           </p>
+          {/student profile|Academy account/.test(said) && <Go to="account">Set up my student profile</Go>}
         </div>
       </div>
     </section>

@@ -2126,6 +2126,21 @@
       "notes": ""
     },
     {
+      "id": "two-emails-one-account",
+      "date": "2026-12-28",
+      "task": "An account holds more than one email",
+      "drs": [
+        "DR-2476"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 5,
+      "notes": ""
+    },
+    {
       "id": "lesson-books-open-with-learn-2026-12-27",
       "date": "2026-12-27",
       "task": "The first screen carries no lesson book; books keep their names between releases",
@@ -2323,6 +2338,21 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 8,
+      "notes": ""
+    },
+    {
+      "id": "functions-answer-whom-they-name",
+      "date": "2026-12-28",
+      "task": "Security check and permissions fix",
+      "drs": [
+        "DR-2477"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 16,
       "notes": ""
     },
     {
@@ -3909,6 +3939,51 @@
       "costUsd": null,
       "wallClockHours": 1,
       "estimateWithoutAiHours": 24,
+      "notes": "Tokens not measured."
+    },
+    {
+      "id": "academy-square-sandbox-connector",
+      "date": "2026-12-28",
+      "task": "Square sandbox connected from one token; student profile for an existing sign-in",
+      "drs": [
+        "DR-2472"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 6,
+      "notes": "Tokens not measured."
+    },
+    {
+      "id": "academy-content-and-delivery",
+      "date": "2026-12-28",
+      "task": "Book import, holder-only downloads, printed-book orders, fillable worksheets, draft policies",
+      "drs": [
+        "DR-2474"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 40,
+      "notes": "Tokens not measured."
+    },
+    {
+      "id": "academy-order-email-and-free-lessons",
+      "date": "2026-12-28",
+      "task": "Order confirmation email and free lesson previews",
+      "drs": [
+        "DR-2479"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1,
+      "estimateWithoutAiHours": 12,
       "notes": "Tokens not measured."
     },
     {
@@ -12367,6 +12442,21 @@
       "notes": ""
     },
     {
+      "id": "person-shown-by-name",
+      "date": "2026-12-28",
+      "task": "People shown by name and number; missing details asked in every app",
+      "drs": [
+        "DR-2473"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 6,
+      "notes": ""
+    },
+    {
       "id": "sov77-prove-all-things",
       "date": "2026-11-12",
       "task": "Sovereign A.I. week 77 from the oldest uncaptured emailed teaching: Word-first lesson in four age bands, verse generator, pinned gate, decision record",
@@ -13147,6 +13237,21 @@
       "wallClockHours": 1.4,
       "estimateWithoutAiHours": 32,
       "notes": "Gmail thread 1a1e43310d023259, forwarded issue dated 2026-11-16, built 2026-11-18. Each tool's limits and defaults taught as reported and unranked; redis.io, memcached.org, valkey.io and docs.immich.app refused the session network (ENOTFOUND), re-review 2026-12-18. 30 anchor references, 122 quoted spans, every verse filled from app/public/bible/kjv by scripts/sov89-fill.mjs and none typed. Our house measured: no Redis or Memcached in the app or our NAS code; Valkey 9 in infra/nas-immich/docker-compose.yml:53-56 on defaults (no maxmemory, no policy, no volume); SearXNG limiter off for want of a Valkey; sw.js per-build Cache Storage; clip-cache.js LRU at 300 MB, downloads held, two in flight. Valkey memory on the NAS not measured."
+    },
+    {
+      "id": "live-updates-own-channel",
+      "date": "2026-12-28",
+      "task": "Every list keeps its live updates",
+      "drs": [
+        "DR-2478"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.2,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
     },
     {
       "id": "person-doors-dr1591",

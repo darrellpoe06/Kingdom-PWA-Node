@@ -24,6 +24,7 @@
 // =============================================================================
 
 import { createClient } from '@supabase/supabase-js';
+import { ownChannels } from './own-channel.js';
 import { createFailoverFetch } from './sb-failover.js';
 import { resolveAuthSession, isPossibleLogout } from './auth-session-guard.js';
 import { recordSignOut } from './sign-out-record.js';
@@ -137,6 +138,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     lockAcquireTimeout: 1200,
   },
 });
+ownChannels(supabase); // a second watcher of a list hears its changes too
+
 
 // -----------------------------------------------------------------------------
 // Auth helpers — thin wrappers so call sites don't import supabase-js types
@@ -249,11 +252,12 @@ export async function signInWithPassword(email, password) {
   const v = validateSignIn(email, password);
   if (v.error) return v;
   const first = await supabase.auth.signInWithPassword({ email: v.email, password });
-  // Six digits may be the PIN of the phone on this account (DR-2377). The password goes first.
-  if (!first.error || !/^\d{6}$/.test(password)) return first;
+  // Six digits may be the PIN of the phone on this account (DR-2377), and this email may be the second one of an account, with
+  // its own password (0427). The way that always worked goes first.
+  if (!first.error) return first;
   const second = await eitherWaySignIn(supabase, v.email, password);
   if (!second.error) return second;
-  return second.error.reason === 'wait' ? { ...second, error: { ...second.error, message: WAIT_WORDS } } : first;
+  return second.error.reason === 'wait' && /^\d{6}$/.test(password) ? { ...second, error: { ...second.error, message: WAIT_WORDS } } : first;
 }
 const WAIT_WORDS = 'Too many tries from here just now. Your phone number with its PIN, your email with its password, and Google all still work.';
 

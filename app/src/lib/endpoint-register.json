@@ -4,8 +4,8 @@
     "functions": 39,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 405,
-    "tablesWithoutRls": 5
+    "tables": 408,
+    "tablesWithoutRls": 4
   },
   "functions": [
     {
@@ -742,12 +742,6 @@
       "policies": 0
     },
     {
-      "table": "role_capabilities",
-      "definedIn": "infra/supabase/migrations-auto/0114-governed-support-door.sql",
-      "rls": false,
-      "policies": 0
-    },
-    {
       "table": "_expected_grants",
       "definedIn": "infra/supabase/migrations-auto/0225-the-five-migrations-that-never-lived-here-come-home.sql",
       "rls": true,
@@ -805,7 +799,13 @@
       "table": "academy_orders",
       "definedIn": "infra/supabase/migrations-auto/0421-academy-orders.sql",
       "rls": true,
-      "policies": 1
+      "policies": 2
+    },
+    {
+      "table": "academy_product_files",
+      "definedIn": "infra/supabase/migrations-auto/0426-academy-product-files.sql",
+      "rls": true,
+      "policies": 2
     },
     {
       "table": "academy_products",
@@ -854,6 +854,18 @@
       "definedIn": "infra/supabase/migrations-auto/0211-ask-for-a-tab-and-the-office-decides.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "account_devices",
+      "definedIn": "infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "account_emails",
+      "definedIn": "infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "account_places",
@@ -2642,6 +2654,12 @@
       "definedIn": "infra/supabase/schema-v2.8-ops.sql",
       "rls": true,
       "policies": 3
+    },
+    {
+      "table": "role_capabilities",
+      "definedIn": "infra/supabase/migrations-auto/0114-governed-support-door.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "role_scopes",

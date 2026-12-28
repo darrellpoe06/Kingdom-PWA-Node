@@ -489,7 +489,21 @@
       "to": 24630,
       "dr": "DR-2456",
       "reason": "The Academy's walls are attacked on a real database: one step on the pull request and one isolation leg."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24630,
+      "to": 24696,
+      "dr": "DR-2472",
+      "reason": "One NEW workflow, academy-square-connect.yml: the owner saves one Square sandbox token and this finds the location, makes the webhook, installs the settings, redeploys and proves test mode on the live site. The arithmetic is in a tested script; the workflow is only the steps a runner must take."
+    },
+    {
+      "date": "2026-12-28",
+      "from": 24696,
+      "to": 24698,
+      "dr": "DR-2479",
+      "reason": "Two env lines in academy-square-connect.yml hand the Academy's own mail secrets to the script that installs the site settings."
     }
   ],
-  "totalLines": 24630
+  "totalLines": 24698
 }

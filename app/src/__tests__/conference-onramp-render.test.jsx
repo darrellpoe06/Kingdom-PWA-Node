@@ -12,18 +12,12 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const h = vi.hoisted(() => ({ state: { uid: null } }));
 
-vi.mock('../lib/supabase.js', () => {
+vi.mock('../lib/supabase.js', async (orig) => {
   const supabase = {
     auth: { getSession: () => Promise.resolve({ data: { session: h.state.uid ? { user: { id: h.state.uid } } : null } }) },
     rpc: () => Promise.resolve({ data: true, error: null }),
   };
-  return {
-    default: supabase,
-    supabase,
-    signInWithGoogle: vi.fn(() => Promise.resolve({ error: null })),
-    signUpWithPassword: vi.fn(() => Promise.resolve({ data: { session: null }, error: null })),
-    validateCredentials: (email) => (email && email.includes('@') ? { email } : { error: { message: 'bad' } }),
-  };
+  return { ...(await orig()), default: supabase, supabase, signInWithGoogle: vi.fn(() => Promise.resolve({ error: null })) };
 });
 
 import ConferenceAccountOnRamp from '../components/ConferenceAccountOnRamp.jsx';
@@ -51,8 +45,16 @@ describe('ConferenceAccountOnRamp renders the OPTIONAL account on-ramp', () => {
     const text = container.textContent;
     expect(text).toMatch(/Optional/i);
     expect(text).toMatch(/Continue with Google/i);
-    expect(text).toMatch(/email & password/i);
+    expect(text).toMatch(/Use my cell phone and email/i);
     expect(text).toMatch(/No thanks/i);
+  });
+
+  it('the one screen, with what they already typed in it (DR-2473)', async () => {
+    await mount({ regId: 'reg-1', name: 'Naomi Reed', email: 'naomi@example.com', phone: '(555) 010-0424' });
+    const go = [...container.querySelectorAll('button')].find((b) => /Use my cell phone and email/i.test(b.textContent));
+    await act(async () => { go.click(); });
+    const v = (id) => container.querySelector(id).value;
+    expect([v('#pa-name'), v('#pa-last'), v('#pa-phone'), v('#pa-email')]).toEqual(['Naomi', 'Reed', '(555) 010-0424', 'naomi@example.com']);
   });
 
   it('the skip truly dismisses (registrant stays registered, nothing forced)', async () => {

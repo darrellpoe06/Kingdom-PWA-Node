@@ -147,6 +147,7 @@ export const TOOLS = Object.freeze([
 ]);
 
 export const BOOKS = Object.freeze([
+  { id: 'printed', name: 'From Property to Prosperity — Printed Book', short: 'Printed Book', price: 59 },
   { id: 'digital', name: 'From Property to Prosperity — Digital Book', short: 'Digital Book', price: 39 },
   { id: 'audio', name: 'From Property to Prosperity — Audiobook', short: 'Audiobook', price: 49 },
   { id: 'workbook', name: 'Interactive Workbook', short: 'Workbook', price: 29 },

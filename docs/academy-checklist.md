@@ -1,36 +1,38 @@
 # Poe Properties Academy: development checklist
 
-Updated 2026-12-28. Order follows the Phase 2 brief.
+Updated 2026-12-28. "Built" means the code is merged and tested with stand-ins. "Proven live" means it was run on the
+real site with real content.
 
-## Completed
-- Design preview at /academy/, stewards only (DR-2444)
-- Database walls, roles, private media bucket, draft catalog (DR-2456, migration 0419)
+| Area | State | Content loaded | Proven live |
+| --- | --- | --- | --- |
+| Accounts | Built; registration closed | none needed | No |
+| Administration | Built: students, access, certificates, lessons, files, quizzes, products, orders, sales | none | No |
+| Manuscript in the five courses | Import built; private file of 190 lessons ready | Waiting: owner loads it | No |
+| Lesson reader, progress, notes, bookmarks, read-aloud | Built | waiting on lessons | No |
+| Quizzes and certificates | Built | no quiz questions written | No |
+| Interactive worksheets | Built: printed blanks become boxes | arrives with lessons | No |
+| Audio and video | Player and upload built | no recordings exist | No |
+| Bookstore | Built: digital, audio, workbook, printed, collection | no download files | No |
+| Square checkout, enrollment, refunds | Built; sandbox connector ready | waiting on sandbox token | No |
+| Emails | Order confirmation and shipping note built; sign-in mail waiting on its password | waiting on mail secrets | No |
+| Policies | Drafts, marked not in force | | No |
+| Free previews and sample lesson | Free lessons listed once marked; readiness assessments not written | no lesson marked | No |
+| Launch banner | Built, preview at /academy/banner; not on the homepage | artwork supplied | No |
 
-## In progress
-- Accounts: register, sign in, password recovery and profile pages are built; registration is closed until launch
-- Email verification and recovery: waiting on a mail password for the sign-in server (below)
-- Walk the main app as a signed-in Academy student; review functions any signed-in account can call
-- Lesson reader and student dashboard are built (progress, resume, notes, audio/video with captions); no lesson content is loaded yet, and it has not been walked against the live server
-- Quizzes, completion certificates with public verification, bookmarks and read-aloud are built; no quiz questions are loaded (they must come from the manuscript)
-- Administration screen is built (students, give or remove access, certificates, lessons, files, quizzes); it shows paid orders and course sales; prices and email are not on it yet
-- Square checkout for courses and the bundle is built and closed: automatic enrollment and full refunds; no sandbox purchase has been run
-- The 13 calculators and planners work and can save a signed-in person’s figures; review their starting values before launch
+## Phase 3 enhancements
 
-## Remaining
-- Loading lesson text, quizzes and recordings from the manuscript
-- Physical and digital bookstore
-- Sales tax, promo codes, chargebacks, and posting sales to the business books
-- Emails with consent and unsubscribe
-- Interactive worksheets
-- Policy pages (drafts), full testing, launch banner (not activated)
+- Advanced mortgage calculator, with Karl's Mortgage Calculator as the reference (owner's preference, 2026-12-28).
 
 ## Needed from the owner
-- A Google App Password for the sender address, saved as the repository secret SMTP_APP_PASSWORD (never in chat); without it no verification or reset email is sent
-- Square sandbox settings, entered in Cloudflare as secrets on the site's Pages project (never in this repository or in chat):
-  `ACADEMY_SQUARE_ACCESS_TOKEN` (sandbox access token), `ACADEMY_SQUARE_LOCATION_ID` (sandbox location),
-  `ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY`, `ACADEMY_SQUARE_WEBHOOK_URL` = `https://poetech.us/api/academy-square-webhook`,
-  `ACADEMY_SQUARE_ENV` = `sandbox`, `ACADEMY_CHECKOUT` = `test`. The signature key comes from a sandbox webhook
-  subscription at that address for `payment.created`, `payment.updated`, `refund.created`, `refund.updated`.
-  The site must be redeployed after they are entered.
-- Approval of final policies, live payments and public launch
-- Recorded audio and video (none exists yet), and approval before any paid voice or video service
+
+- Load the private lesson file on the administration page.
+- Square sandbox access token, saved as the repository Actions secret `ACADEMY_SQUARE_SANDBOX_TOKEN` (never in a file
+  or in chat). The "Academy — connect Square sandbox" workflow does the rest (DR-2472).
+- A Google App Password for the sender address, saved as the repository secret `SMTP_APP_PASSWORD`; without it no
+  verification or reset email is sent.
+- For order email: repository secrets `ACADEMY_MAIL_ADDRESS` and `ACADEMY_MAIL_APP_PASSWORD` (a separate Academy
+  Gmail account is recommended), then run the Square connector again (DR-2479).
+- Mark the free lessons on the administration page; write at least one quiz per course, or no certificate is offered.
+- The digital book, workbook and audiobook files; any recordings (no paid voice or video service without approval).
+- Shipping charge and time, refund terms, access length, sales tax, and approval of the policy drafts.
+- Approval of live payments, public registration and launch.

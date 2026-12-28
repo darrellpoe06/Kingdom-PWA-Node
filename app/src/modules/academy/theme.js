@@ -101,6 +101,7 @@ export const ACADEMY_CSS = `
 .pa-form{display:flex;flex-direction:column;gap:1rem}
 .pa-field{display:flex;flex-direction:column;gap:.35rem;font-size:.875rem;color:var(--cream)}
 .pa-field textarea{padding:.6rem .8rem;border-radius:.25rem;border:1px solid var(--line);background:var(--bg2);color:inherit;font:inherit;font-size:1rem;width:100%}
+.pa-blank{display:inline-block;min-height:2.5rem;width:12rem;max-width:100%;margin:.15rem .25rem;padding:.3rem .5rem;border:0;border-bottom:2px solid var(--gold);background:var(--bg2);color:inherit;font:inherit}
 .pa-field select{min-height:3rem;padding:.6rem .8rem;border-radius:.25rem;border:1px solid var(--line);background:var(--bg2);color:inherit;font:inherit;font-size:1rem;width:100%}
 .pa-field input{min-height:3rem;padding:.6rem .8rem;border-radius:.25rem;border:1px solid var(--line);background:var(--bg2);color:inherit;font:inherit;font-size:1rem;min-width:0}
 .pa-field input:focus,.pa-check input:focus{outline:2px solid var(--gold);outline-offset:2px}

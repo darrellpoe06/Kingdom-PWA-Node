@@ -346,7 +346,7 @@ describe('the People tab as the landlord meets it', () => {
     };
     await act(async () => { setValue(container.querySelector('[data-testid="invite-name"]'), 'Marcus Webb'); });
     await act(async () => { setValue(container.querySelector('input[type="tel"]'), '2179040219'); });
-    const write = [...container.querySelectorAll('button')].find((b) => /write the invitation/i.test(b.textContent));
+    const write = [...container.querySelectorAll('button')].find((b) => /add them|write the invitation/i.test(b.textContent));
     expect(write.disabled, 'the button should be live once name and number are in').toBe(false);
     await act(async () => { write.click(); });
     expect(sent.displayName).toBe('Marcus Webb');

@@ -31,6 +31,9 @@ no lesson content, no student data.
 - Courses held, lessons, progress, notes, bookmarks: `lms.js`, `Learn.jsx`. Read-aloud: `ReadAloud.jsx`.
 - Checkout: `shop.js`, `Enroll.jsx`, `functions/api/academy-checkout.js`, `academy-square-webhook.js`; closed
   unless `ACADEMY_CHECKOUT` is set.
+- Book import, store and downloads: `AdminStore.jsx`, `Downloads.jsx`, `LessonText.jsx` (printed blanks become
+  boxes).
+- Order email: `functions/_lib/academy-mail.js` and `smtp.js`. Free lessons: `FreeLessons.jsx`.
 - The 13 tools: `toolmath.js`, `tooldefs.js`, `Tools.jsx`.
 - Quizzes and certificates: `Assess.jsx`; grading and issue happen in the database (migration 0420).
 - What a person may see is decided by row rules (migrations 0419 and 0420), attacked in CI by their smoke tests.

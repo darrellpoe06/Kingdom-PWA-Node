@@ -1874,6 +1874,10 @@ const NODES = [
     id: 'push-vapid-keys', name: 'Push keys (VAPID)', purpose: 'Mints and installs the push signing keys with no hand on the private key.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:push-env', token: 'VAPID' }], seeds: ['push-send'],
   }),
+  wf('academy-square-connect.yml', {
+    id: 'academy-square-connect', name: 'Academy Square sandbox connection', purpose: "Turns the owner's one sandbox token into the checkout settings and webhook, then proves test mode on the live site.",
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:academy-square-env', token: 'wrangler' }], seeds: ['academy-checkout'],
+  }),
   wf('push-sender-credentials.yml', {
     id: 'push-sender-credentials', name: 'Push sender credentials', purpose: 'Installs the database credentials the push sender needs.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:push-env', token: 'SUPABASE_SERVICE_KEY' }], seeds: ['push-send'],
@@ -2122,13 +2126,13 @@ const NODES = [
   }),
   app('app/functions/api/academy-checkout.js', {
     id: 'academy-checkout', name: 'An Academy course is bought (DR-2469)', purpose: 'A signed-in student names a course; the server takes the price from the database, records the order and returns a Square payment address. Closed unless switched on.',
-    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }],
+    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }],
     writes: [{ res: 'db:academy_orders', token: 'academy_orders' }],
     seeds: ['academy-square-webhook'],
   }),
   app('app/functions/api/academy-square-webhook.js', {
     id: 'academy-square-webhook', name: 'A paid Academy order opens the course (DR-2469)', purpose: "Square's signed word marks the order paid and grants the course once; a full refund takes it back.",
-    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY' }, { res: 'db:academy_orders', token: 'academy_fulfil_order' }],
+    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY' }, { res: 'db:academy_orders', token: 'academy_fulfil_order' }],
     writes: [{ res: 'db:academy_orders', token: 'academy_fulfil_order' }, { res: 'db:academy_entitlements', token: 'academy_refund_order' }],
     seeds: ['academy-sales'],
   }),
@@ -2138,6 +2142,17 @@ const NODES = [
     writes: [],
     seeds: [],
     ends: 'The steward sees the sales figures; nothing further follows.',
+  }),
+  app('app/src/modules/academy/AdminStore.jsx', {
+    id: 'academy-store', name: 'The steward adds download files and ships orders', purpose: 'Puts products on sale, uploads the files buyers receive and marks printed books shipped.',
+    reads: [{ res: 'db:academy_orders', token: 'loadStore' }], writes: [], seeds: [],
+    ends: 'A buyer downloads what was uploaded; a shipped book is marked.',
+  }),
+  app('infra/supabase/migrations-auto/0426-academy-product-files.sql', {
+    id: 'academy-product-files', name: 'Only a holder reads a product file', purpose: 'Download files are listed and opened only by someone who holds the product.',
+    reads: [{ res: 'db:academy_product_files', token: 'public.academy_product_files' }],
+    writes: [{ res: 'db:academy_product_files', token: 'ALTER TABLE public.academy_product_files' }],
+    seeds: [], ends: 'The storage rules answer each download.',
   }),
   app('app/functions/_lib/square.js', {
     id: 'square-link', name: 'The checkout becomes a Square payment link (DR-1451)', purpose: "Turns the seam's request into a Square order with the same metadata the Stripe session carries, at the catalog's price; sets the return to carry the order id.",
@@ -2765,6 +2780,7 @@ const NODES = [
     id: 'one-account', name: '/api/my-account (an email and a cell phone open one account, DR-2377)',
     purpose: 'Checks a number and PIN, adds the other way in, and moves a device to the account that was kept',
     reads: [
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'FROM account_emails' },
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM account_phones' },
       { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'FROM account_places' },
       { res: 'db:account_joins', token: 'account_joins?retired=' },
@@ -2772,6 +2788,7 @@ const NODES = [
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'FROM phone_sign_in_misses' }, // slows guessing
     ],
     writes: [
+      { res: 'db:account_emails', file: 'infra/supabase/migrations-auto/0427-an-account-holds-more-than-one-email.sql', token: 'INSERT INTO account_emails' },
       { res: 'db:account_phones', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_phones' },
       { res: 'db:account_places', file: 'infra/supabase/migrations-auto/0400-phone-or-email-with-the-pin-or-the-password.sql', token: 'INSERT INTO account_places' },
       { res: 'db:phone_sign_in_misses', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO phone_sign_in_misses' },
@@ -2779,6 +2796,20 @@ const NODES = [
       { res: 'db:account_join_moves', file: 'infra/supabase/migrations-auto/0393-one-account-holds-an-email-and-a-phone.sql', token: 'INSERT INTO account_join_moves' },
     ],
     ends: 'The person is signed in to their one account; every surface reads that account by itself.',
+  }),
+  app('app/src/lib/this-phone.js', {
+    id: 'one-person-two-accounts', name: 'One person with two accounts is found (DR-2473)',
+    purpose: 'Notices two accounts opened on one phone, kept as a scramble for 90 days, and asks the person or the owner',
+    reads: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'FROM account_devices' }],
+    writes: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'INSERT INTO account_devices' }],
+    ends: 'The person types the PIN, or the owner says yes, and the two are one account (account_join).',
+  }),
+  app('app/src/modules/properties/people-cloud.js', {
+    id: 'a-place-on-the-rentals', name: 'Someone is given a place on the rentals, by name (Poe Properties, DR-2473)',
+    purpose: 'One invitation holds the name, the number and the email; whichever they sign in with opens it',
+    reads: [{ res: 'db:property_access_invites', file: 'app/src/modules/properties/cloud.js', token: "from('property_access_invites')" }],
+    writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
+    ends: 'claim_property_access gives them what was checked, and the People tab shows them by name.',
   }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
@@ -3113,6 +3144,7 @@ const RESOURCES = {
   'db:workshop_events': { label: 'the in-person workshops the house opened, with the price that is charged (DR-1448)' },
   'db:workshop_registrations': { label: "each person's paid workshop seat (written only by the Stripe webhook)" },
   'cf:square-env': { label: 'the Square token, location and webhook key on the Pages project', source: 'The account owner pastes them in the Cloudflare dashboard (DR-1451: a value only they mint); no workflow writes them, and Cloudflare never returns them.' },
+  'cf:academy-square-env': { label: 'the Academy\u2019s own Square settings on the Pages project (sandbox written by academy-square-connect)' },
   'http:square-webhook': { label: "Square's signed event about a payment", source: "Square sends it after a person pays on Square's own page; the signature over the notification URL + body is verified before a byte is trusted (DR-1451)." },
   'http:square-link': { label: 'a Square payment link made for one order of ours', sink: "Square's own checkout page takes the payment; what comes back is the signed webhook event and the return with the order id (DR-1451)." },
   'cf:stripe-env': { label: 'the PoeTech+ Stripe secrets on the Pages project (Cloudflare never returns the values)' },

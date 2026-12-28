@@ -7,6 +7,8 @@ import { useSession, Frame } from './Account.jsx';
 import * as L from './lms.js';
 import { Quiz, Certificate } from './Assess.jsx';
 import ReadAloud from './ReadAloud.jsx';
+import LessonText from './LessonText.jsx';
+import Downloads from './Downloads.jsx';
 
 const FOCUS = 'focus:outline focus:outline-2';
 const SAVE_EVERY = 15; // seconds of playback between position saves
@@ -79,7 +81,11 @@ export function Dashboard() {
                         Continue learning
                       </Go>
                     )}
-                    <Certificate courseId={c.id} issued={lib.certificates.find((x) => x.course_id === c.id)} ready={pct === 100} />
+                    {lib.held.includes(c.id) ? (
+                      <Certificate courseId={c.id} issued={lib.certificates.find((x) => x.course_id === c.id)} ready={pct === 100} />
+                    ) : (
+                      <p className="pa-muted">Free preview. Enroll to open the whole course.</p>
+                    )}
                     <ul className="pa-list">
                       {lessons.map((l) => (
                         <li key={l.id}>
@@ -99,6 +105,7 @@ export function Dashboard() {
             );
           })}
         </div>
+        <Downloads />
         <p className="pa-row">
           <Go to="account">My account</Go>
         </p>
@@ -258,14 +265,7 @@ export function Lesson() {
           ))}
         <ReadAloud key={lesson.id} text={lesson.body} />
         {state.missingFiles && <p className="pa-said pa-said-no">Some files for this lesson could not be opened. Reload to try again.</p>}
-        {String(lesson.body || '')
-          .split(/\n{2,}/)
-          .filter(Boolean)
-          .map((p, i) => (
-            <p key={i} style={{ whiteSpace: 'pre-line' }}>
-              {p}
-            </p>
-          ))}
+        <LessonText key={`text-${id}`} body={lesson.body} user={user} lessonId={id} />
         {files
           .filter((f) => f.kind === 'document')
           .map((f, i) => (

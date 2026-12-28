@@ -33,13 +33,25 @@ import { normalizePhone } from '../../lib/dispatch.js';
 import { FACE_LABELS, CAPABILITY_LABELS, inviteGrantsNothing, wayOf } from './model.js';
 
 /**
+ * A name a person would answer to, or ''. Placing someone from the sign-ups
+ * list saved their sign-in address here, which then counted as a name, so the
+ * real one was never asked for (DR-2473). The database holds the same rule (0424).
+ */
+export function givenName(written, email = '') {
+  const n = String(written || '').trim();
+  if (!/\p{L}/u.test(n) || n.includes('@') || /\d{4}/.test(n)) return '';
+  if (/\d/.test(n) && n.toLowerCase() === String(email || '').split('@')[0].trim().toLowerCase()) return '';
+  return n;
+}
+
+/**
  * The name to show for an invited person. The name they were invited under
  * wins; failing that their number, formatted, because a formatted number is
  * at least recognizable; failing that the local part of a REAL email address
  * (never the synthetic phone-door one — that is an identifier, not a name).
  */
 export function personName(invite = {}) {
-  const typed = String(invite.display_name || '').trim();
+  const typed = givenName(invite.display_name, invite.email);
   if (typed) return typed;
   const email = String(invite.email || '').trim().toLowerCase();
   const phone = normalizePhone(invite.invited_phone || (isPhoneDoorEmail(email) ? phoneDoorDigits(email) : ''));
@@ -73,7 +85,10 @@ export function personContact(invite = {}) {
  * Returns { people, removed } — the active roster, and the ones whose access
  * was taken away, kept visible so a revoke is never silent.
  */
-export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null, scopeRef = null } = {}) {
+export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null, scopeRef = null, known = [] } = {}) {
+  // One person is one row, however many ways they were invited (DR-2473): by the account they signed in with, or the one their
+  // number or email opens.
+  const account = (i, c) => known.find((k) => (i.claimed_by && k.user_id === i.claimed_by) || (c.kind === 'phone' && (k.phones || []).includes(ten(c.phone))) || (c.kind === 'email' && String(k.email || '').toLowerCase() === c.label));
   const people = [];
   const removed = [];
   const seen = new Set();
@@ -85,7 +100,8 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
       || (!i.tenancy_id && (i.scope_ref === '*' || (scopeRef && i.scope_ref === scopeRef)));
     if (!mine) continue;
     const contact = personContact(i);
-    const key = contact.phone || (contact.kind === 'email' ? contact.label : '') || String(i.id || '');
+    const acct = account(i, contact);
+    const key = (acct && acct.user_id) || i.claimed_by || contact.phone || (contact.kind === 'email' ? contact.label : '') || String(i.id || '');
     if (!key) continue;
     const role = String(i.role_label || '');
     const person = {
@@ -94,8 +110,11 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
       ids: [i.id || key],
       roleIds: [i.id || key],
       key,
-      name: personName(i),
-      named: !!String(i.display_name || '').trim(),
+      name: givenName(i.display_name, i.email) || (acct && acct.name) || personName(i),
+      named: !!(givenName(i.display_name, i.email) || (acct && acct.name)),
+      // Every way to reach them, beside the name.
+      email: contact.kind === 'email' ? contact.label : i.other_email || (acct && acct.email) || '',
+      phones: [...new Set([...(contact.kind === 'phone' ? [ten(contact.phone)] : []), ...((acct && acct.phones) || [])])],
       roleLabel: role,
       roleName: wayOf(role, i.capabilities || []) === 'on-call' ? 'On call' : FACE_LABELS[role] || role || 'Unknown role',
       contact,
@@ -115,6 +134,11 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
     if (seen.has(key)) { // an active duplicate is one person, holding what both give
       const one = people.find((p) => p.key === key);
       one.ids.push(person.id);
+      one.phones = [...new Set([...one.phones, ...person.phones])];
+      one.email = one.email || person.email;
+      if (!one.named && person.named) Object.assign(one, { name: person.name, named: true });
+      if (person.joined && !one.joined) Object.assign(one, { joined: true, joinedAt: person.joinedAt, userId: person.userId });
+      one.everywhere = one.everywhere || person.everywhere;
       if (one.roleLabel === role) {
         one.roleIds.push(person.id);
         one.capabilities = [...new Set([...one.capabilities, ...person.capabilities])];
@@ -129,6 +153,25 @@ export function peopleOnDoor(invites = [], { instanceId = null, tenancyId = null
   people.sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
   removed.sort((a, b) => a.name.localeCompare(b.name));
   return { people, removed: removed.filter((p) => !seen.has(p.key)) };
+}
+
+const ten = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+/** People who already have an account and match what is typed, five at most; none once the one typed is one of theirs (DR-2473). */
+export function placeable(known = [], name = '', { phone = '', email = '' } = {}) {
+  const words = String(name).toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+  const typed = ten(phone).length === 10 ? ten(phone) : '';
+  const mail = String(email).trim().toLowerCase();
+  const holds = (k) => (typed && (k.phones || []).includes(typed)) || (mail && String(k.email || '').toLowerCase() === mail);
+  if (known.some((k) => holds(k) && (!k.name || k.name === name) && (!k.email || mail) && (!(k.phones || []).length || typed))) return [];
+  if (!words.length && !typed && !mail) return [];
+  return known.filter((k) => holds(k) || (words.length && words.every((w) => `${k.name || ''} ${k.email || ''}`.toLowerCase().includes(w)))).slice(0, 5);
+}
+
+/** The pairs of accounts that look like this person, from the platform's look across all of them. */
+export function twoOf(person, known = [], same = []) {
+  const by = new Map(known.map((k) => [k.user_id, k]));
+  const theirs = (k) => k && ((person.userId && k.user_id === person.userId) || (person.contact.kind === 'phone' ? (k.phones || []).includes(ten(person.contact.phone)) : !!k.email && k.email.toLowerCase() === person.contact.label));
+  return same.filter((s) => !s.yours).map((s) => ({ one: by.get(s.one), two: by.get(s.two) })).filter((t) => t.one && t.two && (theirs(t.one) || theirs(t.two)));
 }
 
 /**
