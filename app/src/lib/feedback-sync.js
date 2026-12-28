@@ -29,7 +29,7 @@
 //     locally-generated ids when writing remotely).
 // =============================================================================
 
-import './build-manifests.js'; // the build-time manifests, held once (DR-1214)
+import { decisionLedger } from './board-records.js';
 import supabase from './supabase.js';
 import { postToChat, formatFeedbackMessage } from './synology-chat.js';
 import { currentDoor, PERSONAL_DOOR } from './app-doors.js';
@@ -42,7 +42,6 @@ import { submitDoorFeedback, fetchDoorFeedback } from './door-feedback-sync.js';
 // 0236 yet, so the board never goes dark over a column that is on its way.
 const FEEDBACK_INTAKE_COLUMNS = ['intake_category', 'intake_basis', 'outcome_note', 'outcome_ref', 'outcome_at', 'reply_to'];
 const INTAKE_INSERT_KEYS = ['intake_category', 'intake_basis', 'reply_to'];
-const LEDGER = typeof __DR_LEDGER__ !== 'undefined' ? __DR_LEDGER__ : null;
 
 /**
  * One of the OUTCOME columns is missing (0236 not applied yet), as PostgREST
@@ -287,8 +286,9 @@ export async function uploadFeedback(item, meta = {}) {
   // same rules the board and the runner use.
   if (UUID_RE.test(String(item.id || ''))) row.id = item.id;
   if (UUID_RE.test(String(item.replyTo || ''))) row.reply_to = item.replyTo;
+  // The records are not waited for (DR-2461): a note is never slowed, and the runner reads every note against all of them.
   try {
-    const cat = categorizeIntake({ ...item, text: composedBody, replyTo: row.reply_to || null, screenshotCount: 0 }, { ledger: LEDGER });
+    const cat = categorizeIntake({ ...item, text: composedBody, replyTo: row.reply_to || null, screenshotCount: 0 }, { ledger: decisionLedger() });
     row.intake_category = cat.category;
     row.intake_basis = cat.basis;
   } catch {

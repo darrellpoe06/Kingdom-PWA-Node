@@ -9,9 +9,9 @@
 // fonts (no text-[Npx]), no device-font emoji (UiIcon where a glyph earns its
 // place), no width-cap classes — this file carries NO consistency-guard
 // baseline debt on purpose.
-import '../lib/build-manifests.js'; // the build-time manifests, held once (DR-1214)
 import React, { useState } from 'react';
 import { Queue } from './Queue.jsx';
+import { decisionLedger, useDecisionLedger } from '../lib/board-records.js';
 import { queueFreshness, QUEUE_STALE_DAYS } from '../lib/queue-freshness.js';
 import { compressImageFile, isLikelyImageFile } from '../lib/image.js';
 import { filesFromClipboardEvent } from '../lib/paste-input.js';
@@ -393,6 +393,7 @@ export function mergeMine(remote = [], local = []) {
 }
 
 export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey = null, initialWhere = null, myFeedback = [], outcomeDeps = OUTCOME_DEPS }) {
+  const ledger = useDecisionLedger(); // one ledger for the count and the list below it, so they always agree
   const [rating, setRating] = useState('');
   // Pre-fill area from the currently-active view if it maps to an area key.
   // `initialAreaKey` wins: a surface that KNOWS what this note is about (the
@@ -465,7 +466,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
   // The fold of earlier notes (DR-0740): closed by default, and while closed
   // it still says where every note stands, in one line.
   const [earlierOpen, setEarlierOpen] = React.useState(false);
-  const earlierTally = tallyText(myNotes, { delivery: outcomeDelivery, board: myFeedback });
+  const earlierTally = tallyText(myNotes, { delivery: outcomeDelivery, board: myFeedback, ledger });
 
   const toggleCategory = (k) => setCategories(prev => prev.includes(k) ? prev.filter(c => c !== k) : [...prev, k]);
 
@@ -571,7 +572,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
 
             <p className="text-sm text-[#1A1815]" style={{ fontFamily: '"Fraunces", serif' }}>{receipt.body}</p>
 
-            <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
+            <IntakeOutcomeList ledger={ledger} notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => { setReceipt(null); setReplyTo(n); }} />
 
             <div className="flex gap-2 pt-2 border-t border-[#E8E4DC]">
               <button type="button" onClick={() => { setReceipt(null); setRating(''); setCategories([]); setWhatsWorking(''); setWhatsNot(''); setWhatsMissing(''); setScreenshots([]); setFormError(''); }}
@@ -625,7 +626,7 @@ export function FeedbackModal({ onClose, onSubmit, currentView, initialAreaKey =
                 {earlierTally && <span className="w-full normal-case tracking-normal font-normal text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }} data-testid="feedback-earlier-tally">{earlierTally}</span>}
               </summary>
               <div className="mt-2">
-                <IntakeOutcomeList notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => setReplyTo(n)} />
+                <IntakeOutcomeList ledger={ledger} notes={myNotes} board={myFeedback} delivery={outcomeDelivery} onReply={(n) => setReplyTo(n)} />
               </div>
             </details>
           )}
@@ -762,10 +763,9 @@ function feedbackSummary(f, maxLen = 60) {
 // The steward's view of every intake (DR-0625): each note's category and the
 // basis it stands on, and the exact outcome the sender reads, so nobody writes
 // a reply by hand and every automatic answer can be checked.
-const PANEL_LEDGER = (typeof __DR_LEDGER__ !== 'undefined') ? __DR_LEDGER__ : { ok: false, items: [] };
 const INTAKE_FILTERS = [['people', 'All from people'], ...CATEGORY_ORDER.map((k) => [k, INTAKE_CATEGORIES[k].label])];
 
-export function categorizeBoard(feedback = [], ledger = PANEL_LEDGER) {
+export function categorizeBoard(feedback = [], ledger = decisionLedger()) {
   const history = feedback || [];
   const byId = new Map();
   for (const f of history) {
@@ -776,7 +776,8 @@ export function categorizeBoard(feedback = [], ledger = PANEL_LEDGER) {
   return byId;
 }
 
-export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger = PANEL_LEDGER, fetchImages = null }) {
+export function FeedbackPromotePanel({ feedback = [], addProject, addIncident, deleteFeedback, triageDeps = null, ledger: given = null, fetchImages = null }) {
+  const ledger = useDecisionLedger(given);
   // THE LOOP CLOSES HERE (DR-0616): every move a steward makes is written to
   // the note's row, and the sender's receipt reads it. `triaged` shows the move
   // at once while the realtime refresh catches up.
