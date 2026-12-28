@@ -165,7 +165,6 @@ describe('no one commits it, so no two changes meet in it (DR-2495)', () => {
     const pkg = JSON.parse(at('app/package.json')).scripts;
     for (const k of ['predev', 'prebuild']) expect(pkg[k], k).toContain('ensure-legibility-health.mjs');
     expect(at('app/vitest.config.js')).toContain('ensure-legibility-health.mjs');
-    expect(at('.github/workflows/ci.yml')).toContain('ensure-legibility-health.mjs');
   });
   it('writes only when it is missing or different', () => {
     const dir = mkdtempSync(join(tmpdir(), 'health-'));

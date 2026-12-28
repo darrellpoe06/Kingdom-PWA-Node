@@ -35,7 +35,7 @@ Every session and every release that touches a screen.
 | Not in the app yet: a fresh checkout | had a copy | closed: made by the first dev, build or test |
 | What was already there: the gate and its baseline | there | closed: unchanged |
 | What could be lost: the history of the number | in the file's history | closed: the baseline keeps it, and it only goes down |
-| Every road in: build, dev server, tests, the lint job | n/a | closed: each makes it, and a test holds each |
+| Every road in: build, dev server, tests | n/a | closed: each makes it, and a test holds each |
 | When it fails: the script cannot run | n/a | closed: the build stops and says so |
 | Who watches it | a test | closed: the same test, against a fresh reading |
 | Two more machine-made files are still stored: the endpoint and workflow registers | joined by hand | open: the same way; re-review: 2026-12-30 |

@@ -329,7 +329,6 @@ jobs:
       # The Discover index is derived, never committed (DR-1889). No build or test run
       # makes it in this leg, so it is made here: a lesson the deriver cannot index fails.
       - run: node ../scripts/ensure-learn-discover-index.mjs
-      - run: node ../scripts/ensure-legibility-health.mjs
       # The rest of the --check modes that ran in no job (DR-1716). The RUNNER is
       # load-bearing: these guard their entrypoint on argv[1], so under vite-node
       # the check silently never runs and passes forever. Each proven to catch.
