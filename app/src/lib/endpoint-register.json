@@ -4,7 +4,7 @@
     "functions": 40,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 410,
+    "tables": 411,
     "tablesWithoutRls": 4
   },
   "functions": [
@@ -3139,6 +3139,12 @@
       "definedIn": "infra/supabase/migrations-auto/0367-a-job-and-its-crew.sql",
       "rls": true,
       "policies": 1
+    },
+    {
+      "table": "worker_details",
+      "definedIn": "infra/supabase/migrations-auto/0433-what-we-need-from-a-worker.sql",
+      "rls": true,
+      "policies": 0
     },
     {
       "table": "worker_payments",
