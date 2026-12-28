@@ -8255,6 +8255,21 @@
       "notes": "Proven to catch 5 ways; the no-code revert exposed a hole in this change's own first test. No live proof yet: re-review 2026-12-03."
     },
     {
+      "id": "import-approval-counts-2026-12-28",
+      "date": "2026-12-28",
+      "task": "Fix import card counts and hold rows a saved rule does not fit",
+      "drs": [
+        "DR-2494"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "l630-treasures-of-wickedness",
       "date": "2026-12-25",
       "task": "L630 lesson from app row 6e1e84d4",
