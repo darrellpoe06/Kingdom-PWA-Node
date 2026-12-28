@@ -146,6 +146,7 @@ jobs:
       # had passed, only that it was shaped like a date (DR-0075, DR-1444).
       - run: node ../scripts/re-review-ratchet-guard.mjs
       - run: node ../scripts/open-gaps.mjs --guard
+      - run: node ../scripts/controls-kept.mjs
       # No {{kjv:}} or {{write:}} token from the lesson scaffold ships (DR-1468).
       - run: node ../scripts/unfilled-verse-token-guard.mjs
       # Source-adapter seam guard (docs/design/SOURCE-ADAPTER-INTERFACE.md / 0066):
