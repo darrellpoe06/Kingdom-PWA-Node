@@ -39,3 +39,11 @@ A slow or signed-out connection now costs at most 8 seconds. No schema change, n
 | Reader that hangs | the screen waited forever | closed: 45 s, then a stated question |
 | A hang inside the device store itself | not bounded | open: not seen in any measurement, not covered here. `re-review: 2027-01-31` |
 | The exact stall on the user's phone | not observed | open: the cause there is inferred from the code path, not seen; the next real upload confirms it. `re-review: 2027-01-31` |
+| Every surface: the one Books upload every door shares | the change is in the shared pipeline | closed |
+| Every person: anyone who uploads | the limits do not ask who is signed in | closed |
+| Not in the app yet: a file from somebody without an account | not looked at in this record | open: check it. `re-review: 2026-12-31` |
+| What was already there: the original kept on the device, approval, the books | unchanged | closed |
+| What could be lost: the file | it is on the device before the clock starts | closed |
+| Every road in: file, picture, shared file | file and picture suites pass; a file shared from another app was not looked at | open: check it. `re-review: 2026-12-31` |
+| When it fails: a stall | the person reads what was not confirmed, or a stated question | closed |
+| Who watches it: how often a limit is reached | nobody counts it | open: count it. `re-review: 2026-12-31` |

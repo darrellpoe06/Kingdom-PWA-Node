@@ -3124,6 +3124,21 @@
       "notes": "all five came through the Research door; L447 came from his own typed words and keeps its credit"
     },
     {
+      "id": "our-logs-and-records-come-home",
+      "date": "2026-12-28",
+      "task": "Decision: logs, answers and the code's history come home at no cost",
+      "drs": [
+        "DR-2500"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.1,
+      "estimateWithoutAiHours": 1,
+      "notes": ""
+    },
+    {
       "id": "a-dormant-road-is-not-a-road",
       "date": "2026-11-06",
       "task": "A dormant road is not a road: DR-1354's claim that the IMAP credential was already in place was false, and a dormant run asked to label threads was exiting 0",
@@ -9248,6 +9263,21 @@
       "notes": "from the REV-0263 triage of 151 notes"
     },
     {
+      "id": "whoever-we-wrote-down-gets-in",
+      "date": "2026-12-28",
+      "task": "Every place that keeps a cell or email says how that person gets in, held by the build, with the Way written",
+      "drs": [
+        "DR-2499"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "one-account-2026-12-25",
       "date": "2026-12-25",
       "task": "One account holds an email and a phone",
@@ -12747,6 +12777,21 @@
       "notes": "Proven to catch: taking the file back out of RESOLVED_FILES fails 3 of 3."
     },
     {
+      "id": "a-tenant-we-wrote-down-is-let-in",
+      "date": "2026-12-28",
+      "task": "A tenant on record is let in when they sign in; Install steps stay on the screen",
+      "drs": [
+        "DR-2498"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 4,
+      "notes": ""
+    },
+    {
       "id": "checks-come-home",
       "date": "2026-12-24",
       "task": "The blocked checks run inside the house",
@@ -14174,6 +14219,21 @@
       "tokens": null,
       "costUsd": null,
       "wallClockHours": 0.5,
+      "estimateWithoutAiHours": 3,
+      "notes": ""
+    },
+    {
+      "id": "books-activity-view-2026-12-28",
+      "date": "2026-12-28",
+      "task": "In-app view of what came in and went out for a bank download",
+      "drs": [
+        "DR-2496"
+      ],
+      "prs": [],
+      "model": "claude-sonnet-5-5",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.6,
       "estimateWithoutAiHours": 3,
       "notes": ""
     },

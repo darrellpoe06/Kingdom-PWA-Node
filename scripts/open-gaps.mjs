@@ -10,6 +10,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
+import { openPeople } from './people-on-record.mjs';
 
 const DIR = join(import.meta.dirname, '..', 'docs', 'decisions');
 export const GRACE = 3;
@@ -59,7 +60,7 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicag
 
 if (process.argv[1] === import.meta.filename) {
   const day = today();
-  const gaps = byDue(openGaps(read()));
+  const gaps = byDue([...openGaps(read()), ...openPeople(JSON.parse(readFileSync(join(import.meta.dirname, 'people-on-record.json'), 'utf8')))]);
   const due = gaps.filter((g) => daysLate(g, day) >= 0);
   if (process.argv.includes('--guard')) {
     let added;
