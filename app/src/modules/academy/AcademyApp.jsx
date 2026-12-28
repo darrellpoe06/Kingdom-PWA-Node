@@ -7,7 +7,7 @@ import AcademyHome from './AcademyHome.jsx';
 import CoursePage from './CoursePage.jsx';
 import AcademyBanner from './AcademyBanner.jsx';
 import * as P from './pages.jsx';
-import { AdminDashboard } from './dashboards.jsx';
+import AdminScreen from './AdminScreen.jsx';
 import { courseById } from './catalog.js';
 import { Dashboard, Lesson } from './Learn.jsx';
 import { Verify } from './Assess.jsx';
@@ -27,7 +27,7 @@ const TITLES = {
   dashboard: 'My Courses',
   lesson: 'Lesson',
   verify: 'Verify a Certificate',
-  admin: 'Administration Preview',
+  admin: 'Administration',
   privacy: 'Privacy Policy',
   terms: 'Terms',
   disclaimer: 'Educational Disclaimer',
@@ -42,7 +42,7 @@ function Screen({ page, id }) {
   if (page === 'enroll') return <P.Enroll id={id} />;
   if (page === 'dashboard') return <Dashboard />;
   if (page === 'lesson') return <Lesson />;
-  if (page === 'admin') return <AdminDashboard />;
+  if (page === 'admin') return <AdminScreen />;
   if (page === 'banner')
     return (
       <section className="pa-sec">

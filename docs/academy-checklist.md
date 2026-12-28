@@ -12,6 +12,7 @@ Updated 2026-12-27. Order follows the Phase 2 brief.
 - Walk the main app as a signed-in Academy student; review functions any signed-in account can call
 - Lesson reader and student dashboard are built (progress, resume, notes, audio/video with captions); no lesson content is loaded yet, and it has not been walked against the live server
 - Quizzes, completion certificates with public verification, bookmarks and read-aloud are built; no quiz questions are loaded (they must come from the manuscript)
+- Administration screen is built (students, give or remove access, certificates, lessons, files, quizzes); sales, refunds, prices and email are not on it yet
 
 ## Remaining
 - Lesson player and content editor; audio and video player
