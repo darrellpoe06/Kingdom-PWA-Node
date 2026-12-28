@@ -11,9 +11,14 @@ export function FreeCards() {
     <div className="pa-grid pa-grid-tight">
       {FREE_PREVIEWS.map((f) => (
         <article key={f.id} className="pa-card">
-          <span className="pa-badge">Coming in Phase 2</span>
+          {!['lesson', 'chapter'].includes(f.id) && <span className="pa-badge">Coming soon</span>}
           <h3 style={{ fontSize: '1.1rem' }}>{f.name}</h3>
           <p className="pa-muted">{f.text}</p>
+          {['lesson', 'chapter'].includes(f.id) && (
+            <Go to="free" className="pa-btn pa-btn-line pa-push">
+              Read free
+            </Go>
+          )}
         </article>
       ))}
     </div>

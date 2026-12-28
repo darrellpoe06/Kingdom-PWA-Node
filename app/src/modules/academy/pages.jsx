@@ -3,6 +3,7 @@ import React from 'react';
 import { DISCLAIMER, FAQS, TOOLS } from './catalog.js';
 import { Heading, CourseCards, CompletePackage, ToolCards, BookCards, Faq } from './blocks.jsx';
 import { FreeCards } from './AcademyHome.jsx';
+import FreeLessons from './FreeLessons.jsx';
 
 const Page = ({ children }) => (
   <section className="pa-sec">
@@ -41,7 +42,10 @@ export const Tools = () => (
 
 export const Free = () => (
   <Page>
-    <Heading level={1} title="Start Your Journey for Free" lead="These previews arrive in Phase 2. Nothing is collected from you here." />
+    <Heading level={1} title="Start Your Journey for Free" lead="Free lessons are read with a free student account." />
+    <div className="pa-center">
+      <FreeLessons />
+    </div>
     <FreeCards />
     <Faq items={FAQS.slice(0, 3)} />
   </Page>

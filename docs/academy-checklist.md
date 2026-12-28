@@ -14,10 +14,10 @@ real site with real content.
 | Audio and video | Player and upload built | no recordings exist | No |
 | Bookstore | Built: digital, audio, workbook, printed, collection | no download files | No |
 | Square checkout, enrollment, refunds | Built; sandbox connector ready | waiting on sandbox token | No |
-| Emails | Not started beyond Square receipts and sign-in mail | | No |
+| Emails | Order confirmation and shipping note built; sign-in mail waiting on its password | waiting on mail secrets | No |
 | Policies | Drafts, marked not in force | | No |
-| Free previews and sample lesson | Not started | | No |
-| Launch banner | Not started | | No |
+| Free previews and sample lesson | Free lessons listed once marked; readiness assessments not written | no lesson marked | No |
+| Launch banner | Built, preview at /academy/banner; not on the homepage | artwork supplied | No |
 
 ## Phase 3 enhancements
 
@@ -30,6 +30,9 @@ real site with real content.
   or in chat). The "Academy — connect Square sandbox" workflow does the rest (DR-2472).
 - A Google App Password for the sender address, saved as the repository secret `SMTP_APP_PASSWORD`; without it no
   verification or reset email is sent.
+- For order email: repository secrets `ACADEMY_MAIL_ADDRESS` and `ACADEMY_MAIL_APP_PASSWORD` (a separate Academy
+  Gmail account is recommended), then run the Square connector again (DR-2479).
+- Mark the free lessons on the administration page; write at least one quiz per course, or no certificate is offered.
 - The digital book, workbook and audiobook files; any recordings (no paid voice or video service without approval).
 - Shipping charge and time, refund terms, access length, sales tax, and approval of the policy drafts.
 - Approval of live payments, public registration and launch.

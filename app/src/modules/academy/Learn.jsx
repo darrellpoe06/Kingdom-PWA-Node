@@ -81,7 +81,11 @@ export function Dashboard() {
                         Continue learning
                       </Go>
                     )}
-                    <Certificate courseId={c.id} issued={lib.certificates.find((x) => x.course_id === c.id)} ready={pct === 100} />
+                    {lib.held.includes(c.id) ? (
+                      <Certificate courseId={c.id} issued={lib.certificates.find((x) => x.course_id === c.id)} ready={pct === 100} />
+                    ) : (
+                      <p className="pa-muted">Free preview. Enroll to open the whole course.</p>
+                    )}
                     <ul className="pa-list">
                       {lessons.map((l) => (
                         <li key={l.id}>

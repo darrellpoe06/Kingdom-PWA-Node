@@ -33,6 +33,7 @@ no lesson content, no student data.
   unless `ACADEMY_CHECKOUT` is set.
 - Book import, store and downloads: `AdminStore.jsx`, `Downloads.jsx`, `LessonText.jsx` (printed blanks become
   boxes).
+- Order email: `functions/_lib/academy-mail.js` and `smtp.js`. Free lessons: `FreeLessons.jsx`.
 - The 13 tools: `toolmath.js`, `tooldefs.js`, `Tools.jsx`.
 - Quizzes and certificates: `Assess.jsx`; grading and issue happen in the database (migration 0420).
 - What a person may see is decided by row rules (migrations 0419 and 0420), attacked in CI by their smoke tests.
