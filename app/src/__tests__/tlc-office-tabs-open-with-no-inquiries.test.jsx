@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Client Growth and Revenue crashed the TLC app for an office with no inquiries: the Revenue entry is null until
 // one exists, and the section lookup read `.id` off it. Found 2026-12-28 while previewing the admin screens.
-import React, { createElement, act } from 'react';
+import { createElement, act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, it, expect } from 'vitest';
 import Practice from '../components/Practice.jsx';
