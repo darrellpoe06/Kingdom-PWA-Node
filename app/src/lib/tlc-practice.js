@@ -46,9 +46,10 @@ export const TLC_BRAND = {
   // The practice's secure client portal: TherapyNotes' TherapyPortal, where a
   // client's own forms, billing and messages live (never in this app: the TLC
   // bright line, no PHI here). Scheduling is Acuity (bookingUrl above).
-  // EMPTY UNTIL THE PRACTICE GIVES ITS ADDRESS: while it is empty the home
-  // draws no card that would need it (tlc-home-cards.js).
-  portalUrl: '',
+  // The address is the one the practice's own website links to (read from
+  // tlctherapysolutions.me by a runner, 2026-12-28). While it is empty the
+  // home draws no card that would need it (tlc-home-cards.js).
+  portalUrl: 'https://www.therapyportal.com/p/tlctherapy61820/',
 };
 
 // The services a client can book — the SAME list the Practice tab shows, lifted

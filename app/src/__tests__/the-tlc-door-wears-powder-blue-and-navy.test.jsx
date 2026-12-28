@@ -122,8 +122,9 @@ describe('the care cards are drawn only where they open something real', () => {
     expect(careCards({ portalUrl: 'http://example.test' })).toEqual([]);
   });
 
-  it('the shipped brand has no portal address yet, so the shipped home shows no portal card', () => {
-    expect(TLC_BRAND.portalUrl).toBe('');
+  it('the shipped brand carries the practice\u2019s TherapyNotes portal, so the shipped home draws all six', () => {
+    expect(TLC_BRAND.portalUrl).toMatch(/^https:\/\/www\.therapyportal\.com\/p\/[a-z0-9]+\/$/);
+    expect(careCards({ bookingUrl: TLC_BRAND.bookingUrl, portalUrl: TLC_BRAND.portalUrl, onCareTeam: () => {}, onResources: () => {} })).toHaveLength(6);
   });
 });
 

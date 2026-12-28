@@ -25,7 +25,7 @@ A client meets an airy blue-white door that leads with scheduling. Staff screens
 
 1. A second theme, `tlcblue` ("TLC · powder blue & navy"), is the door's first look. Ivory & forest stays in the picker. A device that chose a look inside the door keeps it (DR-1170).
 2. The home leads with **Schedule a telehealth session**, opening the practice's scheduler.
-3. The six cards live in `lib/tlc-home-cards.js`. A card is drawn only when it has a real place to open. Forms & Documents, Billing & Payments and Messages & Updates open the practice's client portal and appear when `TLC_BRAND.portalUrl` holds its address; it ships empty, so they are not drawn.
+3. The six cards live in `lib/tlc-home-cards.js`. A card is drawn only when it has a real place to open. Forms & Documents, Billing & Payments and Messages & Updates open the practice's client portal and appear when `TLC_BRAND.portalUrl` holds its address; it now holds the portal address the practice's website links to, so all six are drawn.
 4. The brand lines lead the welcome and the header: Therapy • Support • Growth; Compassionate, Culturally Responsive Mental Health Care; Christ-Centered if Desired. The home says everyone is welcome. The existing tagline and the KJV line stay.
 5. Champagne is ornament only (a stroke, a fill, a rule), never a text color.
 6. Rebuilt the same day to the practice's reference image as the blueprint: the hero (hydrangeas left, the sofa right, the gold heart-and-leaf mark, italic TLC, the motto, the gold-outlined care line, the navy faith pill); the wide light scheduling card (video mark, gold rule, round navy arrow); gold-ringed icon cards with a gold underline; a navy bottom bar with a gold edge; the whole name on a phone; the floating comfort controls small and see-through while idle on a phone; telehealth only; the team line in place of the clinician's name in the blurb.
@@ -43,9 +43,9 @@ A client meets an airy blue-white door that leads with scheduling. Staff screens
 | --- | --- | --- |
 | The door, welcome, home, Mental skills, Join the team, sign-in | ivory & forest | powder blue & navy, observed in a browser: closed |
 | Signed-in staff screens (Inquiries, Client Growth, Revenue, Training, Team, Assistant, Onboarding) | ivory & forest | same remap, not observed in a browser (the sandbox cannot reach the database): open, re-review: 2027-01-04 |
-| Forms & Documents, Billing & Payments, Messages & Updates | not in the app | TherapyNotes' client portal carries all three; not drawn until the practice gives its portal address: open, re-review: 2027-01-04 |
+| Forms & Documents, Billing & Payments, Messages & Updates | not in the app | drawn, each opening the TherapyNotes client portal the practice's own website links to: closed |
 | The hero pictures | none | two crops of the practice's own reference image (hydrangeas, sofa), 2x upscaled, so soft at desktop size; a full-size original would replace them: open, re-review: 2027-01-04 |
 | The reference's bell and its Appointments / Telehealth / My Team / Profile bar items | not in the app | not drawn (no connected screen); the bar keeps the door's real sections: open, re-review: 2027-01-04 |
-| Headshots and the scheduler link in production | unverified | still unverified from this session (no route to those hosts): open, re-review: 2027-01-04 |
+| Headshots, profiles and the scheduler link in production | unverified | read from a GitHub runner: 7 headshots, 7 profiles, the scheduler and the website all answered 200: closed |
 | The staff handbook and hiring notes name SimplePractice | as written | unchanged; the practice says TherapyNotes: open, re-review: 2027-01-04 |
 | Install icons; the operator tab's own copy of the brand lines | forest; old lines | unchanged: open, re-review: 2027-01-04 |
