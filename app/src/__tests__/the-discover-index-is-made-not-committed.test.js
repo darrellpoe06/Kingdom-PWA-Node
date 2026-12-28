@@ -37,6 +37,7 @@ function makeRoot({ deriver = STAND_IN } = {}) {
   w('scripts/learn-discover-weights.json', '{}\n');
   w('app/node_modules/.bin/vite-node', '#!/bin/sh\nexec node "$@"\n');
   chmodSync(join(dir, 'app/node_modules/.bin/vite-node'), 0o755);
+  w('app/public/lesson-first/made.txt', '');
   w('app/src/lib/a.js', 'export default 1;\n');
   return { dir, w, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }

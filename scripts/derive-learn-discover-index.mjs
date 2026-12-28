@@ -42,7 +42,7 @@
 //
 //   cd app && npx vite-node ../scripts/derive-learn-discover-index.mjs --refresh-weights   # re-rank (rewrites every line)
 // =============================================================================
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LEARN_CATALOG } from '../app/src/lib/learn-catalog.js';
@@ -51,6 +51,7 @@ import { plainWordsFor } from '../app/src/lib/learn-plain-words.js';
 import { stems, scriptureRefs } from '../app/src/lib/learn-discover-text.js';
 import { CONCEPTS } from '../app/src/lib/learn-discover-concepts.js';
 import { CATEGORIES } from '../app/src/lib/learn-discover-categories.js';
+import { firstLessonOf } from '../app/src/lib/lesson-first.js';
 import { createHash } from 'node:crypto';
 import RECORDS from '../app/src/lib/learn-presentation/presentation-records.json' with { type: 'json' };
 
@@ -65,6 +66,7 @@ function peopleSaid(id) {
 }
 const OUT = join(ROOT, 'app/src/lib/learn-discover-index.json');
 const SHELF = join(ROOT, 'app/src/lib/learn-shelf.json');
+const FIRST = join(ROOT, 'app/public/lesson-first');
 const WEIGHTS = join(ROOT, 'scripts/learn-discover-weights.json');
 const CHECK = process.argv.includes('--check');
 const REFRESH = process.argv.includes('--refresh-weights');
@@ -223,6 +225,24 @@ const shelf = `${JSON.stringify({
     lessons: c.buildScheduleRows().length,
   })),
 })}\n`;
+
+// One small file for each lesson, so a shared link shows its lesson before the books arrive (DR-2460).
+function writeFirstLessons() {
+  rmSync(FIRST, { recursive: true, force: true });
+  let n = 0;
+  for (const course of learnInventory()) {
+    if (!/^[\w-]+$/.test(course.key || '')) continue;
+    mkdirSync(join(FIRST, course.key), { recursive: true });
+    for (const l of course.lessons) {
+      const first = firstLessonOf(l);
+      if (!first || !/^[\w-]+$/.test(l.id || '')) continue;
+      writeFileSync(join(FIRST, course.key, `${l.id}.json`), JSON.stringify(first));
+      n += 1;
+    }
+  }
+  return n;
+}
+
 if (CHECK) {
   const have = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
   if (have !== next || !existsSync(SHELF) || readFileSync(SHELF, 'utf8') !== shelf) {
@@ -231,10 +251,11 @@ if (CHECK) {
   }
   console.log('learn-discover-index.json is current.');
 } else {
+  const first = writeFirstLessons();
   writeFileSync(SHELF, shelf);
   writeFileSync(OUT, next);
   const j = JSON.parse(next);
   console.log(
-    `wrote ${OUT}: ${j.lessons.length} lessons, ${j.courses.length} courses, one per line, ranked against ${weights.N} lessons${REFRESH ? ' (weights refreshed)' : ''}, ${(next.length / 1e6).toFixed(2)} MB`
+    `wrote ${OUT}: ${j.lessons.length} lessons, ${j.courses.length} courses, one per line, ranked against ${weights.N} lessons${REFRESH ? ' (weights refreshed)' : ''}, ${(next.length / 1e6).toFixed(2)} MB; ${first} lessons that open by themselves`
   );
 }
