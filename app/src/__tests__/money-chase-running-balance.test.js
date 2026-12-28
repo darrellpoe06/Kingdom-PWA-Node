@@ -278,12 +278,20 @@ describe('through Approve: the tithe, the balance on the day, and pending charge
     expect(rows.find((r) => r.amount === -75).category).toBe('transfer');
   });
 
-  it('an older remembered rule never turns every TLC payment into a tithe: the transfer stays, flagged for her choice', async () => {
-    const { doc, rows } = await approve(HISTORY, { categoryRules: { [payeeKey('Zelle payment to TLC')]: 'tithes' } });
-    expect(rows.find((r) => r.amount === -75).category).toBe('transfer');
-    expect(tithe(rows).category).toBe('transfer');
-    const flagged = doc.plan.rowStatuses.filter((x) => x.row.categoryConflict === 'tithes').map((x) => x.row.amount);
-    expect(flagged).toEqual([-75, -837]);
+  it('an older remembered rule never turns every TLC payment into a tithe: the transfer is held, flagged for her choice, until she resolves it (DR-2494)', async () => {
+    const rules = { categoryRules: { [payeeKey('Zelle payment to TLC')]: 'tithes' } };
+    const { doc, rows } = await approve(HISTORY, rules);
+    // Held rows are not written; nothing is silently filed as a tithe or left as a transfer she did not confirm.
+    expect(rows.find((r) => r.amount === -75)).toBeUndefined();
+    expect(tithe(rows)).toBeUndefined();
+    const flagged = doc.plan.rowStatuses.filter((x) => x.row.categoryConflict === 'tithes');
+    expect(flagged.map((x) => x.row.amount)).toEqual([-75, -837]);
+    expect(flagged.every((x) => x.status === 'held')).toBe(true);
+    // Resolved by ticking the row in: the reader's transfer label stands.
+    const idx = flagged.map((x) => x.index);
+    const ticked = await approve(HISTORY, { ...rules, rowDecisions: Object.fromEntries(idx.map((i) => [i, { exclude: false, resolved: true }])) });
+    expect(ticked.rows.find((r) => r.amount === -75).category).toBe('transfer');
+    expect(tithe(ticked.rows).category).toBe('transfer');
   });
 
   it('confirming Tithes on the $837.00 row teaches no payee-wide rule (one payee can be both)', () => {
