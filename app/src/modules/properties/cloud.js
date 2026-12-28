@@ -16,7 +16,6 @@
 import { givenName } from './people.js'; import { putInvite } from './people-cloud.js'; import { ringForMessages } from './tell-the-landlord.js'; import { kept, saves, userId } from './waits.js';
 import supabase, { phoneLoginEmail, normalizePhone } from '../../lib/supabase.js'; import { tellTheLandlord } from './tell-the-landlord.js'; import { withListingLines } from './listing-cloud.js';
 import { inviteGrantsNothing } from './model.js'; import { newId } from './new-id.js'; import { stampForRealEstate } from '../../lib/rental-write.js';
-
 const ok = (extra = {}) => ({ ok: true, ...extra });
 const no = (reason, error) => ({ ok: false, reason, error: (error && error.message) || undefined });
 

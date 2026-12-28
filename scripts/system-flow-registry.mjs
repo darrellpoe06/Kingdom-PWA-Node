@@ -2787,6 +2787,13 @@ const NODES = [
     writes: [{ res: 'db:account_devices', file: 'infra/supabase/migrations-auto/0425-one-person-who-has-two-accounts-is-found.sql', token: 'INSERT INTO account_devices' }],
     ends: 'The person types the PIN, or the owner says yes, and the two are one account (account_join).',
   }),
+  app('app/src/modules/properties/people-cloud.js', {
+    id: 'a-place-on-the-rentals', name: 'Someone is given a place on the rentals, by name (Poe Properties, DR-2473)',
+    purpose: 'One invitation holds the name, the number and the email; whichever they sign in with opens it',
+    reads: [{ res: 'db:property_access_invites', file: 'app/src/modules/properties/cloud.js', token: "from('property_access_invites')" }],
+    writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
+    ends: 'claim_property_access gives them what was checked, and the People tab shows them by name.',
+  }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
     purpose: 'Claims an approved link once with the service role and hands the TV a one-time session.',

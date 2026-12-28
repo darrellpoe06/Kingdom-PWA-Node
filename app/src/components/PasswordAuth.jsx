@@ -167,6 +167,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const isSignup = mode === 'signup';
+  const frame = embedded ? '' : 'max-w-sm';
 
   // THE NAME, THE CELL PHONE AND THE EMAIL, TOGETHER (Darrell, 2026-12-28): one account from the first day, opened by either.
   const submitTogether = async (e) => {
@@ -331,7 +332,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   ) : null;
   if (isSignup && !without && (usePhonePin || usePassword)) {
     return (
-      <div className={embedded ? '' : 'max-w-sm'}>
+      <div className={frame}>
         {!embedded && (
           <>
             {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
@@ -381,7 +382,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   // there is never a lockout.
   if (usePhonePin) {
     return (
-      <div className={embedded ? '' : 'max-w-sm'}>
+      <div className={frame}>
         {!embedded && (
           <>
             {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
@@ -452,7 +453,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   // button, and the emailed link signs them in. The password form is a CHOICE.
   if (!usePassword) {
     return (
-      <div className={embedded ? '' : 'max-w-sm'}>
+      <div className={frame}>
         {!embedded && (
           <>
             {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
@@ -509,7 +510,7 @@ export default function PasswordAuth({ mode: initialMode = 'signup', onSignedIn 
   }
 
   return (
-    <div className={embedded ? '' : 'max-w-sm'}>
+    <div className={frame}>
       {!embedded && (
         <>
           {brandLogo && <img src={brandLogo} alt="" className="h-10 w-10 mb-1.5" />}
