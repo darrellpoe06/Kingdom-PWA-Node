@@ -1308,3 +1308,24 @@ html[data-reader-rails="sides"] header[data-read-skip] {
 .lpb-oncolor{display:block;position:relative;height:3px;margin-top:4px;width:100%;overflow:hidden}
 .lpb-oncolor::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.3}
 .lpb-oncolor-fill{display:block;position:relative;height:100%;min-width:2px;background:currentColor}
+
+/* THE TLC DOOR'S FLOATING COMFORT CONTROLS KEEP OUT OF THE WAY (DR-2470).
+   On a phone the read-aloud button and the A- / A+ pair stood on the home's
+   cards. While idle they now sit small against the bottom bar and let the
+   page show through; a touch, a pointer or keyboard focus brings them back to
+   full size and full strength. The open reader panel is untouched. */
+@media (max-width: 639px) {
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']) {
+    bottom: calc(6px + var(--chrome-dock-h, 0px) + var(--ts-hatch-h, 0px));
+    transform: scale(0.74);
+    transform-origin: bottom right;
+    opacity: 0.6;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']):hover,
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']):focus-within,
+  html[data-tlc-door] .tts-controls.fixed:has([data-testid='reader-idle-row']):active {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

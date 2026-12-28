@@ -5933,6 +5933,21 @@
       "notes": "Four layers: builder, NAS census, receipt 0353, reader. Migration proven on local PostgreSQL 16."
     },
     {
+      "id": "tlc-door-powder-blue-and-navy",
+      "date": "2026-12-28",
+      "task": "The TLC door's approved powder blue and navy finish beside ivory and forest, scheduling first on the home, care cards drawn only where they open something real",
+      "drs": [
+        "DR-2470"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 1.2,
+      "estimateWithoutAiHours": 16,
+      "notes": "Held for the practice's approval; not deployed."
+    },
+    {
       "id": "dr-1391-lesson",
       "date": "2026-11-10",
       "task": "Living Lesson from Darrell's spoken teaching of 2026-11-10 (DR-1391): five bands, KJV anchors fetched on disk, generated gate",

@@ -42,7 +42,7 @@ export default function TlcDoorDock({ items = [], activeId = null, onSelect = ()
   const rest = [...items.slice(4), ...more];
   const pick = (id) => { setOpen(false); onSelect(id); };
   return (
-    <nav ref={ref} aria-label="TLC app" className={`sm:hidden fixed inset-x-0 bottom-0 ${open ? 'z-[85]' : 'z-40'} rounded-none bg-white border-t border-[#E8E4DC] print:hidden`} data-testid="tlc-dock" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+    <nav ref={ref} aria-label="TLC app" className={`sm:hidden fixed inset-x-0 bottom-0 ${open ? 'z-[85]' : 'z-40'} tlc-gold-edge rounded-none bg-[#1A1815] border-t border-[#E8E4DC] print:hidden`} data-testid="tlc-dock" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
       {open && rest.length > 0 && (
         <div className="absolute inset-x-3 bottom-full mb-2 rounded-2xl bg-white border border-[#E8E4DC] p-2 space-y-0.5" role="menu" aria-label="More">
           {/* The reference's account list: an icon in its well, the label,
@@ -68,15 +68,20 @@ export default function TlcDoorDock({ items = [], activeId = null, onSelect = ()
         {bar.map((it) => {
           const on = it.id === activeId && !open;
           return (
-            <button key={it.id} type="button" onClick={() => pick(it.id)} aria-current={on ? 'page' : undefined} data-testid={`tlc-dock-${it.id}`} className={`flex flex-col items-center justify-center gap-0.5 min-h-[3.5rem] py-1.5 ${on ? 'text-[#B85838]' : 'text-[#5A5751]'} ${FOCUS}`}>
-              <span aria-hidden="true" className={`inline-flex items-center justify-center w-8 h-6 rounded-full ${on ? 'bg-[#E8E4DC]' : ''}`}><UiIcon name={it.icon || 'sparkle'} /></span>
-              <span className="text-[0.625rem] leading-none">{it.dockLabel || it.label}</span>
+            <button key={it.id} type="button" onClick={() => pick(it.id)} aria-current={on ? 'page' : undefined} data-testid={`tlc-dock-${it.id}`} className={`flex flex-col items-center justify-center min-h-[3.75rem] p-1.5 text-white ${FOCUS}`}>
+              {/* The reference's bar: navy, the page you are on as a light pill. */}
+              <span className={`flex flex-col items-center justify-center gap-0.5 w-full h-full rounded-2xl px-1 py-1 ${on ? 'bg-white text-[#1A1815] font-semibold' : 'opacity-90'}`}>
+                <span aria-hidden="true" className="inline-flex items-center justify-center text-lg"><UiIcon name={it.icon || 'sparkle'} /></span>
+                <span className="text-[0.6875rem] leading-none">{it.dockLabel || it.label}</span>
+              </span>
             </button>
           );
         })}
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" data-testid="tlc-dock-more" className={`flex flex-col items-center justify-center gap-0.5 min-h-[3.5rem] py-1.5 ${open ? 'text-[#B85838]' : 'text-[#5A5751]'} ${FOCUS}`}>
-          <span aria-hidden="true" className={`inline-flex items-center justify-center w-8 h-6 rounded-full ${open ? 'bg-[#E8E4DC]' : ''}`}><UiIcon name="sliders" /></span>
-          <span className="text-[0.625rem] leading-none">More</span>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" data-testid="tlc-dock-more" className={`flex flex-col items-center justify-center min-h-[3.75rem] p-1.5 text-white ${FOCUS}`}>
+          <span className={`flex flex-col items-center justify-center gap-0.5 w-full h-full rounded-2xl px-1 py-1 ${open ? 'bg-white text-[#1A1815] font-semibold' : 'opacity-90'}`}>
+            <span aria-hidden="true" className="inline-flex items-center justify-center text-lg"><UiIcon name="sliders" /></span>
+            <span className="text-[0.6875rem] leading-none">More</span>
+          </span>
         </button>
       </div>
     </nav>

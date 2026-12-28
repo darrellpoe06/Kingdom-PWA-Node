@@ -108,7 +108,7 @@ describe('the Reports section: visible, one set of controls, theme tokens only',
     // DR-1060 added three: the church's own red/white/black, and two options.
     // DR-1156 added TLC's own ivory & forest, riding third as the church's rides second.
     // DR-1483 added the Love Corner by night, riding beside its cream sibling.
-    expect(keys).toEqual(['heritage', 'lovecorner', 'night', 'tlc', 'anchor', 'bedrock', 'cream', 'white', 'slate', 'sapphire', 'rose', 'midnight']);
+    expect(keys).toEqual(['heritage', 'lovecorner', 'night', 'tlc', 'tlcblue', 'anchor', 'bedrock', 'cream', 'white', 'slate', 'sapphire', 'rose', 'midnight']);
     for (const k of keys.filter((x) => x !== 'cream')) expect(parsed[k], `${k} parsed`).toBeTruthy();
   });
 });
@@ -132,7 +132,7 @@ describe('contrast on every theme (WCAG AA), measured by the guard', () => {
 
   it('the selected chip reads on every theme: AA label, and 3:1 apart from an unselected chip', () => {
     const { violations, rows } = scanSelectedState();
-    expect(rows.map((r) => r.theme).sort()).toEqual(['anchor', 'bedrock', 'cream', 'heritage', 'lovecorner', 'midnight', 'night', 'rose', 'sapphire', 'slate', 'tlc', 'white']);
+    expect(rows.map((r) => r.theme).sort()).toEqual(['anchor', 'bedrock', 'cream', 'heritage', 'lovecorner', 'midnight', 'night', 'rose', 'sapphire', 'slate', 'tlc', 'tlcblue', 'white']);
     expect(violations).toEqual([]);
   });
 

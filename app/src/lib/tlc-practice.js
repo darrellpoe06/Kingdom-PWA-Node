@@ -31,18 +31,35 @@ export const TLC_INSURANCE =
 export const TLC_BRAND = {
   name: 'TLC Therapy Solutions',
   tagline: 'Real Solutions for Real Life.',
-  blurb: 'Faith-integrated therapy. Online & in-person. Christina Poe, LCSW + clinical team.',
+  blurb: 'Connect with our team of licensed mental health professionals.',
+  // What a guest reads under the greeting on the home.
+  guestLine: 'Sign in to manage your appointments, connect with your care team, and access your wellness resources.',
+  // The practice's brand lines (DR-2470), in the order the door shows them.
+  // Christ-centered care is offered, never required: every client is welcome.
+  motto: 'Therapy \u2022 Support \u2022 Growth',
+  care: 'Compassionate, Culturally Responsive Mental Health Care',
+  faithNote: 'Christ-Centered if Desired',
+  // Offered, never required (the practice, 2026-12-28).
+  faithLine: 'Christ-centered therapy and faith integration are available if you want them. They are never required. Everyone is welcome.',
   website: 'https://tlctherapysolutions.me',
   bookingUrl: 'https://tlctherapysolutions-scheduleappointment.as.me/',
+  // The practice's secure client portal: TherapyNotes' TherapyPortal, where a
+  // client's own forms, billing and messages live (never in this app: the TLC
+  // bright line, no PHI here). Scheduling is Acuity (bookingUrl above).
+  // The address is the one the practice's own website links to (read from
+  // tlctherapysolutions.me by a runner, 2026-12-28). While it is empty the
+  // home draws no card that would need it (tlc-home-cards.js).
+  portalUrl: 'https://www.therapyportal.com/p/tlctherapy61820/',
 };
 
+// Every appointment is by telehealth, and each card says so.
 // The services a client can book — the SAME list the Practice tab shows, lifted
 // here so the client door renders one record, not a copy that drifts.
 export const TLC_SERVICES = [
-  { name: 'Individual Therapy', desc: 'One-on-one · adult', for: 'Anxiety · depression · grief · life transitions · faith integration' },
-  { name: 'Couples Therapy', desc: 'Marriage & relationships', for: 'Communication · conflict · pre-marital · rebuilding trust' },
-  { name: 'Family Therapy', desc: 'Multi-generation work', for: 'Parent-child · sibling dynamics · blended families' },
-  { name: 'Child & Adolescent', desc: 'Ages 6-17', for: 'Anxiety · school refusal · behavioral · trauma · identity' },
-  { name: 'Group Therapy', desc: 'Themed cohort groups', for: 'Connection-based healing · processing in community' },
-  { name: 'Clinical Consultation', desc: 'For pastors & professionals', for: 'Referral guidance · faith-clinical integration · supervision' },
+  { name: 'Individual Therapy', desc: 'Telehealth · One-on-one · adult', for: 'Anxiety · depression · grief · life transitions · faith integration if desired' },
+  { name: 'Couples Therapy', desc: 'Telehealth · Marriage & relationships', for: 'Communication · conflict · pre-marital · rebuilding trust' },
+  { name: 'Family Therapy', desc: 'Telehealth · Multi-generation work', for: 'Parent-child · sibling dynamics · blended families' },
+  { name: 'Child & Adolescent', desc: 'Telehealth · Ages 6-17', for: 'Anxiety · school refusal · behavioral · trauma · identity' },
+  { name: 'Group Therapy', desc: 'Telehealth · Themed cohort groups', for: 'Connection-based healing · processing in community' },
+  { name: 'Clinical Consultation', desc: 'Telehealth · For pastors & professionals', for: 'Referral guidance · faith-clinical integration if desired · supervision' },
 ];

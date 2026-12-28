@@ -27,6 +27,8 @@ import { motionBehavior } from '../lib/gentle-motion.js';
 import HeaderAuthButton, { headerName } from './HeaderAuthButton.jsx';
 import { loadMyProfile } from '../lib/profiles-sync.js';
 import TlcHome from './TlcHome.jsx';
+import { TlcMark } from './TlcArt.jsx';
+import { careCards } from '../lib/tlc-home-cards.js';
 import TlcWelcome from './TlcWelcome.jsx';
 import TlcDoorDock from './TlcDoorDock.jsx';
 import { readEntered, writeEntered, welcomeShows, firstHeaderCollapsed } from '../lib/tlc-welcome.js';
@@ -219,13 +221,14 @@ export default function TlcPublicDoor() {
     // test that lands on 'find' still lands on the providers.
     { id: 'find', label: 'Find your therapist', dockLabel: 'Home', icon: 'home', render: () => <><TlcHome signedIn={false} tiles={visitorTiles} /><ClientDoor /></> },
     // "Maybe a mental skill building place tab" (Darrell 2026-09-10).
-    { id: 'learn', label: 'Mental skills', icon: 'bookOpen', render: () => <div className="pt-3 pb-6"><PracticeLearn email="" isStaff={false} deepLink={deepLink} guest readAloud={false} onFindTherapist={() => setVisitorTab('find')} onCreateAccount={() => openAuth('signup')} /></div> },
-    { id: 'jobs', label: 'Join the team', icon: 'pencil', render: () => <div className="pt-3 pb-6"><JoinTheTeam lead={jobsLink.jobs} jobId={jobsLink.jobId} interest={jobsLink.interest} /></div> },
+    { id: 'learn', label: 'Mental skills', dockLabel: 'Resources', icon: 'bookOpen', render: () => <div className="pt-3 pb-6"><PracticeLearn email="" isStaff={false} deepLink={deepLink} guest readAloud={false} onFindTherapist={() => setVisitorTab('find')} onCreateAccount={() => openAuth('signup')} /></div> },
+    { id: 'jobs', label: 'Join the team', dockLabel: 'Careers', icon: 'pencil', render: () => <div className="pt-3 pb-6"><JoinTheTeam lead={jobsLink.jobs} jobId={jobsLink.jobId} interest={jobsLink.interest} /></div> },
   ]; // the one slider, controlled so Team can send you to a sister tab
+  // THE CARE CARDS (DR-2470): the approved six, each drawn only where it has
+  // a real place to open (lib/tlc-home-cards.js), then the door's own extras.
+  const toCareTeam = () => { try { document.getElementById('tlc-find-team')?.scrollIntoView({ behavior: motionBehavior(), block: 'start' }); } catch { /* non-browser */ } };
   const visitorTiles = [
-    { id: 'find-team', label: 'Find your therapist', sub: 'Match a preferred provider', icon: 'users', onOpen: () => { try { document.getElementById('tlc-find-team')?.scrollIntoView({ behavior: motionBehavior(), block: 'start' }); } catch { /* non-browser */ } } },
-    { id: 'book', label: 'Book an appointment', sub: 'Online, in a few taps', icon: 'calendar', href: TLC_BRAND.bookingUrl },
-    { id: 'learn', label: 'Mental skills', sub: 'Lessons, free to read', icon: 'bookOpen', onOpen: () => setVisitorTab('learn') },
+    ...careCards({ bookingUrl: TLC_BRAND.bookingUrl, portalUrl: TLC_BRAND.portalUrl, onCareTeam: toCareTeam, onResources: () => setVisitorTab('learn') }),
     { id: 'jobs', label: 'Join the team', sub: 'Open positions', icon: 'pencil', onOpen: () => setVisitorTab('jobs') },
   ];
   const [showShare, setShowShare] = useState(false);
@@ -280,7 +283,8 @@ export default function TlcPublicDoor() {
   useEffect(() => {
     const prevTitle = document.title;
     document.title = `${TLC_BRAND.name} — ${TLC_BRAND.tagline}`;
-    return () => { document.title = prevTitle; };
+    document.documentElement.setAttribute('data-tlc-door', '1');
+    return () => { document.title = prevTitle; document.documentElement.removeAttribute('data-tlc-door'); };
   }, []);
 
   // Track sign-in so staff get the office menu; clients get the booking page.
@@ -343,7 +347,7 @@ export default function TlcPublicDoor() {
       { id: 'assistant', label: 'Assistant', icon: 'chat', render: () => <TlcAssistant isGovernor={operatorRole} /> },
     ] : []),
     ...(!staff && !newHire ? [
-      { id: 'jobs', label: 'Join the team', icon: 'pencil', render: () => <div className="pt-3 pb-6"><JoinTheTeam lead={jobsLink.jobs} jobId={jobsLink.jobId} interest={jobsLink.interest} /></div> },
+      { id: 'jobs', label: 'Join the team', dockLabel: 'Careers', icon: 'pencil', render: () => <div className="pt-3 pb-6"><JoinTheTeam lead={jobsLink.jobs} jobId={jobsLink.jobId} interest={jobsLink.interest} /></div> },
     ] : []),
     // The office owner/admin brings colleagues on board from the TLC app
     // itself (DR-0344); the panel re-checks the role from the database.
@@ -353,10 +357,12 @@ export default function TlcPublicDoor() {
   // The quick actions of the home (DR-1171): the sections this person has,
   // Book, and (staff) the Assistant — each a tile that opens the same tab.
   const tileSub = { inquiries: 'New and open inquiries', growth: 'The client funnel', revenue: "The practice's numbers", training: staff || newHire ? 'Scripts, courses, sessions' : 'Your lessons', team: 'Documents and the launch board', assistant: 'The referral desk', jobs: 'Open positions', onboarding: 'Invite a colleague' };
+  // A client's Resources card IS their Mental skills tab, so that tab draws no
+  // second tile; staff and new colleagues keep Training as its own tile.
+  const clientSeat = !staff && !newHire;
   const memberTiles = [
-    { id: 'find-team', label: 'Find your therapist', sub: 'Match a preferred provider', icon: 'users', onOpen: () => { try { document.getElementById('tlc-find-team')?.scrollIntoView({ behavior: motionBehavior(), block: 'start' }); } catch { /* non-browser */ } } },
-    { id: 'book', label: 'Book an appointment', sub: 'Online, in a few taps', icon: 'calendar', href: TLC_BRAND.bookingUrl },
-    ...sections.filter((x) => x.id !== 'find').map((x) => ({ id: x.id, label: x.label, sub: tileSub[x.id] || '', icon: x.icon, onOpen: () => setActiveTab(x.id) })),
+    ...careCards({ bookingUrl: TLC_BRAND.bookingUrl, portalUrl: TLC_BRAND.portalUrl, onCareTeam: toCareTeam, onResources: clientSeat ? () => setActiveTab('training') : null }),
+    ...sections.filter((x) => x.id !== 'find' && !(clientSeat && x.id === 'training')).map((x) => ({ id: x.id, label: x.label, sub: tileSub[x.id] || '', icon: x.icon, onOpen: () => setActiveTab(x.id) })),
   ];
   // The bottom bar on a phone (DR-1171): the first four sections, then More.
   const dockItems = (signedIn ? sections : visitorSections).map((x) => ({ id: x.id, label: x.label, dockLabel: x.dockLabel, icon: x.icon }));
@@ -408,8 +414,10 @@ export default function TlcPublicDoor() {
               <DoorMapButton appName={TLC_DOOR_BRAND.name} theme={theme} themeFallback={TLC_DEFAULT_THEME} className="rounded-full" groups={doorMapGroup(TLC_DOOR_BRAND.name, dockItems, signedIn ? activeTab : visitorTab)} onGo={(it) => (signedIn ? setActiveTab : setVisitorTab)(it.id)} />
               {/* The mark: a heart in the forest well — the brand's own sign,
                   painted by the theme so it reads in every palette. */}
-              <span className="hidden sm:inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full bg-[#1A1815] text-white" aria-hidden="true"><UiIcon name="heart" /></span>
-              <h1 className="text-base sm:text-xl leading-none whitespace-nowrap truncate" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{TLC_DOOR_BRAND.name}</h1>
+              <span className="tlc-gold-ring hidden sm:inline-flex shrink-0 items-center justify-center w-9 h-9 rounded-full bg-white" aria-hidden="true"><TlcMark className="w-6 h-6" /></span>
+              {/* THE WHOLE NAME, ON EVERY PHONE (DR-2470): it wraps to a second
+                  line below sm instead of cutting off; one line from sm up. */}
+              <h1 className="text-[0.9375rem] sm:text-xl leading-[1.1] sm:leading-none sm:whitespace-nowrap min-w-0" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{TLC_DOOR_BRAND.name}</h1>
             </div>
             <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 ts-chrome-region">
               {/* Book stays in the bar: for a client it is THE action, reachable
@@ -458,7 +466,9 @@ export default function TlcPublicDoor() {
                   they filled a phone screen at Big Print and pushed the size
                   controls out of reach. The CONTENT below the header scales fully. */}
               <div className="ts-chrome-region">
+                <p className="text-[0.625rem] uppercase tracking-[0.3em] text-[#5A5751] font-semibold mb-1.5">{TLC_BRAND.motto}</p>
                 <p className="text-2xl sm:text-3xl mb-1.5 leading-tight" style={{ fontFamily: '"Fraunces", serif', fontWeight: 600, letterSpacing: '-0.02em' }}>{TLC_DOOR_BRAND.tagline}</p>
+                <p className="text-sm sm:text-base text-[#1A1815] mb-0.5">{TLC_BRAND.care} <span className="text-[#5A5751]">· {TLC_BRAND.faithNote}</span></p>
                 <p className="text-sm sm:text-base text-[#5A5751]" style={{ fontFamily: '"Fraunces", serif' }}>{TLC_DOOR_BRAND.blurb}</p>
               </div>
 
@@ -565,11 +575,11 @@ export default function TlcPublicDoor() {
         {onboardToken ? (
           <OnboardingDoor token={onboardToken} signedIn={signedIn} />
         ) : signedIn ? (
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-24 sm:pb-6">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-36 sm:pb-6">
             <SectionTabs sections={sections} ariaLabel="TLC app sections" idBase="tlc-app" defaultId="find" activeId={activeTab} onActiveChange={setActiveTab} stripClassName="hidden sm:block" />
           </div>
         ) : (
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-24 sm:pb-6">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-36 sm:pb-6">
             <SectionTabs sections={visitorSections} ariaLabel="TLC door sections" idBase="tlc-door" defaultId="find" activeId={visitorTab} onActiveChange={setVisitorTab} stripClassName="hidden sm:block" />
           </div>
         )}
