@@ -85,7 +85,11 @@ export default function LessonFirst({ url, ageBand, load, onOpen, get }) {
       </div>
       {ready && (
         <div className="sticky bottom-20 mt-6">
-          <button type="button" onClick={onOpen} className="min-h-[48px] w-full bg-[#1A1815] px-4 py-2 text-base font-semibold text-white">
+          <button
+            type="button"
+            onClick={onOpen}
+            className="min-h-[48px] w-full bg-[#1A1815] px-4 py-2 text-base font-semibold text-white focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+          >
             Listen, pictures and quiz
           </button>
         </div>
