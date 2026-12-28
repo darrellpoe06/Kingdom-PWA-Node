@@ -32,7 +32,7 @@ import {
 import { moneyByDoor, moneyLine } from './door-money.js';
 import { DoorMoneyCard, RecordPayment } from './DoorMoney.jsx';
 import { StayDesk } from './Booking.jsx';
-import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTabWithAccounts from './PeopleTabWithAccounts.jsx'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, namePerson, setPropertyRole } from './people-cloud.js';
+import { peopleOnDoor, namesByUserId } from './people.js'; import PeopleTabWithAccounts from './PeopleTabWithAccounts.jsx'; import PeopleTab from './PeopleTab.jsx'; import { giveAccessBack, setPropertyRole } from './people-cloud.js';
 import { MAINTENANCE_TRANSITIONS, PRIORITY, buildMaintenanceRequest } from '../../lib/tenant-portal.js';
 import { smsHref, telHref } from '../../lib/dispatch.js';
 import { workerRoster, someoneElse, dispatchText, dispatchRecord, myJobs, dispatchable } from './dispatch-roster.js';
@@ -1992,12 +1992,6 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
                 const res = await giveAccessBack(person.ids);
                 say(res.ok ? `${person.name} has their access back.` : `Not given back: ${res.reason}`);
                 if (res.ok) refresh();
-              }}
-              onName={role !== 'owner' ? null : async (person, name) => {
-                const res = await namePerson(person.ids, name);
-                say(res.ok ? `Saved: ${name}.` : `Not saved: ${res.reason}`);
-                if (res.ok) refresh();
-                return res;
               }}
               onCapabilities={role !== 'owner' ? null : async (person, caps, { role: as = person.roleLabel, name = '' } = {}) => {
                 const res = await setPropertyRole(person.roleIds, as, caps, name);

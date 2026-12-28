@@ -104,15 +104,54 @@ describe('the people on a door', () => {
     const [first, last] = box.querySelectorAll('[data-testid="person-name-form"] input');
     type(first, 'Ruth');
     type(last, 'Hill');
-    await press('Save name');
+    await press('Save');
     expect(onName.mock.calls[0][1]).toBe('Ruth Hill');
   });
   it('lets the owner fix a name that is there, and nobody else', async () => {
     await show(<PeopleTab door={door} place={door} invites={[row({ display_name: 'Ruth' })]} onInvite={() => {}} onName={async () => ({ ok: true })} />);
-    await press('Change name');
+    await press('Change name, cell or email');
     expect(box.querySelector('[data-testid="person-name-form"] input').value).toBe('Ruth');
     await show(<PeopleTab door={door} place={door} invites={[row({ display_name: 'Ruth' })]} onInvite={() => {}} />);
     expect(box.textContent).not.toContain('Change name');
+  });
+});
+
+describe('the owner writes the cell and the email too (DR-NNNN)', () => {
+  const byEmail = row({ email: 'amos@example.com', invited_phone: null, display_name: 'Amos Reed' });
+  it('shows all four boxes every time, filled with what is known', async () => {
+    await show(<PeopleTab door={door} place={door} invites={[byEmail]} onInvite={() => {}} onName={async () => ({ ok: true })} />);
+    await press('Change name, cell or email');
+    const form = box.querySelector('[data-testid="person-name-form"]');
+    expect([...form.querySelectorAll('label')].map((l) => l.textContent)).toEqual(['First name', 'Last name', 'Cell phone', 'Email']);
+    expect([...form.querySelectorAll('input')].map((i) => i.value)).toEqual(['Amos', 'Reed', '', 'amos@example.com']);
+  });
+  it('sends only what changed, and says when a number is short', async () => {
+    const onName = vi.fn(async () => ({ ok: true }));
+    await show(<PeopleTab door={door} place={door} invites={[byEmail]} onInvite={() => {}} onName={onName} />);
+    await press('Change name, cell or email');
+    const cell = box.querySelector('[data-testid="person-name-form"] input[type="tel"]');
+    type(cell, '555010');
+    await press('Save');
+    expect(onName).not.toHaveBeenCalled();
+    expect(box.querySelector('[role="alert"]').textContent).toContain('missing digits');
+    type(cell, '(217) 555-0188');
+    await press('Save');
+    expect(onName.mock.calls[0].slice(1)).toEqual(['Amos Reed', { phone: '(217) 555-0188' }]);
+  });
+  it('shows a number kept beside an email, whichever came first, and offers to text them the link', async () => {
+    const both = [
+      { ...byEmail, invited_phone: '12175550188', other_email: '12175550188@phone.poetech.us' },
+      row({ id: 'p2', display_name: 'Ruth Hill', other_email: 'ruth@example.com', claimed_at: '2026-12-28', claimed_by: 'u9' }),
+    ];
+    const { people } = peopleOnDoor(both, { instanceId: 'i1', tenancyId: 'd1' });
+    expect(people.map((p) => [p.name, p.phones, p.email])).toEqual([
+      ['Ruth Hill', ['2175550123'], 'ruth@example.com'],
+      ['Amos Reed', ['2175550188'], 'amos@example.com'],
+    ]);
+    await show(<PeopleTab door={door} place={door} invites={both} onInvite={() => {}} onName={async () => ({ ok: true })} />);
+    const text = [...box.querySelectorAll('[data-testid="door-person"] a')].filter((a) => a.textContent === 'Text them the link');
+    expect(text).toHaveLength(1);
+    expect(text[0].getAttribute('href')).toMatch(/^sms:.*2175550188/);
   });
 });
 

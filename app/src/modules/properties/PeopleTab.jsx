@@ -75,36 +75,60 @@ function TwoAccounts({ pair, onYes }) {
   );
 }
 
-/** The owner writes a person's name. Open by itself while there is none (DR-2473). */
-function TheirName({ person, onSave }) {
+/** Everything the owner may write about a person, always all of it: name, cell and email (DR-2473, DR-NNNN). Open by itself while there is no name. */
+function TheirDetails({ person, onSave }) {
+  const had = { ...splitName(person.named ? person.name : ''), cell: person.phones[0] ? formatPhone(person.phones[0]) : '', email: person.email || '' };
   const [open, setOpen] = useState(!person.named);
-  const [f, setF] = useState(() => splitName(person.named ? person.name : ''));
+  const [f, setF] = useState(had);
   const [busy, setBusy] = useState(false);
-  const whole = `${f.first.trim()} ${f.last.trim()}`.trim();
-  if (!open) return <Btn onClick={() => setOpen(true)}>Change name</Btn>;
-  const box = 'block w-full text-sm border border-[#E8E4DC] px-2 py-2 mt-1 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]';
+  const [wrong, setWrong] = useState('');
+  const start = () => {
+    setF(had);
+    setWrong('');
+    setOpen(true);
+  };
+  if (!open) return <Btn onClick={start}>Change name, cell or email</Btn>;
+  const box = 'block w-full text-base border border-[#E8E4DC] px-2 py-2 mt-1 min-h-[44px] focus:outline focus:outline-2 focus:outline-[#2F5D50]';
   const save = async (e) => {
     e.preventDefault();
     if (!f.first.trim()) return;
+    const cell = f.cell.trim();
+    const email = f.email.trim();
+    if (cell && !phoneLoginEmail(cell)) return setWrong('That cell number is missing digits.');
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setWrong('That email is missing something.');
+    setWrong('');
     setBusy(true);
-    const res = await onSave(person, whole);
+    const res = await onSave(person, `${f.first.trim()} ${f.last.trim()}`.trim(), {
+      ...(cell !== had.cell ? { phone: cell } : {}),
+      ...(email.toLowerCase() !== had.email ? { email } : {}),
+    });
     setBusy(false);
     if (res && res.ok) setOpen(false);
   };
+  const boxes = [
+    ['first', 'First name', { maxLength: 60 }],
+    ['last', 'Last name', { maxLength: 60 }],
+    ['cell', 'Cell phone', { type: 'tel', inputMode: 'tel' }],
+    ['email', 'Email', { type: 'email', maxLength: 200 }],
+  ];
   return (
-    <form onSubmit={save} className="my-2" data-testid="person-name-form" aria-label={`Name for ${person.contact.label || person.name}`}>
-      <div className="grid grid-cols-2 gap-2">
-        <label className="block text-xs" style={serif}>
-          First name
-          <input type="text" maxLength={60} value={f.first} onChange={(e) => setF({ ...f, first: e.target.value })} className={box} />
-        </label>
-        <label className="block text-xs" style={serif}>
-          Last name
-          <input type="text" maxLength={60} value={f.last} onChange={(e) => setF({ ...f, last: e.target.value })} className={box} />
-        </label>
+    <form onSubmit={save} noValidate className="my-2" data-testid="person-name-form" aria-label={`Name, cell and email for ${person.name}`}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {boxes.map(([key, label, more]) => (
+          <label key={key} className="block text-xs" style={serif}>
+            {label}
+            <input type="text" autoComplete="off" value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} className={box} {...more} />
+          </label>
+        ))}
       </div>
+      <p className="text-xs text-[#5A5751] mt-1">Fill in what you know. Either one opens the same account.</p>
+      {wrong && (
+        <p role="alert" className="text-sm text-[#8A6510]">
+          {wrong}
+        </p>
+      )}
       <Btn type="submit" tone="primary" disabled={busy || !f.first.trim()}>
-        {busy ? 'Saving…' : 'Save name'}
+        {busy ? 'Saving…' : 'Save'}
       </Btn>
       {person.named && <Btn onClick={() => setOpen(false)}>Cancel</Btn>}
     </form>
@@ -255,7 +279,15 @@ export default function PeopleTab({ door, place, invites = [], onInvite, onRevok
               {onSame && twoOf(p, known, same).map((t) => (
                 <TwoAccounts key={t.one.user_id + t.two.user_id} pair={t} onYes={onSame} />
               ))}
-              {onName && <TheirName key={p.name} person={p} onSave={onName} />}
+              {onName && <TheirDetails key={`${p.name}${p.phones[0] || ''}${p.email}`} person={p} onSave={onName} />}
+              {onName && !p.joined && p.phones[0] && (
+                <a
+                  href={smsHref(p.phones[0], inviteText)}
+                  className="inline-flex items-center text-[0.625rem] uppercase tracking-wider px-3 py-2 min-h-[44px] mt-1 border border-[#E8E4DC] text-[#1A1815] focus:outline focus:outline-2 focus:outline-[#2F5D50]"
+                >
+                  Text them the link
+                </a>
+              )}
               <div className="text-xs text-[#5A5751]" style={serif}>
                 {[p.everywhere ? 'Every rental' : '', ...p.grants].filter(Boolean).join(' · ')}
               </div>
