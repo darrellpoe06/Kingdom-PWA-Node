@@ -238,3 +238,34 @@ export async function removeProductFile(client, { id, path }, { ms } = {}) {
 export async function markShipped(client, orderId, { ms } = {}) {
   return ok('Marked shipped.', await call(client.from('academy_orders').update({ shipped_at: stamp() }).eq('id', orderId), ms));
 }
+
+export const QUIZ_FORMAT = 'poe-academy-quizzes';
+
+/** Loads quizzes from the owner's private file. A lesson that already has a published quiz keeps it. */
+export async function importQuizzes(client, text, { ms, now = Date.now() } = {}) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return no('That file is not a quiz file.');
+  }
+  if (data?.format !== QUIZ_FORMAT || !Array.isArray(data.quizzes)) return no('That file is not a quiz file.');
+  const [lessons, quizzes] = await Promise.all([
+    call(client.from('academy_lessons').select('id'), ms),
+    call(client.from('academy_quizzes').select('lesson_id, status'), ms),
+  ]);
+  const bad = [lessons, quizzes].find((r) => !r.ok);
+  if (bad) return bad;
+  const have = new Set((lessons.data || []).map((l) => l.id));
+  const known = data.quizzes.filter((q) => have.has(q?.lesson_id));
+  if (!known.length) return no('Load the lessons first, then the quizzes.');
+  const taken = new Set((quizzes.data || []).filter((q) => q.status === 'published').map((q) => q.lesson_id));
+  let done = 0;
+  for (const q of known.filter((x) => !taken.has(x.lesson_id))) {
+    const r = await createQuiz(client, q.lesson_id, { title: q.title, passPct: q.pass_pct, text: q.text }, { ms, now });
+    if (!r.ok) return no(`${done} quizzes loaded, then one failed. ${r.message}`);
+    done += 1;
+  }
+  const kept = known.length - done;
+  return { ok: true, message: `${done} quizzes loaded and published.${kept ? ` ${kept} lessons already had one.` : ''}` };
+}
