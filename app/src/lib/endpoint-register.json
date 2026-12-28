@@ -4,7 +4,7 @@
     "functions": 37,
     "nasServices": 7,
     "nasRoutes": 35,
-    "tables": 402,
+    "tables": 403,
     "tablesWithoutRls": 5
   },
   "functions": [
@@ -719,6 +719,12 @@
     {
       "table": "_sync_tokens",
       "definedIn": "infra/supabase/migrations-auto/0225-the-five-migrations-that-never-lived-here-come-home.sql",
+      "rls": true,
+      "policies": 0
+    },
+    {
+      "table": "academy_admins",
+      "definedIn": "infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql",
       "rls": true,
       "policies": 0
     },
