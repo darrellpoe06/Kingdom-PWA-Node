@@ -1953,7 +1953,7 @@ const NODES = [
       { res: 'db:property_texts', token: "'start_texting'" },
       { res: 'db:property_inbox_access', token: "'let_them_see'" },
     ],
-    seeds: ['every-property'],
+    seeds: [], ends: 'The owners see who was texted and by whom, and each person sees what was chosen for them.',
   }),
   app('app/src/modules/properties/owner-deletes.js', {
     id: 'owner-deletes', name: 'Only an owner deletes or puts out (DR-2396)', purpose: 'An owner deletes a tenant for good, and reads who was put out or deleted, by whom and when.',
