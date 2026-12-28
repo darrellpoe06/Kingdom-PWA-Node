@@ -122,7 +122,7 @@ const settings = {
   // The launch path: any student may buy. The server rewrites every Square call to the sandbox or the fake.
   ACADEMY_CHECKOUT: 'on',
   ACADEMY_SQUARE_ENV: 'production',
-  ACADEMY_MAIL_ADDRESS: 'academy@example.test',
+  ACADEMY_MAIL_ADDRESS: 'academy@example.com',
   ACADEMY_MAIL_APP_PASSWORD: 'practice-password',
 };
 let sandbox = null;
@@ -470,7 +470,7 @@ try {
   check('a stranger cannot open a paid recording, directly or by asking for a link', !direct.ok && !signed.ok, `${direct.status}/${signed.status}`);
 
   // ---- a new student ----------------------------------------------------
-  const email = `student-${Date.now()}@example.test`;
+  const email = `student-${Date.now()}@example.com`;
   let password = 'Practice-pass-1';
   const student = await person();
   await open(student, 'register');
@@ -549,7 +549,7 @@ try {
     check('a message not signed by Square is refused', forged.status === 400);
     const receipt = await mailTo(email, /Academy order/);
     check('the buyer is emailed a confirmation with the price', receipt?.Text?.includes('$97.00') && receipt.Text.includes('/academy/dashboard'));
-    check('the owner is emailed about the order', await mailTo('academy@example.test', /New Academy order/));
+    check('the owner is emailed about the order', await mailTo('academy@example.com', /New Academy order/));
     const repeat = await http(`${APP}/api/academy-checkout`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}` },
@@ -561,11 +561,12 @@ try {
   const ordersBefore = (await rows('/rest/v1/academy_orders?status=eq.paid&select=id')).length;
   const book = await buy(student, userId, 'collection', 'collection', 'book collection (printed and digital)');
   if (book) {
-    check(
-      'a shipping address is asked for a printed book',
-      sandbox ? true : server.fake.orders.get(book.order.square_order_id).request.checkout_options.ask_for_shipping_address === true
-    );
-    check('the owner is told a book must be shipped', await mailTo('academy@example.test', /order to ship/));
+    if (!sandbox)
+      check(
+        'a shipping address is asked for a printed book',
+        server.fake.orders.get(book.order.square_order_id).request.checkout_options.ask_for_shipping_address === true
+      );
+    check('the owner is told a book must be shipped', await mailTo('academy@example.com', /order to ship/));
     await open(owner, 'admin');
     const shipped = owner.getByRole('button', { name: 'Mark shipped' });
     if (await shown(shipped)) await shipped.first().click();
