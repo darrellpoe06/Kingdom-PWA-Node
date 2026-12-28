@@ -72,6 +72,9 @@ MODE="${1:-feedback}"
 DAYS="${2:-30}"
 FUNCTIONS="${3:-}"
 TABLES="${4:-}"
+# The project is public, so its logs are too (DR-2497). What people wrote, and anything about when one person
+# did something, is printed only locked to a key the asker holds; asked without one, nothing is read.
+SEAL="${SEAL:-}"
 NAS_HOST="${NAS_HOST:-dpoe@poetech.tail5a2f35.ts.net}"
 NAS_ENV="${NAS_ENV:-/volume1/docker/supabase/.env}"
 
@@ -86,8 +89,11 @@ DEFAULT_FUNCTIONS='list_instance_members,my_church_instance_id,church_member_rec
 DEFAULT_TABLES='board_tasks,rentals,rental_tenancies,property_rooms,feedback'
 
 case "$MODE" in
-  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading) ;;
-  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading)"; exit 2 ;;
+  feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes) ;;
+  *) echo "::error::unknown mode '$MODE' (feedback|definitions|tables|instances|intake|dm_keys|waiting|accounts|reading|homes)"; exit 2 ;;
+esac
+case "$MODE" in feedback|homes|accounts|reading|waiting)
+  [ -n "$SEAL" ] || { echo "::error::'$MODE' answers about people and these logs are public: ask with node scripts/sealed-read.mjs $MODE. Nothing was read."; exit 2; } ;;
 esac
 case "$DAYS" in
   ''|*[!0-9]*) echo "::error::days must be a whole number, got '$DAYS'"; exit 2 ;;
@@ -120,6 +126,18 @@ TABLE_IN="'$(printf '%s' "$TABLES" | sed "s/,/','/g")'"
 say() {
   echo "$1"
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then echo "$1" >> "$GITHUB_STEP_SUMMARY"; fi
+}
+
+# Locked to the asker's public key: a one-time AES key, itself locked with RSA. Only the base64 is printed.
+sealed() {
+  local d; d="$(mktemp -d)"
+  printf '%s' "$SEAL" | base64 -d > "$d/pub.pem" && openssl rand -hex 32 > "$d/k" \
+    && openssl pkeyutl -encrypt -pubin -inkey "$d/pub.pem" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$d/k" -out "$d/k.enc" \
+    && printf '%s' "$1" | openssl enc -aes-256-cbc -pbkdf2 -salt -pass "file:$d/k" -out "$d/body.enc" \
+    && { echo "SEALED-KEY:$(base64 -w0 < "$d/k.enc")"; echo "SEALED-BODY:$(base64 -w0 < "$d/body.enc")"; }
+  local rc=$?; rm -rf "$d"
+  [ $rc -eq 0 ] || echo "::error::the answer could not be locked, so it is not shown"
+  return $rc
 }
 
 if [ -z "${NAS_SSH_KEY:-}" ]; then
@@ -284,6 +302,23 @@ elif [ "$MODE" = "reading" ]; then
                  ||' governor='||bool_or(lower(u.email) = ANY (public.lesson_governor_emails()))
             FROM public.learner_lesson_records r JOIN auth.users u ON u.id = r.user_id
            GROUP BY r.user_id ORDER BY count(*) DESC LIMIT 40;"
+elif [ "$MODE" = "homes" ]; then
+  # What happened between each home and us, in order (DR-2497). Always locked. Central time.
+  echo "---HOMES---"
+  psql_q "SELECT coalesce(r.property_label,r.rental_ref)||' | '||coalesce(r.tenant_name,'')||' | '||r.status||' | written_down='||to_char(r.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' connected='||(r.tenant_user_id IS NOT NULL)
+      ||' cell='||(coalesce(r.tenant_phone,'')<>'')||' email='||(coalesce(r.tenant_email,'')<>'')
+      ||' | invites: '||coalesce((SELECT string_agg(i.role_label||' made '||to_char(i.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||CASE WHEN i.revoked THEN ' taken-away' WHEN i.claimed_at IS NULL THEN ' not-taken-up' ELSE ' taken-up '||to_char(i.claimed_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI') END||' account='||(public.account_at(i.email) IS NOT NULL), ', ' ORDER BY i.created_at) FROM public.property_access_invites i WHERE i.tenancy_id=r.id),'none')
+      ||' | messages: '||coalesce((SELECT string_agg(m.from_role||CASE WHEN m.sender_user_id IS NULL THEN '(app)' ELSE '' END||' '||to_char(m.sent_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' rang='||coalesce((SELECT string_agg(p.success_count||'/'||p.device_count,'+') FROM public.push_sends p WHERE p.dedupe_key LIKE 'home:'||m.id||':%'),'nobody'), ', ' ORDER BY m.sent_at) FROM (SELECT * FROM public.tenant_messages x WHERE x.tenancy_id=r.id ORDER BY x.sent_at DESC LIMIT 8) m),'none')
+      ||' | forms: '||coalesce((SELECT string_agg(to_char(q.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' '||q.status||' signed_in='||(q.requested_by IS NOT NULL), ', ') FROM public.tenant_portal_requests q JOIN public.rentals h ON h.id=q.rental_id WHERE h.slug=r.rental_ref AND h.instance_id=r.instance_id),'none')
+      FROM public.rental_tenancies r WHERE r.status IN ('active','pending') ORDER BY r.created_at"
+  echo "---ACCOUNTS-THIS-WEEK---"
+  psql_q "SELECT coalesce(public.name_they_gave(u.id),'(no name)')||' | by='||CASE WHEN u.email LIKE '%@phone.poetech.us' THEN 'cell' ELSE 'email' END||' confirmed='||(u.email_confirmed_at IS NOT NULL)||' made='||to_char(u.created_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI')||' last_sign_in='||coalesce(to_char(u.last_sign_in_at AT TIME ZONE 'America/Chicago','MM-DD HH24:MI'),'never')
+      ||' invited_as='||coalesce((SELECT string_agg(DISTINCT i.role_label||CASE WHEN i.tenancy_id IS NULL THEN '(no home)' ELSE '' END||CASE WHEN i.claimed_at IS NULL THEN ' waiting' ELSE ' taken-up' END,',') FROM public.property_access_invites i WHERE lower(i.email)=lower(u.email) OR lower(i.other_email)=lower(u.email) OR i.claimed_by=u.id),'nothing')
+      ||' record_by_cell='||coalesce((SELECT string_agg(coalesce(r.property_label,r.rental_ref)||':'||r.status,',') FROM public.rental_tenancies r WHERE public.phone10(r.tenant_phone)=CASE WHEN u.email LIKE '%@phone.poetech.us' THEN public.phone10(split_part(u.email,'@',1)) END),'none')
+      ||' by_email='||coalesce((SELECT string_agg(coalesce(r.property_label,r.rental_ref)||':'||r.status,',') FROM public.rental_tenancies r WHERE lower(btrim(r.tenant_email))=lower(u.email)),'none')
+      ||' forms='||(SELECT count(*) FROM public.tenant_portal_requests q WHERE q.requested_by=u.id)
+      ||' doors='||coalesce((SELECT string_agg(DISTINCT coalesce(e.door,'?'),',') FROM public.usage_events e WHERE e.owner=u.id AND e.at>now()-interval '7 days'),'none')
+      FROM auth.users u WHERE u.created_at>now()-interval '7 days' OR u.last_sign_in_at>now()-interval '3 days' ORDER BY u.created_at"
 elif [ "$MODE" = "accounts" ]; then
   # ONE PERSON, ONE ACCOUNT (DR-2377). How many accounts carry an email, a phone,
   # or both; and for each pair already known to be one person, how many rows each
@@ -472,6 +507,11 @@ REMOTE
 OUT="$($SSH "NAS_ENV='$NAS_ENV' MODE='$MODE' DAYS='$DAYS' FUNC_IN=\"$FUNC_IN\" TABLE_IN=\"$TABLE_IN\" bash -s" < "$REMOTE_SCRIPT" 2>&1)"
 RC=$?
 rm -f "$REMOTE_SCRIPT"
+if [ -n "$SEAL" ]; then
+  sealed "$OUT" || exit 4
+  echo "Read ($MODE), locked for the one who asked. rc=$RC"
+  exit "$RC"
+fi
 
 if [ $RC -ne 0 ]; then
   say "## Sovereign read - FAILED"

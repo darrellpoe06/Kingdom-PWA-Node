@@ -5,9 +5,9 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "predev": "node ../scripts/ensure-learn-discover-index.mjs && node ../scripts/ensure-legibility-health.mjs",
+    "predev": "node ../scripts/ensure-legibility-health.mjs && node ../scripts/ensure-learn-discover-index.mjs",
     "dev": "vite",
-    "prebuild": "node ../scripts/kids-landed-manifest.mjs && node ../scripts/ensure-learn-discover-index.mjs && node ../scripts/ensure-legibility-health.mjs",
+    "prebuild": "node ../scripts/kids-landed-manifest.mjs && node ../scripts/ensure-legibility-health.mjs && node ../scripts/ensure-learn-discover-index.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
