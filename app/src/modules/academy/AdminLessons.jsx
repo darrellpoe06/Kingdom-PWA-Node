@@ -129,6 +129,19 @@ export default function AdminLessons() {
     <div className="pa-form">
       <h2 style={{ margin: 0 }}>Lessons</h2>
       <label className="pa-field">
+        <span>Load the whole book: choose your lesson file and your quiz file together</span>
+        <input
+          type="file"
+          multiple
+          accept=".json,application/json"
+          disabled={bulk.busy}
+          onChange={(e) => {
+            const chosen = [...(e.target.files || [])];
+            if (chosen.length) bulk.run(async () => A.loadBook(supabase, await Promise.all(chosen.map((f) => f.text()))));
+          }}
+        />
+      </label>
+      <label className="pa-field">
         <span>Load lessons from your book file (all courses at once)</span>
         <input
           type="file"

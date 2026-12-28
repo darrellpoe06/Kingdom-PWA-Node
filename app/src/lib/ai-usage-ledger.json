@@ -6279,6 +6279,21 @@
       "notes": "Darrell: Storage on the nas, what are we waiting for."
     },
     {
+      "id": "academy-whole-journey-20261228",
+      "date": "2026-12-28",
+      "task": "Academy: one-step book loader, lesson tables, chapter calculators, launch switch, whole-journey proof",
+      "drs": [
+        "DR-2480"
+      ],
+      "prs": [],
+      "model": "claude-code-session",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 3,
+      "estimateWithoutAiHours": 40,
+      "notes": "Both are this session's rounded estimates, not metered."
+    },
+    {
       "id": "ari-answers-from-the-lessons",
       "date": "2026-12-27",
       "task": "Ari answers children from the Word and the lessons; unanswered questions reach the teachers",

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Skyline, Icon } from './art.jsx';
 import { Go } from './nav.jsx';
+import { LAUNCHED } from './launch.js';
 import { FAQS, FREE_PREVIEWS, STATS, TOOLS } from './catalog.js';
 import { Heading, CourseCards, CompletePackage, ToolCards, BookCards, Faq } from './blocks.jsx';
 
@@ -104,7 +105,7 @@ export default function AcademyHome() {
 
       <section className="pa-sec" data-section="bookstore">
         <div className="pa-wrap">
-          <Heading title="Poe Properties Bookstore" lead="Proposed products. Temporary covers are shown until the official artwork is ready." />
+          <Heading title="Poe Properties Bookstore" lead={LAUNCHED ? 'The book, the audiobook and the workbook.' : 'Proposed products. Temporary covers are shown until the official artwork is ready.'} />
           <BookCards />
         </div>
       </section>

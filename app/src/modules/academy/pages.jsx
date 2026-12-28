@@ -4,6 +4,7 @@ import { DISCLAIMER, FAQS, TOOLS } from './catalog.js';
 import { Heading, CourseCards, CompletePackage, ToolCards, BookCards, Faq } from './blocks.jsx';
 import { FreeCards } from './AcademyHome.jsx';
 import FreeLessons from './FreeLessons.jsx';
+import { LAUNCHED } from './launch.js';
 
 const Page = ({ children }) => (
   <section className="pa-sec">
@@ -28,7 +29,7 @@ export const Courses = () => (
 
 export const Bookstore = () => (
   <Page>
-    <Heading level={1} title="Poe Properties Bookstore" lead="Ordering opens with the Academy launch." />
+    <Heading level={1} title="Poe Properties Bookstore" lead={LAUNCHED ? 'The book, the audiobook and the workbook.' : 'Ordering opens with the Academy launch.'} />
     <BookCards />
   </Page>
 );
