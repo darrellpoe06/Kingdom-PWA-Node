@@ -10,12 +10,15 @@ const page = await get(`${SITE}/academy/`);
 const scripts = [...page.text.matchAll(/(?:src|href)="([^"]+\.js)"/g)].map((m) => new URL(m[1], `${SITE}/academy/`).href);
 let key = '';
 const doors = new Set();
+let loader = false;
 for (const url of scripts) {
   const js = (await get(url)).text;
+  loader ||= js.includes('Load the whole book');
   key ||= (js.match(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g) || []).find((t) => Buffer.from(t.split('.')[1], 'base64url').toString().includes('"role":"anon"')) || '';
   for (const m of js.matchAll(/https:\/\/[\w.-]+\/sb\b/g)) doors.add(m[0]);
 }
 doors.add(`${SITE}/sb`);
+console.log(`the one-step book loader is on the live site: ${loader}`);
 if (!key) throw new Error('The live page did not carry a public key.');
 console.log(`::add-mask::${key}`);
 
