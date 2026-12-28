@@ -16,7 +16,7 @@
 // they were not granted renders LOCKED with the reason, never silently missing;
 // an empty spine says it is empty rather than showing a painted example.
 // =============================================================================
-import RingMyPhone from './RingMyPhone.jsx';
+import RingMyPhone from './RingMyPhone.jsx'; import AcademyLink from './AcademyLink.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   resolveFace, buildHistory, newestFirst, forThisTenancy, tenancyHasTenant, buildJobDoc, buildTenancyNote, changeSummary,
@@ -1471,7 +1471,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           <Btn key={t.id} tone={!every && activeTab === t.id ? 'primary' : 'ghost'} aria-current={!every && activeTab === t.id ? 'page' : undefined} onClick={() => setTab(t.id)}>
             {t.label}{t.locked ? ' · locked' : ''}
           </Btn>
-        ))}
+        ))}{!preview && <AcademyLink />}
       </div>
 
       {/* SOMETHING WRONG WITH *THIS PAGE* (DR-0901). Darrell, 2026-10-10:
