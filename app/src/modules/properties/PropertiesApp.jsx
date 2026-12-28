@@ -91,7 +91,7 @@ import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts 
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
-import TeamActivity from './TeamActivity.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
+import TeamActivity from './TeamActivity.jsx'; import MyHomeAsk from './MyHomeAsk.jsx'; import { PeopleWhoWrote } from './WhoIsIn.jsx'; import HowWeTalk, { MarkMessage, ReadItOnceMore, useMyMarks } from './HowWeTalk.jsx';
 import { isRentedDoor } from '../../lib/door-occupancy.js';
 import { boundedRead, deadlineIn, READ_TIMEOUT_MS, OPTIONAL_TIMEOUT_MS as CLAIM_TIMEOUT_MS } from '../../lib/bounded-read.js';
 import { LAUNCH_PLAN, OPPORTUNITIES, CONSTRAINTS } from './config.js';
@@ -1086,7 +1086,9 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
       instanceId: d.door.instance_id, tenancyId: d.door.id, body: body.trim(),
       fromRole: realRole === 'owner' ? 'landlord' : realRole === 'field_worker' ? 'worker' : realRole,
     });
-    say(res.waits ? NOT_SENT : res.ok ? 'Sent, and on the record.' : `Not sent: ${res.reason}`);
+    // "Sent" only when somebody on the other side can open it (DR-2497).
+    const alone = (realRole === 'owner' || realRole === 'manager') && !d.door.tenant_user_id;
+    say(res.waits ? NOT_SENT : !res.ok ? `Not sent: ${res.reason}` : alone ? `Saved, and not read yet: ${d.door.tenant_name || 'the tenant'} is not in the app. Text them too. They will read this when they come in.` : 'Sent, and on the record.');
     refresh();
   };
 
@@ -1407,7 +1409,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
   // door, no grant — and the owner of a landlord-type space. The places to
   // live are not theirs to be offered; the empty board with Add a door is.
   if (!doors.length && !rentals.length && !grants.length && !seatIsOwner(seat)) {
-    return <PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} />;
+    return <>{me && !lens && <MyHomeAsk onIn={boot} />}<PlacesToLive vacancies={vacancies} claim={claim} reviewer={lens} /></>;
   }
 
   return (
@@ -1548,6 +1550,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           So every door-scoped tab now carries the door's name, and says plainly
           when none is chosen instead of rendering an empty surface that looks
           like a property with no rooms. */}
+      {!preview && (role === 'owner' || role === 'manager') && <PeopleWhoWrote instanceId={everyInstance} owner={role === 'owner'} onChanged={() => { boot(); refresh(); }} />}
       {!preview && role === 'manager' && <ClosedHomes instanceId={everyInstance} onOpened={(id) => { setActiveId(id); refresh(); }} />}
       {every && seesEvery && (
         <EveryProperty
@@ -1868,7 +1871,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
           case 'dispatch':
             return <DispatchTab door={activeDoor} rental={activeRental} open={openWork} workers={workers} onDispatch={dispatchJob} />;
           case 'thread':
-            return <ThreadTab messages={seen.messages} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} onSend={role === 'field_worker' ? addNote : sendMessage}
+            return <ThreadTab messages={seen.messages} notIn={(role === 'owner' || role === 'manager') && activeDoor && !activeDoor.tenant_user_id && activeDoor.tenant_name ? activeDoor.tenant_name : ''} names={speakerNames} me={preview ? null : me} toTeam={role === 'field_worker'} tenant={role === 'tenant'} onSend={role === 'field_worker' ? addNote : sendMessage}
               unread={unreadNote(record.unreadable)} />;
           case 'history':
             return <>{homePeople}<HistoryTab history={history} onNote={addNote} family={role === 'owner'}
@@ -2478,12 +2481,13 @@ function DispatchTab({ door, rental, open, workers = [], onDispatch }) {
 /** Told early, we can work with it (DR-2301). It fills the box; the tenant reads it, changes it and sends it. */
 const TELL_US_EARLY = 'My rent may be late. What happened: \nWhat I am doing about it: \nWhen I expect to pay, and how much: ';
 
-export function ThreadTab({ messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false }) {
+export function ThreadTab({ notIn = '', messages, names = null, onSend, unread = null, toTeam = false, me = null, tenant = false }) {
   const [body, setBody] = useState('');
   const [marks, setMark] = useMyMarks(me);
   return (
     <Card title="Messages">
       {unread && <p className="text-xs text-[#9B2C1E] mb-2" style={serif} data-testid="thread-unread">{unread}</p>}
+      {notIn && <p className="text-sm text-[#1A1815] border-l-2 border-[#B8860B] pl-2 mb-2" data-testid="thread-not-in">{notIn} is not in the app yet and cannot read this here. Go to Every property, then Tenants in the app, to bring them in.</p>}
       {tenant && me && <RingMyPhone />}
       {tenant && !body && (
         <div className="mb-2" data-testid="tell-us-early">

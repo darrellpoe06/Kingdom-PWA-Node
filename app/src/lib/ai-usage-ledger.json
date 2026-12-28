@@ -15507,6 +15507,21 @@
       "notes": "No token meter in this session; tokens and cost are null. Every figure in the newsletter is the maker's own claim; whether the tower's models folders are filled, whether either library reports usage, and behavior with the network off are not verified; re-review 2026-12-15."
     },
     {
+      "id": "each-home-tells-what-happened",
+      "date": "2026-12-28",
+      "task": "Tenants write before they are matched, one press lets them in, and each home shows its own record",
+      "drs": [
+        "DR-2497"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.8,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "a-lesson-number-leaves-no-hole",
       "date": "2026-12-15",
       "task": "The builder takes the lowest free lesson number and reserves it on origin",

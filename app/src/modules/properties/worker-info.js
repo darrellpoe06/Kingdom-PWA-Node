@@ -103,8 +103,9 @@ export const changed = (was = {}, now = {}) =>
   Object.fromEntries(Object.entries(now).filter(([k, v]) => JSON.stringify(v ?? '') !== JSON.stringify(was[k] ?? '')));
 
 export const WORKER_OPS = Object.freeze({
-  load: (instanceId, c = supabase) => ask(c.rpc('worker_info', { p_instance: instanceId })),
-  save: (instanceId, person, patch, c = supabase) => ask(c.rpc('save_worker_info', { p_instance: instanceId, p_person: person, p_patch: patch })),
+  load: (instanceId, c = supabase) => ask(Promise.resolve().then(() => c.rpc('worker_info', { p_instance: instanceId }))),
+  save: (instanceId, person, patch, c = supabase) =>
+    ask(Promise.resolve().then(() => c.rpc('save_worker_info', { p_instance: instanceId, p_person: person, p_patch: patch }))),
   w9: (instanceId, row, on, c = supabase) =>
-    ask(c.rpc('set_worker_tax', { p_instance: instanceId, p_worker: row.worker, p_w9_on: on, p_corporation: !!row.corporation })),
+    ask(Promise.resolve().then(() => c.rpc('set_worker_tax', { p_instance: instanceId, p_worker: row.worker, p_w9_on: on, p_corporation: !!row.corporation }))),
 });

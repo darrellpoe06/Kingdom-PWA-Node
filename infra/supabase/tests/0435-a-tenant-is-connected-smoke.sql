@@ -49,6 +49,10 @@ BEGIN
   PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT coalesce(public.connect_to_home(%s, %L)::text, '''')', t, ask)), '', 'the owner does');
   PERFORM pg_temp.want(pg_temp.as_('c', thread), 'are you there, the sink drips, we will come today', 'and all of it is hers, what was sent before too');
   PERFORM pg_temp.want(pg_temp.as_('a', state), 'in', 'she is in');
+  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT (SELECT string_agg(DISTINCT x ->> ''kind'', '', '' ORDER BY x ->> ''kind'') FROM jsonb_array_elements(public.home_story(%s) -> ''steps'') x)', t)), 'account, asked, came in, from them, no ring, written', 'the home tells what happened');
+  PERFORM pg_temp.want(pg_temp.as_('b', format('SELECT public.home_story(%s)::text', t)), 'refused', 'to an owner alone');
+  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT (public.home_story(%s)::text LIKE ''%%sink%%'')::text', t)), 'false', 'and never the words');
+  PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT coalesce(public.connect_to_home(%s, NULL, ''household'', %L)::text, '''')', t, pg_temp.u('f'))), 'refused', 'a landlord does not pick from everybody''s accounts');
   PERFORM pg_temp.want(pg_temp.as_('a', format('SELECT jsonb_array_length(public.people_who_wrote(%s))::text', i)), '0', 'nobody waits');
   -- Somebody else in the same home, and a person who is not ours.
   mate := (pg_temp.as_('d', 'SELECT public.write_about_my_home(''I live here too'', ''Dan Rowe'', ''1 Practice'')::text'))::uuid;

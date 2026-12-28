@@ -125,7 +125,7 @@ DROP TRIGGER IF EXISTS a_tenant_came_in_t ON public.rental_tenancies;
 CREATE TRIGGER a_tenant_came_in_t AFTER UPDATE OF tenant_user_id ON public.rental_tenancies FOR EACH ROW EXECUTE FUNCTION public.a_tenant_came_in();
 
 /* An owner's yes. It is written as an invitation taken up, so People shows them and access is taken away the usual way. */
-CREATE OR REPLACE FUNCTION public.connect_to_home(p_tenancy uuid, p_ask uuid DEFAULT NULL, p_as text DEFAULT 'tenant') RETURNS void
+CREATE OR REPLACE FUNCTION public.connect_to_home(p_tenancy uuid, p_ask uuid DEFAULT NULL, p_as text DEFAULT 'tenant', p_user uuid DEFAULT NULL) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, auth AS $$
 DECLARE t rental_tenancies; a home_asks; who uuid; mail text; nm text;
 BEGIN
@@ -133,7 +133,10 @@ BEGIN
   IF t.id IS NULL OR coalesce(user_role_in_instance(t.instance_id), '') NOT IN ('owner', 'admin') THEN RAISE EXCEPTION 'only an owner connects somebody to a home' USING ERRCODE = 'insufficient_privilege'; END IF;
   IF p_as NOT IN ('tenant', 'household') THEN RAISE EXCEPTION 'a tenant, or somebody in their household' USING ERRCODE = 'check_violation'; END IF;
   IF t.status = 'ended' THEN RAISE EXCEPTION 'that tenancy has ended' USING ERRCODE = 'check_violation'; END IF;
-  IF p_ask IS NOT NULL THEN
+  IF p_user IS NOT NULL THEN -- from Signups, where only the platform's owner sees accounts
+    IF coalesce(user_role_in_instance((SELECT id FROM instances WHERE slug = 'poe-family')), '') <> 'owner' THEN RAISE EXCEPTION 'only an owner of the platform picks an account' USING ERRCODE = 'insufficient_privilege'; END IF;
+    who := coalesce((SELECT l.primary_user FROM person_links l WHERE l.door_user = p_user LIMIT 1), p_user); nm := coalesce(name_they_gave(who), t.tenant_name);
+  ELSIF p_ask IS NOT NULL THEN
     SELECT * INTO a FROM home_asks WHERE id = p_ask AND instance_id = t.instance_id;
     who := a.user_id; nm := a.said_name;
   ELSE
@@ -189,6 +192,30 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
    ORDER BY t.tenant_user_id IS NOT NULL, 2
 $$;
 
+/* What happened between one home and us, step by step, the latest first. An owner's to read. The words of a message are not in it. */
+CREATE OR REPLACE FUNCTION public.home_story(p_tenancy uuid) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, auth AS $$
+DECLARE t rental_tenancies; acct uuid; seen timestamptz;
+BEGIN
+  SELECT * INTO t FROM rental_tenancies WHERE id = p_tenancy;
+  IF t.id IS NULL OR coalesce(user_role_in_instance(t.instance_id), '') NOT IN ('owner', 'admin') THEN RAISE EXCEPTION 'an owner reads this' USING ERRCODE = 'insufficient_privilege'; END IF;
+  acct := coalesce(t.tenant_user_id, account_of_the_tenant(t.id));
+  SELECT max(e.at) INTO seen FROM usage_events e WHERE e.owner = ANY (accounts_of_person(acct)) AND e.door = 'properties';
+  RETURN jsonb_build_object('in', t.tenant_user_id IS NOT NULL, 'cell', phone10(t.tenant_phone) IS NOT NULL, 'email', btrim(coalesce(t.tenant_email, '')) <> '', 'last_open', seen,
+    'alerts', EXISTS (SELECT 1 FROM push_subscriptions p WHERE p.user_id = ANY (accounts_of_person(acct)) AND p.disabled_at IS NULL),
+    'steps', (SELECT coalesce(jsonb_agg(jsonb_build_object('at', x.at, 'kind', x.kind, 'ok', x.ok, 'who', x.who) ORDER BY x.at DESC), '[]') FROM (
+      SELECT t.created_at AS at, 'written' AS kind, true AS ok, NULL::text AS who
+      UNION ALL SELECT i.created_at, 'invited', true, i.role_label FROM property_access_invites i WHERE i.tenancy_id = t.id AND i.claimed_at IS DISTINCT FROM i.created_at
+      UNION ALL SELECT i.claimed_at, 'came in', NOT i.revoked, i.role_label FROM property_access_invites i WHERE i.tenancy_id = t.id AND i.claimed_at IS NOT NULL
+      UNION ALL SELECT u.created_at, 'account', true, NULL FROM auth.users u WHERE u.id = acct
+      UNION ALL SELECT u.last_sign_in_at, 'signed in', t.tenant_user_id IS NOT NULL, NULL FROM auth.users u WHERE u.id = acct AND u.last_sign_in_at IS NOT NULL
+      UNION ALL SELECT a.created_at, 'asked', a.state <> 'no', a.said_name FROM home_asks a WHERE a.tenancy_id = t.id
+      UNION ALL (SELECT m.sent_at, CASE WHEN m.from_role IN ('tenant', 'household') THEN 'from them' WHEN t.tenant_user_id IS NULL THEN 'cannot open' WHEN r.rang THEN 'rang' WHEN seen > m.sent_at THEN 'opened since' ELSE 'no ring' END,
+                        m.from_role IN ('tenant', 'household') OR (t.tenant_user_id IS NOT NULL AND (coalesce(r.rang, false) OR coalesce(seen > m.sent_at, false))), m.from_role
+                   FROM tenant_messages m LEFT JOIN LATERAL (SELECT bool_or(p.success_count > 0) AS rang FROM push_sends p WHERE p.instance_id = m.instance_id AND p.dedupe_key LIKE 'home:' || m.id || ':%') r ON true
+                  WHERE m.tenancy_id = t.id ORDER BY m.sent_at DESC LIMIT 30)) x));
+END $$;
+
 /* For the site's own sender and nobody else, as phones_to_ring is (0406). The person is never named to a lock screen. */
 CREATE OR REPLACE FUNCTION public.asks_to_ring(p_key uuid) RETURNS TABLE (instance_id uuid, once text, side text, home_id uuid, user_ids uuid[])
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
@@ -209,9 +236,9 @@ $$;
 
 REVOKE ALL ON FUNCTION public.ways_they_sign_in(uuid), public.home_that_matches(uuid, uuid), public.words_come_with_them(uuid, uuid, text), public.a_tenant_came_in(), public.account_of_the_tenant(uuid),
   public.asks_to_ring(uuid), public.answers_new_people(uuid) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.write_about_my_home(text, text, text), public.my_home_ask(), public.people_who_wrote(uuid), public.answer_somebody(uuid, text), public.connect_to_home(uuid, uuid, text),
+REVOKE ALL ON FUNCTION public.write_about_my_home(text, text, text), public.my_home_ask(), public.people_who_wrote(uuid), public.answer_somebody(uuid, text), public.connect_to_home(uuid, uuid, text, uuid), public.home_story(uuid),
   public.not_one_of_ours(uuid), public.who_is_in(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.write_about_my_home(text, text, text), public.my_home_ask(), public.people_who_wrote(uuid), public.answer_somebody(uuid, text), public.connect_to_home(uuid, uuid, text),
+GRANT EXECUTE ON FUNCTION public.write_about_my_home(text, text, text), public.my_home_ask(), public.people_who_wrote(uuid), public.answer_somebody(uuid, text), public.connect_to_home(uuid, uuid, text, uuid), public.home_story(uuid),
   public.not_one_of_ours(uuid), public.who_is_in(uuid) TO authenticated;
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN GRANT EXECUTE ON FUNCTION public.asks_to_ring(uuid) TO service_role; END IF; END $$;
 SELECT public.apply_viewer_readonly_overlay();

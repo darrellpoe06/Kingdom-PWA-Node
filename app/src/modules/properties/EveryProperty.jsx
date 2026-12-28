@@ -13,6 +13,7 @@ import * as messages from './every-property-cloud.js';
 import * as inbox from './inbox-cloud.js';
 import Inbox from './Inbox.jsx';
 import Texts from './Texts.jsx';
+import WhoIsIn from './WhoIsIn.jsx';
 import TextToo, { NO_TEXT } from './TextToo.jsx';
 import { withSaved } from './reminders.js';
 import PickWho, { theChosen, theLeftOut } from './PickWho.jsx';
@@ -657,6 +658,7 @@ export default function EveryProperty({
     ? [['team', 'Team talk']]
     : [
         ['tell', 'Tell everyone or some'],
+        ['in', 'Tenants in the app'],
         ['inbox', 'Inbox and sent'],
         ['team', 'Team talk'],
         ['job', 'A job on homes'],
@@ -690,6 +692,7 @@ export default function EveryProperty({
         )}
       </div>
       {tab === 'tell' && <Tell instanceId={instanceId} ops={ops} me={me} />}
+      {tab === 'in' && <WhoIsIn instanceId={instanceId} owner={role === 'owner'} />}
       {tab === 'inbox' && <Inbox instanceId={instanceId} ops={ops} me={me} owner={role === 'owner'} />}
       {tab === 'team' && <Team instanceId={instanceId} ops={ops} me={me} worker={worker} />}
       {tab === 'job' && <OnEach key="job" what="job" homes={homes} onEach={onJob} owner={role === 'owner'} />}

@@ -29,7 +29,9 @@ import SectionTabs from './SectionTabs.jsx';
 import PeopleYouKnow from './PeopleYouKnow.jsx';
 import UsageCalendar from './UsageCalendar.jsx';
 import LessonsWalked from './LessonsWalked.jsx';
-import { placementsFor, isPropertiesSpace, placePerson } from '../lib/people-placement.js';
+import WhichHome, { asHome, homeFor, useHomes } from './WhichHome.jsx';
+import { CONNECT } from '../modules/properties/connect-cloud.js';
+import { NEEDS_A_HOME, placementsFor, isPropertiesSpace, placePerson } from '../lib/people-placement.js';
 import { inviteToProperties } from '../modules/properties/cloud.js';
 import { phoneLoginEmail } from '../lib/supabase.js';
 import { isPhoneDoorEmail, nationalDigits } from '../lib/member-contact.js';
@@ -118,6 +120,14 @@ function AddToSpace({ row, spaces, who, onDone }) {
   // placements are tenant, household, 1099 worker and manager, written as the
   // invite the door claims from; everywhere else member, viewer, admin.
   const placements = placementsFor(space);
+  // WHICH HOME (DR-2497). "Tenant" with no home let nobody in anywhere.
+  const as = placements.some((p) => p.key === role) ? role : placements[0].key;
+  const askHome = open && isPropertiesSpace(space) && NEEDS_A_HOME.includes(as);
+  const homes = useHomes(space.instanceId, askHome);
+  const [picked, setPicked] = useState('');
+  // The home that already has this person's cell or email on it is chosen for them.
+  const homeId = picked || homeFor({ emails: [row.rawEmail], phones: [row.phone] }, homes || [])?.tenancy_id || '';
+  const home = (homes || []).find((h) => h.tenancy_id === homeId);
   const add = async () => {
     setState({ phase: 'busy', text: 'Adding…' });
     if (isPropertiesSpace(space)) {
@@ -128,7 +138,7 @@ function AddToSpace({ row, spaces, who, onDone }) {
         phones: row.phone ? [nationalDigits(row.phone)] : [],
         account: { userId: row.userId },
       };
-      const p = await placePerson({ person, space, placement: role, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
+      const p = await placePerson({ home: asHome(home), connect: CONNECT.connect, person, space, placement: as, toPhoneEmail: phoneLoginEmail, addUserToSpace, inviteToSpace: async () => ({ ok: false, reason: 'not-this-road' }), inviteToProperties });
       if (p.outcome === 'error') { setState({ phase: 'error', text: `Could not place: ${p.detail}.` }); return; }
       setState({ phase: 'done', text: `${p.name}: ${p.detail}.` });
       onDone && onDone(p);
@@ -158,7 +168,8 @@ function AddToSpace({ row, spaces, who, onDone }) {
           <select aria-label="Role" value={placements.some((p) => p.key === role) ? role : placements[0].key} onChange={(e) => setRole(e.target.value)} className="text-[0.6875rem] p-1 border border-[#E8E4DC] bg-white">
             {placements.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
           </select>
-          <button type="button" onClick={add} disabled={state.phase === 'busy'} data-testid="signup-add-to-space-go"
+          {askHome && <WhichHome homes={homes} value={homeId} onChange={setPicked} />}
+          <button type="button" onClick={add} disabled={state.phase === 'busy' || (askHome && !homeId)} data-testid="signup-add-to-space-go"
             className="text-[0.5625rem] uppercase tracking-wider px-2 py-1 border border-[#1A1815] text-[#1A1815] disabled:opacity-40 focus:outline focus:outline-2 focus:outline-[#B85838]">
             Add
           </button>

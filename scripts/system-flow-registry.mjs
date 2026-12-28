@@ -2840,6 +2840,13 @@ const NODES = [
     writes: [{ res: 'db:property_access_invites', token: "from('property_access_invites')" }],
     ends: 'claim_property_access gives them what was checked, lets in a tenant whose address is on a home (0433), and the People tab shows them by name.',
   }),
+  app('app/src/modules/properties/connect-cloud.js', {
+    id: 'a-tenant-is-connected', name: 'A tenant says which home is theirs, and an owner lets them in (Poe Properties, DR-2497)',
+    purpose: 'Somebody whose sign-in matched no home writes to the owners at once, and each home tells what happened with its tenant',
+    reads: [{ res: 'db:home_asks', token: "'people_who_wrote'" }, { res: 'db:home_ask_words', token: "'my_home_ask'" }],
+    writes: [{ res: 'db:home_asks', token: "'write_about_my_home'" }, { res: 'db:home_ask_words', token: "'answer_somebody'" }],
+    ends: 'An owner connects them (connect_to_home) and what was said is the first page of their thread.',
+  }),
   app('app/functions/api/device-link.js', {
     id: 'tv-signin-mint', name: '/api/device-link (turns an approval into a session)',
     purpose: 'Claims an approved link once with the service role and hands the TV a one-time session.',
