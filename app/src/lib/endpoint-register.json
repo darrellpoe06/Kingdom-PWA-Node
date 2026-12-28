@@ -2425,7 +2425,7 @@
       "table": "property_access_invites",
       "definedIn": "infra/supabase/migrations-auto/0150-poe-properties-app-invite-claim-and-household.sql",
       "rls": true,
-      "policies": 5
+      "policies": 6
     },
     {
       "table": "property_document_reads",
