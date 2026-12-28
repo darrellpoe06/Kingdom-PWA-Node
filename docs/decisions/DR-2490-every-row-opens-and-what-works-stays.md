@@ -26,7 +26,7 @@ Everyone who reads lessons, and every page with a row of cards.
 1. **Every row of cards that slides has "View all" with the true number** (`OpenRow`, `CardRow`). It lays every card out. "Slide" puts it back.
 2. **One choice for every row on every page,** kept on the phone. It uses the choice his phone already holds.
 3. View all is all: the limit of 12 is only for a row that is still sliding.
-4. Rows of filter buttons wrap. They do not slide.
+4. **Corrected 2026-12-28, 4:31 PM.** Rows of filter and question buttons were unrolled too. Nobody had asked, and they took over the page. Darrell: "Put it back and stop changing stuff unless I tell you explicitly to change it." All six places slide in one row again, and a test holds them there. **How something looks changes only when he asks for that thing.**
 5. **A check looks at every page, not one:** a row of cards that slides and cannot be opened fails the build.
 6. **What people can tap stays.** `controls-kept.mjs` compares each change with what is live. A named button or part that is gone from the app fails the build, unless `controls-removed.json` says why, and what does its work now.
 

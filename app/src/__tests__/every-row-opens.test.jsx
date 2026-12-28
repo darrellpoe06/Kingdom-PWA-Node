@@ -29,12 +29,18 @@ const NOT_CARDS = {
   'le-bookbar': 'the reader’s own bar',
   'cc-grid': 'a calendar: seven days stay seven across',
   'ls-mini-list--shelf': 'has its own Show all',
+  'ld-chips': 'the questions under the search: buttons, one sliding row',
+  'ld-dchips': 'the subjects: buttons, one sliding row',
+  'lc-quick': 'the quick buttons on a phone, one sliding row',
 };
 const ROW_FILES = {
   'modules/properties/Storefront.jsx': 'the small pictures under the large one; every picture also opens full screen',
   'components/SpacePhotoConsole.jsx': 'the frames being worked on, one at a time',
   'components/ChromeDock.jsx': 'the reader’s own bar',
   'components/shared.jsx': 'the tabs, which carry ALL',
+  'components/Imported.jsx': 'filter buttons, one sliding row',
+  'components/RecordsLog.jsx': 'filter buttons, one sliding row',
+  'components/ScriptureLibrary.jsx': 'theme buttons, one sliding row',
 };
 
 describe('every row of cards that slides also opens', () => {
@@ -51,6 +57,18 @@ describe('every row of cards that slides also opens', () => {
       if (/className=["{`][^"`]*\bflex\b[^"`]*overflow-x-auto/.test(s) && !opens && !ROW_FILES[f.slice(4)]) bad.push(`${f}: a flex row that slides`);
     }
     expect(bad, 'a row people have to slide, with no View all: use CardRow (components/OpenRow.jsx)').toEqual([]);
+  });
+  // Darrell, 2026-12-28 at 4:31 PM: "leave that as a scroll because I don't want everybody to see all those different
+  // questions... It's too big now... Put it back and stop changing stuff unless I tell you explicitly." He had asked for the lessons.
+  it('a row of buttons stays one sliding row; only cards open', () => {
+    const css = readFileSync('src/components/learn-discover/learn-discover.css', 'utf8');
+    for (const c of ['ld-chips', 'ld-dchips']) {
+      const rule = new RegExp(`\\.${c} \\{[^}]*\\}`).exec(css)[0];
+      expect(rule).toContain('overflow-x: auto');
+      expect(rule).not.toContain('wrap');
+    }
+    expect(readFileSync('src/index.css', 'utf8')).toMatch(/\.lc-quick\{display:flex;overflow-x:auto/);
+    for (const [f, n] of [['Imported', 2], ['RecordsLog', 2], ['ScriptureLibrary', 2]]) expect(readFileSync(`src/components/${f}.jsx`, 'utf8').match(/flex gap-1\.5[^"]*overflow-x-auto/g)).toHaveLength(n);
   });
   it('the page he reads lessons on has it, and holds none back', () => {
     const s = readFileSync('src/components/learn-studio/LearnStudio.jsx', 'utf8');
