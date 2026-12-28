@@ -9,6 +9,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { supabase, onAuthChange } from '../lib/supabase.js';
 import { formatPhoneDisplay } from '../lib/phone-number.js';
+import { alsoOnThisPhone } from '../lib/this-phone.js';
 import { myWaysIn, addPhone, addEmail, comeHome } from '../lib/one-account.js';
 
 const FIELD =
@@ -99,8 +100,9 @@ function AddForm({ kind, onAdded }) {
 }
 
 /** `missingOnly`: the small ask on a home page, gone once both are there or it is put away. */
-export default function WaysIn({ missingOnly = false }) {
+export default function WaysIn({ missingOnly = false, onAdded = null }) {
   const [ways, setWays] = useState(null);
+  const [others, setOthers] = useState([]);
   const [adding, setAdding] = useState('');
   const [done, setDone] = useState('');
   const [away, setAway] = useState(() => {
@@ -114,6 +116,7 @@ export default function WaysIn({ missingOnly = false }) {
     const w = await myWaysIn(supabase);
     setWays(w);
     comeHome(supabase, w);
+    alsoOnThisPhone(supabase).then(setOthers);
   }, []);
   useEffect(
     () =>
@@ -129,7 +132,7 @@ export default function WaysIn({ missingOnly = false }) {
   const added = (words) => {
     setAdding('');
     setDone(words);
-    read();
+    read().then(() => onAdded && onAdded());
   };
   const row = (kind, name, value) => (
     <div className="flex flex-wrap items-baseline justify-between gap-2 py-1">
@@ -158,8 +161,28 @@ export default function WaysIn({ missingOnly = false }) {
       <p className="text-sm text-[#5A5751]">
         {missingOnly ? 'Then either one opens your account, and we can reach you both ways.' : 'Either one opens this same account.'}
       </p>
-      {row('email', 'Email', ways.email)}
+      {others
+        .filter((o) => missing.includes(o.kind))
+        .map((o) => (
+          <p key={o.kind + o.ends} className="my-2 border-2 border-[#1A1815] p-2 text-base text-[#1A1815]" data-testid="also-you">
+            {o.kind === 'phone' ? `An account with a phone ending in ${o.ends}` : `An account with the email ${o.ends}`} was opened on this phone too. If it is yours, add it below with its own{' '}
+            {o.kind === 'phone' ? 'PIN' : 'password'} and the two become one.
+          </p>
+        ))}
+      {row('email', 'Email', [ways.email, ...(ways.emails || [])].filter(Boolean).join(', '))}
       {row('phone', 'Cell phone', ways.phones.map(formatPhoneDisplay).join(', '))}
+      {!missingOnly && ways.email && adding !== 'email' && (
+        <button
+          type="button"
+          onClick={() => {
+            setAdding('email');
+            setDone('');
+          }}
+          className="text-sm underline min-h-[44px] text-[#5A5751] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[#B85838]"
+        >
+          Add another email of mine
+        </button>
+      )}
       {adding && <AddForm key={adding} kind={adding} onAdded={added} />}
       {done && (
         <p role="status" className="text-sm text-[#5A6E3D] mt-2">

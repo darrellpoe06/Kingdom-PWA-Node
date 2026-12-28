@@ -31,8 +31,10 @@ describe('phone+PIN LEADS — the first screen IS the no-email door (DR-0307 §3
   // can't reach our service." The door now leads with what works: phone+PIN
   // is the FIRST screen, email is the toggle. Proven-to-catch: if the email
   // link ever leads again, this fails.
-  it('the first screen asks for phone + PIN + name — and NEVER an email', async () => {
+  // 2026-12-28 (DR-2473): Darrell asked for name, email and cell phone together. The no-email way is one tap, and unchanged.
+  it('the no-email way asks for phone + PIN + name — and NEVER an email', async () => {
     await mount({ mode: 'signup' });
+    await act(async () => { btn(/don’t have an email/i).click(); });
     const labels = [...container.querySelectorAll('label')].map((l) => l.textContent);
     expect(labels).toContain('First name');
     expect(labels).toContain('Cell phone number');
@@ -43,7 +45,7 @@ describe('phone+PIN LEADS — the first screen IS the no-email door (DR-0307 §3
   });
 
   it('there is no lockout — the phone door links to email, and email links back', async () => {
-    await mount({ mode: 'signup' });
+    await mount({ mode: 'signin' });
     expect(btn(/use email instead/i)).toBeTruthy();
     await act(async () => { btn(/use email instead/i).click(); });
     // the email door renders, and the way back to phone+PIN is a real button

@@ -68,6 +68,7 @@ const SINGULAR_BY_DESIGN = Object.freeze({
   'components/Vault.jsx': 'one export file from one password manager per import (DR-0762)',
   'components/Choir.jsx': 'one attachment per song sheet',
   'components/MyProfile.jsx': 'one person, one profile picture (DR-0342)',
+  'components/FinishDetailsForm.jsx': 'one person, one profile picture (DR-2473)',
   'components/VoiceStudio.jsx': 'one person, one portrait as the Teacher likeness reference (DR-0430)',
 });
 

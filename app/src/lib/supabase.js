@@ -249,11 +249,12 @@ export async function signInWithPassword(email, password) {
   const v = validateSignIn(email, password);
   if (v.error) return v;
   const first = await supabase.auth.signInWithPassword({ email: v.email, password });
-  // Six digits may be the PIN of the phone on this account (DR-2377). The password goes first.
-  if (!first.error || !/^\d{6}$/.test(password)) return first;
+  // Six digits may be the PIN of the phone on this account (DR-2377), and this email may be the second one of an account, with
+  // its own password (0427). The way that always worked goes first.
+  if (!first.error) return first;
   const second = await eitherWaySignIn(supabase, v.email, password);
   if (!second.error) return second;
-  return second.error.reason === 'wait' ? { ...second, error: { ...second.error, message: WAIT_WORDS } } : first;
+  return second.error.reason === 'wait' && /^\d{6}$/.test(password) ? { ...second, error: { ...second.error, message: WAIT_WORDS } } : first;
 }
 const WAIT_WORDS = 'Too many tries from here just now. Your phone number with its PIN, your email with its password, and Google all still work.';
 

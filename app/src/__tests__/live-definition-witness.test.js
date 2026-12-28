@@ -58,13 +58,14 @@ describe('parsing a migration', () => {
 describe('deriving what to check, from the migrations themselves', () => {
   const dir = undefined; // the module resolves the migrations dir from its own location
 
-  it('fingerprints claim_property_access with 0151 over 0150', () => {
+  it('fingerprints claim_property_access with the newest over 0150', () => {
     const exp = deriveExpectations(dir).find((e) => e.name === 'claim_property_access');
     expect(exp).toBeTruthy();
-    expect(exp.definedBy).toMatch(/^0151-/);
+    expect(exp.definedBy).toMatch(/^0425-/);
     expect(exp.supersedes.some((f) => f.startsWith('0150-'))).toBe(true);
-    // The marker nobody wrote down: 0151's whole purpose.
-    expect(exp.markers).toContain('my_identity_emails');
+    expect(exp.supersedes.some((f) => f.startsWith('0151-'))).toBe(true);
+    // An invitation holds the number and the email: 0425's whole purpose (DR-2473).
+    expect(exp.markers).toContain('other_email');
   });
 
   it('fingerprints set_member_role with 0144 over its three predecessors', () => {
@@ -80,7 +81,7 @@ describe('deriving what to check, from the migrations themselves', () => {
     // Such a function cannot have been reverted TO anything, so an expectation
     // would be noise rather than a check.
     const names = deriveExpectations(dir).map((e) => e.name);
-    expect(names).not.toContain('account_unjoin');
+    expect(names).not.toContain('account_join_sweep');
     // Defined by 0151, and again by 0393: now there IS something to be reverted to (DR-2377).
     expect(names).toContain('my_identity_emails');
   });
@@ -114,8 +115,8 @@ $function$`;
     const failures = findReverted(expectations, { claim_property_access: reverted });
     expect(failures).toHaveLength(1);
     expect(failures[0].name).toBe('claim_property_access');
-    expect(failures[0].missing).toContain('my_identity_emails');
-    expect(failures[0].definedBy).toMatch(/^0151-/);
+    expect(failures[0].missing).toContain('other_email');
+    expect(failures[0].definedBy).toMatch(/^0425-/);
   });
 
   it('CATCHES set_member_role reverted to the pre-0144 definition', () => {
@@ -267,7 +268,7 @@ describe('the CLI, as the lane invokes it', () => {
     const { code, out } = run(['--check'], JSON.stringify(rows));
     expect(code).toBe(1);                       // 1 = the database is behind the repo
     expect(out).toMatch(/claim_property_access/);
-    expect(out).toMatch(/my_identity_emails/);
+    expect(out).toMatch(/other_email/);
     expect(out).toMatch(/heal: delete from public\._schema_migrations/);
   });
 

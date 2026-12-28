@@ -195,7 +195,7 @@ describe("the door's invite form as the landlord meets it", () => {
     await act(async () => {
       setValue(container.querySelector('input[type="tel"]'), '5635550337');
     });
-    const write = [...container.querySelectorAll('button')].find((b) => /write the invitation/i.test(b.textContent));
+    const write = [...container.querySelectorAll('button')].find((b) => /add them/i.test(b.textContent));
     expect(write.disabled).toBe(false);
     await act(async () => {
       write.click();
@@ -221,7 +221,7 @@ describe("the door's invite form as the landlord meets it", () => {
     await act(async () => {
       container.querySelector('[data-testid="invite-cap-docs.add"]').click();
     });
-    const write = [...container.querySelectorAll('button')].find((b) => /write the invitation/i.test(b.textContent));
+    const write = [...container.querySelectorAll('button')].find((b) => /add them/i.test(b.textContent));
     expect(write.disabled).toBe(true);
     expect(container.querySelector('[data-testid="invite-blocked"]').textContent).toMatch(/Check at least one thing/);
   });
