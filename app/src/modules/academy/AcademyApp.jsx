@@ -10,6 +10,7 @@ import * as P from './pages.jsx';
 import { AdminDashboard } from './dashboards.jsx';
 import { courseById } from './catalog.js';
 import { Dashboard, Lesson } from './Learn.jsx';
+import { Verify } from './Assess.jsx';
 import { Login, Register, Reset, Account } from './Account.jsx';
 
 const TITLES = {
@@ -25,6 +26,7 @@ const TITLES = {
   account: 'My Account',
   dashboard: 'My Courses',
   lesson: 'Lesson',
+  verify: 'Verify a Certificate',
   admin: 'Administration Preview',
   privacy: 'Privacy Policy',
   terms: 'Terms',
@@ -61,6 +63,7 @@ function Screen({ page, id }) {
     register: Register,
     reset: Reset,
     account: Account,
+    verify: Verify,
     privacy: P.Privacy,
     terms: P.Terms,
     disclaimer: P.Disclaimer,

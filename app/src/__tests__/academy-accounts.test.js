@@ -26,7 +26,7 @@ describe('registration is closed until launch', () => {
     expect(A.mayRegister({ user: { email: 'darrellpoe06@gmail.com' } })).toBe(true);
   });
   it('opens only the sign-in, reset and account pages to others', () => {
-    expect(OPEN_PAGES).toEqual(['login', 'reset', 'account', 'dashboard', 'lesson']);
+    expect(OPEN_PAGES).toEqual(['login', 'reset', 'account', 'dashboard', 'lesson', 'verify']);
     for (const p of [...OPEN_PAGES, 'register']) expect(PAGES).toContain(p);
   });
 });

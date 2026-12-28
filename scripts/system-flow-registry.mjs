@@ -2876,6 +2876,28 @@ const NODES = [
     seeds: [],
     ends: 'A student opens what they own and nothing else.',
   }),
+  app('infra/supabase/migrations-auto/0420-academy-quizzes-and-certificates.sql', {
+    id: 'academy-quizzes', name: 'Academy quizzes and certificates',
+    purpose: 'Grades quizzes in the database, issues a completion certificate only when the course is finished, and lets anyone with the code check it.',
+    reads: [
+      { res: 'db:academy_admins', token: 'public.academy_admins' },
+      { res: 'db:academy_quizzes', token: 'public.academy_quizzes' },
+      { res: 'db:academy_quiz_questions', token: 'public.academy_quiz_questions' },
+      { res: 'db:academy_quiz_keys', token: 'public.academy_quiz_keys' },
+      { res: 'db:academy_quiz_attempts', token: 'public.academy_quiz_attempts' },
+      { res: 'db:academy_certificates', token: 'public.academy_certificates' },
+    ],
+    writes: [
+      { res: 'db:academy_admins', token: 'ALTER TABLE public.academy_admins' },
+      { res: 'db:academy_quizzes', token: 'ALTER TABLE public.academy_quizzes' },
+      { res: 'db:academy_quiz_questions', token: 'ALTER TABLE public.academy_quiz_questions' },
+      { res: 'db:academy_quiz_keys', token: 'ALTER TABLE public.academy_quiz_keys' },
+      { res: 'db:academy_quiz_attempts', token: 'ALTER TABLE public.academy_quiz_attempts' },
+      { res: 'db:academy_certificates', token: 'ALTER TABLE public.academy_certificates' },
+    ],
+    seeds: [],
+    ends: 'A certificate exists only for a finished course, and anyone with its code can check it.',
+  }),
 ];
 
 // Every service rider and loop reads nas:services (the install services-sync

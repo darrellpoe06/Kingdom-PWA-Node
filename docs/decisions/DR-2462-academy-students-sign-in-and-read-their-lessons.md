@@ -36,4 +36,3 @@ Confirm the deploy ran on the merged commit and site-health is green.
 | No verification or reset email: the sign-in server has no mail password | owner | open: App Password into repo secret SMTP_APP_PASSWORD; re-review: 2027-01-10 |
 | No lesson content is loaded | agent | open: private loading road from the manuscript; re-review: 2027-01-10 |
 | Database functions filtered out by the auth-check pattern were not read, and the NAS database was not queried | agent | open: before registration opens; re-review: 2027-01-10 |
-| `run_property_reminders` is callable without sign-in (daytime only, no repeats) | owner | open: approve removing public execute; re-review: 2027-01-10 |

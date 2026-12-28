@@ -147,8 +147,8 @@ jobs:
             smokes: "0110-choir-claim-smoke.sql 0294-church-either-door-smoke.sql 0297-church-onboarding-smoke.sql"
           # DR-2456: the Academy's walls, attacked on the real database inside a rolled-back transaction.
           - feature: academy
-            migrations: "0419-academy-accounts-and-walls.sql"
-            smokes: "0419-academy-walls-smoke.sql"
+            migrations: "0419-academy-accounts-and-walls.sql 0420-academy-quizzes-and-certificates.sql"
+            smokes: "0419-academy-walls-smoke.sql 0420-academy-quizzes-smoke.sql"
           # 2026-10-15 (DR-1052): the church runs many teams and exactly ONE of
           # them had a membership model. 0296 gives every team the roster the
           # choir has had since 0011, so the wall that matters is the one
