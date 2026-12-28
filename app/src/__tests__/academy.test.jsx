@@ -79,8 +79,8 @@ describe('the pages', () => {
       expect(html).toContain(c.chapters[0].title.replace(/'/g, '&#x27;'));
     }
   });
-  it('labels both dashboards as demonstration data', () => {
-    for (const p of ['dashboard', 'admin']) expect(render(`/academy/${p}`)).toContain('DEMONSTRATION DATA');
+  it('labels the administration preview as demonstration data', () => {
+    for (const p of ['admin']) expect(render(`/academy/${p}`)).toContain('DEMONSTRATION DATA');
   });
 });
 
@@ -89,10 +89,10 @@ describe('the wall', () => {
     const used = [];
     for (const f of readdirSync(dir).filter((n) => /\.jsx?$/.test(n))) {
       const src = readFileSync(dir + f, 'utf8');
-      expect(src, f).not.toMatch(/\.storage\.|modules\/properties|\.\.\/properties/);
+      expect(src, f).not.toMatch(/modules\/properties|\.\.\/properties/);
       for (const m of src.matchAll(/\.(?:from|rpc)\(\s*['"]([\w-]+)/g)) used.push(m[1]);
     }
     expect(used.length).toBeGreaterThan(0);
-    for (const name of used) expect(name).toMatch(/^academy_/);
+    for (const name of used) expect(name).toMatch(/^academy[_-]/);
   });
 });

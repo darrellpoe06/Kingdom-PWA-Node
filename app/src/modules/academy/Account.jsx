@@ -5,7 +5,7 @@ import { Go } from './nav.jsx';
 import { Heading } from './blocks.jsx';
 import * as A from './account.js';
 
-function useSession() {
+export function useSession() {
   const [session, setSession] = useState(undefined);
   useEffect(() => {
     let on = true;
@@ -23,7 +23,7 @@ function useSession() {
   return session;
 }
 
-const Frame = ({ title, lead, children }) => (
+export const Frame = ({ title, lead, children }) => (
   <section className="pa-sec">
     <div className="pa-wrap">
       <Heading level={1} title={title} lead={lead} />
@@ -191,6 +191,7 @@ export function Account() {
         </Form>
       )}
       <p className="pa-row">
+        <Go to="dashboard">My courses</Go>
         <Go to="reset">Change password</Go>
         {A.mayRegister(session) && <Go to="register">Create a student account</Go>}
         <button type="button" className="pa-btn pa-btn-line focus:outline focus:outline-2" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
