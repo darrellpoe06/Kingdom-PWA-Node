@@ -1959,6 +1959,12 @@ const NODES = [
     ],
     seeds: [], ends: 'The owners see who was texted and by whom, and each person sees what was chosen for them.',
   }),
+  app('app/src/modules/properties/worker-info.js', {
+    id: 'worker-info', name: 'What we need from a 1099 worker (DR-2491)', purpose: 'A worker, or an owner for them, writes what work they do, when they can come, who to call and how they are paid; the owner sees what is still to get.',
+    reads: [{ res: 'db:worker_details', token: "'worker_info'" }],
+    writes: [{ res: 'db:worker_details', token: "'save_worker_info'" }],
+    seeds: [], ends: 'The owner reads what is ready beside each person.',
+  }),
   app('app/src/modules/properties/owner-deletes.js', {
     id: 'owner-deletes', name: 'Only an owner deletes or puts out (DR-2396)', purpose: 'An owner deletes a tenant for good, and reads who was put out or deleted, by whom and when.',
     reads: [{ res: 'db:put_out_log', token: "from('put_out_log')" }],

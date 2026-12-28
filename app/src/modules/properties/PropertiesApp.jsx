@@ -87,7 +87,7 @@ import { tenancyRowForDoor, tenancyForTenantInvite, advertisedPriceFollows } fro
 import { areaKeyFor, describeAddress, linkToAddress } from './addressing.js';
 import { addressNow, useAddress } from './use-address.js';
 import supabase from '../../lib/supabase.js';
-import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { MyPayYear } from './WorkerYear.jsx'; import WhoLivesHere from './WhoLivesHere.jsx'; import { PaymentRecord } from './OnlineRent.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
+import MyWorkOrders, { showsMyWork } from './MyWorkOrders.jsx'; import JobFacts from './JobFacts.jsx'; import JobCrew from './JobCrew.jsx'; import { MyPayYear } from './WorkerYear.jsx'; import { MyWorkInfo } from './WorkerInfo.jsx'; import WhoLivesHere from './WhoLivesHere.jsx'; import { PaymentRecord } from './OnlineRent.jsx'; import { loadUnpostedPay, markPayPosted, payAlreadyInBooks, payToBookEntry } from './job-crew.js'; import TellTheTenant, { LastTold } from './TellTheTenant.jsx'; import { addToJob, crewText, partOf } from './job-crew.js';
 import { loadMyAssignedWork, openAssigned, jobDoorId } from '../../lib/assigned-work.js';
 import PortfolioTab from './PortfolioTab.jsx';
 import WhoFixedWhat from './WhoFixedWhat.jsx';
@@ -1585,7 +1585,7 @@ export default function PropertiesApp({ surface = 'poetech', books = null, recor
         <MyWorkOrders jobs={openAssigned(assigned.jobs)} state={assigned.state} canOpen={(j) => [...doors, ...rentals].some((d) => d.id === jobDoorId(j))}
           onOpen={(j) => { setActiveId(jobDoorId(j)); setTab('jobs'); }} post={postJobDoc} onDone={refresh} />
       )}
-      {!preview && (realRole === 'field_worker' || (realRole === 'manager' && activeTab === 'jobs')) && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && <MyPayYear />}
+      {!preview && (realRole === 'field_worker' || (realRole === 'manager' && activeTab === 'jobs')) && showsMyWork(activeTab, face.tabs.find((t) => t.id === activeTab)?.locked) && <><MyWorkInfo instanceId={seat?.instance_id || activeDoor?.instance_id || null} /><MyPayYear /></>}
       {!every && (role === 'owner' || role === 'manager') && ['rent', 'documents', 'people'].includes(activeTab) && activeRental && !isOwnHome(activeRental) && <WhoLivesHere key={activeRental.id} tenancy={activeDoor} rental={activeRental} owner={role === 'owner' && !preview} go={(t) => face.tabs.some((x) => x.id === t && !x.locked) && setTab(t)} onChanged={() => { boot(); refresh(); }} />}
       {!every && activeTab === 'rent' && activeDoor?.id && ['owner', 'manager', 'tenant'].includes(role) && <PaymentRecord key={activeDoor.id} tenancyId={activeDoor.id} landed={typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('rent_payment')} />}
       {(() => {

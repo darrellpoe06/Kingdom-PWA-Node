@@ -15295,6 +15295,21 @@
       "notes": ""
     },
     {
+      "id": "what-we-need-from-a-worker",
+      "date": "2026-12-28",
+      "task": "The 1099 worker's form, and what is ready beside each person",
+      "drs": [
+        "DR-2491"
+      ],
+      "prs": [],
+      "model": "unrecorded",
+      "tokens": null,
+      "costUsd": null,
+      "wallClockHours": 0.3,
+      "estimateWithoutAiHours": 10,
+      "notes": ""
+    },
+    {
       "id": "a-door-lands-on-what-it-names",
       "date": "2026-11-13",
       "task": "The Love Corner hero's Watch button changed the section correctly and never moved the reader to it, so the player stayed below the fold and the button read as dead; a requested section now arrives, on all three roads",
