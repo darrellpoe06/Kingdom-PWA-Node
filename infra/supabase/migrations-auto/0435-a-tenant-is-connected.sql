@@ -33,6 +33,16 @@ ALTER TABLE public.home_asks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.home_ask_words ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.home_asks, public.home_ask_words FROM PUBLIC, anon, authenticated; -- only through the functions below
 
+/* An owner keeps every way to reach a tenant in one place: another phone, another email, where their mail goes. As 0366, and three more. */
+CREATE OR REPLACE FUNCTION public.clean_tenant_details(p jsonb)
+RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT coalesce(jsonb_object_agg(k, left(btrim(p ->> k), 400)), '{}'::jsonb)
+    FROM unnest(ARRAY['movedIn', 'rentAmount', 'rentDueDay', 'howYouPay', 'household', 'emergencyName', 'emergencyPhone',
+                      'emergencyRelation', 'vehicles', 'pets', 'renterInsurance', 'needsFixing', 'anythingElse',
+                      'otherPhone', 'otherEmail', 'mailingAddress']) AS k
+   WHERE jsonb_typeof(p) = 'object' AND nullif(btrim(p ->> k), '') IS NOT NULL
+$$;
+
 /* Every email and number one person signs in with. */
 CREATE OR REPLACE FUNCTION public.ways_they_sign_in(p_user uuid) RETURNS TABLE (mail text, ph text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, auth AS $$

@@ -66,6 +66,10 @@ BEGIN
   PERFORM pg_temp.as_('a', format('SELECT public.not_one_of_ours(%L)::text', mate));
   PERFORM pg_temp.want(pg_temp.as_('f', 'SELECT public.my_home_ask() ->> ''state'''), 'no', 'and he is told');
   PERFORM pg_temp.want(pg_temp.as_('f', thread), 'nothing', 'and reads nothing');
+  -- Every way to reach her, kept by an owner, and one emptied is emptied.
+  PERFORM pg_temp.as_('a', format('SELECT public.save_tenancy_details(%s, ''{"otherPhone":"5550100777","mailingAddress":"PO Box 1","emergencyName":"Naomi"}'')::text', t));
+  PERFORM pg_temp.as_('a', format('SELECT public.save_tenancy_details(%s, ''{"emergencyName":""}'')::text', t));
+  PERFORM pg_temp.want((SELECT details::text FROM tenancy_details WHERE tenancy_id = pg_temp.u('6')), '{"otherPhone": "5550100777", "mailingAddress": "PO Box 1"}', 'kept, and emptied');
   -- Taken away the usual way.
   PERFORM pg_temp.as_('a', format('WITH x AS (UPDATE property_access_invites SET revoked = true WHERE tenancy_id = %s AND role_label = ''tenant'' RETURNING 1) SELECT count(*)::text FROM x', t));
   PERFORM pg_temp.want(pg_temp.as_('c', thread), 'nothing', 'access taken away takes it away');

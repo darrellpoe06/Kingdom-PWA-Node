@@ -71,6 +71,17 @@ export const DETAIL_SECTIONS = Object.freeze([
 ]);
 export const DETAIL_FIELDS = Object.freeze(DETAIL_SECTIONS.flatMap((s) => s.fields));
 
+/** Every way to reach a tenant besides their own cell and email, kept by an owner (DR-2497). The last four are the tenant's own answers. */
+export const CONTACT_FIELDS = Object.freeze([
+  { key: 'otherPhone', label: 'Another phone', type: 'tel' },
+  { key: 'otherEmail', label: 'Another email', type: 'email' },
+  { key: 'mailingAddress', label: 'Mailing address, if it is not this home', type: 'text' },
+  { key: 'emergencyName', label: 'Emergency contact', type: 'text' },
+  { key: 'emergencyPhone', label: 'Emergency phone', type: 'tel' },
+  { key: 'emergencyRelation', label: 'Who they are to them', type: 'text' },
+  { key: 'household', label: 'Who lives there', type: 'textarea' },
+]);
+
 /** Only the questions we ask, trimmed, empty ones left out. */
 export function detailsFrom(values = {}) {
   const out = {};
@@ -87,7 +98,7 @@ export function detailsFrom(values = {}) {
  */
 export function correctionsFrom(values = {}) {
   const out = {};
-  for (const f of DETAIL_FIELDS) if (f.key in (values || {})) out[f.key] = String(values[f.key] ?? '').trim().slice(0, 400);
+  for (const f of [...DETAIL_FIELDS, ...CONTACT_FIELDS]) if (f.key in (values || {})) out[f.key] = String(values[f.key] ?? '').trim().slice(0, 400);
   return out;
 }
 

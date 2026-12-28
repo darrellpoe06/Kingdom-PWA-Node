@@ -182,20 +182,37 @@ describe('adding a tenant from Signups or Contacts', () => {
 
 describe('an owner edits a tenant (Darrell, 2026-12-28: "Why can\'t I edit her information?")', () => {
   const tenancy = { id: 't1', instance_id: 'i', tenant_name: 'Ruth Cole', tenant_phone: '5550100100', tenant_email: 'ruth@test.local', status: 'active' };
-  it('name, cell and email together, from the first button', async () => {
+  const file = { otherPhone: '', emergencyName: 'Naomi Reed', emergencyPhone: '5550100300' };
+  const io = (o = {}) => ({ updateTenancy: vi.fn(async () => ({ ok: true })), updateRental: vi.fn(), leavingDay: async () => null, loadTenantRecord: async () => ({ ok: true, details: file }), saveTenancyDetails: vi.fn(async () => ({ ok: true })), ...o });
+  const openIt = async (x) => {
     const { default: WhoLivesHere } = await import('../modules/properties/WhoLivesHere.jsx');
-    const updateTenancy = vi.fn(async () => ({ ok: true }));
-    await show(<WhoLivesHere tenancy={tenancy} owner io={{ updateTenancy, updateRental: vi.fn(), leavingDay: async () => null }} />);
-    expect(box.querySelector('button').textContent).toBe('Edit name, cell or email');
-    expect(at('who-email-shown').textContent).toBe('ruth@test.local');
+    await show(<WhoLivesHere tenancy={tenancy} owner io={x} />);
+    expect(box.querySelector('button').textContent).toBe('Edit contact information');
     await tap('change-who');
+  };
+  it('all contact information, from the first button', async () => {
+    const x = io();
+    await openIt(x);
+    for (const k of ['name', 'phone', 'email', 'otherPhone', 'otherEmail', 'mailingAddress', 'emergencyName', 'emergencyPhone', 'emergencyRelation', 'household']) expect(at(`who-${k}`), k).not.toBeNull();
+    expect(at('who-emergencyName').value).toBe('Naomi Reed');
     expect(at('who-save').disabled).toBe(true);
     await type('who-email', 'not whole');
     expect(at('who-save').disabled).toBe(true);
     await type('who-email', ' New@Test.local ');
-    await type('who-phone', '5550100199');
+    await type('who-otherPhone', '5550100199');
+    await type('who-emergencyName', '');
     await tap('who-save');
-    expect(updateTenancy.mock.calls[0].slice(0, 2)).toEqual(['t1', { tenant_name: 'Ruth Cole', tenant_phone: '5550100199', tenant_email: 'new@test.local' }]);
+    expect(x.updateTenancy.mock.calls[0].slice(0, 2)).toEqual(['t1', { tenant_name: 'Ruth Cole', tenant_phone: '5550100100', tenant_email: 'new@test.local' }]);
+    expect(x.saveTenancyDetails).toHaveBeenCalledWith('t1', { otherPhone: '5550100199', emergencyName: '' });
+  });
+  it('one that did not save says which, and keeps what was typed', async () => {
+    const x = io({ saveTenancyDetails: async () => ({ ok: false, reason: 'offline' }) });
+    await openIt(x);
+    await type('who-phone', '5550100199');
+    await type('who-otherPhone', '5550100198');
+    await tap('who-save');
+    expect(at('edit-tenant').textContent).toContain('Saved their name, cell and email. The rest was not saved: offline');
+    expect(at('who-otherPhone').value).toBe('5550100198');
   });
   it('a manager sees them and does not edit', async () => {
     const { default: WhoLivesHere } = await import('../modules/properties/WhoLivesHere.jsx');

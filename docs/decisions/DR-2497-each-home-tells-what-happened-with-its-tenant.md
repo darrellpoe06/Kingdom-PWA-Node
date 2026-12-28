@@ -30,7 +30,7 @@ Nobody who lives with us is left looking at homes for rent. An owner sees who is
 4. "What happened" on each home shows every step with its time, and the reason when one failed. The words of a message are never in it.
 5. "Sent" is said only when somebody there can read it.
 6. Adding a tenant from Signups or contacts asks which home. The one with their cell or email on it is chosen already.
-7. A tenant's card has Edit first: name, cell and email together. The email was not shown there, and could not be changed (Darrell, 5:09 PM: "Why can't I edit her information?").
+7. A tenant's card has Edit first, with all contact information: name, cell, email, another phone and email, mailing address, emergency contact, and who lives there. The email was not shown there, and could not be changed (Darrell, 5:09 PM: "Why can't I edit her information?").
 8. A read about people prints only locked to the one who asked; asked without a key, nothing is read.
 
 ## Gaps
