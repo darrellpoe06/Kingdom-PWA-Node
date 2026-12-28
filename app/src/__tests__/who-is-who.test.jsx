@@ -43,9 +43,11 @@ describe('the number to watch', () => {
   });
 });
 describe('on the screen', () => {
-  it('each record says the app, what they are, and whether it is connected', async () => expect(await show(<WhoTheyAre recs={[rec('tenant', false, '1 Practice')]} />)).toBe('Homes: Tenant, 1 Practice. Not connected'));
+  it('each record says the app, what they are, and whether it is connected', async () =>
+    expect(await show(<WhoTheyAre recs={[rec('tenant', false, '1 Practice')]} />)).toBe('Homes: Tenant, 1 Practice. Not connected'));
   it('nothing on record adds nothing to the row', async () => expect(await show(<WhoTheyAre recs={[]} />)).toBe(''));
-  it('a read that failed is never shown as "everyone is connected"', async () => expect(await show(<NotConnected got={{ ok: false, reason: 'offline' }} />)).toContain('could not be read'));
+  it('a read that failed is never shown as "everyone is connected"', async () =>
+    expect(await show(<NotConnected got={{ ok: false, reason: 'offline' }} />)).toContain('could not be read'));
   it('Poe Properties shows its own people and asks only about its own space', async () => {
     const who = vi.fn(async () => ({ ok: true, data: { u: [rec('worker', false)] } }));
     expect(await show(<WhoCameIn instanceId="i" io={{ who }} />)).toContain('1 person has signed in');

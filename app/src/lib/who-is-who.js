@@ -21,13 +21,30 @@ const KIND = {
   'invited colleague': 'Invited colleague',
 };
 // Being on one of these gives a person a place, so not being connected is something to fix. The others only say who they are.
-const HAS_A_PLACE = ['tenant', 'household', 'worker', 'on a job', 'invited manager', 'invited field_worker', 'church roll', 'church leader', 'bus ministry', 'invited colleague'];
+const HAS_A_PLACE = [
+  'tenant',
+  'household',
+  'worker',
+  'on a job',
+  'invited manager',
+  'invited field_worker',
+  'church roll',
+  'church leader',
+  'bus ministry',
+  'invited colleague',
+];
 
 export const sayKind = (k) => KIND[k] || k;
 /** { text, app, connected, fix } for each record of one person, the ones to fix first. */
 export const whoLines = (recs = []) =>
   recs
-    .map((r) => ({ text: [sayKind(r.kind), r.where].filter(Boolean).join(', '), app: r.app, slug: r.slug, connected: !!r.tied, fix: !r.tied && HAS_A_PLACE.includes(r.kind) }))
+    .map((r) => ({
+      text: [sayKind(r.kind), r.where].filter(Boolean).join(', '),
+      app: r.app,
+      slug: r.slug,
+      connected: !!r.tied,
+      fix: !r.tied && HAS_A_PLACE.includes(r.kind),
+    }))
     .sort((a, b) => Number(b.fix) - Number(a.fix));
 /** The number to watch: people signed in, on a record that gives them a place, and not connected to it. */
 export const notConnected = (all = {}) => Object.values(all).filter((recs) => whoLines(recs).some((l) => l.fix)).length;

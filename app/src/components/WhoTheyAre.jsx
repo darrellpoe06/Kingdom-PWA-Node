@@ -22,7 +22,9 @@ export function NotConnected({ got }) {
   const n = notConnected(got.data);
   return (
     <p className={`text-sm mb-2 ${n ? 'text-[#8C2F2F] font-semibold' : 'text-[#5A5751]'}`} data-testid="not-connected">
-      {n ? `${n} ${n === 1 ? 'person has' : 'people have'} signed in, ${n === 1 ? 'is' : 'are'} on your records, and ${n === 1 ? 'is' : 'are'} not connected yet.` : 'Everyone signed in who has a place on your records is connected.'}
+      {n
+        ? `${n} ${n === 1 ? 'person has' : 'people have'} signed in, ${n === 1 ? 'is' : 'are'} on your records, and ${n === 1 ? 'is' : 'are'} not connected yet.`
+        : 'Everyone signed in who has a place on your records is connected.'}
     </p>
   );
 }
