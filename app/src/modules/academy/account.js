@@ -24,7 +24,7 @@ const bounded = (promise, ms) =>
   });
 
 const NO_ANSWER = 'The server did not answer. Check your connection and try again.';
-async function call(promise, ms = TIMEOUT_MS) {
+export async function call(promise, ms = TIMEOUT_MS) {
   try {
     const r = await bounded(promise, ms);
     if (r?.error) return { ok: false, message: r.error.message || 'That did not work. Please try again.' };
@@ -33,7 +33,7 @@ async function call(promise, ms = TIMEOUT_MS) {
     return { ok: false, message: NO_ANSWER };
   }
 }
-const no = (message) => ({ ok: false, message });
+export const no = (message) => ({ ok: false, message });
 const clean = (v) => String(v || '').trim();
 const badEmail = (e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 

@@ -7,8 +7,9 @@ import AcademyHome from './AcademyHome.jsx';
 import CoursePage from './CoursePage.jsx';
 import AcademyBanner from './AcademyBanner.jsx';
 import * as P from './pages.jsx';
-import { StudentDashboard, AdminDashboard } from './dashboards.jsx';
+import { AdminDashboard } from './dashboards.jsx';
 import { courseById } from './catalog.js';
+import { Dashboard, Lesson } from './Learn.jsx';
 import { Login, Register, Reset, Account } from './Account.jsx';
 
 const TITLES = {
@@ -22,7 +23,8 @@ const TITLES = {
   register: 'Create Account',
   reset: 'Password',
   account: 'My Account',
-  dashboard: 'Student Dashboard Preview',
+  dashboard: 'My Courses',
+  lesson: 'Lesson',
   admin: 'Administration Preview',
   privacy: 'Privacy Policy',
   terms: 'Terms',
@@ -36,7 +38,8 @@ function Screen({ page, id }) {
     return c ? <CoursePage course={c} /> : <P.Courses />;
   }
   if (page === 'enroll') return <P.Enroll id={id} />;
-  if (page === 'dashboard') return <StudentDashboard />;
+  if (page === 'dashboard') return <Dashboard />;
+  if (page === 'lesson') return <Lesson />;
   if (page === 'admin') return <AdminDashboard />;
   if (page === 'banner')
     return (
