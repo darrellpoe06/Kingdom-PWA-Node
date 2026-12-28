@@ -16,6 +16,7 @@
 // #B85838 focus outline, aria-live on the thread.
 // =============================================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { onAuthChange } from '../lib/supabase.js';
 import {
   subscribeDirectMessages, sendDirectMessage, markThreadRead,
@@ -366,7 +367,7 @@ export default function DirectMessages({ roster = [], invited = [], displayName 
               <div key={m.id} className={`text-sm ${m.mine ? 'text-right' : 'text-left'}`}>
                 {!m.mine && <span className="inline-block align-bottom mr-1.5">{avatarFor(openWith, 20)}</span>}
                 <div className={`inline-block px-3 py-1.5 max-w-[85%] rounded-2xl ${m.locked ? 'italic text-[#5A5751] bg-white border border-dashed border-[#C9BFA8]' : m.mine ? 'bg-[#1A1815] text-white rounded-br-md' : 'bg-white border border-[#E8E4DC] text-[#1A1815] rounded-bl-md'}`}>
-                  {m.body}
+                  <MessageWords text={m.body} />
                 </div>
                 <div className="text-[0.5625rem] text-[#5A5751] mt-0.5">
                   {fmtTime(m.createdAt)}

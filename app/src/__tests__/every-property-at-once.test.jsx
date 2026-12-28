@@ -65,7 +65,7 @@ const open = async (props = {}, more = {}) => {
       data: [
         { person: 'o', name: 'Olive', seat: 'owner' },
         { person: 'm', name: 'Mae', seat: 'manager' },
-        { person: 'w', name: 'Will', seat: 'worker' },
+        { person: 'w', name: 'Will', seat: 'worker', phone: '2175550009', in_app: false },
       ],
     }),
     tellPeople: async (_i, body, people) => {
@@ -116,10 +116,30 @@ describe('tell everyone', () => {
     expect(texts, 'PROVEN TO CATCH: never one text to two tenants').toEqual(['sms:2175550002?&body=Water%20is%20off%20Tuesday.']);
     expect(at('every-text-them').textContent).toContain('Fay: no phone number yet');
   });
-  it('tenants and the team in one send; workers bring the managers with them', async () => {
+  it('says who will see it before it goes, by name', async () => {
+    await open();
+    expect(at('who-will-see').textContent).toContain('Dee, Eve, Fay: each gets a private copy');
+    expect(at('who-will-see').textContent).toContain('Text button for the ones the app will not reach by itself: Eve, Fay');
+    await press(at('every-to-managers'));
+    expect(at('who-will-see').textContent).toContain('Mae: in Team talk');
+    expect(at('who-will-see').textContent).toContain('The owners, always.');
+  });
+  it('each box is its own: the workers alone, and one who has not opened the app is texted', async () => {
+    const did = await open();
+    await type(at('every-body'), 'Bring gloves');
+    await press(at('every-to-tenants'));
+    await press(at('every-to-workers'));
+    expect([at('every-to-managers').checked, at('every-to-managers').disabled]).toEqual([false, false]);
+    expect(at('every-send').textContent).toBe('Send to Will');
+    await press(at('every-send'));
+    expect(did, 'PROVEN TO CATCH: not to the managers').toEqual([['people', 'Bring gloves', ['w']]]);
+    expect(at('every-text-them').querySelector('a').getAttribute('href')).toBe('sms:2175550009?&body=Bring%20gloves');
+  });
+  it('tenants and the whole team in one send', async () => {
     const did = await open();
     await type(at('every-body'), 'We are closed Friday.');
     await press(at('every-to-workers'));
+    await press(at('every-to-managers'));
     expect(at('every-send').textContent).toBe('Send to 3 homes and everyone who works with us');
     await press(at('every-send'));
     expect(did.map((d) => d[0])).toEqual(['tenants', 'team']);

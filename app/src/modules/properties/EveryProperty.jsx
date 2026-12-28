@@ -15,6 +15,8 @@ import PickWho, { theChosen, theLeftOut } from './PickWho.jsx';
 import { STARTERS, fillIn, hasBlank, quickPicks, howTheyHear, needsAText } from './say-it-to.js';
 import ManagerHomes from './ManagerHomes.jsx';
 import WorkerYear from './WorkerYear.jsx';
+import WhoWillSee, { TextThem } from './WhoWillSee.jsx';
+import MessageWords from '../../components/MessageWords.jsx';
 import { PutOutLog } from './OwnerDeletes.jsx';
 
 const CARD = 'bg-white border border-[#E8E4DC] p-3 sm:p-4 mb-3';
@@ -26,7 +28,6 @@ const said = (t) => (
     {t}
   </p>
 );
-const smsTo = (phone, body) => `sms:${String(phone).replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(body)}`;
 
 /** The team as people to pick, read once when picking is on the screen. */
 function useTeam(instanceId, ops, on) {
@@ -38,7 +39,7 @@ function useTeam(instanceId, ops, on) {
       here = false;
     };
   }, [instanceId, ops, on]);
-  return useMemo(() => team.map((t) => ({ id: t.person, label: t.name, about: t.seat === 'worker' ? '1099 worker' : t.seat, seat: t.seat })), [team]);
+  return useMemo(() => team.map((t) => ({ id: t.person, label: t.name, about: `${t.seat === 'worker' ? '1099 worker' : t.seat}${t.in_app === false ? ', not in the app yet' : ''}`, seat: t.seat, phone: t.phone, out: t.in_app === false })), [team]);
 }
 
 function Tell({ instanceId, ops, onTold }) {
@@ -69,13 +70,13 @@ function Tell({ instanceId, ops, onTold }) {
   }, [instanceId, ops]);
   const team = to.managers || to.workers;
   const everyMate = useTeam(instanceId, ops, team);
-  const crew = everyMate.filter((m) => m.seat !== 'owner' && (to.workers || m.seat === 'manager'));
+  const crew = everyMate.filter((m) => (m.seat === 'manager' && to.managers) || (m.seat === 'worker' && to.workers));
   if (!homes) return <p className={SMALL}>Reading who lives where&hellip;</p>;
   const people = homes.map((h) => ({ ...h, label: h.who || h.home, about: [h.who && h.home, howTheyHear(h, whys)].filter(Boolean).join(' · ') }));
   const quick = quickPicks(whys, homes);
   const chosen = theChosen(homes, picked);
   const mine = theChosen(crew, mates);
-  const names = (list, word) => (list.length <= 3 ? list.join(', ') : plural(list.length, word));
+  const names = (list, word, many) => (list.length <= 3 ? list.join(', ') : plural(list.length, word, many));
   const who = [
     to.tenants &&
       chosen.length &&
@@ -86,15 +87,16 @@ function Tell({ instanceId, ops, onTold }) {
             'home'
           )),
     team &&
-      (mates !== null
-        ? mine.length &&
-          names(
-            mine.map((m) => m.label),
-            'person on the team'
-          )
-        : to.workers
-          ? 'everyone who works with us'
-          : 'the managers'),
+      (mates === null && to.managers && to.workers
+        ? 'everyone who works with us'
+        : mates === null && to.managers
+          ? 'the managers'
+          : mine.length &&
+            names(
+              mine.map((m) => m.label),
+              'person on the team',
+              'people on the team'
+            )),
   ]
     .filter(Boolean)
     .join(' and ');
@@ -102,6 +104,7 @@ function Tell({ instanceId, ops, onTold }) {
     setBusy(true);
     setNote('');
     const lines = [];
+    const texts = [];
     let failed = false;
     if (to.tenants && chosen.length) {
       const r = await ops.tellEveryone(
@@ -115,24 +118,27 @@ function Tell({ instanceId, ops, onTold }) {
         failed = true;
         lines.push(`The tenants were not told: ${r.reason}.`);
       }
-      if (r.ok) setSent({ body, homes: chosen.filter((h) => needsAText(h, whys)) });
+      if (r.ok) texts.push(...chosen.filter((h) => needsAText(h, whys)).map((h) => ({ id: h.id, label: h.who || h.home, phone: h.phone, body: fillIn(body, h) })));
     }
-    if (team && (mates === null || mine.length)) {
+    const byName = mates !== null || !to.managers; // the workers alone go by name: Team talk itself is for the managers too
+    if (team && (byName ? mine.length : true)) {
       const r =
-        mates === null
+        !byName
           ? await ops.tellTheTeam(instanceId, body, to.workers ? 'team' : 'managers')
           : await ops.tellPeople(
               instanceId,
               body,
               mine.map((m) => m.id)
             );
-      if (r.ok) lines.push(mates === null ? 'The team has it.' : `${mine.map((m) => m.label).join(', ')} ${mine.length === 1 ? 'has' : 'have'} it.`);
+      if (r.ok) texts.push(...mine.filter((m) => m.out).map((m) => ({ id: m.id, label: m.label, phone: m.phone, body })));
+      if (r.ok) lines.push(!byName ? 'The team has it.' : `${mine.map((m) => m.label).join(', ')} ${mine.length === 1 ? 'has' : 'have'} it.`);
       else {
         failed = true;
         lines.push(`The team was not told: ${r.reason}.`);
       }
     }
     setBusy(false);
+    setSent(texts);
     setNote(lines.join(' '));
     if (!failed) {
       setBody('');
@@ -164,8 +170,7 @@ function Tell({ instanceId, ops, onTold }) {
             <input
               type="checkbox"
               className="w-5 h-5"
-              checked={k === 'managers' ? to.managers || to.workers : to[k]}
-              disabled={k === 'managers' && to.workers}
+              checked={to[k]}
               data-testid={`every-to-${k}`}
               onChange={() => setTo((t) => ({ ...t, [k]: !t[k] }))}
             />
@@ -174,7 +179,7 @@ function Tell({ instanceId, ops, onTold }) {
         ))}
       </div>
       {to.tenants && <PickWho id="homes" all="Every tenant" people={people} picked={picked} setPicked={setPicked} quick={quick} disabled={busy} />}
-      {team && <PickWho id="team" all={to.workers ? 'The whole team' : 'Every manager'} people={crew} picked={mates} setPicked={setMates} disabled={busy} />}
+      {team && <PickWho id="team" all={to.workers && to.managers ? 'The whole team' : to.workers ? 'Every worker' : 'Every manager'} people={crew} picked={mates} setPicked={setMates} disabled={busy} />}
       <p className={`${SMALL} mt-2`} id="start-with">
         Words to start from
       </p>
@@ -200,12 +205,11 @@ function Tell({ instanceId, ops, onTold }) {
           setSent(null);
         }}
       />
-      {to.tenants && (
-        <p className={`${SMALL} my-2`}>
-          It goes into each home&rsquo;s own Messages. Everyone in that home sees it and can answer. No home sees another, or that others were told. {'{name}'} and {'{home}'} are filled in for
-          each one.
-        </p>
-      )}
+      <WhoWillSee
+        tenants={to.tenants ? chosen.map((h) => ({ ...h, label: h.who || h.home, needsText: needsAText(h, whys) })) : []}
+        team={team ? mine : []}
+        talk={team && mates === null && to.managers}
+      />
       {to.tenants && chosen.length > 0 && /\{(name|home)\}/.test(body) && (
         <p className="text-sm text-[#1A1815] border-l-2 border-[#2F5D50] pl-2 my-2" data-testid="every-look">
           {chosen[0].who || chosen[0].home} will read: {fillIn(body, chosen[0])}
@@ -215,24 +219,7 @@ function Tell({ instanceId, ops, onTold }) {
         {busy ? 'Sending…' : !who ? 'Choose who to tell' : blank ? 'Fill in the ____ first' : `Send to ${who}`}
       </button>
       {note && said(note)}
-      {sent && sent.homes.length > 0 && (
-        <div className="mt-3" data-testid="every-text-them">
-          <p className={SMALL}>These will not be rung: they have not signed in, or have not turned notifications on. Text each one; a group text would show them each other.</p>
-          <div className="flex flex-wrap gap-2 mt-1">
-            {sent.homes.map((h) =>
-              h.phone ? (
-                <a key={h.id} className={`${PLAIN} inline-flex items-center`} href={smsTo(h.phone, fillIn(sent.body, h))}>
-                  Text {h.who || h.home}
-                </a>
-              ) : (
-                <span key={h.id} className={`${SMALL} self-center`}>
-                  {h.who || h.home}: no phone number yet
-                </span>
-              )
-            )}
-          </div>
-        </div>
-      )}
+      <TextThem people={sent} />
     </section>
   );
 }
@@ -243,6 +230,7 @@ function Team({ instanceId, ops, me, worker }) {
   const [body, setBody] = useState('');
   const [all, setAll] = useState(false);
   const [mates, setMates] = useState(null);
+  const [texts, setTexts] = useState([]);
   const crew = useTeam(instanceId, ops, true);
   const mine = theChosen(crew, mates);
   const [note, setNote] = useState('');
@@ -275,6 +263,8 @@ function Team({ instanceId, ops, me, worker }) {
       setNote(`Not sent: ${r.reason}.`);
       return;
     }
+    const heard = mates === null ? crew.filter((m) => all || m.seat !== 'worker') : mine;
+    setTexts(heard.filter((m) => m.out).map((m) => ({ id: m.id, label: m.label, phone: m.phone, body })));
     setBody('');
     setNote('Sent.');
     load();
@@ -310,6 +300,7 @@ function Team({ instanceId, ops, me, worker }) {
         {mates !== null ? (mine.length ? `Send to ${mine.map((m) => m.label).join(', ')}` : 'Choose who to tell') : all ? 'Send to the whole team' : worker ? 'Send to the owners and managers' : 'Send to the managers'}
       </button>
       {note && said(note)}
+      <TextThem people={texts} />
       {why && <p className="text-sm text-[#8C2F2F] mt-2">Team talk could not be read: {why}.</p>}
       {!rows ? (
         <p className={`${SMALL} mt-3`}>Reading&hellip;</p>
@@ -324,7 +315,7 @@ function Team({ instanceId, ops, me, worker }) {
                 {new Date(m.sent_at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} ·{' '}
                 {m.audience === 'some' ? `to ${m.to_names}` : m.audience === 'team' ? 'whole team' : 'owners and managers'}
               </p>
-              <p className="text-sm text-[#1A1815] whitespace-pre-line break-words">{m.body}</p>
+              <p className="text-sm text-[#1A1815] whitespace-pre-line break-words"><MessageWords text={m.body} /></p>
             </li>
           ))}
         </ul>

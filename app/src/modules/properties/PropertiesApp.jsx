@@ -39,7 +39,7 @@ import { workerRoster, someoneElse, dispatchText, dispatchRecord, myJobs, dispat
 import { formatPhone } from '../../lib/member-contact.js';
 import { DoorCamerasTab, TenantCamerasTab } from './DoorCameras.jsx';
 import DoorPictures from './DoorPictures.jsx';
-import AccessMatrix from './AccessMatrix.jsx';
+import AccessMatrix from './AccessMatrix.jsx'; import MessageWords from '../../components/MessageWords.jsx';
 import { pickPreviewDoor, previewScope, previewDoorData, previewSeesPhoto } from './preview.js';
 import { setDoorCameraGrant } from './door-cameras.js';
 import { stageFromRecord, confirmDraft, tenancyRowFromDraft, vacantUnitRow } from './staging.js';
@@ -2502,7 +2502,7 @@ export function ThreadTab({ messages, names = null, onSend, unread = null, toTea
             <div className="text-[0.625rem] uppercase tracking-wider text-[#6B665E]">
               {(names && m.sender_user_id && names.get(m.sender_user_id)) || m.from_role} · {when(m.sent_at)}
             </div>
-            <div className="text-sm text-[#1A1815]" style={serif}>{m.body}</div>
+            <div className="text-sm text-[#1A1815]" style={serif}><MessageWords text={m.body} /></div>
             {me && <MarkMessage message={m} mine={m.sender_user_id === me} marked={marks.has(m.id)} onMarked={setMark} />}
           </div>
         ))}

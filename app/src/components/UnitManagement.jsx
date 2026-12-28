@@ -28,6 +28,7 @@
 // =============================================================================
 
 import React, { useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import RecordsLog from './RecordsLog.jsx';
 import { buildPropertyNote, noteDateOf, sortNotes, NOTE_KINDS } from '../lib/property-notes.js';
 import { MAINTENANCE_TRANSITIONS, PRIORITY, buildMaintenanceRequest, buildMessage } from '../lib/tenant-portal.js';
@@ -353,7 +354,7 @@ export default function UnitManagement({ rental, updateRental }) {
                 {newestFirst(messages).map((m) => (
                   <div key={m.id} className="px-3 py-2">
                     <div className="text-[0.5625rem] uppercase tracking-wider text-[#5A5751]">{ROLE_LABEL[m.from_role] || m.from_role} · {localWhen(m.sent_at)}</div>
-                    <div className="text-xs mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}>{m.body}</div>
+                    <div className="text-xs mt-0.5" style={{ fontFamily: '"Fraunces", serif' }}><MessageWords text={m.body} /></div>
                   </div>
                 ))}
               </div>

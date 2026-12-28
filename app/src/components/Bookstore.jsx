@@ -16,6 +16,7 @@
 // adds the cloud tables for cross-device.
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import MessageWords from './MessageWords.jsx';
 import { SectionTitle } from './shared.jsx';
 import { formatPrice, unitEconomics, trialEconomics, publishableProduct } from '../lib/commerce.js';
 import {
@@ -123,7 +124,7 @@ function ConversationPanel({ product, sub, userKey }) {
         {list.length === 0 && <p className="text-xs text-[#5A5751]" >Be the first to start the conversation around this book.</p>}
         {newestFirst(list).map((m) => (
           <div key={m.id} className="text-xs text-[#1A1815]" >
-            <span className={`font-semibold ${m.role === 'author' ? 'text-[#B85838]' : 'text-[#1A1815]'}`}>{m.authorName}{m.role === 'author' ? ' · author' : ''}:</span> {m.body}
+            <span className={`font-semibold ${m.role === 'author' ? 'text-[#B85838]' : 'text-[#1A1815]'}`}>{m.authorName}{m.role === 'author' ? ' · author' : ''}:</span> <MessageWords text={m.body} />
           </div>
         ))}
       </div>
