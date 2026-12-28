@@ -79,6 +79,14 @@ export async function setPassword(client, password, again, { ms } = {}) {
   return r.ok ? { ok: true, message: 'Your password is changed.' } : r;
 }
 
+/** Someone who already has a sign-in (the same one the rest of PoeTech uses) takes up a student profile. */
+export async function becomeStudent(client, { name, marketing }, { ms } = {}) {
+  const full = clean(name);
+  if (!full) return no('Please enter your name.');
+  const r = await call(client.rpc('academy_register', { p_full_name: full, p_marketing: Boolean(marketing) }), ms);
+  return r.ok ? { ok: true, message: 'Your student profile is ready.' } : r;
+}
+
 /** The signed-in person's own Academy row, or null. Makes it only for someone who signed up at the Academy. */
 export async function loadProfile(client, user, { ms } = {}) {
   const read = () => call(client.from('academy_customers').select('full_name, phone, marketing_consent').eq('user_id', user.id).maybeSingle(), ms);

@@ -182,7 +182,21 @@ export function Account() {
           {state.message}
         </p>
       )}
-      {state?.ok && !state.profile && <p className="pa-lead">This sign-in is not an Academy student account.</p>}
+      {state?.ok && !state.profile && !A.mayRegister(session) && <p className="pa-lead">This sign-in is not an Academy student account.</p>}
+      {state?.ok && !state.profile && A.mayRegister(session) && (
+        <Form
+          button="Set up my student profile"
+          onSubmit={async () => {
+            const r = await A.becomeStudent(supabase, { name: v.full_name, marketing: v.marketing_consent });
+            if (r.ok) setState(await A.loadProfile(supabase, user));
+            return r;
+          }}
+        >
+          <p className="pa-lead">You are signed in. Set up a student profile to enroll in courses.</p>
+          <Field label="Full name" id="full_name" autoComplete="name" value={v.full_name} onChange={set('full_name')} />
+          <Check label="Email me about new courses and offers." checked={v.marketing_consent} onChange={set('marketing_consent')} />
+        </Form>
+      )}
       {state?.profile && (
         <Form button="Save profile" onSubmit={() => A.saveProfile(supabase, user, v)}>
           <Field label="Full name" id="full_name" autoComplete="name" value={v.full_name} onChange={set('full_name')} />
@@ -193,7 +207,6 @@ export function Account() {
       <p className="pa-row">
         <Go to="dashboard">My courses</Go>
         <Go to="reset">Change password</Go>
-        {A.mayRegister(session) && <Go to="register">Create a student account</Go>}
         <button type="button" className="pa-btn pa-btn-line focus:outline focus:outline-2" onClick={() => supabase.auth.signOut({ scope: 'local' })}>
           Sign out
         </button>

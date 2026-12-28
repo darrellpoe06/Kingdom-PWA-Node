@@ -4,7 +4,7 @@ import { call, no, TIMEOUT_MS } from './account.js';
 const WHY = {
   'not-open': 'Enrollment is not open yet.',
   'sign-in-required': 'Please sign in again.',
-  'register-first': 'Finish creating your Academy account first.',
+  'register-first': 'Set up your student profile first.',
   'already-owned': 'You already have this course. It is on your dashboard.',
   'unknown-product': 'This is not for sale yet.',
 };

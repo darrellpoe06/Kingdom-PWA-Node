@@ -1874,6 +1874,10 @@ const NODES = [
     id: 'push-vapid-keys', name: 'Push keys (VAPID)', purpose: 'Mints and installs the push signing keys with no hand on the private key.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:push-env', token: 'VAPID' }], seeds: ['push-send'],
   }),
+  wf('academy-square-connect.yml', {
+    id: 'academy-square-connect', name: 'Academy Square sandbox connection', purpose: "Turns the owner's one sandbox token into the checkout settings and webhook, then proves test mode on the live site.",
+    reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:academy-square-env', token: 'wrangler' }], seeds: ['academy-checkout'],
+  }),
   wf('push-sender-credentials.yml', {
     id: 'push-sender-credentials', name: 'Push sender credentials', purpose: 'Installs the database credentials the push sender needs.',
     reads: [{ res: 'gh:dispatch', token: 'workflow_dispatch' }], writes: [{ res: 'cf:push-env', token: 'SUPABASE_SERVICE_KEY' }], seeds: ['push-send'],
@@ -2122,13 +2126,13 @@ const NODES = [
   }),
   app('app/functions/api/academy-checkout.js', {
     id: 'academy-checkout', name: 'An Academy course is bought (DR-2469)', purpose: 'A signed-in student names a course; the server takes the price from the database, records the order and returns a Square payment address. Closed unless switched on.',
-    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }],
+    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_ACCESS_TOKEN' }, { res: 'db:academy_products', token: 'academy_products' }, { res: 'db:academy_entitlements', token: 'academy_entitlements' }],
     writes: [{ res: 'db:academy_orders', token: 'academy_orders' }],
     seeds: ['academy-square-webhook'],
   }),
   app('app/functions/api/academy-square-webhook.js', {
     id: 'academy-square-webhook', name: 'A paid Academy order opens the course (DR-2469)', purpose: "Square's signed word marks the order paid and grants the course once; a full refund takes it back.",
-    reads: [{ res: 'cf:square-env', token: 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY' }, { res: 'db:academy_orders', token: 'academy_fulfil_order' }],
+    reads: [{ res: 'cf:academy-square-env', token: 'ACADEMY_SQUARE_WEBHOOK_SIGNATURE_KEY' }, { res: 'db:academy_orders', token: 'academy_fulfil_order' }],
     writes: [{ res: 'db:academy_orders', token: 'academy_fulfil_order' }, { res: 'db:academy_entitlements', token: 'academy_refund_order' }],
     seeds: ['academy-sales'],
   }),
@@ -3113,6 +3117,7 @@ const RESOURCES = {
   'db:workshop_events': { label: 'the in-person workshops the house opened, with the price that is charged (DR-1448)' },
   'db:workshop_registrations': { label: "each person's paid workshop seat (written only by the Stripe webhook)" },
   'cf:square-env': { label: 'the Square token, location and webhook key on the Pages project', source: 'The account owner pastes them in the Cloudflare dashboard (DR-1451: a value only they mint); no workflow writes them, and Cloudflare never returns them.' },
+  'cf:academy-square-env': { label: 'the Academy\u2019s own Square settings on the Pages project (sandbox written by academy-square-connect)' },
   'http:square-webhook': { label: "Square's signed event about a payment", source: "Square sends it after a person pays on Square's own page; the signature over the notification URL + body is verified before a byte is trusted (DR-1451)." },
   'http:square-link': { label: 'a Square payment link made for one order of ours', sink: "Square's own checkout page takes the payment; what comes back is the signed webhook event and the return with the order id (DR-1451)." },
   'cf:stripe-env': { label: 'the PoeTech+ Stripe secrets on the Pages project (Cloudflare never returns the values)' },
