@@ -14,7 +14,7 @@ const DIR = join(__dirname, '..', '..', '..', 'docs', 'decisions');
 const FIRST_RECORD_UNDER_THE_RULE = 588;
 const GAPS_FROM = 2341;
 // From here on the table answers each question by name (DR-2486): the third was missed on 2026-12-28, and he found it.
-const ASKED_FROM = 2495; // records reserved before the rule reached main are not held to it
+const ASKED_FROM = 2486;
 const ASKED = ['Every surface', 'Every person', 'Not in the app yet', 'What was already there', 'What could be lost', 'Every road in', 'When it fails', 'Who watches it'];
 /** A change to how something works says what it touched, what was missing, and what is still open. A lesson's record is not a change of that kind. */
 function gapFaults(name, md, asked = false) {
