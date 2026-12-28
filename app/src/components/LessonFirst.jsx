@@ -15,7 +15,11 @@ export default function LessonFirst({ url, ageBand, load, onOpen, get }) {
   useEffect(() => {
     let here = true;
     fetchFirstLesson(url, get).then((l) => here && (l ? setFirst(l) : setNone(true)));
-    const books = () => load().then(() => here && setReady(true), () => undefined);
+    const books = () =>
+      load().then(
+        () => here && setReady(true),
+        () => undefined
+      );
     books();
     window.addEventListener('online', books);
     return () => {
@@ -36,7 +40,12 @@ export default function LessonFirst({ url, ageBand, load, onOpen, get }) {
   }, [none, ready, begun, onOpen]);
 
   const lines = useMemo(() => (first ? firstLessonLines(first, ageBand) : []), [first, ageBand]);
-  const verses = first ? first.ref.split(';').map((v) => v.trim()).filter(Boolean) : [];
+  const verses = first
+    ? first.ref
+        .split(';')
+        .map((v) => v.trim())
+        .filter(Boolean)
+    : [];
   if (!first) {
     return (
       <p role="status" className="py-16 text-center text-base text-[#1A1815]">

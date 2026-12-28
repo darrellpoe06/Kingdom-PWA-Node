@@ -38,10 +38,12 @@ describe('the lesson a link names', () => {
     expect(box.textContent).toMatch(/Words for a child/);
   });
   it('says a title once, and only a few of a long list of verses', async () => {
-    const lesson = { ...LESSON, ref: 'Psalm 23:1; John 10:11; John 10:14; Ezekiel 34:11; Isaiah 40:11', lesson: 'THE SHEPHERD.\n\nWords for a grown person.' };
-    await show({ get: answers(lesson) });
-    expect(box.textContent.match(/the shepherd/gi)).toHaveLength(1);
-    expect(box.textContent).toMatch(/John 10:14 · and 2 more in the lesson/);
+    const real = JSON.parse(
+      readFileSync(join(process.cwd(), 'public/lesson-first/living-lessons/ll380-whoso-findeth-a-wife-findeth-a-good-thing-letting-the.json'), 'utf8')
+    );
+    await show({ get: answers(real) });
+    expect(box.textContent.match(/hand your sons a better road/gi)).toHaveLength(1);
+    expect(box.textContent).toMatch(/Proverbs 18:22 · Genesis 2:18 · Genesis 2:24 · and \d+ more in the lesson/);
   });
   it('gives way to Learn by itself when nobody has begun to read', async () => {
     const { onOpen, arrive } = await show();

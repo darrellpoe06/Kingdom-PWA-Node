@@ -32,7 +32,11 @@ export async function fetchFirstLesson(url, get = fetch) {
   }
 }
 
-const bare = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const bare = (t) =>
+  String(t)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
 
 /** The words this reader's age reads, in Learn's own order: headings and lines. */
 export function firstLessonLines(first, ageBand) {
